@@ -8,7 +8,7 @@ import 'package:flutter/widgets.dart';
 /// zone by any city the app knows in it, so "Mumbai" finds Kolkata's, and the
 /// zones of the countries the app serves come first. A new thing starts in the
 /// zone of the organizer's market, which the caller passes as [value].
-class TimeZoneField extends StatefulWidget {
+class TimeZoneField extends StatefulWidget with CatchOutlinedField {
   const TimeZoneField({
     super.key,
     required this.label,

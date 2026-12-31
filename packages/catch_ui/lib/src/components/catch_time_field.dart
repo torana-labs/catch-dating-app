@@ -1,3 +1,4 @@
+import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_adaptive_picker.dart';
 import 'package:catch_ui/src/components/catch_picker_field.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
@@ -5,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// A time of day people pick: it shows the time as their phone writes it and
 /// opens the phone's own time picker, on [value] or else on [opensOn].
-class CatchTimeField extends StatelessWidget {
+class CatchTimeField extends StatelessWidget with CatchOutlinedField {
   const CatchTimeField({
     super.key,
     required this.label,

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_currency.dart';
 import 'package:catch_ui/src/components/catch_number_field.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// [amount] and what [onChanged] reports count the currency's smallest coin, so
 /// ₹499 is 49900 and no amount is ever rounded. An empty box is null, which is
 /// not the same as free. The decimals follow the currency: a yen has none.
-class CatchMoneyField extends StatelessWidget {
+class CatchMoneyField extends StatelessWidget with CatchOutlinedField {
   const CatchMoneyField({
     super.key,
     required this.label,

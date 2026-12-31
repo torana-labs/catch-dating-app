@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/components/catch_field.dart';
 import 'package:catch_ui/src/components/catch_field_copy.dart';
@@ -28,7 +29,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Use `CatchStepper` at the end of a setting row, where no field sits beside
 /// the number.
-class CatchStepperField extends StatefulWidget {
+class CatchStepperField extends StatefulWidget with CatchOutlinedField {
   const CatchStepperField({
     super.key,
     this.copy,

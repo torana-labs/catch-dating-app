@@ -1,3 +1,4 @@
+import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_menu.dart';
 import 'package:catch_ui/src/components/catch_menu_item.dart';
 import 'package:catch_ui/src/components/catch_picker_field.dart';
@@ -18,7 +19,8 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Two or three short choices read better in view, as chips or a segmented
 /// control.
-class CatchChoiceField<T extends Object> extends StatefulWidget {
+class CatchChoiceField<T extends Object> extends StatefulWidget
+    with CatchOutlinedField {
   const CatchChoiceField({
     super.key,
     required this.label,

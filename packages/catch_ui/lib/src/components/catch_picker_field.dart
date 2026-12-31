@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_field_box_layout.dart';
 import 'package:catch_ui/src/components/catch_field_trailing_row.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
@@ -14,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// open their own pickers. Use it directly for a value with a picker of its
 /// own, such as a place on a map. A screen reader hears one button with the
 /// label and the value.
-class CatchPickerField extends StatefulWidget {
+class CatchPickerField extends StatefulWidget with CatchOutlinedField {
   const CatchPickerField({
     super.key,
     required this.label,
