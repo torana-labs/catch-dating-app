@@ -445,4 +445,26 @@ void main() {
 
     expect(more.map((item) => item.event.eventId), ['e1', 'e2']);
   });
+
+  test('the welcome is in the words of the activity', () {
+    String titleFor(ActivityKind kind) {
+      final event = buildEvent(
+        eventFormat: EventFormatSnapshot.fromActivityKind(kind),
+      );
+      return eventPageStateFrom(
+        page: buildEventPage(event),
+        event: event,
+        l10n: l10n,
+        now: DateTime(2026),
+      ).welcomeTitle;
+    }
+
+    // The website's eventPageModel.test.tsx holds the same pairs.
+    expect(titleFor(ActivityKind.dinner), 'You won’t be sitting alone.');
+    expect(titleFor(ActivityKind.pubQuiz), 'You won’t be sitting alone.');
+    expect(titleFor(ActivityKind.socialRun), 'You won’t be running alone.');
+    expect(titleFor(ActivityKind.pickleball), 'You won’t be playing alone.');
+    expect(titleFor(ActivityKind.barCrawl), 'You won’t be on your own.');
+    expect(titleFor(ActivityKind.yoga), 'You won’t be on your own.');
+  });
 }
