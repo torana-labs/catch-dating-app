@@ -20,7 +20,8 @@
         "mine",
         "snoozed",
         "done",
-        "working"
+        "working",
+        "followUps"
       ]
     },
     "type": {
@@ -73,6 +74,23 @@
           "type": "null"
         }
       ]
+    },
+    "search": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Words or a phone number to find in the whole scope, not only the page."
+    },
+    "leads": {
+      "type": "boolean",
+      "description": "Only host leads and walkthroughs. Always so for someone who only has Sales."
     }
   },
   "x-callable-aliases": [
