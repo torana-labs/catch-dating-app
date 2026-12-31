@@ -355,7 +355,9 @@ void main() {
         settle: false,
       );
 
-      expect(find.byType(PaymentHistorySkeleton), findsOneWidget);
+      // The row holds its place and says nothing about the event yet.
+      expect(find.byType(PaymentHistoryRowTile), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Payment for')), findsNothing);
       expect(find.text('Event unavailable'), findsNothing);
 
       final resolvedEvent = buildEvent(id: 'event-loading');

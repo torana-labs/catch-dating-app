@@ -1,0 +1,68 @@
+import 'package:catch_ui/src/patterns/catch_data.dart';
+import 'package:catch_ui/src/patterns/catch_page_body.dart';
+import 'package:catch_ui/src/patterns/catch_skeleton.dart';
+import 'package:flutter/widgets.dart';
+
+/// A page body for data that has to be read: loading, empty, failed or the
+/// page's [sections], whichever [data] says.
+///
+/// Loading draws the same [sections] from [sample] as grey shapes, so nobody
+/// draws a loading layout and it can't drift from the page. Nothing in it can
+/// be tapped or is read aloud.
+///
+/// The page spaces the sections (`CatchPageBody.sections`). An empty or failed
+/// page centers what it says; under a [header] it follows the header.
+class CatchDataBody<T> extends StatelessWidget {
+  const CatchDataBody({
+    super.key,
+    required this.data,
+    required this.sample,
+    required this.sections,
+    this.aside,
+    this.header,
+  });
+
+  final CatchData<T> data;
+
+  /// Data of the usual shape and length, with stand-in words
+  /// (`CatchSkeleton.sampleRecordTitle` and its like). Never shown as text.
+  final T sample;
+
+  final List<Widget> Function(T value) sections;
+
+  /// The second column of a wide page.
+  final List<Widget> Function(T value)? aside;
+
+  /// What stays and works in every state, above the sections: the period of a
+  /// report, or a heading that is known before the rest.
+  final Widget? header;
+
+  @override
+  Widget build(BuildContext context) {
+    final header = this.header;
+    switch (data) {
+      case CatchDataReady<T>(:final value):
+        return CatchPageBody.sections(
+          aside: aside?.call(value) ?? const [],
+          children: [?header, ...sections(value)],
+        );
+      case CatchDataLoading<T>():
+        return CatchPageBody.sections(
+          aside: [
+            for (final section in aside?.call(sample) ?? const <Widget>[])
+              CatchSkeleton.content(child: section),
+          ],
+          children: [
+            ?header,
+            for (final section in sections(sample))
+              CatchSkeleton.content(child: section),
+          ],
+        );
+      case CatchDataEmpty<T>(:final Widget state) ||
+          CatchDataFailed<T>(:final Widget state):
+        return header == null
+            ? state
+            : CatchPageBody.sections(children: [header, state]);
+    }
+  }
+}

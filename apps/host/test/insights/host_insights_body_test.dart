@@ -275,7 +275,7 @@ void main() {
       const HostInsightsState.loading(HostInsightsRange.thirtyDays),
     );
 
-    expect(find.byType(CatchSkeleton), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsWidgets);
     await tester.tap(find.text('7 days'));
     expect(calls.ranges, [HostInsightsRange.sevenDays]);
   });

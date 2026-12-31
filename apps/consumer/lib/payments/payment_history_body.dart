@@ -5,7 +5,7 @@ import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/payment.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -28,46 +28,11 @@ class PaymentHistoryBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final history = state.history;
-    switch (state.status) {
-      case PaymentHistoryStatus.loading:
-        return const CatchPageBody.screen(children: [PaymentHistorySkeleton()]);
-      case PaymentHistoryStatus.signedOut:
-        return CatchPageBody.screen(
-          children: [
-            CatchEmptyState(
-              icon: CatchIcons.locked,
-              title: l10n.paymentsPaymentHistoryScreenTitleSignInRequired,
-              message: l10n.paymentsPaymentHistoryScreenMessageSignInAgainTo,
-            ),
-          ],
-        );
-      case PaymentHistoryStatus.error:
-        final retry = state.retry;
-        return CatchLocalizedErrorState(
-          state.error!,
-          context: AppErrorContext.payments,
-          onRetry: retry == null ? null : () => onRetry(retry),
-        );
-      case PaymentHistoryStatus.content:
-        break;
-    }
-    if (history == null || history.isEmpty) {
-      return CatchPageBody.screen(
-        children: [
-          CatchEmptyState(
-            icon: CatchIcons.receipt,
-            title: l10n.paymentsPaymentHistoryScreenTitleNoPaymentsYet,
-            message:
-                l10n.paymentsPaymentHistoryScreenMessageEventBookingsAndRefunds,
-          ),
-        ],
-      );
-    }
-    final refunds = _refundsCopy(l10n, history.refundsOnTheirWay);
-    return CatchPageBody.screen(
-      children: [
-        if (refunds != null)
+    return CatchDataBody<PaymentHistoryViewModel>(
+      data: _data(context),
+      sample: PaymentHistoryViewModel.sample,
+      sections: (history) => [
+        if (_refundsCopy(l10n, history.refundsOnTheirWay) case final refunds?)
           CatchNotice.inline(
             key: const ValueKey<String>('payment-history-refunds'),
             tone: CatchNoticeTone.warning,
@@ -85,16 +50,16 @@ class PaymentHistoryBody extends StatelessWidget {
               onPressed: () => onRetry(PaymentHistoryRetry.eventTitles),
             ),
           ),
-        if (history.eventTitleStatus == PaymentEventTitleStatus.loading)
-          const PaymentHistorySkeleton()
-        else
-          CatchSection(
+        CatchSkeleton.content(
+          enabled: history.eventTitleStatus == PaymentEventTitleStatus.loading,
+          child: CatchSection(
             title: l10n.paymentsHistoryPaidTitle,
             children: [
               for (final row in history.rows)
                 PaymentHistoryRowTile(row: row, onTap: () => onOpen(row)),
             ],
           ),
+        ),
         CatchText(
           l10n.paymentsHistoryRefundPolicyNote,
           variant: CatchTextVariant.bodySmall,
@@ -102,6 +67,41 @@ class PaymentHistoryBody extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  CatchData<PaymentHistoryViewModel> _data(BuildContext context) {
+    final l10n = context.l10n;
+    final retry = state.retry;
+    return switch (state) {
+      PaymentHistoryState(status: PaymentHistoryStatus.loading) =>
+        const CatchData.loading(),
+      PaymentHistoryState(status: PaymentHistoryStatus.signedOut) =>
+        CatchData.empty(
+          CatchEmptyState(
+            icon: CatchIcons.locked,
+            title: l10n.paymentsPaymentHistoryScreenTitleSignInRequired,
+            message: l10n.paymentsPaymentHistoryScreenMessageSignInAgainTo,
+          ),
+        ),
+      PaymentHistoryState(:final error?) => CatchData.failed(
+        catchErrorStateOf(
+          context,
+          error,
+          errorContext: AppErrorContext.payments,
+          onRetry: retry == null ? null : () => onRetry(retry),
+        ),
+      ),
+      PaymentHistoryState(:final history?) when !history.isEmpty =>
+        CatchData.ready(history),
+      _ => CatchData.empty(
+        CatchEmptyState(
+          icon: CatchIcons.receipt,
+          title: l10n.paymentsPaymentHistoryScreenTitleNoPaymentsYet,
+          message:
+              l10n.paymentsPaymentHistoryScreenMessageEventBookingsAndRefunds,
+        ),
+      ),
+    };
   }
 }
 
@@ -157,8 +157,9 @@ class PaymentHistoryRowTile extends StatelessWidget {
     final l10n = context.l10n;
     final payment = row.payment;
     final card = row.card;
-    final title =
-        row.eventTitle ?? l10n.coreAppErrorMessageVisiblecopyEventUnavailable;
+    final title = row.titleLoading
+        ? CatchSkeleton.sampleRecordTitle
+        : row.eventTitle ?? l10n.coreAppErrorMessageVisiblecopyEventUnavailable;
     final status = paymentStatusPresentation(payment, l10n);
     final day = DateFormat(
       'EEE d MMM',
@@ -191,33 +192,6 @@ class PaymentHistoryRowTile extends StatelessWidget {
           payment.amount,
           currencyCode: payment.currency,
         ),
-      ),
-    );
-  }
-}
-
-/// Payments still loading: the section's rows as placeholders.
-class PaymentHistorySkeleton extends StatelessWidget {
-  const PaymentHistorySkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return CatchSkeleton.content(
-      child: CatchSection(
-        title: l10n.paymentsHistoryPaidTitle,
-        children: [
-          for (var index = 0; index < 4; index++)
-            CatchIndexRow(
-              title: l10n.paymentsHistoryTitle,
-              subtitle: l10n.paymentsPaymentHistoryScreenTitleDate,
-              leading: const CatchMarker(tone: CatchMarkerTone.muted),
-              onTap: null,
-              end: CatchRowEnd.value(
-                l10n.paymentsPaymentHistoryScreenLabelPaid,
-              ),
-            ),
-        ],
       ),
     );
   }

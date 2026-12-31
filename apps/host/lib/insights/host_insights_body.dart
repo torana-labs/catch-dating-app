@@ -1,13 +1,9 @@
 import 'package:catch_host_app/insights/host_insights_state.dart';
-import 'package:catch_insights/parts/host_analytics_bar_indicator.dart';
-import 'package:catch_insights/parts/host_analytics_metric_tile.dart';
+import 'package:catch_host_app/insights/widgets/host_insights_sections.dart';
 import 'package:catch_insights/parts/host_analytics_night_row.dart';
-import 'package:catch_insights/parts/host_analytics_source_meter.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 /// Insights in board order: the period, the stats, bookings over time,
 /// where visitors came from, the fullest nights and the all-time numbers in
@@ -62,12 +58,6 @@ class HostInsightsBody extends StatelessWidget {
           ),
       ],
     );
-    if (state.status == HostInsightsStatus.loading) {
-      return CatchPageBody.sections(
-        children: [period, const _HostInsightsLoading()],
-      );
-    }
-
     final refreshFailedMinutes = state.refreshFailedMinutes;
     final refreshFailed = refreshFailedMinutes == null
         ? null
@@ -82,196 +72,31 @@ class HostInsightsBody extends StatelessWidget {
                     onPressed: onRetryRefresh,
                   ),
           );
-    final bookingsTitle = state.daily
-        ? l10n.hostInsightsBookingsEachDay
-        : l10n.hostInsightsBookingsEachWeek;
-    final stats = state.stats.isEmpty
-        ? null
-        : _HostInsightsStatRow(stats: state.stats);
-    final bookings = CatchSection(
-      title: bookingsTitle,
-      empty: l10n.hostInsightsBookingsEmpty,
-      children: [
-        if (state.hasBookings)
-          HostAnalyticsBarIndicator(
-            bars: state.bars,
-            label: bookingsTitle,
-            daily: state.daily,
+    return CatchDataBody<HostInsightsState>(
+      data: state.status == HostInsightsStatus.loading
+          ? const CatchData.loading()
+          : CatchData.ready(state),
+      sample: HostInsightsState.sample,
+      header: period,
+      sections: (state) => [
+        ?refreshFailed,
+        if (state.stats.isNotEmpty)
+          HostInsightsStatsSection(stats: state.stats),
+        HostInsightsBookingsSection(state: state),
+      ],
+      aside: (state) => [
+        HostInsightsSourcesSection(state: state),
+        HostInsightsNightsSection(
+          nights: state.nights,
+          onOpenNight: onOpenNight,
+        ),
+        if (allTime case final all?)
+          HostInsightsAllTimeSection(
+            all: all,
+            onOpenReviews: onOpenReviews,
+            onOpenCameBack: onOpenCameBack,
           ),
       ],
-    );
-    final sources = !state.hasSources && !state.hasVisits && !state.hasSearches
-        ? null
-        : CatchSection(
-            title: l10n.hostInsightsSourcesTitle,
-            children: [
-              if (state.hasSources)
-                HostAnalyticsSourceMeter(
-                  shares: state.sources,
-                  label: l10n.hostInsightsSourcesTitle,
-                ),
-              if (state.hasVisits)
-                CatchIndexRow(
-                  key: const ValueKey<String>('host-insights-visits'),
-                  title: l10n.hostInsightsVisits(count: state.visits),
-                  subtitle: l10n.hostInsightsLinkClicks(
-                    count: state.linkClicks,
-                  ),
-                  onTap: null,
-                  end: const CatchRowEnd.none(),
-                ),
-              if (state.hasSearches)
-                CatchIndexRow(
-                  key: const ValueKey<String>('host-insights-searches'),
-                  title: l10n.hostInsightsSearches(
-                    count: state.searchAppearances,
-                  ),
-                  onTap: null,
-                  end: const CatchRowEnd.none(),
-                ),
-            ],
-          );
-    final nights = CatchSection(
-      title: l10n.hostInsightsFullestNightsTitle,
-      empty: l10n.hostInsightsFullestNightsEmpty,
-      children: [
-        for (final night in state.nights)
-          HostAnalyticsNightRow(
-            key: ValueKey<String>('host-insights-night-${night.eventId}'),
-            night: night,
-            onTap: () => onOpenNight(night),
-          ),
-      ],
-    );
-
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    String allTimeCount(int? value) =>
-        value == null ? '–' : NumberFormat.decimalPattern(locale).format(value);
-    // The numbers the period does not change.
-    final all = switch (allTime) {
-      final all? => CatchSection(
-        title: l10n.hostsHostAnalyticsLabelAllTime,
-        children: [
-          CatchIndexRow(
-            key: const ValueKey<String>('host-insights-rating'),
-            title: l10n.hostInsightsRating,
-            subtitle: (all.toAnswer ?? 0) == 0
-                ? l10n.hostInsightsRatingReviews(count: all.reviewCount)
-                : l10n.hostInsightsRatingToAnswer(
-                    reviews: l10n.hostInsightsRatingReviews(
-                      count: all.reviewCount,
-                    ),
-                    count: all.toAnswer ?? 0,
-                  ),
-            end: switch (all.rating) {
-              final rating? => CatchRowEnd.value(
-                NumberFormat('0.0', locale).format(rating),
-              ),
-              null => const CatchRowEnd.opens(),
-            },
-            onTap: onOpenReviews,
-          ),
-          CatchIndexRow(
-            title: l10n.hostOrganizerStatFollowers,
-            end: CatchRowEnd.value(allTimeCount(all.followers)),
-            onTap: null,
-          ),
-          CatchIndexRow(
-            title: l10n.hostsHostOrganizerLabelEventsHosted,
-            end: CatchRowEnd.value(allTimeCount(all.eventsHosted)),
-            onTap: null,
-          ),
-          if (all.showsCameBack)
-            CatchIndexRow(
-              key: const ValueKey<String>('host-insights-came-back'),
-              title: l10n.hostInsightsCameBackAllTime,
-              subtitle: l10n.hostInsightsCameBackAllTimeNote,
-              end: CatchRowEnd.value(allTimeCount(all.cameBack)),
-              onTap: onOpenCameBack,
-            ),
-        ],
-      ),
-      null => null,
-    };
-
-    return CatchPageBody.sections(
-      children: [period, ?refreshFailed, ?stats, bookings],
-      aside: [?sources, nights, ?all],
-    );
-  }
-}
-
-/// The stats two to a row, in equal widths; four stats make two rows.
-class _HostInsightsStatRow extends StatelessWidget {
-  const _HostInsightsStatRow({required this.stats});
-
-  const _HostInsightsStatRow.placeholder()
-    : stats = const [
-        HostInsightsStat(kind: HostInsightsStatKind.bookings, value: 0),
-        HostInsightsStat(kind: HostInsightsStatKind.ticketSales, value: 0),
-      ];
-
-  final List<HostInsightsStat> stats;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    Widget tile(HostInsightsStat stat) => HostAnalyticsMetricTile(
-      label: switch (stat.kind) {
-        HostInsightsStatKind.bookings => l10n.hostTodayStatBookings,
-        HostInsightsStatKind.ticketSales => l10n.hostTodayStatTicketSales,
-        HostInsightsStatKind.cameBack => l10n.hostInsightsCameBack,
-        HostInsightsStatKind.followers => l10n.hostOrganizerStatFollowers,
-      },
-      value: stat.value,
-      previousValue: stat.previousValue,
-      currencyCode: stat.currencyCode,
-      figure: stat.figure,
-    );
-    return CatchStack(
-      children: [
-        for (var start = 0; start < stats.length; start += 2)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
-            children: [
-              for (final stat in stats.skip(start).take(2)) tile(stat),
-            ],
-          ),
-      ],
-    );
-  }
-}
-
-/// The loading shape under the period: the stats, then the chart and
-/// night rows, drawn from the real components.
-class _HostInsightsLoading extends StatelessWidget {
-  const _HostInsightsLoading();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final row = CatchIndexRow(
-      title: l10n.hostInsightsFullestNightsTitle,
-      subtitle: l10n.hostInsightsFullestNightsEmpty,
-      onTap: null,
-      end: const CatchRowEnd.none(),
-    );
-    return CatchSkeleton.content(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
-          const _HostInsightsStatRow.placeholder(),
-          CatchSection(
-            title: l10n.hostInsightsBookingsEachWeek,
-            children: [row],
-          ),
-          CatchSection(
-            title: l10n.hostInsightsFullestNightsTitle,
-            children: [row, row],
-          ),
-        ],
-      ),
     );
   }
 }
