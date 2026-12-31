@@ -62,27 +62,23 @@ export interface CityMarket {
   slug: string;
   label: string;
   launchStatus: CityPlans["marketStatus"];
-  /**
-   * Whether its organizers have public pages (marketPublishesPages): a city
-   * open to hosts has them before it launches.
-   */
-  publishesPages: boolean;
 }
 
 export interface CityPlanSources {
   market: CityMarket;
   now: number;
-  /**
-   * Organizer pages in the city. One open to hosts before it launches has
-   * them too; they feed its directory, never its plans.
-   */
+  /** Organizer pages in the city; read only once it has launched. */
   organizerPages: readonly CityOrganizerPage[];
   /**
    * Published organizers in a city that has not launched. They carry a path
-   * only when the city is open to hosts, because otherwise they have no
-   * public page until it launches.
+   * only when they are in `joiningPages`.
    */
   joiningOrganizers: readonly HostListing[];
+  /**
+   * Which of them already have a public page: an organizer who runs their own
+   * page in a city open to hosts (publicOrganizerAuthorized).
+   */
+  joiningPages?: ReadonlySet<string>;
   /**
    * Settings → Discovery, read once per rebuild. Absent, the owner's defaults
    * apply: organisers not on Catch yet appear nowhere guests browse.
@@ -173,7 +169,8 @@ export function buildCityPlans(sources: CityPlanSources): CityPlans {
       .map((page) => pageOrganizer(page, plans,
         month.organizerFormats.get(page.organizerId) ?? [])) :
     joining.filter((listing) => listed(listing.authority.claimState))
-      .map((listing) => joiningOrganizer(listing, market.publishesPages));
+      .map((listing) => joiningOrganizer(listing,
+        sources.joiningPages?.has(listing.id) === true));
 
   return {
     schemaVersion: 1,

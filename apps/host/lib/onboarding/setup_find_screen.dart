@@ -111,9 +111,7 @@ class HostSetupFindScreen extends ConsumerWidget {
             state: state,
             searchError: searchError,
             onRetrySearch: onRetrySearch,
-            cities: defaultCityOptions
-                .where((city) => city.hostCreatable)
-                .toList(growable: false),
+            cities: hostCityOptions,
             onNameChanged: setup.setName,
             onCityChanged: setup.setCity,
             onAreaChanged: setup.setArea,

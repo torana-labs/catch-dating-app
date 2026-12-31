@@ -19,7 +19,7 @@ import {useState} from "react";
 import {draftReviewHref, hostHomeHref, hostStartCopy as copy} from "@content/hostStart";
 import {hostWebAppHref} from "@content/hostWebApp";
 import {interpolateContent as fill} from "@content/interpolate";
-import {activePhoneCountry, websiteCities} from "@content/markets";
+import {activePhoneCountry} from "@content/markets";
 import {phoneFieldCopy} from "@content/phoneField";
 import {TermsLine} from "../../account/ui/TermsLine";
 import {useStoreBadges} from "../../marketing/controllers/useAppDownloadCtas";
@@ -82,8 +82,8 @@ function Details({signUp, stage}: StageProps<"details">) {
           <>
             <CatchField autoComplete="organization" errorText={problems.brand ? words.brandRequired : null} inputHint={words.brandHint} inputMode={inputMode}
               labelMode="visible" onChanged={(value) => setDetail("brand", value)} recipe="input" required title={words.brand} value={details.brand} />
-            <CatchField<string> errorText={problems.cityId ? words.cityRequired : null} hintText={words.cityHint} inputMode={inputMode}
-              itemLabelBuilder={(id) => websiteCities.find((city) => city.id === id)?.label ?? id} labelMode="visible"
+            <CatchField<string> errorText={problems.cityId ? words.cityRequired : null} helperText={words.cityHelp} hintText={words.cityHint} inputMode={inputMode}
+              itemLabelBuilder={(id) => cities.find((city) => city.id === id)?.label ?? id} labelMode="visible"
               onChanged={(value) => setDetail("cityId", value)} recipe="select" required title={words.city} value={details.cityId} values={cities.map((city) => city.id)} />
           </>
         )}

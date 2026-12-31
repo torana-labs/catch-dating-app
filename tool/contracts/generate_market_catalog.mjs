@@ -95,7 +95,7 @@ export const canonicalMarketRecords: CanonicalMarket[] = ${JSON.stringify(record
 export function renderAdminModule(catalog) {
   const countries = new Map(catalog.countries.map((c) => [c.isoCode, c]));
   const launchMarkets = catalog.cities
-    .filter((city) => city.lifecycle === "live" || city.surfaces.hostCreatable)
+    .filter((city) => city.lifecycle === "live")
     .map((city) => ({
       id: city.marketId,
       label: `${city.label} · ${city.regionName}`,
@@ -119,7 +119,7 @@ export function renderAdminModule(catalog) {
   }));
   return `${tsHeader}
 
-/** Live cities and cities open to hosts: the markets admin may publish organizers and events into. */
+/** Live cities: the markets admin may publish organizers and events into. */
 export const generatedLaunchMarkets = ${JSON.stringify(launchMarkets, null, 2)} as const;
 
 /** Every catalog city in display order, with its lifecycle. */
@@ -169,6 +169,17 @@ export function websiteCitiesFromCatalog(catalog) {
     });
 }
 
+/**
+ * Every city a host can set up in, listed to guests or not, by name: the
+ * choices of the website's organizer set-up.
+ */
+export function hostCitiesFromCatalog(catalog) {
+  return catalog.cities.filter((city) => city.surfaces.hostCreatable)
+    .map((city) => ({id: city.marketId, label: city.label, countryIsoCode: city.countryIsoCode,
+      latitude: city.latitude, longitude: city.longitude}))
+    .sort((a, b) => a.label.localeCompare(b.label, "en"));
+}
+
 export function renderWebsiteModule(catalog) {
   return `${tsHeader}
 // Website code reads cities and countries from here, never from contracts/:
@@ -179,6 +190,9 @@ export const generatedWebsiteCountries = ${JSON.stringify(countryRecordsFromCata
 
 /** Cities the website lists, in display order, with their lifecycle as status. */
 export const generatedWebsiteCities = ${JSON.stringify(websiteCitiesFromCatalog(catalog), null, 2)} as const;
+
+/** Every city a host can set up in, by name. Most are not listed to guests yet. */
+export const generatedHostCities = ${JSON.stringify(hostCitiesFromCatalog(catalog), null, 2)} as const;
 `;
 }
 
@@ -288,6 +302,7 @@ export function renderDartModule(catalog) {
     ""
   ).replace(/^x: /u, "").replace(/,$/u, "");
   return `// copy:allow-file(Generated geographic proper-noun market catalog)
+// size-exemption: generated, one entry per catalog city.
 ${tsHeader}
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/country_markets.dart';

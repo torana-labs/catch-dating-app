@@ -95,7 +95,7 @@
       }
     },
     "lifecycle": {
-      "description": "hidden: not public. waitlist: public, collecting interest. launching: public, launch planned (optional launchDate). live: open. paused: was live, temporarily closed.",
+      "description": "hidden: not listed to guests (hosts may still work there; see surfaces). waitlist: public, collecting interest. launching: public, launch planned (optional launchDate). live: open. paused: was live, temporarily closed.",
       "enum": ["hidden", "waitlist", "launching", "live", "paused"]
     },
     "ads": {
@@ -111,7 +111,7 @@
       }
     },
     "surfaces": {
-      "description": "Per-surface switches. Guest surfaces (profileSelectable, exploreVisible) may be on only for live cities; host surfaces (hostCreatable, eventCreatable) for waitlist, launching and live cities; websiteListed may not be on for hidden cities.",
+      "description": "Per-surface switches. profileSelectable and exploreVisible, which guests see, may be on only for live cities. hostCreatable and eventCreatable, which hosts use, may be on in any city but a paused one, and are on or off together. websiteListed may not be on for hidden cities.",
       "type": "object",
       "additionalProperties": false,
       "required": [

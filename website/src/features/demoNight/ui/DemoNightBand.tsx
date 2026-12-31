@@ -70,7 +70,7 @@ function AccountStep({controller}: {controller: DemoNightController}) {
         <CatchText as="p" tone="secondary" variant="body">{verified ? account.signedInLead : account.lead}</CatchText>
         <CatchField autoComplete="organization" errorText={state.fields.brand ? account.brandRequired : null} inputHint={account.brandHint}
           inputMode={inputMode} labelMode="visible" onChanged={flow.setBrand} recipe="input" required title={account.brand} value={state.brand} />
-        <CatchField<string> errorText={state.fields.city ? account.cityRequired : null} hintText={account.cityHint} inputMode={inputMode}
+        <CatchField<string> errorText={state.fields.city ? account.cityRequired : null} helperText={account.cityHelp} hintText={account.cityHint} inputMode={inputMode}
           itemLabelBuilder={(id) => cities.find((city) => city.id === id)?.label ?? id} labelMode="visible" onChanged={flow.setCity}
           recipe="select" required title={account.city} value={state.cityId} values={cities.map((city) => city.id)} />
         <CatchStack align="start" direction="row" gap={8} wrap>

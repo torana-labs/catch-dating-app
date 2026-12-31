@@ -82,6 +82,8 @@ export interface PublishedLegalPage {
   readonly eyebrow: string;
   readonly title: string;
   readonly summary: string;
+  /** The brand record address this document publishes, in its text and its contact card. */
+  readonly contactEmail: string;
   /** Overrides the shared effective date when only this document changed. */
   readonly effectiveDate?: string;
   readonly sections: readonly PublishedLegalSection[];

@@ -20,6 +20,8 @@ import {
   reservedSlugErrors,
   reservedWebsiteSlugs,
   schemaErrors,
+  hostCitiesFromCatalog,
+  websiteCitiesFromCatalog,
 } from "./generate_market_catalog.mjs";
 import {configCitiesDocument} from "../lib/location_markets.mjs";
 import {createFunctionsRequire} from "../lib/repo_paths.mjs";
@@ -58,7 +60,31 @@ test("lifecycles map onto the launch status apps already read", () => {
     const launched = record.launchStatus === "launched";
     assert.equal(record.profileSelectable, launched, record.marketId);
     assert.equal(record.exploreVisible, launched, record.marketId);
+    assert.equal(record.hostCreatable, record.eventCreatable, record.marketId);
   }
+});
+
+test("hosts can set up in every Indian city, and in no other country yet", () => {
+  for (const entry of catalog.cities) {
+    assert.equal(entry.surfaces.hostCreatable, entry.countryIsoCode === "IN", entry.marketId);
+  }
+  const host = hostCitiesFromCatalog(catalog);
+  assert.ok(host.some((entry) => entry.id === "in-rj-jaipur"));
+  assert.deepEqual(host.map((entry) => entry.label),
+    host.map((entry) => entry.label).sort((a, b) => a.localeCompare(b, "en")));
+  // Guests are still listed only the cities they were.
+  assert.ok(!websiteCitiesFromCatalog(catalog).some((entry) => entry.id === "in-rj-jaipur"));
+});
+
+test("host flags go together, never in a paused city or a live city's suburb", () => {
+  const value = clone();
+  city(value, "in-rj-jaipur").surfaces.eventCreatable = false;
+  city(value, "in-rj-udaipur").lifecycle = "paused";
+  Object.assign(city(value, "in-gj-surat"), {latitude: 19.2183, longitude: 72.9781});
+  const errors = marketCatalogErrors(value).join("\n");
+  assert.match(errors, /in-rj-jaipur: hostCreatable and eventCreatable are on or off together/);
+  assert.match(errors, /in-rj-udaipur: a paused city cannot be open to hosts/);
+  assert.match(errors, /in-gj-surat: is within 80 km of live in-mh-mumbai/);
 });
 
 test("the schema rejects an unknown lifecycle and a missing surface", () => {
@@ -83,20 +109,6 @@ test("cross-record rules catch collisions and lifecycle misuse", () => {
   assert.match(errors, /np-p3-kathmandu: a hidden city cannot be websiteListed/);
   assert.match(errors, /in-tg-hyderabad: launchDate is only for a launching city/);
   assert.match(errors, /IN: defaultMarketId np-p3-kathmandu is in another country/);
-});
-
-test("a city may open to hosts before it opens to guests, but never while hidden or paused", () => {
-  const value = clone();
-  const pune = city(value, "in-mh-pune");
-  assert.deepEqual([pune.lifecycle, pune.surfaces.hostCreatable, pune.surfaces.eventCreatable], ["waitlist", true, true]);
-  assert.deepEqual(marketCatalogErrors(value), []);
-  pune.surfaces.profileSelectable = true;
-  city(value, "np-p3-kathmandu").surfaces.hostCreatable = true;
-  city(value, "in-ga-goa").lifecycle = "paused";
-  const errors = marketCatalogErrors(value).join("\n");
-  assert.match(errors, /in-mh-pune: profileSelectable needs lifecycle live, not waitlist/);
-  assert.match(errors, /np-p3-kathmandu: hostCreatable needs lifecycle waitlist, launching, live, not hidden/);
-  assert.match(errors, /in-ga-goa: eventCreatable needs lifecycle waitlist, launching, live, not paused/);
 });
 
 test("ad blocks need location IDs when on, live cities for guest ads, and no shared IDs", () => {

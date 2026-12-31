@@ -42,7 +42,7 @@ export const hostCompareCopy = {
     {label: "Runs the night: pace groups, teams, seating, court rotations", cells: [{text: "Yes, for each format", status: "yes"}, no, no, no, no]},
     {label: "A first hello for every newcomer", cells: [yes, no, no, no, no]},
     {label: "Every guest remembered across events", cells: [yes, {text: "In your head", status: "no"}, {text: "Partly: calendar subscribers"}, {text: "The platform keeps them", status: "no"}, {text: "Group members"}]},
-    {label: "Helps people find you", cells: [{text: "Growing across India", status: "yes"}, no, {text: "Small audience in India"}, {text: "A large going-out marketplace"}, {text: "Interest groups"}]},
+    {label: "Helps people find you", cells: [{text: "Growing, city by city", status: "yes"}, no, {text: "Small audience in India"}, {text: "A large going-out marketplace"}, {text: "Interest groups"}]},
   ] satisfies readonly {label: string; cells: readonly HostCompareCell[]}[],
   /**
    * What the picked tool is good at and when it is the better choice, then

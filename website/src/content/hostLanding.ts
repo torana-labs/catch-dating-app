@@ -6,6 +6,7 @@
 import type {CatchFormat} from "@catch/web-ui";
 import {brand} from "./brand.ts";
 import {interpolateContent as fill} from "./interpolate.ts";
+// The active market pack, by its file: Node smoke scripts import this module directly.
 import {hostFeeExample, hostLandingFeeExamples, hostPricingFacts, hostPricingLines} from "./pricing.ts";
 import {hostDemoHref, hostPlaybooksLink, hostWalkthroughHref, noShowCalculatorLink, referHref, whatsappChatCopy} from "./site.ts";
 

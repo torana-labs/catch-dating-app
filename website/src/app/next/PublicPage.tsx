@@ -14,7 +14,6 @@ import {getHostListingRouteForPath} from "../../features/organizers/model/routin
 import {buildPublicEventDetailRecords, getEventDetailForPath} from "../../features/events/model/eventDetailModel";
 import {useEventPage} from "../../features/events/model/eventPageContext";
 import {eventBreadcrumbJsonLd, eventBreadcrumbs} from "../../features/events/model/eventBreadcrumbs";
-import type {PublicContact} from "../../content/publicContact";
 import {MarketingConsentBanner} from "../../features/marketing/ui/MarketingConsentBanner";
 import {withCaptures} from "./withCaptures";
 import {claimRouteStateForLocation} from "../../features/claims/model/claimRouting";
@@ -49,10 +48,10 @@ const Missing = dynamic(() => import("../../features/notFound/ui/NotFoundPage").
  * new-to-the-city page the server matched and read the city for (`home`);
  * it renders whatever the page key says.
  */
-export function PublicPage({page, readAt, cityLinks, contact, home, discovery}: {
+export function PublicPage({page, readAt, cityLinks, home, discovery}: {
   /** The city's own pages, for an event or organizer page's header and footer. */
   cityLinks?: SiteCityLinks;
-  page: PageKey; readAt: number; contact?: PublicContact; home?: HomeCatalog; discovery?: DiscoveryRoute;
+  page: PageKey; readAt: number; home?: HomeCatalog; discovery?: DiscoveryRoute;
 }) {
   const location = useLocation();
   const {listings, readAt: currentReadAt, organizerPage, directory = []} = usePublicHostListings();
@@ -110,7 +109,7 @@ export function PublicPage({page, readAt, cityLinks, contact, home, discovery}: 
   } else if (page === "link_unavailable") {
     content = <LinkUnavailable />;
   } else if (isLegalPageKey(page)) {
-    content = <Legal page={page} contact={contact} />;
+    content = <Legal page={page} />;
   } else content = <Missing />;
   return <PageShell>{structured !== null && <script type="application/ld+json" dangerouslySetInnerHTML={{__html: publicJsonLd(structured)}} />}{content}{page === "link_unavailable" ? null : <MarketingConsentBanner serverRendered />}</PageShell>;
 }

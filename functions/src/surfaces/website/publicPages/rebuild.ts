@@ -1,7 +1,6 @@
 import {FieldPath, Timestamp} from "firebase-admin/firestore";
 import {logger} from "firebase-functions";
-import {canonicalMarkets, marketPublishesPages} from
-  "../../../platform/locations/marketConfig";
+import {canonicalMarkets} from "../../../platform/locations/marketConfig";
 import type {EventPublicPageDocument} from
   "../../../platform/generated/eventPublicPageDocument";
 import type {OrganizerPublicPageDocument} from
@@ -42,12 +41,9 @@ export const collections = {
   builds: "publicPageBuilds",
 } as const;
 
-/**
- * The cities whose organizers and events have public pages: the live ones,
- * and those open to hosts before they open to guests.
- */
+/** The website's live event cities are the launched markets. */
 export const liveMarkets: ReadonlySet<string> = new Set(canonicalMarkets
-  .filter(marketPublishesPages)
+  .filter((market) => market.launchStatus === "launched")
   .map((market) => market.slug));
 
 // Per-organizer read bounds; past them the rebuild fails closed.

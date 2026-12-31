@@ -683,7 +683,7 @@ function validateLaunchMarket(
     issues.push({
       id: "launch-market",
       label: "Launch market",
-      detail: "Choose a city open to hosts so city, region, country, and route metadata stay consistent.",
+      detail: "Choose a live city so city, region, country, and route metadata stay consistent.",
       severity: publishing ? "blocker" : "warning",
       targetId: organizerPublishingFieldIds.launchMarket,
     });

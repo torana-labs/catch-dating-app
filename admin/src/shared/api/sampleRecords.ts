@@ -313,7 +313,7 @@ export function sampleGetOrganizerOverview(
       detail: organizer.ownerLinks[0]?.url ?? null},
     {kind: "listingBuilt" as const, at: "2026-06-18T16:13:00.000Z",
       actorName: null, detail: String(upcomingEvents.length)},
-    {kind: "approved" as const, at: row.listedAt, actorName: "Suvrat",
+    {kind: "approved" as const, at: row.listedAt, actorName: "Rohan",
       detail: null}] : []),
     {kind: "listed", at: row.listedAt, actorName: null, detail: null},
     ...(row.claimState === "claimPending" ? [{kind: "claimRequested" as const,

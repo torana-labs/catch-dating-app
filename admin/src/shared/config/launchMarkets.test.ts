@@ -2,10 +2,9 @@ import {describe, expect, it} from "vitest";
 import {launchMarkets, marketCityFor, marketLabel} from "./launchMarkets";
 
 describe("market catalog lookups", () => {
-  it("launch markets are the live cities and the cities open to hosts", () => {
-    const ids: string[] = launchMarkets.map((market) => market.id);
-    expect(ids).toEqual(expect.arrayContaining(["in-mh-mumbai", "in-mp-indore", "in-mh-pune"]));
-    expect(ids).not.toContain("np-p3-kathmandu");
+  it("launch markets are the live catalog cities", () => {
+    expect(launchMarkets.map((market) => market.id))
+      .toEqual(["in-mh-mumbai", "in-mp-indore"]);
   });
 
   it("resolves market ids, slugs, aliases and legacy ids to one city", () => {

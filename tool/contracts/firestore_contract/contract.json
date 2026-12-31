@@ -54,7 +54,6 @@
       "config_cities",
       "config_discovery_indexing",
       "config_guest_data_visibility",
-      "config_public_contact",
       "contactPermissionReceipts",
       "contactPermissions",
       "crossPathsInvitations",

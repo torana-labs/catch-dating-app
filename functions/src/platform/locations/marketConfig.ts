@@ -43,16 +43,6 @@ const marketEntries: CanonicalMarket[] = canonicalMarketRecords.map(
 
 export const canonicalMarkets = Object.freeze(marketEntries);
 
-/**
- * Whether a market's organizers and events have public pages: every live
- * city, and any city open to hosts before it opens to guests. Without this a
- * host could sign up and publish in a waitlist city and have no link to share.
- */
-export function marketPublishesPages(market: Pick<CanonicalMarket,
-  "hostCreatable" | "launchStatus">): boolean {
-  return market.hostCreatable || market.launchStatus === "launched";
-}
-
 const marketById = new Map(
   marketEntries.map((entry) => [entry.marketId, entry])
 );
@@ -79,6 +69,11 @@ export function marketForIdOrAlias(value: string | null | undefined):
   CanonicalMarket | null {
   const marketId = normalizeMarketId(value);
   return marketId == null ? null : marketById.get(marketId) ?? null;
+}
+
+/** Whether guests can find the city. Hosts can also work in cities that are not live yet. */
+export function isLiveMarket(market: CanonicalMarket): boolean {
+  return market.launchStatus === "launched";
 }
 
 /**

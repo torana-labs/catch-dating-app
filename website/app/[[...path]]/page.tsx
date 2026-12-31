@@ -61,7 +61,7 @@ export default async function Page(props: Props) {
     : route.page === "home" && cityCatalog ? `?${new URLSearchParams({city: cityCatalog.selected.slug})}` : "";
   return <PublicProviders pathname={route.pathname} initialSearch={initialSearch} catalog={route.catalog} live={route.live}>
     <FoundingPlaces places={route.page === "host" ? await foundingPlacesFor(await headers()) : undefined}>
-      <PublicPage cityLinks={cityLinks} page={route.page} readAt={route.catalog.readAt} contact={route.contact ?? undefined} home={cityCatalog} />
+      <PublicPage cityLinks={cityLinks} page={route.page} readAt={route.catalog.readAt} home={cityCatalog} />
     </FoundingPlaces>
   </PublicProviders>;
 }

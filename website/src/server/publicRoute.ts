@@ -2,9 +2,8 @@ import {productionIndexing} from "./publicEnvironment";
 import {cache} from "react";
 import {readRouteCatalog} from "./publicCatalog";
 import type {PublicCatalog} from "../app/next/publicCatalogTypes";
-import {readPublicContact} from "./publicContact";
 import {organizerCanonicalUrl} from "../features/ownDomain/model/mainSite";
-import {cityForPath, isLegalPageKey, pageMeta, pageMetaForCity, pageMetaForListingRequestsPath, pageMetaForWeddingsPath, pageMetaForListing, pageMetaForEvent, pageMetaForPlaybook, type PageKey} from "../app/pageMeta";
+import {cityForPath, pageMeta, pageMetaForCity, pageMetaForListingRequestsPath, pageMetaForWeddingsPath, pageMetaForListing, pageMetaForEvent, pageMetaForPlaybook, type PageKey} from "../app/pageMeta";
 import {loadPlaybookPage, resolvePlaybookPage} from "../features/playbook/model/playbookPages";
 import {matchDiscoveryRoute} from "../features/discovery/model/discoveryModel";
 import {discoveryPageMeta, discoveryPageStatus} from "../features/discovery/model/discoveryRoute";
@@ -45,7 +44,6 @@ export const resolvePublicRoute = cache(async (pathname: string) => {
   const page: PageKey = listingRoute ? "listing" : event ? "event_detail" : discovery ? "discovery" :
     discoveryRoute ? "not_found" : playbook ? "playbook" : city ? "visitor_discovery" : routes[key] ??
     (/^\/claim\/[^/]+$/.test(key) ? "claim" : "not_found");
-  const contact = isLegalPageKey(page) ? await readPublicContact() : null;
   const meta = listingRoute ? pageMetaForListing(listingRoute.listing) : event ? pageMetaForEvent(event) :
     discovery ? discoveryPageMeta(discovery.route, discovery.catalog) : discoveryRoute ? pageMeta.not_found :
     playbook ? pageMetaForPlaybook(playbook.page, playbook.canonicalPath) :
@@ -62,5 +60,5 @@ export const resolvePublicRoute = cache(async (pathname: string) => {
     robots: productionIndexing() && !catalog.eventPage?.cancelled ? meta.robots ?? "index, follow" : "noindex, follow", openGraph: {title: meta.title, description: meta.description,
       url: `${brand.web.origin}${meta.canonicalPath}`, type: "website", images: [image]},
     twitter: {card: "summary_large_image", title: meta.title, description: meta.twitterDescription, images: [image]}};
-  return {page, catalog, metadata, listingRoute, event, live, contact, citySlug: city?.slug, playbook, discovery};
+  return {page, catalog, metadata, listingRoute, event, live, citySlug: city?.slug, playbook, discovery};
 });

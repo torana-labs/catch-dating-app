@@ -31,9 +31,9 @@ type Row = Record<string, unknown>;
 const hour = 60 * 60 * 1000;
 const now = Date.parse("2026-10-28T06:00:00.000Z");
 const mumbai: CityMarket = {slug: "mumbai", label: "Mumbai",
-  launchStatus: "launched", publishesPages: true};
+  launchStatus: "launched"};
 const pune: CityMarket = {slug: "pune", label: "Pune",
-  launchStatus: "planned", publishesPages: false};
+  launchStatus: "planned"};
 
 const fixturePage = JSON.parse(JSON.stringify(
   // The valid organizer page fixture, one upcoming Catch event as a base.
@@ -361,8 +361,8 @@ test("a city that has not launched lists who is joining, with no pages", () => {
     JSON.stringify(validateCityPlansDocument.errors));
 });
 
-test("a city open to hosts before it launches links who is joining to their " +
-  "pages, and still shows no plans", () => {
+test("a city that has not launched links only the organizers who already " +
+  "have a page, and still shows no plans", () => {
   const listing = {
     id: "kp-runners", name: "Jacaranda Park Runners", citySlug: "pune",
     path: "/organizers/jacaranda-park-runners/",
@@ -370,12 +370,13 @@ test("a city open to hosts before it launches links who is joining to their " +
     logo: {mode: "monogram", text: "JP", status: "not_verified"},
     metrics: {followerCount: 0}, authority: {claimState: "claimed"},
   } as unknown as HostListing;
-  const puneFrom = (item: ReturnType<typeof livePages>[number]) =>
-    ({...item, identity: {...item.identity, citySlug: "pune"}});
-  const city = build({market: {...pune, publishesPages: true}, now,
-    organizerPages: livePages().map(puneFrom), joiningOrganizers: [listing]});
-  assert.deepEqual(city.organizers.map((item) => item.path),
-    ["/organizers/jacaranda-park-runners/"]);
+  const city = build({market: pune, now, organizerPages: [],
+    joiningOrganizers: [listing, {...listing, id: "zz-listed",
+      name: "ZZ Listed"} as HostListing],
+    joiningPages: new Set(["kp-runners"])});
+  assert.deepEqual(city.organizers.map((item) => [item.organizerId, item.path]),
+    [["kp-runners", "/organizers/jacaranda-park-runners/"],
+      ["zz-listed", null]]);
   assert.deepEqual([city.status, city.planCount, city.upcomingEvents30d],
     ["launchingSoon", 0, 0]);
   assert.ok(validateCityPlansDocument(stored(city)),
@@ -615,8 +616,6 @@ test("format pages hold counts only, keyed by known formats", () => {
 test("launched and planned markets have cities; retired ones do not", () => {
   assert.equal(cityMarket("mumbai")?.launchStatus, "launched");
   assert.equal(cityMarket("pune")?.launchStatus, "planned");
-  assert.equal(cityMarket("pune")?.publishesPages, true);
-  assert.equal(cityMarket("kathmandu")?.publishesPages, false);
   assert.equal(cityMarket("nowhere"), null);
   assert.ok(cityMarkets.every((market) =>
     ["launched", "planned"].includes(market.launchStatus)));

@@ -176,8 +176,8 @@ function directory(citySlug: string, patch: (organizer: Row) => void = () => und
   patch((city.organizers as Row[])[0]);
   return city;
 }
-/** The cities whose organizers have public pages: the live ones, and those open to hosts. */
-const openCities = websiteCities.filter((city) => city.status === "live" || city.hostCreatable).map((city) => city.marketSlug);
+/** The live cities: the only ones the sitemap and the claim search name. */
+const openCities = websiteCities.filter((city) => city.status === "live").map((city) => city.marketSlug);
 /** Every open city's directory: Indore's as built, and an empty one for the others. */
 const directoryWorld = (): World => ({organizerDirectory: {
   ...Object.fromEntries(openCities.map((slug) => [slug, {...directory(slug), organizers: []}])),
@@ -189,7 +189,7 @@ describe("organizer directory", () => {
     const catalog = await assembleDirectoryCatalog(reader, builtAt);
     expect(reads.map((read) => [read.collection, read.doc]).sort())
       .toEqual([...openCities].sort().map((slug) => ["organizerDirectory", slug]));
-    expect(openCities).toEqual(expect.arrayContaining(["mumbai", "indore", "pune"]));
+    expect(openCities).toEqual(["mumbai", "indore"]);
     expect(catalog.listings).toEqual([]);
     expect(catalog.directory?.map((organizer) => [organizer.organizerId, organizer.claimStatus]))
       .toEqual([["next-proof", "open"], ["owned-proof", "owned"]]);

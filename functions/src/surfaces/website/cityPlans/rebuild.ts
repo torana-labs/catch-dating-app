@@ -1,12 +1,13 @@
 import {Timestamp} from "firebase-admin/firestore";
 import {logger} from "firebase-functions";
-import {canonicalMarkets, marketPublishesPages} from
-  "../../../platform/locations/marketConfig";
+import {canonicalMarkets} from "../../../platform/locations/marketConfig";
 import {validateCityPlansDocument} from
   "../../../platform/generated/validators/cityPlansDocument";
 import {validateOrganizerDirectoryDocument} from
   "../../../platform/generated/validators/organizerDirectoryDocument";
-import {collections as publicPageCollections} from "../publicPages/rebuild";
+import {collections as publicPageCollections, liveMarkets} from
+  "../publicPages/rebuild";
+import {publicOrganizerAuthorized} from "../publicPages/publicReadPolicy";
 import {projectPublicOrganizer, type HostListing} from
   "../publicPages/publicOrganizer";
 import {discoveryRulesOf, readDiscoverySettings} from
@@ -38,8 +39,7 @@ export const organizerDirectoryCollection = "organizerDirectory";
 export const cityMarkets: readonly CityMarket[] = canonicalMarkets
   .flatMap((market) => market.launchStatus === "launched" ||
     market.launchStatus === "planned" ? [{slug: market.slug,
-      label: market.label, launchStatus: market.launchStatus,
-      publishesPages: marketPublishesPages(market)}] : []);
+      label: market.label, launchStatus: market.launchStatus}] : []);
 
 // Past these a city fails closed rather than show a partial page.
 const organizerPageReadBound = 500;
@@ -86,10 +86,9 @@ export async function readCityPlanSources(
   db: Firestore, market: CityMarket, now: number
 ): Promise<CitySources> {
   const discovery = discoveryRulesOf(await readDiscoverySettings(db));
-  const organizerPages = market.publishesPages ?
-    await readCityPages(db, market) : [];
   if (market.launchStatus === "launched") {
-    return {market, now, joiningOrganizers: [], discovery, organizerPages};
+    return {market, now, joiningOrganizers: [], discovery,
+      organizerPages: await readCityPages(db, market)};
   }
   const snapshot = await db.collection("organizers")
     .where("publicPage.citySlug", "==", market.slug)
@@ -106,7 +105,10 @@ export async function readCityPlanSources(
     const listing = projectPublicOrganizer(doc.id, doc.data(), eligible);
     return listing ? [listing] : [];
   });
-  return {market, now, organizerPages, joiningOrganizers, discovery};
+  const joiningPages = new Set(snapshot.docs.filter((doc) =>
+    publicOrganizerAuthorized(doc.data(), liveMarkets)).map((doc) => doc.id));
+  return {market, now, organizerPages: [], joiningOrganizers, joiningPages,
+    discovery};
 }
 
 /** A city document that breaks its contract is never stored. */

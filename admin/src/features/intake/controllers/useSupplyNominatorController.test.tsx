@@ -11,9 +11,9 @@ const repository = vi.hoisted(() => ({
 vi.mock("../api/supplyNominatorRepository", () => repository);
 
 const nominator = {nominatorId: `whatsapp-${"a".repeat(64)}`, channel: "whatsapp", phoneLast4: "2345", instagramHandle: null,
-  role: "associate", uid: "owner-1", displayName: "Suvrat", defaultMarket: "mumbai", active: true,
+  role: "associate", uid: "owner-1", displayName: "Rohan", defaultMarket: "mumbai", active: true,
   updatedAt: "2026-10-30T08:00:00.000Z"};
-const input = {phoneE164: "+919800012345", uid: "owner-1", role: "associate" as const, displayName: "Suvrat",
+const input = {phoneE164: "+919800012345", uid: "owner-1", role: "associate" as const, displayName: "Rohan",
   defaultMarket: "mumbai", active: true};
 
 describe("useSupplyNominatorController", () => {

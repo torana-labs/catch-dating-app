@@ -2,7 +2,7 @@
 // Source: contracts/catalogs/markets.json
 // DO NOT EDIT DIRECTLY.
 
-/** Live cities and cities open to hosts: the markets admin may publish organizers and events into. */
+/** Live cities: the markets admin may publish organizers and events into. */
 export const generatedLaunchMarkets = [
   {
     "id": "in-mh-mumbai",
@@ -21,78 +21,6 @@ export const generatedLaunchMarkets = [
     "countryCode": "IN",
     "countryName": "India",
     "publicPageCitySlug": "indore"
-  },
-  {
-    "id": "in-dl-delhi-ncr",
-    "label": "Delhi NCR · Delhi",
-    "cityName": "Delhi NCR",
-    "regionName": "Delhi",
-    "countryCode": "IN",
-    "countryName": "India",
-    "publicPageCitySlug": "delhi-ncr"
-  },
-  {
-    "id": "in-ka-bengaluru",
-    "label": "Bengaluru · Karnataka",
-    "cityName": "Bengaluru",
-    "regionName": "Karnataka",
-    "countryCode": "IN",
-    "countryName": "India",
-    "publicPageCitySlug": "bengaluru"
-  },
-  {
-    "id": "in-tg-hyderabad",
-    "label": "Hyderabad · Telangana",
-    "cityName": "Hyderabad",
-    "regionName": "Telangana",
-    "countryCode": "IN",
-    "countryName": "India",
-    "publicPageCitySlug": "hyderabad"
-  },
-  {
-    "id": "in-tn-chennai",
-    "label": "Chennai · Tamil Nadu",
-    "cityName": "Chennai",
-    "regionName": "Tamil Nadu",
-    "countryCode": "IN",
-    "countryName": "India",
-    "publicPageCitySlug": "chennai"
-  },
-  {
-    "id": "in-wb-kolkata",
-    "label": "Kolkata · West Bengal",
-    "cityName": "Kolkata",
-    "regionName": "West Bengal",
-    "countryCode": "IN",
-    "countryName": "India",
-    "publicPageCitySlug": "kolkata"
-  },
-  {
-    "id": "in-mh-pune",
-    "label": "Pune · Maharashtra",
-    "cityName": "Pune",
-    "regionName": "Maharashtra",
-    "countryCode": "IN",
-    "countryName": "India",
-    "publicPageCitySlug": "pune"
-  },
-  {
-    "id": "in-gj-ahmedabad",
-    "label": "Ahmedabad · Gujarat",
-    "cityName": "Ahmedabad",
-    "regionName": "Gujarat",
-    "countryCode": "IN",
-    "countryName": "India",
-    "publicPageCitySlug": "ahmedabad"
-  },
-  {
-    "id": "in-ga-goa",
-    "label": "Goa · Goa",
-    "cityName": "Goa",
-    "regionName": "Goa",
-    "countryCode": "IN",
-    "countryName": "India",
-    "publicPageCitySlug": "goa"
   }
 ] as const;
 
@@ -256,6 +184,895 @@ export const generatedMarketCities = [
       "goa",
       "panaji",
       "panjim"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-tr-agartala",
+    "cityId": "in-tr-agartala",
+    "slug": "agartala",
+    "label": "Agartala",
+    "regionName": "Tripura",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "agartala"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-up-agra",
+    "cityId": "in-up-agra",
+    "slug": "agra",
+    "label": "Agra",
+    "regionName": "Uttar Pradesh",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "agra"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-mz-aizawl",
+    "cityId": "in-mz-aizawl",
+    "slug": "aizawl",
+    "label": "Aizawl",
+    "regionName": "Mizoram",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "aizawl"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-pb-amritsar",
+    "cityId": "in-pb-amritsar",
+    "slug": "amritsar",
+    "label": "Amritsar",
+    "regionName": "Punjab",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "amritsar"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-wb-asansol",
+    "cityId": "in-wb-asansol",
+    "slug": "asansol",
+    "label": "Asansol",
+    "regionName": "West Bengal",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "asansol"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-mp-bhopal",
+    "cityId": "in-mp-bhopal",
+    "slug": "bhopal",
+    "label": "Bhopal",
+    "regionName": "Madhya Pradesh",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "bhopal"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-od-bhubaneswar",
+    "cityId": "in-od-bhubaneswar",
+    "slug": "bhubaneswar",
+    "label": "Bhubaneswar",
+    "regionName": "Odisha",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "bhubaneswar"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-ch-chandigarh",
+    "cityId": "in-ch-chandigarh",
+    "slug": "chandigarh",
+    "label": "Chandigarh",
+    "regionName": "Chandigarh",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "chandigarh"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-mh-chhatrapati-sambhajinagar",
+    "cityId": "in-mh-chhatrapati-sambhajinagar",
+    "slug": "chhatrapati-sambhajinagar",
+    "label": "Chhatrapati Sambhajinagar",
+    "regionName": "Maharashtra",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "chhatrapati-sambhajinagar",
+      "aurangabad"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-tn-coimbatore",
+    "cityId": "in-tn-coimbatore",
+    "slug": "coimbatore",
+    "label": "Coimbatore",
+    "regionName": "Tamil Nadu",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "coimbatore"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-dd-daman",
+    "cityId": "in-dd-daman",
+    "slug": "daman",
+    "label": "Daman",
+    "regionName": "Dadra and Nagar Haveli and Daman and Diu",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "daman"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-uk-dehradun",
+    "cityId": "in-uk-dehradun",
+    "slug": "dehradun",
+    "label": "Dehradun",
+    "regionName": "Uttarakhand",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "dehradun"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-jh-dhanbad",
+    "cityId": "in-jh-dhanbad",
+    "slug": "dhanbad",
+    "label": "Dhanbad",
+    "regionName": "Jharkhand",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "dhanbad"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-cg-durg-bhilai",
+    "cityId": "in-cg-durg-bhilai",
+    "slug": "durg-bhilai",
+    "label": "Durg-Bhilai",
+    "regionName": "Chhattisgarh",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "durg-bhilai",
+      "durg",
+      "bhilai"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-gj-gandhinagar",
+    "cityId": "in-gj-gandhinagar",
+    "slug": "gandhinagar",
+    "label": "Gandhinagar",
+    "regionName": "Gujarat",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "gandhinagar"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-sk-gangtok",
+    "cityId": "in-sk-gangtok",
+    "slug": "gangtok",
+    "label": "Gangtok",
+    "regionName": "Sikkim",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "gangtok"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-as-guwahati",
+    "cityId": "in-as-guwahati",
+    "slug": "guwahati",
+    "label": "Guwahati",
+    "regionName": "Assam",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "guwahati",
+      "dispur"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-mp-gwalior",
+    "cityId": "in-mp-gwalior",
+    "slug": "gwalior",
+    "label": "Gwalior",
+    "regionName": "Madhya Pradesh",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "gwalior"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-mn-imphal",
+    "cityId": "in-mn-imphal",
+    "slug": "imphal",
+    "label": "Imphal",
+    "regionName": "Manipur",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "imphal"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-ar-itanagar",
+    "cityId": "in-ar-itanagar",
+    "slug": "itanagar",
+    "label": "Itanagar",
+    "regionName": "Arunachal Pradesh",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "itanagar"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-mp-jabalpur",
+    "cityId": "in-mp-jabalpur",
+    "slug": "jabalpur",
+    "label": "Jabalpur",
+    "regionName": "Madhya Pradesh",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "jabalpur"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-rj-jaipur",
+    "cityId": "in-rj-jaipur",
+    "slug": "jaipur",
+    "label": "Jaipur",
+    "regionName": "Rajasthan",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "jaipur"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-jk-jammu",
+    "cityId": "in-jk-jammu",
+    "slug": "jammu",
+    "label": "Jammu",
+    "regionName": "Jammu and Kashmir",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "jammu"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-jh-jamshedpur",
+    "cityId": "in-jh-jamshedpur",
+    "slug": "jamshedpur",
+    "label": "Jamshedpur",
+    "regionName": "Jharkhand",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "jamshedpur"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-rj-jodhpur",
+    "cityId": "in-rj-jodhpur",
+    "slug": "jodhpur",
+    "label": "Jodhpur",
+    "regionName": "Rajasthan",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "jodhpur"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-kl-kannur",
+    "cityId": "in-kl-kannur",
+    "slug": "kannur",
+    "label": "Kannur",
+    "regionName": "Kerala",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "kannur"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-up-kanpur",
+    "cityId": "in-up-kanpur",
+    "slug": "kanpur",
+    "label": "Kanpur",
+    "regionName": "Uttar Pradesh",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "kanpur"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-ld-kavaratti",
+    "cityId": "in-ld-kavaratti",
+    "slug": "kavaratti",
+    "label": "Kavaratti",
+    "regionName": "Lakshadweep",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "kavaratti"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-kl-kochi",
+    "cityId": "in-kl-kochi",
+    "slug": "kochi",
+    "label": "Kochi",
+    "regionName": "Kerala",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "kochi",
+      "cochin",
+      "ernakulam"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-nl-kohima",
+    "cityId": "in-nl-kohima",
+    "slug": "kohima",
+    "label": "Kohima",
+    "regionName": "Nagaland",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "kohima"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-kl-kollam",
+    "cityId": "in-kl-kollam",
+    "slug": "kollam",
+    "label": "Kollam",
+    "regionName": "Kerala",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "kollam",
+      "quilon"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-rj-kota",
+    "cityId": "in-rj-kota",
+    "slug": "kota",
+    "label": "Kota",
+    "regionName": "Rajasthan",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "kota"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-kl-kozhikode",
+    "cityId": "in-kl-kozhikode",
+    "slug": "kozhikode",
+    "label": "Kozhikode",
+    "regionName": "Kerala",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "kozhikode",
+      "calicut"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-la-leh",
+    "cityId": "in-la-leh",
+    "slug": "leh",
+    "label": "Leh",
+    "regionName": "Ladakh",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "leh"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-up-lucknow",
+    "cityId": "in-up-lucknow",
+    "slug": "lucknow",
+    "label": "Lucknow",
+    "regionName": "Uttar Pradesh",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "lucknow"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-pb-ludhiana",
+    "cityId": "in-pb-ludhiana",
+    "slug": "ludhiana",
+    "label": "Ludhiana",
+    "regionName": "Punjab",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "ludhiana"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-tn-madurai",
+    "cityId": "in-tn-madurai",
+    "slug": "madurai",
+    "label": "Madurai",
+    "regionName": "Tamil Nadu",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "madurai"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-kl-malappuram",
+    "cityId": "in-kl-malappuram",
+    "slug": "malappuram",
+    "label": "Malappuram",
+    "regionName": "Kerala",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "malappuram"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-ka-mangaluru",
+    "cityId": "in-ka-mangaluru",
+    "slug": "mangaluru",
+    "label": "Mangaluru",
+    "regionName": "Karnataka",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "mangaluru",
+      "mangalore"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-up-meerut",
+    "cityId": "in-up-meerut",
+    "slug": "meerut",
+    "label": "Meerut",
+    "regionName": "Uttar Pradesh",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "meerut"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-ka-mysuru",
+    "cityId": "in-ka-mysuru",
+    "slug": "mysuru",
+    "label": "Mysuru",
+    "regionName": "Karnataka",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "mysuru",
+      "mysore"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-mh-nagpur",
+    "cityId": "in-mh-nagpur",
+    "slug": "nagpur",
+    "label": "Nagpur",
+    "regionName": "Maharashtra",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "nagpur"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-mh-nashik",
+    "cityId": "in-mh-nashik",
+    "slug": "nashik",
+    "label": "Nashik",
+    "regionName": "Maharashtra",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "nashik",
+      "nasik"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-br-patna",
+    "cityId": "in-br-patna",
+    "slug": "patna",
+    "label": "Patna",
+    "regionName": "Bihar",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "patna"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-up-prayagraj",
+    "cityId": "in-up-prayagraj",
+    "slug": "prayagraj",
+    "label": "Prayagraj",
+    "regionName": "Uttar Pradesh",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "prayagraj",
+      "allahabad"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-py-puducherry",
+    "cityId": "in-py-puducherry",
+    "slug": "puducherry",
+    "label": "Puducherry",
+    "regionName": "Puducherry",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "puducherry",
+      "pondicherry"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-cg-raipur",
+    "cityId": "in-cg-raipur",
+    "slug": "raipur",
+    "label": "Raipur",
+    "regionName": "Chhattisgarh",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "raipur"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-gj-rajkot",
+    "cityId": "in-gj-rajkot",
+    "slug": "rajkot",
+    "label": "Rajkot",
+    "regionName": "Gujarat",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "rajkot"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-jh-ranchi",
+    "cityId": "in-jh-ranchi",
+    "slug": "ranchi",
+    "label": "Ranchi",
+    "regionName": "Jharkhand",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "ranchi"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-ml-shillong",
+    "cityId": "in-ml-shillong",
+    "slug": "shillong",
+    "label": "Shillong",
+    "regionName": "Meghalaya",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "shillong"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-hp-shimla",
+    "cityId": "in-hp-shimla",
+    "slug": "shimla",
+    "label": "Shimla",
+    "regionName": "Himachal Pradesh",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "shimla"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-an-sri-vijaya-puram",
+    "cityId": "in-an-sri-vijaya-puram",
+    "slug": "sri-vijaya-puram",
+    "label": "Sri Vijaya Puram",
+    "regionName": "Andaman and Nicobar Islands",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "sri-vijaya-puram",
+      "port-blair"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-jk-srinagar",
+    "cityId": "in-jk-srinagar",
+    "slug": "srinagar",
+    "label": "Srinagar",
+    "regionName": "Jammu and Kashmir",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "srinagar"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-gj-surat",
+    "cityId": "in-gj-surat",
+    "slug": "surat",
+    "label": "Surat",
+    "regionName": "Gujarat",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "surat"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-kl-thiruvananthapuram",
+    "cityId": "in-kl-thiruvananthapuram",
+    "slug": "thiruvananthapuram",
+    "label": "Thiruvananthapuram",
+    "regionName": "Kerala",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "thiruvananthapuram",
+      "trivandrum"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-kl-thrissur",
+    "cityId": "in-kl-thrissur",
+    "slug": "thrissur",
+    "label": "Thrissur",
+    "regionName": "Kerala",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "thrissur",
+      "trichur"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-tn-tiruchirappalli",
+    "cityId": "in-tn-tiruchirappalli",
+    "slug": "tiruchirappalli",
+    "label": "Tiruchirappalli",
+    "regionName": "Tamil Nadu",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "tiruchirappalli",
+      "trichy"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-rj-udaipur",
+    "cityId": "in-rj-udaipur",
+    "slug": "udaipur",
+    "label": "Udaipur",
+    "regionName": "Rajasthan",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "udaipur"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-gj-vadodara",
+    "cityId": "in-gj-vadodara",
+    "slug": "vadodara",
+    "label": "Vadodara",
+    "regionName": "Gujarat",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "vadodara",
+      "baroda"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-up-varanasi",
+    "cityId": "in-up-varanasi",
+    "slug": "varanasi",
+    "label": "Varanasi",
+    "regionName": "Uttar Pradesh",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "varanasi",
+      "banaras",
+      "benares"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-ap-vijayawada",
+    "cityId": "in-ap-vijayawada",
+    "slug": "vijayawada",
+    "label": "Vijayawada",
+    "regionName": "Andhra Pradesh",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "vijayawada"
+    ],
+    "legacyIds": []
+  },
+  {
+    "marketId": "in-ap-visakhapatnam",
+    "cityId": "in-ap-visakhapatnam",
+    "slug": "visakhapatnam",
+    "label": "Visakhapatnam",
+    "regionName": "Andhra Pradesh",
+    "countryIsoCode": "IN",
+    "lifecycle": "hidden",
+    "websiteListed": false,
+    "aliases": [
+      "visakhapatnam",
+      "vizag"
     ],
     "legacyIds": []
   },

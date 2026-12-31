@@ -56,6 +56,7 @@ export const hostStartCopy = {
     brandRequired: "Enter your brand or club name.",
     city: "City",
     cityHint: "Choose a city",
+    cityHelp: "Not listed? Choose the nearest one.",
     cityRequired: "Choose your city.",
     format: "Format",
     formatHint: "Choose a format",

@@ -29,6 +29,7 @@ export const tryItCopy = {
     brandRequired: "Enter your brand or club name.",
     city: "City",
     cityHint: "Choose a city",
+    cityHelp: "Not listed? Choose the nearest one.",
     cityRequired: "Choose your city.",
     /** {phone} is the verified number. */
     signedInAs: "Confirmed as {phone}",

@@ -23,7 +23,7 @@
       "confirmation": "action-and-target",
       "targetField": "listingWorkItemId",
       "requestSchema": "contracts/callables/admin_approve_organizer_listing_payload.schema.json",
-      "summary": "Approve one Supply Intake listing: publish its organizer page unclaimed and noindex, hidden in the app, record the review, and open its Sales account, opportunity, tasks and activity. A listing Catch sourced also names its formats and the programmatic checklist items, may name a cohort (which opens no Sales records unless asked), and is refused while programmatic listings are paused.",
+      "summary": "Approve one Supply Intake listing: publish its organizer page unclaimed and noindex, hidden in the app, record the review, and open its Sales account, opportunity, tasks and activity. A listing the platform sourced also names its formats and the programmatic checklist items, may name a cohort (which opens no Sales records unless asked), and is refused while programmatic listings are paused.",
       "example": {
         "requestId": "example-approval-001",
         "listingWorkItemId": "example-listing-work-item",
@@ -83,7 +83,7 @@
       "confirmation": "action",
       "requestSchema": "contracts/callables/admin_manage_listing_program_payload.schema.json",
       "responseSchema": "contracts/callable_responses/admin_manage_listing_program_response.schema.json",
-      "summary": "Read the programmatic listings pause switch, pause or resume it with a reason against the reviewed revision (ops may pause; only the owner resumes), or count live organizers that list no format. While paused, nominations and approvals of listings Catch sourced are refused.",
+      "summary": "Read the programmatic listings pause switch, pause or resume it with a reason against the reviewed revision (ops may pause; only the owner resumes), or count live organizers that list no format. While paused, nominations and approvals of listings the platform sourced are refused.",
       "example": {
         "action": "set_pause",
         "paused": true,
@@ -284,7 +284,7 @@
       "confirmation": "action-and-target",
       "targetField": "organizerId",
       "requestSchema": "contracts/callables/admin_refresh_organizer_events_payload.schema.json",
-      "summary": "Read new events for an unclaimed organizer Catch already lists, from given links or its page's event-calendar links; they go through the event publication policy.",
+      "summary": "Read new events for an unclaimed organizer the platform already lists, from given links or its page's event-calendar links; they go through the event publication policy.",
       "example": {
         "requestId": "example-refresh-001",
         "organizerId": "example-organizer",
