@@ -32,26 +32,56 @@ void main() {
     ),
   );
 
-  testWidgets('a long list builds as the page scrolls, down to its last row '
-      'and what follows it', (tester) async {
-    await tester.pumpWidget(page(section(1500)));
-    await pumpUi(tester);
+  // The 600 px screen of these tests holds 13 rows of the shortest kind.
+  testWidgets('a long list opens with one screen of rows, then keeps two more '
+      'ready, down to its last row and what follows it', (tester) async {
+    await tester.pumpWidget(page(section(600)));
     expect(find.text('Guest 0'), findsOneWidget);
-    expect(find.text('Guest 1499'), findsNothing);
-    expect(find.textContaining('Guest '), findsNWidgets(100));
+    expect(find.textContaining('Guest '), findsNWidgets(13));
+
+    await pumpUi(tester);
+    expect(find.textContaining('Guest '), findsNWidgets(26));
+    expect(
+      tester.getBottomLeft(find.text('Guest 25')).dy,
+      greaterThan(3 * 600),
+    );
 
     await tester.scrollUntilVisible(
-      find.text('Guest 1499'),
+      find.text('Guest 599'),
       2500,
       maxScrolls: 200,
     );
     await tester.scrollUntilVisible(find.text('The next section'), 200);
-    expect(find.textContaining('Guest '), findsNWidgets(1500));
+    expect(find.textContaining('Guest '), findsNWidgets(600));
   });
 
-  testWidgets('an ordinary list is built whole', (tester) async {
-    await tester.pumpWidget(page(section(100)));
-    expect(find.textContaining('Guest '), findsNWidgets(100));
+  testWidgets('a list that fits the screen is built at once', (tester) async {
+    await tester.pumpWidget(page(section(13)));
+    expect(find.textContaining('Guest '), findsNWidgets(13));
+    expect(find.text('The next section'), findsOneWidget);
+  });
+
+  testWidgets('a taller screen opens with more rows', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 1200);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(page(section(1500)));
+    expect(find.textContaining('Guest '), findsNWidgets(25));
+  });
+
+  testWidgets('a list grows on a screen that reports no height', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      page(MediaQuery(data: const MediaQueryData(), child: section(400))),
+    );
+    expect(find.textContaining('Guest '), findsNWidgets(8));
+    await pumpUi(tester);
+    expect(find.textContaining('Guest '), findsNWidgets(24));
+    expect(
+      tester.getBottomLeft(find.text('Guest 23')).dy,
+      greaterThan(3 * 600),
+    );
   });
 
   testWidgets('without a page that scrolls every row is built', (tester) async {
@@ -59,12 +89,16 @@ void main() {
     expect(find.textContaining('Guest '), findsNWidgets(250));
   });
 
-  testWidgets('a list that grows past a step builds on from where it is', (
+  testWidgets('a list that grows past the screen builds on from where it is', (
     tester,
   ) async {
-    await tester.pumpWidget(page(section(90)));
+    await tester.pumpWidget(page(section(10)));
     await tester.pumpWidget(page(section(400)));
-    await tester.scrollUntilVisible(find.text('Guest 399'), 2000);
+    await tester.scrollUntilVisible(
+      find.text('Guest 399'),
+      2000,
+      maxScrolls: 100,
+    );
     expect(find.text('Guest 399'), findsOneWidget);
   });
 
@@ -118,7 +152,7 @@ void main() {
           ),
         ),
       );
-      expect(gap(tester, 98), 12);
+      expect(gap(tester, 11), 12);
       await tester.scrollUntilVisible(
         find.byKey(const ValueKey('card-150')),
         2000,
@@ -141,9 +175,12 @@ void main() {
         ),
       ),
     );
-    await pumpUi(tester);
-    expect(find.textContaining('Guest '), findsNWidgets(100));
-    await tester.scrollUntilVisible(find.text('Guest 699'), 2500);
+    expect(find.textContaining('Guest '), findsNWidgets(13));
+    await tester.scrollUntilVisible(
+      find.text('Guest 699'),
+      2500,
+      maxScrolls: 100,
+    );
     expect(find.text('Guest 699'), findsOneWidget);
   });
 }

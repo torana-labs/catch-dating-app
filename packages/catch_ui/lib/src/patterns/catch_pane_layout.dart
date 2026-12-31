@@ -108,13 +108,15 @@ class CatchPaneLayout extends StatelessWidget {
           padding: EdgeInsets.only(
             bottom: CatchTabViewportScope.scrollTerminalClearanceOf(context),
           ),
-          child: Wrap(
-            spacing: CatchSpacing.s6,
-            runSpacing: CatchSpacing.s6,
-            children: [
-              for (final cell in children)
-                SizedBox(width: cellWidth, child: cell),
-            ],
+          child: RepaintBoundary(
+            child: Wrap(
+              spacing: CatchSpacing.s6,
+              runSpacing: CatchSpacing.s6,
+              children: [
+                for (final cell in children)
+                  SizedBox(width: cellWidth, child: cell),
+              ],
+            ),
           ),
         );
       }
@@ -288,7 +290,7 @@ class CatchPane extends StatelessWidget {
               top: CatchFieldVisibilityScope.topObstructionOf(context),
               bottom: clearance,
             ),
-            child: child,
+            child: RepaintBoundary(child: child),
           ),
         ),
       ),
