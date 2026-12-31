@@ -2,7 +2,6 @@
 // Host app code. tool/ui_capture/run_captures.mjs runs these through
 // host_capture_runner_test.dart; guest and shared-page captures stay in
 // ../catalog/screen_capture_catalog.dart.
-import '../support/events/event_membership_rules_fixture.dart';
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
@@ -159,6 +158,7 @@ import 'package:flutter_test/flutter_test.dart'
     show Fake, WidgetTester, expect, find, findsOneWidget;
 import 'package:material_ui/material_ui.dart';
 
+import '../support/events/event_membership_rules_fixture.dart';
 import '../support/events/events_fixtures.dart' as events_fixtures;
 import '../support/forms/forms_captures.dart';
 import '../support/live/formats_captures.dart';

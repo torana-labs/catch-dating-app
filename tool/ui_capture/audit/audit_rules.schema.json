@@ -5,7 +5,7 @@
   "description": "Thresholds and piece lists the UI audit scores captures against. tool/ui_capture/audit/lib/rules.mjs validates audit_rules.json against this schema before every run.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["comment", "version", "pieces", "text", "corners", "heights", "outline", "shadow", "primary", "spotlight", "nesting", "header", "brandFont", "sections", "badgeSentence", "looseRow", "repeat", "errorState", "textMix", "ranking"],
+  "required": ["comment", "version", "pieces", "text", "corners", "heights", "outline", "primary", "spotlight", "nesting", "header", "brandFont", "sections", "badgeSentence", "looseRow", "repeat", "errorState", "textMix", "ranking"],
   "properties": {
     "$schema": {"type": "string"},
     "comment": {"type": "string", "minLength": 1},
@@ -60,12 +60,6 @@
         "minBorderWidth": {"type": "number", "minimum": 0},
         "ancestorDepth": {"type": "integer", "minimum": 1}
       }
-    },
-    "shadow": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["alsoAllowedOwners"],
-      "properties": {"alsoAllowedOwners": {"$ref": "#/$defs/names"}}
     },
     "primary": {
       "type": "object",
@@ -172,7 +166,7 @@
     "errorState": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["comment", "idWords", "phrases", "showsError", "failurePhrases", "fieldMessage", "dangerColors", "silent", "expected"],
+      "required": ["comment", "idWords", "phrases", "showsError", "failurePhrases", "fieldMessage", "dangerColors", "silent", "known", "expected"],
       "properties": {
         "comment": {"type": "string", "minLength": 1},
         "idWords": {"$ref": "#/$defs/names"},
@@ -182,6 +176,7 @@
         "fieldMessage": {"type": "string", "minLength": 1},
         "dangerColors": {"$ref": "#/$defs/colors"},
         "silent": {"type": "object", "additionalProperties": {"type": "string", "minLength": 12}},
+        "known": {"type": "object", "additionalProperties": {"type": "string", "minLength": 12}},
         "expected": {"type": "object", "additionalProperties": {"type": "string", "minLength": 12}}
       }
     },

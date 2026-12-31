@@ -29,8 +29,13 @@ export function scoreScreen(entry, runDir, rules, {app, copy} = {}) {
     const png = fs.existsSync(path.join(dir, `${label}.png`)) ? `screens/${entry.id}/${label}.png` : null;
     if (m.threw) failures.push({id: entry.id, variant: label, reason: m.threw});
     if (m.cutOff) failures.push({id: entry.id, variant: label, reason: "opens a dialog, sheet or page that its picture leaves out (set includeOverlays)"});
+    // Anything else thrown while drawing leaves a hole in the picture.
+    const broke = fit.errors.find(e => e.kind !== "overflow");
+    if (broke && !m.threw) failures.push({id: entry.id, variant: label, reason: `stopped drawing a part: ${broke.t}`});
     const error = unexpectedError(entry.id, m, rules) ?? missingError(entry.id, m, rules);
     if (error) failures.push({id: entry.id, variant: label, reason: error});
+    const known = rules.errorState.known[entry.id];
+    if (known) for (const x of failures) if (x.variant === label) x.reason += ` (known: ${known})`;
     const scored = m.texts ? scoreMeasurement(m, rules, {app, copy}) : {findings: Object.fromEntries(CHECK_IDS.map(k => [k, []])), stats: {}};
     variants.push({
       label,

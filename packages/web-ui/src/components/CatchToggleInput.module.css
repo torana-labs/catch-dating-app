@@ -1,19 +1,14 @@
-/* Private geometry and field timing mirror Dart until their web token family exists. */
-.control[data-recipe] {
-  --catch-toggle-width: 46px;
-  --catch-toggle-height: 28px;
-  --catch-toggle-knob: 22px;
+/* One switch in one size, the phone apps' (docs/ui_rules.md R7). */
+.control {
   --catch-toggle-inset: var(--catch-space-micro3);
-  --catch-toggle-duration: var(--catch-motion-fast);
-  --catch-toggle-curve: var(--catch-motion-standard-curve);
-  --catch-toggle-disabled-opacity: 0.40;
+  --catch-toggle-knob: calc(var(--catch-size-switch-h) - 2 * var(--catch-toggle-inset));
 
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  min-width: max(var(--catch-toggle-width), var(--catch-interaction-ios-minimum-extent));
+  min-width: var(--catch-size-switch-w);
   min-height: var(--catch-interaction-ios-minimum-extent);
   margin: 0;
   padding: 0;
@@ -24,25 +19,17 @@
   box-shadow: none;
   appearance: none;
   cursor: pointer;
-  transition: opacity var(--catch-toggle-duration) var(--catch-toggle-curve);
-}
-.control[data-recipe="field"] {
-  --catch-toggle-width: 44px;
-  --catch-toggle-height: 26px;
-  --catch-toggle-knob: 20px;
-  --catch-toggle-duration: 200ms;
-  --catch-toggle-curve: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --catch-toggle-disabled-opacity: 0.55;
+  transition: opacity var(--catch-motion-fast) var(--catch-motion-standard-curve);
 }
 .track {
   position: relative;
   display: block;
-  width: var(--catch-toggle-width);
-  height: var(--catch-toggle-height);
+  width: var(--catch-size-switch-w);
+  height: var(--catch-size-switch-h);
   border-radius: var(--catch-radius-pill);
-  background: var(--catch-theme-line2);
+  background: var(--catch-theme-switch-off);
   pointer-events: none;
-  transition: background-color var(--catch-toggle-duration) var(--catch-toggle-curve);
+  transition: background-color var(--catch-motion-fast) var(--catch-motion-standard-curve);
 }
 .knob {
   position: absolute;
@@ -52,19 +39,20 @@
   width: var(--catch-toggle-knob);
   height: var(--catch-toggle-knob);
   border-radius: var(--catch-radius-pill);
-  background: var(--catch-theme-surface);
+  background: var(--catch-color-light-surface);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-  transition: inset-inline-start var(--catch-toggle-duration) var(--catch-toggle-curve);
+  transition: inset-inline-start var(--catch-motion-fast) var(--catch-motion-standard-curve);
 }
 .control[aria-checked="true"] .track { background: var(--catch-theme-primary); }
 .control[aria-checked="true"] .knob {
-  inset-inline-start: calc(var(--catch-toggle-width) - var(--catch-toggle-inset) - var(--catch-toggle-knob));
+  background: var(--catch-theme-on-primary);
+  inset-inline-start: calc(var(--catch-size-switch-w) - var(--catch-toggle-inset) - var(--catch-toggle-knob));
 }
-.control:disabled { opacity: var(--catch-toggle-disabled-opacity); cursor: default; }
+.control:disabled { opacity: var(--catch-opacity-disabled); cursor: default; }
 .control:focus-visible {
   outline: var(--catch-stroke-focus-ring) solid var(--catch-theme-ink);
   outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .control[data-recipe], .control .track, .control .knob { transition: none; }
+  .control, .control .track, .control .knob { transition: none; }
 }
