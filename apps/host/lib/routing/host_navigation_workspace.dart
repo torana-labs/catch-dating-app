@@ -378,47 +378,93 @@ class _HostWorkspaceRouteLayoutState extends State<HostWorkspaceRouteLayout> {
   @override
   Widget build(BuildContext context) => CatchViewport.atWidth(
     breakpoint: CatchComponentLayout.navigationViewportSplitMinWidth,
-    compactBuilder: (_) => _frame(
-      compact: true,
-      child: _HostWorkspaceStack(
-        layout: widget,
-        pages: _pages,
-        kept: [
-          // A page is over the list, so the list is not itself in view.
-          if (widget.selectedRoute != null) ...[
-            if (_panes.contains(_indexPane)) widget.index,
-            for (final ancestor in widget.ancestors)
-              if (_panes.contains(ancestor.id)) ancestor.child,
-          ],
+    // A phone: the router's pages, over one another.
+    compactBuilder: (_) {
+      // The list and the ancestors a wide screen showed. One without a page of
+      // its own, because a link opened the record alone, keeps its scroll and
+      // drafts here until the screen is wide again.
+      final kept = [
+        // A page is over the list, so the list is not itself in view.
+        if (widget.selectedRoute != null) ...[
+          if (_panes.contains(_indexPane)) widget.index,
+          for (final ancestor in widget.ancestors)
+            if (_panes.contains(ancestor.id)) ancestor.child,
         ],
-      ),
-    ),
+      ];
+      return HostWorkspaceContentScope(
+        records: _records,
+        compact: true,
+        activeId: widget.selectedContentId,
+        attachments: _attachments,
+        onAttachmentsChanged: _attachmentsChanged,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (kept.isNotEmpty)
+              Offstage(
+                child: TickerMode(
+                  enabled: false,
+                  child: ExcludeFocus(child: Stack(children: kept)),
+                ),
+              ),
+            PopScope(
+              canPop: widget.selectedRoute == null || widget.hasPageBeneath,
+              onPopInvokedWithResult: (didPop, _) {
+                if (!didPop) widget.onBack();
+              },
+              child: _pages,
+            ),
+          ],
+        ),
+      );
+    },
+    // A wide screen: the list, the ancestors, the selected page and its
+    // preview, side by side.
     expandedBuilder: (_) {
       _panes = {
         _indexPane,
         for (final ancestor in widget.ancestors) ancestor.id,
       };
-      return _frame(
+      final preview = _attachments[widget.selectedContentId];
+      return HostWorkspaceContentScope(
+        records: _records,
         compact: false,
-        child: _HostWorkspaceStrip(
-          layout: widget,
-          pages: _pages,
-          preview: _attachments[widget.selectedContentId],
+        activeId: widget.selectedContentId,
+        attachments: _attachments,
+        onAttachmentsChanged: _attachmentsChanged,
+        child: HostWorkspaceRouteScope(
+          panes: [
+            ...widget.ancestors,
+            if (widget.selectedRoute case final selected?)
+              CatchWorkspacePane(
+                id: selected,
+                mode: preview == null
+                    ? CatchWorkspacePaneMode.directory
+                    : CatchWorkspacePaneMode.editor,
+                child: _pages,
+              ),
+            if (preview != null)
+              CatchWorkspacePane(
+                id: '${widget.selectedRoute}.preview',
+                child: ValueListenableBuilder<Widget?>(
+                  valueListenable: preview,
+                  builder: (context, child, _) =>
+                      child ?? const SizedBox.shrink(),
+                ),
+              ),
+          ],
+          compactPaneId: widget.selectedRoute,
+          onBack: widget.onBack,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              widget.index,
+              if (widget.selectedRoute == null) Offstage(child: _pages),
+            ],
+          ),
         ),
       );
     },
-  );
-
-  HostWorkspaceContentScope _frame({
-    required bool compact,
-    required Widget child,
-  }) => HostWorkspaceContentScope(
-    records: _records,
-    compact: compact,
-    activeId: widget.selectedContentId,
-    attachments: _attachments,
-    onAttachmentsChanged: _attachmentsChanged,
-    child: child,
   );
 
   /// The router's own Navigator, one element at every width.
@@ -429,88 +475,6 @@ class _HostWorkspaceRouteLayoutState extends State<HostWorkspaceRouteLayout> {
       onBack: widget.onBack,
       navigatorRoot: true,
       child: widget.navigator,
-    ),
-  );
-}
-
-/// A phone's frame: the router's pages, over one another.
-class _HostWorkspaceStack extends StatelessWidget {
-  const _HostWorkspaceStack({
-    required this.layout,
-    required this.pages,
-    required this.kept,
-  });
-  final HostWorkspaceRouteLayout layout;
-  final Widget pages;
-
-  /// The list and the ancestors a wide screen showed. One without a page of
-  /// its own, because a link opened the record alone, keeps its scroll and
-  /// drafts here until the screen is wide again.
-  final List<Widget> kept;
-
-  @override
-  Widget build(BuildContext context) => Stack(
-    fit: StackFit.expand,
-    children: [
-      if (kept.isNotEmpty)
-        Offstage(
-          child: TickerMode(
-            enabled: false,
-            child: ExcludeFocus(child: Stack(children: kept)),
-          ),
-        ),
-      PopScope(
-        canPop: layout.selectedRoute == null || layout.hasPageBeneath,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) layout.onBack();
-        },
-        child: pages,
-      ),
-    ],
-  );
-}
-
-/// A wide screen's frame: the list, the ancestors, the selected page and its
-/// preview, side by side.
-class _HostWorkspaceStrip extends StatelessWidget {
-  const _HostWorkspaceStrip({
-    required this.layout,
-    required this.pages,
-    required this.preview,
-  });
-  final HostWorkspaceRouteLayout layout;
-  final Widget pages;
-  final ValueNotifier<Widget?>? preview;
-
-  @override
-  Widget build(BuildContext context) => HostWorkspaceRouteScope(
-    panes: [
-      ...layout.ancestors,
-      if (layout.selectedRoute case final selected?)
-        CatchWorkspacePane(
-          id: selected,
-          mode: preview == null
-              ? CatchWorkspacePaneMode.directory
-              : CatchWorkspacePaneMode.editor,
-          child: pages,
-        ),
-      if (preview case final preview?)
-        CatchWorkspacePane(
-          id: '${layout.selectedRoute}.preview',
-          child: ValueListenableBuilder<Widget?>(
-            valueListenable: preview,
-            builder: (context, child, _) => child ?? const SizedBox.shrink(),
-          ),
-        ),
-    ],
-    compactPaneId: layout.selectedRoute,
-    onBack: layout.onBack,
-    child: Stack(
-      fit: StackFit.expand,
-      children: [
-        layout.index,
-        if (layout.selectedRoute == null) Offstage(child: pages),
-      ],
     ),
   );
 }
@@ -649,7 +613,7 @@ void hostWorkspaceDone(BuildContext context, [Object? result]) {
   } else if (router.canPop() && (result != null || scope == null)) {
     router.pop(result);
   } else if (scope != null) {
-    (scope.onDone ?? scope.onBack)();
+    scope.onDone();
   }
 }
 

@@ -69,7 +69,7 @@ class HostProgramIdTrackerBody extends StatelessWidget {
     final l10n = context.l10n;
     final tracker = this.tracker;
     if (status != HostProgramStatus.ready || tracker == null) {
-      return HostProgramStatePane(
+      return HostProgramStateBody.pane(
         title: l10n.hostProgramIdsTitle,
         status: status,
         onBack: onBack,

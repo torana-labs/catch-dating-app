@@ -25,15 +25,18 @@ class CatchWorkspaceBackScope extends InheritedWidget {
   /// what [onBack] does.
   final VoidCallback? onDone;
 
-  /// The scope of the page [context] is in, or null where nothing frames it.
-  /// For callbacks: it does not rebuild with the scope.
-  static CatchWorkspaceBackScope? maybeOf(BuildContext context) {
+  /// How the page [context] is in closes, or null where nothing frames it. For
+  /// callbacks: it does not rebuild with the scope.
+  static ({VoidCallback onBack, VoidCallback onDone})? maybeOf(
+    BuildContext context,
+  ) {
     final element = context
         .getElementForInheritedWidgetOfExactType<CatchWorkspaceBackScope>();
     if (element == null || ModalRoute.of(element) != ModalRoute.of(context)) {
       return null;
     }
-    return element.widget as CatchWorkspaceBackScope;
+    final scope = element.widget as CatchWorkspaceBackScope;
+    return (onBack: scope.onBack, onDone: scope.onDone ?? scope.onBack);
   }
 
   /// Goes back from the page [context] is in: what every back arrow and close
@@ -45,9 +48,7 @@ class CatchWorkspaceBackScope extends InheritedWidget {
 
   /// Closes the page [context] is in once its task is done, without asking.
   static void finish(BuildContext context) {
-    if (maybeOf(context) case final scope?) {
-      return (scope.onDone ?? scope.onBack)();
-    }
+    if (maybeOf(context) case final scope?) return scope.onDone();
     Navigator.of(context).pop();
   }
 

@@ -31,6 +31,36 @@ class CatchActionMenu<T> extends StatefulWidget {
   final bool enabled;
   final CatchIconActionVariant variant;
 
+  /// In a debug build, reports a [header] that drew more than one
+  /// [CatchActionMenu], however deep inside its own widgets or views they are:
+  /// two "…" side by side say nothing about which holds what. Always true, for
+  /// an assert.
+  @internal
+  static bool debugOneIn(BuildContext header) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!header.mounted) return;
+      final tooltips = <String>[];
+      void visit(Element element) {
+        if (element.widget case final CatchActionMenu<Object?> menu) {
+          tooltips.add(menu.tooltip);
+        }
+        element.visitChildren(visit);
+      }
+
+      header.visitChildElements(visit);
+      if (tooltips.length < 2) return;
+      throw FlutterError.fromParts([
+        ErrorSummary('A header has ${tooltips.length} "…" menus.'),
+        ErrorDescription('They are: ${tooltips.join(', ')}.'),
+        ErrorHint(
+          'Put every command in one CatchActionMenu and part them with '
+          'CatchActionMenuItem.startsSection.',
+        ),
+      ]);
+    });
+    return true;
+  }
+
   @override
   State<CatchActionMenu<T>> createState() => _CatchActionMenuState<T>();
 }
@@ -105,34 +135,4 @@ class _CatchActionMenuState<T> extends State<CatchActionMenu<T>> {
       },
     );
   }
-}
-
-/// In a debug build, reports a [header] that drew more than one
-/// [CatchActionMenu], however deep inside its own widgets or views they are:
-/// two "…" side by side say nothing about which holds what. Always true, for
-/// an assert.
-@internal
-bool debugOneActionMenuIn(BuildContext header) {
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (!header.mounted) return;
-    final tooltips = <String>[];
-    void visit(Element element) {
-      if (element.widget case final CatchActionMenu<Object?> menu) {
-        tooltips.add(menu.tooltip);
-      }
-      element.visitChildren(visit);
-    }
-
-    header.visitChildElements(visit);
-    if (tooltips.length < 2) return;
-    throw FlutterError.fromParts([
-      ErrorSummary('A header has ${tooltips.length} "…" menus.'),
-      ErrorDescription('They are: ${tooltips.join(', ')}.'),
-      ErrorHint(
-        'Put every command in one CatchActionMenu and part them with '
-        'CatchActionMenuItem.startsSection.',
-      ),
-    ]);
-  });
-  return true;
 }

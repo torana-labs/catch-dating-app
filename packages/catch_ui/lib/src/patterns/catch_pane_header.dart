@@ -38,7 +38,7 @@ class CatchPaneHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    assert(debugOneActionMenuIn(context));
+    assert(CatchActionMenu.debugOneIn(context));
     final t = CatchTokens.of(context);
     final sizeClass = CatchRootScope.sizeClassOf(context);
     final localizations = MaterialLocalizations.of(context);

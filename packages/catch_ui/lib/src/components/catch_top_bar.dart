@@ -155,7 +155,7 @@ class CatchTopBar extends StatelessWidget {
       !actions.any((action) => action is CatchBadge),
       'A badge in a top bar takes the room its title needs: use `status`.',
     );
-    assert(debugOneActionMenuIn(context));
+    assert(CatchActionMenu.debugOneIn(context));
     final tokens = CatchTokens.of(context);
     final sizeClass = CatchRootScope.sizeClassOf(context);
     final scrolled = CatchScreenScope.scrolledOf(context);

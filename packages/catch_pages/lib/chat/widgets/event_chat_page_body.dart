@@ -233,7 +233,7 @@ class EventChatPageBody extends StatelessWidget {
             onSelected: (reaction) => onReaction(reacting, reaction),
           ),
         if (replyId != null && reacting == null && state.canSend)
-          _NextMessageRow(
+          EventChatNextMessageRow(
             key: const ValueKey<String>('event-chat-reply-preview'),
             title: reply == null
                 ? l.eventChatUnavailable
@@ -243,7 +243,7 @@ class EventChatPageBody extends StatelessWidget {
             onClear: () => onReply(null),
           ),
         if (reacting == null && announcing)
-          _NextMessageRow(
+          EventChatNextMessageRow(
             key: const ValueKey<String>('event-chat-announcement-preview'),
             title: l.eventChatAnnouncement,
             subtitle: l.eventChatAnnounceHelp,
@@ -285,8 +285,8 @@ class EventChatPageBody extends StatelessWidget {
 /// What the next message does beyond its own words, over the composer: the
 /// message it answers, or that it is an announcement. Its close puts the
 /// composer back to an ordinary message.
-class _NextMessageRow extends StatelessWidget {
-  const _NextMessageRow({
+class EventChatNextMessageRow extends StatelessWidget {
+  const EventChatNextMessageRow({
     super.key,
     required this.title,
     required this.subtitle,

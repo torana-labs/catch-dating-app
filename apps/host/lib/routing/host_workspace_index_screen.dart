@@ -79,107 +79,91 @@ class HostWorkspaceIndexScreen extends StatelessWidget {
     id: _id,
     onBack: () =>
         context.canPop() ? context.pop() : context.go(_parent.toString()),
-    builder: (_) => _HostWorkspaceIndex(screen: this),
-  );
-}
-
-/// The list a workspace opens on, or the page its address names.
-class _HostWorkspaceIndex extends StatelessWidget {
-  const _HostWorkspaceIndex({required this.screen});
-  final HostWorkspaceIndexScreen screen;
-
-  @override
-  Widget build(BuildContext context) {
-    final HostWorkspaceIndexScreen(
-      :root,
-      :uri,
-      :initialEvent,
-      :initialOrganizerId,
-    ) = screen;
-    final organizerId = uri.queryParameters['organizerId'];
-    final eventId = uri.queryParameters['eventId'];
-    return switch (root) {
-      Routes.hostTodayScreen ||
-      Routes.hostEventsScreen => HostNavigationWorkspace(
-        spec: HostDirectoryWorkspace<({String organizerId, String eventId})>(
-          index: root == Routes.hostTodayScreen
-              ? HostTodayScreen(
-                  initialOrganizerId: organizerId,
-                  openRequests: uri.queryParameters['view'] == 'requests',
-                )
-              : HostEventsTabScreen(
-                  initialOrganizerId: organizerId,
-                  view: hostEventsViewFromName(uri.queryParameters['view']),
-                ),
-          selection: organizerId == null || eventId == null
-              ? null
-              : (organizerId: organizerId, eventId: eventId),
-          unselected: CatchEmptyState(
-            icon: CatchIcons.disclosure,
-            title: context.l10n.coreCatchFieldVisiblecopySelect,
-          ),
-          onBack: () => context.go(hostWorkspaceIndexUri(uri).toString()),
-          recordId: (_) => Routes.hostAppEventManageScreen.name,
-          detailBuilder: (selection) => HostWorkspaceRouteBody(
-            id: hostWorkspaceContentId(
-              Routes.hostAppEventManageScreen.name,
-              Routes.hostAppEventManageScreen.path,
-              {
-                'organizerId': selection.organizerId,
-                'eventId': selection.eventId,
-              },
-            ),
-            builder: (context) => HostEventManageRouteScreen(
-              key: ValueKey('${selection.organizerId}/${selection.eventId}'),
-              organizerId: selection.organizerId,
-              eventId: selection.eventId,
-              initialEvent: initialEvent,
-              initialSection: switch (uri.queryParameters['section']) {
-                'live' => HostEventManageSection.live,
-                'report' => HostEventManageSection.report,
-                'guests' => HostEventManageSection.guests,
-                _ => HostEventManageSection.setup,
-              },
-            ),
-          ),
-        ),
-      ),
-      Routes.hostAudienceScreen
-          when screen._isResponses && organizerId != null =>
-        HostNavigationWorkspace(
-          spec: HostDirectoryWorkspace<String>(
-            index: hostAudienceScreenForUri(uri),
-            selection: null,
-            detailBuilder: (_) => const SizedBox.shrink(),
+    builder: (context) {
+      final organizerId = uri.queryParameters['organizerId'];
+      final eventId = uri.queryParameters['eventId'];
+      return switch (root) {
+        Routes.hostTodayScreen ||
+        Routes.hostEventsScreen => HostNavigationWorkspace(
+          spec: HostDirectoryWorkspace<({String organizerId, String eventId})>(
+            index: root == Routes.hostTodayScreen
+                ? HostTodayScreen(
+                    initialOrganizerId: organizerId,
+                    openRequests: uri.queryParameters['view'] == 'requests',
+                  )
+                : HostEventsTabScreen(
+                    initialOrganizerId: organizerId,
+                    view: hostEventsViewFromName(uri.queryParameters['view']),
+                  ),
+            selection: organizerId == null || eventId == null
+                ? null
+                : (organizerId: organizerId, eventId: eventId),
             unselected: CatchEmptyState(
               icon: CatchIcons.disclosure,
               title: context.l10n.coreCatchFieldVisiblecopySelect,
             ),
+            onBack: () => context.go(hostWorkspaceIndexUri(uri).toString()),
+            recordId: (_) => Routes.hostAppEventManageScreen.name,
+            detailBuilder: (selection) => HostWorkspaceRouteBody(
+              id: hostWorkspaceContentId(
+                Routes.hostAppEventManageScreen.name,
+                Routes.hostAppEventManageScreen.path,
+                {
+                  'organizerId': selection.organizerId,
+                  'eventId': selection.eventId,
+                },
+              ),
+              builder: (context) => HostEventManageRouteScreen(
+                key: ValueKey('${selection.organizerId}/${selection.eventId}'),
+                organizerId: selection.organizerId,
+                eventId: selection.eventId,
+                initialEvent: initialEvent,
+                initialSection: switch (uri.queryParameters['section']) {
+                  'live' => HostEventManageSection.live,
+                  'report' => HostEventManageSection.report,
+                  'guests' => HostEventManageSection.guests,
+                  _ => HostEventManageSection.setup,
+                },
+              ),
+            ),
           ),
         ),
-      // People, Messages and Forms are one screen with its own list and
-      // detail; a pushed People destination takes the pane.
-      Routes.hostAudienceScreen => HostNavigationWorkspace(
-        spec: HostTaskWorkspace(content: hostPeopleScreenForUri(uri)),
-      ),
-      Routes.hostInboxScreen => HostNavigationWorkspace(
-        spec: HostTaskWorkspace(
-          content: hostMessagesScreenForUri(
-            uri,
-            initialOrganizerId: initialOrganizerId,
+        Routes.hostAudienceScreen when _isResponses && organizerId != null =>
+          HostNavigationWorkspace(
+            spec: HostDirectoryWorkspace<String>(
+              index: hostAudienceScreenForUri(uri),
+              selection: null,
+              detailBuilder: (_) => const SizedBox.shrink(),
+              unselected: CatchEmptyState(
+                icon: CatchIcons.disclosure,
+                title: context.l10n.coreCatchFieldVisiblecopySelect,
+              ),
+            ),
+          ),
+        // People, Messages and Forms are one screen with its own list and
+        // detail; a pushed People destination takes the pane.
+        Routes.hostAudienceScreen => HostNavigationWorkspace(
+          spec: HostTaskWorkspace(content: hostPeopleScreenForUri(uri)),
+        ),
+        Routes.hostInboxScreen => HostNavigationWorkspace(
+          spec: HostTaskWorkspace(
+            content: hostMessagesScreenForUri(
+              uri,
+              initialOrganizerId: initialOrganizerId,
+            ),
           ),
         ),
-      ),
-      // The rebuilt organizer screens sit in a task workspace so a pushed
-      // organizer destination takes the pane, as the legacy screen did.
-      // The page editor brings its own, with the guest page beside it.
-      Routes.hostOrganizerScreen => switch (hostOrganizerScreenForUri(uri)) {
-        final OrganizerPageEditScreen editor => editor,
-        final content => HostNavigationWorkspace(
-          spec: HostTaskWorkspace(content: content),
-        ),
-      },
-      _ => throw StateError('Not a Host workspace root: $root'),
-    };
-  }
+        // The rebuilt organizer screens sit in a task workspace so a pushed
+        // organizer destination takes the pane, as the legacy screen did.
+        // The page editor brings its own, with the guest page beside it.
+        Routes.hostOrganizerScreen => switch (hostOrganizerScreenForUri(uri)) {
+          final OrganizerPageEditScreen editor => editor,
+          final content => HostNavigationWorkspace(
+            spec: HostTaskWorkspace(content: content),
+          ),
+        },
+        _ => throw StateError('Not a Host workspace root: $root'),
+      };
+    },
+  );
 }
