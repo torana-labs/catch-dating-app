@@ -5077,6 +5077,25 @@
       "notes": "Website T4 under D26 (the playbook kit's .mbar). The phone action bar: a sticky ink pill 8px above the screen's foot with the page's main action (coral, or pink on the homepage), an optional outlined second action and an optional WhatsApp button, 44px each. It draws nothing on a wide page and sits last on the page, so it rides the screen's foot and comes to rest under the footer. First consumer: the homepage. Not catch.bottom_action (Flutter's CatchDock bar, card and pane): links only, no summary, note or loading state, and hidden on wide pages."
     },
     {
+      "id": "shared_picture_provider",
+      "kind": "supporting-component",
+      "routeIds": [
+        "home"
+      ],
+      "owner": "shared/parts",
+      "source": "packages/web-ui/src/components/catchPictureContext.tsx",
+      "exportName": "CatchPictureProvider",
+      "css": [],
+      "storybook": {
+        "status": "not-required",
+        "states": [
+          "with-copies",
+          "without-copies"
+        ]
+      },
+      "notes": "Website T4 under D18. Draws nothing: it offers the site's smaller picture copies (SitePictures) to every image widget inside, which says how wide it draws the picture so the browser takes the smallest sharp one. Admin's pictures have no copies."
+    },
+    {
       "id": "shared_hero_showcase",
       "kind": "supporting-component",
       "routeIds": [
@@ -6235,6 +6254,34 @@
         ]
       },
       "notes": "The one sign-in sheet, as in the apps: a phone number, then a six-digit code (no Google or email link). A bottom sheet on phones and a 380px dropdown under the control that opened it at 900px and wider (CatchAdaptiveSheet). Opens from the header and inline at the moment of need, never as a gate before browsing."
+    },
+    {
+      "id": "sign_in_sheet",
+      "kind": "supporting-component",
+      "routeIds": [
+        "account"
+      ],
+      "owner": "features/account",
+      "source": "website/src/features/account/ui/SignInSheet.tsx",
+      "exportName": "SignInSheet",
+      "css": [
+        "packages/web-ui/src/components/CatchSheet.module.css",
+        "packages/web-ui/src/components/CatchAdaptiveSheet.module.css",
+        "packages/web-ui/src/components/CatchDialog.module.css",
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "start",
+          "code",
+          "dropdown"
+        ]
+      },
+      "notes": "The sign-in sheet (SignInSheetView) with its own state. The header loads it when Sign in is first pressed (SiteAccountProvider), so pages do not carry it."
     },
     {
       "id": "sign_in_button",

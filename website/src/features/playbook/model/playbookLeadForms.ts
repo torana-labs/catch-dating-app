@@ -18,9 +18,6 @@ const TryItPart = dynamic(() => import("../../tryIt/ui/TryItTool").then((m) => d
 const WalkthroughPart = dynamic(() => import("../../walkthroughs/ui/WalkthroughBooking").then((m) => drawnBy(m.walkthroughBookingNode)));
 const ReferralSignInPart = dynamic(() => import("../../referral/ui/ReferralSignIn").then((m) => drawnBy(m.referralSignInNode)));
 
-/** The tools above, for a test that draws a page and reads a tool at once. */
-export const playbookToolParts = [GuestImportPart, PastSalesPart, NightPlanPart, TryItPart, WalkthroughPart, ReferralSignInPart];
-
 /** A form starts empty on every page: its part is keyed by page, band and form. */
 const formKey = ({form, pageId, sectionId}: Pick<PlaybookLeadFormProps, "form" | "pageId" | "sectionId">) => `${pageId}-${sectionId}-${form.id}`;
 

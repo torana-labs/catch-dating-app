@@ -4,39 +4,8 @@
 // phone field, or none, never downloads it. The functions here stay
 // synchronous: they use the full check once it is in, and the plain rules
 // below in the moment before, or if it cannot load.
-import type {CountryCode} from "libphonenumber-js/core";
 import {catchPhoneDialCodes, catchPhoneMainCountry} from "./catchPhoneDialCodes";
-
-/** An ISO 3166-1 alpha-2 country code, such as "IN". */
-export type CatchPhoneCountryCode = CountryCode;
-
-/** Why a number was refused, so the field can say what is wrong. */
-export type CatchPhoneProblem = "empty" | "tooShort" | "tooLong" | "notMobile";
-
-export type CatchPhoneCheck =
-  | {readonly status: "valid"; readonly e164: string; readonly countryCode: CatchPhoneCountryCode}
-  | {readonly status: "invalid"; readonly problem: CatchPhoneProblem; readonly countryCode: CatchPhoneCountryCode};
-
-export interface CatchPhoneCountry {
-  readonly countryCode: CatchPhoneCountryCode;
-  /** The country's name in the given locale. */
-  readonly name: string;
-  /** Its dialling code with the plus, such as "+91". */
-  readonly dialCode: string;
-}
-
-/** What the full check answers. @internal */
-export interface CatchPhoneChecks {
-  check(input: string, countryCode: CatchPhoneCountryCode): CatchPhoneCheck;
-  countryOf(input: string): CatchPhoneCountryCode | null;
-  display(e164: string): string;
-}
-
-/** "00" is how most of the world dials out; treat it as the plus. @internal */
-export function catchPhoneInternational(typed: string): string {
-  const trimmed = typed.trim();
-  return trimmed.startsWith("00") ? `+${trimmed.slice(2)}` : trimmed;
-}
+import {catchPhoneInternational, type CatchPhoneCheck, type CatchPhoneChecks, type CatchPhoneCountry, type CatchPhoneCountryCode} from "./catchPhoneTypes";
 
 /** Countries whose mobile numbers start with a zero of their own; elsewhere it is a trunk prefix to drop. */
 const zeroStartsNumber: ReadonlySet<CatchPhoneCountryCode> = new Set(["BJ", "CG", "CI", "GA"]);
@@ -87,7 +56,7 @@ export function onCatchPhoneReady(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-/** Called by ./catchPhoneLibrary.ts. @internal */
+/** Puts the full check behind every function here. @internal */
 export function installCatchPhoneChecks(full: CatchPhoneChecks): void {
   checks = full;
   listeners.forEach((listener) => listener());
@@ -96,7 +65,7 @@ export function installCatchPhoneChecks(full: CatchPhoneChecks): void {
 /** Loads the full check, once. A failed load keeps the plain rules and is tried again at the next touch. */
 export function loadCatchPhone(): Promise<void> {
   if (catchPhoneReady()) return Promise.resolve();
-  loading ??= import("./catchPhoneLibrary").then((library) => library.installCatchPhoneLibrary(), () => {loading = null;});
+  loading ??= import("./catchPhoneLibrary").then((library) => installCatchPhoneChecks(library.catchPhoneLibraryChecks), () => {loading = null;});
   return loading;
 }
 

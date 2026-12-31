@@ -1,6 +1,6 @@
 import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
 import {brand} from "@catch/brand";
-import {afterEach, describe, expect, it, vi} from "vitest";
+import {afterEach, beforeAll, describe, expect, it, vi} from "vitest";
 import {citiesPageCopy} from "@content/citiesPage";
 import {nightPlanTryItCopy} from "@content/nightPlanTryIt";
 import {websiteCities} from "@content/markets";
@@ -16,7 +16,9 @@ import type {CaptureSlots} from "../../../shared/media/captureSlot";
 import {walkthroughBookingCopy} from "@content/walkthroughBooking";
 import {provideWalkthroughDeps} from "../../walkthroughs/model/walkthroughClientContext";
 import {scriptedWalkthroughClient, walkthroughNoSlots} from "../../../stories/fixtures/walkthroughBooking";
-import "../../../stories/fixtures/preloadPlaybookParts";
+import {loadDynamicParts} from "../../../stories/fixtures/nextDynamic";
+
+beforeAll(loadDynamicParts);
 
 vi.mock("../../../shared/firebase/firebase", () => ({getWebsiteAppCheckToken: vi.fn(async () => "site-token")}));
 

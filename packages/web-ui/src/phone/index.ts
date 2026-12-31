@@ -12,4 +12,4 @@ export {
   loadCatchPhone,
   onCatchPhoneReady,
 } from "./catchPhone";
-export type {CatchPhoneCheck, CatchPhoneCountry, CatchPhoneCountryCode, CatchPhoneProblem} from "./catchPhone";
+export type {CatchPhoneCheck, CatchPhoneCountry, CatchPhoneCountryCode, CatchPhoneProblem} from "./catchPhoneTypes";

@@ -1,7 +1,14 @@
 "use client";
 import {CatchPictureProvider, type CatchPictureSources} from "@catch/web-ui";
 import type {ReactNode} from "react";
-import {pictureSrcSet} from "./pictureSizes";
+import {pictureSrcSet, type SizedPictures} from "./pictureSizes";
+
+declare global {
+  interface ImportMetaEnv {
+    /** The smaller copies of the site's pictures a Next build made. */
+    readonly SIZED_PICTURES?: SizedPictures;
+  }
+}
 
 // next.config.mjs fills this in from the copies the build made. Storybook and
 // tests have none, so they load each picture as it is.

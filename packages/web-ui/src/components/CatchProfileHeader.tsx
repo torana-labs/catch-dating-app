@@ -4,7 +4,7 @@ import type {ReactNode} from "react";
 import {CatchAvatar} from "./CatchAvatar";
 import {CatchHeroImage} from "./CatchHeroImage";
 import {CatchText} from "./CatchText";
-import {CatchSizeSwitch} from "./catchSizeSwitch";
+import {useCatchSizeSwitch} from "./catchSizeSwitch";
 import type {Ground, SharedGround} from "./palette";
 import styles from "./CatchProfileHeader.module.css";
 
@@ -90,6 +90,7 @@ export function CatchProfileHeader({
   tag,
   verifiedLabel,
 }: CatchProfileHeaderProps) {
+  const bySize = useCatchSizeSwitch();
   const photo = Boolean(coverUrl?.trim());
   const hero = layout === "hero";
   // Without a photo the hero's heading sits in the color; without a logo no initials stand in for one.
@@ -164,7 +165,7 @@ export function CatchProfileHeader({
           {headingInCover ? heading : null}
         </span>
         {showsLogo ? <span aria-hidden="true" className={styles.monogram}>
-          {hero ? <CatchSizeSwitch below={logo(monogramSize.heroCompact)} from="expanded">{logo(monogramSize.hero)}</CatchSizeSwitch> : logo(monogramSize.rail)}
+          {hero ? bySize("expanded", logo(monogramSize.heroCompact), logo(monogramSize.hero)) : logo(monogramSize.rail)}
         </span> : null}
       </div>
       {hero ? (

@@ -11,7 +11,7 @@ import {CatchGroundProvider} from "./CatchGroundProvider";
 import {CatchHeroImage} from "./CatchHeroImage";
 import {CatchIcon} from "./CatchIcon";
 import {useCatchPicture} from "./catchPictureContext";
-import {CatchSizeSwitch} from "./catchSizeSwitch";
+import {useCatchSizeSwitch} from "./catchSizeSwitch";
 import {CatchStack} from "./CatchStack";
 import {CatchSurface} from "./CatchSurface";
 import {CatchText} from "./CatchText";
@@ -179,6 +179,7 @@ export function CatchHeroSection({
 }: CatchHeroSectionProps) {
   const titleId = `${useId()}-title`;
   const picture = useCatchPicture();
+  const bySize = useCatchSizeSwitch();
   const chips = labels?.filter((label) => label.trim() !== "") ?? [];
   const noticeCard = notice ? (
     <div className={styles.notice} data-catch-theme="light" data-leading={notice.leading != null ? "" : undefined}>
@@ -210,7 +211,7 @@ export function CatchHeroSection({
         </CatchStack>
       ) : null}
       {catchBandActions(actions)}
-      {notice?.wideOnly ? <CatchSizeSwitch from="medium">{noticeCard}</CatchSizeSwitch> : noticeCard}
+      {notice?.wideOnly ? bySize("medium", null, noticeCard) : noticeCard}
       {note ? <CatchText as="p" tone="secondary" variant="body-meta">{note}</CatchText> : null}
       {link ? (
         <CatchText as="p" className={styles.link} tone="secondary" variant="body-meta">

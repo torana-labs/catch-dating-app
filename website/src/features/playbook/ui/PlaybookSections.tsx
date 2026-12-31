@@ -454,7 +454,7 @@ const CardsBinding: Binding<"cards"> = ({section, context}) => (
  * code loads only on a page with a custom section. The page is checked for a
  * missing component before it renders.
  */
-export const CustomPart = dynamic(() => import("./custom/customSections").then(({playbookCustomSections}) =>
+const CustomPart = dynamic(() => import("./custom/customSections").then(({playbookCustomSections}) =>
   function CustomPart({component, ...props}: PlaybookCustomSectionProps & {component: string}) {
     const Component = (playbookCustomSections as Partial<Record<string, ComponentType<PlaybookCustomSectionProps>>>)[component];
     if (!Component) throw new Error(`Playbook custom section ${component} has no component yet.`);

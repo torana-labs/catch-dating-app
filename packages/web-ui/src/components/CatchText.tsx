@@ -3,7 +3,7 @@
 import type {CSSProperties, HTMLAttributes, ReactNode} from "react";
 import {catchTextRoleFor, type CatchTextTone, type CatchTextVariant} from "./catchCoreVocabulary";
 import {useCatch} from "./catchRootContext";
-import {CatchSizeSwitch} from "./catchSizeSwitch";
+import {useCatchSizeSwitch} from "./catchSizeSwitch";
 import styles from "./CatchText.module.css";
 
 export type CatchTextAs = "h1" | "h2" | "h3" | "h4" | "p" | "span" | "label" | "div" | "strong";
@@ -99,6 +99,7 @@ export function CatchText({
   ...rest
 }: CatchTextProps) {
   const {sizeClass, sizeMeasured} = useCatch();
+  const bySize = useCatchSizeSwitch();
   // Before the root has measured itself a responsive role keeps its name, and the stylesheet sizes it.
   const role = isWebVariant(variant) || !sizeMeasured ? variant : catchTextRoleFor(variant, sizeClass);
   const clamp = maxLines !== undefined && maxLines > 0 ? maxLines : undefined;
@@ -115,7 +116,7 @@ export function CatchText({
       style={textStyle(style, clamp, role === "display-giant" && typeof children === "string" ? children.length : undefined)}
     >
       {compactText === undefined ? withTrailing(children, trailing) : (
-        <CatchSizeSwitch below={withTrailing(compactText, trailing)} from="medium">{withTrailing(children, trailing)}</CatchSizeSwitch>
+        bySize("medium", withTrailing(compactText, trailing), withTrailing(children, trailing))
       )}
     </Element>
   );

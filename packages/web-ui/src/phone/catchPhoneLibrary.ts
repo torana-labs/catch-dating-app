@@ -7,7 +7,8 @@
 //
 // Its country metadata is about 100 KB, so pages reach it through
 // ./catchPhone.ts, which loads this file when a phone field is touched. An
-// entry that wants it from the start calls installCatchPhoneLibrary.
+// entry that wants it from the start calls installCatchPhoneLibrary
+// (@catch/web-ui/phone-library).
 import {
   Metadata,
   parsePhoneNumberFromString as coreParse,
@@ -16,11 +17,11 @@ import {
 import mobileMetadata from "libphonenumber-js/mobile/metadata";
 import {
   catchPhoneInternational as international,
-  installCatchPhoneChecks,
   type CatchPhoneCheck,
+  type CatchPhoneChecks,
   type CatchPhoneCountryCode,
   type CatchPhoneProblem,
-} from "./catchPhone";
+} from "./catchPhoneTypes";
 
 const parse = (text: string, defaultCountry?: CountryCode) => coreParse(text, {defaultCountry}, mobileMetadata);
 
@@ -73,7 +74,5 @@ function display(e164: string): string {
   return parse(e164)?.formatInternational() ?? e164;
 }
 
-/** Puts the full check behind every @catch/web-ui/phone function, now rather than when a phone field is touched. */
-export function installCatchPhoneLibrary(): void {
-  installCatchPhoneChecks({check, countryOf, display});
-}
+/** The full check, for ./catchPhone.ts to install. @internal */
+export const catchPhoneLibraryChecks: CatchPhoneChecks = {check, countryOf, display};

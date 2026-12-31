@@ -7,7 +7,7 @@ import {CatchPlanCard} from "./CatchPlanCard";
 
 afterEach(cleanup);
 const image = (container: HTMLElement) => container.querySelector("img")!;
-const plan = {date: "Fri 12 Sep", detail: "Khar", href: "/events/x/", label: "Dinners", posterLabel: "Dinner", price: "Free", title: "Supper"} as const;
+const plan = {date: {weekday: "Fri", day: "12", month: "Sep"}, detail: "Khar", href: "/events/x/", label: "Dinners", posterLabel: "Dinner", price: "Free", title: "Supper"} as const;
 
 describe("smaller copies of a picture", () => {
   it("loads a picture as it is without a provider, or when it has no copies", () => {
