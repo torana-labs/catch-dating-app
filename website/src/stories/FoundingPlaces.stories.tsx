@@ -77,6 +77,20 @@ export const LastPlace: Story = {
   },
 };
 
+/**
+ * The phone bar, and a check that it shows, or doesn't, once the page has scrolled. The bar is for phones: from 600px
+ * (CatchSiteDock) it never shows. The saved pictures draw these stories at both widths, so both are checked.
+ */
+function phoneBar(canvasElement: HTMLElement) {
+  const bar = canvasElement.querySelector<HTMLElement>("[role=group][aria-label='Quick actions']")!;
+  const phone = window.innerWidth < 600;
+  const scrollTo = async (section: string, shows: boolean) => {
+    canvasElement.querySelector(section)!.scrollIntoView();
+    await waitFor(() => (shows && phone ? expect(bar).toBeVisible() : expect(bar).not.toBeVisible()));
+  };
+  return {bar, phone, scrollTo};
+}
+
 /** The phone bar halfway down a long page: the visitor's city's free days, once the page's own buttons have scrolled away. */
 export const PhoneBar390: Story = {
   ...at390,
@@ -84,14 +98,12 @@ export const PhoneBar390: Story = {
   parameters: {catchComponent: {id: "playbook_phone_bar", routeIds: ["host_run_clubs"], states: ["founding-days"]}},
   render: () => <PlaybookPage captures={marketingCaptures} page={runClubsPage} />,
   play: async ({canvasElement}) => {
-    const bar = canvasElement.querySelector<HTMLElement>("[role=group][aria-label='Quick actions']")!;
-    // The page opens on its own button, so the bar waits.
+    const {bar, phone, scrollTo} = phoneBar(canvasElement);
+    // The page opens on its own button, so the bar waits; it leaves again beside the page's last one.
     await expect(bar).not.toBeVisible();
-    canvasElement.querySelector("#checklist")!.scrollIntoView();
-    await waitFor(() => expect(bar).toBeVisible());
-    await expect(within(bar).getByRole("link", {name: "Start free for 90 days"})).toBeInTheDocument();
-    canvasElement.querySelector("#start")!.scrollIntoView();
-    await waitFor(() => expect(bar).not.toBeVisible());
+    await scrollTo("#start", false);
+    await scrollTo("#checklist", true);
+    if (phone) await expect(within(bar).getByRole("link", {name: "Start free for 90 days"})).toBeInTheDocument();
   },
 };
 
@@ -102,10 +114,9 @@ export const GuestPhoneBar390: Story = {
   parameters: {catchComponent: {id: "guest_phone_bar", routeIds: ["safety", "not_found"], states: ["guest"]}},
   render: () => <PlaybookPage captures={marketingCaptures} page={safetyPage} />,
   play: async ({canvasElement}) => {
-    const bar = canvasElement.querySelector<HTMLElement>("[role=group][aria-label='Quick actions']")!;
+    const {bar, phone, scrollTo} = phoneBar(canvasElement);
     await expect(bar).not.toBeVisible();
-    canvasElement.querySelector("#conduct")!.scrollIntoView();
-    await waitFor(() => expect(bar).toBeVisible());
-    await expect(within(bar).getByRole("link", {name: "See plans"})).toHaveAttribute("href", "/explore/");
+    await scrollTo("#conduct", true);
+    if (phone) await expect(within(bar).getByRole("link", {name: "See plans"})).toHaveAttribute("href", "/explore/");
   },
 };
