@@ -68,6 +68,7 @@ test("disabled legacy Meta params remain visibly unconfigured", () => {
     'EVENT_ASSISTANCE_RCS_WEBHOOK_KEY_VERSION=" "',
     'PROGRAM_ASSISTANT_ENABLED="false"',
     'PROGRAM_ASSISTANT_FEDERATION_RULE_ID=" "',
+    'PROGRAM_TICKET_READING_ENABLED="false"',
     'ANTHROPIC_ORGANIZATION_ID=" "',
     'AD_CONVERSIONS_MODE="off"',
     'AD_CONVERSIONS_META_TOKEN_VERSION=" "',
@@ -147,6 +148,7 @@ test("empty GitHub repository variables default Meta to disabled", () => {
     'EVENT_ASSISTANCE_RCS_WEBHOOK_KEY_VERSION=" "',
     'PROGRAM_ASSISTANT_ENABLED="false"',
     'PROGRAM_ASSISTANT_FEDERATION_RULE_ID=" "',
+    'PROGRAM_TICKET_READING_ENABLED="false"',
     'ANTHROPIC_ORGANIZATION_ID=" "',
     'AD_CONVERSIONS_MODE="off"',
     'AD_CONVERSIONS_META_TOKEN_VERSION=" "',
@@ -842,6 +844,13 @@ test("the wedding assistant switches on only with an Anthropic federation rule a
       /must be an Anthropic organization UUID/);
   }
   assert.throws(() => materialize({PROGRAM_ASSISTANT_ENABLED: "yes"}), /must be true or false/);
+  // Reading tickets is a second yes on top of the assistant's.
+  assert.match(on, /^PROGRAM_TICKET_READING_ENABLED="false"$/m);
+  assert.throws(() => materialize({PROGRAM_TICKET_READING_ENABLED: "true"}),
+    /PROGRAM_TICKET_READING_ENABLED requires PROGRAM_ASSISTANT_ENABLED/);
+  assert.match(materialize({PROGRAM_ASSISTANT_FEDERATION_RULE_ID: rule, ANTHROPIC_ORGANIZATION_ID: organization,
+    PROGRAM_ASSISTANT_ENABLED: "true", PROGRAM_TICKET_READING_ENABLED: "true"}),
+  /^PROGRAM_TICKET_READING_ENABLED="true"$/m);
 });
 
 test("ad conversions stay off unless a mode and both credentials are set", () => {

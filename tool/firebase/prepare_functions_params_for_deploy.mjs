@@ -51,6 +51,7 @@ export const materializedNonSecretParams = [
   "EVENT_ASSISTANCE_RCS_WEBHOOK_KEY_VERSION",
   "PROGRAM_ASSISTANT_ENABLED",
   "PROGRAM_ASSISTANT_FEDERATION_RULE_ID",
+  "PROGRAM_TICKET_READING_ENABLED",
   "ANTHROPIC_ORGANIZATION_ID",
   "AD_CONVERSIONS_MODE",
   "AD_CONVERSIONS_META_TOKEN_VERSION",
@@ -299,6 +300,11 @@ function normalizedProviderParams(environment = process.env, projectId) {
   "ANTHROPIC_ORGANIZATION_ID must be an Anthropic organization UUID");
   assert(programAssistantEnabled === "false" || federationRuleId && anthropicOrganizationId,
     "PROGRAM_ASSISTANT_ENABLED requires PROGRAM_ASSISTANT_FEDERATION_RULE_ID and ANTHROPIC_ORGANIZATION_ID");
+  // Reading a guest's ticket is a step of the assistant, with its own yes.
+  const ticketReadingEnabled = normalizedBooleanParam(
+    environment, "PROGRAM_TICKET_READING_ENABLED");
+  assert(ticketReadingEnabled === "false" || programAssistantEnabled === "true",
+    "PROGRAM_TICKET_READING_ENABLED requires PROGRAM_ASSISTANT_ENABLED");
   // Guest payment receipts go out through the messaging bridge, one switch
   // a lane; WhatsApp receipts use the platform number's replies.
   const guestReceiptEmailEnabled = normalizedBooleanParam(
@@ -455,6 +461,7 @@ function normalizedProviderParams(environment = process.env, projectId) {
     ...assistanceReferences,
     PROGRAM_ASSISTANT_ENABLED: programAssistantEnabled,
     PROGRAM_ASSISTANT_FEDERATION_RULE_ID: federationRuleId || " ",
+    PROGRAM_TICKET_READING_ENABLED: ticketReadingEnabled,
     ANTHROPIC_ORGANIZATION_ID: anthropicOrganizationId || " ",
     AD_CONVERSIONS_MODE: adMode,
     AD_CONVERSIONS_META_TOKEN_VERSION: adTokenVersion || " ",

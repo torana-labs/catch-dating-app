@@ -75,6 +75,7 @@
     "PAYMENT_REQUEST_WHATSAPP_ENABLED": {"class": "feature-gate"},
     "PROGRAM_ASSISTANT_ENABLED": {"class": "feature-gate"},
     "PROGRAM_ASSISTANT_FEDERATION_RULE_ID": {"class": "identity"},
+    "PROGRAM_TICKET_READING_ENABLED": {"class": "feature-gate"},
     "RAZORPAY_PLATFORM_PAYMENT_CONFIG_VERSION": {"class": "identity"},
     "RAZORPAY_PUBLIC_KEY_ID": {"class": "identity"},
     "SERPAPI_KEY_VERSION": {"class": "identity"},
