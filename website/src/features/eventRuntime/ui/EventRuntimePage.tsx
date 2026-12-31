@@ -881,7 +881,7 @@ function feedbackStatus({message}: FormStatus) {
 function FeedbackTile({controller}: {controller: EventRuntimeController}) {
   return (
     <CatchSurface block="tile">
-      <CatchForm onSubmit={(submitEvent) => {
+      <CatchForm data-fields="boxed" onSubmit={(submitEvent) => {
         submitEvent.preventDefault();
         void controller.submitFeedback();
       }} pending={controller.pending}>
