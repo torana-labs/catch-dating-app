@@ -42,7 +42,7 @@ export const playbookGuideFormats: Readonly<Record<string, WebsiteLeadGuideForma
 
 /**
  * The fields a form of each kind may show. Every field a form shows must be
- * filled. A walkthrough is a request for a time, which staff confirm on
+ * filled, except the ones in optionalFields. A walkthrough is a request for a time, which staff confirm on
  * WhatsApp; its organization and what they run are optional to the intake.
  * A referral needs the person's name and the host's name, link and how they
  * know them; the intake credits it to the signed-in referrer it reads from
@@ -53,7 +53,7 @@ export const playbookGuideFormats: Readonly<Record<string, WebsiteLeadGuideForma
 const kindFields = {
   guide: {needs: [], may: ["name"]},
   venue: {needs: ["orgName", "capacity", "nights"], may: ["name", "area"]},
-  demo: {needs: ["name", "whatYouHost"], may: []},
+  demo: {needs: ["name", "whatYouHost"], may: ["currentQuestions"]},
   walkthrough: {needs: ["name", "preferredTime"], may: ["orgName", "whatYouHost"]},
   referral: {needs: ["name", "hostName", "hostLink", "relationship"], may: []},
 } as const satisfies Record<string, {needs: readonly PlaybookLeadFieldName[]; may: readonly PlaybookLeadFieldName[]}>;
@@ -66,6 +66,12 @@ export type PlaybookSendableLeadKind = keyof KindFields;
 export type PlaybookLeadField = {[K in PlaybookSendableLeadKind]: KindFields[K]["needs" | "may"][number]}[PlaybookSendableLeadKind];
 /** A form's answers, by field, with the number under `phone`. */
 export type PlaybookLeadAnswers = Readonly<Partial<Record<PlaybookLeadField | "phone", string>>>;
+
+/** The fields a person may leave empty; their labels say so. */
+const optionalFields: readonly PlaybookLeadField[] = ["currentQuestions"];
+export const playbookLeadFieldOptional = (name: PlaybookLeadField): boolean => optionalFields.includes(name);
+/** The most a pasted set of questions may be, as the intake takes it (leadDemo.currentQuestions). */
+export const playbookLeadQuestionsMax = 1000;
 
 const typed = (value: string | undefined) => (value ?? "").trim().replace(/\s+/gu, " ");
 
@@ -106,6 +112,7 @@ export function playbookLeadProblems(form: PlaybookLeadForm, answers: PlaybookLe
   const problems: Partial<Record<PlaybookLeadField | "phone", string>> = {};
   for (const field of form.fields ?? []) {
     const name = field.name as PlaybookLeadField;
+    if (playbookLeadFieldOptional(name)) continue;
     if (typed(answers[name]).length < (name === "name" ? 2 : 1)) problems[name] = playbookCopy.leadForm.required[name];
   }
   if (!catchPhoneE164(answers.phone ?? "", activePhoneCountry)) problems.phone = websiteLeadCopy.problems.invalid_phone;
@@ -117,7 +124,7 @@ export function playbookLeadProblems(form: PlaybookLeadForm, answers: PlaybookLe
  * playbook consent version, the page path, the form's id as its entry, and
  * the kind's answers (a guide's format as the intake names it; a venue's
  * name as spaceName; a walkthrough's organization and what they run as
- * organization and whatYouRun; a referral's host name, link and how they
+ * organization and whatYouRun; a demo's pasted questions keep their lines; a referral's host name, link and how they
  * know them). A shown name goes as the person's full name.
  */
 export function playbookLeadRequest(form: PlaybookLeadForm, kind: PlaybookSendableLeadKind, answers: PlaybookLeadAnswers, sourcePage: string): WebsiteLeadForm {
@@ -155,5 +162,6 @@ export function playbookLeadRequest(form: PlaybookLeadForm, kind: PlaybookSendab
       answers: {hostName: typed(answers.hostName), hostLink: typed(answers.hostLink), relationship: typed(answers.relationship)},
     };
   }
-  return {kind, ...shared, fullName, answers: {whatYouHost: typed(answers.whatYouHost)}};
+  const currentQuestions = (answers.currentQuestions ?? "").trim().slice(0, playbookLeadQuestionsMax);
+  return {kind, ...shared, fullName, answers: {whatYouHost: typed(answers.whatYouHost), ...(currentQuestions ? {currentQuestions} : {})}};
 }

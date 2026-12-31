@@ -1,0 +1,27 @@
+{
+  "id": "marketing:ask-outmore-passages",
+  "category": "marketing",
+  "path": "tool/marketing/generate_ask_outmore_passages.mjs",
+  "command": "node tool/marketing/generate_ask_outmore_passages.mjs --check",
+  "surface": "local-read",
+  "status": "active",
+  "description": "Writes the published website text Ask Outmore may answer from (functions/src/platform/generated/askOutmorePassages.ts), or with --check fails when a page's words changed and the copy didn't.",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node",
+      "root-npm"
+    ]
+  },
+  "checks": [
+    "node --check tool/marketing/generate_ask_outmore_passages.mjs",
+    "node --experimental-strip-types tool/marketing/generate_ask_outmore_passages.mjs --check"
+  ],
+  "role": "generator",
+  "impactPaths": [
+    "website/src/content/**",
+    "website/src/features/playbook/model/playbookRoutes.ts",
+    "functions/src/platform/generated/askOutmorePassages.ts",
+    "tool/marketing/generate_ask_outmore_passages.mjs"
+  ]
+}

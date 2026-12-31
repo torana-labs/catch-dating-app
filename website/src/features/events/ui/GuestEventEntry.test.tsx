@@ -3,9 +3,9 @@ import {cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {afterEach, beforeEach, expect, it, vi} from "vitest";
 import {GuestEventEntryView} from "./GuestEventEntry";
 const transaction = vi.hoisted(() => ({mounted: vi.fn(), unmounted: vi.fn()}));
-vi.mock("./PublicEventRegistration", () => ({PublicEventRegistration: ({mode}: {mode: string}) => {
+vi.mock("./PublicEventRegistration", () => ({PublicEventRegistration: ({mode, places}: {mode: string; places?: number}) => {
   useEffect(() => {transaction.mounted(); return () => transaction.unmounted();}, []);
-  return <p>{mode} transaction owner</p>;
+  return <p data-places={places}>{mode} transaction owner</p>;
 }}));
 type Controller = Parameters<typeof GuestEventEntryView>[0]["controller"];
 function controller(action = "bookPaid"): Controller {
@@ -108,4 +108,33 @@ it("shows a guest's team only once they hold a place, and says why to book first
   expect(screen.getByText("Your team")).toBeTruthy();
   window.sessionStorage.clear();
   window.history.replaceState(null, "", "/");
+});
+
+const terms = {sale: {unitAmountPaise: 29_900, currency: "INR", maxPlaces: 3}, refund: "Full refund if you cancel at least 24 hours before the start."};
+const withTerms = (c: Controller, shown = terms) => <GuestEventEntryView controller={c} eventId="event" startLabel="Book now" terms={shown} />;
+
+it("puts the whole price on the button and carries the places into checkout", () => {
+  const {rerender} = render(withTerms(signedOut()));
+  expect(screen.getByText(terms.refund)).toBeTruthy();
+  expect(screen.getByRole("button", {name: "Book 1 · ₹299"})).toBeTruthy();
+  const more = screen.getByRole("button", {name: "One more place"});
+  fireEvent.click(more);
+  fireEvent.click(more);
+  expect(screen.getByRole("button", {name: "Book 3 · ₹897"})).toBeTruthy();
+  expect(more.hasAttribute("disabled")).toBe(true);
+  fireEvent.click(screen.getByRole("button", {name: "Book 3 · ₹897"}));
+  rerender(withTerms(controller()));
+  expect(screen.getByText("paid transaction owner").dataset.places).toBe("3");
+});
+
+it("keeps the plain start where the page sells no places itself", () => {
+  render(withTerms(signedOut(), {...terms, sale: null} as unknown as typeof terms));
+  expect(screen.getByRole("button", {name: "Book now"})).toBeTruthy();
+  expect(screen.queryByRole("button", {name: "One more place"})).toBeNull();
+});
+
+it("offers a booked guest the event for their calendar", () => {
+  render(<GuestEventEntryView controller={controller("registered")} eventId="event"
+    event={{eventId: "event", title: "Quiz", startMillis: 1, endMillis: null, location: null}} />);
+  expect(screen.getByRole("button", {name: "Add to calendar"})).toBeTruthy();
 });

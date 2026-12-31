@@ -1,5 +1,5 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
-import {useCallback, useMemo, useRef, useState} from "react";
+import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {errorText} from "../../../shared/errors/errorText";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {adminQueryKeys} from "../../../shared/query/queryKeys";
@@ -44,11 +44,13 @@ export const inboxTypeLabels: Record<InboxType, string> = {
  * on, the item you opened, and the actions on it. After an action the next
  * item opens, so a reviewer moves down the queue without going back.
  */
-export function useInboxController({onError, onNotice, selectedItemId, onSelect}: {
+export function useInboxController({onError, onNotice, selectedItemId, onSelect, leadsOnly = false}: {
   onError: (message: string | null) => void;
   onNotice: (message: string) => void;
   selectedItemId: string | null;
   onSelect: (itemId: string | null) => void;
+  /** Sales' list: host leads and walkthroughs. The server holds a sales associate to it whatever is asked. */
+  leadsOnly?: boolean;
 }) {
   const queryClient = useQueryClient();
   const {beginOperation, endOperation} = useAdminPendingOperationGuard();
@@ -59,9 +61,22 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect}
   const cursor = cursors.at(-1) ?? null;
   const resetPaging = () => setCursors([null]);
 
+  const [search, setSearch] = useState("");
+  const [searched, setSearched] = useState("");
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const next = search.trim().length >= 2 ? search.trim().slice(0, 120) : "";
+      if (next === searched) return;
+      setSearched(next);
+      resetPaging();
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [search, searched]);
+
   const page = useQuery({
-    queryKey: [...inboxKey, "list", scope, type, city, cursor],
-    queryFn: () => listInboxItems({scope, type, city, limit: pageSize, cursor}),
+    queryKey: [...inboxKey, "list", leadsOnly, scope, type, city, searched, cursor],
+    queryFn: () => listInboxItems({scope, type, city, limit: pageSize, cursor, ...(leadsOnly ? {leads: true} : {}),
+      ...(searched ? {search: searched} : {})}),
   });
   const detail = useQuery({
     queryKey: [...inboxKey, "item", selectedItemId],
@@ -143,9 +158,19 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect}
     city,
     setScope: (next: InboxScope) => { setScopeState(next); resetPaging(); },
     setType: (next: InboxType | null) => { setTypeState(next); resetPaging(); },
+    leadsOnly,
+    /** What is typed in the search box; the server looks through the whole view a moment later. */
+    search,
+    setSearch,
+    /** The list on screen answers the search in the box. */
+    isSearched: searched !== "",
+    searchTruncated: page.data?.searchTruncated ?? false,
+    replies: page.data?.replies ?? null,
     setCity: (next: string | null) => { setCityState(next); resetPaging(); },
     page,
     listState: page.data ? "ready" as const : page.isError ? "error" as const : "loading" as const,
+    /** The server's own reason, when it gave one. */
+    listError: page.error ? errorText(page.error, "") || null : null,
     retryList: () => void page.refetch(),
     items,
     totals: page.data?.totals ?? null,
@@ -228,6 +253,16 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect}
       return done;
     },
     isFillingIn: nomination.isPending,
+    /** Starts a listing for the host a lead is about. Approving it links the lead, which closes it. */
+    createHostFromLead: async (input: Pick<NominationInput, "name" | "market" | "urls" | "notes" | "categories" | "formats">, intentId: string) => {
+      const key = JSON.stringify([intentId, input]);
+      const requestId = nominationRequestIds.current.get(key) ?? crypto.randomUUID();
+      nominationRequestIds.current.set(key, requestId);
+      const done = await run(() => nomination.mutateAsync({...input, requestId, leadIntentId: intentId}),
+        "Their listing is being built. This lead links to it once it's approved.", false);
+      if (done) nominationRequestIds.current.delete(key);
+      return done;
+    },
     hostQuery,
     setHostQuery,
     hostMatches: hostQuery.trim().length >= 2 ? hostSearch.data ?? [] : [],
@@ -243,7 +278,7 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect}
       return done;
     },
     /** Sends the approved WhatsApp follow-up template to a host lead; it shows in their Support thread. */
-    sendFollowUp: (intentId: string) => {
+    sendFollowUp: (intentId: string, unansweredItemId?: string) => {
       const ids = followUpRequestIds.current;
       const clientRequestId = ids.get(intentId) ?? crypto.randomUUID();
       ids.set(intentId, clientRequestId);
@@ -251,6 +286,9 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect}
         try {
           await followUp.mutateAsync({intentId, clientRequestId});
           ids.delete(intentId);
+          // The template is an answer too, so it stops the reply clock. It has gone either way.
+          if (unansweredItemId) await update.mutateAsync({itemId: unansweredItemId, action: "reply", assigneeUid: null, snoozedUntil: null,
+            note: "Sent the follow-up template."}).catch(() => undefined);
         } catch (error) {
           if (!uncertain(error)) ids.delete(intentId);
           throw error;

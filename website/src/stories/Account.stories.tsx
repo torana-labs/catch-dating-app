@@ -1,6 +1,7 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {expect, userEvent, within} from "storybook/test";
 import {accountPageCopy, signInCopy} from "../content/account";
+import {phoneCodeCopy} from "@content/phoneField";
 import {interpolateContent as fill} from "@content/interpolate";
 import {AccountPageView, type AccountPageViewProps} from "../features/account/ui/AccountPage";
 import {renderAccountForm} from "../features/account/ui/accountForm";
@@ -123,7 +124,7 @@ const phoneStep: WebsiteAccountController = {
   loading: false, pending: false, status: quiet, displayName: "Asha Rao", setDisplayName: noop, phoneNumber: "", setPhoneNumber: noop,
   dateOfBirth: "", setDateOfBirth: noop, code: "", setCode: noop, stage: "details", recaptchaId: "story-account-recaptcha",
   verified: false, ageRequired: false, ageIneligible: false, handleSubmit: async (event) => event.preventDefault(),
-  restartVerification: noop, refresh: async () => {throw new Error("Storybook has no account backend.");},
+  restartVerification: noop, resendIn: 28, resendCode: asyncNoop, refresh: async () => {throw new Error("Storybook has no account backend.");},
 };
 /** Signed in with Google or an email link and no phone yet: the inline phone step finishes the account. */
 export const DetailsAddPhone: Story = {args: on("details", {account: {...account, phoneNumber: null, accountReady: false},
@@ -177,7 +178,7 @@ export const SignInSheet: Story = {...sheetStory(sheet("start")),
 export const SignInSheetDesktop: Story = sheetStory(sheet("start"), true);
 export const SignInCode: Story = sheetStory(sheet("code", {status: {message: codeSent, tone: "is-success"}}));
 export const SignInCodeDesktop: Story = sheetStory(sheet("code", {status: {message: codeSent, tone: "is-success"}}), true);
-export const SignInWrongCode: Story = sheetStory(sheet("code", {code: "123456", status: {message: signInCopy.incorrectCode, tone: "is-error"}}));
+export const SignInWrongCode: Story = sheetStory(sheet("code", {code: "123456", status: {message: phoneCodeCopy.invalidCode, tone: "is-error"}}));
 
 const menuController: SiteAccountMenuController = {
   summary: {name: "Asha Rao", phoneNumber: "+919876543210", next: account.plans![0], upcoming: 2},

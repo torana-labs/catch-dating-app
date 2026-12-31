@@ -46,7 +46,11 @@ export type LoadAccountContact = (uid: string) =>
 
 export type ResolvedMessage =
   | {kind: "stop"; reason: string}
-  | {kind: "ready"; content: RenderedMessage; recipient: Recipient};
+  | {
+    kind: "ready"; content: RenderedMessage; recipient: Recipient;
+    /** The subject is the person's own request for this WhatsApp message. */
+    askedForWhatsapp?: true;
+  };
 
 /** The organizer a message was sent for, and the event it was about. */
 export interface BilledTo {
@@ -71,10 +75,10 @@ export interface MessageTypeDefinition {
     account: LoadAccountContact;
   }): Promise<ResolvedMessage>;
   /**
-   * Who pays what WhatsApp charges for the message. Read after it was sent,
-   * so it answers whatever has happened to the subject since; null only when
-   * the subject no longer says.
+   * Who pays what WhatsApp charges for the message: an organizer, or "us" for
+   * a message of our own. Read after it was sent, so it answers whatever has
+   * happened to the subject since; null only when the subject no longer says.
    */
   billedTo(input: {db: Firestore; context: Context}):
-    Promise<BilledTo | null>;
+    Promise<BilledTo | "us" | null>;
 }

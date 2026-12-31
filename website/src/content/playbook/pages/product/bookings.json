@@ -23,7 +23,8 @@
     }
   },
   "footer": {
-    "variant": "host"
+    "variant": "host",
+    "phoneBar": true
   },
   "sections": [
     {
@@ -56,7 +57,11 @@
           },
           "emphasis": "secondary"
         }
-      ]
+      ],
+      "media": {
+        "kind": "capture",
+        "slot": "host-application"
+      }
     },
     {
       "type": "tiles",
@@ -88,6 +93,21 @@
           "ground": "magenta"
         }
       ]
+    },
+    {
+      "type": "split",
+      "id": "waitlist",
+      "ground": "ink",
+      "status": "built",
+      "kicker": "Waitlist",
+      "title": "A full event fills itself.",
+      "lead": "When someone drops out of a free event, the next person moves up. On a paid one, you send an offer that stays open for as long as you choose, up to a day.",
+      "ticks": [
+        "Everyone waiting, in one list beside your bookings",
+        "Offer one place, or several in one go",
+        "You see how many places are left before you offer them"
+      ],
+      "media": {"kind": "capture", "slot": "host-waitlist"}
     },
     {
       "type": "split",
@@ -283,7 +303,7 @@
       "storeBadges": "host",
       "media": {
         "kind": "capture",
-        "slot": "host-create-first-event"
+        "slot": "host-today"
       }
     }
   ]

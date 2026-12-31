@@ -653,3 +653,17 @@ test("native adapters keep absent optional usage unknown and validate exact enum
     await assert.rejects(invalid.provider.run(nativeRequest(providerId, {outputSchema: schema})), {code: "MODEL_PROVIDER_OUTPUT_INVALID"});
   }
 });
+
+test("anthropic: one bounded file goes beside the input, never into its byte cap or cache key", async () => {
+  const base64 = Buffer.alloc(9000, 1).toString("base64");
+  const f = nativeFixture("anthropic", {attachment: {mediaType: "image/png", base64}});
+  await f.provider.run(nativeRequest("anthropic"));
+  const [{content}] = JSON.parse(f.calls[0].options.body).messages;
+  assert.deepEqual(content[0], {type: "image", source: {type: "base64", media_type: "image/png", data: base64}});
+  assert.deepEqual(JSON.parse(content[1].text), request().input);
+  for (const attachment of [{mediaType: "image/svg+xml", base64}, {mediaType: "toString", base64},
+    {mediaType: "image/png", base64: ""}, {mediaType: "image/png", base64: "not base64!"},
+    {mediaType: "application/pdf", base64: "A".repeat(5_592_412)}]) {
+    assert.throws(() => nativeFixture("anthropic", {attachment}), {code: "MODEL_PROVIDER_CONFIG_INVALID"});
+  }
+});

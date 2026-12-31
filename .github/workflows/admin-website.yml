@@ -25,6 +25,7 @@ on:
       - "package.json"
       - "package-lock.json"
       - "packages/web-config/**"
+      - "packages/web-data/**"
       - "packages/web-ui/**"
       - "tool/admin/callable_inventory.mjs"
       - "tool/admin/generate_admin_action_catalog.mjs"

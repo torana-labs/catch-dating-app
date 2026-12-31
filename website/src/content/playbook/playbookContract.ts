@@ -54,15 +54,17 @@ export const playbookFooterVariants = ["guest", "host", "minimal"] as const;
 
 /**
  * The site components a `custom` section may name: the no-show calculator,
- * the guest app's launch notice (/app/), the try-it tools and the numbers-only
- * report on Reports and payouts. The /pricing/ bands whose
+ * the guest app's launch notice (/app/) and the try-it tools. The /pricing/ bands whose
  * figures the shared fee model works out, or whose canvas layout no kit
  * section draws, are custom: the fee band with its calculator, the worked
- * examples, the cap, what the plan includes and the organizations band.
+ * examples, the cap, what the plan includes, every city's founding places and
+ * the organizations band. The trial page's first band is custom because its
+ * headline follows the live founding places, and the demo page's ready-made
+ * nights because they run a practice session.
  */
 export const playbookCustomComponents = [
-  "noShowCalculator", "eventPageFromLink", "walkthroughSlots", "appLaunchNotice", "lastEventReport",
-  "pricingCalculator", "pricingExamples", "pricingCap", "pricingIncluded", "pricingOrganisations", "hostCompare",
+  "noShowCalculator", "eventPageFromLink", "walkthroughSlots", "appLaunchNotice",
+  "pricingCalculator", "pricingExamples", "pricingCap", "pricingIncluded", "pricingOrganisations", "foundingPlaces", "hostCompare", "hostTrialStart", "founderNote", "demoNights",
 ] as const;
 
 // ---------------------------------------------------------------------------
@@ -129,7 +131,9 @@ const ground = oneOfValues(playbookGrounds);
 /**
  * Where an action goes: a route of this site (optionally an anchor on it),
  * one page of a family by its content key (`{"page": "story_detail/carter-road"}`),
- * an anchor on this page, or a WhatsApp chat with the support number.
+ * an anchor on this page, a WhatsApp chat with the support number, or the
+ * new-to-the-city page of the visitor's own city, whose label may name it as
+ * `{city}`.
  */
 const destinationSpec: OneOfSpec = {
   t: "oneOf",
@@ -139,6 +143,7 @@ const destinationSpec: OneOfSpec = {
     obj({page: str(pageIdPattern)}, {anchor: str(sectionIdPattern)}),
     obj({anchor: str(sectionIdPattern)}),
     obj({kind: constant("whatsapp"), message: copy()}),
+    obj({kind: constant("newToCity")}),
   ],
 };
 const destination = destinationSpec as OneOfSpec<readonly [
@@ -146,6 +151,7 @@ const destination = destinationSpec as OneOfSpec<readonly [
   ObjectSpec<{page: StringSpec}, {anchor: StringSpec}>,
   ObjectSpec<{anchor: StringSpec}>,
   ObjectSpec<{kind: ConstSpec<"whatsapp">; message: CopySpec}>,
+  ObjectSpec<{kind: ConstSpec<"newToCity">}>,
 ]>;
 
 const featureStatus = oneOfValues(playbookFeatureStatuses);
@@ -162,6 +168,8 @@ const tileLink = obj({to: destination}, {label: copy(), status: featureStatus}, 
 const photo = obj({kind: constant("photo"), asset: str(assetPattern), alt: copy()}, {note: copy()}, "photo");
 /** A QR code of a destination of this site, such as the start page, for a reader on a laptop to open on their phone. */
 const qr = obj({kind: constant("qr"), to: destination, label: copy()});
+/** A white card of links, such as the guides on the playbooks page: each a title, a short note and where it opens. */
+const linksCard = obj({kind: constant("links"), title: copy(), items: list(obj({title: copy(), note: copy(), to: destination}), 1, 8)});
 /** A capture slot id in the app-screenshot manifest. */
 const captureSlot = str(slotPattern);
 const mediaSpec: OneOfSpec = {
@@ -171,12 +179,14 @@ const mediaSpec: OneOfSpec = {
     obj({kind: constant("capture"), slot: captureSlot}, {alt: copy()}),
     photo,
     qr,
+    linksCard,
   ],
 };
 const media = mediaSpec as OneOfSpec<readonly [
   ObjectSpec<{kind: ConstSpec<"capture">; slot: StringSpec}, {alt: CopySpec}>,
   typeof photo,
   typeof qr,
+  typeof linksCard,
 ]>;
 
 /**
@@ -190,7 +200,7 @@ export const playbookLeadInputs = ["tel", "url", "text", "file"] as const;
 /** What a lead form asks for: its request kind and extra fields, as the website enquiry intake takes them. */
 export const playbookLeadRequestKinds = ["guide", "walkthrough", "demo", "venue", "story", "referral", "org_contact", "city_alerts", "app_link", "tool"] as const;
 export const playbookLeadFieldNames = [
-  "name", "preferredTime", "whatYouHost", "area", "capacity", "nights", "orgType", "orgName", "hostName", "hostLink", "relationship",
+  "name", "preferredTime", "whatYouHost", "currentQuestions", "area", "capacity", "nights", "orgType", "orgName", "hostName", "hostLink", "relationship",
 ] as const;
 
 /**
@@ -222,6 +232,11 @@ const sectionStatus = {status: featureStatus, statusNote: copy()};
 /** A band's own heading: the headline, with an optional kicker and lead. `pageTitle: true` makes the headline the page's h1. */
 const band = {title: copy()};
 const bandOptional = {kicker: copy(), lead: copy()};
+
+/** A custom component's words, by key. */
+const customLabels = list(obj({key: str("^[a-z][A-Za-z0-9]*$"), text: copy()}), 1, 40);
+/** The components that can stand beside a lead form as the second way to do the same thing. */
+export const playbookLeadAlternatives = ["lastEventReport"] as const;
 
 const sectionSpec = {
   t: "union",
@@ -265,6 +280,13 @@ const sectionSpec = {
       /** The second column: media, or a lead form in its place (never both). */
       media,
       leadForm,
+      /**
+       * A second way to do what the lead form does, such as three numbers in
+       * place of an export: a custom component behind a switch over the form.
+       * `formLabel` names the form in that switch and `label` the second way;
+       * `labels` carries the component's words by key.
+       */
+      alternative: obj({component: oneOfValues(playbookLeadAlternatives), formLabel: copy(), label: copy()}, {lead: copy(), labels: customLabels}),
       pageTitle: bool(),
       body: copy(),
       ticks: list(copy(), 1, 8),
@@ -272,7 +294,10 @@ const sectionSpec = {
       actions: actions(),
       groups: list(obj({title: copy(), list: list(copy(), 1, 8)}, {label: copy(), links: list(tileLink, 1, 3)}), 1, 4),
       steps: list(obj({label: copy(), title: copy(), body: copy()}), 1, 6),
-      callout: obj({figure: copy(), text: copy()}),
+      /** White cards in the second column, each a title over its lines, such as rules quoted from the terms. */
+      cards: list(obj({title: copy(), list: list(copy(), 1, 8)}), 1, 3),
+      /** A figure in a box of its own. With `call` the figure rings that number. */
+      callout: obj({figure: copy(), text: copy()}, {call: str("^[0-9]{3,15}$")}),
     }),
     timeline: obj({...base("timeline"), ...band, steps: list(obj({time: copy(), title: copy(), body: copy()}), 2, 8)}, {...sectionStatus, ...bandOptional, media}),
     checklist: obj({...base("checklist"), ...band, items: list(obj({title: copy(), body: copy()}), 2, 12)}, {...sectionStatus, ...bandOptional, actions: actions()}),
@@ -304,6 +329,8 @@ const sectionSpec = {
       /** The store badges of the guest app or of the host app. */
       storeBadges: oneOfValues(["guest", "host"] as const),
       media,
+      /** One related thing to do, as a white card in the second column in place of media. */
+      card: obj({title: copy(), body: copy(), link: tileLink}),
     }),
     cards: obj({...base("cards"), ...band, source: {
       t: "oneOf",
@@ -341,7 +368,7 @@ const sectionSpec = {
       tips: list(copy(), 1, 6),
       list: list(obj({time: copy(), title: copy()}, {body: copy()}), 1, 8),
       media,
-    }), 2, 8)}, {...sectionStatus, ...bandOptional, layout: oneOfValues(["tabs", "steps"] as const), align: oneOfValues(["start", "center"] as const), defaultItem: range(0, 7)}),
+    }), 2, 8)}, {...sectionStatus, ...bandOptional, layout: oneOfValues(["tabs", "columns", "steps"] as const), align: oneOfValues(["start", "center"] as const), defaultItem: range(0, 7)}),
     /**
      * A comparison: the compared columns, an optional corner label over the
      * row labels, and per row one cell per column, each with text, a yes/no
@@ -351,12 +378,19 @@ const sectionSpec = {
       text: copy(),
       status: oneOfValues(["yes", "no", "unknown"] as const),
     }), 1, 6)}), 1, 30)}, {...sectionStatus, ...bandOptional, rowHeader: copy(), highlightColumn: range(0, 5), source: copy(), checked: copy()}),
-    article: obj({...base("article"), ...band, sections: list(obj({heading: copy(), paragraphs: list(copy(), 1, 12)}, {list: list(copy(), 1, 12), tip: copy()}), 1, 20)}, {
+    article: obj({...base("article"), ...band, sections: list(obj({heading: copy()}, {
+      /** Opens a stage of the guide, such as "On the morning", above this section's heading; without a title, a rule alone. */
+      stage: obj({}, {title: copy(), lead: copy()}),
+      paragraphs: list(copy(), 1, 12),
+      list: list(copy(), 1, 12),
+      tip: copy(),
+    }), 1, 20)}, {
       ...sectionStatus,
       ...bandOptional,
       pageTitle: bool(),
       meta: copy(),
-      aside: obj({ground, title: copy(), body: copy()}, {action}),
+      /** The card beside the text: the next step, and a quieter second one. */
+      aside: obj({ground, title: copy(), body: copy()}, {actions: actions(2)}),
     }),
     /** One capture, photo or QR code on its own, with an optional heading. */
     screen: obj({...base("screen"), media}, {...sectionStatus, ...bandOptional, title: copy(), caption: copy()}),
@@ -372,7 +406,7 @@ const sectionSpec = {
       title: copy(),
       /** The title is the page's h1, as /pricing/'s fee band is. */
       pageTitle: bool(),
-      labels: list(obj({key: str("^[a-z][A-Za-z0-9]*$"), text: copy()}), 1, 40),
+      labels: customLabels,
     }),
   },
 } as const satisfies UnionSpec;
@@ -399,10 +433,12 @@ const pageSpec = obj({
     /** The page's own primary action in place of the variant's, such as "Book a walkthrough". */
     action,
     /**
-     * The founding-host offer strip. It shows only while the market's public
-     * counter is open, and says nothing otherwise.
+     * The founding-host strip above the header: the visitor's city, its places
+     * still open and the free days, all from the public counters
+     * (features/marketing/ui/FoundingPlacesStrip.tsx). It shows only while a
+     * city has a place, so the page's own words never count places.
      */
-    offer: obj({market: str("^[a-z][a-z0-9-]{1,49}$"), lead: copy(), body: copy()}, {action}),
+    foundingPlaces: bool(),
   }),
   footer: obj({variant: oneOfValues(playbookFooterVariants)}, {
     footnotes: list(obj({id: str(footnoteIdPattern), text: copy()}), 1, 12),
@@ -412,8 +448,13 @@ const pageSpec = obj({
      * column ends with Privacy choices; pages that pass none render as before.
      */
     columns: list(obj({title: copy(), links: list(footerLink, 1, 12)}), 1, 5),
-    /** A bar fixed to the foot of a phone screen with the page's one action. */
-    phoneBar: obj({action}, {note: copy()}),
+    /**
+     * The bar at the foot of a phone screen: the free trial, with the free days
+     * the visitor's city gives, and WhatsApp (features/playbook/ui/PlaybookPhoneBar.tsx).
+     * A guest page's bar goes to the plans instead (GuestPhoneBar.tsx).
+     * Its words are playbookCopy's, the same on every page.
+     */
+    phoneBar: bool(),
   }),
   sections: list(sectionSpec, 1, 24),
 });
@@ -609,6 +650,7 @@ function pageErrors(page: PlaybookPageDocument, context: PlaybookValidationConte
   };
   const mediaErrors = (label: string, item: PlaybookMedia | undefined) => {
     if (item?.kind === "qr") destinationErrors(`${label}.to`, item.to);
+    if (item?.kind === "links") item.items.forEach((link, index) => destinationErrors(`${label}.items[${index}].to`, link.to));
     if (item?.kind === "capture" && context && !context.captureSlots.has(item.slot)) {
       errors.push(`${label} names unknown capture slot ${item.slot}`);
     }
@@ -661,6 +703,14 @@ function pageErrors(page: PlaybookPageDocument, context: PlaybookValidationConte
     if (section.type === "split" && section.media && section.leadForm) {
       errors.push(`${label} holds media or a lead form in its second column, not both`);
     }
+    if (section.type === "split" && section.cards && (section.media || section.leadForm || section.steps)) {
+      errors.push(`${label}.cards take the second column; leave out its media, lead form and steps`);
+    }
+    if (section.type === "article") {
+      section.sections.forEach((part, partIndex) => {
+        if (!part.paragraphs && !part.list) errors.push(`${label}.sections[${partIndex}] needs paragraphs or a list`);
+      });
+    }
     if (section.type === "tabs" && section.defaultItem !== undefined && section.defaultItem >= section.items.length) {
       errors.push(`${label}.defaultItem names no item`);
     }
@@ -669,12 +719,7 @@ function pageErrors(page: PlaybookPageDocument, context: PlaybookValidationConte
     }
   });
   page.header.breadcrumbs?.links.forEach((link, index) => destinationErrors(`header.breadcrumbs.links[${index}]`, link.to));
-  const chromeActions = [
-    ["header.action", page.header.action],
-    ["header.offer.action", page.header.offer?.action],
-    ["footer.phoneBar.action", page.footer.phoneBar?.action],
-  ] as const;
-  for (const [label, item] of chromeActions) if (item) destinationErrors(label, item.to, playbookIsLive(item));
+  if (page.header.action) destinationErrors("header.action", page.header.action.to, playbookIsLive(page.header.action));
   page.footer.columns?.forEach((column, columnIndex) => column.links.forEach((link, linkIndex) =>
     destinationErrors(`footer.columns[${columnIndex}].links[${linkIndex}]`, link.to)));
   for (const id of footnoteIds) {
@@ -718,7 +763,10 @@ export function livePlaybookPage(page: PlaybookPageDocument): PlaybookPageDocume
         return links?.length ? {...group, links} : without(group, "links");
       });
     }
-    if (section.type === "article" && section.aside?.action && !liveAction(section.aside.action)) next.aside = without(section.aside, "action");
+    if (section.type === "article" && section.aside?.actions) {
+      const kept = liveActions(section.aside.actions);
+      next.aside = kept?.length ? {...section.aside, actions: kept} : without(section.aside, "actions");
+    }
     return next as PlaybookSection;
   });
   const header = page.header.action && !playbookIsLive(page.header.action) ? without(page.header, "action") : page.header;
@@ -744,6 +792,11 @@ export function playbookLabelRepeatsTitle(label: string, title: string): boolean
 }
 const repeatsTitle = playbookLabelRepeatsTitle;
 
+/** Whether a destination opens a WhatsApp chat. */
+export function playbookOpensWhatsApp(to: PlaybookDestination): to is Extract<PlaybookDestination, {kind: "whatsapp"}> {
+  return "kind" in to && to.kind === "whatsapp";
+}
+
 /** Every action in a section, with its path for messages. */
 export function forEachAction(section: PlaybookSection, visit: (item: PlaybookAction, path: string) => void) {
   const each = (items: readonly PlaybookAction[] | undefined, path: string) => items?.forEach((item, index) => visit(item, `${path}[${index}]`));
@@ -756,7 +809,7 @@ export function forEachAction(section: PlaybookSection, visit: (item: PlaybookAc
   if (section.type === "split") section.groups?.forEach((group, index) => group.links?.forEach((link, linkIndex) =>
     visit({...link, label: link.label ?? group.title}, `groups[${index}].links[${linkIndex}]`)));
   if (section.type === "story" && section.link) visit(section.link, "link");
-  if (section.type === "article" && section.aside?.action) visit(section.aside.action, "aside.action");
+  if (section.type === "article") each(section.aside?.actions, "aside.actions");
 }
 
 function forEachMedia(section: PlaybookSection, visit: (item: PlaybookMedia | undefined, path: string) => void) {

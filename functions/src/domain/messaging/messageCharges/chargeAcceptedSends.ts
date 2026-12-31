@@ -43,6 +43,7 @@ export async function chargeAcceptedSends(db: Firestore, messageId: string,
   if (sends.length === 0) return;
   const {context} = message.intent;
   const payer = await billedTo({db, context});
+  if (payer === "us") return;
   if (!payer) {
     logger.error("A WhatsApp message has no organizer to charge.",
       {messageId, messageType: context.messageType});

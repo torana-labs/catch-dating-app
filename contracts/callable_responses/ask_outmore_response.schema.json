@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/ask_outmore_response.schema.json",
+  "title": "AskOutmoreCallableResponse",
+  "description": "An answer from the published pages with the pages used, or why a person should answer. off while the feature is switched off.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "answer",
+    "sources",
+    "reason"
+  ],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "answered",
+        "handover",
+        "off"
+      ]
+    },
+    "answer": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 700
+    },
+    "sources": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "page",
+          "heading"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^/[a-z0-9/-]*(#[a-z0-9-]+)?$"
+          },
+          "page": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "heading": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "reason": {
+      "enum": [
+        "not_in_pages",
+        "wants_person",
+        "off_topic",
+        "unavailable",
+        "limit",
+        null
+      ]
+    }
+  }
+}

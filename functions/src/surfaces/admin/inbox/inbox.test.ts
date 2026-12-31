@@ -131,6 +131,17 @@ test("claims, enquiries, access and imported events project to their own types",
   assert.equal(weddings?.cameFrom, "Weddings website");
   assert.equal(weddings?.subtitle, "Weddings pilot: Meher Shah Weddings, wedding from 2026-12-12");
   assert.equal(weddings?.journey[0]?.title, "Weddings pilot application from the website");
+  const half = {source: "website", status: "needs_identity_review", fullName: "Meher Shah", city: "udaipur",
+    programme: "weddings", createdAt: "2026-10-30T10:00:00.000Z"};
+  const started = projectInboxSource("salesInboundIntent", "intent-s", {...half,
+    programmeApplication: {stage: "started", weddingDate: "2026-12-12"}});
+  assert.deepEqual(started?.state, {code: "started", label: "Started, not finished", tone: "warning"});
+  assert.equal(started?.subtitle, "Weddings pilot, form not finished: wedding from 2026-12-12");
+  const finished = projectInboxSource("salesInboundIntent", "intent-s", {...half,
+    programmeApplication: {weddingDate: "2026-12-12"}, programmeFinishedAt: "2026-10-30T10:04:00.000Z"});
+  assert.equal(finished?.state.code, "new");
+  assert.deepEqual(finished?.journey.map((step) => step.stepId), ["received", "finished"]);
+  assert.equal(finished?.journey[0].title, started?.journey[0].title);
   const access = projectInboxSource("accessApplication", "uid-9", {status: "invited", role: "host", city: "in-mh-mumbai",
     submissionCount: 1, submittedAt: "2026-10-29T10:00:00.000Z", reviewedAt: "2026-10-30T10:00:00.000Z", reviewerUid: "dev"},
   {personName: "Meher"});
@@ -234,6 +245,21 @@ test("staff close a host enquiry that is not a fit with a note, keep the intent,
   assert.deepEqual([reopened.item.status, reopened.item.state.code], ["waiting", "new"]);
 });
 
+test("a weddings application dismissed half-filled comes back once the person finishes it", async () => {
+  const h = harness();
+  const intent = {source: "website", status: "needs_identity_review", fullName: "Meher Shah", city: "udaipur",
+    programme: "weddings", programmeApplication: {stage: "started"}, createdAt: "2026-10-30T10:00:00.000Z"};
+  const status = () => (h.db.read("adminInboxItems/enquiry-wed-1") as {status: string}).status;
+  await h.sync("salesInboundIntent", "wed-1", intent);
+  await adminUpdateInboxItemHandler(h.request({itemId: "enquiry-wed-1", assigneeUid: null, snoozedUntil: null,
+    action: "dismiss", note: "Never finished the form."}), h.deps);
+  await h.sync("salesInboundIntent", "wed-1", {...intent, fullName: "Meher S"});
+  assert.equal(status(), "done");
+  await h.sync("salesInboundIntent", "wed-1", {...intent, programmeApplication: {functions: 5},
+    programmeFinishedAt: "2026-10-30T12:00:00.000Z"});
+  assert.equal(status(), "waiting");
+});
+
 const listingEvent = (overrides: Partial<ListingEventFacts> = {}): ListingEventFacts => ({
   intakeRequestId: "req-1", approvedAt: "2026-10-29T10:00:00.000Z", organizerName: "Moonmoth", citySlug: "mumbai",
   eventWorkItemId: "wi-event-1", eventId: "ext-moonmoth-mixer", title: "Singles mixer night", startAt: "2026-11-07T14:00:00.000Z",
@@ -310,7 +336,7 @@ test("the inbox lists oldest first with real totals, a page at a time", async ()
   assert.equal(listings.totals.types.all, 4, "type totals stay whole while one type is shown");
   const done = await h.list({scope: "done"});
   assert.deepEqual(done.items.map((item) => item.itemId), ["enquiry-intent-2"]);
-  await assert.rejects(h.list({}, {salesStaff: true}), /not authorized/);
+  await assert.rejects(h.list({}, {financeViewer: true}), /not authorized/);
   await assert.rejects(h.list({cursor: "bad"}), /cursor is invalid/);
 });
 

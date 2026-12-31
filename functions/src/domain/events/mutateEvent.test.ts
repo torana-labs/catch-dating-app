@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import test from "node:test";
-import {guestInstallation} from "../../platform/testing/pushInstallationFixture";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {
@@ -12,7 +11,6 @@ import {
 } from "./mutateEvent";
 import {eventMutationSteps} from "../../entries/events/wiring/mutateEvent";
 import {deriveEventSeatPolicy} from "./eventSeatPolicy";
-import type {FcmParams} from "../../platform/push/notifications";
 import {EVENT_PLAN_CHANGES, eventPlanChangeSourceId} from
   "./planChangeRecords";
 
@@ -234,14 +232,12 @@ class FakeTransaction {
 function harness(initialDocs: Record<string, FakeData | undefined>) {
   const firestore = new FakeFirestore(withEventSeatLedgers(initialDocs));
   const rateLimitCalls: string[] = [];
-  const notifications: FcmParams[] = [];
   const deletedStoragePaths: string[] = [];
   const announced: unknown[] = [];
   return {
     firestore,
     announced,
     rateLimitCalls,
-    notifications,
     deletedStoragePaths,
     deps: {
       ...eventMutationSteps,
@@ -260,9 +256,6 @@ function harness(initialDocs: Record<string, FakeData | undefined>) {
         action: string
       ) => {
         rateLimitCalls.push(`${uid}:${action}`);
-      },
-      sendNotification: async (notification: FcmParams) => {
-        notifications.push(notification);
       },
       serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
       runtimePublicId: () => "runtime_123456789012345678901234",
@@ -1213,7 +1206,6 @@ test("legacy rich mutations cannot edit progressive private basics",
     }
     assert.equal(h.firestore.get("events/event-1")?.publicationState,
       "private");
-    assert.equal(h.notifications.length, 0);
   });
 
 function publishedProgressiveEvent(overrides: FakeData = {}): FakeData {
@@ -1382,7 +1374,6 @@ test("owners and managers set the women-led override with audit fields",
     assert.ok(declared.setAt, "setAt records when it was set");
     // A hosting label is not a plan change guests are notified about.
     assert.equal(updated.planChangeRevision, undefined);
-    assert.equal(h.notifications.length, 0);
 
     await updateEventHandler(request("manager-1", {eventId: "event-1",
       expectedSetupRevision: 5, fields: {womenLed: null}}), h.deps);
@@ -1448,9 +1439,7 @@ test("full form saves can change copy with guests when schedule is unchanged",
     const h = harness({"organizers/club-1": organizer(),
       "events/event-1": original,
       "eventBookings/event-1_runner-1": {eventId: "event-1",
-        organizerId: "club-1", uid: "runner-1", status: "signedUp"},
-      "users/runner-1": {prefsRunStatusUpdates: true},
-      ...guestInstallation("runner-1", "token-1")});
+        organizerId: "club-1", uid: "runner-1", status: "signedUp"}});
     await updateEventHandler(request("host-1", {eventId: "event-1",
       expectedSetupRevision: 4, fields: {description: "Bring water.",
         name: original.name,
@@ -1466,7 +1455,6 @@ test("full form saves can change copy with guests when schedule is unchanged",
     assert.equal(h.firestore.get("events/event-1")?.setupRevision, 5);
     assert.equal(h.firestore.get("events/event-1")?.planChangeRevision,
       undefined);
-    assert.deepEqual(h.notifications, []);
   });
 
 test("published progressive cancellation uses the shared idempotent lifecycle",
@@ -1580,7 +1568,7 @@ test(
   }
 );
 
-test("updateEventHandler notifies participants for location changes",
+test("a new meeting point is saved as a change for the guests to hear",
   async () => {
     const h = harness({
       "organizers/club-1": organizer(),
@@ -1603,12 +1591,6 @@ test("updateEventHandler notifies participants for location changes",
         uid: "runner-3",
         status: "cancelled",
       },
-      "users/runner-1": {prefsRunStatusUpdates: true},
-      ...guestInstallation("runner-1", "token-1"),
-      "users/runner-2": {prefsRunStatusUpdates: false},
-      ...guestInstallation("runner-2", "token-2"),
-      "users/runner-3": {prefsRunStatusUpdates: true},
-      ...guestInstallation("runner-3", "token-3"),
     });
 
     await updateEventHandler(
@@ -1621,35 +1603,6 @@ test("updateEventHandler notifies participants for location changes",
       h.deps
     );
 
-    const runner1Notification = h.firestore.get(
-      "notifications/runner-1/items/eventUpdated_event-1"
-    );
-    const runner2Notification = h.firestore.get(
-      "notifications/runner-2/items/eventUpdated_event-1"
-    );
-    const runner3Notification = h.firestore.get(
-      "notifications/runner-3/items/eventUpdated_event-1"
-    );
-
-    assert.equal(runner1Notification?.uid, "runner-1");
-    assert.equal(runner1Notification?.type, "eventUpdated");
-    assert.equal(runner1Notification?.title, "Event details changed");
-    assert.equal(
-      runner1Notification?.body,
-      "Check the latest time and meeting point for your 5 km event."
-    );
-    assert.equal(runner1Notification?.eventId, "event-1");
-    assert.equal(runner1Notification?.organizerId, "club-1");
-    assert.equal(runner2Notification?.uid, "runner-2");
-    assert.equal(runner3Notification, undefined);
-    assert.deepEqual(h.notifications, [{
-      token: "token-1",
-      title: "Event details changed",
-      body: "Check the latest time and meeting point for your 5 km event.",
-      type: "eventUpdated",
-      eventId: "event-1",
-      organizerId: "club-1",
-    }]);
     const eventDoc = h.firestore.get("events/event-1");
     assert.equal(eventDoc?.planChangeRevision, 1);
     const source = h.firestore.get(`${EVENT_PLAN_CHANGES}/` +
@@ -1698,7 +1651,7 @@ test("updateEventHandler rejects schedule changes once participants exist",
   }
 );
 
-test("updateEventHandler skips participant notifications for copy-only edits",
+test("a new description is not a change for the guests to hear",
   async () => {
     const h = harness({
       "organizers/club-1": organizer(),
@@ -1709,8 +1662,6 @@ test("updateEventHandler skips participant notifications for copy-only edits",
         uid: "runner-1",
         status: "signedUp",
       },
-      "users/runner-1": {prefsRunStatusUpdates: true},
-      ...guestInstallation("runner-1", "token-1"),
     });
 
     await updateEventHandler(
@@ -1721,11 +1672,6 @@ test("updateEventHandler skips participant notifications for copy-only edits",
       h.deps
     );
 
-    assert.equal(
-      h.firestore.get("notifications/runner-1/items/eventUpdated_event-1"),
-      undefined
-    );
-    assert.deepEqual(h.notifications, []);
     assert.equal(
       h.firestore.get("events/event-1")?.planChangeRevision,
       undefined
@@ -1772,7 +1718,7 @@ test("cancelling goes by the organizer's market, not how its place is written",
       "in-mh-mumbai");
   });
 
-test("cancelEventHandler marks the event cancelled and notifies participants",
+test("cancelEventHandler marks the event cancelled, once",
   async () => {
     const h = harness({
       "organizers/club-1": organizer(),
@@ -1789,10 +1735,6 @@ test("cancelEventHandler marks the event cancelled and notifies participants",
         uid: "runner-2",
         status: "waitlisted",
       },
-      "users/runner-1": {prefsRunStatusUpdates: true},
-      ...guestInstallation("runner-1", "token-1"),
-      "users/runner-2": {prefsRunStatusUpdates: false},
-      ...guestInstallation("runner-2", "token-2"),
     });
 
     const result = await cancelEventHandler(
@@ -1804,39 +1746,14 @@ test("cancelEventHandler marks the event cancelled and notifies participants",
     );
 
     const updated = h.firestore.get("events/event-1");
-    const runner1Notification = h.firestore.get(
-      "notifications/runner-1/items/eventCancelled_event-1"
-    );
-    const runner2Notification = h.firestore.get(
-      "notifications/runner-2/items/eventCancelled_event-1"
-    );
-
     assert.deepEqual(result, {cancelled: true});
     assert.deepEqual(h.rateLimitCalls, ["host-1:cancelEvent"]);
     assert.equal(updated?.status, "cancelled");
     assert.equal(updated?.cancellationReason, "Storm warning.");
-    assert.equal(runner1Notification?.uid, "runner-1");
-    assert.equal(runner1Notification?.type, "eventCancelled");
-    assert.equal(runner1Notification?.title, "Event cancelled");
-    assert.equal(
-      runner1Notification?.body,
-      "Your 5 km event from Carter Road has been cancelled."
-    );
-    assert.equal(runner2Notification?.uid, "runner-2");
-    assert.deepEqual(h.notifications, [{
-      token: "token-1",
-      title: "Event cancelled",
-      body: "Your 5 km event from Carter Road has been cancelled.",
-      type: "eventCancelled",
-      eventId: "event-1",
-      organizerId: "club-1",
-    }]);
-
     await cancelEventHandler(
       request("host-1", {eventId: "event-1"}),
       h.deps
     );
-    assert.equal(h.notifications.length, 1);
   }
 );
 
@@ -1950,7 +1867,6 @@ test("Host roster and event offers prevent legacy policy or schedule edits",
           {eventId: "event-1", expectedSetupRevision: 1, fields}), h.deps),
         (error) => assertHttpsCode(error, "failed-precondition"));
         assert.deepEqual(h.firestore.get("events/event-1"), event());
-        assert.deepEqual(h.notifications, []);
       }
     }
   });

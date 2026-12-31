@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/admin_manage_notify_signups_payload.schema.json",
+  "title": "AdminManageNotifySignupsCallablePayload",
+  "description": "export: download the sign-ups a filter shows, with their numbers; audited. approveOpening: message everyone who asked to hear when one city opens, once each. It names the number of people and the reviewHash the approver was shown, and is refused when either has changed. Only the owner may approve; audited.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-owner": "Catch operators (Admin)",
+  "required": [
+    "action"
+  ],
+  "properties": {
+    "action": {
+      "type": "string",
+      "enum": [
+        "export",
+        "approveOpening"
+      ]
+    },
+    "notice": {
+      "type": "string",
+      "enum": [
+        "cityLaunch",
+        "appLaunch"
+      ],
+      "description": "cityLaunch: tell me the day you open in my city. appLaunch: tell me the day the app is out."
+    },
+    "cityKey": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 120,
+      "description": "A catalog city id, or other:<the city as typed> for one we don't list."
+    },
+    "cityId": {
+      "$ref": "../shared/profile_common.schema.json#/definitions/marketId"
+    },
+    "people": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "reviewHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

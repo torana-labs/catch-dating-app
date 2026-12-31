@@ -18,6 +18,11 @@ export interface CatchPageTabBarProps {
   size?: "md" | "sm";
   /** Fill the width with equal items. */
   fill?: boolean;
+  /**
+   * Below 600px, breaks into lines instead of scrolling, so every view shows
+   * at once: for a website switcher whose choices a visitor should not miss.
+   */
+  wrap?: boolean;
   /** The tab list's accessible name. */
   label: string;
 }
@@ -25,9 +30,10 @@ export interface CatchPageTabBarProps {
 /**
  * Flutter's CatchPageTabBar on the web: two to five views of the same thing on one screen, with
  * a pill under the chosen view and counts beside labels. Views never clip: when they do not fit
- * the bar scrolls with a fading edge and keeps the chosen view in sight.
+ * the bar scrolls with a fading edge and keeps the chosen view in sight, or with wrap breaks
+ * into lines on a phone.
  */
-export function CatchPageTabBar({options, selected: active, onChanged, size = "md", fill = false, label}: CatchPageTabBarProps) {
+export function CatchPageTabBar({options, selected: active, onChanged, size = "md", fill = false, wrap = false, label}: CatchPageTabBarProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [overflows, setOverflows] = useState(false);
   const index = Math.max(0, options.findIndex((item) => item.value === active));
@@ -54,6 +60,7 @@ export function CatchPageTabBar({options, selected: active, onChanged, size = "m
       data-fill={fill ? "" : undefined}
       data-scroll={overflows ? "" : undefined}
       data-size={size}
+      data-wrap={wrap ? "" : undefined}
       ref={ref}
       role="tablist"
       style={{"--catch-tabs-count": options.length, "--catch-tabs-index": index} as CSSProperties}

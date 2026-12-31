@@ -1,6 +1,6 @@
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
-import {onDocumentCreated} from "firebase-functions/v2/firestore";
+import {onDocumentCreated, onDocumentWritten} from "firebase-functions/v2/firestore";
 import {onSchedule} from "firebase-functions/v2/scheduler";
 import {
   defaultHostLeadTemplateDeps,
@@ -9,14 +9,18 @@ import {
 } from "../../../domain/sales/waitlist/hostLeadTemplates";
 import {platformEmailProvider} from "../../../platform/email/platformEmailProvider";
 import {
+  alertOnListingRequest,
+  alertOnOrganizerClaim,
   alertOnSalesIntent,
   alertOnSupportMessage,
+  alertOnWalkthroughBooking,
   summariseOverflow,
   type OperatorAlertDeps,
 } from "./delivery";
 
 /**
- * Staff alerts for new support conversations and new leads. Everything is
+ * Staff alerts for new support conversations, leads, walkthrough bookings,
+ * page claims and listing requests (court orders included). Everything is
  * switched off until billingNoticeSettings/platform carries operatorAlerts
  * with enabled true (docs/data_contracts.md, "Operator alerts"),
  * so deploying these Functions emails nobody. The email credential is the
@@ -55,6 +59,32 @@ export const alertOperatorOnSalesLead = onDocumentCreated({
   await sendHostAppLinkForLead(defaultHostLeadTemplateDeps, intentId);
   await sendHostLeadWelcomeForLead(defaultHostLeadTemplateDeps, intentId);
   await alertOnSalesIntent(defaultOperatorAlertDeps, intentId);
+});
+
+export const alertOperatorOnWalkthroughBooking = onDocumentCreated({
+  document: "walkthroughBookings/{bookingId}",
+  retry: true, maxInstances: 1, timeoutSeconds: 60,
+}, async (event) => {
+  await alertOnWalkthroughBooking(defaultOperatorAlertDeps,
+    event.params.bookingId);
+});
+
+// A claim made again after a rejection rewrites its document, so this listens
+// for a claim becoming pending rather than for a new document.
+export const alertOperatorOnOrganizerClaim = onDocumentWritten({
+  document: "organizerClaimRequests/{requestId}",
+  retry: true, maxInstances: 1, timeoutSeconds: 60,
+}, async (event) => {
+  if (event.data?.after.get("status") !== "pending" ||
+      event.data.before.get("status") === "pending") return;
+  await alertOnOrganizerClaim(defaultOperatorAlertDeps, event.params.requestId);
+});
+
+export const alertOperatorOnListingRequest = onDocumentCreated({
+  document: "takedownRequests/{requestId}",
+  retry: true, maxInstances: 1, timeoutSeconds: 60,
+}, async (event) => {
+  await alertOnListingRequest(defaultOperatorAlertDeps, event.params.requestId);
 });
 
 export const summariseOperatorAlertOverflow = onSchedule({

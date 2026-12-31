@@ -2,9 +2,12 @@ import {act, cleanup, fireEvent, render, screen, within} from "@testing-library/
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {brand} from "@catch/brand";
 import {appDownloadCopy, appLinkCopy} from "@content/appDownload";
+import {founder, readyFounder} from "@content/founder";
 import {hostLandingCopy as copy, hostNightFormats} from "@content/hostLanding";
 import {hostFeeCalculatorCopy, hostPricingFacts} from "@content/pricing";
 import type {CaptureSlots} from "../../../shared/media/captureSlot";
+import {organizerFixtures, scriptedTryItClient} from "../../../stories/fixtures/tryItCommands";
+import {provideTryItDeps} from "../../tryIt/controllers/useTryItToolController";
 import {HostPage} from "./HostPage";
 import {hostLandingHref, hostNightHref} from "../controllers/useHostLandingController";
 
@@ -38,7 +41,8 @@ describe("host landing", {timeout: 20_000}, () => {
     expect(banner.queryByRole("link", {name: /Get the app|Get notified/u})).toBeNull();
     // The site top bar opens pages, Pricing among them (/pricing/); the page's sections live in their own bar.
     const nav = within(screen.getByRole("navigation", {name: "Primary"}));
-    expect(nav.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/explore/", "/pricing/", "/help/"]);
+    expect(nav.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/explore/", "/pricing/"]);
+    expect(banner.getByRole("button", {name: "Resources"}).getAttribute("aria-expanded")).toBe("false");
     // The host header: the For hosts dropdown and WhatsApp before the free trial; the host footer.
     expect(banner.getByRole("button", {name: "For hosts"}).getAttribute("aria-expanded")).toBe("false");
     expect(banner.getByRole("link", {name: /WhatsApp/u}).getAttribute("href")).toMatch(/^https:\/\/wa\.me\//u);
@@ -49,8 +53,8 @@ describe("host landing", {timeout: 20_000}, () => {
     expect(sectionLinks).toEqual(["#ways", "#night", "#pricing", "#faq", "#start"]);
     for (const href of sectionLinks) expect(container.querySelector(href!), href!).toBeTruthy();
     expect(sections.getByRole("link", {name: copy.sections.start, hidden: true}).getAttribute("href")).toBe("#start");
-    const bands: string[] = [copy.ways.title, copy.ways.stagesTitle, copy.night.title, copy.switch.title, copy.pricing.title,
-      copy.talk.title, copy.faq.title, copy.start.title];
+    const bands: string[] = [copy.ways.title, copy.ways.stagesTitle, copy.night.title, copy.switch.title, copy.noShow.title,
+      copy.pricing.title, copy.talk.title, copy.refer.title, copy.faq.title, copy.start.title];
     const headings = screen.getAllByRole("heading", {level: 2}).map((heading) => heading.textContent ?? "");
     expect(headings.filter((heading) => bands.includes(heading))).toEqual(bands);
     expect(screen.getByRole("heading", {level: 1}).textContent).toBe(copy.hero.title);
@@ -58,11 +62,11 @@ describe("host landing", {timeout: 20_000}, () => {
     expect(screen.getByRole("heading", {level: 2, name: copy.footer.helpTitle})).toBeTruthy();
   });
 
-  it("states the trial terms a month in the hero (no laptop QR card at phone width) and links Catch Host's App Store and Google Play listings", () => {
+  it("states the trial terms a month and where ticket money goes in the hero, and links Catch Host's App Store and Google Play listings", () => {
     renderPage();
     const hero = within(screen.getByRole("region", {name: copy.hero.title}));
     expect(hero.getByText(copy.hero.terms)).toBeTruthy();
-    expect(hero.queryByRole("img", {name: appDownloadCopy.host.qrLabel})).toBeNull();
+    expect(hero.getByText("Ticket money goes straight to your own Razorpay account. We never hold it.")).toBeTruthy();
     expect(copy.hero.terms).toContain(`${hostPricingFacts.cap} a month`);
     const apple = screen.getAllByRole("link", {name: "Download on the App Store"});
     expect(apple.map((link) => link.getAttribute("href"))).toEqual([brand.stores.host.ios]);
@@ -70,6 +74,31 @@ describe("host landing", {timeout: 20_000}, () => {
     const play = screen.getAllByRole("link", {name: "Get it on Google Play"});
     expect(play.map((link) => link.getAttribute("href"))).toEqual([brand.stores.host.android]);
     expect(screen.queryByRole("button", {name: "Coming soon on Google Play"})).toBeNull();
+  });
+
+  it("opens on one field for an Instagram, with the free trial beside it and every other choice a text link", () => {
+    renderPage();
+    expect(copy.hero.title).toBe(`Most event tools stop at the ticket. ${brand.name} runs the night.`);
+    const hero = within(screen.getByRole("region", {name: copy.hero.title}));
+    expect(hero.getByRole("heading", {level: 2, name: "Paste your Instagram and see your page"})).toBeTruthy();
+    expect(hero.getAllByRole("textbox")).toHaveLength(1);
+    expect(hero.getByRole("link", {name: copy.hero.start}).getAttribute("href")).toBe("#start");
+    expect(hero.getAllByRole("link")).toHaveLength(3);
+  });
+
+  it("hands the pasted Instagram to the page-from-link tool, which reads it in place", async () => {
+    const client = scriptedTryItClient({"organizer.import-from-link": {preview: [organizerFixtures.previewed]}});
+    render(provideTryItDeps({client, wait: async () => undefined}, <HostPage captures={marketingCaptures} />));
+    const hero = within(screen.getByRole("region", {name: copy.hero.title}));
+    fireEvent.change(hero.getByRole("textbox"), {target: {value: "@driftwoodbayrunners"}});
+    fireEvent.click(hero.getByRole("button", {name: copy.hero.tryIt.submit}));
+    expect(await hero.findByText(organizerFixtures.previewed.summary.headline)).toBeTruthy();
+    expect(client.calls[0]).toMatchObject({commandId: "organizer.import-from-link", input: {link: "https://www.instagram.com/driftwoodbayrunners/"}});
+  });
+
+  it("keeps the founder's note off the page until their name and photo are supplied", () => {
+    const {container} = renderPage();
+    expect(container.querySelector("#founder") !== null).toBe(readyFounder(founder) !== null);
   });
 
   it("keeps the retired host routes' anchors on the bands that carry their content", () => {
@@ -114,7 +143,7 @@ describe("host landing", {timeout: 20_000}, () => {
     expect(night.getByRole("img", {name: marketingCaptures["host-formats-pods"].alt})).toBeTruthy();
     fireEvent.click(night.getByRole("button", {name: /Nobody left on the road/u}));
     expect(night.getByRole("button", {name: /Nobody left on the road/u}).getAttribute("aria-current")).toBe("step");
-    expect(night.getByRole("img", {name: marketingCaptures["host-live-console"].alt})).toBeTruthy();
+    expect(night.getByRole("img", {name: marketingCaptures["host-groups-back-run"].alt})).toBeTruthy();
     fireEvent.click(night.getByRole("radio", {name: "Dinners"}));
     const dinner = within(screen.getByRole("list", {name: "Long Table Supper, moment by moment"}));
     expect(dinner.getByRole("button", {name: /Tables planned/u}).getAttribute("aria-current")).toBe("step");
@@ -168,13 +197,57 @@ describe("host landing", {timeout: 20_000}, () => {
     expect(walkthrough.getAttribute("href")).toBe("/host/walkthrough/");
     expect(walkthrough.getAttribute("target")).toBeNull();
     const ways = within(screen.getByRole("region", {name: copy.talk.title}));
-    expect(ways.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(copy.talk.paths.map((path) => hostLandingHref(path.to)));
+    expect(ways.getAllByRole("link").map((link) => link.getAttribute("href")))
+      .toEqual([...copy.talk.paths.map((path) => hostLandingHref(path.to)), "/playbooks/"]);
     expect(ways.getByText(/usually within an hour/u)).toBeTruthy();
     // The "see it" route shows the live console on the iPad.
     expect(ways.getByRole("img", {name: marketingCaptures["host-live-tablet"].alt})).toBeTruthy();
     const dock = within(screen.getByRole("group", {name: copy.dock.label}));
     expect(dock.getByRole("link", {name: copy.dock.start}).getAttribute("href")).toBe("#start");
     expect(dock.getByRole("link", {name: copy.dock.whatsapp}).getAttribute("href")!.startsWith(whatsappPrefix)).toBe(true);
+  });
+
+  it("keeps the phone bar away while one of the page's own trial buttons is on screen", () => {
+    let see: (target: Element, isIntersecting: boolean) => void = () => undefined;
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(callback: (entries: {isIntersecting: boolean; target: Element}[]) => void) {
+        see = (target, isIntersecting) => act(() => callback([{isIntersecting, target}]));
+      }
+      observe() { /* The test says what is on screen. */ }
+      disconnect() { /* Nothing to stop. */ }
+    });
+    renderPage();
+    const dock = screen.getByRole("group", {name: copy.dock.label, hidden: true});
+    const own = within(screen.getByRole("region", {name: copy.hero.title})).getByRole("link", {name: copy.sections.start});
+    expect(dock.hasAttribute("data-concealed")).toBe(true);
+    see(own, true);
+    expect(dock.hasAttribute("data-concealed")).toBe(true);
+    see(own, false);
+    expect(dock.hasAttribute("data-concealed")).toBe(false);
+  });
+
+  it("works out a year of empty places from the host's own four numbers, before the price", () => {
+    renderPage();
+    const tool = within(screen.getByRole("region", {name: copy.noShow.title}));
+    const answer = () => tool.getByRole("status").textContent;
+    expect(answer()).toBe("Empty places cost you₹1,92,000a year, from 32 empty places a month");
+    fireEvent.change(tool.getByRole("textbox", {name: copy.noShow.fields.rate}), {target: {value: "10"}});
+    expect(answer()).toContain("₹96,000");
+    // A rate is a percentage: nothing over 100 counts, and an empty field costs nothing.
+    fireEvent.change(tool.getByRole("textbox", {name: copy.noShow.fields.rate}), {target: {value: "250"}});
+    expect((tool.getByRole("textbox", {name: copy.noShow.fields.rate}) as HTMLInputElement).value).toBe("100");
+    fireEvent.change(tool.getByRole("textbox", {name: copy.noShow.fields.rate}), {target: {value: "25"}});
+    // A free event has no ticket to lose, so it counts places.
+    fireEvent.change(tool.getByRole("textbox", {name: copy.noShow.fields.price}), {target: {value: "0"}});
+    expect(answer()).toContain(`${copy.noShow.free}480`);
+    expect(tool.getByRole("link", {name: copy.noShow.full}).getAttribute("href")).toBe("/tools/no-show-calculator/");
+  });
+
+  it("offers a host introduction in the terms the referral page gives, and sends it there", () => {
+    renderPage();
+    const refer = within(screen.getByRole("region", {name: copy.refer.title}));
+    expect(refer.getByText(copy.refer.lead)).toBeTruthy();
+    expect(refer.getByRole("link", {name: copy.refer.action}).getAttribute("href")).toBe("/refer/");
   });
 
   it("closes with three steps, Catch Host's badges, a person and a link to Catch for weddings", () => {

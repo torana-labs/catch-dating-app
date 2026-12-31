@@ -10,6 +10,7 @@
   },
   "header": {
     "variant": "host",
+    "foundingPlaces": true,
     "breadcrumbs": {
       "links": [
         {
@@ -20,10 +21,17 @@
         }
       ],
       "current": "Programs"
+    },
+    "action": {
+      "label": "Book a walkthrough",
+      "to": {
+        "route": "host_walkthrough"
+      }
     }
   },
   "footer": {
-    "variant": "host"
+    "variant": "host",
+    "phoneBar": true
   },
   "sections": [
     {
@@ -134,7 +142,7 @@
         "Each trip shows when it’s on the way and when it’s arrived",
         "Departures planned the same way"
       ],
-      "media": {"kind": "capture", "slot": "host-staff-arrivals"}
+      "media": {"kind": "capture", "slot": "host-offsite-arrivals"}
     },
     {
       "type": "checklist",
@@ -243,7 +251,7 @@
       ],
       "media": {
         "kind": "capture",
-        "slot": "programme-itinerary"
+        "slot": "host-offsite-hotel-desk"
       }
     }
   ]

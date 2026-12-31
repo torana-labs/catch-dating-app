@@ -3,6 +3,8 @@
 import {brand} from "../brand.ts";
 
 export const playbookCopy = {
+  /** The phone bar's words. The days are the visitor's city's founding offer while it has places, or the standard trial. */
+  phoneBar: {label: "Quick actions", start: "Start free for {days} days", whatsapp: "Talk to us on WhatsApp"},
   /** The breadcrumb row's accessible name. */
   breadcrumbLabel: "Breadcrumb",
   /** The footnotes band's accessible name. */
@@ -12,6 +14,8 @@ export const playbookCopy = {
   /** A tab band's tab list and an article's contents: their accessible names. */
   tabsLabel: "Choose one",
   articleTocLabel: "On this page",
+  /** Before a guide section's tip. */
+  articleTipLabel: "Tip:",
   /** Under a host story's figure: what it counts and where it comes from (content/stories). */
   storyFigure: {
     line: "{label} · {source}",
@@ -37,6 +41,7 @@ export const playbookCopy = {
     required: {
       name: "Enter your name.",
       whatYouHost: "Say what you host.",
+      currentQuestions: "Add what you ask guests now.",
       orgName: "Enter the name.",
       area: "Enter the area and city.",
       capacity: "Say how many people fit.",

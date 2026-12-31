@@ -51,6 +51,7 @@ export const Contract: Story = {
           {id: "b", title: "Second sample city", status: "Launching soon", body: "A sample line.", action: {label: "Get notified", href: "#"}},
           {id: "c", title: "Third sample city", status: "Launching soon", action: {label: "Get notified", href: "#"}},
         ]}
+        compactColumns={2}
         kind="city"
         moreLink={{label: "See every sample city", href: "#cities"}}
         title="Cities with a link to all"

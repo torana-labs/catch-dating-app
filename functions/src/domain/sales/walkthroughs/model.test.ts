@@ -40,6 +40,9 @@ const book = {
   name: "Asha", details: {organisation: "Run Club Bandra", whatYouRun: "Sunday 5k"}, cityId: "in-mh-mumbai",
   sourcePage: "/start/walkthrough", entry: "start_walkthrough",
 };
+const touch = {capturedAt: "2026-11-16T08:00:00.000Z", landingPath: "/run-clubs/",
+  values: {utm_source: "meta", utm_medium: "paid_social"}};
+const attribution = {consentedAt: "2026-11-16T08:00:05.000Z", firstTouch: touch, lastTouch: {...touch, values: {}}};
 
 test("the bookWalkthrough check accepts and refuses exactly what its schema does", () => {
   agrees("BookWalkthroughCallablePayload", parseBookWalkthroughPayload, [
@@ -61,6 +64,14 @@ test("the bookWalkthrough check accepts and refuses exactly what its schema does
     ["long organisation", {...book, details: {organisation: "x".repeat(141)}}],
     ["extra details field", {...book, details: {preferredTime: "Tue 4pm"}}],
     ["bad city", {...book, cityId: "Mumbai"}],
+    ["attribution", {...book, attribution}],
+    ["attribution dated without a time", {...book, attribution: {...attribution, consentedAt: "2026-11-16"}}],
+    ["attribution with a click id", {...book, attribution: {...attribution, lastTouch: {...attribution.lastTouch,
+      values: {gclid: "abcdefghijkl"}}}}],
+    ["attribution with free text", {...book, attribution: {...attribution, firstTouch: {...attribution.firstTouch,
+      values: {utm_campaign: "Launch week!"}}}}],
+    ["attribution without a choice", {...book, attribution: {firstTouch: attribution.firstTouch,
+      lastTouch: attribution.lastTouch}}],
     ["page with a query", {...book, sourcePage: "/start/walkthrough?x=1"}],
     ["relative page", {...book, sourcePage: "start"}],
     ["bad entry", {...book, entry: "Start"}],

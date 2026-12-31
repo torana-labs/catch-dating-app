@@ -1,5 +1,5 @@
 import {brand} from "@catch/brand";
-import type {ClaimEvidence, InboxItem, JourneyStep, ListingEventReview} from "../api/inboxRepository";
+import type {ClaimEvidence, InboxItem, InboxItemDetail, JourneyStep, ListingEventReview} from "../api/inboxRepository";
 
 /** The canvas boards' inbox, so sample mode shows every type. */
 export const sampleNow = Date.parse("2026-10-31T12:00:00.000Z");
@@ -28,9 +28,9 @@ export const sampleInboxItems: InboxItem[] = [
     cameFrom: "Website form", state: {code: "ready", label: "Ready to decide", tone: "success"}}, 26),
   sampleItem({itemId: "enquiry-harbor", type: "enquiry", sourceKind: "salesInboundIntent", sourceId: "harbor",
     sourcePath: "salesInboundIntents/harbor", title: "Quayside Supper Club", subtitle: `Wants to run events on ${brand.name}`,
-    cameFrom: "Host website", state: {code: "new", label: "New", tone: "neutral"}}, 24),
+    cameFrom: "Host website", state: {code: "new", label: "New", tone: "neutral"}, replyDueAt: hoursAgo(-6)}, 24),
   sampleItem({itemId: "enquiry-lead-loft", type: "lead", sourceKind: "salesInboundIntent", sourceId: "lead-loft",
-    sourcePath: "salesInboundIntents/lead-loft", title: "List a space: The Loft",
+    sourcePath: "salesInboundIntents/lead-loft", title: "List a space: The Loft", replyDueAt: hoursAgo(-22),
     subtitle: "WhatsApp +91 98123 45678 · 60 standing, 30 seated · Tuesdays and Wednesdays",
     cameFrom: "Website /venues/", state: {code: "reply_on_whatsapp", label: "Reply on WhatsApp", tone: "warning"}}, 1),
   sampleItem({itemId: "supply-pune-run", type: "listing", title: "Hillfort Run Club", subtitle: "https://instagram.com/hillfortrunclub",
@@ -44,6 +44,15 @@ export const sampleInboxItems: InboxItem[] = [
 export const sampleWalkthroughItem: InboxItem = sampleItem({itemId: `walkthrough-wt-${"a".repeat(40)}`, type: "enquiry", sourceKind: "walkthroughBooking", sourceId: `wt-${"a".repeat(40)}`,
     sourcePath: `walkthroughBookings/wt-${"a".repeat(40)}`, title: "Kavya Rao", subtitle: "Walkthrough Sun 1 Nov, 11:00 IST",
     cameFrom: "Host website", state: {code: "confirm_on_whatsapp", label: "Confirm on WhatsApp", tone: "warning"}}, 24);
+
+/** What sample mode offers for each person who wrote in, as the server would say it. */
+const sampleLead = (phone: string, message: string, canLink = true): NonNullable<InboxItemDetail["lead"]> => ({
+  whatsapp: {phone, message}, intentRevision: canLink ? 1 : null, canLink, canFollowUp: true, canSendTemplate: canLink});
+export const sampleLeads: Record<string, InboxItemDetail["lead"]> = {
+  "enquiry-harbor": sampleLead("+919800000002", `Hi, this is ${brand.name}. Thank you for asking about running events on ${brand.name}. What do you host, and in which city?`),
+  "enquiry-lead-loft": sampleLead("+919812345678", `Hi, this is ${brand.name}. Thank you for offering The Loft for events. Which nights is it free, and how many people does it hold?`),
+  [sampleWalkthroughItem.itemId]: sampleLead("+919800000001", `Hi Kavya, this is ${brand.name}. You booked a walkthrough for Sun 1 Nov, 11:00 IST. Does that time still suit you?`, false),
+};
 
 export const sampleInboxJourneys: Record<string, JourneyStep[]> = {
   "supply-moonmoth": [

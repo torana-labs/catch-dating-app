@@ -23,6 +23,7 @@ import {authorizeFormMutation} from "../../forms/organizerFormTarget";
 import {createOrganizerFormInTransaction} from "../../forms/organizerForms";
 import {currentSetupPlan, importedSetupForm, reviewedSetupPlan,
   setupPlanHash} from "./setupPlan";
+import {SAMPLE_APPLICANT_NAME, sampleApplication} from "./sampleApplicant";
 import {createHash, createHmac, timingSafeEqual} from
   "node:crypto";
 import {DEMO_ACTIONS, DEMO_CAPABILITY, Blueprint, ContactBinding,
@@ -651,7 +652,7 @@ async function grant(deps: DemoDeps, identity: Identity,
   return current;
 }
 function initialSession(sessionId: string, invitation: Invitation,
-  actorUid: string, now: Date): Session {
+  blueprint: Blueprint, actorUid: string, now: Date): Session {
   const expires = Math.min(Date.parse(invitation.expiresAt),
     now.getTime() + DAY);
   return {schemaVersion: 1, classification: "sales_private", sessionId,
@@ -661,10 +662,9 @@ function initialSession(sessionId: string, invitation: Invitation,
     createdAt: now.toISOString(), expiresAt: new Date(expires).toISOString(),
     status: "active", allowedActions: [...DEMO_ACTIONS],
     revision: 1, actionCount: 0, step: "application",
-    application: {applicantName: "Sample Applicant",
-      request: "Sample event application", review: "pending"},
+    application: sampleApplication(blueprint.setupPlan),
     reply: {status: "none", template: "none"},
-    guest: {status: "not_admitted", displayName: "Sample Applicant"},
+    guest: {status: "not_admitted", displayName: SAMPLE_APPLICANT_NAME},
     assistanceRequested: false};
 }
 function sessionProjection(session: Session): Record<string, unknown> {
@@ -748,7 +748,7 @@ export async function startSession(deps: DemoDeps, identity: Identity,
         return fail("resource-exhausted", "Ask for a renewed invitation.");
       }
       active = initialSession(candidateSessionId, invitation,
-        identity.uid, now);
+        blueprintSnap.data() as Blueprint, identity.uid, now);
       const recordStarted = await prepareDemoSalesActivity(tx, deps.db,
         blueprintSnap.data() as Blueprint, active, "started",
         now.toISOString());

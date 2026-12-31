@@ -1,0 +1,9 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/send_try_it_drafts_link_payload.schema.json",
+  "title": "SendTryItDraftsLinkCallablePayload",
+  "description": "Callable payload accepted by sendTryItDraftsLink: nothing. The link goes only to the caller's own verified phone number.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {}
+}

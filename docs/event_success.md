@@ -3886,7 +3886,10 @@ session is redeemed, the module is selected, and a compatible checked-in target
 exists. The mission persists that venue proof. `completeEventSuccessFirstHelloMission`
 verifies the active mission, unconsumed proof, answer, and block state, records
 only the observer's answer on the mission, consumes the proof, and marks
-attendance without a second location or QR claim.
+attendance without a second location or QR claim. An attendee who is already
+checked in, which is every guest on the web runtime, needs no venue token: they
+get one mission until the event ends, and completing it records only their
+answer. That mission carries no venue proof.
 
 ### Conversation graph
 

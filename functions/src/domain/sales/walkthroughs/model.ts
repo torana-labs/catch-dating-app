@@ -1,6 +1,7 @@
 import {createHash, timingSafeEqual} from "node:crypto";
 import {CallableRequest, HttpsError, type FunctionsErrorCode} from "firebase-functions/v2/https";
 import type {AvailabilitySettings, CalendarSource, Slot, SlotMinutes, WeeklyWindow} from "./calendar";
+import {isLeadAttribution, type LeadAttribution} from "../waitlist/leadAttribution";
 
 // The walkthrough booking contracts (contracts/callables/*walkthrough*,
 // contracts/callable_responses/*walkthrough*, contracts/firestore/walkthrough_*
@@ -78,6 +79,7 @@ export interface BookWalkthroughPayload {
   cityId?: string;
   sourcePage: string;
   entry: string;
+  attribution?: LeadAttribution;
 }
 
 export interface BookWalkthroughResponse {
@@ -252,7 +254,7 @@ export function parseBookWalkthroughPayload(value: unknown): BookWalkthroughPayl
   const data = record(value);
   if (!data) invalid("Send a booking.");
   allowOnly(data, ["requestId", "slotStartAt", "manageToken", "phone", "consent", "name", "details", "cityId",
-    "sourcePage", "entry"]);
+    "sourcePage", "entry", "attribution"]);
   if (!matches(data.requestId, REQUEST_ID)) invalid("requestId is invalid.");
   if (!matches(data.slotStartAt, SLOT_START)) invalid("Pick one of the offered times.");
   if (!matches(data.manageToken, TOKEN)) invalid("manageToken is invalid.");
@@ -265,6 +267,7 @@ export function parseBookWalkthroughPayload(value: unknown): BookWalkthroughPayl
   }
   if (!(matches(data.sourcePage, SOURCE_PAGE) && (data.sourcePage as string).length <= 512)) invalid("sourcePage is invalid.");
   if (!matches(data.entry, ENTRY)) invalid("entry is invalid.");
+  if (data.attribution !== undefined && !isLeadAttribution(data.attribution)) invalid("attribution is invalid.");
   return {
     requestId: data.requestId as string,
     slotStartAt: data.slotStartAt as string,
@@ -276,6 +279,7 @@ export function parseBookWalkthroughPayload(value: unknown): BookWalkthroughPayl
     ...(data.cityId === undefined ? {} : {cityId: data.cityId as string}),
     sourcePage: data.sourcePage as string,
     entry: data.entry as string,
+    ...(data.attribution === undefined ? {} : {attribution: data.attribution as LeadAttribution}),
   };
 }
 

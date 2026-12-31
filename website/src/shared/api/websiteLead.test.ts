@@ -53,6 +53,7 @@ const refusal = (status: number) => new Response(JSON.stringify({error: "refused
 const backendAccepts = (() => {
   const ajv = new Ajv({allErrors: true, strict: false});
   addFormats(ajv);
+  ajv.addSchema(JSON.parse(readFileSync("../contracts/shared/lead_attribution.schema.json", "utf8")));
   return ajv.compile(JSON.parse(readFileSync("../contracts/http/join_waitlist_request.schema.json", "utf8")));
 })();
 const contractAccepts = (body: unknown) => backendAccepts(body) && isJoinWaitlistHttpRequest(body);
@@ -184,6 +185,23 @@ describe("createWebsiteLeadSubmission", () => {
     const ids = sentBodies(post).map((body) => body.lead?.requestId);
     expect(ids).toEqual(["request000000000001", "request000000000001", "request000000000001", "request000000000001",
       "request000000000002", "request000000000003"]);
+  });
+
+  it("carries the visit's campaign, which never makes a retry a new lead", async () => {
+    const touch = {capturedAt: "2026-12-01T10:00:00.000Z", landingPath: "/run-clubs/", values: {utm_source: "meta"}};
+    const campaign = {consentedAt: "2026-12-01T10:00:01.000Z", firstTouch: touch, lastTouch: touch};
+    const post = vi.fn(async () => refusal(500));
+    let allowed = true;
+    const lead = createWebsiteLeadSubmission({messages, phoneCountry: "IN", appCheckToken: async () => "token", post,
+      attribution: () => allowed ? campaign : undefined});
+    await lead.submit(forms.guide);
+    allowed = false;
+    await lead.submit(forms.guide);
+    const [first, second] = sentBodies(post);
+    expect(first.lead?.attribution).toEqual(campaign);
+    expect(contractAccepts(first)).toBe(true);
+    expect(second.lead).not.toHaveProperty("attribution");
+    expect(second.lead?.requestId).toBe(first.lead?.requestId);
   });
 
   it("starts a new request id after the backend reports the submission changed", async () => {

@@ -39,7 +39,7 @@ function organizerDirectory(): OrganizerDirectoryController {
     filters: initialOrganizerDirectoryFilters, rows: page.rows, total: page.total, views: page.views,
     facets: page.facets, complete: true, loadState: "ready", loadError: null, hasMore: false,
     isLoadingMore: false, setView: noop, setQuery: noop, toggleCity: noop, toggleKind: noop,
-    toggleClaimState: noop, toggleMine: noop, loadMore: noop, refresh: noop,
+    toggleClaimState: noop, toggleMine: noop, toggleTests: noop, loadMore: noop, refresh: noop,
   };
 }
 
@@ -49,7 +49,7 @@ function eventDirectory(organizerId: string | null = null): EventDirectoryContro
     filters: initialEventDirectoryFilters, rows: page.rows, total: page.total, views: page.views,
     facets: page.facets, complete: true, loadState: "ready", loadError: null, hasMore: false,
     isLoadingMore: false, setView: noop, setQuery: noop, toggleCity: noop, toggleSource: noop,
-    toggleNeedsCheck: noop, toggleThisWeek: noop, loadMore: noop, refresh: noop,
+    toggleNeedsCheck: noop, toggleThisWeek: noop, toggleTests: noop, loadMore: noop, refresh: noop,
   };
 }
 
