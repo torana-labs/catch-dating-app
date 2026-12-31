@@ -69,13 +69,12 @@ class HostEventCoachSection extends StatelessWidget {
       children: [
         CatchSection(
           title: title,
+          note: l10n.eventSuccessEventSuccessFeatureBlocksLabelRound(
+            round: (scorecard.experienceScore * 100).round(),
+          ),
+          // The tiles are boxes of their own.
+          dividers: CatchSectionPlacement.none,
           children: [
-            CatchBadge(
-              label: l10n.eventSuccessEventSuccessFeatureBlocksLabelRound(
-                round: (scorecard.experienceScore * 100).round(),
-              ),
-              tone: CatchBadgeTone.brand,
-            ),
             CatchMetricSection(
               children: [
                 for (final (label, rate) in rates)

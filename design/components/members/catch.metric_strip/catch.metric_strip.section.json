@@ -23,8 +23,7 @@
   "naming": {
     "useCase": "Metric",
     "comparedWith": [
-      "catch.section",
-      "catch.stack"
+      "catch.section"
     ],
     "reason": "A set of number tiles, each with its own box. A CatchSection groups rows in one box under a heading, and a CatchStack row leaves the number of tiles on a line to the screen."
   }
