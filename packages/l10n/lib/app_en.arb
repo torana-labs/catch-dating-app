@@ -3053,7 +3053,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.location_picker_screen"
   },
-  "eventsLocationPickerScreenPlaceholderSearchForAMeeting": "Search for a meeting point",
+  "eventsLocationPickerScreenPlaceholderSearchForAMeeting": "Search places",
   "@eventsLocationPickerScreenPlaceholderSearchForAMeeting": {
     "description": "Product copy used by apps/host/lib/events/location_picker_screen.dart (placeholder).",
     "x-audience": "consumer",
