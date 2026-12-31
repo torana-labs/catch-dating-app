@@ -173,7 +173,10 @@ export {MapPreview} from "./components/MapPreview";
 export type {MapPreviewCoordinate, MapPreviewProps} from "./components/MapPreview";
 export {CatchChoiceTile} from "./components/CatchChoiceTile";
 export type {CatchChoiceTileProps} from "./components/CatchChoiceTile";
-export {CatchCodeInput} from "./components/CatchCodeInput";
+export {
+  /** @public The design canvas draws with it. */
+  CatchCodeInput,
+} from "./components/CatchCodeInput";
 export type {
   CatchCodeInputProps,
   CatchCodeInputStatus,

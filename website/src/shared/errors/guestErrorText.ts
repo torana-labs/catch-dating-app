@@ -1,1 +1,1 @@
-export {errorCode, guestErrorText} from "@catch/web-data/errors";
+export {guestErrorText} from "@catch/web-data/errors";

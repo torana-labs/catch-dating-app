@@ -32,7 +32,6 @@ export const continuationCopy = {
   checkStatus: "Check claim and setup status",
   ownershipGuidance: "The completed demo does not prove ownership. This is a request for organizer ownership, subject to review. Add your ownership authority and evidence. It does not publish your organizer. Non-owner collaborators should ask the organizer owner for a team invitation.",
   submitClaim: "Submit claim for review",
-  restartPhone: "Restart phone verification",
   signOut: "Sign out to recover a different account",
   verifyGoogle: "Verify Google for this account",
   continueGoogle: "Continue with Google",

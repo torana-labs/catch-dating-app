@@ -14,7 +14,6 @@ import {useSignInClient} from "../model/signInClientContext";
 import {reportSignInFailure, type SignInStep} from "../model/signInFailure";
 
 export type SignInStage = "start" | "code";
-export {phoneCodeResendSeconds as signInResendCooldownSeconds} from "@content/phoneField";
 const quiet: FormStatus = {message: "", tone: ""};
 
 /**

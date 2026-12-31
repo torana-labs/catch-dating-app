@@ -56,7 +56,7 @@ function ContinuationWorkspace({continuationId, api, auth}: {
   const [authError, setAuthError] = useState("");
   const [signingIn, setSigningIn] = useState(false);
   const phoneCode = useSalesDemoPhoneCode(auth, "continuation-recaptcha",
-    {send: continuationCopy.restartContact, verify: continuationCopy.restartContact});
+    {...phoneStepField, failed: {send: continuationCopy.restartContact, verify: continuationCopy.restartContact}});
   const validId = /^[a-f0-9]{64}$/u.test(continuationId);
   const signIn = async () => {
     if (signingIn) return;

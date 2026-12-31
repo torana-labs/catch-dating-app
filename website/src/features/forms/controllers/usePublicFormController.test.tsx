@@ -38,8 +38,8 @@ vi.mock("../../../shared/firebase/firebase", () => ({
   withdrawOrganizerFormResponse: vi.fn(),
 }));
 
-import {phoneCodeCopy} from "@content/phoneField";
-import {publicFormResendCooldownSeconds, usePublicFormController} from "./usePublicFormController";
+import {phoneCodeCopy, phoneCodeResendSeconds} from "@content/phoneField";
+import {usePublicFormController} from "./usePublicFormController";
 import {PublicFormPage} from "../ui/PublicFormPage";
 import type {PublicFormQuestion} from "../model/publicFormModel";
 
@@ -915,7 +915,7 @@ describe("code and link recovery", () => {
     expect(result.current).toMatchObject({verificationStep: "code", phoneFailed: true, code: "", resendIn: 0,
       status: {message: phoneCodeCopy.verificationExpired, tone: "is-error"}});
     await act(async () => {await result.current.resendCode();});
-    expect(result.current).toMatchObject({phoneFailed: false, resendIn: publicFormResendCooldownSeconds, status: {message: ""}});
+    expect(result.current).toMatchObject({phoneFailed: false, resendIn: phoneCodeResendSeconds, status: {message: ""}});
   });
 
   beforeEach(() => {
@@ -930,7 +930,7 @@ describe("code and link recovery", () => {
   afterEach(() => {vi.useRealTimers();});
 
   async function countDown(result: {current: ReturnType<typeof usePublicFormController>}) {
-    for (let second = 0; second < publicFormResendCooldownSeconds; second++) {
+    for (let second = 0; second < phoneCodeResendSeconds; second++) {
       await act(async () => {vi.advanceTimersByTime(1000);});
     }
     expect(result.current.resendIn).toBe(0);
@@ -953,7 +953,7 @@ describe("code and link recovery", () => {
       await result.current.handlePhoneSubmit({preventDefault: vi.fn()} as never);
     });
     expect(result.current.stage).toBe("phoneCode");
-    expect(result.current.resendIn).toBe(publicFormResendCooldownSeconds);
+    expect(result.current.resendIn).toBe(phoneCodeResendSeconds);
     await act(async () => {await result.current.resendCode();});
     expect(beginPublicEventPhoneVerification).toHaveBeenCalledOnce();
     await countDown(result);
@@ -962,7 +962,7 @@ describe("code and link recovery", () => {
     expect(beginPublicEventPhoneVerification).toHaveBeenCalledTimes(2);
     expect(beginPublicEventPhoneVerification).toHaveBeenLastCalledWith("+919999999999", expect.any(String));
     expect(firstClear).toHaveBeenCalled();
-    expect(result.current.resendIn).toBe(publicFormResendCooldownSeconds);
+    expect(result.current.resendIn).toBe(phoneCodeResendSeconds);
     act(() => {
       result.current.setCode("123");
       result.current.changePhoneNumber();
@@ -987,7 +987,7 @@ describe("code and link recovery", () => {
     });
     expect(result.current.stage).toBe("emailSent");
     expect(sendPublicFormEmailSignInLink).toHaveBeenCalledWith("maya@example.test", expect.any(String));
-    expect(result.current.resendIn).toBe(publicFormResendCooldownSeconds);
+    expect(result.current.resendIn).toBe(phoneCodeResendSeconds);
     await act(async () => {await result.current.resendEmailLink();});
     expect(sendPublicFormEmailSignInLink).toHaveBeenCalledOnce();
     await countDown(result);
@@ -995,7 +995,7 @@ describe("code and link recovery", () => {
     await act(async () => {await result.current.resendEmailLink();});
     expect(sendPublicFormEmailSignInLink).toHaveBeenCalledTimes(2);
     expect(result.current.stage).toBe("emailSent");
-    expect(result.current.resendIn).toBe(publicFormResendCooldownSeconds);
+    expect(result.current.resendIn).toBe(phoneCodeResendSeconds);
     act(() => {result.current.changeEmail();});
     expect(result.current.stage).toBe("identity");
     expect(result.current.email).toBe(" maya@example.test ");

@@ -200,7 +200,7 @@ function DemoAccessView({controller, auth, hasGrant, cta, interactiveAvailable, 
   onSkip: (() => void) | null; skipping: boolean;
 }) {
   const phoneCode = useSalesDemoPhoneCode(auth, "sales-demo-recaptcha",
-    {send: salesDemoCopy.phoneVerificationCouldNotStartCheck, verify: salesDemoCopy.thatVerificationCodeCouldNotBe});
+    {...phoneStepField, failed: {send: salesDemoCopy.phoneVerificationCouldNotStartCheck, verify: salesDemoCopy.thatVerificationCodeCouldNotBe}});
   const [authError, setAuthError] = useState("");
   const [authPending, setAuthPending] = useState(false);
   const google = async () => {

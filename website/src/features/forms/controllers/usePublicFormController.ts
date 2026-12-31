@@ -47,13 +47,6 @@ import {useCatchResendCooldown} from "@catch/web-ui";
 import {errorCode, phoneCodeProblem} from "@catch/web-data/errors";
 import {isPhoneCode, phoneCodeCopy, phoneCodeResendSeconds} from "@content/phoneField";
 
-/**
- * Seconds before another code or link may be sent: the one sign-in sheet's
- * signInResendCooldownSeconds (features/account), the apps'
- * CatchMotion.authOtpResendCooldown. Forms may not import the account feature.
- */
-export const publicFormResendCooldownSeconds = phoneCodeResendSeconds;
-
 export type PublicFormStage =
   "loading" | "unavailable" | "identity" | "phoneCode" |
   "emailSent" | "form" | "review" | "payment" | "complete" | "withdrawn";
