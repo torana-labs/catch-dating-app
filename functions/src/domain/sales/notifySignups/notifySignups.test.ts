@@ -27,7 +27,7 @@ const SCOPE = {wabaId: "1", phoneNumberId: "2"};
 const open = canonicalMarkets.find((market) => market.lifecycle === "live" &&
   market.countryIsoCode === "IN")!;
 const closed = canonicalMarkets.find((market) =>
-  market.lifecycle === "waitlist" && market.countryIsoCode === "IN")!;
+  market.lifecycle !== "live" && market.countryIsoCode === "IN")!;
 const person = (n: number) => `+91980000000${n}`;
 const validNotice = contractValidator("LaunchWaitlistDocument");
 

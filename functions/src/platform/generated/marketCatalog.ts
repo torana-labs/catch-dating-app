@@ -156,12 +156,12 @@ export const canonicalMarketRecords: CanonicalMarket[] = [
       "delhi-ncr",
       "ncr"
     ],
-    "launchStatus": "planned",
-    "profileSelectable": false,
+    "launchStatus": "launched",
+    "profileSelectable": true,
     "hostCreatable": true,
     "eventCreatable": true,
-    "exploreVisible": false,
-    "lifecycle": "waitlist",
+    "exploreVisible": true,
+    "lifecycle": "live",
     "websiteListed": true
   },
   {
@@ -183,12 +183,12 @@ export const canonicalMarketRecords: CanonicalMarket[] = [
       "bengaluru",
       "bangalore"
     ],
-    "launchStatus": "planned",
-    "profileSelectable": false,
+    "launchStatus": "launched",
+    "profileSelectable": true,
     "hostCreatable": true,
     "eventCreatable": true,
-    "exploreVisible": false,
-    "lifecycle": "waitlist",
+    "exploreVisible": true,
+    "lifecycle": "live",
     "websiteListed": true
   },
   {
@@ -209,12 +209,12 @@ export const canonicalMarketRecords: CanonicalMarket[] = [
     "aliases": [
       "hyderabad"
     ],
-    "launchStatus": "planned",
-    "profileSelectable": false,
+    "launchStatus": "launched",
+    "profileSelectable": true,
     "hostCreatable": true,
     "eventCreatable": true,
-    "exploreVisible": false,
-    "lifecycle": "waitlist",
+    "exploreVisible": true,
+    "lifecycle": "live",
     "websiteListed": true
   },
   {
@@ -236,12 +236,12 @@ export const canonicalMarketRecords: CanonicalMarket[] = [
       "chennai",
       "madras"
     ],
-    "launchStatus": "planned",
-    "profileSelectable": false,
+    "launchStatus": "launched",
+    "profileSelectable": true,
     "hostCreatable": true,
     "eventCreatable": true,
-    "exploreVisible": false,
-    "lifecycle": "waitlist",
+    "exploreVisible": true,
+    "lifecycle": "live",
     "websiteListed": true
   },
   {
@@ -263,12 +263,12 @@ export const canonicalMarketRecords: CanonicalMarket[] = [
       "kolkata",
       "calcutta"
     ],
-    "launchStatus": "planned",
-    "profileSelectable": false,
+    "launchStatus": "launched",
+    "profileSelectable": true,
     "hostCreatable": true,
     "eventCreatable": true,
-    "exploreVisible": false,
-    "lifecycle": "waitlist",
+    "exploreVisible": true,
+    "lifecycle": "live",
     "websiteListed": true
   },
   {
@@ -289,12 +289,12 @@ export const canonicalMarketRecords: CanonicalMarket[] = [
     "aliases": [
       "pune"
     ],
-    "launchStatus": "planned",
-    "profileSelectable": false,
+    "launchStatus": "launched",
+    "profileSelectable": true,
     "hostCreatable": true,
     "eventCreatable": true,
-    "exploreVisible": false,
-    "lifecycle": "waitlist",
+    "exploreVisible": true,
+    "lifecycle": "live",
     "websiteListed": true
   },
   {
@@ -315,12 +315,12 @@ export const canonicalMarketRecords: CanonicalMarket[] = [
     "aliases": [
       "ahmedabad"
     ],
-    "launchStatus": "planned",
-    "profileSelectable": false,
+    "launchStatus": "launched",
+    "profileSelectable": true,
     "hostCreatable": true,
     "eventCreatable": true,
-    "exploreVisible": false,
-    "lifecycle": "waitlist",
+    "exploreVisible": true,
+    "lifecycle": "live",
     "websiteListed": true
   },
   {
@@ -343,12 +343,12 @@ export const canonicalMarketRecords: CanonicalMarket[] = [
       "panaji",
       "panjim"
     ],
-    "launchStatus": "planned",
-    "profileSelectable": false,
+    "launchStatus": "launched",
+    "profileSelectable": true,
     "hostCreatable": true,
     "eventCreatable": true,
-    "exploreVisible": false,
-    "lifecycle": "waitlist",
+    "exploreVisible": true,
+    "lifecycle": "live",
     "websiteListed": true
   },
   {
@@ -738,8 +738,8 @@ export const canonicalMarketRecords: CanonicalMarket[] = [
     ],
     "launchStatus": "planned",
     "profileSelectable": false,
-    "hostCreatable": true,
-    "eventCreatable": true,
+    "hostCreatable": false,
+    "eventCreatable": false,
     "exploreVisible": false,
     "lifecycle": "hidden",
     "websiteListed": false
@@ -1394,8 +1394,8 @@ export const canonicalMarketRecords: CanonicalMarket[] = [
     ],
     "launchStatus": "planned",
     "profileSelectable": false,
-    "hostCreatable": true,
-    "eventCreatable": true,
+    "hostCreatable": false,
+    "eventCreatable": false,
     "exploreVisible": false,
     "lifecycle": "hidden",
     "websiteListed": false

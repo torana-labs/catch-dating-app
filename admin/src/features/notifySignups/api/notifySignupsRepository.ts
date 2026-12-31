@@ -44,17 +44,16 @@ export async function manageNotifySignups(payload: NotifySignupsAction): Promise
   return response.data;
 }
 
-// Sample mode. Made-up counts over the catalog's public cities.
+// Sample mode. Made-up counts over an open city and two that are not open yet.
 const sampleAt = Date.parse("2027-01-09T06:30:00Z");
 const day = 24 * 3_600_000;
 
 export function sampleNotifySignups(group: SignupGroup | null, options: {canApprove?: boolean;
   blockedBy?: CityOpening["blockedBy"]} = {}): NotifySignups {
   const {canApprove = true, blockedBy = "switchedOff"} = options;
-  const cities = generatedMarketCities.filter((city) => city.websiteListed);
-  const live = cities.find((city) => city.lifecycle === "live")!;
-  const [first, second] = cities.filter((city) => city.lifecycle === "waitlist");
-  const row = (city: typeof cities[number] | null, notice: SignupGroup["notice"], people: number, last7: number, messaged = 0): SignupGroup =>
+  const live = generatedMarketCities.find((city) => city.lifecycle === "live")!;
+  const [first, second] = generatedMarketCities.filter((city) => city.lifecycle !== "live");
+  const row = (city: typeof generatedMarketCities[number] | null, notice: SignupGroup["notice"], people: number, last7: number, messaged = 0): SignupGroup =>
     ({cityKey: city?.marketId ?? "other:hillford", cityId: city?.marketId ?? null, label: city?.label ?? "Hillford", notice, people, last7, messaged,
       interests: notice === "cityLaunch" && city ? [{label: "Run clubs", people: Math.round(people / 2)},
         {label: "Dinners", people: Math.round(people / 3)}, {label: "Racket sports", people: Math.round(people / 5)}] : []});

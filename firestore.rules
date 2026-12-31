@@ -55,7 +55,15 @@ service cloud.firestore {
     function isDefaultCity(city) {
       return city in [
         'in-mh-mumbai',
-        'in-mp-indore'
+        'in-mp-indore',
+        'in-dl-delhi-ncr',
+        'in-ka-bengaluru',
+        'in-tg-hyderabad',
+        'in-tn-chennai',
+        'in-wb-kolkata',
+        'in-mh-pune',
+        'in-gj-ahmedabad',
+        'in-ga-goa'
       ];
     }
     // END GENERATED launch markets
