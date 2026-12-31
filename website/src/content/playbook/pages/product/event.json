@@ -59,7 +59,11 @@
           "emphasis": "secondary"
         }
       ],
-      "media": {"kind": "capture", "slot": "host-door-arriving"}
+      "media": {"kind": "capture", "slot": "host-door-arriving"},
+      "fragments": [
+        "host-door-arriving-new-guest",
+        "host-door-arriving-regular"
+      ]
     },
     {
       "type": "tiles",
@@ -267,7 +271,7 @@
       ],
       "media": {
         "kind": "capture",
-        "slot": "host-create-first-event"
+        "slot": "host-today"
       }
     },
     {
@@ -299,7 +303,7 @@
       ],
       "media": {
         "kind": "capture",
-        "slot": "host-create-first-event"
+        "slot": "host-today"
       }
     }
   ]

@@ -120,10 +120,12 @@ export function CatchSplitSection({
   const stepList = !hasSteps ? null : timeline ? <CatchStepList steps={steps} /> : (
     <CatchStepCards headingLevel={level === 1 ? 2 : 3} on={ground === "ink" ? "night" : ground == null || ground === "white" || ground === "paper" ? "day" : "colour"} steps={steps} />
   );
+  // A tile never takes its band's own color: paper on a white or plain band, white on every other.
+  const checkGround = ground == null || ground === "white" ? "paper" : "white";
   const checkList = hasChecks ? (
     <ul className={styles.checks}>
       {checks.map((check, index) => (
-        <li className={styles.check} data-catch-theme="light" data-ground="white" key={`${index}:${check.title}`}>
+        <li className={styles.check} data-catch-theme="light" data-ground={checkGround} key={`${index}:${check.title}`}>
           <CatchMarker kind="check" size={12} tone="success" />
           <span className={styles.checkCopy}>
             <CatchText variant="title-row">{check.title}</CatchText>

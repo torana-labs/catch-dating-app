@@ -149,7 +149,7 @@
         {"label": "Start free trial", "to": {"route": "host_start"}, "emphasis": "primary"}
       ],
       "leadForm": {"id": "studio_setup_guide", "requestKind": "guide", "format": "studios", "label": "Your WhatsApp number", "submitLabel": "Message me"},
-      "media": {"kind": "capture", "slot": "host-create-studios"}
+      "media": {"kind": "capture", "slot": "host-today"}
     }
   ]
 }

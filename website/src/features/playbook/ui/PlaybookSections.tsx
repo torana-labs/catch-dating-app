@@ -41,6 +41,7 @@ import {useStoreBadges} from "../../marketing/controllers/useAppDownloadCtas";
 import type {BoundPlaybookSectionType} from "../model/playbookBindings";
 import {AppDownloadQr} from "../../marketing/ui/AppDownloadQr";
 import type {PlaybookCustomSectionProps} from "./custom/customSections";
+import {LeadAlternative} from "./LeadAlternative";
 import {brand} from "../../../content/brand";
 import {citiesPageCopy} from "../../../content/citiesPage";
 import {whatsappChatCopy} from "../../../content/site";
@@ -81,15 +82,16 @@ function footnoteMark(page: PlaybookPageDocument, id: string | undefined) {
  * the capture pipeline (docs/marketing_app_media_pipeline.md). A capture
  * carries its caption, except in a hero, which never captions its screen
  * (the lead already says it). A hero's screen loads with the page; every
- * other one loads as the reader scrolls near it.
+ * other one loads as the reader scrolls near it. A closing band's phone
+ * bleeds: it runs off the band's bottom edge and draws no caption.
  */
-function PlaybookMediaView({media, captures, hero = false}: {media: PlaybookMedia; captures: CaptureSlots; hero?: boolean}) {
+function PlaybookMediaView({media, captures, hero = false, bleed = false}: {media: PlaybookMedia; captures: CaptureSlots; hero?: boolean; bleed?: boolean}) {
   if (media.kind === "capture") {
     const capture = captureSlot(captures, media.slot, hero ? "eager" : "lazy");
     if (!capture) return null;
     const tablet = capture.width > capture.height;
     return (
-      <CatchAppCaptureImage {...capture} alt={media.alt ?? capture.alt} caption={hero ? undefined : capture.caption}
+      <CatchAppCaptureImage {...capture} alt={media.alt ?? capture.alt} bleed={bleed} caption={hero || bleed ? undefined : capture.caption}
         device={capture.device ?? (tablet ? "tablet" : "phone")} size={tablet ? "fill" : hero ? "hero" : "md"} />
     );
   }
@@ -109,9 +111,9 @@ function media(section: {media?: PlaybookMedia}, captures: CaptureSlots): ReactN
  * Tiles in 2, 3 or 4 grid columns, or six across (a row of equal tiles that
  * stacks below the expanded width), as the How it works step grid is.
  */
-function TileGrid({columns, children}: {columns: number | undefined; children: ReactNode}) {
+function TileGrid({columns, compactColumns, children}: {columns: number | undefined; compactColumns?: 1 | 2; children: ReactNode}) {
   if (columns === 6) return <CatchStack collapseBelow="expanded" direction="row" equal gap={16}>{children}</CatchStack>;
-  return <CatchStack columns={columns === 2 || columns === 4 ? columns : 3}>{children}</CatchStack>;
+  return <CatchStack columns={columns === 2 || columns === 4 ? columns : 3} compactColumns={compactColumns}>{children}</CatchStack>;
 }
 
 /** True when any of the actions opens a WhatsApp chat: the reply line goes beside it. */
@@ -178,10 +180,11 @@ const TilesBinding: Binding<"tiles"> = ({section, context}) => {
       <CatchStack gap={24}>
         <CatchBandHeader align={section.align} ground={section.ground} kicker={section.kicker} lead={section.lead}
           level={section.pageTitle ? 1 : 2} title={section.title} titleId={titleId} />
-        <TileGrid columns={section.columns}>
+        {/* A page that opens on four tiles across keeps them two in a row on a phone, so its button stays near the first screen. */}
+        <TileGrid columns={section.columns} compactColumns={section.pageTitle && section.columns === 4 ? 2 : undefined}>
           {section.items.map((item) => (
             <CatchFeatureTile body={item.body} figure={item.figure} figureNote={item.figureNote} fix={item.fix} ground={item.ground}
-              key={item.title} level={section.pageTitle ? 2 : 3} link={item.link ? {href: context.controller.href(item.link.to), label: item.link.label} : undefined}
+              key={item.title} kicker={item.kicker} level={section.pageTitle ? 2 : 3} link={item.link ? {href: context.controller.href(item.link.to), label: item.link.label} : undefined}
               list={item.list} then={item.then} title={item.title} />
           ))}
         </TileGrid>
@@ -191,6 +194,12 @@ const TilesBinding: Binding<"tiles"> = ({section, context}) => {
     </CatchSurface>
   );
 };
+
+/** A split's second column when it holds a form: the form, behind a switch when the band names a second way to do the same thing. */
+function splitForm(section: PlaybookSectionOf<"split">, leadForm: NonNullable<PlaybookSectionOf<"split">["leadForm"]>, context: PlaybookSectionContext): ReactNode {
+  const form = context.controller.leadForm(leadForm, section.id, "split") ?? undefined;
+  return section.alternative ? <LeadAlternative alternative={section.alternative} form={form} /> : form;
+}
 
 const SplitBinding: Binding<"split"> = ({section, context}) => (
   <CatchSplitSection
@@ -209,7 +218,7 @@ const SplitBinding: Binding<"split"> = ({section, context}) => (
     kicker={section.kicker}
     lead={section.lead}
     level={section.pageTitle ? 1 : 2}
-    media={section.leadForm ? context.controller.leadForm(section.leadForm, section.id, "split") ?? undefined : media(section, context.captures)}
+    media={section.leadForm ? splitForm(section, section.leadForm, context) : media(section, context.captures)}
     metric={section.callout ? {value: section.callout.figure, label: section.callout.text} : undefined}
     steps={section.steps?.map((step) => ({marker: step.label, title: step.title, body: step.body}))}
     ticks={section.ticks}
@@ -231,6 +240,8 @@ const TimelineBinding: Binding<"timeline"> = ({section, context}) => (
 
 const ChecklistBinding: Binding<"checklist"> = ({section, context}) => (
   <CatchSplitSection
+    // Beside a long list the headline starts level with the first point.
+    align={section.items.length >= 6 ? "start" : undefined}
     actions={context.controller.actions(section.actions, section.id)}
     checks={section.items}
     ground={section.ground}
@@ -288,7 +299,8 @@ const CtaBinding: Binding<"cta"> = ({section, context}) => {
       id={section.id}
       kicker={section.kicker}
       lead={section.lead}
-      media={media(section, context.captures)}
+      flush={section.media?.kind === "capture"}
+      media={section.media ? <PlaybookMediaView bleed captures={context.captures} media={section.media} /> : undefined}
       stores={section.storeBadges ? badges : undefined}
       // Wide pages offer the app as the QR code that opens this band on the phone, as every app band does.
       storesWide={section.storeBadges ? (
@@ -446,6 +458,8 @@ const CardsBinding: Binding<"cards"> = ({section, context}) => (
   <CatchCardGrid
     actions={context.controller.actions(section.actions, section.id)}
     columns={section.columns === 4 ? 4 : 3}
+    // Every city of the market is a long list of small cards: two in a row on a phone.
+    compactColumns={section.source.kind === "cities" ? 2 : 1}
     empty={section.empty ? {title: section.empty.title, message: section.empty.body} : undefined}
     ground={section.ground}
     id={section.id}

@@ -303,6 +303,108 @@
       ]
     },
     {
+      "type": "table",
+      "id": "formats-compared",
+      "ground": "paper",
+      "status": "built",
+      "kicker": "Side by side",
+      "title": "Five kinds of night, five different plans.",
+      "rowHeader": "Format",
+      "columns": [
+        "When phones come out",
+        "How people are grouped",
+        "What {{brand.name}} keeps track of",
+        "How it ends"
+      ],
+      "rows": [
+        {
+          "label": "Run clubs",
+          "cells": [
+            {
+              "text": "Before the start and after the finish"
+            },
+            {
+              "text": "Pods at a similar pace"
+            },
+            {
+              "text": "Who’s back at the finish"
+            },
+            {
+              "text": "You mark every runner back"
+            }
+          ]
+        },
+        {
+          "label": "Dinners",
+          "cells": [
+            {
+              "text": "Once, to see their seat"
+            },
+            {
+              "text": "Tables from your guest list, with friends together"
+            },
+            {
+              "text": "Who’s sitting where, on the seating map"
+            },
+            {
+              "text": "A new seat for dessert, if you want one"
+            }
+          ]
+        },
+        {
+          "label": "Games and quizzes",
+          "cells": [
+            {
+              "text": "Between rounds"
+            },
+            {
+              "text": "Teams of five, with friends together"
+            },
+            {
+              "text": "Each round’s scores"
+            },
+            {
+              "text": "Standings hidden until you reveal them"
+            }
+          ]
+        },
+        {
+          "label": "Pickleball",
+          "cells": [
+            {
+              "text": "Between games"
+            },
+            {
+              "text": "A new partner every round"
+            },
+            {
+              "text": "Every player’s minutes on court"
+            },
+            {
+              "text": "Final standings, when you reveal them"
+            }
+          ]
+        },
+        {
+          "label": "Pub crawls",
+          "cells": [
+            {
+              "text": "Between stops"
+            },
+            {
+              "text": "One group, with an icebreaker to start"
+            },
+            {
+              "text": "Who left each stop"
+            },
+            {
+              "text": "A sweep at the last stop"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "type": "split",
       "id": "say-hi",
       "ground": "white",
@@ -451,7 +553,7 @@
       ],
       "media": {
         "kind": "capture",
-        "slot": "host-create-first-event"
+        "slot": "host-today"
       }
     }
   ]

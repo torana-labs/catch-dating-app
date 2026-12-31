@@ -22,16 +22,16 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-// The numbers band as /product/reports-and-payouts/ writes it: its words come from the page's labels.
-const section = applyBrand(validatedPlaybookPage(page)).sections.find((item) => item.type === "custom" && item.component === "lastEventReport");
-const custom = section?.type === "custom" ? section : undefined;
-const labels = Object.fromEntries((custom?.labels ?? []).map((label) => [label.key, label.text]));
+// "Enter three numbers" in the try band of /product/reports-and-payouts/: its words come from the page's labels.
+const band = applyBrand(validatedPlaybookPage(page)).sections.find((section) => section.id === "try");
+const alternative = band?.type === "split" ? band.alternative : undefined;
+const labels = Object.fromEntries((alternative?.labels ?? []).map((label) => [label.key, label.text]));
 const storyRoutes = ["product_reports"];
 
 function Report() {
   return (
     <CatchRoot theme="day">
-      <LastEventReport ground="paper" id="numbers" kicker={custom?.kicker} labels={labels} lead={custom?.lead} title={custom?.title} />
+      <LastEventReport labels={labels} lead={alternative?.lead} />
     </CatchRoot>
   );
 }
