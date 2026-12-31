@@ -35,7 +35,7 @@ import {
   type PlaybookSectionOf,
 } from "../../../content/playbook/playbookContract";
 import {captureFragment, captureSlot, type CaptureSlots} from "../../../shared/media/captureSlot";
-import {useAppDownloadCtas} from "../../marketing/controllers/useAppDownloadCtas";
+import {useStoreBadges} from "../../marketing/controllers/useAppDownloadCtas";
 import type {BoundPlaybookSectionType} from "../model/playbookBindings";
 import {AppDownloadQr} from "../../marketing/ui/AppDownloadQr";
 import {playbookCustomSections, type PlaybookCustomSectionProps} from "./custom/customSections";
@@ -246,19 +246,6 @@ const FaqBinding: Binding<"faq"> = ({section, context}) => (
   />
 );
 
-/** The closing band's store badges: the guest app's or Catch Host's, as the page names. */
-function useStoreBadges(placement: string, app: "guest" | "host" | undefined) {
-  const stores = useAppDownloadCtas({placement, app: app ?? "guest"});
-  return app ? stores.map((store) => ({
-    badgeSrc: store.badgeSrc,
-    comingSoon: store.comingSoon,
-    href: store.href || undefined,
-    label: store.accessibleLabel,
-    onClick: store.onClick,
-    store: store.store,
-  })) : undefined;
-}
-
 /** The closing band's capture: the lead form while its slot is filled, and the WhatsApp reply line beside a WhatsApp action. */
 function CtaCapture({form, whatsapp}: {form: ReactNode; whatsapp: boolean}) {
   if (!form && !whatsapp) return null;
@@ -266,7 +253,8 @@ function CtaCapture({form, whatsapp}: {form: ReactNode; whatsapp: boolean}) {
 }
 
 const CtaBinding: Binding<"cta"> = ({section, context}) => {
-  const stores = useStoreBadges(`playbook_${context.page.id}_${section.id}`, section.storeBadges);
+  // The guest app's badges or Catch Host's, as the page names; none when it names neither.
+  const badges = useStoreBadges(`playbook_${context.page.id}_${section.id}`, section.storeBadges ?? "guest");
   return (
     <CatchCtaSection
       actions={context.controller.actions(section.actions, section.id)}
@@ -276,7 +264,7 @@ const CtaBinding: Binding<"cta"> = ({section, context}) => {
       kicker={section.kicker}
       lead={section.lead}
       media={media(section, context.captures)}
-      stores={stores}
+      stores={section.storeBadges ? badges : undefined}
       // Wide pages offer the app as the QR code that opens this band on the phone, as every app band does.
       storesWide={section.storeBadges ? (
         <AppDownloadQr app={section.storeBadges} value={`${brand.web.origin}${context.controller.href({route: context.page.route, anchor: section.id})}`} />

@@ -1978,7 +1978,8 @@
                   "pricingIncluded",
                   "pricingOrganisations",
                   "foundingPlaces",
-                  "hostCompare"
+                  "hostCompare",
+                  "hostTrialStart"
                 ]
               },
               "status": {

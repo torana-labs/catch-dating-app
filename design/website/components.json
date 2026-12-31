@@ -6532,6 +6532,29 @@
       "notes": "Website T4 under D26 (playbook-panels.css .pg .ex). Worked examples of a fee: white cards with a hairline ring on white and paper (/pricing/'s examples and the cap chart), translucent on the ink fee band. CatchFeeSection and CatchFeeCapChart draw their examples with it."
     },
     {
+      "id": "host_trial_start",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host_start"
+      ],
+      "owner": "features/hostStart",
+      "source": "website/src/features/hostStart/ui/HostTrialStart.tsx",
+      "exportName": "HostTrialStart",
+      "css": [
+        "packages/web-ui/src/components/CatchCtaSection.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/HostStart.stories.tsx",
+        "exportName": "Start390",
+        "states": [
+          "founding",
+          "standard"
+        ]
+      },
+      "notes": "/host/start/'s first band (the hostTrialStart custom section): the free days founding hosts get while a city has places, then Catch Host's store badges (a QR code on wide pages) and Text me the link."
+    },
+    {
       "id": "founding_places_strip",
       "kind": "supporting-component",
       "routeIds": [

@@ -1352,6 +1352,14 @@ the visitor is; caching one means moving the city guess to the browser first.
 No page's own words name a count: the strip and the table vanish once no city
 has a place, or when the counters can't be read within 1.5 seconds.
 
+### The trial page
+
+`/host/start/` opens with `features/hostStart/ui/HostTrialStart.tsx` (the
+`hostTrialStart` custom section). While a city has founding places its headline
+is their free days, from the same counters as the strip. The store badges sit
+right under it on phones, and a QR code that opens the band on the phone takes
+their place from 840px. "Text me the link" follows, and the walkthrough is last.
+
 ### City guess and "Use my location"
 
 The CDN keeps one homepage for everyone, so the HTML always shows the default

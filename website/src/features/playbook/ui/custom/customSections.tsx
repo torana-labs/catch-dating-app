@@ -6,6 +6,7 @@ import {AppLaunchNotice} from "../../../marketing/ui/AppLaunchNotice";
 import {LastEventReport} from "../../../marketing/ui/LastEventReport";
 import {NoShowCalculator} from "../../../marketing/ui/NoShowCalculator";
 import {PricingFeeCalculator} from "../../../marketing/ui/PricingFeeCalculator";
+import {HostTrialStart} from "../../../hostStart/ui/HostTrialStart";
 import {HostCompareSection} from "./HostCompareSection";
 import {PricingCapBand, PricingExamplesBand, PricingFeeBand, PricingIncludedBand, PricingOrganisationsBand} from "../../../marketing/ui/PricingBands";
 import type {PlaybookPageController} from "../../controllers/usePlaybookPageController";
@@ -95,6 +96,13 @@ function LastEventReportSection({section, labels}: PlaybookCustomSectionProps) {
   return <LastEventReport ground={section.ground} id={section.id} kicker={section.kicker} labels={labels} lead={section.lead} pageTitle={section.pageTitle} title={section.title} />;
 }
 
+/** /host/start/'s first band (hostTrialStart): the trial, the founding offer while places are open, and the Host app. */
+function HostTrialStartSection({section, labels, controller}: PlaybookCustomSectionProps) {
+  if (section.type !== "custom" || !section.title) return null;
+  return <HostTrialStart founding={{kicker: labels.foundingKicker, title: labels.foundingTitle}} ground={section.ground} id={section.id}
+    kicker={section.kicker} lead={section.lead} pageHref={controller.href({route: "host_start", anchor: section.id})} title={section.title} />;
+}
+
 /**
  * The closed registry of custom section components, by the key a page names
  * (`"component": "noShowCalculator"`, or a pricing section's
@@ -112,4 +120,5 @@ export const playbookCustomSections: {readonly [K in ReadyPlaybookCustomComponen
   appLaunchNotice: AppLaunchNoticeSection,
   lastEventReport: LastEventReportSection,
   hostCompare: HostCompareSection,
+  hostTrialStart: HostTrialStartSection,
 };
