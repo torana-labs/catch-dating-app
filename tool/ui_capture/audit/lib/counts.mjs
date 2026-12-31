@@ -1,9 +1,10 @@
 // The count that only goes down. audit_counts.json keeps, per app, how many
 // findings each check has today. A full run that finds more of any check
-// fails; one that finds fewer asks for the lower number, so the improvement is
-// kept. A lower number is written with --counts lower. A higher one is never
-// written by this tool: whoever needs it edits the file, where the pull
-// request shows it.
+// fails. One that finds fewer passes and says so: pull requests land side by
+// side, and if each had to write its own number the file would conflict in
+// nearly every one. The lower numbers are written now and then with --counts
+// lower. A higher one is never written by this tool: whoever needs it edits
+// the file, where the pull request shows it.
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
@@ -54,8 +55,8 @@ export function whyNotCounted(report, {os = process.platform} = {}) {
 }
 
 /**
- * The report's counts against the kept ones: `up` fails the run, `down` asks
- * for a lower number, and `unknown` is a check with no kept number yet.
+ * The report's counts against the kept ones: `up` fails the run, and so does
+ * `unknown`, a check with no kept number yet. `down` only gets a line.
  */
 export function compareCounts(kept, counted) {
   const up = [];
@@ -69,7 +70,7 @@ export function compareCounts(kept, counted) {
     else if (now < before) down.push({id, before, now});
   }
   const gone = Object.keys(kept ?? {}).filter(id => !COUNT_IDS.includes(id));
-  return {up, down, unknown, gone, passed: !up.length && !down.length && !unknown.length && !gone.length};
+  return {up, down, unknown, gone, passed: !up.length && !unknown.length && !gone.length};
 }
 
 /** The kept counts with every lower and new number taken over, never a higher one. */
@@ -100,12 +101,12 @@ export function countsMessage(app, result) {
     lines.push("Fix what this change added. To see which screens changed, run again with --baseline <a run of main>.");
     lines.push("If the finding is right to keep, such as a new capture of an old problem, raise the number in tool/ui_capture/audit/audit_counts.json and say why in the pull request.");
   }
-  for (const x of result.down) lines.push(`${x.id}: ${x.before} -> ${x.now}. This went down. Keep it there.`);
+  for (const x of result.down) lines.push(`${x.id}: ${x.before} -> ${x.now}. This went down.`);
   for (const x of result.unknown) lines.push(`${x.id}: ${x.now}. This check has no number yet.`);
   for (const id of result.gone) lines.push(`${id}: there is no such check any more.`);
-  if (result.down.length || result.unknown.length || result.gone.length) {
-    lines.push(`Write the lower numbers with: node tool/ui_capture/audit/run.mjs --app ${app} --rescore <this run> --counts lower`);
+  if (!result.passed && (result.unknown.length || result.gone.length)) {
+    lines.push(`Write the missing numbers, and every lower one, with: node tool/ui_capture/audit/run.mjs --app ${app} --rescore <this run> --counts lower`);
   }
-  if (result.passed) lines.push("Every count is what it was.");
+  if (result.passed && !result.down.length) lines.push("Every count is what it was.");
   return lines;
 }

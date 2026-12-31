@@ -55,11 +55,10 @@ test("a count that goes up fails, and names the screens", () => {
   assert.equal(file.host.gap, 2);
 });
 
-test("a count that goes down fails until the lower number is kept", () => {
+test("a count that goes down passes with a line, and lower keeps it", () => {
   const down = hold(countsOf(report(2)), report(1));
-  assert.equal(down.code, 1);
-  assert.match(down.said, /gap: 2 -> 1\. This went down\. Keep it there/u);
-  assert.match(down.said, /--counts lower/u);
+  assert.equal(down.code, 0);
+  assert.match(down.said, /gap: 2 -> 1\. This went down/u);
   assert.equal(down.file.host.gap, 2, "check writes nothing");
 
   const kept = hold(countsOf(report(2)), report(1), "lower");

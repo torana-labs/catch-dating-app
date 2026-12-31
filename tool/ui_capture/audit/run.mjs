@@ -43,8 +43,8 @@ Options:
   --rules <file>          Rules file. Default tool/ui_capture/audit/audit_rules.json.
   --counts <check|lower>  Hold the run against the kept counts per check, in
                           tool/ui_capture/audit/audit_counts.json. check exits 1
-                          when a count went up, and when one went down and the
-                          file still has the higher number. lower writes the
+                          when a count went up or has no number yet, and only
+                          prints one that went down. lower writes the
                           lower numbers, and still exits 1 for one that went up.
                           Needs a full run at 390x812, on Linux.
   --counts-file <file>    Counts file. Default tool/ui_capture/audit/audit_counts.json.
@@ -237,7 +237,7 @@ export function holdCounts(report, {app, mode, file, os = process.platform, log 
   const all = fs.existsSync(file) ? readCounts(file) : {};
   const counted = countReport(report);
   let result = compareCounts(all[app], counted);
-  if (mode === "lower" && !result.passed) {
+  if (mode === "lower" && (!result.passed || result.down.length)) {
     writeCounts({...all, [app]: loweredCounts(all[app], counted)}, file);
     log(`\nWrote ${path.relative(repoRoot, file)}.`);
     result = compareCounts(readCounts(file)[app], counted);

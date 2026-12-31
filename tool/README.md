@@ -1001,9 +1001,9 @@ never a CI gate; its tests cover the scoring, ranking, baseline diff,
 coverage and page.
 
 `audit_counts.json` keeps today's number of findings per check and app.
-`--counts check` fails a full run that finds more of any check, and one that
-finds fewer while the file still has the higher number; `--counts lower` writes
-the lower number, for the same pull request to commit. A number goes up only by
+`--counts check` fails a full run that finds more of any check, or a check with
+no number yet. One that finds fewer passes with a line; `--counts lower` writes
+the lower numbers, which is done now and then, not in every pull request. A number goes up only by
 hand, with the reason in the pull request. Counts are taken on Linux at
 390x812, because text breaks elsewhere with a Mac's own font.
 
