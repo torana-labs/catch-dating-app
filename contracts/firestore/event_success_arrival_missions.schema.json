@@ -26,8 +26,6 @@
     "targetContext",
     "question",
     "answerOptions",
-    "venueSessionId",
-    "venueSessionRedemptionId",
     "status",
     "createdAt",
     "updatedAt"
@@ -94,11 +92,13 @@
       "x-catch-ownership": "callable-owned"
     },
     "venueSessionId": {
+      "description": "The venue QR session that proved presence. Absent when the guest was already checked in.",
       "type": "string",
       "pattern": "^[A-Za-z0-9_-]{24,80}$",
       "x-catch-ownership": "callable-owned"
     },
     "venueSessionRedemptionId": {
+      "description": "The single-use receipt for that QR session. Absent when the guest was already checked in.",
       "type": "string",
       "pattern": "^[a-f0-9]{64}$",
       "x-catch-ownership": "callable-owned"
