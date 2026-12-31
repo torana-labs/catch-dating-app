@@ -15,7 +15,7 @@ void main() {
     );
   });
 
-  test('the countries Outmore serves keep their dial codes', () {
+  test('the countries served keep their dial codes', () {
     for (final market in supportedCountryMarkets) {
       expect(countryDialCodes[market.isoCode], market.dialCode);
       expect(countryNamesIn('en')[market.isoCode], market.label);
