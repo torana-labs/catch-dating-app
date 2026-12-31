@@ -77,8 +77,7 @@
         {
           "states": [
             "screen-gap-section",
-            "screen-gap-tight",
-            "sections"
+            "screen-gap-tight"
           ],
           "drawnBy": "gap-roles"
         },
@@ -220,8 +219,7 @@
       "screen-lane",
       "screen-gutters",
       "screen-gap-section",
-      "screen-gap-tight",
-      "sections"
+      "screen-gap-tight"
     ],
     "slots": [
       {
