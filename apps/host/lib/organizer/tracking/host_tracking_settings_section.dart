@@ -69,9 +69,8 @@ class HostTrackingSettingsSection extends ConsumerWidget {
     return CatchAsyncBoundary<HostTrackingSettings>(
       value: privateSettings,
       onRetry: () => ref.invalidate(hostTrackingSettingsProvider(organizerId)),
-      loadingBuilder: (_) => const CatchSection(
-        children: [CatchLoadingIndicator()],
-      ),
+      loadingBuilder: (_) =>
+          const CatchSection(children: [CatchLoadingIndicator()]),
       errorBuilder: (_, error, _, retry) => CatchSection(
         children: [
           CatchLocalizedErrorState(
