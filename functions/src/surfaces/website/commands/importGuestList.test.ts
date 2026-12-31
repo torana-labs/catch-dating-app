@@ -311,8 +311,28 @@ test("city, revenue and statuses read as Catch Host's import sheet reads them", 
 test("the model fallback is off: unknown columns go to the host", async () => {
   assert.equal(GUEST_MAPPING_MODEL_POLICY.provider.enabled, false);
   assert.equal(guestMappingProposalProvider(), null);
-  assert.throws(() => guestMappingProposalProvider({policy: {...GUEST_MAPPING_MODEL_POLICY,
-    provider: {...GUEST_MAPPING_MODEL_POLICY.provider, enabled: true}}}), /guest_mapping_policy_not_ready/u);
+});
+
+test("switching on needs the owner's decision, and only that: the rest is ready", () => {
+  const runner: GuestMappingModelRunner = {run: async () => ({output: {}})};
+  const on = (decisionId: string | null) => ({...GUEST_MAPPING_MODEL_POLICY,
+    provider: {...GUEST_MAPPING_MODEL_POLICY.provider, enabled: true, decisionId}});
+  assert.throws(() => guestMappingProposalProvider({policy: on(null), runner}), /guest_mapping_policy_not_ready/u);
+  assert.ok(guestMappingProposalProvider({policy: on("fixture-decision"), runner}));
+  assert.ok(GUEST_MAPPING_MODEL_POLICY.budgets.maxCostMicrosPerMonth <= 2_000_000, "a small monthly limit");
+});
+
+test("a list with no header row never sends its first guest to the model", async () => {
+  let asked = 0;
+  const {deps} = harness({mappingProvider: () => ({propose: async () => {
+    asked += 1;
+    return {mapping: {displayName: 0}, confidence: 1};
+  }})});
+  for (const first of ["Asha Sample,9876543210", "Asha Sample,asha@example.com", "Asha Sample,12/03/1994", "Asha Sample,VIP"]) {
+    const response = await importGuestListHandler(call(envelope("preview", `${first}\nKabir Sample,${first.endsWith("VIP") ? "Regular" : "9876543211"}\n`)), deps);
+    assert.equal(response.status, "needs_input");
+  }
+  assert.equal(asked, 0);
 });
 
 test("when switched on, the model sees headers and shapes only, and its columns are stored as modelProposal", async () => {

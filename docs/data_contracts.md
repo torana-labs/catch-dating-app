@@ -6137,9 +6137,9 @@ rules, transaction integration and combined feature acceptance remain gates.
 
 The try-it import commands (#2062) share one model fallback for links and
 files their own parsers cannot read, in `functions/src/platform/commands/aiFallback`.
-It is off: `AI_FALLBACK_POLICY` in `policy.ts` must name the owner's
-decision and the published privacy-policy line (`privacyNoticeRef`) before
-it can be enabled, and an enabled policy missing either throws
+It is on since 25 Dec 2026: `AI_FALLBACK_POLICY` in `policy.ts` names the
+owner's decision and the published privacy-policy line (`privacyNoticeRef`),
+and an enabled policy missing either throws
 `ai_fallback_policy_not_ready`. The owner set a US$50 monthly cap, five paid
 reads per visitor per UTC day and `claude-opus-5-5` (20 Nov 2026). Calls
 use the programme assistant's Workload Identity Federation token, never a
@@ -6156,6 +6156,13 @@ shapes for files, never a guest's details.
   and reserves the price book's step ceiling before a call; the read then
   settles to its priced tokens, and a call that may have been billed keeps
   its whole reservation.
+- `aiFallbackUsage/task-{YYYY-MM}-{limit}` (`kind: task_month`) and
+  `aiFallbackUsage/reader-month-{YYYY-MM}-{hash}` (`kind: reader_month`) hold a
+  caller's own smaller monthly limit, checked in the same transaction. The
+  guest-list and past-sales column read (`mappingFallback.ts`) has one, US$2
+  and 500 files a month, 10 for one person, and its own switch,
+  `GUEST_MAPPING_AI_ENABLED`, which is off. It never sends a first row that
+  could be a guest instead of column names (`headersAreNames`).
 - `aiFallbackResults/{cacheKey}` caches the validated read for 30 days, so a
   preview and its apply share one paid call.
 - `aiFallbackAudit/{auditId}` records each paid, failed or refused read: the

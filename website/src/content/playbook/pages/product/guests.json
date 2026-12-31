@@ -57,7 +57,7 @@
       "id": "ai-import",
       "ground": "ink",
       "status": "new",
-      "statusNote": "Imports from CSV or Excel and reviewed merges are built. AI column mapping, clean-up and tag suggestions are not, and files must never be used for training. Show this when it ships.",
+      "statusNote": "Checked against the import, 31 Dec 2026. True today: CSV or Excel, phone numbers put in one format, duplicates suggested with the reason, everything reviewed before it is saved, files never used for training. True once GUEST_MAPPING_AI_ENABLED is on: any column names. Not true yet: tags for pace, diet and how they heard about you (only the ticket type and returning guests are suggested), adding suggested tags or merging from the import (both are shown only), and a WhatsApp group export (shared contacts work). Show this when each is true or the owner changes the words.",
       "kicker": "Import with AI",
       "title": "Drop in any spreadsheet. Get a clean list back.",
       "lead": "Export from Google Forms, Luma, Eventbrite or a WhatsApp group, or upload the list you’ve kept by hand for years. {{brand.name}} reads the columns whatever they’re called, fixes phone numbers, merges the same person across files and tags people from what’s there.",
@@ -237,7 +237,7 @@
       "id": "questions-coming",
       "ground": "white",
       "status": "new",
-      "statusNote": "Answers about the AI import, which is not built. Show them with that section.",
+      "statusNote": "Answers about the AI import: show them with that section. The first answer is not true as written: the AI only works out what each column means, from the column names and the type of data in them, never a guest's details. The rest is ordinary code.",
       "kicker": "Questions",
       "title": "About the AI import.",
       "items": [

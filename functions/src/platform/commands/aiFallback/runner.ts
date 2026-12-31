@@ -8,6 +8,7 @@ import {
   AiFallbackRefusal,
   type AiFallbackRefusalReason,
   type AiFallbackReservation,
+  type AiTaskLimit,
   type LedgerDeps,
   monthKeyOf,
   reserveAiRead,
@@ -59,6 +60,8 @@ export interface AiFallbackRequest {
   maxOutputTokens: number;
   /** The caller's own ceiling for one call; above it, the read refuses. */
   maxCostMicros: number;
+  /** The caller's own monthly limit, under the shared one. */
+  limit?: AiTaskLimit;
 }
 
 export type AiFallbackResult =
@@ -286,7 +289,8 @@ export async function executeAiRead(request: AiFallbackRequest,
       held.reservation = await reserveAiRead(deps, {uid: request.uid,
         worstMicros,
         monthlyCapMicros: policy.monthlyCapMicros,
-        perUidDailyReads: policy.perUidDailyReads});
+        perUidDailyReads: policy.perUidDailyReads,
+        ...(request.limit ? {limit: request.limit} : {})});
     }});
   try {
     const {output, provenance} = await runner.run({task: request.task,
