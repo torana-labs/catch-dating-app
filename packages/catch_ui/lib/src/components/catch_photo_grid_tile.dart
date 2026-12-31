@@ -150,11 +150,9 @@ class CatchPhotoGridTile extends StatelessWidget {
                     top: CatchSpacing.s2,
                     left: CatchSpacing.s2,
                     child: ExcludeSemantics(
-                      child: CatchBadge.functional(
+                      child: CatchBadge(
                         label: badge,
-                        backgroundColor: t.ink,
-                        foregroundColor: t.bg,
-                        borderColor: Colors.transparent,
+                        emphasis: CatchBadgeEmphasis.solid,
                       ),
                     ),
                   ),
@@ -186,11 +184,7 @@ class CatchPhotoGridTile extends StatelessWidget {
                     bottom: CatchSpacing.micro6,
                     child: CatchBadge(
                       label: caption,
-                      backgroundColor: CatchTokens.editorialBlack.withValues(
-                        alpha: CatchOpacity.photoPromptScrim,
-                      ),
-                      foregroundColor: CatchTokens.editorialWhite,
-                      borderColor: Colors.transparent,
+                      emphasis: CatchBadgeEmphasis.solid,
                     ),
                   ),
                 CatchSurface(

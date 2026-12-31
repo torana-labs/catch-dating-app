@@ -263,7 +263,7 @@ class CompanionStageNavigationRow extends StatelessWidget {
             showSelfCheckIn: showSelfCheckIn,
             eventEnded: eventEnded,
           ),
-          tone: attended ? CatchBadgeTone.success : CatchBadgeTone.brand,
+          tone: attended ? CatchBadgeTone.success : CatchBadgeTone.neutral,
           icon: attended ? CatchIcons.check : CatchIcons.qrCode,
         ),
         CatchBadge(

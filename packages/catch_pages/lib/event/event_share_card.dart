@@ -119,8 +119,9 @@ class EventShareCard extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      CatchBadge.onDark(
+                      CatchBadge(
                         label: context.l10n.eventsEventShareCardTextCatchInvite,
+                        emphasis: CatchBadgeEmphasis.solid,
                       ),
                       const Spacer(),
                       CatchIconTile(
@@ -177,8 +178,8 @@ class EventShareCard extends StatelessWidget {
               spacing: CatchSpacing.micro6,
               runSpacing: CatchSpacing.micro6,
               children: [
-                EventShareChip(label: priceLabel),
-                EventShareChip(label: _spotsLabel(event, context.l10n)),
+                CatchBadge(label: priceLabel),
+                CatchBadge(label: _spotsLabel(event, context.l10n)),
               ],
             ),
             gapH12,
@@ -191,16 +192,6 @@ class EventShareCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class EventShareChip extends StatelessWidget {
-  const EventShareChip({super.key, required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) =>
-      CatchBadge(label: label, tone: CatchBadgeTone.brand);
 }
 
 String _spotsLabel(Event event, AppLocalizations l10n) {

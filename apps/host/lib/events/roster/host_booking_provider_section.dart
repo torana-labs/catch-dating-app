@@ -68,7 +68,7 @@ class HostBookingProviderSection extends StatelessWidget {
             children: [
               Align(
                 alignment: Alignment.centerLeft,
-                child: CatchBadge.functional(
+                child: CatchBadge(
                   label: _providerConnectionStatus(context, connection.status),
                   tone: connection.status == 'active'
                       ? CatchBadgeTone.success
@@ -155,11 +155,8 @@ class HostBookingProviderSection extends StatelessWidget {
           children: [
             Align(
               alignment: Alignment.centerLeft,
-              child: CatchBadge.functional(
+              child: CatchBadge(
                 label: _providerAvailability(context, entry.availability),
-                tone: entry.availability == HostProviderAvailability.available
-                    ? CatchBadgeTone.brand
-                    : CatchBadgeTone.neutral,
               ),
             ),
             gapH8,

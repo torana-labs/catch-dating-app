@@ -144,9 +144,6 @@ abstract final class CatchOpacity {
   /// Floating edit chrome over profile-photo slots.
   static const double photoSlotEditChrome = 0.85;
 
-  /// Prompt chip scrim over profile-photo slots.
-  static const double photoPromptScrim = 0.58;
-
   /// Floating delete chrome over profile-photo slots.
   static const double photoSlotDeleteChrome = 0.90;
 

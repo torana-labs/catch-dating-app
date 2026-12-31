@@ -63,7 +63,10 @@ Widget catchPolaroidContractStates(BuildContext context) {
             alignment: Alignment.topRight,
             child: Padding(
               padding: CatchInsets.contentDense,
-              child: CatchBadge.solid(label: 'LIKE'),
+              child: CatchBadge(
+                label: 'LIKE',
+                emphasis: CatchBadgeEmphasis.solid,
+              ),
             ),
           ),
           kicker: 'Crossed paths',
@@ -113,7 +116,10 @@ Widget catchPosterImageContractStates(BuildContext context) {
               alignment: Alignment.topRight,
               child: Padding(
                 padding: CatchInsets.contentDense,
-                child: CatchBadge.solid(label: 'Tonight'),
+                child: CatchBadge(
+                  label: 'Tonight',
+                  emphasis: CatchBadgeEmphasis.solid,
+                ),
               ),
             ),
           ),

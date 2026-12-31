@@ -16,16 +16,9 @@ Widget organizerTagWrapStates(BuildContext context) {
     catalogId: 'atom.club.tag_wrap',
     children: [
       const WidgetbookPageStateCard(
-        label: 'brand tags',
+        label: 'tags',
         child: OrganizerTagList(
           tags: ['running', 'coffee', 'new members', 'sunrise'],
-        ),
-      ),
-      const WidgetbookPageStateCard(
-        label: 'neutral mixed case',
-        child: OrganizerTagList(
-          tags: ['coffee', 'first timers'],
-          tone: CatchBadgeTone.neutral,
         ),
       ),
     ],

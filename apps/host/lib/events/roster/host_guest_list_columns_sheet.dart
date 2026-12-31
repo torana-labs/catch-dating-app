@@ -246,7 +246,6 @@ class _HostGuestListColumnsSheetState extends State<HostGuestListColumnsSheet> {
                 label: context.l10n.hostsOperationalRosterPreviewCount(
                   count: ready,
                 ),
-                tone: CatchBadgeTone.brand,
               ),
               CatchBadge(
                 label: context.l10n.hostsOperationalRosterNeedsReviewCount(

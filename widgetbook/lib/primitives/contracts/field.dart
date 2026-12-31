@@ -615,7 +615,7 @@ class _CatchFieldStatePreview extends StatelessWidget {
           spacing: CatchSpacing.s3,
           runSpacing: CatchSpacing.s1,
           children: [
-            CatchBadge.functional(label: label),
+            CatchBadge(label: label),
             if (description != null)
               Text(
                 description!,

@@ -37,15 +37,3 @@ Widget eventShareCardStates(BuildContext context) {
     ],
   );
 }
-
-@widgetbook.UseCase(
-  name: 'Share pill',
-  type: EventShareChip,
-  path: '[Event Detail]/Cards',
-)
-Widget eventSharePillState(BuildContext context) {
-  return const Padding(
-    padding: CatchInsets.contentDense,
-    child: EventShareChip(label: '3 spots left'),
-  );
-}

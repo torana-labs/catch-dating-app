@@ -311,7 +311,7 @@ class ProgramRoomBlockRow extends StatelessWidget {
             total: block.totalRooms,
           ),
           tone: block.remainingRooms > 0
-              ? CatchBadgeTone.brand
+              ? CatchBadgeTone.neutral
               : CatchBadgeTone.warning,
         ),
       ),
@@ -576,7 +576,7 @@ String _statusLabel(BuildContext context, ProgramStayStatus status) {
 CatchBadgeTone _statusTone(ProgramStayStatus status) {
   return switch (status) {
     ProgramStayStatus.held => CatchBadgeTone.neutral,
-    ProgramStayStatus.confirmed => CatchBadgeTone.brand,
+    ProgramStayStatus.confirmed => CatchBadgeTone.neutral,
     ProgramStayStatus.checkedIn => CatchBadgeTone.success,
     ProgramStayStatus.checkedOut => CatchBadgeTone.neutral,
     ProgramStayStatus.cancelled => CatchBadgeTone.warning,

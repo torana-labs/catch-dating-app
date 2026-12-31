@@ -73,10 +73,7 @@ void main() {
           final box = decoration(tester);
           expect(box.color, entry.value.$1);
           expect(label(tester), entry.value.$2);
-          final border = box.border;
-          if (border is Border) {
-            expect(border.top.color, Colors.transparent);
-          }
+          expect(box.border, isNull);
         },
       );
     }

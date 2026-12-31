@@ -39,11 +39,7 @@ class EventPageHeader extends StatelessWidget {
       CatchScreenTitleMarker(
         child: CatchText(title, variant: CatchTextVariant.pageTitle),
       ),
-      if (womenLed)
-        CatchBadge(
-          label: context.l10n.organizerPageWomenLed,
-          tone: CatchBadgeTone.brand,
-        ),
+      if (womenLed) CatchBadge(label: context.l10n.organizerPageWomenLed),
     ],
   );
 }
