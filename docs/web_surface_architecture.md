@@ -496,7 +496,8 @@ The public website reads Firestore only on the server, through these layers:
 - A new public query uses equality filters only, or an index already deployed
   to production. Equality-only filters need no composite index.
 - Public routes read only the public page read models (`organizerPublicPage`,
-  `eventPublicPage`, `cityPlans`, `organizerDirectory`), never `organizers`,
+  `eventPublicPage`, `cityPlans`, `organizerDirectory`), and host pages the
+  public founding-place counters (`publicFoundingHostOffers`), never `organizers`,
   `events`, `externalEvents` or `reviews`. `website/src/server/publicCatalog.test.ts`
   records every read and enforces that.
 
@@ -507,6 +508,7 @@ The public website reads Firestore only on the server, through these layers:
 | Sitemap | `assembleOrganizerDirectory` | The same documents, for the indexed organizers' page and event addresses |
 | `/organizers/<slug>/` and legacy aliases | `assembleOrganizerDetailCatalog` | One `organizerPublicPage` read by `path` (a second by `legacyPaths` for an alias) |
 | `/events/<id>/` | `assembleEventDetailCatalog` | One `eventPublicPage` document get |
+| `/host/`, `/pricing/` and the pages under `/host/` whose content sets `header.foundingPlaces` | `foundingPlacesFor` (`website/src/server/foundingPlaces.ts`) | One bounded read of `publicFoundingHostOffers`, shared for a minute per instance |
 
 Every public route reads Functions-maintained read models
 (`functions/src/surfaces/website/publicPages`, CAT-250), and publication is decided only where

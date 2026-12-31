@@ -58,11 +58,12 @@ export const playbookFooterVariants = ["guest", "host", "minimal"] as const;
  * report on Reports and payouts. The /pricing/ bands whose
  * figures the shared fee model works out, or whose canvas layout no kit
  * section draws, are custom: the fee band with its calculator, the worked
- * examples, the cap, what the plan includes and the organizations band.
+ * examples, the cap, what the plan includes, every city's founding places and
+ * the organizations band.
  */
 export const playbookCustomComponents = [
   "noShowCalculator", "eventPageFromLink", "walkthroughSlots", "appLaunchNotice", "lastEventReport",
-  "pricingCalculator", "pricingExamples", "pricingCap", "pricingIncluded", "pricingOrganisations", "hostCompare",
+  "pricingCalculator", "pricingExamples", "pricingCap", "pricingIncluded", "pricingOrganisations", "foundingPlaces", "hostCompare",
 ] as const;
 
 // ---------------------------------------------------------------------------
@@ -399,10 +400,12 @@ const pageSpec = obj({
     /** The page's own primary action in place of the variant's, such as "Book a walkthrough". */
     action,
     /**
-     * The founding-host offer strip. It shows only while the market's public
-     * counter is open, and says nothing otherwise.
+     * The founding-host strip above the header: the visitor's city, its places
+     * still open and the free days, all from the public counters
+     * (features/marketing/ui/FoundingPlacesStrip.tsx). It shows only while a
+     * city has a place, so the page's own words never count places.
      */
-    offer: obj({market: str("^[a-z][a-z0-9-]{1,49}$"), lead: copy(), body: copy()}, {action}),
+    foundingPlaces: bool(),
   }),
   footer: obj({variant: oneOfValues(playbookFooterVariants)}, {
     footnotes: list(obj({id: str(footnoteIdPattern), text: copy()}), 1, 12),
@@ -671,7 +674,6 @@ function pageErrors(page: PlaybookPageDocument, context: PlaybookValidationConte
   page.header.breadcrumbs?.links.forEach((link, index) => destinationErrors(`header.breadcrumbs.links[${index}]`, link.to));
   const chromeActions = [
     ["header.action", page.header.action],
-    ["header.offer.action", page.header.offer?.action],
     ["footer.phoneBar.action", page.footer.phoneBar?.action],
   ] as const;
   for (const [label, item] of chromeActions) if (item) destinationErrors(label, item.to, playbookIsLive(item));

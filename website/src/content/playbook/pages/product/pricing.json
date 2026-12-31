@@ -10,6 +10,7 @@
   },
   "header": {
     "variant": "host",
+    "foundingPlaces": true,
     "breadcrumbs": {
       "links": [
         {
@@ -141,6 +142,15 @@
       "ground": "paper",
       "status": "built",
       "component": "hostCompare"
+    },
+    {
+      "type": "custom",
+      "id": "founding-places",
+      "ground": "white",
+      "component": "foundingPlaces",
+      "kicker": "Founding hosts",
+      "title": "Founding places, city by city.",
+      "lead": "The first hosts in each city get longer with no {{brand.name}} fee, counted from their first event."
     },
     {
       "type": "cta",

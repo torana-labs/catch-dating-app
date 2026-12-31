@@ -1335,6 +1335,23 @@ page, any other city the homepage launch notice (`/?city=<slug>#whats-on`).
 Story fixtures with 2 and 25 cities (`stories/fixtures/homeCatalogs.ts`) keep
 both layouts in the Storybook visual review.
 
+### Founding places on host pages
+
+`/host/`, `/pricing/`, the trial page and the organizer-type pages carry a strip
+above the header: how many founding places are open in the visitor's city, the
+free days, another city's places and "Claim a place"
+(`features/marketing/ui/FoundingPlacesStrip.tsx`). `/pricing/` also lists every
+city (`FoundingPlacesBand`, the `foundingPlaces` custom section). A playbook page
+asks for the strip with `"foundingPlaces": true` in its header.
+
+The server reads the public counters and guesses the city while it renders
+(`server/foundingPlaces.ts`), so the strip is in the first HTML, nothing moves
+when the page wakes up, and no browser loads Firestore for it. Counts are at most
+a minute old. These pages are never cached, because the strip depends on where
+the visitor is; caching one means moving the city guess to the browser first.
+No page's own words name a count: the strip and the table vanish once no city
+has a place, or when the counters can't be read within 1.5 seconds.
+
 ### City guess and "Use my location"
 
 The CDN keeps one homepage for everyone, so the HTML always shows the default

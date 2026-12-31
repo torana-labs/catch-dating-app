@@ -5,18 +5,18 @@ import type {CaptureSlots} from "../../../shared/media/captureSlot";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
 import {playbookFormsPreviewToolSlot, playbookLeadForms} from "../model/playbookLeadForms";
 import {playbookSectionNode} from "./PlaybookSections";
-import {useFoundingHostOffer} from "../../marketing/controllers/useFoundingHostOffer";
+import {FoundingPlacesStrip} from "../../marketing/ui/FoundingPlacesStrip";
 import {usePlaybookPageController, type PlaybookLeadFormSlots, type PlaybookPageController} from "../controllers/usePlaybookPageController";
 import {usePlaybookTryItReveal} from "../controllers/usePlaybookTryItReveal";
 
 /**
  * The site header in the page's variant (guest, host or the one-job
  * minimal), with its breadcrumb row, the page's own primary action when it
- * names one, and the founding-host offer strip while that market's counter
- * is open.
+ * names one, and the founding-host strip on the pages that ask for it. Its
+ * way to a place is the trial page, so that page's own strip has none.
  */
-function PlaybookHeader({header, controller}: {header: PlaybookPageDocument["header"]; controller: PlaybookPageController}) {
-  const offerOpen = useFoundingHostOffer(header.offer?.market);
+function PlaybookHeader({page, controller}: {page: PlaybookPageDocument; controller: PlaybookPageController}) {
+  const {header} = page;
   const action = header.action ? controller.action(header.action, "header") : undefined;
   return (
     <PublicSiteHeader
@@ -25,11 +25,9 @@ function PlaybookHeader({header, controller}: {header: PlaybookPageDocument["hea
         current: header.breadcrumbs.current,
         links: header.breadcrumbs.links.map((link) => ({label: link.label, href: controller.href(link.to)})),
       } : undefined}
-      offer={header.offer && offerOpen ? {
-        lead: header.offer.lead,
-        body: header.offer.body,
-        action: header.offer.action ? controller.link(header.offer.action) : undefined,
-      } : undefined}
+      offer={header.foundingPlaces ? (
+        <FoundingPlacesStrip href={page.route === "host_start" ? undefined : controller.href({route: "host_start"})} page={page.id} />
+      ) : undefined}
       variant={header.variant}
     />
   );
@@ -62,7 +60,7 @@ export function PlaybookPage({page: written, captures, leadForms: slots = playbo
   }));
   return (
     <CatchRoot theme="day">
-      <PlaybookHeader controller={controller} header={page.header} />
+      <PlaybookHeader controller={controller} page={page} />
       <WebsitePageMain>
         {page.sections.map((section) => playbookSectionNode(section, context))}
       </WebsitePageMain>

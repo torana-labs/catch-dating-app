@@ -9,6 +9,7 @@
   },
   "header": {
     "variant": "minimal",
+    "foundingPlaces": true,
     "action": {
       "label": "WhatsApp us",
       "to": {

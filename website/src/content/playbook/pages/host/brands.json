@@ -10,6 +10,7 @@
   },
   "header": {
     "variant": "host",
+    "foundingPlaces": true,
     "breadcrumbs": {"links": [{"label": "For hosts", "to": {"route": "host"}}], "current": "Brands"}
   },
   "footer": {"variant": "host"},

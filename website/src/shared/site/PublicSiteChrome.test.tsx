@@ -182,8 +182,7 @@ describe("canonical public chrome", () => {
     const {container, unmount} = render(<PublicSiteHeader variant="host" />);
     expect(container.firstElementChild?.tagName).toBe("HEADER");
     unmount();
-    render(<PublicSiteHeader offer={{lead: "A sample lead.", body: "A sample offer.", action: {href: "#offer", label: "See the offer"}}} variant="host" />);
-    expect(screen.getByText("A sample lead.")).toBeTruthy();
+    render(<PublicSiteHeader offer={<a href="#offer">See the offer</a>} variant="host" />);
     expect(screen.getByRole("link", {name: "See the offer"}).getAttribute("href")).toBe("#offer");
     expect(screen.queryByRole("button", {name: /dismiss|close/iu})).toBeNull();
   });

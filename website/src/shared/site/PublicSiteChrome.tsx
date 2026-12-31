@@ -1,5 +1,4 @@
 import {
-  CatchBanner,
   CatchBreadcrumbRow,
   CatchButton,
   CatchNavMenu,
@@ -73,16 +72,6 @@ export type SiteHeaderVariant = "guest" | "host" | "minimal";
 /** Which footer a page carries: the guest columns or the host columns. */
 /** guest and host: the full footer. minimal: the same footer for a one-job page, with no help band and two short columns. */
 export type SiteFooterVariant = "guest" | "host" | "minimal";
-
-/**
- * A strip above the bar, such as a running offer: a lead in bold, its body
- * and an optional action. It is persistent (catch.banner) and has no dismiss.
- */
-export interface SiteOffer {
-  lead: string;
-  body: string;
-  action?: SiteNavItem;
-}
 
 /** The row under the bar: the pages above this one, outermost first, then this page's name. */
 export interface SiteBreadcrumbs {
@@ -170,8 +159,8 @@ export function PublicSiteHeader({
   links?: readonly SiteNavItem[];
   /** A guest page's city's new-to-the-city page, after What's on (the canvas's "New to Mumbai"). */
   newToCity?: SiteNavItem;
-  /** The strip above the bar. No page shows one yet. */
-  offer?: SiteOffer;
+  /** A strip above the bar, such as the founding-host places on host pages. It is persistent and has no dismiss. */
+  offer?: ReactNode;
   /**
    * What's on leads guest and host pages. A city with no events in the
    * coming month will hide it; until that read exists it always shows.
@@ -199,7 +188,7 @@ export function PublicSiteHeader({
   const primary = actions ?? (minimal ? null : <PrimaryAction link={siteHeaderCopy[variant].action} />);
   return (
     <>
-      {offer ? <SiteOfferStrip offer={offer} /> : null}
+      {offer}
       <CatchTopBar
         account={minimal ? undefined : account?.bar}
         actions={primary}
@@ -237,17 +226,6 @@ function PrimaryAction({link}: {link: SiteNavItem}) {
 function hostWhatsAppContact() {
   const {label, message, shortLabel} = siteHeaderCopy.host.whatsapp;
   return {accessibleLabel: label, href: whatsappChatHref(message), label: shortLabel};
-}
-
-/** The offer strip above the bar (catch.banner): persistent, never dismissed. */
-function SiteOfferStrip({offer}: {offer: SiteOffer}) {
-  return (
-    <CatchBanner
-      actions={offer.action ? <CatchButton href={offer.action.href} label={offer.action.label} size="sm" variant="secondary" /> : undefined}
-      message={offer.body}
-      title={offer.lead}
-    />
-  );
 }
 
 /** "Privacy choices" as the last item of the site footer's last link column. */

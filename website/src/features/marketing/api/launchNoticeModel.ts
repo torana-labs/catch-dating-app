@@ -8,7 +8,7 @@ import {
 
 export type LaunchNoticeReceipt = Extract<JoinWaitlistHTTPResponse, {ok: true}>;
 
-/** How the site came to its city, as the waitlist contract records it (features/home/model/cityChoice's CitySource). */
+/** How the site came to its city, as the waitlist contract records it (features/marketing/model/cityChoice's CitySource). */
 type CitySource = NonNullable<JoinWaitlistHTTPRequest["citySource"]>;
 
 /** Which catalog city the notice is for, and how the site reached it. */

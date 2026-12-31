@@ -2,7 +2,7 @@ import {cleanup, fireEvent, render, screen, waitFor, within} from "@testing-libr
 import {afterEach, beforeAll, beforeEach, describe, expect, it, vi} from "vitest";
 import {homePageCopy} from "@content/homePage";
 import {websiteCities} from "@content/markets";
-import {readCityChoice} from "../../model/cityChoice";
+import {readCityChoice} from "../../../marketing/model/cityChoice";
 import {mumbaiLiveCatalog, twentyFiveCityCatalog, twoCityCatalog} from "../../../../stories/fixtures/homeCatalogs";
 import {CityPicker} from "./CityPicker";
 

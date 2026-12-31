@@ -1,6 +1,7 @@
 import type {ComponentType} from "react";
 import type {PlaybookSectionOf} from "../../../../content/playbook/playbookContract";
 import type {CaptureSlots} from "../../../../shared/media/captureSlot";
+import {FoundingPlacesBand} from "../../../marketing/ui/FoundingPlacesBand";
 import {AppLaunchNotice} from "../../../marketing/ui/AppLaunchNotice";
 import {LastEventReport} from "../../../marketing/ui/LastEventReport";
 import {NoShowCalculator} from "../../../marketing/ui/NoShowCalculator";
@@ -66,6 +67,12 @@ function PricingOrganisationsSection({section, labels, controller}: PlaybookCust
   return <PricingOrganisationsBand actions={actions} ground={section.ground} id={section.id} kicker={section.kicker} lead={section.lead} title={section.title} />;
 }
 
+/** /pricing/'s founding places (foundingPlaces): its words over every city's open places, from the live counters; nothing while none is open. */
+function FoundingPlacesSection({section}: PlaybookCustomSectionProps) {
+  if (section.type !== "custom" || !section.title) return null;
+  return <FoundingPlacesBand ground={section.ground} id={section.id} kicker={section.kicker} lead={section.lead} title={section.title} />;
+}
+
 /** /tools/no-show-calculator/'s calculator (noShowCalculator): the host's own numbers in, what no-shows cost out, with its words from its labels. */
 function NoShowCalculatorSection({section, labels}: PlaybookCustomSectionProps) {
   if (section.type !== "custom") return null;
@@ -100,6 +107,7 @@ export const playbookCustomSections: {readonly [K in ReadyPlaybookCustomComponen
   pricingCap: PricingCapSection,
   pricingIncluded: PricingIncludedSection,
   pricingOrganisations: PricingOrganisationsSection,
+  foundingPlaces: FoundingPlacesSection,
   noShowCalculator: NoShowCalculatorSection,
   appLaunchNotice: AppLaunchNoticeSection,
   lastEventReport: LastEventReportSection,

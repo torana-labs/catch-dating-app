@@ -1,6 +1,6 @@
 {
   "$schema": "./website.components.schema.json",
-  "version": 116,
+  "version": 117,
   "updated": "2026-12-14",
   "owner": "marketing_website",
   "sourceOfTruth": {
@@ -6530,6 +6530,55 @@
         ]
       },
       "notes": "Website T4 under D26 (playbook-panels.css .pg .ex). Worked examples of a fee: white cards with a hairline ring on white and paper (/pricing/'s examples and the cap chart), translucent on the ink fee band. CatchFeeSection and CatchFeeCapChart draw their examples with it."
+    },
+    {
+      "id": "founding_places_strip",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host",
+        "pricing"
+      ],
+      "owner": "features/marketing",
+      "source": "website/src/features/marketing/ui/FoundingPlacesStrip.tsx",
+      "exportName": "FoundingPlacesStrip",
+      "css": [
+        "packages/web-ui/src/components/CatchSurface.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/FoundingPlaces.stories.tsx",
+        "exportName": "LastPlace",
+        "states": [
+          "open",
+          "last-place",
+          "city-menu"
+        ]
+      },
+      "notes": "The founding-host strip above a host page's header: the visitor's city, its places still open and the free days, from the public counters the server reads. Nothing while no city has a place."
+    },
+    {
+      "id": "founding_places_band",
+      "kind": "supporting-component",
+      "routeIds": [
+        "pricing"
+      ],
+      "owner": "features/marketing",
+      "source": "website/src/features/marketing/ui/FoundingPlacesBand.tsx",
+      "exportName": "FoundingPlacesBand",
+      "css": [
+        "packages/web-ui/src/components/CatchTable.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/FoundingPlaces.stories.tsx",
+        "exportName": "CityTable390",
+        "states": [
+          "open",
+          "full"
+        ]
+      },
+      "notes": "/pricing/'s founding places (the foundingPlaces custom section): every city's open places and free days in one table, live."
     },
     {
       "id": "pricing_examples_band",

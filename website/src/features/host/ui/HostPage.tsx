@@ -34,6 +34,7 @@ import {AppDownloadQr} from "../../marketing/ui/AppDownloadQr";
 import {AppLinkCapture} from "../../marketing/ui/AppLinkCapture";
 import {useAppDownloadCtas} from "../../marketing/controllers/useAppDownloadCtas";
 import {linkedParts} from "../../../shared/text/linkedParts";
+import {FoundingPlacesStrip} from "../../marketing/ui/FoundingPlacesStrip";
 import {PricingFeeBand} from "../../marketing/ui/PricingBands";
 import {hostLandingHref, useHostLandingController, type HostLandingController} from "../controllers/useHostLandingController";
 
@@ -369,7 +370,8 @@ export function HostPage({captures}: {captures: CaptureSlots}) {
   return (
     <CatchRoot theme="day">
       {/* A host page's primary action is the trial, never the guest app (leak 3). */}
-      <PublicSiteHeader actions={<CatchButton href="#start" label={copy.sections.start} size="sm" />} variant="host" />
+      <PublicSiteHeader actions={<CatchButton href="#start" label={copy.sections.start} size="sm" />}
+        offer={<FoundingPlacesStrip href="#start" page="host" />} variant="host" />
       <CatchSectionTopBar action={<CatchButton href="#start" label={copy.sections.start} size="sm" />} label={copy.sections.label} sections={copy.sections.items} />
       <WebsitePageMain id="top">
         <HostLandingBands captures={captures} host={host} />

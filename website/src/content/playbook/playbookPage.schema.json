@@ -103,29 +103,8 @@
         "action": {
           "$ref": "#/$defs/action"
         },
-        "offer": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "market",
-            "lead",
-            "body"
-          ],
-          "properties": {
-            "market": {
-              "type": "string",
-              "pattern": "^[a-z][a-z0-9-]{1,49}$"
-            },
-            "lead": {
-              "$ref": "#/$defs/copy"
-            },
-            "body": {
-              "$ref": "#/$defs/copy"
-            },
-            "action": {
-              "$ref": "#/$defs/action"
-            }
-          }
+        "foundingPlaces": {
+          "type": "boolean"
         }
       }
     },
@@ -1998,6 +1977,7 @@
                   "pricingCap",
                   "pricingIncluded",
                   "pricingOrganisations",
+                  "foundingPlaces",
                   "hostCompare"
                 ]
               },

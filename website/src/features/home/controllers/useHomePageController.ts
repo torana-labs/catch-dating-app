@@ -3,7 +3,7 @@ import {homeFormats, homePageCopy as copy} from "@content/homePage";
 import {interpolateContent as fill} from "@content/interpolate";
 import {websiteCities} from "@content/markets";
 import {comingFormats, homeCityState, organizerCard, planCard, proofReview, upcomingPlans, weekPlans, type HomeReview} from "../model/homeModel";
-import type {CitySource} from "../model/cityChoice";
+import type {CitySource} from "../../marketing/model/cityChoice";
 import {homeDiscoveryOf, homeOrganizers} from "../model/homeDiscovery";
 import type {HomeCatalog, HomeFormat} from "../model/homeTypes";
 import {cityPagePath} from "../ui/sections/cityChrome";
