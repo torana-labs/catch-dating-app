@@ -14,6 +14,7 @@ class PrivateEventSetupInventoryItem {
     required this.setupRevision,
     required this.detailsConfigured,
     this.status = 'active',
+    this.seriesId,
   });
 
   final String eventId;
@@ -26,6 +27,24 @@ class PrivateEventSetupInventoryItem {
   final int setupRevision;
   final bool detailsConfigured;
   final String status;
+
+  /// The weekly series this draft belongs to, if any.
+  final String? seriesId;
+
+  PrivateEventSetupInventoryItem inSeries(String? seriesId) =>
+      PrivateEventSetupInventoryItem(
+        eventId: eventId,
+        name: name,
+        city: city,
+        localDate: localDate,
+        localStartTime: localStartTime,
+        timezone: timezone,
+        startTimeMillis: startTimeMillis,
+        setupRevision: setupRevision,
+        detailsConfigured: detailsConfigured,
+        status: status,
+        seriesId: seriesId,
+      );
 
   factory PrivateEventSetupInventoryItem.fromResponse(Object? response) {
     if (response is! Map) {

@@ -251,6 +251,7 @@ import 'entries/host_programme_reconcile_desktop.dart';
 import 'entries/host_programme_rooms_desktop.dart';
 import 'entries/host_response_phone.dart';
 import 'entries/host_responses_phone.dart';
+import 'entries/host_series_dates.dart';
 import 'entries/host_staff_arrivals_phone.dart';
 import 'entries/host_staff_departures_phone.dart';
 import 'entries/host_staff_door_phone.dart';
@@ -2415,6 +2416,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...hostApplicationSortCaptures,
   ...hostEventRequestCaptures,
   ...hostEventEditChangeCaptures,
+  ...hostSeriesDatesCaptures,
   ...hostChatPageCaptures,
   ...hostEventPageCaptures,
   ...hostOrganizerAgentCaptures,

@@ -9,6 +9,7 @@ import 'package:catch_host_app/people/people_controller.dart';
 import 'package:catch_host_app/people/widgets/compose_review_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -19,7 +20,7 @@ import 'package:material_ui/material_ui.dart';
 /// and the event, then Send to N.
 ///
 /// It watches [hostComposeControllerProvider], keeps the draft, the
-/// audience and the event, and shows who the message reaches and its exact
+/// audience and the event on this phone until it is sent, and shows who the message reaches and its exact
 /// words before it sends them, under a request id that changes whenever the
 /// draft does.
 class HostComposeScreen extends ConsumerStatefulWidget {
@@ -47,7 +48,8 @@ class HostComposeScreen extends ConsumerStatefulWidget {
   ConsumerState<HostComposeScreen> createState() => _HostComposeScreenState();
 }
 
-class _HostComposeScreenState extends ConsumerState<HostComposeScreen> {
+class _HostComposeScreenState extends ConsumerState<HostComposeScreen>
+    with FormDraftKeeping {
   final _message = TextEditingController();
   late HostComposeAudience _audience =
       widget.audience ?? HostComposeAudience.booked;
@@ -78,6 +80,30 @@ class _HostComposeScreenState extends ConsumerState<HostComposeScreen> {
   void _draftChanged() {
     _requestId = null;
     setState(() {});
+    keepDraft();
+  }
+
+  @override
+  Map<String, Object?>? get draftValues => _message.text.trim().isEmpty
+      ? null
+      : {
+          'message': _message.text,
+          'eventId': ?_eventId,
+          if (_audienceChosen) 'audience': _audience.name,
+        };
+
+  @override
+  void restoreDraft(Map<String, Object?> values) {
+    if (values['message'] case final String message) _message.text = message;
+    if (values['eventId'] case final String eventId) _eventId = eventId;
+    final audience = HostComposeAudience.values
+        .where((audience) => audience.name == values['audience'])
+        .firstOrNull;
+    if (audience != null && widget.audience == null) {
+      _audience = audience;
+      _audienceChosen = true;
+    }
+    setState(() {});
   }
 
   @override
@@ -86,6 +112,12 @@ class _HostComposeScreenState extends ConsumerState<HostComposeScreen> {
     final scope = ref.watch(hostPeopleOrganizerProvider(widget.organizerId));
     final organizer = scope.organizer;
     final organizerId = widget.organizerId ?? organizer?.id;
+    // One about a given event is apart from one started with none.
+    watchDraft(
+      organizerId == null
+          ? null
+          : 'event-message/$organizerId/${widget.eventId ?? ''}',
+    );
     listenToCatchMutationErrors(
       context,
       ref,
@@ -145,6 +177,7 @@ class _HostComposeScreenState extends ConsumerState<HostComposeScreen> {
             _audience = audience;
             _audienceChosen = true;
             _requestId = null;
+            keepDraft();
           }),
           onTemplate: event == null
               ? null
@@ -162,6 +195,7 @@ class _HostComposeScreenState extends ConsumerState<HostComposeScreen> {
           onEvent: (event) => setState(() {
             _eventId = event.id;
             _requestId = null;
+            keepDraft();
           }),
           onRetry: () {
             if (state.error case final error?) {
@@ -193,6 +227,7 @@ class _HostComposeScreenState extends ConsumerState<HostComposeScreen> {
         .newRequestId();
     final audience = _audience;
     final body = _message.text.trim();
+    final drop = dropDraft;
     try {
       final review = await HostComposeCommands.reviewMutation.run(
         ref,
@@ -223,6 +258,7 @@ class _HostComposeScreenState extends ConsumerState<HostComposeScreen> {
               review: review,
             ),
       );
+      if (result.status != EventUpdateStatus.refused) await drop();
       if (!mounted) return;
       final l10n = context.l10n;
       // What changed between the last look and the send is said again.
