@@ -459,6 +459,9 @@ Room, free INR 0 registration with open capacity 30, and one event id across
 setup, Today, live, and recap. Planning is 0 booked/0 checked in; Today is 24/0;
 live and follow-up are 24/18, with no waitlist. Recap has no fabricated scorecard
 or reviews. The existing Host Today catalog entry has its own canonical slot.
+The two report slots are the exception to the free night: they show the same
+event with tickets at ₹499 (`marketing_host_report_data.dart`), so Ticket sales
+is the 24 bookings' ₹11,976 rather than a dash.
 
 The scenario explicitly records 17 October 2026, 18:30–20:30 Asia/Kolkata and
 civil phase clocks: planning 16 October 12:00, Today 17 October 16:00,
@@ -528,6 +531,23 @@ They are not six wizard steps. Location scrolls to `WhereStep`; Guide opens the
 production customization disclosure. Catalog ids and website slot ids remain
 stable so existing consumers keep their coverage.
 
+### No error states
+
+A capture whose fixture misses a provider override still renders: the screen
+catches the failed read and draws the app's error state. That reached the live
+site in December 2026, so every marketing capture is now refused when its
+screen shows one. `capture_health.dart` looks for the error widgets and for any
+failed read a screen has put into words, and the failure names the providers
+to answer. It runs twice: in the render itself, so an export with such a
+picture stops before anything is published, and in
+`marketing_captures_health_test.dart` in both apps, which draws every
+marketing capture on the pull request that broke it. Review-only captures may
+still show error states on purpose.
+
+On Linux, `node tool/ui_capture/run_captures.mjs --ids <id> --platform ios
+--device generic-phone` draws a marketing capture for a look. The font differs
+and stars draw as boxes, so it is never the published picture.
+
 ## Hosted Export (CAT159 Enabling Slice)
 
 `.github/workflows/marketing-captures.yml` plans on `ubuntu-24.04` (the only job
@@ -541,7 +561,7 @@ lowercase 40-character source commit SHA from this repository. Applying
 label event's exact PR head SHA. The source is checked out separately from
 the immutable exporter/controller commit. Source and exporter
 toolchain pins must match; dependency resolution enforces the source lockfile.
-A clean source checkout and an active manifest of 1 to 100 canonical slots are
+A clean source checkout and an active manifest of 1 to 150 canonical slots are
 required; the manifest alone sets the count.
 
 Execution prerequisite: integrate the workflow and request validator through

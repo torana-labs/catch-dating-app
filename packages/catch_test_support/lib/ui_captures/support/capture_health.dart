@@ -22,17 +22,29 @@ base class CaptureFailureObserver extends ProviderObserver {
     Object? newValue,
   ) => _keep(context, newValue);
 
+  // A provider that throws while it is built, such as a repository with no
+  // Firebase app behind it.
+  @override
+  void providerDidFail(
+    ProviderObserverContext context,
+    Object error,
+    StackTrace stackTrace,
+  ) => _add(context, error);
+
   void _keep(ProviderObserverContext context, Object? value) {
-    if (value is! AsyncError) return;
+    if (value is AsyncError) _add(context, value.error);
+  }
+
+  void _add(ProviderObserverContext context, Object error) {
     final provider = context.provider;
     // A provider that watches a failed one fails with that failure, wrapped.
-    var cause = value.error;
+    var cause = error;
     while (cause is ProviderException) {
       cause = cause.exception;
     }
     failures.add((
       provider: provider.name ?? '${provider.runtimeType}',
-      error: value.error,
+      error: error,
       cause: cause,
     ));
   }

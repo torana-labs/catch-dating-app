@@ -267,8 +267,8 @@ Widget hostResponsesCapture() => CatchRoot(
             body: HostResponsesBody(
               state: HostResponsesState(
                 status: HostResponsesStatus.content,
-                filter: HostResponsesFilter.submitted,
-                entries: formEntries,
+                filter: HostResponsesFilter.all,
+                entries: formReviewedEntries,
               ),
               now: formsNow,
               onFilter: (_) {},

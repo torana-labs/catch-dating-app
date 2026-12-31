@@ -225,8 +225,8 @@
       "webPath": "/assets/app-screenshots/host-live-console.png",
       "width": 804,
       "height": 1748,
-      "alt": "Outmore Host's live console during the night, with who's here and what's next",
-      "caption": "The live console: who's here and what's next.",
+      "alt": "Outmore Host's live console during the night: the step that's on now, 18 in the room, and one guest asking for help",
+      "caption": "The live console: who's here, what's next and who needs you.",
       "walkthroughStep": "Run the night",
       "pages": [
         "/host/"
@@ -240,8 +240,8 @@
       "webPath": "/assets/app-screenshots/host-post-event-report.png",
       "width": 804,
       "height": 1748,
-      "alt": "Outmore Host's report after the trivia social: 18 came, 12 of them new, rated 4.7 by three guests",
-      "caption": "After the night: who came, who was new and what they said.",
+      "alt": "Outmore Host's report after the trivia social: 18 of 24 came, 12 of them new, ₹11,976 in ticket sales, rated 4.7 by three guests",
+      "caption": "After the night: who came, who was new, what you sold and what they said.",
       "walkthroughStep": "Follow up",
       "pages": [
         "/host/"
@@ -959,7 +959,7 @@
       "webPath": "/assets/app-screenshots/host-form-responses.png",
       "width": 804,
       "height": 1748,
-      "alt": "A form's responses in Outmore Host, sorted into new, in review, in, offered and waitlisted, with each person's pace and distance",
+      "alt": "A form's responses in Outmore Host: seven people marked new, reviewing, in or on the waitlist, with each person's pace and distance",
       "caption": "Every answer in one list, sorted by where each person is.",
       "walkthroughStep": "Review",
       "pages": []
@@ -1454,6 +1454,149 @@
       "pages": [
         "/weddings/"
       ]
+    },
+    {
+      "id": "host-rehearsal",
+      "audience": "host",
+      "surface": "A dress rehearsal in Outmore Host",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-rehearsal.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "A rehearsal of Tuesday Trivia Night in Outmore Host: check-in done, the quiz rounds on now, and a note that nothing is sent or charged",
+      "caption": "A practice run of show. Real guests never see it.",
+      "walkthroughStep": "Rehearse",
+      "pages": []
+    },
+    {
+      "id": "host-door-staff",
+      "audience": "host",
+      "surface": "Door staff for one event in Outmore Host",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-door-staff.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Door staff for one night in Outmore Host: two people whose access expires at 11:30 PM, and one whose access was taken back",
+      "caption": "Give someone the door for one night, and take it back when you like.",
+      "walkthroughStep": "Team",
+      "pages": []
+    },
+    {
+      "id": "host-waitlist",
+      "audience": "host",
+      "surface": "An event's waitlist in Outmore Host",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-waitlist.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "An event's waitlist in Outmore Host: five people waiting, the first two picked, and a button to offer them the two places left",
+      "caption": "Two places back, two people picked, one tap to offer.",
+      "walkthroughStep": "Fill it",
+      "pages": []
+    },
+    {
+      "id": "host-campaign",
+      "audience": "host",
+      "surface": "A WhatsApp campaign report in Outmore Host",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-campaign.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "A WhatsApp campaign's report in Outmore Host: 212 sent, 204 delivered, 161 read and 8 failed",
+      "caption": "Sent, delivered, read and failed, for every campaign.",
+      "walkthroughStep": "Messages",
+      "pages": []
+    },
+    {
+      "id": "host-duplicates",
+      "audience": "host",
+      "surface": "Possible duplicates in Outmore Host",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-duplicates.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Possible duplicates in Outmore Host: two people who each booked and were also on a spreadsheet, matched by the same verified phone and the same email",
+      "caption": "See why two records match, then merge them or keep both.",
+      "walkthroughStep": "Guest records",
+      "pages": []
+    },
+    {
+      "id": "host-advocates",
+      "audience": "host",
+      "surface": "The Advocates group in Outmore Host",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-advocates.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "The Advocates group in Outmore Host: six guests whose links brought someone, with how many nights each has come to",
+      "caption": "The guests who bring people, as a group in your records.",
+      "walkthroughStep": "Grow",
+      "pages": []
+    },
+    {
+      "id": "host-personal-message",
+      "audience": "host",
+      "surface": "A personal WhatsApp message in Outmore Host",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-personal-message.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "A guest's record in Outmore Host with a WhatsApp message being written to her: a seat saved for trivia on Tuesday",
+      "caption": "Write it on their record. It opens in your WhatsApp, ready to send.",
+      "walkthroughStep": "Messages",
+      "pages": []
+    },
+    {
+      "id": "host-reviews",
+      "audience": "host",
+      "surface": "Guest reviews in Outmore Host",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-reviews.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Reviews of a Sunday run in Outmore Host, each marked Booked on Outmore, with the host's reply under it",
+      "caption": "Reviews from people who booked, with your replies.",
+      "walkthroughStep": "Follow up",
+      "pages": []
+    },
+    {
+      "id": "host-door-offline",
+      "audience": "host",
+      "surface": "The door without signal in Outmore Host",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-door-offline.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "The door in Outmore Host with no signal: 22 of 26 in, and three new check-ins marked not synced yet",
+      "caption": "No signal: check-ins wait on the phone, marked “not synced yet”.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-web-bill",
+      "audience": "host",
+      "surface": "An organizer's bills in the browser",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-web-bill.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "An organizer's bills open in Safari: ₹7,000 to pay on ₹1,40,000 of ticket sales after refunds, and a month with nothing to pay",
+      "caption": "Each bill shows what you sold after refunds, and what you owe.",
+      "walkthroughStep": "Payments",
+      "pages": []
+    },
+    {
+      "id": "organizer-web-page",
+      "audience": "guest",
+      "surface": "An organizer's page in the browser",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/organizer-web-page.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "A run club's page open in Safari: a cover photo, Follow, the next run with a Book button, and links to its WhatsApp community and Strava club",
+      "caption": "Your page: the next event, a Book button and your links.",
+      "walkthroughStep": "Get found",
+      "pages": []
     }
   ]
 }
