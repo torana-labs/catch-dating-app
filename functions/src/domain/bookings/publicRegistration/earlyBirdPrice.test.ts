@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
-import type {CallableRequest} from "firebase-functions/v2/https";
+import type {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {deriveEventSeatPolicy} from "../../events/eventSeatPolicy";
 import {hostMembershipId} from "../../payments/hostMemberships/ids";
 import {plan as membershipPlan, planId as membershipPlanId} from
   "../../payments/hostMemberships/testFixture";
+import {PUBLIC_PAYMENT_COLLECTION} from "../../payments/publicEventPayments";
 import {managePublicEventCheckoutHandler as handle} from "./callables";
 import {processorFixture} from "./processorTestFixture";
 import {eventId, now, org, phone, uid} from "./testFixture";
@@ -91,8 +92,16 @@ test("a price that rose while a guest was reading is shown again, not " +
   const seen = await h.quote();
   assert.equal(seen.amountPaise, 10000);
   h.ledger().occupied = 2;
-  await assert.rejects(h.prepare(seen), /Event terms changed/u);
+  await assert.rejects(h.prepare(seen), (error: HttpsError) => {
+    assert.equal(error.code, "failed-precondition");
+    assert.match(error.message, /Event terms changed/u);
+    assert.deepEqual(error.details, {reason: "quoteChanged"});
+    return true;
+  });
+  // Nothing was started: no place held, no payment record, no order.
   assert.equal(h.ledger().checkoutHeld ?? 0, 0);
+  assert.equal([...h.store.rows.keys()].filter((path) =>
+    path.startsWith(`${PUBLIC_PAYMENT_COLLECTION}/`)).length, 0);
   assert.equal(h.calls.orders, 0);
   const again = await h.quote();
   assert.equal(again.amountPaise, 12000);

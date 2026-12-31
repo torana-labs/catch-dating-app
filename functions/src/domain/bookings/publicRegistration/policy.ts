@@ -203,13 +203,18 @@ export async function readPublicWaitlistOfferAccess(input: {
     hasAcceptedWaitlistOfferAccess(booking, input.nowMillis);
 }
 
+/**
+ * Refuses terms the guest has not seen. The caller runs it before it holds a
+ * place or opens a payment, so quoteChanged means nothing was started and the
+ * guest can review a new quote.
+ */
 export function assertReviewedPublicQuote(
   reviewed: PublicCheckoutQuote,
   current: PublicCheckoutQuote,
 ): void {
   if (canonicalJson(reviewed) !== canonicalJson(current)) {
-    registrationUnavailable(
+    throw new HttpsError("failed-precondition",
       "Event terms changed. Review them before paying.",
-    );
+      {reason: "quoteChanged"});
   }
 }
