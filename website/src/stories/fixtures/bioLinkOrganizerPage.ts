@@ -66,7 +66,7 @@ const page: Omit<OrganizerPageRecord, "capabilities"> = {
   tracking: null,
 };
 
-/** The claimed page's policy: hosted on Outmore, open to follow and book. */
+/** The listing the page routes and tracks with; its id matches the page's. */
 export const bioLinkListing: HostListing = {
   ...policy, id: page.organizerId, listingVariant: "appCreatedOrganizer", name: page.identity.name,
   slug: "lantern-lane-runners", path: page.path, legacyPaths: [], city: "Mumbai", citySlug: "mumbai",
