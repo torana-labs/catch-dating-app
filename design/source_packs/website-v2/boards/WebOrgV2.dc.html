@@ -171,7 +171,7 @@ a{color:#141114}a:hover{color:#5A5450}
         <div class="card" style="background: #F3F3F1; display: flex; flex-direction: column; gap: 12px">
           <span style="font-size: 16px; font-weight: 700">Your domain</span>
           <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="font-size: 15px; font-weight: 600">driftwoodbayrunners.example</span><span class="badge" style="background: #E6F5EE; color: #123D2C">Connected</span></span>
-          <span style="font-size: 13px; line-height: 19px; color: #5A5450">Fallback link: catchdates.com/driftwood-bay-runners. Both open this page.</span>
+          <span style="font-size: 13px; line-height: 19px; color: #5A5450">Fallback link: joinoutmore.com/driftwood-bay-runners. Both open this page.</span>
           <span style="border-top: 1px solid rgba(20,17,20,0.12); padding-top: 12px; font-size: 16px; font-weight: 700">Tracking</span>
           <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">Meta Pixel</span><span style="font-size: 13px; color: #5A5450">ID 4402913377</span></span><span class="badge" style="background: #E6F5EE; color: #123D2C">Connected</span></span>
           <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">Google Analytics</span><span style="font-size: 13px; color: #5A5450">G-7QX2LM14</span></span><span class="badge" style="background: #E6F5EE; color: #123D2C">Connected</span></span>
@@ -556,10 +556,10 @@ class Component extends DCLogic {
         pick: () => this.setState({ claimMethod: key }) }));
     const followers = org.followers + (s.following ? 1 : 0);
     const digits = this.validPhone(s.phone);
-    const shareUrl = generated ? "catchdates.com/driftwood-bay-runners" : "driftwoodbayrunners.example";
+    const shareUrl = generated ? "joinoutmore.com/driftwood-bay-runners" : "driftwoodbayrunners.example";
     return {
       views: viewList, isGenerated: generated, isOwner: owner, notOwner: !owner,
-      address: generated ? "catchdates.com/organizers/driftwood-bay-runners" : "driftwoodbayrunners.example (the club’s own domain)",
+      address: generated ? "joinoutmore.com/organizers/driftwood-bay-runners" : "driftwoodbayrunners.example (the club’s own domain)",
       org, links, socials, events, next, past, reviews, dist, starBtns, claimMethods,
       eventsNote: generated ? "Found on their public Luma calendar" : "From Catch and Luma, in one list",
       pastTitle: generated ? "What we found" : "What it’s like",

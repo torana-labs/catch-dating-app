@@ -41,7 +41,7 @@ For live Firebase calls, create a local `.env.local` from `env.example` and set:
 VITE_ADMIN_DATA_MODE=live
 VITE_ADMIN_FIREBASE_ENV=dev
 VITE_ADMIN_APPCHECK_SITE_KEY=<dev-web-app-check-site-key>
-VITE_ADMIN_PUBLIC_SITE_ORIGIN=https://catchdates.com
+VITE_ADMIN_PUBLIC_SITE_ORIGIN=https://joinoutmore.com
 VITE_FIREBASE_MEASUREMENT_ID=<dev-web-measurement-id>
 ```
 
@@ -114,7 +114,7 @@ filter so the launch-city directory remains complete as the canonical
 organizer collection grows.
 Organizer public-page previews use `VITE_ADMIN_PUBLIC_SITE_ORIGIN` plus
 `clubs/{id}.publicPage.canonicalPath`; if the env var is omitted, the admin
-console falls back to `https://catchdates.com`.
+console falls back to `https://joinoutmore.com`.
 Pending organizer claims are items in the Inbox, which loads bounded
 requester/profile/club evidence through `adminGetOrganizerClaimRequestDetails`
 and sends approve/reject decisions through `adminDecideOrganizerClaim`. Approval

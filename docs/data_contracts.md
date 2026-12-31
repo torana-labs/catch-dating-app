@@ -7043,7 +7043,7 @@ support conversations and leads (`functions/src/surfaces/host/hostAlerts`). Its 
 `operatorAlerts` field is `{enabled, recipients, from, hourlyCap}`:
 `recipients` is one to five staff addresses sharing one email, `from` an
 address on the verified sender domain (for example
-`alerts@notify.catchdates.com`) and `hourlyCap` at most 60. While the field is
+`alerts@notify.joinoutmore.com`) and `hourlyCap` at most 60. While the field is
 absent, `enabled` is false or `email` is null, the triggers read the settings
 document and stop: deploying them emails nobody. To switch alerts on, add the
 field to the existing document with `enabled: true` (Firestore console or an

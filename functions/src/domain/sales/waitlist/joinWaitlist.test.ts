@@ -314,8 +314,6 @@ test("waitlistAllowedOrigins includes production custom domains", () => {
 
   assert.equal(origins.has(BRAND.web.origin), true);
   assert.equal(origins.has(BRAND.web.wwwOrigin), true);
-  assert.equal(origins.has("https://catchdates.com"), true);
-  assert.equal(origins.has("https://www.catchdates.com"), true);
   assert.equal(origins.has("http://127.0.0.1:5175"), true);
   assert.equal(origins.has("http://127.0.0.1:4187"), true);
   assert.equal(
@@ -329,7 +327,7 @@ test("waitlistAllowedOrigins scopes non-prod projects", () => {
 
   assert.equal(origins.has("https://catchdates-dev.web.app"), true);
   assert.equal(origins.has("https://catchdates-dev.firebaseapp.com"), true);
-  assert.equal(origins.has("https://catchdates.com"), false);
+  assert.equal(origins.has(BRAND.web.origin), false);
 });
 
 test("resolveWaitlistCorsOrigin rejects unknown origins", () => {
@@ -353,7 +351,7 @@ test("normalizeMarketingAttribution keeps known campaign fields", () => {
     firstTouch: {
       capturedAt: "2026-06-02T00:00:00.000Z",
       landingPath: "/?utm_source=meta&utm_campaign=mumbai",
-      landingUrl: "https://catchdates.com/?utm_source=meta",
+      landingUrl: `${BRAND.web.origin}/?utm_source=meta`,
       referrer: "https://instagram.com/",
       values: {
         fbclid: "fb-1",
@@ -373,7 +371,7 @@ test("normalizeMarketingAttribution keeps known campaign fields", () => {
     firstTouch: {
       capturedAt: "2026-06-02T00:00:00.000Z",
       landingPath: "/?utm_source=meta&utm_campaign=mumbai",
-      landingUrl: "https://catchdates.com/?utm_source=meta",
+      landingUrl: `${BRAND.web.origin}/?utm_source=meta`,
       referrer: "https://instagram.com/",
       values: {
         fbclid: "fb-1",
@@ -650,7 +648,7 @@ test("Host intake keeps campaign labels out of the Sales record",
       Record<string, unknown>;
     const now = Date.now();
     const touch = {capturedAt: new Date(now).toISOString(),
-      landingPath: "/host/", landingUrl: "https://catchdates.com/host/",
+      landingPath: "/host/", landingUrl: `${BRAND.web.origin}/host/`,
       referrer: null, values: {utm_source: "google", utm_medium: "cpc",
         utm_campaign: "host_acquisition_2026"}};
     const body = {...original, email: "synthetic-labelled-host@example.test",
@@ -665,7 +663,7 @@ test("Host intake keeps campaign labels out of the Sales record",
         result = value;
       }, send: () => undefined};
     await handler({method: "POST", body, ip: "synthetic-labelled-host",
-      get: (key: string) => key === "origin" ? "https://catchdates.com" :
+      get: (key: string) => key === "origin" ? BRAND.web.origin :
         key === "user-agent" ? "Synthetic Host browser" : undefined,
     } as never, response as never);
     assert.equal(status, 200);

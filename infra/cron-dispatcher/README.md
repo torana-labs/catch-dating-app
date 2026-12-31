@@ -82,7 +82,7 @@ a GitHub token no agent can create, so the owner does these steps.
    If the organisation requires approval for fine-grained tokens, approve it
    under the organisation's Settings, Personal access tokens, Pending
    requests. Dispatched runs show the token's owner as their actor.
-2. **Sign in to Cloudflare** with the account that holds the catchdates.com
+2. **Sign in to Cloudflare** with the account that holds the joinoutmore.com
    zone. From the repository root:
 
    ```sh

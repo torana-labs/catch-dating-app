@@ -672,7 +672,7 @@ Stat, Value and Artwork.
 ### Web code unification (D16–D17, ratified 2026-10-22)
 
 Measured on 2026-10-22 against `origin/main` e53c26ec4 and the live
-`catchdates.com`. The website and Admin already shared one npm workspace,
+`joinoutmore.com`. The website and Admin already shared one npm workspace,
 React, TanStack Query, Firebase, tokens and the query-client factory. Above
 that layer they duplicated each other: `catch.field` had 12 implementations
 across `@catch/web-ui`, the website and Admin, `catch.button` 8 and
@@ -686,8 +686,8 @@ that were never defined. The two apps call disjoint callables (about 62 and
 
 ### D16. One web system, two deployables
 
-The website (`catchdates.com`, server-rendered Next.js) and Admin
-(`admin.catchdates.com`, signed-in single-page app) stay separate deployables
+The website (`joinoutmore.com`, server-rendered Next.js) and Admin
+(`admin.joinoutmore.com`, signed-in single-page app) stay separate deployables
 on separate origins, so a script injected into a public page cannot reach an
 operator's Firebase Auth session, and each app keeps the rendering model and
 release cadence it needs. Everything above the deployable is shared: styled
