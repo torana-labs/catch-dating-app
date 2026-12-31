@@ -179,7 +179,7 @@ void main() {
     repository.confirm();
     await pumpFeatureUi(tester);
     expect(find.text('Paused'), findsOneWidget);
-    expect(find.textContaining('already accepted'), findsOneWidget);
+    expect(find.textContaining('already on their way'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
   testWidgets('sign-out removes a private pending review and recovery prompt', (

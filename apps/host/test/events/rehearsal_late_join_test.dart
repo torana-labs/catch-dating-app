@@ -274,7 +274,7 @@ void main() {
         ),
       );
       expect(
-        find.textContaining('The group has not left yet.'),
+        find.textContaining('The group hasn’t left yet.'),
         findsOneWidget,
       );
       expect(

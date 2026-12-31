@@ -78,7 +78,7 @@ void main() {
           await pumpFeatureUi(tester);
           expect(find.text('Name'), findsOneWidget);
           expect(find.text('Group'), findsOneWidget);
-          expect(find.text('Staff job'), findsOneWidget);
+          expect(find.text('Job'), findsOneWidget);
           expect(find.text('Access ends'), findsOneWidget);
           expect(find.text('Save practice staff'), findsOneWidget);
           expect(tester.takeException(), isNull);

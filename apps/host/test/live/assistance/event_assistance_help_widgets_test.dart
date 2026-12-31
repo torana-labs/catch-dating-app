@@ -144,10 +144,10 @@ void main() {
             find.byKey(const ValueKey('help.choose.resolve')),
             findsNothing,
           );
-          expect(find.text('Decision: Assign to Priya'), findsOneWidget);
+          expect(find.text('Decision: Give to Priya'), findsOneWidget);
           await tap(find.text('Done'));
           await tap(find.byKey(ValueKey('help.pending.$id')));
-          expect(find.text('Decision: Assign to Priya'), findsOneWidget);
+          expect(find.text('Decision: Give to Priya'), findsOneWidget);
           await tap(find.text('Save it again'));
           if (practice) {
             expect(rehearsal.writes.last.change, same(original));

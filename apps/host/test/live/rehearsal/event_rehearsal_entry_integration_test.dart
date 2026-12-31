@@ -30,7 +30,7 @@ void main() {
       addTearDown(router.dispose);
       await tester.pumpWidget(_app(router, controller));
       await pumpFeatureUi(tester);
-      expect(find.textContaining('18 attendees'), findsOneWidget);
+      expect(find.textContaining('18 guests'), findsOneWidget);
       expect(find.byType(TextField), findsNothing);
       await tester.tap(find.text('Start rehearsal'));
       await tester.pump();
@@ -127,7 +127,7 @@ void main() {
     expect(find.text('A sample event'), findsOneWidget);
     expect(find.text('Sample Social run'), findsOneWidget);
     expect(find.text('Saturday singles mixer'), findsNothing);
-    expect(find.textContaining('18 attendees'), findsNothing);
+    expect(find.textContaining('18 guests'), findsNothing);
   });
 }
 

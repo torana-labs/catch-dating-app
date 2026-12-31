@@ -198,7 +198,7 @@ void main() {
       expect(find.text('Event staff'), findsOneWidget);
       expect(find.textContaining('Expires'), findsOneWidget);
       expect(
-        find.textContaining('only the guest roster, check-in controls'),
+        find.textContaining('You can see the guest list, check people in'),
         findsOneWidget,
       );
       expect(calls.actions, isEmpty);

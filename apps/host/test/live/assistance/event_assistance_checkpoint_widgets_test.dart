@@ -115,7 +115,7 @@ void main() {
           final row = find.byKey(ValueKey('checkpoint.history.$revision'));
           await tap(row);
           expect(find.byType(EventAssistanceCheckpointSection), findsOneWidget);
-          expect(find.text('From departure $revision'), findsOneWidget);
+          expect(find.text('From trip $revision'), findsOneWidget);
           final roster = practice
               ? rehearsal.snapshot.movementReview!.checkpoint!.availability
                     as AssistanceCheckpointRoster

@@ -242,7 +242,7 @@ void main() {
     await tester.pumpWidget(_app(simulator(EventRehearsalStatus.draft)));
     await tester.pump();
 
-    expect(find.textContaining('Start the virtual event'), findsOneWidget);
+    expect(find.textContaining('Start the practice event'), findsOneWidget);
     await tester.tap(find.text('Apply issue'));
     expect(appliedCount, 0);
 

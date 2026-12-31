@@ -64,7 +64,7 @@ void main() {
         await tester.pump();
         await tester.tap(find.text('Change the rehearsal'));
         await pumpFeatureUi(tester);
-        expect(find.text('24 attendees from this event'), findsOneWidget);
+        expect(find.text('24 guests from this event'), findsOneWidget);
         expect(find.text('Event title'), findsNothing);
         expect(find.text('Number of made-up guests'), findsNothing);
         expect(tester.takeException(), isNull);
