@@ -6,7 +6,7 @@ import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 
 import '../shared/marketing_vertical_drafts.dart';
 
-/// Creating a pottery workshop in Outmore Host: the first step of the create flow.
+/// Creating a pottery workshop in the host app: the first step of the create flow.
 final hostCreateWorkshopsCapture = ScreenCaptureEntry(
   id: 'host_create_workshops',
   routeIds: const <String>['hostCreateEventScreen'],

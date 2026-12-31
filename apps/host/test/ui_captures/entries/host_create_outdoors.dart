@@ -6,7 +6,7 @@ import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 
 import '../shared/marketing_vertical_drafts.dart';
 
-/// Creating a sunrise trek in Outmore Host: the first step of the create flow.
+/// Creating a sunrise trek in the host app: the first step of the create flow.
 final hostCreateOutdoorsCapture = ScreenCaptureEntry(
   id: 'host_create_outdoors',
   routeIds: const <String>['hostCreateEventScreen'],

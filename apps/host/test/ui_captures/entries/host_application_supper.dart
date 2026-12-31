@@ -11,7 +11,7 @@ import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData;
 
-// One guest asking for a seat at a supper club in Outmore Host: their answers,
+// One guest asking for a seat at a supper club in the host app: their answers,
 // a note only the team sees, and Offer a place.
 final hostApplicationSupperCapture = ScreenCaptureEntry(
   id: 'host_application_supper',
