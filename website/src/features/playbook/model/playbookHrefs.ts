@@ -17,7 +17,7 @@ const routeHrefs: Readonly<Record<string, string>> = {
 export const playbookRouteAliases: Readonly<Record<string, string>> = {};
 
 const featuredCitySlug = inMarket.cities.find((city) => city.id === inMarket.featuredCityId)!.slug;
-/** A city's new-to-the-city page (features/discovery owns the route; playbookPages.test.ts holds this to it). */
+/** A city's new-to-the-city page (features/discovery owns the route). */
 const newToCityHref = (citySlug: string) => `/new-to-${encodeURIComponent(citySlug)}/`;
 
 /** A WhatsApp chat with the support number in the brand record, the message already typed. */

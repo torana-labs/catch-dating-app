@@ -84,9 +84,9 @@ function LinksCard({card}: {card: Extract<PlaybookMedia, {kind: "links"}>}) {
     <CatchGroundCard ground="white">
       <CatchStack gap={8}>
         <CatchText as="h2" variant="title-bar">{card.title}</CatchText>
-        <CatchStack as="ul" gap={0}>
+        <CatchStack gap={0}>
           {card.items.map((item) => (
-            <li key={item.title}><CatchIndexRow density="roomy" href={playbookHref(item.to)} subtitle={item.note} title={item.title} wrap /></li>
+            <CatchIndexRow density="roomy" href={playbookHref(item.to)} key={item.title} subtitle={item.note} title={item.title} wrap />
           ))}
         </CatchStack>
       </CatchStack>

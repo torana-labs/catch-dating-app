@@ -21,7 +21,6 @@ import {
   type PlaybookPageDocument,
 } from "@content/playbook/playbookContract";
 import {pendingPlaybookBindings} from "./playbookBindings";
-import {newToCityPath} from "../../discovery/model/discoveryModel";
 import {playbookHref, playbookRouteAliases} from "./playbookHrefs";
 import {
   alwaysNoindexPlaybookRoutes,
@@ -472,11 +471,11 @@ describe("safety page", () => {
     }
   });
 
-  it("links the new-to-the-city page of the city the visitor chose, which the discovery routes serve", () => {
+  it("links the new-to-the-city page of the city the visitor chose", () => {
     for (const city of websiteCities) {
-      expect(playbookHref({kind: "newToCity"}, city.slug)).toBe(newToCityPath(city.slug));
+      expect(playbookHref({kind: "newToCity"}, city.slug)).toBe(`/new-to-${city.slug}/`);
     }
-    expect(playbookHref({kind: "newToCity"})).toBe(newToCityPath(activeFeaturedCity.slug));
+    expect(playbookHref({kind: "newToCity"})).toBe(`/new-to-${activeFeaturedCity.slug}/`);
   });
 });
 
