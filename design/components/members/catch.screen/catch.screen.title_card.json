@@ -1,0 +1,28 @@
+{
+  "id": "catch.screen.title_card",
+  "symbol": "CatchTitleCard",
+  "file": "packages/catch_ui/lib/src/components/catch_title_card.dart",
+  "summary": "The first card of a pushed page, in CatchScreen.titleCard: the page's title and context line, taken from its CatchTopBar, with a status badge (meta), a line, one control (body), a figure, up to two buttons and rows (children). On a phone the bar shows its small title, with the bar's status under it, once the card's title has scrolled under it; on wider windows the bar keeps the title and the card shows the rest.",
+  "states": [
+    "status",
+    "figure",
+    "scrolled",
+    "wide"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen",
+    "parentConceptId": "catch.screen",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.screen"
+  },
+  "level": "L3",
+  "roleNoun": "Card",
+  "naming": {
+    "useCase": "Title",
+    "comparedWith": [
+      "catch.screen"
+    ],
+    "reason": "CatchScreen places it and owns how its title moves into the bar. A section groups rows under a heading; this card is the page's own heading, so a page has one, and it says nothing the bar is saying at the same time."
+  }
+}

@@ -5,6 +5,7 @@ import 'package:catch_ui/src/components/catch_list_section.dart';
 import 'package:catch_ui/src/components/catch_section_content_layout.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:catch_ui/src/primitives/catch_divider.dart';
+import 'package:catch_ui/src/primitives/catch_row_lines_layout.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -159,24 +160,26 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
         ],
       );
     }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: widget.dividers == CatchSectionPlacement.spaced
-          ? CatchStepRowsLayout.cardGap
-          : 0,
-      children: [
-        for (var index = 0; index < count; index++) ...[
-          if (index > 0 &&
-              !_drawsEdge(rows[index - 1]) &&
-              !_drawsEdge(rows[index]))
+    return CatchRowLinesLayout(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: widget.dividers == CatchSectionPlacement.spaced
+            ? CatchStepRowsLayout.cardGap
+            : 0,
+        children: [
+          for (var index = 0; index < count; index++) ...[
+            if (index > 0 &&
+                !_drawsEdge(rows[index - 1]) &&
+                !_drawsEdge(rows[index]))
+              ?line,
+            rows[index],
+          ],
+          if (widget.dividers == CatchSectionPlacement.all &&
+              count == rows.length)
             ?line,
-          rows[index],
         ],
-        if (widget.dividers == CatchSectionPlacement.all &&
-            count == rows.length)
-          ?line,
-      ],
+      ),
     );
   }
 }

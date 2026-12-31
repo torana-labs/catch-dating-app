@@ -21,13 +21,14 @@
     "CatchRootScreenScaffold",
     "CatchRouteScaffold"
   ],
-  "summary": "One screen's frame, inside a CatchAppShell or alone: the top bar, the body, the dock, one floating action and an overlay. It owns the scrolled state the top bar reads, lays a bar dock over the end of the body with the page fading out above it, keeps both clear of a floating bottom bar, and places a subject top bar over the hero. App-wide statuses (offline) show as a banner under the top bar. fullBleed draws a map, splash or welcome edge to edge with no top bar, dock or banner.",
+  "summary": "One screen's frame, inside a CatchAppShell or alone: the top bar, an optional title card, the body, the dock, one floating action and an overlay. On a phone the page scrolls under a tabHome or tool bar, whose title starts large and shrinks into it. It owns the scrolled state the top bar reads, lays a bar dock over the end of the body with the page fading out above it, keeps both clear of a floating bottom bar, and places a subject top bar over the hero. App-wide statuses (offline) show as a banner under the top bar. fullBleed draws a map, splash or welcome edge to edge with no top bar, dock or banner.",
   "dart": {
     "symbol": "CatchScreen",
     "file": "packages/catch_ui/lib/src/patterns/catch_screen.dart",
     "constructors": [
       "CatchScreen",
       "CatchScreen.fixed",
+      "CatchScreen.thread",
       "CatchScreen.fullBleed"
     ]
   },
@@ -55,6 +56,14 @@
         "required": false,
         "dartType": "CatchTopBar?",
         "tsType": "ReactNode"
+      },
+      {
+        "name": "titleCard",
+        "type": "widget",
+        "required": false,
+        "dartType": "Widget?",
+        "tsType": "ReactNode",
+        "notes": "The page's first card, for a pushed page with a status, a number or a main action. It scrolls away before the body; the bar then takes the title, with its status under it. Not on fixed or fullBleed."
       },
       {
         "name": "body",
@@ -99,6 +108,7 @@
     "states": [
       "rest",
       "scrolled",
+      "title-card",
       "subject",
       "with-dock",
       "in-shell"
@@ -110,6 +120,10 @@
         "allowedComponents": [
           "catch.top_bar"
         ]
+      },
+      {
+        "name": "titleCard",
+        "kind": "optional-title-card"
       },
       {
         "name": "body",
@@ -140,7 +154,9 @@
     "dartRoles": [
       "CatchScreenScope",
       "CatchScreenScopeData",
-      "CatchShellScope"
+      "CatchShellScope",
+      "CatchTitleCard",
+      "CatchScreenTitleMarker"
     ],
     "goldens": [
       "app_shell_family"
@@ -170,7 +186,8 @@
     ],
     "notes": [
       "Every screen is one CatchScreen: a CatchTopBar variant, a body and an optional CatchDock. CatchScaffold, CatchRouteScaffold and CatchRootScreenScaffold are deleted; CatchScreen hosts the one Material Scaffold.",
-      "The screen is the only owner of the page's vertical scroll: it scrolls the body and ends it clear of a floating bar, or of the safe area outside a shell. CatchScreen.fixed holds a body that scrolls itself (a message list, a pane layout); that body ends with CatchTabViewportScope.scrollTerminalClearanceOf. fullBleed draws a map edge to edge. Either way the screen hears the vertical scroll and tells the top bar.",
+      "The screen is the only owner of the page's vertical scroll: it scrolls the body and ends it clear of a floating bar, or of the safe area outside a shell. CatchScreen.fixed holds a body that scrolls itself (a pane layout, a map), below the bar; that body ends with CatchTabViewportScope.scrollTerminalClearanceOf. CatchScreen.thread holds a message thread, which runs under the bar on a phone; CatchMessageList and CatchPane keep both their ends clear. fullBleed draws a map edge to edge. Either way the screen hears the vertical scroll and tells the top bar.",
+      "A page's title has two layouts and one behaviour. A pushed page with something to report (a status, a number, a main action) takes a titleCard; every other page's title starts large on the bar's own line. Both shrink into the same small bar: a strip on a tab, floating pieces on a pushed page. A screen picks by passing a titleCard or not; it never sizes a title.",
       "The screen hosts its frame in the canonical Material scaffold, so snackbars, keyboard insets and Material ink behave as on every screen.",
       "A root screen whose segmented switcher picks between peer views of one place is one CatchViewScreen, never a CatchScreen per view or a switcher inside each body: the views share the route, and the switch only rewrites the query that names the view.",
       "A view's labelled button goes in CatchScreenView.button, which takes the bar's one button slot while the view shows; its actions hold icon actions and menus only (catch_top_bar_button_uses_slot)."

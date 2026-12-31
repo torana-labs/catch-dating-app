@@ -12,6 +12,7 @@ import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_control_surface.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
+import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text_input.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -290,12 +291,14 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
                 onTap: collapsedInteractive && widget.enabled
                     ? widget.onOpenSearch
                     : null,
-                child: InkWell(
+                // The room around the button opens it too; the button itself
+                // shows the press.
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
                   onTap: collapsedInteractive && widget.enabled
                       ? widget.onOpenSearch
                       : null,
                   excludeFromSemantics: true,
-                  borderRadius: radius,
                   child: SizedBox(
                     width: targetWidth,
                     height: targetHeight,
@@ -413,10 +416,13 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
                                   excluding: !collapsedInteractive,
                                   child: Opacity(
                                     opacity: iconOpacity,
-                                    child: InkWell(
+                                    child: CatchPressSurface(
                                       onTap: widget.enabled
                                           ? widget.onOpenSearch
                                           : null,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: radius,
+                                      ),
                                       child: Tooltip(
                                         message: tooltip,
                                         excludeFromSemantics: true,

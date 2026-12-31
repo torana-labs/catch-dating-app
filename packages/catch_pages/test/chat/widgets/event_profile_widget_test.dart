@@ -234,6 +234,7 @@ void main() {
       );
       final age = toggle('Age');
       await tester.ensureVisible(age);
+      await tester.pump();
       await tester.tap(age);
       await pumpFeatureUi(tester);
       final save = find.widgetWithText(
@@ -241,6 +242,7 @@ void main() {
         'Preview what event members can see',
       );
       await tester.ensureVisible(save);
+      await tester.pump();
       await tester.tap(save);
       expect(saved.single!.coreFieldIds, {'age'});
       expect(saved.single!.photoId, isNull);
@@ -257,6 +259,7 @@ void main() {
       );
       final age = toggle('Age');
       await tester.ensureVisible(age);
+      await tester.pump();
       await tester.tap(age);
       await pumpFeatureUi(tester);
       await pumpProfile(
@@ -272,6 +275,7 @@ void main() {
         'Preview what event members can see',
       );
       await tester.ensureVisible(save);
+      await tester.pump();
       await tester.tap(save);
       expect(saved.single!.coreFieldIds, {'age'});
       expect(saved.single!.card, isNull);
@@ -283,6 +287,7 @@ void main() {
     await pumpProfile(tester, editor(editorState()));
     final age = toggle('Age');
     await tester.ensureVisible(age);
+    await tester.pump();
     await tester.tap(age);
     await pumpFeatureUi(tester);
     await pumpProfile(tester, editor(editorState(revision: 2)));
@@ -305,6 +310,7 @@ void main() {
     expect(find.text('Save sharing choices'), findsNothing);
     final stop = find.widgetWithText(CatchButton, 'Stop sharing extra details');
     await tester.ensureVisible(stop);
+    await tester.pump();
     await tester.tap(stop);
     expect(saved, [null]);
     await capture(tester, 'revoke-after-admission');
@@ -328,11 +334,14 @@ void main() {
       find.descendant(of: introduction, matching: find.byType(TextField)),
       'Happy to meet everyone',
     );
+    // The focused field scrolls itself into view.
+    await pumpFeatureUi(tester);
     final preview = find.widgetWithText(
       CatchButton,
       'Preview what event members can see',
     );
     await tester.ensureVisible(preview);
+    await tester.pump();
     await tester.tap(preview);
     expect(saved.single?.firstName, 'Mira');
     expect(saved.single?.introduction, 'Happy to meet everyone');
@@ -366,6 +375,7 @@ void main() {
     await pumpFeatureUi(tester);
     final age = toggle('Age');
     await tester.ensureVisible(age);
+    await tester.pump();
     await tester.tap(age);
     await pumpFeatureUi(tester);
     final preview = find.widgetWithText(
@@ -373,6 +383,7 @@ void main() {
       'Preview what event members can see',
     );
     await tester.ensureVisible(preview);
+    await tester.pump();
     await tester.tap(preview);
     await pumpUntilFound(tester, find.byType(EventProfileIdentitySection));
     expect(find.byType(EventProfileIdentitySection), findsOneWidget);
@@ -411,6 +422,7 @@ void main() {
     await pumpFeatureUi(tester);
     final age = toggle('Age');
     await tester.ensureVisible(age);
+    await tester.pump();
     await tester.tap(age);
     await pumpFeatureUi(tester);
     final preview = find.widgetWithText(
@@ -418,6 +430,7 @@ void main() {
       'Preview what event members can see',
     );
     await tester.ensureVisible(preview);
+    await tester.pump();
     await tester.tap(preview);
     await pumpUntilFound(tester, find.text('Mira'));
     expect(find.text('Mira'), findsOneWidget);
@@ -451,6 +464,7 @@ void main() {
     await pumpFeatureUi(tester);
     final age = toggle('Age');
     await tester.ensureVisible(age);
+    await tester.pump();
     await tester.tap(age);
     await pumpFeatureUi(tester);
     final preview = find.widgetWithText(
@@ -458,6 +472,7 @@ void main() {
       'Preview what event members can see',
     );
     await tester.ensureVisible(preview);
+    await tester.pump();
     await tester.tap(preview);
     await pumpUntilFound(tester, find.text('Mira'));
     expect(find.text('Mira'), findsOneWidget);

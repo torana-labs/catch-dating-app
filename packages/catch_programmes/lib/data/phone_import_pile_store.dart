@@ -64,20 +64,25 @@ class PhoneImportPileStore {
         piles[pile.programId] = pile;
       }
     });
-    _changes.add(null);
+    _changed();
   }
 
   Future<void> remove(String accountId, String programId) async {
     await _transact(accountId, (piles) {
       piles.remove(programId);
     });
-    _changes.add(null);
+    _changed();
   }
 
   /// Drops every pile on this phone, whoever's it was.
   Future<void> clear() async {
     await _guarded((db) => db.transact(_key, (state) => state.clear()));
-    _changes.add(null);
+    _changed();
+  }
+
+  // The last save of a screen that is closing can end after this does.
+  void _changed() {
+    if (!_changes.isClosed) _changes.add(null);
   }
 
   void dispose() => unawaited(_changes.close());

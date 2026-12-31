@@ -234,7 +234,8 @@ class _CatchIconActionState extends State<CatchIconAction> {
     final barTone = followsBar ? CatchTopBarScope.toneOf(context) : null;
     final variant = switch (barTone) {
       null => widget.variant,
-      CatchTopBarTone.solid => CatchIconActionVariant.plain,
+      CatchTopBarTone.solid ||
+      CatchTopBarTone.glass => CatchIconActionVariant.plain,
       CatchTopBarTone.media => CatchIconActionVariant.float,
     };
     final active = widget.active;
@@ -244,11 +245,13 @@ class _CatchIconActionState extends State<CatchIconAction> {
     final disabled = widget.status == CatchIconActionStatus.disabled;
     final size = switch (barTone) {
       null => widget.size,
-      CatchTopBarTone.solid => CatchTopBarTokens.glyphControlExtent,
+      CatchTopBarTone.solid ||
+      CatchTopBarTone.glass => CatchTopBarTokens.glyphControlExtent,
       CatchTopBarTone.media => CatchTopBarTokens.mediaControlExtent,
     };
     final targetExtent = CatchIconAction.targetExtentFor(size);
-    final radius = barTone == CatchTopBarTone.media
+    final radius =
+        barTone == CatchTopBarTone.media || barTone == CatchTopBarTone.glass
         ? CatchTopBarTokens.mediaControlRadius
         : widget.borderRadius ?? CatchRadius.button;
     final palette = _IconActionPalette.from(

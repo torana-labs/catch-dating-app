@@ -126,8 +126,7 @@ class _OrganizerPageNotesScreenState
       context: context,
       builder: (context) => CatchSheet.standard(
         title: l10n.hostOrganizerPageNoteOptions,
-        child: CatchStack(
-          gap: CatchStackGap.none,
+        child: CatchSection(
           children: [
             for (final (action, label) in [
               if (note.pinned)

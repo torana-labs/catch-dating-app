@@ -67,15 +67,18 @@ void main() {
       expect(find.byType(EventAssistanceMovementSection), findsOneWidget);
       final open = find.text('Record departure');
       await tester.ensureVisible(open);
+      await tester.pump();
       await tester.tap(open);
       await pumpFeatureUi(tester);
       expect(find.byType(EventAssistanceDepartureSection), findsOneWidget);
       expect(repository.writes, isEmpty);
       await tester.ensureVisible(find.text('Done'));
+      await tester.pump();
       await tester.tap(find.text('Done'));
       await pumpFeatureUi(tester);
       final history = find.text('Departure rosters & checkpoints');
       await tester.ensureVisible(history);
+      await tester.pump();
       await tester.tap(history);
       await pumpFeatureUi(tester);
       expect(
@@ -174,6 +177,7 @@ void main() {
           await pumpFeatureUi(tester);
           Future<void> tap(Finder finder) async {
             await tester.ensureVisible(finder);
+            await tester.pump();
             await tester.tap(finder);
             await pumpFeatureUi(tester);
           }

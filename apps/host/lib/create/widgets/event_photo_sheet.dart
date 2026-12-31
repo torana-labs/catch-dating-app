@@ -27,8 +27,7 @@ class EventPhotoSheet extends StatelessWidget {
     final l10n = context.l10n;
     return CatchSheet.standard(
       title: l10n.coreOrderedPhotoPickerActionPhotoOptions,
-      child: CatchStack(
-        gap: CatchStackGap.none,
+      child: CatchSection(
         children: [
           for (final action in EventPhotoAction.values)
             if (action.isPossible(index, count))

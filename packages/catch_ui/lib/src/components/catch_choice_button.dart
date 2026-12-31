@@ -3,6 +3,7 @@ import 'package:catch_ui/src/components/catch_choice_input_variant.dart';
 import 'package:catch_ui/src/components/catch_option.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
+import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -118,67 +119,70 @@ class CatchChoiceButton<T> extends StatelessWidget {
       label: option.semanticLabel,
       excludeSemantics: option.semanticLabel != null,
       onTap: option.enabled ? onTap : null,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          excludeFromSemantics: true,
-          onTap: option.enabled ? onTap : null,
-          borderRadius: BorderRadius.circular(CatchRadius.sm),
-          child: AnimatedContainer(
-            constraints: BoxConstraints(
-              minHeight: CatchPlatformTokens.minimumInteractiveExtent,
-              minWidth: CatchPlatformTokens.minimumInteractiveExtent,
-            ),
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : CatchMotion.fast,
-            curve: CatchMotion.standardCurve,
-            padding: EdgeInsets.symmetric(
-              horizontal: variant == CatchChoiceInputVariant.operational
-                  ? textScale >= 1.4
-                        ? CatchSpacing.s1
-                        : CatchSpacing.s2
-                  : CatchSpacing.s1,
-              vertical: CatchSpacing.s2,
-            ),
-            decoration: variant == CatchChoiceInputVariant.operational
-                ? BoxDecoration(
-                    color: selected ? t.surface : Colors.transparent,
-                    borderRadius: BorderRadius.circular(CatchRadius.pill),
-                    border: Border.all(
-                      color: selected ? t.line : Colors.transparent,
-                    ),
-                    boxShadow: selected ? CatchElevation.card : null,
-                  )
-                : BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(
-                        color: showIndicator && selected
-                            ? selectedRuleColor
-                            : Colors.transparent,
-                        width: CatchSpacing.micro2,
-                      ),
-                    ),
+      child: CatchPressSurface(
+        excludeFromSemantics: true,
+        onTap: option.enabled ? onTap : null,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(
+            variant == CatchChoiceInputVariant.operational
+                ? CatchRadius.pill
+                : CatchRadius.sm,
+          ),
+        ),
+        child: AnimatedContainer(
+          constraints: BoxConstraints(
+            minHeight: CatchPlatformTokens.minimumInteractiveExtent,
+            minWidth: CatchPlatformTokens.minimumInteractiveExtent,
+          ),
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : CatchMotion.fast,
+          curve: CatchMotion.standardCurve,
+          padding: EdgeInsets.symmetric(
+            horizontal: variant == CatchChoiceInputVariant.operational
+                ? textScale >= 1.4
+                      ? CatchSpacing.s1
+                      : CatchSpacing.s2
+                : CatchSpacing.s1,
+            vertical: CatchSpacing.s2,
+          ),
+          decoration: variant == CatchChoiceInputVariant.operational
+              ? BoxDecoration(
+                  color: selected ? t.surface : Colors.transparent,
+                  borderRadius: BorderRadius.circular(CatchRadius.pill),
+                  border: Border.all(
+                    color: selected ? t.line : Colors.transparent,
                   ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (showIcon) ...[
-                  Icon(option.icon, size: CatchIconSize.sm, color: foreground),
-                  const SizedBox(width: CatchSpacing.s2),
-                ],
-                Flexible(
-                  child: Text(
-                    label,
-                    key: labelKey,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: style,
+                  boxShadow: selected ? CatchElevation.card : null,
+                )
+              : BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(
+                      color: showIndicator && selected
+                          ? selectedRuleColor
+                          : Colors.transparent,
+                      width: CatchSpacing.micro2,
+                    ),
                   ),
                 ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (showIcon) ...[
+                Icon(option.icon, size: CatchIconSize.sm, color: foreground),
+                const SizedBox(width: CatchSpacing.s2),
               ],
-            ),
+              Flexible(
+                child: Text(
+                  label,
+                  key: labelKey,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: style,
+                ),
+              ),
+            ],
           ),
         ),
       ),

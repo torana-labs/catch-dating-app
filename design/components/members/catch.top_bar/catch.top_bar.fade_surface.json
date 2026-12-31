@@ -1,0 +1,27 @@
+{
+  "id": "catch.top_bar.fade_surface",
+  "symbol": "CatchTopBarFadeSurface",
+  "file": "packages/catch_ui/lib/src/components/catch_top_bar_fade_surface.dart",
+  "summary": "The page fading into its own ground behind a bar's floating pieces, so nothing is read through them. It starts once the page has scrolled, or once a hero has gone.",
+  "states": [
+    "rest",
+    "scrolled"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.top_bar",
+    "parentConceptId": "catch.top_bar",
+    "qualifier": "anatomy",
+    "decisionRef": "pattern-family:top-bar-recipes"
+  },
+  "level": "L3",
+  "roleNoun": "Surface",
+  "naming": {
+    "useCase": "TopBarFade",
+    "comparedWith": [
+      "catch.top_bar",
+      "catch.top_bar.surface"
+    ],
+    "reason": "A tab's bar covers the page with a strip (catch.top_bar.surface); floating pieces have no strip, so the page itself fades out."
+  }
+}

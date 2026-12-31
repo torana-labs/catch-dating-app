@@ -37,7 +37,7 @@ void main() {
       ),
     );
     final empty = tester.getCenter(find.text('No saved events yet'));
-    final body = tester.getRect(find.byType(SingleChildScrollView));
+    final body = tester.getRect(find.byType(CustomScrollView));
     // Centred down the visible body, not pinned under the top bar.
     expect(empty.dy, greaterThan(body.top + body.height * 0.35));
     expect(empty.dy, lessThan(body.top + body.height * 0.65));

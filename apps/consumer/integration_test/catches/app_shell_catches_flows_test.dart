@@ -94,6 +94,7 @@ void main() {
 
     final row = find.byKey(SwipeKeys.afterEventPerson(candidate.uid));
     await tester.ensureVisible(row);
+    await pumpAppShellFrames(tester);
     await tester.tap(find.descendant(of: row, matching: find.text('Pick')));
     await flushAppShellCallbacks(tester);
     await pumpMutationUi(tester);

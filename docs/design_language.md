@@ -752,7 +752,14 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   prompt with its answer or one imported phone guest. Nothing else is boxed.
 - The section owns the lines between its rows. It draws none beside an outlined
   field box, which has its own edge, and none under an introductory paragraph.
-  Active adjacent rows suppress the line they share.
+  Active adjacent rows suppress the line they share. A pressed, hovered or
+  selected row also takes in the line above it and the line below it: they
+  become part of its fill, never lines beside it. The list joins them
+  (`CatchRowLinesLayout`), so a row or a screen never hides a line itself.
+- One press look, no ripple. A row presses through `CatchRowPressSurface` and
+  any other control through `CatchPressSurface`, clipped to its own corners and
+  drawn over its fill or photo. `CatchTheme` gives the SDK's own controls the
+  same 4% hover and 8% press. A raw `InkWell` belongs only to those owners.
 - Titles, field headings and labels are sentence case. Small capitals appear
   only on the organizer share card and the photo card (`CatchPolaroid`).
 - `CatchField` owns row interaction, states, navigation disclosure and semantics.

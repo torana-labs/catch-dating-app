@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
+import 'package:catch_ui/src/foundations/catch_after_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
@@ -160,12 +161,16 @@ class _CatchDockState extends State<CatchDock> {
     super.dispose();
   }
 
-  void _handleScroll(ScrollNotification notification) {
+  void _handleScroll(ScrollNotification notification) =>
+      runAfterLayout(this, () => _follow(notification));
+
+  void _follow(ScrollNotification notification) {
     // Only the body counts: not the dock's own scrolling text or controls,
     // and not content the dock is laid out inside and moves with.
     final source = notification.context;
-    final sender = source?.findAncestorStateOfType<ScrollableState>();
-    if (sender == null || _scrollsWith(sender) || _contains(source!)) return;
+    if (source == null || !source.mounted) return;
+    final sender = source.findAncestorStateOfType<ScrollableState>();
+    if (sender == null || _scrollsWith(sender) || _contains(source)) return;
     final observed = _observed ?? const CatchScreenScopeData(scrolled: false);
     final data = observed.after(notification, context);
     if (data != null && data != _observed) setState(() => _observed = data);

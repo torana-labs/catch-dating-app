@@ -121,6 +121,92 @@ abstract final class CatchTopBarTokens {
     ].reduce((sum, width) => sum + width);
   }
 
+  // A phone page's title, and how it shrinks into the bar as the page scrolls.
+
+  /// The bar title's size at the top of a page, painted from the same 20/600
+  /// role so nothing lays out again as it shrinks.
+  static const double largeTitleSize = 28;
+
+  /// How far a page scrolls while its large title shrinks to the bar's size.
+  static const double titleCollapseExtent = CatchSpacing.s11;
+
+  /// How far the context line and the status line stand off a large title,
+  /// into the bar's own padding.
+  static const double largeTitleClearance = CatchSpacing.micro3;
+
+  /// How far a page scrolls before the bar's ground shows whole.
+  static const double groundFadeExtent = CatchSpacing.s2;
+
+  /// The share of a page heading that goes under the bar before the bar starts
+  /// to show its title.
+  static const double titleRevealStart = 0.4;
+
+  /// How far the bar's title rises into place as it shows.
+  static const double titleRevealRise = CatchSpacing.s2;
+
+  /// The see-through ground: how much of the page's ground it holds, and the
+  /// blur of what passes under it.
+  static const double glassFill = 0.72;
+  static const double glassBlurSigma = 20;
+
+  // A pushed phone page's floating pieces: back, the title and the actions,
+  // each on its own see-through capsule.
+
+  /// A piece's height, and the width of a round one.
+  static const double floatingExtent = CatchSpacing.s12;
+
+  /// A piece's corner: round at one line, and still soft around two.
+  static const double floatingRadius = floatingExtent / 2;
+
+  /// Between two pieces.
+  static const double floatingGap = CatchSpacing.s2;
+
+  /// Beside the title or a label in its capsule.
+  static const double floatingPadding = CatchSpacing.s4;
+
+  /// Between the avatar and the edge of its capsule.
+  static const double floatingAvatarInset =
+      (floatingExtent - GeneratedCatchSizeTokens.avatarMd) / 2;
+
+  /// Between the avatar and the title.
+  static const double floatingAvatarGap = CatchSpacing.s2;
+
+  /// How far below the bar the page takes to come back from the fade.
+  static const double fadeTail = CatchSpacing.s4;
+
+  /// How much of the bar itself the fade runs over: the end of its row, so only
+  /// a hint of what passes shows through the pieces.
+  static const double fadeOverlap = floatingExtent / 4 + compactPaddingBottom;
+
+  /// How far the title has shrunk before its capsule starts to show.
+  static const double capsuleStart = 0.6;
+
+  /// The width a phone row takes when its actions share one capsule and its
+  /// main action is solid. [title] is the title with whatever holds it,
+  /// [others] what stands on its own before the capsule (a live badge),
+  /// [grouped] the labels in the capsule beside [glyphs], and [main] the solid
+  /// button, or null without one.
+  static double groupedRowExtent({
+    required double title,
+    required bool leading,
+    required int glyphs,
+    required List<double> grouped,
+    required double? main,
+    List<double> others = const [],
+  }) => [
+    title,
+    for (final other in others) floatingGap + other,
+    if (leading) floatingExtent + floatingGap,
+    if (glyphs > 0 || grouped.isNotEmpty)
+      floatingGap + math.max(floatingExtent, glyphTargetExtent * glyphs),
+    ...grouped,
+    if (main != null) floatingGap + main,
+  ].reduce((sum, width) => sum + width);
+
+  /// A label [label] wide in a capsule or a solid button.
+  static double pillExtent(double label) =>
+      math.max(floatingExtent, label + floatingPadding * 2);
+
   // Policies.
 
   /// The text scale from which a pushed bar's title may take two lines.

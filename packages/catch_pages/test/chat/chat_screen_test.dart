@@ -1508,9 +1508,7 @@ void main() {
 
       await tester.tap(findByTooltip('Chat actions'));
       await pumpFeatureUi(tester);
-      await tester.tap(
-        find.ancestor(of: find.text('Block'), matching: find.byType(InkWell)),
-      );
+      await tester.tap(find.text('Block'));
       await pumpFeatureUi(tester);
 
       expect(find.text('Block Taylor?'), findsOneWidget);
@@ -1745,9 +1743,7 @@ void main() {
 
         await tester.tap(findByTooltip('Chat actions'));
         await pumpFeatureUi(tester);
-        await tester.tap(
-          find.ancestor(of: find.text('Block'), matching: find.byType(InkWell)),
-        );
+        await tester.tap(find.text('Block'));
         await pumpFeatureUi(tester);
 
         expect(find.text('Block Aarav?'), findsOneWidget);
@@ -1982,9 +1978,7 @@ void main() {
       await pumpFeatureUi(tester);
       await tester.tap(findByTooltip('Chat actions'));
       await pumpFeatureUi(tester);
-      await tester.tap(
-        find.ancestor(of: find.text('Block'), matching: find.byType(InkWell)),
-      );
+      await tester.tap(find.text('Block'));
       await pumpFeatureUi(tester);
       await tester.tap(find.widgetWithText(CatchButton, 'Block'));
       await pumpFeatureUi(tester);

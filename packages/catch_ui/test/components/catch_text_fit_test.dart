@@ -109,9 +109,8 @@ void main() {
             .toSet(),
         hasLength(2),
       );
-      expect(label.textAlign, TextAlign.end);
       expect(
-        tester.getRect(find.text('Save changes')).right,
+        tester.getRect(find.byType(CatchButton)).right,
         moreOrLessEquals(
           320 - GeneratedCatchLayoutTokens.gutterCompact,
           epsilon: 1,

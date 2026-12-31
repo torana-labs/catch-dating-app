@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_field_visibility_scope.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -85,9 +86,11 @@ class CatchMessageList<T> extends StatelessWidget {
       controller: controller,
       reverse: true,
       // Reversed, the newest message sits at the visual bottom; it ends clear
-      // of whatever covers the page there, as every page scroll does.
+      // of whatever covers the page there, as every page scroll does, and the
+      // oldest starts clear of a bar over the list.
       padding: CatchInsets.pageBody.add(
         EdgeInsets.only(
+          top: CatchFieldVisibilityScope.topObstructionOf(context),
           bottom: CatchTabViewportScope.scrollTerminalClearanceOf(context),
         ),
       ),

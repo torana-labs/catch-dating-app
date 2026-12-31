@@ -1,5 +1,7 @@
 // catch_ui: internal
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/primitives/catch_row_band_marker.dart';
+import 'package:catch_ui/src/primitives/catch_row_lines_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Where a row's hover, pressed and selected band paints: how far it reaches
@@ -25,7 +27,8 @@ enum CatchRowPressSurfaceMode { button, focus, none }
 /// are stacked in a rounded section, the section owns the one outer clip so
 /// only external-facing corners are round. A row that knows its geometry
 /// passes [bandBuilder], and the pressed, hovered and selected states all paint
-/// that one shape.
+/// that one shape. The lines beside a lit row join its band
+/// ([CatchRowLinesLayout]).
 class CatchRowPressSurface extends StatefulWidget {
   const CatchRowPressSurface({
     super.key,
@@ -100,28 +103,28 @@ class _CatchRowPressSurfaceState extends State<CatchRowPressSurface> {
         final band =
             widget.bandBuilder?.call(context, constraints.maxWidth) ??
             (outsets: EdgeInsets.zero, radius: BorderRadius.zero);
-        Widget bandLayer({required Key? key, required Color color}) =>
-            Positioned(
-              left: -band.outsets.left,
-              right: -band.outsets.right,
-              top: 0,
-              bottom: 0,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  key: key,
-                  decoration: BoxDecoration(
-                    color: color,
-                    borderRadius: band.radius,
-                  ),
-                ),
-              ),
-            );
+        Widget bandLayer(Widget layer) => Positioned(
+          left: -band.outsets.left,
+          right: -band.outsets.right,
+          top: 0,
+          bottom: 0,
+          child: IgnorePointer(child: layer),
+        );
+        final selected = widget.selectedColor;
+        final overlay = _overlayColor(CatchTokens.of(context));
         final stack = Stack(
           fit: StackFit.passthrough,
           clipBehavior: Clip.none,
           children: [
-            if (widget.selectedColor case final selected?)
-              bandLayer(key: null, color: selected),
+            if (selected != null)
+              bandLayer(
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: selected,
+                    borderRadius: band.radius,
+                  ),
+                ),
+              ),
             if (_enabled)
               ConstrainedBox(
                 constraints: BoxConstraints(
@@ -138,8 +141,21 @@ class _CatchRowPressSurfaceState extends State<CatchRowPressSurface> {
             else
               child,
             bandLayer(
-              key: CatchRowPressSurface.overlayKey,
-              color: _overlayColor(CatchTokens.of(context)),
+              CatchRowBandMarker(
+                lit: selected != null || overlay != Colors.transparent,
+                fill: band.radius != BorderRadius.zero
+                    ? null
+                    : selected == null
+                    ? overlay
+                    : Color.alphaBlend(overlay, selected),
+                child: DecoratedBox(
+                  key: CatchRowPressSurface.overlayKey,
+                  decoration: BoxDecoration(
+                    color: overlay,
+                    borderRadius: band.radius,
+                  ),
+                ),
+              ),
             ),
           ],
         );

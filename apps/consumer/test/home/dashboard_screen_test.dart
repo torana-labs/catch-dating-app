@@ -440,6 +440,7 @@ void main() {
         const ValueKey<String>('dashboard-home-near-you-near-event'),
       );
       await tester.scrollUntilVisible(nearCard, 200);
+      await tester.pump();
       expect(
         find.descendant(of: nearCard, matching: find.text(nearEvent.title)),
         findsOneWidget,
@@ -448,6 +449,7 @@ void main() {
         const ValueKey<String>('dashboard-home-following-followed-event'),
       );
       await tester.scrollUntilVisible(followedRow, 200);
+      await tester.pump();
       expect(
         find.descendant(
           of: followedRow,
@@ -915,10 +917,12 @@ void main() {
       expect(find.text(today.body), findsOneWidget);
 
       await tester.scrollUntilVisible(find.text(yesterday.title), 120);
+      await tester.pump();
       expect(_sectionTitle('Yesterday'), findsOneWidget);
       expect(find.text(yesterday.title), findsOneWidget);
 
       await tester.scrollUntilVisible(find.text(thisWeek.title), 120);
+      await tester.pump();
       expect(_sectionTitle('This week'), findsOneWidget);
       expect(find.text(thisWeek.title), findsOneWidget);
       expect(find.byType(NotificationRow), findsNWidgets(3));

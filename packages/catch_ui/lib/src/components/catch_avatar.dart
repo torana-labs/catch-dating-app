@@ -10,6 +10,7 @@ import 'package:catch_ui/src/components/catch_avatar_viewport.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_network_image.dart';
+import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The dot at an avatar's corner: [online] and [checkedIn] (at the door)
@@ -329,43 +330,40 @@ class CatchAvatar extends StatelessWidget {
         label: label,
         onTap: onEdit,
         excludeSemantics: true,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: onEdit,
-            customBorder: variant == CatchAvatarVariant.circle
-                ? const CircleBorder()
-                : RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(CatchRadius.md),
-                  ),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                picture,
-                PositionedDirectional(
-                  end: -CatchLayout.avatarEditBadgeOverhang,
-                  bottom: -CatchLayout.avatarEditBadgeOverhang,
-                  child: Container(
-                    width: CatchLayout.avatarEditBadgeExtent,
-                    height: CatchLayout.avatarEditBadgeExtent,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: t.ink,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: t.surface,
-                        width: CatchStroke.underline,
-                      ),
-                    ),
-                    child: Icon(
-                      hasPicture ? CatchIcons.edit : CatchIcons.add,
-                      size: CatchIconSize.badge,
+        child: CatchPressSurface(
+          onTap: onEdit,
+          shape: variant == CatchAvatarVariant.circle
+              ? const CircleBorder()
+              : RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(CatchRadius.md),
+                ),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              picture,
+              PositionedDirectional(
+                end: -CatchLayout.avatarEditBadgeOverhang,
+                bottom: -CatchLayout.avatarEditBadgeOverhang,
+                child: Container(
+                  width: CatchLayout.avatarEditBadgeExtent,
+                  height: CatchLayout.avatarEditBadgeExtent,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: t.ink,
+                    shape: BoxShape.circle,
+                    border: Border.all(
                       color: t.surface,
+                      width: CatchStroke.underline,
                     ),
+                  ),
+                  child: Icon(
+                    hasPicture ? CatchIcons.edit : CatchIcons.add,
+                    size: CatchIconSize.badge,
+                    color: t.surface,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       );

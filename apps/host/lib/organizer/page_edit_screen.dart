@@ -319,8 +319,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
       context: context,
       builder: (context) => CatchSheet.standard(
         title: l10n.hostOrganizerPageLogo,
-        child: CatchStack(
-          gap: CatchStackGap.none,
+        child: CatchSection(
           children: [
             for (final (action, label) in [
               (_LogoAction.change, l10n.hostOrganizerPageChangeLogo),
@@ -478,8 +477,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
       context: context,
       builder: (context) => CatchSheet.standard(
         title: l10n.coreOrderedPhotoPickerActionPhotoOptions,
-        child: CatchStack(
-          gap: CatchStackGap.none,
+        child: CatchSection(
           children: [
             for (final (action, label, enabled) in [
               (

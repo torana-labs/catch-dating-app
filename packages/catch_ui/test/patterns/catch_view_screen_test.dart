@@ -503,7 +503,7 @@ void main() {
         tester.element(
           find.ancestor(
             of: find.byKey(ValueKey('$view-tap')),
-            matching: find.byType(SingleChildScrollView),
+            matching: find.byType(CustomScrollView),
           ),
         ),
       );

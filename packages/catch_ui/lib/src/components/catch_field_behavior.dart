@@ -405,6 +405,9 @@ extension _CatchFieldBehavior on _CatchFieldState {
         _update(() => _pressed = false);
       }
     });
+    // A tap that changes nothing on screen draws no frame of its own, and the
+    // row would stay lit.
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   void _handlePointerCancel(PointerEvent event) {
