@@ -188,10 +188,11 @@ export function operationsPlan(workflowText, jobName = JOBS.operations.name) {
 }
 
 const WEB_SUITES = [
-  {name: "Shared web", paths: ["packages/web-ui", "packages/brand"], ci: "npm run web:ui:test && npm run web:ui:typecheck"},
-  {name: "Admin", paths: ["admin", "packages/web-ui", "packages/brand", "contracts"],
+  {name: "Shared web", paths: ["packages/web-ui", "packages/web-data", "packages/brand"],
+    ci: "npm run web:ui:test && npm run web:ui:typecheck && npm run web:data:test && npm run web:data:typecheck"},
+  {name: "Admin", paths: ["admin", "packages/web-ui", "packages/web-data", "packages/brand", "contracts"],
     ci: "npm --workspace catch-admin run test:coverage", then: "npm run web:admin:typecheck"},
-  {name: "Website", paths: ["website", "packages/web-ui", "packages/brand", "contracts"],
+  {name: "Website", paths: ["website", "packages/web-ui", "packages/web-data", "packages/brand", "contracts"],
     ci: "npm --workspace catch-marketing run test:unit:coverage", then: "npm run web:marketing:typecheck"},
 ];
 

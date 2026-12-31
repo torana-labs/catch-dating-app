@@ -21,6 +21,8 @@ describe("noShowFigures", () => {
       emptyPerMonth: 32,
       costPerEvent: 4_000,
       costPerMonth: 16_000,
+      costPerYear: 192_000,
+      emptyPerYear: 384,
       targetEmptyPerEvent: 4,
       targetEmptyPerMonth: 16,
       targetCostPerEvent: 2_000,

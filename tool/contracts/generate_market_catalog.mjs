@@ -41,6 +41,7 @@ export const outputPaths = Object.freeze({
   dart: "packages/kernel/lib/market_catalog.dart",
   admin: "admin/src/shared/config/generated/marketCatalog.ts",
   website: "website/src/content/markets/generated/catalog.ts",
+  webData: "packages/web-data/src/generated/currencies.ts",
   rules: "firestore.rules",
 });
 
@@ -127,9 +128,6 @@ export const generatedMarketCities = ${JSON.stringify(cities, null, 2)} as const
 /** Countries Catch serves. */
 export const generatedMarketCountries = ${JSON.stringify(countryRecordsFromCatalog(catalog), null, 2)} as const;
 
-/** Every currency Catch prices or formats in, with its decimal places. */
-export const generatedCurrencies = ${JSON.stringify(currencyRecordsFromCatalog(catalog), null, 2)} as const;
-
 /** The country whose currency Catch bills organizers in and keeps its books in. */
 export const generatedDefaultCountryIsoCode = ${JSON.stringify(catalog.defaultCountryIsoCode)};
 `;
@@ -195,9 +193,23 @@ export const generatedWebsiteCities = ${JSON.stringify(websiteCitiesFromCatalog(
 
 /** Every city a host can set up in, by name. Most are not listed to guests yet. */
 export const generatedHostCities = ${JSON.stringify(hostCitiesFromCatalog(catalog), null, 2)} as const;
+`;
+}
+
+/** What the website and Admin format money from (@catch/web-data/money). */
+export function renderWebDataModule(catalog) {
+  const defaultCountry = catalog.countries.find((country) => country.isoCode === catalog.defaultCountryIsoCode);
+  const locales = Object.fromEntries(catalog.countries.map((country) => [country.currencyCode, country.locale]));
+  return `${tsHeader}
 
 /** Every currency Catch prices or formats in, with its decimal places. */
-export const generatedCurrencies = ${JSON.stringify(currencyRecordsFromCatalog(catalog), null, 2)} as const;
+export const currencies: ReadonlyArray<{code: string; symbol: string; minorUnitExponent: number}> = ${JSON.stringify(currencyRecordsFromCatalog(catalog), null, 2)};
+
+/** The locale whose digit grouping each market's currency uses. */
+export const currencyLocales: Readonly<Record<string, string>> = ${JSON.stringify(locales, null, 2)};
+
+/** The currency Catch bills organizers in and keeps its books in: the default country's. */
+export const defaultCurrencyCode = ${JSON.stringify(defaultCountry.currencyCode)};
 `;
 }
 
@@ -354,6 +366,7 @@ export function outputs(catalog, root = repoRoot) {
     {path: outputPaths.dart, content: renderDartModule(catalog)},
     {path: outputPaths.admin, content: renderAdminModule(catalog)},
     {path: outputPaths.website, content: renderWebsiteModule(catalog)},
+    {path: outputPaths.webData, content: renderWebDataModule(catalog)},
     {path: outputPaths.rules, content: renderRules(catalog, rules)},
   ];
 }

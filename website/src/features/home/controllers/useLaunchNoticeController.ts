@@ -9,7 +9,7 @@ import {
   trackMarketingEvent,
   waitlistAnalyticsPayload,
 } from "../../../shared/analytics/analytics";
-import {launchNoticeRequest, postLaunchNotice, type LaunchNoticePlace} from "../../marketing/api/launchNoticeModel";
+import {launchNoticeRequest, postLaunchNotice, type LaunchInterest, type LaunchNoticePlace} from "../../marketing/api/launchNoticeModel";
 import {catchPhoneE164} from "@catch/web-ui/phone";
 import {activePhoneCountry} from "@content/markets";
 
@@ -17,12 +17,13 @@ type LaunchNoticeStatus = {phase: "idle" | "sending" | "joined"; message: string
 
 /**
  * Owns the launching-soon "Tell me when it opens" form (CAT-260): a WhatsApp
- * number for one message on opening day, and a separate marketing choice that
- * stays off unless the person ticks it (CAT-72). Sending is CAT-16's.
+ * number for one message on opening day, what they would come to if they say,
+ * and a separate marketing choice that stays off unless ticked (CAT-72). Sending is CAT-16's.
  */
 export function useLaunchNoticeController(city: string, submit = postLaunchNotice, place?: LaunchNoticePlace) {
   const [phone, setPhone] = useState("");
   const [marketing, setMarketing] = useState(false);
+  const [interests, setInterests] = useState<readonly LaunchInterest[]>([]);
   const [status, setStatus] = useState<LaunchNoticeStatus>({phase: "idle", message: "", tone: ""});
   const inFlight = useRef(false);
 
@@ -36,7 +37,7 @@ export function useLaunchNoticeController(city: string, submit = postLaunchNotic
     }
     const eventId = createMarketingEventId("waitlist");
     const consent = getMarketingConsent();
-    const body = {...launchNoticeRequest(city, e164, marketing, place), ...waitlistAnalyticsPayload(eventId, "member")};
+    const body = {...launchNoticeRequest(city, e164, marketing, place, interests), ...waitlistAnalyticsPayload(eventId, "member")};
     inFlight.current = true;
     setStatus({phase: "sending", message: "", tone: ""});
     trackMarketingEvent("launch_notice_submit_attempt", {city, event_id: eventId});
@@ -62,6 +63,9 @@ export function useLaunchNoticeController(city: string, submit = postLaunchNotic
     },
     marketing,
     setMarketing,
+    interests,
+    toggleInterest: (interest: LaunchInterest) => setInterests((picked) =>
+      picked.includes(interest) ? picked.filter((item) => item !== interest) : [...picked, interest]),
     status,
     sending: status.phase === "sending",
     joined: status.phase === "joined",

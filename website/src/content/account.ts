@@ -1,7 +1,6 @@
 import {brand} from "./brand.ts";
 
 export const accountCopy = {
-  "restartVerification": "Change number or request a new code",
   "loading": "Loading your account…",
   "ageIneligible": "Your age does not meet this event’s requirements.",
   "name": "Name",
@@ -18,10 +17,7 @@ export const accountCopy = {
   "termsLink": "terms",
   "privacyLink": "privacy policy",
   "invalidDetails": "Enter your name and phone number with country code.",
-  "invalidCode": "Enter the six-digit verification code.",
   "codeSent": "Code sent. Enter it to continue.",
-  "expired": "Verification expired. Request a new code.",
-  "incorrectCode": "That code is incorrect. Try again.",
   "accountChanged": "Your account changed. Try again to load the latest details.",
   "failed": "Could not complete your account. Please try again.",
   "followFailed": "Could not update your follow. Please try again.",
@@ -38,16 +34,7 @@ export const signInCopy = {
   sendCode: "Text me a code",
   code: "Six-digit code",
   verify: "Sign in",
-  lockedPhone: "Phone",
-  changePhone: "Change",
-  changePhoneLabel: "Change phone number",
-  resendIn: "Didn’t get it? Resend in {time}",
-  resend: "Resend code",
   codeSent: "We sent a code to {phone}. Enter it to sign in.",
-  invalidPhone: "Enter a valid mobile number.",
-  invalidCode: "Enter the six-digit code.",
-  incorrectCode: "That code is incorrect. Try again.",
-  expired: "That code expired. Request a new one.",
   failed: "Could not sign you in. Please try again.",
   headerSignIn: "Sign in",
   headerAccount: "Account",
@@ -84,6 +71,9 @@ export const accountPageCopy = {
     title: "Sign in to see your account",
     message: "Your plans, the organizers you follow and your reviews, in one place.",
     action: "Sign in",
+    // True of the sheet (a phone and a texted code) and of the account it
+    // makes: manageWebsiteAccount records no marketing consent.
+    note: "No passwords: we text you a code. Signing in does not subscribe you to marketing messages.",
   },
   loading: "Loading your account…",
   failed: "Could not load your account. Please try again.",
@@ -115,7 +105,6 @@ export const accountPageCopy = {
   following: {
     title: "Organizers you follow",
     unfollow: "Unfollow",
-    open: "Open page",
     followed: "Followed {date}",
     emptyTitle: "You are not following anyone yet",
     emptyMessage: "Follow an organizer to hear about their next event first.",
@@ -168,7 +157,7 @@ export const accountPageCopy = {
     downloadTitle: "Download your data",
     downloadMessage: "A file with everything this page shows: your details, plans, follows, reviews and message settings.",
     download: "Download my data",
-    downloadFile: "catch-account.json",
+    downloadFile: "outmore-account.json",
     deleteTitle: "Delete your account",
     deleteMessage: `Deleting removes your ${brand.name} account everywhere, including in the apps. See how deletion works and request it.`,
     delete: "How to delete your account",

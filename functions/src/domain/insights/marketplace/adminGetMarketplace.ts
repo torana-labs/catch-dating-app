@@ -24,6 +24,8 @@ import {
   runCallable,
 } from "../../../platform/callables/callable";
 import {adminRoles} from "../../../platform/callables/policies";
+import {loadTestRecords, NO_TEST_RECORDS} from
+  "../../../platform/records/testRecords";
 import type {AdminContext} from "../../../platform/access/adminAuth";
 
 /**
@@ -53,6 +55,8 @@ const ts = (path: string) => "TIMESTAMP_SECONDS(SAFE_CAST(JSON_VALUE(data, " +
  * Shared CTEs: events with their organizer's market, and bookings. An
  * organizer is live as the Organizers directory says it (organizerPageState).
  * Only published events count: no drafts, programme functions or demo events.
+ * Organizers and accounts marked as tests are left out (testRecords); with
+ * none marked the lists are "none", which no id equals.
  * @param {string} dataset project.dataset.
  * @return {string} SQL WITH clause.
  */
@@ -70,6 +74,7 @@ WITH organizers AS (
       JSON_VALUE(data, '$.publicPage.indexStatus') IS DISTINCT FROM 'noindex'
       AS live
   FROM \`${dataset}.organizers_raw_latest\`
+  WHERE document_id NOT IN UNNEST(SPLIT(@test_organizer_ids, ','))
 ),
 events AS (
   SELECT e.document_id AS event_id,
@@ -82,6 +87,9 @@ events AS (
   FROM \`${dataset}.events_raw_latest\` e
   WHERE JSON_VALUE(e.data, '$.publicationState') = 'published'
     AND JSON_VALUE(e.data, '$.synthetic') IS DISTINCT FROM 'true'
+    AND COALESCE(JSON_VALUE(e.data, '$.organizerId'),
+      JSON_VALUE(e.data, '$.clubId'), '')
+      NOT IN UNNEST(SPLIT(@test_organizer_ids, ','))
 ),
 bookings AS (
   SELECT JSON_VALUE(data, '$.eventId') AS event_id,
@@ -89,6 +97,8 @@ bookings AS (
     JSON_VALUE(data, '$.status') AS status,
     COALESCE(${ts("signedUpAt")}, ${ts("createdAt")}) AS booked_at
   FROM \`${dataset}.event_bookings_raw_latest\`
+  WHERE COALESCE(JSON_VALUE(data, '$.uid'), '')
+    NOT IN UNNEST(SPLIT(@test_uids, ','))
 ),
 scoped AS (
   SELECT ev.*, o.market_id, o.name AS organizer_name,
@@ -335,7 +345,11 @@ async function adminGetMarketplaceWork(
     {maxRequests: 20, windowMs: 60 * 1000});
   const nowMillis = Date.now();
   const dataset = warehouseDataset();
+  const tests = data.includeTest ? NO_TEST_RECORDS : await loadTestRecords(db);
+  const idList = (ids: ReadonlySet<string>) => [...ids].join(",") || "none";
   const params = [stringParam("market_id", data.marketId),
+    stringParam("test_organizer_ids", idList(tests.organizerIds)),
+    stringParam("test_uids", idList(tests.uids)),
     intParam("range_days", data.rangeDays), intParam("limit", 50)];
   let result: Result;
   try {

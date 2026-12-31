@@ -2,6 +2,7 @@ import 'package:catch_forms/domain/forms/host_event_offer.dart';
 import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_editor.dart';
 import 'package:catch_forms/domain/forms/host_form_question.dart';
+import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/domain/forms/host_offer_payment_request.dart';
 import 'package:catch_forms/domain/host_application_summary.dart';
 import 'package:catch_host_app/forms/applications_body.dart';
@@ -231,17 +232,24 @@ Widget hostApplicationsCapture() => _frame(
 
 /// One form's answers as the screen draws them: one header with Edit
 /// questions and Share, the Responses and Results switcher, and Responses.
-Widget hostResponsesCapture() => CatchRoot(
+///
+/// The default is the Sunday run; a marketing capture passes its own form's
+/// [title], how many answered and who is waiting.
+Widget hostResponsesCapture({
+  String title = 'Join the Sunday run',
+  int count = 61,
+  List<HostFormInboxEntry>? entries,
+}) => CatchRoot(
   child: Builder(
     builder: (context) {
       final l10n = context.l10n;
       return CatchViewScreen<HostResponsesView>(
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
-          title: 'Join the Sunday run',
+          title: title,
           kicker: l10n.hostFormsResponsesKicker(
             kind: l10n.hostFormsKindApplication,
-            count: 61,
+            count: count,
           ),
           back: CatchTopBarBack(label: l10n.hostFormsBack, onPressed: () {}),
           actions: [
@@ -267,8 +275,10 @@ Widget hostResponsesCapture() => CatchRoot(
             body: HostResponsesBody(
               state: HostResponsesState(
                 status: HostResponsesStatus.content,
-                filter: HostResponsesFilter.submitted,
-                entries: formEntries,
+                filter: entries == null
+                    ? HostResponsesFilter.all
+                    : HostResponsesFilter.submitted,
+                entries: entries ?? formReviewedEntries,
               ),
               now: formsNow,
               onFilter: (_) {},
@@ -289,65 +299,76 @@ Widget hostResponsesCapture() => CatchRoot(
   ),
 );
 
-Widget hostResponseCapture() => _frame(
-  topBar: (l10n) => CatchTopBar(
-    variant: CatchTopBarVariant.tool,
-    title: 'Tara Menon',
-    kicker: l10n.hostFormsResponseKicker(
-      form: 'Join the Sunday run',
-      ago: '2d',
+/// One person's answers to one form: who, which form, where they came from
+/// and what they said.
+typedef HostResponseStory = ({
+  String name,
+  String form,
+  List<String> facts,
+  List<HostResponseAnswer> answers,
+});
+
+const HostResponseStory hostRunResponseStory = (
+  name: 'Tara Menon',
+  form: 'Join the Sunday run',
+  facts: ['Instagram bio', '+91 90000 00015'],
+  answers: [
+    HostResponseAnswer(
+      question: 'Your easy pace',
+      answer: 'Steady, 6:00 to 7:00 a km',
     ),
-    back: CatchTopBarBack(label: l10n.hostFormsBack, onPressed: () {}),
-    action: CatchTopBarAction(
-      label: l10n.hostFormsResponseMessage,
-      onPressed: () {},
+    HostResponseAnswer(question: 'How far do you usually go?', answer: '5 km'),
+    HostResponseAnswer(
+      question: 'Anything we should know?',
+      answer:
+          'Coming back from a knee injury, so I would like the 5 km loop '
+          'for now.',
     ),
-  ),
-  body: HostResponseBody(
-    state: const HostResponseState(
-      status: HostResponseStatus.content,
-      name: 'Tara Menon',
-      review: HostApplicationReviewStatus.submitted,
-      facts: ['Instagram bio', '+91 90000 00015'],
-      answers: [
-        HostResponseAnswer(
-          question: 'Your easy pace',
-          answer: 'Steady, 6:00 to 7:00 a km',
-        ),
-        HostResponseAnswer(
-          question: 'How far do you usually go?',
-          answer: '5 km',
-        ),
-        HostResponseAnswer(
-          question: 'Anything we should know?',
-          answer:
-              'Coming back from a knee injury, so I would like the 5 km loop '
-              'for now.',
-        ),
-        HostResponseAnswer(
-          question: 'How did you hear about us?',
-          answer: 'Instagram',
-        ),
-      ],
-      showNote: true,
-      primary: HostResponsePrimary.offer,
-      canDecline: true,
-      canMessage: true,
+    HostResponseAnswer(
+      question: 'How did you hear about us?',
+      answer: 'Instagram',
     ),
-    note: TextEditingController(),
-    onOpenFile: (_) {},
-  ),
-  dock: (l10n) => CatchDock(
-    primary: CatchDockAction(
-      label: l10n.hostFormsResponseOffer,
-      onPressed: () {},
-    ),
-    secondary: CatchDockAction(
-      label: l10n.hostFormsReviewNotNow,
-      onPressed: () {},
-    ),
-  ),
+  ],
 );
+
+Widget hostResponseCapture([HostResponseStory story = hostRunResponseStory]) =>
+    _frame(
+      topBar: (l10n) => CatchTopBar(
+        variant: CatchTopBarVariant.tool,
+        title: story.name,
+        kicker: l10n.hostFormsResponseKicker(form: story.form, ago: '2d'),
+        back: CatchTopBarBack(label: l10n.hostFormsBack, onPressed: () {}),
+        action: CatchTopBarAction(
+          label: l10n.hostFormsResponseMessage,
+          onPressed: () {},
+        ),
+      ),
+      body: HostResponseBody(
+        state: HostResponseState(
+          status: HostResponseStatus.content,
+          name: story.name,
+          review: HostApplicationReviewStatus.submitted,
+          facts: story.facts,
+          answers: story.answers,
+          showNote: true,
+          primary: HostResponsePrimary.offer,
+          canDecline: true,
+          canMessage: true,
+        ),
+        note: TextEditingController(),
+        onOpenFile: (_) {},
+      ),
+      dock: (l10n) => CatchDock(
+        primary: CatchDockAction(
+          label: l10n.hostFormsResponseOffer,
+          onPressed: () {},
+        ),
+        secondary: CatchDockAction(
+          label: l10n.hostFormsReviewNotNow,
+          onPressed: () {},
+        ),
+      ),
+    );
 
 Widget hostOfferCapture() {
   final events = [
@@ -480,7 +501,7 @@ final hostFormsCaptures = <String, Widget Function()>{
   'host_form_share_phone': hostFormShareCapture,
   'host_form_builder_phone': hostFormBuilderCapture,
   'host_applications_phone': hostApplicationsCapture,
-  'host_responses_phone': hostResponsesCapture,
-  'host_response_phone': hostResponseCapture,
+  'host_responses_phone': () => hostResponsesCapture(),
+  'host_response_phone': () => hostResponseCapture(),
   'host_offer_phone': hostOfferCapture,
 };

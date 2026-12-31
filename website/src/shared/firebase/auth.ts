@@ -1,5 +1,6 @@
 import {claimFirebaseConfigured, publicEventRegistrationFirebaseConfigured, publicFormsFirebaseConfigured} from "./firebaseConfig";
 import type {User} from "firebase/auth";
+import {recaptchaSlot} from "@catch/web-data/recaptcha";
 import {getFirebaseRuntime} from "./runtime";
 
 /**
@@ -73,6 +74,32 @@ export async function signOutClaimUser() {
   await signOut(runtime.auth);
 }
 
+type FirebaseRuntime = NonNullable<Awaited<ReturnType<typeof getFirebaseRuntime>>>;
+
+/**
+ * Sends one code, with a reCAPTCHA element of its own: a page may ask for
+ * another code while the last one still works. `clear` is safe to call twice.
+ */
+async function beginPhoneVerification(
+  runtime: FirebaseRuntime, phoneNumber: string, recaptchaContainerId: string
+): Promise<PublicEventPhoneVerification> {
+  const {RecaptchaVerifier} = await import("firebase/auth");
+  const {beginClaimPhoneLink} = await import("./firebaseClaimAccountLinking");
+  const slot = recaptchaSlot(recaptchaContainerId);
+  const verifier = new RecaptchaVerifier(runtime.auth, slot.element, {size: "invisible"});
+  let cleared = false;
+  const clear = () => {
+    if (cleared) return;
+    cleared = true;
+    verifier.clear();
+    slot.remove();
+  };
+  try {
+    const challenge = await beginClaimPhoneLink(runtime.auth, phoneNumber, verifier);
+    return {clear, confirm: async (code) => (await challenge.confirm(code)).user};
+  } catch (error) {clear(); throw error;}
+}
+
 export async function beginWebsiteAccountPhoneVerification(
   phoneNumber: string, recaptchaContainerId: string
 ): Promise<PublicEventPhoneVerification> {
@@ -80,14 +107,7 @@ export async function beginWebsiteAccountPhoneVerification(
   if (!runtime || !claimFirebaseConfigured) {
     throw new Error("Account verification is not configured for this build.");
   }
-  const {RecaptchaVerifier} = await import("firebase/auth");
-  const {beginClaimPhoneLink} = await import("./firebaseClaimAccountLinking");
-  const verifier = new RecaptchaVerifier(runtime.auth, recaptchaContainerId, {size: "invisible"});
-  try {
-    const challenge = await beginClaimPhoneLink(runtime.auth, phoneNumber, verifier);
-    return {clear: () => verifier.clear(),
-      confirm: async (code) => (await challenge.confirm(code)).user};
-  } catch (error) {verifier.clear(); throw error;}
+  return beginPhoneVerification(runtime, phoneNumber, recaptchaContainerId);
 }
 
 export async function beginPublicEventPhoneVerification(
@@ -100,27 +120,7 @@ export async function beginPublicEventPhoneVerification(
   )) {
     throw new Error("Website phone verification is not configured for this build.");
   }
-  const {RecaptchaVerifier} = await import("firebase/auth");
-  const {beginClaimPhoneLink} = await import("./firebaseClaimAccountLinking");
-  const verifier = new RecaptchaVerifier(
-    runtime.auth,
-    recaptchaContainerId,
-    {size: "invisible"}
-  );
-  try {
-    const confirmation = await beginClaimPhoneLink(
-      runtime.auth,
-      phoneNumber,
-      verifier
-    );
-    return {
-      clear: () => verifier.clear(),
-      confirm: async (code) => (await confirmation.confirm(code)).user,
-    };
-  } catch (error) {
-    verifier.clear();
-    throw error;
-  }
+  return beginPhoneVerification(runtime, phoneNumber, recaptchaContainerId);
 }
 
 /** Explicit account switching is shared by public guest surfaces. */

@@ -1,3 +1,4 @@
+import {formatHomeMicros} from "@catch/web-data/money";
 import type {
   GetOrganizerMessageChargesCallablePayload,
   GetOrganizerMessageChargesCallableResponse,
@@ -62,9 +63,7 @@ export function parseMessageCharges(value: unknown): MessageCharges | null {
 }
 
 /** The price of one message: ₹0.115. */
-export function messageRate(micros: number): string {
-  return `₹${(micros / 1_000_000).toLocaleString("en-IN", {minimumFractionDigits: 2, maximumFractionDigits: 6})}`;
-}
+export const messageRate = (micros: number): string => formatHomeMicros(micros);
 
 const barDay = new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short", timeZone: "Asia/Kolkata"});
 const mostBars = 6;

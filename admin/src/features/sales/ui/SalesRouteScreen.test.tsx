@@ -28,7 +28,7 @@ beforeEach(() => { vi.clearAllMocks(); mocks.hostName.mockReturnValue({name: "Ha
 
 const noop = vi.fn();
 const draw = (hostPage: "fit" | "privacy" | "demo" | "add" | "fit-queue", isAdminOwner = true, ownWorkOnly = false) => render(<SalesRouteScreen area="hosts" hostPage={hostPage} isAdminOwner={isAdminOwner} ownWorkOnly={ownWorkOnly}
-  uid="owner" selectedId="harbor" onSelect={noop} onOpenHost={noop} onOpenHostPage={noop} messagesView="approve" onOpenMessages={noop} onOpenFitQueue={noop} onOpenOrganizer={noop} onAddHost={noop} onError={noop} onNotice={noop} />);
+  uid="owner" selectedId="harbor" onSelect={noop} onOpenHost={noop} onOpenLead={noop} leads={null} onOpenHostPage={noop} messagesView="approve" onOpenMessages={noop} onOpenFitQueue={noop} onOpenOrganizer={noop} onAddHost={noop} onError={noop} onNotice={noop} />);
 
 it("gives privacy the host's name, because the owner has to type it to confirm", () => {
   draw("privacy");
@@ -78,14 +78,14 @@ it("gives the reviewed fit queue to the team but not to a sales associate", () =
 });
 
 it("opens adding a host, limited to nominating for a sales associate", () => {
-  render(<SalesRouteScreen area="hosts" hostPage="add" isAdminOwner={false} ownWorkOnly uid="staff" selectedId={null} onSelect={noop} onOpenHost={noop}
+  render(<SalesRouteScreen area="hosts" hostPage="add" isAdminOwner={false} ownWorkOnly uid="staff" selectedId={null} onSelect={noop} onOpenHost={noop} onOpenLead={noop} leads={null}
     onOpenHostPage={noop} messagesView="approve" onOpenMessages={noop} onOpenFitQueue={noop} onOpenOrganizer={noop} onAddHost={noop} onError={noop} onNotice={noop} />);
   expect(mocks.addHost).toHaveBeenCalledWith(expect.objectContaining({canAddExisting: false}), undefined);
 });
 
 it("shows company totals on Deals to the team, not to a sales associate", () => {
   const deals = (ownWorkOnly: boolean) => render(<SalesRouteScreen area="deals" hostPage="main" isAdminOwner={false} ownWorkOnly={ownWorkOnly} uid="staff" selectedId={null} onSelect={noop}
-    onOpenHost={noop} onOpenHostPage={noop} messagesView="approve" onOpenMessages={noop} onOpenFitQueue={noop} onOpenOrganizer={noop} onAddHost={noop} onError={noop} onNotice={noop} />);
+    onOpenHost={noop} onOpenLead={noop} leads={null} onOpenHostPage={noop} messagesView="approve" onOpenMessages={noop} onOpenFitQueue={noop} onOpenOrganizer={noop} onAddHost={noop} onError={noop} onNotice={noop} />);
   deals(true);
   expect(mocks.funnel).not.toHaveBeenCalled();
   cleanup();
@@ -95,7 +95,7 @@ it("shows company totals on Deals to the team, not to a sales associate", () => 
 
 it("counts new hosts and other messages waiting for approval on their tab, for the team only", () => {
   const messages = (ownWorkOnly: boolean) => render(<SalesRouteScreen area="messages" hostPage="main" isAdminOwner={false} ownWorkOnly={ownWorkOnly} uid="staff"
-    selectedId="draft-1" onSelect={noop} onOpenHost={noop} onOpenHostPage={noop} messagesView="approve" onOpenMessages={noop} onOpenFitQueue={noop}
+    selectedId="draft-1" onSelect={noop} onOpenHost={noop} onOpenLead={noop} leads={null} onOpenHostPage={noop} messagesView="approve" onOpenMessages={noop} onOpenFitQueue={noop}
     onOpenOrganizer={noop} onAddHost={noop} onError={noop} onNotice={noop} />);
   messages(false);
   expect(screen.getByRole("tab", {name: /^Messages\s*5$/u}).getAttribute("aria-selected")).toBe("true");
@@ -110,7 +110,7 @@ it("counts new hosts and other messages waiting for approval on their tab, for t
 it("leaves the Messages count off when either list could not be loaded, rather than showing part of it", () => {
   mocks.proposals.mockReturnValue({isError: true});
   render(<SalesRouteScreen area="messages" hostPage="main" isAdminOwner={false} ownWorkOnly={false} uid="staff" selectedId={null} onSelect={noop}
-    onOpenHost={noop} onOpenHostPage={noop} messagesView="approve" onOpenMessages={noop} onOpenFitQueue={noop} onOpenOrganizer={noop}
+    onOpenHost={noop} onOpenLead={noop} leads={null} onOpenHostPage={noop} messagesView="approve" onOpenMessages={noop} onOpenFitQueue={noop} onOpenOrganizer={noop}
     onAddHost={noop} onError={noop} onNotice={noop} />);
   expect(screen.getByRole("tab", {name: /^Messages$/u})).toBeTruthy();
 });

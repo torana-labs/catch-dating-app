@@ -23,41 +23,19 @@
     }
   },
   "footer": {
-    "variant": "host"
+    "variant": "host",
+    "phoneBar": true
   },
   "sections": [
     {
-      "type": "hero",
-      "id": "top",
-      "ground": "paper",
-      "kicker": "No-show calculator",
-      "title": "What do empty places cost you?",
-      "lead": "Put in your numbers. See how many places go empty, and what people who say yes and don’t turn up cost you each event and each month.",
-      "actions": [
-        {
-          "label": "Work it out",
-          "to": {
-            "anchor": "calculator"
-          },
-          "emphasis": "primary"
-        },
-        {
-          "label": "How it works it out",
-          "to": {
-            "anchor": "sums"
-          },
-          "emphasis": "secondary"
-        }
-      ]
-    },
-    {
       "type": "custom",
       "id": "calculator",
-      "ground": "white",
+      "ground": "ink",
       "component": "noShowCalculator",
-      "kicker": "Your numbers, your rates",
-      "title": "Work out what no-shows cost you.",
-      "lead": "Every figure here comes from what you put in. Slide the second rate to see your own what-if.",
+      "kicker": "No-show calculator",
+      "title": "What do empty places cost you?",
+      "pageTitle": true,
+      "lead": "Put in your numbers. See how many places go empty, and what people who say yes and don’t turn up cost you each event and each month.",
       "labels": [
         {
           "key": "inputsTitle",
@@ -169,7 +147,7 @@
         },
         {
           "key": "summary",
-          "text": "At {rate}, no-shows cost you {cost} a month."
+          "text": "At {rate}, no-shows cost you {cost} a month. That’s {year} a year."
         },
         {
           "key": "paidNote",
@@ -266,7 +244,7 @@
       ],
       "media": {
         "kind": "capture",
-        "slot": "host-create-first-event"
+        "slot": "host-today"
       }
     }
   ]

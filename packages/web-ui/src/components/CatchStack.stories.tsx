@@ -2,6 +2,7 @@ import {brand} from "@catch/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import type {ReactNode} from "react";
 import {catchStackGaps} from "./catchCoreVocabulary";
+import {CatchChip} from "./CatchChip";
 import {CatchRoot} from "./CatchRoot";
 import {CatchStack, catchWebStackGaps} from "./CatchStack";
 import {CatchSurface} from "./CatchSurface";
@@ -122,6 +123,27 @@ export const SectionGap: Story = {
             <CatchStack gap="section"><Tile>{`Section, ${size}`}</Tile><Tile>Next section</Tile></CatchStack>
           </CatchSurface>
         </CatchRoot>
+      ))}
+    </CatchStack>
+  ),
+};
+
+/** scrollOnCompact: a wrapping row of choices keeps one line on a phone and scrolls sideways. */
+export const ScrollOnCompact: Story = {
+  render: () => (
+    <CatchStack gap={0}>
+      {(["compact", "expanded"] as const).map((size) => (
+        <div key={size} style={{maxWidth: size === "compact" ? 320 : 720}}>
+          <CatchRoot size={size} theme="day">
+            <CatchSurface block="plain" padding="lg">
+              <CatchStack aria-label={`Formats, ${size}`} direction="row" gap={8} role="group" scrollOnCompact wrap>
+                {["Everything", "Run clubs", "Dinners", "Games and quizzes", "Nights out"].map((label, index) => (
+                  <CatchChip key={label} label={label} onPressed={() => undefined} selected={index === 0} />
+                ))}
+              </CatchStack>
+            </CatchSurface>
+          </CatchRoot>
+        </div>
       ))}
     </CatchStack>
   ),

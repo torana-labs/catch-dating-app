@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {clampRate, noShowFigures, type NoShowInputs} from "../model/noShowCalculatorModel";
+import {clampRate, noShowFigures, parseWholeNumber, type NoShowInputs} from "../model/noShowCalculatorModel";
 
 /**
  * The numbers the calculator opens with. They are a starting point to
@@ -33,6 +33,11 @@ export function useNoShowCalculator(initial: NoShowInputs = noShowStartingInputs
       const rate = clampRate(sliderValue(value));
       setInputs((current) => ({...current, rate, target: Math.min(current.target, rate)}));
     },
+    /** The rate typed as a number, on the host page's short version. */
+    typeRate: (rate: string) => setInputs((current) => {
+      const next = parseWholeNumber(rate, 100);
+      return {...current, rate: next, target: Math.min(current.target, next)};
+    }),
     setTarget: (value: number | readonly number[]) => {
       const target = clampRate(sliderValue(value));
       setInputs((current) => ({...current, target: Math.min(target, current.rate)}));

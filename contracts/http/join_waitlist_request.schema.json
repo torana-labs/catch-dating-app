@@ -229,6 +229,13 @@
       "additionalProperties": false,
       "description": "The weddings pilot application from /weddings/apply/. Every field is optional; the page sends what the planner answered.",
       "properties": {
+        "stage": {
+          "type": "string",
+          "enum": [
+            "started"
+          ],
+          "description": "started: the person pressed Continue on step one, so only its answers are here. Absent on a finished application. Finishing sends the same analytics.eventId and updates the same record."
+        },
         "applicantRole": {
           "type": "string",
           "maxLength": 80,
@@ -531,6 +538,25 @@
         "newPlans": {
           "type": "boolean",
           "description": "App-launch requests only: also send new plans in the person's city on WhatsApp. Off unless the person ticked it."
+        },
+        "interests": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "description": "The kinds of plan the person picked, so we know which hosts to bring to their city first. The app-launch form asks only someone who ticked newPlans. Absent when they picked none.",
+          "items": {
+            "type": "string",
+            "enum": [
+              "runs",
+              "courts",
+              "dinners",
+              "quizzes",
+              "nights_out",
+              "fitness",
+              "workshops",
+              "books"
+            ]
+          }
         }
       },
       "if": {
@@ -592,6 +618,10 @@
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9_-]{0,39}$",
           "description": "Which form on the page, such as the design's form id (rc-wa) or band name (final)."
+        },
+        "attribution": {
+          "$ref": "../shared/lead_attribution.schema.json#/definitions/attribution",
+          "description": "The campaign this visit came from, only while the visitor allows analytics. Never part of the replay check."
         },
         "guide": {
           "$ref": "#/definitions/leadGuide"

@@ -4,14 +4,20 @@ import {createHash} from "node:crypto";
 import {HttpsError} from "firebase-functions/v2/https";
 import {newSalesAccount} from "./account";
 import {prepareLinkedLeadChannel} from "../payments/growth/organizerGrowthFacts";
-import type {SalesActivity, SalesPrincipal, SalesTask} from "./types";
+import type {SalesActivity, SalesOpportunity, SalesPrincipal, SalesTask} from
+  "./types";
 
 export interface LinkInput {
   intentId: string;
   organizerId: string;
   requestId: string;
   expectedRevision: number;
+  /** When staff said they'd come back to the lead; the task is due then. */
+  followUpAt?: string;
 }
+
+/** Where a deal is over, so a new enquiry opens a new one. */
+const closedStages = ["closed_won", "closed_lost"];
 
 function employeeOnly(principal: SalesPrincipal): void {
   if (principal.clientId) {
@@ -69,6 +75,10 @@ export async function linkSalesInboundIntent(
   }
   // The enquiry is the organizer's first touch when it came first, so its
   // partner, referrer or ad is credited as it would be through a listing.
+  const deals = await tx.get(db.collection("salesOpportunities")
+    .where("organizerId", "==", input.organizerId).limit(50));
+  const openDeal = deals.docs.find((doc) =>
+    !closedStages.includes(doc.data().stage));
   const stageChannel = await prepareLinkedLeadChannel(tx, db, {
     intentId: input.intentId, intent, organizerId: input.organizerId,
     organizer: organizerSnap.data() ?? {}, now: new Date(now)});
@@ -91,6 +101,9 @@ export async function linkSalesInboundIntent(
     );
   }
   const intentKey = `${principal.uid}\u0000${input.requestId}\u0000intent`;
+  const website = intent.source !== "partner";
+  const opportunityId = openDeal?.id ?? `opportunity-${digest(intentKey)}`;
+  const followUpAt = input.followUpAt ?? null;
   const taskId = `task-${digest(intentKey)}`;
   const activityId = `activity-${digest(intentKey)}`;
   const task: SalesTask = {
@@ -101,9 +114,10 @@ export async function linkSalesInboundIntent(
     contactId: null,
     revision: 1,
     kind: "research",
-    title: intent.source === "partner" ? "Review partner organizer nomination" :
-      "Review website host enquiry",
-    dueAt: null,
+    title: !website ? "Review partner organizer nomination" :
+      followUpAt ? "Follow up their website enquiry" :
+        "Review website host enquiry",
+    dueAt: followUpAt,
     ownerUid: principal.uid,
     status: "open",
     createdAt: now,
@@ -115,14 +129,14 @@ export async function linkSalesInboundIntent(
     classification: "sales_private",
     activityId,
     organizerId: input.organizerId,
-    opportunityId: null,
+    opportunityId,
     type: "note",
     channel: null,
     outcome: null,
     providerConfirmed: false,
     occurredAt: now,
     recordedAt: now,
-    note: intent.source === "partner" ?
+    note: !website ?
       "Partner nomination linked after canonical identity review." :
       "Website host enquiry linked after canonical identity review.",
     actorUid: principal.uid,
@@ -139,6 +153,27 @@ export async function linkSalesInboundIntent(
   };
   tx.set(intentRef, linked);
   stageChannel();
+  // The enquiry becomes a deal, unless one is already open with them.
+  if (!openDeal) {
+    const deal: SalesOpportunity = {
+      schemaVersion: 1,
+      classification: "sales_private",
+      opportunityId,
+      organizerId: input.organizerId,
+      revision: 1,
+      motion: "first_workflow_pilot",
+      stage: "new_enquiry",
+      ownerUid: principal.uid,
+      nextStep: website ? "Answer their website enquiry" :
+        "Review the partner's nomination",
+      nextStepAt: followUpAt,
+      stageEnteredAt: now,
+      createdAt: now,
+      updatedAt: now,
+      updatedBy: principal.uid,
+    };
+    tx.create(db.collection("salesOpportunities").doc(opportunityId), deal);
+  }
   tx.create(db.collection("salesTasks").doc(taskId), task);
   tx.create(db.collection("salesActivities").doc(activityId), activity);
   return {
@@ -150,6 +185,7 @@ export async function linkSalesInboundIntent(
     },
     task,
     activity,
+    opportunityId,
   };
 }
 

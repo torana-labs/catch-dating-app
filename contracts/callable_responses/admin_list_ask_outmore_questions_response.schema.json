@@ -1,0 +1,152 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/admin_list_ask_outmore_questions_response.schema.json",
+  "title": "AdminListAskOutmoreQuestionsCallableResponse",
+  "description": "What people asked on the website, newest first, a page at a time, and what the answers cost this month.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "questions",
+    "nextCursor",
+    "on",
+    "month"
+  ],
+  "properties": {
+    "questions": {
+      "type": "array",
+      "maxItems": 25,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "questionId",
+          "question",
+          "outcome",
+          "answer",
+          "sources",
+          "path",
+          "city",
+          "format",
+          "at"
+        ],
+        "properties": {
+          "questionId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "answered",
+              "not_in_pages",
+              "not_supported",
+              "wants_person",
+              "off_topic",
+              "unavailable"
+            ],
+            "description": "answered: the pages answered it. not_in_pages: no published page does. not_supported: the wording failed the check on its figures, promises or sources, so it was not shown. wants_person: they asked for a person or are ready to start. off_topic: not about hosting. unavailable: the month's budget, the day's limit or the provider stopped it."
+          },
+          "answer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 700
+          },
+          "sources": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "page",
+                "heading"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "pattern": "^/[a-z0-9/-]*(#[a-z0-9-]+)?$"
+                },
+                "page": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "heading": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                }
+              }
+            }
+          },
+          "path": {
+            "type": "string",
+            "maxLength": 160,
+            "pattern": "^/[a-z0-9/-]*$"
+          },
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40
+          },
+          "format": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "nextCursor": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "on": {
+      "type": "boolean",
+      "description": "Whether the website's assistant answers right now."
+    },
+    "month": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "spentMicros",
+        "capMicros"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "spentMicros": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "capMicros": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

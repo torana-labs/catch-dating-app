@@ -13,7 +13,7 @@ vi.mock("./adTags", async (importOriginal) => {
 });
 
 const {getMarketingConsent, setMarketingConsent, trackAcceptedMarketingLead, trackHostLeadAccepted, trackMarketingEvent,
-  trackSiteLeadAccepted, trackWebsiteLeadFormEvent, startPageEngagementTracking} = await import("./analytics");
+  trackSiteLeadAccepted, trackTryItStep, trackWebsiteLeadFormEvent, startPageEngagementTracking} = await import("./analytics");
 
 beforeEach(() => {
   localStorage.clear();
@@ -42,6 +42,8 @@ describe("site events reach Google Analytics only after the analytics choice", (
     trackWebsiteLeadFormEvent("started", {kind: "demo", formId: "host-demo"});
     trackMarketingEvent("city_alerts_submitted", {city: "mumbai", entry: "ex-wa", interests: "run,dinner"});
     trackMarketingEvent("explore_filters_applied", {format: "run", when: "weekend", view: "plans", has_query: true, has_results: false, city: "mumbai"});
+    trackTryItStep("result_shown", "event", "mumbai");
+    trackTryItStep("started", "guests", null);
     trackMarketingEvent("scroll_depth", {percent_scrolled: 50});
     trackMarketingEvent("section_read", {section_id: "compare", engaged_seconds: 12});
     expect(recorded.analyticsEvent.mock.calls).toEqual([
@@ -51,6 +53,8 @@ describe("site events reach Google Analytics only after the analytics choice", (
       ["lead_form_started", {lead_kind: "demo", form_id: "host-demo"}],
       ["city_alerts_submitted", {city: "mumbai", interests: "run,dinner"}],
       ["explore_filters_applied", {format: "run", when: "weekend", view: "plans", has_query: "yes", has_results: "no", city: "mumbai"}],
+      ["try_it_result_shown", {tool: "event", city: "mumbai"}],
+      ["try_it_started", {tool: "guests"}],
       ["scroll_depth", {percent_scrolled: 50}],
       ["section_read", {section_id: "compare", engaged_seconds: 12}],
     ]);

@@ -171,6 +171,8 @@ export function useOwnerViewController({backends = ownerViewBackends, claimed, i
     setTab: (next: string) => {setTab(next as OwnerTab); setNotice(null);},
     open,
     toggle: () => setOpen((value) => !value),
+    /** Opens the bar on one tab, from a button elsewhere on the page. */
+    show: (next: OwnerTab) => {setTab(next); setNotice(null); setOpen(true);},
     notice,
     links: {
       items: links.map((link, index) => ({link, index, clicks: clicksByLink.get(link.id) ?? 0})),

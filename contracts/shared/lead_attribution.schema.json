@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/shared/lead_attribution.schema.json",
+  "title": "Lead attribution",
+  "description": "The campaign a host lead came from. The website sends it only while the visitor's current analytics choice allows it, and only reviewed campaign labels from its closed vocabulary: no click identifiers, search words, referrers or full addresses.",
+  "definitions": {
+    "attribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "consentedAt",
+        "firstTouch",
+        "lastTouch"
+      ],
+      "description": "The first and the latest public page the visitor landed on, with the campaign labels each address carried. Present only when the visitor allowed analytics.",
+      "properties": {
+        "consentedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 40,
+          "description": "When the visitor made the analytics choice this was read under."
+        },
+        "firstTouch": {
+          "$ref": "#/definitions/touch"
+        },
+        "lastTouch": {
+          "$ref": "#/definitions/touch"
+        }
+      }
+    },
+    "touch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capturedAt",
+        "landingPath",
+        "values"
+      ],
+      "properties": {
+        "capturedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 40
+        },
+        "landingPath": {
+          "$ref": "#/definitions/pagePath"
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "utm_source": {
+              "$ref": "#/definitions/campaignLabel"
+            },
+            "utm_medium": {
+              "$ref": "#/definitions/campaignLabel"
+            },
+            "utm_campaign": {
+              "$ref": "#/definitions/campaignLabel"
+            },
+            "utm_content": {
+              "$ref": "#/definitions/campaignLabel"
+            }
+          }
+        }
+      }
+    },
+    "campaignLabel": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{1,64}$",
+      "description": "A reviewed campaign label."
+    },
+    "pagePath": {
+      "type": "string",
+      "pattern": "^/[^\\s?#]*$",
+      "maxLength": 512,
+      "description": "A page path without its query or fragment."
+    }
+  }
+}

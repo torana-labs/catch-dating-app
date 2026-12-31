@@ -576,7 +576,7 @@ reviewed evidence and migration policy.
 | Surface | Owns | Does not own |
 | --- | --- | --- |
 | Host Flutter app/web | Workspace, events, roster import/manual entry, check-in, Event Success runtime, feedback/review inbox, CRM segments, campaign composer, analytics, publication/payment/claim readiness | Consumer dating profile or a separate React Host dashboard |
-| Marketing React website | Crawlable organizer/event pages, phone-OTP reservation, confirmation/change/cancel entry, optional organizer channel permissions, account-continuation CTA | Private roster, campaign management, or live Event Success state |
+| Marketing React website | Crawlable organizer/event pages, phone-OTP reservation, confirmation/change/cancel entry, optional organizer channel permissions, account-continuation CTA | Private roster, campaign management, or live Event Success state. Your organizer (`/host/home/`) only links a host to the pages that do the work |
 | Event runtime React app | No-download phone OTP, roster claim/approval, minimal event-scoped questionnaire, attendee-private Event Success moments and feedback | Public discovery, Host management, Consumer profile creation, mutual Catch or chat |
 | Consumer Flutter app | Intentional persistent profile completion, identity-rich booking, discovery, swiping, mutual Catch, cross-event recommendations and chat | Basic prerequisite for Host operations, OTP reservation, or event-scoped Event Success |
 | Admin React app | Consent disputes, import/link support, publication and message-template moderation, provider/webhook failures, refunds and deletion support | Routine Host operations |

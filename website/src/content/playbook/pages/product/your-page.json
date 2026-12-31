@@ -23,7 +23,8 @@
     }
   },
   "footer": {
-    "variant": "host"
+    "variant": "host",
+    "phoneBar": true
   },
   "sections": [
     {
@@ -58,7 +59,7 @@
         }
       ],
       "note": "Free to set up. Your page is made and edited in the {{brand.stores.hostAppName}} app.",
-      "media": {"kind": "capture", "slot": "guest-follow-host"}
+      "media": {"kind": "capture", "slot": "organizer-web-page"}
     },
     {
       "type": "split",
@@ -94,21 +95,6 @@
       "body": "Why it matters: someone who has already visited your page costs far less to win back than someone who’s never heard of you."
     },
     {
-      "type": "split",
-      "id": "for-owners",
-      "ground": "paper",
-      "status": "built",
-      "kicker": "For owners",
-      "title": "See what your page is doing.",
-      "lead": "Signed in as the owner, your page shows the last 30 days: visits, new followers, link clicks and taps on Book, and where the clicks came from.",
-      "ticks": [
-        "Visits, new followers, link clicks and taps on Book",
-        "Where clicks came from: Instagram, WhatsApp, a QR code and more",
-        "Every page carries “Made with {{brand.name}}”, so the next organizer can make one too"
-      ],
-      "media": {"kind": "capture", "slot": "host-insights"}
-    },
-    {
       "type": "tiles",
       "id": "whats-on-it",
       "ground": "white",
@@ -142,6 +128,21 @@
           "body": "Who runs it, when and where, and who it suits, with a verified mark once you’ve claimed it."
         }
       ]
+    },
+    {
+      "type": "split",
+      "id": "reviews",
+      "ground": "ink",
+      "status": "built",
+      "kicker": "Reviews",
+      "title": "Let people who came do the selling.",
+      "lead": "Someone who came to your event can rate it and say how it went. Their review is marked “Booked on {{brand.name}}”, and your reply shows under it for everyone to see.",
+      "ticks": [
+        "Only people who were checked in get the “Booked on {{brand.name}}” mark",
+        "Reply from {{brand.stores.hostAppName}}, with the ones still to answer listed first",
+        "The rating on your page counts only those reviews"
+      ],
+      "media": {"kind": "capture", "slot": "host-reviews"}
     },
     {
       "type": "tiles",
@@ -180,6 +181,21 @@
           "emphasis": "primary"
         }
       ]
+    },
+    {
+      "type": "split",
+      "id": "for-owners",
+      "ground": "white",
+      "status": "built",
+      "kicker": "For owners",
+      "title": "See what your page is doing.",
+      "lead": "Signed in as the owner, your page shows the last 30 days: visits, new followers, link clicks and taps on Book, and where the clicks came from.",
+      "ticks": [
+        "Visits, new followers, link clicks and taps on Book",
+        "Where clicks came from: Instagram, WhatsApp, a QR code and more",
+        "Every page carries “Made with {{brand.name}}”, so the next organizer can make one too"
+      ],
+      "media": {"kind": "capture", "slot": "host-insights"}
     },
     {
       "type": "split",
@@ -279,7 +295,7 @@
       "storeBadges": "host",
       "media": {
         "kind": "capture",
-        "slot": "host-create-first-event"
+        "slot": "host-today"
       }
     }
   ]

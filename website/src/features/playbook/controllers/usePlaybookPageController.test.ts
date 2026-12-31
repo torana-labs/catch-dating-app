@@ -44,7 +44,7 @@ describe("usePlaybookPageController", () => {
 
   it("opens WhatsApp in a new tab on the brand's number, with the message typed", () => {
     const {result} = renderHook(() => usePlaybookPageController(page));
-    const message = "kind" in whatsappAction.to ? whatsappAction.to.message : "";
+    const message = "message" in whatsappAction.to ? whatsappAction.to.message : "";
     const chat = result.current.action(whatsappAction, "top");
     expect(chat.href).toBe(`https://wa.me/${brand.support.whatsapp.replace(/\D/gu, "")}?text=${encodeURIComponent(message)}`);
     expect(chat.newTab).toBe(true);

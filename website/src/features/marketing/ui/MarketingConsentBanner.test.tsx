@@ -42,6 +42,19 @@ test("Allow stores analytics and marketing, and Privacy choices withdraws it in 
   window.removeEventListener(marketingConsentChangedEvent, changed);
 });
 
+test("the phone's short Allow stores exactly what the whole one does", () => {
+  const stored = (name: string) => {
+    localStorage.clear();
+    window.dataLayer = [];
+    render(<Page />);
+    fireEvent.click(screen.getByRole("button", {name}));
+    const {updatedAt: _updatedAt, ...choice} = JSON.parse(localStorage.getItem("catch_marketing_consent_v7")!);
+    cleanup();
+    return {choice, sent: window.dataLayer.filter((entry) => Array.isArray(entry) && entry[0] === "consent")};
+  };
+  expect(stored("Allow")).toEqual(stored("Allow analytics and marketing"));
+});
+
 test("Customize starts with nothing ticked and can allow analytics alone", () => {
   render(<Page />);
   fireEvent.click(screen.getByRole("button", {name: "Customize"}));
@@ -128,9 +141,9 @@ test("the banner leads with one line, keeps the whole statement under Details an
   expect(details?.open).toBe(false);
   expect(details?.querySelector("summary")?.textContent).toBe("Details");
   expect(details?.textContent).toContain(marketingConsentPreferencesCopy.body);
-  // The first layer's order: Allow, then Reject at the same size, then Customize.
+  // The first layer's order: Allow (whole, and the short one a phone shows instead), then Reject at the same size, then Customize.
   const choices = screen.getAllByRole("button").filter((button) => banner.contains(button));
-  expect(choices.map((button) => button.textContent)).toEqual(["Allow analytics and marketing", "Reject", "Customize"]);
-  expect(choices.filter((button) => button.getAttribute("data-variant") === "primary")).toHaveLength(1);
-  expect(choices[1].getAttribute("data-size")).toBe(choices[0].getAttribute("data-size"));
+  expect(choices.map((button) => button.textContent)).toEqual(["Allow analytics and marketing", "Allow", "Reject", "Customize"]);
+  expect(choices.filter((button) => button.getAttribute("data-variant") === "primary")).toHaveLength(2);
+  expect(choices[2].getAttribute("data-size")).toBe(choices[0].getAttribute("data-size"));
 });

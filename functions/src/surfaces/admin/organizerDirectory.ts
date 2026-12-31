@@ -42,6 +42,8 @@ import {
 import {adminRoles} from "../../platform/callables/policies";
 import type {AdminContext} from "../../platform/access/adminAuth";
 import {withoutProgramEvents} from "../../platform/records/programEvents";
+import {loadTestRecords, NO_TEST_RECORDS} from
+  "../../platform/records/testRecords";
 
 /** The most organizers, sales accounts or upcoming events one read covers. */
 export const organizerDirectoryScanLimit = 5000;
@@ -111,7 +113,8 @@ async function adminListOrganizerDirectoryWork(
     "adminListOrganizerDirectory", {maxRequests: 60, windowMs: 60 * 1000});
   const now = deps.now?.() ?? new Date();
 
-  const [organizers, owners, upcoming] = await Promise.all([
+  const [tests, organizers, owners, upcoming] = await Promise.all([
+    data.includeTest ? NO_TEST_RECORDS : loadTestRecords(db),
     db.collection("organizers")
       .select("name", "organizerType", "publicCategoryLabel",
         "displayCategory", "locationMarketId", "cityName", "area",
@@ -136,7 +139,9 @@ async function adminListOrganizerDirectoryWork(
 
   const candidates: Candidate[] = organizerDocs.flatMap((doc) => {
     const organizer = doc.data() as Partial<OrganizerDocument>;
-    if (organizer.status === "archived") return [];
+    if (organizer.status === "archived" || tests.organizerIds.has(doc.id)) {
+      return [];
+    }
     const kindLabel = organizerKindLabel(organizer);
     const city = cityOf(organizer.locationMarketId ?? organizer.cityName);
     const ownerUid = ownerByOrganizer.get(doc.id) ?? null;

@@ -7,6 +7,9 @@ import {activeCommunityMemberships, guestEventState, nextGuestEventChangeMillis,
   parseGuestEventStatus, type GuestEventSources} from "../model/guestEventState";
 import {catchPhoneE164} from "@catch/web-ui/phone";
 import {activePhoneCountry} from "@content/markets";
+import {useCatchResendCooldown} from "@catch/web-ui";
+import {phoneCodeProblem} from "@catch/web-data/errors";
+import {isPhoneCode, phoneCodeCopy, phoneCodeResendSeconds} from "@content/phoneField";
 import {guestErrorText} from "../../../shared/errors/guestErrorText";
 
 type GuestEventFeed = {phase: "waiting"} | {phase: "ready"; sources: GuestEventSources} | {phase: "failed"};
@@ -31,6 +34,8 @@ export function useGuestEventController(eventId: string) {
   const mutation = useMutation({retry: false, gcTime: 0,
     mutationFn: (action: () => Promise<void>) => action()});
   const reset = mutation.reset;
+  const busy = useRef(false);
+  const {resendIn, start: startCooldown, clear: clearCooldown} = useCatchResendCooldown(phoneCodeResendSeconds);
   useEffect(() => {
     scope.current.mounted = true;
     const stop = watchPublicFormAuthState((next) => {
@@ -40,7 +45,7 @@ export function useGuestEventController(eventId: string) {
         scope.current.epoch++;
         scope.current.uid = uid;
         challenge.current?.clear(); challenge.current = null;
-        setCode(""); setCodeSent(false); setMessage(""); reset();
+        setCode(""); setCodeSent(false); setMessage(""); clearCooldown(); reset();
       }
       setUser(next);
     });
@@ -49,7 +54,7 @@ export function useGuestEventController(eventId: string) {
       challenge.current?.clear(); stop();
       cache.removeQueries({queryKey: ["guest-event", eventId]});
     };
-  }, [cache, eventId, reset]);
+  }, [cache, eventId, reset, clearCooldown]);
   const uid = user?.phoneNumber ? user.uid : "";
   const queryKey = ["guest-event", eventId, uid];
   const [attempt, retry] = useReducer((value: number) => value + 1, 0);
@@ -86,42 +91,56 @@ export function useGuestEventController(eventId: string) {
     return () => clearTimeout(timer);
   }, [sources, now]);
   const viewer = sources ? guestEventState(sources, eventId, now) : null;
-  async function submit(event: FormEvent) {
+  function submit(event: FormEvent) {
     event.preventDefault();
-    if (mutation.isPending) return;
+    return run(false);
+  }
+  /** Sends another code to the same number, once the wait is over. */
+  function resendCode() {
+    return resendIn > 0 ? Promise.resolve() : run(true);
+  }
+  function dropChallenge() {challenge.current?.clear(); challenge.current = null;}
+  async function run(resend: boolean) {
+    if (busy.current) return;
+    busy.current = true;
     const epoch = scope.current.epoch;
     const current = () => scope.current.mounted && scope.current.epoch === epoch;
     setMessage("");
     try {
       await mutation.mutateAsync(async () => {
-        if (!codeSent) {
+        if (resend || !codeSent) {
           const normalized = catchPhoneE164(phone, activePhoneCountry);
           if (!normalized) throw new Error(copy.invalidPhone);
-          challenge.current?.clear();
+          // The code already sent keeps working until the next one is on its way.
           const next = await beginPublicEventPhoneVerification(normalized, recaptchaId);
           if (!current()) { next.clear(); return; }
+          dropChallenge();
           challenge.current = next;
-          setCodeSent(true);
+          setCodeSent(true); setCode(""); startCooldown();
         } else {
-          if (!challenge.current || !/^\d{6}$/u.test(code)) throw new Error(copy.invalidCode);
+          if (!isPhoneCode(code)) throw new Error(phoneCodeCopy.malformedCode);
+          if (!challenge.current) throw new Error(phoneCodeCopy.verificationExpired);
           await challenge.current.confirm(code);
           // The shared auth observer owns the transition and next account read.
         }
       });
     } catch (error) {
-      const generic = codeSent ? copy.invalidCode : copy.verificationFailed;
-      if (current()) setMessage(guestErrorText(error, {...copy, unavailable: generic, generic}));
-    }
+      const generic = codeSent && !resend ? copy.invalidCode : copy.verificationFailed;
+      if (!current()) return;
+      // An expired code can't be tried again: Resend is offered at once.
+      if (phoneCodeProblem(error) === "verificationExpired") {dropChallenge(); setCode(""); clearCooldown();}
+      setMessage(guestErrorText(error, {...copy, unavailable: generic, generic}));
+    } finally {busy.current = false;}
   }
-  return {user, phone, setPhone, code, setCode, codeSent, submit, message,
+  return {user, phone, setPhone, code, setCode, codeSent, submit, resendCode, resendIn, message,
     pending: mutation.isPending, recaptchaId,
     viewer: viewer ? {guest: viewer} : null,
     loading: user === undefined || Boolean(uid) && feed.phase === "waiting",
     changePhone: () => {
-      if (mutation.isPending) return;
+      if (busy.current) return;
       scope.current.epoch++;
-      challenge.current?.clear(); challenge.current = null;
-      setCode(""); setCodeSent(false); setMessage(""); reset();
+      dropChallenge();
+      setCode(""); setCodeSent(false); setMessage(""); clearCooldown(); reset();
     },
     changeAccount: () => signOutGuestUser().catch(() => setMessage(copy.verificationFailed)),
     error: feed.phase === "failed", refresh: retry};

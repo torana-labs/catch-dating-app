@@ -14,8 +14,9 @@ import {CatchToggleInput} from "./CatchToggleInput";
 import styles from "./CatchField.module.css";
 
 /*
- * The phone lane carries the country metadata (about 34 KB gzipped), so it
- * loads only where a phone field renders, not with every field. A server
+ * The phone lane (the country sheet and its list) loads only where a phone
+ * field renders, not with every field; the number check's country metadata
+ * waits until that field is touched (loadCatchPhone). A server
  * render waits for it; in the browser the inert lane below holds its place.
  */
 const CatchFieldPhoneLane = lazy(() => import("./CatchFieldPhone").then((module) => ({default: module.CatchFieldPhone})));

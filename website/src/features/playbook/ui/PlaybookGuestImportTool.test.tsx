@@ -1,12 +1,15 @@
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {cleanup, fireEvent, render as renderInto, within} from "@testing-library/react";
 import {StrictMode, type ReactNode} from "react";
-import {afterEach, describe, expect, it, vi} from "vitest";
+import {afterEach, beforeAll, describe, expect, it, vi} from "vitest";
 import {guestImportTryItCopy} from "@content/guestImportTryIt";
 import {guestImportFixtures, guestSampleCsv, scriptedGuestClient} from "../../../stories/fixtures/guestImportTryIt";
 import {provideGuestImportDeps} from "../../guestImportTryIt/controllers/useGuestImportController";
 import {loadPlaybookPage, resolvePlaybookPage} from "../model/playbookPages";
 import {PlaybookPage} from "./PlaybookPage";
+import {loadDynamicParts} from "../../../stories/fixtures/nextDynamic";
+
+beforeAll(loadDynamicParts);
 
 vi.mock("../../../shared/firebase/firebase", () => ({getWebsiteAppCheckToken: vi.fn(async () => "site-token")}));
 

@@ -7,8 +7,11 @@ import {FakeFirestore} from "../../../platform/testing/fakeFirestore";
 import {
   ALERTS,
   SETTINGS_PATH,
+  alertOnListingRequest,
+  alertOnOrganizerClaim,
   alertOnSalesIntent,
   alertOnSupportMessage,
+  alertOnWalkthroughBooking,
   summariseOverflow,
 } from "./delivery";
 import {BRAND} from "../../../platform/generated/brand";
@@ -106,6 +109,54 @@ test("one email per lead to every recipient, however often it is retried",
       assert.equal(JSON.stringify(receipt).includes(value), false);
     }
   });
+
+test("walkthroughs, claims and listing requests: one email each, a receipt " +
+  "without details, nothing while switched off", async () => {
+  const booking = `wt-${"a".repeat(40)}`;
+  const request = `lr-${"b".repeat(40)}`;
+  const claim = "organizer_claim_abc123";
+  const created = Timestamp.fromMillis(clock - 1000);
+  const seed = {
+    [`walkthroughBookings/${booking}`]: {status: "booked",
+      name: "Sample Person", staffConfirmation: null, details: {},
+      createdAt: new Date(clock - 1000).toISOString(),
+      slot: {startAt: new Date(clock + 86_400_000).toISOString()}},
+    [`organizerClaimRequests/${claim}`]: {status: "pending",
+      organizerId: "org-1", requesterName: "Sample Person",
+      requesterRole: "owner", proofUrls: [], message: null,
+      businessEmail: null, createdAt: created},
+    "organizers/org-1": {name: "Lantern Run Club"},
+    [`takedownRequests/${request}`]: {status: "received",
+      requestType: "legalOrder", reference: "LR-ABCD2345",
+      createdAt: created, target: {kind: "event"},
+      requester: {name: "Sample Person", email: "sample@organizer.in"}},
+  };
+  const f = fixture(seed);
+  f.db.put(SETTINGS_PATH, {...settings,
+    operatorAlerts: {...settings.operatorAlerts, hourlyCap: 10}});
+  const run = async (deps: typeof f.deps) => [
+    await alertOnWalkthroughBooking(deps, booking),
+    await alertOnOrganizerClaim(deps, claim),
+    await alertOnListingRequest(deps, request)];
+  assert.deepEqual(await run(f.deps), ["sent", "sent", "sent"]);
+  assert.deepEqual(await run(f.deps),
+    ["duplicate", "duplicate", "duplicate"]);
+  assert.equal(f.sent.length, 3);
+  assert.ok(f.sent[1].text.includes("Page claim (Lantern Run Club)"));
+  const receipts = f.db.paths(ALERTS).filter((path) =>
+    !path.includes("/hourly/")).map((path) => f.db.get(path));
+  assert.deepEqual(receipts.map((row) => row?.kind).sort(),
+    ["listingRequest", "organizerClaim", "walkthroughBooking"]);
+  assert.doesNotMatch(JSON.stringify(receipts), /Sample|Lantern/u);
+  assert.equal(await alertOnListingRequest(f.deps, `lr-${"c".repeat(40)}`),
+    "ignored");
+
+  const off = fixture(seed);
+  off.db.put(SETTINGS_PATH, {...settings, operatorAlerts: undefined});
+  assert.deepEqual(await run(off.deps),
+    ["disabled", "disabled", "disabled"]);
+  assert.equal(off.sent.length, 0);
+});
 
 test("stale, closed and partner rows send nothing", async () => {
   const f = fixture(Object.fromEntries([
