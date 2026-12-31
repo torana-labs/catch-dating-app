@@ -3,7 +3,7 @@ import test from "node:test";
 import {main, newRunId, parseArgs} from "./event_trial.mjs";
 import {nextSaturday} from "./lib/event_trial/events.mjs";
 import {castOf, findTrial, phoneFor} from "./lib/event_trial/people.mjs";
-import {DEV_PROJECT, openAdmin, targetFor} from "./lib/event_trial/world.mjs";
+import {DEV_PROJECT, loginHelp, openAdmin, targetFor} from "./lib/event_trial/world.mjs";
 
 test("a trial runs on dev or the local emulators, and nothing names production", () => {
   assert.equal(targetFor({emulator: false}).projectId, DEV_PROJECT);
@@ -63,4 +63,11 @@ test("removing a run stops at anything that isn't marked as made up", async () =
   await assert.rejects(findTrial({db: dbWith([user(`${runId}-host`, false)])}, runId), /isn't marked as made up/u);
   await assert.rejects(findTrial({db: dbWith([user("someone-else", true)])}, runId), /isn't from this trial/u);
   assert.deepEqual((await findTrial({db: dbWith([user(`${runId}-host`, true)])}, runId)).uids, [`${runId}-host`]);
+});
+
+test("a login that can't run a trial is told what to do", () => {
+  assert.match(loginHelp("Could not load the default credentials."), /application-default login/u);
+  assert.match(loginHelp("Permission 'iam.serviceAccounts.signBlob' denied"), /Token Creator/u);
+  assert.match(loginHelp("App Check token is invalid"), /DEBUG_TOKEN/u);
+  assert.equal(loginHelp("16 pairs were expected"), null);
 });

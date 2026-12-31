@@ -12,7 +12,7 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {EXAMPLES, connectAssistant, openOrganizer, runHackathon, runTournament} from "./lib/event_trial/events.mjs";
 import {castOf, createPeople, findTrial, removeTrial} from "./lib/event_trial/people.mjs";
-import {TrialError, openAdmin, openDoor, targetFor} from "./lib/event_trial/world.mjs";
+import {TrialError, loginHelp, openAdmin, openDoor, targetFor} from "./lib/event_trial/world.mjs";
 
 const RUN_ID = /^trial-\d{8}-\d{4}-[a-z0-9]{4}$/u;
 
@@ -50,6 +50,8 @@ function stepper(results, say) {
     } catch (error) {
       results.push({name, ok: false});
       say(`FAIL  ${name}: ${error.message}`);
+      const help = loginHelp(error.message);
+      if (help) say(`      ${help}`);
       throw Object.assign(error, {reported: true});
     }
   };
@@ -101,7 +103,10 @@ export async function main(argv, say = console.log) {
   const tools = openAdmin(target);
   say(`Run ${runId} on ${target.projectId}\n`);
   try {
-    const door = await step("Sign-in to the project works", () => openDoor(tools, target, {say}));
+    const door = await step("Sign-in to the project works", async () => {
+      await tools.auth.createCustomToken("trial-check");
+      return openDoor(tools, target, {say});
+    });
     // 555-01xx is kept for fiction in every area code, so runs don't share numbers.
     const cast = castOf(runId, randomInt(201, 990), 60);
     // The local database locks where the real one retries, so take turns there.

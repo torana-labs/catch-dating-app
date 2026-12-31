@@ -56,6 +56,8 @@ export function openAdmin(target) {
   } else if (Object.keys(process.env).some((name) => name.endsWith("_EMULATOR_HOST") && process.env[name])) {
     throw new TrialError("An emulator is set in this Terminal window. Open a new window, then run this again.");
   }
+  // A person's own login has to say which project its calls count against.
+  if (!target.emulator) process.env.GOOGLE_CLOUD_QUOTA_PROJECT = target.projectId;
   const admin = createFunctionsRequire()("firebase-admin");
   admin.initializeApp({projectId: target.projectId, storageBucket: target.bucket,
     ...(target.emulator ? {} : {credential: admin.credential.applicationDefault(), serviceAccountId: `${target.projectId}@appspot.gserviceaccount.com`})});
@@ -70,6 +72,20 @@ async function appCheckToken({admin}, target, env) {
     return exchangeAppCheckDebugToken({fetchImpl: fetch, apiKey, appId, projectNumber: messagingSenderId, debugToken: env.FIREBASE_APP_CHECK_DEBUG_TOKEN});
   }
   return (await admin.appCheck().createToken(appId)).token;
+}
+
+/** Says what to do about a login that can't run a trial. */
+export function loginHelp(message) {
+  if (/default credentials|invalid_grant|invalid_rapt|reauth/iu.test(message)) {
+    return "This computer has no fresh Google login. Run: gcloud auth application-default login";
+  }
+  if (/signBlob|iam\.serviceAccounts/iu.test(message)) {
+    return `This Google login may not sign test people in. On ${DEV_PROJECT} it needs the role "Service Account Token Creator".`;
+  }
+  if (/app.?check/iu.test(message)) {
+    return "App Check refused the token. Set FIREBASE_APP_CHECK_DEBUG_TOKEN to a debug token registered for the dev web app.";
+  }
+  return null;
 }
 
 /** Signs made-up people in and makes their calls. */
