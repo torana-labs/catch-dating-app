@@ -5,9 +5,9 @@
   "description": "Callable payload accepted by startEventSuccessFirstHelloMission.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["eventId", "venueSessionToken"],
+  "required": ["eventId"],
   "properties": {
     "eventId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
-    "venueSessionToken": {"type": "string", "minLength": 64, "maxLength": 2048}
+    "venueSessionToken": {"description": "The live venue QR. Required until the caller is checked in.", "type": "string", "minLength": 64, "maxLength": 2048}
   }
 }
