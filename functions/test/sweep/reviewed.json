@@ -48,6 +48,7 @@
     "adminPublishListingEvents",
     "adminRecordActionExecution",
     "adminRefreshSalesFitQueue",
+    "adminRefreshSalesFitQueueBatch",
     "adminReviewSalesOutreachDraft",
     "adminReviewSalesOutreachProposal",
     "adminReviewSalesPrivacyPlan",
