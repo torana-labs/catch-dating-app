@@ -85,6 +85,8 @@ export function CatchCodeInput({
   const cells = contract?.maxLength ?? length ?? 6;
   const [own, setOwn] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  // The page stays where its reader is: the browser's own autofocus scrolls.
+  useEffect(() => {if (autofocus) input.current?.focus({preventScroll: true});}, [autofocus]);
   useEffect(() => {
     if (status !== "error") return;
     input.current?.focus({preventScroll: true});
@@ -117,7 +119,6 @@ export function CatchCodeInput({
         aria-invalid={status === "error" || undefined}
         aria-label={semanticsLabel}
         autoComplete="one-time-code"
-        autoFocus={autofocus}
         className={styles.input}
         enterKeyHint="done"
         inputMode="numeric"
