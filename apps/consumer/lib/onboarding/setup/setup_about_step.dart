@@ -76,6 +76,7 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
     saveErrorMessage: mutation.hasError
         ? mutationErrorMessage(mutation, l10n: context.l10n)
         : null,
+    eventRequirements: widget.eventRequirements,
   );
 
   void _pickGender(Gender gender) {
@@ -193,39 +194,40 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
             ],
           ),
         ),
-        SetupStepSection(
-          label: l10n.onboardingSetupAboutLabelInterest,
-          note: CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g6,
-            align: CatchStackAlign.center,
-            children: [
-              CatchIcon(CatchIcons.locked, size: CatchIconSize.xs),
-              Flexible(
-                child: CatchText(
-                  l10n.onboardingSetupAboutHelpInterest,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.success,
+        if (state.asksInterest)
+          SetupStepSection(
+            label: l10n.onboardingSetupAboutLabelInterest,
+            note: CatchStack(
+              direction: CatchStackDirection.row,
+              gap: CatchStackGap.g6,
+              align: CatchStackAlign.center,
+              children: [
+                CatchIcon(CatchIcons.locked, size: CatchIconSize.xs),
+                Flexible(
+                  child: CatchText(
+                    l10n.onboardingSetupAboutHelpInterest,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.success,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
+            child: CatchStack(
+              key: OnboardingFormKeys.interestedIn,
+              direction: CatchStackDirection.row,
+              gap: CatchStackGap.g6,
+              wrap: true,
+              children: [
+                for (final gender in SetupAboutState.genderOrder)
+                  CatchChip.choice(
+                    label: _interestLabel(l10n, gender),
+                    selected: state.interestedIn.contains(gender),
+                    mode: CatchChipMode.multiple,
+                    onPressed: enabled ? () => _toggleInterest(gender) : null,
+                  ),
+              ],
+            ),
           ),
-          child: CatchStack(
-            key: OnboardingFormKeys.interestedIn,
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g6,
-            wrap: true,
-            children: [
-              for (final gender in SetupAboutState.genderOrder)
-                CatchChip.choice(
-                  label: _interestLabel(l10n, gender),
-                  selected: state.interestedIn.contains(gender),
-                  mode: CatchChipMode.multiple,
-                  onPressed: enabled ? () => _toggleInterest(gender) : null,
-                ),
-            ],
-          ),
-        ),
         if (state.asksProfileDetails)
           CatchSection(
             children: [

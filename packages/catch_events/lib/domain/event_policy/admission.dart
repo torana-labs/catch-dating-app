@@ -317,9 +317,20 @@ class EventAdmissionPolicy {
   final bool manualApprovalRequired;
   final bool approvedMembersSkipReview;
   final EventPrivateAccessPolicy privateAccessPolicy;
+
+  /// The most men and women; read through [genderCapacityLimit].
   final Map<String, int> cohortCapacityLimits;
   final BalancedRatioPolicy? balancedRatioPolicy;
   final CrossPathsPairInventoryPolicy crossPathsPairInventory;
+
+  /// The most guests of [gender] the event takes, or null without a limit.
+  /// Mirrors Functions' `genderCapacityLimit`: the limits count every man and
+  /// every woman, and keep the two keys events have always stored.
+  int? genderCapacityLimit(Gender? gender) => switch (gender) {
+    Gender.man => cohortCapacityLimits[EventCohortIds.menInterestedInWomen],
+    Gender.woman => cohortCapacityLimits[EventCohortIds.womenInterestedInMen],
+    _ => null,
+  };
 
   EventAdmissionPolicy withCrossPathsPairInventory(
     CrossPathsPairInventoryPolicy policy,

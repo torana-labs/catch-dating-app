@@ -169,6 +169,7 @@ ViewerEventAvailability resolveViewerEventAvailability({
       attendee: attendee,
       hasValidInvite: hasValidInvite,
       isOrganizerMember: isOrganizerMember,
+      genderLimitReached: event.isFullForGender(userProfile.gender),
     ),
     roster: EventRosterSnapshot(
       bookedCountsByCohort: event.effectiveCohortCounts,

@@ -99,8 +99,8 @@ class EventPolicyBundle {
   factory EventPolicyBundle.fixedCohortCapsEvent({
     required int capacityLimit,
     required int basePriceInPaise,
-    int? maxMenInterestedInWomen,
-    int? maxWomenInterestedInMen,
+    int? maxMen,
+    int? maxWomen,
     EventCancellationPolicy cancellationPolicy =
         const EventCancellationPolicy.standard(),
   }) {
@@ -108,8 +108,8 @@ class EventPolicyBundle {
       admissionPolicy: EventAdmissionPolicy.fixedCohortCaps(
         capacityLimit: capacityLimit,
         cohortCapacityLimits: {
-          EventCohortIds.menInterestedInWomen: ?maxMenInterestedInWomen,
-          EventCohortIds.womenInterestedInMen: ?maxWomenInterestedInMen,
+          EventCohortIds.menInterestedInWomen: ?maxMen,
+          EventCohortIds.womenInterestedInMen: ?maxWomen,
         },
         waitlistPolicy: const EventWaitlistPolicy.rankedOffer(),
       ),

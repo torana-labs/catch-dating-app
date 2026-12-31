@@ -5,11 +5,15 @@ class EventAdmissionRequest {
     required this.attendee,
     this.hasValidInvite = false,
     this.isOrganizerMember = false,
+    this.genderLimitReached = false,
   });
 
   final EventAttendeeProfile attendee;
   final bool hasValidInvite;
   final bool isOrganizerMember;
+
+  /// The event's limit for women or for men is reached for this attendee.
+  final bool genderLimitReached;
 }
 
 class EventAdmissionDecision {
@@ -82,9 +86,7 @@ class EventPolicyEngine {
       return _capacityBlockedDecision(decision, admissionPolicy);
     }
 
-    final cohortLimit = admissionPolicy.cohortCapacityLimits[cohort.id];
-    if (cohortLimit != null &&
-        roster.bookedCountFor(cohort.id) >= cohortLimit) {
+    if (request.genderLimitReached) {
       return _cohortBlockedDecision(
         decision,
         admissionPolicy,

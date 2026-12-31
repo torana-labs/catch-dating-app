@@ -82,6 +82,25 @@ extension EventX on Event {
   Map<String, int> get effectiveWaitlistedCohortCounts =>
       waitlistedCohortCounts;
 
+  /// Places held by gender: booked, or kept for a pair deciding. Empty on the
+  /// public copy, which says only [fullGenders].
+  Map<String, int> get placesTakenByGender => {
+    ...genderCounts,
+    for (final MapEntry(:key, :value) in crossPathsPairHeldGenderCounts.entries)
+      key: (genderCounts[key] ?? 0) + value,
+  };
+
+  /// Whether the limit for women or for men leaves a guest of [gender] no
+  /// place, whoever they are interested in.
+  bool isFullForGender(Gender? gender) {
+    if (gender == null) return false;
+    if (fullGenders.contains(gender.name)) return true;
+    final limit = effectiveEventPolicy.admissionPolicy.genderCapacityLimit(
+      gender,
+    );
+    return limit != null && (placesTakenByGender[gender.name] ?? 0) >= limit;
+  }
+
   /// Places already held: booked, or kept for a pair deciding.
   int get _placesTaken => (bookedCount ?? 0) + crossPathsPairHeldCount;
 

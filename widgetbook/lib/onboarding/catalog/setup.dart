@@ -136,6 +136,16 @@ Widget setupAboutStepStates(BuildContext context) {
           eventRequirements: const ['cohortRestricted'],
         ),
       ),
+      _SetupCard(
+        label: 'booking with a limit for women or men',
+        step: OnboardingStep.about,
+        mode: WidgetbookOnboardingMode.about,
+        builder: (frame) => SetupAboutStepBody(
+          frame: frame,
+          completionOnly: true,
+          eventRequirements: const ['genderRestricted'],
+        ),
+      ),
     ],
   );
 }

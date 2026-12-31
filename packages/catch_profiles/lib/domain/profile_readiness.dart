@@ -8,6 +8,7 @@ extension UserProfileReadiness on UserProfile {
   bool hasBookingReadyIdentityOn(
     DateTime today, {
     bool ageRestricted = false,
+    bool genderRestricted = false,
     bool cohortRestricted = false,
   }) => missingProfileFields(
     'eventBooking',
@@ -21,6 +22,7 @@ extension UserProfileReadiness on UserProfile {
     },
     eventRequirements: [
       if (ageRestricted) 'ageRestricted',
+      if (genderRestricted) 'genderRestricted',
       if (cohortRestricted) 'cohortRestricted',
     ],
   ).isEmpty;

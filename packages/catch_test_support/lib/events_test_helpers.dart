@@ -60,6 +60,7 @@ Event buildEvent({
   String description = 'Easy paced seaside event.',
   int priceInPaise = 0,
   bool? priceRisesAsPlacesFill,
+  List<String> fullGenders = const [],
   String currency = defaultCurrencyCode,
   int? bookedCount,
   int? checkedInCount,
@@ -103,6 +104,7 @@ Event buildEvent({
     description: description,
     priceInPaise: priceInPaise,
     priceRisesAsPlacesFill: priceRisesAsPlacesFill,
+    fullGenders: fullGenders,
     crossPathsDiscoveryEnabled: crossPathsDiscoveryEnabled,
     currency: currency,
     bookedCount: bookedCount,
@@ -137,8 +139,8 @@ EventPolicyBundle? storedPolicyForTerms({
   return EventPolicyBundle.fixedCohortCapsEvent(
     capacityLimit: capacityLimit,
     basePriceInPaise: priceInPaise,
-    maxMenInterestedInWomen: constraints.maxMen,
-    maxWomenInterestedInMen: constraints.maxWomen,
+    maxMen: constraints.maxMen,
+    maxWomen: constraints.maxWomen,
   );
 }
 

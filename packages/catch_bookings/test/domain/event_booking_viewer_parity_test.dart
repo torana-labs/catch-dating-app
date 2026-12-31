@@ -5,6 +5,7 @@ import 'package:catch_events/events.dart';
 import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_payments/domain/host_membership_entitlement.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
+import 'package:catch_profiles/profiles.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -33,6 +34,7 @@ void main() {
           eventSignupRestriction(
             policy: policy,
             cohortId: cohortId,
+            gender: Gender.values.asNameMap()[c['gender']],
             roster: roster,
             hasValidInvite: c['hasValidInvite'] as bool,
             hasHostApproval: c['hasHostApproval'] as bool,
@@ -120,6 +122,7 @@ EventSignupRoster _signupRoster(Map<String, Object?> json) {
       Map<String, int>.from(json[key] as Map? ?? const {});
   return EventSignupRoster(
     bookedCountsByCohort: counts('bookedCountsByCohort'),
+    bookedCountsByGender: counts('bookedCountsByGender'),
     waitlistedCountsByCohort: counts('waitlistedCountsByCohort'),
     totalBooked: count('totalBooked'),
     crossPathsPairHeldCount: count('crossPathsPairHeldCount'),

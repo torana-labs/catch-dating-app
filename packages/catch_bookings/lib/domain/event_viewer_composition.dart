@@ -179,6 +179,7 @@ EventViewerState composeEventViewerState(EventViewerSources sources) {
   final restriction = eventSignupRestriction(
     policy: policy,
     cohortId: cohortId,
+    gender: profile.gender,
     roster: roster,
     hasActiveCommunityMembership: membership == EventViewerMembership.active,
     hasHostApproval: hostApproved || offerActive,

@@ -128,15 +128,7 @@ bool _isEligibleForRecommendation(
           viewerAge > event.constraints.maxAge)) {
     return false;
   }
-  final gender = viewer.gender;
-  final genderCap = gender == null
-      ? null
-      : event.constraints.maxForGender(gender);
-  if (genderCap != null &&
-      (event.genderCounts[gender?.name] ?? 0) >= genderCap) {
-    return false;
-  }
-  return true;
+  return !event.isFullForGender(viewer.gender);
 }
 
 ExploreEventRecommendation _scoreRecommendation({

@@ -47,6 +47,11 @@ _Event _$EventFromJson(Map<String, dynamic> json) => _Event(
   description: json['description'] as String,
   priceInPaise: (json['priceInPaise'] as num).toInt(),
   priceRisesAsPlacesFill: json['priceRisesAsPlacesFill'] as bool?,
+  fullGenders:
+      (json['fullGenders'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const [],
   currency: json['currency'] as String? ?? defaultCurrencyCode,
   bookedCount: (json['bookedCount'] as num?)?.toInt(),
   checkedInCount: (json['checkedInCount'] as num?)?.toInt(),
@@ -57,6 +62,11 @@ _Event _$EventFromJson(Map<String, dynamic> json) => _Event(
       (json['crossPathsPairConfirmedCount'] as num?)?.toInt() ?? 0,
   crossPathsPairHeldCohortCounts:
       (json['crossPathsPairHeldCohortCounts'] as Map<String, dynamic>?)?.map(
+        (k, e) => MapEntry(k, (e as num).toInt()),
+      ) ??
+      const {},
+  crossPathsPairHeldGenderCounts:
+      (json['crossPathsPairHeldGenderCounts'] as Map<String, dynamic>?)?.map(
         (k, e) => MapEntry(k, (e as num).toInt()),
       ) ??
       const {},
@@ -157,6 +167,7 @@ Map<String, dynamic> _$EventToJson(_Event instance) => <String, dynamic>{
   'crossPathsPairHeldCount': instance.crossPathsPairHeldCount,
   'crossPathsPairConfirmedCount': instance.crossPathsPairConfirmedCount,
   'crossPathsPairHeldCohortCounts': instance.crossPathsPairHeldCohortCounts,
+  'crossPathsPairHeldGenderCounts': instance.crossPathsPairHeldGenderCounts,
   'crossPathsDiscoveryEnabled': instance.crossPathsDiscoveryEnabled,
   'status': _$EventLifecycleStatusEnumMap[instance.status]!,
   'cancelledAt': const NullableTimestampConverter().toJson(

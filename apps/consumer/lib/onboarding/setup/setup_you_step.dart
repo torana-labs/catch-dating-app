@@ -116,8 +116,10 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
     final requirements = widget.eventRequirements;
     final needsCohort =
         requirements == null || requirements.contains('cohortRestricted');
-    if (needsCohort &&
-        (data.gender == null || data.interestedInGenders.isEmpty)) {
+    final needsGender =
+        needsCohort || requirements.contains('genderRestricted');
+    if ((needsGender && data.gender == null) ||
+        (needsCohort && data.interestedInGenders.isEmpty)) {
       controller.goToStepAndSaveDraft(OnboardingController.aboutStep);
       return;
     }

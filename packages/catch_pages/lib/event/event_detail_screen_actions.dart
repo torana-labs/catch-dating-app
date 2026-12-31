@@ -146,6 +146,7 @@ void _openEventProfileCompletion(
       profileCompletionLocation(
         eventRequirements: [
           if (event?.requiresAgeDetails == true) 'ageRestricted',
+          if (event?.requiresGenderDetails == true) 'genderRestricted',
           if (event?.requiresCohortDetails == true) 'cohortRestricted',
         ],
         from: from,

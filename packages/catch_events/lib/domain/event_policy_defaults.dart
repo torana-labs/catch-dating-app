@@ -98,8 +98,8 @@ abstract class EventPolicyDefaults with _$EventPolicyDefaults {
         EventPolicyBundle.fixedCohortCapsEvent(
           capacityLimit: capacityLimit,
           basePriceInPaise: basePriceInPaise,
-          maxMenInterestedInWomen: maxMen,
-          maxWomenInterestedInMen: maxWomen,
+          maxMen: maxMen,
+          maxWomen: maxWomen,
           cancellationPolicy: cancellationPolicy,
         ),
     };

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/onboarding/onboarding_flow_state.dart';
 import 'package:catch_consumer_app/onboarding/onboarding_form_keys.dart';
+import 'package:catch_consumer_app/onboarding/setup/setup_about_step.dart';
 import 'package:catch_consumer_app/onboarding/setup/setup_city_step.dart';
 import 'package:catch_consumer_app/onboarding/setup/setup_you_step.dart';
 import 'package:catch_consumer_app/onboarding/setup/setup_you_step_state.dart';
@@ -348,6 +349,51 @@ void main() {
       });
       expect(profiles.currentUser?.dateOfBirth, isNull);
       expect(profiles.currentUser?.profileComplete, isFalse);
+    },
+  );
+
+  testWidgets(
+    'an event that limits women or men asks for gender and nothing else',
+    (tester) async {
+      final original = buildUser().copyWith(
+        gender: null,
+        interestedInGenders: [],
+        profileComplete: false,
+      );
+      final profiles = FakeOnboardingUserProfileRepository(
+        currentUser: original,
+      );
+      final container = (await tester.runAsync(
+        () => accountContainer(profiles),
+      ))!;
+      const requirements = ['genderRestricted'];
+      await container
+          .read(onboardingControllerProvider.notifier)
+          .initStep(
+            profileCompletionOnly: true,
+            eventRequirements: requirements,
+          );
+      expect(
+        container.read(onboardingControllerProvider).step,
+        OnboardingStep.about,
+      );
+      await pumpOnboardingPage(
+        tester,
+        container: container,
+        child: SetupAboutStepBody(
+          frame: testFrame(OnboardingStep.about),
+          completionOnly: true,
+          eventRequirements: requirements,
+        ),
+      );
+      expect(find.byKey(OnboardingFormKeys.interestedIn), findsNothing);
+      await tester.tap(find.text('Woman'));
+      await tester.pump();
+      await tester.tap(find.byKey(OnboardingFormKeys.next));
+      await pumpOnboardingUi(tester);
+      expect(profiles.lastPatch!.keys, ['gender']);
+      expect(profiles.currentUser?.gender, Gender.woman);
+      expect(profiles.currentUser?.interestedInGenders, isEmpty);
     },
   );
 

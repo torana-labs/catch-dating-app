@@ -99,6 +99,9 @@ abstract class Event with _$Event {
     // Only the public copy of an early-bird event says it: whether the price
     // can still go up as places fill. Null when the price stays put.
     @JsonKey(includeToJson: false) bool? priceRisesAsPlacesFill,
+    // Only the public copy of an event that limits women or men says it: the
+    // genders with no place left, as gender names.
+    @JsonKey(includeToJson: false) @Default([]) List<String> fullGenders,
     @Default(defaultCurrencyCode) String currency,
     @JsonKey(includeIfNull: false) int? bookedCount,
     @JsonKey(includeIfNull: false) int? checkedInCount,
@@ -106,6 +109,7 @@ abstract class Event with _$Event {
     @Default(0) int crossPathsPairHeldCount,
     @Default(0) int crossPathsPairConfirmedCount,
     @Default({}) Map<String, int> crossPathsPairHeldCohortCounts,
+    @Default({}) Map<String, int> crossPathsPairHeldGenderCounts,
     @Default(false) bool crossPathsDiscoveryEnabled,
     @Default(EventLifecycleStatus.active) EventLifecycleStatus status,
     @NullableTimestampConverter() DateTime? cancelledAt,

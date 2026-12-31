@@ -2,12 +2,15 @@ import 'dart:math' as math;
 
 import 'package:catch_bookings/domain/event_viewer_state.dart';
 import 'package:catch_events/events.dart';
+import 'package:catch_profiles/profiles.dart';
 
 /// The booked and waitlisted counts the signup decision reads, as Functions'
 /// `rosterFromEvent` builds them from the public event document.
 class EventSignupRoster {
   const EventSignupRoster({
     this.bookedCountsByCohort = const {},
+    this.bookedCountsByGender = const {},
+    this.fullGenders = const {},
     this.waitlistedCountsByCohort = const {},
     this.totalBooked = 0,
     this.crossPathsPairHeldCount = 0,
@@ -28,6 +31,8 @@ class EventSignupRoster {
         ).values.fold<int>(0, (total, count) => total + count);
     return EventSignupRoster(
       bookedCountsByCohort: booked,
+      bookedCountsByGender: _counts(event.placesTakenByGender),
+      fullGenders: event.fullGenders.toSet(),
       waitlistedCountsByCohort: _counts(event.waitlistedCohortCounts),
       totalBooked: storedTotal + held,
       crossPathsPairHeldCount: held,
@@ -39,12 +44,25 @@ class EventSignupRoster {
   }
 
   final Map<String, int> bookedCountsByCohort;
+
+  /// Places held by gender, which only the organizer's team can read.
+  final Map<String, int> bookedCountsByGender;
+
+  /// What a guest reads instead: the genders with no place left.
+  final Set<String> fullGenders;
   final Map<String, int> waitlistedCountsByCohort;
   final int totalBooked;
   final int crossPathsPairHeldCount;
   final int crossPathsPairConfirmedCount;
 
   int bookedFor(String cohortId) => bookedCountsByCohort[cohortId] ?? 0;
+
+  bool _isFullFor(Gender? gender, EventAdmissionPolicy admission) {
+    if (gender == null) return false;
+    if (fullGenders.contains(gender.name)) return true;
+    final limit = admission.genderCapacityLimit(gender);
+    return limit != null && (bookedCountsByGender[gender.name] ?? 0) >= limit;
+  }
 
   EventRosterSnapshot get _snapshot => EventRosterSnapshot(
     bookedCountsByCohort: bookedCountsByCohort,
@@ -96,6 +114,7 @@ int eventSignupQuoteInPaise({
 EventViewerRestriction? eventSignupRestriction({
   required EventPolicyBundle policy,
   required String cohortId,
+  required Gender? gender,
   required EventSignupRoster roster,
   bool hasValidInvite = false,
   bool hasHostApproval = false,
@@ -131,8 +150,7 @@ EventViewerRestriction? eventSignupRestriction({
       return EventViewerRestriction.generalCapacityUnavailable;
     }
   }
-  final cohortLimit = admission.cohortCapacityLimits[cohortId];
-  if (cohortLimit != null && roster.bookedFor(cohortId) >= cohortLimit) {
+  if (roster._isFullFor(gender, admission)) {
     return EventViewerRestriction.cohortCapacityUnavailable;
   }
   final ratio = admission.balancedRatioPolicy;

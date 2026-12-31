@@ -148,16 +148,17 @@ void main() {
       expect(availability.cohortId, EventCohortIds.nonBinaryOrOther);
     });
 
-    test('cohort waitlistable events surface waitlist availability', () {
-      final user = buildUser();
+    test('a full limit for men offers men the waitlist, whoever they like', () {
+      final user = buildUser().copyWith(interestedInGenders: [Gender.man]);
       final event = buildEvent(
         startTime: now.add(const Duration(days: 1)),
         eventPolicy: EventPolicyBundle.fixedCohortCapsEvent(
           capacityLimit: 12,
           basePriceInPaise: 0,
-          maxMenInterestedInWomen: 1,
+          maxMen: 1,
         ),
-        cohortCounts: const {EventCohortIds.menInterestedInWomen: 1},
+        // The public copy says the limit is full, never how many are booked.
+        fullGenders: const ['man'],
       );
 
       final availability = resolveViewerEventAvailability(

@@ -479,6 +479,7 @@ class OnboardingController extends _$OnboardingController {
               gender:
                   _editedProfileFields.contains('gender') &&
                       (eventRequirements == null ||
+                          eventRequirements.contains('genderRestricted') ||
                           eventRequirements.contains('cohortRestricted'))
                   ? draft.gender
                   : null,

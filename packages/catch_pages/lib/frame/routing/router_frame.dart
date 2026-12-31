@@ -403,6 +403,7 @@ String? appRedirect({
         : userProfile.hasBookingReadyIdentityOn(
             today,
             ageRestricted: requirements.contains('ageRestricted'),
+            genderRestricted: requirements.contains('genderRestricted'),
             cohortRestricted: requirements.contains('cohortRestricted'),
           );
     if (!ready) return null;

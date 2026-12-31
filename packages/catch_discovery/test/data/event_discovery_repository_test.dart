@@ -342,6 +342,25 @@ void main() {
       );
 
       expect(events.map((event) => event.id), ['event-open-for-men']);
+
+      // The stored groups can lag a booking; the public copy does not.
+      await firestore
+          .collection('publicEvents')
+          .doc('event-open-for-men')
+          .update({
+            'fullGenders': ['man'],
+          });
+      expect(
+        await repository.fetchDiscoverableEvents(
+          EventDiscoveryQuery.forCity(
+            marketId: 'in-mh-mumbai',
+            startAt: now,
+            availabilityFilter: EventDiscoveryAvailabilityFilter.open,
+            viewerCohortId: 'menInterestedInWomen',
+          ),
+        ),
+        isEmpty,
+      );
     });
 
     test('does not narrow general discovery by viewer cohort', () async {

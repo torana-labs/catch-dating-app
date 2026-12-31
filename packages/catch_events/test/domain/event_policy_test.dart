@@ -24,6 +24,7 @@ void main() {
     EventRosterSnapshot roster = const EventRosterSnapshot(),
     bool hasValidInvite = false,
     bool isOrganizerMember = false,
+    bool genderLimitReached = false,
   }) {
     return engine.decideAdmission(
       policy: policy,
@@ -31,6 +32,7 @@ void main() {
         attendee: attendee,
         hasValidInvite: hasValidInvite,
         isOrganizerMember: isOrganizerMember,
+        genderLimitReached: genderLimitReached,
       ),
       roster: roster,
     );
@@ -192,7 +194,7 @@ void main() {
       expect(generalPoolFull.reason, EventAdmissionDecisionReason.capacityFull);
     });
 
-    test('fixed cohort caps block only the capped cohort', () {
+    test('a limit for men blocks men and nobody else', () {
       final policy = bundle(
         admissionPolicy: const EventAdmissionPolicy.fixedCohortCaps(
           capacityLimit: 20,
@@ -200,17 +202,13 @@ void main() {
           waitlistPolicy: EventWaitlistPolicy.rankedOffer(),
         ),
       );
-      const roster = EventRosterSnapshot(
-        bookedCountsByCohort: {
-          EventCohortIds.menInterestedInWomen: 10,
-          EventCohortIds.womenInterestedInMen: 2,
-        },
-      );
+      const roster = EventRosterSnapshot(bookedTotal: 12);
 
       final capped = decide(
         policy: policy,
         attendee: _attendee(Gender.man, {Gender.woman}),
         roster: roster,
+        genderLimitReached: true,
       );
       final admitted = decide(
         policy: policy,

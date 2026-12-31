@@ -8,15 +8,18 @@ extension EventProfileRequirements on Event {
       constraints.minAge > unrestrictedEventMinimumAge ||
       constraints.maxAge < openEndedEventMaximumAge;
 
+  /// A limit for women or for men asks a guest for their gender alone.
+  bool get requiresGenderDetails {
+    final admission = effectiveEventPolicy.admissionPolicy;
+    return admission.format == EventAdmissionFormat.fixedCohortCaps ||
+        admission.cohortCapacityLimits.isNotEmpty;
+  }
+
   bool get requiresCohortDetails {
     final policy = effectiveEventPolicy;
     final admission = policy.admissionPolicy;
     return admission.balancedRatioPolicy != null ||
-        {
-          EventAdmissionFormat.balancedRatio,
-          EventAdmissionFormat.fixedCohortCaps,
-        }.contains(admission.format) ||
-        admission.cohortCapacityLimits.isNotEmpty ||
+        admission.format == EventAdmissionFormat.balancedRatio ||
         policy.pricingPolicy.cohortAdjustments.isNotEmpty ||
         policy.pricingPolicy.demandPricingRules.isNotEmpty;
   }
@@ -25,6 +28,7 @@ extension EventProfileRequirements on Event {
       user.hasBookingReadyIdentityOn(
         now,
         ageRestricted: requiresAgeDetails,
+        genderRestricted: requiresGenderDetails,
         cohortRestricted: requiresCohortDetails,
       );
 }

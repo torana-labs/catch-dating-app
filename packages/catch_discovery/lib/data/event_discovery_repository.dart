@@ -9,6 +9,7 @@ import 'package:catch_platform/firebase/cursor_page.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
 import 'package:catch_platform/firebase/watch_documents.dart';
+import 'package:catch_profiles/profiles.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -384,8 +385,15 @@ String? _eventCohortAvailability(Event event, String cohortId) {
     return admission.waitlistPolicy.isEnabled ? _waitlist : null;
   }
 
-  final cohortLimit = admission.cohortCapacityLimits[cohortId];
-  if (cohortLimit != null && roster.bookedCountFor(cohortId) >= cohortLimit) {
+  // Mirrors the stored `discoveryOpenCohorts`: a group that mixes men and
+  // women stays open while either can book.
+  final genders = switch (cohortId) {
+    EventCohortIds.menInterestedInWomen => const [Gender.man],
+    EventCohortIds.womenInterestedInMen => const [Gender.woman],
+    EventCohortIds.queerOrOpen => const [Gender.man, Gender.woman],
+    _ => const <Gender>[],
+  };
+  if (genders.isNotEmpty && genders.every(event.isFullForGender)) {
     return admission.waitlistPolicy.isEnabled ? _waitlist : null;
   }
 

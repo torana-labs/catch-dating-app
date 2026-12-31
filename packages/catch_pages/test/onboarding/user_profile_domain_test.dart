@@ -126,6 +126,10 @@ void main() {
         user.hasBookingReadyIdentityOn(today, cohortRestricted: true),
         isFalse,
       );
+      expect(
+        user.hasBookingReadyIdentityOn(today, genderRestricted: true),
+        isTrue,
+      );
       expect(user.hasSocialReadyProfileOn(today), isFalse);
     });
 
