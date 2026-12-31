@@ -1,4 +1,6 @@
-import {CatchButton, CatchCheckboxInput, CatchField, CatchForm, CatchPhoneCodeStep, CatchStack, CatchText} from "@catch/web-ui";
+import {
+  CatchButton, CatchCheckboxInput, CatchField, CatchForm, CatchIndexRow, CatchPhoneCodeStep, CatchStack, CatchStepper, CatchText,
+} from "@catch/web-ui";
 import {TermsLine} from "../../account/ui/TermsLine";
 import {useState, type ReactNode} from "react";
 import {offerCodeSent} from "../../../content/eventOffer";
@@ -11,6 +13,12 @@ import {PublicEventRegistration} from "./PublicEventRegistration";
 import {useInvitedEntry} from "../controllers/useEventEntryController";
 import {useApprovalNotificationsController} from "../controllers/useApprovalNotificationsController";
 import {useGuestEventController} from "../controllers/useGuestEventController";
+import {interpolateContent as fill} from "@content/interpolate";
+import {formatMinorAmount} from "@content/markets/money";
+import {publicCheckoutFlowCopy} from "../../../content/publicCheckout";
+import type {CalendarEvent} from "../model/eventCalendar";
+import type {EventBookingTerms} from "../model/eventPageModel";
+import {AddToCalendar} from "./AddToCalendar";
 import {phoneCodeCopy, phoneStepField} from "@content/phoneField";
 
 type Controller = ReturnType<typeof useGuestEventController>;
@@ -24,22 +32,29 @@ const noop = () => undefined;
  * the existing free registration or paid checkout, then their place. The
  * step follows the guest's live records; commands still decide admission.
  */
-export function GuestEventEntry({eventId, startLabel}: {eventId: string; startLabel?: string}) {
+export function GuestEventEntry({eventId, startLabel, terms, event}: {
+  eventId: string; startLabel?: string; terms?: EventBookingTerms; event?: CalendarEvent;
+}) {
   const controller = useGuestEventController(eventId);
   const uid = controller.user?.phoneNumber ? controller.user.uid : null;
-  return <GuestEventEntryView controller={controller} eventId={eventId} startLabel={startLabel}
+  return <GuestEventEntryView controller={controller} event={event} eventId={eventId} startLabel={startLabel} terms={terms}
     team={uid ? <EventEntryPanel eventId={eventId} key={uid} uid={uid} /> : null} />;
 }
 
-export function GuestEventEntryView({eventId, controller: c, startLabel, team = null}: {
+export function GuestEventEntryView({eventId, controller: c, startLabel, terms, event, team = null}: {
   eventId: string; controller: Controller;
   /** The start action before the guest's state is known, such as "Book now". Without one the steps begin at once. */
   startLabel?: string;
+  /** What the event page says beside the start button: the price of each place and the refund rule. */
+  terms?: EventBookingTerms;
+  /** The event as its page knows it, for a booked guest's calendar. */
+  event?: CalendarEvent;
   /** The guest's pair or team, shown once they hold a place. */
   team?: ReactNode;
 }) {
   const [started, setStarted] = useState(startLabel === undefined);
   const [flow, setFlow] = useState<Flow | null>(null);
+  const [places, setPlaces] = useState(1);
   const uid = c.user?.phoneNumber ? c.user.uid : null;
   const guest = c.error ? null : c.viewer?.guest ?? null;
   const invited = useInvitedEntry(eventId) !== null;
@@ -52,11 +67,13 @@ export function GuestEventEntryView({eventId, controller: c, startLabel, team = 
 
   if (c.loading) return <CatchButton fullWidth label={copy.loading} onPressed={null} />;
   if (flow && flow.uid === uid) {
-    return <PublicEventRegistration eventId={eventId} key={`${eventId}:${flow.uid}`} mode={flow.mode} />;
+    return <PublicEventRegistration event={event} eventId={eventId} key={`${eventId}:${flow.uid}`} mode={flow.mode}
+      places={flow.mode === "paid" ? places : undefined} />;
   }
   if (!uid) {
     return started || startLabel === undefined ? <PhoneStep c={c} /> :
-      <Start label={startLabel} note={invited ? eventEntryCopy.invitedFirst : copy.ready} onStart={() => setStarted(true)} />;
+      <Start label={startLabel} note={invited ? eventEntryCopy.invitedFirst : copy.ready} onPlacesChanged={setPlaces}
+        onStart={() => setStarted(true)} places={places} terms={terms} />;
   }
   const notifications = c.user && guest?.applicationStatus ?
     <ApprovalNotifications eventId={eventId} key={`${eventId}:${uid}`} user={c.user} /> : null;
@@ -64,8 +81,9 @@ export function GuestEventEntryView({eventId, controller: c, startLabel, team = 
   return (
     <CatchStack gap={28}>
       {!guest ? <CatchText as="p" tone="secondary" role="status" variant="body-small">{copy.unavailable}</CatchText> :
-        next && mode ? <Start label={next.label} note={invited ? eventEntryCopy.invitedFirst : next.status} onStart={() => setFlow({uid, mode})} /> :
-          <GuestStatus eventId={eventId} guest={guest} />}
+        next && mode ? <Start label={next.label} note={invited ? eventEntryCopy.invitedFirst : next.status} onPlacesChanged={setPlaces}
+          onStart={() => setFlow({uid, mode})} places={places} terms={mode === "paid" ? terms : undefined} /> :
+          <GuestStatus event={event} eventId={eventId} guest={guest} />}
       {guest?.action === "registered" ? team : null}
       {notifications}
       <CatchStack direction="row" gap={8} wrap>
@@ -76,10 +94,24 @@ export function GuestEventEntryView({eventId, controller: c, startLabel, team = 
   );
 }
 
-function Start({label, note, onStart}: {label: string; note: string; onStart: () => void}) {
+/** The start: how many places and the whole price on the button when the event sells places here, then the refund rule. */
+function Start({label, note, onStart, terms, places, onPlacesChanged}: {
+  label: string; note: string; onStart: () => void;
+  terms?: EventBookingTerms; places: number; onPlacesChanged: (places: number) => void;
+}) {
+  const copy = publicCheckoutFlowCopy.places;
+  const sale = terms?.sale ?? null;
+  const countLabel = (count: number) => count === 1 ? copy.value.one : fill(copy.value.other, {count}) as string;
   return (
     <CatchStack gap={12}>
-      <CatchButton fullWidth label={label} onPressed={onStart} />
+      {sale && sale.maxPlaces > 1 ? (
+        <CatchIndexRow density="compact" subtitle={fill(copy.hint, {max: sale.maxPlaces})} title={copy.label} wrap
+          trailing={<CatchStepper decreaseSemanticLabel={copy.fewer} increaseSemanticLabel={copy.more} max={sale.maxPlaces} min={1}
+            onChanged={onPlacesChanged} value={places} valueLabelBuilder={countLabel} />} />
+      ) : null}
+      <CatchButton fullWidth onPressed={onStart} label={sale ? fill(eventPageCopy.booking.bookPlaces,
+        {count: places, amount: formatMinorAmount(sale.unitAmountPaise * places, sale.currency)}) : label} />
+      {terms?.refund ? <CatchText as="p" tone="secondary" variant="body-meta">{terms.refund}</CatchText> : null}
       <CatchText as="p" tone="secondary" role="status" variant="body-meta">{note}</CatchText>
     </CatchStack>
   );
@@ -112,7 +144,7 @@ function PhoneStep({c}: {c: Controller}) {
 }
 
 /** A state the guest can't book from here: what it means, and where it goes next. */
-function GuestStatus({guest, eventId}: {guest: GuestEventState; eventId: string}) {
+function GuestStatus({guest, eventId, event}: {guest: GuestEventState; eventId: string; event?: CalendarEvent}) {
   // Links hold while a booking request is in flight.
   const go = usePendingRequestNavigationBlocked() ? null : noop;
   const action = guestEventAction(guest, eventId);
@@ -125,6 +157,7 @@ function GuestStatus({guest, eventId}: {guest: GuestEventState; eventId: string}
     <CatchStack gap={12}>
       <CatchText as="p" role="status" variant="body-small">{action.status}</CatchText>
       {action.href ? <CatchButton fullWidth href={action.href} label={action.label} onPressed={go} /> : null}
+      {guest.action === "registered" && event ? <AddToCalendar event={event} /> : null}
       {payment ? <CatchButton fullWidth href={payment} label={copy.payment} onPressed={go} variant="secondary" /> : null}
       {help ? <CatchButton fullWidth href="/help/" label={copy.help} onPressed={go} variant="secondary" /> : null}
     </CatchStack>

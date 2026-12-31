@@ -2,6 +2,8 @@ import {catchFormatOf, type CatchFormat} from "@catch/web-ui";
 import {eventPageCopy as copy} from "../../../content/events";
 import {eventPageHeadings} from "../../../shared/pages/generated/publicPageLayout";
 import {activityForKind} from "../../organizers/model/publicDiscovery";
+import type {CalendarEvent} from "./eventCalendar";
+import {MAX_CHECKOUT_PLACES} from "./checkoutPlaces";
 import type {EventPublicPageDocument} from "../../organizers/model/types";
 import {publicPageReview, type PublicPageReview} from "../../reviews/ui/PublicPageReviewRow";
 
@@ -41,6 +43,14 @@ export type EventPageBooking =
   | {kind: "catch"; eventId: string}
   | {kind: "external"; url: string; label: string};
 
+/** What the booking card says beside its start button. */
+export interface EventBookingTerms {
+  /** The places a guest can choose at the listed price; null where the event sells none here, hides its price or picks its guests. */
+  sale: {unitAmountPaise: number; currency: string; maxPlaces: number} | null;
+  /** The refund rule in one line, or null for an event with no paid terms. */
+  refund: string | null;
+}
+
 /**
  * Every section's content, or null (an empty list) where the event has
  * nothing to show. Each fact has one home, as
@@ -74,8 +84,12 @@ export interface EventPageView {
   reviews: PublicPageReview[];
   more: EventPageMoreEvent[];
   /** What the booking card and the phone's bar say. */
-  price: {label: string; unit?: string; places: string | null};
+  price: {label: string; unit?: string; places: string | null; when: string};
   booking: EventPageBooking;
+  /** A Catch event's booking terms; null for one sold elsewhere. */
+  terms: EventBookingTerms | null;
+  /** The event for a booked guest's calendar; null without a start time. */
+  calendar: CalendarEvent | null;
 }
 
 export function buildEventPageView(page: EventPageData, now: number = Date.now()): EventPageView {
@@ -136,9 +150,37 @@ export function buildEventPageView(page: EventPageData, now: number = Date.now()
       ...(booking.kind === "catch" && !catchEvent?.priceHidden && (catchEvent?.amountPaise ?? 0) > 0 ?
         {unit: copy.perPlace} : {}),
       places: placesFor(page),
+      when: start ? `${dayLabel(start)}, ${clock(start, true)}` : event.date,
     },
     booking,
+    terms: catchEvent && booking.kind === "catch" ? {sale: saleFor(page, catchEvent), refund: refundFor(page)} : null,
+    calendar: calendarFor(page),
   };
+}
+
+/** The listed price a guest multiplies by their places. Checkout still quotes the amount, such as a member's price. */
+function saleFor({capacity}: EventPageData, event: CatchEvent): EventBookingTerms["sale"] {
+  if (event.registrationMode !== "paid" || event.priceHidden || !event.amountPaise || !event.currency ||
+    capacity.state === "full" || (event.admissionLabels ?? []).length) return null;
+  const left = capacity.state === "external" ? null : capacity.spotsLeft;
+  return {unitAmountPaise: event.amountPaise, currency: event.currency, maxPlaces: Math.max(1, Math.min(MAX_CHECKOUT_PLACES, left ?? MAX_CHECKOUT_PLACES))};
+}
+
+/** The cancellation policy's refund rule; null where the event has no paid terms, or is called off. */
+function refundFor(page: EventPageData): string | null {
+  const policy = page.item.source === "catch" ? page.item.event.cancellationPolicy : undefined;
+  return policy && policy !== "notApplicable" && !page.cancelled ? copy.cancellation[policy] : null;
+}
+
+function calendarFor(page: EventPageData): CalendarEvent | null {
+  const {event} = page.item;
+  const startMillis = Date.parse(event.startTime);
+  if (!Number.isFinite(startMillis)) return null;
+  const endMillis = Date.parse(event.endTime ?? "");
+  const meeting = page.item.source === "catch" ? page.item.event.meetingLocation : undefined;
+  const location = meeting ? [meeting.name, meeting.address?.trim()].filter(Boolean).join(", ") : event.location.trim();
+  return {eventId: page.eventId, title: event.title, startMillis, endMillis: Number.isFinite(endMillis) ? endMillis : null,
+    location: location || null};
 }
 
 /** The app shows as many; the organizer's page has the rest. */
@@ -194,7 +236,7 @@ function gettingThereFor(page: EventPageData): EventPageView["gettingThere"] {
 
 function goodToKnowFor(page: EventPageData): EventPageGoodToKnow[] {
   const event = page.item.event;
-  const policy = page.item.source === "catch" ? page.item.event.cancellationPolicy : undefined;
+  const refund = refundFor(page);
   const included = page.item.source === "catch" ? page.item.event.included?.trim() : undefined;
   const joining = page.item.source === "catch" ? (page.item.event.admissionLabels ?? []).map((label) => copy.joining[label]) : [];
   const items: Array<EventPageGoodToKnow | null> = [
@@ -202,7 +244,7 @@ function goodToKnowFor(page: EventPageData): EventPageGoodToKnow[] {
     event.requirements?.trim() ? {key: "bring", label: copy.goodToKnow.bring, body: event.requirements.trim()} : null,
     event.accessibility?.trim() ? {key: "accessibility", label: copy.goodToKnow.accessibility, body: event.accessibility.trim()} : null,
     // A free event has no paid cancellation terms to state, and a called-off one refunds everyone.
-    policy && policy !== "notApplicable" && !page.cancelled ? {key: "cancellation", label: copy.goodToKnow.cancellation, body: copy.cancellation[policy]} : null,
+    refund ? {key: "cancellation", label: copy.goodToKnow.cancellation, body: refund} : null,
     joining.length ? {key: "joining", label: copy.goodToKnow.joining, body: joining.join(" ")} : null,
   ];
   return items.filter((entry): entry is EventPageGoodToKnow => entry !== null);

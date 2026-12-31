@@ -157,6 +157,7 @@ function RuntimeStage({controller, format}: {controller: EventRuntimeController;
             title={event ? copy.joinTitle(event.title) : sent ? copy.otpTitle : copy.phoneTitle} />
           <CatchPhoneCodeStep
             {...phoneStepField}
+            boxed
             code={controller.code}
             copy={{...phoneCodeCopy, phone: copy.phoneLabel, phoneHint: copy.phonePlaceholder, send: copy.sendCode,
               code: copy.otpLabel, verify: copy.confirmCode}}
@@ -183,7 +184,7 @@ function RuntimeStage({controller, format}: {controller: EventRuntimeController;
       return (
         <>
           <JoinHead body={copy.joinLead} event={event} title={event ? copy.joinTitle(event.title) : copy.profileTitle} />
-          <CatchForm onSubmit={controller.handleProfileSubmit} pending={pending}>
+          <CatchForm data-fields="boxed" onSubmit={controller.handleProfileSubmit} pending={pending}>
             <CatchStack gap={16}>
               {controller.phoneNumber ? (
                 <CatchField id="event-runtime-phone-verified" inputMode="readOnly" keyboardType="phone" recipe="input"

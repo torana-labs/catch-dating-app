@@ -39,7 +39,7 @@ const start = Date.parse(fullEventPage.item.event.startTime);
 const quote = {eventId: demoEventId, eventName: view.title, amountPaise: 29_900, currency: "INR", startTimeMillis: start,
   cancellationPolicy: {refundDeadlineMillis: start - 24 * 3_600_000}};
 const checkout = {allowNewBookings: true, phase: "ready", phone: "+919000000000", setPhone: noop, code: "", setCode: noop,
-  name: "Asha", nameLocked: false, setName: noop, previousPayment: null, payment: null, admission: null, pending: false,
+  name: "Asha", nameLocked: false, setName: noop, previousPayment: null, payment: null, admission: null, eventDetails: null, pending: false,
   user: {uid: "preview", phoneNumber: "+919000000000"}, status: {message: "", tone: ""}, recaptchaId: "preview-paid",
   quote,
   sendCode: noop, verifyCode: noop, resendIn: 28, resendCode: noop, changePhone: noop, pay: noop, check: noop, load: noop, startAgain: noop,
@@ -53,7 +53,7 @@ export const Steps: Story = {
   render: () => (
     <CatchSurface as="main" block="band" padding="page">
       <CatchStack columns={4}>
-        <InCard><GuestEventEntryView controller={controller} eventId={demoEventId} startLabel="Book now" /></InCard>
+        <InCard><GuestEventEntryView controller={controller} eventId={demoEventId} startLabel="Book now" terms={view.terms ?? undefined} /></InCard>
         <InCard><GuestEventEntryView controller={{...controller, phone: "+91 98765 43210"}} eventId={demoEventId} /></InCard>
         <InCard><GuestEventEntryView controller={{...controller, codeSent: true, phone: "+91 98765 43210", code: "1234"}}
           eventId={demoEventId} /></InCard>
@@ -63,7 +63,7 @@ export const Steps: Story = {
   ),
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("button", {name: "Book now"})).toBeVisible();
+    await expect(canvas.getByRole("button", {name: "Book 1 · ₹299"})).toBeVisible();
     await expect(canvas.getByRole("button", {name: "Verify phone"})).toBeVisible();
     await expect(canvas.getByRole("button", {name: publicCheckoutCopy.pay(formatMinorAmount(quote.amountPaise, quote.currency))})).toBeVisible();
     await expect(canvas.getByText("Secure payment by Razorpay.")).toBeVisible();

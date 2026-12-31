@@ -10,27 +10,39 @@ import {eventDetailCopy} from "../../../content/events";
 import {usePendingRequestNavigationBlocked} from "../../../shared/pendingRequest";
 import {TermsLine} from "../../account/ui/TermsLine";
 import {eventInviteToken} from "../../../shared/eventInviteAttribution";
+import type {CalendarEvent} from "../model/eventCalendar";
+import {AddToCalendar} from "./AddToCalendar";
 import {phoneCodeCopy, phoneStepField} from "@content/phoneField";
 
 const noop = () => undefined;
 
-export function PublicEventRegistration({eventId, inviteToken, mode = "free", allowNewBookings = true}: {eventId: string; inviteToken?: string | null; mode?: "free" | "paid"; allowNewBookings?: boolean}) {
+export function PublicEventRegistration({eventId, inviteToken, mode = "free", allowNewBookings = true, places, event}: {
+  eventId: string; inviteToken?: string | null; mode?: "free" | "paid"; allowNewBookings?: boolean;
+  /** Paid: the places chosen before signing in. */
+  places?: number;
+  event?: CalendarEvent;
+}) {
   if (!allowNewBookings && mode === "paid") return <PublicPaidEventRegistration key={eventId} eventId={eventId} allowNewBookings={false} inviteToken={inviteToken ?? null} />;
-  return <AccountEventRegistration key={eventId} eventId={eventId} inviteToken={inviteToken} mode={mode} />;
+  return <AccountEventRegistration key={eventId} eventId={eventId} event={event} inviteToken={inviteToken} mode={mode} places={places} />;
 }
-function AccountEventRegistration({eventId, inviteToken, mode}: {eventId: string; inviteToken?: string | null; mode: "free" | "paid"}) {
+function AccountEventRegistration({eventId, inviteToken, mode, places, event}: {
+  eventId: string; inviteToken?: string | null; mode: "free" | "paid"; places?: number; event?: CalendarEvent;
+}) {
   const account = useWebsiteAccountController({eventId});
   if (!account.ready) return renderAccountForm(account);
-  return mode === "paid" ? <PublicPaidEventRegistration key={account.uid} eventId={eventId} initialDisplayName={account.account?.displayName} inviteToken={inviteToken ?? eventInviteToken()} /> :
-    <FreeEventRegistration key={account.uid} eventId={eventId} initialDisplayName={account.account?.displayName} inviteToken={inviteToken} />;
+  return mode === "paid" ? <PublicPaidEventRegistration key={account.uid} event={event} eventId={eventId} initialDisplayName={account.account?.displayName}
+    initialPlaces={places} inviteToken={inviteToken ?? eventInviteToken()} /> :
+    <FreeEventRegistration key={account.uid} event={event} eventId={eventId} initialDisplayName={account.account?.displayName} inviteToken={inviteToken} />;
 }
 
 function FreeEventRegistration({
   eventId,
   inviteToken: inviteTokenOverride,
   initialDisplayName,
+  event,
 }: {
   eventId: string;
+  event?: CalendarEvent;
   inviteToken?: string | null;
   initialDisplayName?: string;
 }) {
@@ -47,6 +59,7 @@ function FreeEventRegistration({
           <>
             <CatchButton fullWidth href={`/booking/${encodeURIComponent(eventId)}/`} label={eventDetailCopy.hero.guestAction}
               onPressed={go} />
+            {event ? <AddToCalendar event={event} /> : null}
             <EventSmsPreferencePanel {...c.registeredScope} />
             <EventRcsPreferencesPanel {...c.registeredScope} />
             <EventWhatsappPreferencesPanel {...c.registeredScope} />

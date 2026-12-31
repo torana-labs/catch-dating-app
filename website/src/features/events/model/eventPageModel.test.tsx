@@ -29,7 +29,12 @@ describe("buildEventPageView", () => {
     expect(full.when).toEqual({value: "Sun 22 Nov", note: "5:45 to 8:30 AM"});
     // The meeting point's own address, whatever the record's one-line location says.
     expect(full.where).toEqual({value: "Seaface Steps", note: "Bandra West"});
-    expect(full.price).toEqual({label: "₹299", unit: "a place", places: "13 places left"});
+    expect(full.price).toEqual({label: "₹299", unit: "a place", places: "13 places left", when: "Sun 22 Nov, 5:45 AM"});
+    expect(full.terms).toEqual({sale: {unitAmountPaise: 29_900, currency: "INR", maxPlaces: 4},
+      refund: "Full refund if you cancel at least 24 hours before the start."});
+    expect(full.calendar).toEqual({eventId: fullEventPage.eventId, title: "Half-marathon training: 15K",
+      startMillis: Date.parse(fullEventPage.item.event.startTime), endMillis: Date.parse(fullEventPage.item.event.endTime!),
+      location: "Seaface Steps, Bandra West"});
     expect(full.welcome.map((moment) => moment.title)).toEqual(["A first hello", "Something to do together"]);
     expect(full.plan).toEqual({title: "The plan for the morning", steps: [
       {title: "Meet at the steps", body: "Bag drop opens. Find your pace group’s flag.", marker: "5:45"},
@@ -96,8 +101,9 @@ describe("buildEventPageView", () => {
     const changed = (Object.keys(full) as (keyof typeof full)[])
       .filter((key) => JSON.stringify(full[key]) !== JSON.stringify(without[key]));
     const expected: Record<typeof field, string[]> = {
-      photo: ["photo"], moments: ["welcome"], itinerary: ["plan"], map: ["where", "gettingThere"], included: ["goodToKnow"],
-      bring: ["goodToKnow"], accessibility: ["goodToKnow"], cancellation: ["goodToKnow"], capacity: ["going", "price"],
+      photo: ["photo"], moments: ["welcome"], itinerary: ["plan"], map: ["where", "gettingThere", "calendar"], included: ["goodToKnow"],
+      bring: ["goodToKnow"], accessibility: ["goodToKnow"], // The booking card repeats the refund rule beside its button.
+      cancellation: ["goodToKnow", "terms"], capacity: ["going", "price"],
       reviews: ["reviews"],
     };
     expect(changed).toEqual(expected[field]);
@@ -108,7 +114,7 @@ describe("buildEventPageView", () => {
     expect([imported.kicker, imported.photo]).toEqual(["Social run", null]);
     expect(imported.when).toEqual({value: "Sat 5 Dec", note: "5:30 PM"});
     expect(imported.where).toEqual({value: "Worli Sea Face", note: "Mumbai"});
-    expect(imported.price).toEqual({label: "₹799", places: null});
+    expect(imported.price).toEqual({label: "₹799", places: null, when: "Sat 5 Dec, 5:30 PM"});
     expect(imported.gettingThere.note).toBe("The exact meeting point is on the Luma page.");
     expect([imported.welcome, imported.plan, imported.going, imported.goodToKnow]).toEqual([[], null, null, []]);
     expect(imported.reviews.every((review) => !review.verified)).toBe(true);
@@ -154,11 +160,34 @@ describe("buildEventPageView", () => {
       return view({...fullEventPage, item: {...fullEventPage.item, event} as EventPageData["item"]});
     };
     expect(withSettings({showGuestList: false}).going).toBeNull();
-    expect(withSettings({priceHidden: true}).price).toEqual({label: "Price when booking opens", places: "13 places left"});
+    expect(withSettings({priceHidden: true}).price).toEqual({label: "Price when booking opens", when: "Sun 22 Nov, 5:45 AM", places: "13 places left"});
     const elsewhere = withSettings({externalBooking: {provider: "luma", url: "https://lu.ma/salt-air"}});
     expect(elsewhere.booking).toEqual({kind: "external", url: "https://lu.ma/salt-air", label: "Luma"});
     expect(elsewhere.price.unit).toBeUndefined();
     // Nobody here counts tickets sold elsewhere.
     expect(elsewhere.price.places).toBeNull();
+  });
+});
+
+describe("booking terms", () => {
+  const catchPage = (event: object, capacity: object = {}) => ({...fullEventPage, capacity: {...fullEventPage.capacity, ...capacity},
+    item: {...fullEventPage.item, event: {...fullEventPage.item.event, ...event}}}) as EventPageData;
+
+  it("offers no more places than are left", () => {
+    expect(view(catchPage({}, {spotsLeft: 2})).terms?.sale?.maxPlaces).toBe(2);
+  });
+
+  it.each([
+    ["a free event", {registrationMode: "free", amountPaise: 0}, {}],
+    ["a hidden price", {priceHidden: true}, {}],
+    ["an event that picks its guests", {admissionLabels: ["approval"]}, {}],
+    ["a full event", {}, {state: "full", spotsLeft: 0}],
+  ])("states no total for %s", (_name, event, capacity) => {
+    expect(view(catchPage(event, capacity)).terms?.sale).toBeNull();
+  });
+
+  it("states none for an event sold elsewhere, and no refund once called off", () => {
+    expect(view(importedEventPage).terms).toBeNull();
+    expect(view(cancelledEventPage).terms?.refund).toBeNull();
   });
 });
