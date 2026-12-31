@@ -45,6 +45,7 @@ export {CatchComparisonTable} from "./components/CatchComparisonTable";
 export type {
   CatchComparisonTableCell,
   CatchComparisonTableCellStatus,
+  CatchComparisonTableNote,
   CatchComparisonTableProps,
   CatchComparisonTableRow,
 } from "./components/CatchComparisonTable";

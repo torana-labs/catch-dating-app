@@ -1,6 +1,6 @@
 "use client";
 
-import {useId, useState, type HTMLAttributes} from "react";
+import {useId, useState, type HTMLAttributes, type ReactNode} from "react";
 import {catchBandColor, catchBandKickerAccent} from "./catchBandParts";
 import type {CatchTextTone} from "./catchCoreVocabulary";
 import {CatchBandHeader, type CatchKickerAccent} from "./CatchBandHeader";
@@ -21,6 +21,12 @@ export type CatchComparisonTableCell = string | {text: string; status?: CatchCom
 export interface CatchComparisonTableRow {
   label: string;
   cells: readonly CatchComparisonTableCell[];
+}
+
+/** A short note on one column: what it is about, then the words. */
+export interface CatchComparisonTableNote {
+  label: string;
+  text: string;
 }
 
 export interface CatchComparisonTableProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "className" | "color" | "style" | "title"> {
@@ -51,6 +57,14 @@ export interface CatchComparisonTableProps extends Omit<HTMLAttributes<HTMLEleme
    * Catch with".
    */
   compareLabel?: string;
+  /**
+   * With compareLabel: a few short notes on each column, shown over the table
+   * for the one the reader picked, such as what it is good at. One list per
+   * column, empty for the highlighted one.
+   */
+  columnNotes?: readonly (readonly CatchComparisonTableNote[])[];
+  /** A last line under the source, such as where to report a mistake. */
+  foot?: ReactNode;
   /** The band's Website v2 ground; text takes its inks, and ink the dark theme. Defaults to the plain band. */
   ground?: Ground;
 }
@@ -87,6 +101,8 @@ export function CatchComparisonTable({
   source,
   checked,
   compareLabel,
+  columnNotes,
+  foot,
   ground,
   ...rest
 }: CatchComparisonTableProps) {
@@ -96,6 +112,7 @@ export function CatchComparisonTable({
   const [picked, setPicked] = useState(others[0] ?? 0);
   if (compareLabel && highlightColumn !== undefined && others.length > 0) {
     const shown = [highlightColumn, picked];
+    const notes = columnNotes?.[picked] ?? [];
     return (
       <CatchSurface {...rest} aria-labelledby={titleId} as="section" block="band" color={catchBandColor(ground)}>
         <CatchBandHeader kicker={kicker} kickerAccent={catchBandKickerAccent(kickerAccent, ground, "indigo")} kickerTone={kickerTone} lead={lead} level={level} size="section" title={title} titleId={titleId} />
@@ -107,6 +124,16 @@ export function CatchComparisonTable({
             ))}
           </span>
         </div>
+        {notes.length > 0 ? (
+          <dl aria-live="polite" className={styles.notes}>
+            {notes.map((note) => (
+              <div className={styles.note} key={note.label}>
+                <dt><CatchText variant="label-action">{note.label}</CatchText></dt>
+                <dd><CatchText tone="secondary" variant="body-small">{note.text}</CatchText></dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
         <div className={styles.ledger} data-catch-theme="light">
           <table aria-labelledby={titleId} className={styles.versus} role="table">
             <thead role="rowgroup">
@@ -141,6 +168,7 @@ export function CatchComparisonTable({
           </table>
         </div>
         {footer ? <CatchText as="p" tone="secondary" variant="body-meta">{footer}</CatchText> : null}
+        {foot}
       </CatchSurface>
     );
   }
@@ -184,6 +212,7 @@ export function CatchComparisonTable({
         </table>
       </div>
       {footer ? <CatchText as="p" tone="secondary" variant="body-meta">{footer}</CatchText> : null}
+      {foot}
     </CatchSurface>
   );
 }

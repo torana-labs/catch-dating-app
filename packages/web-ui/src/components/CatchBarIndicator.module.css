@@ -36,6 +36,9 @@
   background: var(--catch-theme-ink);
 }
 
+.bar[data-accent="coral"] { background: var(--catch-palette-coral); }
+.bar[data-accent="mint"] { background: var(--catch-palette-mint); }
+
 .bar[data-partial] {
   box-sizing: border-box;
   border: 1.5px solid var(--catch-theme-line2);

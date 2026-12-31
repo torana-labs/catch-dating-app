@@ -134,7 +134,7 @@ describe("CatchHeroSection", () => {
   it("draws a white notice card under the actions, holding the page's own form", () => {
     render(
       <CatchHeroSection actions={[{label: "See plans", href: "#plans"}]} ground="pink"
-        notice={{title: "The app is on its way", body: "One message when it launches.", children: <form aria-label="Notify" />}} title="Plans" />,
+        notice={{id: "notice", title: "The app is on its way", body: "One message when it launches.", children: <form aria-label="Notify" />}} title="Plans" />,
     );
     const action = screen.getByRole("link", {name: "See plans"});
     const title = screen.getByText("The app is on its way");
@@ -142,6 +142,8 @@ describe("CatchHeroSection", () => {
     expect(action.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(title.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByText("One message when it launches.")).toBeTruthy();
+    // A link elsewhere on the page can land on the card.
+    expect(document.getElementById("notice")?.contains(form)).toBe(true);
   });
 
   it("sets a leading picture beside the notice's words", () => {

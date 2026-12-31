@@ -142,6 +142,8 @@ interface CatchCardGridBaseProps extends Omit<HTMLAttributes<HTMLElement>, "chil
   align?: "start" | "center";
   /** The filter controls between the header and the cards; the page owns their state and passes the filtered items. */
   filters?: ReactNode;
+  /** A last cell after the cards, such as the mint tile for an organizer who isn't listed yet. */
+  last?: ReactNode;
   /** Shown in place of the cards when there are no items. */
   empty?: CatchCardGridEmpty;
   /** D20 buttons under the cards. */
@@ -272,7 +274,7 @@ function cards(props: CatchCardGridItems, heading: "h2" | "h3"): {id: string; no
  */
 export function CatchCardGrid(props: CatchCardGridProps) {
   const {
-    title, label, level = 2, kicker, kickerTone, kickerAccent, lead, align = "start", filters, empty, actions, moreLink, chips, chipGroups, footer,
+    title, label, level = 2, kicker, kickerTone, kickerAccent, lead, align = "start", filters, last, empty, actions, moreLink, chips, chipGroups, footer,
     columns = 3, layout = "grid", ground, kind, items, ...rest
   } = props;
   const titleId = `${useId()}-title`;
@@ -294,6 +296,7 @@ export function CatchCardGrid(props: CatchCardGridProps) {
         <div className={styles.frame}>
           <ul className={styles.grid} data-columns={columns} data-kind={kind} data-layout={layout}>
             {list.map((card) => <li className={styles.cell} key={card.id}>{card.node}</li>)}
+            {last ? <li className={styles.cell}>{last}</li> : null}
           </ul>
         </div>
       ) : empty ? (

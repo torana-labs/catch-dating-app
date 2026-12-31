@@ -45,6 +45,15 @@ describe("CatchCardGrid", () => {
   });
 
 
+  it("draws one more thing as the last cell of the list, and never on its own", () => {
+    const {rerender} = render(<CatchCardGrid items={plans} kind="plan" last={<a href="/claim/">Claim your page</a>} title="Plans" />);
+    const cells = screen.getAllByRole("listitem");
+    expect(cells).toHaveLength(3);
+    expect(within(cells[2]).getByRole("link", {name: "Claim your page"})).toBeTruthy();
+    rerender(<CatchCardGrid empty={{title: "Nothing here yet"}} items={[]} kind="plan" last={<a href="/claim/">Claim your page</a>} title="Plans" />);
+    expect(screen.queryByRole("link", {name: "Claim your page"})).toBeNull();
+  });
+
   it("shows the empty state, announced, when there are no items", () => {
     render(<CatchCardGrid empty={{title: "Nothing here yet", message: "Try another filter."}} items={[]} kind="plan" title="Plans" />);
     expect(screen.getByText("Nothing here yet")).toBeTruthy();

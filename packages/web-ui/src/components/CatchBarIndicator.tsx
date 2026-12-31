@@ -6,6 +6,8 @@ export interface CatchBarIndicatorBar {
   value: number;
   /** The period is not over yet: the bar is drawn as an outline. */
   partial?: boolean;
+  /** Fills the bar with an accent, to set two bars apart; the label still says which is which. Ink by default. */
+  accent?: "coral" | "mint";
 }
 
 /** One bar: a value against a maximum. */
@@ -59,7 +61,7 @@ export function CatchBarIndicator(props: CatchBarIndicatorProps) {
         {props.bars.map((bar) => (
           <span className={styles.column} key={bar.label}>
             <span className={styles.value}>{bar.value.toLocaleString("en-IN")}</span>
-            <span className={styles.bar} data-partial={bar.partial ? "" : undefined} style={{height: `${(bar.value / max) * (height - 24)}px`}} />
+            <span className={styles.bar} data-accent={bar.accent} data-partial={bar.partial ? "" : undefined} style={{height: `${(bar.value / max) * (height - 24)}px`}} />
           </span>
         ))}
       </div>

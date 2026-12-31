@@ -126,9 +126,10 @@
 /*
  * The homepage's plan chip (.hchip): a white card 4% in and 32% down the
  * media, a date square beside the title, turned slightly. On phones it sits
- * 24px above the media's foot at its start edge, over the phone.
+ * 24px above the media's foot at its start edge, over the phone. The class is
+ * doubled so its own padding, corners and shadow win over CatchSurface's.
  */
-.aside {
+.aside.aside {
   position: absolute;
   z-index: 1;
   inset: 32% auto auto 4%;
@@ -231,7 +232,7 @@
   /* Two cut-outs, over the part of the phone that shows. */
   .fragment:nth-child(n + 3) { display: none; }
 
-  .aside {
+  .aside.aside {
     inset: auto auto var(--catch-space-s6) 0;
     padding: var(--catch-space-s2) var(--catch-space-s3) var(--catch-space-s2) var(--catch-space-s2);
   }

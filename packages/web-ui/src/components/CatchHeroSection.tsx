@@ -70,6 +70,8 @@ export interface CatchHeroSectionFragment {
  */
 export interface CatchHeroSectionNotice {
   title: string;
+  /** Makes the card an anchor, such as whats-on. */
+  id?: string;
   body?: string;
   children: ReactNode;
   /** A picture before the words, such as the host landing's QR code (PlaybookHosts .qr): it sits beside them. */
@@ -182,7 +184,7 @@ export function CatchHeroSection({
   const bySize = useCatchSizeSwitch();
   const chips = labels?.filter((label) => label.trim() !== "") ?? [];
   const noticeCard = notice ? (
-    <div className={styles.notice} data-catch-theme="light" data-leading={notice.leading != null ? "" : undefined}>
+    <div className={styles.notice} data-catch-theme="light" data-leading={notice.leading != null ? "" : undefined} id={notice.id}>
       <CatchGroundProvider ground="ground" theme="day">
         {notice.leading != null ? <div className={styles.noticeLeading}>{notice.leading}</div> : null}
         <div className={styles.noticeCopy}>
