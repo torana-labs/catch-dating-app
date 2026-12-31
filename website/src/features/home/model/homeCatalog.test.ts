@@ -15,4 +15,10 @@ describe("the city a launching page points to", () => {
     expect(withMumbai(1).liveCity).toMatchObject({slug: "mumbai", upcomingPlanCount: 1});
     expect(withMumbai(0).liveCity).toBeNull();
   });
+
+  it("brings its next three plans to a city not open yet, and none to an open one", () => {
+    expect(puneLaunchingSoonCatalog.liveCityPlans?.map((plan) => plan.eventId)).toEqual(["thursday-pub-quiz", "strangers-supper", "carter-road-run"]);
+    expect(mumbaiLiveCatalog.liveCityPlans).toEqual([]);
+    expect(withMumbai(1).liveCityPlans).toEqual([]);
+  });
 });

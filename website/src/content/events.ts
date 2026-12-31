@@ -190,6 +190,14 @@ export const eventPageCopy = {
     mapAlt: (place: string) => `Map of ${place}`,
     externalNote: (source: string) => `The exact meeting point is on the ${source} page.`,
   },
+  /** Under the organizer's next events: following is how someone who can't make this one hears about the next. */
+  follow: {
+    title: "Hear about the next one first",
+    body: "Follow with just your phone number. New dates can come on WhatsApp.",
+    followers: (count: number) => `${count.toLocaleString("en-IN")} followers`,
+    action: "Follow",
+    actionLabel: (name: string) => `Follow ${name}`,
+  },
   goodToKnow: {
     included: "What’s included",
     bring: "What to bring",

@@ -30,7 +30,9 @@ describe("buildEventPageView", () => {
     // The meeting point's own address, whatever the record's one-line location says.
     expect(full.where).toEqual({value: "Seaface Steps", note: "Bandra West"});
     expect(full.price).toEqual({label: "₹299", unit: "a place", places: "13 places left"});
-    expect(full.welcome.map((moment) => moment.title)).toEqual(["A first hello", "Something to do together"]);
+    expect(full.womenLed).toBe(false);
+    expect(full.welcome?.heading).toBe("You won’t be running alone.");
+    expect(full.welcome?.moments.map((moment) => moment.title)).toEqual(["A first hello", "Something to do together"]);
     expect(full.plan).toEqual({title: "The plan for the morning", steps: [
       {title: "Meet at the steps", body: "Bag drop opens. Find your pace group’s flag.", marker: "5:45"},
       {title: "Warm-up", body: "Ten minutes, led by Pooja.", marker: "6:00"},
@@ -38,6 +40,7 @@ describe("buildEventPageView", () => {
       {title: "Stretch and breakfast", body: "Poha and coffee by the steps, included.", marker: "7:50"},
     ]});
     expect(full.gettingThere).toEqual({
+      place: {value: "Seaface Steps", note: "Bandra West"},
       note: "Meet by the orange club flag at the north end of the promenade. Bag drop opens at 5:45.",
       mapsHref: "https://www.google.com/maps/search/?api=1&query=19.0668%2C72.8231",
       map: {latitude: 19.0668, longitude: 72.8231, alt: "Map of Seaface Steps, Bandra West"},
@@ -49,10 +52,10 @@ describe("buildEventPageView", () => {
       ["Ananya K.", "Nov 2026", true, undefined],
       ["Nikhil J.", "Oct 2026", true, "Pooja replied: Thanks Nikhil. We've added a 7:00 per km group from this Sunday."],
     ]);
-    expect(full.more.map((event) => [event.date, event.detail, event.price])).toEqual([
-      [{month: "Nov", day: "29"}, "Sun, 6:30 AM · Bandra West", "Free"],
-      [{month: "Dec", day: "5"}, "Sat, 5:30 PM · Worli Sea Face", "₹799"],
-      [{month: "Dec", day: "9"}, "Wed, 7:00 PM · Bandra West", "Free"],
+    expect(full.more.map((event) => [event.date, event.detail, event.price, event.soldOn])).toEqual([
+      [{month: "Nov", day: "29"}, "Sun, 6:30 AM · Bandra West", "Free", null],
+      [{month: "Dec", day: "5"}, "Sat, 5:30 PM · Worli Sea Face", "₹799", "Tickets on Luma"],
+      [{month: "Dec", day: "9"}, "Wed, 7:00 PM · Bandra West", "Free", null],
     ]);
     expect(full.booking).toEqual({kind: "catch", eventId: "salt-air-15k-training"});
   });
@@ -79,14 +82,14 @@ describe("buildEventPageView", () => {
 
   it("closes every optional section when each field is absent", () => {
     const bare = view(bareEventPage);
-    expect([bare.photo, bare.plan, bare.going]).toEqual([null, null, null]);
-    expect([bare.welcome, bare.goodToKnow, bare.reviews]).toEqual([[], [], []]);
-    expect(bare.gettingThere).toEqual({note: null,
+    expect([bare.photo, bare.plan, bare.going, bare.welcome]).toEqual([null, null, null, null]);
+    expect([bare.goodToKnow, bare.reviews]).toEqual([[], []]);
+    expect(bare.gettingThere).toEqual({place: {value: "Bandra West", note: "Mumbai"}, note: null,
       mapsHref: "https://www.google.com/maps/search/?api=1&query=Bandra+West%2C+Mumbai", map: null});
     expect(bare.where).toEqual({value: "Bandra West", note: "Mumbai"});
     // Title, time, place, price, description, the organizer and more events always stay.
     expect(bare.title).toBe("Half-marathon training: 15K");
-    expect(bare.description).not.toBeNull();
+    expect(bare.description).toHaveLength(1);
     expect(bare.more).toHaveLength(3);
   });
 
@@ -110,7 +113,8 @@ describe("buildEventPageView", () => {
     expect(imported.where).toEqual({value: "Worli Sea Face", note: "Mumbai"});
     expect(imported.price).toEqual({label: "₹799", places: null});
     expect(imported.gettingThere.note).toBe("The exact meeting point is on the Luma page.");
-    expect([imported.welcome, imported.plan, imported.going, imported.goodToKnow]).toEqual([[], null, null, []]);
+    expect([imported.welcome, imported.plan, imported.going, imported.goodToKnow]).toEqual([null, null, null, []]);
+    expect(imported.reviewsNote).toMatch(/^Reviews marked Unverified/u);
     expect(imported.reviews.every((review) => !review.verified)).toBe(true);
     expect(imported.booking).toEqual({kind: "external", url: "https://lu.ma/salt-air-sunset-run-social", label: "Luma"});
   });
@@ -144,8 +148,27 @@ describe("buildEventPageView", () => {
     const event = {...fullEventPage.item.event, cancellationPolicy: "notApplicable",
       catchExperienceActivities: undefined} as const;
     const page = view({...fullEventPage, item: {...fullEventPage.item, event} as EventPageData["item"]});
-    expect(page.welcome).toEqual([]);
+    expect(page.welcome).toBeNull();
     expect(page.goodToKnow.map((item) => item.key)).not.toContain("cancellation");
+  });
+
+  it.each([
+    ["dinner", "You won’t be sitting alone."], ["pubQuiz", "You won’t be sitting alone."], ["socialRun", "You won’t be running alone."],
+    ["pickleball", "You won’t be playing alone."], ["barCrawl", "You won’t be on your own."], ["yoga", "You won’t be on your own."],
+  ])("welcomes someone coming alone to %s in its own words", (activityKind, heading) => {
+    const event = {...fullEventPage.item.event, activityKind};
+    expect(view({...fullEventPage, item: {...fullEventPage.item, event} as EventPageData["item"]}).welcome?.heading).toBe(heading);
+  });
+
+  it("leads with the first paragraph of a longer description", () => {
+    const event = {...fullEventPage.item.event, summary: "One.\n\n Two.\nStill two.\n \n"};
+    expect(view({...fullEventPage, item: {...fullEventPage.item, event} as EventPageData["item"]}).description).toEqual(["One.", "Two.\nStill two."]);
+  });
+
+  it("offers Follow on the organizer's page, and counts followers only once there are enough", () => {
+    const followed = (followerCount: number) => view({...fullEventPage, organizer: {...fullEventPage.organizer, followerCount}}).follow;
+    expect(followed(1284)).toEqual({href: "/organizers/mumbai/salt-air-run-club/#follow", label: "Follow Salt Air Run Club", followers: "1,284 followers"});
+    expect(followed(24).followers).toBeNull();
   });
 
   it("honors the host's guest settings: hidden guest list, hidden price, tickets sold elsewhere", () => {

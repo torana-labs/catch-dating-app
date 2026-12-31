@@ -78,6 +78,8 @@ export interface HomeCatalog {
   plans: HomeCityPlans;
   /** The busiest other live city with plans to see, for a launching-soon page; null while no city has any. */
   liveCity: HomeCity | null;
+  /** That city's next few plans, for the page of a city not open yet; empty on any other page. */
+  liveCityPlans?: HomePlan[];
   /** Set when the selected city's plans could not be read at all. */
   phase?: "unavailable";
 }

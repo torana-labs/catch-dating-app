@@ -1,15 +1,20 @@
 import {cityAlertsCopy} from "@content/discovery/cityAlerts";
 import {discoveryPagesCopy} from "@content/discovery/discoveryPages";
+import {homeFormats, otherFormatPoster} from "@content/homePage";
 import {newToCityPageCopy as copy} from "@content/discovery/newToCityPage";
 import {interpolateContent as fill} from "@content/interpolate";
 import {useMemo} from "react";
 import type {HomeCatalog} from "../../home/model/homeTypes";
-import {datedWhen} from "../../home/model/homeModel";
+import {datedWhen, formatGrounds} from "../../home/model/homeModel";
 import {cityPagePath} from "../../home/ui/sections/cityChrome";
 import {cityAlertsAnchor} from "../ui/CityAlertsCapture";
 import {cityAlertInterests} from "../model/cityAlertsModel";
 import {discoveryPlanCard} from "../model/discoveryCards";
+import {planAreas} from "../model/planAreas";
 import {cityDiscoveryLinks, cityHasNoPlans, newcomerFormats, newcomerPlans, newToCityPath, showWhatsOnFor} from "../model/discoveryModel";
+
+/** Fewer areas than this are not a choice, so the section waits. */
+const areasWorthShowing = 3;
 
 /** The plans band's anchor, which the hero's first action scrolls to. */
 export const newcomerPlansAnchor = "solo";
@@ -25,7 +30,9 @@ export const newcomerPlansAnchor = "solo";
 export function useNewToCityPageController(catalog: HomeCatalog, navigate: (href: string) => void) {
   const city = catalog.selected;
   const found = useMemo(() => newcomerPlans(catalog), [catalog]);
-  const first = found.plans[0];
+  // People at a table say more than a card of text, so a plan with a photo comes first.
+  const first = found.plans.find((plan) => plan.photoUrl?.trim()) ?? found.plans[0];
+  const areas = useMemo(() => planAreas(catalog), [catalog]);
   const empty = cityHasNoPlans(catalog);
   const notifyAction = {label: copy.hero.notifyAction, href: `#${cityAlertsAnchor}`};
   return {
@@ -55,6 +62,8 @@ export function useNewToCityPageController(catalog: HomeCatalog, navigate: (href
         title: first.title,
         subtitle: fill(copy.hero.cardSubtitle, {host: first.organizer.name, place: first.location, when: datedWhen(first.startTime, city.timezone)}),
         photo: first.photoUrl,
+        poster: {label: homeFormats.find((item) => item.format === first.format)?.poster ?? otherFormatPoster,
+          ground: first.format === "other" ? "paper" as const : formatGrounds[first.format]},
         price: first.priceLabel,
       } : null,
     },
@@ -68,7 +77,10 @@ export function useNewToCityPageController(catalog: HomeCatalog, navigate: (href
     },
     alone: copy.alone,
     month: {...copy.month, kicker: fill(copy.month.kicker, {city: city.label})},
-    trust: {...copy.trust, actionHref: "/help/"},
+    trust: {...copy.trust, actionHref: "/safety/"},
+    /** The areas plans are in now, each a search that finds at least one; null with too few to choose from. */
+    areas: areas.length >= areasWorthShowing ? {...copy.areas,
+      links: areas.map((area) => ({label: area, href: `${cityPagePath(city.slug)}?q=${encodeURIComponent(area)}`}))} : null,
     faq: {
       kicker: copy.faq.kicker,
       title: fill(copy.faq.title, {city: city.label}),

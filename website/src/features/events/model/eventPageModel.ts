@@ -1,6 +1,8 @@
 import {catchFormatOf, type CatchFormat} from "@catch/web-ui";
 import {eventPageCopy as copy} from "../../../content/events";
+import {publicPageReviewCopy} from "../../../content/publicPages";
 import {eventPageHeadings} from "../../../shared/pages/generated/publicPageLayout";
+import {followHash} from "../../organizers/model/organizerPageView";
 import {activityForKind} from "../../organizers/model/publicDiscovery";
 import type {EventPublicPageDocument} from "../../organizers/model/types";
 import {publicPageReview, type PublicPageReview} from "../../reviews/ui/PublicPageReviewRow";
@@ -35,6 +37,8 @@ export interface EventPageMoreEvent {
   detail: string;
   price: string;
   format: CatchFormat;
+  /** "Tickets on Luma", when another site sells it; null for one booked here. */
+  soldOn: string | null;
 }
 
 export type EventPageBooking =
@@ -52,6 +56,8 @@ export interface EventPageView {
   title: string;
   /** The activity ("Social run"), over the title. */
   kicker: string;
+  /** The host, or their organizer, declared it women-led. */
+  womenLed: boolean;
   /** The system format the heading, markers and date tiles take; games when the activity has none yet. */
   format: CatchFormat;
   photo: {url: string; alt: string} | null;
@@ -60,10 +66,14 @@ export interface EventPageView {
   organizer: {name: string; path: string; logoUrl?: string; verified: boolean; rating: string | null};
   when: {value: string; note?: string};
   where: {value: string; note?: string};
-  description: string | null;
-  welcome: Array<{title: string; body: string}>;
+  /** The organizer's words, a paragraph each; the first one leads. */
+  description: string[];
+  /** Coming on your own: a heading in the activity's words, and what the host does. */
+  welcome: {heading: string; moments: Array<{title: string; body: string}>} | null;
   plan: {title: string; steps: EventPageStep[]} | null;
+  /** The place again, where a guest looks for it on the day, with how to find the door. */
   gettingThere: {
+    place: {value: string; note?: string};
     note: string | null;
     mapsHref: string;
     map: {latitude: number; longitude: number; alt: string} | null;
@@ -72,7 +82,11 @@ export interface EventPageView {
   /** How many are going, or null where nobody is yet or the host hides it. */
   going: number | null;
   reviews: PublicPageReview[];
+  /** What Unverified means, when a review here is marked so. */
+  reviewsNote: string | null;
   more: EventPageMoreEvent[];
+  /** Follow, on the organizer's page; the count shows once it says something. */
+  follow: {href: string; label: string; followers: string | null};
   /** What the booking card and the phone's bar say. */
   price: {label: string; unit?: string; places: string | null};
   booking: EventPageBooking;
@@ -93,6 +107,8 @@ export function buildEventPageView(page: EventPageData, now: number = Date.now()
   const sellsElsewhere = catchEvent?.externalBooking ?
     {url: catchEvent.externalBooking.url,
       label: copy.ticketPlatforms[catchEvent.externalBooking.provider] ?? copy.ticketPlatforms.generic} : null;
+  const reviews = page.reviews.map((review, index) => publicPageReview(review, index));
+  const welcome = (catchEvent?.catchExperienceActivities ?? []).map((activity) => copy.welcome[activity]);
   const booking: EventPageBooking = item.source === "external" ?
     {kind: "external", url: item.booking.url, label: item.booking.label} :
     sellsElsewhere ? {kind: "external", ...sellsElsewhere} : {kind: "catch", eventId: page.eventId};
@@ -101,6 +117,7 @@ export function buildEventPageView(page: EventPageData, now: number = Date.now()
     path: page.path,
     title: event.title,
     kicker: activityForKind(event.activityKind).label,
+    womenLed: item.womenLed === true,
     format,
     photo: photo ? {url: photo, alt: copy.photoAlt(event.title)} : null,
     status,
@@ -111,13 +128,14 @@ export function buildEventPageView(page: EventPageData, now: number = Date.now()
     },
     when: start ? {value: dayLabel(start), note: timeRange(start, end)} : {value: event.date},
     where: placeFact(event.location, catchEvent?.meetingLocation),
-    description: event.summary.trim() || null,
-    welcome: (catchEvent?.catchExperienceActivities ?? []).map((activity) => copy.welcome[activity]),
+    description: event.summary.split(/\n\s*\n/u).map((part) => part.trim()).filter(Boolean),
+    welcome: welcome.length ? {heading: eventPageHeadings.welcome[welcomeFor(event.activityKind)], moments: welcome} : null,
     plan: catchEvent ? planFor(catchEvent, start) : null,
     gettingThere: gettingThereFor(page),
     goodToKnow: goodToKnowFor(page),
     going: goingFor(page),
-    reviews: page.reviews.map((review, index) => publicPageReview(review, index)),
+    reviews,
+    reviewsNote: reviews.some((review) => !review.verified) ? publicPageReviewCopy.unverifiedNote : null,
     // The record lists the organizer's coming events, which can hold this one.
     more: page.moreEvents.filter((card) => card.eventId !== page.eventId).slice(0, moreEventsShown).map((card) => {
       const cardStart = zone ? zonedParts(card.startTime, zone) : null;
@@ -129,8 +147,14 @@ export function buildEventPageView(page: EventPageData, now: number = Date.now()
           .filter(Boolean).join(" · "),
         price: card.priceLabel,
         format: catchFormatOf(card.activityKind) ?? format,
+        soldOn: card.booking.kind === "external" ? copy.ticketsOn(card.booking.label) : null,
       };
     }),
+    follow: {
+      href: `${organizer.path}${followHash}`,
+      label: copy.follow.actionLabel(organizer.name),
+      followers: organizer.followerCount >= followersWorthSaying ? copy.follow.followers(organizer.followerCount) : null,
+    },
     price: {
       label: catchEvent?.priceHidden ? copy.priceHidden : event.priceLabel,
       ...(booking.kind === "catch" && !catchEvent?.priceHidden && (catchEvent?.amountPaise ?? 0) > 0 ?
@@ -143,6 +167,20 @@ export function buildEventPageView(page: EventPageData, now: number = Date.now()
 
 /** The app shows as many; the organizer's page has the rest. */
 const moreEventsShown = 3;
+
+/** Fewer followers than this says more about a new page than about the organizer. */
+const followersWorthSaying = 25;
+
+/**
+ * What nobody does alone at this kind of event. The app picks the heading the
+ * same way (_welcomeTitle in event_page_state.dart).
+ */
+function welcomeFor(activityKind: string): keyof typeof eventPageHeadings.welcome {
+  const format = catchFormatOf(activityKind);
+  if (format === "run") return "running";
+  if (format === "courts") return "playing";
+  return format === "dinner" || format === "games" ? "seated" : "other";
+}
 
 function statusFor(page: EventPageData, now: number): EventPageView["status"] {
   if (page.cancelled === true) return {kind: "cancelled", ...copy.status.cancelled};
@@ -186,6 +224,7 @@ function gettingThereFor(page: EventPageData): EventPageView["gettingThere"] {
   const note = meeting?.notes?.trim() || details ||
     (item.source === "external" ? copy.gettingThere.externalNote(item.booking.label) : null);
   return {
+    place: placeFact(item.event.location, meeting),
     note,
     mapsHref: meeting ? mapsHref(`${meeting.latitude},${meeting.longitude}`, meeting.placeId) : mapsHref(item.event.location),
     map: meeting ? {latitude: meeting.latitude, longitude: meeting.longitude, alt: copy.gettingThere.mapAlt(place)} : null,
