@@ -63,7 +63,7 @@ export const playbookFooterVariants = ["guest", "host", "minimal"] as const;
  */
 export const playbookCustomComponents = [
   "noShowCalculator", "eventPageFromLink", "walkthroughSlots", "appLaunchNotice", "lastEventReport",
-  "pricingCalculator", "pricingExamples", "pricingCap", "pricingIncluded", "pricingOrganisations", "foundingPlaces", "hostCompare",
+  "pricingCalculator", "pricingExamples", "pricingCap", "pricingIncluded", "pricingOrganisations", "foundingPlaces", "hostCompare", "founderNote",
 ] as const;
 
 // ---------------------------------------------------------------------------

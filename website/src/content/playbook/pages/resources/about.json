@@ -78,6 +78,12 @@
       ]
     },
     {
+      "type": "custom",
+      "id": "founder",
+      "ground": "paper",
+      "component": "founderNote"
+    },
+    {
       "type": "tiles",
       "id": "beliefs",
       "ground": "ink",
