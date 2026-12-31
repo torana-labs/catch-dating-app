@@ -28,8 +28,10 @@ export default async function Page(props: Props) {
   if (route.page === "organizers") permanentRedirect(organizerDirectoryDestination(query));
   // A redesign page: authored content, no catalog or city read; a host page adds its live founding places.
   if (route.page === "playbook" && route.playbook) {
+    // The strip shows the places; the phone bar needs the visitor's city's free days.
+    const {header, footer} = route.playbook.page;
     return <PublicProviders pathname={route.pathname} initialSearch="" catalog={route.catalog} live={route.live}>
-      <FoundingPlaces places={route.playbook.page.header.foundingPlaces ? await foundingPlacesFor(await headers()) : undefined}>
+      <FoundingPlaces places={header.foundingPlaces || footer.phoneBar ? await foundingPlacesFor(await headers()) : undefined}>
         <PlaybookPublicPage page={route.playbook.page} canonicalPath={route.playbook.canonicalPath} />
       </FoundingPlaces>
     </PublicProviders>;

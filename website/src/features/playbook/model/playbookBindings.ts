@@ -28,10 +28,9 @@ type PlaybookCardSourceKind = PlaybookSectionOf<"cards">["source"]["kind"];
  * - splitMediaFirst: the media column before the copy (CatchSplitSection always puts media second);
  * - splitGroupLinks: more than one link in a split's group (CatchSplitSectionGroup takes one);
  * - tileKicker: a label above a tile's title (CatchFeatureTile has none);
- * - phoneBar: a bar fixed to the foot of a phone screen (no site part yet);
  * - cardsFilters: filter chips over a cards band (the cities source takes no filter).
  */
-export type PendingPlaybookFeature = "splitMediaFirst" | "splitGroupLinks" | "tileKicker" | "phoneBar" | "cardsFilters";
+export type PendingPlaybookFeature = "splitMediaFirst" | "splitGroupLinks" | "tileKicker" | "cardsFilters";
 
 /** The pending section types, features, card sources (`cards:<kind>`) and custom components (`custom:<key>`) a page uses; empty when the page renders. */
 export function pendingPlaybookBindings(page: PlaybookPageDocument): string[] {
@@ -53,6 +52,5 @@ export function pendingPlaybookBindings(page: PlaybookPageDocument): string[] {
     if (section.type === "custom" && !ready.includes(section.component)) pending.add(`custom:${section.component}`);
     if (section.type === "pricing" && section.calculator && !ready.includes(section.calculator)) pending.add(`custom:${section.calculator}`);
   }
-  if (page.footer.phoneBar) pending.add("phoneBar" satisfies PendingPlaybookFeature);
   return [...pending].sort();
 }

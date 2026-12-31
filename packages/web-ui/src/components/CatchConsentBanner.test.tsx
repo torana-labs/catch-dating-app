@@ -138,6 +138,24 @@ describe("CatchConsentBanner", () => {
     expect(back.getAttribute("data-variant")).toBe("quiet");
   });
 
+  it("has a phone form of the first layer: a short line, a short Allow beside the same Reject, and the statement under Customize", () => {
+    const allow = {label: "Allow all", shortLabel: "Allow", onPressed: vi.fn()};
+    const shown = props({allow, shortSummary: "Allow cookies?"});
+    const {container} = render(<CatchConsentBanner {...shown} />);
+    const first = container.querySelector("aside")!;
+    expect(screen.getByText("Allow cookies?").closest("div")?.className).toContain("phoneOnly");
+    expect(screen.getByText(shown.summary).closest("div")?.className).toContain("wideOnly");
+    const short = screen.getByRole("button", {name: "Allow"});
+    expect(short.dataset).toMatchObject({variant: "primary", size: screen.getByRole("button", {name: "Reject"}).dataset.size});
+    fireEvent.click(short);
+    fireEvent.click(screen.getByRole("button", {name: "Allow all"}));
+    expect(allow.onPressed).toHaveBeenCalledTimes(2);
+    expect(first.querySelector("details")?.closest("[class*=wideOnly]")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", {name: "Customize"}));
+    expect(first.querySelector("details")?.closest("[class*=phoneOnly]")).not.toBeNull();
+    expect(first.querySelector("details")?.textContent).toContain(shown.details);
+  });
+
   it("draws Details at the small accordion size", () => {
     const {container} = render(<CatchConsentBanner {...props()} />);
     expect(container.querySelector("details")?.parentElement?.getAttribute("data-size")).toBe("sm");

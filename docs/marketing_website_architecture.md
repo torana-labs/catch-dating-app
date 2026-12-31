@@ -172,7 +172,7 @@ is Help alone today), and an empty group is left out. `CatchNavMenu`
 renders nothing under 600px, so the phone menu lists its pages after the
 links, with a divider before each column. What's on is conditional on
 `showWhatsOn` (default shown); a city with no events in the coming month
-hides it. A city's pages point it at their own Explore with
+hides it, and so does one with nothing in the next two weeks. A city's pages point it at their own Explore with
 `whatsOnHref`, and pass their new-to-the-city page as `newToCity` (the
 canvas guest bar's "New to Mumbai") when it renders (`cityDiscoveryLinks`
 in `features/discovery/model/discoveryModel.ts`). For hosts on guest pages stays a
@@ -651,7 +651,16 @@ The website is already split out of the old monolithic shell:
   section Storybook coverage registered in `design/website/components.json`.
 - The analytics consent banner is `CatchConsentBanner` from `@catch/web-ui`.
   `website/src/features/marketing/ui/MarketingConsentBanner.tsx` owns consent
-  state, copy and analytics choices and passes them to the banner.
+  state, copy and analytics choices and passes them to the banner. On a phone
+  it is one short line over Allow, Reject and Customize in a row, with the full
+  statement under Customize; the choices stored are the same at every width.
+- A playbook page turns on the phone bar with `footer.phoneBar`
+  (`features/playbook/ui/PlaybookPhoneBar.tsx`): the product, organizer-type and
+  pricing pages do. It names the founding days only while the visitor's own city
+  has places, hides while the page's own start button is on screen, and, like
+  every `CatchSiteDock`, gives way to the consent banner while that is open.
+- WhatsApp links in a host page's menu, footer and phone bar type the page's
+  topic, from `hostQuestionMessageFor` in `website/src/content/site.ts`.
 - App-download CTAs and store buttons were retired in CAT-218 (Linear
   CAT-224). `web:react-component-governance` still blocks raw
   `app-download-ctas` and `store-button` markup, so a rebuild goes through

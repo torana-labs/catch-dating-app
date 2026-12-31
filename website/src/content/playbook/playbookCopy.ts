@@ -3,6 +3,8 @@
 import {brand} from "../brand.ts";
 
 export const playbookCopy = {
+  /** The phone bar's words. The days are the visitor's city's founding offer while it has places, or the standard trial. */
+  phoneBar: {label: "Quick actions", start: "Start free for {days} days", whatsapp: "Talk to us on WhatsApp"},
   /** The breadcrumb row's accessible name. */
   breadcrumbLabel: "Breadcrumb",
   /** The footnotes band's accessible name. */

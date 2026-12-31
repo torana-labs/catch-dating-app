@@ -184,19 +184,7 @@
           "maxItems": 5
         },
         "phoneBar": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "action"
-          ],
-          "properties": {
-            "action": {
-              "$ref": "#/$defs/action"
-            },
-            "note": {
-              "$ref": "#/$defs/copy"
-            }
-          }
+          "type": "boolean"
         }
       }
     },

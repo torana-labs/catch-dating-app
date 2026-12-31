@@ -31,6 +31,8 @@ export const homePageCopy = {
     /** A busy city with nothing this week: the plans band shows the next two weeks. */
     quietEyebrow: "In {city} · plans for the next two weeks",
     thinEyebrow: "New in {city} · plans for the next two weeks",
+    /** An open city with nothing in the next two weeks: the page asks for a number, so the line promises no plans. */
+    emptyEyebrow: "New in {city} · be first to hear about plans",
     /** A city whose plans could not be read: no count, no claim. */
     cityEyebrow: "In {city}",
     title: "Find something worth showing up for.",

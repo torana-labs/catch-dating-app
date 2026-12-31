@@ -1,9 +1,10 @@
-import {expect, userEvent, within} from "storybook/test";
+import {expect, userEvent, waitFor, within} from "storybook/test";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {CatchRoot} from "@catch/web-ui";
 import {applyBrand} from "@content/brand";
 import {foundingPlacesCopy} from "@content/foundingPlaces";
 import pricing from "@content/playbook/pages/product/pricing.json";
+import runClubs from "@content/playbook/pages/host/run-clubs.json";
 import start from "@content/playbook/pages/host/start.json";
 import {validatedPlaybookPage} from "@content/playbook/playbookContract";
 import {marketingCaptures} from "../app/marketingCaptures";
@@ -38,6 +39,7 @@ type Story = StoryObj<typeof meta>;
 
 const host = () => <HostPage captures={marketingCaptures} />;
 const startPage = applyBrand(validatedPlaybookPage(start));
+const runClubsPage = applyBrand(validatedPlaybookPage(runClubs));
 const pricingPage = applyBrand(validatedPlaybookPage(pricing));
 
 /** The host page while places are open: the strip above the header names the visitor's city. */
@@ -70,5 +72,23 @@ export const LastPlace: Story = {
     await userEvent.click(canvas.getByRole("option", {name: /Pune/u}));
     await expect(canvas.getByText("1 founding place open in Pune.")).toBeVisible();
     window.localStorage.removeItem("catch_city_choice_v1");
+  },
+};
+
+/** The phone bar halfway down a long page: the visitor's city's free days, once the page's own buttons have scrolled away. */
+export const PhoneBar390: Story = {
+  ...at390,
+  name: "Phone bar · 390",
+  parameters: {catchComponent: {id: "playbook_phone_bar", routeIds: ["host_run_clubs"], states: ["founding-days"]}},
+  render: () => <PlaybookPage captures={marketingCaptures} page={runClubsPage} />,
+  play: async ({canvasElement}) => {
+    const bar = canvasElement.querySelector<HTMLElement>("[role=group][aria-label='Quick actions']")!;
+    // The page opens on its own button, so the bar waits.
+    await expect(bar).not.toBeVisible();
+    canvasElement.querySelector("#checklist")!.scrollIntoView();
+    await waitFor(() => expect(bar).toBeVisible());
+    await expect(within(bar).getByRole("link", {name: "Start free for 90 days"})).toBeInTheDocument();
+    canvasElement.querySelector("#start")!.scrollIntoView();
+    await waitFor(() => expect(bar).not.toBeVisible());
   },
 };

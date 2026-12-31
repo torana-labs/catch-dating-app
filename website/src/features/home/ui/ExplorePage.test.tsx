@@ -118,6 +118,27 @@ describe("Explore", {timeout: 20_000}, () => {
     expect(screen.getByRole("region", {name: "Follow them for their next plan."})).toBeTruthy();
   });
 
+  it("keeps the sign-up under any filter while the city has no plans, with no filters to try and no list to jump to", () => {
+    for (const search of ["?format=run", "?q=yoga", "?when=weekend&format=courts"]) {
+      show(mumbaiEmptyMonthCatalog, `/mumbai/${search}`);
+      expect(screen.getByRole("heading", {level: 1, name: "Nothing on in Mumbai in the next two weeks."})).toBeTruthy();
+      expect(screen.getByRole("region", {name: "Get new plans in Mumbai on WhatsApp."})).toBeTruthy();
+      expect(screen.queryByText("No plans match these filters.")).toBeNull();
+      expect(screen.queryByRole("radiogroup")).toBeNull();
+      const dock = within(screen.getByRole("group", {name: "Quick actions"}));
+      expect(dock.getByRole("link", {name: "Get notified"}).getAttribute("href")).toBe("#notify");
+      expect(within(screen.getByRole("contentinfo")).queryByRole("link", {name: "What’s on"})).toBeNull();
+      cleanup();
+    }
+  });
+
+  it("adds the sign-up when a filter finds no plans in a city that has some", () => {
+    show(mumbaiLiveCatalog, "/mumbai/?q=underwater");
+    expect(screen.getByText("No plans match these filters.")).toBeTruthy();
+    expect(screen.getByRole("region", {name: "Get new plans in Mumbai on WhatsApp."})).toBeTruthy();
+    expect(screen.getAllByRole("radiogroup")).toHaveLength(2);
+  });
+
   it("tells an open city with no hosts yet that its first plans are on the way, and offers a host the trial", () => {
     const firstHosts: HomeCatalog = {...mumbaiLiveCatalog, plans: {...mumbaiLiveCatalog.plans, plans: [], planCount: 0, organizers: []}};
     show(firstHosts, "/mumbai/");

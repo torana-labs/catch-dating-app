@@ -64,6 +64,8 @@ export interface HomeCity {
   status: HomeCityPlans["status"];
   /** Plans in the next seven days. */
   weekPlanCount: number;
+  /** Plans in the next two weeks, the window the city's page lists: none means its page has nothing to see. */
+  upcomingPlanCount: number;
   timezone: string;
   /** ISO country code, for grouping cities by country. */
   countryIsoCode: string;
@@ -74,7 +76,7 @@ export interface HomeCatalog {
   cities: HomeCity[];
   selected: HomeCity;
   plans: HomeCityPlans;
-  /** The busiest live city other than the selected one, for a launching-soon page. */
+  /** The busiest other live city with plans to see, for a launching-soon page; null while no city has any. */
   liveCity: HomeCity | null;
   /** Set when the selected city's plans could not be read at all. */
   phase?: "unavailable";

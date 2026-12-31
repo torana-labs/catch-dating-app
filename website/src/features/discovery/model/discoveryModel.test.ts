@@ -5,6 +5,7 @@ import {mumbaiLiveCatalog} from "../../../stories/fixtures/homeCatalogs";
 import {mumbaiDiscoveryCatalog, mumbaiEmptyMonthCatalog, mumbaiQuietCatalog, puneDiscoveryCatalog} from "../../../stories/fixtures/discoveryCatalogFixtures";
 import {
   cityDiscoveryLinks,
+  cityHasNoPlans,
   cityFormatModel,
   cityFormatPageStatus,
   filterFormatPlans,
@@ -96,11 +97,20 @@ describe("city format pages", () => {
 });
 
 describe("What's on in the header", () => {
-  it("hides only when the read model says nothing is on in the next 30 days", () => {
-    expect(showWhatsOnFor(mumbaiDiscoveryCatalog.plans)).toBe(true);
-    expect(showWhatsOnFor(mumbaiEmptyMonthCatalog.plans)).toBe(false);
+  it("hides while the city has nothing to list, comes back with its first plan, and stays for a city that could not be read", () => {
+    const withPlans = (count: number) => ({...mumbaiLiveCatalog, plans: {...mumbaiLiveCatalog.plans, plans: mumbaiLiveCatalog.plans.plans.slice(0, count)}});
+    expect(cityHasNoPlans(withPlans(0))).toBe(true);
+    expect(showWhatsOnFor(withPlans(0))).toBe(false);
+    expect(cityHasNoPlans(withPlans(1))).toBe(false);
+    expect(showWhatsOnFor(withPlans(1))).toBe(true);
+    expect(showWhatsOnFor({...withPlans(0), phase: "unavailable"})).toBe(true);
+  });
+
+  it("hides when the read model says nothing is on in the next 30 days", () => {
+    expect(showWhatsOnFor(mumbaiDiscoveryCatalog)).toBe(true);
+    expect(showWhatsOnFor(mumbaiEmptyMonthCatalog)).toBe(false);
     // A city read without the 30-day field keeps it, as before the field existed.
-    expect(showWhatsOnFor(mumbaiLiveCatalog.plans)).toBe(true);
+    expect(showWhatsOnFor(mumbaiLiveCatalog)).toBe(true);
   });
 });
 

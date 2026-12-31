@@ -100,11 +100,11 @@ function HomeHero({captures, home, offerOpen}: {captures: CaptureSlots; home: Ho
 function HomeEntries({home}: {home: Home}) {
   const city = home.city.label;
   const targets: Record<string, Pick<CatchCardGridEntry, "href" | "ground" | "icon">> = {
-    new: {href: home.discovery.newToCity ?? home.exploreHref, ground: "coral", icon: "location"},
+    new: {href: home.discovery.newToCity ?? home.plansHref, ground: "coral", icon: "location"},
     solo: {href: "#how", ground: "pink", icon: "person"},
-    level: {href: home.exploreHref, ground: "mint", icon: "trend"},
-    friends: {href: home.exploreHref, ground: "yellow", icon: "people"},
-    daytime: {href: home.exploreHref, ground: "indigo", icon: "anytime"},
+    level: {href: home.plansHref, ground: "mint", icon: "trend"},
+    friends: {href: home.plansHref, ground: "yellow", icon: "people"},
+    daytime: {href: home.plansHref, ground: "indigo", icon: "anytime"},
     safety: {href: "#safety", ground: "ink", icon: "safety"},
   };
   return (
@@ -133,9 +133,12 @@ const formatPageHref = (home: Home, format: DiscoveryFormatKey | undefined) =>
 /**
  * "Start with what you feel like doing": the formats, each to the city's
  * page for it, and more kinds as chips. A format with no page in the city
- * yet filters the city's plans instead (?format= and ?q= keep working).
+ * yet filters the city's plans instead (?format= and ?q= keep working). A
+ * city with nothing in the next two weeks leaves the band out: every link
+ * in it would open an empty list.
  */
 function HomeFormats({home}: {home: Home}) {
+  if (home.noPlans) return null;
   const city = home.city.label;
   // Only photos approved for the live site; a format without one shows its activity artwork (website-v2 README, #875).
   const photos: Partial<Record<string, string>> = {run: "/assets/events/social-run-music-hero-960.jpg", dinner: "/assets/marketing/home-dinner.jpg"};
@@ -588,11 +591,14 @@ export function HomePageSections({captures, downloadUrl, home}: {captures: Captu
   // The founding offer shows only while the city's public counter reads open, never a place that is gone.
   const offerOpen = useFoundingHostOffer(early ? home.marketId : undefined);
   const chrome = cityChromeLinks(home.city, home.discovery);
+  // Without plans the band is a sign-up, so the phone bar's main action goes there and "See plans" gives way to hosting.
+  const plansBand = home.live && !home.empty;
   return (
     <>
       <PublicSiteHeader
         actions={<CityPicker cities={home.cities} onChoose={home.chooseCity} selected={home.city} />}
         newToCity={chrome.newToCity}
+        showWhatsOn={home.showWhatsOn}
         whatsOnHref={home.exploreHref}
         // On phones the site dock carries Get notified, so the header keeps to the city and the menu.
         wideActions={<CatchButton href="#app" label={copy.header.app} size="sm" />}
@@ -611,11 +617,12 @@ export function HomePageSections({captures, downloadUrl, home}: {captures: Captu
         <HomeRefer home={home} />
         <HomeFaq />
       </WebsitePageMain>
-      <PublicSiteFooter appHref={guestAppHref} cities={footerCities(home.cities)} cityFormats={chrome.cityFormats} exploreHref={home.exploreHref} />
+      <PublicSiteFooter appHref={guestAppHref} cities={footerCities(home.cities)} cityFormats={chrome.cityFormats} exploreHref={home.exploreHref}
+        showWhatsOn={home.showWhatsOn} />
       <CatchSiteDock
         label={copy.dock.label}
-        primary={{label: guestAppActionLabel, href: home.live ? "#app" : "#whats-on", accent: "pink"}}
-        secondary={home.live ? {label: copy.dock.plans, href: "#whats-on"} : {label: copy.hero.hostAction, href: "/host/"}}
+        primary={{label: guestAppActionLabel, href: plansBand ? "#app" : "#whats-on", accent: "pink"}}
+        secondary={plansBand ? {label: copy.dock.plans, href: "#whats-on"} : {label: copy.hero.hostAction, href: "/host/"}}
       />
     </>
   );
