@@ -225,7 +225,7 @@ export function CatchField<T = string>(props: CatchFieldProps<T>) {
           {body ? <span className={styles.toggleBody} id={bodyId}>{body}</span> : null}
         </span>
         <CatchToggleInput describedBy={describedBy || undefined} id={id}
-          onChanged={editable ? props.onChanged : null} recipe="field" value={props.value} />
+          onChanged={editable ? props.onChanged : null} value={props.value} />
         {support ? (
           <div className={styles.support}>
             <p className={styles.supportText} data-tone={error ? "danger" : props.helperTone ?? "neutral"}

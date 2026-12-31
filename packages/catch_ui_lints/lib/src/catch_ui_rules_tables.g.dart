@@ -38,6 +38,7 @@ const catchRawControlReplacements = <String, String>{
 
 const catchRawButtonControlConstructors = <String>{
   'CupertinoButton',
+  'CupertinoSwitch',
   'DropdownButton',
   'ElevatedButton',
   'FilledButton',
@@ -50,6 +51,7 @@ const catchRawButtonControlConstructors = <String>{
   'SegmentedButton',
   'Slider',
   'Switch',
+  'SwitchListTile',
   'TextButton',
   'TextField',
   'TextFormField',
