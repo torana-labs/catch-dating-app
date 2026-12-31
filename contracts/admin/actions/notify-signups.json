@@ -1,0 +1,62 @@
+{
+  "workflow": {
+    "workflowId": "notify-signups",
+    "label": "Get notified",
+    "guiPath": "/get-notified"
+  },
+  "actions": [
+    {
+      "actionId": "notify-signups.list",
+      "callable": "adminListNotifySignups",
+      "workflowIds": [
+        "notify-signups"
+      ],
+      "guiPath": "/get-notified",
+      "kind": "read",
+      "risk": "read",
+      "roles": [
+        "admin",
+        "adminOwner"
+      ],
+      "requestSchema": "contracts/callables/admin_list_notify_signups_payload.schema.json",
+      "responseSchema": "contracts/callable_responses/admin_list_notify_signups_response.schema.json",
+      "summary": "Read who asked on the website to be messaged, by city and by what they asked for (their city opening, or the app coming out), with masked numbers, who last exported them, and what telling a city's people that it is open would send.",
+      "example": {
+        "notice": "cityLaunch"
+      },
+      "context": "sales",
+      "agent": {
+        "permission": "growth.reports",
+        "rule": "look"
+      }
+    },
+    {
+      "actionId": "notify-signups.manage",
+      "callable": "adminManageNotifySignups",
+      "workflowIds": [
+        "notify-signups"
+      ],
+      "guiPath": "/get-notified",
+      "kind": "mutation",
+      "risk": "high",
+      "roles": [
+        "admin",
+        "adminOwner"
+      ],
+      "confirmation": "action-and-target",
+      "targetField": "action",
+      "requestSchema": "contracts/callables/admin_manage_notify_signups_payload.schema.json",
+      "responseSchema": "contracts/callable_responses/admin_manage_notify_signups_response.schema.json",
+      "summary": "Download the sign-ups with their phone numbers, or (owner only) approve messaging everyone who asked to hear when one city opens, once each. Both are audited.",
+      "example": {
+        "action": "export",
+        "notice": "cityLaunch"
+      },
+      "context": "sales",
+      "agent": {
+        "rule": "people",
+        "why": "It hands out phone numbers or messages many people at once, so a person decides."
+      }
+    }
+  ]
+}

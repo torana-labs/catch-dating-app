@@ -2,6 +2,7 @@ import {cleanup, fireEvent, render, screen, within} from "@testing-library/react
 import {afterEach, describe, expect, it} from "vitest";
 import {brand} from "@content/brand";
 import {weddingsApplyPath, weddingsCopy as copy} from "@content/weddings";
+import {siteHeaderCopy} from "@content/site";
 import type {CaptureSlots} from "../../../shared/media/captureSlot";
 import {WeddingsApplicationPage} from "./WeddingsApplicationPage";
 import {WeddingsPage} from "./WeddingsPage";
@@ -72,7 +73,8 @@ describe("Catch for weddings", {timeout: 20_000}, () => {
   });
 
   it("shows step 1's errors on Continue, and hands it to the application page once complete", () => {
-    render(<WeddingsPage captures={captures} />);
+    const started: string[] = [];
+    render(<WeddingsPage captures={captures} start={async (draft) => {started.push(draft.name);}} />);
     const card = within(screen.getByRole("region", {name: one.title}));
     fireEvent.click(card.getByRole("button", {name: one.continue}));
     expect(card.getByText(one.who.error)).toBeTruthy();
@@ -82,6 +84,8 @@ describe("Catch for weddings", {timeout: 20_000}, () => {
     expect(next.getAttribute("href")).toBe(weddingsApplyPath);
     fireEvent.click(next);
     expect(JSON.parse(window.sessionStorage.getItem("catch_weddings_application_step_one_v2") ?? "{}")).toMatchObject({who: stepOne.who, name: stepOne.name});
+    expect(started).toEqual([stepOne.name]);
+    expect(card.getByText(one.saved)).toBeTruthy();
   });
 
   it("points regular hosts to the Catch Host free trial", () => {
@@ -92,7 +96,7 @@ describe("Catch for weddings", {timeout: 20_000}, () => {
 
 describe("Catch for weddings application", {timeout: 20_000}, () => {
   it("asks for step 1 again when nothing was handed over, then moves to step 2 with the summary", () => {
-    render(<WeddingsApplicationPage initialStepOne={null} />);
+    render(<WeddingsApplicationPage initialStepOne={null} start={async () => {}} />);
     expect(screen.getByRole("heading", {level: 1, name: one.title})).toBeTruthy();
     fillStepOne(within(screen.getByRole("region", {name: one.title})));
     fireEvent.click(screen.getByRole("button", {name: one.continue}));
@@ -122,8 +126,11 @@ describe("Catch for weddings application", {timeout: 20_000}, () => {
     fireEvent.click(screen.getByRole("button", {name: two.wants.options[5]}));
     fireEvent.click(screen.getByRole("radio", {name: two.heard.options[1]}));
     fireEvent.click(screen.getByRole("button", {name: two.send}));
-    expect(await screen.findByRole("heading", {level: 1, name: copy.sent.heading})).toBeTruthy();
-    expect(screen.getByRole("heading", {level: 2, name: "Thanks, Meher."})).toBeTruthy();
+    expect(await screen.findByRole("heading", {level: 1, name: "Thanks, Meher."})).toBeTruthy();
+    expect(screen.getAllByText(copy.sent.kicker)).toHaveLength(1);
+    expect(screen.getByText(copy.sent.body)).toBeTruthy();
+    expect(within(screen.getByRole("banner")).getByRole("link", {name: siteHeaderCopy.host.whatsapp.label})
+      .getAttribute("href")).toMatch(/^https:\/\/wa\.me\/\d+\?text=/u);
     expect(screen.getByText("4 functions · 2 hotels · a team of 24 · more than half flying in · wants: Door check-in")).toBeTruthy();
     expect(sent).toHaveLength(1);
     expect(sent[0]).toMatchObject({who: stepOne.who, name: stepOne.name, destination: stepOne.destination, functions: 4, flying: two.flying.options[2]});

@@ -5,7 +5,7 @@ import {trackEventPageViewed} from "../../../shared/analytics/analytics";
 import {eventPageCopy as copy, guestEventCopy} from "../../../content/events";
 import {recordEventInviteLinkOpen} from "../../../shared/firebase/firebase";
 import {eventInviteSessionId, eventInviteToken} from "../../../shared/eventInviteAttribution";
-import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
+import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain, type SiteCityLinks} from "../../../shared/site";
 import {observeOrganizerPageView, trackOrganizerAnalytics} from "../../organizers/model/analytics";
 import {observeOrganizerProviders} from "../../organizers/model/observeOrganizerProviders";
 import type {HostListing} from "../../organizers/model/types";
@@ -21,7 +21,9 @@ import {EventPageMain} from "./sections/EventPageSections";
  * `listing` is the organizer listing the analytics observers still read;
  * `mapImageUrl` is the server's map of the meeting point while maps are on.
  */
-export function EventDetailPage({page, listing, mapImageUrl}: {
+export function EventDetailPage({cityLinks, page, listing, mapImageUrl}: {
+  /** The event's city's pages, for the header and footer. */
+  cityLinks?: SiteCityLinks;
   page: EventPageData; listing: HostListing; mapImageUrl?: string;
 }) {
   const view = useMemo(() => buildEventPageView(page), [page]);
@@ -77,12 +79,13 @@ export function EventDetailPage({page, listing, mapImageUrl}: {
     <EventPageFrame
       booking={(
         <EventBooking
-          catchEntry={<GuestEventEntry eventId={eventId} key={eventId}
-            startLabel={paid ? guestEventCopy.book : guestEventCopy.register} />}
+          catchEntry={<GuestEventEntry event={view.calendar ?? undefined} eventId={eventId} key={eventId}
+            startLabel={paid ? guestEventCopy.book : guestEventCopy.register} terms={view.terms ?? undefined} />}
           onExternalClick={trackBookingClick}
           view={view}
         />
       )}
+      cityLinks={cityLinks}
       mapImageUrl={mapImageUrl}
       onShare={() => void share()}
       view={view}
@@ -102,16 +105,17 @@ export function EventDetailPage({page, listing, mapImageUrl}: {
  * breadcrumb row: it would name the event a second time above its heading. Stories render it with a
  * stand-in for the booking steps.
  */
-export function EventPageFrame({booking, children, mapImageUrl, onShare, view}: {
+export function EventPageFrame({booking, children, cityLinks, mapImageUrl, onShare, view}: {
   booking: ReactNode;
   children?: ReactNode;
+  cityLinks?: SiteCityLinks;
   mapImageUrl?: string;
   onShare?: () => void;
   view: EventPageView;
 }) {
   return (
     <CatchRoot theme="day">
-      <PublicSiteHeader />
+      <PublicSiteHeader newToCity={cityLinks?.newToCity} whatsOnHref={cityLinks?.whatsOnHref} />
       <WebsitePageMain id="event-detail">
         {/*
           * The band is the page container the booking aside measures to dock on a phone,
@@ -126,7 +130,7 @@ export function EventPageFrame({booking, children, mapImageUrl, onShare, view}: 
           </CatchStack>
         </CatchSurface>
       </WebsitePageMain>
-      <PublicSiteFooter />
+      <PublicSiteFooter cityFormats={cityLinks?.cityFormats} exploreHref={cityLinks?.whatsOnHref} />
       {children}
     </CatchRoot>
   );

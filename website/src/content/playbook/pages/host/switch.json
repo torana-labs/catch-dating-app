@@ -10,6 +10,7 @@
   },
   "header": {
     "variant": "host",
+    "foundingPlaces": true,
     "breadcrumbs": {
       "links": [
         {
@@ -64,6 +65,7 @@
       "ground": "white",
       "kicker": "What you’re moving from",
       "title": "What changes, and what doesn’t.",
+      "layout": "columns",
       "items": [
         {
           "label": "WhatsApp and UPI",
@@ -329,7 +331,7 @@
       ],
       "media": {
         "kind": "capture",
-        "slot": "host-create-first-event"
+        "slot": "host-today"
       }
     }
   ]

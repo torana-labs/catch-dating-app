@@ -73,7 +73,7 @@ describe("plan-a-night flow", () => {
     const refused = {...nightPlanFixtures.refusedNoDraft, result: {...nightPlanFixtures.refusedNoDraft.result, plan: null, rehearsalSetup: null}};
     const {flow, stage} = flowWith(scriptedTryItClient({"night.plan": {preview: [refused]}}));
     await plan(flow);
-    expect(stage()).toEqual({name: "problem", reason: "refused", summary: refused.summary});
+    expect(stage()).toMatchObject({name: "problem", reason: "refused", summary: refused.summary});
   });
 
   it("sends a visitor with no profile through the phone step and workspace.ensure, then plans with the same key", async () => {

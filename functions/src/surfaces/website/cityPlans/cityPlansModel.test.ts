@@ -261,6 +261,9 @@ test("free plans are those a guest pays nothing for", () => {
         priceLabel: "₹299"}),
       external("0 INR") as Row])]});
   assert.deepEqual(formatPagesOf(city).runClubs, [1, 3, 2]);
+  // The website live before this field refuses a document that holds it, so
+  // no plan carries it until `writesIsFree` is turned on.
+  assert.equal(city.plans.some((plan) => "isFree" in plan), false);
 });
 
 test("open activities count toward the formats their organiser lists", () => {
@@ -354,6 +357,28 @@ test("a city that has not launched lists who is joining, with no pages", () => {
   assert.equal(city.formatPages.runClubs.indexing, "noindex, follow");
   assert.equal(city.upcomingEvents30d, 0);
   assert.equal(city.hasUpcomingMonth, false);
+  assert.ok(validateCityPlansDocument(stored(city)),
+    JSON.stringify(validateCityPlansDocument.errors));
+});
+
+test("a city that has not launched links only the organizers who already " +
+  "have a page, and still shows no plans", () => {
+  const listing = {
+    id: "kp-runners", name: "Jacaranda Park Runners", citySlug: "pune",
+    path: "/organizers/jacaranda-park-runners/",
+    category: "Run club", formats: [],
+    logo: {mode: "monogram", text: "JP", status: "not_verified"},
+    metrics: {followerCount: 0}, authority: {claimState: "claimed"},
+  } as unknown as HostListing;
+  const city = build({market: pune, now, organizerPages: [],
+    joiningOrganizers: [listing, {...listing, id: "zz-listed",
+      name: "ZZ Listed"} as HostListing],
+    joiningPages: new Set(["kp-runners"])});
+  assert.deepEqual(city.organizers.map((item) => [item.organizerId, item.path]),
+    [["kp-runners", "/organizers/jacaranda-park-runners/"],
+      ["zz-listed", null]]);
+  assert.deepEqual([city.status, city.planCount, city.upcomingEvents30d],
+    ["launchingSoon", 0, 0]);
   assert.ok(validateCityPlansDocument(stored(city)),
     JSON.stringify(validateCityPlansDocument.errors));
 });

@@ -1,3 +1,7 @@
+import {headers} from "next/headers";
+import {foundingPlacesFor} from "../../src/server/foundingPlaces";
+import {FoundingPlaces} from "../../src/app/next/FoundingPlaces";
+import {readCityLinks} from "../../src/server/cityLinks";
 import {readHomeCatalog} from "../../src/server/homeCatalog";
 import {markPublicPageUnavailable} from "../../src/server/publicPageCacheResponse";
 import {notFound, permanentRedirect} from "next/navigation";
@@ -23,10 +27,14 @@ export default async function Page(props: Props) {
     (Array.isArray(value) ? value : value === undefined ? [] : [value]).map((item) => [key, item])));
   // The organiser directory is Explore's organisers view now; its query comes along (CAT-261).
   if (route.page === "organizers") permanentRedirect(organizerDirectoryDestination(query));
-  // A redesign page: authored content only, no catalog or city read.
+  // A redesign page: authored content, no catalog or city read; a host page adds its live founding places.
   if (route.page === "playbook" && route.playbook) {
+    // The strip shows the places; the phone bar needs the visitor's city's free days.
+    const {header, footer} = route.playbook.page;
     return <PublicProviders pathname={route.pathname} initialSearch="" catalog={route.catalog} live={route.live}>
-      <PlaybookPublicPage page={route.playbook.page} canonicalPath={route.playbook.canonicalPath} />
+      <FoundingPlaces places={header.foundingPlaces || footer.phoneBar ? await foundingPlacesFor(await headers()) : undefined}>
+        <PlaybookPublicPage page={route.playbook.page} canonicalPath={route.playbook.canonicalPath} />
+      </FoundingPlaces>
     </PublicProviders>;
   }
   // A city-by-format or new-to-the-city page: the route read its city. A city that could not be read,
@@ -43,12 +51,17 @@ export default async function Page(props: Props) {
     await readHomeCatalog(route.citySlug ?? requestedCity) : undefined;
   // A city that could not be read keeps its message but answers 503, so no cache keeps it.
   if (cityCatalog?.phase === "unavailable") markPublicPageUnavailable();
+  // An event or organizer page links the pages its own city has.
+  const place = route.event?.city ?? route.listingRoute?.listing.city;
+  const cityLinks = place ? await readCityLinks(place) : undefined;
   // Only public allowlisted discovery choices enter the initial client state.
   const publicSearch = new URLSearchParams(["city", "format", "q", "when", "show"].flatMap((key) =>
     typeof search[key] === "string" && search[key] ? [[key, search[key] as string]] : []));
   const initialSearch = route.page === "visitor_discovery" ? (publicSearch.size ? `?${publicSearch}` : "")
     : route.page === "home" && cityCatalog ? `?${new URLSearchParams({city: cityCatalog.selected.slug})}` : "";
   return <PublicProviders pathname={route.pathname} initialSearch={initialSearch} catalog={route.catalog} live={route.live}>
-    <PublicPage page={route.page} readAt={route.catalog.readAt} home={cityCatalog} />
+    <FoundingPlaces places={route.page === "host" ? await foundingPlacesFor(await headers()) : undefined}>
+      <PublicPage cityLinks={cityLinks} page={route.page} readAt={route.catalog.readAt} home={cityCatalog} />
+    </FoundingPlaces>
   </PublicProviders>;
 }

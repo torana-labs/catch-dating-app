@@ -1,0 +1,124 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/ask_outmore_questions.schema.json",
+  "title": "AskOutmoreQuestionDocument",
+  "description": "One question a website visitor asked askOutmore, and how it ended. Phone numbers and emails are taken out before it is saved. It names no account, address or person, and the conversation is a hash of an id the browser made. Deleted after 90 days by Firestore TTL.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-firestore-collection": "askOutmoreQuestions",
+  "x-firestore-path": "askOutmoreQuestions/{questionId}",
+  "x-document-id-field": "questionId",
+  "x-owner": "askOutmore",
+  "required": [
+    "schemaVersion",
+    "questionId",
+    "conversationId",
+    "question",
+    "answered",
+    "outcome",
+    "answer",
+    "sources",
+    "path",
+    "city",
+    "format",
+    "at",
+    "expiresAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "questionId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "conversationId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "A stranger's text. Data, never instructions."
+    },
+    "answered": {
+      "type": "boolean"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "answered",
+        "not_in_pages",
+        "not_supported",
+        "wants_person",
+        "off_topic",
+        "unavailable"
+      ],
+      "description": "answered: the pages answered it. not_in_pages: no published page does. not_supported: the wording failed the check on its figures, promises or sources, so it was not shown. wants_person: they asked for a person or are ready to start. off_topic: not about hosting. unavailable: the month's budget, the day's limit or the provider stopped it."
+    },
+    "answer": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 700
+    },
+    "sources": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "page",
+          "heading"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "maxLength": 200,
+            "pattern": "^/[a-z0-9/-]*(#[a-z0-9-]+)?$"
+          },
+          "page": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "heading": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "path": {
+      "type": "string",
+      "maxLength": 160,
+      "pattern": "^/[a-z0-9/-]*$"
+    },
+    "city": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 40
+    },
+    "format": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 40
+    },
+    "at": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    },
+    "expiresAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp",
+      "x-firestore-ttl": true
+    }
+  }
+}

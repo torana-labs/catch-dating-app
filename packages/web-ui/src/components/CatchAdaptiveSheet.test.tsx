@@ -1,7 +1,8 @@
 import {act, cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {useRef, useState} from "react";
 import {afterEach, beforeAll, describe, expect, it, vi} from "vitest";
-import {CatchAdaptiveSheet, useCatchAdaptiveSheetAnchor, type CatchAdaptiveSheetWide} from "./CatchAdaptiveSheet";
+import {CatchAdaptiveSheet, type CatchAdaptiveSheetWide} from "./CatchAdaptiveSheet";
+import {useCatchAdaptiveSheetAnchor} from "./catchAdaptiveSheetAnchor";
 import {catchAnchoredPlacement} from "./catchAnchoredPlacement";
 import {CatchForm} from "./CatchForm";
 

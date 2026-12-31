@@ -51,6 +51,7 @@ export const eventRunUpdateMessage: MessageTypeDefinition = {
     const update = (await tx.get(db.collection(EVENT_RUN_UPDATES)
       .doc(context.subjectId))).data();
     if (!validateEventRunUpdateDocument(update)) return stop("updateGone");
+    if (update.attendeeId === null) return stop("noPlace");
     const [eventSnap, attendeeSnap, organizerSnap] = await Promise.all([
       tx.get(db.collection("events").doc(update.eventId)),
       tx.get(db.collection("eventAttendees").doc(update.attendeeId)),

@@ -9,8 +9,10 @@ import {PlaybookPage} from "../features/playbook/ui/PlaybookPage";
 import {playbookFormsPreviewToolSlot, playbookLeadForms} from "../features/playbook/model/playbookLeadForms";
 import {provideTryItDeps, type TryItToolDeps} from "../features/tryIt/controllers/useTryItToolController";
 import {PageShell} from "../shared/site";
+import {provideTryItDraftsClient} from "../features/tryIt/controllers/useTryItDrafts";
 import {fixtureFormTyped, formFixtures, formUnknownFlagPreview} from "./fixtures/formImportTryIt";
 import {scriptedTryItClient, workspaceFixtures} from "./fixtures/tryItCommands";
+import {scriptedDraftsClient} from "./fixtures/tryItDrafts";
 
 const meta = {
   title: "Marketing Website/Try-it tools/Forms",
@@ -39,7 +41,7 @@ function FormsAt({width, deps}: {width: 390 | 1280; deps: TryItToolDeps}) {
   return (
     <div style={{container: "catch-site / inline-size", margin: "0 auto", width}}>
       <PageShell>
-        {provideTryItDeps(deps, <PlaybookPage captures={marketingCaptures} leadForms={slots} page={page} />)}
+        {provideTryItDraftsClient(scriptedDraftsClient(), provideTryItDeps(deps, <PlaybookPage captures={marketingCaptures} leadForms={slots} page={page} />))}
       </PageShell>
     </div>
   );

@@ -61,6 +61,9 @@ function value(source, key) {
 export function releaseCopy(sourceRoot) {
   const read = file => fs.readFileSync(path.join(sourceRoot, file), "utf8");
   const signIn = block(read("website/src/content/account.ts"), "signInCopy");
+  // The code step's shared words; a release from before them kept its own in signInCopy.
+  const sharedWords = "packages/web-data/src/phone.ts";
+  const shared = fs.existsSync(path.join(sourceRoot, sharedWords)) ? block(read(sharedWords), "phoneCodeCopy") : null;
   const booking = block(read("website/src/content/walkthroughBooking.ts"), "walkthroughBookingCopy");
   const page = JSON.parse(read("website/src/content/playbook/pages/host/walkthrough.json"));
   const leadForm = JSON.stringify(page).match(/"leadForm":\{[^]*?"fields":(\[[^\]]*\])/u)?.[1];
@@ -69,8 +72,15 @@ export function releaseCopy(sourceRoot) {
   const done = booking.slice(booking.indexOf("  done: {"));
   return {
     host: brandHosts(JSON.parse(read("packages/brand/brand.json")))[0],
-    signIn: Object.fromEntries(["title", "phone", "sendCode", "code", "verify", "failed", "incorrectCode", "expired"]
-      .map(key => [key, value(signIn, key)])),
+    signIn: {
+      ...Object.fromEntries(["title", "phone", "sendCode", "code", "verify"].map(key => [key, value(signIn, key)])),
+      // The first send is refused as one too many.
+      failed: shared ? value(shared, "tooManyRequests") : value(signIn, "failed"),
+      incorrectCode: shared ? value(shared, "invalidCode") : value(signIn, "incorrectCode"),
+      expired: shared ? value(shared, "verificationExpired") : value(signIn, "expired"),
+      // After an expired code: Resend on the code step, or the first button again.
+      sendAgain: shared ? value(shared, "resend") : value(signIn, "sendCode"),
+    },
     continue: value(booking, "continue"),
     confirmAndBook: value(booking, "confirmAndBook"),
     doneNext: value(done, "next"),
@@ -329,7 +339,7 @@ async function run({browser, baseUrl, copy, width, phase, evidence}) {
     await code.fill(expiredCode);
     await sheet.getByRole("button", {name: copy.signIn.verify, exact: true}).click();
     await expectText("an expired code says so", copy.signIn.expired);
-    await sheet.getByRole("button", {name: copy.signIn.sendCode}).click();
+    await sheet.getByRole("button", {name: copy.signIn.sendAgain}).click();
     await code.fill(rightCode);
     await sheet.getByRole("button", {name: copy.signIn.verify, exact: true}).click();
     phase.at = "enter the right code";

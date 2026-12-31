@@ -51,13 +51,6 @@ import type {UpdateEventCallablePayload} from
   "../../platform/generated/updateEventCallablePayload";
 import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
 import {
-  activityNotificationId,
-  eventActivityNotificationCopy,
-  setActivityNotification,
-} from "../../platform/push/notifications";
-import {sendMessage, type SendToDevice} from
-  "../../platform/messaging/sendMessage";
-import {
   eventBookingsByStatusInTransaction,
 } from "../../platform/access/relationshipDocuments";
 import {
@@ -143,7 +136,6 @@ export interface EventMutationDeps extends EventMutationSteps {
   timestampFromMillis: (millis: number) => FirebaseFirestore.Timestamp;
   nowTimestamp?: () => FirebaseFirestore.Timestamp;
   serverTimestamp?: () => FirebaseFirestore.FieldValue;
-  sendNotification?: SendToDevice;
   checkRateLimit?: typeof defaultCheckRateLimit;
   /** Organizers: refreshes the profile's next event. */
   refreshOrganizerNextEvent?: (
@@ -217,15 +209,9 @@ type EventDiscoveryField =
   "discoveryMaxAge";
 type EventDocumentBeforeDiscovery = Omit<EventDocument, EventDiscoveryField>;
 
-type NotificationUserDocument = {
-  prefsEventReminders?: boolean;
-  prefsRunStatusUpdates?: boolean;
-  prefsOrganizerUpdates?: boolean;
-};
-
 export const eventMutationPlatformDeps: Required<Omit<EventMutationDeps,
   keyof EventMutationSteps | "refreshOrganizerNextEvent" |
-  "prepareCancellationRefunds" | "sendNotification">> = {
+  "prepareCancellationRefunds">> = {
     firestore: () => admin.firestore(),
     timestampFromMillis: (millis) =>
       admin.firestore.Timestamp.fromMillis(millis),
@@ -477,9 +463,7 @@ export async function updateEventHandler(
     .collection("eventPrivateAccess")
     .doc(data.eventId);
   const deletedUserRef = db.collection("deletedUsers").doc(hostUserId);
-  let updatedEvent: EventDocument | null = null;
   let affectedOrganizerId: string | null = null;
-  let shouldNotifyParticipants = false;
   let removedStoragePaths: string[] = [];
 
   await db.runTransaction(async (tx) => {
@@ -652,22 +636,11 @@ export async function updateEventHandler(
         serverTimestamp: deps.serverTimestamp,
       });
     }
-    updatedEvent = {...event, ...patch};
     affectedOrganizerId = organizerId;
-    shouldNotifyParticipants = changedFields.length > 0;
   });
 
   await cleanupRemovedEventMedia(deps, data.eventId, removedStoragePaths);
 
-  if (updatedEvent && shouldNotifyParticipants) {
-    await notifyEventParticipants({
-      db,
-      deps,
-      eventId: data.eventId,
-      event: updatedEvent,
-      type: "eventUpdated",
-    });
-  }
   if (affectedOrganizerId) {
     await deps.refreshOrganizerNextEvent?.(affectedOrganizerId, {
       firestore: deps.firestore,
@@ -679,7 +652,8 @@ export async function updateEventHandler(
 }
 
 /**
- * Cancels an event and notifies signed-up/waitlisted participants.
+ * Cancels an event. Its guests are told from the write itself
+ * (domain/messaging/eventNotices/triggers.ts), as they are of a change.
  *
  * Published progressive events use the same cancellation, roster and refund
  * path. Minimal private drafts remain on their manager-only lifecycle.
@@ -727,7 +701,7 @@ export async function cancelEventHandler(
     );
 
     if (event.status === "cancelled") {
-      return {event, organizerId, notifyParticipants: false};
+      return {organizerId};
     }
 
     const cancelledAt = deps.serverTimestamp?.() ??
@@ -747,12 +721,7 @@ export async function cancelEventHandler(
         organizerLocationMarketId: organizer.locationMarketId,
       }),
     });
-    return {organizerId, notifyParticipants: true, event: {
-      ...event,
-      status: "cancelled" as const,
-      cancelledAt: event.cancelledAt,
-      cancellationReason: data.reason ?? null,
-    }};
+    return {organizerId};
   });
 
   // Replays resume staging even if the first call committed cancellation and
@@ -762,10 +731,6 @@ export async function cancelEventHandler(
   } catch {
     logger.error("Cancelled event refund staging needs recovery", {
       eventId: data.eventId});
-  }
-  if (committed.notifyParticipants) {
-    await notifyEventParticipants({db, deps, eventId: data.eventId,
-      event: committed.event, type: "eventCancelled"});
   }
   await deps.refreshOrganizerNextEvent?.(committed.organizerId, {
     firestore: deps.firestore,
@@ -1714,85 +1679,3 @@ function assertStandalonePublicRegistrationPolicy(
   assertPublicRegistrationTerms(mergedEvent,
     event.publicRegistrationMode === "paid" ? "paid" : "free");
 }
-
-/**
- * Fans out event update/cancellation activity to booked and waitlisted users.
- *
- * Delivery is best-effort after the canonical event write commits. A
- * notification failure should not roll back a host's already-committed schedule
- * update or cancellation.
- * @param {object} params Fan-out parameters.
- * @param {FirebaseFirestore.Firestore} params.db Firestore instance.
- * @param {EventMutationDeps} params.deps Injectable dependencies.
- * @param {string} params.eventId Event id.
- * @param {EventDocument} params.event Event document used for copy.
- * @param {"eventUpdated"|"eventCancelled"} params.type Notification type.
- */
-async function notifyEventParticipants(params: {
-  db: FirebaseFirestore.Firestore;
-  deps: EventMutationDeps;
-  eventId: string;
-  event: EventDocument;
-  type: "eventUpdated" | "eventCancelled";
-}) {
-  try {
-    const [signedUp, waitlisted] = await Promise.all([
-      params.db
-        .collection("eventBookings")
-        .where("eventId", "==", params.eventId)
-        .where("status", "==", "signedUp")
-        .get(),
-      params.db
-        .collection("eventBookings")
-        .where("eventId", "==", params.eventId)
-        .where("status", "==", "waitlisted")
-        .get(),
-    ]);
-    const uids = Array.from(new Set([...signedUp.docs, ...waitlisted.docs]
-      .map((doc) => doc.data().uid)
-      .filter((uid): uid is string => typeof uid === "string")));
-    if (uids.length === 0) return;
-
-    const copy = eventActivityNotificationCopy(params.type, params.event);
-    const userSnaps = await Promise.all(
-      uids.map((uid) => params.db.collection("users").doc(uid).get())
-    );
-
-    await Promise.all(userSnaps.map(async (snap, index) => {
-      const uid = uids[index];
-      const user = snap.data() as NotificationUserDocument | undefined;
-      if (!user) return;
-      await setActivityNotification(params.db, {
-        id: activityNotificationId(params.type, params.eventId),
-        uid,
-        type: params.type,
-        title: copy.title,
-        body: copy.body,
-        createdAt: params.deps.serverTimestamp?.() ??
-          admin.firestore.FieldValue.serverTimestamp(),
-        eventId: params.eventId,
-        organizerId: params.event.organizerId,
-      });
-      await sendMessage(params.db, {
-        type: params.type === "eventCancelled" ? "eventCancelled" :
-          "eventChanged",
-        uid,
-        person: {settings: user},
-        content: {
-          title: copy.title,
-          body: copy.body,
-          type: params.type,
-          eventId: params.eventId,
-          organizerId: params.event.organizerId,
-        },
-      }, params.deps.sendNotification);
-    }));
-  } catch (error) {
-    logger.error("Failed to fan out event participant notifications", {
-      eventId: params.eventId,
-      type: params.type,
-      error,
-    });
-  }
-}
-

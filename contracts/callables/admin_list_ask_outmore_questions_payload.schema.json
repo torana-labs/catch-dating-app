@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/admin_list_ask_outmore_questions_payload.schema.json",
+  "title": "AdminListAskOutmoreQuestionsCallablePayload",
+  "description": "Callable payload accepted by adminListAskOutmoreQuestions (Admins). cursor is the nextCursor of the previous page with the same show.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "show"
+  ],
+  "properties": {
+    "show": {
+      "type": "string",
+      "enum": [
+        "unanswered",
+        "answered",
+        "all"
+      ]
+    },
+    "cursor": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

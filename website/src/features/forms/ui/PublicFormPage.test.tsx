@@ -1,3 +1,4 @@
+import {phoneCodeCopy} from "@content/phoneField";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {cleanup, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
 import {MemoryRouter, Route, Routes} from "react-router";
@@ -726,7 +727,7 @@ describe("public form code and link recovery", () => {
   it("offers resend and change number on the code step", () => {
     const controls = renderIdentity({stage: "phoneCode"});
     expect(screen.getByText("We sent a code to +91 99999 99999.")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", {name: publicFormsCopy.resendCode}));
+    fireEvent.click(screen.getByRole("button", {name: phoneCodeCopy.resend}));
     expect(controls.resendCode).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole("button", {name: publicFormsCopy.changePhone}));
     expect(controls.changePhoneNumber).toHaveBeenCalledOnce();
@@ -735,7 +736,7 @@ describe("public form code and link recovery", () => {
   it("counts down instead of offering resend while the code is fresh", () => {
     renderIdentity({stage: "phoneCode", resendIn: 42});
     expect(screen.getByText("Didn’t get it? Resend in 0:42")).toBeTruthy();
-    expect(screen.queryByRole("button", {name: publicFormsCopy.resendCode})).toBeNull();
+    expect(screen.queryByRole("button", {name: phoneCodeCopy.resend})).toBeNull();
     expect(screen.getByRole("button", {name: publicFormsCopy.changePhone})).toBeTruthy();
   });
 

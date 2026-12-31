@@ -1,6 +1,7 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {useState} from "react";
 import {CatchPageTabBar} from "./CatchPageTabBar";
+import {CatchRoot} from "./CatchRoot";
 
 const meta = {
   title: "Web UI/CatchPageTabBar",
@@ -36,5 +37,16 @@ export const Contract: Story = {
       <Views label="Money views, small" size="sm" />
       <div style={{width: 200}}><Views label="Money views, narrow" /></div>
     </div>
+  ),
+};
+
+/** On a phone a wrapping bar breaks into lines, so a visitor sees every choice at once. */
+export const Wrapping: Story = {
+  render: () => (
+    <CatchRoot size="compact" theme="day">
+      <div style={{width: 350}}>
+        <CatchPageTabBar label="Sample formats" onChanged={() => undefined} options={["First format", "Second", "A third format", "Fourth", "Fifth format"].map((label) => ({value: label, label}))} selected="Second" wrap />
+      </div>
+    </CatchRoot>
   ),
 };

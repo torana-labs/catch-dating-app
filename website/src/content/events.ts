@@ -9,7 +9,6 @@ export const eventDetailCopy = {
       phoneLabel: "Mobile number",
       phonePlaceholder: "98765 43210",
       codeLabel: "6-digit OTP",
-      codePlaceholder: "123456",
       sendCodeAction: "Send OTP",
       registerAction: "Register",
       confirmAction: "Verify and register",
@@ -60,19 +59,23 @@ export const publicCheckoutCopy = {
   pay: (amount: string) => `Reserve a seat and pay ${amount}`,
 } as const;
 
+/** The calendar file a booked guest can save. */
+export const eventCalendarCopy = {
+  add: "Add to calendar",
+} as const;
+
 export const guestEventCopy = {
   close: "Close", details: "View your status",
   register: "Reserve a place", book: "Book now",
   ready: "Continue to see your next step. No app download needed.",
   registrationReady: "Review your details to reserve a place.",
   bookingReady: "Review the current price and terms before paying.",
-  changePhone: "Change phone number",
   changeAccount: "Use another account",
   loading: "Checking your event status…", phone: "Mobile number", code: "6-digit OTP",
   continue: "Continue with phone", verify: "Verify phone", refresh: "Refresh status",
   invalidPhone: "Enter your phone with its country code.",
   invalidCode: "Check your verification code and try again.",
-  verificationExpired: "That code expired. Go back to your number to get a new one.",
+  verificationExpired: "That code expired. Request a new one.",
   tooManyRequests: "Too many attempts. Wait a few minutes, then try again.",
   verificationFailed: "Phone verification could not start. Check your number and current account, then try again.",
   unavailable: "Your event status is unavailable. Refresh before continuing.",
@@ -192,6 +195,14 @@ export const eventPageCopy = {
     mapAlt: (place: string) => `Map of ${place}`,
     externalNote: (source: string) => `The exact meeting point is on the ${source} page.`,
   },
+  /** Under the organizer's next events: following is how someone who can't make this one hears about the next. */
+  follow: {
+    title: "Hear about the next one first",
+    body: "Follow with just your phone number. New dates can come on WhatsApp.",
+    followers: (count: number) => `${count.toLocaleString("en-IN")} followers`,
+    action: "Follow",
+    actionLabel: (name: string) => `Follow ${name}`,
+  },
   goodToKnow: {
     included: "What’s included",
     bring: "What to bring",
@@ -215,6 +226,8 @@ export const eventPageCopy = {
     close: "Close",
     book: "Book",
     getTickets: "Get tickets",
+    /** The start button with the whole amount: "Book 2 · ₹598". */
+    bookPlaces: "Book {count} · {amount}",
     externalNote: (source: string) => `Tickets for this event are sold on ${source}. You’ll finish booking there.`,
     externalAction: (source: string) => `Get tickets on ${source}`,
     phoneNote: "Your pass and updates come by text. No account needed.",

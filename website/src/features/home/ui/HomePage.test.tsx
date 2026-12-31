@@ -3,6 +3,7 @@ import type {CaptureSlots} from "../../../shared/media/captureSlot";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {brand} from "@catch/brand";
 import {homeCatalogFixture, mumbaiLiveCatalog, mumbaiThinCatalog, puneLaunchingSoonCatalog} from "../../../stories/fixtures/homeCatalogs";
+import {homePageCopy} from "@content/homePage";
 import type {HomeReview} from "../model/homeModel";
 import {defaultHomeDiscovery} from "../model/homeDiscovery";
 import {HomePage} from "./HomePage";
@@ -28,7 +29,7 @@ const leadBody = (call: number) => JSON.parse(String(leadPost.mock.calls[call][1
 
 // The home page's capture slots, as the website manifest records them (their page bindings are
 // checked against capture_manifest.json in marketingCaptures.test.tsx).
-const captures: CaptureSlots = Object.fromEntries(["guest-explore", "guest-checked-in", "guest-after-event", "host-live-tablet"].map((id) => [id, {
+const captures: CaptureSlots = Object.fromEntries(["guest-explore", "guest-checked-in-quiz", "guest-after-event", "host-live-tablet"].map((id) => [id, {
   id, device: "generic-phone", webPath: `/captures/${id}.png`, width: 804, height: 1748, alt: `Screen ${id}`, caption: `Caption ${id}`, walkthroughStep: "Find a plan", pages: ["/"],
 }]));
 
@@ -207,17 +208,26 @@ describe("homepage", {timeout: 20_000}, () => {
     expect(hero.getByRole("link", {name: "Start hosting free"}).getAttribute("href")).toBe("/host/#start");
     expect(hero.getByRole("link", {name: "See what’s on in Mumbai"}).getAttribute("href")).toBe("/?city=mumbai");
     expect(main.queryByRole("heading", {name: /This week in/})).toBeNull();
-    const soon = within(main.getByRole("region", {name: "Here for the plans?"}));
+    // The opening-day notice is a card in the hero, not a band of its own.
+    const soon = hero;
+    expect(soon.getByText("Here for the plans?")).toBeTruthy();
     expect(soon.getByText("Run clubs, supper clubs and game nights are on their way to Pune. Leave your WhatsApp number and we’ll message you when the first ones go up.")).toBeTruthy();
+    // What they would come to is theirs to say, and none is picked for them.
+    const interests = within(soon.getByRole("group", {name: homePageCopy.notice.interests}));
+    expect(interests.getAllByRole("button").map((chip) => [chip.textContent, chip.getAttribute("aria-pressed")]))
+      .toEqual(homePageCopy.notice.interestOptions.map((option) => [option.label, "false"]));
+    fireEvent.click(interests.getByRole("button", {name: "Dinners"}));
+    expect(interests.getByRole("button", {name: "Dinners"}).getAttribute("aria-pressed")).toBe("true");
     // One WhatsApp number, and news only if ticked.
     expect(soon.getByRole("textbox", {name: /WhatsApp number/})).toBeTruthy();
     expect((soon.getByRole("checkbox", {name: "Also send me news about new hosts and plans in Pune"}) as HTMLInputElement).checked).toBe(false);
     expect(soon.getByRole("button", {name: "Notify me"}).getAttribute("type")).toBe("submit");
     // The host band moves up to third, with the founding offer and a person on WhatsApp.
-    expect(bandTitles(container).slice(0, 4)).toEqual(["Bring people together in Pune? Be one of the first hosts.", "Whoever you are, there’s an easy first plan.",
-      "Here for the plans?", "Bring people together? Run the whole night from one screen."]);
+    expect(bandTitles(container).slice(0, 3)).toEqual(["Bring people together in Pune? Be one of the first hosts.", "Whoever you are, there’s an easy first plan.",
+      "Bring people together? Run the whole night from one screen."]);
     const hosts = within(main.getByRole("region", {name: "Bring people together? Run the whole night from one screen."}));
-    expect(hosts.getByText(/^Founding hosts in Pune: 90 days without fees\./u)).toBeTruthy();
+    expect(hosts.getByText("90 days")).toBeTruthy();
+    expect(hosts.getByText(homePageCopy.host.founding.label)).toBeTruthy();
     expect(hosts.getByRole("link", {name: "Talk to us on WhatsApp"}).getAttribute("href")).toMatch(/^https:\/\/wa\.me\/\d+\?text=/u);
     // Organizers joining a city before launch have no page to link to.
     const organizers = within(main.getByRole("region", {name: `Follow them before ${brand.name} opens.`}));
@@ -228,7 +238,8 @@ describe("homepage", {timeout: 20_000}, () => {
 
   it("turns an open city with nothing ahead into the WhatsApp sign-up, with the host band moved up and no empty list", () => {
     const {container} = render(<HomePage captures={captures} catalog={homeCatalogFixture("indore")} />);
-    expect(screen.getByText("New in Indore · plans for the next two weeks")).toBeTruthy();
+    expect(screen.getByText("New in Indore · be first to hear about plans")).toBeTruthy();
+    expect(screen.queryByText(/plans for the next two weeks/u)).toBeNull();
     expect(screen.getByRole("link", {name: "Get new plans on WhatsApp"}).getAttribute("href")).toBe("#whats-on");
     const plans = within(screen.getByRole("region", {name: "Be first to hear when Indore’s next plans go up."}));
     expect(plans.getByText("New in Indore")).toBeTruthy();
@@ -243,13 +254,40 @@ describe("homepage", {timeout: 20_000}, () => {
     expect(bandTitles(container)[3]).toBe("Bring people together? Run the whole night from one screen.");
     // The counter is closed: no founding offer, only the fees line.
     const hosts = within(screen.getByRole("region", {name: "Bring people together? Run the whole night from one screen."}));
-    expect(hosts.queryByText(/Founding hosts/u)).toBeNull();
+    expect(hosts.queryByText("90 days")).toBeNull();
     expect(hosts.getByText("Payment gateway fees are charged separately by the payment provider.")).toBeTruthy();
     expect(hosts.getByRole("link", {name: "Talk to us on WhatsApp"})).toBeTruthy();
     expect(screen.queryByText(/Here for the plans/u)).toBeNull();
     // The sign-up is the band: its lead says what it sends, the form sits under it.
     expect(plans.getByText("Hosts are getting set up. We’ll let you know on WhatsApp when new plans open in Indore.")).toBeTruthy();
     expect(plans.getByRole("form", {name: "Want to hear first?"})).toBeTruthy();
+  });
+
+  it("offers no way to an empty list anywhere on an empty city's page, and all of them again with its first plan", () => {
+    const {unmount} = render(<HomePage captures={captures} catalog={homeCatalogFixture("indore")} loadCatalog={keepCatalog} />);
+    expect(screen.queryByRole("link", {name: "What’s on"})).toBeNull();
+    expect(screen.queryByRole("region", {name: "Start with what you feel like doing."})).toBeNull();
+    // Nothing links to the city's list, filtered or not; the entry tiles go to the sign-up.
+    expect(screen.queryAllByRole("link").filter((link) => /^\/indore\/(?:\?|$)/u.test(link.getAttribute("href") ?? ""))
+      .filter((link) => !screen.getByRole("contentinfo").contains(link))).toEqual([]);
+    expect(screen.getByRole("link", {name: /Find your level/}).getAttribute("href")).toBe("#whats-on");
+    const dock = within(screen.getByRole("group", {name: "Quick actions"}));
+    expect(dock.queryByRole("link", {name: "See plans"})).toBeNull();
+    expect(dock.getByRole("link", {name: "Get notified"}).getAttribute("href")).toBe("#whats-on");
+    unmount();
+    const indore = homeCatalogFixture("indore");
+    render(<HomePage captures={captures} loadCatalog={keepCatalog}
+      catalog={{...indore, plans: {...indore.plans, plans: mumbaiLiveCatalog.plans.plans.slice(0, 1)}}} />);
+    expect(screen.getAllByRole("link", {name: "What’s on"})).not.toHaveLength(0);
+    expect(screen.getByRole("region", {name: "Start with what you feel like doing."})).toBeTruthy();
+    expect(screen.getByText("New in Indore · plans for the next two weeks")).toBeTruthy();
+    expect(within(screen.getByRole("group", {name: "Quick actions"})).getByRole("link", {name: "See plans"})).toBeTruthy();
+  });
+
+  it("sends a launching city's visitors only to a city that has plans", () => {
+    render(<HomePage captures={captures} catalog={{...puneLaunchingSoonCatalog, liveCity: null}} loadCatalog={keepCatalog} />);
+    expect(screen.queryByRole("link", {name: /^See what’s on in/u})).toBeNull();
+    expect(screen.queryByRole("region", {name: "Start with what you feel like doing."})).toBeNull();
   });
 
   it("sends a thin week's notify bar as a city alerts lead for the city, and confirms it", async () => {
@@ -297,22 +335,29 @@ describe("homepage", {timeout: 20_000}, () => {
     render(<HomePage captures={captures} catalog={mumbaiLiveCatalog} />);
     const organizers = within(screen.getByRole("region", {name: "The people behind the plans."}));
     expect(organizers.getByText("Organizers in Mumbai")).toBeTruthy();
-    const runners = organizers.getByRole("link", {name: /Driftwood Bay Runners/});
-    expect(runners.getAttribute("href")).toBe("/organizers/driftwood-bay-runners/");
-    expect(runners.textContent).toContain("212 followers");
-    expect(runners.textContent).toContain("Next: Fri 6:30 AM · Salt Air Social Run");
+    // The name and the button both open the organizer's page.
+    const runners = organizers.getAllByRole("link", {name: /Driftwood Bay Runners/});
+    expect(runners.map((link) => link.getAttribute("href"))).toEqual(["/organizers/driftwood-bay-runners/", "/organizers/driftwood-bay-runners/"]);
+    expect(organizers.getByRole("link", {name: "See their page: Driftwood Bay Runners"}).textContent).toBe("See their page");
+    expect(organizers.getByText("212 followers")).toBeTruthy();
+    expect(organizers.getByText("Next: Fri 6:30 AM · Salt Air Social Run")).toBeTruthy();
     expect(organizers.queryByRole("link", {name: /Bandra Book Swap/})).toBeNull();
-    expect(organizers.queryByRole("link", {name: "Claim your page"})).toBeNull();
+    expect(organizers.queryByRole("link", {name: /Claim your page/u})).toBeNull();
   });
 
   it("shows unclaimed listings with their claim link, and the claim button, when Settings → Discovery allows them", () => {
-    const discovery = {...defaultHomeDiscovery, homeOrganizers: {onCatch: true, notOnCatch: true}, homeClaimAction: true};
+    const discovery = {...defaultHomeDiscovery, homeOrganizers: {onCatch: false, notOnCatch: true}, homeOrganizersMinimum: 1, homeClaimAction: true};
     render(<HomePage captures={captures} catalog={{...mumbaiLiveCatalog, plans: {...mumbaiLiveCatalog.plans, discovery}}} />);
     const organizers = within(screen.getByRole("region", {name: "The people behind the plans."}));
-    const unclaimed = organizers.getByRole("link", {name: /Bandra Book Swap/});
-    expect(unclaimed.getAttribute("href")).toBe("/organizers/bandra-book-swap/#claim");
-    expect(unclaimed.textContent).toContain("Is this you? Claim it");
-    expect(organizers.getByRole("link", {name: "Claim your page"}).getAttribute("href")).toBe("/claim/");
+    expect(organizers.getByRole("link", {name: "Is this you? Claim it: Bandra Book Swap"}).getAttribute("href")).toBe("/organizers/bandra-book-swap/#claim");
+    expect(organizers.getByRole("heading", {name: "Run something in Mumbai?"})).toBeTruthy();
+    expect(organizers.getByRole("link", {name: /Claim your page/u}).getAttribute("href")).toBe("/claim/");
+    cleanup();
+    // Among a busy city's organizers, the tile takes the last of the four places.
+    render(<HomePage captures={captures} catalog={{...mumbaiLiveCatalog, plans: {...mumbaiLiveCatalog.plans, discovery: {...defaultHomeDiscovery, homeClaimAction: true}}}} />);
+    const busy = within(screen.getByRole("region", {name: "The people behind the plans."}));
+    expect(busy.getAllByRole("link", {name: /^See their page: /u})).toHaveLength(3);
+    expect(busy.getByRole("link", {name: /Claim your page/u})).toBeTruthy();
   });
 
   it("leaves the organizers band out while the city has fewer organizers than its minimum", () => {
@@ -322,10 +367,13 @@ describe("homepage", {timeout: 20_000}, () => {
   });
 
   it("moves to another city from the picker", () => {
+    // jsdom has no modal dialog; the picker opens one once the site lists more than eight cities.
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) { this.setAttribute("open", ""); };
+    HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) { this.removeAttribute("open"); };
     const navigate = vi.fn();
     render(<HomePage captures={captures} catalog={mumbaiLiveCatalog} navigate={navigate} />);
     fireEvent.click(screen.getByRole("button", {name: "Mumbai"}));
-    fireEvent.click(screen.getByRole("menuitemradio", {name: /Pune/}));
+    fireEvent.click(screen.getByRole("option", {name: /Pune/}));
     expect(navigate).toHaveBeenCalledWith("/?city=pune");
   });
 
@@ -341,6 +389,17 @@ describe("homepage", {timeout: 20_000}, () => {
     expect(container.textContent).not.toMatch(/Founding hosts|of 50|billing cycle/u);
     expect(container.textContent).not.toMatch(/dating|singles|mixer|\bmatch/iu);
     expect(container.textContent).not.toMatch(/\[[^\]]*\]/u);
+  });
+
+  it("shows what keeps plans safe with an approved photo, the way to the safety page, and the same link in the questions", () => {
+    render(<HomePage captures={captures} catalog={mumbaiLiveCatalog} />);
+    const proof = within(screen.getByRole("region", {name: "Feel good about going on your own."}));
+    expect(homePageCopy.safety.checks.map((check) => proof.getByText(check.title))).toHaveLength(4);
+    expect(proof.getByRole("img", {name: homePageCopy.safety.photoAlt})).toBeTruthy();
+    expect(proof.getByRole("link", {name: homePageCopy.safety.action}).getAttribute("href")).toBe("/safety/");
+    const questions = within(screen.getByRole("region", {name: "Good to know before your first plan."}));
+    expect(questions.getByText("Is it safe?")).toBeTruthy();
+    expect(questions.getAllByRole("link").map((link) => link.getAttribute("href"))).toContain("/safety/");
   });
 
   it("quotes a real review only when a guest who booked has written one", () => {
@@ -400,6 +459,6 @@ describe("homepage", {timeout: 20_000}, () => {
     const story = within(screen.getByRole("region", {name: "Come on your own. Leave knowing a few more people."}));
     expect(story.getByText("Find a plan")).toBeTruthy();
     expect(story.getByText("Stay in touch")).toBeTruthy();
-    expect(story.getByRole("img", {name: "Screen guest-checked-in"})).toBeTruthy();
+    expect(story.getByRole("img", {name: "Screen guest-checked-in-quiz"})).toBeTruthy();
   });
 });

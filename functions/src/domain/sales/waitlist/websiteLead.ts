@@ -35,7 +35,8 @@ export type LeadKind = typeof LEAD_KINDS[number];
 
 type LeadRequest = NonNullable<JoinWaitlistHTTPRequest["lead"]>;
 type LeadPayloadKey = Exclude<keyof LeadRequest,
-  "requestId" | "phone" | "consent" | "sourcePage" | "entry">;
+  "requestId" | "phone" | "consent" | "newPlansConsent" | "sourcePage" |
+  "entry" | "attribution">;
 
 /** The lead property that carries each kind's answers. */
 export const LEAD_PAYLOAD_KEYS: Record<LeadKind, LeadPayloadKey> = {
@@ -404,6 +405,8 @@ export async function handleWebsiteLead(
         operatingNotes: referral.relationship,
       } : null,
       leadKind: kind,
+      // Outside the replay hash: a retry never conflicts over it.
+      ...(lead.attribution ? {acquisitionAttribution: lead.attribution} : {}),
       lead: {
         ...projection.lead,
         consent: {...projection.lead.consent, decidedAt: stamp},

@@ -13,8 +13,9 @@ export type MarketplaceRange = AdminGetMarketplaceCallablePayload["rangeDays"];
 
 /** The Marketplace for a range, optionally one city. */
 export async function loadMarketplace(rangeDays: MarketplaceRange,
-  marketId: string | null): Promise<Marketplace> {
-  const payload: AdminGetMarketplaceCallablePayload = {rangeDays, marketId};
+  marketId: string | null, includeTest = false): Promise<Marketplace> {
+  const payload: AdminGetMarketplaceCallablePayload = {rangeDays, marketId,
+    ...(includeTest ? {includeTest} : {})};
   if (dataMode() === "sample") {
     await new Promise((resolve) => window.setTimeout(resolve, 120));
     return sampleMarketplace(payload);

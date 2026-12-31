@@ -17,6 +17,7 @@ import {compileClosedSchema, positiveLimit, providerError,
  * @property {(request:ModelProviderRequest, prompt:string)=>Record<string,unknown>} buildBody
  * @property {(wire:any, request:ModelProviderRequest)=>{usage:ModelProviderResult["metadata"]["tokens"], content:string}} parseResult
  * @property {(schema:Record<string,unknown>)=>void} [validateSchema]
+ * @property {number} [attachmentBytes] Bytes of one file the adapter already bounded.
  */
 
 const ERROR_CODES = new Set(["MODEL_PROVIDER_TIMEOUT", "MODEL_PROVIDER_CANCELLED",
@@ -57,7 +58,7 @@ export function createProviderRuntime(protocol, {enabled = false, modelId, promp
     protocol.validateSchema?.(request.outputSchema);
     const signal = request.signal;
     const body = JSON.stringify(protocol.buildBody(request, prompt));
-    invariant(Buffer.byteLength(body) <= config.maxInputBytes,
+    invariant(Buffer.byteLength(body) - (protocol.attachmentBytes ?? 0) <= config.maxInputBytes,
       "MODEL_PROVIDER_INPUT_INVALID", "The full rendered request exceeds its byte cap.");
     if (enabled !== true) throw providerError("MODEL_PROVIDER_DISABLED");
     invariant(typeof transport === "function" && typeof resolveSecret === "function",
