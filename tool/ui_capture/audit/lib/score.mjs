@@ -9,6 +9,7 @@ export const CHECKS = [
   ["size", "Text sizes come from the scale"],
   ["bar20", "The top bar title is the bar title size"],
   ["weight", "Text weights come from the allowed weights"],
+  ["textPair", "A text's size and weight belong to one role"],
   ["corner", "Corners come from the allowed corner sizes (or a pill or circle)"],
   ["btnH", "Buttons are one of the allowed heights"],
   ["chipH", "Chips are the allowed height"],
@@ -117,6 +118,7 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   // Rule 5: text sizes and weights.
   const sizes = rules.text.sizes;
   const weights = rules.text.weights;
+  const pairs = new Set(rules.text.pairs);
   for (const t of d.texts) {
     if (t.s === null || t.s === undefined) continue;
     const ch = realChain(d, t.o, rules);
@@ -131,6 +133,10 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
       out[key].push(f(key, {value: s, piece: own, variant: v, label: t.t, r: t.r}));
     }
     if (!weights.includes(t.w)) out.weight.push(f("weight", {value: t.w, piece: own, variant: v, label: t.t, r: t.r}));
+    // Each is on its own scale, but no role has the two together.
+    else if ((bar ? rules.text.barTitleSizes : sizes).includes(s) && !pairs.has(`${s}/${t.w}`)) {
+      out.textPair.push(f("textPair", {value: `${s}/${t.w}`, piece: own, variant: v, label: t.t, r: t.r}));
+    }
   }
 
   // Rule 9: corners.
@@ -356,6 +362,7 @@ export function findingKey(x) {
     case "size":
     case "bar20":
     case "weight":
+    case "textPair":
     case "corner":
       return `${x.value} · ${x.piece}`;
     case "btnH":
