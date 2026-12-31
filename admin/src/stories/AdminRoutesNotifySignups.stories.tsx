@@ -21,22 +21,36 @@ const controller = (groupAt: number | null, blockedBy: CityOpening["blockedBy"] 
   return {data: sampleNotifySignups(group, {blockedBy}), loadState: "ready", loadError: null, group, groupLoading: false, isWorking: false,
     open: () => {}, retry: () => {}, exportNumbers: async () => null, approve: async () => true};
 };
-const states = (state: string) => ({catchComponent: {id: "route_notify_signups", states: [state]}});
 
 export const NotifySignupsRouteStory: Story = {
   name: "Get notified",
-  parameters: states("by-city"),
+  parameters: {
+    catchComponent: {
+      id: "route_notify_signups",
+      states: ["by-city"],
+    },
+  },
   render: () => <NotifySignupsScreen controller={controller(null)} onExport={() => {}} />,
 };
 
 export const NotifySignupsCityOpenStory: Story = {
   name: "Get notified, a city that is open",
-  parameters: states("city-open"),
+  parameters: {
+    catchComponent: {
+      id: "route_notify_signups",
+      states: ["city-open"],
+    },
+  },
   render: () => <NotifySignupsScreen controller={controller(1)} onExport={() => {}} />,
 };
 
 export const NotifySignupsSwitchedOffStory: Story = {
   name: "Get notified, before the message is switched on",
-  parameters: states("city-switched-off"),
+  parameters: {
+    catchComponent: {
+      id: "route_notify_signups",
+      states: ["city-switched-off"],
+    },
+  },
   render: () => <NotifySignupsScreen controller={controller(1, "switchedOff")} onExport={() => {}} />,
 };
