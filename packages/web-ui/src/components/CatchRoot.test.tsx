@@ -39,9 +39,10 @@ describe("CatchRoot", () => {
     expect(root.style.minHeight).toBe("10px");
   });
 
-  it("renders compact on the server and in the first client render when it measures itself", () => {
+  it("leaves the size class to the stylesheet on the server and in the first client render", () => {
     const html = renderToString(<CatchRoot><Probe /></CatchRoot>);
-    expect(html).toContain('data-size="compact"');
+    expect(html).toContain('data-size="auto"');
+    expect(renderToString(<CatchRoot size="expanded"><Probe /></CatchRoot>)).toContain('data-size="expanded"');
     expect(html).toContain("day app compact ground - false");
   });
 

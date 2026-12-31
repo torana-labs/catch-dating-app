@@ -61,6 +61,7 @@ export const organizerPageCopy = {
     phonePlaceholder: "98765 43210",
     sendCode: "Send code",
     codeTitle: "Enter the 6-digit code",
+    codeLabel: "6-digit code",
     codeBody: (phone: string) => `Sent to ${phone}.`,
     confirm: "Follow",
     doneTitle: (name: string) => `You’re following ${name}.`,
@@ -94,8 +95,14 @@ export const organizerPageCopy = {
   },
   writeReview: "Write a review",
   ratingLabel: (stars: number) => `${stars} out of 5`,
-  /** Under the reviews when one of them is marked Unverified. */
-  unverifiedNote: `Reviews marked Unverified weren’t booked on ${brand.name}.`,
+  /** The stars of every published review, over the latest ones. */
+  starCounts: {
+    label: "Reviews by stars",
+    row: (stars: number) => (stars === 1 ? "1 star" : `${stars} stars`),
+    /** The score under the name counts fewer reviews than the bars do. */
+    note: (count: number, scoreCountsFewer: boolean) => `All ${count.toLocaleString("en-IN")} published reviews.${scoreCountsFewer ?
+      ` The score above counts only people who booked on ${brand.name}.` : ""}`,
+  },
   reviewForm: {
     starsLabel: "How was it?",
     textLabel: "What should people know?",

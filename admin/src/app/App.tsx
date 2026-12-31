@@ -2,10 +2,9 @@ import {brand} from "@catch/brand";
 import {
   CatchAdminEntryLayout,
   CatchButton,
-  CatchField,
-  CatchForm,
   CatchIcon,
   CatchNotice,
+  CatchPhoneCodeStep,
   CatchStack,
   CatchText,
 } from "@catch/web-ui";
@@ -25,6 +24,7 @@ import {
   useLocation,
   useNavigate,
 } from "react-router";
+import {useAdminPhoneCode} from "./useAdminPhoneCode";
 import {errorText} from "../shared/errors/errorText";
 import {AdminRouteError} from "./AdminRouteError";
 import {AdminPageLoadingState} from "./AdminLoadingState";
@@ -50,14 +50,11 @@ import {AdminQueryProvider} from "../shared/query/queryClient";
 import {dataMode} from "../shared/api/dataMode";
 import type {AdminRoleClaim} from "../shared/types/adminTypes";
 import {AdminPendingOperationProvider} from "../shared/pendingOperation";
-import {adminPhoneFieldCopy} from "../shared/ui/phoneFieldCopy";
-import {submitForm} from "../shared/ui/submitForm";
+import {phoneFieldCopy} from "@catch/web-data/phone";
 
 const AdminShellFrame = lazy(() => import("./AdminShellFrame").then((m) => ({default: m.AdminShellFrame})));
 const PartnerRouteApp = lazy(() => import("./PartnerRouteApp").then((m) => ({default: m.PartnerRouteApp})));
 const OperatorSessionRoute = lazy(() => import("../features/operator-session/ui/OperatorSessionScreen").then((m) => ({default: m.OperatorSessionScreen})));
-
-type PhoneSignInStage = "phone" | "code";
 
 export function App() {
   const [router] = useState(() => createBrowserRouter([
@@ -118,10 +115,6 @@ function AdminRouteApp() {
 
   const [authError, setAuthError] = useState<string | null>(null);
   const [isAuthActionPending, setIsAuthActionPending] = useState(false);
-  const [phoneCode, setPhoneCode] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [phoneSignInStage, setPhoneSignInStage] =
-    useState<PhoneSignInStage>("phone");
   const session = useAdminSession(mode);
   const {error, notice, setError, setNotice} = useSessionFeedback(session);
   const {user, roles: adminRoles, resolved: rolesResolved, clearSession, refreshClaims} = session;
@@ -149,12 +142,7 @@ function AdminRouteApp() {
     setNotice(null);
     setMarketingDirty(false);
     setAuthError(null);
-    if (user) {
-      resetPhoneSignIn();
-      setPhoneCode("");
-      setPhoneNumber("");
-      setPhoneSignInStage("phone");
-    }
+    if (user) resetPhoneSignIn();
   }, [session.epoch, setError, setNotice, user]);
 
   const canOpen = useCallback((nav: AdminNavId) =>
@@ -186,31 +174,6 @@ function AdminRouteApp() {
     void navigate(route.redirect && routeNav === currentNav ? route.redirect : adminPathForNav(currentNav), {replace: true});
   }, [canResolveNavigation, currentNav, navigate, route.redirect, routeNav]);
 
-  const handleRequestPhoneCode = useCallback(async () => {
-    // The field reports the number with its country's dialling code. The
-    // check's country metadata loads here, off the initial bundle.
-    const {catchPhoneE164} = await import("@catch/web-ui/phone");
-    const normalizedPhoneNumber = catchPhoneE164(phoneNumber, "IN");
-    if (!normalizedPhoneNumber) {
-      setAuthError(
-        "Enter a valid mobile number."
-      );
-      return;
-    }
-    setAuthError(null);
-    setIsAuthActionPending(true);
-    try {
-      await requestPhoneSignInCode(normalizedPhoneNumber);
-      setPhoneNumber(normalizedPhoneNumber);
-      setPhoneCode("");
-      setPhoneSignInStage("code");
-    } catch (phoneSignInError) {
-      setAuthError(errorText(phoneSignInError, "The code was not sent. Check the phone number and try again."));
-    } finally {
-      setIsAuthActionPending(false);
-    }
-  }, [phoneNumber]);
-
   const handleGoogleSignIn = useCallback(async () => {
     setAuthError(null);
     setIsAuthActionPending(true);
@@ -223,42 +186,12 @@ function AdminRouteApp() {
     }
   }, []);
 
-  const handleVerifyPhoneCode = useCallback(async () => {
-    const normalizedCode = phoneCode.replace(/\s+/gu, "");
-    if (!/^\d{6}$/u.test(normalizedCode)) {
-      setAuthError("Enter the six-digit phone verification code.");
-      return;
-    }
-    setAuthError(null);
-    setIsAuthActionPending(true);
-    try {
-      await confirmPhoneSignInCode(normalizedCode);
-      setPhoneCode("");
-      setPhoneNumber("");
-      setPhoneSignInStage("phone");
-    } catch (phoneSignInError) {
-      setAuthError(errorText(phoneSignInError, "That code was not accepted. Check it, or ask for a new one."));
-    } finally {
-      setIsAuthActionPending(false);
-    }
-  }, [phoneCode]);
-
-  const handleResetPhoneSignIn = useCallback(() => {
-    resetPhoneSignIn();
-    setAuthError(null);
-    setPhoneCode("");
-    setPhoneSignInStage("phone");
-  }, []);
-
   const handleSignOut = useCallback(async () => {
     setAuthError(null);
     setIsAuthActionPending(true);
     void clearSession();
     try {
       await signOutAdmin();
-      setPhoneCode("");
-      setPhoneNumber("");
-      setPhoneSignInStage("phone");
       setNotice(null);
       setError(null);
     } catch (signOutError) {
@@ -291,14 +224,6 @@ function AdminRouteApp() {
       <SignInScreen
         error={authError ?? session.error}
         isSigningIn={isAuthActionPending}
-        phoneCode={phoneCode}
-        phoneNumber={phoneNumber}
-        phoneSignInStage={phoneSignInStage}
-        onPhoneCodeChange={setPhoneCode}
-        onPhoneNumberChange={setPhoneNumber}
-        onRequestPhoneCode={() => void handleRequestPhoneCode()}
-        onResetPhoneSignIn={handleResetPhoneSignIn}
-        onVerifyPhoneCode={() => void handleVerifyPhoneCode()}
         onGoogleSignIn={() => void handleGoogleSignIn()}
       />
     );
@@ -365,40 +290,13 @@ function hasAnyAdminRole(
   return allowedRoles.some((role) => roles.includes(role));
 }
 
-function SignInScreen({
-  error,
-  isSigningIn,
-  onPhoneCodeChange,
-  onPhoneNumberChange,
-  onRequestPhoneCode,
-  onResetPhoneSignIn,
-  onVerifyPhoneCode,
-  onGoogleSignIn,
-  phoneCode,
-  phoneNumber,
-  phoneSignInStage,
-}: {
+function SignInScreen({error, isSigningIn, onGoogleSignIn}: {
   error: string | null;
   isSigningIn: boolean;
-  onPhoneCodeChange: (value: string) => void;
-  onPhoneNumberChange: (value: string) => void;
-  onRequestPhoneCode: () => void;
-  onResetPhoneSignIn: () => void;
-  onVerifyPhoneCode: () => void;
   onGoogleSignIn: () => void;
-  phoneCode: string;
-  phoneNumber: string;
-  phoneSignInStage: PhoneSignInStage;
 }) {
-  const handlePhoneSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (phoneSignInStage === "phone") {
-      onRequestPhoneCode();
-    } else {
-      onVerifyPhoneCode();
-    }
-  };
-
+  const phoneCode = useAdminPhoneCode();
+  const pending = isSigningIn || phoneCode.field.pending;
   return (
     <CatchAdminEntryLayout>
       <CatchText as="h1" variant="title-top-bar">{brand.adminName}</CatchText>
@@ -407,64 +305,11 @@ function SignInScreen({
       <CatchButton
         fill
         label="Sign in with Google"
-        onPressed={isSigningIn ? null : onGoogleSignIn}
+        onPressed={pending ? null : () => {phoneCode.reset(); onGoogleSignIn();}}
         size="md"
         variant="secondary"
       />
-      <CatchForm onSubmit={handlePhoneSubmit}>
-        <CatchStack gap={16}>
-          {phoneSignInStage === "phone" ? (
-            <CatchField
-              recipe="phone"
-              copy={adminPhoneFieldCopy}
-              countryCode="IN"
-              inputMode={isSigningIn ? "inactive" : "editable"}
-              title="Phone number"
-              name="phone"
-              onChanged={onPhoneNumberChange}
-              inputHint="90000 00000"
-              value={phoneNumber}
-            />
-          ) : (
-            <>
-              <CatchText as="p" tone="secondary" variant="body-small">
-                Verification code sent to {phoneNumber}.
-              </CatchText>
-              <CatchField
-                recipe="input"
-                autoComplete="one-time-code"
-                inputMode={isSigningIn ? "inactive" : "editable"}
-                title="Verification code"
-                maxLength={6}
-                name="verification-code"
-                onChanged={onPhoneCodeChange}
-                inputHint="000000"
-                value={phoneCode}
-                keyboardType="number"
-              />
-            </>
-          )}
-          <CatchButton
-            fill
-            label={phoneSignInStage === "phone" ?
-              (isSigningIn ? "Sending code" : "Send verification code") :
-              (isSigningIn ? "Verifying" : "Verify and sign in")}
-            onPressed={isSigningIn ? null : submitForm}
-            size="md"
-            type="submit"
-          />
-          {phoneSignInStage === "code" ? (
-            <CatchButton
-              fill
-              label="Use another phone"
-              onPressed={isSigningIn ? null : onResetPhoneSignIn}
-              size="md"
-              variant="secondary"
-            />
-          ) : null}
-        </CatchStack>
-      </CatchForm>
-      <CatchStack id="admin-phone-recaptcha" />
+      <CatchPhoneCodeStep {...phoneCode.field} fieldCopy={phoneFieldCopy} pending={pending} />
     </CatchAdminEntryLayout>
   );
 }

@@ -30,6 +30,7 @@ import {
   type PublicQuote,
   type PublicPayment,
   type PublicAdmission,
+  type PublicEventDetails,
 } from "../model/publicCheckoutModel";
 import {
   clampPlaces,
@@ -39,6 +40,9 @@ import {
   notEnoughPlacesLeft,
   resizeGuestNames,
 } from "../model/checkoutPlaces";
+import {useCatchResendCooldown} from "@catch/web-ui";
+import {phoneCodeProblem} from "@catch/web-data/errors";
+import {isPhoneCode, phoneCodeCopy, phoneCodeResendSeconds} from "@content/phoneField";
 import {catchPhoneE164} from "@catch/web-ui/phone";
 import {activeMarket, activePhoneCountry} from "@content/markets";
 import {useGuardedRequest} from "../../../shared/pendingRequest";
@@ -101,6 +105,8 @@ export function usePublicCheckoutController(
   allowNewBookings = true,
   initialPaymentId: string | null = null,
   initialDisplayName = "",
+  /** The places chosen beside the start button, before signing in. */
+  initialPlaces = 1,
 ) {
   const [phase, setPhase] = useState<Phase>("loading");
   const [user, setUser] = useState<User | null | undefined>(undefined);
@@ -109,7 +115,7 @@ export function usePublicCheckoutController(
   const [name, setName] = useState(initialDisplayName);
   const [nameLocked, setNameLocked] = useState(false);
   // Places on this booking (1 to 4) and a name for each guest after the booker.
-  const [places, setPlacesState] = useState(1);
+  const [places, setPlacesState] = useState(() => clampPlaces(initialPlaces));
   // What `load` asks a fresh quote for, without loading again on every change.
   const chosenPlaces = useRef(places);
   useEffect(() => {chosenPlaces.current = places;}, [places]);
@@ -122,6 +128,8 @@ export function usePublicCheckoutController(
     null,
   );
   const [admission, setAdmission] = useState<PublicAdmission | null>(null);
+  // Who runs the event and where, once a payment answer has said so.
+  const [eventDetails, setEventDetails] = useState<PublicEventDetails | null>(null);
   const [cancellationReview, setCancellationReview] = useState<{
     paymentId: string;
     refundAmountPaise: number;
@@ -131,6 +139,11 @@ export function usePublicCheckoutController(
   const challenge = useRef<Awaited<
     ReturnType<typeof beginPublicEventPhoneVerification>
   > | null>(null);
+  const {
+    resendIn,
+    start: startCooldown,
+    clear: clearCooldown,
+  } = useCatchResendCooldown(phoneCodeResendSeconds);
   const checkout = useRef<AbortController | null>(null);
   const scope = useRef({
     epoch: 0,
@@ -188,6 +201,7 @@ export function usePublicCheckoutController(
       setQuote(value.quote);
       setPayment(value.payment);
       setAdmission(value.admission);
+      if (value.eventDetails) setEventDetails(value.eventDetails);
       setStatus({ message: "", tone: "" });
       return value;
     },
@@ -195,6 +209,7 @@ export function usePublicCheckoutController(
   );
   // The page's name for this person may arrive after the listener starts.
   const restoreName = useEffectEvent(() => setName(initialDisplayName));
+  const restorePlaces = useEffectEvent(() => setPlacesState(clampPlaces(initialPlaces)));
   useEffect(() => {
     scope.current.mounted = true;
     scope.current.initialized = false;
@@ -218,10 +233,12 @@ export function usePublicCheckoutController(
       setPreviousPayment(null);
       restoreName();
       setNameLocked(false);
-      setPlacesState(1);
+      setEventDetails(null);
+      restorePlaces();
       setGuestNames([]);
       setPlacesLeft(null);
       setCode("");
+      clearCooldown();
       setStatus({ message: "", tone: "" });
       setUser(uid ? next : null);
       setPhase(uid ? "loading" : "phone");
@@ -237,7 +254,7 @@ export function usePublicCheckoutController(
       challenge.current?.clear();
       checkout.current?.abort();
     };
-  }, [eventId, initialPaymentId, reset]);
+  }, [eventId, initialPaymentId, reset, clearCooldown]);
   const load = useCallback(
     (reviewCurrentTerms = false) =>
       run(async (epoch) => {
@@ -586,15 +603,20 @@ export function usePublicCheckoutController(
         if (current(epoch)) setCancellationReview(null);
       }
     }, eventOfferCopy.cancelError);
-  const sendCode = (event: FormEvent) => {
-    event.preventDefault();
-    return run(async (epoch) => {
+  const dropChallenge = () => {
+    challenge.current?.clear();
+    challenge.current = null;
+  };
+  const quiet = () => setStatus({ message: "", tone: "" });
+  const requestCode = () =>
+    run(async (epoch) => {
+      quiet();
       const e164 = catchPhoneE164(phone, activePhoneCountry);
       if (!e164) {
         setStatus({ message: eventOfferCopy.phoneError, tone: "is-error" });
         return;
       }
-      challenge.current?.clear();
+      // The code already sent keeps working until the next one is on its way.
       const next = await beginPublicEventPhoneVerification(
         e164,
         recaptchaId,
@@ -603,17 +625,42 @@ export function usePublicCheckoutController(
         next.clear();
         return;
       }
+      dropChallenge();
       challenge.current = next;
+      setCode("");
+      startCooldown();
       setPhase("otp");
-      setStatus({ message: "", tone: "" });
     }, eventOfferCopy.sendError, nothingPaid);
+  const sendCode = (event: FormEvent) => {
+    event.preventDefault();
+    return requestCode();
   };
+  /** Sends another code to the same number, once the wait is over. */
+  const resendCode = () => (resendIn > 0 ? Promise.resolve() : requestCode());
   const verifyCode = async (event: FormEvent) => {
     event.preventDefault();
     let verifiedSameSession = false;
     await run(async (epoch) => {
-      if (!challenge.current || !/^\d{6}$/u.test(code)) return;
-      const verified = await challenge.current.confirm(code);
+      quiet();
+      if (!isPhoneCode(code) || !challenge.current) {
+        setStatus({
+          message: isPhoneCode(code) ? phoneCodeCopy.verificationExpired : phoneCodeCopy.malformedCode,
+          tone: "is-error",
+        });
+        return;
+      }
+      let verified: User;
+      try {
+        verified = await challenge.current.confirm(code);
+      } catch (error) {
+        // An expired code can't be tried again: Resend is offered at once.
+        if (current(epoch) && phoneCodeProblem(error) === "verificationExpired") {
+          dropChallenge();
+          setCode("");
+          clearCooldown();
+        }
+        throw error;
+      }
       verifiedSameSession = current(epoch) && user?.uid === verified.uid;
     }, eventOfferCopy.codeError, nothingPaid);
     if (verifiedSameSession) await load();
@@ -623,11 +670,11 @@ export function usePublicCheckoutController(
     if (user) {
       void signOutGuestUser().catch(() => setStatus({message: eventOfferCopy.codeError, tone: "is-error"}));
     }
-    challenge.current?.clear();
-    challenge.current = null;
+    dropChallenge();
     setCode("");
+    clearCooldown();
     setPhase("phone");
-    setStatus({ message: "", tone: "" });
+    quiet();
   };
   return {
     allowNewBookings,
@@ -648,12 +695,15 @@ export function usePublicCheckoutController(
     payment,
     previousPayment,
     admission,
+    eventDetails,
     user,
     pending,
     status,
     recaptchaId,
     sendCode,
     verifyCode,
+    resendIn,
+    resendCode,
     changePhone,
     pay,
     check,

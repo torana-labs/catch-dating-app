@@ -67,13 +67,18 @@ export interface CityMarket {
 export interface CityPlanSources {
   market: CityMarket;
   now: number;
-  /** Organizer pages in the city; a city that has not launched has none. */
+  /** Organizer pages in the city; read only once it has launched. */
   organizerPages: readonly CityOrganizerPage[];
   /**
-   * Published organizers in a city that has not launched. They have no
-   * public page until the city launches, so they carry no path.
+   * Published organizers in a city that has not launched. They carry a path
+   * only when they are in `joiningPages`.
    */
   joiningOrganizers: readonly HostListing[];
+  /**
+   * Which of them already have a public page: an organizer who runs their own
+   * page in a city open to hosts (publicOrganizerAuthorized).
+   */
+  joiningPages?: ReadonlySet<string>;
   /**
    * Settings → Discovery, read once per rebuild. Absent, the owner's defaults
    * apply: organisers not on Catch yet appear nowhere guests browse.
@@ -164,7 +169,8 @@ export function buildCityPlans(sources: CityPlanSources): CityPlans {
       .map((page) => pageOrganizer(page, plans,
         month.organizerFormats.get(page.organizerId) ?? [])) :
     joining.filter((listing) => listed(listing.authority.claimState))
-      .map(joiningOrganizer);
+      .map((listing) => joiningOrganizer(listing,
+        sources.joiningPages?.has(listing.id) === true));
 
   return {
     schemaVersion: 1,
@@ -306,6 +312,14 @@ function listedFormats(page: CityOrganizerPage): string[] {
   return [page.identity.category, ...page.identity.formats];
 }
 
+/**
+ * Off until the website that knows `isFree` is live. The one before it refuses
+ * a whole city document holding a field it doesn't know, and would show no
+ * plans between the two deploys. Turn this on in the release after that one;
+ * until then the website reads the price label.
+ */
+const writesIsFree: boolean = false;
+
 function cityPlan(item: PageEvent & WomenLed, page: CityOrganizerPage,
   organizerFormats: readonly DiscoveryFormat[]): CityPlan {
   const {event} = item;
@@ -321,6 +335,7 @@ function cityPlan(item: PageEvent & WomenLed, page: CityOrganizerPage,
     date: event.date,
     location: event.location,
     priceLabel: event.priceLabel,
+    ...(writesIsFree ? {isFree: isFree(item)} : {}),
     photoUrl: item.source === "catch" ? item.event.photoUrl ?? null : null,
     spotsLeft: item.booking.kind === "catch" ? item.booking.spotsLeft : null,
     organizer: {
@@ -359,11 +374,13 @@ function pageOrganizer(
   };
 }
 
-function joiningOrganizer(listing: HostListing): CityOrganizer {
+function joiningOrganizer(
+  listing: HostListing, hasPage: boolean
+): CityOrganizer {
   return {
     organizerId: listing.id,
     name: listing.name,
-    path: null,
+    path: hasPage ? listing.path : null,
     category: listing.category,
     logo: listing.logo,
     formats: organizerFormats([], [listing.category, ...listing.formats]),
@@ -373,8 +390,8 @@ function joiningOrganizer(listing: HostListing): CityOrganizer {
     nextPlan: null,
     discoveryFormats: discoveryFormatsForText(
       [listing.category, ...listing.formats]),
-    // A city that has not launched lists organisers without their page, so
-    // their women-led label is not shown until it launches.
+    // The women-led label comes from the organizer page read model, which
+    // this list does not read, so it is not shown until the city launches.
     womenLed: false,
   };
 }

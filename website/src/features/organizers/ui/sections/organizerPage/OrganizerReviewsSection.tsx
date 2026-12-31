@@ -1,10 +1,12 @@
 import {
+  CatchBarIndicator,
   CatchButton,
   CatchField,
   CatchGroundCard,
   CatchSection,
   CatchStack,
   CatchStarInput,
+  CatchSurface,
   CatchText,
 } from "@catch/web-ui";
 import {organizerPageCopy as copy} from "../../../../../content/organizerPage";
@@ -14,7 +16,7 @@ import type {OrganizerPageController} from "../../../controllers/useOrganizerPag
 import {SignInPrompt} from "../../../../account/ui/SignInSheet";
 
 /**
- * What people say: the latest reviews in the event page's rows, and what
+ * What people say: how many gave each number of stars, then the latest reviews in the event page's rows, and what
  * Unverified means when one is. The average is under the name, so it is not
  * said again here.
  */
@@ -22,8 +24,18 @@ export function OrganizerReviewsSection({controller}: {controller: OrganizerPage
   const {review, view: {reviews}} = controller;
   return (
     <CatchStack gap={12} id="reviews">
-      <CatchSection title={headings.reviews}>
-        {reviews.items.map((item) => <PublicPageReviewRow key={item.id} review={item} />)}
+      <CatchSection dividers="none" size="lg" title={headings.reviews}>
+        {reviews.stars ? (
+          <CatchSurface>
+            <CatchStack gap={12}>
+              <CatchBarIndicator label={copy.starCounts.label} recipe="rows" rows={reviews.stars.rows} />
+              <CatchText as="p" tone="secondary" variant="body-small">{reviews.stars.note}</CatchText>
+            </CatchStack>
+          </CatchSurface>
+        ) : null}
+        <CatchSection>
+          {reviews.items.map((item) => <PublicPageReviewRow key={item.id} review={item} />)}
+        </CatchSection>
       </CatchSection>
       {reviews.note ? <CatchText as="p" tone="secondary" variant="body-small">{reviews.note}</CatchText> : null}
       {review && !review.open ? <CatchStack align="start"><CatchButton label={copy.writeReview} onPressed={review.toggle} size="md" variant="secondary" /></CatchStack> : null}

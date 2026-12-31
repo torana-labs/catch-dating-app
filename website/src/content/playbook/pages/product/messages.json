@@ -23,7 +23,8 @@
     }
   },
   "footer": {
-    "variant": "host"
+    "variant": "host",
+    "phoneBar": true
   },
   "sections": [
     {
@@ -130,7 +131,8 @@
         "A personal invite link for every guest, made for them",
         "Shares and bookings counted to the person who sent them",
         "Advocates, the guests who bring people, as a group in your records"
-      ]
+      ],
+      "media": {"kind": "capture", "slot": "host-advocates"}
     },
     {
       "type": "split",
@@ -160,6 +162,21 @@
     },
     {
       "type": "split",
+      "id": "personal-message",
+      "ground": "white",
+      "status": "built",
+      "kicker": "Personal messages",
+      "title": "One person, your words.",
+      "lead": "Open a guest’s record and write to them. WhatsApp opens on your phone with the message ready, to change if you like and send.",
+      "ticks": [
+        "It goes from your own WhatsApp, so the reply comes to you",
+        "No WhatsApp Business number needed",
+        "What you haven’t sent yet waits for you in Sends"
+      ],
+      "media": {"kind": "capture", "slot": "host-personal-message"}
+    },
+    {
+      "type": "split",
       "id": "whatsapp",
       "ground": "ink",
       "status": "built",
@@ -172,7 +189,8 @@
         "Delivered and read counts for every send",
         "Replies land in one inbox, and you can answer them there"
       ],
-      "body": "Setting it up: connect a WhatsApp Business number through Meta, once. It takes about 20 minutes, and we’ll do it with you."
+      "body": "Setting it up: connect a WhatsApp Business number through Meta, once. It takes about 20 minutes, and we’ll do it with you.",
+      "media": {"kind": "capture", "slot": "host-campaign"}
     },
     {
       "type": "checklist",
@@ -287,7 +305,7 @@
       "storeBadges": "host",
       "media": {
         "kind": "capture",
-        "slot": "host-create-first-event"
+        "slot": "host-today"
       }
     }
   ]

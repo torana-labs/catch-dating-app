@@ -1,5 +1,6 @@
 import {brand} from "@catch/brand";
 import {
+  CatchAdminLoadBoundary,
   CatchButton,
   CatchDialog,
   CatchDock,
@@ -225,14 +226,9 @@ export function MoneyScreen({
 
 function issuesMain(issues: MoneyIssuesController, view: MoneyView, nowMillis: number,
   onSelect: (issueId: string) => void) {
-  if (issues.loadState === "loading") return <CatchText as="p" tone="secondary" variant="body-small">Loading payment issues</CatchText>;
-  if (issues.loadState === "error") return <CatchEmptyState title="Payment issues could not be loaded" message={issues.loadError ?? undefined}
-    actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={issues.retry} />} />;
-  if (issues.rows.length === 0) {
-    return view === "issues" && issues.data?.counts.all === 0 ?
-      <CatchEmptyState kind="done" message="Every payment, refund and bill is where it should be." title="No payment issues" /> :
-      <CatchEmptyState message={view === "resolved" ? "Issues you close or confirm appear here." : "No issue matches."} title="Nothing here" />;
-  }
+  const empty = issues.rows.length > 0 ? null : view === "issues" && issues.data?.counts.all === 0 ?
+    <CatchEmptyState kind="done" message="Every payment, refund and bill is where it should be." title="No payment issues" /> :
+    <CatchEmptyState message={view === "resolved" ? "Issues you close or confirm appear here." : "No issue matches."} title="Nothing here" />;
   const rows: IssueRow[] = issues.rows.map((issue) => ({
     key: issue.issueId,
     issue: {title: issue.title, subtitle: issue.subtitle},
@@ -243,32 +239,28 @@ function issuesMain(issues: MoneyIssuesController, view: MoneyView, nowMillis: n
       {text: waitingFor(issue.waitingSinceMillis, nowMillis), tone: waitingTone(issue.waitingSinceMillis, nowMillis)},
   }));
   return (
-    <CatchTable<IssueRow>
-      columns={view === "resolved" ? issueColumns.map((column) => column.key === "waiting" ? {...column, label: "Closed"} : column) : issueColumns}
-      density="compact"
-      label={view === "resolved" ? "Resolved payment issues" : "Open payment issues"}
-      onRowPressed={(row) => onSelect(row.key)}
-      rowKey="key"
-      rows={rows}
-      selectedKey={issues.selected?.issueId ?? null}
-    />
+    <CatchAdminLoadBoundary empty={empty} error={issues.loadError} onRetry={issues.retry} state={issues.loadState} what="payment issues">
+      <CatchTable<IssueRow>
+        columns={view === "resolved" ? issueColumns.map((column) => column.key === "waiting" ? {...column, label: "Closed"} : column) : issueColumns}
+        density="compact"
+        label={view === "resolved" ? "Resolved payment issues" : "Open payment issues"}
+        onRowPressed={(row) => onSelect(row.key)}
+        rowKey="key"
+        rows={rows}
+        selectedKey={issues.selected?.issueId ?? null}
+      />
+    </CatchAdminLoadBoundary>
   );
 }
 
 function billsMain(bills: BillsController, nowMillis: number, onSelect: (billId: string) => void) {
-  if (bills.loadState === "loading") return <CatchText as="p" tone="secondary" variant="body-small">Loading bills</CatchText>;
-  if (bills.loadState === "error") return <CatchEmptyState title="Bills could not be loaded" message={bills.loadError ?? undefined}
-    actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={bills.retry} />} />;
-  if (bills.data && bills.data.counts.all === 0) {
-    return (
+  const empty = bills.data?.counts.all === 0 ? (
       <CatchEmptyState
         actions={<CatchButton label={bills.isActing ? "Making bills" : "Bill closed cycles now"} onPressed={bills.isActing ? null : () => void bills.generate()} size="sm" />}
         message="Each organizer is billed per cycle (commission.cycleDays, 30 by default) after its free trial, the day after each cycle closes, for bookings paid into its own payment account. Cycle bills appear under the month their cycle ends."
         title="No bills for this month yet"
       />
-    );
-  }
-  if (bills.rows.length === 0) return <CatchEmptyState message="No bill matches." title="Nothing here" />;
+    ) : bills.rows.length === 0 ? <CatchEmptyState message="No bill matches." title="Nothing here" /> : null;
   const rows: BillRow[] = bills.rows.map((bill) => ({
     key: bill.billId,
     organizer: {title: bill.organizerName, subtitle: billSummary(bill)},
@@ -277,15 +269,17 @@ function billsMain(bills: BillsController, nowMillis: number, onSelect: (billId:
     state: billState(bill, nowMillis, bills.data?.heldOrganizerIds.includes(bill.organizerId) ?? false),
   }));
   return (
-    <CatchTable<BillRow>
-      columns={billColumns}
-      density="compact"
-      label="Bills to organizers"
-      onRowPressed={(row) => onSelect(row.key)}
-      rowKey="key"
-      rows={rows}
-      selectedKey={bills.selected?.billId ?? null}
-    />
+    <CatchAdminLoadBoundary empty={empty} error={bills.loadError} onRetry={bills.retry} state={bills.loadState} what="bills">
+      <CatchTable<BillRow>
+        columns={billColumns}
+        density="compact"
+        label="Bills to organizers"
+        onRowPressed={(row) => onSelect(row.key)}
+        rowKey="key"
+        rows={rows}
+        selectedKey={bills.selected?.billId ?? null}
+      />
+    </CatchAdminLoadBoundary>
   );
 }
 

@@ -50,7 +50,7 @@ test("a scenario must resolve to a world, an event and a moment", () => {
 test("pages are unique canonical paths on published captures", () => {
   assert.match(validateSourceManifest(manifestWith({pages: ["/host"]})).join("\n"), /canonical paths/);
   assert.match(validateSourceManifest(manifestWith({pages: ["/", "/"]})).join("\n"), /must not repeat/);
-  assert.match(validateSourceManifest(manifestWith({status: "paused"})).join("\n"), /a paused capture cannot name pages/);
+  assert.match(validateSourceManifest(manifestWith({status: "paused", pages: ["/host/"]})).join("\n"), /a paused capture cannot name pages/);
   assert.deepEqual(validateSourceManifest(manifestWith({status: "pending-fixture"})), []);
   assert.match(validateSourceManifest(manifestWith({kind: "photo"})).join("\n"), /kind must be one of app-capture, web-capture/);
 });

@@ -1,5 +1,6 @@
 import {brand} from "@catch/brand";
 import {
+  CatchAdminLoadBoundary,
   CatchBadge,
   CatchButton,
   CatchCheckboxInput,
@@ -52,7 +53,9 @@ import {
 } from "../model/listingEventPublish";
 import {inboxTypeLabels, type InboxController} from "../controllers/useInboxController";
 import {inboxScopeLabels, inboxTypeLabel, itemTone, queueNote, waitingLabel} from "../model/inboxLabels";
+import {assigneeLabel} from "../model/leadReply";
 import {replyDeadline} from "../model/replyDeadline";
+import {firstReplyLabel, renderLeadSection, useLeadActions} from "./leadPanels";
 
 interface Row {
   key: string;
@@ -75,22 +78,22 @@ const toneOf = (tone: InboxItem["state"]["tone"]) =>
   tone === "success" || tone === "warning" || tone === "danger" ? tone : undefined;
 
 /** The inbox list: one header (title, totals, scope, type chips, search) over the oldest-first table. */
-function InboxQueue({controller, selectedItemId, onSelect}: {
+function InboxQueue({controller, selectedItemId, onSelect, uid}: {
   controller: InboxScreenModel;
+  uid: string | null;
   selectedItemId: string | null;
   onSelect: (itemId: string) => void;
 }) {
-  const [search, setSearch] = useState("");
   const totals = controller.totals;
   const rows = useMemo<Row[]>(() => controller.items
-    .filter((item) => !search.trim() || `${item.title} ${item.subtitle ?? ""}`.toLowerCase().includes(search.trim().toLowerCase()))
     .map((item) => ({
       key: item.itemId,
-      item: {title: item.title, ...(item.subtitle ? {subtitle: item.subtitle} : {})},
+      item: {title: item.title, ...rowSubtitle(item, uid)},
       type: {label: inboxTypeLabel[item.type], tone: "neutral"},
       state: {text: item.state.label, ...(toneOf(item.state.tone) ? {tone: toneOf(item.state.tone)} : {})},
       waiting: {text: waitingLabel(item.waitingSince), ...(itemTone(item) ? {tone: itemTone(item)} : {})},
-    })), [controller.items, search]);
+    })), [controller.items, uid]);
+  const title = controller.leadsOnly ? "Website leads" : "Inbox";
   const scopes = (Object.keys(inboxScopeLabels) as Array<keyof typeof inboxScopeLabels>).map((value) => ({
     value, label: inboxScopeLabels[value],
     ...(value !== "done" && totals ? {count: totals.scopes[value]} : {}),
@@ -98,10 +101,10 @@ function InboxQueue({controller, selectedItemId, onSelect}: {
   return (
     <>
       <CatchWorkspaceHeader
-        title="Inbox"
+        title={title}
         count={totals?.scopes.waiting}
-        note={queueNote(controller.items, controller.oldestWaitingSince)}
-        views={{items: scopes, value: controller.scope, label: "Inbox view",
+        note={queueNote(controller.oldestWaitingSince, controller.replies)}
+        views={{items: scopes, value: controller.scope, label: `${title} view`,
           onChanged: (value) => controller.setScope(value as InboxScope)}}
         filters={{
           chips: [
@@ -111,37 +114,45 @@ function InboxQueue({controller, selectedItemId, onSelect}: {
               onPressed: () => controller.setType(type),
             })),
           ],
-          search: {placeholder: `Search ${totals?.types.all ?? ""} items`.replace("  ", " "), value: search, onChanged: setSearch},
+          search: {placeholder: controller.leadsOnly ? "Search leads" : "Search names, numbers or links", value: controller.search, onChanged: controller.setSearch},
         }}
         actions={<>
           {controller.hasPreviousPage ? <CatchButton label="Newer" variant="secondary" size="sm" onPressed={controller.previousPage} /> : null}
           {controller.hasNextPage ? <CatchButton label="Older" variant="secondary" size="sm" onPressed={controller.nextPage} /> : null}
         </>}
       />
-      {controller.listState === "error" ? (
-        <CatchEmptyState title="The inbox could not be loaded"
-          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retryList} />} />
-      ) : controller.listState === "loading" ? <CatchText as="p" tone="secondary" variant="body-small">Loading the inbox</CatchText> : (
+      <CatchAdminLoadBoundary error={controller.listError} onRetry={controller.retryList} state={controller.listState} what={controller.leadsOnly ? "website leads" : "the inbox"}
+        empty={rows.length ? null : controller.isSearched ? <CatchEmptyState title="Nothing matches" message="Try another name, number or link." /> :
+          <CatchEmptyState kind={controller.scope === "waiting" && !controller.type ? "done" : "empty"} title="Nothing here"
+            message={controller.scope === "waiting" && !controller.type ? "Nothing is waiting on a person." : "No item is in this view."} />}>
         <CatchTable
           columns={columns}
           rows={rows}
-          label="Inbox"
+          label={title}
           rowKey="key"
           selectedKey={selectedItemId}
           onRowPressed={(row) => onSelect(row.key)}
           density="compact"
         />
-      )}
+        {controller.searchTruncated ? <CatchText as="p" tone="secondary" variant="body-small">Too many matches to show them all. Add another word.</CatchText> : null}
+      </CatchAdminLoadBoundary>
     </>
   );
 }
 
 const dayMs = 86_400_000;
 
+/** What it is about, after who has it: "Riya Sharma has it · WhatsApp +91 98123 45678". */
+function rowSubtitle(item: InboxItem, uid: string | null): {subtitle?: string} {
+  const who = assigneeLabel(item, uid);
+  const subtitle = [who ? who === "You" ? "You have it" : `${who} has it` : null, item.subtitle].filter(Boolean).join(" · ");
+  return subtitle ? {subtitle} : {};
+}
+
 /** A market slug as a person reads it: "delhi-ncr" is "Delhi Ncr", "mumbai" is "Mumbai". */
 const cityLabel = (slug: string) => slug.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
 
-function facts(item: InboxItem): CatchMetaEntry[] {
+function facts(item: InboxItem, uid: string | null): CatchMetaEntry[] {
   const tone = itemTone(item);
   const deadline = replyDeadline(item);
   const entries: CatchMetaEntry[] = [
@@ -151,9 +162,10 @@ function facts(item: InboxItem): CatchMetaEntry[] {
     {label: "City", value: item.city ? cityLabel(item.city) : "Not set"},
     {label: "Where it is", value: item.state.label,
       ...(item.state.tone === "success" || item.state.tone === "warning" || item.state.tone === "danger" ? {tone: item.state.tone} : {})},
-    {label: "Assigned to", value: item.assigneeUid ?? "Nobody yet"},
+    {label: "Assigned to", value: assigneeLabel(item, uid) ?? "Nobody yet"},
   ];
   if (deadline) entries.push({label: deadline.overdue ? "Reply was due" : "Reply by", value: deadline.text, ...(tone ? {tone} : {})});
+  if (item.firstReply) entries.push({label: "First reply", value: firstReplyLabel(item.firstReply)});
   if (item.subtitle) entries.push({label: item.type === "stuck" ? "What went wrong" : "About", value: item.subtitle, wide: true,
     ...(item.type === "stuck" ? {tone: "danger" as const} : {})});
   if (item.recommendation) {
@@ -219,7 +231,8 @@ function timeline(item: InboxItem, journey: readonly JourneyStep[]): CatchSectio
  * WhatsApp and closed with what was said; once their 24-hour window has closed, a
  * host lead or enquiry can be sent the approved follow-up template. A host enquiry is linked to its host,
  * or closed with why it is junk, a test or not a fit; it comes back the same
- * way. A booked walkthrough is confirmed or cancelled here, as on the Walkthroughs
+ * way. What each person may do for a lead (answer, link, follow up) comes from the
+ * server. A booked walkthrough is confirmed or cancelled here, as on the Walkthroughs
  * page. Every type can be picked up or snoozed for a day.
  */
 function InboxInspector({controller, detail, uid, onClose, canFillIn, canSettleWalkthroughs}: {
@@ -232,7 +245,8 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn, canSettleW
 }) {
   const {item, journey, canWork, canDecideClaim} = detail;
   const [note, setNote] = useState("");
-  const [hostId, setHostId] = useState<string | null>(null);
+  const lead = useLeadActions({controller, detail, canLink: canFillIn});
+  const [creatingHost, setCreatingHost] = useState(false);
   const [fillingIn, setFillingIn] = useState(false);
   const noteText = note.trim();
   const busy = controller.isWorking;
@@ -250,7 +264,6 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn, canSettleW
   const evidence = item.type === "claim" && controller.claimEvidence?.requestId === item.sourceId ? controller.claimEvidence : null;
   const approvalIssue = evidence ? claimApprovalIssue(evidence) : null;
   let dock = null;
-  let picker = null;
   if (item.state.code === "dismissed") {
     dock = <CatchDock recipe="pane" primary={{label: "Back in the inbox", isLoading: busy, onPressed: () => void controller.updateItem({
       itemId: item.itemId, action: "reopen", assigneeUid: null, snoozedUntil: null, note: null}, "It's back in the inbox.")}} />;
@@ -294,34 +307,23 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn, canSettleW
         note={{label: "Note for the record", placeholder: "Why. Required to cancel.", value: note, onChanged: setNote}}
         next={`Confirm on WhatsApp first · ${next.toLowerCase()}`} /> :
         <CatchDock recipe="pane" primary={holdIt} next="Only an admin or the owner can confirm or cancel a walkthrough" />;
-    } else if (item.type === "enquiry") {
-      const chosen = controller.hostMatches.find((match) => match.organizerId === hostId) ?? null;
-      picker = <CatchSection title="Which host is it?" dividers="none">
-        <CatchField recipe="input" title="Search organizers" value={controller.hostQuery} onChanged={controller.setHostQuery}
-          inputHint="Quayside Supper Club" />
-        {controller.hostMatches.map((match) => <CatchIndexRow key={match.organizerId} title={match.name}
-          subtitle={match.city ?? undefined} selected={match.organizerId === hostId} onTap={() => setHostId(match.organizerId)} />)}
-        {controller.hostSearchFailed ? <CatchEmptyState title="Organizers could not be searched"
-          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retryHostSearch} />} /> : null}
-      </CatchSection>;
+    } else if (item.type === "enquiry" || item.type === "lead") {
+      // One main step at a time: link the host just picked, or answer them, or finish.
+      const isLead = item.type === "lead";
+      const close = {label: "Close", onPressed: noteText ? () => void controller.updateItem({itemId: item.itemId,
+        action: "dismiss", assigneeUid: null, snoozedUntil: null, note: noteText},
+      "Closed. It stays in Done if you need it back.") : null};
+      const step = lead.chosen ? {label: `Link to ${lead.chosen.name}`, onPressed: lead.link} :
+        lead.lead?.whatsapp && !item.firstReply ? {label: "Reply on WhatsApp", onPressed: lead.reply} :
+          !isLead && lead.linkable ? {label: "Pick the host first", onPressed: null} : null;
       dock = <CatchDock recipe="pane"
-        primary={{label: chosen ? `Link to ${chosen.name}` : "Pick the host first", isLoading: busy,
-          onPressed: chosen ? () => void controller.linkEnquiry({intentId: item.sourceId, organizerId: chosen.organizerId}, chosen.name) : null}}
-        danger={{label: "Close", onPressed: noteText ? () => void controller.updateItem({itemId: item.itemId,
-          action: "dismiss", assigneeUid: null, snoozedUntil: null, note: noteText},
-        "Closed. It stays in Done if you need it back.") : null}}
-        secondary={{label: item.assigneeUid === uid ? "Snooze a day" : "Pick it up", onPressed: item.assigneeUid === uid ? snooze : pickUp}}
-        note={{label: "Note for the record", placeholder: "Why it's not a fit. Required to close.", value: note, onChanged: setNote}}
-        next={`Linking opens their Sales work; it doesn't approve a claim · ${next.toLowerCase()}`} />;
-    } else if (item.type === "lead") {
-      // Staff reply first (or send the follow-up template), then close it.
-      dock = <CatchDock recipe="pane"
-        primary={{label: "Close", isLoading: busy, onPressed: noteText ? () => void controller.updateItem({itemId: item.itemId,
-          action: "dismiss", assigneeUid: null, snoozedUntil: null, note: noteText},
-        "Closed. It stays in Done if you need it back.") : null}}
-        secondary={holdIt}
-        note={{label: "What you replied", placeholder: "Sent the guide on WhatsApp", value: note, onChanged: setNote, required: true}}
-        next={`Reply on WhatsApp first · ${next.toLowerCase()}`} />;
+        primary={{...(step ?? close), isLoading: busy}}
+        {...(step ? {danger: close} : {})}
+        secondary={{label: holdIt.label, onPressed: holdIt.onPressed}}
+        note={isLead ? {label: "What you replied", placeholder: "Sent the guide on WhatsApp. Required to close.", value: note, onChanged: setNote} :
+          {label: "Note for the record", placeholder: "Why it's not a fit. Required to close.", value: note, onChanged: setNote}}
+        next={lead.chosen ? `Linking opens a deal in Sales; it doesn't approve a claim · ${next.toLowerCase()}` :
+          item.firstReply ? next : `Reply on WhatsApp first · ${next.toLowerCase()}`} />;
     } else if (item.type === "takedown") {
       // A listing request takes its own fixed steps in the panel below; here it can be picked up or snoozed.
       dock = <CatchDock recipe="pane" primary={holdIt} next={`Reply by email; nothing is sent for you · ${next.toLowerCase()}`} />;
@@ -354,22 +356,23 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn, canSettleW
     <>
       <CatchWorkspaceHeader
         title={item.title}
-        kicker="Inbox"
-        back={{label: "Back to Inbox", onPressed: onClose, close: true}}
+        kicker={controller.leadsOnly ? "Website leads" : "Inbox"}
+        back={{label: controller.leadsOnly ? "Back to Website leads" : "Back to Inbox", onPressed: onClose, close: true}}
         {...(position ? {position: {label: `${position.index} of ${position.of}`,
           ...(controller.previousItem ? {previous: {label: "Previous", onPressed: controller.selectPrevious}} : {}),
           ...(controller.nextItem ? {next: {label: "Next", onPressed: controller.selectNext}} : {})}} : {})}
       />
-      <CatchMetaRow entries={evidence ? [...facts(item).filter((entry) => entry.label !== "About"), ...claimFacts(evidence)] : facts(item)} columns={2} />
+      <CatchMetaRow entries={evidence ? [...facts(item, uid).filter((entry) => entry.label !== "About"), ...claimFacts(evidence)] : facts(item, uid)} columns={2} />
       {evidence ? <ClaimChecks evidence={evidence} /> : null}
       {item.type === "claim" && controller.claimEvidenceFailed ? <CatchEmptyState title="Their evidence could not be loaded" message="Read it before deciding."
         actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retryClaimEvidence} />} /> : null}
-      {picker}
+      {canWork ? renderLeadSection({actions: lead, controller, onCreateHost: canFillIn ? () => setCreatingHost(true) : null,
+        replyHere: item.sourceKind === "walkthroughBooking"}) : null}
       {item.type === "takedown" ? (
         <Fragment key={item.sourceId}>{controller.takedownPanel?.({requestId: item.sourceId, onChanged: controller.refreshItem ?? noReport}) ?? null}</Fragment>
       ) : null}
       <CatchSection title="How it got here" timeline={timeline(item, journey)} dividers="none" />
-      {canWork && item.sourceKind === "salesInboundIntent" && (item.type === "lead" || item.type === "enquiry") ? (
+      {canWork && item.sourceKind === "salesInboundIntent" && (lead.lead?.canSendTemplate ?? true) ? (
         <CatchStack gap={12}>
           <CatchSection title="WhatsApp follow-up" dividers="none">
             <CatchIndexRow titleVariant="body-small" titleMaxLines={4}
@@ -378,7 +381,7 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn, canSettleW
           </CatchSection>
           <CatchStack direction="row" gap={12} wrap>
             <CatchButton label={controller.isSendingFollowUp ? "Sending" : "Send follow-up"} size="sm" variant="secondary"
-              onPressed={busy ? null : () => void controller.sendFollowUp(item.sourceId)} />
+              onPressed={busy ? null : () => void controller.sendFollowUp(item.sourceId, ...(lead.lead && !item.firstReply ? [item.itemId] : []))} />
           </CatchStack>
         </CatchStack>
       ) : null}
@@ -393,7 +396,10 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn, canSettleW
         <EventPublishSheet key={item.itemId} controller={controller} intakeRequestId={item.listingEvent.intakeRequestId}
           review={controller.eventReview} onClose={() => controller.openEventReview(null)} />
       ) : null}
-      {fillingIn ? <FillInSheet key={item.itemId} controller={controller} item={item} onClose={() => setFillingIn(false)} /> : null}
+      {fillingIn ? <FillInSheet key={item.itemId} controller={controller} item={item} title={`Fill in ${item.title}`} name={item.title}
+        onSubmit={(input) => controller.fillInByHand(input, item.itemId)} onClose={() => setFillingIn(false)} /> : null}
+      {creatingHost ? <FillInSheet key={item.itemId} controller={controller} item={item} title="Create host" name=""
+        onSubmit={(input) => controller.createHostFromLead(input, item.sourceId)} onClose={() => setCreatingHost(false)} /> : null}
     </>
   );
 }
@@ -578,13 +584,16 @@ function ListingApprovalSheet({controller, requestId, review, canApprove, onClos
   );
 }
 
-/** Starts a stuck nomination again from what a person typed. The listing it builds comes back for the usual review. */
-function FillInSheet({controller, item, onClose}: {
+/** Asks for a listing from what a person typed: a stuck nomination again, or a lead's host. It comes back for the usual review. */
+function FillInSheet({controller, item, title, name: startName, onSubmit, onClose}: {
   controller: InboxScreenModel;
   item: InboxItem;
+  title: string;
+  name: string;
+  onSubmit: (input: Parameters<InboxController["fillInByHand"]>[0]) => Promise<boolean>;
   onClose: () => void;
 }) {
-  const [name, setName] = useState(item.title);
+  const [name, setName] = useState(startName);
   const [city, setCity] = useState(item.city ? cityLabel(item.city) : "");
   const [links, setLinks] = useState("");
   const [notes, setNotes] = useState("");
@@ -593,12 +602,12 @@ function FillInSheet({controller, item, onClose}: {
   const badLink = urls.find((url) => !/^https?:\/\/\S+$/u.test(url));
   const ready = Boolean(name.trim() && city.trim() && !badLink && urls.length <= 10 && formats.size >= 1 && formats.size <= maxListingFormats);
   const submit = async () => {
-    const done = await controller.fillInByHand({name: name.trim(), market: city.trim(), urls, notes: notes.trim() || null, categories: [],
-      formats: listingFormats.filter((format) => formats.has(format))}, item.itemId);
+    const done = await onSubmit({name: name.trim(), market: city.trim(), urls, notes: notes.trim() || null, categories: [],
+      formats: listingFormats.filter((format) => formats.has(format))});
     if (done) onClose();
   };
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={`Fill in ${item.title}`} subtitle="Inbox"
+    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={title} subtitle={controller.leadsOnly ? "Website leads" : "Inbox"}
       footer={<CatchButton label={controller.isFillingIn ? "Saving" : "Build a new listing"}
         onPressed={ready && !controller.isFillingIn ? () => void submit() : null} />}>
       <CatchStack gap={12}>
@@ -712,15 +721,13 @@ export function InboxScreen({model, selectedItemId, onSelect, uid, canFillIn, ca
     <CatchPaneLayout
       pattern="queue"
       detailOpen={selectedItemId !== null}
-      main={<InboxQueue controller={model} selectedItemId={selectedItemId} onSelect={onSelect} />}
+      main={<InboxQueue controller={model} uid={uid} selectedItemId={selectedItemId} onSelect={onSelect} />}
       detail={selectedItemId === null ? <CatchEmptyState title="Pick an item" message="What it is, how it got here and the decision open here." /> :
         detail && detail.item.itemId === selectedItemId ?
-        <InboxInspector controller={model} detail={detail} uid={uid} onClose={() => onSelect(null)} canFillIn={canFillIn}
+        <InboxInspector key={detail.item.itemId} controller={model} detail={detail} uid={uid} onClose={() => onSelect(null)} canFillIn={canFillIn}
           canSettleWalkthroughs={canSettleWalkthroughs} /> :
-        model.detailError ?
-          <CatchEmptyState title="This item could not be opened" message={model.detailErrorText ?? undefined}
-            actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryDetail} />} /> :
-          null}
+        <CatchAdminLoadBoundary error={model.detailErrorText} onRetry={model.retryDetail} state={model.detailError ? "error" : "loading"}
+          rows={4} what="this item">{null}</CatchAdminLoadBoundary>}
     />
   );
 }

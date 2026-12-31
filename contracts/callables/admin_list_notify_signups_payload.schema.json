@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/admin_list_notify_signups_payload.schema.json",
+  "title": "AdminListNotifySignupsCallablePayload",
+  "description": "An admin reads who asked on the website to be messaged on WhatsApp, by city and by what they asked for. openingCityId also asks what telling a city's people that it is open would send, and to how many.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-owner": "Catch operators (Admin)",
+  "properties": {
+    "notice": {
+      "type": "string",
+      "enum": [
+        "cityLaunch",
+        "appLaunch"
+      ],
+      "description": "cityLaunch: tell me the day you open in my city. appLaunch: tell me the day the app is out."
+    },
+    "cityKey": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 120,
+      "description": "A catalog city id, or other:<the city as typed> for one we don't list."
+    },
+    "openingCityId": {
+      "$ref": "../shared/profile_common.schema.json#/definitions/marketId"
+    }
+  }
+}

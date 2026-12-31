@@ -19,7 +19,8 @@ import {
 } from "../../tool/demo/lib/demo_world.mjs";
 import {marketForIdOrAlias} from "../../tool/lib/location_markets.mjs";
 import {inMarket} from "../src/content/markets/in.ts";
-import {formatMinorAmount} from "../src/content/markets/money.ts";
+// By path: the Functions tests run this without the workspace packages installed.
+import {formatMinorAmount} from "../../packages/web-data/src/money.ts";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const websiteRoot = path.resolve(dirname, "..");

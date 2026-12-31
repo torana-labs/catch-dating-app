@@ -3,6 +3,7 @@ export type {CatchAccordionEntry, CatchAccordionItem, CatchAccordionProps, Catch
 // Admin T4 components (D18), registered in design/admin/components.json.
 export {CatchAdminEntryLayout} from "./components/CatchAdminEntryLayout";
 export type {CatchAdminEntryLayoutProps} from "./components/CatchAdminEntryLayout";
+export {CatchAdminLoadBoundary, type CatchAdminLoadState} from "./components/CatchAdminLoadBoundary";
 export {CatchAppCaptureImage} from "./components/CatchAppCaptureImage";
 export type {CatchAppCaptureImageDevice, CatchAppCaptureImageProps} from "./components/CatchAppCaptureImage";
 export {CatchAccountButton} from "./components/CatchAccountButton";
@@ -44,6 +45,7 @@ export {CatchComparisonTable} from "./components/CatchComparisonTable";
 export type {
   CatchComparisonTableCell,
   CatchComparisonTableCellStatus,
+  CatchComparisonTableNote,
   CatchComparisonTableProps,
   CatchComparisonTableRow,
 } from "./components/CatchComparisonTable";
@@ -73,6 +75,7 @@ export type {
 export {CatchSplitSection} from "./components/CatchSplitSection";
 export type {
   CatchSplitSectionAlign,
+  CatchSplitSectionCard,
   CatchSplitSectionCheck,
   CatchSplitSectionGroup,
   CatchSplitSectionMetric,
@@ -138,6 +141,8 @@ export type {CatchDeviceFrameKind, CatchDeviceFrameOrientation, CatchDeviceFrame
 export {CatchHeroShowcase} from "./components/CatchHeroShowcase";
 export type {CatchHeroShowcaseProps, CatchHeroShowcaseSticker} from "./components/CatchHeroShowcase";
 export type {CatchPlanCardProps} from "./components/CatchPlanCard";
+export {CatchOfferBar, CatchOfferBarChoice} from "./components/CatchOfferBar";
+export type {CatchOfferBarChoiceProps, CatchOfferBarProps} from "./components/CatchOfferBar";
 export {CatchOrganizerCard} from "./components/CatchOrganizerCard";
 export type {CatchOrganizerCardPaperProps, CatchOrganizerCardProps, CatchOrganizerCardSystemProps} from "./components/CatchOrganizerCard";
 export {CatchButton} from "./components/CatchButton";
@@ -173,7 +178,10 @@ export {MapPreview} from "./components/MapPreview";
 export type {MapPreviewCoordinate, MapPreviewProps} from "./components/MapPreview";
 export {CatchChoiceTile} from "./components/CatchChoiceTile";
 export type {CatchChoiceTileProps} from "./components/CatchChoiceTile";
-export {CatchCodeInput} from "./components/CatchCodeInput";
+export {
+  /** @public The design canvas draws with it. */
+  CatchCodeInput,
+} from "./components/CatchCodeInput";
 export type {
   CatchCodeInputProps,
   CatchCodeInputStatus,
@@ -298,6 +306,12 @@ export type {
   CatchPageBodyProps,
   CatchSpacingStep,
 } from "./components/CatchPageBody";
+export {CatchPhoneCodeStep} from "./components/CatchPhoneCodeStep";
+export type {CatchPhoneCodeStepCopy, CatchPhoneCodeStepProps} from "./components/CatchPhoneCodeStep";
+export {useCatchPhoneCode} from "./components/useCatchPhoneCode";
+export type {CatchPhoneCodeOptions} from "./components/useCatchPhoneCode";
+export {useCatchResendCooldown} from "./components/useCatchResendCooldown";
+export type {CatchResendCooldown} from "./components/useCatchResendCooldown";
 export {CatchPhotoTile} from "./components/CatchPhotoTile";
 export type {CatchPhotoTileProps} from "./components/CatchPhotoTile";
 export {CatchProfileHeader} from "./components/CatchProfileHeader";
@@ -317,7 +331,8 @@ export type {CatchStarInputProps} from "./components/CatchStarInput";
 export {CatchRating} from "./components/CatchRating";
 export type {CatchRatingProps, CatchRatingSize} from "./components/CatchRating";
 export type {CatchSkeletonProps} from "./components/CatchSkeleton";
-export {CatchAdaptiveSheet, useCatchAdaptiveSheetAnchor} from "./components/CatchAdaptiveSheet";
+export {CatchAdaptiveSheet} from "./components/CatchAdaptiveSheet";
+export {useCatchAdaptiveSheetAnchor} from "./components/catchAdaptiveSheetAnchor";
 export type {CatchAdaptiveSheetProps, CatchAdaptiveSheetSurface, CatchAdaptiveSheetWide} from "./components/CatchAdaptiveSheet";
 export {CatchSheet} from "./components/CatchSheet";
 export type {
@@ -388,6 +403,8 @@ export type {
 export {CatchText} from "./components/CatchText";
 export type {CatchTextAs, CatchTextProps, CatchWebTextVariant} from "./components/CatchText";
 // Core library (redesign P2.1): Root, Surface and their shared vocabulary.
+export {CatchPictureProvider} from "./components/catchPictureContext";
+export type {CatchPictureSources} from "./components/catchPictureContext";
 export {CatchRoot} from "./components/CatchRoot";
 export type {CatchRootProps} from "./components/CatchRoot";
 export type {CatchGroundProviderProps} from "./components/CatchGroundProvider";

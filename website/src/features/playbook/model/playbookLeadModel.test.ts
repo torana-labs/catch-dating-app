@@ -161,6 +161,17 @@ describe("playbookLeadRequest", () => {
     expect(isJoinWaitlistHttpRequest(body)).toBe(true);
   });
 
+  it("files a demo's pasted questions with their lines kept, and asks for none", () => {
+    const form = {...demo, fields: [...demo.fields!, ...fields("currentQuestions")]};
+    expect(playbookSendableLeadKind(form)).toBe("demo");
+    const answers = {name: "Asha Rao", whatYouHost: "A supper club", phone: "98765 43210"};
+    expect(playbookLeadProblems(form, answers)).toEqual({});
+    expect(send(form, answers).lead.answers).toEqual({whatYouHost: "A supper club"});
+    const {lead, body} = send(form, {...answers, currentQuestions: ` What do you do?\nAny allergies? ${"x".repeat(1200)}`});
+    expect(lead.kind === "demo" ? lead.answers.currentQuestions : "").toMatch(/^What do you do\?\nAny allergies\? x+$/u);
+    expect(isJoinWaitlistHttpRequest(body)).toBe(true);
+  });
+
   it("files a walkthrough with the person's name, the time they asked for, their organization and what they run", () => {
     const {lead, body} = send(walkthrough, {name: " Asha  Rao ", orgName: "Sunday Runners", whatYouHost: "A run club, three chapters",
       preferredTime: " Tue  16:00 ", phone: "98765 43210"});

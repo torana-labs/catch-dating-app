@@ -1,0 +1,23 @@
+{
+  "id": "askOutmoreQuestions",
+  "path": "askOutmoreQuestions/{questionId}",
+  "rulesMatch": "/askOutmoreQuestions/{privateDocument=**}",
+  "typescriptInterface": "AskOutmoreQuestionDocument",
+  "dartModel": null,
+  "rulesTestFile": "functions/test/rules/server_only_collections.rules.test.cjs",
+  "owner": "functions/src/surfaces/website/askOutmore/askOutmore.ts",
+  "writerContext": "website",
+  "read": "server only; no client reads it",
+  "write": "server only",
+  "exportedFunctions": [
+    "askOutmore",
+    "adminListAskOutmoreQuestions"
+  ],
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "Questions a visitor without an account asked the website's assistant, kept for 90 days. salesInboundIntents holds people who left a number and asked to be contacted; these name nobody. aiFallbackAudit promises never to hold what was asked.",
+    "readers": [
+      "adminListAskOutmoreQuestions",
+      "functions/src/surfaces/admin/askOutmoreQuestions.ts"
+    ]
+  }
+}

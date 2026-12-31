@@ -40,6 +40,23 @@ describe("useLaunchNoticeController", () => {
     expect(result.current.status).toMatchObject({tone: "is-error", message: "Please try again."});
   });
 
+  it("sends what they would come to when they say, and nothing about it when they don't", async () => {
+    const submit = vi.fn().mockResolvedValue({ok: true, alreadyJoined: false});
+    const {result} = renderHook(() => useLaunchNoticeController("Pune", submit));
+    act(() => {
+      result.current.setPhone("98765 43210");
+      result.current.toggleInterest("runs");
+      result.current.toggleInterest("dinners");
+      result.current.toggleInterest("runs");
+    });
+    await act(() => result.current.handleSubmit(submitEvent()));
+    expect(submit.mock.calls[0][0].whatsapp).toMatchObject({interests: ["dinners"]});
+    const quiet = renderHook(() => useLaunchNoticeController("Pune", submit));
+    act(() => quiet.result.current.setPhone("98765 43210"));
+    await act(() => quiet.result.current.handleSubmit(submitEvent()));
+    expect(submit.mock.calls[1][0].whatsapp).not.toHaveProperty("interests");
+  });
+
   it("sends the catalog city and how the page reached it", async () => {
     const submit = vi.fn().mockResolvedValue({ok: true, alreadyJoined: false});
     const {result} = renderHook(() => useLaunchNoticeController("Pune", submit, {slug: "pune", source: "precise"}));

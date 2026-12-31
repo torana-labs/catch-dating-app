@@ -12,6 +12,9 @@ import {rememberOfferPayment, rememberOfferGrant, type OfferCredential} from "..
 import {assertOfferResponse, type OfferGrant, type OfferPayment} from "../model/offerCheckoutModel";
 import {catchPhoneE164} from "@catch/web-ui/phone";
 import {activePhoneCountry} from "@content/markets";
+import {useCatchResendCooldown} from "@catch/web-ui";
+import {phoneCodeProblem} from "@catch/web-data/errors";
+import {isPhoneCode, phoneCodeCopy, phoneCodeResendSeconds} from "@content/phoneField";
 import {useGuardedRequest} from "../../../shared/pendingRequest";
 import {brand} from "../../../content/brand";
 
@@ -29,6 +32,7 @@ export function useOfferCheckoutController(credential: OfferCredential | null) {
   const [status, setStatus] = useState<FormStatus>({message: "", tone: ""});
   const recaptchaId = `offer-otp-${useId().replace(/[^a-zA-Z0-9_-]/gu, "")}`;
   const challenge = useRef<Challenge | null>(null);
+  const {resendIn, start: startCooldown, clear: clearCooldown} = useCatchResendCooldown(phoneCodeResendSeconds);
   const abortCheckout = useRef<AbortController | null>(null);
   const scope = useRef({epoch: 0, uid: "", mounted: true, initialized: false});
   const busy = useRef(false);
@@ -204,32 +208,42 @@ export function useOfferCheckoutController(credential: OfferCredential | null) {
       if (current(epoch)) setStatus({message: eventOfferCopy.checkoutError, tone: "is-error"});
     }
   });
-  const sendCode = async (event: FormEvent) => {
-    event.preventDefault();
-    return run(async () => {
+  const dropChallenge = () => {challenge.current?.clear(); challenge.current = null;};
+  const requestCode = () => run(async () => {
+    setStatus({message: "", tone: ""});
     const e164 = catchPhoneE164(phone, activePhoneCountry);
     if (!e164) {
       setStatus({message: eventOfferCopy.phoneError, tone: "is-error"}); return;
     }
     const epoch = scope.current.epoch;
     try {
-      challenge.current?.clear();
+      // The code already sent keeps working until the next one is on its way.
       const next = await beginPublicEventPhoneVerification(e164, recaptchaId);
       if (!current(epoch)) {next.clear(); return;}
-      challenge.current = next; setPhase("otp"); setStatus({message: "", tone: ""});
+      dropChallenge();
+      challenge.current = next; setCode(""); startCooldown(); setPhase("otp");
     } catch (error) {
       if (current(epoch)) setStatus({message: phoneCodeError(error, eventOfferCopy.sendError), tone: "is-error"});
     }
-    });
-  };
+  });
+  const sendCode = async (event: FormEvent) => {event.preventDefault(); return requestCode();};
+  /** Sends another code to the same number, once the wait is over. */
+  const resendCode = async () => resendIn > 0 ? undefined : requestCode();
   const verifyCode = async (event: FormEvent) => {
     event.preventDefault();
     return run(async () => {
-    if (!challenge.current || !/^\d{6}$/u.test(code)) return;
+    setStatus({message: "", tone: ""});
+    if (!isPhoneCode(code) || !challenge.current) {
+      setStatus({message: isPhoneCode(code) ? phoneCodeCopy.verificationExpired : phoneCodeCopy.malformedCode, tone: "is-error"});
+      return;
+    }
     const epoch = scope.current.epoch;
     try {await challenge.current.confirm(code);}
     catch (error) {
-      if (current(epoch)) setStatus({message: phoneCodeError(error, eventOfferCopy.codeError), tone: "is-error"});
+      if (!current(epoch)) return;
+      // An expired code can't be tried again: Resend is offered at once.
+      if (phoneCodeProblem(error) === "verificationExpired") {dropChallenge(); setCode(""); clearCooldown();}
+      setStatus({message: phoneCodeError(error, eventOfferCopy.codeError), tone: "is-error"});
     }
     });
   };
@@ -238,12 +252,12 @@ export function useOfferCheckoutController(credential: OfferCredential | null) {
     if (user) {
       void signOutGuestUser().catch(() => setStatus({message: eventOfferCopy.codeError, tone: "is-error"}));
     }
-    challenge.current?.clear(); challenge.current = null;
+    dropChallenge(); clearCooldown();
     setCode(""); setPhase("phone"); setStatus({message: "", tone: ""});
   };
   return {hasInvitation: credential !== null, phase, phone, setPhone, code, setCode, grant, payment, admission, pending, status,
     cancellationReview, reviewCancellation, cancelAdmission, dismissCancellation,
-    recaptchaId, sendCode, verifyCode, changePhone, pay, check, load};
+    recaptchaId, sendCode, verifyCode, resendIn, resendCode, changePhone, pay, check, load};
 }
 
 function phoneCodeError(error: unknown, fallback: string): string {

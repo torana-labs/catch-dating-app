@@ -116,6 +116,41 @@
         }
       }
     },
+    "organizerNext": {
+      "description": "Once the event has ended: the host's public page and their next listed event. Null before then and for an organizer without a public page. Omitted by older backends.",
+      "anyOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "path", "event"],
+          "properties": {
+            "name": {"type": "string", "minLength": 1},
+            "path": {"type": "string", "minLength": 1},
+            "event": {
+              "anyOf": [
+                {"type": "null"},
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["title", "path", "startTimeMillis", "timezone", "locationName", "priceLabel", "placesLeft", "bookable"],
+                  "properties": {
+                    "title": {"type": "string", "minLength": 1},
+                    "path": {"type": "string", "minLength": 1},
+                    "startTimeMillis": {"type": "integer"},
+                    "timezone": {"type": ["string", "null"]},
+                    "locationName": {"type": "string"},
+                    "priceLabel": {"type": "string"},
+                    "placesLeft": {"description": "Null when the event is booked on another site.", "type": ["integer", "null"], "minimum": 0},
+                    "bookable": {"description": "Anyone may book a place on the event page now.", "type": "boolean"}
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
     "participant": {
       "anyOf": [
         {"type": "null"},

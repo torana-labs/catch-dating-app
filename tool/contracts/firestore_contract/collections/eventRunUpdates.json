@@ -12,13 +12,18 @@
     "whyNotAnExistingCollection": "deliveryMessages records an email and its attempts, and a phone notification has no record at all. This says that a guest was told one thing by either way, so nobody is told twice.",
     "readers": [
       "functions/src/domain/messaging/eventRunUpdates/tellGuests.ts",
-      "functions/src/domain/messaging/eventRunUpdates/eventRunUpdateMessage.ts"
+      "functions/src/domain/messaging/eventRunUpdates/eventRunUpdateMessage.ts",
+      "functions/src/domain/messaging/eventNotices/tellPeople.ts",
+      "functions/src/domain/messaging/eventNotices/eventNoticeMessages.ts"
     ]
   },
   "exportedFunctions": [
     "onEventContestsRunUpdate",
     "onEventGroupRunUpdate",
     "onEventPlanRunUpdate",
-    "tellEventGuestsPhotosReady"
+    "tellEventGuestsPhotosReady",
+    "dispatchEvents",
+    "dispatchEventAttendees",
+    "organizerMomentSweep"
   ]
 }

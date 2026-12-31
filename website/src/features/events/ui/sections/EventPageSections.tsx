@@ -1,5 +1,6 @@
 import {
   CatchAvatar,
+  CatchBadge,
   CatchBanner,
   CatchButton,
   CatchHeroImage,
@@ -12,6 +13,7 @@ import {
 } from "@catch/web-ui";
 import {Fragment, type ReactNode} from "react";
 import {eventPageCopy as copy} from "../../../../content/events";
+import {organizerPageCopy} from "../../../../content/organizerPage";
 import {listingRequestCopy, listingRequestHref} from "../../../../content/listingRequest";
 import {
   eventPageHeadings as headings,
@@ -39,14 +41,14 @@ export function EventPageMain({view, mapImageUrl, onOutboundClick, onShare}: {
     heading: <EventHeading onShare={onShare} view={view} />,
     status: view.status ? <EventStatus status={view.status} /> : null,
     facts: <EventFacts view={view} />,
-    description: view.description ? <CatchText as="p" variant="body">{view.description}</CatchText> : null,
-    welcome: view.welcome.length ? <EventWelcome welcome={view.welcome} /> : null,
+    description: view.description.length ? <EventDescription paragraphs={view.description} /> : null,
+    welcome: view.welcome ? <EventWelcome welcome={view.welcome} /> : null,
     plan: view.plan ? <EventPlan format={view.format} plan={view.plan} /> : null,
     gettingThere: <EventGettingThere mapImageUrl={mapImageUrl} onMapsClick={() => onOutboundClick?.("maps")} place={view.gettingThere} />,
     goodToKnow: view.goodToKnow.length ? <EventGoodToKnow items={view.goodToKnow} /> : null,
     going: view.going === null ? null : <EventGoing count={view.going} />,
-    reviews: view.reviews.length ? <EventReviews reviews={view.reviews} /> : null,
-    more: view.more.length ? <EventMore events={view.more} /> : null,
+    reviews: view.reviews.length ? <EventReviews note={view.reviewsNote} reviews={view.reviews} /> : null,
+    more: <EventMore events={view.more} follow={view.follow} />,
     report: (
       <CatchStack align="start">
         <CatchButton href={listingRequestHref({kind: "event", id: view.eventId})} label={listingRequestCopy.reportLink}
@@ -74,6 +76,9 @@ function EventHeading({view, onShare}: {view: EventPageView; onShare?: () => voi
         {onShare ? <CatchButton label={copy.share} leadingIcon="share" onPressed={onShare} size="sm" variant={photo ? "secondary" : "light"} /> : null}
       </CatchStack>
       <CatchText as="h1" id="event-title" variant="page-title">{view.title}</CatchText>
+      {view.womenLed ? (
+        <CatchStack direction="row"><CatchBadge label={organizerPageCopy.labels.womenLed} size="md" tone="brand" /></CatchStack>
+      ) : null}
     </CatchStack>
   );
   if (!photo) return <CatchSurface block="spotlight" color={view.format}>{heading}</CatchSurface>;
@@ -89,6 +94,17 @@ function EventHeading({view, onShare}: {view: EventPageView; onShare?: () => voi
 function EventStatus({status}: {status: NonNullable<EventPageView["status"]>}) {
   if (status.kind === "cancelled") return <CatchBanner message={status.body ?? undefined} title={status.title} tone="danger" />;
   return <CatchSurface><CatchText as="p" variant="title-row">{status.title}</CatchText></CatchSurface>;
+}
+
+/** The organizer's words: the first paragraph leads, larger than the rest. */
+function EventDescription({paragraphs}: {paragraphs: EventPageView["description"]}) {
+  return (
+    <CatchStack gap={12}>
+      {paragraphs.map((paragraph, index) => (
+        <CatchText as="p" key={paragraph} variant={index === 0 ? "body-lead" : "body"}>{paragraph}</CatchText>
+      ))}
+    </CatchStack>
+  );
 }
 
 /** Who hosts it, when and where: a row each. */
@@ -112,13 +128,13 @@ function EventFacts({view}: {view: EventPageView}) {
 }
 
 /** Coming on your own: the page's one ink spotlight, with what the organizer does so nobody stands alone. */
-function EventWelcome({welcome}: {welcome: EventPageView["welcome"]}) {
+function EventWelcome({welcome}: {welcome: NonNullable<EventPageView["welcome"]>}) {
   return (
     <CatchSurface aria-labelledby="event-welcome" as="section" block="spotlight" color="ink">
       <CatchText tone="info" variant="label-kicker">{kickers.welcome}</CatchText>
-      <CatchText as="h2" id="event-welcome" variant="display-sm">{headings.welcome}</CatchText>
+      <CatchText as="h2" id="event-welcome" variant="section-title">{welcome.heading}</CatchText>
       <CatchSection>
-        {welcome.map((moment) => <CatchIndexRow density="regular" key={moment.title} subtitle={moment.body} title={moment.title} wrap />)}
+        {welcome.moments.map((moment) => <CatchIndexRow density="regular" key={moment.title} subtitle={moment.body} title={moment.title} wrap />)}
       </CatchSection>
     </CatchSurface>
   );
@@ -127,7 +143,7 @@ function EventWelcome({welcome}: {welcome: EventPageView["welcome"]}) {
 /** The plan: each step at its time on a joined line of format markers. */
 function EventPlan({plan, format}: {plan: NonNullable<EventPageView["plan"]>; format: EventPageView["format"]}) {
   return (
-    <CatchSection dividers="none" timeline title={plan.title}>
+    <CatchSection dividers="none" size="lg" timeline title={plan.title}>
       {plan.steps.map((step, index) => (
         <CatchIndexRow
           density="compact"
@@ -144,7 +160,7 @@ function EventPlan({plan, format}: {plan: NonNullable<EventPageView["plan"]>; fo
   );
 }
 
-/** Getting there: the map when there is one, the organizer's directions, and Google Maps in a new tab. */
+/** Getting there: the map when there is one, the place and its address, how to find the door, and Google Maps in a new tab. */
 function EventGettingThere({place, mapImageUrl, onMapsClick}: {
   place: EventPageView["gettingThere"]; mapImageUrl?: string; onMapsClick: () => void;
 }) {
@@ -153,14 +169,21 @@ function EventGettingThere({place, mapImageUrl, onMapsClick}: {
       dividers="none"
       footer={(
         <CatchStack align="start">
-          <CatchButton href={place.mapsHref} label={copy.gettingThere.openMaps} newTab onPressed={onMapsClick} recipe="text"
-            tone="neutral" />
+          <CatchButton href={place.mapsHref} label={copy.gettingThere.openMaps} leadingIcon="location" newTab onPressed={onMapsClick}
+            size="md" variant="secondary" />
         </CatchStack>
       )}
+      size="lg"
       title={headings.gettingThere}
     >
       {place.map && mapImageUrl ? <MapPreview coordinate={place.map} fallbackLabel={place.map.alt} framed imageUrl={mapImageUrl} /> : null}
-      {place.note ? <CatchText as="p" variant="body">{place.note}</CatchText> : null}
+      <CatchStack gap={8}>
+        <CatchStack gap={2}>
+          <CatchText as="p" variant="title-row">{place.place.value}</CatchText>
+          {place.place.note ? <CatchText as="p" tone="secondary" variant="body-small">{place.place.note}</CatchText> : null}
+        </CatchStack>
+        {place.note ? <CatchText as="p" variant="body">{place.note}</CatchText> : null}
+      </CatchStack>
     </CatchSection>
   );
 }
@@ -168,7 +191,7 @@ function EventGettingThere({place, mapImageUrl, onMapsClick}: {
 /** Good to know: a row for each thing. */
 function EventGoodToKnow({items}: {items: EventPageView["goodToKnow"]}) {
   return (
-    <CatchSection title={headings.goodToKnow}>
+    <CatchSection size="lg" title={headings.goodToKnow}>
       {items.map((item) => <CatchIndexRow body={item.body} density="regular" key={item.key} title={item.label} wrap />)}
     </CatchSection>
   );
@@ -177,27 +200,47 @@ function EventGoodToKnow({items}: {items: EventPageView["goodToKnow"]}) {
 /** How many are going; the places left sit with the booking. */
 function EventGoing({count}: {count: number}) {
   return (
-    <CatchSection title={headings.going.replace("{count}", String(count))}>
+    <CatchSection size="lg" title={headings.going.replace("{count}", String(count))}>
       <CatchText as="p" tone="secondary" variant="body">{copy.goingNote}</CatchText>
     </CatchSection>
   );
 }
 
 /** What people say: each review with its stars, whether they booked here, and the organizer's reply. */
-function EventReviews({reviews}: {reviews: EventPageView["reviews"]}) {
+function EventReviews({note, reviews}: {note: string | null; reviews: EventPageView["reviews"]}) {
   return (
-    <CatchStack gap={0} id="event-reviews">
-      <CatchSection title={headings.reviews}>
+    <CatchStack gap={12} id="event-reviews">
+      <CatchSection size="lg" title={headings.reviews}>
         {reviews.map((review) => <PublicPageReviewRow key={review.id} review={review} />)}
       </CatchSection>
+      {note ? <CatchText as="p" tone="secondary" variant="body-small">{note}</CatchText> : null}
     </CatchStack>
   );
 }
 
-/** The organizer's next events, a row each. */
-function EventMore({events}: {events: EventPageView["more"]}) {
+/**
+ * The organizer's next events, a row each, then Follow for someone who can't
+ * make any of them. Following happens on the organizer's page, which the link
+ * opens with the phone step ready.
+ */
+function EventMore({events, follow}: {events: EventPageView["more"]; follow: EventPageView["follow"]}) {
   return (
-    <CatchSection title={headings.more}>
+    <CatchSection
+      footer={(
+        <CatchSurface>
+          <CatchStack align="center" direction="row" gap={16} justify="between" wrap>
+            <CatchStack gap={2}>
+              <CatchText as="p" variant="title-row">{copy.follow.title}</CatchText>
+              <CatchText as="p" tone="secondary" variant="body-small">{copy.follow.body}</CatchText>
+              {follow.followers ? <CatchText as="p" tone="secondary" variant="body-small">{follow.followers}</CatchText> : null}
+            </CatchStack>
+            <CatchButton href={follow.href} label={copy.follow.action} semanticsLabel={follow.label} size="md" variant="secondary" />
+          </CatchStack>
+        </CatchSurface>
+      )}
+      size="lg"
+      title={headings.more}
+    >
       {events.map((event) => (
         <CatchIndexRow
           chevron
@@ -205,7 +248,7 @@ function EventMore({events}: {events: EventPageView["more"]}) {
           density="regular"
           href={event.href}
           key={event.href}
-          subtitle={event.detail}
+          subtitle={[event.detail, event.soldOn].filter(Boolean).join(" · ")}
           title={event.title}
           value={event.price}
           wrap
@@ -216,7 +259,7 @@ function EventMore({events}: {events: EventPageView["more"]}) {
 }
 
 /**
- * The booking card: the price and the places left, then where to book. A
+ * The booking card: the price, the date and the places left, then where to book. A
  * Catch event takes the booking steps the page passes; an event sold
  * elsewhere links out to its source. The sticky aside that holds it names the
  * booking landmark, so the card is not one.
@@ -234,7 +277,7 @@ export function EventBookingCard({view, catchEntry, onExternalClick}: {
           <CatchText as="h2" variant="display-sm">{price.label}</CatchText>
           {price.unit ? <CatchText tone="secondary" variant="body-small">{price.unit}</CatchText> : null}
         </CatchStack>
-        {price.places ? <CatchText as="p" tone="secondary" variant="body-small">{price.places}</CatchText> : null}
+        <CatchText as="p" tone="secondary" variant="body-small">{[price.when, price.places].filter(Boolean).join(" · ")}</CatchText>
       </CatchStack>
       {booking.kind === "catch" ? catchEntry : (
         <CatchStack gap={12}>

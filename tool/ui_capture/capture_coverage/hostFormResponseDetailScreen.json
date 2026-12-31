@@ -6,6 +6,9 @@
   "captureIds": [
     "host_response_phone",
     "host_response_loading",
-    "host_response_error"
+    "host_response_error",
+    "host_response_workshop",
+    "host_response_trek",
+    "host_response_committee"
   ]
 }

@@ -1,10 +1,11 @@
-import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
+import {act, cleanup, fireEvent, render, screen, within} from "@testing-library/react";
 import {brand} from "@catch/brand";
-import {afterEach, describe, expect, it, vi} from "vitest";
+import {afterEach, beforeAll, describe, expect, it, vi} from "vitest";
 import {citiesPageCopy} from "@content/citiesPage";
 import {nightPlanTryItCopy} from "@content/nightPlanTryIt";
 import {websiteCities} from "@content/markets";
 import {playbookCopy} from "@content/playbook/playbookCopy";
+import {whatsappChatCopy} from "@content/site";
 import {websiteLeadCopy} from "@content/websiteLead";
 import {loadPlaybookPage, resolvePlaybookPage} from "../model/playbookPages";
 import {PlaybookPage} from "./PlaybookPage";
@@ -12,10 +13,17 @@ import {playbookStructuredData} from "../model/playbookStructuredData";
 import {playbookTryItTool} from "../../tryIt/model/tryItModel";
 import fs from "node:fs";
 import path from "node:path";
+import {WebsiteQueryProvider} from "../../../shared/query/queryClient";
 import type {CaptureSlots} from "../../../shared/media/captureSlot";
 import {walkthroughBookingCopy} from "@content/walkthroughBooking";
 import {provideWalkthroughDeps} from "../../walkthroughs/model/walkthroughClientContext";
+import {FoundingPlacesProvider} from "../../marketing/controllers/useFoundingPlaces";
+import {rememberCityChoice} from "../../marketing/model/cityChoice";
+import {foundingPlacesFixture} from "../../../stories/fixtures/foundingPlaces";
 import {scriptedWalkthroughClient, walkthroughNoSlots} from "../../../stories/fixtures/walkthroughBooking";
+import {loadDynamicParts} from "../../../stories/fixtures/nextDynamic";
+
+beforeAll(loadDynamicParts);
 
 vi.mock("../../../shared/firebase/firebase", () => ({getWebsiteAppCheckToken: vi.fn(async () => "site-token")}));
 
@@ -185,15 +193,37 @@ describe("playbook page", () => {
     }
   });
 
-  it("starts the trial on its own page: the minimal header, a QR code of the page and the host app's store badges", async () => {
+  it("starts the trial on its own page: the store badges under the headline, then the link by text, and the walkthrough last", async () => {
     const start = (await loadPlaybookPage(resolvePlaybookPage("/host/start/")!))!;
-    render(<PlaybookPage captures={captures} page={start} />);
-    expect(screen.getByRole("heading", {level: 1}).textContent).toBe("Start your free trial.");
+    render(<WebsiteQueryProvider><PlaybookPage captures={captures} page={start} /></WebsiteQueryProvider>);
+    const headline = screen.getByRole("heading", {level: 1});
+    expect(headline.textContent).toBe("Start your free trial.");
     expect(screen.queryByRole("navigation", {name: /breadcrumb/iu})).toBeNull();
-    expect(screen.getByRole("img", {name: /Scan to get/u})).toBeTruthy();
-    const band = within(document.getElementById("get-app")!);
-    expect(band.getByRole("link", {name: "Download on the App Store"}).getAttribute("href")).toMatch(/^https:\/\/apps\.apple\.com\//u);
-    expect(band.getByRole("link", {name: "Book a 15-minute walkthrough"}).getAttribute("href")).toBe("/host/walkthrough/");
+    const band = within(document.getElementById("start")!);
+    const store = band.getByRole("link", {name: "Download on the App Store"});
+    expect(store.getAttribute("href")).toMatch(/^https:\/\/apps\.apple\.com\//u);
+    const walkthrough = within(screen.getByRole("main")).getByRole("link", {name: "Book a 15-minute walkthrough"});
+    expect(walkthrough.getAttribute("href")).toBe("/host/walkthrough/");
+    const order = [headline, store, band.getByRole("button", {name: "Text me the link"}), walkthrough];
+    for (let index = 1; index < order.length; index++) {
+      expect(order[index - 1].compareDocumentPosition(order[index]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+    // One QR code, in the badges' place on wide pages only.
+    expect(screen.getAllByRole("img", {name: /QR code/u})).toHaveLength(1);
+    expect(store.closest("[data-phone-only]")).not.toBeNull();
+  });
+
+  it("says when free events and paid tickets can start", async () => {
+    const start = (await loadPlaybookPage(resolvePlaybookPage("/host/start/")!))!;
+    render(<WebsiteQueryProvider><PlaybookPage captures={captures} page={start} /></WebsiteQueryProvider>);
+    expect(screen.getByText(/^Free events can go live tonight\. Paid tickets start once Razorpay approves you, usually in 1 to 2 working days/u)).toBeTruthy();
+  });
+
+  it("leads the trial page with the free days while founding places are open", async () => {
+    const start = (await loadPlaybookPage(resolvePlaybookPage("/host/start/")!))!;
+    render(<FoundingPlacesProvider value={foundingPlacesFixture}><WebsiteQueryProvider><PlaybookPage captures={captures} page={start} /></WebsiteQueryProvider></FoundingPlacesProvider>);
+    expect(screen.getByRole("heading", {level: 1}).textContent).toBe("Start your 90 days free.");
+    expect(within(document.getElementById("start")!).getByText("Founding hosts in Mumbai")).toBeTruthy();
   });
 
   it("texts the host app link from the start page's store badges, then shows the link with the badges and QR still there", async () => {
@@ -205,8 +235,8 @@ describe("playbook page", () => {
         {status: 200});
     }));
     window.history.replaceState(null, "", "/host/start/");
-    render(<PlaybookPage captures={captures} page={start} />);
-    const band = within(document.getElementById("get-app")!);
+    render(<WebsiteQueryProvider><PlaybookPage captures={captures} page={start} /></WebsiteQueryProvider>);
+    const band = within(document.getElementById("start")!);
     const form = within(band.getByRole("form", {name: "Text me the link"}));
     // The short line the other phone captures use, with the privacy policy linked, and nothing more.
     expect(form.getByText(`On WhatsApp, from ${brand.name}.`)).toBeTruthy();
@@ -273,6 +303,34 @@ describe("playbook page", () => {
     const forHosts = within(screen.getByRole("banner")).getByRole("button", {name: "For hosts"});
     const menu = within(document.getElementById(forHosts.getAttribute("aria-controls")!)!);
     expect(menu.getByRole("link", {name: "Workshops and classes", hidden: true}).getAttribute("href")).toBe("/host/workshops/");
+  });
+
+  it("ends a host page's questions with a person to ask, its topic typed, unless the page has an action of its own there", async () => {
+    window.history.replaceState(null, "", "/host/run-clubs/");
+    render(<PlaybookPage captures={captures} page={page} />);
+    const questions = page.sections.find((section) => section.type === "faq")!;
+    const ask = within(document.getElementById(questions.id)!).getByRole("link", {name: whatsappChatCopy.ask});
+    expect(decodeURIComponent(ask.getAttribute("href")!)).toContain("I have a question about hosting run and walk clubs on");
+    cleanup();
+    window.history.replaceState(null, "", "/");
+    const own = {...page, sections: page.sections.map((section) => section === questions
+      ? {...questions, action: {label: "See every step", to: {route: "host_first_event" as const}}} : section)};
+    render(<PlaybookPage captures={captures} page={own} />);
+    const band = within(document.getElementById(questions.id)!);
+    expect(band.getByRole("link", {name: "See every step"})).toBeTruthy();
+    expect(band.queryByRole("link", {name: whatsappChatCopy.ask})).toBeNull();
+  });
+
+  it("draws Safety's photo inside its panel, 112 as a call, and the city the visitor chose", async () => {
+    localStorage.clear();
+    const safety = (await loadPlaybookPage(resolvePlaybookPage("/safety/")!))!;
+    render(<PlaybookPage captures={{}} page={safety} />);
+    expect(document.getElementById("top")!.dataset.layout).toBe("split");
+    expect(screen.getByRole("img", {name: /shared table/u})).toBeTruthy();
+    expect(screen.getByRole("link", {name: "112"}).getAttribute("href")).toBe("tel:112");
+    act(() => rememberCityChoice("indore", "picked"));
+    expect(screen.getByRole("link", {name: /New to Indore/u}).getAttribute("href")).toBe("/new-to-indore/");
+    localStorage.clear();
   });
 
   it("states its questions as FAQPage and its breadcrumb as BreadcrumbList", () => {
