@@ -14,17 +14,17 @@ Widget catchSettingsBodyContractStates(BuildContext context) =>
     WidgetbookContractFrame(
       title: 'CatchSettingsBody',
       contractId: 'catch.screen_body.settings',
-      states: const ['default', 'saving', 'notice'],
+      states: const ['default', 'saving', 'header'],
       children: [
         for (final (label, saving, failed) in const [
           ('default', false, false),
           ('saving', true, false),
-          ('notice', false, true),
+          ('header', false, true),
         ])
           WidgetbookContractStateCard(
             label: label,
             child: CatchSettingsBody(
-              notice: failed
+              header: failed
                   ? const CatchBanner.error(
                       message: 'Your account didn’t load.',
                     )

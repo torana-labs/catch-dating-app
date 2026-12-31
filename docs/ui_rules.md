@@ -268,6 +268,9 @@ question, not a new mix.
 - A fact about a row goes in its support text ("26 booked · 4 waiting"). The end
   holds one short status or count.
 - Several tasks of one kind are one row with a count that opens the list.
+- A list that has more ends in one row that brings it, inside the list's box:
+  `CatchSection.more`. It says what comes ("Show 12 more"), and it is where
+  loading and a failure to load show. Never a button under the list.
 - One list, one row kind and one density. A list does not mix a tall,
   featured form of a row with a compact one.
 - The last row of a list may act on the list itself: bring more of it, or add to

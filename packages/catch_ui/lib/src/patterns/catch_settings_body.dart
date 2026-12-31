@@ -44,14 +44,14 @@ class CatchSettingsBody extends StatelessWidget {
   const CatchSettingsBody({
     super.key,
     required this.groups,
-    this.notice,
+    this.header,
     this.leave,
   });
 
   final List<CatchSettingsGroup> groups;
 
   /// A banner over the groups, such as an account that didn't load.
-  final Widget? notice;
+  final Widget? header;
   final CatchSettingsLeave? leave;
 
   static bool _deletes(CatchSettingsEntry row) =>
@@ -67,7 +67,7 @@ class CatchSettingsBody extends StatelessWidget {
     );
     final leave = this.leave;
     return CatchPageBody.sections([
-      ?notice,
+      ?header,
       for (final group in groups)
         if (group.rows.isNotEmpty)
           CatchSection(title: group.title, children: group.rows),

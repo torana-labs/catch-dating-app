@@ -6,7 +6,7 @@
   "states": [
     "default",
     "saving",
-    "notice"
+    "header"
   ],
   "governance": {
     "conceptRole": "member",

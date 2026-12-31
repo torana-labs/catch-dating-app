@@ -35,7 +35,7 @@ class OrganizerSettingsBody extends StatelessWidget {
     VoidCallback? open(OrganizerSettingsAction action) =>
         busy ? null : () => onAction(action);
     return CatchSettingsBody(
-      notice: switch (state.accountError) {
+      header: switch (state.accountError) {
         null => null,
         final error => CatchLocalizedErrorBanner(
           error,
