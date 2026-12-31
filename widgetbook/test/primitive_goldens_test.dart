@@ -195,9 +195,9 @@ void main() {
 
   test('generator visits every registered case and every designation once', () {
     final source = File('lib/main.directories.g.dart').readAsStringSync();
-    final registered = RegExp(r'_widgetbook\.WidgetbookUseCase\(')
-        .allMatches(source)
-        .length;
+    final registered = RegExp(
+      r'_widgetbook\.WidgetbookUseCase\(',
+    ).allMatches(source).length;
     expect(registered, greaterThan(0));
     expect(renderer.visited.length, registered);
     expect(renderer.visited.toSet().length, registered);

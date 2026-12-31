@@ -144,8 +144,9 @@ Widget _signInPhone(Widget body, {double textScale = 1}) => SizedBox(
   height: WidgetbookPreviewLayout.hostEditorViewportHeight,
   child: Builder(
     builder: (context) => MediaQuery(
-      data: MediaQuery.of(context)
-          .copyWith(textScaler: TextScaler.linear(textScale)),
+      data: MediaQuery.of(
+        context,
+      ).copyWith(textScaler: TextScaler.linear(textScale)),
       child: CatchRoot(child: CatchScreen(fill: true, body: body)),
     ),
   ),

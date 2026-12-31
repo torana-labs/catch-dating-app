@@ -64,12 +64,13 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
         addTearDown(tester.view.resetPhysicalSize);
         final repository = FakeAuthRepository()
-          ..onVerifyPhoneNumber = ({
-            required verificationCompleted,
-            required verificationFailed,
-            required codeSent,
-            required codeAutoRetrievalTimeout,
-          }) => codeSent('large-text-verification', 11);
+          ..onVerifyPhoneNumber =
+              ({
+                required verificationCompleted,
+                required verificationFailed,
+                required codeSent,
+                required codeAutoRetrievalTimeout,
+              }) => codeSent('large-text-verification', 11);
         final container = _authControllerContainer(repository);
         addTearDown(repository.dispose);
         addTearDown(container.dispose);
@@ -296,8 +297,9 @@ void main() {
       expect(find.text('India (+91)'), findsOneWidget);
       expect(find.text('Nepal (+977)'), findsOneWidget);
       expect(
-        Theme.of(tester.element(find.byType(CatchSearchSheet<String>)))
-            .brightness,
+        Theme.of(
+          tester.element(find.byType(CatchSearchSheet<String>)),
+        ).brightness,
         Brightness.dark,
       );
       expect(tester.takeException(), isNull);

@@ -294,7 +294,8 @@ final _eventDetailEvent = buildEvent(
   bookedCount: 12,
   checkedInCount: 0,
   capacityLimit: 24,
-  description: 'A conversational coastal loop with regroup points, coffee after, and a host who keeps the pace social.',
+  description:
+      'A conversational coastal loop with regroup points, coffee after, and a host who keeps the pace social.',
 );
 
 final _eventDetailPhotoEvent = buildEvent(
@@ -313,7 +314,8 @@ final _eventDetailPhotoEvent = buildEvent(
   checkedInCount: 0,
   capacityLimit: 24,
   photoUrl: 'assets/fixtures/event_social_run.jpg',
-  description: 'A conversational coastal loop with regroup points, coffee after, and a host who keeps the pace social.',
+  description:
+      'A conversational coastal loop with regroup points, coffee after, and a host who keeps the pace social.',
   itinerary: const [
     EventItineraryItem(
       id: 'a',
@@ -552,8 +554,9 @@ Iterable _eventDetailCaptureProviderOverrides({
   final viewerUid = resolvedViewModel.value?.userProfile?.uid;
   final hasPlace = _eventDetailCaptureHasPlace(viewerParticipation);
   return [
-    eventDetailViewModelProvider(resolvedEvent.id)
-        .overrideWith((ref) => resolvedViewModel),
+    eventDetailViewModelProvider(
+      resolvedEvent.id,
+    ).overrideWith((ref) => resolvedViewModel),
     // The Host app also names the organizer, so it can open a draft.
     eventDetailViewModelProvider(
       resolvedEvent.id,
@@ -814,7 +817,8 @@ final _unclaimedDiscoveryEvent = captureFixtures.captureEvent(
   bookedCount: 10,
   capacityLimit: 18,
   priceInPaise: 95000,
-  description: 'A rotating host keeps the table moving without a claimed organizer account.',
+  description:
+      'A rotating host keeps the table moving without a claimed organizer account.',
 );
 
 final _unclaimedDiscoveryItems = [
@@ -1284,7 +1288,8 @@ final _profileSelfReferenceProfile = ProfileSurfaceFixtures.viewer.copyWith(
   profilePrompts: ProfileSurfaceFixtures.profilePrompts(
     perfectEvent:
         'Long run, longer brunch, and a bookshop I have no business being in.',
-    weekend: 'Gallery mornings, unhurried coffee, and a playlist that keeps the walk going.',
+    weekend:
+        'Gallery mornings, unhurried coffee, and a playlist that keeps the walk going.',
   ),
   profilePhotos: [
     for (final photo in ProfileSurfaceFixtures.viewer.profilePhotos)
@@ -1361,12 +1366,15 @@ List<Object> _selfProfileProviderOverrides({
         report: ProfileSurfaceFixtures.analyticsReport,
       ),
     ),
-    watchEventParticipationsForUserProvider(ProfileSurfaceFixtures.viewerUid)
-        .overrideWith((ref) => Stream.value(const <EventParticipation>[])),
-    watchSavedEventsForUserProvider(ProfileSurfaceFixtures.viewerUid)
-        .overrideWith((ref) => Stream.value(const <SavedEvent>[])),
-    watchPaymentsForUserProvider(ProfileSurfaceFixtures.viewerUid)
-        .overrideWith((ref) => Stream.value(UtilitySurfaceFixtures.payments)),
+    watchEventParticipationsForUserProvider(
+      ProfileSurfaceFixtures.viewerUid,
+    ).overrideWith((ref) => Stream.value(const <EventParticipation>[])),
+    watchSavedEventsForUserProvider(
+      ProfileSurfaceFixtures.viewerUid,
+    ).overrideWith((ref) => Stream.value(const <SavedEvent>[])),
+    watchPaymentsForUserProvider(
+      ProfileSurfaceFixtures.viewerUid,
+    ).overrideWith((ref) => Stream.value(UtilitySurfaceFixtures.payments)),
   ];
 }
 
@@ -1848,17 +1856,21 @@ List<Object> _dashboardProviderOverrides({
     watchAttendedEventCardsProvider(captureViewerUid).overrideWithValue(
       _captureCardsAsync(attendedEvents ?? AsyncData(_dashboardAttendedEvents)),
     ),
-    watchActivityNotificationsProvider(captureViewerUid)
-        .overrideWithValue(notifications ?? AsyncData(_dashboardNotifications)),
+    watchActivityNotificationsProvider(
+      captureViewerUid,
+    ).overrideWithValue(notifications ?? AsyncData(_dashboardNotifications)),
     organizersRepositoryProvider.overrideWith(
       (ref) => _captureOrganizersRepository,
     ),
-    watchOrganizersHostedByProvider(captureViewerUid)
-        .overrideWithValue(AsyncData([_dashboardHostOrganizer])),
-    watchOrganizersOwnedByProvider(captureViewerUid)
-        .overrideWithValue(const AsyncData([])),
-    watchEventsForOrganizerProvider(_dashboardHostOrganizer.id)
-        .overrideWithValue(AsyncData([_dashboardHostEvent])),
+    watchOrganizersHostedByProvider(
+      captureViewerUid,
+    ).overrideWithValue(AsyncData([_dashboardHostOrganizer])),
+    watchOrganizersOwnedByProvider(
+      captureViewerUid,
+    ).overrideWithValue(const AsyncData([])),
+    watchEventsForOrganizerProvider(
+      _dashboardHostOrganizer.id,
+    ).overrideWithValue(AsyncData([_dashboardHostEvent])),
     // The provider is deprecated in the root package; captures still pin it
     // so a screen that reads it renders the same frame.
     // ignore: deprecated_member_use
@@ -1871,8 +1883,9 @@ List<Object> _dashboardProviderOverrides({
             ),
           ),
     ),
-    watchReviewsByUserProvider(captureViewerUid)
-        .overrideWithValue(reviews ?? const AsyncData<List<Review>>([])),
+    watchReviewsByUserProvider(
+      captureViewerUid,
+    ).overrideWithValue(reviews ?? const AsyncData<List<Review>>([])),
     if (nearYouQuery != null)
       discoverableEventsProvider(nearYouQuery).overrideWith(
         (ref) async => switch (nearYou) {
@@ -1979,16 +1992,19 @@ List<Object> _calendarProviderOverrides({
 
   return <Object>[
     uidProvider.overrideWithValue(uid),
-    watchSignedUpEventCardsProvider(captureViewerUid)
-        .overrideWithValue(_captureCardsAsync(effectiveSignedUpEvents)),
-    watchSavedEventCardsProvider(captureViewerUid)
-        .overrideWithValue(_captureCardsAsync(effectiveSavedEvents)),
+    watchSignedUpEventCardsProvider(
+      captureViewerUid,
+    ).overrideWithValue(_captureCardsAsync(effectiveSignedUpEvents)),
+    watchSavedEventCardsProvider(
+      captureViewerUid,
+    ).overrideWithValue(_captureCardsAsync(effectiveSavedEvents)),
     organizersRepositoryProvider.overrideWith(
       (ref) => _captureOrganizersRepository,
     ),
     if (organizerNames != null)
-      organizerNameLookupProvider(organizerNameQuery)
-          .overrideWithValue(organizerNames),
+      organizerNameLookupProvider(
+        organizerNameQuery,
+      ).overrideWithValue(organizerNames),
   ];
 }
 
@@ -2013,8 +2029,9 @@ List<Object> _savedEventsProviderOverrides({
 
   return <Object>[
     uidProvider.overrideWithValue(uid),
-    watchSavedEventCardsProvider(captureViewerUid)
-        .overrideWithValue(_captureCardsAsync(effectiveSavedEvents)),
+    watchSavedEventCardsProvider(
+      captureViewerUid,
+    ).overrideWithValue(_captureCardsAsync(effectiveSavedEvents)),
     organizersRepositoryProvider.overrideWith(
       (ref) => _captureOrganizersRepository,
     ),
@@ -2040,7 +2057,8 @@ Map<String, String> _organizerNamesForEvents(List<Event> events) {
 final _organizerDetailOrganizer = captureFixtures.captureOrganizer(
   id: 'club-detail-member',
   name: 'Sea Face Social',
-  description: 'A member-led running club for low-pressure miles, good coffee, and people who remember your name.',
+  description:
+      'A member-led running club for low-pressure miles, good coffee, and people who remember your name.',
   area: 'Bandra',
   hostName: 'Mira',
   tags: const ['running', 'coffee', 'members only'],
@@ -2143,7 +2161,8 @@ OrganizerPage _organizerPageSample({
     organizerId: _organizerDetailOrganizer.id,
     path: '/organizers/${_organizerDetailOrganizer.id}/',
     name: 'Sea Face Social',
-    description: 'A member-led running club for low-pressure miles, good coffee, and people who remember your name. We regroup at every turn, so nobody runs alone.',
+    description:
+        'A member-led running club for low-pressure miles, good coffee, and people who remember your name. We regroup at every turn, so nobody runs alone.',
     city: 'Mumbai',
     area: 'Bandra West',
     instagramHandle: 'seafacesocial.example',
@@ -2361,8 +2380,9 @@ List<Object> _organizerDetailProviderOverrides({
         _organizerDetailOrganizer.id,
         effectiveUid,
       ).overrideWith((ref) => Stream.value(membership)),
-    organizerDetailViewModelProvider(_organizerDetailOrganizer.id)
-        .overrideWith((ref) => viewModel),
+    organizerDetailViewModelProvider(
+      _organizerDetailOrganizer.id,
+    ).overrideWith((ref) => viewModel),
   ];
 }
 
@@ -2673,13 +2693,16 @@ List<Object> _hostChatProviderOverrides({
     watchConversationMessagesProvider(id).overrideWith(
       (ref) => conversationRepository.watchMessages(conversationId: id),
     ),
-    watchOrganizerProvider(MatchesChatSurfaceFixtures.organizer.id)
-        .overrideWith((ref) => Stream<Organizer?>.value(effectiveOrganizer)),
-    watchEventProvider(MatchesChatSurfaceFixtures.event.id)
-        .overrideWith((ref) => Stream<Event?>.value(effectiveEvent)),
+    watchOrganizerProvider(
+      MatchesChatSurfaceFixtures.organizer.id,
+    ).overrideWith((ref) => Stream<Organizer?>.value(effectiveOrganizer)),
+    watchEventProvider(
+      MatchesChatSurfaceFixtures.event.id,
+    ).overrideWith((ref) => Stream<Event?>.value(effectiveEvent)),
     for (final profile in MatchesChatSurfaceFixtures.profiles.values)
-      watchPublicProfileProvider(profile.uid)
-          .overrideWith((ref) => Stream.value(profile)),
+      watchPublicProfileProvider(
+        profile.uid,
+      ).overrideWith((ref) => Stream.value(profile)),
   ];
 }
 
@@ -3107,15 +3130,17 @@ List<Object> _matchChatProviderOverrides({
     watchConversationMessagesProvider(id).overrideWith(
       (ref) => conversationRepository.watchMessages(conversationId: id),
     ),
-    watchEventProvider(effectiveEventId)
-        .overrideWith((ref) => Stream<Event?>.value(effectiveEvent)),
+    watchEventProvider(
+      effectiveEventId,
+    ).overrideWith((ref) => Stream<Event?>.value(effectiveEvent)),
     watchOrganizerProvider(effectiveOrganizerId).overrideWith(
       (ref) => Stream<Organizer?>.value(MatchesChatSurfaceFixtures.organizer),
     ),
     ..._matchesPublicProfileOverrides,
     for (final profile in publicProfiles)
-      watchPublicProfileProvider(profile.uid)
-          .overrideWith((ref) => Stream<PublicProfile?>.value(profile)),
+      watchPublicProfileProvider(
+        profile.uid,
+      ).overrideWith((ref) => Stream<PublicProfile?>.value(profile)),
   ];
 }
 
@@ -3355,7 +3380,8 @@ final _hostOrganizerDetailReferenceOrganizer = HostOperationsFixtures
     .primaryOrganizer
     .copyWith(
       name: 'Sunday sea-face crew',
-      description: 'The standing Saturday run - an easy 5K along the Bandra seafront as the light goes gold, coffee and bun maska after. No medals, no Strava pressure. Just show up, move, linger.',
+      description:
+          'The standing Saturday run - an easy 5K along the Bandra seafront as the light goes gold, coffee and bun maska after. No medals, no Strava pressure. Just show up, move, linger.',
       location: 'in-mh-mumbai',
       locationCityId: 'in-mh-mumbai',
       locationMarketId: 'in-mh-mumbai',
@@ -3555,10 +3581,11 @@ List<Object> _eventSuccessCompanionRouteProviderOverrides({
       participationValue ??
           AsyncData<EventParticipation?>(_eventSuccessCompanionParticipation),
     ),
-    watchEventSuccessPlanProvider(_eventSuccessCompanionEvent.id)
-        .overrideWithValue(
-          planValue ?? AsyncData<EventSuccessPlan?>(_eventSuccessCompanionPlan),
-        ),
+    watchEventSuccessPlanProvider(
+      _eventSuccessCompanionEvent.id,
+    ).overrideWithValue(
+      planValue ?? AsyncData<EventSuccessPlan?>(_eventSuccessCompanionPlan),
+    ),
     eventSuccessCompanionClockProvider.overrideWithValue(
       AsyncData<DateTime>(_captureNow),
     ),
@@ -3809,15 +3836,17 @@ List<Object> _eventRecapProviderOverrides({
   final eventId = _eventRecapEvent.id;
   final now = DateTime.now();
   return <Object>[
-    eventRecapViewModelProvider(eventId)
-        .overrideWith((ref) => resolvedRecapValue),
+    eventRecapViewModelProvider(
+      eventId,
+    ).overrideWith((ref) => resolvedRecapValue),
     watchUserProfileProvider.overrideWith(
       (ref) => Stream<UserProfile?>.value(
         buildSocialReadyUser(uid: captureViewerUid, name: 'Rohan Mehta'),
       ),
     ),
-    watchOrganizerProvider(_dashboardJoinedOrganizer.id)
-        .overrideWith((ref) => Stream.value(_dashboardJoinedOrganizer)),
+    watchOrganizerProvider(
+      _dashboardJoinedOrganizer.id,
+    ).overrideWith((ref) => Stream.value(_dashboardJoinedOrganizer)),
     watchEventParticipationProvider(
       eventId,
       captureViewerUid,
@@ -3871,11 +3900,12 @@ List<Object> _eventRecapProviderOverrides({
     currentUserFollowedOrganizerIdsProvider.overrideWithValue(
       AsyncData(followedOrganizerIds),
     ),
-    publicProfilesByIdsProvider(PublicProfilesQuery(attendeeIds))
-        .overrideWithValue(
-          rosterProfilesValue ??
-              AsyncData(rosterProfiles ?? _eventRecapRosterProfiles()),
-        ),
+    publicProfilesByIdsProvider(
+      PublicProfilesQuery(attendeeIds),
+    ).overrideWithValue(
+      rosterProfilesValue ??
+          AsyncData(rosterProfiles ?? _eventRecapRosterProfiles()),
+    ),
     isObviouslyOfflineProvider.overrideWithValue(false),
     eventHostPhotoAlbumProvider(eventId).overrideWith(
       (ref) async =>
@@ -4046,8 +4076,9 @@ List<Object> _paymentHistoryProviderOverrides({
   if (viewerUid == null) return overrides;
 
   overrides.add(
-    watchPaymentsForUserProvider(viewerUid)
-        .overrideWithValue(effectivePayments),
+    watchPaymentsForUserProvider(
+      viewerUid,
+    ).overrideWithValue(effectivePayments),
   );
 
   final paymentValues = switch (effectivePayments) {
@@ -4155,16 +4186,18 @@ List<Object> _settingsAccountProviderOverrides({
   );
   return <Object>[
     uidProvider.overrideWithValue(const AsyncData(captureViewerUid)),
-    watchMyHostMembershipsProvider(captureViewerUid)
-        .overrideWith((ref) => Stream.value(const [])),
+    watchMyHostMembershipsProvider(
+      captureViewerUid,
+    ).overrideWith((ref) => Stream.value(const [])),
     watchUserProfileProvider.overrideWith(
       (ref) => profileStream ?? Stream.value(captureViewer),
     ),
     watchBlockedUsersProvider.overrideWith(
       (ref) => blockedUsersStream ?? Stream.value(blockedUsers),
     ),
-    publicProfilesByIdsProvider(profileQuery)
-        .overrideWith((ref) async => publicProfiles),
+    publicProfilesByIdsProvider(
+      profileQuery,
+    ).overrideWith((ref) async => publicProfiles),
   ];
 }
 
@@ -4439,19 +4472,18 @@ final _onboardingCaptureProfileCompletePrompts = ProfileSurfaceFixtures.viewer
       ),
     );
 
-final _onboardingCaptureProfileLongPrompts = ProfileSurfaceFixtures.viewer
-    .copyWith(
-      profileComplete: false,
-      profilePrompts: _onboardingPromptAnswers(
-        'A small group run where everyone knows the route, nobody sprints the '
-            'first kilometer, and the table afterward has enough time for real '
-            'conversation.',
-        'I am happiest when Saturday starts outside, detours through a bookshop, '
-            'and ends with friends arguing over where the best chaat actually is.',
-        'The green flag is someone who can make an ordinary weekday plan feel '
-            'specific, calm, and worth showing up for.',
-      ),
-    );
+final _onboardingCaptureProfileLongPrompts = ProfileSurfaceFixtures.viewer.copyWith(
+  profileComplete: false,
+  profilePrompts: _onboardingPromptAnswers(
+    'A small group run where everyone knows the route, nobody sprints the '
+        'first kilometer, and the table afterward has enough time for real '
+        'conversation.',
+    'I am happiest when Saturday starts outside, detours through a bookshop, '
+        'and ends with friends arguing over where the best chaat actually is.',
+    'The green flag is someone who can make an ordinary weekday plan feel '
+        'specific, calm, and worth showing up for.',
+  ),
+);
 
 final _onboardingCaptureDraft = OnboardingDraft(
   step: OnboardingStep.likes.index,
@@ -7402,8 +7434,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewPhone,
     providerOverrides: [
       uidProvider.overrideWithValue(const AsyncData(captureViewerUid)),
-      watchActivityNotificationsProvider(captureViewerUid)
-          .overrideWithValue(AsyncData(_activityScreenNotifications)),
+      watchActivityNotificationsProvider(
+        captureViewerUid,
+      ).overrideWithValue(AsyncData(_activityScreenNotifications)),
       watchSignedUpEventCardsProvider(captureViewerUid).overrideWithValue(
         AsyncData(guestEventCardsOf(_dashboardSignedUpEvents)),
       ),
@@ -7416,8 +7449,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewPhone,
     providerOverrides: [
       uidProvider.overrideWithValue(const AsyncData(captureViewerUid)),
-      watchActivityNotificationsProvider(captureViewerUid)
-          .overrideWithValue(AsyncData(_activityScreenNotifications)),
+      watchActivityNotificationsProvider(
+        captureViewerUid,
+      ).overrideWithValue(AsyncData(_activityScreenNotifications)),
       watchSignedUpEventCardsProvider(captureViewerUid).overrideWithValue(
         AsyncData(guestEventCardsOf(_dashboardSignedUpEvents)),
       ),
@@ -7432,8 +7466,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewPhone,
     providerOverrides: [
       uidProvider.overrideWithValue(const AsyncData(captureViewerUid)),
-      watchActivityNotificationsProvider(captureViewerUid)
-          .overrideWithValue(AsyncData(_activityScreenNotifications)),
+      watchActivityNotificationsProvider(
+        captureViewerUid,
+      ).overrideWithValue(AsyncData(_activityScreenNotifications)),
       watchSignedUpEventCardsProvider(captureViewerUid).overrideWithValue(
         AsyncData(guestEventCardsOf(_dashboardSignedUpEvents)),
       ),
@@ -7448,8 +7483,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewPhone,
     providerOverrides: [
       uidProvider.overrideWithValue(const AsyncData(captureViewerUid)),
-      watchActivityNotificationsProvider(captureViewerUid)
-          .overrideWithValue(AsyncData(_activityScreenNotifications)),
+      watchActivityNotificationsProvider(
+        captureViewerUid,
+      ).overrideWithValue(AsyncData(_activityScreenNotifications)),
       watchSignedUpEventCardsProvider(captureViewerUid).overrideWithValue(
         AsyncData(guestEventCardsOf(_dashboardSignedUpEvents)),
       ),
@@ -7490,8 +7526,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewPhone,
     providerOverrides: [
       uidProvider.overrideWithValue(const AsyncData(captureViewerUid)),
-      watchActivityNotificationsProvider(captureViewerUid)
-          .overrideWithValue(const AsyncLoading()),
+      watchActivityNotificationsProvider(
+        captureViewerUid,
+      ).overrideWithValue(const AsyncLoading()),
     ],
     builder: (context) => const ActivityScreen(),
   ),
@@ -7516,8 +7553,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewPhone,
     providerOverrides: [
       uidProvider.overrideWithValue(const AsyncData(captureViewerUid)),
-      watchActivityNotificationsProvider(captureViewerUid)
-          .overrideWithValue(const AsyncData(<ActivityNotification>[])),
+      watchActivityNotificationsProvider(
+        captureViewerUid,
+      ).overrideWithValue(const AsyncData(<ActivityNotification>[])),
     ],
     builder: (context) => const ActivityScreen(),
   ),
@@ -7528,8 +7566,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     textScale: 2,
     providerOverrides: [
       uidProvider.overrideWithValue(const AsyncData(captureViewerUid)),
-      watchActivityNotificationsProvider(captureViewerUid)
-          .overrideWithValue(AsyncData(_activityScreenNotifications)),
+      watchActivityNotificationsProvider(
+        captureViewerUid,
+      ).overrideWithValue(AsyncData(_activityScreenNotifications)),
     ],
     builder: (context) => const ActivityScreen(),
   ),
@@ -7540,8 +7579,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     disableAnimations: true,
     providerOverrides: [
       uidProvider.overrideWithValue(const AsyncData(captureViewerUid)),
-      watchActivityNotificationsProvider(captureViewerUid)
-          .overrideWithValue(AsyncData(_activityScreenNotifications)),
+      watchActivityNotificationsProvider(
+        captureViewerUid,
+      ).overrideWithValue(AsyncData(_activityScreenNotifications)),
     ],
     builder: (context) => const ActivityScreen(),
   ),
@@ -8722,8 +8762,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
       matchRepositoryProvider.overrideWithValue(_matchesListMatchRepository),
       for (final profile in _matchesListProfiles)
-        watchPublicProfileProvider(profile.uid)
-            .overrideWith((ref) => Stream.value(profile)),
+        watchPublicProfileProvider(
+          profile.uid,
+        ).overrideWith((ref) => Stream.value(profile)),
     ],
     builder: (context) => const ChatsListScreen(),
   ),
@@ -8902,8 +8943,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       watchUserProfileProvider.overrideWith(
         (ref) => Stream.value(ProfileSurfaceFixtures.viewer),
       ),
-      watchPublicProfileProvider(_publicProfileReferenceProfile.uid)
-          .overrideWith((ref) => Stream.value(_publicProfileReferenceProfile)),
+      watchPublicProfileProvider(
+        _publicProfileReferenceProfile.uid,
+      ).overrideWith((ref) => Stream.value(_publicProfileReferenceProfile)),
     ],
     builder: (context) => _poppableRouteCapture(
       PublicProfileScreen(
@@ -9139,8 +9181,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewTall,
     providerOverrides: [
       uidProvider.overrideWithValue(const AsyncData(captureViewerUid)),
-      watchLaunchAccessApplicationProvider(captureViewerUid)
-          .overrideWith((ref) => Stream.value(null)),
+      watchLaunchAccessApplicationProvider(
+        captureViewerUid,
+      ).overrideWith((ref) => Stream.value(null)),
     ],
     builder: (context) => const LaunchAccessApplicationScreen(),
   ),
@@ -9150,8 +9193,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewTall,
     providerOverrides: [
       uidProvider.overrideWithValue(const AsyncData(captureViewerUid)),
-      watchLaunchAccessApplicationProvider(captureViewerUid)
-          .overrideWith((ref) => _captureLoadingStream()),
+      watchLaunchAccessApplicationProvider(
+        captureViewerUid,
+      ).overrideWith((ref) => _captureLoadingStream()),
     ],
     builder: (context) => const LaunchAccessApplicationScreen(),
   ),
@@ -9161,8 +9205,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewTall,
     providerOverrides: [
       uidProvider.overrideWithValue(const AsyncData(captureViewerUid)),
-      watchLaunchAccessApplicationProvider(captureViewerUid)
-          .overrideWith((ref) => Stream.value(null)),
+      watchLaunchAccessApplicationProvider(
+        captureViewerUid,
+      ).overrideWith((ref) => Stream.value(null)),
     ],
     builder: (context) => const _LaunchAccessSubmitPendingCapture(
       child: LaunchAccessApplicationScreen(),
@@ -9229,8 +9274,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     textScale: 2,
     providerOverrides: [
       uidProvider.overrideWithValue(const AsyncData(captureViewerUid)),
-      watchLaunchAccessApplicationProvider(captureViewerUid)
-          .overrideWith((ref) => Stream.value(null)),
+      watchLaunchAccessApplicationProvider(
+        captureViewerUid,
+      ).overrideWith((ref) => Stream.value(null)),
     ],
     builder: (context) => const LaunchAccessApplicationScreen(),
   ),
@@ -9241,8 +9287,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     disableAnimations: true,
     providerOverrides: [
       uidProvider.overrideWithValue(const AsyncData(captureViewerUid)),
-      watchLaunchAccessApplicationProvider(captureViewerUid)
-          .overrideWith((ref) => Stream.value(null)),
+      watchLaunchAccessApplicationProvider(
+        captureViewerUid,
+      ).overrideWith((ref) => Stream.value(null)),
     ],
     builder: (context) => const LaunchAccessApplicationScreen(),
   ),
@@ -9779,7 +9826,8 @@ final _profileFixture = ProfileView(
     ),
     ProfilePromptSectionData(
       question: 'A perfect Sunday',
-      answer: 'Long run, longer brunch, and a bookshop I have no business being in.',
+      answer:
+          'Long run, longer brunch, and a bookshop I have no business being in.',
       reaction: _target(
         'prompt-1',
         SwipeReactionTargetType.profilePrompt,
