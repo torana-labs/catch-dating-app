@@ -87,6 +87,27 @@ void main() {
       expect(draft.copyWith(email: 'hi@lantern.example').valid, isTrue);
     });
 
+    test('keeps only what changed, and puts it over a page that moved on', () {
+      final organizer = lanternLane();
+      final page = PageEditDraft.of(organizer);
+      expect(page.changedFrom(page), isEmpty);
+      final kept = page
+          .copyWith(about: 'New words', type: OrganizerType.venue, listed: true)
+          .toggle(CatchFormat.games)
+          .changedFrom(page);
+      expect(kept.keys, {'about', 'type', 'listed', 'formats'});
+
+      final now = PageEditDraft.of(organizer.copyWith(name: 'Renamed'));
+      final back = now.withChanges(kept);
+      expect(back.name, 'Renamed');
+      expect(back.about, 'New words');
+      expect(back.type, OrganizerType.venue);
+      expect(back.listed, isTrue);
+      expect(back.formats, {CatchFormat.dinner});
+      // A newer build may have kept what this one cannot read.
+      expect(now.withChanges({'type': 'unknown', 'formats': 3}), now);
+    });
+
     test('a blank name is not valid', () {
       expect(
         PageEditDraft.of(lanternLane()).copyWith(name: '  ').valid,

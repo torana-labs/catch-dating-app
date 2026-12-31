@@ -212,6 +212,8 @@ class HostFollowerUpdateSheet extends StatefulWidget {
     required this.weeklyQuota,
     required this.requestIdFactory,
     required this.onSubmit,
+    this.text = '',
+    this.onText,
   });
 
   final int remainingQuota;
@@ -221,13 +223,17 @@ class HostFollowerUpdateSheet extends StatefulWidget {
   final String Function() requestIdFactory;
   final HostFollowerUpdateSubmit onSubmit;
 
+  /// What was typed last time and not posted.
+  final String text;
+  final ValueChanged<String>? onText;
+
   @override
   State<HostFollowerUpdateSheet> createState() =>
       _HostFollowerUpdateSheetState();
 }
 
 class _HostFollowerUpdateSheetState extends State<HostFollowerUpdateSheet> {
-  final _controller = TextEditingController();
+  late final _controller = TextEditingController(text: widget.text);
   Object? _error;
   bool _pending = false;
   late String _requestId;
@@ -292,8 +298,10 @@ class _HostFollowerUpdateSheetState extends State<HostFollowerUpdateSheet> {
                     value1: 500 - _controller.text.length,
                   ),
               states: {if (_pending) WidgetState.disabled},
-              onChanged: (_) =>
-                  setState(() => _requestId = widget.requestIdFactory()),
+              onChanged: (text) {
+                setState(() => _requestId = widget.requestIdFactory());
+                widget.onText?.call(text);
+              },
             ),
           ),
           if (_error != null)
@@ -337,12 +345,16 @@ Future<bool> showHostFollowerUpdateSheet({
   required int weeklyQuota,
   required String Function() requestIdFactory,
   required HostFollowerUpdateSubmit onSubmitPost,
+  String text = '',
+  ValueChanged<String>? onText,
 }) async {
   final posted = await showCatchBottomSheet<HostFollowerUpdatePosted>(
     context: context,
     builder: (_) => HostFollowerUpdateSheet(
       remainingQuota: remainingQuota,
       weeklyQuota: weeklyQuota,
+      text: text,
+      onText: onText,
       requestIdFactory: requestIdFactory,
       onSubmit: onSubmitPost,
     ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_programmes/data/program_read_snapshots.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
@@ -13,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../support/kept_drafts.dart';
 import '../../../support/programs/planner_captures.dart';
 
 // The composer clears itself as it hands a reply over. A reply that lands
@@ -79,6 +81,29 @@ void main() {
     expect(_composerText(tester), 'Sorry, one more thing');
   });
 
+  testWidgets('a reply typed before the app closed is still there', (
+    tester,
+  ) async {
+    final phone = MemoryCommandJournalStorage();
+    await _Inbox.open(tester, phone: phone);
+    await tester.enterText(_composer, 'The bus leaves at 6');
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox());
+    await pumpFeatureUi(tester);
+
+    final inbox = await _Inbox.open(tester, phone: phone);
+    expect(_composerText(tester), 'The bus leaves at 6');
+    await inbox.send('The bus leaves at 6');
+    await tester.pumpWidget(const SizedBox());
+    inbox.reply.complete({'messageId': 'message-1'});
+    await pumpFeatureUi(tester);
+
+    await _Inbox.open(tester, phone: phone);
+    expect(_composerText(tester), isEmpty);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+  });
+
   testWidgets('a reply that lands or fails after the screen closes is safe', (
     tester,
   ) async {
@@ -102,7 +127,10 @@ class _Inbox {
   final reply = Completer<Object?>();
   final sent = <String>[];
 
-  static Future<_Inbox> open(WidgetTester tester) async {
+  static Future<_Inbox> open(
+    WidgetTester tester, {
+    MemoryCommandJournalStorage? phone,
+  }) async {
     tester.view.physicalSize = plannerDesktopSize;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -121,8 +149,10 @@ class _Inbox {
     );
     await tester.pumpWidget(
       ProviderScope(
+        key: UniqueKey(),
         overrides: [
           ...plannerCaptureOverrides(),
+          if (phone != null) ...keptDraftOverrides(phone),
           programInboxCommandsProvider.overrideWithValue(commands),
         ],
         child: MaterialApp(

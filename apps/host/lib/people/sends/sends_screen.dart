@@ -22,6 +22,7 @@ import 'package:catch_organizers/data/organizer_posts_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/external_links.dart';
+import 'package:catch_platform/drafts/form_draft_controller.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -416,11 +417,19 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
   Future<void> _followerUpdate(Organizer organizer, int remainingQuota) async {
     if (_busy || remainingQuota <= 0) return;
     final organizerId = organizer.id;
+    // Open as long as the sheet is, so closing it keeps what was typed.
+    final form = formDraftControllerProvider('follower-post/$organizerId');
+    final kept = ref.listenManual(form, (_, _) {});
+    final draft = ref.read(form.notifier);
+    final typed = (await ref.read(form.future))?['text'];
+    if (!mounted) return kept.close();
     final posted = await showHostFollowerUpdateSheet(
       context: context,
       remainingQuota: remainingQuota,
       weeklyQuota: OrganizerPostsRepository.weeklyQuota,
       requestIdFactory: HostOrganizerPostController.generateRequestId,
+      text: typed is String ? typed : '',
+      onText: (text) => draft.keep(text.trim().isEmpty ? null : {'text': text}),
       onSubmitPost: ({required requestId, required text}) =>
           // The post controller owns the send; the sheet holds the pending flag
           // and the request id.
@@ -433,6 +442,8 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
               )
               .then((response) => response.whatsapp?.queuedCount),
     );
+    if (posted) await draft.drop();
+    kept.close();
     if (!mounted || !posted) return;
     _sent();
   }

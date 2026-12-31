@@ -64,6 +64,34 @@ void main() {
     expect(find.text('Posted to followers.'), findsOneWidget);
   });
 
+  testWidgets('opens with what was typed last time and passes on the rest', (
+    tester,
+  ) async {
+    final typed = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: HostFollowerUpdateSheet(
+            remainingQuota: 2,
+            weeklyQuota: 3,
+            requestIdFactory: () => 'request',
+            onSubmit: ({required requestId, required text}) async => null,
+            text: 'Meet by the',
+            onText: typed.add,
+          ),
+        ),
+      ),
+    );
+    final field = find.descendant(
+      of: find.byKey(const ValueKey('host-follower-update-text')),
+      matching: find.byType(EditableText),
+    );
+    expect(tester.widget<EditableText>(field).controller.text, 'Meet by the');
+    await tester.enterText(field, 'Meet by the east gate.');
+    expect(typed, ['Meet by the east gate.']);
+  });
+
   testWidgets('retry reuses the request id until the copy changes', (
     tester,
   ) async {
