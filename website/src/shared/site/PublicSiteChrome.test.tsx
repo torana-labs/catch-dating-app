@@ -15,7 +15,7 @@ const forHostsColumns = siteHeaderCopy.host.nav.flatMap((entry) => "sections" in
 const hostTypePages = ["run-clubs", "racket-sports", "supper-clubs", "quiz-nights", "venues", "studios", "nightlife", "workshops", "communities",
   "creators", "teams", "outdoors", "facilities", "colleges", "brands"].map((type) => `/host/${type}/`);
 const productPages = ["/how-it-works/", "/product/your-page/", "/product/bookings-and-memberships/", "/product/messages-and-growth/", "/product/the-room/",
-  "/product/running-the-event/", "/product/guest-records/", "/product/reports-and-payouts/", "/product/forms/"];
+  "/product/running-the-event/", "/product/guest-records/", "/product/reports-and-payouts/", "/product/forms/", "/product/ai-assistants/"];
 
 describe("canonical public chrome", () => {
   it("renders the site top bar for every general page: the wordmark home, the main site's links and Get the app", () => {

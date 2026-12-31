@@ -297,6 +297,12 @@ that uses a section or option no kit component draws yet
   colour (coral, indigo, yellow, magenta, mint, pink, sky); sky and the soft
   tile tints (`coralSoft` … `skySoft`, tiles only) are canvas-owned tokens
   imported by `tool/design/playbook/import_kit_tokens.mjs`.
+- **AI assistants.** `/product/ai-assistants/` tells hosts they can connect
+  their own AI assistant: what it can do, what always waits for the person,
+  what it never can, and the connector address. Its promises are held to the
+  command catalog by `features/agents/model/aiAssistantsPage.test.ts`. It
+  links the signed-in `/host/agents/` page and stays noindex until the owner
+  approves it.
 - **Rendering.** `features/playbook/ui/PlaybookPage.tsx` draws the site header in
   the page's variant (with its breadcrumbs, its own action and the
   founding-host offer strip while that market's public counter is open), each

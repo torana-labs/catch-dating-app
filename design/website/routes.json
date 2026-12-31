@@ -2559,6 +2559,38 @@
       }
     },
     {
+      "id": "product_ai_assistants",
+      "kind": "contentFamily",
+      "path": "/product/ai-assistants/",
+      "pageKey": "playbook",
+      "source": "website/src/features/playbook/model/playbookRoutes.ts",
+      "content": {
+        "group": "product",
+        "board": "ProductAiAssistants"
+      },
+      "renderedBy": "public-page",
+      "indexing": "owner-approval",
+      "sitemap": "owner-approval",
+      "notes": "Connect your AI assistant: what a connected agent can do for one organizer, what always needs the person's approval, what it never can, and how to connect and disconnect (functions/src/surfaces/website/commands/agentDoor). Not on a board; drawn from the kit's sections.",
+      "review": {
+        "priority": "p2",
+        "status": "planned",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "page"
+        ],
+        "stateCoverage": {
+          "storybook": [],
+          "manual": [
+            "page"
+          ]
+        }
+      }
+    },
+    {
       "id": "product_reports",
       "kind": "contentFamily",
       "path": "/product/reports-and-payouts/",

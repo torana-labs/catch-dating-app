@@ -20,5 +20,6 @@ export const productPlaybookPages: PlaybookPageIndex = {
   product_guests: {file: "guests.json", load: () => import("./guests.json")},
   product_reports: {file: "reports.json", load: () => import("./reports.json")},
   product_forms: {file: "forms.json", load: () => import("./forms.json")},
+  product_ai_assistants: {file: "ai-assistants.json", load: () => import("./ai-assistants.json")},
   pricing: {file: "pricing.json", load: () => import("./pricing.json")},
 };

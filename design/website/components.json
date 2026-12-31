@@ -1265,6 +1265,7 @@
         "product_guests",
         "product_reports",
         "product_forms",
+        "product_ai_assistants",
         "pricing",
         "safety",
         "about",
