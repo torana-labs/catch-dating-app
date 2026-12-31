@@ -104,6 +104,16 @@ export const Compact: Story = {
 
 export const Split: Story = {args: {media, ticks: ["A ticked line", "Another ticked line"]}};
 export const Timeline: Story = {args: {flush: true, ground: "ink", media, steps}};
+/** A phone page that opens on its form: the form straight after the lead, then the ticks. */
+export const MediaAfterLead: Story = {
+  render: () => (
+    <CatchRoot size="compact" theme="day">
+      <div style={{width: 390, container: "catch-page / inline-size"}}>
+        <CatchSplitSection {...sample} ground="indigo" level={1} media={media} mediaAfterLead ticks={["A sample ticked line", "Another sample line"]} />
+      </div>
+    </CatchRoot>
+  ),
+};
 /** On a white band the tiles take the paper color, so they keep their edges. */
 export const ChecklistOnWhite: Story = {args: {align: "start", ground: "white", checks: ["First", "Second", "Third", "Fourth", "Fifth", "Sixth"].map((name) => ({title: `${name} check`, body: "A line"}))}};
 export const Checklist: Story = {args: {ground: "paper", checks: [{title: "First check", body: "A line"}, {title: "Second check"}]}};

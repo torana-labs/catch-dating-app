@@ -122,4 +122,11 @@ describe("CatchSplitSection", () => {
     rerender(<CatchSplitSection checks={checks} ground="ink" title="Headline" />);
     expect(screen.getByText("First check").closest("li")!.getAttribute("data-ground")).toBe("white");
   });
+
+  it("marks the columns when the media follows the lead on a phone, only with media", () => {
+    const {container, rerender} = render(<CatchSplitSection media={<i />} mediaAfterLead ticks={["A tick"]} title="Headline" />);
+    expect(container.querySelector("[class*='mediaAfterLead']")).not.toBeNull();
+    rerender(<CatchSplitSection mediaAfterLead steps={[{title: "Step"}]} title="Headline" />);
+    expect(container.querySelector("[class*='mediaAfterLead']")).toBeNull();
+  });
 });

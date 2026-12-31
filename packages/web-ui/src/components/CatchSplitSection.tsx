@@ -77,6 +77,12 @@ export interface CatchSplitSectionProps extends Omit<HTMLAttributes<HTMLElement>
   media?: ReactNode;
   /** The media runs to the band's bottom edge (the kit's flush). Needs media. */
   flush?: boolean;
+  /**
+   * Below 840px the media comes straight after the lead, before the ticks and
+   * the rest of the copy: for a page whose form is what people come for. Keep
+   * actions out of the copy then, so focus still follows what is seen.
+   */
+  mediaAfterLead?: boolean;
   /** Defaults to center; a flush band always lines its columns up at the end. */
   align?: CatchSplitSectionAlign;
   /** The band's Website v2 ground; text takes its inks, and ink the dark theme. Defaults to the plain band. */
@@ -108,6 +114,7 @@ export function CatchSplitSection({
   actions,
   media,
   flush = false,
+  mediaAfterLead = false,
   align = "center",
   ground,
   ...rest
@@ -192,7 +199,7 @@ export function CatchSplitSection({
       {end != null ? (
         <CatchStack
           align={isFlush ? "end" : align}
-          className={isFlush ? styles.flush : undefined}
+          className={isFlush ? styles.flush : mediaAfterLead && media != null ? styles.mediaAfterLead : undefined}
           collapseBelow="expanded"
           direction="row"
           equal

@@ -219,6 +219,8 @@ const SplitBinding: Binding<"split"> = ({section, context}) => (
     lead={section.lead}
     level={section.pageTitle ? 1 : 2}
     media={section.leadForm ? splitForm(section, section.leadForm, context) : media(section, context.captures)}
+    // A tool's own page: on a phone its form comes before the details.
+    mediaAfterLead={section.pageTitle && section.leadForm?.requestKind === "tool"}
     metric={section.callout ? {value: section.callout.figure, label: section.callout.text} : undefined}
     steps={section.steps?.map((step) => ({marker: step.label, title: step.title, body: step.body}))}
     ticks={section.ticks}
