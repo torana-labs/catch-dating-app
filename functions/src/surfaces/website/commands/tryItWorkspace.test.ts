@@ -9,7 +9,8 @@ import {schemaErrorMessages} from "../../../platform/generated/schemaValidationR
 import {organizerRelationshipId} from "../../../platform/access/relationshipDocuments";
 import {ensureTryItWorkspaceHandler} from "./ensureTryItWorkspace";
 import {tryItWorkspaceOrganizerId} from "./workspace";
-import {expireDueTryItWorkspaces, reasonToKeep} from "./workspaceExpiry";
+import {reasonToKeep} from "../../../domain/organizers/tryItWorkspaceClaim";
+import {expireDueTryItWorkspaces} from "./workspaceExpiry";
 
 // The do-not-list probe loads the packaged Operations runtime from lib.
 execFileSync(process.execPath, [path.join(__dirname, "../../../../scripts/copy-operations-runtime.cjs")]);
@@ -104,6 +105,27 @@ test("apply creates one owned, private organizer, its workspace and a receipt; a
 
   await assert.rejects(ensureTryItWorkspaceHandler(call(envelope("apply", {input: {...INPUT, organizerName: "Other"}})), deps),
     {code: "already-exists"});
+});
+
+test("a workspace records its page and whether the phone step said we may message", async () => {
+  const {db, deps} = harness();
+  const source = {page: "/run-clubs/", helpNotice: "try-it-help-v1"};
+  await ensureTryItWorkspaceHandler(call(envelope("apply", {source})), deps);
+  const pointer = db.read(`tryItWorkspaces/${UID}`)!;
+  valid(validate.pointer, pointer, "workspace pointer");
+  assert.deepEqual(pointer.source, source);
+  assert.deepEqual(pointer.commandIds, ["workspace.ensure"]);
+  // A later visit keeps the first page and the notice already shown.
+  await ensureTryItWorkspaceHandler(call(envelope("apply", {idempotencyKey: "try-it-request-0002",
+    source: {page: "/supper-clubs/"}})), deps);
+  assert.deepEqual(db.read(`tryItWorkspaces/${UID}`)!.source, source);
+});
+
+test("only the website can say its phone step was shown", async () => {
+  const {db, deps} = harness();
+  await ensureTryItWorkspaceHandler(call(envelope("apply", {surface: "agent",
+    source: {page: "/", helpNotice: "try-it-help-v1"}})), deps);
+  assert.equal(db.read(`tryItWorkspaces/${UID}`)!.source, undefined);
 });
 
 test("a later command reuses the workspace, keeps its name and pushes expiry out", async () => {

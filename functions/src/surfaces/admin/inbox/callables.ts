@@ -31,6 +31,8 @@ import {leadPhone, leadReplyDraft, readLeadSource} from "./leads";
 import {median} from "./replyTime";
 import {searchTerms} from "./search";
 import {journeyStepDocument} from "./store";
+import {loadTestRecords, type AccountsByPhone} from "../../../platform/records/testRecords";
+import {testInboxItemIds} from "../testRecords/testInboxItems";
 import type {AdminContext} from "../../../platform/access/adminAuth";
 import {
   callable,
@@ -63,6 +65,8 @@ interface InboxDeps {
   serverTimestamp: () => FirebaseFirestore.FieldValue;
   now: () => Date;
   checkRateLimit?: typeof defaultCheckRateLimit;
+  /** Finds the accounts marked test phones sign in to. */
+  accountsByPhone?: AccountsByPhone;
 }
 
 const defaultDeps: InboxDeps = {
@@ -113,11 +117,13 @@ async function adminListInboxItemsWork(
   const now = deps.now();
   const ops = hasRole(adminContext, inboxRoles);
   const leadsOnly = !ops || data.leads === true;
-  const view: InboxView = {uid: adminContext.uid, leadsOnly, ownFollowUps: !ops, data, now};
+  // Items marked as tests are read by id, so no index or stored flag is needed.
+  const tests = data.includeTest ? [] : await testItems(db, deps.accountsByPhone);
+  const view: InboxView = {uid: adminContext.uid, leadsOnly, ownFollowUps: !ops, data, now, tests};
   const terms = data.search ? searchTerms(data.search) : [];
   const [listed, replies] = await Promise.all([
     terms.length ? searchedPage(db, view, terms) : queriedPage(db, view),
-    replyFigures(db, leadsOnly, now),
+    replyFigures(db, view),
   ]);
   const names = await staffNames(db, listed.items.map((item) => item.assigneeUid));
   return {
@@ -141,6 +147,8 @@ interface InboxView {
   ownFollowUps: boolean;
   data: AdminListInboxItemsCallablePayload;
   now: Date;
+  /** Items marked as tests, left out of the list, its counts and the reply figures. */
+  tests: InboxItemDocument[];
 }
 
 interface InboxListing {
@@ -159,6 +167,14 @@ function orderOf(scope: Scope): {field: "doneAt" | "followUpAt" | "waitingSince"
     {field: scope === "followUps" ? "followUpAt" : "waitingSince", direction: "asc"};
 }
 
+/** Whether an item is one this reader's list can hold, in the city it is filtered to. */
+const inView = (item: InboxItemDocument, {leadsOnly, data}: InboxView) =>
+  (!leadsOnly || item.salesLead === true) && (!data.city || item.city === data.city);
+
+const inScope = (item: InboxItemDocument, scope: Scope, {uid, ownFollowUps}: InboxView) =>
+  scope === "followUps" ? Boolean(item.followUpAt) && (!ownFollowUps || item.assigneeUid === uid) :
+    scope === "mine" ? item.status === "waiting" && item.assigneeUid === uid : item.status === scope;
+
 async function queriedPage(db: FirebaseFirestore.Firestore, view: InboxView): Promise<InboxListing> {
   const {data} = view;
   let items: FirebaseFirestore.Query = db.collection(INBOX_ITEMS_COLLECTION);
@@ -173,10 +189,14 @@ async function queriedPage(db: FirebaseFirestore.Firestore, view: InboxView): Pr
     return scope === "mine" ? query.where("assigneeUid", "==", view.uid) : query;
   };
   const base = scoped(data.scope);
+  const tests = view.tests.filter((item) => inView(item, view));
+  const testCount = (scope: Scope, type?: InboxItemType) =>
+    tests.filter((item) => inScope(item, scope, view) && (!type || item.type === type)).length;
+  const isTest = new Set(tests.map((item) => item.itemId));
   const {field, direction} = orderOf(data.scope);
   let page = (data.type ? base.where("type", "==", data.type) : base)
     .orderBy(field, direction).orderBy(admin.firestore.FieldPath.documentId(), direction)
-    .limit(data.limit + 1);
+    .limit(data.limit + 1 + tests.length);
   if (data.cursor) {
     const cursor = decodeCursor(data.cursor);
     page = page.startAfter(cursor.value, cursor.itemId);
@@ -185,20 +205,33 @@ async function queriedPage(db: FirebaseFirestore.Firestore, view: InboxView): Pr
   const types = view.leadsOnly ? leadTypes : INBOX_ITEM_TYPES;
   const [snapshot, typeCounts, all, scopeCounts, oldest] = await Promise.all([
     page.get(),
-    Promise.all(types.map((type) => count(base.where("type", "==", type)))),
-    count(base),
-    Promise.all(countedScopes.map((scope) => count(scoped(scope)))),
-    scoped("waiting").orderBy("waitingSince", "asc").limit(1).get(),
+    Promise.all(types.map(async (type) => await count(base.where("type", "==", type)) - testCount(data.scope, type))),
+    count(base).then((total) => total - testCount(data.scope)),
+    Promise.all(countedScopes.map(async (scope) => await count(scoped(scope)) - testCount(scope))),
+    scoped("waiting").orderBy("waitingSince", "asc").limit(1 + tests.length).get(),
   ]);
-  const rows = snapshot.docs.map((doc) => doc.data() as InboxItemDocument);
+  const real = (docs: FirebaseFirestore.QueryDocumentSnapshot[]) =>
+    docs.filter((doc) => !isTest.has(doc.id)).map((doc) => doc.data() as InboxItemDocument);
+  const rows = real(snapshot.docs);
   return {
     items: rows.slice(0, data.limit),
     nextCursor: nextCursorOf(rows, data),
     totals: totalsOf(all, (type) => types.includes(type) ? typeCounts[types.indexOf(type)] : 0,
       (scope) => scopeCounts[countedScopes.indexOf(scope)]),
-    oldestWaitingSince: (oldest.docs[0]?.data() as InboxItemDocument | undefined)?.waitingSince ?? null,
+    oldestWaitingSince: real(oldest.docs)[0]?.waitingSince ?? null,
     searchTruncated: false,
   };
+}
+
+/** The inbox items staff marked as tests, or that belong to something marked. */
+async function testItems(db: FirebaseFirestore.Firestore, accountsByPhone?: AccountsByPhone): Promise<InboxItemDocument[]> {
+  const ids = [...await testInboxItemIds(db, await loadTestRecords(db, accountsByPhone))];
+  const items: InboxItemDocument[] = [];
+  for (let index = 0; index < ids.length; index += 100) {
+    const snapshots = await db.getAll(...ids.slice(index, index + 100).map((id) => db.collection(INBOX_ITEMS_COLLECTION).doc(id)));
+    for (const snapshot of snapshots) if (snapshot.exists) items.push(snapshot.data() as InboxItemDocument);
+  }
+  return items;
 }
 
 /** Every item that carries all the words, then the same scope, type, city and order the list has. */
@@ -206,13 +239,10 @@ async function searchedPage(db: FirebaseFirestore.Firestore, view: InboxView, te
   const {data} = view;
   const found = await db.collection(INBOX_ITEMS_COLLECTION).where("searchTokens", "array-contains", terms[0])
     .limit(maxSearchMatches + 1).get();
+  const isTest = new Set(view.tests.map((item) => item.itemId));
   const matches = found.docs.slice(0, maxSearchMatches).map((doc) => doc.data() as InboxItemDocument)
-    .filter((item) => terms.every((term) => item.searchTokens?.includes(term)) &&
-      (!view.leadsOnly || item.salesLead === true) && (!data.city || item.city === data.city));
-  const inScope = (item: InboxItemDocument, scope: Scope) =>
-    scope === "followUps" ? Boolean(item.followUpAt) && (!view.ownFollowUps || item.assigneeUid === view.uid) :
-      scope === "mine" ? item.status === "waiting" && item.assigneeUid === view.uid : item.status === scope;
-  const base = matches.filter((item) => inScope(item, data.scope));
+    .filter((item) => terms.every((term) => item.searchTokens?.includes(term)) && inView(item, view) && !isTest.has(item.itemId));
+  const base = matches.filter((item) => inScope(item, data.scope, view));
   const {field, direction} = orderOf(data.scope);
   const sign = direction === "asc" ? 1 : -1;
   const compare = (left: {value: string; itemId: string}, right: {value: string; itemId: string}) =>
@@ -225,7 +255,7 @@ async function searchedPage(db: FirebaseFirestore.Firestore, view: InboxView, te
     items: rows.slice(0, data.limit),
     nextCursor: nextCursorOf(rows, data),
     totals: totalsOf(base.length, (type) => base.filter((item) => item.type === type).length,
-      (scope) => matches.filter((item) => inScope(item, scope)).length),
+      (scope) => matches.filter((item) => inScope(item, scope, view)).length),
     oldestWaitingSince: matches.filter((item) => item.status === "waiting").map((item) => item.waitingSince).sort()[0] ?? null,
     searchTruncated: found.docs.length > maxSearchMatches,
   };
@@ -245,7 +275,7 @@ function nextCursorOf(rows: InboxItemDocument[], data: AdminListInboxItemsCallab
 }
 
 /** How many first replies are late now, and the usual working time to one over the last seven days. */
-async function replyFigures(db: FirebaseFirestore.Firestore, leadsOnly: boolean, now: Date):
+async function replyFigures(db: FirebaseFirestore.Firestore, {leadsOnly, now, tests}: InboxView):
   Promise<NonNullable<ListResponse["replies"]>> {
   const items = db.collection(INBOX_ITEMS_COLLECTION);
   const [overdue, week] = await Promise.all([
@@ -253,10 +283,13 @@ async function replyFigures(db: FirebaseFirestore.Firestore, leadsOnly: boolean,
     items.where("firstReply.at", ">=", new Date(now.getTime() - weekMs).toISOString()).orderBy("firstReply.at", "desc")
       .limit(maxWeekReplies).get(),
   ]);
+  const isTest = new Set(tests.map((item) => item.itemId));
+  const lateTests = tests.filter((item) => (!leadsOnly || item.salesLead === true) &&
+    item.replyDueAt && item.replyDueAt <= now.toISOString()).length;
   const minutes = week.docs.map((doc) => doc.data() as InboxItemDocument)
-    .filter((item) => item.sourceKind === "salesInboundIntent" && (!leadsOnly || item.salesLead === true))
+    .filter((item) => !isTest.has(item.itemId) && item.sourceKind === "salesInboundIntent" && (!leadsOnly || item.salesLead === true))
     .flatMap((item) => item.firstReply ? [item.firstReply.workingMinutes] : []);
-  return {overdue: overdue.data().count, weekCount: minutes.length, weekMedianMinutes: median(minutes)};
+  return {overdue: overdue.data().count - lateTests, weekCount: minutes.length, weekMedianMinutes: median(minutes)};
 }
 
 /** Staff names by account id, from the team list; a person without one stays unnamed. */

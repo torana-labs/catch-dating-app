@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/admin_list_stopped_drafts_payload.schema.json",
+  "title": "AdminListStoppedDraftsCallablePayload",
+  "description": "Owner lists the hosts who confirmed a phone number, started a draft with a website tool and stopped.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-owner": "Catch operators (Admin)",
+  "properties": {
+    "includeClaimed": {
+      "type": "boolean",
+      "description": "Also list drafts already claimed. Left out by default."
+    },
+    "includeTest": {
+      "type": "boolean",
+      "description": "Also count records marked as tests. Left out by default."
+    }
+  }
+}

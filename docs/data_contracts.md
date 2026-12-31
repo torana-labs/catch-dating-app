@@ -3878,6 +3878,30 @@ as its own `cityNewPlans` consent that is off unless ticked; the contract
 rejects `newPlans: true` on a city-launch request. Only city-launch notices
 count toward `cityInterest`.
 
+### Test Records
+
+`testRecords/{sha256(kind, value)}` marks one organizer, phone number or inbox
+item as a test (`adminMarkTestRecord`, owner only, audited; the number stays out
+of the log). Nothing on the record itself changes. A marked phone also covers
+the leads, walkthroughs and drafts it made and every organizer its account owns,
+looked up on each read, so an organizer made later is covered too.
+`loadTestRecords` (`functions/src/platform/records/testRecords.ts`) gives the
+marks to every Admin count and list that leaves them out: the inbox, the
+Organizers and Events directories, Marketplace, Growth, the overview's active
+events, Where hosts come from and Stopped drafts. Each takes `includeTest` to
+show them, except the overview. `adminListTestRecords` also returns a dry-run
+list of records that look like tests; a person decides each one.
+
+### Try-it Drafts
+
+`tryItWorkspaces/{uid}` remembers which commands ran (`commandIds`) and, from
+the website, `source`: the page, the campaign with consent, and
+`helpNotice: "try-it-help-v1"` when the phone step said we may message the
+number to help finish. `adminListStoppedDrafts` lists unclaimed drafts and gives
+the number only when `helpNotice` is there and the number has not said STOP.
+Drafts without it, including every one made before the wording, are never
+messaged.
+
 ### Walkthrough Booking
 
 `walkthroughAvailability/default` is the one staff calendar: weekly windows in

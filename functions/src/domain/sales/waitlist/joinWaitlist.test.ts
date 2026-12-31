@@ -610,7 +610,7 @@ test("host intents preserve changes and exact retries", async (context) => {
 });
 
 
-test("Host intake keeps campaign labels out of the Sales record",
+test("Host intake keeps the campaign on the Sales record, with consent",
   async (context) => {
     if (!admin.apps.length) {
       admin.initializeApp({projectId: "demo-sales-intent"});
@@ -651,8 +651,11 @@ test("Host intake keeps campaign labels out of the Sales record",
     const touch = {capturedAt: new Date(now).toISOString(),
       landingPath: "/host/", landingUrl: `${BRAND.web.origin}/host/`,
       referrer: null, values: {utm_source: "google", utm_medium: "cpc",
-        utm_campaign: "host_acquisition_2026"}};
+        utm_campaign: "host_acquisition_2026", gclid: "synthetic-click"}};
+    const consent = {choice: "analytics", analytics: true, marketing: false,
+      updatedAt: new Date(now - 1000).toISOString()};
     const body = {...original, email: "synthetic-labelled-host@example.test",
+      analytics: {...original.analytics as object, consent},
       attribution: {firstTouch: touch, lastTouch: touch}};
     let status = 0;
     let result: {hostLead?: {eventId: string; isNew: boolean}} = {};
@@ -672,7 +675,12 @@ test("Host intake keeps campaign labels out of the Sales record",
     const intent = [...records.entries()].find(([key]) =>
       key.startsWith("salesInboundIntents/"))![1];
     assert.deepEqual(intent.hostLead, result.hostLead);
-    assert.equal(intent.acquisitionAttribution, undefined);
+    const labels = {capturedAt: touch.capturedAt, landingPath: "/host/",
+      values: {utm_source: "google", utm_medium: "cpc",
+        utm_campaign: "host_acquisition_2026"}};
+    assert.deepEqual(intent.acquisitionAttribution, {
+      consentedAt: consent.updatedAt,
+      firstTouch: labels, lastTouch: labels});
     assert.equal([...records.entries()].find(([key]) =>
       key.startsWith("launchWaitlist/"))![1].marketingAttribution, null);
     assert.equal([...records.keys()].some((key) =>
