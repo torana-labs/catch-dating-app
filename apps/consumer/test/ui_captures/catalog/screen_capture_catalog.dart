@@ -136,7 +136,6 @@ import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_platform/riverpod_ui/catch_external_share_sheet.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';
 import 'package:catch_profiles/data/onboarding_draft_repository.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
@@ -2404,47 +2403,44 @@ Widget _organizerDetailMutationCapture({
 }) {
   // The page as the route draws it: the Follow section shows the pending
   // follow, and a failed one raises the route's danger notice.
-  // The app mounts the notice overlay above every route.
-  return CatchNoticeOverlay(
-    child: CatchRoot(
-      child: Consumer(
-        builder: (context, ref, _) => CatchScreen(
-          topBar: CatchTopBar(
-            variant:
-                CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact
-                ? CatchTopBarVariant.subject
-                : CatchTopBarVariant.tool,
-            title: _organizerDetailOrganizer.name,
-            back: const CatchTopBarBack(),
-          ),
-          body: _OrganizerFollowErrorNotice(
-            error: mutationError,
-            child: OrganizerDetailBody(
-              state: OrganizerDetailBodyState.fromPage(
-                page: buildOrganizerPage(
-                  _organizerDetailOrganizer,
-                  events: _organizerDetailEvents,
-                  reviews: _organizerDetailReviews,
-                ),
-                organizer: _organizerDetailOrganizer,
-                userProfile: isAuthenticated ? captureViewer : null,
-                uid: isAuthenticated ? captureViewerUid : null,
-                isMember: isMember,
-                isMutating: isMutating,
-                organizerPushNotificationsEnabled: isMember,
-                isAuthenticated: isAuthenticated,
+  return CatchRoot(
+    child: Consumer(
+      builder: (context, ref, _) => CatchScreen(
+        topBar: CatchTopBar(
+          variant:
+              CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact
+              ? CatchTopBarVariant.subject
+              : CatchTopBarVariant.tool,
+          title: _organizerDetailOrganizer.name,
+          back: const CatchTopBarBack(),
+        ),
+        body: _OrganizerFollowErrorNotice(
+          error: mutationError,
+          child: OrganizerDetailBody(
+            state: OrganizerDetailBodyState.fromPage(
+              page: buildOrganizerPage(
+                _organizerDetailOrganizer,
+                events: _organizerDetailEvents,
+                reviews: _organizerDetailReviews,
               ),
-              now: ref.watch(appClockProvider).now(),
-              // The route disables Follow while one is pending; the rest
-              // stays live.
-              followHandlers: OrganizerFollowHandlers(
-                onFollow: isMutating ? null : () {},
-                onUnfollow: isMutating ? null : () {},
-                onSignIn: () {},
-                onToggleNotifications: () {},
-              ),
-              onEventSelected: (_) {},
+              organizer: _organizerDetailOrganizer,
+              userProfile: isAuthenticated ? captureViewer : null,
+              uid: isAuthenticated ? captureViewerUid : null,
+              isMember: isMember,
+              isMutating: isMutating,
+              organizerPushNotificationsEnabled: isMember,
+              isAuthenticated: isAuthenticated,
             ),
+            now: ref.watch(appClockProvider).now(),
+            // The route disables Follow while one is pending; the rest
+            // stays live.
+            followHandlers: OrganizerFollowHandlers(
+              onFollow: isMutating ? null : () {},
+              onUnfollow: isMutating ? null : () {},
+              onSignIn: () {},
+              onToggleNotifications: () {},
+            ),
+            onEventSelected: (_) {},
           ),
         ),
       ),

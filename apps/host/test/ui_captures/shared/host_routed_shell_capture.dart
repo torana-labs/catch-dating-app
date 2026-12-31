@@ -29,7 +29,6 @@ import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_payments/data/organizer_refunds_repository.dart';
 import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_platform/app_config.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/schema_contracts/generated/host_attention_policies.g.dart';
 import 'package:catch_platform/theme/material_sdk_bridge.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -113,10 +112,7 @@ class HostRoutedShellCaptureState extends State<HostRoutedShellCapture> {
       debugShowCheckedModeBanner: false,
       theme: Theme.of(context),
       routerConfig: _router,
-      builder: MaterialSdkBridge.builder(
-        (context, child) =>
-            CatchNoticeOverlay(child: child ?? const SizedBox.shrink()),
-      ),
+      builder: MaterialSdkBridge.builder(),
     );
   }
 }

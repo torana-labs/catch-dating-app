@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_platform/theme/material_sdk_bridge.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -340,7 +341,8 @@ Widget _frame({
                 child: _withStatusBar(
                   device,
                   brightness,
-                  child ?? const SizedBox.shrink(),
+                  // The app root mounts the notices above every route.
+                  CatchNoticeOverlay(child: child ?? const SizedBox.shrink()),
                 ),
               )
             : null,
@@ -361,7 +363,7 @@ Widget _frame({
                   child: _withStatusBar(
                     device,
                     brightness,
-                    _captureScaffold(builder),
+                    CatchNoticeOverlay(child: _captureScaffold(builder)),
                   ),
                 ),
               ),
