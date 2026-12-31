@@ -41,7 +41,8 @@ describe("host landing", {timeout: 20_000}, () => {
     expect(banner.queryByRole("link", {name: /Get the app|Get notified/u})).toBeNull();
     // The site top bar opens pages, Pricing among them (/pricing/); the page's sections live in their own bar.
     const nav = within(screen.getByRole("navigation", {name: "Primary"}));
-    expect(nav.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/explore/", "/pricing/", "/help/"]);
+    expect(nav.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["/explore/", "/pricing/"]);
+    expect(banner.getByRole("button", {name: "Resources"}).getAttribute("aria-expanded")).toBe("false");
     // The host header: the For hosts dropdown and WhatsApp before the free trial; the host footer.
     expect(banner.getByRole("button", {name: "For hosts"}).getAttribute("aria-expanded")).toBe("false");
     expect(banner.getByRole("link", {name: /WhatsApp/u}).getAttribute("href")).toMatch(/^https:\/\/wa\.me\//u);
@@ -52,8 +53,8 @@ describe("host landing", {timeout: 20_000}, () => {
     expect(sectionLinks).toEqual(["#ways", "#night", "#pricing", "#faq", "#start"]);
     for (const href of sectionLinks) expect(container.querySelector(href!), href!).toBeTruthy();
     expect(sections.getByRole("link", {name: copy.sections.start, hidden: true}).getAttribute("href")).toBe("#start");
-    const bands: string[] = [copy.ways.title, copy.ways.stagesTitle, copy.night.title, copy.switch.title, copy.pricing.title,
-      copy.talk.title, copy.faq.title, copy.start.title];
+    const bands: string[] = [copy.ways.title, copy.ways.stagesTitle, copy.night.title, copy.switch.title, copy.noShow.title,
+      copy.pricing.title, copy.talk.title, copy.refer.title, copy.faq.title, copy.start.title];
     const headings = screen.getAllByRole("heading", {level: 2}).map((heading) => heading.textContent ?? "");
     expect(headings.filter((heading) => bands.includes(heading))).toEqual(bands);
     expect(screen.getByRole("heading", {level: 1}).textContent).toBe(copy.hero.title);
@@ -196,13 +197,38 @@ describe("host landing", {timeout: 20_000}, () => {
     expect(walkthrough.getAttribute("href")).toBe("/host/walkthrough/");
     expect(walkthrough.getAttribute("target")).toBeNull();
     const ways = within(screen.getByRole("region", {name: copy.talk.title}));
-    expect(ways.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(copy.talk.paths.map((path) => hostLandingHref(path.to)));
+    expect(ways.getAllByRole("link").map((link) => link.getAttribute("href")))
+      .toEqual([...copy.talk.paths.map((path) => hostLandingHref(path.to)), "/playbooks/"]);
     expect(ways.getByText(/usually within an hour/u)).toBeTruthy();
     // The "see it" route shows the live console on the iPad.
     expect(ways.getByRole("img", {name: marketingCaptures["host-live-tablet"].alt})).toBeTruthy();
     const dock = within(screen.getByRole("group", {name: copy.dock.label}));
     expect(dock.getByRole("link", {name: copy.dock.start}).getAttribute("href")).toBe("#start");
     expect(dock.getByRole("link", {name: copy.dock.whatsapp}).getAttribute("href")!.startsWith(whatsappPrefix)).toBe(true);
+  });
+
+  it("works out a year of empty places from the host's own four numbers, before the price", () => {
+    renderPage();
+    const tool = within(screen.getByRole("region", {name: copy.noShow.title}));
+    const answer = () => tool.getByRole("status").textContent;
+    expect(answer()).toBe("Empty places cost you₹1,92,000a year, from 32 empty places a month");
+    fireEvent.change(tool.getByRole("textbox", {name: copy.noShow.fields.rate}), {target: {value: "10"}});
+    expect(answer()).toContain("₹96,000");
+    // A rate is a percentage: nothing over 100 counts, and an empty field costs nothing.
+    fireEvent.change(tool.getByRole("textbox", {name: copy.noShow.fields.rate}), {target: {value: "250"}});
+    expect((tool.getByRole("textbox", {name: copy.noShow.fields.rate}) as HTMLInputElement).value).toBe("100");
+    fireEvent.change(tool.getByRole("textbox", {name: copy.noShow.fields.rate}), {target: {value: "25"}});
+    // A free event has no ticket to lose, so it counts places.
+    fireEvent.change(tool.getByRole("textbox", {name: copy.noShow.fields.price}), {target: {value: "0"}});
+    expect(answer()).toContain(`${copy.noShow.free}480`);
+    expect(tool.getByRole("link", {name: copy.noShow.full}).getAttribute("href")).toBe("/tools/no-show-calculator/");
+  });
+
+  it("offers a host introduction in the terms the referral page gives, and sends it there", () => {
+    renderPage();
+    const refer = within(screen.getByRole("region", {name: copy.refer.title}));
+    expect(refer.getByText(copy.refer.lead)).toBeTruthy();
+    expect(refer.getByRole("link", {name: copy.refer.action}).getAttribute("href")).toBe("/refer/");
   });
 
   it("closes with three steps, Catch Host's badges, a person and a link to Catch for weddings", () => {

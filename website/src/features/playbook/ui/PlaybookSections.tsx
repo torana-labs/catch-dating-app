@@ -284,6 +284,10 @@ const CtaBinding: Binding<"cta"> = ({section, context}) => {
     <CatchCtaSection
       actions={context.controller.actions(section.actions, section.id)}
       capture={<CtaCapture form={context.controller.leadForm(section.leadForm, section.id, "cta")} whatsapp={opensWhatsApp(section.actions)} />}
+      form={section.card ? (
+        <CatchFeatureTile body={section.card.body} ground="white" link={{href: context.controller.href(section.card.link.to), label: section.card.link.label}}
+          title={section.card.title} />
+      ) : undefined}
       ground={section.ground}
       id={section.id}
       kicker={section.kicker}

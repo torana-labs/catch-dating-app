@@ -25,7 +25,7 @@ import {hostLandingCopy as copy, hostNightFormats} from "@content/hostLanding";
 import {brand} from "@content/brand";
 import {hostWalkthroughHref, whatsappChatCopy, whatsappChatHref} from "@content/site";
 import type {CaptureSlots} from "../../../shared/media/captureSlot";
-import {captureSlot} from "../../../shared/media/captureSlot";
+import {captureFragment, captureSlot} from "../../../shared/media/captureSlot";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
 import {AppDownloadQr} from "../../marketing/ui/AppDownloadQr";
 import {AppLinkCapture} from "../../marketing/ui/AppLinkCapture";
@@ -34,6 +34,7 @@ import {linkedParts} from "../../../shared/text/linkedParts";
 import {AskOutmoreBand} from "../../askOutmore/ui/AskOutmoreBand";
 import {FoundingPlacesStrip} from "../../marketing/ui/FoundingPlacesStrip";
 import {FounderNote} from "../../marketing/ui/FounderNote";
+import {NoShowBand} from "../../marketing/ui/NoShowBand";
 import {PricingFeeBand} from "../../marketing/ui/PricingBands";
 import {tryItToolNode} from "../../tryIt/ui/TryItTool";
 import {hostLandingHref, useHostLandingController, type HostLandingController} from "../controllers/useHostLandingController";
@@ -83,9 +84,12 @@ const heroTryItForm = {id: "host_page", requestKind: "tool", input: "url", label
  */
 function Hero({captures}: {captures: CaptureSlots}) {
   const today = captureSlot(captures, "host-today", "eager");
+  // What needs the host tonight, cut from the same screen and floated over it; none until it is rendered.
+  const needsYou = captureFragment(captures, "host-today-needs-you", "host-today");
   const hero = copy.hero;
   return (
     <CatchHeroSection
+      fragments={needsYou ? [needsYou] : undefined}
       ground="coral"
       id="top-hero"
       kicker={hero.kicker}
@@ -263,8 +267,19 @@ function Talk({captures}: {captures: CaptureSlots}) {
             />
           ))}
         </CatchStack>
+        <CatchStack align="center">
+          <CatchLinkedText parts={[`${copy.notReady.lead} `, {label: copy.notReady.link, href: copy.notReady.href, arrow: true}]} tone="primary" />
+        </CatchStack>
       </CatchStack>
     </CatchSurface>
+  );
+}
+
+/** A host introduces another: what each of them gets, and the way to /refer/, where the referral is sent. */
+function Refer() {
+  const refer = copy.refer;
+  return (
+    <CatchCtaSection actions={[{label: refer.action, href: refer.href}]} ground="mint" id="refer" kicker={refer.kicker} lead={refer.lead} title={refer.title} />
   );
 }
 
@@ -338,12 +353,14 @@ function Start({captures}: {captures: CaptureSlots}) {
 /**
  * The host landing, band for band as the PlaybookHosts board: the coral
  * hero, find your page (each format and organization to its page), where
- * you are today, on the night, the comparison, the fee band with the shared
- * calculator, the founder's note (once it is supplied), the ways to start, the FAQ and the yellow free-trial start.
+ * you are today, on the night, the comparison, the no-show tool in four
+ * fields, the fee band with the shared calculator, the founder's note (once it
+ * is supplied), the ways to start, refer a host, the FAQ and the yellow
+ * free-trial start.
  * The legacy route anchors (#features, #use-cases, #how-it-works,
  * #existing-tools, #layers, #apply) sit on the bands that now carry that
- * content, so retired links still land. The board's proof, story, no-show
- * tool and referral bands wait for real data and backends.
+ * content, so retired links still land. The board's proof and story bands
+ * wait for real data.
  */
 function HostLandingBands({captures, host}: {captures: CaptureSlots; host: Host}) {
   return (
@@ -353,9 +370,11 @@ function HostLandingBands({captures, host}: {captures: CaptureSlots; host: Host}
       <Stages />
       <Night captures={captures} host={host} />
       <Compare />
+      <NoShowBand id="no-shows" />
       <Pricing />
       <FounderNote id="founder" />
       <Talk captures={captures} />
+      <Refer />
       <Faq />
       <AskOutmoreBand path="/host/" />
       <Start captures={captures} />

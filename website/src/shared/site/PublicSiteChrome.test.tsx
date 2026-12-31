@@ -101,17 +101,21 @@ describe("canonical public chrome", () => {
     expect(screen.queryByRole("link", {name: "New to Mumbai"})).toBeNull();
   });
 
-  it("gives host pages What's on, Help, the For hosts dropdown, WhatsApp and the free trial", () => {
+  it("gives host pages What's on, Pricing, the For hosts and Resources dropdowns, WhatsApp and the free trial", () => {
     render(
       <SiteAccountActionProvider value={{bar: <button type="button">Sign in</button>, menu: {label: "Sign in"}}}>
         <PublicSiteHeader variant="host" />
       </SiteAccountActionProvider>,
     );
     const banner = within(screen.getByRole("banner"));
-    // Resources holds one page today, so it is a plain link to Help, not a dropdown.
     expect(within(banner.getByRole("navigation", {name: "Primary"})).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")]))
-      .toEqual([["What’s on", "/explore/"], ["Pricing", "/pricing/"], ["Help", "/help/"]]);
-    expect(banner.queryByRole("button", {name: "Resources"})).toBeNull();
+      .toEqual([["What’s on", "/explore/"], ["Pricing", "/pricing/"]]);
+    const resources = banner.getByRole("button", {name: "Resources"});
+    fireEvent.click(resources);
+    expect(within(document.getElementById(resources.getAttribute("aria-controls")!)!).getAllByRole("link").map((link) => [link.textContent, link.getAttribute("href")]))
+      .toEqual([["Host playbooks", "/playbooks/"], ["No-show calculator", "/tools/no-show-calculator/"], ["Event page from a link", "/tools/event-page-from-link/"],
+        ["Refer a host", "/refer/"], ["Help", "/help/"]]);
+    fireEvent.click(resources);
     const forHosts = banner.getByRole("button", {name: "For hosts"});
     // The canvas sets the dropdown among the page links, after What's on.
     expect(banner.getByRole("navigation", {name: "Primary"}).contains(forHosts)).toBe(true);
@@ -139,7 +143,7 @@ describe("canonical public chrome", () => {
     expect(banner.queryByRole("link", {name: guestAppActionLabel})).toBeNull();
   });
 
-  it("lists the host dropdown's pages in the phone menu, after the links and before the account", () => {
+  it("lists the two host dropdowns' pages in the phone menu, after the links and before the account", () => {
     render(
       <SiteAccountActionProvider value={{bar: <button type="button">Sign in</button>, menu: {label: "Sign in"}}}>
         <PublicSiteHeader variant="host" />
@@ -147,10 +151,11 @@ describe("canonical public chrome", () => {
     );
     fireEvent.click(screen.getByRole("button", {name: publicSiteCopy.menu.openLabel}));
     const items = screen.getAllByRole("menuitem");
-    const columns = forHostsColumns.map((section) => section.links.map((link) => link.label));
-    expect(items.map((item) => item.textContent)).toEqual(["What’s on", "Pricing", "Help", ...columns.flat(), "Sign in"]);
+    const columns = [...forHostsColumns.map((section) => section.links.map((link) => link.label)),
+      ["Host playbooks", "No-show calculator", "Event page from a link", "Refer a host", "Help"]];
+    expect(items.map((item) => item.textContent)).toEqual(["What’s on", "Pricing", ...columns.flat(), "Sign in"]);
     // A divider opens each of the menu's columns, and the account entry after them.
-    const starts = columns.reduce<number[]>((at, column, index) => [...at, index === 0 ? 3 : at[index - 1] + columns[index - 1].length], []);
+    const starts = columns.reduce<number[]>((at, column, index) => [...at, index === 0 ? 2 : at[index - 1] + columns[index - 1].length], []);
     expect(items.flatMap((item, index) => item.dataset.section ? [index] : [])).toEqual([...starts, items.length - 1]);
   });
 
@@ -299,10 +304,11 @@ describe("canonical public chrome", () => {
       ["Messages and growth", "/product/messages-and-growth/"], ["The room", "/product/the-room/"], ["Running the event", "/product/running-the-event/"],
       ["Guest records", "/product/guest-records/"], ["Reports and payouts", "/product/reports-and-payouts/"],
       ["Run and walk clubs", "/host/run-clubs/"], ["Racket sports", "/host/racket-sports/"], ["Supper clubs", "/host/supper-clubs/"],
-      ["Quiz and game nights", "/host/quiz-nights/"], ["Studios", "/host/studios/"], ["Venues", "/host/venues/"], ["Communities", "/host/communities/"],
-      ["Mixers and pub crawls", "/host/nightlife/"], ["Teams", "/host/teams/"], ["Colleges and alumni", "/host/colleges/"],
+      ["Quiz and game nights", "/host/quiz-nights/"], ["Mixers and pub crawls", "/host/nightlife/"], ["Studios", "/host/studios/"],
+      ["Workshops and classes", "/host/workshops/"], ["Communities", "/host/communities/"], ["Outdoors and trips", "/host/outdoors/"], ["Venues", "/host/venues/"],
+      ["Courts and clubhouses", "/host/facilities/"], ["Teams", "/host/teams/"], ["Colleges and alumni", "/host/colleges/"], ["Creators", "/host/creators/"], ["Brands", "/host/brands/"],
       ["Start free trial", "/host/start/"], ["Pricing", "/pricing/"], ["Your first event", "/host/first-event/"], [`Switch to ${brand.name}`, "/host/switch/"],
-      ["Try a demo night", "/host/demo/"], ["Programs", "/programmes/"],
+      ["Try a demo night", "/host/demo/"], ["Claim your page", "/claim/"], ["Weddings", "/weddings/"], ["Programs", "/programmes/"],
       ["Forms", "/product/forms/"], ["Host playbooks", "/playbooks/"], ["No-show calculator", "/tools/no-show-calculator/"],
       ["Event page from a link", "/tools/event-page-from-link/"],
       ["Book a walkthrough", "/host/walkthrough/"], ["Refer a host", "/refer/"], ["Help", "/help/"],

@@ -190,8 +190,9 @@ The board's featured cards are left out: their targets (the trial, compare
 and pricing) are on the bar or not built. `content/site.ts` owns the
 columns; `playbookPages.test.ts` holds every link to a page that renders and
 every shipped playbook page to a link from the menu, the host footer or
-`/host/`. A header group with a single page draws a plain link (Resources
-is Help alone today), and an empty group is left out. `CatchNavMenu`
+`/host/`. The host bar's Resources menu holds the host playbooks, the no-show
+calculator, the event page from a link, Refer a host and Help. A header group
+with a single page draws a plain link, and an empty group is left out. `CatchNavMenu`
 renders nothing under 600px, so the phone menu lists its pages after the
 links, with a divider before each column. What's on is conditional on
 `showWhatsOn` (default shown); a city with no events in the coming month
@@ -200,11 +201,11 @@ hides it, and so does one with nothing in the next two weeks. A city's pages poi
 canvas guest bar's "New to Mumbai") when it renders (`cityDiscoveryLinks`
 in `features/discovery/model/discoveryModel.ts`). For hosts on guest pages stays a
 plain link to `/host/`, the canvas's quiet link. Links name only routes in
-`design/website/routes.json`. `/playbooks/` and
+`design/website/routes.json`. `/playbooks/`,
 `/tools/no-show-calculator/` and `/tools/event-page-from-link/` are in the
-host footer's Resources column; the bar's Resources stays Help alone until the
-canvas's Resources menu is built. The other agreed future paths
-(`/stories/`, `/compare/`) join the host footer when the pages ship.
+host footer's Resources column too. The other agreed future paths
+(`/stories/`, `/compare/`) join the menu and the host footer when the pages
+ship.
 Every "Get the app" link off the homepage (`guestAppHref`, the guest header's
 action, the guest footer's Explore link, the city and event chrome) goes to
 `/app/`; the homepage's own header and dock keep their in-page `#app` band.
@@ -230,8 +231,9 @@ discovery pages) adds "Things to do in <city>", its format pages that
 render (`cityFormatPageStatus` says `page`, indexed or not), after Explore.
 Host, on every host page: the canvas's five (`KitFooter` host columns, as
 the product pages v2 drew them), Product (the product pages), Hosts by
-format (ten organiser type pages), Get started (the start page, pricing,
-first event, switch, the demo night, programmes), Resources (Forms, the
+format (every organiser type page), Get started (the start page, pricing,
+first event, switch, the demo night, claiming a page, weddings, programmes),
+Resources (Forms, the
 host playbooks, the no-show calculator, the walkthrough, Help) and the brand's column (What's on, About, Safety,
 Contact, the report link and the legal links), from
 `siteFooterCopy.host.columns`. Help and legal, and the brand's column, list a
@@ -1534,7 +1536,10 @@ made, not consented measurement. The source (`CitySource`) is what the
 waitlist contract's `citySource` records: the launching-soon "Tell me when it
 opens" form sends the city's catalog `cityId` and `countryIsoCode`, and
 `citySource` when the page knows how it reached the city, beside the label in
-`city`, so `joinWaitlist` counts interest by city. The privacy page says what is
+`city`, so `joinWaitlist` counts interest by city. The form also asks what the
+person would come to (optional chips, none picked for them); `interests` is
+stored only when they picked some, and Admin's Get notified page counts each
+kind by city. The privacy page says what is
 inferred. An unavailable catalogue does
 not claim that a launched city is launching soon or has no events. Event cards use canonical detail URLs, public
 publication policy and existing future-event eligibility. Illustrative fallback

@@ -7,7 +7,7 @@ import type {CatchFormat} from "@catch/web-ui";
 import {brand} from "./brand.ts";
 import {interpolateContent as fill} from "./interpolate.ts";
 import {hostFeeExample, hostLandingFeeExamples, hostPricingFacts, hostPricingLines} from "./pricing.ts";
-import {hostWalkthroughHref, whatsappChatCopy} from "./site.ts";
+import {hostDemoHref, hostPlaybooksLink, hostWalkthroughHref, noShowCalculatorLink, referHref, whatsappChatCopy} from "./site.ts";
 
 /** One moment of a followed evening: when, the screen and the words. */
 export interface HostNightMoment {
@@ -140,6 +140,26 @@ export const hostLandingCopy = {
     compareLink: `${brand.name} compares with Luma, District and Meetup`,
     compareHref: "/pricing/#compare",
   },
+  /**
+   * The free no-show tool in four fields, before the price: what empty places
+   * come to in a year, from the host's own numbers (the calculator page's
+   * sums, noShowCalculatorModel.ts).
+   */
+  noShow: {
+    kicker: "Free tool",
+    // A non-breaking hyphen keeps "no‑shows" on one line.
+    title: "What are no‑shows costing you?",
+    lead: "Put in a typical month. We’ll show what empty places come to in a year.",
+    fields: {events: "Events a month", places: "Places at each event", rate: "No-shows (%)", price: "Ticket price (₹)"},
+    startingNote: "The starting numbers only show how it works. Put in your own.",
+    cost: "Empty places cost you",
+    costNote: "a year, from {count} empty places a month",
+    /** A free event has no ticket to lose; the full calculator asks what each place costs. */
+    free: "Places that go empty",
+    freeNote: "a year. The full calculator works out what they cost you.",
+    full: "See the full calculator",
+    fullHref: noShowCalculatorLink.href,
+  },
   pricing: {
     kicker: "Pricing",
     title: hostPricingLines.rateTitleFree,
@@ -161,10 +181,20 @@ export const hostLandingCopy = {
     body: "No call needed to begin. If you’d rather see it or ask first, every route ends in the same free trial.",
     paths: [
       {ground: "coral", kicker: "Ready now", title: "Start your free trial", body: `Download ${brand.stores.hostAppName}. ${firstEventTiming} No call, no application.`, link: startTrial, to: {anchor: "start"}},
-      {ground: "paper", kicker: "Want to see it", title: "Follow a night", body: "Pick a format and follow its evening, from the first booking to the morning after.", link: "See a night", to: {anchor: "night"}},
+      {ground: "paper", kicker: "Want to see it", title: "Try a demo night", body: "Run a whole night with sample guests, in your browser. Nothing to download, and no real guests hear about it.", link: "Try a demo night", to: {href: hostDemoHref}},
       {ground: "mint", kicker: "Want a person", title: "Talk to us on WhatsApp", body: "A real person who knows hosting. We reply on WhatsApp, usually within an hour.", link: "Open WhatsApp", to: {whatsapp: whatsappChatCopy.hostQuestionMessage}},
       {ground: "ink", kicker: "Want a meeting", title: "Book a 15-minute walkthrough", body: "For venues, studios, companies and multi-day programs. We’ll set it up with you.", link: "Book a walkthrough", to: {href: hostWalkthroughHref}},
     ] satisfies readonly {ground: "coral" | "paper" | "mint" | "ink"; kicker: string; title: string; body: string; link: string; to: HostLandingTarget}[],
+  },
+  /** Under the ways to start, for a host who is still thinking. */
+  notReady: {lead: "Not ready yet?", link: "Read a guide to your first event", href: hostPlaybooksLink.href},
+  /** Refer a host, in the terms /refer/ gives (content/playbook/pages/resources/refer.json). */
+  refer: {
+    kicker: "Refer a host",
+    title: "Know another host? You both get time without fees.",
+    lead: `They get 60 days free from their first event instead of 30. Once they pay their first ${brand.name} bill, your next month of ${brand.name} fees is free.`,
+    action: "Refer a host",
+    href: referHref,
   },
   faq: {
     kicker: "Questions",

@@ -307,6 +307,8 @@ const sectionSpec = {
       /** The store badges of the guest app or of the host app. */
       storeBadges: oneOfValues(["guest", "host"] as const),
       media,
+      /** One related thing to do, as a white card in the second column in place of media. */
+      card: obj({title: copy(), body: copy(), link: tileLink}),
     }),
     cards: obj({...base("cards"), ...band, source: {
       t: "oneOf",

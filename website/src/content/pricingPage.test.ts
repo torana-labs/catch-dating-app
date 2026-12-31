@@ -64,8 +64,8 @@ describe("the /pricing/ page content", () => {
     }
   });
 
-  it("links only the host landing and its start (aliased to the start band until /host/start/ ships); the custom bands add WhatsApp and weddings", () => {
+  it("links only the host landing, its start (aliased to the start band until /host/start/ ships) and the no-show calculator; the custom bands add WhatsApp and weddings", () => {
     const routes = new Set(JSON.stringify(pricingPage).match(/"route":\s*"[a-z_]+"/gu)?.map((match) => match.split("\"")[3]));
-    expect([...routes].sort()).toEqual(["host", "host_start", "pricing"]);
+    expect([...routes].sort()).toEqual(["host", "host_start", "pricing", "tools_no_show_calculator"]);
   });
 });

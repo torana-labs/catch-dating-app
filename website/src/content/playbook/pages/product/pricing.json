@@ -168,7 +168,17 @@
           },
           "emphasis": "primary"
         }
-      ]
+      ],
+      "card": {
+        "title": "What do no-shows cost you now?",
+        "body": "Put in your own numbers and see what empty places cost you each month.",
+        "link": {
+          "label": "Work it out",
+          "to": {
+            "route": "tools_no_show_calculator"
+          }
+        }
+      }
     },
     {
       "type": "custom",

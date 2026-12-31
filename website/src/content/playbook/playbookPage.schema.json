@@ -1204,6 +1204,26 @@
               },
               "media": {
                 "$ref": "#/$defs/media"
+              },
+              "card": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "title",
+                  "body",
+                  "link"
+                ],
+                "properties": {
+                  "title": {
+                    "$ref": "#/$defs/copy"
+                  },
+                  "body": {
+                    "$ref": "#/$defs/copy"
+                  },
+                  "link": {
+                    "$ref": "#/$defs/tileLink"
+                  }
+                }
               }
             }
           },

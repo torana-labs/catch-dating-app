@@ -138,13 +138,13 @@ const reportListingLink = {href: "/listings/request/", label: "Report or remove 
 /** The walkthrough request page (/host/walkthrough/): a lead form staff answer on WhatsApp. */
 export const hostWalkthroughHref = "/host/walkthrough/";
 /** Refer a host (/refer/): the host-to-host referral page. */
-const referHref = "/refer/";
+export const referHref = "/refer/";
 const aboutLink = {href: "/about/", label: "About"} as const;
 const safetyLink = {href: "/safety/", label: "Safety"} as const;
 /** The free host tools and guides under Resources (the canvas's Resources menu and footer column). */
-const noShowCalculatorLink = {href: "/tools/no-show-calculator/", label: "No-show calculator"} as const;
+export const noShowCalculatorLink = {href: "/tools/no-show-calculator/", label: "No-show calculator"} as const;
 const eventPageFromLinkLink = {href: "/tools/event-page-from-link/", label: "Event page from a link"} as const;
-const hostPlaybooksLink = {href: "/playbooks/", label: "Host playbooks"} as const;
+export const hostPlaybooksLink = {href: "/playbooks/", label: "Host playbooks"} as const;
 
 /**
  * The host product pages (product pages v2), in the canvas's order. Each is a
@@ -171,7 +171,7 @@ const hostTypeHref = (type: string) => `/host/${type}/`;
 const hostStartPageLink = {href: "/host/start/", label: "Start free trial"} as const;
 const firstEventHref = "/host/first-event/";
 const switchHref = "/host/switch/";
-const hostDemoHref = "/host/demo/";
+export const hostDemoHref = "/host/demo/";
 const programmesHref = "/programmes/";
 
 // One authored owner for the public header and footer on every route.
@@ -195,12 +195,10 @@ export const publicSiteCopy = {
 /**
  * The header variants (the playbook kit's KitHeader). Every variant starts
  * with the wordmark; What's on leads guest and host pages unless the page
- * hides it. Link only pages that exist in design/website/routes.json:
- * Resources is Help alone, a plain link; the canvas's Resources menu (host
- * stories, host playbooks, compare, the no-show calculator and the event
- * page from a link) is a separate change to the bar. The playbooks, the
- * calculator and the event page from a link are in the host footer's
- * Resources column meanwhile.
+ * hides it. Link only pages that exist in design/website/routes.json: the
+ * host bar's Resources menu holds the playbooks, the no-show calculator, the
+ * event page from a link, Refer a host and Help; the canvas's host stories
+ * and compare join when those pages ship.
  */
 export const siteHeaderCopy = {
   /** The breadcrumb row's accessible name. */
@@ -249,11 +247,11 @@ export const siteHeaderCopy = {
           {href: switchHref, label: "Switch from WhatsApp"},
           {href: hostDemoHref, label: "Try a demo night"},
           claimLink,
-          {href: hostWalkthroughHref, label: "Several chapters? Book a walkthrough"},
+          {href: hostWalkthroughHref, label: "Book a walkthrough"},
         ]},
       ]),
       hostPricingLink,
-      {label: "Resources", links: [helpLink]},
+      {label: "Resources", links: [hostPlaybooksLink, noShowCalculatorLink, eventPageFromLinkLink, {href: referHref, label: "Refer a host"}, helpLink]},
     ] as readonly (SiteLinkCopy | SiteNavGroupCopy)[],
     action: hostStartLink,
     /** The bar shows the short label beside the WhatsApp mark; the full one names the link. */
@@ -297,8 +295,9 @@ export const siteFooterCopy = {
   /**
    * The host footer's five columns on every host page (the canvas's KitFooter
    * host columns, as the product pages v2 drew them): the product pages,
-   * the organizer type pages, the ways to start, resources and the brand's
-   * column with the listing request and the legal links. Resources lists
+   * every organizer type page, the ways to start (with weddings and claiming
+   * a page), resources and the brand's column with the listing request and
+   * the legal links. Resources lists
    * Forms, the host playbooks, the no-show calculator, the event page from a
    * link, the walkthrough, Refer a host and Help; pages the canvas names that
    * are not built yet (host stories, compare) join when they ship.
@@ -314,12 +313,17 @@ export const siteFooterCopy = {
         {href: hostTypeHref("racket-sports"), label: "Racket sports"},
         {href: hostTypeHref("supper-clubs"), label: "Supper clubs"},
         {href: hostTypeHref("quiz-nights"), label: "Quiz and game nights"},
-        {href: hostTypeHref("studios"), label: "Studios"},
-        {href: hostTypeHref("venues"), label: "Venues"},
-        {href: hostTypeHref("communities"), label: "Communities"},
         {href: hostTypeHref("nightlife"), label: "Mixers and pub crawls"},
+        {href: hostTypeHref("studios"), label: "Studios"},
+        {href: hostTypeHref("workshops"), label: "Workshops and classes"},
+        {href: hostTypeHref("communities"), label: "Communities"},
+        {href: hostTypeHref("outdoors"), label: "Outdoors and trips"},
+        {href: hostTypeHref("venues"), label: "Venues"},
+        {href: hostTypeHref("facilities"), label: "Courts and clubhouses"},
         {href: hostTypeHref("teams"), label: "Teams"},
         {href: hostTypeHref("colleges"), label: "Colleges and alumni"},
+        {href: hostTypeHref("creators"), label: "Creators"},
+        {href: hostTypeHref("brands"), label: "Brands"},
       ]},
       {title: "Get started", links: [
         hostStartPageLink,
@@ -327,6 +331,7 @@ export const siteFooterCopy = {
         {href: firstEventHref, label: "Your first event"},
         {href: switchHref, label: `Switch to ${brand.name}`},
         {href: hostDemoHref, label: "Try a demo night"},
+        claimLink, weddingsLink,
         {href: programmesHref, label: "Programs"},
       ]},
       {title: "Resources", links: [
