@@ -95,6 +95,7 @@ Widget settingsAccountSectionStates(BuildContext context) {
               onRetryProfile: () {},
               onReviewForms: () {},
               onLaunchAccess: () {},
+              onDeleteAccount: () {},
             ),
           ),
         ),
@@ -103,7 +104,7 @@ Widget settingsAccountSectionStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Help and delete',
+  name: 'Help and legal',
   type: SettingsHelpSection,
   path: '[P3 utility surfaces]/Settings',
 )
@@ -112,10 +113,9 @@ Widget settingsHelpSectionStates(BuildContext context) {
     title: 'SettingsHelpSection',
     contractId: 'screen.settings.account',
     children: [
-      for (final (label, busy, termsPending) in [
-        ('rest', false, false),
-        ('opening terms', false, true),
-        ('busy elsewhere', true, false),
+      for (final (label, termsPending) in [
+        ('rest', false),
+        ('opening terms', true),
       ])
         WidgetbookPageStateCard(
           label: label,
@@ -124,7 +124,6 @@ Widget settingsHelpSectionStates(BuildContext context) {
               onHelp: () {},
               onTerms: () {},
               onPrivacyPolicy: () {},
-              onDeleteAccount: busy ? null : () {},
               termsPending: termsPending,
             ),
           ),

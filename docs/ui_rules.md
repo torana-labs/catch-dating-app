@@ -257,6 +257,8 @@ question, not a new mix.
   sizes (R4). The support line wraps to two
   lines, and is not cut with "…" at 390 wide.
 - Lines appear only between the rows of one list.
+- A row that deletes has its title in the danger ink and no icon, and it is the
+  last row of its group.
 - A fact about a row goes in its support text ("26 booked · 4 waiting"). The end
   holds one short status or count.
 - Several tasks of one kind are one row with a count that opens the list.

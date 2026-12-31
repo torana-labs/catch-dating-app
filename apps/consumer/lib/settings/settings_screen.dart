@@ -273,35 +273,38 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     : () => ref.invalidate(watchUserProfileProvider),
                 onReviewForms: open(Routes.formProfilesScreen.name),
                 onLaunchAccess: open(Routes.launchAccessScreen.name),
-              ),
-              SettingsHelpSection(
-                onHelp: openExternal(
-                  _SettingsExternalLinkAction.helpSupport,
-                  AppConfig.helpUrl,
-                ),
-                helpPending: linkPending(
-                  _SettingsExternalLinkAction.helpSupport,
-                ),
-                onTerms: openExternal(
-                  _SettingsExternalLinkAction.terms,
-                  AppConfig.termsUrl,
-                ),
-                termsPending: linkPending(_SettingsExternalLinkAction.terms),
-                onPrivacyPolicy: openExternal(
-                  _SettingsExternalLinkAction.privacyPolicy,
-                  AppConfig.privacyPolicyUrl,
-                ),
-                privacyPolicyPending: linkPending(
-                  _SettingsExternalLinkAction.privacyPolicy,
-                ),
-                showHelp: AppConfig.helpUrl != null,
-                showTerms: AppConfig.termsUrl != null,
-                showPrivacyPolicy: AppConfig.privacyPolicyUrl != null,
                 onDeleteAccount: operationPending
                     ? null
                     : _confirmDeleteAccount,
                 deletingAccount: state.mutations.deletingAccount,
               ),
+              if (AppConfig.helpUrl != null ||
+                  AppConfig.termsUrl != null ||
+                  AppConfig.privacyPolicyUrl != null)
+                SettingsHelpSection(
+                  onHelp: openExternal(
+                    _SettingsExternalLinkAction.helpSupport,
+                    AppConfig.helpUrl,
+                  ),
+                  helpPending: linkPending(
+                    _SettingsExternalLinkAction.helpSupport,
+                  ),
+                  onTerms: openExternal(
+                    _SettingsExternalLinkAction.terms,
+                    AppConfig.termsUrl,
+                  ),
+                  termsPending: linkPending(_SettingsExternalLinkAction.terms),
+                  onPrivacyPolicy: openExternal(
+                    _SettingsExternalLinkAction.privacyPolicy,
+                    AppConfig.privacyPolicyUrl,
+                  ),
+                  privacyPolicyPending: linkPending(
+                    _SettingsExternalLinkAction.privacyPolicy,
+                  ),
+                  showHelp: AppConfig.helpUrl != null,
+                  showTerms: AppConfig.termsUrl != null,
+                  showPrivacyPolicy: AppConfig.privacyPolicyUrl != null,
+                ),
               // As on Host: signing out is a button, because it opens nothing.
               CatchButton(
                 key: SettingsKeys.signOutButton,
@@ -332,7 +335,7 @@ enum _SettingsExternalLinkAction { privacyPolicy, helpSupport, terms }
 
 /// The account: the phone number the guest signs in with, and where to ask
 /// for the app in the next city, with the form review in place of the number
-/// while the profile is missing.
+/// while the profile is missing. Deleting the account comes last.
 ///
 /// The guest's own records (plans, forms, memberships, reviews, payments) and
 /// the Host app live on the You tab, and the email is edited with the
@@ -344,12 +347,16 @@ class SettingsAccountSection extends StatelessWidget {
     required this.onRetryProfile,
     required this.onReviewForms,
     required this.onLaunchAccess,
+    required this.onDeleteAccount,
+    this.deletingAccount = false,
   });
 
   final SettingsProfileState profile;
   final VoidCallback? onRetryProfile;
   final VoidCallback? onReviewForms;
   final VoidCallback? onLaunchAccess;
+  final VoidCallback? onDeleteAccount;
+  final bool deletingAccount;
 
   @override
   Widget build(BuildContext context) {
@@ -383,39 +390,42 @@ class SettingsAccountSection extends StatelessWidget {
               l10n.launchAccessLaunchAccessApplicationScreenTextTellUsWhereYou,
           onTap: onLaunchAccess,
         ),
+        CatchLinkRow(
+          key: SettingsKeys.deleteAccountRow,
+          title: l10n.safetySettingsScreenTitleDeleteAccount658588,
+          destructive: true,
+          busy: deletingAccount,
+          onTap: onDeleteAccount,
+        ),
       ],
     );
   }
 }
 
-/// Help, the legal pages, signing out and deleting the account.
+/// Help and the legal pages.
 class SettingsHelpSection extends StatelessWidget {
   const SettingsHelpSection({
     super.key,
     required this.onHelp,
     required this.onTerms,
     required this.onPrivacyPolicy,
-    required this.onDeleteAccount,
     this.showHelp = true,
     this.showTerms = true,
     this.showPrivacyPolicy = true,
     this.helpPending = false,
     this.termsPending = false,
     this.privacyPolicyPending = false,
-    this.deletingAccount = false,
   });
 
   final VoidCallback? onHelp;
   final VoidCallback? onTerms;
   final VoidCallback? onPrivacyPolicy;
-  final VoidCallback? onDeleteAccount;
   final bool showHelp;
   final bool showTerms;
   final bool showPrivacyPolicy;
   final bool helpPending;
   final bool termsPending;
   final bool privacyPolicyPending;
-  final bool deletingAccount;
 
   @override
   Widget build(BuildContext context) {
@@ -445,13 +455,6 @@ class SettingsHelpSection extends StatelessWidget {
             busy: privacyPolicyPending,
             onTap: onPrivacyPolicy,
           ),
-        CatchLinkRow(
-          key: SettingsKeys.deleteAccountRow,
-          title: l10n.safetySettingsScreenTitleDeleteAccount658588,
-          destructive: true,
-          busy: deletingAccount,
-          onTap: onDeleteAccount,
-        ),
       ],
     );
   }

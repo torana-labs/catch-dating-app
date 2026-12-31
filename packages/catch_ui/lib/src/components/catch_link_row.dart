@@ -48,25 +48,38 @@ class CatchLinkRow extends StatelessWidget {
   final bool destructive;
 
   @override
-  Widget build(BuildContext context) => CatchIndexRow(
-    title: title,
-    titleStyle: destructive
-        ? CatchTextVariant.titleRow
-              .style(
-                CatchRootScope.sizeClassOf(context),
-                register: CatchRootScope.registerOf(context),
-                inList: true,
-              )
-              .copyWith(color: CatchTokens.of(context).danger)
-        : null,
-    meta: support,
-    icon: icon,
-    iconTone: destructive
-        ? CatchIndexRowTone.danger
-        : CatchIndexRowTone.neutral,
-    onTap: onTap,
-    end: busy || value == null
-        ? CatchRowEnd.opens(busy: busy)
-        : CatchRowEnd.value(value),
-  );
+  Widget build(BuildContext context) {
+    // CatchIndexRow drops the chevron after a value once the tap is gone, and
+    // the value would jump to the edge. So it keeps a tap that nothing reaches.
+    final held = onTap == null && value != null && !busy;
+    final row = CatchIndexRow(
+      title: title,
+      titleStyle: destructive
+          ? CatchTextVariant.titleRow
+                .style(
+                  CatchRootScope.sizeClassOf(context),
+                  register: CatchRootScope.registerOf(context),
+                  inList: true,
+                )
+                .copyWith(color: CatchTokens.of(context).danger)
+          : null,
+      meta: support,
+      icon: icon,
+      iconTone: destructive
+          ? CatchIndexRowTone.danger
+          : CatchIndexRowTone.neutral,
+      onTap: held ? () {} : onTap,
+      end: busy || value == null
+          ? CatchRowEnd.opens(busy: busy)
+          : CatchRowEnd.value(value),
+    );
+    if (!held) return row;
+    return Semantics(
+      button: true,
+      enabled: false,
+      label: [title, ?support, ?value].join(', '),
+      excludeSemantics: true,
+      child: ExcludeFocus(child: AbsorbPointer(child: row)),
+    );
+  }
 }

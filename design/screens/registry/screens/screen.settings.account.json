@@ -602,7 +602,7 @@
           "file": "apps/consumer/lib/settings/settings_screen.dart",
           "symbol": "SettingsAccountSection"
         },
-        "currentOwner": "SettingsAccountSection: CatchSection of CatchIndexRow",
+        "currentOwner": "SettingsAccountSection: CatchSection of CatchFactRow and CatchLinkRow; the last one deletes the account",
         "targetOwner": "provider-free settings account section",
         "dependencies": [
           "catch.surface"
@@ -719,7 +719,7 @@
           "file": "apps/consumer/lib/settings/settings_screen.dart",
           "symbol": "SettingsHelpSection"
         },
-        "currentOwner": "SettingsHelpSection: CatchSection of CatchIndexRow; Log out is a danger CatchButton that SettingsScreen draws above the version line",
+        "currentOwner": "SettingsHelpSection: CatchSection of CatchLinkRow; Log out is a danger CatchButton that SettingsScreen draws above the version line",
         "targetOwner": "provider-free settings about and sign-out sections",
         "dependencies": [
           "catch.surface"

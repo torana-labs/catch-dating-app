@@ -64,6 +64,34 @@ void main() {
       expect(_chevron, findsOneWidget);
     }, variant: _iOS);
 
+    testWidgets('a value stays where it is while the row cannot open', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      Future<Offset> valueAt(VoidCallback? onTap) async {
+        await _pump(
+          tester,
+          CatchLinkRow(title: 'Refund policy', value: '24 hours', onTap: onTap),
+        );
+        expect(_chevron, findsOneWidget);
+        return tester.getTopLeft(find.text('24 hours'));
+      }
+
+      final open = await valueAt(() {});
+      expect(await valueAt(null), open);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Refund policy, 24 hours')),
+        isSemantics(
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: false,
+          hasTapAction: false,
+          isFocusable: false,
+        ),
+      );
+      handle.dispose();
+    }, variant: _iOS);
+
     testWidgets('shows a spinner in place of value and chevron while busy', (
       tester,
     ) async {
