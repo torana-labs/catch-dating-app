@@ -1,10 +1,14 @@
 import 'package:catch_ui/src/patterns/catch_data.dart';
 import 'package:catch_ui/src/patterns/catch_page_body.dart';
+import 'package:catch_ui/src/patterns/catch_page_body_size.dart';
 import 'package:catch_ui/src/patterns/catch_skeleton.dart';
 import 'package:flutter/widgets.dart';
 
 /// A page body for data that has to be read: loading, empty, failed or the
 /// page's [sections], whichever [data] says.
+///
+/// Only the first load is loading: a refresh hands over the value it still has
+/// and stays [CatchData.ready].
 ///
 /// Loading draws the same [sections] from [sample] as grey shapes, so nobody
 /// draws a loading layout and it can't drift from the page. Nothing in it can
@@ -20,6 +24,7 @@ class CatchDataBody<T> extends StatelessWidget {
     required this.sections,
     this.aside,
     this.header,
+    this.lane = CatchPageBodySize.full,
   });
 
   final CatchData<T> data;
@@ -37,15 +42,19 @@ class CatchDataBody<T> extends StatelessWidget {
   /// report, or a heading that is known before the rest.
   final Widget? header;
 
+  /// How wide the content runs: the reading lane for a form or for reading.
+  final CatchPageBodySize lane;
+
   @override
   Widget build(BuildContext context) {
     final header = this.header;
     switch (data) {
       case CatchDataReady<T>(:final value):
-        return CatchPageBody.sections([
-          ?header,
-          ...sections(value),
-        ], aside: aside?.call(value) ?? const []);
+        return CatchPageBody.sections(
+          [?header, ...sections(value)],
+          lane: lane,
+          aside: aside?.call(value) ?? const [],
+        );
       case CatchDataLoading<T>():
         return CatchPageBody.sections(
           [
@@ -53,6 +62,7 @@ class CatchDataBody<T> extends StatelessWidget {
             for (final section in sections(sample))
               CatchSkeleton.content(child: section),
           ],
+          lane: lane,
           aside: [
             for (final section in aside?.call(sample) ?? const <Widget>[])
               CatchSkeleton.content(child: section),
@@ -60,7 +70,9 @@ class CatchDataBody<T> extends StatelessWidget {
         );
       case CatchDataEmpty<T>(:final Widget state) ||
           CatchDataFailed<T>(:final Widget state):
-        return header == null ? state : CatchPageBody.sections([header, state]);
+        return header == null
+            ? state
+            : CatchPageBody.sections([header, state], lane: lane);
     }
   }
 }

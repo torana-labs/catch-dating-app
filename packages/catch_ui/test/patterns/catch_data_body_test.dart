@@ -121,4 +121,35 @@ void main() {
     expect(of(tester, 'Later').top, of(tester, 'Guests').top);
     expect(of(tester, 'Later').left, greaterThan(of(tester, 'Guests').right));
   });
+
+  testWidgets('a form or a page to read keeps its lane in every state', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final data in [
+      const CatchData<String>.loading(),
+      const CatchData.ready('Asha'),
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CatchTheme.light,
+          home: CatchRoot(
+            child: CatchScreen(
+              body: CatchDataBody<String>(
+                data: data,
+                sample: 'Name',
+                lane: CatchPageBodySize.reading,
+                sections: (name) => [
+                  section('Guests', [name]),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(of(tester, 'Guests').width, 600);
+    }
+  });
 }

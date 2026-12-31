@@ -113,6 +113,7 @@ Widget catchAsyncBodyContractStates(BuildContext context) =>
             child: CatchAsyncBody<List<String>>(
               value: value,
               sample: const [CatchSkeleton.samplePersonName],
+              failed: 'The guests didn’t load',
               onRetry: widgetbookNoop,
               empty: (guests) => guests.isEmpty
                   ? const CatchEmptyState(title: 'No guests yet')

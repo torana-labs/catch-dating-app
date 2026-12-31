@@ -1,3 +1,5 @@
+// ignore_for_file: invalid_use_of_internal_member
+
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -23,6 +25,7 @@ void main() {
                 body: CatchAsyncBody<List<String>>(
                   value: value,
                   sample: const ['Sample'],
+                  failed: 'The guests didn’t load',
                   onRetry: () => retries += 1,
                   empty: (guests) => guests.isEmpty
                       ? const CatchEmptyState(title: 'No guests yet')
@@ -59,7 +62,19 @@ void main() {
   testWidgets('a failed read offers a retry', (tester) async {
     await pump(tester, AsyncError(StateError('down'), StackTrace.empty));
     expect(find.byType(CatchErrorState), findsOneWidget);
+    // It names what failed, not a title guessed from the kind of page.
+    expect(find.text('The guests didn’t load'), findsOneWidget);
     await tester.tap(find.byType(CatchButton));
     expect(retries, 1);
+  });
+
+  testWidgets('a refresh keeps what is on screen', (tester) async {
+    const guests = AsyncData(['Asha']);
+    await pump(
+      tester,
+      const AsyncLoading<List<String>>().copyWithPrevious(guests),
+    );
+    expect(find.text('Asha'), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsNothing);
   });
 }

@@ -87,6 +87,7 @@ class PaymentHistoryBody extends StatelessWidget {
         catchErrorStateOf(
           context,
           error,
+          failed: l10n.paymentsHistoryFailed,
           errorContext: AppErrorContext.payments,
           onRetry: retry == null ? null : () => onRetry(retry),
         ),

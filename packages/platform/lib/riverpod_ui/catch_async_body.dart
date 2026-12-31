@@ -13,8 +13,10 @@ class CatchAsyncBody<T> extends StatelessWidget {
     required this.value,
     required this.sample,
     required this.sections,
+    required this.failed,
     required this.onRetry,
     this.empty,
+    this.lane = CatchPageBodySize.full,
     this.errorContext = AppErrorContext.generic,
   });
 
@@ -23,10 +25,15 @@ class CatchAsyncBody<T> extends StatelessWidget {
   /// See [CatchDataBody.sample].
   final T sample;
   final List<Widget> Function(T value) sections;
+
+  /// What didn't load, by its name: "Your payments didn't load". It heads the
+  /// error, and the app's words for the cause follow.
+  final String failed;
   final VoidCallback onRetry;
 
   /// What to say when there is nothing in the value; null shows [sections].
   final CatchEmptyState? Function(T value)? empty;
+  final CatchPageBodySize lane;
   final AppErrorContext errorContext;
 
   @override
@@ -36,6 +43,7 @@ class CatchAsyncBody<T> extends StatelessWidget {
     loadingBuilder: (_) => CatchDataBody<T>(
       data: const CatchData.loading(),
       sample: sample,
+      lane: lane,
       sections: sections,
     ),
     errorBuilder: (context, error, _, onRetry) => CatchDataBody<T>(
@@ -43,11 +51,13 @@ class CatchAsyncBody<T> extends StatelessWidget {
         catchErrorStateOf(
           context,
           error,
+          failed: failed,
           errorContext: errorContext,
           onRetry: onRetry,
         ),
       ),
       sample: sample,
+      lane: lane,
       sections: sections,
     ),
     builder: (_, value) => CatchDataBody<T>(
@@ -56,15 +66,19 @@ class CatchAsyncBody<T> extends StatelessWidget {
         final state => CatchData.empty(state),
       },
       sample: sample,
+      lane: lane,
       sections: sections,
     ),
   );
 }
 
-/// What [error] says to the person, in the app's words, for [CatchData.failed].
+/// What to tell the person when a page's data didn't load, for
+/// [CatchData.failed]: what [failed], by its name, then the app's words for the
+/// [error] and what to do about it.
 CatchErrorState catchErrorStateOf(
   BuildContext context,
   Object error, {
+  required String failed,
   AppErrorContext errorContext = AppErrorContext.generic,
   required VoidCallback? onRetry,
 }) {
@@ -74,7 +88,7 @@ CatchErrorState catchErrorStateOf(
     context: errorContext,
   );
   return CatchErrorState(
-    title: words.title,
+    title: failed,
     message: words.message,
     icon: words.icon,
     onRetry: onRetry,

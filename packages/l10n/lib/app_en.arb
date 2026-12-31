@@ -1129,6 +1129,13 @@
     "x-surface": "hosts.event_report",
     "x-max-chars": 60
   },
+  "hostEventReviewsFailed": "The reviews didn’t load",
+  "@hostEventReviewsFailed": {
+    "description": "An event's reviews: the heading when they could not be read.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.event_report"
+  },
   "hostEventReportReviewsTitle": "What guests said",
   "@hostEventReportReviewsTitle": {
     "description": "Event report section title over the guest reviews.",
@@ -13819,6 +13826,8 @@
   "@matchesCelebrationLikedBack": {"description": "Match celebration detail after a mutual like.", "placeholders": {"name": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "matches.shared.match_celebration_dialog"},
   "paymentsHistorySupportMessage": "Contact Outmore support and include the payment and order IDs shown on this receipt.",
   "@paymentsHistorySupportMessage": {"description": "Actionable guidance when a payment-history booking needs support.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
+  "paymentsHistoryFailed": "Your payments didn’t load",
+  "@paymentsHistoryFailed": {"description": "Payments and refunds: the heading when the payments could not be read.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
   "paymentsHistoryTitle": "Payments and refunds",
   "@paymentsHistoryTitle": {"description": "Payments and refunds top bar title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
   "paymentsHistoryBack": "Back",
