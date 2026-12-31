@@ -1785,6 +1785,17 @@ algorithms, is owned by the Event Success format resolver documented in
 `docs/event_success.md`; generated contract files must not encode a separate
 fallback.
 
+### Requests To Join
+
+`eventAttendees/{attendeeId}.requestPile` (`letIn`, `maybe` or `notNow`; absent
+or null means still to sort) is where the event's team has put someone who asked
+to join. It sits on the roster row, which only the team reads; the guest's own
+`eventBookings` row never carries it. `sortEventRequests` writes it for up to
+100 guests and notifies nobody. `answerEventRequests` answers up to 25 as they
+were sorted, one after another so that each approval sees the places left, and
+only while a guest still waits in the pile the manager saw. The roster row drops
+its pile once the request is answered or withdrawn.
+
 ### Event Success Accountability Boundary
 
 `eventAttendees/{attendeeId}` carries optional Host-owned accountability fields:
@@ -5528,6 +5539,11 @@ program-guest write authority beyond walk-ins. The program work-access
 response carries scoped `functions` headers for door duties so the
 work shell can render door links without exposing the guest directory.
 
+`programGuests.backupPhoneE164` is an optional second number for people to
+try by hand. Nothing is sent to it and nothing is matched on it. It exists only
+beside a `phoneE164`, never repeats it, shows in the directory row only where
+the first number may be shown, and is cleared with it at retention.
+
 `programGuestGroups/{groupId}` is the organizer-defined grouping record:
 `programGuests.groupIds[]` is membership truth, and the group document keeps
 the queryable `label`, free-form `dimension` (conventional keys per program
@@ -6182,7 +6198,23 @@ snapshot and per-question consent evidence. Canonical contact fields and
 organizer-only custom answers remain distinct even when they arrived in the
 same spreadsheet row. An application is not the Consumer launch-access
 `accessApplications/{uid}` document, a CRM contact, an event booking, or a
-public dating profile. The manager accept operation now atomically approves
+public dating profile. While an application waits for an answer its row may
+carry `pile` (`letIn`, `maybe` or `notNow`; absent or null means still to
+sort). `sortOrganizerApplications` writes it for up to 100 rows and reports an
+outcome for each. A pile is the team's own working state: it is shared by every
+manager, moves no `reviewStatus`, bumps no revision and notifies nobody. The
+last move wins; a reviewer note sent with a move still needs the revision it
+was read at. Answering the application clears its pile.
+`answerOrganizerApplications` answers a whole pile: `letIn` approves and
+`notNow` declines, each person in their own transaction and only while they
+still wait in the pile the manager saw.
+`organizerForms/{formId}.applicationBalance` is the team's choice of what to
+count applicants by: one single-choice question and an optional goal for each
+answer. `balanceOrganizerApplications` sets it and returns the people waiting
+or already in, each with that one answer, computed on request. The answer may
+be a sensitive one, so no summary or view keeps a copy, and nothing is counted
+until a manager picks the question.
+The manager accept operation now atomically approves
 and creates or links an organizer contact through the shared contact writer.
 It resolves a unique active contact by provenance or exact endpoint/linked-UID
 candidates; conflicts require duplicate review. An exact retry reuses the

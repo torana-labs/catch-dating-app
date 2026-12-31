@@ -101,6 +101,9 @@ import UIKit
     if let contactsRegistrar = engineBridge.pluginRegistry.registrar(forPlugin: "NativePhoneContactsPlugin") {
       NativePhoneContactsPlugin.register(with: contactsRegistrar)
     }
+    if let storageRegistrar = engineBridge.pluginRegistry.registrar(forPlugin: "OnDeviceStoragePlugin") {
+      OnDeviceStoragePlugin.register(with: storageRegistrar)
+    }
     guard let registrar = engineBridge.pluginRegistry.registrar(
       forPlugin: "NativeCalendarPlugin"
     ) else {
@@ -329,6 +332,32 @@ private final class NativePhoneContactsPlugin: NSObject, FlutterPlugin,
     picker?.dismiss(animated: true)
     picker = nil
     callback?(response)
+  }
+}
+
+/// Leaves the folder for what stays on this phone out of iCloud and computer
+/// backups. Dart opens nothing in it until this answers.
+private final class OnDeviceStoragePlugin: NSObject, FlutterPlugin {
+  static func register(with registrar: FlutterPluginRegistrar) {
+    let channel = FlutterMethodChannel(name: "catch/on_device_storage", binaryMessenger: registrar.messenger())
+    registrar.addMethodCallDelegate(OnDeviceStoragePlugin(), channel: channel)
+  }
+
+  func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
+    guard call.method == "leaveOutOfBackups" else { result(FlutterMethodNotImplemented); return }
+    guard let path = call.arguments as? String else {
+      result(FlutterError(code: "invalid", message: "A folder is required.", details: nil))
+      return
+    }
+    var folder = URL(fileURLWithPath: path, isDirectory: true)
+    var values = URLResourceValues()
+    values.isExcludedFromBackup = true
+    do {
+      try folder.setResourceValues(values)
+      result(nil)
+    } catch {
+      result(FlutterError(code: "failed", message: "The folder could not be left out of backups.", details: nil))
+    }
   }
 }
 

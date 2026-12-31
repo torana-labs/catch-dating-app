@@ -93,7 +93,7 @@ class HostFormQuestion {
   final Map<String, Object?> _json;
 
   String get questionId => formDefinitionStringValue(_json['questionId']);
-  String get label => formDefinitionStringValue(_json['label']);
+  String get label => formDefinitionDraftText(_json['label']);
   String? get helpText => formDefinitionNullableString(_json['helpText']);
   HostFormQuestionKind get kind => formDefinitionEnumByName(
     HostFormQuestionKind.values,
@@ -459,7 +459,7 @@ class HostFormQuestionOption {
   final Map<String, Object?> _json;
 
   String get optionId => formDefinitionStringValue(_json['optionId']);
-  String get label => formDefinitionStringValue(_json['label']);
+  String get label => formDefinitionDraftText(_json['label']);
   String get value => formDefinitionStringValue(_json['value']);
 
   Map<String, Object?> toJson() => formDefinitionDeepStringMap(_json);

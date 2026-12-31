@@ -347,6 +347,7 @@ void main() {
       onPickDate: () => calls?.add('calendar'),
       onStart: () => calls?.add('start'),
       onEnd: () => calls?.add('end'),
+      onMultiDay: (on) => calls?.add('more than one day: $on'),
       onEndDate: () => calls?.add('end date'),
       onPlace: () => calls?.add('place'),
       onDirections: (_) {},
@@ -366,8 +367,30 @@ void main() {
       expect(find.text('Harbour Room'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('create-pick-date')));
       await tester.tap(find.byKey(const ValueKey('create-day-28')));
-      await tester.tap(find.byKey(const ValueKey('create-end-date')));
-      expect(calls, ['calendar', DateTime(2026, 10, 28), 'end date']);
+      expect(calls, ['calendar', DateTime(2026, 10, 28)]);
+    });
+
+    testWidgets('asks if it runs over more days before asking for the date', (
+      tester,
+    ) async {
+      final calls = <Object>[];
+      final multiDay = find.byKey(const ValueKey('create-multi-day'));
+      final endDate = find.byKey(const ValueKey('create-end-date'));
+      await _pump(tester, body(_state(draft: _trivia), calls: calls));
+      expect(endDate, findsNothing);
+      await tester.tap(multiDay);
+
+      final weekend = _trivia.copyWith(
+        durationMinutes: _trivia.durationMinutes + Duration.minutesPerDay,
+      );
+      await _pump(tester, body(_state(draft: weekend), calls: calls));
+      await tester.tap(endDate);
+      expect(calls, ['more than one day: true', 'end date']);
+
+      // Neither is asked before there is a date and a start.
+      await _pump(tester, body(_state()));
+      expect(multiDay, findsNothing);
+      expect(endDate, findsNothing);
     });
 
     testWidgets('fits 320 wide at double text: the dates sit over the '

@@ -1,3 +1,5 @@
+import 'package:catch_platform/phone/phone_dial_codes.dart';
+
 final _internationalPhone = RegExp(r'^\+[1-9]\d{7,14}$');
 final _indianPhone = RegExp(r'^\+91\d{10}$');
 
@@ -23,4 +25,16 @@ String programPhoneNumber({required String dialCode, required String typed}) {
     }
   }
   return '$dialCode$digits';
+}
+
+/// [phone] with spaces to read it by: an Indian mobile as +91 98765 43210,
+/// any other with a space after its country code.
+String programPhoneShown(String phone) {
+  final parts = splitPhoneNumber(phone);
+  if (parts == null) return phone;
+  final mobile = RegExp(r'^[6-9]\d{9}$');
+  final number = parts.dialCode == '+91' && mobile.hasMatch(parts.number)
+      ? '${parts.number.substring(0, 5)} ${parts.number.substring(5)}'
+      : parts.number;
+  return '${parts.dialCode} $number';
 }

@@ -37,6 +37,7 @@ import 'package:catch_forms/domain/forms/host_form_editor.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/domain/forms/host_form_summary.dart';
 import 'package:catch_host_app/create/create_basics_screen.dart';
+import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_editor_screen.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_handlers.dart';
@@ -46,6 +47,7 @@ import 'package:catch_host_app/create/create_policy_handlers.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
 import 'package:catch_host_app/create/create_share_screen.dart';
 import 'package:catch_host_app/create/create_tickets_screen.dart';
+import 'package:catch_host_app/create/create_whats_left_screen.dart';
 import 'package:catch_host_app/create/create_when_screen.dart';
 import 'package:catch_host_app/create/edit_event_route_screen.dart';
 import 'package:catch_host_app/create/edit_event_screen.dart';
@@ -168,6 +170,7 @@ import '../support/people/people_fixtures.dart';
 import '../support/programs/planner_captures.dart';
 import '../support/programs/staff_captures.dart';
 import 'entries/host_application_detail.dart';
+import 'entries/host_application_sort.dart';
 import 'entries/host_automations_phone.dart';
 import 'entries/host_chat_pages.dart';
 import 'entries/host_create_colleges.dart';
@@ -185,6 +188,7 @@ import 'entries/host_door_arriving_new_guest_fragment.dart';
 import 'entries/host_door_arriving_regular_fragment.dart';
 import 'entries/host_door_in.dart';
 import 'entries/host_event_pages.dart';
+import 'entries/host_event_requests.dart';
 import 'entries/host_event_share_links.dart';
 import 'entries/host_event_share_links_whatsapp_fragment.dart';
 import 'entries/host_form_responses_new_fragment.dart';
@@ -560,6 +564,14 @@ CreateFlowState _createState(CreateStep step, {EventDraft? draft}) =>
       published: step == CreateStep.share,
     );
 
+/// Tuesday evening to Wednesday evening.
+final _createMultiDayState = _createState(
+  CreateStep.when,
+  draft: _createDraft.copyWith(
+    durationMinutes: _createDraft.durationMinutes + Duration.minutesPerDay,
+  ),
+);
+
 void _ignore(Object? _) {}
 
 void _ignoreAges(int _, int _) {}
@@ -567,7 +579,7 @@ void _ignoreAges(int _, int _) {}
 final _createHandlers = CreateHandlers(
   onBack: () {},
   onNext: () {},
-  onSaveDraft: () {},
+  onFinishLater: () {},
   onStep: _ignore,
   onName: _ignore,
   onFormat: _ignore,
@@ -579,6 +591,7 @@ final _createHandlers = CreateHandlers(
   onPickDate: () {},
   onStart: () {},
   onEnd: () {},
+  onMultiDay: _ignore,
   onEndDate: () {},
   onPlace: () {},
   onDirections: _ignore,
@@ -611,6 +624,7 @@ final _createHandlers = CreateHandlers(
   onPhoto: _ignore,
   onRetryPhotos: () {},
   onNeed: _ignore,
+  onDeleteDraft: () {},
 );
 
 Widget _createCapture(Widget screen) => CatchRoot(child: screen);
@@ -2389,6 +2403,8 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
 };
 
 final screenCaptureCatalog = <ScreenCaptureEntry>[
+  ...hostApplicationSortCaptures,
+  ...hostEventRequestCaptures,
   ...hostChatPageCaptures,
   ...hostEventPageCaptures,
   ...hostOrganizerAgentCaptures,
@@ -2697,6 +2713,45 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
+    id: 'host_create_step_when_multi_day',
+    routeIds: const <String>['hostCreateEventScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (context) => _createCapture(
+      CreateWhenScreen(
+        state: _createMultiDayState,
+        handlers: _createHandlers,
+        today: _createToday,
+        enableNetworkTiles: false,
+      ),
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_create_step_when_end_date',
+    routeIds: const <String>['hostCreateEventScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (context) => _createCapture(
+      CreateWhenScreen(
+        state: _createMultiDayState,
+        handlers: _createHandlers,
+        today: _createToday,
+        enableNetworkTiles: false,
+        calendarSheet: CreateCalendarSheet(
+          picks: CreateCalendar.endDate,
+          draft: _createMultiDayState.draft,
+          today: _createToday,
+          value: createEndDates(_createMultiDayState.draft)!.now,
+          marked: [
+            DateTime(2026, 11),
+            DateTime(2026, 11, 4),
+            DateTime(2026, 11, 7),
+          ],
+          onChanged: _ignore,
+          onUse: () {},
+        ),
+      ),
+    ),
+  ),
+  ScreenCaptureEntry(
     id: 'host_create_step_tickets',
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
@@ -2732,6 +2787,24 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
             itinerary: const [],
           ),
         ),
+        handlers: _createHandlers,
+      ),
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_create_whats_left',
+    routeIds: const <String>['hostCreateEventScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (context) => _createCapture(
+      CreateWhatsLeftScreen(
+        state: _createState(
+          CreateStep.when,
+          draft: _createDraft.copyWith(
+            meetingPoint: null,
+            price: null,
+            itinerary: const [],
+          ),
+        ).copyWith(resumed: true, showsWhatsLeft: true),
         handlers: _createHandlers,
       ),
     ),

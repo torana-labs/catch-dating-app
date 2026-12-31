@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/sort_event_requests_response.schema.json",
+  "title": "SortEventRequestsCallableResponse",
+  "description": "What became of each move, in the order sent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId", "guests"],
+  "properties": {
+    "eventId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+    "guests": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["userId", "outcome"],
+        "properties": {
+          "userId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+          "outcome": {
+            "description": "saved; decided when their request was answered or taken back already; unavailable when the guest list has no row for them.",
+            "type": "string", "enum": ["saved", "decided", "unavailable"]
+          }
+        }
+      }
+    }
+  }
+}

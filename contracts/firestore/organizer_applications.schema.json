@@ -31,6 +31,7 @@
     "applicantDisplayName": {"type": "string", "minLength": 1, "maxLength": 160},
     "applicantDisplayNameNormalized": {"type": "string", "minLength": 1, "maxLength": 160},
     "reviewStatus": {"type": "string", "enum": ["submitted", "inReview", "approved", "waitlisted", "declined", "withdrawn"]},
+    "pile": {"description": "The team's shared pile while nobody has answered: planned, not decided, and never shown to the applicant. Absent or null is still to sort, and it means nothing once the application is answered.", "type": ["string", "null"], "enum": ["letIn", "maybe", "notNow", null]},
     "latestResponseId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
     "source": {"$ref": "../shared/organizer_application_common.schema.json#/definitions/sourceDescriptor"},
     "assignedReviewerUid": {

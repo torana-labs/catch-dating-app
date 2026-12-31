@@ -81,7 +81,7 @@ module.exports = {
       check(status === "applied", `${tool} was not saved: ${status}`);
       return result;
     };
-    await save("event_draft", {name: "Quiet supper", localDate: t.days(20).slice(0, 10), localStartTime: "19:30"});
+    await save("event_plan", {name: "Quiet supper", localDate: t.days(20).slice(0, 10), localStartTime: "19:30"});
     await save("promotion_create_kit", {eventId, links: [{label: "Flyer"}]});
     await save("guests_import_list", {eventId, file: {fileName: "friends.csv", contentBase64: Buffer.from("Name,Phone\nSample Friend,+919000000031\n").toString("base64")}});
     const {docs} = await db.collection("eventAttendees").where("eventId", "==", eventId).get();
@@ -105,14 +105,42 @@ module.exports = {
     const missed = tools.map(({name}) => name).filter((name) => !used.has(name));
     check(!missed.length, `no story uses these tools: ${missed.join(", ")}`);
   },
+  "an assistant plans a hackathon, and one approval makes it public": async (t) => {
+    const {step, check, db} = t;
+    const {use} = await connect(t, ["drafts:write"]);
+    const plan = {name: "Lantern Build Day", localDate: t.days(20).slice(0, 10), localStartTime: "10:00", durationMinutes: 1440, activity: "openActivity",
+      venueName: "Lantern Hall", description: "Build something in a day.", capacity: 60, priceMinor: 0, startFrom: "hackathon"};
+    const asked = await use("event_plan", plan);
+    check(asked.status === "needs_input", `it didn't ask for the colleges: ${asked.status}`);
+    const input = {...plan, questions: [{key: "college", options: ["Northfield", "Eastbrook", "Westlake"]}]};
+    const {previewHash} = await use("event_plan", input);
+    const {status, result: {eventId}} = await use("apply_draft", {tool: "event_plan", input, previewHash});
+    check(status === "applied", `the plan was not saved: ${status}`);
+    const saved = (await db.collection("eventSuccessPlans").doc(eventId).get()).data();
+    check(saved?.assignmentFeatureRules?.length === 2, "the plan lost its rules");
+
+    // A person picks the exact place on the review page.
+    const event = (await db.collection("events").doc(eventId).get()).data();
+    await t.put(`events/${eventId}`, {...event, locationDetails: null, startingPointLat: 18.9, startingPointLng: 72.8,
+      meetingLocation: {name: event.meetingPoint, address: "1 Harbor Lane", placeId: "place-one", latitude: 18.9, longitude: 72.8, notes: null}});
+    const ask = (hash) => use("ask_for_approval", {tool: "event_plan", input: {eventId}, previewHash: hash});
+    const shown = await ask(previewHash);
+    check(shown.result.missing.length === 0, `it isn't ready to approve: ${shown.result.missing.join(", ")}`);
+    const {approvalId} = await ask(shown.previewHash);
+    const {approval} = await step("decideAgentApproval", "owner", {approvalId, decision: "approve", previewHash: shown.previewHash, surface: "website"});
+    check(approval?.status === "approved", `the plan was not approved: ${JSON.stringify(approval)}`);
+    check((await db.collection("events").doc(eventId).get()).data().publicationState === "published", "the event is still private");
+    const {docs} = await db.collection("organizerForms").where("defaultTargetId", "==", eventId).get();
+    check(docs.length === 1 && docs[0].data().status === "published", "the sign-up form isn't open");
+  },
   "a host changes what an assistant may do, then disconnects it": async (t) => {
     const {step, check} = t;
     const {send, use} = await connect(t, ["events:read"]);
     const names = async () => (await send("tools/list")).body.result.tools.map(({name}) => name);
-    check(!(await names()).includes("event_draft"), "the assistant can draft events before the host allows it");
+    check(!(await names()).includes("event_plan"), "the assistant can draft events before the host allows it");
     const {organizers: [{agents: [{connectionId}]}]} = await step("listAgentConnections", "owner", at);
     await step("updateAgentConnection", "owner", {...at, connectionId, scopes: ["events:read", "drafts:write"]});
-    check((await names()).includes("event_draft"), "the assistant still can't draft events");
+    check((await names()).includes("event_plan"), "the assistant still can't draft events");
     await use("events_list");
     await step("disconnectAgent", "owner", {...at, connectionId});
     const {status} = await send("tools/list");

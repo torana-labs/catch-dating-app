@@ -370,6 +370,81 @@ mixin EventRepositoryActions {
     ),
   );
 
+  /// Moves people who asked to join between the team's piles, null for back
+  /// to sort. Nobody is told. Answers what became of each, by account.
+  Future<Map<String, EventRequestSortOutcome>> sortRequests({
+    required String eventId,
+    required Map<String, EventRequestPile?> piles,
+  }) => _requestPiles(
+    'sortEventRequests',
+    eventId: eventId,
+    piles: piles,
+    limit: _sortLimit,
+    outcomes: EventRequestSortOutcome.values,
+    action: 'sort join requests',
+  );
+
+  /// How many people one [sortRequests] call takes.
+  static const _sortLimit = 100;
+
+  /// How many people one [answerRequests] call takes.
+  static const answerLimit = 25;
+
+  /// Lets the In pile in and declines the Not now pile, up to [answerLimit]
+  /// people. Each hears now. Answers what became of each, by account.
+  Future<Map<String, EventRequestAnswerOutcome>> answerRequests({
+    required String eventId,
+    required Map<String, EventRequestPile> piles,
+  }) => _requestPiles(
+    'answerEventRequests',
+    eventId: eventId,
+    piles: piles,
+    limit: answerLimit,
+    outcomes: EventRequestAnswerOutcome.values,
+    action: 'answer join requests',
+  );
+
+  Future<Map<String, O>> _requestPiles<O extends Enum>(
+    String callable, {
+    required String eventId,
+    required Map<String, EventRequestPile?> piles,
+    required int limit,
+    required List<O> outcomes,
+    required String action,
+  }) => withBackendErrorContext(
+    () async {
+      final answered = <String, O>{};
+      for (var start = 0; start < piles.length; start += limit) {
+        final result = await _functions.httpsCallable(callable).call({
+          'eventId': eventId,
+          'guests': [
+            for (final MapEntry(:key, :value)
+                in piles.entries.skip(start).take(limit))
+              {'userId': key, 'pile': value?.name},
+          ],
+        });
+        if (result.data case {'guests': final List<Object?> guests}) {
+          for (final guest in guests) {
+            if (guest case {
+              'userId': final String userId,
+              'outcome': final String outcome,
+            }) {
+              answered[userId] = outcomes.byName(outcome);
+            }
+          }
+        } else {
+          throw const FormatException('Invalid join request response.');
+        }
+      }
+      return answered;
+    },
+    context: BackendErrorContext(
+      service: BackendService.functions,
+      action: action,
+      resource: _collectionPath,
+    ),
+  );
+
   /// Self-check-in for a signed-up participant via the
   /// [selfCheckInAttendance] Cloud Function.
   ///

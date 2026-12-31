@@ -72,8 +72,8 @@ class PhoneImportBatch {
         'externalReference': reference,
       };
       if (entry.selectedPhone != null) {
-        // Formatting cleanup only: local numbers need explicit country-code
-        // review before this seam is mounted. Never infer a country or owner.
+        // Whole, with its country code. Only a wedding on Indian time takes a
+        // code for granted, and the host sees it before adding anyone.
         final phone = entry.phoneForImport;
         if (phone == null) {
           throw const ValidationException(
@@ -82,6 +82,9 @@ class PhoneImportBatch {
           );
         }
         row['phoneE164'] = phone;
+        if (entry.backupForImport case final backup?) {
+          row['backupPhoneE164'] = backup;
+        }
       }
       if (household.isNotEmpty) row['householdLabel'] = household;
       if (entry.familySide != PhoneImportFamilySide.unassigned) {
@@ -157,6 +160,7 @@ class PhoneImportBatch {
         'displayName',
         'externalReference',
         'phoneE164',
+        'backupPhoneE164',
         'householdLabel',
         'groupLabels',
       }).isNotEmpty) {
@@ -170,13 +174,15 @@ class PhoneImportBatch {
           !references.add(reference)) {
         throw const ValidationException('The saved import needs recovery.');
       }
-      if (row.containsKey('phoneE164')) {
-        if (!RegExp(
-          r'^\+[1-9][0-9]{1,14}$',
-        ).hasMatch(text(row, 'phoneE164', 20))) {
+      for (final key in ['phoneE164', 'backupPhoneE164']) {
+        if (row.containsKey(key) &&
+            !RegExp(r'^\+[1-9][0-9]{1,14}$').hasMatch(text(row, key, 20))) {
           throw const ValidationException('The saved import needs recovery.');
         }
-      } else if (reference.startsWith('phone-picker:')) {
+      }
+      if (!row.containsKey('phoneE164') &&
+          (row.containsKey('backupPhoneE164') ||
+              reference.startsWith('phone-picker:'))) {
         throw const ValidationException('The saved import needs recovery.');
       }
       if (row.containsKey('householdLabel')) text(row, 'householdLabel', 140);
@@ -204,6 +210,12 @@ class PhoneImportBatch {
   final String organizerId;
   final String operationId;
   final List<Map<String, Object?>> rows;
+
+  /// The picked person each row stands for, in row order.
+  List<String> get entryIds => [
+    for (final row in rows)
+      (row['externalReference']! as String).split(':').last,
+  ];
 
   /// Includes actor, destination and row order, not just the callable payload.
   String get contentKey =>

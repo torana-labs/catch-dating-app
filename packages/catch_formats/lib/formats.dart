@@ -2,6 +2,7 @@
 // It began as the files other contexts imported when the context moved;
 // trim it as the context's API settles.
 export 'domain/event_entry_settings.dart';
+export 'domain/event_run_preset.dart';
 export 'domain/event_run_settings.dart';
 export 'domain/event_success_activity_profile.dart';
 export 'domain/event_success_coach.dart';

@@ -253,3 +253,12 @@ it("opens one agent's activity at a time, in plain words", async () => {
   fireEvent.click(screen.getByRole("button", {name: "Hide activity of Example Agent"}));
   expect(screen.queryByText("Read who came to an event")).toBeNull();
 });
+
+it("sends a whole event plan to its own page instead of approving it here", async () => {
+  api.approvals.mockResolvedValue({approvals: [{...approval, commandId: "event.approve-plan", eventId: "event-one"}]});
+  await openSignedIn([harbor]);
+  const review = await screen.findByRole("link", {name: copy.approvals.review});
+  expect(review.getAttribute("href")).toBe("/host/events/review/?eventId=event-one");
+  expect(screen.queryByRole("button", {name: copy.approvals.approve})).toBeNull();
+  expect(screen.getByRole("button", {name: copy.approvals.decline})).toBeTruthy();
+});

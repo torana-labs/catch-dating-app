@@ -185,9 +185,7 @@ abstract class EventSuccessPlan with _$EventSuccessPlan {
         ? selectedModuleIds
         : _stableModuleIds(draft.selectedModuleIds),
     structureConfig: draft.structureConfig,
-    entry: draft.signUpTogether == hostDraft.signUpTogether
-        ? entry
-        : draft.entry,
+    entry: draft.entry == hostDraft.entry ? entry : draft.entry,
     progression: draft.progression,
     result: draft.result,
     messages: messages.intersection(draft.messagesFor(profile)),

@@ -1,6 +1,8 @@
 import 'package:catch_account/data/authenticated_session.dart';
+import 'package:catch_events/data/event_draft_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_host_app/events/events_state.dart';
 import 'package:catch_host_app/events/host_events_timeline_controller.dart';
 import 'package:catch_platform/catch_async_state.dart';
@@ -95,6 +97,15 @@ HostEventsState hostEventsController(Ref ref, HostEventsRequest request) {
     ref.watch(hostEventDraftsProvider(request.organizerId, request.day)),
   );
   final drafts = draftsValue.value;
+  // The phone's own drafts add to the list. If they cannot be read, the rest
+  // of the tab still shows.
+  final phoneDrafts = session == null
+      ? null
+      : catchAsyncStateFromAsyncValue(
+          ref.watch(
+            organizerEventDraftsProvider(organizerId: request.organizerId),
+          ),
+        ).value;
   final programs = ref.watch(hostEventsProgramsProvider(request.organizerId));
   final past = <Event>[...?history?.pastEvents, ...?history?.cancelledEvents]
     ..sort((a, b) => b.startTime.compareTo(a.startTime));
@@ -102,6 +113,10 @@ HostEventsState hostEventsController(Ref ref, HostEventsRequest request) {
     status: HostEventsStatus.ready,
     upcoming: upcoming,
     drafts: List.unmodifiable(drafts?.events ?? const []),
+    phoneDrafts: List.unmodifiable([
+      for (final draft in phoneDrafts ?? const <EventDraft>[])
+        if (draft.onlyOnPhone) draft,
+    ]),
     past: List<Event>.unmodifiable(past),
     programs: programs,
     historyLoading:

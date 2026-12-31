@@ -13,6 +13,7 @@ import {requireDoc} from "../../platform/callables/validation";
 import {organizerContactOriginId} from "../../platform/contact/organizerContactOrigins";
 import {genericFormApplicationId, organizerApplicationAccess,
   organizerApplicationContactId} from "./organizerApplicationAccess";
+import {applicationPileField} from "./applicationPile";
 import {customerApplicationAccountUid, customerApplicationMatches} from
   "./organizerApplications";
 
@@ -244,6 +245,8 @@ async function loadApplications(db: FirebaseFirestore.Firestore,
       applicantDisplayName: access.accessState === "revokedParticipantGrant" ?
         "Withdrawn applicant" : application.applicantDisplayName,
       reviewStatus,
+      ...(reviewStatus === "withdrawn" ? {} :
+        applicationPileField(application)),
       dataAccessState: access.accessState,
       sourceKind: application.source.kind,
       providerId: application.source.providerId,

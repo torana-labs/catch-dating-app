@@ -31,6 +31,7 @@ export {
 export {onOrganizerContactEventEdgeInviteAttributed} from
   "./wiring/inviteAttribution";
 export {decideEventJoinRequest} from "../../domain/bookings/decideEventJoinRequest";
+export {answerEventRequests, sortEventRequests} from "../../domain/bookings/eventRequestPiles";
 export {
   markEventAttendance,
   markEventAttendeeAttendance,
