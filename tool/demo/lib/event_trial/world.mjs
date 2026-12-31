@@ -3,11 +3,11 @@
 // other project.
 import {randomBytes} from "node:crypto";
 import fs from "node:fs";
-import {exchangeAppCheckDebugToken, exchangeCustomToken} from "../../../packages/command-client/src/tokens.mjs";
-import {CallableTransport} from "../../../packages/command-client/src/transport.mjs";
-import {parseFirebaseWebConfig} from "../../firebase/storage_rules_firestore_iam.mjs";
-import {readFirebaseProjectAliases} from "../../lib/firebase_project.mjs";
-import {createFunctionsRequire, fromRepo} from "../../lib/repo_paths.mjs";
+import {exchangeAppCheckDebugToken, exchangeCustomToken} from "../../../../packages/command-client/src/tokens.mjs";
+import {CallableTransport} from "../../../../packages/command-client/src/transport.mjs";
+import {parseFirebaseWebConfig} from "../../../firebase/storage_rules_firestore_iam.mjs";
+import {readFirebaseProjectAliases} from "../../../lib/firebase_project.mjs";
+import {createFunctionsRequire, fromRepo} from "../../../lib/repo_paths.mjs";
 
 export const REGION = "asia-south1";
 export const DEV_PROJECT = "catchdates-dev";

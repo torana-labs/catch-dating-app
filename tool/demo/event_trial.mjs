@@ -10,9 +10,9 @@
 import {randomInt} from "node:crypto";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
-import {EXAMPLES, connectAssistant, openOrganizer, runHackathon, runTournament} from "./event_trial/events.mjs";
-import {castOf, createPeople, findTrial, removeTrial} from "./event_trial/people.mjs";
-import {TrialError, openAdmin, openDoor, targetFor} from "./event_trial/world.mjs";
+import {EXAMPLES, connectAssistant, openOrganizer, runHackathon, runTournament} from "./lib/event_trial/events.mjs";
+import {castOf, createPeople, findTrial, removeTrial} from "./lib/event_trial/people.mjs";
+import {TrialError, openAdmin, openDoor, targetFor} from "./lib/event_trial/world.mjs";
 
 const RUN_ID = /^trial-\d{8}-\d{4}-[a-z0-9]{4}$/u;
 

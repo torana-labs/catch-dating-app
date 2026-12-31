@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {main, newRunId, parseArgs} from "./event_trial.mjs";
-import {nextSaturday} from "./event_trial/events.mjs";
-import {castOf, findTrial, phoneFor} from "./event_trial/people.mjs";
-import {DEV_PROJECT, openAdmin, targetFor} from "./event_trial/world.mjs";
+import {nextSaturday} from "./lib/event_trial/events.mjs";
+import {castOf, findTrial, phoneFor} from "./lib/event_trial/people.mjs";
+import {DEV_PROJECT, openAdmin, targetFor} from "./lib/event_trial/world.mjs";
 
 test("a trial runs on dev or the local emulators, and nothing names production", () => {
   assert.equal(targetFor({emulator: false}).projectId, DEV_PROJECT);

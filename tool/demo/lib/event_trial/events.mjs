@@ -4,7 +4,7 @@
 // a host picks on a map; the start time, so that an event booked for another
 // day can be run now; and the mark that says the data is made up.
 import {createHash} from "node:crypto";
-import {createFunctionsRequire} from "../../lib/repo_paths.mjs";
+import {createFunctionsRequire} from "../../../lib/repo_paths.mjs";
 import {markOf} from "./people.mjs";
 import {TrialError, each, newId, sleep} from "./world.mjs";
 
