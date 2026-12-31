@@ -252,7 +252,6 @@ void main() {
       endTime: start.add(const Duration(hours: 1)),
       startingPointLat: 19.076,
       startingPointLng: 72.8777,
-      priceInPaise: 0,
     );
     final draft = editDraftFromEvent(event, savedAt: start);
     expect(

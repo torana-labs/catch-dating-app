@@ -83,8 +83,11 @@ const REAL = {seedPrefix: undefined, scenario: undefined, demoOps: undefined, de
 /** A message sent by hand goes to a group, never to one person. */
 const eventMoment = ({action, scopeKind}) => scopeKind === "program" ? {} : ({action: {...action, kind: "push"},
   sense: "audience", initiation: {kind: "manual"}, audience: {kind: "eventParticipants", statuses: ["signedUp"]}});
+/** A route with a drawn path is the second version of a route. */
+const drawn = (format) => format?.activityDetails?.routePlan?.path ? {eventFormat: {...format, activityDetails: {...format.activityDetails,
+  routePlan: {...format.activityDetails.routePlan, version: 2}}}} : {};
 const FACTS = {
-  events: () => REAL,
+  events: (now, {eventFormat}) => ({...REAL, ...drawn(eventFormat)}),
   publicOrganizers: () => ({publicPagePath: PAGE_PATH}),
   hostEventAssistanceSettingViews: (now, {eventId, organizerId, view}) => ({settingId: LIVE.setting(eventId, organizerId),
     groupId: "event:whole", workflowKind: "lateJoin", sourceCoverage: "complete", incompleteSource: null,
