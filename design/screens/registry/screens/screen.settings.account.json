@@ -629,7 +629,7 @@
           "file": "apps/consumer/lib/settings/settings_preference_section.dart",
           "symbol": "SettingsNotificationsSection"
         },
-        "currentOwner": "SettingsNotificationsSection: CatchSection of SettingsSwitchRow",
+        "currentOwner": "SettingsNotificationsSection: CatchSection of CatchLinkRow and CatchSettingRow",
         "targetOwner": "provider-free settings notification preferences section",
         "dependencies": [
           "catch.surface"
@@ -656,7 +656,7 @@
           "file": "apps/consumer/lib/settings/blocked_account_tile.dart",
           "symbol": "SettingsPrivacySection"
         },
-        "currentOwner": "SettingsPrivacySection: CatchSection of CatchIndexRow and SettingsSwitchRow",
+        "currentOwner": "SettingsPrivacySection: CatchSection of CatchSettingRow, CatchLinkRow, CatchFactRow and CatchIndexRow",
         "targetOwner": "provider-free settings privacy and safety section",
         "dependencies": [
           "catch.surface"

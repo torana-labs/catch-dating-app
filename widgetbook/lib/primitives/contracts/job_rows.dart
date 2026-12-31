@@ -9,12 +9,12 @@ import 'package:widgetbook_workspace/support/contract_preview.dart';
   path: '[Core primitives]/Rows',
 )
 Widget catchLinkRowContractStates(BuildContext context) =>
-    const WidgetbookContractFrame(
+    WidgetbookContractFrame(
       title: 'A row that opens something',
       contractId: 'catch.index_row.link',
       states: ['default', 'value', 'busy', 'destructive', 'unavailable'],
       children: [
-        CatchSection(
+        const CatchSection(
           title: 'Account',
           children: [
             CatchLinkRow(
