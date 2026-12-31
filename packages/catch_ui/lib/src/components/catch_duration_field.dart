@@ -1,3 +1,4 @@
+import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_choice_field.dart';
 import 'package:catch_ui/src/components/catch_selection_menu_item.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
@@ -9,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// "1440 min", and "90 min", never "1.5 hours". So the [label] names the thing,
 /// such as "How long", and never a unit. A [value] saved before that is not one
 /// of the steps keeps its place among them.
-class CatchDurationField extends StatelessWidget {
+class CatchDurationField extends StatelessWidget with CatchOutlinedField {
   const CatchDurationField({
     super.key,
     required this.label,
