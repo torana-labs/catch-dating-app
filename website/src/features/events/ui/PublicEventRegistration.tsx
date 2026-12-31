@@ -12,6 +12,7 @@ import {TermsLine} from "../../account/ui/TermsLine";
 import {eventInviteToken} from "../../../shared/eventInviteAttribution";
 import type {CalendarEvent} from "../model/eventCalendar";
 import {AddToCalendar} from "./AddToCalendar";
+import {BookingEmailField} from "./BookingEmailField";
 import {phoneCodeCopy, phoneStepField} from "@content/phoneField";
 
 const noop = () => undefined;
@@ -76,17 +77,21 @@ function FreeEventRegistration({
       error={c.status.tone === "is-error" ? c.status.message : null}
       footer={<TermsLine />}
       id={`${c.reactId}-event-registration`}
-      leading={<CatchField
-        recipe="input"
-        autoComplete="name"
-        inputMode={c.pending ? "inactive" : "editable"}
-        id={`${c.reactId}-event-registration-name`}
-        title={copy.nameLabel}
-        maxLength={120}
-        onChanged={(value) => c.setDisplayName(value)}
-        inputHint={copy.namePlaceholder}
-        value={c.displayName}
-      />}
+      leading={<>
+        <CatchField
+          recipe="input"
+          autoComplete="name"
+          inputMode={c.pending ? "inactive" : "editable"}
+          id={`${c.reactId}-event-registration-name`}
+          title={copy.nameLabel}
+          maxLength={120}
+          onChanged={(value) => c.setDisplayName(value)}
+          inputHint={copy.namePlaceholder}
+          value={c.displayName}
+        />
+        {c.emailKnown ? null : <BookingEmailField enabled={!c.pending} id={`${c.reactId}-event-registration-email`}
+          onChanged={c.setEmail} value={c.email} />}
+      </>}
       message={c.status.message}
       onChangeNumber={c.changePhone}
       onCodeChanged={c.setCode}

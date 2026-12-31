@@ -19,7 +19,7 @@ const guestName = viewerGuest(demoEventId).displayName;
 const amountPaise = 85000;
 const fixture: ReturnType<typeof usePublicCheckoutController> = {
   allowNewBookings: true, phase: "ready", phone: "+91 98765 43210", setPhone: empty, code: "", setCode: empty,
-  nameLocked: false, name: guestName, setName: empty, user: null,
+  nameLocked: false, name: guestName, setName: empty, email: "", emailKnown: false, setEmail: empty, user: null,
   places: 1, placesLeft: null, changePlaces: async () => undefined, guestNames: [], setGuestName: empty,
   quote: {eventId: demoEventId, eventName: demoEventName, registrationRevision: 1,
     cancellationPolicy: {refundDeadlineMillis, eventStartsAtMillis: startMillis},

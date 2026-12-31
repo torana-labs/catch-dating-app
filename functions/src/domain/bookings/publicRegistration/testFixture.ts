@@ -87,9 +87,11 @@ export async function publicFixture() {
   return {...h, event, organizer, quote, reserve, routingFor};
 }
 
-export async function publicCapturedFixture() {
+export async function publicCapturedFixture(
+  reservation: Partial<Parameters<typeof reservePublicPayment>[0]> = {},
+) {
   const h = await publicFixture();
-  const result = await h.reserve();
+  const result = await h.reserve(reservation);
   if (!("payment" in result)) throw new Error("Expected public payment");
   const {paymentId} = result;
   Object.assign(h.store.get(`${PUBLIC_PAYMENT_COLLECTION}/${paymentId}`)!, {

@@ -7,6 +7,7 @@ const api = vi.hoisted(() => ({register: vi.fn(), watch: vi.fn(), otp: vi.fn()})
 vi.mock("../../../shared/firebase/firebase", () => ({registerPublicEvent: api.register,
   watchPublicFormAuthState: api.watch, beginPublicEventPhoneVerification: api.otp}));
 import {eventDetailCopy} from "../../../content/events";
+import {bookingEmailCopy} from "@content/bookingEmail";
 import {useFreeEventRegistrationController} from "./useFreeEventRegistrationController";
 let auth: (user: User | null) => void;
 const user = {uid: "one", phoneNumber: "+919000000001"} as User;
@@ -29,6 +30,26 @@ it("registers an existing phone identity without another OTP and keeps consents 
   expect(result.current.stage).toBe("success");
   expect(api.otp).not.toHaveBeenCalled();
   expect(api.register.mock.calls[0][0].organizerUpdates).toMatchObject({sms: false, whatsapp: false});
+});
+it("sends the email a guest typed, and no email when the box is empty", async () => {
+  const {result} = renderHook(() => useFreeEventRegistrationController("event1"), {wrapper});
+  act(() => {result.current.setDisplayName("Guest"); result.current.setEmail("guest@example");});
+  await act(() => result.current.handleSubmit(submit));
+  expect(result.current.status).toEqual({message: bookingEmailCopy.invalid, tone: "is-error"});
+  expect(api.register).not.toHaveBeenCalled();
+  act(() => result.current.setEmail(" Guest@Example.test "));
+  await act(() => result.current.handleSubmit(submit));
+  expect(api.register.mock.calls[0][0].email).toBe("guest@example.test");
+  cleanup();
+  const empty = renderHook(() => useFreeEventRegistrationController("event1"), {wrapper});
+  act(() => empty.result.current.setDisplayName("Guest"));
+  await act(() => empty.result.current.handleSubmit(submit));
+  expect("email" in api.register.mock.calls[1][0]).toBe(false);
+});
+it("asks for no email when the account already has a proven one", async () => {
+  api.watch.mockImplementation((callback) => {auth = callback; callback({...user, email: "guest@example.test", emailVerified: true}); return vi.fn();});
+  const {result} = renderHook(() => useFreeEventRegistrationController("event1"), {wrapper});
+  expect(result.current.emailKnown).toBe(true);
 });
 it("discards an old account's registration response after sign-out", async () => {
   let resolve!: (value: unknown) => void;

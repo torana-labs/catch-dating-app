@@ -9,6 +9,7 @@
   "properties": {
     "eventId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
     "displayName": {"type": "string", "minLength": 1, "maxLength": 120},
+    "email": {"type": "string", "format": "email", "maxLength": 320, "description": "Optional: where the guest wants emails about this booking. Unproven, so it never identifies or links anyone; saved on the guest's row, where the event's team can read it."},
     "inviteToken": {
       "type": ["string", "null"],
       "minLength": 1,

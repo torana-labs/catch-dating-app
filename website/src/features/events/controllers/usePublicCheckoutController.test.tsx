@@ -14,6 +14,7 @@ vi.mock("../../eventMessaging/ui/EventRcsPreferencesPanel", () => ({EventRcsPref
 vi.mock("../../eventMessaging/ui/EventWhatsappPreferencesPanel", () => ({EventWhatsappPreferencesPanel: () => null}));
 import {adBooking, adBookingCurrency, organizerPaymentsNotReady, usePublicCheckoutController} from "./usePublicCheckoutController";
 import {activeMarket} from "@content/markets";
+import {bookingEmailCopy} from "@content/bookingEmail";
 import {eventOfferCopy} from "../../../content/eventOffer";
 import {guestEventCopy} from "../../../content/events";
 import {PublicPaidEventRegistration} from "../ui/PublicPaidEventRegistration";
@@ -122,6 +123,7 @@ it("books one place without place fields or guest names, as before multi-place b
   await act(async () => {await result.current.pay();});
   const sent = api.call.mock.calls.find(([input]) => input.action === "prepare")![0];
   expect("guestNames" in sent).toBe(false);
+  expect("email" in sent).toBe(false);
 });
 it("re-quotes for the party and sends a trimmed name for each guest", async () => {
   api.call.mockImplementation(async (input) => input.action === "find" ? response() :
@@ -227,6 +229,30 @@ it("shows the member price on the member's own place and the list price on each 
   expect(screen.getByRole("textbox", {name: "Guest 2’s name"})).toBeTruthy();
   expect(screen.getByRole("textbox", {name: "Guest 3’s name"})).toBeTruthy();
   expect(screen.getByRole("button", {name: "Reserve 3 places and pay ₹260"})).toBeTruthy();
+});
+it("sends the email a guest typed with the booking, and keeps it across a reload", async () => {
+  api.call.mockImplementation(async (input) => input.action === "find" ? response() : input.action === "quote" ? {...response(), quote} : Promise.reject(new Error("Lost response")));
+  const first = renderHook(() => usePublicCheckoutController("event1", null), {wrapper});
+  await waitFor(() => expect(first.result.current.quote).toEqual(quote));
+  act(() => {first.result.current.setName("Maya"); first.result.current.setEmail("maya@example");});
+  await act(async () => {await first.result.current.pay();});
+  expect(first.result.current.status.message).toBe(bookingEmailCopy.invalid);
+  expect(api.call.mock.calls.some(([input]) => input.action === "prepare")).toBe(false);
+  act(() => first.result.current.setEmail(" Maya@Example.test "));
+  await act(async () => {await first.result.current.pay();});
+  const sent = api.call.mock.calls.find(([input]) => input.action === "prepare")![0];
+  expect(sent.email).toBe("maya@example.test");
+  first.unmount();
+  const next = renderHook(() => usePublicCheckoutController("event1", null), {wrapper});
+  await waitFor(() => expect(next.result.current.email).toBe("maya@example.test"));
+  await act(async () => {await next.result.current.pay();});
+  expect(api.call).toHaveBeenLastCalledWith(sent);
+});
+it("asks for no email when the account already has a proven one", async () => {
+  initial = {uid: "person", phoneNumber: "+919999999999", email: "maya@example.test", emailVerified: true} as User;
+  render(<PublicPaidEventRegistration eventId="event1" inviteToken={null} />, {wrapper});
+  expect(await screen.findByRole("button", {name: "One more place"})).toBeTruthy();
+  expect(screen.queryByRole("textbox", {name: bookingEmailCopy.label})).toBeNull();
 });
 it("retains request identity after a lost prepare response and across reload", async () => {
   api.call.mockImplementation(async (input) => input.action === "find" ? response() : input.action === "quote" ? {...response(), quote} : Promise.reject(new Error("Lost response")));

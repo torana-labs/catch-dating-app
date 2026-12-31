@@ -40,6 +40,8 @@ import {
   notEnoughPlacesLeft,
   resizeGuestNames,
 } from "../model/checkoutPlaces";
+import {bookingEmail} from "../model/bookingEmail";
+import {bookingEmailCopy} from "@content/bookingEmail";
 import {useCatchResendCooldown} from "@catch/web-ui";
 import {phoneCodeProblem} from "@catch/web-data/errors";
 import {isPhoneCode, phoneCodeCopy, phoneCodeResendSeconds} from "@content/phoneField";
@@ -113,6 +115,9 @@ export function usePublicCheckoutController(
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [name, setName] = useState(initialDisplayName);
+  const [email, setEmail] = useState("");
+  // The account already has a proven address, so its emails have somewhere to go.
+  const emailKnown = Boolean(user?.emailVerified && user.email);
   const [nameLocked, setNameLocked] = useState(false);
   // Places on this booking (1 to 4) and a name for each guest after the booker.
   const [places, setPlacesState] = useState(() => clampPlaces(initialPlaces));
@@ -232,6 +237,7 @@ export function usePublicCheckoutController(
       setCancellationReview(null);
       setPreviousPayment(null);
       restoreName();
+      setEmail("");
       setNameLocked(false);
       setEventDetails(null);
       restorePlaces();
@@ -304,6 +310,7 @@ export function usePublicCheckoutController(
           if (parsed) {
             if (typeof parsed.displayName === "string")
               setName(parsed.displayName);
+            if (typeof parsed.email === "string") setEmail(parsed.email);
             setNameLocked(true);
           }
         }
@@ -375,6 +382,12 @@ export function usePublicCheckoutController(
           });
           return;
         }
+        // An account with a proven address already has somewhere to send them.
+        const updatesTo = emailKnown ? undefined : bookingEmail(email);
+        if (updatesTo === null) {
+          setStatus({ message: bookingEmailCopy.invalid, tone: "is-error" });
+          return;
+        }
         const quotedPlaces = quote?.placeCount ?? 1;
         if (
           guestNames.length !== quotedPlaces - 1 ||
@@ -412,6 +425,9 @@ export function usePublicCheckoutController(
               typeof parsed.displayName !== "string" ||
               !parsed.displayName.trim() ||
               parsed.displayName.length > 120 ||
+              (parsed.email !== undefined &&
+                (typeof parsed.email !== "string" ||
+                  bookingEmail(parsed.email) !== parsed.email)) ||
               (parsed.inviteToken !== null &&
                 typeof parsed.inviteToken !== "string") ||
               (parsed.guestNames !== undefined &&
@@ -424,6 +440,7 @@ export function usePublicCheckoutController(
             if (
               JSON.stringify(parsed.reviewedQuote) !== JSON.stringify(quote) ||
               parsed.displayName !== name.trim() ||
+              parsed.email !== updatesTo ||
               JSON.stringify(parsed.guestNames ?? []) !==
                 JSON.stringify(cleanGuestNames)
             ) {
@@ -436,6 +453,7 @@ export function usePublicCheckoutController(
               eventId,
               requestId: crypto.randomUUID(),
               displayName: name.trim(),
+              ...(updatesTo ? { email: updatesTo } : {}),
               // One place sends no names, keeping the original request hash.
               ...(cleanGuestNames.length > 0 ? { guestNames: cleanGuestNames } : {}),
               reviewedQuote: quote!,
@@ -686,6 +704,9 @@ export function usePublicCheckoutController(
     name,
     nameLocked,
     setName,
+    email,
+    emailKnown,
+    setEmail,
     places,
     placesLeft,
     changePlaces,

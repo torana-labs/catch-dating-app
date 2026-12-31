@@ -39,6 +39,7 @@ import {formatMinorAmount} from "@content/markets/money";
 import {passHref} from "../../account/model/accountPageModel";
 import type {CalendarEvent} from "../model/eventCalendar";
 import {AddToCalendar} from "./AddToCalendar";
+import {BookingEmailField} from "./BookingEmailField";
 const noop = () => undefined;
 const money = formatMinorAmount;
 /** A booking's date with its day, and its year only when that is not this one; on the guest's own clock without a zone. */
@@ -309,6 +310,8 @@ export function PublicPaidRegistrationView({event, eventHref, receipt = false, .
                 value={c.name}
                 onChanged={(value) => c.setName(value)}
               />
+              {c.emailKnown ? null : <BookingEmailField enabled={!pending && !c.nameLocked} id={`${c.recaptchaId}-email`}
+                onChanged={c.setEmail} value={c.email} />}
               {guestNames.map((guest, index) => (
                 <CatchField
                   recipe="input"

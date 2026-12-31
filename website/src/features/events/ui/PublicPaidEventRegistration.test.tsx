@@ -13,7 +13,7 @@ const empty = () => undefined;
 const startMillis = Date.UTC(2026, 11, 5, 14, 0);
 const checkout: ReturnType<typeof usePublicCheckoutController> = {
   allowNewBookings: true, phase: "ready", phone: "+91 98765 43210", setPhone: empty, code: "", setCode: empty,
-  nameLocked: false, name: "Fixture Guest", setName: empty, user: null,
+  nameLocked: false, name: "Fixture Guest", setName: empty, email: "", emailKnown: false, setEmail: empty, user: null,
   places: 1, placesLeft: null, changePlaces: async () => undefined, guestNames: [], setGuestName: empty,
   quote: {eventId: "event-1", eventName: "Fixture quiz night", registrationRevision: 1,
     cancellationPolicy: {refundDeadlineMillis: startMillis - 86_400_000, eventStartsAtMillis: startMillis},

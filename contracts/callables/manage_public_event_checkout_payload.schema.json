@@ -52,6 +52,12 @@
           "minLength": 1,
           "maxLength": 120
         },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 320,
+          "description": "Optional: where the guest wants emails about this booking. Unproven, so it never identifies or links anyone; saved on the guest's row, where the event's team can read it."
+        },
         "guestNames": {
           "type": "array",
           "minItems": 0,

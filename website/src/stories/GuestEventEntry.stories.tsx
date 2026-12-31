@@ -42,7 +42,7 @@ const start = Date.parse(fullEventPage.item.event.startTime);
 const quote = {eventId: demoEventId, eventName: view.title, amountPaise: 29_900, currency: "INR", startTimeMillis: start,
   cancellationPolicy: {refundDeadlineMillis: start - 24 * 3_600_000}};
 const checkout = {allowNewBookings: true, phase: "ready", phone: "+919000000000", setPhone: noop, code: "", setCode: noop,
-  name: "Asha", nameLocked: false, setName: noop, previousPayment: null, payment: null, admission: null, eventDetails: null, pending: false,
+  name: "Asha", nameLocked: false, setName: noop, email: "", emailKnown: false, setEmail: noop, previousPayment: null, payment: null, admission: null, eventDetails: null, pending: false,
   user: {uid: "preview", phoneNumber: "+919000000000"}, status: {message: "", tone: ""}, recaptchaId: "preview-paid",
   quote,
   sendCode: noop, verifyCode: noop, resendIn: 28, resendCode: noop, changePhone: noop, pay: noop, check: noop, load: noop, startAgain: noop,
