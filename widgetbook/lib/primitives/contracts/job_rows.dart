@@ -105,7 +105,7 @@ Widget catchFactRowContractStates(BuildContext context) =>
     const WidgetbookContractFrame(
       title: 'A label and its value',
       contractId: 'catch.index_row.fact',
-      states: ['short', 'long', 'unknown'],
+      states: ['short', 'long', 'action', 'unknown'],
       children: [
         CatchSection(
           title: 'Receipt',
@@ -114,6 +114,14 @@ Widget catchFactRowContractStates(BuildContext context) =>
             CatchFactRow(
               label: 'Where',
               value: '14 Lantern Lane, Old Mill Quarter, Riverside, 400050',
+            ),
+            CatchFactRow(
+              label: 'Order',
+              value: 'ORD-2041',
+              action: CatchRowEndAction(
+                label: 'Copy',
+                onPressed: widgetbookNoop,
+              ),
             ),
             CatchFactRow(label: 'Paid on', value: null),
           ],

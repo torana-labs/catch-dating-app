@@ -231,7 +231,7 @@ start, its text, and exactly one end:
   No button repeats what the tap does.
 - **Value**: a count, an amount, a time or a status; then a chevron if the row
   also opens.
-- **Action**: one quiet chip for something other than opening the row (check
+- **Action**: one small button for something other than opening the row (check
   in, let in, collect). At most 12 characters, and no chevron.
 - **Control**: a switch, checkbox or stepper.
 
@@ -249,7 +249,7 @@ question, not a new mix.
 | Event | Date tile | Title, support, an optional meter as wide as the text | Status word, chevron |
 | Setting | None | Title, support | Switch, stepper or small chips |
 | Task | Status dot | Title, support | Chevron or one action |
-| Fact | None | Label | Value; no tap |
+| Fact | None | Label | Value; no tap. With one action (copy, export, open file), the value goes under the label |
 
 - The title is `title-row` and the support line `body-meta`; Host has its own
   sizes (R4). The support line wraps to two
@@ -267,7 +267,7 @@ audit fit findings on row second lines; the row kinds by eye.
 ## R7. Controls
 
 - **Buttons.** Height follows the place: 48 on the page, in a block and in the
-  dock; 36 in a row, where it is the row's action chip: tile fill, no outline,
+  dock; 36 in a row, where it is the row's action: tile fill, no outline,
   never primary. A top bar draws its own (R3). Corners 10.
   Kinds: primary (filled), secondary, quiet (text), danger, and light for use
   on color.
@@ -307,7 +307,7 @@ audit fit findings on row second lines; the row kinds by eye.
 - **Peer views.** On a phone, a screen's peer views swipe sideways as well as
   switch by tap. Wide windows switch at once with no swipe. A drag from the
   leading edge of a pushed page always goes back.
-- Painted size and tap area are different things: a 36 chip still has a 44
+- Painted size and tap area are different things: a 36 button still has a 44
   tap area.
 
 Check: audit `btnH`, `chipH`, `corner`, `primary2`, `primaryScreen`; the

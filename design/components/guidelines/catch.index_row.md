@@ -12,7 +12,7 @@ A row has named parts in fixed places: an optional leading part, the text, and e
 | `none` | Nothing | The row is not tappable |
 | `opens` | A chevron, always; a spinner while `busy` | Tapping the row opens something |
 | `value` | A count, an amount, a time or a status, then a chevron if the row also opens. It sits on the title's line at the title's size, in the quieter ink | The row says one short thing |
-| `action` | One quiet chip, no chevron | Something other than opening the row: check in, let in, collect |
+| `action` | One small button, no chevron | Something other than opening the row: check in, let in, collect |
 | `control` | A kit switch, checkbox or stepper, or one plain icon: a menu or a clearing cross | The row is a setting, or has a menu of its own |
 | `choice` | Small chips | The row is answered in place: came or didn't, required or not |
 
@@ -25,7 +25,7 @@ R6 in `docs/ui_rules.md` names six rows. Reach for the one that says what the ro
 |---|---|---|
 | `CatchLinkRow` | Something that opens: a page, a sheet, a picker | `title`, `onTap`; `support`, `icon`, `value`, `busy`, `destructive` |
 | `CatchSettingRow` | One thing that is on or off | `title`, `value`, `onChanged`; `support` |
-| `CatchFactRow` | A label and its value, only to read | `label`, `value` |
+| `CatchFactRow` | A label and its value, only to read | `label`, `value`; `action` for Copy, Export or Open file |
 
 - A setting with more than two answers is a link row whose `value` is the chosen one.
 - In one list give every link row an icon or none, so the titles line up.

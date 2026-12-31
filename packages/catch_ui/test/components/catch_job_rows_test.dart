@@ -205,6 +205,29 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('one action acts in place, beside a value that is not cut', (
+      tester,
+    ) async {
+      var copied = 0;
+      await _pump(
+        tester,
+        CatchFactRow(
+          label: 'Address',
+          value: address,
+          action: CatchRowEndAction(label: 'Copy', onPressed: () => copied++),
+        ),
+      );
+      await tester.tap(find.text(address));
+      expect(copied, 0);
+      await tester.tap(find.text('Copy'));
+      expect(copied, 1);
+      expect(_isCut(tester, address), isFalse);
+      expect(
+        tester.getTopLeft(find.text('Copy')).dx,
+        greaterThan(tester.getTopRight(find.text(address)).dx),
+      );
+    }, variant: _iOS);
+
     testWidgets('shows the label alone while the value is not known', (
       tester,
     ) async {

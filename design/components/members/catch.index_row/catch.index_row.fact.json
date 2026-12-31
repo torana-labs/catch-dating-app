@@ -2,10 +2,11 @@
   "id": "catch.index_row.fact",
   "symbol": "CatchFactRow",
   "file": "packages/catch_ui/lib/src/components/catch_fact_row.dart",
-  "summary": "A label and its value, to read and not to tap. A long value goes under the label and is never cut.",
+  "summary": "A label and its value, to read and not to tap. A long value goes under the label and is never cut. One action may use the value in place.",
   "states": [
     "short",
     "long",
+    "action",
     "unknown"
   ],
   "governance": {
