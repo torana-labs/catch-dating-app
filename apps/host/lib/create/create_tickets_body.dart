@@ -174,7 +174,7 @@ class CreateTicketsBody extends StatelessWidget {
               key: const ValueKey<String>('create-booking-link'),
               field: CreateField.bookingLink,
               label: context.l10n.hostCreateBookingLink,
-              entry: CatchTextEntry.web,
+              mode: CatchTextFieldMode.web,
               example: context.l10n.hostCreateBookingLinkHint,
               value: draft.externalEventUrl ?? '',
               onChanged: onBookingLink,
