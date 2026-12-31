@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {CHECKS, CHECK_IDS, findingKey, scoreMeasurement} from "./score.mjs";
 import {loadCopy} from "./repeat.mjs";
+import {samePictures} from "./same_pictures.mjs";
 import {dedupeFit, fitIssues, kitFindings, screenIssues} from "./rank.mjs";
 
 export const REPORT_SCHEMA_VERSION = 1;
@@ -27,7 +28,9 @@ export function scoreScreen(entry, runDir, rules, {app, copy} = {}) {
     const fit = dedupeFit(fs.existsSync(fitFile) ? readJson(fitFile) : {});
     const png = fs.existsSync(path.join(dir, `${label}.png`)) ? `screens/${entry.id}/${label}.png` : null;
     if (m.threw) failures.push({id: entry.id, variant: label, reason: m.threw});
-    const scored = m.texts ? scoreMeasurement(m, rules, {app, copy}) : {findings: Object.fromEntries(CHECK_IDS.map(k => [k, []])), stats: {}};
+    // Heights and gaps grow with the text, and the rules are for normal text. A
+    // capture that draws large text is there to show what does not fit.
+    const scored = m.texts && !m.largeText ? scoreMeasurement(m, rules, {app, copy}) : {findings: Object.fromEntries(CHECK_IDS.map(k => [k, []])), stats: {}};
     variants.push({
       label,
       w: m.w,
@@ -172,6 +175,7 @@ export function buildReport({runDir, rules, rulesInfo, app, appName = app, runId
     summary: labels.map(label => summarize(screens, label)),
     kitWide: [...kitWide.values()].sort((a, b) => b.screens.length - a.screens.length || a.key.localeCompare(b.key)),
     top,
+    samePictures: samePictures(screens, runDir, rules),
     failures,
     coverage,
     screens,

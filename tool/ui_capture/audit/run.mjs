@@ -197,6 +197,10 @@ export function printSummary(report, runDir) {
   for (const k of report.kitWide.slice(0, 12)) lines.push(`  ${String(k.screens.length).padStart(4)}  ${k.text}`);
   lines.push("", "Top 10 screens by points:");
   for (const s of report.top.slice(0, 10)) lines.push(`  ${String(s.score).padStart(4)}  ${s.id}`);
+  if (report.samePictures?.length) {
+    lines.push("", `Captures with the very same picture (${report.samePictures.length} groups):`);
+    for (const g of report.samePictures) lines.push(`  @${g.variant} ${g.ids.join(" = ")}`);
+  }
   if (report.coverage) {
     const c = report.coverage.totals;
     lines.push("", `Coverage: ${c.routes} routes, ${c.covered} covered by another route's captures, ${c.uncaptured} with no capture (${c.uncapturedScreens} screens), captured routes missing empty ${c.missingEmpty}, error ${c.missingError}, loading ${c.missingLoading}`);

@@ -195,6 +195,8 @@ Future<void> _auditOne(
   final width = variant.size.width;
   final errors = <_AuditError>[];
   var pass = 0;
+  // A capture with a text size of its own keeps it, on top of the run's.
+  final scale = textScale * entry.textScale;
   final previousOnError = FlutterError.onError;
   FlutterError.onError = (details) {
     if (errors.length >= 20) return;
@@ -239,7 +241,7 @@ Future<void> _auditOne(
         cleanup: entry.cleanup,
         device: device,
         pixelRatio: pixelRatio,
-        textScale: textScale,
+        textScale: scale,
         disableAnimations: entry.disableAnimations,
         includeOverlays: entry.includeOverlays,
         outputDirectory: render,
@@ -293,7 +295,8 @@ Future<void> _auditOne(
   row['variant'] = variant.label;
   row['fold'] = fold;
   row['pageH'] = pageH;
-  row['textScale'] = textScale;
+  row['textScale'] = scale;
+  if (entry.textScale != 1) row['largeText'] = true;
   row['passes'] = passes;
   if (stop != null) row['fullPageStop'] = stop;
   File('${dir.path}/${variant.label}.json').writeAsStringSync(jsonEncode(row));

@@ -69,6 +69,10 @@
     "minLetters": 4,
     "maxWords": 8
   },
+  "samePictures": {
+    "comment": "Two captures with the very same picture cannot both show what their ids say, unless the id has one of these words: they change nothing on a still picture in the light theme.",
+    "mayMatch": ["reduced_motion", "light_dark"]
+  },
   "textMix": {
     "greyColors": ["ff5a5450", "ffbdb3a7", "ff767069", "ff948a80"],
     "smallMaxSize": 14,
