@@ -18,10 +18,13 @@ export function AskOutmoreBand({path, enabled = askOutmoreEnabled}: {
   enabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  // A closed sheet still draws what it holds, so the conversation waits for the first press.
+  const [started, setStarted] = useState(false);
   if (!enabled) return null;
   const {band} = askOutmoreCopy;
   const press = () => {
     trackSiteCtaClick(`ask_outmore_open_${slugForTracking(path)}`, path);
+    setStarted(true);
     setOpen(true);
   };
   return (
@@ -30,7 +33,7 @@ export function AskOutmoreBand({path, enabled = askOutmoreEnabled}: {
         <CatchBandHeader align="center" kicker={band.kicker} kickerAccent="indigo" lead={band.lead} title={band.title} titleId="ask-outmore-title" />
         <CatchStack align="center"><CatchButton label={band.button} onPressed={press} size="lg" /></CatchStack>
         <CatchAdaptiveSheet closeLabel={band.close} onClose={() => setOpen(false)} open={open} title={band.sheet} wide="dialog">
-          <Suspense fallback={<CatchLoadingIndicator label={band.loading} />}><AskOutmorePanel path={path} /></Suspense>
+          {started ? <Suspense fallback={<CatchLoadingIndicator label={band.loading} />}><AskOutmorePanel path={path} /></Suspense> : null}
         </CatchAdaptiveSheet>
       </CatchStack>
     </CatchSurface>

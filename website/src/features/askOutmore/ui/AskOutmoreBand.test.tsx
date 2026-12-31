@@ -39,6 +39,20 @@ describe("askOutmore", () => {
     expect(container.innerHTML).toBe("");
   });
 
+  it("loads the conversation only on the first press, and keeps it when the sheet closes", async () => {
+    // No query client: the conversation would throw if it mounted with the page.
+    const {container} = renderInto(<AskOutmoreBand enabled path="/pricing/" />);
+    await import("./AskOutmorePanel");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(container.querySelector("textarea, form")).toBeNull();
+    cleanup();
+    const form = await open(vi.fn());
+    type("Is there a cap?");
+    fireEvent.click(screen.getByRole("button", {name: copy.panel.send}));
+    fireEvent(form.closest("dialog")!, new Event("cancel", {cancelable: true}));
+    expect(form.isConnected).toBe(true);
+  });
+
   it("is named in the privacy policy, with what is taken out, who reads it and how long it is kept", () => {
     const policy = JSON.stringify(publishedLegalContent.pages.privacy);
     const line = /Questions you ask on our website\.[^"]*/u.exec(policy)![0];
