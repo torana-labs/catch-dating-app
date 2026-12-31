@@ -74,7 +74,8 @@ more; a host elsewhere picks the nearest. Until a city is `live`, an organizer
 who runs their own page there has a public page that opens from its link, an
 unclaimed listing has none, and Explore shows no events there. An event takes
 the city nearest its venue, so no such city may sit within 80 km of a `live`
-one. Aliases, slugs, ids and `legacyIds` are unique
+one: Gandhinagar and Meerut are off, and hosts there set up under Ahmedabad and
+Delhi NCR. Aliases, slugs, ids and `legacyIds` are unique
 across the catalog.
 
 Never edit a copy. Edit the catalog, then run
