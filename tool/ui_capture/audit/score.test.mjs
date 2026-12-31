@@ -20,7 +20,7 @@ function cleanPage() {
     ],
     texts: [
       {o: 0, r: [20, 60, 200, 24], s: 17, w: 600, f: "SF Pro", c: "ff141114", t: "Today"},
-      {o: 1, r: [20, 130, 300, 20], s: 15, w: 400, f: "SF Pro", c: "ff141114", t: "Body"},
+      {o: 1, r: [36, 130, 300, 20], s: 15, w: 400, f: "SF Pro", c: "ff141114", t: "Body"},
     ],
     boxes: [
       {o: 2, r: [20, 260, 350, 48], k: "bg", c: "ff141114", rad: 9999, bw: 0, bs: 0, bc: "", sh: 0},
