@@ -265,7 +265,7 @@ void main() {
       );
 
       await tester.enterText(
-        find.widgetWithText(TextField, 'Search for a meeting point'),
+        find.widgetWithText(TextField, 'Search places'),
         'Cubbon',
       );
       await pumpFeatureUiFor(tester, const Duration(milliseconds: 350));
@@ -317,7 +317,7 @@ void main() {
       );
 
       await tester.enterText(
-        find.widgetWithText(TextField, 'Search for a meeting point'),
+        find.widgetWithText(TextField, 'Search places'),
         'Bandra',
       );
       await pumpFeatureUiFor(tester, const Duration(milliseconds: 350));
@@ -362,7 +362,7 @@ void main() {
       );
 
       await tester.enterText(
-        find.widgetWithText(TextField, 'Search for a meeting point'),
+        find.widgetWithText(TextField, 'Search places'),
         'Bandra',
       );
       await pumpFeatureUiFor(tester, const Duration(milliseconds: 350));
@@ -414,7 +414,7 @@ void main() {
         );
 
         await tester.enterText(
-          find.widgetWithText(TextField, 'Search for a meeting point'),
+          find.widgetWithText(TextField, 'Search places'),
           'Cubbon',
         );
         await pumpFeatureUiFor(tester, const Duration(milliseconds: 350));
