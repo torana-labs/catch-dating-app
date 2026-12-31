@@ -151,7 +151,7 @@ export function buildReport({runDir, rules, rulesInfo, app, appName = app, runId
     appName,
     runId,
     createdAt: new Date().toISOString(),
-    options: {...options, textScale: catalog.textScale, pixelRatio: catalog.pixelRatio, fullPage: catalog.fullPage, maxHeight: catalog.maxHeight, wideMinWidth: catalog.wideMinWidth, phones: catalog.phones},
+    options: {...options, textScale: catalog.textScale, pixelRatio: catalog.pixelRatio, fullPage: catalog.fullPage, maxHeight: catalog.maxHeight, wideMinWidth: catalog.wideMinWidth, phones: catalog.phones, platform: catalog.platform ?? "iOS"},
     rules: rulesInfo,
     catalog: {
       entries: entries.length,

@@ -1000,6 +1000,13 @@ problem) are the main options; `--help` lists the rest. It is report only and
 never a CI gate; its tests cover the scoring, ranking, baseline diff,
 coverage and page.
 
+`audit_counts.json` keeps today's number of findings per check and app.
+`--counts check` fails a full run that finds more of any check, and one that
+finds fewer while the file still has the higher number; `--counts lower` writes
+the lower number, for the same pull request to commit. A number goes up only by
+hand, with the reason in the pull request. Counts are taken on Linux at
+390x812, because text breaks elsewhere with a Mac's own font.
+
 ## Marketing App Screenshot Context
 
 Marketing app screenshots are tracked by `tool/marketing/capture_manifest.json`.
