@@ -32,7 +32,9 @@ describe("next page hints", () => {
 
   it("is a rule the browser reads, not a script it runs", () => {
     const html = renderToStaticMarkup(<NextPageHints />);
-    expect(html).toMatch(/^<script type="speculationrules">/u);
-    expect(JSON.parse(html.replace(/<\/?script[^>]*>/gu, ""))).toEqual(nextPageRules);
+    const opening = '<script type="speculationrules">';
+    const closing = "</script>";
+    expect(html.startsWith(opening) && html.endsWith(closing)).toBe(true);
+    expect(JSON.parse(html.slice(opening.length, -closing.length))).toEqual(nextPageRules);
   });
 });
