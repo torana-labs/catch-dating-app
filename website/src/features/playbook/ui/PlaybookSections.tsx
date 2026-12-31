@@ -14,7 +14,9 @@ import {
   CatchFeatureTile,
   CatchFlowLayout,
   CatchFormStepList,
+  CatchGroundCard,
   CatchHeroSection,
+  CatchIndexRow,
   CatchPageTabBar,
   CatchPricingSection,
   CatchScreenPreview,
@@ -30,6 +32,7 @@ import type {ComponentType, ReactNode} from "react";
 import {playbookCopy} from "../../../content/playbook/playbookCopy";
 import {
   playbookGrounds,
+  playbookOpensWhatsApp,
   type PlaybookAction,
   type PlaybookGround,
   type PlaybookMedia,
@@ -75,9 +78,25 @@ function footnoteMark(page: PlaybookPageDocument, id: string | undefined) {
   return {label: String(index + 1)};
 }
 
+/** A white card of links, one row each: the guides on the playbooks page, with their reading times. */
+function LinksCard({card}: {card: Extract<PlaybookMedia, {kind: "links"}>}) {
+  return (
+    <CatchGroundCard ground="white">
+      <CatchStack gap={8}>
+        <CatchText as="h2" variant="title-bar">{card.title}</CatchText>
+        <CatchStack as="ul" gap={0}>
+          {card.items.map((item) => (
+            <li key={item.title}><CatchIndexRow density="roomy" href={playbookHref(item.to)} subtitle={item.note} title={item.title} wrap /></li>
+          ))}
+        </CatchStack>
+      </CatchStack>
+    </CatchGroundCard>
+  );
+}
+
 /**
  * One media item as the kit draws it: a capture of the real app in its device
- * frame, a photo or a QR code. App screens are never drawn: they come only from
+ * frame, a photo, a card of links or a QR code. App screens are never drawn: they come only from
  * the capture pipeline (docs/marketing_app_media_pipeline.md). A capture
  * carries its caption, except in a hero, which never captions its screen
  * (the lead already says it). A hero's screen loads with the page; every
@@ -98,6 +117,7 @@ function PlaybookMediaView({media, captures, hero = false}: {media: PlaybookMedi
     const url = href.startsWith("/") ? `${brand.web.origin}${href}` : href;
     return <CatchScreenPreview flat kind="card" qr={url} semanticsLabel={media.label} title={media.label} />;
   }
+  if (media.kind === "links") return <LinksCard card={media} />;
   return <CatchScreenPreview image={media.asset} kind="photo" semanticsLabel={media.alt} tag={media.note} />;
 }
 
@@ -116,7 +136,7 @@ function TileGrid({columns, children}: {columns: number | undefined; children: R
 
 /** True when any of the actions opens a WhatsApp chat: the reply line goes beside it. */
 function opensWhatsApp(items: readonly (PlaybookAction | undefined)[] | undefined): boolean {
-  return Boolean(items?.some((item) => item && "kind" in item.to));
+  return Boolean(items?.some((item) => item && playbookOpensWhatsApp(item.to)));
 }
 
 /** "We reply on WhatsApp, usually within an hour." beside WhatsApp actions; the line is the renderer's, never page copy. */
@@ -146,7 +166,8 @@ function ActionRow({actions, whatsapp = false}: {actions: readonly CatchBandActi
 
 const HeroBinding: Binding<"hero"> = ({section, context}) => {
   const {controller, captures, page} = context;
-  const photo = section.media?.kind === "photo" ? section.media : undefined;
+  // A photo or a card of links stands inside the band, on its ground; a screen hangs from the band's foot.
+  const inset = section.media?.kind === "photo" || section.media?.kind === "links";
   const screen = section.media?.kind === "capture" ? section.media.slot : undefined;
   const fragments = screen
     ? (section.fragments ?? []).flatMap((slot) => captureFragment(captures, slot, screen) ?? [])
@@ -159,14 +180,13 @@ const HeroBinding: Binding<"hero"> = ({section, context}) => {
       id={section.id}
       kicker={section.kicker}
       labels={section.tags}
-      layout={photo ? "photo" : "split"}
       lead={section.lead}
       link={section.aside ? controller.link(section.aside) : undefined}
-      media={photo || !section.media ? undefined : <PlaybookMediaView hero captures={captures} media={section.media} />}
+      media={section.media ? <PlaybookMediaView hero captures={captures} media={section.media} /> : undefined}
+      mediaInset={inset}
       note={withWhatsAppReply(section.note, [...section.actions, section.aside])}
       proof={section.proof?.map((line) => ({text: line.text, footnote: footnoteMark(page, line.footnote)}))}
       title={section.title}
-      {...(photo ? {image: photo.asset, imageAlt: photo.alt} : {})}
     />
   );
 };
@@ -181,7 +201,7 @@ const TilesBinding: Binding<"tiles"> = ({section, context}) => {
         <TileGrid columns={section.columns}>
           {section.items.map((item) => (
             <CatchFeatureTile body={item.body} figure={item.figure} figureNote={item.figureNote} fix={item.fix} ground={item.ground}
-              key={item.title} level={section.pageTitle ? 2 : 3} link={item.link ? {href: context.controller.href(item.link.to), label: item.link.label} : undefined}
+              key={item.title} level={section.pageTitle ? 2 : 3} link={item.link ? {href: context.controller.href(item.link.to), label: item.link.label && context.controller.label({label: item.link.label, to: item.link.to})} : undefined}
               list={item.list} then={item.then} title={item.title} />
           ))}
         </TileGrid>
@@ -195,6 +215,7 @@ const TilesBinding: Binding<"tiles"> = ({section, context}) => {
 const SplitBinding: Binding<"split"> = ({section, context}) => (
   <CatchSplitSection
     actions={context.controller.actions(section.actions, section.id)}
+    cards={section.cards}
     body={withWhatsAppReply(section.body, section.actions)}
     ground={section.ground}
     groups={section.groups?.map((group) => ({
@@ -210,7 +231,7 @@ const SplitBinding: Binding<"split"> = ({section, context}) => (
     lead={section.lead}
     level={section.pageTitle ? 1 : 2}
     media={section.leadForm ? context.controller.leadForm(section.leadForm, section.id, "split") ?? undefined : media(section, context.captures)}
-    metric={section.callout ? {value: section.callout.figure, label: section.callout.text} : undefined}
+    metric={section.callout ? {value: section.callout.figure, label: section.callout.text, href: section.callout.call && `tel:${section.callout.call}`} : undefined}
     steps={section.steps?.map((step) => ({marker: step.label, title: step.title, body: step.body}))}
     ticks={section.ticks}
     title={section.title}
@@ -397,8 +418,13 @@ const TableBinding: Binding<"table"> = ({section}) => (
 const ArticleBinding: Binding<"article"> = ({section, context}) => (
   <CatchArticleBody
     aside={section.aside ? (
-      <CatchFeatureTile body={section.aside.body} ground={section.aside.ground}
-        link={section.aside.action ? context.controller.link(section.aside.action) : undefined} title={section.aside.title} />
+      <CatchGroundCard as="aside" ground={section.aside.ground}>
+        <CatchStack gap={12}>
+          <CatchText as={section.pageTitle ? "h2" : "h3"} variant="title-bar">{section.aside.title}</CatchText>
+          <CatchText as="p" variant="body">{section.aside.body}</CatchText>
+          <ActionRow actions={context.controller.actions(section.aside.actions, section.id)} whatsapp={opensWhatsApp(section.aside.actions)} />
+        </CatchStack>
+      </CatchGroundCard>
     ) : undefined}
     id={section.id}
     kicker={section.kicker}
@@ -408,9 +434,10 @@ const ArticleBinding: Binding<"article"> = ({section, context}) => (
     sections={section.sections.map((part, index) => ({
       id: `${section.id}-${index + 1}`,
       title: part.heading,
+      stage: part.stage,
       paragraphs: part.paragraphs,
       list: part.list,
-      tip: part.tip ? {text: part.tip} : undefined,
+      tip: part.tip ? {label: playbookCopy.articleTipLabel, text: part.tip} : undefined,
     }))}
     title={section.title}
     tocLabel={playbookCopy.articleTocLabel}

@@ -86,6 +86,13 @@ export const Contract: Story = {
         metric={{value: "[N]", label: "A sample figure", note: "Placeholder"}}
         title="Groups and a metric on ink"
       />
+      <CatchSplitSection
+        {...sample}
+        cards={[{title: "First card", list: ["A sample line"]}, {title: "Second card", list: ["A sample line", "Another sample line"]}]}
+        ground="paper"
+        metric={{value: "000", href: "#sample-anchor", label: "A sample figure that is a link"}}
+        title="White cards, and a metric that is a link"
+      />
       <CatchSplitSection {...sample} title="The copy alone" />
     </CatchRoot>
   ),

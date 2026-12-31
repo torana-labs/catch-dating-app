@@ -8,6 +8,7 @@ import {playbookFormsPreviewToolSlot, playbookLeadForms} from "../model/playbook
 import {PlaybookPhoneBar} from "./PlaybookPhoneBar";
 import {playbookSectionNode} from "./PlaybookSections";
 import {AskOutmoreBand} from "../../askOutmore/ui/AskOutmoreBand";
+import {GuestPhoneBar} from "../../marketing/ui/GuestPhoneBar";
 import {FoundingPlacesStrip} from "../../marketing/ui/FoundingPlacesStrip";
 import {usePlaybookPageController, type PlaybookLeadFormSlots, type PlaybookPageController} from "../controllers/usePlaybookPageController";
 import {usePlaybookTryItReveal} from "../controllers/usePlaybookTryItReveal";
@@ -79,7 +80,9 @@ export function PlaybookPage({page: written, captures, leadForms: slots = playbo
         ))}
       </WebsitePageMain>
       <PublicSiteFooter columns={columns} footnotes={footnotes} variant={page.footer.variant} />
-      {page.footer.phoneBar ? <PlaybookPhoneBar action={page.header.action ? controller.link(page.header.action) : undefined} pageId={page.id} /> : null}
+      {!page.footer.phoneBar ? null : page.footer.variant === "guest" ? (
+        <GuestPhoneBar href={controller.href({route: "visitor_discovery"})} source={`playbook_${page.id}`} />
+      ) : <PlaybookPhoneBar action={page.header.action ? controller.link(page.header.action) : undefined} pageId={page.id} />}
     </CatchRoot>
   );
 }

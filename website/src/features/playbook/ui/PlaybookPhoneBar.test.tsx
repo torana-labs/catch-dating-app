@@ -91,6 +91,20 @@ describe("playbook phone bar", () => {
     expect(observed.every((link) => link.getAttribute("href") === "/host/walkthrough/")).toBe(true);
   });
 
+  it("gives a guest page the way to the plans, out of sight while its own button shows, and a person on WhatsApp", async () => {
+    const safety = (await loadPlaybookPage(resolvePlaybookPage("/safety/")!))!;
+    render(<PlaybookPage captures={{}} page={safety} />);
+    const [plans, chat] = within(bar()).getAllByRole("link");
+    expect([plans.textContent, plans.getAttribute("href")]).toEqual(["See plans", "/explore/"]);
+    expect(decodeURIComponent(chat.getAttribute("href")!)).toContain("I have a question.");
+    expect(bar().dataset.concealed).toBe("true");
+    expect(new Set(observed.map((link) => link.getAttribute("href")))).toEqual(new Set(["/explore/"]));
+    observed.forEach((link) => see(link, false));
+    see(observed[0], true);
+    see(observed[0], false);
+    expect(bar().dataset.concealed).toBeUndefined();
+  });
+
   it("is on for the product, organizer-type and pricing pages, and off for the one-job trial page", async () => {
     for (const path of ["/pricing/", "/how-it-works/", "/product/guest-records/", "/host/supper-clubs/", "/host/venues/", "/host/brands/"]) {
       expect((await loadPlaybookPage(resolvePlaybookPage(path)!))!.footer.phoneBar, path).toBe(true);

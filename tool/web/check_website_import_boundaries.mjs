@@ -76,6 +76,8 @@ const allowedFeatureImports = new Map([
   // The walkthrough page's form is the slot picker (features/walkthroughs).
   // /host/start/'s first band is the host sign-up (features/hostStart).
   ["playbook", new Set(["askOutmore", "demoNight", "guestImportTryIt", "hostStart", "marketing", "pastSalesTryIt", "referral", "tryIt", "walkthroughs"])],
+  // The not-found page ends in the guest pages' shared phone bar.
+  ["notFound", new Set(["marketing"])],
   // The /refer/ form signs the referrer in with the one shared sign-in sheet.
   ["referral", new Set(["account"])],
   ["reviews", new Set(["organizers"])],

@@ -1247,7 +1247,7 @@
           "unknown-route"
         ]
       },
-      "notes": "The Live404 board on the white ground for fallback routes and the static 404 output: the site header, one CatchSurface band with a CatchBandHeader h1 (page not found), four CatchFeatureTiles on the coral, yellow, mint and indigo grounds (what's on, with the market catalog's live cities; the organizer directory; claim a listing; host), four across on a wide page, two by two on a medium one and stacked on a phone, the way home and to help, then the site footer. Copy lives in content/notFound.ts. The route story renders the page at 1280 and at 390."
+      "notes": "The Live404 board on the white ground for fallback routes and the static 404 output: the site header, one CatchSurface band with a CatchBandHeader h1 (page not found), four CatchFeatureTiles on the coral, yellow, mint and indigo grounds (what's on, with the market catalog's live cities; the organizer directory; claim a listing; host), four across on a wide page, two by two on a medium one and stacked on a phone, the way home and to help, then the site footer and, on a phone, the guest phone bar. Copy lives in content/notFound.ts. The route story renders the page at 1280 and at 390."
     },
     {
       "id": "route_playbook_page",
@@ -1306,6 +1306,7 @@
       "source": "website/src/features/playbook/ui/PlaybookPage.tsx",
       "exportName": "PlaybookPage",
       "css": [
+        "packages/web-ui/src/components/CatchArticleBody.module.css",
         "packages/web-ui/src/components/CatchBandHeader.module.css",
         "packages/web-ui/src/components/CatchCardGrid.module.css",
         "packages/web-ui/src/components/CatchCtaSection.module.css",
@@ -1314,7 +1315,9 @@
         "packages/web-ui/src/components/CatchFeeCalculator.module.css",
         "packages/web-ui/src/components/CatchFeeCapChart.module.css",
         "packages/web-ui/src/components/CatchFeeSection.module.css",
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
         "packages/web-ui/src/components/CatchHeroSection.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
         "packages/web-ui/src/components/CatchPricingSection.module.css",
         "packages/web-ui/src/components/CatchScreenPreview.module.css",
         "packages/web-ui/src/components/CatchSplitSection.module.css",
@@ -1344,6 +1347,7 @@
           "product-ai-assistants",
           "no-show-calculator",
           "event-page-from-link",
+          "safety",
           "playbooks",
           "playbook-guide",
           "app",
@@ -1398,6 +1402,29 @@
         ]
       },
       "notes": "The phone action bar of the pages whose content sets footer.phoneBar: CatchSiteDock with Start free, naming the founding days only while the visitor's own city has places, and WhatsApp with the page's topic typed. Hidden while the page's own start button is on screen or the consent banner is open."
+    },
+    {
+      "id": "guest_phone_bar",
+      "kind": "supporting-component",
+      "routeIds": [
+        "safety",
+        "not_found"
+      ],
+      "owner": "features/marketing",
+      "source": "website/src/features/marketing/ui/GuestPhoneBar.tsx",
+      "exportName": "GuestPhoneBar",
+      "css": [
+        "packages/web-ui/src/components/CatchSiteDock.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/FoundingPlaces.stories.tsx",
+        "exportName": "GuestPhoneBar390",
+        "states": [
+          "guest"
+        ]
+      },
+      "notes": "The phone action bar of the guest pages Safety (footer.phoneBar) and not found: CatchSiteDock with the way to the plans and WhatsApp with a general question typed. Hidden while the page's own button to the plans is on screen or the consent banner is open."
     },
     {
       "id": "shared_hero_section",

@@ -66,6 +66,13 @@ describe("CatchHeroSection", () => {
     expect(container.querySelector("dl")).toBeNull();
   });
 
+  it("stands a photo or a card inside the band when asked, and hangs a screen from its bottom edge otherwise", () => {
+    const {rerender} = render(<CatchHeroSection ground="pink" media={<div data-testid="media" />} mediaInset title="Headline" />);
+    expect(screen.getByTestId("media").parentElement!.dataset.inset).toBe("");
+    rerender(<CatchHeroSection ground="pink" media={<div data-testid="media" />} title="Headline" />);
+    expect(screen.getByTestId("media").parentElement!.dataset.inset).toBeUndefined();
+  });
+
   it("lifts up to three cut-outs of the media's screen in place, each over the spot it was cut from", () => {
     const fragment = (name: string, x: number, y: number) => ({src: `/${name}.png`, width: 720, height: 120, rect: {x, y, width: 0.9, height: 0.07}});
     const {container} = render(

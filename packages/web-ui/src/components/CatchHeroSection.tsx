@@ -105,6 +105,8 @@ export interface CatchHeroSectionProps extends Omit<HTMLAttributes<HTMLElement>,
   linkLead?: string;
   /** split: the media column, usually a CatchScreenPreview. It sits on the band's bottom edge. */
   media?: ReactNode;
+  /** split: the media stands inside the band, centered beside the copy, as a photo or a card does. A phone screen hangs from the band's bottom edge instead. */
+  mediaInset?: boolean;
   /** split: the plan chip floating over the media. */
   aside?: CatchHeroSectionAside;
   /**
@@ -168,6 +170,7 @@ export function CatchHeroSection({
   link,
   linkLead,
   media,
+  mediaInset = false,
   aside,
   fragments,
   ground,
@@ -252,7 +255,7 @@ export function CatchHeroSection({
       {hasMedia ? (
         <CatchStack align="end" className={styles.split} collapseBelow="expanded" direction="row" equal gap={64}>
           <div className={styles.text}>{copy}</div>
-          <div className={styles.media} data-floating={floating ? "" : undefined}>
+          <div className={styles.media} data-floating={floating ? "" : undefined} data-inset={mediaInset ? "" : undefined}>
             {media != null && cutouts.length > 0 ? (
               <div className={styles.stage}>
                 {media}
