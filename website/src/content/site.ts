@@ -365,7 +365,7 @@ export const siteFooterCopy = {
   /** An open city's note: "Mumbai · 2 plans this week", or "New" before its first plan. */
   cityNotes: {plans: "{count} plans this week", plan: "1 plan this week", new: "New"},
   /** The Cities column's last link, to /cities/. */
-  moreCities: "More cities →",
+  moreCities: "All cities →",
   /** A country with no city open, once in the Cities column. */
   countrySoon: "Launching soon in {country}",
 } as const;

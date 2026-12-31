@@ -1422,7 +1422,7 @@ cities opens a menu under the trigger; more countries open a sheet grouped by
 country, which searches once there are more than eight cities. A country with
 no city open says "Launching soon in {country}" once instead of marking each
 city. The footer's Cities column lists the open cities with their notes, one
-launching-soon line per country with none open, and "More cities →" to
+launching-soon line per country with none open, and "All cities →" to
 `/cities/`, which lists every listed city by country: an open city links its
 page, any other city the homepage launch notice (`/?city=<slug>#whats-on`).
 Story fixtures with 2 and 25 cities (`stories/fixtures/homeCatalogs.ts`) keep

@@ -18,7 +18,7 @@ const follow = () => undefined;
 
 /**
  * The footer's Cities column: open cities with their honest note, one
- * "launching soon" line for each country with no city open, then More cities.
+ * "launching soon" line for each country with no city open, then All cities.
  */
 export function footerCities(cities: readonly HomeCity[]): SiteFooterCity[] {
   const groups = cityGroups(cities, countryName);

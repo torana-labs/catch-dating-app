@@ -443,7 +443,7 @@ describe("homepage", {timeout: 20_000}, () => {
     expect(screen.getByText(/^Not yet\. You can browse and book on the website\./u)).toBeTruthy();
   });
 
-  it("lists the open cities in the footer with their plans this week, then More cities", () => {
+  it("lists the open cities in the footer with their plans this week, then All cities", () => {
     render(<HomePage captures={captures} catalog={mumbaiLiveCatalog} />);
     const footer = within(screen.getByRole("contentinfo"));
     const mumbai = mumbaiLiveCatalog.cities.find((city) => city.slug === "mumbai")!;
@@ -451,7 +451,7 @@ describe("homepage", {timeout: 20_000}, () => {
       mumbai.weekPlanCount === 1 ? "Mumbai · 1 plan this week" : `Mumbai · ${mumbai.weekPlanCount} plans this week`;
     expect(footer.getByRole("link", {name: mumbaiName}).getAttribute("href")).toBe("/mumbai/");
     expect(footer.queryByRole("link", {name: /^Pune/u})).toBeNull();
-    expect(footer.getByRole("link", {name: "More cities →"}).getAttribute("href")).toBe("/cities/");
+    expect(footer.getByRole("link", {name: "All cities →"}).getAttribute("href")).toBe("/cities/");
   });
 
   it("shows how a night works in three steps beside the checked-in screen", () => {
