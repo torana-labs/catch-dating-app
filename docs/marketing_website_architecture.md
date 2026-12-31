@@ -352,7 +352,12 @@ that uses a section or option no kit component draws yet
 - **Try-it tools.** A `tool` lead form (`requestKind: "tool"`, `input: "url"`)
   draws its page's try-it tool (`features/tryIt`): `playbookTryItTools` in
   `tryItModel.ts` names the tool for each page content key, and the tool
-  draws only while its command is in `websiteReadyTryItCommands`. Every tool
+  draws only while its command is in `websiteReadyTryItCommands`. The steps
+  every tool shares (the account step, the private profile, the wait, the
+  problem, claiming in the Host app, and the five measured steps) are one
+  frame: `tryIt/model/tryItFrame.ts`, `tryIt/controllers/useTryItFrame.ts` and
+  `tryIt/ui/TryItFrame.tsx`; a tool adds only its input, its own questions and
+  its result. Every tool
   runs the command layer's order: the link; a phone-verified Firebase user
   with App Check (surface `website`), asked for a brand name and a city only
   when they have no private profile yet; `workspace.ensure`; then the tool's

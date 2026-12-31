@@ -1,29 +1,23 @@
 import {
-  CatchBadge,
   CatchButton,
   CatchField,
   CatchFilePickerButton,
   CatchForm,
-  CatchGroundCard,
   CatchIcon,
   CatchIndexRow,
-  CatchLoadingIndicator,
   CatchSection,
   CatchStack,
-  CatchStoreButton,
   CatchText,
 } from "@catch/web-ui";
-import {useEffect, type ReactNode} from "react";
+import type {ReactNode} from "react";
 import {guestImportTryItCopy as copy} from "@content/guestImportTryIt";
 import {interpolateContent as fill} from "@content/interpolate";
 import {tryItCopy} from "@content/tryIt";
 import type {PlaybookLeadForm} from "../../../content/playbook/playbookContract";
-import {SignInSheetView} from "../../account/ui/SignInSheet";
-import {useSignInSheetController} from "../../account/controllers/useSignInSheetController";
-import {useAppDownloadCtas} from "../../marketing/controllers/useAppDownloadCtas";
+import type {TryItProblemStage} from "../../tryIt/model/tryItFrame";
 import {columnMappingFields} from "../../tryIt/ui/ColumnMapping";
-import {tryItCities} from "../../tryIt/model/tryItModel";
-import type {GuestImportFieldProblem, GuestImportStage, GuestImportSummary} from "../model/guestImportFlow";
+import {TryItClaimInHost, TryItConfirm, TryItFrame, TryItSummaryText, type TryItProblemWords} from "../../tryIt/ui/TryItFrame";
+import type {GuestImportFieldProblem, GuestImportStage} from "../model/guestImportFlow";
 import {
   guestColumnsRead,
   guestFileSize,
@@ -47,20 +41,10 @@ const noop = () => undefined;
 /** Rows of a long list shown before "And N more". */
 const shownRows = 8;
 
-function fieldText(problem: GuestImportFieldProblem | undefined): string | null {
+function fieldText(problem: Exclude<GuestImportFieldProblem, "brandRequired" | "cityRequired"> | undefined): string | null {
   if (!problem) return null;
-  if (problem === "brandRequired" || problem === "cityRequired") return tryItCopy.account[problem];
   if (problem === "nameRequired" || problem === "duplicateColumn" || problem === "invalidMapping") return copy.mapping[problem];
   return copy[problem];
-}
-
-function SummaryText({summary}: {summary: GuestImportSummary}) {
-  return (
-    <CatchStack aria-live="polite" gap={4} role="status">
-      <CatchText as="h3" variant="display-xs">{summary.headline}</CatchText>
-      {summary.lines.map((line) => <CatchText as="p" key={line} tone="secondary" variant="body">{line}</CatchText>)}
-    </CatchStack>
-  );
 }
 
 function Where() {
@@ -95,49 +79,13 @@ function StartStep({controller, form}: {controller: GuestImportController; form:
   );
 }
 
-function AccountStep({controller}: {controller: GuestImportController}) {
-  const {state, flow, recordStep} = controller;
-  const sheet = useSignInSheetController({onSignedIn: () => void flow.signedIn()});
-  useEffect(() => {
-    if (sheet.stage === "code") recordStep("code_sent");
-  }, [sheet.stage, recordStep]);
-  const verified = Boolean(state.caller?.phoneNumber);
-  const cities = tryItCities();
-  const inputMode = state.busy ? "inactive" : "editable";
-  const account = tryItCopy.account;
-  const button = (
-    <CatchButton label={verified ? account.continue : account.continueWithPhone} onPressed={noop}
-      status={state.busy ? "loading" : "idle"} type="submit" />
-  );
-  return (
-    <CatchForm aria-label={account.title} noValidate onSubmit={controller.continueAccount} pending={state.busy}>
-      <CatchStack gap={12}>
-        <CatchText as="h3" variant="display-xs">{account.title}</CatchText>
-        <CatchText as="p" tone="secondary" variant="body">{verified ? account.signedInLead : account.lead}</CatchText>
-        <CatchField autoComplete="organization" errorText={fieldText(state.fields.brand)} inputHint={account.brandHint} inputMode={inputMode}
-          labelMode="visible" onChanged={flow.setBrand} recipe="input" required title={account.brand} value={state.brand} />
-        <CatchField<string> errorText={fieldText(state.fields.city)} hintText={account.cityHint} inputMode={inputMode}
-          itemLabelBuilder={(id) => cities.find((city) => city.id === id)?.label ?? id} labelMode="visible" onChanged={flow.setCity}
-          recipe="select" required title={account.city} value={state.cityId} values={cities.map((city) => city.id)} />
-        {verified ? <CatchText as="p" tone="secondary" variant="body-small">{fill(account.signedInAs, {phone: state.caller?.phoneNumber ?? ""})}</CatchText> : null}
-        <CatchStack align="start">
-          {verified ? button : (
-            <SignInSheetView onClose={() => {sheet.reset(); flow.closeSignIn();}} open={state.signIn} sheet={sheet} trigger={button} />
-          )}
-        </CatchStack>
-        <Where />
-      </CatchStack>
-    </CatchForm>
-  );
-}
-
 function MappingStep({controller, stage}: {controller: GuestImportController; stage: Extract<GuestImportStage, {name: "mapping"}>}) {
   const {state, flow} = controller;
   const words = copy.mapping;
   return (
     <CatchForm aria-label={words.title} noValidate onSubmit={controller.submitMapping} pending={state.busy}>
       <CatchStack gap={12}>
-        <SummaryText summary={stage.summary} />
+        <TryItSummaryText summary={stage.summary} />
         <CatchText as="h3" variant="title-bar">{words.title}</CatchText>
         {columnMappingFields({
           fields: guestMappingFields.map((field) => ({id: field, label: copy.fields[field], required: field === "displayName"})),
@@ -275,7 +223,7 @@ function ReviewStep({controller, stage}: {controller: GuestImportController; sta
   const nothing = result.counts.add + result.counts.update === 0;
   return (
     <CatchStack gap={12}>
-      <SummaryText summary={stage.summary} />
+      <TryItSummaryText summary={stage.summary} />
       <Counts result={result} />
       <ColumnsRead result={result} />
       <LookAt controller={controller} result={result} />
@@ -284,11 +232,8 @@ function ReviewStep({controller, stage}: {controller: GuestImportController; sta
       {nothing ? <CatchText as="p" variant="body">{copy.review.nothing}</CatchText> : null}
       {!nothing && !result.eligibleForApply ? <CatchText as="p" variant="body">{copy.review.blocked}</CatchText> : null}
       <CatchText as="p" tone="secondary" variant="body-small">{copy.review.note}</CatchText>
-      <CatchStack align="start" direction="row" gap={8} wrap>
-        <CatchButton label={copy.review.confirm} onPressed={state.busy || !result.eligibleForApply ? null : () => void flow.confirm()}
-          status={state.busy ? "loading" : "idle"} />
-        <CatchButton label={copy.review.back} onPressed={state.busy ? null : flow.startOver} variant="quiet" />
-      </CatchStack>
+      <TryItConfirm back={copy.review.back} busy={state.busy} label={copy.review.confirm} onBack={flow.startOver}
+        onConfirm={result.eligibleForApply ? () => void flow.confirm() : null} />
       <Where />
     </CatchStack>
   );
@@ -296,12 +241,10 @@ function ReviewStep({controller, stage}: {controller: GuestImportController; sta
 
 /** Saved: the import's numbers, then where to see the guests (Catch Host, signed in with the same phone). */
 function DoneStep({controller, stage, placement}: {controller: GuestImportController; stage: Extract<GuestImportStage, {name: "done"}>; placement: string}) {
-  const stores = useAppDownloadCtas({placement, app: "host"});
   const imported = stage.result.import;
-  const phone = controller.state.caller?.phoneNumber ?? "";
   return (
     <CatchStack gap={16}>
-      <SummaryText summary={stage.summary} />
+      <TryItSummaryText summary={stage.summary} />
       {imported ? (
         <CatchSection container="tile" title={copy.done.title}>
           <CatchIndexRow density="compact" title={copy.done.added} value={String(imported.createdCount)} />
@@ -309,20 +252,12 @@ function DoneStep({controller, stage, placement}: {controller: GuestImportContro
           {imported.skippedCount ? <CatchIndexRow density="compact" title={copy.done.skipped} value={String(imported.skippedCount)} /> : null}
         </CatchSection>
       ) : null}
-      <CatchText as="p" variant="body">{copy.done.lead}</CatchText>
-      <CatchText as="h3" variant="display-xs">{tryItCopy.claimInHost.title}</CatchText>
-      <CatchText as="p" tone="secondary" variant="body">{fill(tryItCopy.claimInHost.lead, {phone})}</CatchText>
-      <CatchStack direction="row" gap={12} wrap>
-        {stores.map((store) => (
-          <CatchStoreButton badgeSrc={store.badgeSrc} comingSoon={store.comingSoon} href={store.href || undefined} key={store.store}
-            label={store.accessibleLabel} onClick={() => {controller.recordStep("claimed"); store.onClick();}} size="m" store={store.store} />
-        ))}
-      </CatchStack>
+      <TryItClaimInHost lead={copy.done.lead} phone={controller.state.caller?.phoneNumber ?? null} placement={placement} recordStep={controller.recordStep} />
     </CatchStack>
   );
 }
 
-function problemText(reason: Extract<GuestImportStage, {name: "problem"}>["reason"]): string {
+function problemText(reason: string): string {
   const refusals: Readonly<Record<string, string>> = copy.refusals;
   if (Object.hasOwn(refusals, reason)) return refusals[reason];
   const problems: Readonly<Record<string, string>> = tryItCopy.problems;
@@ -333,67 +268,31 @@ function problemText(reason: Extract<GuestImportStage, {name: "problem"}>["reaso
 const final = new Set(["invalid", "market_not_open", "multiple_organizers", "not_configured", "not_allowed", "city_unavailable", "intake_refused",
   "unreadable", ...Object.keys(copy.refusals)]);
 
+const problemWords = ({reason}: TryItProblemStage): TryItProblemWords => ({lines: [problemText(reason)], retriable: !final.has(reason)});
+
 function StageBody({controller, form, analyticsPlacement}: GuestImportToolProps & {controller: GuestImportController}) {
-  const {state, flow} = controller;
-  const {stage} = state;
+  const {stage} = controller.state;
   switch (stage.name) {
-    case "start":
-      return <StartStep controller={controller} form={form} />;
-    case "account":
-      return <AccountStep controller={controller} />;
-    case "workspace":
-      return (
-        <CatchStack gap={12}>
-          <SummaryText summary={stage.summary} />
-          <CatchStack align="start" direction="row" gap={8} wrap>
-            <CatchButton label={tryItCopy.workspace.confirm} onPressed={state.busy ? null : () => void flow.confirmWorkspace()}
-              status={state.busy ? "loading" : "idle"} />
-            <CatchButton label={copy.review.back} onPressed={state.busy ? null : flow.startOver} variant="quiet" />
-          </CatchStack>
-        </CatchStack>
-      );
-    case "working":
-      return (
-        <CatchStack align="center" aria-live="polite" direction="row" gap={12} role="status">
-          <CatchLoadingIndicator label={tryItCopy.working.busy} />
-          <CatchText as="h3" variant="display-xs">{copy.working}</CatchText>
-        </CatchStack>
-      );
     case "mapping":
       return <MappingStep controller={controller} stage={stage} />;
     case "review":
       return <ReviewStep controller={controller} stage={stage} />;
     case "done":
       return <DoneStep controller={controller} placement={analyticsPlacement} stage={stage} />;
-    case "problem": {
-      const retriable = !final.has(stage.reason);
-      return (
-        <CatchStack gap={12}>
-          <CatchStack aria-live="assertive" gap={4} role="alert">
-            <CatchText as="h3" variant="display-xs">{problemText(stage.reason)}</CatchText>
-          </CatchStack>
-          <CatchStack align="start" direction="row" gap={8} wrap>
-            {retriable ? <CatchButton label={tryItCopy.problem.retry} onPressed={state.busy ? null : () => void flow.retry()} status={state.busy ? "loading" : "idle"} /> : null}
-            <CatchButton label={retriable ? tryItCopy.problem.startOver : copy.review.back} onPressed={flow.startOver} variant={retriable ? "quiet" : "primary"} />
-          </CatchStack>
-        </CatchStack>
-      );
-    }
+    // The frame draws the other shared steps.
+    default:
+      return <StartStep controller={controller} form={form} />;
   }
 }
+
+const words = {title: copy.title, private: copy.where, back: copy.review.back, working: copy.working};
 
 function GuestImportTool(props: GuestImportToolProps) {
   const controller = useGuestImportController();
   return (
-    <CatchGroundCard ground="white" outlined>
-      <CatchStack gap={16}>
-        <CatchStack align="start" gap={8}>
-          <CatchBadge label={tryItCopy.kicker} size="sm" tone="gold" />
-          <CatchText as="h3" variant="title-bar">{copy.title}</CatchText>
-        </CatchStack>
-        <StageBody {...props} controller={controller} />
-      </CatchStack>
-    </CatchGroundCard>
+    <TryItFrame controller={controller} problem={problemWords} words={words}>
+      <StageBody {...props} controller={controller} />
+    </TryItFrame>
   );
 }
 

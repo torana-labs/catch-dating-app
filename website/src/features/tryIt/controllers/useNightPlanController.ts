@@ -1,8 +1,8 @@
-import {createContext, createElement, useContext, useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode} from "react";
+import {createContext, createElement, useContext, type ReactNode} from "react";
 import {createTryItCommandClient} from "../../../shared/api/tryItCommands";
-import {useTryItSteps} from "./useTryItSteps";
+import {submitWith, useTryItFrame} from "./useTryItFrame";
 import {tryItSessionDraft} from "./useTryItToolController";
-import {createNightPlanFlow, siteNightRehearsal, type NightPlanFlow, type NightPlanFlowDeps, type NightPlanFlowState} from "../model/nightPlanFlow";
+import {createNightPlanFlow, siteNightRehearsal, type NightPlanFlowDeps, type NightPlanFlowState} from "../model/nightPlanFlow";
 
 /** What the tool runs against: the site's command client and practice session starter unless a story or test provides others. */
 export type NightPlanDeps = Partial<NightPlanFlowDeps>;
@@ -17,40 +17,21 @@ export function provideNightPlanDeps(deps: NightPlanDeps, children: ReactNode): 
   return createElement(nightPlanDepsContext.Provider, {value: deps}, children);
 }
 
-/**
- * Owns the plan-a-night tool on a page: its flow (./nightPlanFlow), made
- * once and dropped with the component, and the form handlers the view binds.
- */
+/** Owns the plan-a-night tool on a page: its flow (../model/nightPlanFlow) on the shared frame, and the form handler the view binds. */
 export function useNightPlanController() {
   const deps = useContext(nightPlanDepsContext);
-  const [flow] = useState<NightPlanFlow>(() => createNightPlanFlow({
+  const frame = useTryItFrame("night", () => createNightPlanFlow({
     ...deps,
     client: deps.client ?? createTryItCommandClient(),
     rehearse: deps.rehearse ?? siteNightRehearsal,
     remembered: deps.remembered ?? tryItSessionDraft,
+  }), ({stage, format, guests, save}: NightPlanFlowState) => ({
+    hasInput: format !== null || guests.trim() !== "",
+    resultShown: stage.name === "plan",
+    // This tool has no claim link: the plan saved on the visitor's draft event is its last step.
+    claimed: save.name === "saved",
   }));
-  useEffect(() => {
-    flow.resume();
-    return () => flow.dispose();
-  }, [flow]);
-  const state: NightPlanFlowState = useSyncExternalStore(flow.subscribe, flow.getState, flow.getState);
-  // This tool has no claim link: the plan saved on the visitor's draft event is its last step.
-  const recordStep = useTryItSteps("night", {
-    started: state.stage.name !== "start" || state.format !== null || state.guests.trim() !== "",
-    phoneAsked: state.stage.name === "account" && !state.caller?.phoneNumber,
-    resultShown: state.stage.name === "plan",
-    claimed: state.save.name === "saved",
-  }, state.cityId);
-  const submitWith = (work: () => Promise<void>) => (event?: FormEvent) => {
-    event?.preventDefault();
-    void work();
-  };
-  return {
-    state,
-    flow,
-    recordStep,
-    submit: submitWith(() => flow.submit()),
-    continueAccount: submitWith(() => flow.continueAccount()),
-  };
+  const {flow} = frame;
+  return {...frame, submit: submitWith(() => flow.submit())};
 }
 export type NightPlanController = ReturnType<typeof useNightPlanController>;

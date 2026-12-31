@@ -1,12 +1,14 @@
+import type {TryItAction, TryItCommandClient, TryItCommandId, TryItInput, TryItProblem, TryItResponse} from "../../../shared/api/tryItCommands";
 import {
-  createTryItAction,
-  type TryItAction,
-  type TryItCommandClient,
-  type TryItInput,
-  type TryItProblem,
-  type TryItResponse,
-} from "../../../shared/api/tryItCommands";
-import type {TryItCaller} from "../../../shared/firebase/firebase";
+  createTryItFrame,
+  emptyTryItFrameState,
+  type TryItAccountProblem,
+  type TryItFrameFlow,
+  type TryItFrameStage,
+  type TryItFrameState,
+  type TryItStep,
+  type TryItSummary,
+} from "./tryItFrame";
 import {
   tryItKitLinks,
   tryItKitLinksProblem,
@@ -17,14 +19,11 @@ import {
 } from "./tryItModel";
 
 /**
- * One try-it tool's flow, as a plain state machine the hook
- * (./useTryItToolController) renders. The order is the command layer's:
+ * The link tools' flow, on the shared frame (./tryItFrame), which owns the
+ * phone step, the private profile and the retries. This part adds:
  *
  * 1. The visitor pastes a link (and, for the kit, where they promote it).
- * 2. With no phone verified by code, the account step asks for the brand
- *    name and city, and the site's one sign-in sheet confirms the phone.
- *    workspace.ensure previews their private profile and applies once they
- *    confirm; an existing profile is used as it is.
+ * 2. The frame's account step, when no phone is verified by code yet.
  * 3. The tool's command previews. `running` is polled with the same key;
  *    `needs_input` asks (choose_event lists the events; existing_listing
  *    sends them to claim; no_workspace goes back to step 2); `previewed`
@@ -44,7 +43,6 @@ import {
  * the review says the form changed.
  */
 
-export type TryItSummary = TryItResponse<"workspace.ensure">["summary"];
 type OrganizerResponse = TryItResponse<"organizer.import-from-link">;
 type EventResponse = TryItResponse<"event.import-from-link">;
 type KitResponse = TryItResponse<"promotion.create-kit">;
@@ -69,10 +67,7 @@ export interface TryItDraftEvent {
 export type TryItStopReason = TryItProblem | "refused" | "slow";
 
 export type TryItStage =
-  | {readonly name: "start"}
-  | {readonly name: "account"}
-  | {readonly name: "workspace"; readonly summary: TryItSummary}
-  | {readonly name: "working"; readonly summary: TryItSummary | null}
+  | TryItFrameStage<TryItStopReason>
   | {readonly name: "choose"; readonly summary: TryItSummary; readonly events: readonly TryItFoundEvent[]}
   | {readonly name: "review"; readonly step: "organizer"; readonly summary: TryItSummary; readonly proposal: TryItOrganizerProposal;
     readonly match: TryItOrganizerMatch | null}
@@ -85,26 +80,17 @@ export type TryItStage =
   | {readonly name: "done"; readonly step: "event"; readonly summary: TryItSummary; readonly draft: TryItDraftEvent; readonly proposal: TryItEventProposal}
   | {readonly name: "done"; readonly step: "kit"; readonly summary: TryItSummary; readonly draft: TryItDraftEvent; readonly links: readonly TryItKitResultLink[]}
   | {readonly name: "done"; readonly step: "form"; readonly summary: TryItSummary; readonly form: TryItFormOutline; readonly flags: readonly TryItFormFlag[]}
-  | {readonly name: "listed"; readonly summary: TryItSummary; readonly match: TryItOrganizerMatch}
-  | {readonly name: "problem"; readonly reason: TryItStopReason; readonly summary: TryItSummary | null};
+  | {readonly name: "listed"; readonly summary: TryItSummary; readonly match: TryItOrganizerMatch};
 
-export type TryItField = "link" | "brand" | "city" | "channels";
-export type TryItFieldProblem = "linkRequired" | "linkInvalid" | "brandRequired" | "cityRequired" | TryItKitLinksProblem;
+export type TryItFieldProblem = "linkRequired" | "linkInvalid" | TryItAccountProblem | TryItKitLinksProblem;
 
-export interface TryItFlowState {
+export interface TryItFlowState extends TryItFrameState<TryItStage> {
   readonly tool: TryItToolKind;
-  readonly stage: TryItStage;
-  readonly busy: boolean;
   readonly link: string;
   readonly channels: string;
   /** Entries of `channels` the visitor marked as a person (lowercased labels). */
   readonly people: ReadonlySet<string>;
-  readonly brand: string;
-  readonly cityId: string | null;
-  readonly fields: Readonly<Partial<Record<TryItField, TryItFieldProblem>>>;
-  readonly caller: TryItCaller | null;
-  /** Open the site's sign-in sheet: the account step needs a phone verified by code. */
-  readonly signIn: boolean;
+  readonly fields: TryItFrameState["fields"] & {readonly link?: "linkRequired" | "linkInvalid"; readonly channels?: TryItKitLinksProblem};
   /** A draft event from this tab the kit can use without importing one. */
   readonly remembered: TryItDraftEvent | null;
 }
@@ -119,22 +105,12 @@ export interface TryItFlowDeps {
   readonly pollBudgetMs?: number;
 }
 
-export interface TryItFlow {
-  getState(): TryItFlowState;
-  subscribe(listener: () => void): () => void;
+export interface TryItFlow extends TryItFrameFlow<TryItFlowState> {
   setLink(value: string): void;
   setChannels(value: string): void;
   togglePerson(label: string): void;
-  setBrand(value: string): void;
-  setCity(cityId: string | null): void;
   /** Step 1: the link (and channels) are in. */
   submit(): Promise<void>;
-  /** Step 2: brand and city in; opens the sign-in sheet when no phone is verified yet. */
-  continueAccount(): Promise<void>;
-  /** The sign-in sheet confirmed the phone. */
-  signedIn(): Promise<void>;
-  closeSignIn(): void;
-  confirmWorkspace(): Promise<void>;
   chooseEvent(eventKey: string): Promise<void>;
   /** Applies the reviewed preview. */
   confirm(): Promise<void>;
@@ -142,14 +118,6 @@ export interface TryItFlow {
   makeLinks(): Promise<void>;
   /** The kit: use this tab's draft event instead of importing one. */
   useRemembered(): Promise<void>;
-  /** Runs the step that stopped again, with the same key. */
-  retry(): Promise<void>;
-  /** Back to the link, keeping what was typed; the next try is a new request. */
-  startOver(): void;
-  /** Takes updates again after dispose, when the same component mounts again. */
-  resume(): void;
-  /** Stops updates and drops any call in flight. */
-  dispose(): void;
 }
 
 const defaultWait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -157,464 +125,246 @@ const POLL_MIN_MS = 1_000;
 const POLL_MAX_MS = 5_000;
 const POLL_BUDGET_MS = 180_000;
 
-type Step = "workspace" | "import" | "kit";
+/** What one link is imported with: its command's action, the event chosen on it and what the preview showed. */
+interface Importing {
+  readonly link: string;
+  eventKey: string | null;
+  hash: string | null;
+  readonly organizer: TryItAction<"organizer.import-from-link"> | null;
+  readonly event: TryItAction<"event.import-from-link"> | null;
+  readonly form: TryItAction<"form.import-from-link"> | null;
+  proposal: TryItOrganizerProposal | null;
+  outline: {form: TryItFormOutline; flags: readonly TryItFormFlag[]} | null;
+}
 
 export function createTryItFlow(tool: TryItToolKind, deps: TryItFlowDeps): TryItFlow {
-  const {client} = deps;
   const wait = deps.wait ?? defaultWait;
   const pollBudgetMs = deps.pollBudgetMs ?? POLL_BUDGET_MS;
-  const listeners = new Set<() => void>();
-  let disposed = false;
-  let state: TryItFlowState = {
-    tool, stage: {name: "start"}, busy: false, link: "", channels: "", people: new Set(), brand: "", cityId: null,
-    fields: {}, caller: null, signIn: false, remembered: tool === "kit" ? deps.remembered?.read() ?? null : null,
-  };
-  // One action per thing asked for: the workspace, the import of one link, the kit for one event.
-  let workspace: {action: TryItAction<"workspace.ensure">; input: TryItInput<"workspace.ensure">; hash: string | null} | null = null;
-  let importing: {link: string; eventKey: string | null; organizer: TryItAction<"organizer.import-from-link"> | null;
-    event: TryItAction<"event.import-from-link"> | null; form: TryItAction<"form.import-from-link"> | null; hash: string | null;
-    proposal: TryItOrganizerProposal | null; outline: {form: TryItFormOutline; flags: readonly TryItFormFlag[]} | null} | null = null;
+  // One action per thing asked for: the import of one link, the kit for one event.
+  let importing: Importing | null = null;
   let kit: {action: TryItAction<"promotion.create-kit">; input: TryItInput<"promotion.create-kit">; hash: string | null} | null = null;
   let draft: TryItDraftEvent | null = null;
-  let lastStep: {step: Step; apply: boolean} = {step: "import", apply: false};
   // The import's apply was refused because the source changed: the next review says so.
   let revised = false;
-  // Bumped by startOver, so a call still in flight cannot move the new flow.
-  let run = 0;
 
-  const set = (patch: Partial<TryItFlowState>) => {
-    if (disposed) return;
-    state = {...state, ...patch};
-    for (const listener of listeners) listener();
-  };
-  const action = <C extends Parameters<typeof createTryItAction>[1]>(commandId: C) =>
-    createTryItAction(client, commandId, deps.newKey);
-  const stop = (reason: TryItStopReason, summary: TryItSummary | null = null) =>
-    set({busy: false, stage: {name: "problem", reason, summary}});
-
-  async function refreshCaller(): Promise<TryItCaller | null> {
-    const caller = await client.caller();
-    set({caller});
-    return caller;
-  }
-
-  function linkProblem(): TryItFieldProblem | null {
-    if (!state.link.trim()) return "linkRequired";
-    return tryItLink(state.link, tool) ? null : "linkInvalid";
-  }
-
-  /** What a problem means for the step it stopped, when the flow can carry on by itself. */
-  async function recover(problem: TryItProblem, step: Step, attempt: number): Promise<boolean> {
-    if (attempt > 2) return false;
-    if (problem === "sign_in") {
-      set({busy: false, caller: null, stage: {name: "account"}});
-      return true;
-    }
-    if (problem === "no_workspace") {
-      workspace = null;
-      set({busy: false, stage: {name: "account"}});
-      return true;
-    }
-    if (problem === "key_reused") {
-      // This key already went with another request: this one starts again with a new key.
-      (step === "workspace" ? workspace?.action : step === "kit" ? kit?.action : importing?.organizer ?? importing?.event ?? importing?.form)?.restart();
-    } else if (!["changed", "not_ready", "existing_listing", "choose_event"].includes(problem)) {
-      return false;
-    }
-    // Preview again with the same key: the summary shows what is true now.
-    if (problem === "changed" && step === "import" && lastStep.apply) revised = true;
-    if (step === "workspace") await previewWorkspace(attempt + 1);
-    else if (step === "kit") await previewKit(attempt + 1);
-    else await previewImport(attempt + 1);
-    return true;
-  }
-
-  async function handleFailure(problem: TryItProblem, step: Step, attempt: number) {
-    if (!(await recover(problem, step, attempt))) stop(problem);
-  }
-
-  // --- workspace.ensure -------------------------------------------------------------------
-
-  async function previewWorkspace(attempt = 1): Promise<void> {
-    if (!workspace) return;
-    const mine = run;
-    lastStep = {step: "workspace", apply: false};
-    set({busy: true});
-    const call = await workspace.action.preview(workspace.input);
-    if (mine !== run) return;
-    if (!call.ok) return handleFailure(call.problem, "workspace", attempt);
-    const {response} = call;
-    if (response.result.exists) {
-      // An existing profile is used as it is: every tool writes into it.
-      return previewImportOrChannels();
-    }
-    workspace.hash = response.previewHash;
-    set({busy: false, stage: {name: "workspace", summary: response.summary}});
-  }
-
-  async function applyWorkspace(attempt = 1): Promise<void> {
-    if (!workspace?.hash) return previewWorkspace();
-    const mine = run;
-    lastStep = {step: "workspace", apply: true};
-    set({busy: true});
-    const call = await workspace.action.apply(workspace.input, workspace.hash);
-    if (mine !== run) return;
-    if (!call.ok) return handleFailure(call.problem, "workspace", attempt);
-    return previewImportOrChannels();
-  }
-
-  // --- the tool's import ----------------------------------------------------------------------
-
-  function importFor(link: string) {
-    if (!importing || importing.link !== link) {
-      importing = {link, eventKey: null, hash: null, proposal: null, outline: null,
-        organizer: tool === "organizer" ? action("organizer.import-from-link") : null,
-        event: tool === "event" || tool === "kit" ? action("event.import-from-link") : null,
-        form: tool === "form" ? action("form.import-from-link") : null};
-    }
-    return importing;
-  }
-
-  async function previewImportOrChannels(): Promise<void> {
-    if (tool === "kit" && draft) {
-      set({busy: false, stage: {name: "channels", draft}});
-      return;
-    }
-    return previewImport();
-  }
-
-  async function previewImport(attempt = 1): Promise<void> {
-    const link = tryItLink(state.link, tool);
-    if (!link) {
-      set({busy: false, stage: {name: "start"}, fields: {link: "linkInvalid"}});
-      return;
-    }
-    const current = importFor(link);
-    const mine = run;
-    lastStep = {step: "import", apply: false};
-    set({busy: true});
-    const started = Date.now();
-    for (;;) {
-      if (current.organizer) {
-        const call = await current.organizer.preview({link});
-        if (mine !== run) return;
-        if (!call.ok) return handleFailure(call.problem, "import", attempt);
-        const {response} = call;
-        const {result} = response;
-        if (response.status === "running") {
-          if (Date.now() - started > pollBudgetMs) return stop("slow", response.summary);
-          set({stage: {name: "working", summary: response.summary}});
-          await wait(Math.min(POLL_MAX_MS, Math.max(POLL_MIN_MS, result.pollAfterMs ?? POLL_MIN_MS)));
-          if (mine !== run) return;
-          continue;
-        }
-        if (response.status === "needs_input" && result.reasons.includes("no_workspace")) {
-          return void (await recover("no_workspace", "import", 1));
-        }
-        if (response.status === "needs_input" && result.match) {
-          set({busy: false, stage: {name: "listed", summary: response.summary, match: result.match}});
-          return;
-        }
-        if (response.status === "previewed" && result.proposal) {
-          current.hash = response.previewHash;
-          current.proposal = result.proposal;
-          set({busy: false, stage: {name: "review", step: "organizer", summary: response.summary, proposal: result.proposal, match: result.match}});
-          return;
-        }
-        return stop("refused", response.summary);
-      }
-      if (current.form) return previewForm(current, mine, attempt);
-      if (!current.event) return;
-      const input = {link, ...(current.eventKey ? {eventKey: current.eventKey} : {})};
-      const call = await current.event.preview(input);
-      if (mine !== run) return;
-      if (!call.ok) return handleFailure(call.problem, "import", attempt);
-      const {response} = call;
-      const {result} = response;
-      if (response.status === "running") {
-        if (Date.now() - started > pollBudgetMs) return stop("slow", response.summary);
-        set({stage: {name: "working", summary: response.summary}});
-        await wait(Math.min(POLL_MAX_MS, Math.max(POLL_MIN_MS, result.pollAfterMs ?? POLL_MIN_MS)));
-        if (mine !== run) return;
-        continue;
-      }
-      if (response.status === "needs_input" && result.reasons.includes("no_workspace")) {
-        return void (await recover("no_workspace", "import", 1));
-      }
-      if (response.status === "needs_input" && result.events.length > 0) {
-        set({busy: false, stage: {name: "choose", summary: response.summary, events: result.events}});
-        return;
-      }
-      if (response.status === "previewed" && result.proposal) {
-        current.hash = response.previewHash;
-        set({busy: false, stage: {name: "review", step: "event", summary: response.summary, proposal: result.proposal}});
-        return;
-      }
-      return stop("refused", response.summary);
-    }
-  }
-
-  async function previewForm(current: NonNullable<typeof importing>, mine: number, attempt: number): Promise<void> {
-    if (!current.form) return;
-    const call = await current.form.preview({link: current.link});
-    if (mine !== run) return;
-    if (!call.ok) return handleFailure(call.problem, "import", attempt);
-    const {response} = call;
-    const {result} = response;
-    if (response.status === "needs_input" && result.reasons.includes("no_workspace")) {
-      return void (await recover("no_workspace", "import", 1));
-    }
-    if (response.status === "previewed" && result.form) {
-      current.hash = response.previewHash;
-      current.outline = {form: result.form, flags: result.flags};
-      const changed = revised;
-      revised = false;
-      set({busy: false, stage: {name: "review", step: "form", summary: response.summary, form: result.form, flags: result.flags, revised: changed}});
-      return;
-    }
-    revised = false;
-    return stop("refused", response.summary);
-  }
-
-  async function applyImport(attempt = 1): Promise<void> {
-    const current = importing;
-    if (!current?.hash) return previewImport();
-    const mine = run;
-    lastStep = {step: "import", apply: true};
-    set({busy: true});
-    if (current.organizer) {
-      const call = await current.organizer.apply({link: current.link}, current.hash);
-      if (mine !== run) return;
-      if (!call.ok) return handleFailure(call.problem, "import", attempt);
-      const {response} = call;
-      // A long proposal is stored without its events: keep the reviewed one's.
-      const proposal = response.result.proposal ?
-        {...response.result.proposal, events: response.result.proposal.events.length ? response.result.proposal.events : current.proposal?.events ?? []} :
-        current.proposal;
-      set({busy: false, stage: {name: "done", step: "organizer", summary: response.summary, proposal}});
-      return;
-    }
-    if (current.form) {
-      const call = await current.form.apply({link: current.link}, current.hash);
-      if (mine !== run) return;
-      if (!call.ok) return handleFailure(call.problem, "import", attempt);
-      const {response} = call;
-      const form = response.result.form ?? current.outline?.form ?? null;
-      if (!response.result.formId || !form || (response.status !== "applied" && response.status !== "replayed")) return stop("failed", response.summary);
-      set({busy: false, stage: {name: "done", step: "form", summary: response.summary, form,
-        flags: response.result.form ? response.result.flags : current.outline?.flags ?? []}});
-      return;
-    }
-    if (!current.event) return;
-    const input = {link: current.link, ...(current.eventKey ? {eventKey: current.eventKey} : {})};
-    const call = await current.event.apply(input, current.hash);
-    if (mine !== run) return;
-    if (!call.ok) return handleFailure(call.problem, "import", attempt);
-    const {response} = call;
-    const {eventId, proposal} = response.result;
-    if (!eventId || !proposal) return stop("failed", response.summary);
-    draft = {uid: state.caller?.uid ?? "", eventId, name: proposal.name, localDate: proposal.localDate, localStartTime: proposal.localStartTime};
-    deps.remembered?.write(draft);
-    if (tool === "kit") {
-      set({busy: false, remembered: draft, stage: {name: "channels", draft}});
-      return;
-    }
-    set({busy: false, stage: {name: "done", step: "event", summary: response.summary, draft, proposal}});
-  }
-
-  // --- promotion.create-kit -----------------------------------------------------------------
-
-  function kitLinks() {
-    return tryItKitLinks(state.channels, state.people);
-  }
-
-  async function previewKit(attempt = 1): Promise<void> {
-    if (!draft) return;
-    const links = kitLinks();
-    const problem = tryItKitLinksProblem(links);
-    if (problem) {
-      set({busy: false, fields: {channels: problem}, stage: {name: "channels", draft}});
-      return;
-    }
-    const input = {eventId: draft.eventId, links};
-    if (!kit || kit.input.eventId !== draft.eventId) kit = {action: action("promotion.create-kit"), input, hash: null};
-    kit.input = input;
-    const mine = run;
-    lastStep = {step: "kit", apply: false};
-    set({busy: true});
-    const call = await kit.action.preview(input);
-    if (mine !== run) return;
-    if (!call.ok) return handleFailure(call.problem, "kit", attempt);
-    const {response} = call;
-    if (response.status === "previewed") {
-      kit.hash = response.previewHash;
-      set({busy: false, stage: {name: "review", step: "kit", summary: response.summary, links: response.result.links}});
-      return;
-    }
-    if (response.result.reasons.includes("duplicate_label")) {
-      set({busy: false, fields: {channels: "channelsDuplicate"}, stage: {name: "channels", draft}});
-      return;
-    }
-    stop("refused", response.summary);
-  }
-
-  async function applyKit(attempt = 1): Promise<void> {
-    if (!kit?.hash || !draft) return previewKit();
-    const mine = run;
-    lastStep = {step: "kit", apply: true};
-    set({busy: true});
-    const call = await kit.action.apply(kit.input, kit.hash);
-    if (mine !== run) return;
-    if (!call.ok) return handleFailure(call.problem, "kit", attempt);
-    const {response} = call;
-    if (response.status === "refused") return stop("refused", response.summary);
-    set({busy: false, stage: {name: "done", step: "kit", summary: response.summary, draft, links: response.result.links}});
-  }
-
-  // --- the account step -------------------------------------------------------------------
-
-  function accountProblems(): Partial<Record<TryItField, TryItFieldProblem>> {
-    const problems: Partial<Record<TryItField, TryItFieldProblem>> = {};
-    if (!state.brand.trim()) problems.brand = "brandRequired";
-    if (!state.cityId) problems.city = "cityRequired";
-    return problems;
-  }
-
-  async function continueAccount(): Promise<void> {
-    const problems = accountProblems();
-    set({fields: problems});
-    if (Object.keys(problems).length > 0 || state.busy) return;
-    set({busy: true});
-    const caller = await refreshCaller();
-    if (!caller?.phoneNumber) {
-      set({busy: false, signIn: true});
-      return;
-    }
-    const input = {organizerName: state.brand.trim().replace(/\s+/gu, " ").slice(0, 120), marketId: state.cityId ?? ""};
-    if (!workspace || workspace.input.organizerName !== input.organizerName || workspace.input.marketId !== input.marketId) {
-      workspace = {action: action("workspace.ensure"), input, hash: null};
-    }
-    await previewWorkspace();
-  }
-
-  async function begin(): Promise<void> {
-    set({busy: true});
-    const caller = await refreshCaller();
-    if (!caller?.phoneNumber) {
-      set({busy: false, stage: {name: "account"}});
-      return;
-    }
-    // A verified visitor goes straight to the tool: it answers no_workspace when they have no profile yet.
-    await previewImportOrChannels();
-  }
-
-  /** A step that throws (a bug, or a browser without crypto) stops with a plain failure instead of staying busy. */
-  const guarded = <A extends unknown[]>(work: (...args: A) => Promise<void>) => async (...args: A): Promise<void> => {
-    try {
-      await work(...args);
-    } catch {
-      stop("failed");
-    }
-  };
-
-  const api: TryItFlow = {
-    getState: () => state,
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
+  const frame = createTryItFrame<TryItFlowState>({
+    client: deps.client,
+    newKey: deps.newKey,
+    initial: {...emptyTryItFrameState, tool, link: "", channels: "", people: new Set(),
+      remembered: tool === "kit" ? deps.remembered?.read() ?? null : null},
+    async run() {
+      if (tool === "kit" && draft) set({busy: false, stage: {name: "channels", draft}});
+      else await importStep.preview();
     },
-    setLink(value) {
-      set({link: value, fields: {...state.fields, link: undefined}});
-    },
-    setChannels(value) {
-      set({channels: value, fields: {...state.fields, channels: undefined}});
-    },
-    togglePerson(label) {
-      const key = label.toLowerCase();
-      const people = new Set(state.people);
-      if (people.has(key)) people.delete(key); else people.add(key);
-      set({people, fields: {...state.fields, channels: undefined}});
-    },
-    setBrand(value) {
-      set({brand: value, fields: {...state.fields, brand: undefined}});
-    },
-    setCity(cityId) {
-      set({cityId, fields: {...state.fields, city: undefined}});
-    },
-    async submit() {
-      if (state.busy) return;
-      const problem = linkProblem();
-      if (problem) {
-        set({fields: {link: problem}});
-        return;
-      }
-      draft = null;
-      await begin();
-    },
-    continueAccount: guarded(continueAccount),
-    async signedIn() {
-      set({signIn: false});
-      await continueAccount();
-    },
-    closeSignIn() {
-      set({signIn: false});
-    },
-    confirmWorkspace: guarded(() => applyWorkspace()),
-    async chooseEvent(eventKey) {
-      if (!importing || state.busy) return;
-      importing.eventKey = eventKey;
-      importing.hash = null;
-      await previewImport();
-    },
-    async confirm() {
-      if (state.busy || state.stage.name !== "review") return;
-      if (state.stage.step === "kit") await applyKit();
-      else await applyImport();
-    },
-    async makeLinks() {
-      if (state.busy) return;
-      await previewKit();
-    },
-    async useRemembered() {
-      const remembered = state.remembered;
-      if (!remembered || state.busy) return;
-      set({busy: true});
-      const caller = await refreshCaller();
-      if (!caller?.phoneNumber || caller.uid !== remembered.uid) {
-        set({busy: false, remembered: null});
-        return;
-      }
-      draft = remembered;
-      set({busy: false, stage: {name: "channels", draft}});
-    },
-    async retry() {
-      if (state.busy) return;
-      const {step, apply} = lastStep;
-      if (step === "workspace") await (apply ? applyWorkspace() : previewWorkspace());
-      else if (step === "kit") await (apply ? applyKit() : previewKit());
-      else await (apply ? applyImport() : previewImport());
-    },
-    startOver() {
-      run += 1;
+    reset() {
       revised = false;
       importing = null;
       kit = null;
       draft = null;
-      set({busy: false, signIn: false, fields: {}, stage: {name: "start"}});
+      return {};
     },
-    resume() {
-      disposed = false;
+  });
+  const {set, stop, state} = frame;
+
+  // --- the tool's import ----------------------------------------------------------------------
+
+  function importFor(link: string): Importing {
+    if (!importing || importing.link !== link) {
+      importing = {link, eventKey: null, hash: null, proposal: null, outline: null,
+        organizer: tool === "organizer" ? frame.action("organizer.import-from-link") : null,
+        event: tool === "event" || tool === "kit" ? frame.action("event.import-from-link") : null,
+        form: tool === "form" ? frame.action("form.import-from-link") : null};
+    }
+    return importing;
+  }
+
+  type LinkCommand = "organizer.import-from-link" | "event.import-from-link" | "form.import-from-link";
+
+  /** One preview's answer, polled with the same key while the read runs; null once the frame or this has dealt with it. */
+  async function readLink<C extends LinkCommand>(attempt: number, action: TryItAction<C>, input: TryItInput<C>): Promise<TryItResponse<C> | null> {
+    const started = Date.now();
+    for (;;) {
+      const response = await frame.call<TryItCommandId>(importStep, false, attempt, () => action.preview(input)) as TryItResponse<LinkCommand> | null;
+      if (!response) return null;
+      if (response.status === "running") {
+        if (Date.now() - started > pollBudgetMs) {
+          stop("slow", response.summary);
+          return null;
+        }
+        set({stage: {name: "working", summary: response.summary}});
+        const after = "pollAfterMs" in response.result ? response.result.pollAfterMs : null;
+        if (!await frame.during(() => wait(Math.min(POLL_MAX_MS, Math.max(POLL_MIN_MS, after ?? POLL_MIN_MS))))) return null;
+        continue;
+      }
+      if (response.status === "needs_input" && response.result.reasons.includes("no_workspace")) {
+        frame.needWorkspace();
+        return null;
+      }
+      return response as TryItResponse<C>;
+    }
+  }
+
+  async function previewOrganizer(current: Importing, action: NonNullable<Importing["organizer"]>, attempt: number): Promise<void> {
+    const response = await readLink(attempt, action, {link: current.link});
+    if (!response) return;
+    const {status, summary, result: {proposal, match}} = response;
+    if (status === "needs_input" && match) return set({busy: false, stage: {name: "listed", summary, match}});
+    if (status !== "previewed" || !proposal) return stop("refused", summary);
+    current.hash = response.previewHash;
+    current.proposal = proposal;
+    set({busy: false, stage: {name: "review", step: "organizer", summary, proposal, match}});
+  }
+
+  const eventInput = (current: Importing) => ({link: current.link, ...(current.eventKey ? {eventKey: current.eventKey} : {})});
+
+  async function previewEvent(current: Importing, action: NonNullable<Importing["event"]>, attempt: number): Promise<void> {
+    const response = await readLink(attempt, action, eventInput(current));
+    if (!response) return;
+    const {status, summary, result: {events, proposal}} = response;
+    if (status === "needs_input" && events.length > 0) return set({busy: false, stage: {name: "choose", summary, events}});
+    if (status !== "previewed" || !proposal) return stop("refused", summary);
+    current.hash = response.previewHash;
+    set({busy: false, stage: {name: "review", step: "event", summary, proposal}});
+  }
+
+  async function previewForm(current: Importing, action: NonNullable<Importing["form"]>, attempt: number): Promise<void> {
+    const response = await readLink(attempt, action, {link: current.link});
+    if (!response) return;
+    const {status, summary, result: {form, flags}} = response;
+    const changed = revised;
+    revised = false;
+    if (status !== "previewed" || !form) return stop("refused", summary);
+    current.hash = response.previewHash;
+    current.outline = {form, flags};
+    set({busy: false, stage: {name: "review", step: "form", summary, form, flags, revised: changed}});
+  }
+
+  async function applyOrganizer(current: Importing, action: NonNullable<Importing["organizer"]>, hash: string, attempt: number): Promise<void> {
+    const response = await frame.call(importStep, true, attempt, () => action.apply({link: current.link}, hash));
+    if (!response) return;
+    const stored = response.result.proposal;
+    // A long proposal is stored without its events: keep the reviewed one's.
+    const proposal = stored ? {...stored, events: stored.events.length ? stored.events : current.proposal?.events ?? []} : current.proposal;
+    set({busy: false, stage: {name: "done", step: "organizer", summary: response.summary, proposal}});
+  }
+
+  async function applyForm(current: Importing, action: NonNullable<Importing["form"]>, hash: string, attempt: number): Promise<void> {
+    const response = await frame.call(importStep, true, attempt, () => action.apply({link: current.link}, hash));
+    if (!response) return;
+    const {status, summary, result} = response;
+    const form = result.form ?? current.outline?.form ?? null;
+    if (!result.formId || !form || (status !== "applied" && status !== "replayed")) return stop("failed", summary);
+    set({busy: false, stage: {name: "done", step: "form", summary, form, flags: result.form ? result.flags : current.outline?.flags ?? []}});
+  }
+
+  async function applyEvent(current: Importing, action: NonNullable<Importing["event"]>, hash: string, attempt: number): Promise<void> {
+    const response = await frame.call(importStep, true, attempt, () => action.apply(eventInput(current), hash));
+    if (!response) return;
+    const {summary, result: {eventId, proposal}} = response;
+    if (!eventId || !proposal) return stop("failed", summary);
+    draft = {uid: state().caller?.uid ?? "", eventId, name: proposal.name, localDate: proposal.localDate, localStartTime: proposal.localStartTime};
+    deps.remembered?.write(draft);
+    if (tool === "kit") set({busy: false, remembered: draft, stage: {name: "channels", draft}});
+    else set({busy: false, stage: {name: "done", step: "event", summary, draft, proposal}});
+  }
+
+  const importStep: TryItStep = {
+    async preview(attempt = 1) {
+      const link = tryItLink(state().link, tool);
+      if (!link) return set({busy: false, stage: {name: "start"}, fields: {link: "linkInvalid"}});
+      const current = importFor(link);
+      if (current.organizer) await previewOrganizer(current, current.organizer, attempt);
+      else if (current.form) await previewForm(current, current.form, attempt);
+      else if (current.event) await previewEvent(current, current.event, attempt);
     },
-    dispose() {
-      // React may unmount and mount the same component again (StrictMode), so
-      // a disposed flow can resume; a call still in flight is dropped either way.
-      disposed = true;
-      run += 1;
+    async apply(attempt = 1) {
+      const current = importing;
+      if (!current?.hash) return importStep.preview();
+      if (current.organizer) await applyOrganizer(current, current.organizer, current.hash, attempt);
+      else if (current.form) await applyForm(current, current.form, current.hash, attempt);
+      else if (current.event) await applyEvent(current, current.event, current.hash, attempt);
+    },
+    restart: () => (importing?.organizer ?? importing?.event ?? importing?.form)?.restart(),
+    previewAgain: ({problem}) => problem === "existing_listing" || problem === "choose_event",
+    changed() {
+      revised = true;
     },
   };
-  for (const name of ["submit", "signedIn", "chooseEvent", "confirm", "makeLinks", "useRemembered", "retry"] as const) {
-    const work = api[name] as (...args: unknown[]) => Promise<void>;
-    (api as unknown as Record<string, unknown>)[name] = guarded(work);
-  }
-  return api;
+
+  // --- promotion.create-kit -----------------------------------------------------------------
+
+  const kitStep: TryItStep = {
+    async preview(attempt = 1) {
+      if (!draft) return;
+      const links = tryItKitLinks(state().channels, state().people);
+      const problem = tryItKitLinksProblem(links);
+      if (problem) return set({busy: false, fields: {channels: problem}, stage: {name: "channels", draft}});
+      const input = {eventId: draft.eventId, links};
+      if (!kit || kit.input.eventId !== draft.eventId) kit = {action: frame.action("promotion.create-kit"), input, hash: null};
+      kit.input = input;
+      const current = kit;
+      const response = await frame.call(kitStep, false, attempt, () => current.action.preview(input));
+      if (!response) return;
+      const {status, summary, result} = response;
+      if (status === "previewed") {
+        current.hash = response.previewHash;
+        return set({busy: false, stage: {name: "review", step: "kit", summary, links: result.links}});
+      }
+      if (result.reasons.includes("duplicate_label")) return set({busy: false, fields: {channels: "channelsDuplicate"}, stage: {name: "channels", draft}});
+      stop("refused", summary);
+    },
+    async apply(attempt = 1) {
+      if (!kit?.hash || !draft) return kitStep.preview();
+      const {action, input, hash} = kit;
+      const response = await frame.call(kitStep, true, attempt, () => action.apply(input, hash));
+      if (!response) return;
+      if (response.status === "refused") return stop("refused", response.summary);
+      set({busy: false, stage: {name: "done", step: "kit", summary: response.summary, draft, links: response.result.links}});
+    },
+    restart: () => kit?.action.restart(),
+    previewAgain: ({problem}) => problem === "existing_listing" || problem === "choose_event",
+  };
+
+  const {guarded} = frame;
+  return {
+    ...frame.flow,
+    setLink: (value) => set({link: value, fields: {...state().fields, link: undefined}}),
+    setChannels: (value) => set({channels: value, fields: {...state().fields, channels: undefined}}),
+    togglePerson(label) {
+      const key = label.toLowerCase();
+      const people = new Set(state().people);
+      if (people.has(key)) people.delete(key); else people.add(key);
+      set({people, fields: {...state().fields, channels: undefined}});
+    },
+    submit: guarded(async () => {
+      if (state().busy) return;
+      const link = !state().link.trim() ? "linkRequired" : tryItLink(state().link, tool) ? null : "linkInvalid";
+      if (link) return set({fields: {link}});
+      draft = null;
+      await frame.begin();
+    }),
+    chooseEvent: guarded(async (eventKey) => {
+      if (!importing || state().busy) return;
+      importing.eventKey = eventKey;
+      importing.hash = null;
+      await importStep.preview();
+    }),
+    confirm: guarded(async () => {
+      const {stage, busy} = state();
+      if (busy || stage.name !== "review") return;
+      await (stage.step === "kit" ? kitStep : importStep).apply();
+    }),
+    makeLinks: guarded(async () => {
+      if (!state().busy) await kitStep.preview();
+    }),
+    useRemembered: guarded(async () => {
+      const {remembered, busy} = state();
+      if (!remembered || busy) return;
+      set({busy: true});
+      const caller = await frame.refreshCaller();
+      if (!caller?.phoneNumber || caller.uid !== remembered.uid) return set({busy: false, remembered: null});
+      draft = remembered;
+      set({busy: false, stage: {name: "channels", draft}});
+    }),
+  };
 }

@@ -1,7 +1,7 @@
-import {createContext, createElement, useContext, useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode} from "react";
+import {createContext, createElement, useContext, type ReactNode} from "react";
 import {createTryItCommandClient} from "../../../shared/api/tryItCommands";
-import {useTryItSteps} from "../../tryIt/controllers/useTryItSteps";
-import {createGuestImportFlow, type GuestImportFile, type GuestImportFlow, type GuestImportFlowDeps, type GuestImportFlowState} from "../model/guestImportFlow";
+import {submitWith, useTryItFrame} from "../../tryIt/controllers/useTryItFrame";
+import {createGuestImportFlow, type GuestImportFile, type GuestImportFlowDeps, type GuestImportFlowState} from "../model/guestImportFlow";
 import {guestFileBase64} from "../model/guestImportModel";
 
 /** A file the browser chose, read as base64 only when the flow sends it. */
@@ -26,34 +26,16 @@ export function provideGuestImportDeps(deps: GuestImportToolDeps, children: Reac
   return createElement(guestImportDepsContext.Provider, {value: deps}, children);
 }
 
-/**
- * Owns one guest-list tool on a page: its flow (./guestImportFlow), made
- * once and dropped with the component, and the form handlers the view binds.
- */
+/** Owns one guest-list tool on a page: its flow (../model/guestImportFlow) on the shared frame, and the form handlers the view binds. */
 export function useGuestImportController() {
   const deps = useContext(guestImportDepsContext);
-  const [flow] = useState<GuestImportFlow>(() => createGuestImportFlow({...deps, client: deps.client ?? createTryItCommandClient()}));
-  useEffect(() => {
-    flow.resume();
-    return () => flow.dispose();
-  }, [flow]);
-  const state: GuestImportFlowState = useSyncExternalStore(flow.subscribe, flow.getState, flow.getState);
-  const recordStep = useTryItSteps("guests", {
-    started: state.stage.name !== "start" || state.file !== null,
-    phoneAsked: state.stage.name === "account" && !state.caller?.phoneNumber,
-    resultShown: state.stage.name === "review" || state.stage.name === "done",
-  }, state.cityId);
-  const submitWith = (work: () => Promise<void>) => (event?: FormEvent) => {
-    event?.preventDefault();
-    void work();
-  };
+  const frame = useTryItFrame("guests", () => createGuestImportFlow({...deps, client: deps.client ?? createTryItCommandClient()}),
+    ({stage, file}: GuestImportFlowState) => ({hasInput: file !== null, resultShown: stage.name === "review" || stage.name === "done"}));
+  const {flow} = frame;
   return {
-    state,
-    flow,
-    recordStep,
+    ...frame,
     chooseFile: (file: File | null) => flow.setFile(file ? browserGuestFile(file) : null),
     submit: submitWith(() => flow.submit()),
-    continueAccount: submitWith(() => flow.continueAccount()),
     submitMapping: submitWith(() => flow.submitMapping()),
   };
 }
