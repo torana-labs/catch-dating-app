@@ -37,6 +37,11 @@
     "tryItEventIds": {"type": "array", "maxItems": 20, "uniqueItems": true,
       "description": "Private draft events try-it commands made in this workspace (event.import-from-link, or the guest list's placeholder from guests.import-list), newest last. Absent on records written before 19 Nov 2026.",
       "items": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"}},
+    "commandIds": {"type": "array", "maxItems": 12, "uniqueItems": true,
+      "description": "The commands run in this workspace, each once, the latest last: which tools were used and the last step. Absent on records written before 31 Dec 2026.",
+      "items": {"$ref": "../shared/command_envelope.schema.json#/definitions/commandId"}},
+    "source": {"$ref": "../shared/try_it_source.schema.json#/definitions/source",
+      "description": "The website page the draft was started on, and whether its phone step said we may message the number to help them finish. Absent on drafts made before that wording and on drafts made from any other surface: nobody messages those people."},
     "tryItFormIds": {"type": "array", "maxItems": 20, "uniqueItems": true,
       "description": "Private draft organizer forms try-it commands made in this workspace (form.import-from-link), newest last. Absent on records written before that command existed.",
       "items": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"}}

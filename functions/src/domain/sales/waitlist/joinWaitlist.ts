@@ -24,6 +24,7 @@ import {
 import {readCityAttribution, type CityAttribution} from "./cityAttribution";
 import {prepareCityInterest} from "../cityInterest/cityInterest";
 import {validMobileNumber} from "../../../platform/contact/mobileNumber";
+import {hostLeadAttribution} from "./leadAttribution";
 
 interface NormalizedMarketingAnalytics {
   consent: Record<string, unknown> | null;
@@ -718,11 +719,14 @@ export function createJoinWaitlistHandler(options: {
     const programme = body.programme === "weddings" ? "weddings" : null;
     const programmeApplication = programme ?
       normalizeProgrammeApplication(body.programmeApplication) : null;
-    // Campaign labels are kept for consumer submissions only; Host leads are
-    // attributed by the ad conversion context, not by the browser payload.
-    const marketingAttribution = role === "host" || role === "both" ? null :
-      normalizeMarketingAttribution(body.attribution);
     const marketingAnalytics = normalizeMarketingAnalytics(body.analytics);
+    // A Host lead's campaign belongs to its sales record, with the visitor's
+    // consent; the waitlist row keeps campaign labels for members only.
+    const isHost = role === "host" || role === "both";
+    const marketingAttribution = isHost ? null :
+      normalizeMarketingAttribution(body.attribution);
+    const acquisitionAttribution = isHost ? hostLeadAttribution(
+      body.attribution, marketingAnalytics?.consent) : null;
 
     const clientIp = request.get("x-forwarded-for")?.split(",")[0]?.trim() ??
       request.ip ??
@@ -878,6 +882,8 @@ export function createJoinWaitlistHandler(options: {
           transaction.create(intentRef, {
             ...intent,
             hostLead,
+            // Outside the replay hash: a retry never conflicts over it.
+            ...(acquisitionAttribution ? {acquisitionAttribution} : {}),
             alreadyJoined: existing.exists,
             createdAt: admin.firestore.FieldValue.serverTimestamp(),
             updatedAt: admin.firestore.FieldValue.serverTimestamp(),

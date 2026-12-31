@@ -246,6 +246,15 @@ website's assistant, opening on the questions no page answered, because they
 say what the pages should explain next. Phone numbers and emails are taken out
 before a question is saved, and it is deleted after 90 days.
 
+Where hosts come from reads `adminGetHostSources`: host leads by the page of
+their first contact and by campaign, with how many signed up and how many pay.
+Stopped drafts reads `adminListStoppedDrafts`: hosts who confirmed a phone,
+started a draft with a website tool and left. It shows a number only when the
+phone step said we may message it. Test records reads `adminListTestRecords` and
+marks with `adminMarkTestRecord`; marked records are left out of counts and
+lists, and Organizers, Events, Marketplace, Stopped drafts and Where hosts come
+from have a "Show tests" chip.
+
 Finance reads `adminGetFinanceMonth` for one month line by line: sales, what
 Catch earned, what it cost and what isn't Catch's money. Costs other than ad
 spend are entered by hand through `adminManagePlatformCosts`, and the ledger

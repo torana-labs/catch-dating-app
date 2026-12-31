@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/test_records.schema.json",
+  "title": "TestRecordDocument",
+  "description": "One organizer, phone number or inbox item staff marked as a test. Marked records are left out of Admin counts and lists unless a filter asks for them. Marking changes nothing on the record itself. A marked phone number also covers the leads, bookings, drafts and organizers of the account that owns it. Server only.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-owner": "adminMarkTestRecord",
+  "x-firestore-collection": "testRecords",
+  "x-firestore-path": "testRecords/{recordId}",
+  "x-document-id-field": "recordId",
+  "required": [
+    "schemaVersion",
+    "recordId",
+    "kind",
+    "value",
+    "label",
+    "note",
+    "markedByUid",
+    "markedAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "recordId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "SHA-256 of the kind and value, so marking twice is one record."
+    },
+    "kind": {
+      "enum": [
+        "organizer",
+        "phone",
+        "inboxItem"
+      ]
+    },
+    "value": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "The organizer id, the E.164 phone number, or the inbox item id."
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "What the record was called when it was marked."
+    },
+    "note": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 300
+    },
+    "markedByUid": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "markedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

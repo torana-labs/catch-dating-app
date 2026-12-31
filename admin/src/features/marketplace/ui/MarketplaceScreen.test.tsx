@@ -8,7 +8,7 @@ afterEach(cleanup);
 
 function controller(data: Marketplace | null, overrides: Partial<MarketplaceController> = {}): MarketplaceController {
   return {rangeDays: 30, marketId: null, data, loadState: data ? "ready" : "loading", loadError: null, retry: vi.fn(),
-    setRangeDays: vi.fn(), setMarketId: vi.fn(), ...overrides};
+    setRangeDays: vi.fn(), setMarketId: vi.fn(), includeTest: false, toggleTests: vi.fn(), ...overrides};
 }
 
 describe("Marketplace", () => {

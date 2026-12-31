@@ -540,54 +540,8 @@
       }
     },
     "acquisitionAttribution": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "Optional first-party campaign snapshot captured with the new Host receipt under current analytics permission. Erased on withdrawal or original-choice expiry; never used without a current consent/privacy check.",
-      "required": [
-        "version",
-        "consentId",
-        "acceptedAt",
-        "expiresAt",
-        "firstTouch",
-        "lastTouch"
-      ],
-      "properties": {
-        "version": {
-          "const": 1
-        },
-        "consentId": {
-          "type": "string",
-          "pattern": "^[a-f0-9]{64}$"
-        },
-        "acceptedAt": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "expiresAt": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "firstTouch": {
-          "anyOf": [
-            {
-              "$ref": "#/definitions/hostAttributionTouch"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "lastTouch": {
-          "anyOf": [
-            {
-              "$ref": "#/definitions/hostAttributionTouch"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      }
+      "$ref": "../shared/lead_attribution.schema.json#/definitions/attribution",
+      "description": "The campaign the lead came from, sent by the website only while the visitor allowed analytics. Absent otherwise. It is left out of the replay check, so a retry never conflicts over it."
     },
     "metaLead": {
       "type": "object",
@@ -760,8 +714,7 @@
           },
           "programme": false,
           "programmeApplication": false,
-          "hostLead": false,
-          "acquisitionAttribution": false
+          "hostLead": false
         },
         "allOf": [
           {
@@ -1475,78 +1428,6 @@
     }
   ],
   "definitions": {
-    "hostAttributionTouch": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "capturedAt",
-        "landingPath",
-        "values"
-      ],
-      "properties": {
-        "capturedAt": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "landingPath": {
-          "enum": [
-            "/host/",
-            "/host/overview/",
-            "/host/platform/",
-            "/host/planners/",
-            "/host/clubs/",
-            "/host/directory/",
-            "/claim/",
-            "/host/claim/",
-            "/host/apply/",
-            "/host/stack/",
-            "/host/workflows/"
-          ]
-        },
-        "values": {
-          "type": "object",
-          "additionalProperties": false,
-          "minProperties": 1,
-          "properties": {
-            "utm_source": {
-              "enum": [
-                "google",
-                "meta",
-                "newsletter",
-                "catch",
-                "partner"
-              ]
-            },
-            "utm_medium": {
-              "enum": [
-                "cpc",
-                "paid_social",
-                "email",
-                "organic",
-                "referral"
-              ]
-            },
-            "utm_campaign": {
-              "enum": [
-                "launch",
-                "launch_2026",
-                "planner_launch",
-                "host_acquisition_2026",
-                "synthetic_launch"
-              ]
-            },
-            "utm_content": {
-              "enum": [
-                "host_hero",
-                "host_footer",
-                "claim_cta",
-                "application_cta"
-              ]
-            }
-          }
-        }
-      }
-    },
     "lead": {
       "type": "object",
       "additionalProperties": false,
