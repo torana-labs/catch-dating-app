@@ -204,7 +204,7 @@ Widget catchMeterContractStates(BuildContext context) {
         child: const CatchMeter(
           value: 15,
           variant: CatchMeterVariant.stack,
-          legend: CatchMeterLegend.count,
+          legend: CatchMeterMode.count,
           label: 'Places',
           parts: [
             CatchMeterPart(label: 'Already in', value: 6),
