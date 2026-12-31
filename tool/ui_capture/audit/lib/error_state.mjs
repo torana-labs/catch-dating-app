@@ -4,12 +4,10 @@
 // A failure a screen draws as a notice is found by its words. What is expected
 // is said by the capture's own name or by the rules file.
 
-const words = id => id.split(/[_-]/u);
-
 /** Whether the capture `id` is about something going wrong. */
 export function expectsError(id, rules) {
   const E = rules.errorState;
-  return id in E.expected || words(id).some(w => E.idWords.includes(w));
+  return id in E.expected || E.idWords.some(w => `_${id}_`.includes(`_${w}_`));
 }
 
 /** The error that measurement `m` of the capture `id` shows unexpectedly, or null. */

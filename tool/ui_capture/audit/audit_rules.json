@@ -70,8 +70,8 @@
     "maxWords": 8
   },
   "errorState": {
-    "comment": "A capture that shows an error fails, unless a word of its id says it is about one or it is listed in expected with the reason. phrases find a failure that a screen draws as a notice.",
-    "idWords": ["error", "failure", "failed", "offline", "unauthorized", "unavailable"],
+    "comment": "A capture that shows an error fails, unless its id has one of idWords or it is listed in expected with the reason. phrases find a failure that a screen draws as a notice.",
+    "idWords": ["error", "failure", "failed", "offline", "unauthorized", "unavailable", "missing", "not_found"],
     "phrases": ["something went wrong", "didn't load", "could not load", "couldn't load"],
     "expected": {
       "event_location_map_no_coordinate": "The event has no point on the map, and the screen says so.",
@@ -79,7 +79,6 @@
       "event_success_companion_sign_in_required": "The companion asks a signed-out guest to sign in with the error state.",
       "host_clubs_signed_out": "Host asks a signed-out person to sign in with the error state.",
       "host_home_signed_out": "Host asks a signed-out person to sign in with the error state.",
-      "host_manage_not_found": "The event is gone, and the screen says so.",
       "host_work_event_cancelled": "The screen says the event was cancelled with the error state.",
       "host_organizer_tab_to_do": "Everything on the tab needs attention, the numbers too."
     }

@@ -28,6 +28,7 @@ test("a failure a screen draws as a notice is found by its words", () => {
 test("a capture named for an error, or listed with its reason, may show one", () => {
   assert.ok(expectsError("host_today_load_error", rules));
   assert.ok(expectsError("host_work_event_cancelled", rules));
+  assert.ok(expectsError("event_detail_not_found", rules));
   assert.ok(!expectsError("host_terror_night", rules), "a word, not a part of one");
   assert.equal(unexpectedError("host_today_load_error", page({errorState: broken}), rules), null);
 });
