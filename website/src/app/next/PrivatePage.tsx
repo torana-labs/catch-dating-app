@@ -1,9 +1,10 @@
 "use client";
 import {CatchPageBody, CatchSkeleton, CatchStack} from "@catch/web-ui";
+import {installCatchPhoneLibrary} from "@catch/web-ui/phone-library";
 import {Suspense, useEffect, useMemo, useState, type ComponentType, type ReactElement} from "react";
 import {BrowserRouter, Route, Routes, useLocation, useParams} from "react-router";
 import {routeRecoveryCopy} from "../../content/routeRecovery";
-import {SiteAccountProvider} from "../../features/account/ui/SignInSheet";
+import {SiteAccountProvider} from "../../features/account/ui/SiteAccountProvider";
 import {assistanceCredential} from "../../features/eventAssistance/model/eventAssistanceModel";
 import {captureOfferCredential, type OfferCredential} from "../../features/eventOffers/model/offerCredential";
 import {householdRsvpCredential} from "../../features/householdRsvp/model/householdRsvpModel";
@@ -20,6 +21,9 @@ import {privatePageForPath, privatePageKey, type PrivatePageId, type PrivatePage
 import {recoverableLazy, RouteChunkRecovery} from "../RouteChunkRecovery";
 import {marketingRoutePaths} from "../routeRegistry";
 import {useDocumentMeta, useHashScroll, useMarketingAnalytics} from "../usePageLifecycle";
+
+// A pass, an offer or an account can show a stored number in any country before a phone field is touched.
+installCatchPhoneLibrary();
 
 const salesDemoApi = salesDemoApiFromCallable(invokeSalesDemoCallable);
 const SalesDemoPage = recoverableLazy(async () => (await import("../../features/salesDemo/ui/SalesDemoPage")).SalesDemoPage);

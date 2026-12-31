@@ -8,6 +8,7 @@ import {eventFixtures, fixtureEventId, kitFixtures, organizerFixtures, scriptedT
 import {loadPlaybookPage, resolvePlaybookPage} from "../model/playbookPages";
 import {PlaybookPage} from "./PlaybookPage";
 import {provideTryItDeps} from "../../tryIt/controllers/useTryItToolController";
+import "../../../stories/fixtures/preloadPlaybookParts";
 
 vi.mock("../../../shared/firebase/firebase", () => ({getWebsiteAppCheckToken: vi.fn(async () => "site-token")}));
 

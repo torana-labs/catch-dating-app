@@ -25,6 +25,10 @@
       "types": "./src/phone/index.ts",
       "import": "./src/phone/index.ts"
     },
+    "./phone-library": {
+      "types": "./src/phone/catchPhoneLibrary.ts",
+      "import": "./src/phone/catchPhoneLibrary.ts"
+    },
     "./testing": {
       "types": "./src/testing/index.ts",
       "import": "./src/testing/index.ts"

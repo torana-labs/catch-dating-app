@@ -1,4 +1,5 @@
 import {
+  CatchAppCaptureImage,
   CatchArticleBody,
   type CatchBandAction,
   catchBandColor,
@@ -38,7 +39,8 @@ import {captureFragment, captureSlot, type CaptureSlots} from "../../../shared/m
 import {useAppDownloadCtas} from "../../marketing/controllers/useAppDownloadCtas";
 import type {BoundPlaybookSectionType} from "../model/playbookBindings";
 import {AppDownloadQr} from "../../marketing/ui/AppDownloadQr";
-import {playbookCustomSections, type PlaybookCustomSectionProps} from "./custom/customSections";
+import {lazyPart} from "../../../shared/lazyPart";
+import type {PlaybookCustomSectionProps} from "./custom/customSections";
 import {brand} from "../../../content/brand";
 import {citiesPageCopy} from "../../../content/citiesPage";
 import {websiteCities} from "../../../content/markets";
@@ -75,16 +77,17 @@ function footnoteMark(page: PlaybookPageDocument, id: string | undefined) {
  * frame, a photo or a QR code. App screens are never drawn: they come only from
  * the capture pipeline (docs/marketing_app_media_pipeline.md). A capture
  * carries its caption, except in a hero, which never captions its screen
- * (the lead already says it).
+ * (the lead already says it). A hero's screen loads with the page; every
+ * other one loads as the reader scrolls near it.
  */
-function PlaybookMediaView({media, captures, captioned = true}: {media: PlaybookMedia; captures: CaptureSlots; captioned?: boolean}) {
+function PlaybookMediaView({media, captures, hero = false}: {media: PlaybookMedia; captures: CaptureSlots; hero?: boolean}) {
   if (media.kind === "capture") {
-    const capture = captureSlot(captures, media.slot);
+    const capture = captureSlot(captures, media.slot, hero ? "eager" : "lazy");
     if (!capture) return null;
-    const tablet = (capture.width ?? 0) > (capture.height ?? 0);
+    const tablet = capture.width > capture.height;
     return (
-      <CatchScreenPreview caption={captioned && typeof capture.caption === "string" ? capture.caption : undefined} image={capture.src}
-        kind={tablet ? "tablet" : "phone"} semanticsLabel={media.alt ?? capture.alt} />
+      <CatchAppCaptureImage {...capture} alt={media.alt ?? capture.alt} caption={hero ? undefined : capture.caption}
+        device={capture.device ?? (tablet ? "tablet" : "phone")} size={tablet ? "fill" : hero ? "hero" : "md"} />
     );
   }
   if (media.kind === "qr") {
@@ -156,7 +159,7 @@ const HeroBinding: Binding<"hero"> = ({section, context}) => {
       layout={photo ? "photo" : "split"}
       lead={section.lead}
       link={section.aside ? controller.link(section.aside) : undefined}
-      media={photo || !section.media ? undefined : <PlaybookMediaView captioned={false} captures={captures} media={section.media} />}
+      media={photo || !section.media ? undefined : <PlaybookMediaView hero captures={captures} media={section.media} />}
       note={withWhatsAppReply(section.note, [...section.actions, section.aside])}
       proof={section.proof?.map((line) => ({text: line.text, footnote: footnoteMark(page, line.footnote)}))}
       title={section.title}
@@ -446,12 +449,25 @@ const CardsBinding: Binding<"cards"> = ({section, context}) => (
   />
 );
 
-/** One component from the closed custom registry; the page is checked for a missing component before it renders. */
+/**
+ * The closed custom registry (calculators, comparisons and the rest), whose
+ * code loads only on a page with a custom section. The page is checked for a
+ * missing component before it renders.
+ */
+const CustomPart = lazyPart(async () => {
+  const {playbookCustomSections} = await import("./custom/customSections");
+  return function CustomPart({component, ...props}: PlaybookCustomSectionProps & {component: string}) {
+    const Component = (playbookCustomSections as Partial<Record<string, ComponentType<PlaybookCustomSectionProps>>>)[component];
+    if (!Component) throw new Error(`Playbook custom section ${component} has no component yet.`);
+    return <Component {...props} />;
+  };
+});
+/** Loads the custom sections, for a test that draws a page and reads it at once. */
+export const preloadPlaybookSections = CustomPart.preload;
+
 function CustomSlot({component, section, context}: {component: string; section: PlaybookCustomSectionProps["section"]; context: PlaybookSectionContext}) {
-  const Component = (playbookCustomSections as Partial<Record<string, ComponentType<PlaybookCustomSectionProps>>>)[component];
-  if (!Component) throw new Error(`Playbook custom section ${component} has no component yet.`);
   const labels = Object.fromEntries((section.type === "custom" ? section.labels ?? [] : []).map((label) => [label.key, label.text]));
-  return <Component captures={context.captures} controller={context.controller} labels={labels} section={section} />;
+  return <CustomPart captures={context.captures} component={component} controller={context.controller} labels={labels} section={section} />;
 }
 
 /** A custom section through the closed registry. */

@@ -6308,7 +6308,7 @@
         "account"
       ],
       "owner": "features/account",
-      "source": "website/src/features/account/ui/SignInSheet.tsx",
+      "source": "website/src/features/account/ui/SiteAccountProvider.tsx",
       "exportName": "SiteAccountProvider",
       "css": [
         "packages/web-ui/src/components/CatchButton.module.css"

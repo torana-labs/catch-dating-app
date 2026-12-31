@@ -1,6 +1,6 @@
 // CSS- and React-free entry point (@catch/web-ui/phone): the one mobile number
-// check, kept off the main barrel so its country metadata loads only where a
-// form takes a number.
+// check. Its country metadata loads when a phone field is touched
+// (loadCatchPhone).
 export {
   catchPhoneCheck,
   catchPhoneCountries,
@@ -8,5 +8,8 @@ export {
   catchPhoneDialCode,
   catchPhoneDisplay,
   catchPhoneE164,
+  catchPhoneReady,
+  loadCatchPhone,
+  onCatchPhoneReady,
 } from "./catchPhone";
 export type {CatchPhoneCheck, CatchPhoneCountry, CatchPhoneCountryCode, CatchPhoneProblem} from "./catchPhone";

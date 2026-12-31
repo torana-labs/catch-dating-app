@@ -317,7 +317,8 @@ export type {CatchStarInputProps} from "./components/CatchStarInput";
 export {CatchRating} from "./components/CatchRating";
 export type {CatchRatingProps, CatchRatingSize} from "./components/CatchRating";
 export type {CatchSkeletonProps} from "./components/CatchSkeleton";
-export {CatchAdaptiveSheet, useCatchAdaptiveSheetAnchor} from "./components/CatchAdaptiveSheet";
+export {CatchAdaptiveSheet} from "./components/CatchAdaptiveSheet";
+export {useCatchAdaptiveSheetAnchor} from "./components/catchAdaptiveSheetAnchor";
 export type {CatchAdaptiveSheetProps, CatchAdaptiveSheetSurface, CatchAdaptiveSheetWide} from "./components/CatchAdaptiveSheet";
 export {CatchSheet} from "./components/CatchSheet";
 export type {

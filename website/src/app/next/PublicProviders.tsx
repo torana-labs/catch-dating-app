@@ -5,7 +5,7 @@ import {WebsiteQueryProvider} from "../../shared/query/queryClient";
 import {PendingRequestProvider} from "../../shared/pendingRequest";
 import {publicEventListingsContext} from "../../features/organizers/controllers/usePublicHostListings";
 import {eventPageContext} from "../../features/events/model/eventPageContext";
-import {SiteAccountProvider} from "../../features/account/ui/SignInSheet";
+import {SiteAccountProvider} from "../../features/account/ui/SiteAccountProvider";
 import type {PublicCatalog} from "./publicCatalogTypes";
 import {PUBLIC_PAGE_CACHE_SECONDS} from "./publicPageCache";
 

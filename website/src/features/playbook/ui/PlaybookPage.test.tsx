@@ -16,6 +16,7 @@ import type {CaptureSlots} from "../../../shared/media/captureSlot";
 import {walkthroughBookingCopy} from "@content/walkthroughBooking";
 import {provideWalkthroughDeps} from "../../walkthroughs/model/walkthroughClientContext";
 import {scriptedWalkthroughClient, walkthroughNoSlots} from "../../../stories/fixtures/walkthroughBooking";
+import "../../../stories/fixtures/preloadPlaybookParts";
 
 vi.mock("../../../shared/firebase/firebase", () => ({getWebsiteAppCheckToken: vi.fn(async () => "site-token")}));
 

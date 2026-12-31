@@ -1,14 +1,30 @@
-import {createElement} from "react";
-import {guestImportToolNode} from "../../guestImportTryIt/ui/GuestImportTool";
-import {pastSalesToolNode} from "../../pastSalesTryIt/ui/PastSalesTool";
-import {nightPlanTryItNode} from "../../tryIt/ui/NightPlanTryIt";
+import {createElement, type ReactNode} from "react";
+import {lazyPart, type LazyPart} from "../../../shared/lazyPart";
 import {playbookTryItTool, websiteReadyTryItCommands} from "../../tryIt/model/tryItModel";
-import {referralSignInNode} from "../../referral/ui/ReferralSignIn";
 import {AppLinkCapture} from "../../marketing/ui/AppLinkCapture";
-import {tryItToolNode} from "../../tryIt/ui/TryItTool";
-import {walkthroughBookingNode} from "../../walkthroughs/ui/WalkthroughBooking";
 import {playbookLeadFormNode} from "../ui/PlaybookLeadForm";
 import type {PlaybookLeadFormProps, PlaybookLeadFormSlots} from "../controllers/usePlaybookPageController";
+
+/** A feature's `...Node` function as a part whose code loads only on the page that draws it. */
+const toolPart = <P extends object>(load: () => Promise<(props: P) => ReactNode>): LazyPart<P> =>
+  lazyPart(async () => {
+    const node = await load();
+    return (props: P) => node(props);
+  });
+const GuestImportPart = toolPart(async () => (await import("../../guestImportTryIt/ui/GuestImportTool")).guestImportToolNode);
+const PastSalesPart = toolPart(async () => (await import("../../pastSalesTryIt/ui/PastSalesTool")).pastSalesToolNode);
+const NightPlanPart = toolPart(async () => (await import("../../tryIt/ui/NightPlanTryIt")).nightPlanTryItNode);
+const TryItPart = toolPart(async () => (await import("../../tryIt/ui/TryItTool")).tryItToolNode);
+const WalkthroughPart = toolPart(async () => (await import("../../walkthroughs/ui/WalkthroughBooking")).walkthroughBookingNode);
+const ReferralSignInPart = toolPart(async () => (await import("../../referral/ui/ReferralSignIn")).referralSignInNode);
+
+/** Loads every tool, for a test that draws a page and reads it at once. */
+export async function preloadPlaybookTools(): Promise<void> {
+  await Promise.all([GuestImportPart, PastSalesPart, NightPlanPart, TryItPart, WalkthroughPart, ReferralSignInPart].map((part) => part.preload()));
+}
+
+/** A form starts empty on every page: its part is keyed by page, band and form. */
+const formKey = ({form, pageId, sectionId}: Pick<PlaybookLeadFormProps, "form" | "pageId" | "sectionId">) => `${pageId}-${sectionId}-${form.id}`;
 
 /**
  * A tool form's slot: the page's try-it tool (features/tryIt), running its
@@ -22,10 +38,11 @@ import type {PlaybookLeadFormProps, PlaybookLeadFormSlots} from "../controllers/
  */
 const toolFormSlot = (ready: readonly string[]) => ({form, pageId, sectionId, placement}: PlaybookLeadFormProps) => {
   const tool = (form.input ?? "tel") === "tel" ? null : playbookTryItTool(pageId, ready);
-  if (tool === "guests") return form.input === "file" ? guestImportToolNode({form, pageId, sectionId}) : null;
-  if (tool === "report") return form.input === "file" ? pastSalesToolNode({form, placement, pageId, sectionId}) : null;
-  if (tool === "night") return form.input === "text" ? nightPlanTryItNode({form, pageId, sectionId}) : null;
-  return tool && form.input !== "file" ? tryItToolNode({form, tool, placement, pageId, sectionId}) : null;
+  const key = formKey({form, pageId, sectionId});
+  if (tool === "guests") return form.input === "file" ? createElement(GuestImportPart, {key, form, pageId, sectionId}) : null;
+  if (tool === "report") return form.input === "file" ? createElement(PastSalesPart, {key, form, placement, pageId, sectionId}) : null;
+  if (tool === "night") return form.input === "text" ? createElement(NightPlanPart, {key, form, pageId, sectionId}) : null;
+  return tool && form.input !== "file" ? createElement(TryItPart, {key, form, tool, placement, pageId, sectionId}) : null;
 };
 const playbookToolFormNode = toolFormSlot(websiteReadyTryItCommands);
 
@@ -39,7 +56,7 @@ export const playbookFormsPreviewToolSlot = toolFormSlot([...websiteReadyTryItCo
 
 /** The /refer/ form: the referral lead form with its sign-in (features/referral) above it. */
 function playbookReferralFormNode(props: PlaybookLeadFormProps) {
-  return playbookLeadFormNode(props, referralSignInNode());
+  return playbookLeadFormNode(props, createElement(ReferralSignInPart));
 }
 
 /**
@@ -48,7 +65,7 @@ function playbookReferralFormNode(props: PlaybookLeadFormProps) {
  * page's form id as its entry. Keyed by page, band and form.
  */
 function playbookAppLinkFormNode({form, pageId, sectionId}: PlaybookLeadFormProps) {
-  return createElement(AppLinkCapture, {formId: form.id, key: `${pageId}-${sectionId}-${form.id}`});
+  return createElement(AppLinkCapture, {formId: form.id, key: formKey({form, pageId, sectionId})});
 }
 
 /**
@@ -58,7 +75,7 @@ function playbookAppLinkFormNode({form, pageId, sectionId}: PlaybookLeadFormProp
  * read) the page's request form stands below it.
  */
 function playbookWalkthroughFormNode(props: PlaybookLeadFormProps) {
-  return walkthroughBookingNode({...props, fallback: playbookLeadFormNode(props)});
+  return createElement(WalkthroughPart, {...props, key: formKey(props), fallback: playbookLeadFormNode(props)});
 }
 
 /**

@@ -11,6 +11,7 @@ import {scriptedTryItClient} from "../../../stories/fixtures/tryItCommands";
 import {loadPlaybookPage, resolvePlaybookPage} from "../model/playbookPages";
 import {PlaybookPage} from "./PlaybookPage";
 import {provideTryItDeps} from "../../tryIt/controllers/useTryItToolController";
+import "../../../stories/fixtures/preloadPlaybookParts";
 
 // Readiness as the site has it, plus whatever a test adds: switching the
 // form tool on is adding form.import-from-link to websiteReadyTryItCommands.

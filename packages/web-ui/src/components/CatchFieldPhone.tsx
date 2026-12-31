@@ -1,11 +1,14 @@
 "use client";
 
-import {type FocusEvent, type KeyboardEvent, useMemo, useRef, useState} from "react";
+import {type FocusEvent, type KeyboardEvent, useEffect, useMemo, useRef, useState, useSyncExternalStore} from "react";
 import {
   catchPhoneCheck,
   catchPhoneCountries,
   catchPhoneCountryOf,
   catchPhoneDialCode,
+  catchPhoneReady,
+  loadCatchPhone,
+  onCatchPhoneReady,
   type CatchPhoneCountryCode,
   type CatchPhoneProblem,
 } from "../phone";
@@ -69,6 +72,8 @@ export interface CatchFieldPhoneLaneProps {
  * then the number. The chip opens the country list under the field (a sheet on
  * phones). A pasted number with a plus moves the chip to its country. Nothing
  * shows under the box until the number is wrong and the reader has left it.
+ * The number check's country data loads when the reader points at, touches or
+ * focuses the field, or when it opens with a number.
  */
 export function CatchFieldPhone(props: CatchFieldPhoneLaneProps) {
   const {copy, locale, value, onValue, onProblem} = props;
@@ -82,6 +87,11 @@ export function CatchFieldPhone(props: CatchFieldPhoneLaneProps) {
   const dialCode = catchPhoneDialCode(country);
   const countryName = countries.find((item) => item.countryCode === country)?.name ?? country;
   const inactive = props.disabled || props.readOnly;
+  // Drawn again once the full check is in, so it reads what has been typed.
+  const checked = useSyncExternalStore(onCatchPhoneReady, catchPhoneReady, () => false);
+  const loadCheck = () => void loadCatchPhone();
+  const filled = value !== "";
+  useEffect(() => {if (filled) void loadCatchPhone();}, [filled]);
 
   const problemFor = (reported: string, inCountry: CatchPhoneCountryCode): string | null => {
     const check = catchPhoneCheck(reported, inCountry);
@@ -89,6 +99,17 @@ export function CatchFieldPhone(props: CatchFieldPhoneLaneProps) {
     const name = countries.find((item) => item.countryCode === check.countryCode)?.name ?? check.countryCode;
     return copy.problems[check.problem].replace("{country}", name);
   };
+  const recheck = useRef(() => {});
+  recheck.current = () => {
+    const found = catchPhoneCountryOf(value);
+    if (found) setCountry(found);
+    if (problemShown) onProblem(problemFor(value, found ?? country));
+  };
+  const wasChecked = useRef(checked);
+  useEffect(() => {
+    if (checked && !wasChecked.current) recheck.current();
+    wasChecked.current = checked;
+  }, [checked]);
   const report = (reported: string, inCountry: CatchPhoneCountryCode) => {
     onValue(reported);
     // Once a problem shows, it follows the typing: it clears as soon as the number is right.
@@ -113,7 +134,7 @@ export function CatchFieldPhone(props: CatchFieldPhoneLaneProps) {
   };
 
   return (
-    <span className={styles.affixLane} data-phone="" ref={lane}>
+    <span className={styles.affixLane} data-phone="" onPointerDown={loadCheck} onPointerEnter={loadCheck} ref={lane}>
       <button
         aria-expanded={open}
         aria-haspopup="dialog"
@@ -147,7 +168,7 @@ export function CatchFieldPhone(props: CatchFieldPhoneLaneProps) {
           props.onBlur(value);
         }}
         onChange={(event) => onChange(event.currentTarget.value)}
-        onFocus={props.onFocus}
+        onFocus={() => {loadCheck(); props.onFocus();}}
         onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
           if (event.key === "Enter" && props.onSubmitted) props.onSubmitted(value);
         }}

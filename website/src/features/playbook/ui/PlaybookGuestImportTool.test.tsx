@@ -7,6 +7,7 @@ import {guestImportFixtures, guestSampleCsv, scriptedGuestClient} from "../../..
 import {provideGuestImportDeps} from "../../guestImportTryIt/controllers/useGuestImportController";
 import {loadPlaybookPage, resolvePlaybookPage} from "../model/playbookPages";
 import {PlaybookPage} from "./PlaybookPage";
+import "../../../stories/fixtures/preloadPlaybookParts";
 
 vi.mock("../../../shared/firebase/firebase", () => ({getWebsiteAppCheckToken: vi.fn(async () => "site-token")}));
 
