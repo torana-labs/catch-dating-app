@@ -41,9 +41,10 @@ import type {CalendarEvent} from "../model/eventCalendar";
 import {AddToCalendar} from "./AddToCalendar";
 const noop = () => undefined;
 const money = formatMinorAmount;
-/** A booking's date with its day, and its year only when that is not this one. */
-const date = (value: number) =>
+/** A booking's date with its day, and its year only when that is not this one; on the guest's own clock without a zone. */
+const date = (value: number, timeZone?: string | null) =>
   new Intl.DateTimeFormat(undefined, {
+    timeZone: timeZone ?? undefined,
     weekday: "short", day: "numeric", month: "short",
     year: new Date(value).getFullYear() === new Date().getFullYear() ? undefined : "numeric", hour: "numeric", minute: "2-digit",
   }).format(value);
@@ -197,6 +198,8 @@ export function PublicPaidRegistrationView({event, eventHref, receipt = false, .
     quote ? copy.pay(money(quote.amountPaise, quote.currency)) : text.continueCheckout;
   const booked = payment ?? quote;
   const details = c.eventDetails;
+  // The event's own time, as its page writes it; a hold on the place ends on the guest's clock.
+  const eventDate = (value: number) => date(value, event?.timeZone);
   const calendar = event ?? (booked ? {eventId: booked.eventId, title: booked.eventName, startMillis: booked.startTimeMillis,
     endMillis: details?.endTimeMillis ?? null, location: details?.locationName ?? null} : null);
   const refundNow = cancellationReview ? null : payment?.cancellationQuote?.refundAmountPaise ?? null;
@@ -254,11 +257,11 @@ export function PublicPaidRegistrationView({event, eventHref, receipt = false, .
                 title={booked.eventName} wrap /> : null}
               <PlaceRows currency={currency} fields={priced} />
               <CatchIndexRow density="compact" title={flow.summary.total} value={money(priced.amountPaise, currency)} />
-              <CatchIndexRow density="compact" title={flow.summary.when} value={date(payment?.startTimeMillis ?? quote!.startTimeMillis)} />
+              <CatchIndexRow density="compact" title={flow.summary.when} value={eventDate(payment?.startTimeMillis ?? quote!.startTimeMillis)} />
               {refundNow !== null ? <CatchIndexRow density="compact" title={flow.summary.refundNow}
                 value={refundNow > 0 ? money(refundNow, currency) : flow.summary.noRefundNow} /> : null}
               {policy && !cancellationReview && !canCancel ? (
-                <CatchIndexRow density="compact" subtitle={offerRefundDeadline(date(policy.refundDeadlineMillis))}
+                <CatchIndexRow density="compact" subtitle={offerRefundDeadline(eventDate(policy.refundDeadlineMillis))}
                   title={text.cancellationTerms} wrap />
               ) : null}
             </CatchSection>
@@ -331,7 +334,7 @@ export function PublicPaidRegistrationView({event, eventHref, receipt = false, .
               <CatchIndexRow density="regular" href={passHref(admission.eventId)} icon="ticket" subtitle={flow.next.passDetail}
                 title={flow.next.pass} wrap />
               {canCancel && policy ? <CatchIndexRow density="regular" icon="event"
-                subtitle={offerRefundDeadline(date(policy.refundDeadlineMillis))} title={flow.next.cannotCome} wrap /> : null}
+                subtitle={offerRefundDeadline(eventDate(policy.refundDeadlineMillis))} title={flow.next.cannotCome} wrap /> : null}
             </CatchSection>
           ) : null}
           <CatchStack gap={12} key={cancellationReview ? "cancel" : "checkout"}>

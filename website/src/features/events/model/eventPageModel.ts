@@ -204,7 +204,7 @@ function calendarFor(page: EventPageData): CalendarEvent | null {
   const meeting = page.item.source === "catch" ? page.item.event.meetingLocation : undefined;
   const location = meeting ? [meeting.name, meeting.address?.trim()].filter(Boolean).join(", ") : event.location.trim();
   return {eventId: page.eventId, title: event.title, startMillis, endMillis: Number.isFinite(endMillis) ? endMillis : null,
-    location: location || null};
+    location: location || null, timeZone: validZone(event.timezone)};
 }
 
 /** The app shows as many; the organizer's page has the rest. */

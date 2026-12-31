@@ -34,7 +34,7 @@ describe("buildEventPageView", () => {
       refund: "Full refund if you cancel at least 24 hours before the start."});
     expect(full.calendar).toEqual({eventId: fullEventPage.eventId, title: "Half-marathon training: 15K",
       startMillis: Date.parse(fullEventPage.item.event.startTime), endMillis: Date.parse(fullEventPage.item.event.endTime!),
-      location: "Seaface Steps, Bandra West"});
+      location: "Seaface Steps, Bandra West", timeZone: fullEventPage.item.event.timezone});
     expect(full.womenLed).toBe(false);
     expect(full.welcome?.heading).toBe("You won’t be running alone.");
     expect(full.welcome?.moments.map((moment) => moment.title)).toEqual(["A first hello", "Something to do together"]);

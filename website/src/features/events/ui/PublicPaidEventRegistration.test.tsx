@@ -25,6 +25,14 @@ const checkout: ReturnType<typeof usePublicCheckoutController> = {
   startAgain: async () => undefined, pay: async () => undefined, check: async () => undefined, load: async () => undefined,
 };
 
+it("writes the event's times as its own page does, wherever the guest is", () => {
+  render(<PublicPaidRegistrationView {...checkout} event={{eventId: "event-1", title: "Fixture quiz night", startMillis,
+    endMillis: null, location: null, timeZone: "Asia/Kolkata"}} />);
+  // 2 PM UTC is 7:30 in the evening at the event, and so is the last moment for a refund the day before.
+  expect(screen.getByText(/(?:Dec 5|5 Dec)\b.*7:30/u)).toBeTruthy();
+  expect(screen.getByText(/(?:Dec 4|4 Dec)\b.*7:30/u)).toBeTruthy();
+});
+
 it("shows no ad notice under the pay button", () => {
   render(<PublicPaidRegistrationView {...checkout} />);
   expect(screen.getByRole("button", {name: /pay/iu})).toBeTruthy();

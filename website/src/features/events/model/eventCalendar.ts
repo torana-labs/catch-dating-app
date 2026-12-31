@@ -7,6 +7,8 @@ export interface CalendarEvent {
   startMillis: number;
   endMillis: number | null;
   location: string | null;
+  /** Where the event is, for writing its times; a booking alone does not say. */
+  timeZone?: string | null;
 }
 
 // RFC 5545 as the programme feed writes it (functions/src/domain/programmes/programSchedule/icsFeed.ts):
