@@ -2722,6 +2722,11 @@ visual, release, or runtime verification.
   person at a time, and lists whoever it could not answer and why.
 - Requests to join an event use the same piles on Guests, Asked, counted against
   the event's places. Waitlist can offer places to several chosen guests at once.
+- Changes to a published event stay on the Host's phone until they are published.
+  Guests see the old version meanwhile. The review shows each change beside what
+  guests see now, and who is messaged. Reopening puts the kept changes over the
+  event as it is then: what a teammate changed stays, and what a booking has
+  since locked is left out and named.
 - Generic application forms use their exact submitted response authority.
   Legacy native applications continue to require their participant data grant.
   Withdrawn or inaccessible evidence cannot be approved or used for targeting.

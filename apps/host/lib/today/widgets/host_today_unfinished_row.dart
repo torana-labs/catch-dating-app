@@ -39,6 +39,7 @@ class HostTodayUnfinishedRow extends StatelessWidget {
         HostTodayEventDraft(:final item) when item.detailsConfigured =>
           l10n.hostTodayUnfinishedReady,
         HostTodayEventDraft() => l10n.hostTodayUnfinishedDetails,
+        HostTodayEventEdit() => l10n.hostTodayUnfinishedEdit,
         HostTodayPhoneContacts() => l10n.hostTodayUnfinishedContacts,
       },
       progress: switch (item) {
@@ -52,12 +53,15 @@ class HostTodayUnfinishedRow extends StatelessWidget {
           max: pile.total,
           label: l10n.hostTodayUnfinishedContactsProgress,
         ),
-        HostTodayEventDraft() => null,
+        HostTodayEventDraft() || HostTodayEventEdit() => null,
       },
       onTap: onTap,
       end: switch (item) {
         HostTodayPhoneDraft(:final left) when left > 0 => CatchRowEnd.value(
           l10n.hostTodayUnfinishedLeft(count: left),
+        ),
+        HostTodayEventEdit(:final edit) => CatchRowEnd.value(
+          l10n.hostTodayUnfinishedChanges(count: edit.changed.length),
         ),
         HostTodayPhoneContacts(:final pile) => CatchRowEnd.value(
           l10n.hostTodayUnfinishedLeft(count: pile.left),

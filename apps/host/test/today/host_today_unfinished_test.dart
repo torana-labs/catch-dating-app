@@ -1,7 +1,9 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/data/event_draft_repository.dart';
+import 'package:catch_events/data/event_edit_repository.dart';
 import 'package:catch_events/data/read_models/host_event_summary_reads.dart';
 import 'package:catch_events/domain/event_draft.dart';
+import 'package:catch_events/domain/event_edit.dart';
 import 'package:catch_events/domain/private_event_setup_basics.dart';
 import 'package:catch_events/domain/private_event_setup_inventory.dart';
 import 'package:catch_host_app/events/host_events_timeline_controller.dart';
@@ -80,6 +82,7 @@ Future<List<HostTodayUnfinished>> _read({
   Stream<List<EventDraft>> phone = const Stream.empty(),
   Stream<HostEventDraftWindow> saved = const Stream.empty(),
   Stream<List<PhoneImportPile>> piles = const Stream.empty(),
+  Stream<Map<String, EventEdit>> edits = const Stream.empty(),
 }) async {
   final container = ProviderContainer.test(
     overrides: [
@@ -89,6 +92,9 @@ Future<List<HostTodayUnfinished>> _read({
       ).overrideWith((ref) => phone),
       hostEventDraftsProvider(_organizer.id, _day).overrideWith((ref) => saved),
       phoneImportPilesProvider('host-1').overrideWith((ref) => piles),
+      organizerEventEditsProvider(
+        organizerId: _organizer.id,
+      ).overrideWith((ref) => edits),
     ],
   );
   final provider = hostTodayUnfinishedProvider(
@@ -123,6 +129,29 @@ void main() {
       'phone-late',
       'phone-undated',
     ]);
+  });
+
+  test('unpublished changes show until the event is over', () async {
+    EventEdit edit(String id, String date) {
+      final before = _draft(id, date: date);
+      return EventEdit(
+        eventId: id,
+        organizerId: _organizer.id,
+        savedAt: _day,
+        before: before,
+        after: before.copyWith(description: 'New words', price: '200'),
+      );
+    }
+
+    final items = await _read(
+      phone: Stream.value([_draft('later', date: '2026-11-20')]),
+      edits: Stream.value({
+        'over': edit('over', '2026-11-02'),
+        'tonight': edit('tonight', '2026-11-03'),
+      }),
+    );
+    expect(items.map((item) => item.id), ['edit-tonight', 'phone-later']);
+    expect((items.first as HostTodayEventEdit).edit.changed, hasLength(2));
   });
 
   test('contacts left for this organizer’s weddings lead', () async {

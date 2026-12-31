@@ -1,5 +1,6 @@
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
+import 'package:catch_events/domain/event_edit.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
@@ -135,6 +136,8 @@ class CreateEditFacts {
     required this.policyLocked,
     this.inviteCodeLoading = false,
     this.inviteCodeSeed = 0,
+    this.changed = const <EventEditField>{},
+    this.dropped = const <EventEditField>{},
   });
 
   /// The event as it was when editing started.
@@ -152,19 +155,30 @@ class CreateEditFacts {
   /// Bumped when the invite code read fills the field, so it redraws.
   final int inviteCodeSeed;
 
+  /// What differs from the event guests see.
+  final Set<EventEditField> changed;
+
+  /// Kept changes that someone booking has since ruled out.
+  final Set<EventEditField> dropped;
+
   /// A cancelled event is shown but nothing on it can change.
   bool get cancelled => event.isCancelled;
 
   String get currencyCode => event.currency;
 
-  CreateEditFacts copyWith({bool? inviteCodeLoading, int? inviteCodeSeed}) =>
-      CreateEditFacts(
-        event: event,
-        scheduleLocked: scheduleLocked,
-        policyLocked: policyLocked,
-        inviteCodeLoading: inviteCodeLoading ?? this.inviteCodeLoading,
-        inviteCodeSeed: inviteCodeSeed ?? this.inviteCodeSeed,
-      );
+  CreateEditFacts copyWith({
+    bool? inviteCodeLoading,
+    int? inviteCodeSeed,
+    Set<EventEditField>? changed,
+  }) => CreateEditFacts(
+    event: event,
+    scheduleLocked: scheduleLocked,
+    policyLocked: policyLocked,
+    inviteCodeLoading: inviteCodeLoading ?? this.inviteCodeLoading,
+    inviteCodeSeed: inviteCodeSeed ?? this.inviteCodeSeed,
+    changed: changed ?? this.changed,
+    dropped: dropped,
+  );
 }
 
 /// Everything the four steps and the share screen show, as plain values.
