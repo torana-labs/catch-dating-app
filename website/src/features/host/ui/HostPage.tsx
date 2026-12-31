@@ -30,6 +30,7 @@ import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shar
 import {AppDownloadQr} from "../../marketing/ui/AppDownloadQr";
 import {AppLinkCapture} from "../../marketing/ui/AppLinkCapture";
 import {useAppDownloadCtas} from "../../marketing/controllers/useAppDownloadCtas";
+import {useOwnLinkOnScreen} from "../../marketing/controllers/useOwnLinkOnScreen";
 import {linkedParts} from "../../../shared/text/linkedParts";
 import {AskOutmoreBand} from "../../askOutmore/ui/AskOutmoreBand";
 import {FoundingPlacesStrip} from "../../marketing/ui/FoundingPlacesStrip";
@@ -391,15 +392,20 @@ function HostLandingBands({captures, host}: {captures: CaptureSlots; host: Host}
   );
 }
 
+/** Where the page's own "Start free trial" buttons go. */
+const startHrefs = ["#start"] as const;
+
 /**
  * The host landing (the PlaybookHosts board) on the white ground: the site
  * header, then the page's sections with Start free trial in the bar that
  * takes its place once you scroll, the board's bands, the host footer and
- * the phone action bar. `captures` are the marketing capture slots
+ * the phone action bar, out of sight while one of the page's own trial
+ * buttons is on screen. `captures` are the marketing capture slots
  * (src/app/marketingCaptures.ts).
  */
 export function HostPage({captures}: {captures: CaptureSlots}) {
   const host = useHostLandingController();
+  const startOnScreen = useOwnLinkOnScreen(startHrefs);
   return (
     <CatchRoot theme="day">
       {/* A host page's primary action is the trial, never the guest app (leak 3). */}
@@ -410,7 +416,7 @@ export function HostPage({captures}: {captures: CaptureSlots}) {
         <HostLandingBands captures={captures} host={host} />
       </WebsitePageMain>
       <PublicSiteFooter helpTitle={copy.footer.helpTitle} tagline={copy.footer.tagline} variant="host" />
-      <CatchSiteDock label={copy.dock.label} primary={{label: copy.dock.start, href: "#start"}}
+      <CatchSiteDock concealed={startOnScreen} label={copy.dock.label} primary={{label: copy.dock.start, href: startHrefs[0]}}
         whatsapp={{label: copy.dock.whatsapp, href: whatsappChatHref(whatsappChatCopy.hostQuestionMessage)}} />
     </CatchRoot>
   );

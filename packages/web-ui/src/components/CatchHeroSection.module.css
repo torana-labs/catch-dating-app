@@ -17,7 +17,11 @@
   list-style: none;
 }
 
-.proof { min-width: 0; }
+/* A line that wraps leaves no word alone on the next one. */
+.proof {
+  min-width: 0;
+  text-wrap: balance;
+}
 
 /* The side link: the lead sentence in the note's color, then the link in ink, underlined, with its arrow. */
 .link { margin: 0; }

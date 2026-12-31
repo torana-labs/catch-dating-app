@@ -207,6 +207,25 @@ describe("host landing", {timeout: 20_000}, () => {
     expect(dock.getByRole("link", {name: copy.dock.whatsapp}).getAttribute("href")!.startsWith(whatsappPrefix)).toBe(true);
   });
 
+  it("keeps the phone bar away while one of the page's own trial buttons is on screen", () => {
+    let see: (target: Element, isIntersecting: boolean) => void = () => undefined;
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(callback: (entries: {isIntersecting: boolean; target: Element}[]) => void) {
+        see = (target, isIntersecting) => act(() => callback([{isIntersecting, target}]));
+      }
+      observe() { /* The test says what is on screen. */ }
+      disconnect() { /* Nothing to stop. */ }
+    });
+    renderPage();
+    const dock = screen.getByRole("group", {name: copy.dock.label, hidden: true});
+    const own = within(screen.getByRole("region", {name: copy.hero.title})).getByRole("link", {name: copy.sections.start});
+    expect(dock.hasAttribute("data-concealed")).toBe(true);
+    see(own, true);
+    expect(dock.hasAttribute("data-concealed")).toBe(true);
+    see(own, false);
+    expect(dock.hasAttribute("data-concealed")).toBe(false);
+  });
+
   it("works out a year of empty places from the host's own four numbers, before the price", () => {
     renderPage();
     const tool = within(screen.getByRole("region", {name: copy.noShow.title}));
