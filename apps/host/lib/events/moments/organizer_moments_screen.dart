@@ -16,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 part 'organizer_moment_edit_screen.dart';
+part 'organizer_moment_edit_values.dart';
 
 /// Moments for one event or program scope: the organizer's send rules with
 /// their approve-the-rule-once lifecycle (draft → armed → paused/done).

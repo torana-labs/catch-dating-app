@@ -149,88 +149,12 @@ class _OrganizerMomentEditScreenState
   };
   late final Map<String, Object?> _saved;
 
-  Map<String, Object?> get _values => {
-    for (final MapEntry(:key, :value) in _texts.entries) key: value.text,
-    'initiationKind': _initiationKind.name,
-    'scheduledAt': _scheduledAt?.millisecondsSinceEpoch,
-    'anchorKind': _anchorKind.name,
-    'triggerKind': _triggerKind.name,
-    'sense': _sense.name,
-    'audienceKind': _audienceKind.name,
-    'participantsSignedUp': _participantsSignedUp,
-    'audienceRsvp': [for (final state in _audienceRsvp) state.name],
-    'householdDedupe': _householdDedupe,
-    'travelTimeLead': _travelTimeLead,
-    'rsvpPendingOnly': _rsvpPendingOnly,
-    'audienceDuty': _audienceDuty,
-    'actionKind': _actionKind.name,
-    'actionDuty': _actionDuty,
-    'severity': _severity.name,
-  };
-
   @override
   Map<String, Object?>? get draftValues => draftChanges(_saved, _values);
 
   @override
   void restoreDraft(Map<String, Object?> values) {
-    T kept<T extends Enum>(String key, List<T> all, T now) =>
-        all.asNameMap()[values[key]] ?? now;
-    bool on(String key, bool now) => values[key] as bool? ?? now;
-    setState(() {
-      for (final MapEntry(:key, value: controller) in _texts.entries) {
-        if (values[key] case final String text) controller.text = text;
-      }
-      _initiationKind = kept(
-        'initiationKind',
-        OrganizerMomentInitiationKind.values,
-        _initiationKind,
-      );
-      if (values['scheduledAt'] case final int at) {
-        _scheduledAt = DateTime.fromMillisecondsSinceEpoch(at);
-      }
-      _anchorKind = kept(
-        'anchorKind',
-        OrganizerMomentAnchorKind.values,
-        _anchorKind,
-      );
-      _triggerKind = kept(
-        'triggerKind',
-        OrganizerMomentTriggerKind.values,
-        _triggerKind,
-      );
-      _sense = kept('sense', OrganizerMomentSense.values, _sense);
-      _audienceKind = kept(
-        'audienceKind',
-        OrganizerMomentAudienceKind.values,
-        _audienceKind,
-      );
-      _participantsSignedUp = on('participantsSignedUp', _participantsSignedUp);
-      if (values['audienceRsvp'] case final List<Object?> names) {
-        _audienceRsvp = {
-          for (final name in names)
-            ?OrganizerMomentRsvpState.values.asNameMap()[name],
-        };
-      }
-      _householdDedupe = on('householdDedupe', _householdDedupe);
-      _travelTimeLead = on('travelTimeLead', _travelTimeLead);
-      _rsvpPendingOnly = on('rsvpPendingOnly', _rsvpPendingOnly);
-      if (values['audienceDuty'] case final String duty) {
-        _audienceDuty = _duties.known(duty);
-      }
-      _actionKind = kept(
-        'actionKind',
-        OrganizerMomentActionKind.values,
-        _actionKind,
-      );
-      if (values['actionDuty'] case final String duty) {
-        _actionDuty = _duties.known(duty);
-      }
-      _severity = kept(
-        'severity',
-        OrganizerMomentAttentionSeverity.values,
-        _severity,
-      );
-    });
+    setState(() => _putBack(values));
     showCatchNotice(context, context.l10n.hostDraftBack);
   }
 
@@ -752,82 +676,6 @@ class _OrganizerMomentEditScreenState
       ),
     );
   }
-
-  String? _requiredId(TextEditingController controller) {
-    final value = controller.text.trim();
-    return value.isEmpty ? null : value;
-  }
-
-  OrganizerMomentInitiation _buildInitiation() => switch (_initiationKind) {
-    OrganizerMomentInitiationKind.manual => const OrganizerMomentInitiation(
-      kind: OrganizerMomentInitiationKind.manual,
-    ),
-    OrganizerMomentInitiationKind.scheduled => OrganizerMomentInitiation(
-      kind: OrganizerMomentInitiationKind.scheduled,
-      atMillis: _scheduledAt!.millisecondsSinceEpoch,
-    ),
-    OrganizerMomentInitiationKind.anchored => OrganizerMomentInitiation(
-      kind: OrganizerMomentInitiationKind.anchored,
-      anchorKind: _anchorKind,
-      anchorId: _requiredId(_anchorId),
-      offsetMinutes: int.parse(_offset.text.trim()),
-    ),
-    OrganizerMomentInitiationKind.triggered => OrganizerMomentInitiation(
-      kind: OrganizerMomentInitiationKind.triggered,
-      triggerKind: _triggerKind,
-      functionId: _requiredId(_triggerFunctionId),
-    ),
-  };
-
-  OrganizerMomentAudience _buildAudience() => switch (_audienceKind) {
-    OrganizerMomentAudienceKind.subject => const OrganizerMomentAudience(
-      kind: OrganizerMomentAudienceKind.subject,
-    ),
-    OrganizerMomentAudienceKind.eventParticipants => OrganizerMomentAudience(
-      kind: OrganizerMomentAudienceKind.eventParticipants,
-      statuses: _participantsSignedUp ? const ['signedUp'] : const [],
-    ),
-    OrganizerMomentAudienceKind.functionGuests => OrganizerMomentAudience(
-      kind: OrganizerMomentAudienceKind.functionGuests,
-      functionId: _requiredId(_audienceFunctionId),
-      rsvp: _audienceRsvp.toList(growable: false),
-      householdDedupe: _householdDedupe,
-      travelTimeLead: _travelTimeLead,
-    ),
-    OrganizerMomentAudienceKind.households => OrganizerMomentAudience(
-      kind: OrganizerMomentAudienceKind.households,
-      rsvpPendingOnly: _rsvpPendingOnly,
-    ),
-    OrganizerMomentAudienceKind.staffDuty => OrganizerMomentAudience(
-      kind: OrganizerMomentAudienceKind.staffDuty,
-      duty: _audienceDuty,
-      scopeIds: (_duties.forProgram ? _audienceScopeIds.text : '')
-          .split(',')
-          .map((id) => id.trim())
-          .where((id) => id.isNotEmpty)
-          .toList(growable: false),
-    ),
-  };
-
-  OrganizerMomentAction _buildAction() => switch (_actionKind) {
-    OrganizerMomentActionKind.sendTemplate => OrganizerMomentAction(
-      kind: OrganizerMomentActionKind.sendTemplate,
-      connectionId: _requiredId(_connectionId),
-      templateId: _requiredId(_templateId),
-      variables: momentVariablesFromText(_variables.text),
-    ),
-    OrganizerMomentActionKind.push => OrganizerMomentAction(
-      kind: OrganizerMomentActionKind.push,
-      notificationType: _requiredId(_notificationType),
-      preferenceKey: _requiredId(_preferenceKey),
-    ),
-    OrganizerMomentActionKind.staffAttention => OrganizerMomentAction(
-      kind: OrganizerMomentActionKind.staffAttention,
-      duty: _actionDuty,
-      severity: _severity,
-      titleTemplate: _requiredId(_titleTemplate),
-    ),
-  };
 
   String? _validate() {
     final l = context.l10n;

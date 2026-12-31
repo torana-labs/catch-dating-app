@@ -146,7 +146,7 @@ Future<_Server> _open(WidgetTester tester) async {
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 4; i++) {
     await tester.runAsync(flushTestEventQueue);
-    await tester.pump(const Duration(milliseconds: 100));
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 100));
   }
 }
 

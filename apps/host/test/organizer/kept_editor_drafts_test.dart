@@ -42,7 +42,9 @@ void main() {
     expect(find.text(_back), findsNothing);
     await tester.enterText(_input('host-membership-plan-name'), 'Regulars');
     await tester.enterText(_input('host-membership-plan-monthly'), '900');
-    await tester.tap(find.byType(CatchToggleInput).first);
+    await tester.tap(
+      _field('Early access to bookings', find.byType(CatchToggleInput)),
+    );
     await _close(tester);
 
     await open();
@@ -69,7 +71,7 @@ void main() {
     Future<void> open() =>
         _open(tester, phone, const HostProfileEditScreen(hostProfile: null));
     await open();
-    final name = find.byType(TextField).first;
+    final name = _field('Your name', find.byType(TextField));
     await tester.enterText(name, 'Mira Kulkarni');
     await _close(tester);
     await open();
@@ -112,6 +114,13 @@ void main() {
     await _close(tester);
   });
 }
+
+Finder _field(String title, Finder matching) => find.descendant(
+  of: find.byWidgetPredicate(
+    (widget) => widget is CatchField && widget.title == title,
+  ),
+  matching: matching,
+);
 
 Finder _input(String key) => find.descendant(
   of: find.byKey(ValueKey<String>(key)),
