@@ -36,6 +36,11 @@ List<EventDetailFactRow> eventDetailInformationRowsFrom({
   return [
     if (waitlist != null)
       EventDetailFactRow(title: l10n.eventPageWaitlistTitle, body: waitlist),
+    if (event.priceCanStillRise && !event.priceHiddenForGuests)
+      EventDetailFactRow(
+        title: l10n.eventPagePriceRisesTitle,
+        body: l10n.eventPagePriceRises,
+      ),
     ..._pricingRows(
       policy.pricingPolicy,
       currencyCode: event.currency,

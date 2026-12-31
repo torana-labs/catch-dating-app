@@ -17,7 +17,7 @@ String eventPriceLabel(
   if (quotedPriceInPaise == null && event.priceHiddenForGuests) {
     return l10n.eventsEventPriceCopyHiddenUntilBookingOpens;
   }
-  final priceInPaise = quotedPriceInPaise ?? event.priceInPaise;
+  final priceInPaise = quotedPriceInPaise ?? event.currentPriceInPaise;
   if (priceInPaise <= 0) return l10n.eventsEventPriceCopyFree;
 
   final formatted = EventFormatters.priceInPaise(

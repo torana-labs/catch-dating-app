@@ -72,6 +72,7 @@ class WidgetbookEventFakePaymentRepository implements PaymentRepository {
     String? inviteCode,
     String? inviteLinkId,
     String? crossPathsPairHoldId,
+    int? shownAmountMinor,
   }) async {
     return PaymentConfirmationData(
       paymentId: 'widgetbook-payment',

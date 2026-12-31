@@ -311,6 +311,7 @@ final _eventDetailPhotoEvent = buildEvent(
   locationDetails: 'Meet by the sea-facing steps',
   distanceKm: 6,
   priceInPaise: 49900,
+  priceRisesAsPlacesFill: true,
   bookedCount: 13,
   checkedInCount: 0,
   capacityLimit: 24,

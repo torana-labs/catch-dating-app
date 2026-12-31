@@ -48,15 +48,21 @@ class OrganizerEventCheckoutController
   @override
   void build() {}
 
-  /// Resumes or prepares the server-quoted organizer payment for [event].
+  /// Resumes or prepares the server-quoted organizer payment for [event], at
+  /// no more than [shownPriceInPaise], the price the guest agreed to.
   Future<OrganizerCheckoutSession> prepare({
     required Event event,
     required UserProfile user,
+    int? shownPriceInPaise,
   }) {
     _requireBookingSession(user);
     return ref
         .read(paymentRepositoryProvider)
-        .prepareOrganizerCheckout(eventId: event.id, displayName: user.name);
+        .prepareOrganizerCheckout(
+          eventId: event.id,
+          displayName: user.name,
+          shownAmountPaise: shownPriceInPaise,
+        );
   }
 
   /// Pays a prepared session: Razorpay with the [method] chosen on Catch's

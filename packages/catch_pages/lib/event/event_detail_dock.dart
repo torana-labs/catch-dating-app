@@ -29,6 +29,7 @@ import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -272,11 +273,16 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
       MutationTransaction tx, {
       required GoRouter? router,
       required NavigatorState navigator,
+      required int shownPriceInPaise,
     }) async {
       final checkout = tx.get(
         organizerEventCheckoutControllerProvider.notifier,
       );
-      final session = await checkout.prepare(event: event, user: userProfile);
+      final session = await checkout.prepare(
+        event: event,
+        user: userProfile,
+        shownPriceInPaise: shownPriceInPaise,
+      );
       if (session.admitted) {
         handleBookingCompletion(
           router: router,
@@ -322,6 +328,33 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
       return paid.status == PaymentStatus.completed;
     }
 
+    // Runs a paid booking at the price the guest agreed to. When the price
+    // went up in between, nothing is charged: the Book sheet shows the new one
+    // and the booking goes on only if they agree to it.
+    Future<bool> atAgreedPrice(
+      NavigatorState navigator,
+      int shownPriceInPaise,
+      Future<bool> Function(int shownPriceInPaise) book,
+    ) async {
+      var shown = shownPriceInPaise;
+      while (true) {
+        try {
+          return await book(shown);
+        } on EventPriceRoseException catch (rise) {
+          if (!navigator.mounted) return false;
+          final agreed = await showEventBookSheet(
+            navigator.context,
+            event: event,
+            price: eventBookSheetPrice(event, rise.amountInPaise),
+            placesNote: navigator.context.l10n.eventBookSheetPriceRose,
+            phoneNumber: userProfile.phoneNumber,
+          );
+          if (!agreed) return false;
+          shown = rise.amountInPaise;
+        }
+      }
+    }
+
     Future<void> runBookAction(BuildContext context) async {
       final router = GoRouter.maybeOf(context);
       final navigator = Navigator.of(context, rootNavigator: true);
@@ -341,66 +374,78 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
       );
       if (!confirmed || !navigator.mounted) return;
       unawaited(
-        EventBookingController.bookMutation.run(ref, (tx) async {
-          // Paid seats in an organizer-collected event go to the organizer's
-          // own provider account; free seats keep the native booking path.
-          if (priceInPaise > 0 && usesOrganizerCheckout(event)) {
-            return payThroughOrganizerCheckout(
-              tx,
+        EventBookingController.bookMutation.run(
+          ref,
+          (tx) => atAgreedPrice(navigator, priceInPaise, (shown) async {
+            // Paid seats in an organizer-collected event go to the organizer's
+            // own provider account; free seats keep the native booking path.
+            if (shown > 0 && usesOrganizerCheckout(event)) {
+              return payThroughOrganizerCheckout(
+                tx,
+                router: router,
+                navigator: navigator,
+                shownPriceInPaise: shown,
+              );
+            }
+            final data = await tx
+                .get(eventBookingControllerProvider.notifier)
+                .book(
+                  event: event,
+                  user: userProfile,
+                  quotedPriceInPaise: shown,
+                  inviteCode: inviteCode,
+                  inviteLinkId: participation?.inviteLinkId ?? inviteLinkId,
+                );
+            handleBookingCompletion(
               router: router,
               navigator: navigator,
+              paymentData: data,
             );
-          }
-          final data = await tx
-              .get(eventBookingControllerProvider.notifier)
-              .book(
-                event: event,
-                user: userProfile,
-                quotedPriceInPaise: viewer.quotedPriceInPaise,
-                inviteCode: inviteCode,
-                inviteLinkId: participation?.inviteLinkId ?? inviteLinkId,
-              );
-          handleBookingCompletion(
-            router: router,
-            navigator: navigator,
-            paymentData: data,
-          );
-          return data == null || data.status == PaymentStatus.completed;
-        }),
+            return data == null || data.status == PaymentStatus.completed;
+          }),
+        ),
       );
     }
 
     void runAcceptWaitlistOfferAction(BuildContext context) {
       final router = GoRouter.maybeOf(context);
       final navigator = Navigator.of(context, rootNavigator: true);
-      EventBookingController.acceptWaitlistOfferMutation.run(ref, (tx) async {
-        final accepted = await tx
-            .get(eventBookingControllerProvider.notifier)
-            .acceptWaitlistOffer(
-              event: event,
-              user: userProfile,
-              organizerCheckout: usesOrganizerCheckout(event),
-              inviteCode: inviteCode,
-              inviteLinkId: participation?.inviteLinkId ?? inviteLinkId,
-            );
-        switch (accepted) {
-          // The accepted offer keeps its seat; a guest who backs out of
-          // paying sees the same accept action again and resumes here.
-          case WaitlistOfferAwaitingOrganizerPayment():
-            return payThroughOrganizerCheckout(
-              tx,
-              router: router,
-              navigator: navigator,
-            );
-          case WaitlistOfferBooked(:final payment):
-            handleBookingCompletion(
-              router: router,
-              navigator: navigator,
-              paymentData: payment,
-            );
-            return payment == null || payment.status == PaymentStatus.completed;
-        }
-      });
+      final priceInPaise =
+          viewer.quotedPriceInPaise ?? event.priceInPaiseFor(userProfile);
+      EventBookingController.acceptWaitlistOfferMutation.run(
+        ref,
+        (tx) => atAgreedPrice(navigator, priceInPaise, (shown) async {
+          final accepted = await tx
+              .get(eventBookingControllerProvider.notifier)
+              .acceptWaitlistOffer(
+                event: event,
+                user: userProfile,
+                organizerCheckout: usesOrganizerCheckout(event),
+                inviteCode: inviteCode,
+                inviteLinkId: participation?.inviteLinkId ?? inviteLinkId,
+                shownPriceInPaise: shown,
+              );
+          switch (accepted) {
+            // The accepted offer keeps its seat; a guest who backs out of
+            // paying sees the same accept action again and resumes here.
+            case WaitlistOfferAwaitingOrganizerPayment():
+              return payThroughOrganizerCheckout(
+                tx,
+                router: router,
+                navigator: navigator,
+                shownPriceInPaise: shown,
+              );
+            case WaitlistOfferBooked(:final payment):
+              handleBookingCompletion(
+                router: router,
+                navigator: navigator,
+                paymentData: payment,
+              );
+              return payment == null ||
+                  payment.status == PaymentStatus.completed;
+          }
+        }),
+      );
     }
 
     Future<void> runJoinWaitlistAction(BuildContext context) async {

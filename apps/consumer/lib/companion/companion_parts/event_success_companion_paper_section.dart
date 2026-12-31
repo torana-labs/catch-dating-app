@@ -158,15 +158,18 @@ class CompanionPaperTicket extends StatelessWidget {
                 label: l10n.eventSuccessEventSuccessCompanionSharedLabelWhere,
                 value: event.locationName,
               ),
-              CompanionPaperTicketRow(
-                label: l10n.eventSuccessEventSuccessCompanionSharedLabelEntry,
-                value: event.isFree
-                    ? l10n.eventSuccessEventSuccessCompanionSharedVisiblecopyFree
-                    : EventFormatters.priceInPaise(
-                        event.priceInPaise,
-                        currencyCode: event.currency,
-                      ),
-              ),
+              // Early-bird guests paid different prices, so today's is not
+              // this guest's.
+              if (!event.hasEarlyBirdPricing)
+                CompanionPaperTicketRow(
+                  label: l10n.eventSuccessEventSuccessCompanionSharedLabelEntry,
+                  value: event.isFree
+                      ? l10n.eventSuccessEventSuccessCompanionSharedVisiblecopyFree
+                      : EventFormatters.priceInPaise(
+                          event.priceInPaise,
+                          currencyCode: event.currency,
+                        ),
+                ),
             ],
           ),
           const CompanionPaperTicketDivider(),

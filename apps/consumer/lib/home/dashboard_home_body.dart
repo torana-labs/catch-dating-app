@@ -441,7 +441,7 @@ String _dayAndTime(DateTime start) =>
 String _price(AppLocalizations l10n, Event event) => event.isFree
     ? l10n.dashboardHomeFree
     : EventFormatters.priceInPaise(
-        event.priceInPaise,
+        event.currentPriceInPaise,
         currencyCode: event.currency,
       );
 

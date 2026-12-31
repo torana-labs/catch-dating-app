@@ -81,7 +81,7 @@ abstract final class EventInviteShareCopy {
     final price = event.isFree
         ? l10n.eventsInviteShareFree
         : EventFormatters.priceInPaise(
-            event.priceInPaise,
+            event.currentPriceInPaise,
             currencyCode: event.currency,
           );
     return [

@@ -178,6 +178,7 @@ class _RecordingPaymentRepository extends PaymentRepository {
     String? inviteCode,
     String? inviteLinkId,
     String? crossPathsPairHoldId,
+    int? shownAmountMinor,
   }) async {
     legacyCheckouts.add(eventId);
     return PaymentConfirmationData(
@@ -433,6 +434,32 @@ void main() {
         expect(payments.legacyCheckouts, isEmpty);
       },
     );
+
+    testWidgets('a price that went up is shown before it is paid', (
+      tester,
+    ) async {
+      replies['find'] = _response;
+      replies['quote'] = () =>
+          _response(quote: {..._quote(), 'amountPaise': 18000});
+      replies['prepare'] = () => _response(payment: _payment());
+      final event = _organizerEvent();
+      await pumpDock(tester, event, _offer(event));
+
+      await tester.tap(find.text(_acceptAndPay));
+      await tester.pump();
+      await pumpFeatureUi(tester);
+      // The page said ₹150. Nothing is held or paid until the guest agrees.
+      expect(find.byType(OrganizerPaymentMethodSheet), findsNothing);
+      expect(commands, ['find', 'quote']);
+      expect(find.text('Pay ₹180'), findsOneWidget);
+      expect(find.text(_l10n.eventBookSheetPriceRose), findsOneWidget);
+
+      await tester.tap(find.byKey(EventBookSheetKeys.confirm));
+      await tester.pump();
+      await pumpFeatureUi(tester);
+      expect(commands, ['find', 'quote', 'find', 'quote', 'prepare']);
+      expect(find.byType(OrganizerPaymentMethodSheet), findsOneWidget);
+    });
 
     // The page once told a guest who closed the payment step that their
     // booking was confirmed.
