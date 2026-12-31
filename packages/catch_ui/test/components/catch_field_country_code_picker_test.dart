@@ -1,136 +1,99 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-// The SDK Material the adapted picker asserts.
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart' as legacy show Material;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../support/pump_helpers.dart';
+
 const _field = ValueKey('field');
+const _countries = [
+  CatchSelectionMenuItem(value: 'IN', label: 'India (+91)'),
+  CatchSelectionMenuItem(value: 'NP', label: 'Nepal (+977)'),
+];
 
-// Stands in for the third-party picker catch_platform adapts: it draws the
-// look's closed state for the chosen country.
-Widget _picker(BuildContext context, CatchFieldCountryCodePickerLook look) =>
-    look.closed(dialCode: '+91');
-
-Color? _textColor(WidgetTester tester, String text) =>
-    tester.widget<Text>(find.text(text)).style?.color;
-
-Color? _chevronColor(WidgetTester tester) =>
-    tester.widget<Icon>(find.byIcon(CatchIcons.expand)).color;
-
-Widget _host({
-  bool embedded = true,
-  bool enabled = true,
-  void Function(CatchFieldCountryCodePickerLook look)? onLook,
-}) => MaterialApp(
+Widget _host({ValueChanged<String>? onChanged}) => MaterialApp(
   theme: CatchTheme.light,
   home: Scaffold(
     body: Align(
       alignment: Alignment.topLeft,
       child: CatchFieldCountryCodePicker(
         key: _field,
+        title: 'Country code',
+        dialCode: '+91',
+        country: 'IN',
+        countries: _countries,
         searchHint: 'Search countries',
-        enabled: enabled,
-        embedded: embedded,
-        pickerBuilder: (context, look) {
-          onLook?.call(look);
-          return _picker(context, look);
-        },
+        noMatches: 'No country matches',
+        onChanged: onChanged,
       ),
     ),
   ),
 );
 
 void main() {
-  testWidgets('embedded, the look draws the dial-code chip with a chevron', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_host());
+  testWidgets('the chip shows the dial code and a chevron, as tall as the '
+      'field', (tester) async {
+    await tester.pumpWidget(_host(onChanged: (_) {}));
 
-    expect(find.text('+91'), findsOneWidget);
-    expect(find.byIcon(CatchIcons.expand), findsOneWidget);
-    expect(find.byType(CatchControlSurface), findsNothing);
+    final t = CatchTokens.of(tester.element(find.byKey(_field)));
+    expect(tester.widget<Text>(find.text('+91')).style?.color, t.ink);
+    expect(tester.widget<Icon>(find.byIcon(CatchIcons.expand)).color, t.ink);
     expect(
       tester.getSize(find.byKey(_field)).height,
       greaterThanOrEqualTo(CatchField.mdControlHeight),
     );
   });
 
-  testWidgets('standing alone, the picker sits on a control surface a name '
-      'wide, with the dial code and the same chevron', (tester) async {
-    await tester.pumpWidget(_host(embedded: false));
-
-    expect(find.text('+91'), findsOneWidget);
-    expect(find.byIcon(CatchIcons.expand), findsOneWidget);
-    expect(find.byType(CatchControlSurface), findsOneWidget);
-    expect(
-      tester.getSize(find.byKey(_field)).width,
-      greaterThanOrEqualTo(CatchLayout.countryCodeSelectorWidth),
-    );
-  });
-
-  testWidgets('the look carries the search line and the theme', (tester) async {
-    CatchFieldCountryCodePickerLook? look;
-    await tester.pumpWidget(_host(onLook: (resolved) => look = resolved));
-
-    final t = CatchTokens.of(tester.element(find.byKey(_field)));
-    expect(look!.searchDecoration.hintText, 'Search countries');
-    expect(look!.dialogBackgroundColor, t.surface);
-    expect(look!.textStyle.color, t.ink);
-  });
-
-  testWidgets('the picker gets the SDK Material ancestor it needs', (
+  testWidgets('a tap opens the list and reports the country picked', (
     tester,
   ) async {
+    final picked = <String>[];
+    await tester.pumpWidget(_host(onChanged: picked.add));
+    await tester.tap(find.byKey(_field));
+    await pumpUi(tester);
+    expect(find.text('Country code'), findsOneWidget);
+    await tester.tap(find.text('Nepal (+977)'));
+    await pumpUi(tester);
+    expect(picked, ['NP']);
+  });
+
+  testWidgets('picking the same country, or none, reports nothing', (
+    tester,
+  ) async {
+    final picked = <String>[];
+    await tester.pumpWidget(_host(onChanged: picked.add));
+    await tester.tap(find.byKey(_field));
+    await pumpUi(tester);
+    await tester.tap(find.text('India (+91)'));
+    await pumpUi(tester);
+    expect(picked, isEmpty);
+  });
+
+  testWidgets('disabled, the chip mutes and opens nothing', (tester) async {
     await tester.pumpWidget(_host());
+    final t = CatchTokens.of(tester.element(find.byKey(_field)));
+    expect(tester.widget<Text>(find.text('+91')).style?.color, t.ink3);
+    expect(tester.widget<Icon>(find.byIcon(CatchIcons.expand)).color, t.ink3);
+    await tester.tap(find.byKey(_field), warnIfMissed: false);
+    await pumpUi(tester);
+    expect(find.byType(CatchSearchSheet<String>), findsNothing);
+  });
 
+  testWidgets('a screen reader hears one button with the country', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(_host(onChanged: (_) {}));
     expect(
-      find.ancestor(
-        of: find.text('+91'),
-        matching: find.byType(legacy.Material),
+      tester.getSemantics(find.byKey(_field)),
+      isSemantics(
+        label: 'Country code',
+        value: 'India (+91)',
+        isButton: true,
+        isEnabled: true,
+        hasTapAction: true,
       ),
-      findsWidgets,
     );
-  });
-
-  testWidgets('enabled, the closed state draws in ink', (tester) async {
-    for (final embedded in [true, false]) {
-      await tester.pumpWidget(_host(embedded: embedded));
-
-      final t = CatchTokens.of(tester.element(find.byKey(_field)));
-      expect(_textColor(tester, '+91'), t.ink, reason: 'embedded: $embedded');
-      expect(_chevronColor(tester), t.ink, reason: 'embedded: $embedded');
-    }
-  });
-
-  testWidgets('disabled, the closed state ignores taps and mutes its text and '
-      'chevron, embedded or standing alone', (tester) async {
-    for (final embedded in [true, false]) {
-      CatchFieldCountryCodePickerLook? look;
-      await tester.pumpWidget(
-        _host(
-          embedded: embedded,
-          enabled: false,
-          onLook: (resolved) => look = resolved,
-        ),
-      );
-
-      final t = CatchTokens.of(tester.element(find.byKey(_field)));
-      final reason = 'embedded: $embedded';
-      expect(_textColor(tester, '+91'), t.ink3, reason: reason);
-      expect(_chevronColor(tester), t.ink3, reason: reason);
-      expect(look!.textStyle.color, t.ink3, reason: reason);
-      // The open list keeps its own ink: only the closed state mutes.
-      expect(look!.dialogTextStyle.color, t.ink, reason: reason);
-
-      final ignoring = tester.widgetList<IgnorePointer>(
-        find.ancestor(
-          of: find.text('+91'),
-          matching: find.byType(IgnorePointer),
-        ),
-      );
-      expect(ignoring.any((widget) => widget.ignoring), isTrue, reason: reason);
-    }
+    semantics.dispose();
   });
 }

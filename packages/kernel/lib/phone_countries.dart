@@ -250,7 +250,8 @@ const countryDialCodes = <String, String>{
 };
 
 /// What each of [countryDialCodes] is called in a language the app speaks, as
-/// Unicode CLDR 48 names it, in that language's alphabetical order. A language the app adds needs its own names here:
+/// Unicode CLDR 48 names it, in that language's alphabetical order. A language
+/// the app adds needs its own names here:
 ///
 ///     new Intl.DisplayNames(['hi'], {type: 'region'}).of('IN')
 const _countryNames = <String, Map<String, String>>{
