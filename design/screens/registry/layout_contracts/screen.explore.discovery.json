@@ -21,7 +21,18 @@
       "expression": "CatchScreen.fullBleed",
       "bodyGeometry": "full-bleed",
       "topEdge": "body-owned"
+    },
+    {
+      "routes": [
+        "exploreMapScreen"
+      ],
+      "file": "apps/consumer/lib/explore/explore_map_screen.dart",
+      "symbol": "_ExploreMapScreenState",
+      "family": "immersive",
+      "expression": "CatchScreen",
+      "bodyGeometry": "full-bleed",
+      "topEdge": "safe-area"
     }
   ],
-  "reason": "Explore draws the system CatchScreen frame as its tab root, with the tab-home top bar; the map is an intentional edge-to-edge surface whose title and controls float over it, and a desktop window sets its tool top bar above the map."
+  "reason": "Explore draws the system CatchScreen frame as its tab root, with the tab-home top bar; the map is an intentional edge-to-edge surface whose title and controls float over it, and a wide window draws CatchScreen with a tool top bar above the map."
 }

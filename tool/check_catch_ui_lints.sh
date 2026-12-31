@@ -1271,6 +1271,46 @@ Widget view() => CatchViewScreen<String>(
 DART
 expect_probe exact "catch_top_bar_button_uses_slot" 3
 
+# A screen has a top bar unless the rule lists it, and the frame draws it: one
+# built by hand in a full-bleed body loses the status banner. A passed bar, a
+# full-bleed map with no bar and a listed screen stay legal.
+probe_path="$probe_root/apps/host/lib/events/screen_top_bar_probe_screen.dart"
+stage_probe "screen without a top bar" <<'DART'
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+
+const bar = CatchTopBar(variant: CatchTopBarVariant.tool, title: 'Map');
+
+Widget forgotten() => CatchScreen(body: const SizedBox());
+
+Widget forgottenFixed() => const CatchScreen.fixed(body: SizedBox());
+
+Widget handBuiltBar() => CatchScreen.fullBleed(
+  body: Column(
+    children: [
+      CatchTopBar(variant: CatchTopBarVariant.tool, title: 'Map'),
+      const Expanded(child: SizedBox()),
+    ],
+  ),
+);
+
+Widget statedNull() => const CatchScreen(topBar: null, body: SizedBox());
+
+Widget passed() => const CatchScreen.fixed(topBar: bar, body: SizedBox());
+
+Widget map() => const CatchScreen.fullBleed(body: SizedBox());
+DART
+expect_probe exact "catch_screen_has_top_bar" 4
+
+probe_path="$probe_root/packages/catch_pages/lib/startup/splash_screen.dart"
+stage_probe "listed screen without a top bar" <<'DART'
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+
+Widget splash() => const CatchScreen.fixed(body: SizedBox());
+DART
+expect_probe exact "catch_screen_has_top_bar" 0
+
 # Only the exact shared text-entry primitive owns the raw TextField. Its
 # package neighbor and a same-named app file remain ordinary consumers.
 for input_scope in \

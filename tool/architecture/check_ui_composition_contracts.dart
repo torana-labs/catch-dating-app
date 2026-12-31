@@ -54,7 +54,7 @@ const _systemScreenExpression = 'CatchScreen';
 /// each view's body. A view switch changes the view, never the page.
 const _viewScreenExpression = 'CatchViewScreen';
 
-/// The system frame drawn edge to edge: maps, the splash and the welcome.
+/// The system frame drawn edge to edge: maps.
 const _fullBleedScreenExpression = 'CatchScreen.fullBleed';
 
 /// The system frame holding a body that owns its scrolling (a message list,
@@ -241,6 +241,20 @@ Future<void> main(List<String> arguments) async {
   }
 
   await _validateProductionScaffoldOwnership(productionAnalysis, hardFailures);
+  final fullBleedOwners = registeredFullBleedOwners(<Map<String, Object?>>[
+    layoutContracts,
+    layoutOnlyRoutes,
+    imperativePageContracts,
+  ]);
+  for (final unit in await productionAnalysis.units()) {
+    hardFailures.addAll(
+      unregisteredFullBleedFailures(
+        relativePath: unit.relativePath,
+        unit: unit.result.unit,
+        registeredOwners: fullBleedOwners,
+      ),
+    );
+  }
   _validateMediaHeroes(root, screens, topBarRegistry, hardFailures);
 
   final report = <String, Object?>{
@@ -464,7 +478,15 @@ List<String> evaluateLayoutOwnerContract({
       .where((instantiation) => instantiation.signature == expression)
       .toList();
   final allowedExpressions = _familyExpressions[family];
-  if (allowedExpressions == null || !allowedExpressions.contains(expression)) {
+  // A map with a top bar on wide windows draws the plain frame there. The
+  // same declaration must still be registered as full bleed.
+  final immersiveWideFrame =
+      family == 'immersive' &&
+      expression == _systemScreenExpression &&
+      terminalOwnerDelegates.contains(_fullBleedScreenExpression);
+  if (!immersiveWideFrame &&
+      (allowedExpressions == null ||
+          !allowedExpressions.contains(expression))) {
     failures.add(
       '$screenLayoutFamilyCode $screenId: $family cannot be owned by $expression',
     );
@@ -1836,6 +1858,57 @@ Future<void> _validateProductionScaffoldOwnership(
       ),
     );
   }
+}
+
+/// Every declaration the screen registry names as a full-bleed owner: the one
+/// approved list of screens drawn with no top bar, dock or status banner.
+Set<DeclarationBinding> registeredFullBleedOwners(
+  Iterable<Map<String, Object?>> contractGroups,
+) => <DeclarationBinding>{
+  for (final contracts in contractGroups)
+    for (final contract in contracts.values.cast<Map<Object?, Object?>>())
+      for (final owner
+          in ((contract['owners'] as List<Object?>?) ?? const [])
+              .cast<Map<Object?, Object?>>())
+        if (owner['expression'] == _fullBleedScreenExpression)
+          if ((owner['file'], owner['symbol']) case (
+            final String file,
+            final String symbol,
+          ))
+            DeclarationBinding(file: file, symbol: symbol),
+};
+
+/// Full-bleed frames drawn outside [registeredOwners]. The route checks see
+/// only what a route reaches; a splash or an app builder is not a route.
+List<String> unregisteredFullBleedFailures({
+  required String relativePath,
+  required CompilationUnit unit,
+  required Set<DeclarationBinding> registeredOwners,
+}) {
+  final failures = <String>[];
+  for (final declaration in unit.declarations) {
+    final visitor = _FullBleedVisitor();
+    declaration.accept(visitor);
+    for (final node in visitor.nodes) {
+      final symbol = switch (declaration) {
+        ClassDeclaration(:final namePart) => namePart.typeName.lexeme,
+        FunctionDeclaration(:final name) => name.lexeme,
+        _ => '',
+      };
+      if (registeredOwners.contains(
+        DeclarationBinding(file: relativePath, symbol: symbol),
+      )) {
+        continue;
+      }
+      final line = unit.lineInfo.getLocation(node.offset).lineNumber;
+      failures.add(
+        '$screenLayoutFamilyCode $relativePath:$line: $symbol draws '
+        '$_fullBleedScreenExpression but the screen registry does not name it '
+        'as a full-bleed owner. Draw CatchScreen, or register the map.',
+      );
+    }
+  }
+  return failures;
 }
 
 List<String> resolvedScaffoldOwnershipFailures({
@@ -3301,6 +3374,28 @@ final class LayoutOwnerInstantiation {
   const LayoutOwnerInstantiation({required this.signature});
 
   final String signature;
+}
+
+/// Every full-bleed frame in a declaration, callbacks included.
+final class _FullBleedVisitor extends RecursiveAstVisitor<void> {
+  final List<AstNode> nodes = <AstNode>[];
+
+  @override
+  void visitInstanceCreationExpression(InstanceCreationExpression node) {
+    if (_resolvedInstanceCreationSignature(node) ==
+        _fullBleedScreenExpression) {
+      nodes.add(node);
+    }
+    super.visitInstanceCreationExpression(node);
+  }
+
+  @override
+  void visitMethodInvocation(MethodInvocation node) {
+    if (_methodInvocationSignature(node) == _fullBleedScreenExpression) {
+      nodes.add(node);
+    }
+    super.visitMethodInvocation(node);
+  }
 }
 
 final class _LayoutOwnerInstantiationVisitor extends RecursiveAstVisitor<void> {

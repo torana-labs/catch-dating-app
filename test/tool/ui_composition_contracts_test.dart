@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:test/test.dart';
 
@@ -330,6 +331,82 @@ void main() {
       ),
       isEmpty,
     );
+  });
+
+  test('a registered map may draw the plain frame on wide windows', () {
+    const source = '''
+  Object build(bool wide) => wide
+      ? CatchScreen.fixed(topBar: bar, body: const MapCanvas())
+      : CatchScreen.fullBleed(body: const MapCanvas());
+''';
+    expect(
+      _evaluate(
+        source,
+        family: 'immersive',
+        terminalOwnerDelegates: const <String>{'CatchScreen.fullBleed'},
+      ),
+      isEmpty,
+    );
+    expect(
+      _evaluate(source, family: 'immersive'),
+      contains(contains('immersive cannot be owned by CatchScreen')),
+    );
+  });
+
+  group('full-bleed frames outside the registry', () {
+    final registered = registeredFullBleedOwners(<Map<String, Object?>>[
+      <String, Object?>{
+        'screen.map': <String, Object?>{
+          'owners': <Object?>[
+            <String, Object?>{
+              'file': 'lib/map_screen.dart',
+              'symbol': 'MapScreen',
+              'expression': 'CatchScreen.fullBleed',
+            },
+            <String, Object?>{
+              'file': 'lib/splash_screen.dart',
+              'symbol': 'SplashScreen',
+              'expression': 'CatchScreen',
+            },
+          ],
+        },
+      },
+    ]);
+
+    List<String> failures(String path, String source) =>
+        unregisteredFullBleedFailures(
+          relativePath: path,
+          unit: parseString(content: source).unit,
+          registeredOwners: registered,
+        );
+
+    test('accepts the registered map', () {
+      expect(
+        failures(
+          'lib/map_screen.dart',
+          'class MapScreen { Object build() => CatchScreen.fullBleed(body: m); }',
+        ),
+        isEmpty,
+      );
+    });
+
+    test('rejects one no route reaches, and one inside a callback', () {
+      expect(
+        failures(
+          'lib/splash_screen.dart',
+          'class SplashScreen { Object build() => '
+              'const CatchScreen.fullBleed(body: m); }',
+        ),
+        contains(contains('SplashScreen draws CatchScreen.fullBleed')),
+      );
+      expect(
+        failures(
+          'lib/app.dart',
+          'Object app() => App(home: (c) => CatchScreen.fullBleed(body: m));',
+        ),
+        hasLength(1),
+      );
+    });
   });
 
   test('rejects a second non-positioned Stack screen plane', () {

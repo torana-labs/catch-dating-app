@@ -167,6 +167,9 @@
     "catch_screen_gutter_uses_semantic_insets": [
       "catch.screen_body"
     ],
+    "catch_screen_has_top_bar": [
+      "catch.top_bar"
+    ],
     "catch_screen_layout_constructor_vocabulary": [
       "catch.screen_body"
     ],

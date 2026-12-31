@@ -1135,7 +1135,12 @@ Screen composition is a closed family, not a per-feature assembly exercise:
 
 - Every full-screen composition is one `CatchScreen`: a `CatchTopBar`
   variant, a body, an optional `CatchDock` and an optional overlay, or
-  `CatchScreen.fullBleed` for a map, splash or welcome. It is the only
+  `CatchScreen.fullBleed` for a map. A screen with no top bar (the splash,
+  sign-in, a pane whose header stands in for the bar) is on the short list in
+  `catch_screen_has_top_bar`, with its reason; the lint rejects any other, and
+  a top bar built inside a full-bleed body. Every full-bleed screen is registered
+  under `design/screens/registry`, and the composition check rejects any
+  other. `CatchScreen` is the only
   production location allowed to instantiate Material `Scaffold`. It
   centralizes page surface, keyboard resize, safe areas, the primary scroll
   view, the status banner under the top bar, and clearance above a floating
@@ -1864,7 +1869,7 @@ Team) draws `CatchViewScreen`:
 | Event detail | Keep sliver-native because the collapsing hero justifies it. |
 | Club detail | Keep sliver-native with agenda-style event list. |
 | User profile | Draw the profile's peer views with `CatchViewScreen`; each view keeps its own body and scroll position. |
-| Map-heavy screens | Keep the stable full-bleed viewport, drawn as an immersive `CatchScreen.fullBleed`; overlays continue to own their local safe-area insets. |
+| Map-heavy screens | Keep the stable full-bleed viewport, drawn as an immersive `CatchScreen.fullBleed`. A wide window that shows a top bar draws `CatchScreen.fixed` with it instead; overlays continue to own their local safe-area insets. |
 | Attendance sheet | Keep box-based while it remains a modal/sheet. |
 | Create event, onboarding, auth | Draw `CatchScreen` with a `step` top bar (onboarding steps go through `SetupStepScreen`), keeping their task-specific keyboard and dock behavior. |
 | Host Forms | Keep Forms / Responses as peer pages in the direct Forms destination. The Forms directory uses an 840 px operational content lane on capable widths so lifecycle, response, and consequence summaries remain legible. The builder stays single-task on phone and uses outline / respondent preview / inspector panes from 960 px; phone publication stays in `CatchDock.primary`, while tablet and desktop publication belongs in the top command bar rather than a full-viewport footer. |

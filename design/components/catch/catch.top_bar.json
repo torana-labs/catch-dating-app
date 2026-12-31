@@ -5,7 +5,8 @@
     "codes": [
       "catch_screen_top_bar_conformance",
       "catch_view_switch_requires_view_screen",
-      "catch_top_bar_button_uses_slot"
+      "catch_top_bar_button_uses_slot",
+      "catch_screen_has_top_bar"
     ],
     "vehicle": "plugin",
     "replaces": [

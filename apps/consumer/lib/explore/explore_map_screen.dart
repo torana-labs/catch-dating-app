@@ -487,35 +487,32 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
       onExternalEventSelected: (event) => _select('external:${event.id}'),
       onSelectionCleared: () => _select(null),
     );
+    const key = ValueKey<String>('explore-map-screen');
     return CatchRoot(
-      child: CatchScreen.fullBleed(
-        key: const ValueKey<String>('explore-map-screen'),
-        body: wide
-            ? Column(
-                children: [
-                  CatchTopBar(
-                    variant: CatchTopBarVariant.tool,
-                    title: title,
-                    back: CatchTopBarBack(
-                      label: l10n.exploreMapBack,
-                      onPressed: backToList,
-                    ),
-                    actions: [
-                      CatchIconAction.toolbar(
-                        key: listKey,
-                        icon: CatchIcons.list,
-                        tooltip: l10n.exploreMapShowList,
-                        onPressed: backToList,
-                      ),
-                    ],
+      child: wide
+          ? CatchScreen.fixed(
+              key: key,
+              topBar: CatchTopBar(
+                variant: CatchTopBarVariant.tool,
+                title: title,
+                back: CatchTopBarBack(
+                  label: l10n.exploreMapBack,
+                  onPressed: backToList,
+                ),
+                actions: [
+                  CatchIconAction.toolbar(
+                    key: listKey,
+                    icon: CatchIcons.list,
+                    tooltip: l10n.exploreMapShowList,
+                    onPressed: backToList,
                   ),
-                  Expanded(child: body),
                 ],
-              )
-            : body,
-        // On a phone the card sits in the column under the map's controls.
-        overlay: wide ? sheet : null,
-      ),
+              ),
+              body: body,
+              overlay: sheet,
+            )
+          // On a phone the card sits in the column under the map's controls.
+          : CatchScreen.fullBleed(key: key, body: body),
     );
   }
 

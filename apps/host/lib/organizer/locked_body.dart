@@ -53,7 +53,7 @@ class OrganizerLockedTabScreen extends StatelessWidget {
   final OrganizerPermission permission;
 
   @override
-  Widget build(BuildContext context) => CatchScreen.fixed(
+  Widget build(BuildContext context) => CatchScreen(
     topBar: CatchTopBar(variant: CatchTopBarVariant.tabHome, title: title),
     body: Center(
       child: OrganizerLockedBody(member: member, permission: permission),

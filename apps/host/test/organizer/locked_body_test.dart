@@ -1,8 +1,11 @@
 import 'package:catch_host_app/organizer/locked_body.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
+import 'package:catch_platform/theme/material_sdk_bridge.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/organizer/organizer_fixtures.dart';
 
@@ -50,5 +53,42 @@ void main() {
     );
     expect(find.byType(CatchLoadingIndicator), findsOneWidget);
     expect(find.byType(CatchEmptyState), findsNothing);
+  });
+
+  testWidgets('a locked tab centers its message, and scrolls it when large '
+      'text outgrows the screen', (tester) async {
+    tester.view
+      ..physicalSize = const Size(320, 568)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    const screen = OrganizerLockedTabScreen(
+      title: 'People',
+      member: _host,
+      permission: OrganizerPermission.guests,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: CatchTheme.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: MaterialSdkBridge.builder(),
+        home: const CatchRoot(child: screen),
+      ),
+    );
+    final page = find.byType(Scrollable);
+    expect(
+      tester.getCenter(find.byType(OrganizerLockedBody)).dy,
+      moreOrLessEquals(tester.getCenter(page).dy, epsilon: 1),
+    );
+    expect(tester.state<ScrollableState>(page).position.maxScrollExtent, 0);
+
+    tester.platformDispatcher.textScaleFactorTestValue = 3;
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.state<ScrollableState>(page).position.maxScrollExtent,
+      greaterThan(0),
+    );
   });
 }

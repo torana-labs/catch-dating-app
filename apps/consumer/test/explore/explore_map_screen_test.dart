@@ -83,6 +83,7 @@ Future<_Harness> _pumpMap(
   required ExploreFeedViewModel Function() feed,
   String? initialSelectedEventId,
   DeviceLocation Function() location = NoDeviceLocation.new,
+  List<CatchBannerStatus> statuses = const [],
 }) async {
   final harness = _Harness();
   final router = GoRouter(
@@ -137,7 +138,10 @@ Future<_Harness> _pumpMap(
       ],
       child: MaterialApp.router(
         theme: AppTheme.light,
-        builder: catchNoticeOverlayBuilder,
+        builder: (context, child) => CatchBannerStatusScope(
+          statuses: statuses,
+          child: catchNoticeOverlayBuilder(context, child),
+        ),
         routerConfig: router,
       ),
     ),
@@ -211,6 +215,39 @@ void main() {
 
       expect(find.byType(CatchTopBar), findsOneWidget);
       expect(find.byKey(const ValueKey('explore-map-list')), findsOneWidget);
+    });
+
+    testWidgets('a desktop window says it is offline under its top bar', (
+      tester,
+    ) async {
+      _usePhone(tester, size: const Size(1280, 800));
+      final organizer = buildOrganizer(id: 'club-offline');
+      await _pumpMap(
+        tester,
+        feed: () => ExploreFeedViewModel(
+          items: [_item('event-offline', organizer, 'Carter Road')],
+        ),
+        statuses: [
+          CatchBannerStatus(
+            id: 'offline',
+            label: 'Offline',
+            message: 'You are offline',
+            icon: CatchIcons.info,
+            color: CatchTokens.editorialBlack,
+          ),
+        ],
+      );
+
+      final banner = find.text('You are offline');
+      expect(banner, findsOneWidget);
+      expect(
+        tester.getRect(banner).top,
+        greaterThanOrEqualTo(tester.getRect(find.byType(CatchTopBar)).bottom),
+      );
+      expect(
+        tester.getRect(find.byType(EventPinsMap)).top,
+        greaterThanOrEqualTo(tester.getRect(banner).bottom),
+      );
     });
 
     testWidgets('the location control sits above the event card', (
