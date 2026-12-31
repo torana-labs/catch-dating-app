@@ -14,7 +14,7 @@ void main() {
           body: Column(
             children: [
               for (final title in ['Everyone', 'Only your team'])
-                CatchChoiceTile.system(
+                CatchChoiceTile(
                   title: title,
                   variant: CatchChoiceTileVariant.row,
                   selected: title == 'Everyone',
