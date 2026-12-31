@@ -1,6 +1,6 @@
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,7 +18,7 @@ const _yen = CatchCurrency(code: 'JPY', symbol: '¥', decimals: 0);
 
 /// Holds a value as a screen does, and what the field reported.
 class _Held<T> extends StatefulWidget {
-  const _Held(this.start, this.reported, this.builder);
+  const _Held(this.start, this.reported, this.builder, {super.key});
 
   final T start;
   final List<T> reported;
@@ -117,6 +117,44 @@ void main() {
       expect(tester.takeException(), isAssertionError);
       await tester.pumpWidget(_app(field(name: _Field.name)));
       expect(tester.takeException(), isAssertionError);
+    });
+
+    testWidgets('large text cuts neither the label nor the help', (
+      tester,
+    ) async {
+      const help = 'Guests see this on the event, on the ticket and in mail';
+      for (final scale in [1.0, 2.0]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: CatchTheme.light,
+            home: MediaQuery(
+              data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+              child: Scaffold(
+                body: SizedBox(
+                  width: 200,
+                  child: CatchTextField(
+                    label: 'What people should bring along with them',
+                    optional: true,
+                    help: help,
+                    value: '',
+                    onChanged: (_) {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await pumpUi(tester);
+        expect(tester.takeException(), isNull);
+      }
+      for (final text in tester.renderObjectList<RenderParagraph>(
+        find.descendant(
+          of: find.byType(CatchTextField),
+          matching: find.byType(RichText),
+        ),
+      )) {
+        expect(text.didExceedMaxLines, isFalse, reason: '${text.text}');
+      }
     });
 
     testWidgets('its job sets the keyboard, the capitals and the sign', (
@@ -268,6 +306,7 @@ void main() {
       CatchCurrency currency = _rupee,
     }) => _app(
       _Held<int?>(
+        key: ValueKey(start),
         start,
         reported,
         (value, onChanged) => CatchMoneyField(

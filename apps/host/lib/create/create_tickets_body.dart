@@ -16,6 +16,7 @@ import 'package:catch_platform/forms/field_currency.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 
 /// The places a new event starts with.
 const createDefaultPlaces = 30;
