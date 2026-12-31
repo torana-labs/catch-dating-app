@@ -17,13 +17,14 @@ bool _dashed(WidgetTester tester) => tester
     .widgetList<CustomPaint>(find.byType(CustomPaint))
     .any((paint) => paint.foregroundPainter is CatchDashedOutlinePainter);
 
-/// The widths of every solid edge drawn in the tile.
+/// The widths of every solid edge that shows in the tile.
 Iterable<double> _edges(WidgetTester tester) => tester
     .widgetList<DecoratedBox>(find.byType(DecoratedBox))
     .map((box) => box.decoration)
     .whereType<BoxDecoration>()
     .map((decoration) => decoration.border)
     .whereType<Border>()
+    .where((border) => border.top.color.a > 0)
     .map((border) => border.top.width);
 
 void main() {

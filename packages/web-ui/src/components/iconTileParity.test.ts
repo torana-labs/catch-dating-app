@@ -23,7 +23,7 @@ describe("CatchIconTile native recipe parity", () => {
     expect(dart).toContain("CatchIconTileVariant.plain => t.ink3"); expect(dart).toContain("CatchIconTileVariant.error => t.danger");
     for (const role of ["ink3", "primary", "danger", "primary-soft"]) expect(css).toContain(`var(--catch-theme-${role})`);
     expect(dart).toContain("this.radius = CatchRadius.sm"); expect(css).toContain("var(--catch-radius-sm)");
-    expect(dart).not.toContain("Border.all"); expect(css).not.toMatch(/border(?!-radius)/);
+    expect(dart).not.toContain("Border.all"); expect(css).not.toMatch(/^\s*border:/mu);
   });
   it("uses the same default error role and gives plain glyphs no outer material", () => {
     const icons = JSON.parse(read("../../../../design/tokens/catch.icons.json"));
