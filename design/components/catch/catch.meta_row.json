@@ -11,8 +11,7 @@
   "aliases": [
     "MetadataRow",
     "InfoRow",
-    "DetailRow",
-    "FactRow"
+    "DetailRow"
   ],
   "summary": "One passive fact: an icon and its label. The web sets a record's facts in a grid or a dot-separated line.",
   "dart": {
