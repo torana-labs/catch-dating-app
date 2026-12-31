@@ -4419,6 +4419,27 @@
       "notes": "Authenticated guest status and next actions from the canonical viewer contract: a state the guest cannot book from here says what it means and links to its next step. No consumer profile is required."
     },
     {
+      "id": "event_booking_email",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_detail_canonical"
+      ],
+      "owner": "features/events",
+      "source": "website/src/features/events/ui/BookingEmailField.tsx",
+      "exportName": "BookingEmailField",
+      "css": [
+        "packages/web-ui/src/components/CatchField.module.css"
+      ],
+      "storybook": {
+        "status": "not-required",
+        "states": [
+          "empty",
+          "filled"
+        ]
+      },
+      "notes": "The optional email on free and paid booking, for emails about the booking; hidden when the account already has a proven address. The registration and checkout stories draw it."
+    },
+    {
       "id": "event_add_to_calendar",
       "kind": "supporting-component",
       "routeIds": [
