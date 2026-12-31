@@ -40,7 +40,6 @@ export const salesDemoCopy = {
   "sendVerificationCode": "Send verification code",
   "verificationCode": "Verification code",
   "verifyPhone": "Verify phone",
-  "changeNumberOrResendCode": "Change number or resend code",
   "yourIsolatedSample": "The sample",
   "step": "Step:",
   "sampleApplicant": "Sample applicant:",

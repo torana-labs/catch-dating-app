@@ -41,7 +41,7 @@ const sections = ["catch-native", "external-source", "optional-fields", "photo-o
 const noop = () => undefined;
 const signedOut = {user: null, phone: "", setPhone: noop, code: "", setCode: noop, codeSent: false,
   submit: noop, message: "", pending: false, recaptchaId: "story", viewer: null, loading: false, error: false,
-  refresh: noop, changePhone: noop, changeAccount: noop,
+  refresh: noop, changePhone: noop, resendIn: 28, resendCode: noop, changeAccount: noop,
 } as unknown as Parameters<typeof GuestEventEntryView>[0]["controller"];
 const bookStandIn = <GuestEventEntryView controller={signedOut} eventId="story" startLabel="Book now" />;
 

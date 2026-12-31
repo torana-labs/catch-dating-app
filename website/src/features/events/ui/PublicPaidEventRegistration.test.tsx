@@ -19,7 +19,7 @@ const checkout: ReturnType<typeof usePublicCheckoutController> = {
     cancellationPolicy: {refundDeadlineMillis: startMillis - 86_400_000, eventStartsAtMillis: startMillis},
     startTimeMillis: startMillis, amountPaise: 85000, currency: "INR"},
   payment: null, previousPayment: null, admission: null, pending: false, status: {message: "", tone: ""}, recaptchaId: "test-public-otp",
-  sendCode: async () => undefined, verifyCode: async () => undefined, changePhone: empty,
+  sendCode: async () => undefined, verifyCode: async () => undefined, resendIn: 28, resendCode: async () => undefined, changePhone: empty,
   cancellationReview: null, reviewCancellation: async () => undefined,
   cancelAdmission: async () => undefined, dismissCancellation: empty,
   startAgain: async () => undefined, pay: async () => undefined, check: async () => undefined, load: async () => undefined,

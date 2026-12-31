@@ -39,6 +39,9 @@ import {
   notEnoughPlacesLeft,
   resizeGuestNames,
 } from "../model/checkoutPlaces";
+import {useCatchResendCooldown} from "@catch/web-ui";
+import {phoneCodeProblem} from "@catch/web-data/errors";
+import {isPhoneCode, phoneCodeCopy, phoneCodeResendSeconds} from "@content/phoneField";
 import {catchPhoneE164} from "@catch/web-ui/phone";
 import {activeMarket, activePhoneCountry} from "@content/markets";
 import {useGuardedRequest} from "../../../shared/pendingRequest";
@@ -131,6 +134,11 @@ export function usePublicCheckoutController(
   const challenge = useRef<Awaited<
     ReturnType<typeof beginPublicEventPhoneVerification>
   > | null>(null);
+  const {
+    resendIn,
+    start: startCooldown,
+    clear: clearCooldown,
+  } = useCatchResendCooldown(phoneCodeResendSeconds);
   const checkout = useRef<AbortController | null>(null);
   const scope = useRef({
     epoch: 0,
@@ -222,6 +230,7 @@ export function usePublicCheckoutController(
       setGuestNames([]);
       setPlacesLeft(null);
       setCode("");
+      clearCooldown();
       setStatus({ message: "", tone: "" });
       setUser(uid ? next : null);
       setPhase(uid ? "loading" : "phone");
@@ -237,7 +246,7 @@ export function usePublicCheckoutController(
       challenge.current?.clear();
       checkout.current?.abort();
     };
-  }, [eventId, initialPaymentId, reset]);
+  }, [eventId, initialPaymentId, reset, clearCooldown]);
   const load = useCallback(
     (reviewCurrentTerms = false) =>
       run(async (epoch) => {
@@ -586,15 +595,20 @@ export function usePublicCheckoutController(
         if (current(epoch)) setCancellationReview(null);
       }
     }, eventOfferCopy.cancelError);
-  const sendCode = (event: FormEvent) => {
-    event.preventDefault();
-    return run(async (epoch) => {
+  const dropChallenge = () => {
+    challenge.current?.clear();
+    challenge.current = null;
+  };
+  const quiet = () => setStatus({ message: "", tone: "" });
+  const requestCode = () =>
+    run(async (epoch) => {
+      quiet();
       const e164 = catchPhoneE164(phone, activePhoneCountry);
       if (!e164) {
         setStatus({ message: eventOfferCopy.phoneError, tone: "is-error" });
         return;
       }
-      challenge.current?.clear();
+      // The code already sent keeps working until the next one is on its way.
       const next = await beginPublicEventPhoneVerification(
         e164,
         recaptchaId,
@@ -603,17 +617,42 @@ export function usePublicCheckoutController(
         next.clear();
         return;
       }
+      dropChallenge();
       challenge.current = next;
+      setCode("");
+      startCooldown();
       setPhase("otp");
-      setStatus({ message: "", tone: "" });
     }, eventOfferCopy.sendError, nothingPaid);
+  const sendCode = (event: FormEvent) => {
+    event.preventDefault();
+    return requestCode();
   };
+  /** Sends another code to the same number, once the wait is over. */
+  const resendCode = () => (resendIn > 0 ? Promise.resolve() : requestCode());
   const verifyCode = async (event: FormEvent) => {
     event.preventDefault();
     let verifiedSameSession = false;
     await run(async (epoch) => {
-      if (!challenge.current || !/^\d{6}$/u.test(code)) return;
-      const verified = await challenge.current.confirm(code);
+      quiet();
+      if (!isPhoneCode(code) || !challenge.current) {
+        setStatus({
+          message: isPhoneCode(code) ? phoneCodeCopy.verificationExpired : phoneCodeCopy.malformedCode,
+          tone: "is-error",
+        });
+        return;
+      }
+      let verified: User;
+      try {
+        verified = await challenge.current.confirm(code);
+      } catch (error) {
+        // An expired code can't be tried again: Resend is offered at once.
+        if (current(epoch) && phoneCodeProblem(error) === "verificationExpired") {
+          dropChallenge();
+          setCode("");
+          clearCooldown();
+        }
+        throw error;
+      }
       verifiedSameSession = current(epoch) && user?.uid === verified.uid;
     }, eventOfferCopy.codeError, nothingPaid);
     if (verifiedSameSession) await load();
@@ -623,11 +662,11 @@ export function usePublicCheckoutController(
     if (user) {
       void signOutGuestUser().catch(() => setStatus({message: eventOfferCopy.codeError, tone: "is-error"}));
     }
-    challenge.current?.clear();
-    challenge.current = null;
+    dropChallenge();
     setCode("");
+    clearCooldown();
     setPhase("phone");
-    setStatus({ message: "", tone: "" });
+    quiet();
   };
   return {
     allowNewBookings,
@@ -654,6 +693,8 @@ export function usePublicCheckoutController(
     recaptchaId,
     sendCode,
     verifyCode,
+    resendIn,
+    resendCode,
     changePhone,
     pay,
     check,

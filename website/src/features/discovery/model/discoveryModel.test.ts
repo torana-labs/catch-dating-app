@@ -91,6 +91,9 @@ describe("city format pages", () => {
     const plans = mumbaiDiscoveryCatalog.plans.plans;
     expect(filterFormatPlans(plans, "free", "Asia/Kolkata").map((plan) => plan.eventId)).toEqual(["thursday-pub-quiz", "carter-road-run"]);
     // The fixture clock is Thursday in Mumbai: both weekends of the next two weeks, the supper nine days out on the second Saturday.
+    // The price decides, not the wording: a relabelled free plan stays, a hidden price stays out.
+    const priced = plans.map((plan) => ({...plan, isFree: plan.eventId === "carter-road-run", priceLabel: plan.eventId === "carter-road-run" ? "On the house" : "Free"}));
+    expect(filterFormatPlans(priced, "free", "Asia/Kolkata").map((plan) => plan.eventId)).toEqual(["carter-road-run"]);
     expect(filterFormatPlans(plans, "weekend", "Asia/Kolkata").map((plan) => plan.eventId)).toEqual(
       ["pickleball-social", "saturday-game-night", "run-and-rave", "rooftop-social", "sunday-board-games", "doubles-ladder", "long-table-supper"]);
   });

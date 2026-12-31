@@ -33,9 +33,12 @@ single-page app with its own security headers, App Check settings and Firebase
 Auth origin, so a script injected into a public page cannot reach an operator
 session. Everything above the deployable is shared rather than duplicated:
 styled components and layout primitives in `@catch/web-ui` (UI blueprint Phase
-7e), tokens and one stylelint and ESLint preset in `@catch/web-config`, and a
-planned `@catch/web-data` for the Firebase bootstrap, the contract-validated
-callable client and query helpers. Each app owns only its routes, screens and
+7e), tokens and one stylelint and ESLint preset in `@catch/web-config`, and
+money, error words and phone wording in `@catch/web-data`
+([its README](../packages/web-data/README.md)), where the Firebase bootstrap,
+the contract-validated callable client and query helpers are still to move.
+Every screen that asks for a phone code draws `CatchPhoneCodeStep` from
+`@catch/web-ui`; only the page's own words and what a right code does differ. Each app owns only its routes, screens and
 feature controllers. Raw values and component placement are enforced by
 stylelint and ESLint rules with shrink-only debt lists; each hand-written web
 scanner retires in the same change that lands the rule replacing it.
@@ -889,8 +892,8 @@ explicit selected ids and navigation callbacks, while repositories keep remote
 sources independent where partial results are useful. A page therefore keeps
 the data that loaded when another query fails, says what did not load, and
 offers a retry at the smallest truthful source boundary: a failure never reads
-as an empty list. `admin/src/shared/errors/errorText.ts` turns an error into
-words for every screen.
+as an empty list. `staffErrorText` in `@catch/web-data/errors`
+(Admin's `errorText`) turns an error into words for every screen.
 
 Loaded lists must disclose their scope. A returned preview, local search result,
 or 50-row assignment register is not a complete directory. Dates and ranges

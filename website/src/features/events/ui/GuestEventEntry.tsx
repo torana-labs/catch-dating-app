@@ -1,4 +1,4 @@
-import {CatchButton, CatchCheckboxInput, CatchField, CatchForm, CatchStack, CatchText} from "@catch/web-ui";
+import {CatchButton, CatchCheckboxInput, CatchField, CatchForm, CatchPhoneCodeStep, CatchStack, CatchText} from "@catch/web-ui";
 import {TermsLine} from "../../account/ui/TermsLine";
 import {useState, type ReactNode} from "react";
 import {offerCodeSent} from "../../../content/eventOffer";
@@ -11,8 +11,7 @@ import {PublicEventRegistration} from "./PublicEventRegistration";
 import {useInvitedEntry} from "../controllers/useEventEntryController";
 import {useApprovalNotificationsController} from "../controllers/useApprovalNotificationsController";
 import {useGuestEventController} from "../controllers/useGuestEventController";
-import {phoneFieldCopy} from "@content/phoneField";
-import {activePhoneCountry} from "@content/markets";
+import {phoneCodeCopy, phoneStepField} from "@content/phoneField";
 
 type Controller = ReturnType<typeof useGuestEventController>;
 type Flow = {uid: string; mode: "free" | "paid"};
@@ -88,43 +87,27 @@ function Start({label, note, onStart}: {label: string; note: string; onStart: ()
 
 function PhoneStep({c}: {c: Controller}) {
   return (
-    <CatchForm noValidate onSubmit={c.submit} pending={c.pending}>
-      <CatchStack gap={12}>
-        {c.codeSent ? (
-          <CatchField
-            autoComplete="one-time-code"
-            errorText={c.message || null}
-            helperText={offerCodeSent(c.phone)}
-            id={`${c.recaptchaId}-code`}
-            keyboardType="number"
-            maxLength={6}
-            onChanged={(value) => c.setCode(value.replace(/\D/gu, ""))}
-            recipe="input"
-            title={copy.code}
-            value={c.code}
-          />
-        ) : (
-          <CatchField
-            copy={phoneFieldCopy}
-            countryCode={activePhoneCountry}
-            errorText={c.message || null}
-            helperText={eventPageCopy.booking.phoneNote}
-            id={`${c.recaptchaId}-phone`}
-            inputMode={c.pending ? "inactive" : "editable"}
-            onChanged={(value) => c.setPhone(value)}
-            recipe="phone"
-            title={copy.phone}
-            value={c.phone}
-          />
-        )}
-        <CatchStack id={c.recaptchaId} />
-        <CatchButton fullWidth label={c.codeSent ? copy.verify : copy.continue} onPressed={noop}
-          status={c.pending ? "loading" : "idle"} type="submit" />
-        {c.codeSent ? <CatchButton fullWidth label={copy.changePhone} onPressed={c.pending ? null : c.changePhone}
-          variant="quiet" /> : null}
-        <TermsLine />
-      </CatchStack>
-    </CatchForm>
+    <CatchPhoneCodeStep
+      {...phoneStepField}
+      code={c.code}
+      copy={{...phoneCodeCopy, phone: copy.phone, phoneNote: eventPageCopy.booking.phoneNote, send: copy.continue,
+        code: copy.code, verify: copy.verify}}
+      error={c.message || null}
+      footer={<TermsLine />}
+      id={c.recaptchaId}
+      message={c.codeSent ? offerCodeSent(c.phone) : null}
+      onChangeNumber={c.changePhone}
+      onCodeChanged={c.setCode}
+      onPhoneChanged={c.setPhone}
+      onResend={() => void c.resendCode()}
+      onSend={(event) => void c.submit(event)}
+      onVerify={(event) => void c.submit(event)}
+      pending={c.pending}
+      phone={c.phone}
+      recaptchaId={c.recaptchaId}
+      resendIn={c.resendIn}
+      step={c.codeSent ? "code" : "phone"}
+    />
   );
 }
 

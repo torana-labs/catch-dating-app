@@ -7,6 +7,7 @@ import {
   signInWithPopup,
   signOut,
 } from "firebase/auth";
+import {recaptchaSlot, type RecaptchaSlot} from "@catch/web-data/recaptcha";
 import {firebaseApp} from "./firebaseCore";
 
 export const auth = getAuth(firebaseApp);
@@ -21,13 +22,16 @@ export async function signInWithGoogleAdmin() {
 let phoneSignInGeneration = 0;
 let phoneConfirmation: ConfirmationResult | null = null;
 let phoneRecaptchaVerifier: RecaptchaVerifier | null = null;
+let phoneRecaptchaSlot: RecaptchaSlot | null = null;
 
 export async function requestPhoneSignInCode(phoneNumber: string) {
   resetPhoneSignIn();
   const generation = phoneSignInGeneration;
+  // Its own element each time, so another code can be sent from the same page.
+  phoneRecaptchaSlot = recaptchaSlot("admin-phone-recaptcha");
   const verifier = new RecaptchaVerifier(
     auth,
-    "admin-phone-recaptcha",
+    phoneRecaptchaSlot.element,
     {size: "invisible"}
   );
   phoneRecaptchaVerifier = verifier;
@@ -60,6 +64,8 @@ export function resetPhoneSignIn() {
   phoneConfirmation = null;
   phoneRecaptchaVerifier?.clear();
   phoneRecaptchaVerifier = null;
+  phoneRecaptchaSlot?.remove();
+  phoneRecaptchaSlot = null;
 }
 
 export function signOutAdmin() {

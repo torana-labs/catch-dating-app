@@ -17,7 +17,6 @@ export const eventOfferCopy = {
   "otpTitle": "Enter your code",
   "codeLabel": "Verification code",
   "verify": "Verify and continue",
-  "changeNumber": "Change number or resend code",
   "unavailableTitle": "We couldn’t open this invitation",
   "unavailableBody": "Reopen the original link from your host. If it still won’t open, check that you’re using the phone number you gave them.",
   "retry": "Try again",
