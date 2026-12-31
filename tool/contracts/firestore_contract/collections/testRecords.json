@@ -1,0 +1,11 @@
+{
+  "id": "testRecords",
+  "path": "testRecords/{recordId}",
+  "rulesMatch": "/testRecords/{privateDocument=**}",
+  "typescriptInterface": "TestRecordDocument",
+  "rulesTestFile": "functions/test/rules/server_only_collections.rules.test.cjs",
+  "owner": "adminMarkTestRecord",
+  "writerContext": "admin",
+  "read": "server only; adminListTestRecords for owners, and Admin counts and lists that leave marked records out",
+  "write": "server only; adminMarkTestRecord"
+}

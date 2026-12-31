@@ -194,3 +194,11 @@ export {adminListAssistantActivity} from "../../surfaces/admin/agentDoor/request
 export {
   adminDecideAssistantRequest, adminListAssistantRequests,
 } from "./wiring/assistantRequests";
+export {adminGetHostSources} from
+  "../../surfaces/admin/hostSources/adminGetHostSources";
+export {adminListStoppedDrafts} from
+  "../../surfaces/admin/stoppedDrafts/adminListStoppedDrafts";
+export {
+  adminListTestRecords,
+  adminMarkTestRecord,
+} from "../../surfaces/admin/testRecords/callables";

@@ -25,6 +25,8 @@ import {
   reopenedInboxItem,
 } from "./model";
 import {journeyStepDocument} from "./store";
+import {loadTestRecords, type AccountsByPhone} from "../../../platform/records/testRecords";
+import {testInboxItemIds} from "../testRecords/testInboxItems";
 import type {AdminContext} from "../../../platform/access/adminAuth";
 import {
   callable,
@@ -45,6 +47,8 @@ interface InboxDeps {
   serverTimestamp: () => FirebaseFirestore.FieldValue;
   now: () => Date;
   checkRateLimit?: typeof defaultCheckRateLimit;
+  /** Finds the accounts marked test phones sign in to. */
+  accountsByPhone?: AccountsByPhone;
 }
 
 const defaultDeps: InboxDeps = {
@@ -96,12 +100,18 @@ async function adminListInboxItemsWork(
     return inCity(scope === "mine" ? query.where("assigneeUid", "==", adminContext.uid) : query);
   };
   const base = scoped(data.scope);
+  // Items marked as tests are read by id, so no index or stored flag is needed.
+  const tests = data.includeTest ? [] : await testItems(db, deps.accountsByPhone);
+  const testCount = (scope: Scope, type?: InboxItemType) => tests.filter((item) =>
+    item.status === (scope === "mine" ? "waiting" : scope) && (scope !== "mine" || item.assigneeUid === adminContext.uid) &&
+    (!data.city || item.city === data.city) && (!type || item.type === type)).length;
+  const isTest = new Set(tests.map((item) => item.itemId));
   const byDone = data.scope === "done";
   const orderField = byDone ? "doneAt" : "waitingSince";
   const direction = byDone ? "desc" : "asc";
   let page = (data.type ? base.where("type", "==", data.type) : base)
     .orderBy(orderField, direction).orderBy(admin.firestore.FieldPath.documentId(), direction)
-    .limit(data.limit + 1);
+    .limit(data.limit + 1 + tests.length);
   if (data.cursor) {
     const cursor = decodeCursor(data.cursor);
     page = page.startAfter(cursor.value, cursor.itemId);
@@ -109,12 +119,13 @@ async function adminListInboxItemsWork(
   const count = async (query: FirebaseFirestore.Query) => (await query.count().get()).data().count;
   const [snapshot, typeCounts, all, scopeCounts, oldest] = await Promise.all([
     page.get(),
-    Promise.all(INBOX_ITEM_TYPES.map((type) => count(base.where("type", "==", type)))),
-    count(base),
-    Promise.all((["waiting", "mine", "snoozed", "working"] as const).map((scope) => count(scoped(scope)))),
-    scoped("waiting").orderBy("waitingSince", "asc").limit(1).get(),
+    Promise.all(INBOX_ITEM_TYPES.map(async (type) => await count(base.where("type", "==", type)) - testCount(data.scope, type))),
+    count(base).then((total) => total - testCount(data.scope)),
+    Promise.all((["waiting", "mine", "snoozed", "working"] as const).map(async (scope) => await count(scoped(scope)) - testCount(scope))),
+    scoped("waiting").orderBy("waitingSince", "asc").limit(1 + tests.length).get(),
   ]);
-  const docs = snapshot.docs.slice(0, data.limit);
+  const visible = snapshot.docs.filter((doc) => !isTest.has(doc.id));
+  const docs = visible.slice(0, data.limit);
   const last = docs.at(-1)?.data() as InboxItemDocument | undefined;
   const types = Object.fromEntries(INBOX_ITEM_TYPES.map((type, index) => [type, typeCounts[index]])) as Record<InboxItemType, number>;
   return {
@@ -123,14 +134,25 @@ async function adminListInboxItemsWork(
     type: data.type,
     city: data.city,
     items: docs.map((doc) => itemRow(doc.data() as InboxItemDocument)),
-    nextCursor: snapshot.docs.length > data.limit && last ?
+    nextCursor: visible.length > data.limit && last ?
       encodeCursor({value: (byDone ? last.doneAt : last.waitingSince) ?? "", itemId: last.itemId}) : null,
     totals: {
       scopes: {waiting: scopeCounts[0], mine: scopeCounts[1], snoozed: scopeCounts[2], working: scopeCounts[3]},
       types: {all, ...types},
     },
-    oldestWaitingSince: (oldest.docs[0]?.data() as InboxItemDocument | undefined)?.waitingSince ?? null,
+    oldestWaitingSince: (oldest.docs.find((doc) => !isTest.has(doc.id))?.data() as InboxItemDocument | undefined)?.waitingSince ?? null,
   };
+}
+
+/** The inbox items staff marked as tests, or that belong to something marked. */
+async function testItems(db: FirebaseFirestore.Firestore, accountsByPhone?: AccountsByPhone): Promise<InboxItemDocument[]> {
+  const ids = [...await testInboxItemIds(db, await loadTestRecords(db, accountsByPhone))];
+  const items: InboxItemDocument[] = [];
+  for (let index = 0; index < ids.length; index += 100) {
+    const snapshots = await db.getAll(...ids.slice(index, index + 100).map((id) => db.collection(INBOX_ITEMS_COLLECTION).doc(id)));
+    for (const snapshot of snapshots) if (snapshot.exists) items.push(snapshot.data() as InboxItemDocument);
+  }
+  return items;
 }
 
 /** One item with every step it took, oldest first. */

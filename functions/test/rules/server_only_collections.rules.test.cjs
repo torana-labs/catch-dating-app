@@ -118,6 +118,7 @@ const SERVER_ONLY = [
   "supplyNominators",
   "supportConversations",
   "supportSavedReplies",
+  "testRecords",
   "tryItWorkspaces",
   "walkthroughAvailability",
   "walkthroughBookings",

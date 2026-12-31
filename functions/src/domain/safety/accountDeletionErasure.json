@@ -1384,6 +1384,10 @@
       "handling": "kept",
       "reason": "Names the Catch staff member who acted; kept as the operator audit trail of that action. It carries no guest profile data."
     },
+    "testRecords": {
+      "handling": "kept",
+      "reason": "Names the Catch staff member who marked a test record; the marked phone numbers are the team's own test numbers. It carries no guest profile data."
+    },
     "transportOperationReceipts": {
       "handling": "kept",
       "reason": "Names the Catch staff member who acted; kept as the operator audit trail of that action. It carries no guest profile data."

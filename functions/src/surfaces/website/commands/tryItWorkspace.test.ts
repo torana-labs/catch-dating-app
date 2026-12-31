@@ -106,6 +106,27 @@ test("apply creates one owned, private organizer, its workspace and a receipt; a
     {code: "already-exists"});
 });
 
+test("a workspace records its page and whether the phone step said we may message", async () => {
+  const {db, deps} = harness();
+  const source = {page: "/run-clubs/", helpNotice: "try-it-help-v1"};
+  await ensureTryItWorkspaceHandler(call(envelope("apply", {source})), deps);
+  const pointer = db.read(`tryItWorkspaces/${UID}`)!;
+  valid(validate.pointer, pointer, "workspace pointer");
+  assert.deepEqual(pointer.source, source);
+  assert.deepEqual(pointer.commandIds, ["workspace.ensure"]);
+  // A later visit keeps the first page and the notice already shown.
+  await ensureTryItWorkspaceHandler(call(envelope("apply", {idempotencyKey: "try-it-request-0002",
+    source: {page: "/supper-clubs/"}})), deps);
+  assert.deepEqual(db.read(`tryItWorkspaces/${UID}`)!.source, source);
+});
+
+test("only the website can say its phone step was shown", async () => {
+  const {db, deps} = harness();
+  await ensureTryItWorkspaceHandler(call(envelope("apply", {surface: "agent",
+    source: {page: "/", helpNotice: "try-it-help-v1"}})), deps);
+  assert.equal(db.read(`tryItWorkspaces/${UID}`)!.source, undefined);
+});
+
 test("a later command reuses the workspace, keeps its name and pushes expiry out", async () => {
   const {deps, setNow} = harness();
   const first = await ensureTryItWorkspaceHandler(call(envelope("apply")), deps);

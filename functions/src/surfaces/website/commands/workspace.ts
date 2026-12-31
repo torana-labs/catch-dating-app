@@ -4,6 +4,8 @@ import {marketForIdOrAlias} from "../../../platform/locations/marketConfig";
 import {stageOwnedOrganizerCreate} from "../../../domain/organizers/createOrganizer";
 import type {CommandSurface} from "../../../platform/commands/envelope";
 import {BRAND} from "../../../platform/generated/brand";
+import type {TryItWorkspaceDocument} from
+  "../../../platform/generated/firestoreAdminTypes";
 
 // The try-it workspace (owner decisions, 18 Nov 2026). A phone-verified
 // visitor gets one private, unpublished organizer they own from the start:
@@ -50,10 +52,26 @@ export interface StoredTryItWorkspace {
    * that command existed. Kept to MAX_TRY_IT_EVENTS like events.
    */
   tryItFormIds?: string[];
+  /**
+   * Commands run here, each once, the latest last. Absent on records written
+   * before 31 Dec 2026.
+   */
+  commandIds?: string[];
+  /**
+   * The website page the draft was started on, and whether its phone step
+   * said we may message the number to help them finish. Absent on drafts
+   * made before that wording, or outside the website: nobody messages them.
+   */
+  source?: WorkspaceSource;
 }
+
+export type WorkspaceSource = NonNullable<TryItWorkspaceDocument["source"]>;
 
 /** At most this many try-it draft events are tracked per workspace. */
 export const MAX_TRY_IT_EVENTS = 20;
+
+/** At most this many different commands are remembered per workspace. */
+const MAX_COMMAND_IDS = 12;
 
 /**
  * The workspace organizer's id: a 20-character id derived from the account
@@ -151,12 +169,22 @@ export async function stageTryItWorkspace(
     /** A private draft event this command made, recorded as try-it. */
     draftEventId?: string;
     /** A private draft form this command made, recorded as try-it. */
-    draftFormId?: string}
+    draftFormId?: string;
+    /** Where a website visitor started, when the command says so. */
+    source?: WorkspaceSource}
 ): Promise<StoredTryItWorkspace> {
   const at = params.now.toISOString();
   const pointerRef = db.collection(TRY_IT_WORKSPACES).doc(params.uid);
-  const withEvent = (record: StoredTryItWorkspace): StoredTryItWorkspace => {
-    let next = record;
+  const withCommand = (record: StoredTryItWorkspace): StoredTryItWorkspace => {
+    let next: StoredTryItWorkspace = {...record, commandIds: [
+      ...(record.commandIds ?? []).filter((id) => id !== params.commandId),
+      params.commandId].slice(-MAX_COMMAND_IDS)};
+    if (params.source) {
+      // The first page and campaign stay; a notice seen later is added.
+      const notice = params.source.helpNotice ?? record.source?.helpNotice;
+      next.source = {...(record.source ?? params.source),
+        ...(notice ? {helpNotice: notice} : {})};
+    }
     if (params.draftEventId) {
       next = {...next, tryItEventIds: withTryItEvent(
         next.tryItEventIds, params.draftEventId)};
@@ -168,7 +196,7 @@ export async function stageTryItWorkspace(
     return next;
   };
   if (lookup.kind === "existing") {
-    const touched: StoredTryItWorkspace = withEvent({...lookup.pointer,
+    const touched: StoredTryItWorkspace = withCommand({...lookup.pointer,
       lastCommandAt: at,
       expiresAt: lookup.pointer.state === "active" ?
         expiryFrom(params.now) : lookup.pointer.expiresAt});
@@ -180,7 +208,7 @@ export async function stageTryItWorkspace(
     createdVia: {commandId: params.commandId, surface: params.surface},
     createdAt: at, lastCommandAt: at, expiredAt: null};
   if (lookup.kind === "adopt") {
-    const adopted: StoredTryItWorkspace = withEvent({...base, state: "kept",
+    const adopted: StoredTryItWorkspace = withCommand({...base, state: "kept",
       expiresAt: null, keptAt: at, keptReason: "existing_organizer"});
     tx.set(pointerRef, adopted);
     return adopted;
@@ -194,7 +222,7 @@ export async function stageTryItWorkspace(
     market,
     serverTimestamp: params.serverTimestamp,
   });
-  const created: StoredTryItWorkspace = withEvent({...base, state: "active",
+  const created: StoredTryItWorkspace = withCommand({...base, state: "active",
     expiresAt: expiryFrom(params.now), keptAt: null, keptReason: null});
   tx.set(pointerRef, created);
   return created;

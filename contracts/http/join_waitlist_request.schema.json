@@ -593,6 +593,10 @@
           "pattern": "^[a-z0-9][a-z0-9_-]{0,39}$",
           "description": "Which form on the page, such as the design's form id (rc-wa) or band name (final)."
         },
+        "attribution": {
+          "$ref": "../shared/lead_attribution.schema.json#/definitions/attribution",
+          "description": "The campaign this visit came from, only while the visitor allows analytics. Never part of the replay check."
+        },
         "guide": {
           "$ref": "#/definitions/leadGuide"
         },

@@ -4622,6 +4622,9 @@ service cloud.firestore {
     match /guestImportHeaderShapes/{privateDocument=**} {
       allow read, write: if false;
     }
+    match /testRecords/{privateDocument=**} {
+      allow read, write: if false;
+    }
     match /tryItWorkspaces/{privateDocument=**} {
       allow read, write: if false;
     }
