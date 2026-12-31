@@ -48,7 +48,7 @@ final class EventRecapControllerProvider
 }
 
 String _$eventRecapControllerHash() =>
-    r'f83a8b93c792a2ee261d0a20debec14087104264';
+    r'2dd16eb4c228677a6b279930cdeca4ff1ade7072';
 
 /// The after-event screen's two writes: picking someone you'd like to see
 /// again, and the private rating.

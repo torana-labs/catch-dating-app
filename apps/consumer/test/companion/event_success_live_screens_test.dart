@@ -12,6 +12,7 @@ import 'package:catch_formats/domain/event_success_compatibility_response.dart';
 import 'package:catch_formats/domain/event_success_playbooks.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/actions/event_success_controller.dart';
 import 'package:catch_live/data/event_success_companion_clock.dart';
 import 'package:catch_live/data/event_success_repository.dart';

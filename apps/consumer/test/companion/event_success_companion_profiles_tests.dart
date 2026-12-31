@@ -106,8 +106,53 @@ void _registerEventSuccessCompanionProfilesTests() {
           .get();
       expect(feedback.data()?['welcomeRating'], 4);
       expect(feedback.data()?['safetyConcern'], true);
+      // They never said how many people they met.
+      expect(feedback.data(), isNot(contains('metNewPeopleCount')));
     },
   );
+
+  testWidgets('people met starts with no answer and can go back to none', (
+    tester,
+  ) async {
+    int? met;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => CounterRow(
+              value: met,
+              onChanged: (value) => setState(() => met = value),
+            ),
+          ),
+        ),
+      ),
+    );
+    String? shown() => tester
+        .widget<Text>(find.byKey(const ValueKey('catch-field-stepper-value')))
+        .data;
+    Future<void> tap(String label) async {
+      await tester.tap(find.bySemanticsLabel(label));
+      await tester.pump();
+    }
+
+    expect(shown(), isEmpty);
+    await tap('Decrease people met');
+    expect(met, isNull);
+
+    await tap('Increase people met');
+    expect(met, 0);
+    expect(shown(), '0');
+    await tap('Increase people met');
+    expect(met, 1);
+
+    await tap('Decrease people met');
+    await tap('Decrease people met');
+    expect(met, isNull);
+    expect(shown(), isEmpty);
+  });
 
   testWidgets('companion screen shows assigned micro-pod card', (tester) async {
     tester.view.devicePixelRatio = 1;

@@ -355,6 +355,17 @@ void main() {
           .first;
       expect(saved?.id, 'event-1_runner-1');
       expect(saved?.metNewPeopleCount, 3);
+
+      // A question the guest skipped is not stored, not even as null.
+      await repository.submitFeedback(
+        feedback.copyWith(metNewPeopleCount: null),
+      );
+      final skipped = await firestore
+          .collection('eventSuccessFeedback')
+          .doc('event-1_runner-1')
+          .get();
+      expect(skipped.data(), isNot(contains('metNewPeopleCount')));
+      expect(skipped.data()?['welcomeRating'], 5);
     });
 
     test('saves attendee micro-pod opt-out preference', () async {

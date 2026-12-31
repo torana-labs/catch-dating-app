@@ -38,11 +38,12 @@ class EventRecapController extends _$EventRecapController {
 
   /// Saves the star rating as the guest's private Event Success feedback.
   /// It reaches the organiser only inside the event's summary. A guest who
-  /// already left fuller feedback keeps their other answers.
+  /// already left fuller feedback keeps their other answers. How many people
+  /// they met is not asked here, and picks are not that number, so none is
+  /// saved.
   Future<void> rate({
     required Event event,
     required int rating,
-    required int pickedCount,
     EventSuccessFeedback? existing,
   }) {
     final uid = requireSignedInUid(ref, action: 'rate an event');
@@ -56,7 +57,6 @@ class EventRecapController extends _$EventRecapController {
           uid: uid,
           welcomeRating: rating,
           structureRating: rating,
-          metNewPeopleCount: pickedCount,
           createdAt: now,
           updatedAt: now,
         );

@@ -1026,7 +1026,8 @@ as List<String>,
 /// @nodoc
 mixin _$EventSuccessFeedback {
 
-@JsonKey(includeToJson: false) String get id; String get eventId; String get organizerId; String get uid; int get welcomeRating; int get structureRating; int get metNewPeopleCount; bool get safetyConcern; String? get privateNote;@TimestampConverter() DateTime get createdAt;@TimestampConverter() DateTime get updatedAt;
+@JsonKey(includeToJson: false) String get id; String get eventId; String get organizerId; String get uid; int get welcomeRating; int get structureRating;/// Null, and left out of the stored record, when the guest did not say.
+@JsonKey(includeIfNull: false) int? get metNewPeopleCount; bool get safetyConcern; String? get privateNote;@TimestampConverter() DateTime get createdAt;@TimestampConverter() DateTime get updatedAt;
 /// Create a copy of EventSuccessFeedback
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1064,7 +1065,7 @@ abstract mixin class $EventSuccessFeedbackCopyWith<$Res>  {
   factory $EventSuccessFeedbackCopyWith(EventSuccessFeedback value, $Res Function(EventSuccessFeedback) _then) = _$EventSuccessFeedbackCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(includeToJson: false) String id, String eventId, String organizerId, String uid, int welcomeRating, int structureRating, int metNewPeopleCount, bool safetyConcern, String? privateNote,@TimestampConverter() DateTime createdAt,@TimestampConverter() DateTime updatedAt
+@JsonKey(includeToJson: false) String id, String eventId, String organizerId, String uid, int welcomeRating, int structureRating,@JsonKey(includeIfNull: false) int? metNewPeopleCount, bool safetyConcern, String? privateNote,@TimestampConverter() DateTime createdAt,@TimestampConverter() DateTime updatedAt
 });
 
 
@@ -1081,7 +1082,7 @@ class _$EventSuccessFeedbackCopyWithImpl<$Res>
 
 /// Create a copy of EventSuccessFeedback
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? eventId = null,Object? organizerId = null,Object? uid = null,Object? welcomeRating = null,Object? structureRating = null,Object? metNewPeopleCount = null,Object? safetyConcern = null,Object? privateNote = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? eventId = null,Object? organizerId = null,Object? uid = null,Object? welcomeRating = null,Object? structureRating = null,Object? metNewPeopleCount = freezed,Object? safetyConcern = null,Object? privateNote = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(EventSuccessFeedback(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,eventId: null == eventId ? _self.eventId : eventId // ignore: cast_nullable_to_non_nullable
@@ -1089,8 +1090,8 @@ as String,organizerId: null == organizerId ? _self.organizerId : organizerId // 
 as String,uid: null == uid ? _self.uid : uid // ignore: cast_nullable_to_non_nullable
 as String,welcomeRating: null == welcomeRating ? _self.welcomeRating : welcomeRating // ignore: cast_nullable_to_non_nullable
 as int,structureRating: null == structureRating ? _self.structureRating : structureRating // ignore: cast_nullable_to_non_nullable
-as int,metNewPeopleCount: null == metNewPeopleCount ? _self.metNewPeopleCount : metNewPeopleCount // ignore: cast_nullable_to_non_nullable
-as int,safetyConcern: null == safetyConcern ? _self.safetyConcern : safetyConcern // ignore: cast_nullable_to_non_nullable
+as int,metNewPeopleCount: freezed == metNewPeopleCount ? _self.metNewPeopleCount : metNewPeopleCount // ignore: cast_nullable_to_non_nullable
+as int?,safetyConcern: null == safetyConcern ? _self.safetyConcern : safetyConcern // ignore: cast_nullable_to_non_nullable
 as bool,privateNote: freezed == privateNote ? _self.privateNote : privateNote // ignore: cast_nullable_to_non_nullable
 as String?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
@@ -1179,7 +1180,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  String id,  String eventId,  String organizerId,  String uid,  int welcomeRating,  int structureRating,  int metNewPeopleCount,  bool safetyConcern,  String? privateNote, @TimestampConverter()  DateTime createdAt, @TimestampConverter()  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  String id,  String eventId,  String organizerId,  String uid,  int welcomeRating,  int structureRating, @JsonKey(includeIfNull: false)  int? metNewPeopleCount,  bool safetyConcern,  String? privateNote, @TimestampConverter()  DateTime createdAt, @TimestampConverter()  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _EventSuccessFeedback() when $default != null:
 return $default(_that.id,_that.eventId,_that.organizerId,_that.uid,_that.welcomeRating,_that.structureRating,_that.metNewPeopleCount,_that.safetyConcern,_that.privateNote,_that.createdAt,_that.updatedAt);case _:
@@ -1200,7 +1201,7 @@ return $default(_that.id,_that.eventId,_that.organizerId,_that.uid,_that.welcome
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  String id,  String eventId,  String organizerId,  String uid,  int welcomeRating,  int structureRating,  int metNewPeopleCount,  bool safetyConcern,  String? privateNote, @TimestampConverter()  DateTime createdAt, @TimestampConverter()  DateTime updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeToJson: false)  String id,  String eventId,  String organizerId,  String uid,  int welcomeRating,  int structureRating, @JsonKey(includeIfNull: false)  int? metNewPeopleCount,  bool safetyConcern,  String? privateNote, @TimestampConverter()  DateTime createdAt, @TimestampConverter()  DateTime updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _EventSuccessFeedback():
 return $default(_that.id,_that.eventId,_that.organizerId,_that.uid,_that.welcomeRating,_that.structureRating,_that.metNewPeopleCount,_that.safetyConcern,_that.privateNote,_that.createdAt,_that.updatedAt);case _:
@@ -1220,7 +1221,7 @@ return $default(_that.id,_that.eventId,_that.organizerId,_that.uid,_that.welcome
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeToJson: false)  String id,  String eventId,  String organizerId,  String uid,  int welcomeRating,  int structureRating,  int metNewPeopleCount,  bool safetyConcern,  String? privateNote, @TimestampConverter()  DateTime createdAt, @TimestampConverter()  DateTime updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeToJson: false)  String id,  String eventId,  String organizerId,  String uid,  int welcomeRating,  int structureRating, @JsonKey(includeIfNull: false)  int? metNewPeopleCount,  bool safetyConcern,  String? privateNote, @TimestampConverter()  DateTime createdAt, @TimestampConverter()  DateTime updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _EventSuccessFeedback() when $default != null:
 return $default(_that.id,_that.eventId,_that.organizerId,_that.uid,_that.welcomeRating,_that.structureRating,_that.metNewPeopleCount,_that.safetyConcern,_that.privateNote,_that.createdAt,_that.updatedAt);case _:
@@ -1235,7 +1236,7 @@ return $default(_that.id,_that.eventId,_that.organizerId,_that.uid,_that.welcome
 @JsonSerializable()
 
 class _EventSuccessFeedback implements EventSuccessFeedback {
-  const _EventSuccessFeedback({@JsonKey(includeToJson: false) required this.id, required this.eventId, required this.organizerId, required this.uid, required this.welcomeRating, required this.structureRating, required this.metNewPeopleCount, this.safetyConcern = false, this.privateNote, @TimestampConverter() required this.createdAt, @TimestampConverter() required this.updatedAt});
+  const _EventSuccessFeedback({@JsonKey(includeToJson: false) required this.id, required this.eventId, required this.organizerId, required this.uid, required this.welcomeRating, required this.structureRating, @JsonKey(includeIfNull: false) this.metNewPeopleCount, this.safetyConcern = false, this.privateNote, @TimestampConverter() required this.createdAt, @TimestampConverter() required this.updatedAt});
   factory _EventSuccessFeedback.fromJson(Map<String, dynamic> json) => _$EventSuccessFeedbackFromJson(json);
 
 @override@JsonKey(includeToJson: false) final  String id;
@@ -1244,7 +1245,8 @@ class _EventSuccessFeedback implements EventSuccessFeedback {
 @override final  String uid;
 @override final  int welcomeRating;
 @override final  int structureRating;
-@override final  int metNewPeopleCount;
+/// Null, and left out of the stored record, when the guest did not say.
+@override@JsonKey(includeIfNull: false) final  int? metNewPeopleCount;
 @override@JsonKey() final  bool safetyConcern;
 @override final  String? privateNote;
 @override@TimestampConverter() final  DateTime createdAt;
@@ -1285,7 +1287,7 @@ abstract mixin class _$EventSuccessFeedbackCopyWith<$Res> implements $EventSucce
   factory _$EventSuccessFeedbackCopyWith(_EventSuccessFeedback value, $Res Function(_EventSuccessFeedback) _then) = __$EventSuccessFeedbackCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(includeToJson: false) String id, String eventId, String organizerId, String uid, int welcomeRating, int structureRating, int metNewPeopleCount, bool safetyConcern, String? privateNote,@TimestampConverter() DateTime createdAt,@TimestampConverter() DateTime updatedAt
+@JsonKey(includeToJson: false) String id, String eventId, String organizerId, String uid, int welcomeRating, int structureRating,@JsonKey(includeIfNull: false) int? metNewPeopleCount, bool safetyConcern, String? privateNote,@TimestampConverter() DateTime createdAt,@TimestampConverter() DateTime updatedAt
 });
 
 
@@ -1302,7 +1304,7 @@ class __$EventSuccessFeedbackCopyWithImpl<$Res>
 
 /// Create a copy of EventSuccessFeedback
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? eventId = null,Object? organizerId = null,Object? uid = null,Object? welcomeRating = null,Object? structureRating = null,Object? metNewPeopleCount = null,Object? safetyConcern = null,Object? privateNote = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? eventId = null,Object? organizerId = null,Object? uid = null,Object? welcomeRating = null,Object? structureRating = null,Object? metNewPeopleCount = freezed,Object? safetyConcern = null,Object? privateNote = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(_EventSuccessFeedback(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,eventId: null == eventId ? _self.eventId : eventId // ignore: cast_nullable_to_non_nullable
@@ -1310,8 +1312,8 @@ as String,organizerId: null == organizerId ? _self.organizerId : organizerId // 
 as String,uid: null == uid ? _self.uid : uid // ignore: cast_nullable_to_non_nullable
 as String,welcomeRating: null == welcomeRating ? _self.welcomeRating : welcomeRating // ignore: cast_nullable_to_non_nullable
 as int,structureRating: null == structureRating ? _self.structureRating : structureRating // ignore: cast_nullable_to_non_nullable
-as int,metNewPeopleCount: null == metNewPeopleCount ? _self.metNewPeopleCount : metNewPeopleCount // ignore: cast_nullable_to_non_nullable
-as int,safetyConcern: null == safetyConcern ? _self.safetyConcern : safetyConcern // ignore: cast_nullable_to_non_nullable
+as int,metNewPeopleCount: freezed == metNewPeopleCount ? _self.metNewPeopleCount : metNewPeopleCount // ignore: cast_nullable_to_non_nullable
+as int?,safetyConcern: null == safetyConcern ? _self.safetyConcern : safetyConcern // ignore: cast_nullable_to_non_nullable
 as bool,privateNote: freezed == privateNote ? _self.privateNote : privateNote // ignore: cast_nullable_to_non_nullable
 as String?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable

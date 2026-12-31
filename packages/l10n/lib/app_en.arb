@@ -11175,6 +11175,16 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_afterglow"
   },
+  "eventSuccessEventSuccessCompanionAfterglowWelcomeOnly": "Welcome {welcomeRating}/5.",
+  "@eventSuccessEventSuccessCompanionAfterglowWelcomeOnly": {
+    "description": "The saved feedback in the guest’s recap when they did not say how many people they met.",
+    "placeholders": {
+      "welcomeRating": {"type": "int"}
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "event_success.presentation.companion_parts.event_success_companion_afterglow"
+  },
   "eventSuccessEventSuccessCompanionAfterglowVisiblecopyD": "\\d+",
   "@eventSuccessEventSuccessCompanionAfterglowVisiblecopyD": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_afterglow.dart (visibleCopy).",

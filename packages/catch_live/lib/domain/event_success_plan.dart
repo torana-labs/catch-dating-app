@@ -347,7 +347,9 @@ abstract class EventSuccessFeedback with _$EventSuccessFeedback {
     required String uid,
     required int welcomeRating,
     required int structureRating,
-    required int metNewPeopleCount,
+
+    /// Null, and left out of the stored record, when the guest did not say.
+    @JsonKey(includeIfNull: false) int? metNewPeopleCount,
     @Default(false) bool safetyConcern,
     String? privateNote,
     @TimestampConverter() required DateTime createdAt,

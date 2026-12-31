@@ -78,6 +78,14 @@ Widget eventSuccessFeedbackCounterRowStates(BuildContext context) {
     contractId: 'component.event_success.companion.feedback.counter_row',
     children: [
       WidgetbookPageStateCard(
+        label: 'no answer',
+        child: WidgetbookCompanionDeviceFrame(
+          child: _feedbackPartPreview(
+            CounterRow(value: null, onChanged: (_) {}),
+          ),
+        ),
+      ),
+      WidgetbookPageStateCard(
         label: 'zero count',
         child: WidgetbookCompanionDeviceFrame(
           child: _feedbackPartPreview(CounterRow(value: 0, onChanged: (_) {})),

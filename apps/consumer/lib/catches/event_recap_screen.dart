@@ -301,7 +301,6 @@ class _EventRecapScreenState extends ConsumerState<EventRecapScreen> {
                 .rate(
                   event: event,
                   rating: rating,
-                  pickedCount: _picked.length,
                   existing: state.rating.existingFeedback,
                 );
           })

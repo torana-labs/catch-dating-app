@@ -16,12 +16,14 @@ mixin _EventSuccessFeedbackRepository on _EventSuccessRepositoryCore {
     ),
   );
 
+  /// Saves the guest's whole feedback. It replaces the record, so a number
+  /// they took back is gone from it.
   Future<void> submitFeedback(EventSuccessFeedback feedback) =>
       withBackendErrorContext(
-        () => _feedbackDoc(eventId: feedback.eventId, uid: feedback.uid).set(
-          feedback.copyWith(updatedAt: DateTime.now()),
-          SetOptions(merge: true),
-        ),
+        () => _feedbackDoc(
+          eventId: feedback.eventId,
+          uid: feedback.uid,
+        ).set(feedback.copyWith(updatedAt: DateTime.now())),
         context: const BackendErrorContext(
           service: BackendService.firestore,
           action: 'submit event feedback',

@@ -19,6 +19,7 @@ class PrivateAfterglowRecapCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final feedback = this.feedback;
+    final met = feedback?.metNewPeopleCount;
     return CompanionStageSurface(
       child: CatchStack(
         children: [
@@ -78,15 +79,20 @@ class PrivateAfterglowRecapCard extends StatelessWidget {
                           : context
                                 .l10n
                                 .eventSuccessEventSuccessCompanionAfterglowVisiblecopyCatchKeepsThisRecap
+                    : met == null
+                    ? context.l10n
+                          .eventSuccessEventSuccessCompanionAfterglowWelcomeOnly(
+                            welcomeRating: feedback.welcomeRating,
+                          )
                     : context.l10n
                           .eventSuccessEventSuccessCompanionAfterglowVisiblecopyMetnewpeoplecountPeopleRememberedWelcome(
-                            metNewPeopleCount: feedback.metNewPeopleCount,
+                            metNewPeopleCount: met,
                             welcomeRating: feedback.welcomeRating,
                           ),
                 // Counter animates the first number ("X people remembered")
                 // up to its final value to give the recap a Wrapped-style
-                // landing beat. Skipped when no feedback exists.
-                countValue: feedback?.metNewPeopleCount,
+                // landing beat. Skipped when the guest gave no number.
+                countValue: met,
               ),
             ],
           ),

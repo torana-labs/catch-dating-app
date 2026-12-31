@@ -31,7 +31,9 @@ class EventSuccessFeedbackForm extends StatefulWidget {
 class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
   late int _welcome = widget.existingFeedback?.welcomeRating ?? 4;
   late int _structure = widget.existingFeedback?.structureRating ?? 4;
-  late int _metPeople = widget.existingFeedback?.metNewPeopleCount ?? 2;
+
+  /// Null until the guest answers, so skipping the question says nothing.
+  late int? _metPeople = widget.existingFeedback?.metNewPeopleCount;
   late bool _safetyConcern = widget.existingFeedback?.safetyConcern ?? false;
   bool _submitPending = false;
   late final TextEditingController _noteController = TextEditingController(
@@ -203,11 +205,16 @@ class RatingRow extends StatelessWidget {
   }
 }
 
+/// How many people the guest met, with no number while they have not said.
+/// Plus goes from nothing to 0 and up; minus goes back down to nothing.
 class CounterRow extends StatelessWidget {
   const CounterRow({super.key, required this.value, required this.onChanged});
 
-  final int value;
-  final ValueChanged<int> onChanged;
+  /// The step below 0, which stands for no answer.
+  static const int _noAnswer = -1;
+
+  final int? value;
+  final ValueChanged<int?> onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -223,17 +230,19 @@ class CounterRow extends StatelessWidget {
           ),
         ),
         CatchStepper(
-          value: value,
-          min: 0,
-          onChanged: (next) => onChanged(next.toInt()),
+          value: value ?? _noAnswer,
+          min: _noAnswer,
+          onChanged: (next) =>
+              onChanged(next <= _noAnswer ? null : next.toInt()),
           decreaseSemanticLabel: l10n
               .eventSuccessEventSuccessCompanionFeedbackTooltipDecreasePeopleMet,
           increaseSemanticLabel: l10n
               .eventSuccessEventSuccessCompanionFeedbackTooltipIncreasePeopleMet,
-          valueLabelBuilder: (next) =>
-              l10n.eventSuccessEventSuccessCompanionFeedbackTextValue(
-                value: next.toInt(),
-              ),
+          valueLabelBuilder: (next) => next <= _noAnswer
+              ? ''
+              : l10n.eventSuccessEventSuccessCompanionFeedbackTextValue(
+                  value: next.toInt(),
+                ),
         ),
       ],
     );

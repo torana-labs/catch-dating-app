@@ -261,6 +261,8 @@ void main() {
     expect(saved.organizerId, 'org');
     expect(saved.uid, _viewer);
     expect(saved.welcomeRating, 4);
+    // The screen never asks how many people they met.
+    expect(saved.metNewPeopleCount, isNull);
   });
 
   testWidgets('hides Follow once the guest follows the organiser', (
