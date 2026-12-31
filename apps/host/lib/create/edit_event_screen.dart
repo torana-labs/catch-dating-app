@@ -202,7 +202,7 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
         if (!state.working) Navigator.of(context).maybePop();
       },
       onNext: () => unawaited(_save()),
-      onSaveDraft: ignore,
+      onFinishLater: ignore,
       onStep: controller.goTo,
       onName: (value) => controller.edit((d) => d.copyWith(name: value)),
       // A saved event keeps its format and where it sells.

@@ -47,6 +47,7 @@ import 'package:catch_host_app/create/create_policy_handlers.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
 import 'package:catch_host_app/create/create_share_screen.dart';
 import 'package:catch_host_app/create/create_tickets_screen.dart';
+import 'package:catch_host_app/create/create_whats_left_screen.dart';
 import 'package:catch_host_app/create/create_when_screen.dart';
 import 'package:catch_host_app/create/edit_event_route_screen.dart';
 import 'package:catch_host_app/create/edit_event_screen.dart';
@@ -576,7 +577,7 @@ void _ignoreAges(int _, int _) {}
 final _createHandlers = CreateHandlers(
   onBack: () {},
   onNext: () {},
-  onSaveDraft: () {},
+  onFinishLater: () {},
   onStep: _ignore,
   onName: _ignore,
   onFormat: _ignore,
@@ -621,6 +622,7 @@ final _createHandlers = CreateHandlers(
   onPhoto: _ignore,
   onRetryPhotos: () {},
   onNeed: _ignore,
+  onDeleteDraft: () {},
 );
 
 Widget _createCapture(Widget screen) => CatchRoot(child: screen);
@@ -2781,6 +2783,24 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
             itinerary: const [],
           ),
         ),
+        handlers: _createHandlers,
+      ),
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_create_whats_left',
+    routeIds: const <String>['hostCreateEventScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (context) => _createCapture(
+      CreateWhatsLeftScreen(
+        state: _createState(
+          CreateStep.when,
+          draft: _createDraft.copyWith(
+            meetingPoint: null,
+            price: null,
+            itinerary: const [],
+          ),
+        ).copyWith(resumed: true, showsWhatsLeft: true),
         handlers: _createHandlers,
       ),
     ),

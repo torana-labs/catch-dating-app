@@ -82,6 +82,16 @@ _EventDraft _$EventDraftFromJson(Map<String, dynamic> json) => _EventDraft(
       : EventSuccessDefaults.fromJson(
           json['eventSuccessDefaults'] as Map<String, dynamic>,
         ),
+  unsentSteps:
+      (json['unsentSteps'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const [],
+  policyEdited: json['policyEdited'] as bool?,
+  waitlistEnabled: json['waitlistEnabled'] as bool?,
+  approveEach: json['approveEach'] as bool?,
+  planVisible: json['planVisible'] as bool?,
+  repeatWeekly: json['repeatWeekly'] as bool?,
 );
 
 Map<String, dynamic> _$EventDraftToJson(_EventDraft instance) =>
@@ -149,4 +159,10 @@ Map<String, dynamic> _$EventDraftToJson(_EventDraft instance) =>
       'crossPathsPairInventoryEnabled': instance.crossPathsPairInventoryEnabled,
       'crossPathsPairCapacity': instance.crossPathsPairCapacity,
       'eventSuccessDefaults': instance.eventSuccessDefaults.toJson(),
+      'unsentSteps': instance.unsentSteps,
+      'policyEdited': ?instance.policyEdited,
+      'waitlistEnabled': ?instance.waitlistEnabled,
+      'approveEach': ?instance.approveEach,
+      'planVisible': ?instance.planVisible,
+      'repeatWeekly': ?instance.repeatWeekly,
     };

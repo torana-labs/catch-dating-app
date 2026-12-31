@@ -626,6 +626,15 @@ final class HostFixtureEventDraftRepository implements EventDraftRepository {
   final List<EventDraft> drafts;
 
   @override
+  void dispose() {}
+
+  @override
+  Stream<List<EventDraft>> watchDrafts({
+    required String organizerId,
+    required String userId,
+  }) => Stream.fromFuture(loadDrafts(organizerId: organizerId, userId: userId));
+
+  @override
   Future<List<EventDraft>> loadDrafts({
     required String organizerId,
     required String userId,

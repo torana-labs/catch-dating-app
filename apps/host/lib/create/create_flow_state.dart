@@ -169,7 +169,7 @@ class CreateEditFacts {
 
 /// Everything the four steps and the share screen show, as plain values.
 ///
-/// [draft] is the form: it is what Save draft stores and what a restored
+/// [draft] is the form: it is what this phone keeps and what a restored
 /// draft fills in. [eventId] is set once the create command has a receipt;
 /// from then on every step's changes are sent with the setup commands.
 @immutable
@@ -200,6 +200,9 @@ class CreateFlowState {
     this.repeatWeekly = false,
     this.multiDayChoice,
     this.seriesEventIds = const <String>[],
+    this.resumed = false,
+    this.showsWhatsLeft = false,
+    this.changedSince = false,
     this.edit,
     this.error,
     this.trial,
@@ -267,6 +270,16 @@ class CreateFlowState {
   /// The series' events after Publish, the first one included.
   final List<String> seriesEventIds;
 
+  /// The host came back to a draft, so Back leads to what is left of it.
+  final bool resumed;
+
+  /// What is left of a resumed draft shows, before one of its steps.
+  final bool showsWhatsLeft;
+
+  /// The event changed on the server after the host's unsent changes were
+  /// kept, so both need a look before it is published.
+  final bool changedSince;
+
   /// Set when the editor changes a saved event instead of creating one.
   final CreateEditFacts? edit;
   final Object? error;
@@ -320,6 +333,9 @@ class CreateFlowState {
     bool? repeatWeekly,
     bool? multiDayChoice,
     List<String>? seriesEventIds,
+    bool? resumed,
+    bool? showsWhatsLeft,
+    bool? changedSince,
     CreateEditFacts? edit,
     Object? error,
     bool clearError = false,
@@ -350,6 +366,9 @@ class CreateFlowState {
     repeatWeekly: repeatWeekly ?? this.repeatWeekly,
     multiDayChoice: multiDayChoice ?? this.multiDayChoice,
     seriesEventIds: seriesEventIds ?? this.seriesEventIds,
+    resumed: resumed ?? this.resumed,
+    showsWhatsLeft: showsWhatsLeft ?? this.showsWhatsLeft,
+    changedSince: changedSince ?? this.changedSince,
     edit: edit ?? this.edit,
     error: clearError ? null : error ?? this.error,
     trial: trial ?? this.trial,

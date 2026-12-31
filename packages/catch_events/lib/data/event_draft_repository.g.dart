@@ -55,19 +55,27 @@ final class EventDraftRepositoryProvider
 }
 
 String _$eventDraftRepositoryHash() =>
-    r'da8ec131054175bd2e0ee02967754cff84e94e0d';
+    r'66043fdd42c4e0502f24e00290d40e04a33b9cbc';
+
+/// The signed-in host's drafts for one organizer, newest first, live: a draft
+/// saved or finished in Create shows on the lists behind it.
 
 @ProviderFor(organizerEventDrafts)
 final organizerEventDraftsProvider = OrganizerEventDraftsFamily._();
+
+/// The signed-in host's drafts for one organizer, newest first, live: a draft
+/// saved or finished in Create shows on the lists behind it.
 
 final class OrganizerEventDraftsProvider
     extends
         $FunctionalProvider<
           AsyncValue<List<EventDraft>>,
           List<EventDraft>,
-          FutureOr<List<EventDraft>>
+          Stream<List<EventDraft>>
         >
-    with $FutureModifier<List<EventDraft>>, $FutureProvider<List<EventDraft>> {
+    with $FutureModifier<List<EventDraft>>, $StreamProvider<List<EventDraft>> {
+  /// The signed-in host's drafts for one organizer, newest first, live: a draft
+  /// saved or finished in Create shows on the lists behind it.
   OrganizerEventDraftsProvider._({
     required OrganizerEventDraftsFamily super.from,
     required String super.argument,
@@ -91,12 +99,12 @@ final class OrganizerEventDraftsProvider
 
   @$internal
   @override
-  $FutureProviderElement<List<EventDraft>> $createElement(
+  $StreamProviderElement<List<EventDraft>> $createElement(
     $ProviderPointer pointer,
-  ) => $FutureProviderElement(pointer);
+  ) => $StreamProviderElement(pointer);
 
   @override
-  FutureOr<List<EventDraft>> create(Ref ref) {
+  Stream<List<EventDraft>> create(Ref ref) {
     final argument = this.argument as String;
     return organizerEventDrafts(ref, organizerId: argument);
   }
@@ -113,10 +121,13 @@ final class OrganizerEventDraftsProvider
 }
 
 String _$organizerEventDraftsHash() =>
-    r'14bb6e65bd3ba7eb57b7341de83f8743bdb56148';
+    r'fac010873a269dad5902448bb10d4c760f9f7246';
+
+/// The signed-in host's drafts for one organizer, newest first, live: a draft
+/// saved or finished in Create shows on the lists behind it.
 
 final class OrganizerEventDraftsFamily extends $Family
-    with $FunctionalFamilyOverride<FutureOr<List<EventDraft>>, String> {
+    with $FunctionalFamilyOverride<Stream<List<EventDraft>>, String> {
   OrganizerEventDraftsFamily._()
     : super(
         retry: null,
@@ -125,6 +136,9 @@ final class OrganizerEventDraftsFamily extends $Family
         $allTransitiveDependencies: null,
         isAutoDispose: true,
       );
+
+  /// The signed-in host's drafts for one organizer, newest first, live: a draft
+  /// saved or finished in Create shows on the lists behind it.
 
   OrganizerEventDraftsProvider call({required String organizerId}) =>
       OrganizerEventDraftsProvider._(argument: organizerId, from: this);

@@ -76,6 +76,76 @@ EventDraft createDraftFromSaved(
   );
 }
 
+/// The steps of [kept] that hold changes the event does not have yet.
+Set<CreateStep> createUnsentSteps(EventDraft kept) => {
+  for (final step in CreateStep.values)
+    if (kept.unsentSteps.contains(step.name)) step,
+};
+
+/// [saved], the draft refilled from the event, with the fields of [kept]'s
+/// unsent steps put back over it.
+EventDraft createDraftWithUnsent(EventDraft saved, EventDraft kept) {
+  final unsent = createUnsentSteps(kept);
+  var draft = saved.copyWith(id: kept.id);
+  if (unsent.contains(CreateStep.basics)) {
+    draft = draft.copyWith(
+      name: kept.name,
+      description: kept.description,
+      activityKind: kept.activityKind,
+      customActivityLabel: kept.customActivityLabel,
+      interactionModel: kept.interactionModel,
+      unitOutcome: kept.unitOutcome,
+      routePlan: kept.routePlan,
+      routePlanEnabled: kept.routePlanEnabled,
+      distance: kept.distance,
+      paceName: kept.paceName,
+      included: kept.included,
+      accessibility: kept.accessibility,
+    );
+  }
+  if (unsent.contains(CreateStep.when)) {
+    draft = draft.copyWith(
+      eventLocalDate: kept.eventLocalDate,
+      eventLocalStartTime: kept.eventLocalStartTime,
+      durationMinutes: kept.durationMinutes,
+      meetingPoint: kept.meetingPoint,
+      meetingLocationAddress: kept.meetingLocationAddress,
+      meetingLocationPlaceId: kept.meetingLocationPlaceId,
+      startingPointLat: kept.startingPointLat,
+      startingPointLng: kept.startingPointLng,
+      locationDetails: kept.locationDetails,
+    );
+  }
+  if (unsent.contains(CreateStep.tickets)) {
+    draft = draft.copyWith(
+      externalBookingMode: kept.externalBookingMode,
+      externalEventUrl: kept.externalEventUrl,
+      price: kept.price,
+      capacity: kept.capacity,
+    );
+    if (kept.policyEdited ?? false) {
+      draft = draft.copyWith(
+        admissionPreset: kept.admissionPreset,
+        minAge: kept.minAge,
+        maxAge: kept.maxAge,
+        maxMen: kept.maxMen,
+        maxWomen: kept.maxWomen,
+        inviteCode: kept.inviteCode,
+        dynamicPricingEnabled: kept.dynamicPricingEnabled,
+        dynamicPricingStep: kept.dynamicPricingStep,
+        dynamicPricingMax: kept.dynamicPricingMax,
+        cancellationPolicy: kept.cancellationPolicy,
+        crossPathsPairInventoryEnabled: kept.crossPathsPairInventoryEnabled,
+        crossPathsPairCapacity: kept.crossPathsPairCapacity,
+      );
+    }
+  }
+  if (unsent.contains(CreateStep.plan)) {
+    draft = draft.copyWith(itinerary: kept.itinerary);
+  }
+  return draft;
+}
+
 /// What the draft's event is saved as; null until a format is chosen. The
 /// six formats are a shorter choice than the activities an event can have,
 /// so a tennis or custom event keeps its own. [saved] is the event's format

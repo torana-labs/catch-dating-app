@@ -8,6 +8,7 @@ import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/organizer_event_venue.dart';
 import 'package:catch_host_app/create/create_basics_screen.dart';
 import 'package:catch_host_app/create/create_controller.dart';
+import 'package:catch_host_app/create/create_draft_keeping.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_editor_screen.dart';
 import 'package:catch_host_app/create/create_event_prefill.dart';
@@ -19,14 +20,15 @@ import 'package:catch_host_app/create/create_requirements.dart';
 import 'package:catch_host_app/create/create_saved_places.dart';
 import 'package:catch_host_app/create/create_share_screen.dart';
 import 'package:catch_host_app/create/create_tickets_screen.dart';
+import 'package:catch_host_app/create/create_whats_left_screen.dart';
 import 'package:catch_host_app/create/create_when_screen.dart';
 import 'package:catch_host_app/create/private_event_draft_restore.dart';
 import 'package:catch_host_app/create/saved_venue_controller.dart';
 import 'package:catch_host_app/create/widgets/create_calendar_sheet.dart';
+import 'package:catch_host_app/create/widgets/create_leave_dialog.dart';
 import 'package:catch_host_app/create/widgets/create_plan_step_sheet.dart';
 import 'package:catch_host_app/create/widgets/create_saved_places_sheet.dart';
 import 'package:catch_host_app/create/widgets/event_photo_sheet.dart';
-import 'package:catch_host_app/create/widgets/host_draft_exit_dialog.dart';
 import 'package:catch_host_app/events/location_picker_screen.dart'
     show LocationPickerResult, LocationPickerScreen;
 import 'package:catch_kernel/city_catalog.dart';
@@ -103,6 +105,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
   EventItineraryItem? _editing;
   bool _editingNew = false;
   bool _leaving = false;
+  bool _expanded = false;
 
   CreateController get _controller =>
       ref.read(createControllerProvider(_args).notifier);
@@ -209,9 +212,11 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
                 link: _link(state),
               );
             }
-            final expanded =
+            // The editor lists every step and what is left beside the form,
+            // so there is nothing to go back to and Close closes.
+            _expanded =
                 CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
-            if (expanded) {
+            if (_expanded) {
               return CreateEditorScreen(
                 state: state,
                 handlers: handlers,
@@ -219,6 +224,9 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
                 stillToSet: _stillToSet(context, state),
                 overlay: overlay,
               );
+            }
+            if (state.showsWhatsLeft) {
+              return CreateWhatsLeftScreen(state: state, handlers: handlers);
             }
             return switch (state.step) {
               CreateStep.basics => CreateBasicsScreen(
@@ -282,7 +290,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     return CreateHandlers(
       onBack: () => unawaited(_back(state)),
       onNext: () => unawaited(controller.next()),
-      onSaveDraft: () => unawaited(_saveDraft()),
+      onFinishLater: () => unawaited(_leave(state)),
       onStep: controller.goTo,
       onName: (value) => controller.edit((d) => d.copyWith(name: value)),
       onFormat: controller.setFormat,
@@ -300,6 +308,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
       onPhoto: (url) => unawaited(_photoOptions(state, url)),
       onRetryPhotos: () => unawaited(controller.retryPhotos()),
       onNeed: controller.openNeed,
+      onDeleteDraft: () => unawaited(_deleteDraft()),
       onDate: controller.setDate,
       onPickDate: () => setState(() {
         _calendarPick = DateTime.tryParse(state.draft.eventLocalDate ?? '');
@@ -408,59 +417,50 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
   Future<void> _shareLink(CreateFlowState state) =>
       ref.read(externalShareControllerProvider).shareText(text: _link(state));
 
-  Future<void> _saveDraft() async {
-    await _controller.saveDraft();
-    if (!mounted || ref.read(createControllerProvider(_args)).error != null) {
-      return;
-    }
-    _saidDraftSaved();
-  }
-
-  /// A draft holds no pictures, so photos the event does not have yet are
-  /// named rather than lost without a word.
-  void _saidDraftSaved() {
-    final photosLeft = ref
-        .read(createControllerProvider(_args))
-        .pickedPhotos
-        .isNotEmpty;
-    ref
-        .read(catchNoticeControllerProvider.notifier)
-        .show(
-          CatchNoticeData(
-            id: 'create-draft-saved',
-            title: photosLeft
-                ? context.l10n.hostCreateDraftSavedNoPhotos
-                : context.l10n.hostCreateDraftSaved,
-            tone: photosLeft
-                ? CatchNoticeTone.neutral
-                : CatchNoticeTone.success,
-          ),
-        );
-  }
+  /// Says where the draft is. It holds no pictures, so photos the event does
+  /// not have yet are named rather than lost without a word.
+  void _saidDraftKept({required bool photosLeft}) => ref
+      .read(catchNoticeControllerProvider.notifier)
+      .show(
+        CatchNoticeData(
+          id: 'create-draft-saved',
+          title: photosLeft
+              ? context.l10n.hostCreateDraftSavedNoPhotos
+              : context.l10n.hostCreateDraftSaved,
+          tone: photosLeft ? CatchNoticeTone.neutral : CatchNoticeTone.success,
+        ),
+      );
 
   Future<void> _back(CreateFlowState state) async {
-    if (_controller.back()) return;
-    final draft = state.draft;
-    final touched =
-        state.eventId == null &&
-        ((draft.name ?? '').trim().isNotEmpty ||
-            draft.eventLocalDate != null ||
-            draft.activityKind != null ||
-            state.pickedPhotos.isNotEmpty);
-    if (touched) {
-      final decision = await showHostDraftExitDialog(context);
-      if (!mounted) return;
-      switch (decision) {
-        case null || HostDraftExitDecision.keepEditing:
-          return;
-        case HostDraftExitDecision.discardAndExit:
-          break;
-        case HostDraftExitDecision.saveDraftAndExit:
-          await _controller.saveDraft();
-          if (!mounted) return;
-          if (state.pickedPhotos.isNotEmpty) _saidDraftSaved();
-      }
+    if (!_expanded && _controller.back()) return;
+    await _leave(state);
+  }
+
+  /// Closes Create with the draft kept, asking only when something could not
+  /// be.
+  Future<void> _leave(CreateFlowState state) async {
+    if (_leaving || state.savingDraft) return;
+    final kept = await _controller.keepForLater();
+    if (!mounted) return;
+    final photosLeft = state.pickedPhotos.isNotEmpty;
+    switch (kept) {
+      case CreateLeaving.saved:
+        _saidDraftKept(photosLeft: photosLeft);
+      case CreateLeaving.nothing when !photosLeft:
+        break;
+      case CreateLeaving.nothing || CreateLeaving.failed:
+        if (!await confirmCreateLeave(context) || !mounted) return;
     }
+    _close();
+  }
+
+  Future<void> _deleteDraft() async {
+    if (!await confirmCreateDelete(context) || !mounted) return;
+    await _controller.dropDraft();
+    if (mounted) _close();
+  }
+
+  void _close() {
     if (_leaving) return;
     setState(() => _leaving = true);
     // Pop once the scope that allows it has rebuilt.
