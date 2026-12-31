@@ -113,7 +113,9 @@ export function parsePlanView(value: unknown): PlanView {
       commissionRateBasisPoints: minor(prices.commissionRateBasisPoints),
       commissionCapMinor: prices.commissionCapMinor === null ? null : minor(prices.commissionCapMinor),
       cycleDays: minor(prices.cycleDays) || 30, gstRegistered: prices.gstRegistered === true,
-      gstRateBasisPoints: minor(prices.gstRateBasisPoints)} : null};
+      gstRateBasisPoints: minor(prices.gstRateBasisPoints),
+      // A server from before the field billed GST on top.
+      taxTreatment: prices.taxTreatment === "inclusive" ? "inclusive" : "exclusive"} : null};
 }
 
 export function parseBills(value: unknown): Bill[] {
@@ -174,6 +176,12 @@ export function billPeriod(bill: Bill): string {
 
 export function isOverdue(bill: Bill, nowMillis: number): boolean {
   return bill.status === "sent" && bill.dueAtMillis !== null && bill.dueAtMillis < nowMillis;
+}
+
+/** How GST sits in the prices shown: none while Catch is not registered, otherwise inside them or on top. */
+export function gstLine(prices: PlanPrices): "gstOff" | "gstIncluded" | "gstOnTop" {
+  if (!prices.gstRegistered) return "gstOff";
+  return prices.taxTreatment === "inclusive" ? "gstIncluded" : "gstOnTop";
 }
 
 /** What the owner may do with the plan now. */

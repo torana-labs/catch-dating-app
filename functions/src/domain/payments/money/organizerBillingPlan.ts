@@ -190,7 +190,8 @@ async function websiteView(db: Db, organizerId: string,
       commissionCapMinor: terms.commission.capMinor,
       cycleDays: terms.commission.cycleDays,
       gstRegistered: settings.gstRegistered,
-      gstRateBasisPoints: settings.gstRateBasisPoints} : null};
+      gstRateBasisPoints: settings.gstRateBasisPoints,
+      taxTreatment: terms.commission.taxTreatment} : null};
 }
 
 /**
