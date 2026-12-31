@@ -105,7 +105,7 @@ void main() {
   ) async {
     const opens = 'All 14';
     const acts = 'New';
-    const fact = '3 before doors';
+    const fact = '3 of 4';
     await _pump(
       tester,
       Column(
