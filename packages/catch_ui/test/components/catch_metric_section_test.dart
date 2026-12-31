@@ -111,7 +111,7 @@ void main() {
     ]);
     final heights = {
       for (final tile in find.byType(CatchMetricTile).evaluate())
-        tile.size!.height,
+        tile.size!.height.roundToDouble(),
     };
     expect(heights, hasLength(1));
     expect(heights.single, greaterThan(CatchMetricTile.statMinHeight));
@@ -137,11 +137,33 @@ void main() {
     await _pump(tester, tiles, register: CatchRegister.quiet);
     final value = tester.getRect(find.text('26'));
     final line = tester.getRect(find.byType(CatchMetricSection));
-    expect(line.bottom - value.bottom, CatchSurfacePadding.md.extent);
+    expect(
+      line.bottom - value.bottom,
+      closeTo(CatchSurfacePadding.md.extent, 0.01),
+    );
     expect(
       tester.getTopLeft(find.text('Came')).dy,
       tester.getTopLeft(find.text('No-shows')).dy,
     );
+  });
+
+  testWidgets('a line follows a tile whose note arrives later', (tester) async {
+    double height() => tester.getSize(find.byType(CatchMetricSection)).height;
+    List<Widget> tiles(String? note) => [
+      CatchMetricTile.stat(label: 'Came', value: '26', note: note),
+      CatchMetricTile.stat(label: 'No-shows', value: '2', onPress: () {}),
+    ];
+    const note = 'More than any other Tuesday since the club began last year';
+    await _pump(tester, tiles(null));
+    final before = height();
+    await _pump(tester, tiles(note));
+    expect(height(), greaterThan(before));
+    expect(
+      tester.getBottomLeft(find.text(note)).dy,
+      lessThan(tester.getBottomLeft(find.byType(CatchMetricSection)).dy),
+    );
+    await _pump(tester, tiles(null));
+    expect(height(), closeTo(before, 0.01));
   });
 
   testWidgets('it says how tall and wide it wants to be', (tester) async {

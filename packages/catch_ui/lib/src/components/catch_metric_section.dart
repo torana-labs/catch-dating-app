@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_metric_tile.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -157,8 +158,13 @@ class _RenderMetricSection extends RenderBox
           .reduce(math.max);
       if (!dry) {
         for (final (index, tile) in line.indexed) {
+          // A hair short of tight: a tile given an exact size would keep a later
+          // change of its own height to itself, and its line would not follow.
           tile.layout(
-            BoxConstraints.tightFor(width: share, height: height),
+            BoxConstraints.tightFor(width: share).copyWith(
+              minHeight: height,
+              maxHeight: height + precisionErrorTolerance,
+            ),
             parentUsesSize: true,
           );
           final along = index * (share + _gap);
