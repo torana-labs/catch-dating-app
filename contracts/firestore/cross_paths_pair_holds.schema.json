@@ -31,6 +31,11 @@
     "requesterBookingStatus": {"type": "string", "enum": ["held", "confirmed", "cancelled"], "x-catch-ownership": "callable-owned"},
     "attendeeBookingStatus": {"type": "string", "enum": ["confirmed", "cancelled"], "x-catch-ownership": "callable-owned"},
     "requesterCohortId": {"type": "string", "minLength": 1, "maxLength": 120, "x-catch-ownership": "callable-owned"},
+    "requesterGender": {
+      "$ref": "../shared/profile_common.schema.json#/definitions/gender",
+      "description": "The gender the held place counts under, so its release frees the same one. Absent without one, and on holds made before events limited women and men by gender alone.",
+      "x-catch-ownership": "callable-owned"
+    },
     "attendeeCohortId": {"type": "string", "minLength": 1, "maxLength": 120, "x-catch-ownership": "callable-owned"},
     "requesterPriceInPaise": {"type": "integer", "minimum": 0, "maximum": 100000000, "x-catch-ownership": "callable-owned"},
     "attendeePriceInPaise": {"type": "integer", "minimum": 0, "maximum": 100000000, "x-catch-ownership": "callable-owned"},

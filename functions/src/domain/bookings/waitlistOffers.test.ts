@@ -255,6 +255,59 @@ test("createEventWaitlistOffersHandler creates balanced capacity offers",
     assert.deepEqual(h.pushes.map((push) => push.token), ["token-2"]);
   });
 
+test("offers keep to the limit for women, whoever they are interested in",
+  async () => {
+    const woman = (likes: string) => user({gender: "woman",
+      interestedInGenders: [likes]});
+    const h = harness({
+      "events/event-1": event({capacityLimit: 10, bookedCount: 1,
+        constraints: {minAge: 0, maxAge: 99, maxWomen: 3},
+        genderCounts: {woman: 1}, cohortCounts: {queerOrOpen: 1}}),
+      "organizers/organizer-1": {
+        hostUserId: "host-1",
+        hostUserIds: ["host-1"],
+        ownerUserId: "host-1",
+        hostProfiles: [],
+      },
+      "users/runner-1": woman("woman"),
+      "users/runner-2": woman("man"),
+      "users/runner-3": woman("man"),
+      "users/runner-4": woman("woman"),
+      "users/runner-5": user(),
+      "eventBookings/event-1_runner-1":
+        {...participation("runner-1", "signedUp", "queerOrOpen"),
+          genderAtSignup: "woman"},
+      // A live offer already holds the second of the three women's places.
+      "eventBookings/event-1_runner-2":
+        {...participation("runner-2", "waitlisted", "womenInterestedInMen"),
+          genderAtSignup: "woman", waitlistOfferStatus: "active",
+          waitlistOfferExpiresAt: timestamp(60 * 60 * 1000)},
+      "eventWaitlistOffers/event-1_runner-2":
+        offer({cohortAtOffer: "womenInterestedInMen"}),
+      "eventBookings/event-1_runner-3":
+        participation("runner-3", "waitlisted", "womenInterestedInMen"),
+      "eventBookings/event-1_runner-4":
+        participation("runner-4", "waitlisted", "queerOrOpen"),
+      "eventBookings/event-1_runner-5":
+        participation("runner-5", "waitlisted"),
+    });
+
+    const result = await createEventWaitlistOffersHandler(
+      request({eventId: "event-1",
+        userIds: ["runner-4", "runner-3", "runner-5"],
+        expiresInMinutes: 60}),
+      h.deps
+    );
+
+    // The third place goes to the first woman asked; the next one waits, and
+    // a man still gets his offer.
+    assert.deepEqual(result.offers.map((row) => [row.uid, row.status]), [
+      ["runner-4", "created"],
+      ["runner-3", "skipped"],
+      ["runner-5", "created"],
+    ]);
+  });
+
 test("an offer counts places held at checkout, not just bookedCount",
   async () => {
     // bookedCount says one place is free; a paying guest holds it.

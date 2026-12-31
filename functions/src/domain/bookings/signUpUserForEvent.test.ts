@@ -316,7 +316,8 @@ function runningPreferences(overrides: FakeData = {}): FakeData {
   };
 }
 
-function pairInventoryPolicy(capacityLimit = 20): FakeData {
+function pairInventoryPolicy(capacityLimit = 20,
+  cohortCapacityLimits: Record<string, number> = {}): FakeData {
   return {
     version: 1,
     admission: {
@@ -331,7 +332,7 @@ function pairInventoryPolicy(capacityLimit = 20): FakeData {
         inviteCodeHint: null,
         privateLinkEnabled: false,
       },
-      cohortCapacityLimits: {},
+      cohortCapacityLimits,
       balancedRatioPolicy: null,
       crossPathsPairInventory: {
         enabled: true,
@@ -532,8 +533,11 @@ for (const mode of ["ready-free", "ready-paid", "ready-wrong-owner",
         crossPathsPairHeldCount: 1,
         crossPathsPairConfirmedCount: 0,
         crossPathsPairHeldCohortCounts: {menInterestedInWomen: 1},
+        // The one place for men is the one this hold keeps for the runner.
+        crossPathsPairHeldGenderCounts: {man: 1},
+        genderCounts: {woman: 1},
         capacityLimit: 2,
-        eventPolicy: pairInventoryPolicy(2),
+        eventPolicy: pairInventoryPolicy(2, {menInterestedInWomen: 1}),
       });
       const heldAt = Date.now() - (mode === "ready-expired" ?
         16 * 60 * 1000 : 0);
@@ -576,6 +580,7 @@ for (const mode of ["ready-free", "ready-paid", "ready-wrong-owner",
           requesterBookingStatus: "held",
           attendeeBookingStatus: "confirmed",
           requesterCohortId: "menInterestedInWomen",
+          requesterGender: "man",
           attendeeCohortId: "womenInterestedInMen",
           requesterPriceInPaise: mode === "ready-paid" ? 500 : 0,
           attendeePriceInPaise: 0,
@@ -618,6 +623,8 @@ for (const mode of ["ready-free", "ready-paid", "ready-wrong-owner",
       assert.equal(fake.get(reservationPath("uid_runner-1"))?.temporaryHold,
         undefined);
       assert.equal(fake.get("crossPathsPairHolds/hold-1")?.status, "confirmed");
+      assert.deepEqual(fake.get("events/event-1")
+        ?.crossPathsPairHeldGenderCounts, {man: 0});
       assert.equal(
         fake.get("eventBookings/event-1_runner-1")?.status,
         "signedUp"

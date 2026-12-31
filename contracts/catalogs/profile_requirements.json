@@ -38,6 +38,9 @@
     "ageRestricted": [
       "dateOfBirth"
     ],
+    "genderRestricted": [
+      "gender"
+    ],
     "cohortRestricted": [
       "gender",
       "interestedInGenders"

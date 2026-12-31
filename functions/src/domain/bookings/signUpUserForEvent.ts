@@ -348,6 +348,10 @@ export async function signUpUserForEvent(
         reservedRoster.bookedCountsByCohort,
         pairHold.requesterCohortId
       ) : reservedRoster.bookedCountsByCohort,
+      bookedCountsByGender: pairHold?.requesterGender ? decrementCount(
+        reservedRoster.bookedCountsByGender,
+        pairHold.requesterGender
+      ) : reservedRoster.bookedCountsByGender,
       crossPathsPairHeldCount: pairHold ? Math.max(
         0,
         (reservedRoster.crossPathsPairHeldCount ?? 0) - 1
@@ -359,6 +363,7 @@ export async function signUpUserForEvent(
     assertPolicyAllowsSignup({
       policy,
       cohortId,
+      gender,
       roster: admissionRoster,
       hasValidInvite: options.hasValidInvite,
       hasHostApproval: hasHostApprovedJoinRequest(participationSnap.data()),
@@ -427,6 +432,8 @@ export async function signUpUserForEvent(
         organizerLocation: event.discoveryCityName,
         organizerLocationMarketId: event.discoveryMarketId,
         bookedCount: nextBookedCount,
+        genderCounts: gender ? incrementCount(event.genderCounts ?? {}, gender) :
+          event.genderCounts,
       }),
     };
     if (wasWaitlisted) {
@@ -445,6 +452,12 @@ export async function signUpUserForEvent(
         event.crossPathsPairHeldCohortCounts ?? {},
         pairHold.requesterCohortId
       );
+      if (pairHold.requesterGender) {
+        eventUpdate.crossPathsPairHeldGenderCounts = decrementCount(
+          event.crossPathsPairHeldGenderCounts ?? {},
+          pairHold.requesterGender
+        );
+      }
     }
 
     applyPayment?.();

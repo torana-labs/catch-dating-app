@@ -81,6 +81,7 @@ type DiscoveryProjectionPatch = {
 export const eventPairHoldCounterFields = [
   "crossPathsPairHeldCount",
   "crossPathsPairHeldCohortCounts",
+  "crossPathsPairHeldGenderCounts",
   "crossPathsPairConfirmedCount",
 ] as const satisfies ReadonlyArray<keyof EventDocument>;
 

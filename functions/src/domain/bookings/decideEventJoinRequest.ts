@@ -304,6 +304,7 @@ export async function decideJoinRequest(
     assertPolicyAllowsSignup({
       policy,
       cohortId,
+      gender: requester.gender,
       roster,
       hasHostApproval: true,
       hasActiveCommunityMembership: await hasEventCommunityMembership({

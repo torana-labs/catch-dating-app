@@ -895,6 +895,7 @@
             },
             "cohortCapacityLimits": {
               "type": "object",
+              "description": "The most men, under menInterestedInWomen, and the most women, under womenInterestedInMen. The keys are historical: each limit counts every man or every woman booked, held or offered a place, whoever they are interested in. Other keys limit nothing.",
               "additionalProperties": {"type": "integer", "minimum": 0}
             },
             "balancedRatioPolicy": {

@@ -226,6 +226,14 @@
       "$ref": "../shared/event_common.schema.json#/definitions/nonNegativeInteger",
       "x-catch-ownership": "callable-owned"
     },
+    "crossPathsPairHeldGenderCounts": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "../shared/event_common.schema.json#/definitions/nonNegativeInteger"
+      },
+      "description": "Cross Paths pair holds by the requester's gender. With genderCounts and the live waitlist offers, these are the places a limit for women or for men counts.",
+      "x-catch-ownership": "callable-owned"
+    },
     "crossPathsPairHeldCohortCounts": {
       "type": "object",
       "additionalProperties": {

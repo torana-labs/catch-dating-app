@@ -115,8 +115,8 @@ changes.
 organizer following, event booking, social identity and social discovery. The
 schema generator emits the same policy evaluator for Functions, website and Flutter. Account and
 following require name and verified phone. Event booking adds DOB only when the
-event has age restrictions, and cohort fields only when admission or pricing
-uses them. Public website registration does not offer cohort-dependent booking.
+event has age restrictions, gender when it limits women or men, and cohort
+fields (gender and who they like) only when admission or pricing uses them. Public website registration does not offer cohort-dependent booking.
 Social discovery retains adult DOB, gender, matching preferences, photos,
 answered prompts and profile completion. An account alone grants none of those
 social capabilities. Native signup stops after the same minimal identity step;
@@ -2981,6 +2981,9 @@ the server:
   price of the next booking and `priceRisesAsPlacesFill` says whether it can
   still go up (absent without early-bird pricing); the host's step, interval and
   maximum never reach the copy;
+- with a limit for women or for men, `fullGenders` lists the genders with no
+  place left (`man`, `woman` or neither) and never a count; it is absent
+  without such a limit;
 - while the guest list is hidden, `checkedInCount` and `waitlistedCount` are
   left out. `bookedCount` stays, because both apps and the website show places
   left for every event; hiding it would need those surfaces to show open or
@@ -3141,7 +3144,7 @@ requires publication-ready scheduling and admission values at creation.
 | `setupDefaults` | Derived provenance of accepted defaults | Explicit inherit choices; never edit raw source hashes or revisions. |
 | `setupRevision`, `publicRegistrationRevision`, `planChangeRevision`, `firstPublishedAt`, `createdAt`, `updatedAt` | Server-owned history/concurrency; `setupRevision` required on every event | No input; used by commands and relevant management status. `setupRevision` is the source revision offers and admissions fence on. |
 | `bookedCount`, `checkedInCount`, `waitlistedCount`, `genderCounts`, `cohortCounts`, `waitlistedCohortCounts` | Server-maintained aggregates | Render appropriate capacity/attendance information; never editable create fields. |
-| `crossPathsPairHeldCount`, `crossPathsPairConfirmedCount`, `crossPathsPairHeldCohortCounts`, `crossPathsDiscoveryEnabled` | Matching/discovery projections | Server-owned; no ordinary event input or raw guest display. |
+| `crossPathsPairHeldCount`, `crossPathsPairConfirmedCount`, `crossPathsPairHeldCohortCounts`, `crossPathsPairHeldGenderCounts`, `crossPathsDiscoveryEnabled` | Matching/discovery projections | Server-owned; no ordinary event input or raw guest display. |
 | `discoveryMarketId`, `discoveryCityName`, `discoveryActivityKind`, `discoveryGeoCell`, `discoveryHasOpenSpots`, `discoveryAvailability`, `discoveryOpenCohorts`, `discoveryWaitlistCohorts`, `discoveryInviteRequired`, `discoveryMembershipRequired`, `discoveryManualApprovalRequired`, `discoveryMinAge`, `discoveryMaxAge`, `adminSearch` | Derived search projections | Rebuilt from canonical fields; render canonical city/format/availability/policy, not projection duplicates. |
 | `synthetic`, `seedPrefix`, `scenario`, `demoOps`, `demoOpsId`, `demoOpsCommand` | Seed/demo tooling | No production form controls or ordinary guest rows. |
 
@@ -3524,11 +3527,25 @@ they live in the server-only `eventCohortCounts/{eventId}`, never on
 `updateEventPairHoldCounters` write each map there and remove the event's
 copy in the same write, and admission logic reads them through
 `functions/src/domain/events/eventCohortCounts.ts`. Organisers keep only what
-the admission policy needs: gender totals stay on the event. Every booking write
-removes a cohort an older write left on the booking, and every offer write
-removes one left on the offer. Two one-offs, run in production on 26 November
-2026, moved the copies older writes left. The Host ops CSV has no cohort column, and an
-organiser's hosts in an event chat never receive a guest's sensitive
+the admission policy needs: gender totals stay on the event.
+
+A limit for women or for men counts gender alone: `genderCounts`,
+`crossPathsPairHeldGenderCounts` and the `genderAtSignup` of guests holding a
+live waitlist offer, never a cohort, because `queerOrOpen` mixes genders and a
+cohort limit would show who a guest likes. The limits keep the keys events have
+always stored, `cohortCapacityLimits.menInterestedInWomen` for men and
+`.womenInterestedInMen` for women, and `genderCapacityLimit` in
+`functions/src/domain/events/eventPolicy.ts` is the one reader, so older events
+follow the same rule without a migration. A guest needs a gender before booking
+such an event (`genderRestricted` in
+`contracts/catalogs/profile_requirements.json`) but is not asked who they like;
+a guest who is non-binary or of another gender counts to neither limit. Guests
+learn only that a limit is full, from `fullGenders` on the public copy.
+
+Every booking write removes a cohort an older write left on the booking, and
+every offer write removes one left on the offer. Two one-offs, run in
+production on 26 November 2026, moved the copies older writes left. The Host
+ops CSV has no cohort column, and an organiser's hosts in an event chat never receive a guest's sensitive
 mini-profile answers (gender, age, relationship goal, drinking, smoking,
 children), even when the guest shared them with the other guests.
 

@@ -120,6 +120,7 @@ test("gender, cohort and pair counts, internals and the join id never " +
     demoOpsCommand: "c", sourceVenueId: "venue-1",
     crossPathsPairHeldCount: 1, crossPathsPairConfirmedCount: 2,
     crossPathsPairHeldCohortCounts: {womenInterestedInMen: 1},
+    crossPathsPairHeldGenderCounts: {woman: 1},
     eventOrigin: {mode: "externalCompanion", bookingAuthority: "external",
       rosterAuthority: "hostImport", provider: "luma",
       externalEventId: "evt-provider-1",
@@ -147,6 +148,29 @@ test("gender, cohort and pair counts, internals and the join id never " +
   assert.equal(validatePublic({...projection, genderCounts: {man: 1}}),
     false);
 });
+
+test("guests learn that a limit for women or men is full, never a count",
+  () => {
+    const source = (cohortCapacityLimits: Row, counts: Row) => {
+      const doc = eventDoc();
+      const policy = doc.eventPolicy as Row;
+      return {...doc, ...counts, eventPolicy: {...policy, admission: {
+        ...(policy.admission as Row), format: "fixedCohortCaps",
+        cohortCapacityLimits}}};
+    };
+    const limits = {menInterestedInWomen: 2, womenInterestedInMen: 3};
+    // Every man counts, whoever he likes, and so does a place held for one.
+    const full = projectPublicEvent(source(limits, {
+      genderCounts: {man: 1, woman: 2, nonBinary: 4},
+      crossPathsPairHeldGenderCounts: {man: 1}}));
+    assert.deepEqual(full.fullGenders, ["man"]);
+    assert.equal("genderCounts" in full, false);
+    assert.ok(validatePublic(full), JSON.stringify(validatePublic.errors));
+    assert.deepEqual(projectPublicEvent(source(limits,
+      {genderCounts: {man: 1}})).fullGenders, []);
+    assert.equal("fullGenders" in projectPublicEvent(source({},
+      {genderCounts: {man: 9}})), false);
+  });
 
 test("listing is always written; a missing listing reads as listed", () => {
   const unlisted = eventDoc();

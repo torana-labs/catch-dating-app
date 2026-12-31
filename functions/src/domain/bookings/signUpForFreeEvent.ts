@@ -183,6 +183,7 @@ export async function signUpForFreeEventHandler(
       hasActiveCommunityMembership,
       policy,
       cohortId,
+      gender: user.gender,
       roster,
       hasValidInvite: hasValidInvite || hasWaitlistOfferAccess,
       hasHostApproval,

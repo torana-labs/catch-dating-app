@@ -172,6 +172,7 @@ test("manual approval policy blocks direct signup until host approval", () => {
     () => assertPolicyAllowsSignup({
       policy: requestPolicy,
       cohortId: cohortIds.menInterestedInWomen,
+      gender: "man",
       roster,
     }),
     /Request to join/
@@ -179,6 +180,7 @@ test("manual approval policy blocks direct signup until host approval", () => {
   assert.doesNotThrow(() => assertPolicyAllowsSignup({
     policy: requestPolicy,
     cohortId: cohortIds.menInterestedInWomen,
+    gender: "man",
     roster,
     hasHostApproval: true,
   }));
@@ -208,6 +210,7 @@ test("reserved pair capacity stays separate from general admission", () => {
     () => assertPolicyAllowsSignup({
       policy: pairPolicy,
       cohortId: cohortIds.menInterestedInWomen,
+      gender: "man",
       roster,
     }),
     /General admission is full/
@@ -215,6 +218,7 @@ test("reserved pair capacity stays separate from general admission", () => {
   assert.doesNotThrow(() => assertPolicyAllowsSignup({
     policy: pairPolicy,
     cohortId: cohortIds.menInterestedInWomen,
+    gender: "man",
     roster,
     admissionMode: "crossPathsPair",
   }));
@@ -222,6 +226,7 @@ test("reserved pair capacity stays separate from general admission", () => {
     () => assertPolicyAllowsSignup({
       policy: pairPolicy,
       cohortId: cohortIds.menInterestedInWomen,
+      gender: "man",
       roster: {
         ...roster,
         crossPathsPairHeldCount: 2,
@@ -278,6 +283,7 @@ test("membership does not waive per-event review or capacity", () => {
       assertPolicyAllowsSignup({
         policy: gated,
         cohortId: "menInterestedInWomen",
+        gender: "man",
         roster,
         hasActiveCommunityMembership: true,
       }),
@@ -288,6 +294,7 @@ test("membership does not waive per-event review or capacity", () => {
       assertPolicyAllowsSignup({
         policy: gated,
         cohortId: "menInterestedInWomen",
+        gender: "man",
         roster: {...roster, totalBooked: 20},
         hasActiveCommunityMembership: true,
         hasHostApproval: true,
@@ -301,6 +308,7 @@ test("membership does not waive per-event review or capacity", () => {
       assertPolicyAllowsSignup({
         policy: gated,
         cohortId: "menInterestedInWomen",
+        gender: "man",
         roster,
         hasHostApproval: true,
       }),
@@ -313,6 +321,7 @@ test("typed decisions preserve membership and review precedence", () => {
   gated.admission.membershipRequired = true;
   gated.admission.manualApprovalRequired = true;
   const params = {policy: gated, cohortId: "menInterestedInWomen",
+    gender: "man" as const,
     roster: {totalBooked: 20, bookedCountsByCohort: {},
       waitlistedCountsByCohort: {}}};
   assert.deepEqual(signupPolicyDecision({...params, hasHostApproval: true}),
@@ -332,8 +341,10 @@ test("grants cannot waive invite, cohort or balance restrictions", () => {
   gated.admission.membershipRequired = true;
   gated.admission.inviteRequired = true;
   const params = {policy: gated, cohortId: "menInterestedInWomen",
+    gender: "man" as const,
     hasActiveCommunityMembership: true,
     roster: {totalBooked: 2, bookedCountsByCohort: {menInterestedInWomen: 2},
+      bookedCountsByGender: {man: 2},
       waitlistedCountsByCohort: {}}};
   assert.deepEqual(signupPolicyDecision(params),
     {allowed: false, reason: "inviteRequired"});
@@ -355,6 +366,7 @@ test("member review exemption retains other admission gates", () => {
   gated.admission.manualApprovalRequired = true;
   gated.admission.approvedMembersSkipReview = true;
   const input = {policy: gated, cohortId: "menInterestedInWomen",
+    gender: "man" as const,
     roster: {totalBooked: 0, bookedCountsByCohort: {},
       waitlistedCountsByCohort: {}}};
   assert.deepEqual(signupPolicyDecision(input),

@@ -668,6 +668,15 @@ test("ready pair acceptance and repeated cancellation update one held seat",
     const ledger = () => h.firestore.read("eventSeatLedgers/event-1")!;
     assert.equal(ledger().occupied, 19);
     assert.equal(ledger().temporaryHeld, 1);
+    // The place counts for its guest's gender on the event; the cohort, which
+    // says who they like, stays in the server-only counts.
+    const held = () => h.firestore.read("events/event-1")!;
+    const cohorts = () => h.firestore.read("eventCohortCounts/event-1")!;
+    assert.deepEqual(held().crossPathsPairHeldGenderCounts, {man: 1});
+    assert.notDeepEqual(held().crossPathsPairHeldCohortCounts,
+      {menInterestedInWomen: 1});
+    assert.deepEqual(cohorts().crossPathsPairHeldCohortCounts,
+      {menInterestedInWomen: 1});
     const reservations = h.firestore.collectionRows("eventSeatReservations");
     assert.equal(reservations.length, 1);
     assert.equal(reservations[0].value.active, false);
@@ -685,6 +694,9 @@ test("ready pair acceptance and repeated cancellation update one held seat",
     assert.equal(ledger().temporaryHeld, 0);
     assert.equal(ledger().occupied, 19);
     assert.equal(ledger().revision, 3);
+    assert.deepEqual(held().crossPathsPairHeldGenderCounts, {man: 0});
+    assert.deepEqual(cohorts().crossPathsPairHeldCohortCounts,
+      {menInterestedInWomen: 0});
   });
 
 test("pair acceptance respects checkout inventory and a revoked ledger",

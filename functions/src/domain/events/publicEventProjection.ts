@@ -1,7 +1,9 @@
 import {isDeepStrictEqual} from "node:util";
 import * as admin from "firebase-admin";
 import type {EventDocument} from "../../platform/generated/firestoreAdminTypes";
-import {currentListPrice, fillPricingOf} from "./eventPolicy";
+import {currentListPrice, eventPolicyFromEvent, fillPricingOf,
+  genderCapacityLimit, gendersAtCapacity, limitedGenders, rosterFromEvent} from
+  "./eventPolicy";
 import {isEventPubliclyAccessible} from "./eventPublicationAccess";
 
 /**
@@ -51,13 +53,14 @@ export const PUBLIC_EVENT_FIELDS = [
  * Public fields computed from the canonical document rather than copied:
  * listing is always written so the list rule can require it, synthetic folds
  * the demo markers into one flag, eventOrigin and runtimeAccess lose their
- * provider evidence and join id, and priceRisesAsPlacesFill says early-bird
- * pricing can still raise the price without giving the host's numbers.
+ * provider evidence and join id, priceRisesAsPlacesFill says early-bird
+ * pricing can still raise the price without giving the host's numbers, and
+ * fullGenders says a limit for women or for men is reached without a count.
  * @internal A test checks every public field is copied or listed here.
  */
 export const PUBLIC_EVENT_DERIVED_FIELDS =
   ["listing", "synthetic", "eventOrigin", "runtimeAccess",
-    "priceRisesAsPlacesFill"] as const;
+    "priceRisesAsPlacesFill", "fullGenders"] as const;
 
 /**
  * events fields that never reach the public copy.
@@ -66,7 +69,8 @@ export const PUBLIC_EVENT_DERIVED_FIELDS =
 export const PRIVATE_EVENT_FIELDS = [
   "sourceVenueId", "genderCounts", "cohortCounts", "waitlistedCohortCounts",
   "crossPathsPairHeldCount", "crossPathsPairConfirmedCount",
-  "crossPathsPairHeldCohortCounts", "adminSearch", "seedPrefix", "scenario",
+  "crossPathsPairHeldCohortCounts", "crossPathsPairHeldGenderCounts",
+  "adminSearch", "seedPrefix", "scenario",
   "demoOps", "demoOpsId", "demoOpsCommand", "setupDefaults",
   "programId", "programDetails",
 ] as const;
@@ -145,6 +149,21 @@ function earlyBirdPrice(source: Source): Source {
 }
 
 /**
+ * Which genders have no place left, on an event that limits women or men.
+ * Guests cannot see the gender counts, so without this the apps would offer a
+ * booking the server refuses.
+ * @param {Source} source The canonical event document.
+ * @return {Source} The public field, empty without such a limit.
+ */
+function fullGenders(source: Source): Source {
+  const event = source as unknown as EventDocument;
+  const policy = eventPolicyFromEvent(event);
+  if (limitedGenders.every((gender) =>
+    genderCapacityLimit(policy, gender) === null)) return {};
+  return {fullGenders: gendersAtCapacity(policy, rosterFromEvent(event))};
+}
+
+/**
  * Copies the public allowlist out of a published event document and applies
  * the host's visibility settings.
  * @param {Source} source The canonical event document.
@@ -176,6 +195,7 @@ export function projectPublicEvent(source: Source): Source {
   } else {
     Object.assign(projection, earlyBirdPrice(source));
   }
+  Object.assign(projection, fullGenders(source));
   if (source.planVisibleToGuests === false) delete projection.itinerary;
   if (source.showGuestList === false) {
     delete projection.checkedInCount;

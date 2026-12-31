@@ -227,6 +227,7 @@ export async function createStripeCheckoutSessionHandler(
       hasActiveCommunityMembership,
       policy,
       cohortId,
+      gender: user.gender,
       roster: admissionRoster,
       hasValidInvite: hasValidInvite || hasWaitlistOfferAccess,
       hasHostApproval: hasHostApprovedJoinRequest(participation),

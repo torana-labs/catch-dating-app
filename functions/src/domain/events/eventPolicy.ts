@@ -1,6 +1,7 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import type {
   EventDocument,
+  Gender,
   UserProfileDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import {eventParticipationId} from "../../platform/access/relationshipDocuments";
@@ -74,6 +75,7 @@ export interface EventPolicyBundleDocument {
       inviteCodeHint: string | null;
       privateLinkEnabled: boolean;
     };
+    /** The most women and men; read through genderCapacityLimit. */
     cohortCapacityLimits?: Record<string, number>;
     balancedRatioPolicy?: {
       leftCohortId: string;
@@ -121,6 +123,13 @@ export function requiresCommunityMembership(
 
 export interface EventRosterSnapshot {
   bookedCountsByCohort: Record<string, number>;
+  /**
+   * Places taken by gender: booked, held for a pair, and reserved by a live
+   * waitlist offer. Kept apart from the cohorts because queerOrOpen mixes
+   * genders. rosterFromEvent always reads it; only callers that refuse
+   * events with limits leave it out.
+   */
+  bookedCountsByGender?: Record<string, number>;
   waitlistedCountsByCohort: Record<string, number>;
   totalBooked: number;
   crossPathsPairHeldCount?: number;
@@ -296,6 +305,11 @@ export function rosterFromEvent(event: EventDocument): EventRosterSnapshot {
     bookedCountsByCohort[cohortId] =
       (bookedCountsByCohort[cohortId] ?? 0) + count;
   }
+  const bookedCountsByGender = sanitizeCountMap(event.genderCounts);
+  for (const [gender, count] of Object.entries(
+    sanitizeCountMap(event.crossPathsPairHeldGenderCounts))) {
+    bookedCountsByGender[gender] = (bookedCountsByGender[gender] ?? 0) + count;
+  }
   const totalBooked = (event.bookedCount ??
     Object.values(bookedCountsByCohort).reduce(
       (sum, count) => sum + count,
@@ -303,11 +317,54 @@ export function rosterFromEvent(event: EventDocument): EventRosterSnapshot {
     )) + crossPathsPairHeldCount;
   return {
     bookedCountsByCohort,
+    bookedCountsByGender,
     waitlistedCountsByCohort,
     totalBooked,
     crossPathsPairHeldCount,
     crossPathsPairConfirmedCount,
   };
+}
+
+/**
+ * The most guests of one gender an event takes, or null without a limit.
+ * The limits count every man and every woman, whoever they are interested
+ * in. They stay stored under the two keys events have always used, so events
+ * written when a limit counted only straight guests read the same way.
+ */
+export function genderCapacityLimit(
+  policy: Pick<EventPolicyBundleDocument, "admission">,
+  gender: Gender | null | undefined
+): number | null {
+  const limits = policy.admission.cohortCapacityLimits;
+  if (gender === "man") return limits?.[cohortIds.menInterestedInWomen] ?? null;
+  if (gender === "woman") {
+    return limits?.[cohortIds.womenInterestedInMen] ?? null;
+  }
+  return null;
+}
+
+/** Whether every place this event has for one gender is taken. */
+export function genderCapacityReached(
+  policy: Pick<EventPolicyBundleDocument, "admission">,
+  roster: Pick<EventRosterSnapshot, "bookedCountsByGender">,
+  gender: Gender | null | undefined
+): boolean {
+  const limit = genderCapacityLimit(policy, gender);
+  return limit !== null &&
+    (roster.bookedCountsByGender?.[gender!] ?? 0) >= limit;
+}
+
+/** The genders an event can limit. */
+export const limitedGenders = ["man", "woman"] as const;
+export type LimitedGender = typeof limitedGenders[number];
+
+/** The limited genders with no place left. */
+export function gendersAtCapacity(
+  policy: Pick<EventPolicyBundleDocument, "admission">,
+  roster: Pick<EventRosterSnapshot, "bookedCountsByGender">
+): LimitedGender[] {
+  return limitedGenders.filter((gender) =>
+    genderCapacityReached(policy, roster, gender));
 }
 
 const maxPriceInPaise = 100_000_000;
@@ -448,6 +505,8 @@ export function assertPolicyAllowsMembership(params: {
 export interface SignupPolicyInput {
   policy: EventPolicyBundleDocument;
   cohortId: string;
+  /** What a limit for women or for men counts; neither counts no gender. */
+  gender: Gender | null | undefined;
   roster: EventRosterSnapshot;
   hasValidInvite?: boolean;
   hasHostApproval?: boolean;
@@ -544,10 +603,7 @@ export function signupPolicyDecision(params: SignupPolicyInput):
     }
   }
 
-  const cohortLimit = admission.cohortCapacityLimits?.[params.cohortId];
-  if (cohortLimit != null &&
-      (params.roster.bookedCountsByCohort[params.cohortId] ?? 0) >=
-        cohortLimit) {
+  if (genderCapacityReached(params.policy, params.roster, params.gender)) {
     return {allowed: false, reason: "cohortCapacityUnavailable"};
   }
 
@@ -633,6 +689,22 @@ export async function rosterWithReservedWaitlistOffersInTransaction(
   baseRoster: EventRosterSnapshot,
   options: {excludeUid?: string; nowMillis?: number; readLimit?: number} = {}
 ): Promise<EventRosterSnapshot> {
+  const reserve = await readReservedWaitlistOffersInTransaction(tx, db,
+    eventId, options);
+  return reserve(baseRoster, options.excludeUid);
+}
+
+/**
+ * Reads the live waitlist offers once, and returns what adds the places they
+ * reserve to a roster, for a caller that weighs several guests in turn.
+ */
+export async function readReservedWaitlistOffersInTransaction(
+  tx: FirebaseFirestore.Transaction,
+  db: FirebaseFirestore.Firestore,
+  eventId: string,
+  options: {nowMillis?: number; readLimit?: number} = {}
+): Promise<(baseRoster: EventRosterSnapshot, excludeUid?: string) =>
+  EventRosterSnapshot> {
   let offerQuery = db
     .collection("eventWaitlistOffers")
     .where("eventId", "==", eventId)
@@ -645,7 +717,7 @@ export async function rosterWithReservedWaitlistOffersInTransaction(
       offerSnap.docs.length > options.readLimit) {
     throw new EventRosterReadLimitError();
   }
-  if (offerSnap.empty) return baseRoster;
+  if (offerSnap.empty) return (baseRoster) => baseRoster;
 
   const offers = offerSnap.docs.map((doc) => doc.data());
   const [participationSnaps, privateSnaps] = await Promise.all([
@@ -655,14 +727,14 @@ export async function rosterWithReservedWaitlistOffersInTransaction(
     Promise.all(offers.map((offer) => tx.get(bookingPrivateFactsRef(db,
       eventParticipationId(eventId, String(offer.uid ?? "")))))),
   ]);
-  return rosterWithReservableOfferData({
-    baseRoster,
+  const reserved = {
     offers: withPrivateOfferCohorts(eventId, offers,
       privateSnaps.map((snap) => snap.data())),
     participationData: participationSnaps.map((snap) => snap.data()),
-    excludeUid: options.excludeUid,
     nowMillis: options.nowMillis ?? Date.now(),
-  });
+  };
+  return (baseRoster, excludeUid) =>
+    rosterWithReservableOfferData({...reserved, baseRoster, excludeUid});
 }
 
 export async function hasValidInviteForEvent(params: {
@@ -692,17 +764,17 @@ export function normalizeInviteCode(value: unknown): string | null {
 }
 
 export function incrementCount(
-  counts: Record<string, number>,
+  counts: Record<string, number> | undefined,
   key: string
 ): Record<string, number> {
-  return {...counts, [key]: (counts[key] ?? 0) + 1};
+  return {...counts, [key]: (counts?.[key] ?? 0) + 1};
 }
 
 export function decrementCount(
-  counts: Record<string, number>,
+  counts: Record<string, number> | undefined,
   key: string
 ): Record<string, number> {
-  return {...counts, [key]: Math.max(0, (counts[key] ?? 0) - 1)};
+  return {...counts, [key]: Math.max(0, (counts?.[key] ?? 0) - 1)};
 }
 
 function sanitizeCountMap(value?: Record<string, number> | null):
@@ -830,6 +902,9 @@ function rosterWithReservableOfferData(params: {
   let bookedCountsByCohort = {
     ...params.baseRoster.bookedCountsByCohort,
   };
+  let bookedCountsByGender = {
+    ...params.baseRoster.bookedCountsByGender,
+  };
 
   params.offers.forEach((offer, index) => {
     const uid = typeof offer?.uid === "string" ? offer.uid : null;
@@ -851,11 +926,16 @@ function rosterWithReservableOfferData(params: {
     }
     totalBooked += 1;
     bookedCountsByCohort = incrementCount(bookedCountsByCohort, cohortAtOffer);
+    if (typeof participation.genderAtSignup === "string") {
+      bookedCountsByGender = incrementCount(bookedCountsByGender,
+        participation.genderAtSignup);
+    }
   });
 
   return {
     ...params.baseRoster,
     bookedCountsByCohort,
+    bookedCountsByGender,
     totalBooked,
   };
 }

@@ -400,12 +400,14 @@ async function loadEventContext(params: {
         {nowMillis}
       );
       const cohortId = cohortIdForUser(viewer);
+      const {gender} = viewer;
       try {
-        assertPolicyAllowsSignup({policy, cohortId, roster});
+        assertPolicyAllowsSignup({policy, cohortId, gender, roster});
       } catch {
         assertPolicyAllowsSignup({
           policy,
           cohortId,
+          gender,
           roster,
           admissionMode: "crossPathsPair",
         });
@@ -416,6 +418,7 @@ async function loadEventContext(params: {
           assertPolicyAllowsSignup({
             policy,
             cohortId,
+            gender,
             roster,
             admissionMode: "crossPathsPair",
           });

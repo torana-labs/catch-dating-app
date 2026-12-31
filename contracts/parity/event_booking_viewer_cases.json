@@ -41,9 +41,13 @@
         }
       },
       "cohortId": "menInterestedInWomen",
+      "gender": "man",
       "roster": {
         "bookedCountsByCohort": {
           "menInterestedInWomen": 3
+        },
+        "bookedCountsByGender": {
+          "man": 3
         },
         "waitlistedCountsByCohort": {},
         "totalBooked": 3,
@@ -98,9 +102,13 @@
         }
       },
       "cohortId": "menInterestedInWomen",
+      "gender": "man",
       "roster": {
         "bookedCountsByCohort": {
           "menInterestedInWomen": 10
+        },
+        "bookedCountsByGender": {
+          "man": 10
         },
         "waitlistedCountsByCohort": {},
         "totalBooked": 10,
@@ -155,8 +163,10 @@
         }
       },
       "cohortId": "menInterestedInWomen",
+      "gender": "man",
       "roster": {
         "bookedCountsByCohort": {},
+        "bookedCountsByGender": {},
         "waitlistedCountsByCohort": {},
         "totalBooked": 0,
         "crossPathsPairHeldCount": 0,
@@ -210,8 +220,10 @@
         }
       },
       "cohortId": "menInterestedInWomen",
+      "gender": "man",
       "roster": {
         "bookedCountsByCohort": {},
+        "bookedCountsByGender": {},
         "waitlistedCountsByCohort": {},
         "totalBooked": 0,
         "crossPathsPairHeldCount": 0,
@@ -265,8 +277,10 @@
         }
       },
       "cohortId": "menInterestedInWomen",
+      "gender": "man",
       "roster": {
         "bookedCountsByCohort": {},
+        "bookedCountsByGender": {},
         "waitlistedCountsByCohort": {},
         "totalBooked": 0,
         "crossPathsPairHeldCount": 0,
@@ -320,8 +334,10 @@
         }
       },
       "cohortId": "menInterestedInWomen",
+      "gender": "man",
       "roster": {
         "bookedCountsByCohort": {},
+        "bookedCountsByGender": {},
         "waitlistedCountsByCohort": {},
         "totalBooked": 0,
         "crossPathsPairHeldCount": 0,
@@ -375,9 +391,13 @@
         }
       },
       "cohortId": "menInterestedInWomen",
+      "gender": "man",
       "roster": {
         "bookedCountsByCohort": {
           "menInterestedInWomen": 10
+        },
+        "bookedCountsByGender": {
+          "man": 10
         },
         "waitlistedCountsByCohort": {},
         "totalBooked": 10,
@@ -432,9 +452,13 @@
         }
       },
       "cohortId": "menInterestedInWomen",
+      "gender": "man",
       "roster": {
         "bookedCountsByCohort": {
           "menInterestedInWomen": 2
+        },
+        "bookedCountsByGender": {
+          "man": 2
         },
         "waitlistedCountsByCohort": {},
         "totalBooked": 2,
@@ -490,8 +514,10 @@
         }
       },
       "cohortId": "menInterestedInWomen",
+      "gender": "man",
       "roster": {
         "bookedCountsByCohort": {},
+        "bookedCountsByGender": {},
         "waitlistedCountsByCohort": {},
         "totalBooked": 0,
         "crossPathsPairHeldCount": 0,
@@ -545,9 +571,13 @@
         }
       },
       "cohortId": "menInterestedInWomen",
+      "gender": "man",
       "roster": {
         "bookedCountsByCohort": {
           "menInterestedInWomen": 6
+        },
+        "bookedCountsByGender": {
+          "man": 6
         },
         "waitlistedCountsByCohort": {},
         "totalBooked": 7,
@@ -563,7 +593,7 @@
       }
     },
     {
-      "name": "cohort cap reached",
+      "name": "limit for men reached",
       "policy": {
         "version": 2,
         "admission": {
@@ -604,9 +634,13 @@
         }
       },
       "cohortId": "menInterestedInWomen",
+      "gender": "man",
       "roster": {
         "bookedCountsByCohort": {
           "menInterestedInWomen": 3
+        },
+        "bookedCountsByGender": {
+          "man": 3
         },
         "waitlistedCountsByCohort": {},
         "totalBooked": 3,
@@ -622,7 +656,7 @@
       }
     },
     {
-      "name": "other cohort under its cap",
+      "name": "limit for men leaves women open",
       "policy": {
         "version": 2,
         "admission": {
@@ -663,9 +697,13 @@
         }
       },
       "cohortId": "womenInterestedInMen",
+      "gender": "woman",
       "roster": {
         "bookedCountsByCohort": {
           "menInterestedInWomen": 3
+        },
+        "bookedCountsByGender": {
+          "man": 3
         },
         "waitlistedCountsByCohort": {},
         "totalBooked": 3,
@@ -677,6 +715,453 @@
       "hasActiveCommunityMembership": false,
       "expected": {
         "restriction": null,
+        "quoteInPaise": 50000
+      }
+    },
+    {
+      "name": "limit for men counts every man, whoever he likes",
+      "policy": {
+        "version": 2,
+        "admission": {
+          "format": "fixedCohortCaps",
+          "capacityLimit": 10,
+          "waitlistPolicy": {
+            "mode": "rankedOffer",
+            "offerWindowMinutes": 20
+          },
+          "inviteRequired": false,
+          "membershipRequired": false,
+          "manualApprovalRequired": false,
+          "privateAccessPolicy": {
+            "mode": "none",
+            "inviteCodeHint": null,
+            "privateLinkEnabled": false
+          },
+          "cohortCapacityLimits": {
+            "menInterestedInWomen": 3
+          },
+          "balancedRatioPolicy": null,
+          "crossPathsPairInventory": {
+            "enabled": false,
+            "reservedPairCapacity": 0,
+            "holdDurationMinutes": 15
+          }
+        },
+        "pricing": {
+          "basePriceInPaise": 50000,
+          "cohortAdjustmentsInPaise": {},
+          "demandPricingRules": []
+        },
+        "cancellation": {
+          "policyId": "standard"
+        },
+        "settlement": {
+          "hostPayoutTiming": "afterEventCompletion"
+        }
+      },
+      "cohortId": "menInterestedInWomen",
+      "gender": "man",
+      "roster": {
+        "bookedCountsByCohort": {
+          "menInterestedInWomen": 1,
+          "queerOrOpen": 2
+        },
+        "bookedCountsByGender": {
+          "man": 3
+        },
+        "waitlistedCountsByCohort": {},
+        "totalBooked": 3,
+        "crossPathsPairHeldCount": 0,
+        "crossPathsPairConfirmedCount": 0
+      },
+      "hasValidInvite": false,
+      "hasHostApproval": false,
+      "hasActiveCommunityMembership": false,
+      "expected": {
+        "restriction": "cohortCapacityUnavailable",
+        "quoteInPaise": 50000
+      }
+    },
+    {
+      "name": "limit for men stops a man who likes men",
+      "policy": {
+        "version": 2,
+        "admission": {
+          "format": "fixedCohortCaps",
+          "capacityLimit": 10,
+          "waitlistPolicy": {
+            "mode": "rankedOffer",
+            "offerWindowMinutes": 20
+          },
+          "inviteRequired": false,
+          "membershipRequired": false,
+          "manualApprovalRequired": false,
+          "privateAccessPolicy": {
+            "mode": "none",
+            "inviteCodeHint": null,
+            "privateLinkEnabled": false
+          },
+          "cohortCapacityLimits": {
+            "menInterestedInWomen": 3
+          },
+          "balancedRatioPolicy": null,
+          "crossPathsPairInventory": {
+            "enabled": false,
+            "reservedPairCapacity": 0,
+            "holdDurationMinutes": 15
+          }
+        },
+        "pricing": {
+          "basePriceInPaise": 50000,
+          "cohortAdjustmentsInPaise": {},
+          "demandPricingRules": []
+        },
+        "cancellation": {
+          "policyId": "standard"
+        },
+        "settlement": {
+          "hostPayoutTiming": "afterEventCompletion"
+        }
+      },
+      "cohortId": "queerOrOpen",
+      "gender": "man",
+      "roster": {
+        "bookedCountsByCohort": {
+          "menInterestedInWomen": 3
+        },
+        "bookedCountsByGender": {
+          "man": 3
+        },
+        "waitlistedCountsByCohort": {},
+        "totalBooked": 3,
+        "crossPathsPairHeldCount": 0,
+        "crossPathsPairConfirmedCount": 0
+      },
+      "hasValidInvite": false,
+      "hasHostApproval": false,
+      "hasActiveCommunityMembership": false,
+      "expected": {
+        "restriction": "cohortCapacityUnavailable",
+        "quoteInPaise": 50000
+      }
+    },
+    {
+      "name": "limit for women counts every woman",
+      "policy": {
+        "version": 2,
+        "admission": {
+          "format": "fixedCohortCaps",
+          "capacityLimit": 10,
+          "waitlistPolicy": {
+            "mode": "rankedOffer",
+            "offerWindowMinutes": 20
+          },
+          "inviteRequired": false,
+          "membershipRequired": false,
+          "manualApprovalRequired": false,
+          "privateAccessPolicy": {
+            "mode": "none",
+            "inviteCodeHint": null,
+            "privateLinkEnabled": false
+          },
+          "cohortCapacityLimits": {
+            "womenInterestedInMen": 2
+          },
+          "balancedRatioPolicy": null,
+          "crossPathsPairInventory": {
+            "enabled": false,
+            "reservedPairCapacity": 0,
+            "holdDurationMinutes": 15
+          }
+        },
+        "pricing": {
+          "basePriceInPaise": 50000,
+          "cohortAdjustmentsInPaise": {},
+          "demandPricingRules": []
+        },
+        "cancellation": {
+          "policyId": "standard"
+        },
+        "settlement": {
+          "hostPayoutTiming": "afterEventCompletion"
+        }
+      },
+      "cohortId": "womenInterestedInMen",
+      "gender": "woman",
+      "roster": {
+        "bookedCountsByCohort": {
+          "womenInterestedInMen": 1,
+          "queerOrOpen": 3
+        },
+        "bookedCountsByGender": {
+          "woman": 2,
+          "man": 2
+        },
+        "waitlistedCountsByCohort": {},
+        "totalBooked": 4,
+        "crossPathsPairHeldCount": 0,
+        "crossPathsPairConfirmedCount": 0
+      },
+      "hasValidInvite": false,
+      "hasHostApproval": false,
+      "hasActiveCommunityMembership": false,
+      "expected": {
+        "restriction": "cohortCapacityUnavailable",
+        "quoteInPaise": 50000
+      }
+    },
+    {
+      "name": "group that mixes genders never fills a limit by itself",
+      "policy": {
+        "version": 2,
+        "admission": {
+          "format": "fixedCohortCaps",
+          "capacityLimit": 10,
+          "waitlistPolicy": {
+            "mode": "rankedOffer",
+            "offerWindowMinutes": 20
+          },
+          "inviteRequired": false,
+          "membershipRequired": false,
+          "manualApprovalRequired": false,
+          "privateAccessPolicy": {
+            "mode": "none",
+            "inviteCodeHint": null,
+            "privateLinkEnabled": false
+          },
+          "cohortCapacityLimits": {
+            "menInterestedInWomen": 3
+          },
+          "balancedRatioPolicy": null,
+          "crossPathsPairInventory": {
+            "enabled": false,
+            "reservedPairCapacity": 0,
+            "holdDurationMinutes": 15
+          }
+        },
+        "pricing": {
+          "basePriceInPaise": 50000,
+          "cohortAdjustmentsInPaise": {},
+          "demandPricingRules": []
+        },
+        "cancellation": {
+          "policyId": "standard"
+        },
+        "settlement": {
+          "hostPayoutTiming": "afterEventCompletion"
+        }
+      },
+      "cohortId": "menInterestedInWomen",
+      "gender": "man",
+      "roster": {
+        "bookedCountsByCohort": {
+          "queerOrOpen": 4
+        },
+        "bookedCountsByGender": {
+          "woman": 4
+        },
+        "waitlistedCountsByCohort": {},
+        "totalBooked": 4,
+        "crossPathsPairHeldCount": 0,
+        "crossPathsPairConfirmedCount": 0
+      },
+      "hasValidInvite": false,
+      "hasHostApproval": false,
+      "hasActiveCommunityMembership": false,
+      "expected": {
+        "restriction": null,
+        "quoteInPaise": 50000
+      }
+    },
+    {
+      "name": "non-binary guest counts to neither limit",
+      "policy": {
+        "version": 2,
+        "admission": {
+          "format": "fixedCohortCaps",
+          "capacityLimit": 10,
+          "waitlistPolicy": {
+            "mode": "rankedOffer",
+            "offerWindowMinutes": 20
+          },
+          "inviteRequired": false,
+          "membershipRequired": false,
+          "manualApprovalRequired": false,
+          "privateAccessPolicy": {
+            "mode": "none",
+            "inviteCodeHint": null,
+            "privateLinkEnabled": false
+          },
+          "cohortCapacityLimits": {
+            "menInterestedInWomen": 3,
+            "womenInterestedInMen": 3
+          },
+          "balancedRatioPolicy": null,
+          "crossPathsPairInventory": {
+            "enabled": false,
+            "reservedPairCapacity": 0,
+            "holdDurationMinutes": 15
+          }
+        },
+        "pricing": {
+          "basePriceInPaise": 50000,
+          "cohortAdjustmentsInPaise": {},
+          "demandPricingRules": []
+        },
+        "cancellation": {
+          "policyId": "standard"
+        },
+        "settlement": {
+          "hostPayoutTiming": "afterEventCompletion"
+        }
+      },
+      "cohortId": "nonBinaryOrOther",
+      "gender": "nonBinary",
+      "roster": {
+        "bookedCountsByCohort": {
+          "menInterestedInWomen": 3,
+          "womenInterestedInMen": 3
+        },
+        "bookedCountsByGender": {
+          "man": 3,
+          "woman": 3
+        },
+        "waitlistedCountsByCohort": {},
+        "totalBooked": 6,
+        "crossPathsPairHeldCount": 0,
+        "crossPathsPairConfirmedCount": 0
+      },
+      "hasValidInvite": false,
+      "hasHostApproval": false,
+      "hasActiveCommunityMembership": false,
+      "expected": {
+        "restriction": null,
+        "quoteInPaise": 50000
+      }
+    },
+    {
+      "name": "guest without a gender counts to neither limit",
+      "policy": {
+        "version": 2,
+        "admission": {
+          "format": "fixedCohortCaps",
+          "capacityLimit": 10,
+          "waitlistPolicy": {
+            "mode": "rankedOffer",
+            "offerWindowMinutes": 20
+          },
+          "inviteRequired": false,
+          "membershipRequired": false,
+          "manualApprovalRequired": false,
+          "privateAccessPolicy": {
+            "mode": "none",
+            "inviteCodeHint": null,
+            "privateLinkEnabled": false
+          },
+          "cohortCapacityLimits": {
+            "menInterestedInWomen": 3
+          },
+          "balancedRatioPolicy": null,
+          "crossPathsPairInventory": {
+            "enabled": false,
+            "reservedPairCapacity": 0,
+            "holdDurationMinutes": 15
+          }
+        },
+        "pricing": {
+          "basePriceInPaise": 50000,
+          "cohortAdjustmentsInPaise": {},
+          "demandPricingRules": []
+        },
+        "cancellation": {
+          "policyId": "standard"
+        },
+        "settlement": {
+          "hostPayoutTiming": "afterEventCompletion"
+        }
+      },
+      "cohortId": "unspecified",
+      "gender": null,
+      "roster": {
+        "bookedCountsByCohort": {
+          "menInterestedInWomen": 3
+        },
+        "bookedCountsByGender": {
+          "man": 3
+        },
+        "waitlistedCountsByCohort": {},
+        "totalBooked": 3,
+        "crossPathsPairHeldCount": 0,
+        "crossPathsPairConfirmedCount": 0
+      },
+      "hasValidInvite": false,
+      "hasHostApproval": false,
+      "hasActiveCommunityMembership": false,
+      "expected": {
+        "restriction": null,
+        "quoteInPaise": 50000
+      }
+    },
+    {
+      "name": "limits hold on an event of another format",
+      "policy": {
+        "version": 2,
+        "admission": {
+          "format": "open",
+          "capacityLimit": 10,
+          "waitlistPolicy": {
+            "mode": "rankedOffer",
+            "offerWindowMinutes": 20
+          },
+          "inviteRequired": false,
+          "membershipRequired": false,
+          "manualApprovalRequired": false,
+          "privateAccessPolicy": {
+            "mode": "none",
+            "inviteCodeHint": null,
+            "privateLinkEnabled": false
+          },
+          "cohortCapacityLimits": {
+            "menInterestedInWomen": 3
+          },
+          "balancedRatioPolicy": null,
+          "crossPathsPairInventory": {
+            "enabled": false,
+            "reservedPairCapacity": 0,
+            "holdDurationMinutes": 15
+          }
+        },
+        "pricing": {
+          "basePriceInPaise": 50000,
+          "cohortAdjustmentsInPaise": {},
+          "demandPricingRules": []
+        },
+        "cancellation": {
+          "policyId": "standard"
+        },
+        "settlement": {
+          "hostPayoutTiming": "afterEventCompletion"
+        }
+      },
+      "cohortId": "menInterestedInWomen",
+      "gender": "man",
+      "roster": {
+        "bookedCountsByCohort": {
+          "menInterestedInWomen": 3
+        },
+        "bookedCountsByGender": {
+          "man": 3
+        },
+        "waitlistedCountsByCohort": {},
+        "totalBooked": 3,
+        "crossPathsPairHeldCount": 0,
+        "crossPathsPairConfirmedCount": 0
+      },
+      "hasValidInvite": false,
+      "hasHostApproval": false,
+      "hasActiveCommunityMembership": false,
+      "expected": {
+        "restriction": "cohortCapacityUnavailable",
         "quoteInPaise": 50000
       }
     },
@@ -726,9 +1211,13 @@
         }
       },
       "cohortId": "menInterestedInWomen",
+      "gender": "man",
       "roster": {
         "bookedCountsByCohort": {
           "menInterestedInWomen": 1
+        },
+        "bookedCountsByGender": {
+          "man": 1
         },
         "waitlistedCountsByCohort": {},
         "totalBooked": 1,
@@ -789,10 +1278,15 @@
         }
       },
       "cohortId": "menInterestedInWomen",
+      "gender": "man",
       "roster": {
         "bookedCountsByCohort": {
           "menInterestedInWomen": 3,
           "womenInterestedInMen": 3
+        },
+        "bookedCountsByGender": {
+          "man": 3,
+          "woman": 3
         },
         "waitlistedCountsByCohort": {},
         "totalBooked": 6,
@@ -853,10 +1347,15 @@
         }
       },
       "cohortId": "menInterestedInWomen",
+      "gender": "man",
       "roster": {
         "bookedCountsByCohort": {
           "menInterestedInWomen": 4,
           "womenInterestedInMen": 3
+        },
+        "bookedCountsByGender": {
+          "man": 4,
+          "woman": 3
         },
         "waitlistedCountsByCohort": {},
         "totalBooked": 7,
@@ -917,9 +1416,13 @@
         }
       },
       "cohortId": "queerOrOpen",
+      "gender": "man",
       "roster": {
         "bookedCountsByCohort": {
           "menInterestedInWomen": 1
+        },
+        "bookedCountsByGender": {
+          "man": 1
         },
         "waitlistedCountsByCohort": {},
         "totalBooked": 1,
@@ -980,9 +1483,13 @@
         }
       },
       "cohortId": "queerOrOpen",
+      "gender": "man",
       "roster": {
         "bookedCountsByCohort": {
           "menInterestedInWomen": 1
+        },
+        "bookedCountsByGender": {
+          "man": 1
         },
         "waitlistedCountsByCohort": {},
         "totalBooked": 1,
@@ -1048,10 +1555,15 @@
         }
       },
       "cohortId": "menInterestedInWomen",
+      "gender": "man",
       "roster": {
         "bookedCountsByCohort": {
           "menInterestedInWomen": 5,
           "womenInterestedInMen": 1
+        },
+        "bookedCountsByGender": {
+          "man": 5,
+          "woman": 1
         },
         "waitlistedCountsByCohort": {
           "menInterestedInWomen": 2
@@ -1117,9 +1629,13 @@
         }
       },
       "cohortId": "womenInterestedInMen",
+      "gender": "woman",
       "roster": {
         "bookedCountsByCohort": {
           "menInterestedInWomen": 5
+        },
+        "bookedCountsByGender": {
+          "man": 5
         },
         "waitlistedCountsByCohort": {},
         "totalBooked": 5,
@@ -1179,8 +1695,10 @@
         }
       },
       "cohortId": "womenInterestedInMen",
+      "gender": "woman",
       "roster": {
         "bookedCountsByCohort": {},
+        "bookedCountsByGender": {},
         "waitlistedCountsByCohort": {},
         "totalBooked": 0,
         "crossPathsPairHeldCount": 0,
@@ -1239,9 +1757,13 @@
         }
       },
       "cohortId": "womenInterestedInMen",
+      "gender": "woman",
       "roster": {
         "bookedCountsByCohort": {
           "queerOrOpen": 9
+        },
+        "bookedCountsByGender": {
+          "man": 9
         },
         "waitlistedCountsByCohort": {},
         "totalBooked": 9,
@@ -1301,9 +1823,13 @@
         }
       },
       "cohortId": "womenInterestedInMen",
+      "gender": "woman",
       "roster": {
         "bookedCountsByCohort": {
           "queerOrOpen": 10
+        },
+        "bookedCountsByGender": {
+          "man": 10
         },
         "waitlistedCountsByCohort": {},
         "totalBooked": 10,
@@ -1363,9 +1889,13 @@
         }
       },
       "cohortId": "womenInterestedInMen",
+      "gender": "woman",
       "roster": {
         "bookedCountsByCohort": {
           "queerOrOpen": 20
+        },
+        "bookedCountsByGender": {
+          "man": 20
         },
         "waitlistedCountsByCohort": {},
         "totalBooked": 20,
@@ -1425,9 +1955,13 @@
         }
       },
       "cohortId": "womenInterestedInMen",
+      "gender": "woman",
       "roster": {
         "bookedCountsByCohort": {
           "queerOrOpen": 30
+        },
+        "bookedCountsByGender": {
+          "man": 30
         },
         "waitlistedCountsByCohort": {},
         "totalBooked": 30,
@@ -1487,9 +2021,13 @@
         }
       },
       "cohortId": "womenInterestedInMen",
+      "gender": "woman",
       "roster": {
         "bookedCountsByCohort": {
           "queerOrOpen": 9
+        },
+        "bookedCountsByGender": {
+          "man": 9
         },
         "waitlistedCountsByCohort": {},
         "totalBooked": 10,
@@ -1549,9 +2087,13 @@
         }
       },
       "cohortId": "menInterestedInWomen",
+      "gender": "man",
       "roster": {
         "bookedCountsByCohort": {
           "queerOrOpen": 10
+        },
+        "bookedCountsByGender": {
+          "man": 10
         },
         "waitlistedCountsByCohort": {},
         "totalBooked": 10,
@@ -1611,9 +2153,13 @@
         }
       },
       "cohortId": "womenInterestedInMen",
+      "gender": "woman",
       "roster": {
         "bookedCountsByCohort": {
           "queerOrOpen": 10
+        },
+        "bookedCountsByGender": {
+          "man": 10
         },
         "waitlistedCountsByCohort": {},
         "totalBooked": 10,
@@ -1669,9 +2215,13 @@
         }
       },
       "cohortId": "womenInterestedInMen",
+      "gender": "woman",
       "roster": {
         "bookedCountsByCohort": {
           "queerOrOpen": 30
+        },
+        "bookedCountsByGender": {
+          "man": 30
         },
         "waitlistedCountsByCohort": {},
         "totalBooked": 30,
@@ -1731,9 +2281,13 @@
         }
       },
       "cohortId": "womenInterestedInMen",
+      "gender": "woman",
       "roster": {
         "bookedCountsByCohort": {
           "queerOrOpen": 30
+        },
+        "bookedCountsByGender": {
+          "man": 30
         },
         "waitlistedCountsByCohort": {},
         "totalBooked": 30,
@@ -1802,9 +2356,13 @@
         }
       },
       "cohortId": "menInterestedInWomen",
+      "gender": "man",
       "roster": {
         "bookedCountsByCohort": {
           "queerOrOpen": 10
+        },
+        "bookedCountsByGender": {
+          "man": 10
         },
         "waitlistedCountsByCohort": {},
         "totalBooked": 10,

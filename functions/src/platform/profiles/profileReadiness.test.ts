@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
-import {isAccountReadyUserProfile, isSocialReadyUserProfile} from
+import {eventProfileRequirements, isAccountReadyUserProfile,
+  isBookingReadyUserProfile, isSocialReadyUserProfile} from
   "./profileReadiness";
-import type {UserProfileDocument} from "../generated/firestoreAdminTypes";
+import type {EventDocument, UserProfileDocument} from
+  "../generated/firestoreAdminTypes";
 import {missingProfileFields} from "../generated/profileRequirements";
 
 test("account identity needs no social profile fields", () => {
@@ -39,3 +41,22 @@ test("event-specific age and cohort requirements", () => {
     (field) => present.has(field), ["cohortRestricted"]),
   ["gender", "interestedInGenders"]);
 });
+
+test("a limit for women or men asks for gender, never who a guest likes",
+  () => {
+    const event = (admission: object, pricing: object = {}) => ({
+      eventPolicy: {admission, pricing},
+    }) as unknown as EventDocument;
+    const limited = {format: "fixedCohortCaps",
+      cohortCapacityLimits: {womenInterestedInMen: 6}};
+    assert.deepEqual(eventProfileRequirements(event(limited)),
+      ["genderRestricted"]);
+    assert.deepEqual(eventProfileRequirements(event({
+      format: "balancedRatio", cohortCapacityLimits: {}})),
+    ["cohortRestricted"]);
+    const guest = {name: "Ada", phoneNumber: "+919876543210",
+      gender: "woman"} as UserProfileDocument;
+    assert.equal(isBookingReadyUserProfile(guest, event(limited)), true);
+    assert.equal(isBookingReadyUserProfile(
+      {...guest, gender: undefined}, event(limited)), false);
+  });

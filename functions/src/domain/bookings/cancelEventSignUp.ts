@@ -8,6 +8,7 @@ import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import type {
   EventDocument,
+  Gender,
   PaymentDocument,
   UserProfileDocument,
 } from "../../platform/generated/firestoreAdminTypes";
@@ -62,6 +63,7 @@ import {
   eventPolicyFromEvent,
   incrementCount,
   quotePriceInPaise,
+  readReservedWaitlistOffersInTransaction,
   rosterFromEvent,
 } from "../events/eventPolicy";
 import {eventDiscoveryProjection} from "../events/eventDiscoveryProjection";
@@ -192,6 +194,7 @@ export async function cancelEventSignUpHandler(
     );
     const participation = participationSnap.exists ?
         participationSnap.data() as {status?: string;
+          genderAtSignup?: Gender | null;
           paymentId?: string | null} :
       null;
     // An organizer-routed paid booking is refunded from the organizer's
@@ -229,7 +232,9 @@ export async function cancelEventSignUpHandler(
     }
     const scheduledEvent = requireEventTimeRange(event);
 
-    const cancellerGender = user.gender;
+    // The gender the booking was counted under: a guest who changed theirs
+    // since must not free a place for women that a man had taken.
+    const cancellerGender = participation.genderAtSignup ?? user.gender;
     const cancellerCohort = await readBookingCohort({db, tx, eventId,
       uid: userId, booking: participation}) ?? cohortIdForUser(user);
     const policy = eventPolicyFromEvent(event);
@@ -317,8 +322,14 @@ export async function cancelEventSignUpHandler(
 
     // Revalidate current profile and policy before promoting a waitlist user.
     const activePeerIds = participantUids(activeParticipations, userId);
-    for (const waitlistedParticipation of !retainedGuestSeat &&
-      isEventPubliclyAccessible(event) ?
+    const promotes = !retainedGuestSeat && isEventPubliclyAccessible(event) &&
+      waitlistedParticipations.length > 0;
+    // A live offer already holds its guest's place, and their place among
+    // the women or men, so the freed one goes to someone it can admit.
+    const withReservedOffers = promotes ?
+      await readReservedWaitlistOffersInTransaction(tx, db, eventId,
+        {nowMillis: deps.nowMillis()}) : null;
+    for (const waitlistedParticipation of withReservedOffers ?
       waitlistedParticipations : []) {
       const waitlistUserId = waitlistedParticipation.data.uid;
       const waitlistUserSnap =
@@ -344,15 +355,17 @@ export async function cancelEventSignUpHandler(
       const wCohort = await readBookingCohort({db, tx, eventId,
         uid: waitlistUserId, booking: waitlistedParticipation.data}) ??
           cohortIdForUser(waitlistUser);
-      const nextRoster = {
-        ...rosterFromEvent({...event, cohortCounts: newCohortCounts}),
+      const nextRoster = withReservedOffers!({
+        ...rosterFromEvent({...event, cohortCounts: newCohortCounts,
+          genderCounts: newGenderCounts}),
         totalBooked: nextBookedCount,
-      };
+      }, waitlistUserId);
 
       try {
         assertPolicyAllowsSignup({
           policy,
           cohortId: wCohort,
+          gender: wGender,
           roster: nextRoster,
           hasActiveCommunityMembership: await hasEventCommunityMembership({
             db, tx, organizerId: event.organizerId,
@@ -513,6 +526,7 @@ export async function cancelEventSignUpHandler(
         organizerLocation: event.discoveryCityName,
         organizerLocationMarketId: event.discoveryMarketId,
         bookedCount: nextBookedCount,
+        genderCounts: newGenderCounts,
       }),
     });
     const cancellation = eventParticipationPatch({

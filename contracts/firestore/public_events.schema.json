@@ -133,6 +133,17 @@
       "x-catch-ownership": "trigger-owned",
       "description": "The price of the next booking: the event's base price, plus what early-bird pricing (eventPolicy.pricing.fillPricing) has added for the places taken so far. Left out while the price is hidden (priceHiddenUntilBookingOpens and Catch registration not open)."
     },
+    "fullGenders": {
+      "type": "array",
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["man", "woman"]
+      },
+      "description": "The genders whose limit is reached: a guest of that gender can only join the waitlist, while others still book. Present only when the event limits women or men. Says that a limit is full, never how many are booked.",
+      "x-catch-ownership": "trigger-owned"
+    },
     "priceRisesAsPlacesFill": {
       "type": "boolean",
       "x-catch-ownership": "trigger-owned",

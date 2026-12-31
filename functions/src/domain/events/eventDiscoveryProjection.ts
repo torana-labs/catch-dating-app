@@ -6,6 +6,9 @@ import {
   EventPolicyBundleDocument,
   EventRosterSnapshot,
   eventPolicyFromEvent,
+  gendersAtCapacity,
+  LimitedGender,
+  limitedGenders,
   rosterFromEvent,
 } from "./eventPolicy";
 
@@ -19,6 +22,8 @@ type EventDiscoveryProjectionInput = {
   organizerLocation?: string | null;
   organizerLocationMarketId?: string | null;
   bookedCount?: number;
+  /** The gender totals this write leaves, when it changes them. */
+  genderCounts?: Record<string, number>;
 };
 
 type EventDiscoveryField =
@@ -42,6 +47,13 @@ type EventDiscoveryProjectionSource =
   Omit<EventDocument, EventDiscoveryField> &
   Partial<Pick<EventDocument, EventDiscoveryField>>;
 
+/** The limited genders each discovery group holds. */
+const gendersByCohort: Record<string, ReadonlyArray<LimitedGender>> = {
+  [cohortIds.menInterestedInWomen]: ["man"],
+  [cohortIds.womenInterestedInMen]: ["woman"],
+  [cohortIds.queerOrOpen]: limitedGenders,
+};
+
 type DiscoveryCohortId = Exclude<EventCohortId, "unspecified">;
 const discoveryCohortIds = Object.values(cohortIds).filter(
   (id): id is DiscoveryCohortId => id !== "unspecified");
@@ -60,7 +72,8 @@ export function eventDiscoveryProjection(
   const bookedCount = Math.max(0, Math.trunc(
     input.bookedCount ?? event.bookedCount ?? 0
   ));
-  const projectedEvent = {...event, bookedCount};
+  const projectedEvent = {...event, bookedCount,
+    genderCounts: input.genderCounts ?? event.genderCounts};
   const roster = rosterFromEvent(projectedEvent as EventDocument);
   const isCancelled = event.status === "cancelled";
   const pairInventory = policy.admission.crossPathsPairInventory;
@@ -107,9 +120,11 @@ export function eventDiscoveryProjection(
     -180,
     180
   );
+  const fullGenders = gendersAtCapacity(policy, roster);
   const cohortProjection = discoveryCohortProjection({
     policy,
     roster,
+    fullGenders,
     gated,
     isCancelled,
   });
@@ -230,6 +245,7 @@ function requiredDiscoveryCoordinate(
 function discoveryCohortProjection(params: {
   policy: EventPolicyBundleDocument;
   roster: EventRosterSnapshot;
+  fullGenders: ReadonlyArray<LimitedGender>;
   gated: boolean;
   isCancelled: boolean;
 }): {open: DiscoveryCohortId[]; waitlist: DiscoveryCohortId[]} {
@@ -243,6 +259,7 @@ function discoveryCohortProjection(params: {
       policy: params.policy,
       roster: params.roster,
       cohortId,
+      fullGenders: params.fullGenders,
     });
     if (availability === "open") open.push(cohortId);
     if (availability === "waitlist") waitlist.push(cohortId);
@@ -253,23 +270,26 @@ function discoveryCohortProjection(params: {
 /**
  * Resolves indexable slot state for a single standard event cohort.
  * @param {{policy: EventPolicyBundleDocument, roster: EventRosterSnapshot,
- * cohortId: string}} params Policy, roster, and cohort id.
+ * cohortId: string, fullGenders: ReadonlyArray<LimitedGender>}} params
+ * Policy, roster, cohort id and the genders with no place left.
  * @return {"open"|"waitlist"|null} Coarse discovery availability.
  */
 function cohortDiscoveryAvailability(params: {
   policy: EventPolicyBundleDocument;
   roster: EventRosterSnapshot;
   cohortId: string;
+  fullGenders: ReadonlyArray<LimitedGender>;
 }): "open" | "waitlist" | null {
   const admission = params.policy.admission;
   if (params.roster.totalBooked >= admission.capacityLimit) {
     return waitlistAvailability(admission);
   }
 
-  const cohortLimit = admission.cohortCapacityLimits?.[params.cohortId];
-  if (cohortLimit != null &&
-      (params.roster.bookedCountsByCohort[params.cohortId] ?? 0) >=
-        cohortLimit) {
+  // A group that mixes men and women stays open while either can book; the
+  // guest's own gender then settles it through the public fullGenders.
+  const genders = gendersByCohort[params.cohortId] ?? [];
+  if (genders.length > 0 &&
+      genders.every((gender) => params.fullGenders.includes(gender))) {
     return waitlistAvailability(admission);
   }
 

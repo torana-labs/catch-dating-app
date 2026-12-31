@@ -72,6 +72,12 @@ export async function releaseCrossPathsPairHoldInTransaction(params: {
         event.crossPathsPairHeldCohortCounts as Record<string, number> ?? {},
         hold.requesterCohortId
       );
+      if (hold.requesterGender) {
+        eventUpdate.crossPathsPairHeldGenderCounts = decrementCount(
+          event.crossPathsPairHeldGenderCounts as Record<string, number> ?? {},
+          hold.requesterGender
+        );
+      }
     } else {
       eventUpdate.crossPathsPairConfirmedCount = Math.max(
         0,

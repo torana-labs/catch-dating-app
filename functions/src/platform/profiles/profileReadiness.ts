@@ -52,15 +52,21 @@ export function eventProfileRequirements(
   const requirements: EventProfileRequirement[] = [];
   if (eventAgeRange(event)) requirements.push("ageRestricted");
   const admission = event.eventPolicy?.admission;
+  // A limit for women or for men asks a guest for their gender alone.
+  if (
+    admission?.format === "fixedCohortCaps" ||
+    Object.keys(admission?.cohortCapacityLimits ?? {}).length > 0 ||
+    event.constraints?.maxMen != null ||
+    event.constraints?.maxWomen != null
+  ) {
+    requirements.push("genderRestricted");
+  }
   if (
     (event.eventPolicy?.pricing.demandPricingRules?.length ?? 0) > 0 ||
     admission?.balancedRatioPolicy ||
-    ["balancedRatio", "fixedCohortCaps"].includes(admission?.format ?? "") ||
-    Object.keys(admission?.cohortCapacityLimits ?? {}).length > 0 ||
+    admission?.format === "balancedRatio" ||
     Object.keys(event.eventPolicy?.pricing.cohortAdjustmentsInPaise ?? {})
-      .length > 0 ||
-    event.constraints?.maxMen != null ||
-    event.constraints?.maxWomen != null
+      .length > 0
   ) {
     requirements.push("cohortRestricted");
   }

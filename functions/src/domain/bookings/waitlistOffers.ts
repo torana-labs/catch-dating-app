@@ -302,6 +302,7 @@ export async function createEventWaitlistOffersHandler(
         assertPolicyAllowsSignup({
           policy,
           cohortId: cohortAtOffer,
+          gender: user.gender,
           hasActiveCommunityMembership: row.hasActiveCommunityMembership,
           roster: projectedRoster,
           hasValidInvite: true,
@@ -371,6 +372,9 @@ export async function createEventWaitlistOffersHandler(
           projectedRoster.bookedCountsByCohort,
           cohortAtOffer
         ),
+        bookedCountsByGender: user.gender ? incrementCount(
+          projectedRoster.bookedCountsByGender, user.gender) :
+          projectedRoster.bookedCountsByGender,
       };
       result.createdCount += 1;
       result.offers.push({
@@ -517,6 +521,7 @@ export async function acceptEventWaitlistOfferHandler(
     assertPolicyAllowsSignup({
       policy,
       cohortId,
+      gender: user.gender,
       roster,
       hasActiveCommunityMembership: await hasEventCommunityMembership({
         db, tx, organizerId: event.organizerId, uid, policy,

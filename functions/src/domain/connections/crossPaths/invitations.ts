@@ -96,6 +96,8 @@ import {
   crossPathsEventWriteInvalidationMode,
   crossPathsPilotEventEnabled,
 } from "./pilotPolicy";
+import {updateEventPairHoldCounters} from
+  "../../events/eventDocumentWrites";
 import {readEventWithCohortCounts} from
   "../../events/eventCohortCounts";
 import {eitherSide, eligibleGuests} from "../../../platform/callables/policies";
@@ -272,6 +274,7 @@ export async function sendCrossPathsInvitationHandler(
       assertPolicyAllowsSignup({
         policy,
         cohortId: cohortIdForUser(sender),
+        gender: sender.gender,
         roster,
         admissionMode: "crossPathsPair",
       });
@@ -600,6 +603,7 @@ export async function respondCrossPathsInvitationHandler(
       assertPolicyAllowsSignup({
         policy,
         cohortId: requesterCohortId,
+        gender: sender.gender,
         roster,
         admissionMode: "crossPathsPair",
       });
@@ -615,6 +619,7 @@ export async function respondCrossPathsInvitationHandler(
         attendeeBookingStatus: "confirmed",
         requesterCohortId,
         attendeeCohortId,
+        ...(sender.gender ? {requesterGender: sender.gender} : {}),
         requesterPriceInPaise: quotePriceInPaise({
           policy,
           cohortId: requesterCohortId,
@@ -640,12 +645,16 @@ export async function respondCrossPathsInvitationHandler(
       };
       seatHold?.apply();
       tx.create(holdRef, hold);
-      tx.update(refs.event, {
+      updateEventPairHoldCounters(tx, refs.event, {
         crossPathsPairHeldCount: admin.firestore.FieldValue.increment(1),
         crossPathsPairHeldCohortCounts: incrementCount(
           event.crossPathsPairHeldCohortCounts ?? {},
           requesterCohortId
         ),
+        ...(sender.gender ? {crossPathsPairHeldGenderCounts: incrementCount(
+          event.crossPathsPairHeldGenderCounts ?? {},
+          sender.gender
+        )} : {}),
       });
       tx.update(invitationRef, {
         status: "accepted",

@@ -417,6 +417,63 @@ test("cancelEventSignUpHandler promotes free waitlist users", async () => {
   }]);
 });
 
+test("a freed place goes to the first guest its limit can admit", async () => {
+  // Two men and two women fill their limits. A man cancels, so the woman at
+  // the front of the waitlist still has no place and the man behind her does.
+  const docs = (overrides: Record<string, FakeData> = {}) => ({
+    "events/event-1": event({bookedCount: 4, waitlistedCount: 2,
+      constraints: {minAge: 0, maxAge: 99, maxMen: 2, maxWomen: 2},
+      genderCounts: {man: 2, woman: 2},
+      cohortCounts: {menInterestedInWomen: 1, queerOrOpen: 3}}),
+    "users/runner-1": user({interestedInGenders: ["man"]}),
+    "users/runner-2": user({gender: "woman", interestedInGenders: ["man"]}),
+    "users/runner-3": user(),
+    "eventBookings/event-1_runner-1": {
+      ...participation("runner-1", "signedUp"),
+      cohortAtSignup: "queerOrOpen"},
+    "eventBookings/event-1_runner-2":
+      participation("runner-2", "waitlisted"),
+    "eventBookings/event-1_runner-3":
+      {...participation("runner-3", "waitlisted"), waitlistedAt: 2},
+    ...overrides,
+  });
+  const statuses = (h: ReturnType<typeof harness>) =>
+    ["runner-2", "runner-3"].map((uid) =>
+      h.firestore.get(`eventBookings/event-1_${uid}`)?.status);
+  const h = harness(docs());
+  await cancelEventSignUpHandler(request("runner-1"), h.deps);
+  assert.deepEqual(statuses(h), ["waitlisted", "signedUp"]);
+  assert.deepEqual(h.firestore.get("events/event-1")?.genderCounts,
+    {man: 2, woman: 2});
+
+  // The place freed is the one the booking held, not the one the profile
+  // says now.
+  const changed = harness(docs({"users/runner-1":
+    user({gender: "woman", interestedInGenders: ["man"]})}));
+  await cancelEventSignUpHandler(request("runner-1"), changed.deps);
+  assert.deepEqual(statuses(changed), ["waitlisted", "signedUp"]);
+
+  // A live offer already holds the men's last place, so nobody is promoted.
+  const offered = harness(docs({
+    "events/event-1": event({bookedCount: 4, waitlistedCount: 3,
+      constraints: {minAge: 0, maxAge: 99, maxMen: 2, maxWomen: 2},
+      genderCounts: {man: 2, woman: 2}, cohortCounts: {}}),
+    "users/runner-4": user(),
+    "eventBookings/event-1_runner-4": {
+      ...participation("runner-4", "waitlisted"), waitlistedAt: 9,
+      waitlistOfferStatus: "active",
+      waitlistOfferExpiresAt: admin.firestore.Timestamp.fromMillis(
+        Date.parse("2026-05-01T12:00:00.000Z"))},
+    "eventWaitlistOffers/event-1_runner-4": {eventId: "event-1",
+      uid: "runner-4", status: "active",
+      cohortAtOffer: "menInterestedInWomen",
+      expiresAt: admin.firestore.Timestamp.fromMillis(
+        Date.parse("2026-05-01T12:00:00.000Z"))},
+  }));
+  await cancelEventSignUpHandler(request("runner-1"), offered.deps);
+  assert.deepEqual(statuses(offered), ["waitlisted", "waitlisted"]);
+});
+
 test("ready seat ledger transfers the final seat on cancellation",
   async () => {
     const sourceEvent = event({capacityLimit: 1, bookedCount: 1,
