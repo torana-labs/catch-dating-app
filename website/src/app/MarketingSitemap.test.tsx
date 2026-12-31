@@ -25,9 +25,9 @@ describe("consolidated public sitemap", () => {
   it("provides every replacement section and sends hosts to the self-serve start band", () => {
     const {container} = renderPage(<HostPage captures={marketingCaptures} />);
     for (const id of ["features", "how-it-works", "use-cases", "existing-tools", "pricing", "apply", "start"]) expect(container.querySelector(`#${id}`)).toBeTruthy();
-    // The retired pilot application stays gone: the page's forms are the hero's Instagram field and "Text me the link" in the start band.
+    // The retired pilot application stays gone: the page's forms are the hero's Instagram field, the no-show sum and "Text me the link" in the start band.
     expect([...container.querySelectorAll("form")].map((form) => [form.closest("#start") !== null, form.getAttribute("aria-label")]))
-      .toEqual([[false, hostLandingCopy.hero.tryIt.submit], [true, appLinkCopy.submit]]);
+      .toEqual([[false, hostLandingCopy.hero.tryIt.submit], [false, hostLandingCopy.noShow.title], [true, appLinkCopy.submit]]);
     const starts = screen.getAllByRole("link", {name: hostLandingCopy.sections.start});
     expect(starts.length).toBeGreaterThan(0);
     // The page's own buttons stay on the page; the host footer's link opens the start page.
