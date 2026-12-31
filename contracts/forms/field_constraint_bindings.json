@@ -29,7 +29,6 @@
       "rules.items.questionId"
     ],
     "configureEventOfferPreferencesCallablePayload": [
-      "intents.currency.value",
       "intents.expectedAmountMinor.value",
       "intents.offerValidityMinutes.value",
       "intents.paymentInstructions.value",

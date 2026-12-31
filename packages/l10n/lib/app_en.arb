@@ -22319,8 +22319,6 @@
   "@hostOfferPaymentChooseMode": {"description": "Manager-only offer payment setup for one event; staged edits save through a server-reviewed command.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management"},
   "hostOfferPaymentSetAmount": "Set a ticket price",
   "@hostOfferPaymentSetAmount": {"description": "Manager-only offer payment setup for one event; staged edits save through a server-reviewed command.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management"},
-  "hostOfferPaymentSetCurrency": "Set a three-letter currency code",
-  "@hostOfferPaymentSetCurrency": {"description": "Manager-only offer payment setup for one event; staged edits save through a server-reviewed command.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management"},
   "hostOfferPaymentSetPage": "Add the payment page link",
   "@hostOfferPaymentSetPage": {"description": "Manager-only offer payment setup for one event; staged edits save through a server-reviewed command.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management"},
   "hostOfferPaymentConfirmReuse": "Confirm the page can be reused",

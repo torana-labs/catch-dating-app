@@ -14,7 +14,6 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 /// The offer settings page, built as a decision: the host picks how guests
 /// pay, sees only the fields that mode needs and reads how payment is
@@ -64,8 +63,10 @@ class _HostOfferSettingsEditorState
   String _committedMessage = '';
   String _committedInstructions = '';
   String? _instructionsError;
-  final _amount = TextEditingController();
-  final _currency = TextEditingController();
+
+  /// In [_currency]'s smallest coin.
+  int? _amount;
+  late String _currency = widget.marketCurrency;
   final _pageUrl = TextEditingController();
   final _instructions = TextEditingController();
   final _message = TextEditingController();
@@ -74,8 +75,6 @@ class _HostOfferSettingsEditorState
   @override
   void dispose() {
     for (final controller in [
-      _amount,
-      _currency,
       _pageUrl,
       _instructions,
       _message,
@@ -100,20 +99,6 @@ class _HostOfferSettingsEditorState
     _ => null,
   };
 
-  int get _currencyDigits =>
-      NumberFormat.currency(
-        name: _currency.text.trim().isEmpty
-            ? widget.marketCurrency
-            : _currency.text.trim(),
-      ).decimalDigits ??
-      2;
-
-  int? get _amountMinor {
-    final parsed = double.tryParse(_amount.text.trim());
-    if (parsed == null || parsed.isNaN || parsed.isInfinite) return null;
-    return (parsed * math.pow(10, _currencyDigits)).round();
-  }
-
   void _hydrate() {
     final resolved = _snapshot.resolvedValues;
     final amount = resolved['expectedAmountMinor'];
@@ -123,14 +108,8 @@ class _HostOfferSettingsEditorState
     } else if (collection is String) {
       _mode = hostOfferSettingsModeFor(collection);
     }
-    if (amount is int && amount > 0) {
-      final currency = resolved['currency'];
-      _amount.text = _majorText(
-        amount,
-        currency is String ? currency : widget.marketCurrency,
-      );
-    }
-    _currency.text = resolved['currency'] as String? ?? widget.marketCurrency;
+    if (amount is int && amount > 0) _amount = amount;
+    _currency = resolved['currency'] as String? ?? widget.marketCurrency;
     final validity = resolved['offerValidityMinutes'];
     if (validity is int) {
       _validityMinutes = validity;
@@ -149,20 +128,12 @@ class _HostOfferSettingsEditorState
     _hydrated = true;
   }
 
-  String _majorText(int minor, String currency) {
-    final digits = NumberFormat.currency(name: currency).decimalDigits ?? 2;
-    final factor = math.pow(10, digits).toInt();
-    if (minor % factor == 0) return '${minor ~/ factor}';
-    return (minor / factor).toStringAsFixed(digits);
-  }
-
   /// Stages the intents after every edit. Fields this page does not manage
   /// keep their intents; fields outside the chosen mode are cleared.
   void _stage() {
     if (!_hydrated || !_snapshot.canEdit) return;
     final current = _snapshot.editorIntents;
-    final amount = _amountMinor;
-    final currency = _currency.text.trim().toUpperCase();
+    final amount = _amount;
     final pageUrl = _pageUrl.text.trim();
     _controller.stage(
       PrivateEventPreferenceIntents(
@@ -183,11 +154,7 @@ class _HostOfferSettingsEditorState
                 ? EventSetupValue.set(amount)
                 : const EventSetupValue.clear(),
         },
-        currency: !_isPaid
-            ? current.currency
-            : RegExp(r'^[A-Z]{3}$').hasMatch(currency)
-            ? EventSetupValue.set(currency)
-            : const EventSetupValue.clear(),
+        currency: !_isPaid ? current.currency : EventSetupValue.set(_currency),
         collectionPreference: switch (_mode) {
           null => current.collectionPreference,
           HostOfferSettingsMode.free => const EventSetupValue.clear(),
@@ -234,14 +201,9 @@ class _HostOfferSettingsEditorState
       blockers.add(l10n.hostOfferPaymentCheckoutUnavailable);
     }
     if (_isPaid) {
-      final amount = _amountMinor;
+      final amount = _amount;
       if (amount == null || amount <= 0 || amount > 100000000) {
         blockers.add(l10n.hostOfferPaymentSetAmount);
-      }
-      if (!RegExp(
-        r'^[A-Z]{3}$',
-      ).hasMatch(_currency.text.trim().toUpperCase())) {
-        blockers.add(l10n.hostOfferPaymentSetCurrency);
       }
       if (_mode == HostOfferSettingsMode.reusablePage) {
         final page = _pageUrl.text.trim();
@@ -269,15 +231,9 @@ class _HostOfferSettingsEditorState
     if (_mode == HostOfferSettingsMode.free) {
       return l10n.hostOfferPaymentReadyFree;
     }
-    final amount = _amountMinor;
-    final currency = _currency.text.trim().toUpperCase();
+    final amount = _amount;
     return l10n.hostOfferPaymentReadyPaid(
-      amount: amount == null
-          ? ''
-          : hostOfferAmountText(
-              amount,
-              currency.isEmpty ? widget.marketCurrency : currency,
-            ),
+      amount: amount == null ? '' : hostOfferAmountText(amount, _currency),
       collection: _mode == null
           ? ''
           : hostOfferSettingsModeTitle(l10n, _mode!).toLowerCase(),
@@ -390,7 +346,25 @@ class _HostOfferSettingsEditorState
                         editable: editable,
                         amount: _amount,
                         currency: _currency,
-                        marketCurrency: widget.marketCurrency,
+                        onAmount: (amount) {
+                          setState(() => _amount = amount);
+                          _stage();
+                        },
+                        onCurrency: (currency) {
+                          // The number stays; what it counts changes.
+                          final amount = _amount;
+                          setState(() {
+                            _amount = amount == null
+                                ? null
+                                : (currencyMajorUnits(amount, _currency) *
+                                          currencyDefinitionForCode(
+                                            currency,
+                                          ).minorUnitFactor)
+                                      .round();
+                            _currency = currency;
+                          });
+                          _stage();
+                        },
                         customValidity: _customValidity,
                         pageUrl: _pageUrl,
                         instructions: _instructions,
