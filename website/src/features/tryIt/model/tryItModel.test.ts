@@ -49,13 +49,12 @@ describe("try-it model", () => {
     expect(tryItKitLinksProblem(tryItKitLinks("a,b,c,d,e,f,g,h"))).toBeNull();
   });
 
-  it("offers the cities where an organizer can be created (surfaces.hostCreatable), not those that are merely live", () => {
+  it("offers the cities where an organizer can be created (surfaces.hostCreatable), listed to guests or not", () => {
     const catalog = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../../../../contracts/catalogs/markets.json"), "utf8")) as
-      {cities: {marketId: string; surfaces: {hostCreatable: boolean; websiteListed: boolean}}[]};
-    const creatable = catalog.cities.filter((city) => city.surfaces.websiteListed && city.surfaces.hostCreatable).map((city) => city.marketId);
-    expect(tryItCities().map((city) => city.id)).toEqual(creatable);
+      {cities: {marketId: string; surfaces: {hostCreatable: boolean}}[]};
+    const creatable = catalog.cities.filter((city) => city.surfaces.hostCreatable).map((city) => city.marketId);
+    expect(tryItCities().map((city) => city.id).sort()).toEqual(creatable.sort());
     expect(tryItCities().length).toBeGreaterThan(0);
-    expect(tryItCities().length).toBeLessThan(websiteCities.length);
   });
 
   it("opens each product page's tool only while its command is website-ready", () => {

@@ -1,3 +1,6 @@
+import {canonicalMarkets, isLiveMarket} from
+  "../../../platform/locations/marketConfig";
+
 /**
  * Publication authorization for the public page read models, the only place
  * the website's publication rules are decided (projections.test.ts).
@@ -26,7 +29,20 @@ export function synthetic(data: PublicDocument): boolean {
     data.demoOpsCommand != null;
 }
 
-/** Check publication independently of indexing and native app discovery. */
+/**
+ * Cities open to hosts before guests can find them. An organizer who runs
+ * their own page there needs it for bookings, so it opens from its link; no
+ * recommendation, directory or sitemap names it.
+ */
+const hostOnlyMarkets: ReadonlySet<string> = new Set(canonicalMarkets
+  .filter((market) => market.eventCreatable && !isLiveMarket(market))
+  .map((market) => market.slug));
+const ownerRun = new Set(["userCreated", "claimed", "transferred"]);
+
+/**
+ * Check publication independently of indexing and native app discovery. A
+ * listing nobody has claimed is public only in a live city.
+ */
 export function publicOrganizerAuthorized(
   raw: unknown,
   liveMarkets: ReadonlySet<string>
@@ -49,7 +65,8 @@ export function publicOrganizerAuthorized(
         .includes(String(page.robots))) return false;
   const market = String(page.citySlug ?? data.location ?? "")
     .trim().toLowerCase();
-  return liveMarkets.has(market);
+  return liveMarkets.has(market) || hostOnlyMarkets.has(market) &&
+    ownerRun.has(String(ownership?.state));
 }
 
 /** No legacy missing-publication fallback and no authentication grant. */

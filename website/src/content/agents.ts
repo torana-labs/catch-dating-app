@@ -38,6 +38,7 @@ export const agentConnectCopy = {
     nameRequired: "Enter your organizer's name.",
     city: "City",
     cityHint: "Choose a city",
+    cityHelp: "Not listed? Choose the nearest one.",
     cityRequired: "Choose your city.",
     continue: "Continue",
     create: "Set up organizer",

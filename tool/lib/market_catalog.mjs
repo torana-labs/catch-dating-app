@@ -24,12 +24,28 @@ export const cityLifecycles = Object.freeze([
 /** Ad programmes a city can be switched on for, in `ads`. */
 export const adProgrammes = Object.freeze(["host", "guest"]);
 
-export const appSurfaceFlags = Object.freeze([
+/** What guests see: only a live city may have these on. */
+export const guestSurfaceFlags = Object.freeze([
   "profileSelectable",
-  "hostCreatable",
-  "eventCreatable",
   "exploreVisible",
 ]);
+
+/** What hosts use: on in any city but a paused one, before guests see it. */
+export const hostSurfaceFlags = Object.freeze([
+  "hostCreatable",
+  "eventCreatable",
+]);
+
+/** How far a venue can be from a city's centre and still take that city (eventVenueCity.ts). */
+export const venueCityRadiusKm = 80;
+
+function distanceKm(a, b) {
+  const radians = (degrees) => degrees * Math.PI / 180;
+  const half = Math.sin(radians(b.latitude - a.latitude) / 2) ** 2 +
+    Math.cos(radians(a.latitude)) * Math.cos(radians(b.latitude)) *
+    Math.sin(radians(b.longitude - a.longitude) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(half)));
+}
 
 export function readMarketCatalog(root = repoRoot) {
   return JSON.parse(
@@ -125,11 +141,25 @@ export function marketCatalogErrors(catalog) {
     }
     const surfaces = city.surfaces ?? {};
     if (city.lifecycle !== "live") {
-      for (const flag of appSurfaceFlags) {
+      for (const flag of guestSurfaceFlags) {
         if (surfaces[flag]) {
           errors.push(`${id}: ${flag} needs lifecycle live, not ${city.lifecycle}.`);
         }
       }
+      // An event takes the city nearest its venue, so a city open to hosts
+      // here would take a live city's suburbs out of Explore.
+      const live = !surfaces.eventCreatable ? undefined : catalog.cities.find((other) =>
+        other.lifecycle === "live" && other.countryIsoCode === city.countryIsoCode &&
+        distanceKm(city, other) <= venueCityRadiusKm);
+      if (live) {
+        errors.push(`${id}: is within ${venueCityRadiusKm} km of live ${live.marketId}, whose venues it would take.`);
+      }
+    }
+    if (surfaces.hostCreatable !== surfaces.eventCreatable) {
+      errors.push(`${id}: hostCreatable and eventCreatable are on or off together.`);
+    }
+    if (city.lifecycle === "paused" && hostSurfaceFlags.some((flag) => surfaces[flag])) {
+      errors.push(`${id}: a paused city cannot be open to hosts.`);
     }
     if (city.lifecycle === "hidden" && surfaces.websiteListed) {
       errors.push(`${id}: a hidden city cannot be websiteListed.`);

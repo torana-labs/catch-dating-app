@@ -7,15 +7,12 @@ import 'package:catch_kernel/brand.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_organizers/domain/organizer_signup_source.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/onboarding/onboarding_fixtures.dart';
-
-final _cities = defaultCityOptions
-    .where((city) => city.hostCreatable)
-    .toList(growable: false);
 
 void main() {
   testWidgets('Start your page asks for the name, the city and the area', (
@@ -26,7 +23,7 @@ void main() {
       tester,
       HostSetupFindBody(
         state: onboardingState(withDetails: false),
-        cities: _cities,
+        cities: hostCityOptions,
         onNameChanged: (value) => calls.add('name:$value'),
         onCityChanged: (value) => calls.add('city:$value'),
         onAreaChanged: (value) => calls.add('area:$value'),
@@ -42,8 +39,14 @@ void main() {
     expect(find.text('Bandra West'), findsWidgets);
     expect(find.text('Claim this page'), findsNothing);
 
-    await tester.tap(find.text('Mumbai'));
-    expect(calls, ['city:in-mh-mumbai']);
+    expect(find.text('Not listed? Choose the nearest one.'), findsOneWidget);
+    await tester.ensureVisible(find.byIcon(CatchIcons.expand));
+    await tester.tap(find.byIcon(CatchIcons.expand));
+    await pumpFeatureUi(tester);
+    // The list is by name, so the first one is on screen.
+    await tester.tap(find.text('Agartala').hitTestable());
+    await pumpFeatureUi(tester);
+    expect(calls, ['city:in-tr-agartala']);
   });
 
   testWidgets('Check your details shows the logo, the formats and the link', (

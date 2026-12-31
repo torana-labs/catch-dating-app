@@ -107,7 +107,7 @@ export const generatedWebsiteCities = [
     ],
     "timezone": "Asia/Kolkata",
     "status": "waitlist",
-    "hostCreatable": false,
+    "hostCreatable": true,
     "countryIsoCode": "IN",
     "latitude": 28.7041,
     "longitude": 77.1025
@@ -125,7 +125,7 @@ export const generatedWebsiteCities = [
     ],
     "timezone": "Asia/Kolkata",
     "status": "waitlist",
-    "hostCreatable": false,
+    "hostCreatable": true,
     "countryIsoCode": "IN",
     "latitude": 12.9716,
     "longitude": 77.5946
@@ -139,7 +139,7 @@ export const generatedWebsiteCities = [
     "legacySlugs": [],
     "timezone": "Asia/Kolkata",
     "status": "waitlist",
-    "hostCreatable": false,
+    "hostCreatable": true,
     "countryIsoCode": "IN",
     "latitude": 17.385,
     "longitude": 78.4867
@@ -153,10 +153,518 @@ export const generatedWebsiteCities = [
     "legacySlugs": [],
     "timezone": "Asia/Kolkata",
     "status": "waitlist",
-    "hostCreatable": false,
+    "hostCreatable": true,
     "countryIsoCode": "IN",
     "latitude": 18.5204,
     "longitude": 73.8567
+  }
+] as const;
+
+/** Every city a host can set up in, by name. Most are not listed to guests yet. */
+export const generatedHostCities = [
+  {
+    "id": "in-tr-agartala",
+    "label": "Agartala",
+    "countryIsoCode": "IN",
+    "latitude": 23.8315,
+    "longitude": 91.2868
+  },
+  {
+    "id": "in-up-agra",
+    "label": "Agra",
+    "countryIsoCode": "IN",
+    "latitude": 27.1767,
+    "longitude": 78.0081
+  },
+  {
+    "id": "in-gj-ahmedabad",
+    "label": "Ahmedabad",
+    "countryIsoCode": "IN",
+    "latitude": 23.0225,
+    "longitude": 72.5714
+  },
+  {
+    "id": "in-mz-aizawl",
+    "label": "Aizawl",
+    "countryIsoCode": "IN",
+    "latitude": 23.7271,
+    "longitude": 92.7176
+  },
+  {
+    "id": "in-pb-amritsar",
+    "label": "Amritsar",
+    "countryIsoCode": "IN",
+    "latitude": 31.634,
+    "longitude": 74.8723
+  },
+  {
+    "id": "in-wb-asansol",
+    "label": "Asansol",
+    "countryIsoCode": "IN",
+    "latitude": 23.6739,
+    "longitude": 86.9524
+  },
+  {
+    "id": "in-ka-bengaluru",
+    "label": "Bengaluru",
+    "countryIsoCode": "IN",
+    "latitude": 12.9716,
+    "longitude": 77.5946
+  },
+  {
+    "id": "in-mp-bhopal",
+    "label": "Bhopal",
+    "countryIsoCode": "IN",
+    "latitude": 23.2599,
+    "longitude": 77.4126
+  },
+  {
+    "id": "in-od-bhubaneswar",
+    "label": "Bhubaneswar",
+    "countryIsoCode": "IN",
+    "latitude": 20.2961,
+    "longitude": 85.8245
+  },
+  {
+    "id": "in-ch-chandigarh",
+    "label": "Chandigarh",
+    "countryIsoCode": "IN",
+    "latitude": 30.7333,
+    "longitude": 76.7794
+  },
+  {
+    "id": "in-tn-chennai",
+    "label": "Chennai",
+    "countryIsoCode": "IN",
+    "latitude": 13.0827,
+    "longitude": 80.2707
+  },
+  {
+    "id": "in-mh-chhatrapati-sambhajinagar",
+    "label": "Chhatrapati Sambhajinagar",
+    "countryIsoCode": "IN",
+    "latitude": 19.8762,
+    "longitude": 75.3433
+  },
+  {
+    "id": "in-tn-coimbatore",
+    "label": "Coimbatore",
+    "countryIsoCode": "IN",
+    "latitude": 11.0168,
+    "longitude": 76.9558
+  },
+  {
+    "id": "in-dd-daman",
+    "label": "Daman",
+    "countryIsoCode": "IN",
+    "latitude": 20.3974,
+    "longitude": 72.8328
+  },
+  {
+    "id": "in-uk-dehradun",
+    "label": "Dehradun",
+    "countryIsoCode": "IN",
+    "latitude": 30.3165,
+    "longitude": 78.0322
+  },
+  {
+    "id": "in-dl-delhi-ncr",
+    "label": "Delhi NCR",
+    "countryIsoCode": "IN",
+    "latitude": 28.7041,
+    "longitude": 77.1025
+  },
+  {
+    "id": "in-jh-dhanbad",
+    "label": "Dhanbad",
+    "countryIsoCode": "IN",
+    "latitude": 23.7957,
+    "longitude": 86.4304
+  },
+  {
+    "id": "in-cg-durg-bhilai",
+    "label": "Durg-Bhilai",
+    "countryIsoCode": "IN",
+    "latitude": 21.1938,
+    "longitude": 81.3509
+  },
+  {
+    "id": "in-gj-gandhinagar",
+    "label": "Gandhinagar",
+    "countryIsoCode": "IN",
+    "latitude": 23.2156,
+    "longitude": 72.6369
+  },
+  {
+    "id": "in-sk-gangtok",
+    "label": "Gangtok",
+    "countryIsoCode": "IN",
+    "latitude": 27.3389,
+    "longitude": 88.6065
+  },
+  {
+    "id": "in-ga-goa",
+    "label": "Goa",
+    "countryIsoCode": "IN",
+    "latitude": 15.4909,
+    "longitude": 73.8278
+  },
+  {
+    "id": "in-as-guwahati",
+    "label": "Guwahati",
+    "countryIsoCode": "IN",
+    "latitude": 26.1445,
+    "longitude": 91.7362
+  },
+  {
+    "id": "in-mp-gwalior",
+    "label": "Gwalior",
+    "countryIsoCode": "IN",
+    "latitude": 26.2183,
+    "longitude": 78.1828
+  },
+  {
+    "id": "in-tg-hyderabad",
+    "label": "Hyderabad",
+    "countryIsoCode": "IN",
+    "latitude": 17.385,
+    "longitude": 78.4867
+  },
+  {
+    "id": "in-mn-imphal",
+    "label": "Imphal",
+    "countryIsoCode": "IN",
+    "latitude": 24.817,
+    "longitude": 93.9368
+  },
+  {
+    "id": "in-mp-indore",
+    "label": "Indore",
+    "countryIsoCode": "IN",
+    "latitude": 22.7196,
+    "longitude": 75.8577
+  },
+  {
+    "id": "in-ar-itanagar",
+    "label": "Itanagar",
+    "countryIsoCode": "IN",
+    "latitude": 27.0844,
+    "longitude": 93.6053
+  },
+  {
+    "id": "in-mp-jabalpur",
+    "label": "Jabalpur",
+    "countryIsoCode": "IN",
+    "latitude": 23.1815,
+    "longitude": 79.9864
+  },
+  {
+    "id": "in-rj-jaipur",
+    "label": "Jaipur",
+    "countryIsoCode": "IN",
+    "latitude": 26.9124,
+    "longitude": 75.7873
+  },
+  {
+    "id": "in-jk-jammu",
+    "label": "Jammu",
+    "countryIsoCode": "IN",
+    "latitude": 32.7266,
+    "longitude": 74.857
+  },
+  {
+    "id": "in-jh-jamshedpur",
+    "label": "Jamshedpur",
+    "countryIsoCode": "IN",
+    "latitude": 22.8046,
+    "longitude": 86.2029
+  },
+  {
+    "id": "in-rj-jodhpur",
+    "label": "Jodhpur",
+    "countryIsoCode": "IN",
+    "latitude": 26.2389,
+    "longitude": 73.0243
+  },
+  {
+    "id": "in-kl-kannur",
+    "label": "Kannur",
+    "countryIsoCode": "IN",
+    "latitude": 11.8745,
+    "longitude": 75.3704
+  },
+  {
+    "id": "in-up-kanpur",
+    "label": "Kanpur",
+    "countryIsoCode": "IN",
+    "latitude": 26.4499,
+    "longitude": 80.3319
+  },
+  {
+    "id": "in-ld-kavaratti",
+    "label": "Kavaratti",
+    "countryIsoCode": "IN",
+    "latitude": 10.5593,
+    "longitude": 72.6358
+  },
+  {
+    "id": "in-kl-kochi",
+    "label": "Kochi",
+    "countryIsoCode": "IN",
+    "latitude": 9.9312,
+    "longitude": 76.2673
+  },
+  {
+    "id": "in-nl-kohima",
+    "label": "Kohima",
+    "countryIsoCode": "IN",
+    "latitude": 25.6751,
+    "longitude": 94.1086
+  },
+  {
+    "id": "in-wb-kolkata",
+    "label": "Kolkata",
+    "countryIsoCode": "IN",
+    "latitude": 22.5726,
+    "longitude": 88.3639
+  },
+  {
+    "id": "in-kl-kollam",
+    "label": "Kollam",
+    "countryIsoCode": "IN",
+    "latitude": 8.8932,
+    "longitude": 76.6141
+  },
+  {
+    "id": "in-rj-kota",
+    "label": "Kota",
+    "countryIsoCode": "IN",
+    "latitude": 25.2138,
+    "longitude": 75.8648
+  },
+  {
+    "id": "in-kl-kozhikode",
+    "label": "Kozhikode",
+    "countryIsoCode": "IN",
+    "latitude": 11.2588,
+    "longitude": 75.7804
+  },
+  {
+    "id": "in-la-leh",
+    "label": "Leh",
+    "countryIsoCode": "IN",
+    "latitude": 34.1526,
+    "longitude": 77.5771
+  },
+  {
+    "id": "in-up-lucknow",
+    "label": "Lucknow",
+    "countryIsoCode": "IN",
+    "latitude": 26.8467,
+    "longitude": 80.9462
+  },
+  {
+    "id": "in-pb-ludhiana",
+    "label": "Ludhiana",
+    "countryIsoCode": "IN",
+    "latitude": 30.901,
+    "longitude": 75.8573
+  },
+  {
+    "id": "in-tn-madurai",
+    "label": "Madurai",
+    "countryIsoCode": "IN",
+    "latitude": 9.9252,
+    "longitude": 78.1198
+  },
+  {
+    "id": "in-kl-malappuram",
+    "label": "Malappuram",
+    "countryIsoCode": "IN",
+    "latitude": 11.051,
+    "longitude": 76.0711
+  },
+  {
+    "id": "in-ka-mangaluru",
+    "label": "Mangaluru",
+    "countryIsoCode": "IN",
+    "latitude": 12.9141,
+    "longitude": 74.856
+  },
+  {
+    "id": "in-up-meerut",
+    "label": "Meerut",
+    "countryIsoCode": "IN",
+    "latitude": 28.9845,
+    "longitude": 77.7064
+  },
+  {
+    "id": "in-mh-mumbai",
+    "label": "Mumbai",
+    "countryIsoCode": "IN",
+    "latitude": 19.076,
+    "longitude": 72.8777
+  },
+  {
+    "id": "in-ka-mysuru",
+    "label": "Mysuru",
+    "countryIsoCode": "IN",
+    "latitude": 12.2958,
+    "longitude": 76.6394
+  },
+  {
+    "id": "in-mh-nagpur",
+    "label": "Nagpur",
+    "countryIsoCode": "IN",
+    "latitude": 21.1458,
+    "longitude": 79.0882
+  },
+  {
+    "id": "in-mh-nashik",
+    "label": "Nashik",
+    "countryIsoCode": "IN",
+    "latitude": 19.9975,
+    "longitude": 73.7898
+  },
+  {
+    "id": "in-br-patna",
+    "label": "Patna",
+    "countryIsoCode": "IN",
+    "latitude": 25.5941,
+    "longitude": 85.1376
+  },
+  {
+    "id": "in-up-prayagraj",
+    "label": "Prayagraj",
+    "countryIsoCode": "IN",
+    "latitude": 25.4358,
+    "longitude": 81.8463
+  },
+  {
+    "id": "in-py-puducherry",
+    "label": "Puducherry",
+    "countryIsoCode": "IN",
+    "latitude": 11.9416,
+    "longitude": 79.8083
+  },
+  {
+    "id": "in-mh-pune",
+    "label": "Pune",
+    "countryIsoCode": "IN",
+    "latitude": 18.5204,
+    "longitude": 73.8567
+  },
+  {
+    "id": "in-cg-raipur",
+    "label": "Raipur",
+    "countryIsoCode": "IN",
+    "latitude": 21.2514,
+    "longitude": 81.6296
+  },
+  {
+    "id": "in-gj-rajkot",
+    "label": "Rajkot",
+    "countryIsoCode": "IN",
+    "latitude": 22.3039,
+    "longitude": 70.8022
+  },
+  {
+    "id": "in-jh-ranchi",
+    "label": "Ranchi",
+    "countryIsoCode": "IN",
+    "latitude": 23.3441,
+    "longitude": 85.3096
+  },
+  {
+    "id": "in-ml-shillong",
+    "label": "Shillong",
+    "countryIsoCode": "IN",
+    "latitude": 25.5788,
+    "longitude": 91.8933
+  },
+  {
+    "id": "in-hp-shimla",
+    "label": "Shimla",
+    "countryIsoCode": "IN",
+    "latitude": 31.1048,
+    "longitude": 77.1734
+  },
+  {
+    "id": "in-an-sri-vijaya-puram",
+    "label": "Sri Vijaya Puram",
+    "countryIsoCode": "IN",
+    "latitude": 11.6234,
+    "longitude": 92.7265
+  },
+  {
+    "id": "in-jk-srinagar",
+    "label": "Srinagar",
+    "countryIsoCode": "IN",
+    "latitude": 34.0837,
+    "longitude": 74.7973
+  },
+  {
+    "id": "in-gj-surat",
+    "label": "Surat",
+    "countryIsoCode": "IN",
+    "latitude": 21.1702,
+    "longitude": 72.8311
+  },
+  {
+    "id": "in-kl-thiruvananthapuram",
+    "label": "Thiruvananthapuram",
+    "countryIsoCode": "IN",
+    "latitude": 8.5241,
+    "longitude": 76.9366
+  },
+  {
+    "id": "in-kl-thrissur",
+    "label": "Thrissur",
+    "countryIsoCode": "IN",
+    "latitude": 10.5276,
+    "longitude": 76.2144
+  },
+  {
+    "id": "in-tn-tiruchirappalli",
+    "label": "Tiruchirappalli",
+    "countryIsoCode": "IN",
+    "latitude": 10.7905,
+    "longitude": 78.7047
+  },
+  {
+    "id": "in-rj-udaipur",
+    "label": "Udaipur",
+    "countryIsoCode": "IN",
+    "latitude": 24.5854,
+    "longitude": 73.7125
+  },
+  {
+    "id": "in-gj-vadodara",
+    "label": "Vadodara",
+    "countryIsoCode": "IN",
+    "latitude": 22.3072,
+    "longitude": 73.1812
+  },
+  {
+    "id": "in-up-varanasi",
+    "label": "Varanasi",
+    "countryIsoCode": "IN",
+    "latitude": 25.3176,
+    "longitude": 82.9739
+  },
+  {
+    "id": "in-ap-vijayawada",
+    "label": "Vijayawada",
+    "countryIsoCode": "IN",
+    "latitude": 16.5062,
+    "longitude": 80.648
+  },
+  {
+    "id": "in-ap-visakhapatnam",
+    "label": "Visakhapatnam",
+    "countryIsoCode": "IN",
+    "latitude": 17.6868,
+    "longitude": 83.2185
   }
 ] as const;
 

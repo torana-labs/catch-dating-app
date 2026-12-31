@@ -59,15 +59,22 @@ coordinates, a lifecycle and per-surface flags.
 
 | Lifecycle | Meaning | `launchStatus` apps read |
 |---|---|---|
-| `hidden` | Not public anywhere. | `planned` |
+| `hidden` | Not listed to guests. | `planned` |
 | `waitlist` | Public; collecting interest. | `planned` |
 | `launching` | Public; launch planned, with an optional `launchDate`. | `planned` |
 | `live` | Open. | `launched` |
 | `paused` | Was live; temporarily closed. | `paused` |
 
-The app flags (`profileSelectable`, `hostCreatable`, `eventCreatable`,
-`exploreVisible`) may be on only for a `live` city, and `websiteListed` may not
-be on for a `hidden` city. Aliases, slugs, ids and `legacyIds` are unique
+The guest flags (`profileSelectable`, `exploreVisible`) may be on only for a
+`live` city, and `websiteListed` may not be on for a `hidden` city. The host
+flags (`hostCreatable`, `eventCreatable`) go on or off together and may be on
+in any city but a `paused` one. They are on across India: every city or urban
+area of a million people, every state and union territory capital, and a few
+more; a host elsewhere picks the nearest. Until a city is `live`, an organizer
+who runs their own page there has a public page that opens from its link, an
+unclaimed listing has none, and Explore shows no events there. An event takes
+the city nearest its venue, so no such city may sit within 80 km of a `live`
+one. Aliases, slugs, ids and `legacyIds` are unique
 across the catalog.
 
 Never edit a copy. Edit the catalog, then run

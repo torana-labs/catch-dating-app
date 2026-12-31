@@ -480,6 +480,8 @@
   "@hostOnboardingStartNamePlaceholder": {"description": "Organizer setup name field placeholder: a sample organizer name.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostOnboardingStartWhere": "Where you run things",
   "@hostOnboardingStartWhere": {"description": "Organizer setup label over the city choice and neighbourhood.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
+  "hostOnboardingStartCityHelp": "Not listed? Choose the nearest one.",
+  "@hostOnboardingStartCityHelp": {"description": "Help under the city choice in organizer setup.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostOnboardingStartArea": "Neighbourhood",
   "@hostOnboardingStartArea": {"description": "Organizer setup neighbourhood field label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostOnboardingStartAreaPlaceholder": "Bandra West",

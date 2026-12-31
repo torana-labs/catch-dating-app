@@ -136,7 +136,7 @@ test("a confirm must match the reviewed preview", async () => {
 
 test("a closed city is refused with a typed reason", async () => {
   const {deps} = harness();
-  await assert.rejects(ensureTryItWorkspaceHandler(call(envelope("apply", {input: {...INPUT, marketId: "in-mh-pune"}})), deps),
+  await assert.rejects(ensureTryItWorkspaceHandler(call(envelope("apply", {input: {...INPUT, marketId: "np-p3-kathmandu"}})), deps),
     (error: {code?: string; details?: {reason?: string}}) => error.code === "failed-precondition" &&
       error.details?.reason === "market_not_open");
 });

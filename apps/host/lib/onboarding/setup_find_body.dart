@@ -72,22 +72,25 @@ class HostSetupFindBody extends StatelessWidget {
               l10n.hostOnboardingStartWhere,
               variant: CatchTextVariant.labelAction,
             ),
-            CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g8,
-              wrap: true,
-              children: [
-                for (final city in cities)
-                  CatchChip.choice(
-                    key: ValueKey<String>(
-                      'host-setup-city-${city.effectiveMarketId}',
-                    ),
-                    label: city.label,
-                    selected: state.cityId == city.effectiveMarketId,
-                    mode: CatchChipMode.single,
-                    onPressed: () => onCityChanged(city.effectiveMarketId),
-                  ),
-              ],
+            CatchFieldLanes.single(
+              child: CatchField<String>.select(
+                key: const ValueKey<String>('host-setup-city'),
+                copy: copy,
+                title: l10n.hostsHostOrganizerProfileLabelCity,
+                contractExemption: 'Market catalog id for createOrganizer.',
+                values: [for (final city in cities) city.effectiveMarketId],
+                itemLabelBuilder: (id) => cities
+                    .firstWhere((city) => city.effectiveMarketId == id)
+                    .label,
+                value:
+                    cities.any((city) => city.effectiveMarketId == state.cityId)
+                    ? state.cityId
+                    : null,
+                helperText: l10n.hostOnboardingStartCityHelp,
+                onChanged: (id) {
+                  if (id != null) onCityChanged(id);
+                },
+              ),
             ),
             CatchFieldLanes.single(
               child: CatchField.input(

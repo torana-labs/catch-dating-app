@@ -224,7 +224,7 @@ function AccountStep({controller}: {controller: TryItToolController}) {
         <CatchText as="p" tone="secondary" variant="body">{verified ? copy.account.signedInLead : copy.account.lead}</CatchText>
         <CatchField autoComplete="organization" errorText={fieldText(state.fields.brand)} inputHint={copy.account.brandHint} inputMode={inputMode}
           labelMode="visible" onChanged={flow.setBrand} recipe="input" required title={copy.account.brand} value={state.brand} />
-        <CatchField<string> errorText={fieldText(state.fields.city)} hintText={copy.account.cityHint} inputMode={inputMode}
+        <CatchField<string> errorText={fieldText(state.fields.city)} helperText={copy.account.cityHelp} hintText={copy.account.cityHint} inputMode={inputMode}
           itemLabelBuilder={(id) => cities.find((city) => city.id === id)?.label ?? id} labelMode="visible" onChanged={flow.setCity}
           recipe="select" required title={copy.account.city} value={state.cityId} values={cities.map((city) => city.id)} />
         {verified ? <CatchText as="p" tone="secondary" variant="body-small">{fill(copy.account.signedInAs, {phone: state.caller?.phoneNumber ?? ""})}</CatchText> : null}
