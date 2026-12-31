@@ -262,6 +262,65 @@ void main() {
     expect(applications.balanceReads, reads + 1);
   });
 
+  testWidgets('Review and send answers the piles, and says who is left', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(find.byKey(const ValueKey('host-sort-review')), findsNothing);
+    await tap(tester, 'host-sort-application-tara-letIn');
+    applications.answer();
+    await tap(tester, 'host-sort-application-nikhil-notNow');
+    applications.answer();
+    await pumpFeatureUi(tester);
+    expect(
+      find.text('1 in, 1 not now. Nobody has been told yet.'),
+      findsOneWidget,
+    );
+    await tap(tester, 'host-sort-review');
+    expect(find.text('Let 1 person in'), findsOneWidget);
+    expect(find.text('Tell 1 person not now'), findsOneWidget);
+    expect(find.text('1 to sort'), findsOneWidget);
+    expect(find.text('Send 2 answers'), findsOneWidget);
+    // Only the ones who are in, this time.
+    await tap(tester, 'host-answer-notNow');
+    expect(find.text('Send 1 answer'), findsOneWidget);
+    applications.answerOutcomes = const {
+      'application-tara': HostApplicationAnswerOutcome.noContact,
+    };
+    await tap(tester, 'host-answer-send');
+    expect(applications.answered, [
+      {'application-tara': HostApplicationPile.letIn},
+    ]);
+    expect(find.text('1 person was left out'), findsOneWidget);
+    expect(
+      find.text('They left no phone or email. Add one, then let them in.'),
+      findsOneWidget,
+    );
+    // Sending the same again would not help them.
+    expect(find.byKey(const ValueKey('host-answer-retry')), findsNothing);
+    await tap(tester, 'host-answer-done');
+    expect(find.byKey(const ValueKey('host-sort-review')), findsOneWidget);
+  });
+
+  testWidgets('what did not go through can be sent again', (tester) async {
+    await open(tester);
+    await tap(tester, 'host-sort-application-tara-letIn');
+    applications.answer();
+    await pumpFeatureUi(tester);
+    await tap(tester, 'host-sort-review');
+    applications.answerOutcomes = null;
+    await tap(tester, 'host-answer-send');
+    expect(
+      find.text('This did not go through. Send it again.'),
+      findsOneWidget,
+    );
+    applications.answerOutcomes = const {};
+    await tap(tester, 'host-answer-retry');
+    expect(applications.answered, hasLength(2));
+    expect(find.text('All sent'), findsOneWidget);
+    expect(find.text('1 person is in.'), findsOneWidget);
+  });
+
   testWidgets('a form nobody reviews has no Sort', (tester) async {
     await open(tester, purpose: HostFormPurpose.registration);
     expect(find.byType(HostApplicationSortBody), findsNothing);

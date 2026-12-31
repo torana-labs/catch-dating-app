@@ -6194,6 +6194,9 @@ outcome for each. A pile is the team's own working state: it is shared by every
 manager, moves no `reviewStatus`, bumps no revision and notifies nobody. The
 last move wins; a reviewer note sent with a move still needs the revision it
 was read at. Answering the application clears its pile.
+`answerOrganizerApplications` answers a whole pile: `letIn` approves and
+`notNow` declines, each person in their own transaction and only while they
+still wait in the pile the manager saw.
 `organizerForms/{formId}.applicationBalance` is the team's choice of what to
 count applicants by: one single-choice question and an optional goal for each
 answer. `balanceOrganizerApplications` sets it and returns the people waiting

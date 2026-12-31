@@ -51,7 +51,9 @@ Future<_Plans> _pump(WidgetTester tester, {bool editable = true}) async {
         theme: AppTheme.light,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: const CatchRoot(child: HostEventPlanScreen(request: eventsRequest)),
+        home: const CatchRoot(
+          child: HostEventPlanScreen(request: eventsRequest),
+        ),
       ),
     ),
   );

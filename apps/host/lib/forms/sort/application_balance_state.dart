@@ -16,6 +16,9 @@ class HostBalanceCount {
   /// Who comes if everyone in the In pile is let in.
   int get coming => alreadyIn + letIn;
 
+  /// The count once the In pile is let in and nobody else is.
+  HostBalanceCount once() => HostBalanceCount(alreadyIn: coming);
+
   /// Who comes if every Maybe is let in too.
   int get most => coming + maybe;
 
@@ -118,6 +121,16 @@ class HostApplicationTally {
 
   /// How many people were counted, when the form has more.
   final int? partOf;
+
+  /// The count once the In pile is let in, without the maybes.
+  HostApplicationTally once() => HostApplicationTally(
+    everyone: everyone.once(),
+    groups: [
+      for (final group in groups)
+        (label: group.label, count: group.count.once(), goal: group.goal),
+    ],
+    places: places,
+  );
 
   /// What a bar with no goal is drawn against, so they compare.
   int get widest => groups.fold(

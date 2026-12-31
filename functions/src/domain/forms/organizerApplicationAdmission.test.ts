@@ -60,10 +60,10 @@ function harness() {
   const request = (data: Record<string, unknown>) => ({
     auth: {uid: "host-1"}, data: {organizerId: "org-1", applicationId, ...data},
   }) as CallableRequest<unknown>;
-  const approve = (expectedRevision = 1) => reviewOrganizerApplicationHandler(
-    request({expectedRevision, reviewStatus: "approved",
-      reviewNote: "Welcome"}),
-    deps);
+  const approve = (expectedRevision = 1,
+    note: {reviewNote?: string | null} = {reviewNote: "Welcome"}) =>
+    reviewOrganizerApplicationHandler(
+      request({expectedRevision, reviewStatus: "approved", ...note}), deps);
   const detail = async () => {
     const db = store.asFirestore();
     const view = await db.runTransaction((tx) =>
@@ -271,4 +271,15 @@ test("an answer takes the person out of the team's piles", async () => {
   await h.approve();
   assert.equal(h.store.docs[appPath].pile, null);
   assert.equal((await h.detail()).pile, undefined);
+});
+
+test("an answer with no note leaves the team's note alone", async () => {
+  const h = harness();
+  h.store.docs[appPath].reviewNote = "Knows two regulars";
+  await h.approve(1, {});
+  assert.equal(h.store.docs[appPath].reviewNote, "Knows two regulars");
+  // The same answer again is a replay, not a conflict.
+  assert.equal((await h.approve(1, {})).revision, 2);
+  await h.approve(2, {reviewNote: null});
+  assert.equal(h.store.docs[appPath].reviewNote, null);
 });
