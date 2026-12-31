@@ -161,7 +161,7 @@ describe("private demo landing", () => {
       {target: {value: "123456"}});
     fireEvent.click(screen.getByRole("button", {name: "Verify phone"}));
     await screen.findByText(/That verification code could not be confirmed/);
-    fireEvent.click(screen.getByRole("button", {name: "Change number or resend code"}));
+    fireEvent.click(screen.getByRole("button", {name: "Change phone number"}));
     expect(challenge.clear).toHaveBeenCalledOnce();
     expect(auth.beginPhone).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole("button", {name: "Send verification code"}));

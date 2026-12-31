@@ -1,16 +1,14 @@
 import {brand} from "@catch/brand";
-import {CatchAdminEntryLayout, CatchButton, CatchField, CatchForm, CatchNotice, CatchStack, CatchText} from "@catch/web-ui";
+import {CatchAdminEntryLayout, CatchButton, CatchNotice, CatchPhoneCodeStep, CatchText} from "@catch/web-ui";
 import {lazy, Suspense, useEffect, useRef, useState} from "react";
-import {confirmPhoneSignInCode, requestPhoneSignInCode, resetPhoneSignIn,
-  signInWithGoogleAdmin, signOutAdmin} from "../shared/api/firebase";
+import {signInWithGoogleAdmin, signOutAdmin} from "../shared/api/firebase";
 import {errorText} from "../shared/errors/errorText";
+import {useAdminPhoneCode} from "./useAdminPhoneCode";
 import {useAdminSession} from "./useAdminSession";
 import {AdminQueryProvider} from "../shared/query/queryClient";
 import {AdminPendingOperationProvider} from "../shared/pendingOperation";
 import {AdminPageLoadingState} from "./AdminLoadingState";
-import {catchPhoneE164} from "@catch/web-ui/phone";
 import {phoneFieldCopy} from "@catch/web-data/phone";
-import {submitForm} from "../shared/ui/submitForm";
 const PartnerWorkspaceScreen = lazy(() => import("../features/partners/ui/PartnerWorkspaceScreen")
   .then((m) => ({default: m.PartnerWorkspaceScreen})));
 
@@ -29,14 +27,12 @@ export function PartnerRouteApp() {
 function PartnerSignIn({error: sessionError}: {error: string | null}) {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
-  const [codeSent, setCodeSent] = useState(false);
+  const phoneCode = useAdminPhoneCode();
   const mounted = useRef(false);
   const busy = useRef(false);
   useEffect(() => {
     mounted.current = true;
-    return () => {mounted.current = false; resetPhoneSignIn();};
+    return () => {mounted.current = false;};
   }, []);
   const run = async (action: () => Promise<void>) => {
     if (busy.current) return;
@@ -49,71 +45,14 @@ function PartnerSignIn({error: sessionError}: {error: string | null}) {
       if (mounted.current) setPending(false);
     }
   };
-  const submit = () => {
-    if (codeSent) {
-      const value = code.replace(/\s+/gu, "");
-      if (!/^\d{6}$/u.test(value)) {
-        setError("Enter the six-digit phone verification code."); return;
-      }
-      void run(async () => {await confirmPhoneSignInCode(value);});
-    } else {
-      // The field reports the number with its country's dialling code.
-      const value = catchPhoneE164(phone, "IN");
-      if (!value) {
-        setError("Enter a valid mobile number."); return;
-      }
-      void run(async () => {
-        await requestPhoneSignInCode(value);
-        if (mounted.current) {setPhone(value); setCode(""); setCodeSent(true);}
-      });
-    }
-  };
+  const busyNow = pending || phoneCode.field.pending;
   return <CatchAdminEntryLayout>
     <CatchText as="h1" variant="title-top-bar">{brand.name} referral partners</CatchText>
     <CatchText tone="secondary" as="p" variant="body-small">Sign in to nominate organizers and review assigned leads.</CatchText>
     {error ?? sessionError ? <CatchNotice body={error ?? sessionError ?? ""} recipe="inline" tone="danger" /> : null}
-    <CatchForm onSubmit={(event) => {event.preventDefault(); submit();}}>
-      <CatchStack gap={16}>
-        {codeSent ? <>
-          <CatchText as="p" tone="secondary" variant="body-small">Verification code sent to {phone}.</CatchText>
-          <CatchField
-            recipe="input"
-            title="Verification code"
-            name="verification-code"
-            autoComplete="one-time-code"
-            maxLength={6}
-            value={code}
-            onChanged={setCode}
-            inputMode={pending ? "inactive" : "editable"}
-            keyboardType="number"
-          />
-        </> : <CatchField
-          recipe="phone"
-          copy={phoneFieldCopy}
-          countryCode="IN"
-          title="Phone number"
-          name="phone"
-          inputHint="90000 00000"
-          value={phone}
-          onChanged={setPhone}
-          inputMode={pending ? "inactive" : "editable"}
-        />}
-        <CatchButton
-          fill
-          label={codeSent ? (pending ? "Verifying" : "Verify and sign in") :
-            (pending ? "Sending code" : "Send verification code")}
-          onPressed={pending ? null : submitForm}
-          size="md"
-          type="submit"
-        />
-        {codeSent && <CatchButton fill label="Use another phone" onPressed={pending ? null : () => {
-          resetPhoneSignIn(); setCode(""); setCodeSent(false); setError(null);
-        }} size="md" variant="secondary" />}
-      </CatchStack>
-    </CatchForm>
-    <CatchButton fill label="Sign in with Google" onPressed={pending ? null : () => {
-      setCode(""); setCodeSent(false); void run(signInWithGoogleAdmin);
+    <CatchPhoneCodeStep {...phoneCode.field} fieldCopy={phoneFieldCopy} pending={busyNow} />
+    <CatchButton fill label="Sign in with Google" onPressed={busyNow ? null : () => {
+      phoneCode.reset(); void run(signInWithGoogleAdmin);
     }} size="md" variant="secondary" />
-    <CatchStack id="admin-phone-recaptcha" />
   </CatchAdminEntryLayout>;
 }

@@ -14,6 +14,7 @@ import {
   CatchMeter,
   CatchPageBody,
   CatchPaneLayout,
+  CatchPhoneCodeStep,
   CatchRoot,
   CatchSignatureInput,
   CatchStack,
@@ -42,7 +43,7 @@ import {embedParentOrigin, resizePayload} from "../model/publicFormEmbed";
 import {usePublicFormController} from "../controllers/usePublicFormController";
 import {catchPhoneDisplay} from "@catch/web-ui/phone";
 import {activePhoneCountry} from "@content/markets";
-import {phoneFieldCopy} from "@content/phoneField";
+import {phoneCodeCopy, phoneFieldCopy, phoneStepField} from "@content/phoneField";
 import {interpolateContent as fill} from "@content/interpolate";
 
 type Controller = ReturnType<typeof usePublicFormController>;
@@ -293,53 +294,63 @@ function IdentityStage({controller}: {controller: Controller}) {
         kicker={publicFormsCopy.identityKicker}
         title={controller.recoveringPayment ? publicFormsCopy.paymentRecoveryTitle : publicFormsCopy.identityTitle}
       />
-      {controller.stage === "phoneCode" ? (
-        <>
-          <FormStep onSubmit={controller.handleCodeSubmit} pending={controller.pending}>
-            {controller.phoneNumber ? <Note>{fill(publicFormsCopy.codeSentTo, {phone: catchPhoneDisplay(controller.phoneNumber)})}</Note> : null}
-            <CodeField controller={controller} id="public-form-code" />
-            <CatchButton fill label={controller.pending ? publicFormsCopy.confirmingCode : publicFormsCopy.confirmCode}
-              onPressed={submitsForm} status={controller.pending ? "loading" : "idle"} type="submit" />
-          </FormStep>
-          <RecoveryControls controller={controller} resendLabel={publicFormsCopy.resendCode}
-            onResend={() => void controller.resendCode()}>
-            <CatchButton fill label={publicFormsCopy.changePhone} onPressed={controller.pending ? null : controller.changePhoneNumber}
-              variant="quiet" />
-          </RecoveryControls>
-        </>
-      ) : (
-        <>
-          {permitsPhone ? (
-            <FormStep onSubmit={controller.handlePhoneSubmit} pending={controller.pending}>
-              <PhoneNumberField id="public-form-phone" label={publicFormsCopy.phoneLabel}
-                onChange={controller.setPhoneNumber} value={controller.phoneNumber} />
-              <CatchButton fill label={controller.pending ? publicFormsCopy.sendingCode : publicFormsCopy.sendCode}
-                onPressed={submitsForm} status={controller.pending ? "loading" : "idle"} type="submit" />
-            </FormStep>
-          ) : null}
-          {permitsEmail ? (
-            <FormStep onSubmit={controller.handleEmailSubmit} pending={controller.pending}>
-              <CatchField
-                recipe="input"
-                autoComplete="email"
-                id="public-form-email"
-                title={publicFormsCopy.emailLabel}
-                onChanged={(value) => controller.setEmail(value)}
-                value={controller.email}
-                keyboardType="emailAddress"
-              />
-              <CatchButton fill
-                label={controller.pending ? publicFormsCopy.sendingEmailLink :
-                  window.location.href.includes("mode=signIn") ? publicFormsCopy.completeEmailSignIn : publicFormsCopy.sendEmailLink}
-                onPressed={submitsForm} status={controller.pending ? "loading" : "idle"} type="submit"
-                variant={permitsPhone ? "secondary" : "primary"} />
-            </FormStep>
-          ) : null}
-        </>
-      )}
-      <CatchStack id={controller.recaptchaContainerId} />
-      <StatusLine status={controller.status} />
+      {permitsPhone || controller.stage === "phoneCode" ? (
+        <PhoneCode controller={controller} id="public-form" onChangeNumber={controller.changePhoneNumber}
+          onPhoneChanged={controller.setPhoneNumber} step={controller.stage === "phoneCode" ? "code" : "phone"} />
+      ) : null}
+      {permitsEmail && controller.stage !== "phoneCode" ? (
+        <FormStep onSubmit={controller.handleEmailSubmit} pending={controller.pending}>
+          <CatchField
+            recipe="input"
+            autoComplete="email"
+            id="public-form-email"
+            title={publicFormsCopy.emailLabel}
+            onChanged={(value) => controller.setEmail(value)}
+            value={controller.email}
+            keyboardType="emailAddress"
+          />
+          <CatchButton fill
+            label={controller.pending ? publicFormsCopy.sendingEmailLink :
+              window.location.href.includes("mode=signIn") ? publicFormsCopy.completeEmailSignIn : publicFormsCopy.sendEmailLink}
+            onPressed={submitsForm} status={controller.pending ? "loading" : "idle"} type="submit"
+            variant={permitsPhone ? "secondary" : "primary"} />
+        </FormStep>
+      ) : null}
+      {controller.phoneFailed ? null : <StatusLine status={controller.status} />}
     </>
+  );
+}
+
+/** The one phone-and-code step with this form's words. Its own failures show by its fields; the rest stay on the page's status line. */
+function PhoneCode({controller, id, label = publicFormsCopy.phoneLabel, onBlur, onChangeNumber, onPhoneChanged, phoneError, step}: {
+  controller: Controller; id: string; label?: string; onBlur?: () => void; onChangeNumber: () => void;
+  onPhoneChanged: (value: string) => void; phoneError?: string; step: "phone" | "code";
+}) {
+  const shown = catchPhoneDisplay(controller.phoneNumber);
+  return (
+    <CatchPhoneCodeStep
+      {...phoneStepField}
+      code={controller.code}
+      copy={{...phoneCodeCopy, changeNumber: publicFormsCopy.changePhone, changeNumberLabel: publicFormsCopy.changePhone, phone: label, phoneHint: publicFormsCopy.phonePlaceholder,
+        send: controller.pending ? publicFormsCopy.sendingCode : publicFormsCopy.sendCode, code: publicFormsCopy.codeLabel,
+        verify: controller.pending ? publicFormsCopy.confirmingCode : publicFormsCopy.confirmCode}}
+      error={controller.phoneFailed ? controller.status.message : null}
+      id={id}
+      message={step === "code" ? fill(publicFormsCopy.codeSentTo, {phone: shown}) : null}
+      onChangeNumber={onChangeNumber}
+      onCodeChanged={controller.setCode}
+      onPhoneBlur={onBlur}
+      onPhoneChanged={onPhoneChanged}
+      onResend={() => void controller.resendCode()}
+      onSend={(event) => void controller.handlePhoneSubmit(event)}
+      onVerify={(event) => void controller.handleCodeSubmit(event)}
+      pending={controller.pending}
+      phone={step === "code" ? shown : controller.phoneNumber}
+      phoneError={phoneError}
+      recaptchaId={controller.recaptchaContainerId}
+      resendIn={controller.resendIn}
+      step={step}
+    />
   );
 }
 
@@ -373,21 +384,6 @@ function FormStep({onSubmit, pending, children}: {
   onSubmit: (event: FormEvent<HTMLFormElement>) => void; pending: boolean; children: ReactNode;
 }) {
   return <CatchForm onSubmit={onSubmit} pending={pending}><CatchStack gap={12}>{children}</CatchStack></CatchForm>;
-}
-
-function CodeField({controller, id}: {controller: Controller; id: string}) {
-  return (
-    <CatchField
-      recipe="input"
-      autoComplete="one-time-code"
-      id={id}
-      title={publicFormsCopy.codeLabel}
-      maxLength={6}
-      onChanged={(value) => controller.setCode(value.replace(/\D/gu, ""))}
-      value={controller.code}
-      keyboardType="number"
-    />
-  );
 }
 
 function QuestionStage({controller}: {controller: Controller}) {
@@ -437,7 +433,7 @@ function QuestionStage({controller}: {controller: Controller}) {
         <CatchButton label={finalSection ? publicFormsCopy.review : publicFormsCopy.next}
           onPressed={controller.uploadInProgress || controller.reusePending ? null : () => void controller.nextSection()} />
       </Actions>
-      <StatusLine status={controller.status} />
+      {controller.phoneFailed ? null : <StatusLine status={controller.status} />}
       <Note>{controller.saveState === "saving" ? publicFormsCopy.saveStatus :
         controller.saveState === "saved" ? publicFormsCopy.savedStatus : ""}</Note>
     </>
@@ -539,36 +535,19 @@ function InlinePhoneVerification({controller, question}: {controller: Controller
   return (
     <CatchStack gap={12}>
       <CatchText tone="secondary" variant="body-small">{publicFormsCopy.phoneVerificationHelp}</CatchText>
-      {question && controller.errors[question.questionId] && controller.verificationStep === "code" ? (
-        <CatchText role="alert" tone="danger" variant="body-small">{controller.errors[question.questionId]}</CatchText>
-      ) : null}
-      {controller.verificationStep === "code" ? (
-        <FormStep onSubmit={controller.handleCodeSubmit} pending={controller.pending}>
-          <CodeField controller={controller} id="public-form-inline-code" />
-          <Actions>
-            <CatchButton label={publicFormsCopy.editPhone} onPressed={controller.resetPhoneVerification} variant="secondary" />
-            <CatchButton label={publicFormsCopy.confirmCode} onPressed={submitsForm} status={controller.pending ? "loading" : "idle"} type="submit" />
-          </Actions>
-        </FormStep>
-      ) : (
-        <FormStep onSubmit={controller.handlePhoneSubmit} pending={controller.pending}>
-          <PhoneNumberField
-            id="public-form-inline-phone"
-            errorText={question ? controller.errors[question.questionId] : undefined}
-            label={question?.label ?? publicFormsCopy.phoneLabel}
-            onBlur={question ? () => controller.blurQuestion(question.questionId) : undefined}
-            onChange={(value) => {
-              controller.setPhoneNumber(value);
-              if (question) controller.updateAnswer(question.questionId, value);
-            }}
-            value={phoneValue}
-          />
-          <Actions>
-            <CatchButton label={publicFormsCopy.sendCode} onPressed={submitsForm} status={controller.pending ? "loading" : "idle"} type="submit" />
-          </Actions>
-        </FormStep>
-      )}
-      <CatchStack id={controller.recaptchaContainerId} />
+      <PhoneCode
+        controller={controller}
+        id="public-form-inline"
+        label={question?.label}
+        onBlur={question ? () => controller.blurQuestion(question.questionId) : undefined}
+        onChangeNumber={controller.resetPhoneVerification}
+        onPhoneChanged={(value) => {
+          controller.setPhoneNumber(value);
+          if (question) controller.updateAnswer(question.questionId, value);
+        }}
+        phoneError={question ? controller.errors[question.questionId] : undefined}
+        step={controller.verificationStep === "code" ? "code" : "phone"}
+      />
     </CatchStack>
   );
 }

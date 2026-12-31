@@ -61,6 +61,7 @@ export const organizerPageCopy = {
     phonePlaceholder: "98765 43210",
     sendCode: "Send code",
     codeTitle: "Enter the 6-digit code",
+    codeLabel: "6-digit code",
     codeBody: (phone: string) => `Sent to ${phone}.`,
     confirm: "Follow",
     doneTitle: (name: string) => `You’re following ${name}.`,

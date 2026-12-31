@@ -3,6 +3,7 @@ import {act, renderHook} from "@testing-library/react";
 import type {PropsWithChildren} from "react";
 import {beforeEach, describe, expect, it, vi} from "vitest";
 import {signInCopy} from "../../../content/account";
+import {phoneCodeCopy} from "@content/phoneField";
 const api = vi.hoisted(() => ({begin: vi.fn()}));
 vi.mock("../../../shared/firebase/firebase", () => ({beginWebsiteAccountPhoneVerification: api.begin}));
 const reporter = vi.hoisted(() => ({caught: vi.fn()}));
@@ -43,7 +44,7 @@ describe("sign-in sheet", () => {
     act(() => h.result.current.setPhone("98765"));
     await act(async () => h.result.current.sendCode());
     expect(api.begin).not.toHaveBeenCalled();
-    expect(h.result.current.status).toEqual({message: signInCopy.invalidPhone, tone: "is-error"});
+    expect(h.result.current.status).toEqual({message: phoneCodeCopy.invalidPhone, tone: "is-error"});
   });
   it("names a wrong code and keeps the code step", async () => {
     api.begin.mockResolvedValue({clear: vi.fn(), confirm: vi.fn().mockRejectedValue(Object.assign(new Error("x"), {code: "auth/invalid-verification-code"}))});
@@ -52,9 +53,48 @@ describe("sign-in sheet", () => {
     await act(async () => h.result.current.sendCode());
     act(() => h.result.current.setCode("000000"));
     await act(async () => h.result.current.verify());
-    expect(h.result.current.status.message).toBe(signInCopy.incorrectCode);
+    expect(h.result.current.status.message).toBe(phoneCodeCopy.invalidCode);
     expect(h.result.current.stage).toBe("code");
     expect(h.onSignedIn).not.toHaveBeenCalled();
+  });
+  it("keeps an expired code's step and offers another at once", async () => {
+    api.begin.mockResolvedValue({clear: vi.fn(), confirm: vi.fn().mockRejectedValue(Object.assign(new Error("x"), {code: "auth/code-expired"}))});
+    const h = harness();
+    act(() => h.result.current.setPhone("+919876543210"));
+    await act(async () => h.result.current.sendCode());
+    act(() => h.result.current.setCode("000000"));
+    await act(async () => h.result.current.verify());
+    expect(h.result.current).toMatchObject({stage: "code", code: "", resendIn: 0,
+      status: {message: phoneCodeCopy.verificationExpired, tone: "is-error"}});
+    await act(async () => h.result.current.resend());
+    expect(api.begin).toHaveBeenCalledTimes(2);
+  });
+  it("says to wait after too many tries, and keeps the first code when another can't be sent", async () => {
+    const clear = vi.fn(); const confirm = vi.fn().mockResolvedValue({uid: "u"});
+    api.begin.mockResolvedValueOnce({clear, confirm})
+      .mockRejectedValueOnce(Object.assign(new Error("x"), {code: "auth/too-many-requests"}));
+    const h = harness();
+    act(() => h.result.current.setPhone("+919876543210"));
+    await act(async () => h.result.current.sendCode());
+    await act(async () => h.result.current.sendCode());
+    expect(h.result.current.status).toEqual({message: phoneCodeCopy.tooManyRequests, tone: "is-error"});
+    expect(clear).not.toHaveBeenCalled();
+    act(() => h.result.current.setCode("123456"));
+    await act(async () => h.result.current.verify());
+    expect(h.onSignedIn).toHaveBeenCalledOnce();
+  });
+  it("checks a code once however often Sign in is pressed", async () => {
+    let done!: (value: unknown) => void;
+    const confirm = vi.fn(() => new Promise((resolve) => {done = resolve;}));
+    api.begin.mockResolvedValue({clear: vi.fn(), confirm});
+    const h = harness();
+    act(() => h.result.current.setPhone("+919876543210"));
+    await act(async () => h.result.current.sendCode());
+    act(() => h.result.current.setCode("123456"));
+    await act(async () => {void h.result.current.verify(); void h.result.current.verify();});
+    expect(confirm).toHaveBeenCalledOnce();
+    await act(async () => done({uid: "u"}));
+    expect(h.onSignedIn).toHaveBeenCalledOnce();
   });
   it("keeps the typed number when the sheet closes, and offers no other way in", () => {
     const h = harness();

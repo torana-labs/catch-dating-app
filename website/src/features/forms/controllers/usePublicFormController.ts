@@ -43,13 +43,16 @@ import {acceptReviewedReuseAnswers, hasReusableOrganizerQuestions,
   type PublicFormReuseSource} from "../model/publicFormAnswerReuse";
 import {catchPhoneE164} from "@catch/web-ui/phone";
 import {activePhoneCountry} from "@content/markets";
+import {useCatchResendCooldown} from "@catch/web-ui";
+import {errorCode, phoneCodeProblem} from "@catch/web-data/errors";
+import {isPhoneCode, phoneCodeCopy, phoneCodeResendSeconds} from "@content/phoneField";
 
 /**
  * Seconds before another code or link may be sent: the one sign-in sheet's
  * signInResendCooldownSeconds (features/account), the apps'
  * CatchMotion.authOtpResendCooldown. Forms may not import the account feature.
  */
-export const publicFormResendCooldownSeconds = 60;
+export const publicFormResendCooldownSeconds = phoneCodeResendSeconds;
 
 export type PublicFormStage =
   "loading" | "unavailable" | "identity" | "phoneCode" |
@@ -106,7 +109,9 @@ export function usePublicFormController(publicFormId: string) {
   const [code, setCode] = useState("");
   const [verificationStep, setVerificationStep] = useState<"phone" | "code" | "verified">("phone");
   const [verifiedPhone, setVerifiedPhone] = useState<string | null>(null);
-  const [resendIn, setResendIn] = useState(0);
+  const {resendIn, start: startCooldown, clear: clearCooldown} = useCatchResendCooldown(phoneCodeResendSeconds);
+  // The status says what stopped the phone code, so it shows by the code.
+  const [phoneFailed, setPhoneFailed] = useState(false);
   const [email, setEmail] = useState(() =>
     readFormStorage("local", emailStorageKey(publicFormId)) ?? "");
   const [recoveringPayment, setRecoveringPayment] = useState(false);
@@ -379,14 +384,6 @@ export function usePublicFormController(publicFormId: string) {
     }
   }, [publicFormId, resumePayment, sourceToken]);
 
-  // The resend cooldown counts down only while a code or link is waiting.
-  const waitingForProof = stage === "phoneCode" || stage === "emailSent" || verificationStep === "code";
-  useEffect(() => {
-    if (!waitingForProof || resendIn <= 0) return;
-    const timer = window.setTimeout(() => setResendIn((value) => Math.max(0, value - 1)), 1000);
-    return () => window.clearTimeout(timer);
-  }, [waitingForProof, resendIn]);
-
   useEffect(() => {
     let cancelled = false;
     authGenerationRef.current++;
@@ -633,27 +630,37 @@ export function usePublicFormController(publicFormId: string) {
       allowedQuestionIds: allowed ? [...others, question.questionId] : others});
   }
 
+  function dropVerification() {
+    verificationRef.current?.clear();
+    verificationRef.current = null;
+  }
+
   async function sendPhoneCode() {
+    if (pending) return;
     const phone = catchPhoneE164(phoneNumber, activePhoneCountry);
     if (!phone) {
+      setPhoneFailed(true);
       setStatus({message: publicFormsCopy.phoneInvalid, tone: "is-error"});
       return;
     }
+    setPhoneFailed(false);
     setStatus({message: "", tone: ""});
     await actionMutation.mutateAsync(async () => {
-      verificationRef.current?.clear();
-      verificationRef.current = await beginPublicEventPhoneVerification(
+      // The code already sent keeps working until the next one is on its way.
+      const next = await beginPublicEventPhoneVerification(
         phone,
         recaptchaContainerId
       );
+      dropVerification();
+      verificationRef.current = next;
       setCode("");
-      setResendIn(publicFormResendCooldownSeconds);
+      startCooldown();
       if (stage === "form" || stage === "review") {
         setVerificationStep("code");
       } else {
         setStage("phoneCode");
       }
-    }).catch(() => undefined);
+    }).catch(() => setPhoneFailed(true));
   }
 
   async function handlePhoneSubmit(event: FormEvent<HTMLFormElement>) {
@@ -669,20 +676,39 @@ export function usePublicFormController(publicFormId: string) {
 
   /** Back to the identity step to correct the number; answers and the typed number stay. */
   function changePhoneNumber() {
-    verificationRef.current?.clear();
-    verificationRef.current = null;
+    dropVerification();
     setCode("");
-    setResendIn(0);
+    clearCooldown();
+    setPhoneFailed(false);
     setStatus({message: "", tone: ""});
     setStage("identity");
   }
 
   async function handleCodeSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
     const verification = verificationRef.current;
-    if (!verification) return;
+    if (!isPhoneCode(code) || !verification) {
+      setPhoneFailed(true);
+      setStatus({message: isPhoneCode(code) ? phoneCodeCopy.verificationExpired : phoneCodeCopy.malformedCode, tone: "is-error"});
+      return;
+    }
+    setPhoneFailed(false);
+    setStatus({message: "", tone: ""});
     await actionMutation.mutateAsync(async () => {
-      const verifiedUser = await verification.confirm(code);
+      let verifiedUser: User;
+      try {
+        verifiedUser = await verification.confirm(code);
+      } catch (error) {
+        setPhoneFailed(true);
+        // An expired code can't be tried again: Resend is offered at once.
+        if (phoneCodeProblem(error) === "verificationExpired") {
+          dropVerification();
+          setCode("");
+          clearCooldown();
+        }
+        throw error;
+      }
       verification.clear();
       verificationRef.current = null;
       setVerifiedPhone(verifiedUser.phoneNumber ?? catchPhoneE164(phoneNumber, activePhoneCountry));
@@ -706,9 +732,11 @@ export function usePublicFormController(publicFormId: string) {
   }
 
   function resetPhoneVerification() {
-    verificationRef.current?.clear();
-    verificationRef.current = null;
+    dropVerification();
     setCode("");
+    clearCooldown();
+    if (phoneFailed) setStatus({message: "", tone: ""});
+    setPhoneFailed(false);
     setVerificationStep("phone");
   }
 
@@ -717,7 +745,7 @@ export function usePublicFormController(publicFormId: string) {
     await actionMutation.mutateAsync(async () => {
       writeFormStorage("local", emailStorageKey(publicFormId), email.trim());
       await sendPublicFormEmailSignInLink(email.trim(), window.location.href);
-      setResendIn(publicFormResendCooldownSeconds);
+      startCooldown();
       setStage("emailSent");
     }).catch(() => undefined);
   }
@@ -730,7 +758,7 @@ export function usePublicFormController(publicFormId: string) {
 
   /** Back to the identity step to correct the address or choose another way; answers and the address stay. */
   function changeEmail() {
-    setResendIn(0);
+    clearCooldown();
     setStatus({message: "", tone: ""});
     setStage("identity");
   }
@@ -1036,6 +1064,7 @@ export function usePublicFormController(publicFormId: string) {
     pending,
     payments,
     pendingConsentResponseId: consentActivationResponseId,
+    phoneFailed: phoneFailed && status.tone === "is-error",
     phoneNumber,
     verificationStep,
     verifiedPhone,
@@ -1208,7 +1237,8 @@ function sectionForFirstError(
 }
 
 function publicFormError(error: unknown) {
-  return errorText(error, publicFormsCopy.genericError);
+  const problem = errorCode(error).startsWith("auth/") ? phoneCodeProblem(error) : null;
+  return problem ? phoneCodeCopy[problem] : errorText(error, publicFormsCopy.genericError);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -21,8 +21,9 @@ const watchEventRuntimeAuthState = vi.hoisted(() => vi.fn(
 ));
 const watchEventRuntimeLiveState = vi.hoisted(() => vi.fn(async () => vi.fn()));
 
+const beginPhone = vi.hoisted(() => vi.fn());
 vi.mock("../../../shared/firebase/firebase", () => ({
-  beginPublicEventPhoneVerification: vi.fn(),
+  beginPublicEventPhoneVerification: beginPhone,
   checkInEventRuntime,
   claimEventRuntimeAccess: vi.fn(),
   completeEventRuntimeFirstHello: vi.fn(),
@@ -447,4 +448,25 @@ it("discards private runtime bootstrap that completes after sign-out", async () 
   expect(result.current.displayName).toBe("");
   expect(result.current.liveState.assignments).toEqual([]);
   expect(result.current.stage).toBe("phone");
+});
+
+it("sends another code, says why one failed, and goes back to change the number", async () => {
+  runtime.user = null;
+  getEventRuntimeBootstrap.mockResolvedValue(bootstrap());
+  const clear = vi.fn();
+  beginPhone.mockResolvedValue({clear, confirm: vi.fn().mockRejectedValue(Object.assign(new Error("x"), {code: "auth/code-expired"}))});
+  const {result} = renderHook(() => useEventRuntimeController("runtime_123456789012345678901234"), {wrapper: wrapper()});
+  await waitFor(() => expect(result.current.stage).toBe("phone"));
+  const event = {preventDefault: vi.fn()} as never;
+  act(() => result.current.setPhoneNumber("+919000000001"));
+  await act(async () => {await result.current.handlePhoneSubmit(event);});
+  expect(result.current).toMatchObject({stage: "otp", resendIn: 60});
+  act(() => result.current.setCode("123456"));
+  await act(async () => {await result.current.handleCodeSubmit(event);});
+  expect(result.current).toMatchObject({stage: "otp", code: "", resendIn: 0, status: {message: "That code expired. Request a new one.", tone: "is-error"}});
+  await act(async () => {await result.current.resendCode();});
+  expect(beginPhone).toHaveBeenCalledTimes(2);
+  act(() => result.current.changePhone());
+  expect(result.current).toMatchObject({stage: "phone", phoneNumber: "+919000000001", resendIn: 0, status: {message: ""}});
+  expect(clear).toHaveBeenCalled();
 });

@@ -1,4 +1,4 @@
-import {act, cleanup, render, screen} from "@testing-library/react";
+import {act, cleanup, render, screen, waitFor} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {PartnerRouteApp} from "./PartnerRouteApp";
@@ -56,7 +56,7 @@ describe("Partner phone sign-in", () => {
     await user.type(screen.getByRole("textbox", {name: "Verification code"}), "123");
     await user.click(screen.getByRole("button", {name: "Verify and sign in"}));
     expect(mocks.confirm).not.toHaveBeenCalled();
-    expect(screen.getByText("Enter the six-digit phone verification code.")).toBeTruthy();
+    expect(screen.getByText("Enter the six-digit code.")).toBeTruthy();
   });
   it("retains recovery controls after an incorrect code and clears the old challenge when changing phone", async () => {
     mocks.confirm.mockRejectedValueOnce(new Error("Incorrect verification code"));
@@ -77,8 +77,8 @@ describe("Partner phone sign-in", () => {
     const user = userEvent.setup(); const view = render(<PartnerRouteApp />);
     await user.type(screen.getByRole("textbox", {name: "Phone number"}), "+919000000000");
     await user.dblClick(screen.getByRole("button", {name: "Send verification code"}));
-    expect(mocks.request).toHaveBeenCalledOnce();
-    expect((screen.getByRole("button", {name: "Sending code"}) as HTMLButtonElement).disabled).toBe(true);
+    await waitFor(() => expect(mocks.request).toHaveBeenCalledOnce());
+    expect(screen.getByRole("button", {name: "Sending code"}).matches(":disabled")).toBe(true);
     view.unmount(); expect(mocks.reset).toHaveBeenCalled();
     await act(async () => resolve());
     expect(screen.queryByRole("textbox", {name: "Verification code"})).toBeNull();

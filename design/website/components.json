@@ -7149,6 +7149,44 @@
       "notes": "A read-only room plan that marks where the guest sits and whether the host has confirmed it. Replaces the website kit EventRuntimeRoomMap."
     },
     {
+      "id": "shared_phone_code_step",
+      "kind": "supporting-component",
+      "routeIds": [
+        "account",
+        "event_detail_canonical"
+      ],
+      "owner": "packages/web-ui",
+      "source": "packages/web-ui/src/components/CatchPhoneCodeStep.tsx",
+      "exportName": "CatchPhoneCodeStep",
+      "aliases": [
+        "PhoneStep",
+        "CodeStep",
+        "OtpStep"
+      ],
+      "css": [
+        "packages/web-ui/src/components/CatchForm.module.css",
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchCodeInput.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "packages/web-ui/src/components/CatchPhoneCodeStep.stories.tsx",
+        "exportName": "States",
+        "states": [
+          "phone",
+          "code",
+          "resend",
+          "error"
+        ]
+      },
+      "notes": "The one phone-and-code step the website and Admin share: a phone number, then its six-digit code, with paste and autofill, a resend wait, Change and errors that clear when the answer is edited. The page sends and checks the code; copy both surfaces share is phoneCodeCopy in @catch/web-data/phone."
+    },
+    {
       "id": "shared_marketing_consent_banner_shell",
       "kind": "supporting-component",
       "routeIds": [

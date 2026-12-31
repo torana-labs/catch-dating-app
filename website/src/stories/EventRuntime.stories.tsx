@@ -100,7 +100,7 @@ const controller = {
   handlePhoneSubmit: (event: {preventDefault: () => void}) => event.preventDefault(),
   handleCodeSubmit: (event: {preventDefault: () => void}) => event.preventDefault(),
   handleProfileSubmit: (event: {preventDefault: () => void}) => event.preventDefault(),
-  handleRefresh: asyncEmpty, startFirstHello: asyncEmpty, completeFirstHello: asyncEmpty, shareEvent: asyncEmpty,
+  changePhone: empty, resendIn: 28, resendCode: asyncEmpty, handleRefresh: asyncEmpty, startFirstHello: asyncEmpty, completeFirstHello: asyncEmpty, shareEvent: asyncEmpty,
   retryAttendeeInviteLink: empty, saveCompatibilityAnswers: asyncEmpty, submitWingmanRequest: asyncEmpty,
   withdrawWingmanRequest: asyncEmpty, submitConversationGraph: asyncEmpty, submitFeedback: asyncEmpty,
   toggleConversationUid: empty, toggleInterest: empty, selectQuestionAnswer: empty,

@@ -12,6 +12,7 @@ import {
   CatchMeter,
   CatchPageBody,
   CatchPaneLayout,
+  CatchPhoneCodeStep,
   CatchRoot,
   CatchRouteTrace,
   CatchSection,
@@ -58,9 +59,8 @@ import {
   eventRuntimeVisualAssets,
   resolveEventRuntimeMarqueeFrame,
 } from "../model/eventRuntimeMotion";
-import {phoneFieldCopy} from "@content/phoneField";
+import {phoneCodeCopy, phoneStepField} from "@content/phoneField";
 import {catchPhoneDisplay} from "@catch/web-ui/phone";
-import {activePhoneCountry} from "@content/markets";
 
 export type EventRuntimeController = ReturnType<typeof useEventRuntimeController>;
 type RuntimeEvent = EventRuntimeBootstrap["event"];
@@ -149,37 +149,36 @@ function RuntimeStage({controller, format}: {controller: EventRuntimeController;
         </>
       );
     case "phone":
+    case "otp": {
+      const sent = controller.stage === "otp";
       return (
         <>
-          <JoinHead body={copy.joinLead} event={event} title={event ? copy.joinTitle(event.title) : copy.phoneTitle} />
-          <CatchForm onSubmit={controller.handlePhoneSubmit} pending={pending}>
-            <CatchStack gap={16}>
-              <CatchField copy={phoneFieldCopy} countryCode={activePhoneCountry} id="event-runtime-phone" inputHint={copy.phonePlaceholder}
-                onChanged={(value) => controller.setPhoneNumber(value)} recipe="phone"
-                title={copy.phoneLabel} value={controller.phoneNumber} />
-              <CatchStack id={controller.recaptchaContainerId} />
-              <CatchButton fill label={copy.sendCode} onPressed={noop} status={pending ? "loading" : "idle"} type="submit" />
-              <RuntimeStatus status={controller.status} />
-            </CatchStack>
-          </CatchForm>
-          <QrNote />
+          <JoinHead body={sent ? copy.otpBody : copy.joinLead} event={event}
+            title={event ? copy.joinTitle(event.title) : sent ? copy.otpTitle : copy.phoneTitle} />
+          <CatchPhoneCodeStep
+            {...phoneStepField}
+            code={controller.code}
+            copy={{...phoneCodeCopy, phone: copy.phoneLabel, phoneHint: copy.phonePlaceholder, send: copy.sendCode,
+              code: copy.otpLabel, verify: copy.confirmCode}}
+            error={controller.status.tone === "is-error" ? controller.status.message : null}
+            id="event-runtime"
+            message={controller.status.message}
+            onChangeNumber={controller.changePhone}
+            onCodeChanged={controller.setCode}
+            onPhoneChanged={controller.setPhoneNumber}
+            onResend={() => void controller.resendCode()}
+            onSend={(submitted) => void controller.handlePhoneSubmit(submitted)}
+            onVerify={(submitted) => void controller.handleCodeSubmit(submitted)}
+            pending={pending}
+            phone={controller.phoneNumber}
+            recaptchaId={controller.recaptchaContainerId}
+            resendIn={controller.resendIn}
+            step={sent ? "code" : "phone"}
+          />
+          {sent ? null : <QrNote />}
         </>
       );
-    case "otp":
-      return (
-        <>
-          <JoinHead body={copy.otpBody} event={event} title={event ? copy.joinTitle(event.title) : copy.otpTitle} />
-          <CatchForm onSubmit={controller.handleCodeSubmit} pending={pending}>
-            <CatchStack gap={16}>
-              <CatchField autoComplete="one-time-code" id="event-runtime-code"
-                keyboardType="number" maxLength={6} onChanged={(value) => controller.setCode(value.replace(/\D/gu, ""))}
-                recipe="input" title={copy.otpLabel} value={controller.code} />
-              <CatchButton fill label={copy.confirmCode} onPressed={noop} status={pending ? "loading" : "idle"} type="submit" />
-              <RuntimeStatus status={controller.status} />
-            </CatchStack>
-          </CatchForm>
-        </>
-      );
+    }
     case "profile":
       return (
         <>

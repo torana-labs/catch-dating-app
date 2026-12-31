@@ -1,22 +1,21 @@
 import {errorText} from "../../../shared/errors/errorText";
-import {CatchButton, CatchField, CatchFlowLayout, CatchForm, CatchGroundCard, CatchSkeleton, CatchStack, CatchSurface, CatchText} from "@catch/web-ui";
+import {CatchButton, CatchField, CatchFlowLayout, CatchForm, CatchGroundCard, CatchPhoneCodeStep, CatchSkeleton, CatchStack, CatchSurface, CatchText} from "@catch/web-ui";
 import type {ReactNode} from "react";
 import {continuationCopy} from "../../../content/salesDemoContinuation";
 import {hostAppHandoffProps} from "../../../content/hostAppHandoff";
 import {claimAccountLinkingErrorMessage} from "../../../shared/auth/claimAccountLinking";
-import {useEffect, useRef, useState} from "react";
+import {useRef, useState} from "react";
 import {invokeSalesDemoCallable} from "../../../shared/firebase/firebase";
 import {HostAppHandoff, PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
 import {claimContactValidationMessage, claimRoleOptions, parseProofUrls,
   type ClaimRole} from "../model/claimModel";
 import {useClaimRequestMutation} from "../controllers/useClaimRequestMutation";
-import {type SalesDemoAuth, type SalesDemoPhoneChallenge, websiteSalesDemoAuth} from "../../../shared/auth/salesDemoAuth";
+import {type SalesDemoAuth, websiteSalesDemoAuth} from "../../../shared/auth/salesDemoAuth";
 import type {SalesDemoContinuation, SalesDemoContinuationApi} from "../../../shared/domain/salesDemoHandoff";
 import {salesDemoFormEditorUrl} from "../../../shared/domain/salesDemoHandoff";
 import {useDemoContinuationController} from "../controllers/useDemoContinuationController";
-import {catchPhoneE164} from "@catch/web-ui/phone";
-import {activePhoneCountry} from "@content/markets";
-import {phoneFieldCopy} from "@content/phoneField";
+import {useSalesDemoPhoneCode} from "../../../shared/auth/useSalesDemoPhoneCode";
+import {phoneCodeCopy, phoneStepField} from "@content/phoneField";
 
 const continuationApi: SalesDemoContinuationApi = {
   get: (input) => invokeSalesDemoCallable("getSalesDemoContinuation", input),
@@ -56,20 +55,8 @@ function ContinuationWorkspace({continuationId, api, auth}: {
   const c = useDemoContinuationController(continuationId, api, auth);
   const [authError, setAuthError] = useState("");
   const [signingIn, setSigningIn] = useState(false);
-  const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
-  const [challenge, setChallenge] = useState<SalesDemoPhoneChallenge | null>(null);
-  useEffect(() => () => challenge?.clear(), [challenge]);
-  const verifyPhone = async () => {
-    if (signingIn) return;
-    setSigningIn(true); setAuthError("");
-    try {
-      if (challenge) {
-        await challenge.confirm(code.trim()); setChallenge(null); setCode(""); setPhone("");
-      } else setChallenge(await auth.beginPhone(catchPhoneE164(phone, activePhoneCountry) ?? phone.trim(), "continuation-recaptcha"));
-    } catch (error) {setAuthError(claimAccountLinkingErrorMessage(error, continuationCopy.restartContact));}
-    finally {setSigningIn(false);}
-  };
+  const phoneCode = useSalesDemoPhoneCode(auth, "continuation-recaptcha",
+    {send: continuationCopy.restartContact, verify: continuationCopy.restartContact});
   const validId = /^[a-f0-9]{64}$/u.test(continuationId);
   const signIn = async () => {
     if (signingIn) return;
@@ -81,38 +68,19 @@ function ContinuationWorkspace({continuationId, api, auth}: {
   const verification = <CatchStack gap={12}>
     <CatchStack align="start"><CatchButton label={c.viewer ? continuationCopy.verifyGoogle : continuationCopy.continueGoogle}
       onPressed={signingIn ? null : () => void signIn()} /></CatchStack>
-    <CatchField
-      recipe="phone"
-      copy={phoneFieldCopy}
-      countryCode={activePhoneCountry}
-      id="continuation-login-phone"
-      title={continuationCopy.invitedPhone}
-      value={phone}
-      inputMode={signingIn || Boolean(challenge) ? "inactive" : "editable"}
-      onChanged={(value) => setPhone(value)}
+    <CatchPhoneCodeStep
+      {...phoneStepField}
+      {...phoneCode.field}
+      copy={{...phoneCodeCopy, phone: continuationCopy.invitedPhone, send: continuationCopy.sendCode,
+        code: continuationCopy.verificationCode, verify: continuationCopy.verifyPhone}}
+      id="continuation-login"
+      pending={signingIn || phoneCode.field.pending}
+      recaptchaId="continuation-recaptcha"
     />
-    <CatchStack id="continuation-recaptcha" />
-    {challenge ? <CatchField
-      recipe="input"
-      id="continuation-login-code"
-      title={continuationCopy.verificationCode}
-      value={code}
-      autoComplete="one-time-code"
-      inputMode={signingIn ? "inactive" : "editable"}
-      onChanged={(value) => setCode(value)}
-      keyboardType="number"
-    /> : null}
-    <CatchStack direction="row" gap={8} wrap>
-      <CatchButton label={challenge ? continuationCopy.verifyPhone : continuationCopy.sendCode}
-        onPressed={signingIn || (challenge ? !code.trim() : catchPhoneE164(phone, activePhoneCountry) === null) ?
-          null : () => void verifyPhone()} variant="secondary" />
-      {challenge ? <CatchButton label={continuationCopy.restartPhone}
-        onPressed={signingIn ? null : () => {setChallenge(null); setCode("");}} variant="secondary" /> : null}
-      {c.viewer && auth.signOut ? <CatchButton label={continuationCopy.signOut}
-        onPressed={signingIn || c.pending ? null : () => void (async () => {
-          setChallenge(null); setCode(""); setAuthError(""); await auth.signOut?.();
-        })()} variant="quiet" /> : null}
-    </CatchStack>
+    {c.viewer && auth.signOut ? <CatchStack align="start"><CatchButton label={continuationCopy.signOut}
+      onPressed={signingIn || c.pending ? null : () => void (async () => {
+        phoneCode.reset(); setAuthError(""); await auth.signOut?.();
+      })()} variant="quiet" /></CatchStack> : null}
   </CatchStack>;
   // Finishing a demo setup is a one-job flow: the host bar without the footer's help band.
   return <><PublicSiteHeader variant="host" /><WebsitePageMain>

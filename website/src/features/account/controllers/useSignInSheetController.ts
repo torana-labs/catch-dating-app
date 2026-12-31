@@ -6,13 +6,15 @@ import type {PublicEventPhoneVerification} from "../../../shared/firebase/fireba
 import {interpolateContent as fill} from "@content/interpolate";
 import {signedInHintKey, writeLocal} from "../model/signInModel";
 import {catchPhoneE164} from "@catch/web-ui/phone";
+import {useCatchResendCooldown} from "@catch/web-ui";
+import {phoneCodeProblem} from "@catch/web-data/errors";
 import {activePhoneCountry} from "@content/markets";
+import {isPhoneCode, phoneCodeCopy, phoneCodeResendSeconds} from "@content/phoneField";
 import {useSignInClient} from "../model/signInClientContext";
 import {reportSignInFailure, type SignInStep} from "../model/signInFailure";
 
 export type SignInStage = "start" | "code";
-/** Seconds before another code may be sent: the apps' CatchMotion.authOtpResendCooldown. */
-export const signInResendCooldownSeconds = 60;
+export {phoneCodeResendSeconds as signInResendCooldownSeconds} from "@content/phoneField";
 const quiet: FormStatus = {message: "", tone: ""};
 
 /**
@@ -30,63 +32,64 @@ export function useSignInSheetController({onSignedIn}: {onSignedIn?: () => void}
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [status, setStatus] = useState<FormStatus>(quiet);
-  const [resendIn, setResendIn] = useState(0);
+  const {resendIn, start: startCooldown, clear: clearCooldown} = useCatchResendCooldown(phoneCodeResendSeconds);
   const mutation = useMutation({retry: false, gcTime: 0, mutationFn: (work: () => Promise<void>) => work()});
   const pending = mutation.isPending;
   const challenge = useRef<PublicEventPhoneVerification | null>(null);
   const mounted = useRef(true);
+  const busy = useRef(false);
   useEffect(() => {
     mounted.current = true;
     return () => {mounted.current = false; challenge.current?.clear(); challenge.current = null;};
   }, []);
 
-  useEffect(() => {
-    if (stage !== "code" || resendIn <= 0) return;
-    const timer = window.setTimeout(() => setResendIn((value) => Math.max(0, value - 1)), 1000);
-    return () => window.clearTimeout(timer);
-  }, [stage, resendIn]);
-
   async function run(step: SignInStep, work: () => Promise<void>) {
-    if (pending) return;
+    if (busy.current) return;
+    busy.current = true;
     setStatus(quiet);
     try {await mutation.mutateAsync(work);} catch (error) {
       reportSignInFailure(step, error);
-      if (mounted.current) setStatus({message: signInError(error), tone: "is-error"});
-      if (hasCode(error, "auth/code-expired")) changePhone();
-    }
+      if (!mounted.current) return;
+      setStatus({message: signInError(error), tone: "is-error"});
+      // An expired code can't be tried again: Resend is offered at once.
+      if (phoneCodeProblem(error) === "verificationExpired") {dropChallenge(); setCode(""); clearCooldown();}
+    } finally {busy.current = false;}
   }
+  function dropChallenge() {challenge.current?.clear(); challenge.current = null;}
   function signedIn() {
     writeLocal(signedInHintKey, "1");
-    challenge.current?.clear(); challenge.current = null;
+    dropChallenge(); clearCooldown();
     setStage("start"); setCode(""); setStatus(quiet);
     onSignedIn?.();
   }
   function changePhone() {
-    challenge.current?.clear(); challenge.current = null;
-    setCode(""); setStage("start"); setResendIn(0);
+    if (busy.current) return;
+    dropChallenge();
+    setCode(""); setStage("start"); setStatus(quiet); clearCooldown();
   }
   async function sendCode(event?: FormEvent) {
     event?.preventDefault();
     const number = catchPhoneE164(phone, activePhoneCountry);
-    if (!number) {setStatus({message: signInCopy.invalidPhone, tone: "is-error"}); return;}
+    if (!number) {setStatus({message: phoneCodeCopy.invalidPhone, tone: "is-error"}); return;}
     await run("send-code", async () => {
-      challenge.current?.clear();
+      // The code already sent keeps working until the next one is on its way.
       const next = await client.beginPhoneVerification(number, recaptchaId);
       if (!mounted.current) {next.clear(); return;}
-      challenge.current = next; setStage("code"); setResendIn(signInResendCooldownSeconds);
+      dropChallenge();
+      challenge.current = next; setStage("code"); setCode(""); startCooldown();
       setStatus({message: fill(signInCopy.codeSent, {phone: number}), tone: "is-success"});
     });
   }
   async function verify(event?: FormEvent) {
     event?.preventDefault();
-    if (!/^[0-9]{6}$/u.test(code)) {setStatus({message: signInCopy.invalidCode, tone: "is-error"}); return;}
+    if (!isPhoneCode(code)) {setStatus({message: phoneCodeCopy.malformedCode, tone: "is-error"}); return;}
     await run("verify", async () => {
-      if (!challenge.current) throw new Error(signInCopy.expired);
+      if (!challenge.current) throw new Error(phoneCodeCopy.verificationExpired);
       await challenge.current.confirm(code);
       if (mounted.current) signedIn();
     });
   }
-  function reset() {changePhone(); setStatus(quiet);}
+  function reset() {changePhone();}
 
   return {recaptchaId, stage, phone, setPhone, code, setCode: (value: string) => setCode(value.replace(/\D/gu, "").slice(0, 6)),
     status, pending, sendCode, verify, changePhone, reset,
@@ -96,13 +99,9 @@ export function useSignInSheetController({onSignedIn}: {onSignedIn?: () => void}
 }
 export type SignInSheetController = ReturnType<typeof useSignInSheetController>;
 
-function hasCode(error: unknown, code: string): boolean {
-  return typeof error === "object" && error !== null && "code" in error && error.code === code;
-}
-
 function signInError(error: unknown): string {
-  if (hasCode(error, "auth/invalid-verification-code")) return signInCopy.incorrectCode;
-  if (hasCode(error, "auth/code-expired") || hasCode(error, "auth/session-expired")) return signInCopy.expired;
+  const problem = phoneCodeProblem(error);
+  if (problem) return phoneCodeCopy[problem];
   // The account-linking boundary explains its own refusals in plain words.
   if (error instanceof Error && !("code" in error) && error.message) return error.message;
   return signInCopy.failed;

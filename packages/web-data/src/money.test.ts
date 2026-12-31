@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 import {currencySymbol, formatCompactHomeAmount, formatHomeAmount, formatHomeMicros, formatMinorAmount, homeCurrency,
-  majorAmount, parseMajorAmount} from "./money";
+  isFreePrice, majorAmount, parseMajorAmount} from "./money";
 
 describe("money from the market catalog", () => {
   it("formats each currency with its own symbol, decimals and grouping", () => {
@@ -26,6 +26,14 @@ describe("money from the market catalog", () => {
     expect(formatCompactHomeAmount(-15_000_000)).toBe("−₹1.5L");
     expect(formatHomeMicros(115_000)).toBe("₹0.115");
     expect(formatHomeMicros(1_000_000)).toBe("₹1.00");
+  });
+
+  it("decides free from the price, whatever the label says, and from the label only when that is all there is", () => {
+    expect(isFreePrice({isFree: true, priceLabel: "No charge"})).toBe(true);
+    // A hidden price is never given away, even by its label.
+    expect(isFreePrice({isFree: false, priceLabel: "Free"})).toBe(false);
+    for (const priceLabel of ["Free", " free ", "₹0", "Rs. 0", "0 INR", "INR 0.00"]) expect(isFreePrice({priceLabel})).toBe(true);
+    for (const priceLabel of ["Free RSVP", "₹10", "₹1,000", "From ₹0", ""]) expect(isFreePrice({priceLabel})).toBe(false);
   });
 
   it("reads a typed amount and writes one back", () => {
