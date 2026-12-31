@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/callable_responses/program_stakeholder_counts_response.schema.json",
   "title": "ProgramStakeholderCountsCallableResponse",
-  "description": "Counts-only program overview for stakeholderViewer staff and organizer managers: guest and household headcounts, per-function RSVP/attendance histograms, and per-hotel occupancy. The contract carries no PII — ids and counts only, never names, contacts, or notes.",
+  "description": "Counts-only program overview for stakeholderViewer staff and organizer managers: guest and household headcounts, per-function RSVP/attendance histograms, food needs for the caterer, and per-hotel occupancy. The contract carries no PII — ids and counts only, never names, contacts, or notes.",
   "type": "object",
   "additionalProperties": false,
   "x-callable-aliases": [
@@ -115,6 +115,29 @@
           "noShowCount": {
             "type": "integer",
             "minimum": 0,
+            "maximum": 100000
+          }
+        }
+      }
+    },
+    "foodNeeds": {
+      "type": "array",
+      "maxItems": 6,
+      "description": "How many guests coming to at least one function have each food need, most first. Needs nobody has are left out. Absent from servers that predate it.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "need",
+          "guestCount"
+        ],
+        "properties": {
+          "need": {
+            "$ref": "../shared/program_common.schema.json#/definitions/programFoodNeed"
+          },
+          "guestCount": {
+            "type": "integer",
+            "minimum": 1,
             "maximum": 100000
           }
         }

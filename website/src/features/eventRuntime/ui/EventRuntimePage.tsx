@@ -36,6 +36,9 @@ import {WebsitePageMain} from "../../../shared/site";
 import {EventRcsPreferencesPanel} from "../../eventMessaging/ui/EventRcsPreferencesPanel";
 import {EventSmsPreferencePanel} from "../../eventMessaging/ui/EventSmsPreferencePanel";
 import {EventWhatsappPreferencesPanel} from "../../eventMessaging/ui/EventWhatsappPreferencesPanel";
+import {GuestMatches} from "../../eventMatches/ui/GuestMatches";
+import {EventPhotos} from "../../eventPhotos/ui/EventPhotos";
+import {EventUpdateEmailPanel} from "./EventUpdateEmailPanel";
 import {useEventRuntimeController} from "../controllers/useEventRuntimeController";
 import {
   eventVenueSessionTokenFromFragment,
@@ -231,6 +234,7 @@ function RuntimeStage({controller, format}: {controller: EventRuntimeController;
       return (
         <>
           <JoinHead body={copy.venueBody} event={event} title={copy.venueTitle} />
+          {event && controller.uid ? <GuestMatches eventId={event.eventId} format={format} uid={controller.uid} /> : null}
           {event ? <ArrivalGuidance event={event} /> : null}
           <MessagingPreferences controller={controller} />
           <RuntimeStatus status={controller.status} />
@@ -362,14 +366,21 @@ function PreferenceProfileFields({controller}: {controller: EventRuntimeControll
 function MessagingPreferences({controller}: {controller: EventRuntimeController}) {
   const event = controller.bootstrap?.event;
   const attendeeId = controller.bootstrap?.participant?.eventAttendeeId;
+  const uid = controller.uid;
   if (!event || !attendeeId) return null;
   return (
     <>
+      {uid && controller.liveState.plan?.sendsMessages ?
+        <EventUpdateEmailPanel email={controller.verifiedEmail} eventId={event.eventId} key={uid} uid={uid} /> : null}
       <EventSmsPreferencePanel attendeeId={attendeeId} eventId={event.eventId} />
       <EventRcsPreferencesPanel attendeeId={attendeeId} eventId={event.eventId} />
       <EventWhatsappPreferencesPanel attendeeId={attendeeId} eventId={event.eventId} />
     </>
   );
+}
+
+function Photos({controller: {bootstrap, uid}}: {controller: EventRuntimeController}) {
+  return bootstrap && uid ? <EventPhotos eventId={bootstrap.event.eventId} key={uid} uid={uid} /> : null;
 }
 
 /** The round (RbWebLive) and, once the final scores are out, the reveal (RbWebLiveReveal). */
@@ -403,6 +414,7 @@ function LiveRuntime({controller, format}: {controller: EventRuntimeController; 
         <>
           <RevealSpotlight format={format} round={standingRound} standings={standings} yours={yours} />
           <StandingsSection round={standingRound} standings={standings} title={copy.everyoneTitle} yours={yours} />
+          <Photos controller={controller} />
           <CatchStack gap={8}>
             <CatchButton fill href={copy.getAppHref} label={copy.stayInTouch} />
             <HelpButton />
@@ -411,7 +423,11 @@ function LiveRuntime({controller, format}: {controller: EventRuntimeController; 
         </>
       ) : (
         <>
-          <NowSpotlight controller={controller} format={format} />
+          {controller.uid ? (
+            <GuestMatches eventId={event.eventId} format={format} note={plan?.attendeePrompt}
+              otherwise={<NowSpotlight controller={controller} format={format} />} uid={controller.uid} />
+          ) : <NowSpotlight controller={controller} format={format} />}
+          <Photos controller={controller} />
           <LiveModules controller={controller} />
           <ArrivalGuidance event={event} />
           <ShareTile controller={controller} />
@@ -666,7 +682,9 @@ function LiveModules({controller}: {controller: EventRuntimeController}) {
                   (candidate) => candidate.uid === controller.wingmanTargetUid) ?? null}
                 values={controller.wingmanCandidates}
               />
-            ) : <CatchText tone="secondary" variant="body-small">{copy.wingmanEmpty}</CatchText>}
+            ) : <CatchText tone="secondary" variant="body-small">
+              {controller.wingmanCandidatesFailed ? copy.wingmanLoadFailed : copy.wingmanEmpty}
+            </CatchText>}
             {controller.liveState.wingmanTargetUid ? (
               <CatchButton label={copy.wingmanWithdraw} onPressed={() => void controller.withdrawWingmanRequest()}
                 size="sm" variant="secondary" />

@@ -140,6 +140,68 @@ void main() {
     expect(to(12, 3 * day), 2 * day + 2 * 60);
   });
 
+  test('an event can end on another day, up to three days on', () {
+    const day = Duration.minutesPerDay;
+    controller()
+      ..setDate(DateTime(2026, 10, 24))
+      ..setStart(10, 0)
+      ..setEnd(17, 0)
+      // Clocks go back in between in some places; a day is still a day.
+      ..setMultiDay(true);
+    expect(state().draft.durationMinutes, day + 7 * 60);
+    final ends = createEndDates(state().draft)!;
+    // Never its own date or one before, nor one it would run too long to.
+    expect(ends.first, DateTime(2026, 10, 25));
+    expect(ends.now, DateTime(2026, 10, 25));
+    expect(ends.last, DateTime(2026, 10, 26));
+    controller()
+      ..setEndDate(DateTime(2026, 10, 24))
+      ..setEndDate(DateTime(2026, 10, 27));
+    expect(state().draft.durationMinutes, day + 7 * 60);
+
+    controller().setEndDate(ends.last);
+    expect(state().draft.durationMinutes, 2 * day + 7 * 60);
+    // Ending by the hour it starts leaves room for the third day.
+    controller().setEnd(10, 0);
+    expect(createEndDates(state().draft)!.last, DateTime(2026, 10, 27));
+    controller().setEndDate(DateTime(2026, 10, 27));
+    expect(state().draft.durationMinutes, 3 * day);
+  });
+
+  test('more than one day keeps its end date as the times change', () {
+    const day = Duration.minutesPerDay;
+    controller()
+      ..setDate(DateTime(2026, 11, 7))
+      ..setStart(19, 30)
+      ..setEnd(22, 0);
+    expect(state().multiDay, isFalse);
+    controller().setMultiDay(true);
+    expect(state().multiDay, isTrue);
+    // Under a day long, and still on Sunday.
+    controller().setEnd(9, 0);
+    expect(state().draft.durationMinutes, 13 * 60 + 30);
+    expect(state().multiDay, isTrue);
+    controller().setEnd(20, 0);
+    expect(state().draft.durationMinutes, day + 30);
+    controller().setStart(10, 0);
+    expect(createEndDates(state().draft)!.now, DateTime(2026, 11, 8));
+    expect(state().draft.durationMinutes, day + 10 * 60);
+
+    controller().setMultiDay(false);
+    expect(state().multiDay, isFalse);
+    expect(state().draft.durationMinutes, 10 * 60);
+  });
+
+  test('a late night is one day; a saved weekend opens as more', () {
+    controller()
+      ..setDate(DateTime(2026, 11, 7))
+      ..setStart(21, 0)
+      ..setEnd(2, 0);
+    expect(state().multiDay, isFalse);
+    controller().edit((draft) => draft.copyWith(durationMinutes: 40 * 60));
+    expect(state().multiDay, isTrue);
+  });
+
   test('plan steps start where the one before ends', () {
     controller().useTemplate(
       createPlanTemplate(AppLocalizationsEn(), CreateFormat.quiz, 150),

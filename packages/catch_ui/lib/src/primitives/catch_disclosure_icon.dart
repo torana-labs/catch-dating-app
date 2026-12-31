@@ -18,7 +18,7 @@ class CatchDisclosureIcon extends StatelessWidget {
   static const double width = 13;
   static const double _trim = CatchSpacing.micro3;
 
-  /// Whether the platform's lists show chevrons; Host's on Android do not.
+  /// Whether the platform's lists show chevrons; Android's do not.
   static bool shownIn(BuildContext context) => !usesAndroidLists(context);
 
   @override

@@ -1,3 +1,4 @@
+import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_close_out_body.dart';
 import 'package:catch_host_app/events/event_close_out_state.dart';
@@ -68,6 +69,7 @@ void main() {
           view: view,
           onOpenEvent: calls.add,
           onOpenDraft: calls.add,
+          onOpenPhoneDraft: calls.add,
           onOpenProgram: calls.add,
           onOpenFunction: calls.add,
           onNewProgram: () => calls.add('new programme'),
@@ -102,6 +104,37 @@ void main() {
       await tester.tap(find.text('New program'));
       expect(calls.whereType<String>(), contains('new programme'));
       expect(calls.first, comingEvents[1]);
+    });
+
+    testWidgets('a draft only on this phone opens from Drafts', (tester) async {
+      final draft = EventDraft(
+        id: 'phone-1',
+        organizerId: 'organizer-1',
+        savedAt: DateTime(2026, 11, 3),
+        name: 'Rooftop Supper',
+        eventLocalDate: '2026-11-21',
+        eventLocalStartTime: '20:00',
+      );
+      final calls = await pumpEvents(
+        tester,
+        HostEventsState(
+          status: HostEventsStatus.ready,
+          phoneDrafts: [
+            draft,
+            EventDraft(
+              id: 'phone-2',
+              organizerId: 'organizer-1',
+              savedAt: DateTime(2026, 11, 2),
+            ),
+          ],
+        ),
+      );
+      expect(find.text('Drafts'), findsOneWidget);
+      expect(find.text('8:00 PM · on this phone'), findsOneWidget);
+      expect(find.text('Untitled event'), findsOneWidget);
+      expect(find.text('On this phone'), findsOneWidget);
+      await tester.tap(find.text('Rooftop Supper'));
+      expect(calls.single, draft);
     });
 
     testWidgets('with no program the section still offers a new one', (
@@ -335,7 +368,7 @@ void main() {
       );
       await tester.tap(row);
       expect(calls, [HostEventWorkspaceAction.team]);
-    });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets('nobody on the door is a step still to do', (tester) async {
       await pumpWorkspace(tester, workspaceReady(door: false));

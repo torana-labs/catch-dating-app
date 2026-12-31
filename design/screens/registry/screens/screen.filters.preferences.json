@@ -160,7 +160,7 @@
       "id": "profile_loading",
       "kind": "loading",
       "status": "captured",
-      "source": "watchUserProfileProvider loading renders FiltersContentSkeleton under the filters top bar, including age slider, gender chips, and apply-dock placeholders.",
+      "source": "watchUserProfileProvider loading renders FiltersBody as a skeleton under the filters top bar, including age slider, gender chips, and apply-dock placeholders.",
       "captureIds": [
         "filters_loading"
       ],

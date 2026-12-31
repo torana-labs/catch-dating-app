@@ -154,7 +154,7 @@
       "id": "saved_events_loading",
       "kind": "loading",
       "status": "captured",
-      "source": "watchSavedEventCardsProvider loading renders the Saved Events agenda/date-rail skeleton through _SavedEventsLoading.",
+      "source": "watchSavedEventCardsProvider loading renders SavedEventsBody's skeleton.",
       "previewIds": [
         "SavedEventsScreen/Saved states"
       ],
@@ -183,7 +183,7 @@
       "id": "empty_saved_events",
       "kind": "empty",
       "status": "captured",
-      "source": "An empty saved-event list renders No saved events yet copy through _SavedEventsMessage; repository tests prove deleted/missing event docs are omitted before this empty branch.",
+      "source": "An empty saved-event list renders No saved events yet copy; repository tests prove deleted/missing event docs are omitted before this empty branch.",
       "previewIds": [
         "SavedEventsScreen/Saved states"
       ],
@@ -199,7 +199,7 @@
       "id": "populated_saved_events",
       "kind": "populated",
       "status": "captured",
-      "source": "saved_events_list renders upcoming and past saved events using EventAgendaSliverList and SAVED/PAST status.",
+      "source": "saved_events_list renders upcoming and past saved events in SavedEventsBody's rails with SAVED/PAST status.",
       "previewIds": [
         "SavedEventsScreen/Saved states"
       ],

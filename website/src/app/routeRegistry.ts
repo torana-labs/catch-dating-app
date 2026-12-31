@@ -24,6 +24,8 @@ export type MarketingRouteId =
   | "account"
   | "event_booking"
   | "event_rehearsal"
+  | "event_judging"
+  | "event_screen"
   | "event_invite"
   | "household_rsvp"
   | "programme_itinerary"
@@ -78,6 +80,8 @@ export const marketingRouteDefinitions = [
   {id: "event_booking", path: "/booking/:eventId"},
   {id: "event_assistance", path: "/event-update/:linkId"},
   {id: "event_rehearsal", path: "/rehearse/:publicRehearsalId"},
+  {id: "event_judging", path: "/judge/:eventId"},
+  {id: "event_screen", path: "/screen/:eventId/:token"},
   {id: "event_invite", path: "/invite/:inviteToken"},
   {id: "household_rsvp", path: "/rsvp/:householdToken"},
   {id: "programme_itinerary", path: "/itinerary/:householdToken"},

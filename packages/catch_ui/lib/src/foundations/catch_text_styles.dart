@@ -127,13 +127,21 @@ abstract final class CatchTextStyles {
     BuildContext context, {
     required Color color,
     FontWeight? fontWeight,
-  }) => CatchTextStyles.bodyInput(context, color: color).copyWith(
-    fontSize: usesAndroidLists(context)
-        ? GeneratedCatchTypeQuietTokens.androidRow.fontSize
-        : CatchFieldTokens.valueFontSize,
-    fontWeight: fontWeight,
-    height: CatchFieldTokens.valueLineHeight,
-  );
+  }) {
+    final size = usesAndroidLists(context)
+        ? GeneratedCatchTypeQuietTokens.androidRow.fontSize!
+        : CatchFieldTokens.valueFontSize;
+    return CatchTextStyles.bodyInput(context, color: color).copyWith(
+      fontSize: size,
+      fontWeight: fontWeight,
+      // The line stays as tall whatever the text's size, so a field's box does
+      // not change height between phones.
+      height:
+          CatchFieldTokens.valueFontSize *
+          CatchFieldTokens.valueLineHeight /
+          size,
+    );
+  }
 
   /// Copy at the field value size (`body-input`).
   static TextStyle bodyInput(BuildContext context, {Color? color}) =>

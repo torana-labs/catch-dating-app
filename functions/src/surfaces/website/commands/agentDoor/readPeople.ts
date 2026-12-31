@@ -14,6 +14,7 @@ import {agentRateLimit, CONTACT_DETAILS_SCOPE, idInput, isoMillis,
   type AgentReadHandler, type Data} from
   "./readKit";
 import {AgentDoorRefusal} from "./refusal";
+import {fromOutside} from "../../../../platform/callables/outsideService";
 import {privateFileLink} from "../../../../platform/links/privateFileLink";
 
 // The people an agent may look up: the Host app's own contact list, contact
@@ -120,9 +121,10 @@ interface Search {
 }
 
 /**
- * The app's cursor holds the last person's sort value, which for a guest
- * without a name is their phone number. Without the contact scope the agent
- * gets this one instead: it names the person, and the value is read again.
+ * The app's cursor holds the last person's own contact id and sort value,
+ * which for a guest without a name is their phone number. The agent gets this
+ * one instead: it names the person by the id the agent already has, and the
+ * value is read again.
  */
 function encodeCursor(search: Search, personId: string): string {
   return Buffer.from(JSON.stringify({read: "people.search", personId,
@@ -206,8 +208,7 @@ export const searchPeople: AgentReadHandler = async (context, input) => {
   const checkNames = !granted && search.query !== null;
   const prefix = search.query?.toLocaleLowerCase("en") ?? "";
   const found: Data[] = [];
-  let cursor = granted ? input.cursor ?? null :
-    await appCursor(context, input.cursor, search);
+  let cursor = await appCursor(context, input.cursor, search);
   let lastRead: Data | undefined;
   let result: ListOrganizerContactsCallableResponse;
   let pages = 0;
@@ -222,7 +223,7 @@ export const searchPeople: AgentReadHandler = async (context, input) => {
       String(person.name ?? "").toLocaleLowerCase("en").startsWith(prefix)));
     cursor = result.nextCursor;
     pages += 1;
-  } while (checkNames && cursor !== null && found.length < limit &&
+  } while (cursor !== null && found.length < (checkNames ? limit : 1) &&
     pages < SEARCH_PAGES);
   const people = found.slice(0, limit);
   // The next page starts after the last person read, shown or not.
@@ -231,8 +232,8 @@ export const searchPeople: AgentReadHandler = async (context, input) => {
   await context.meter.people(people.length);
   return {
     people,
-    nextCursor: granted ? result.nextCursor :
-      more && last ? encodeCursor(search, String(last.personId)) : null,
+    nextCursor: more && last ?
+      encodeCursor(search, String(last.personId)) : null,
     matchCount: result.matchCountCoverage === "exact" && !checkNames ?
       result.matchCount : null,
     tags: tagRows(result.manualTagVocabulary, granted),
@@ -312,11 +313,12 @@ export async function exportPeople(context: AgentReadContext, input: Data,
     {organizerId, query, manualTagId: tagId}), handlerDeps(context));
   const file = deps.storageBucket()
     .file(`agent-exports/${organizerId}/${randomUUID()}.csv`);
-  await file.save(Buffer.from(result.csv, "utf8"), {
-    resumable: false,
-    contentType: "text/csv; charset=utf-8",
-    metadata: {cacheControl: "private, no-store", metadata: {organizerId}},
-  });
+  await fromOutside("File storage", () =>
+    file.save(Buffer.from(result.csv, "utf8"), {
+      resumable: false,
+      contentType: "text/csv; charset=utf-8",
+      metadata: {cacheControl: "private, no-store", metadata: {organizerId}},
+    }));
   const expires = context.now.getTime() + EXPORT_LINK_MS;
   const downloadUrl = await privateFileLink(file, expires);
   return {downloadUrl, expiresAt: isoMillis(expires),

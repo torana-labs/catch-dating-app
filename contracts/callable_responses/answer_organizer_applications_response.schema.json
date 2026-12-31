@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/answer_organizer_applications_response.schema.json",
+  "title": "AnswerOrganizerApplicationsCallableResponse",
+  "description": "What became of each person, in the order sent. One who could not be answered never holds up the rest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["organizerId", "applications"],
+  "properties": {
+    "organizerId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+    "applications": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 25,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["applicationId", "outcome"],
+        "properties": {
+          "applicationId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+          "outcome": {
+            "description": "sent; answered when someone had answered them already; moved when they left the pile; unavailable when they withdrew or are gone; noContact when they gave no phone or email to add them by; duplicate when they match more than one person in People; failed when it did not go through and can be sent again.",
+            "type": "string",
+            "enum": ["sent", "answered", "moved", "unavailable", "noContact", "duplicate", "failed"]
+          }
+        }
+      }
+    }
+  }
+}

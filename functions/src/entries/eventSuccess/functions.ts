@@ -130,4 +130,11 @@ export {recordEventAssistanceCheckpoint} from
   "../../domain/live/eventSuccess/operations/checkpointHandlers";
 export {saveEventSuccessPlanSetup} from
   "../../domain/live/eventSuccess/saveEventSuccessPlanSetup";
+export {saveEventGuestOptions} from
+  "../../domain/live/eventSuccess/guestOptions";
 export {manageEventEntry} from "../../domain/live/eventEntries";
+export {manageEventContests, reportEventContestResult} from
+  "../../domain/live/eventContests";
+export {saveEventContestMark} from "../../domain/live/eventContestMarks";
+export {getEventScreen, manageEventScreenLink} from
+  "../../domain/live/eventScreens";

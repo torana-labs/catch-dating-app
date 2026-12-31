@@ -1,7 +1,7 @@
 {
   "eventId": "event-1",
   "organizerId": "organizer-1",
-  "contestId": "contest-1",
+  "entryId": "entry-1",
   "scorerUid": "judge-1",
   "mark": 8.5,
   "note": "Clear demo.",

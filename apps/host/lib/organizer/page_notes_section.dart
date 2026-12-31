@@ -4,8 +4,8 @@ import 'package:catch_pages/organizer/widgets/organizer_notes_section.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The notes on your page, a row each, and the button for a new one. They
-/// change on the page straight away, apart from the draft Save changes sends.
+/// The notes on your page, a row each, under what they are for, and the button
+/// for a new one.
 class OrganizerPageNotesSection extends StatelessWidget {
   const OrganizerPageNotesSection({
     super.key,
@@ -27,26 +27,31 @@ class OrganizerPageNotesSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchStack(
-      gap: CatchStackGap.g8,
+      gap: CatchStackGap.g16,
       align: CatchStackAlign.start,
       children: [
-        CatchSection(
-          title: l10n.organizerPageNotes,
-          note: l10n.hostOrganizerPageNotesHelp(count: organizerNoteLimit),
-          children: [
-            for (final note in notes)
-              CatchIndexRow(
-                key: ValueKey<String>('page-edit-note-${note.id}'),
-                title: note.text,
-                titleMaxLines: 3,
-                subtitle: organizerNoteDetail(note, l10n),
-                end: const CatchRowEnd.opens(),
-                onTap: busy ? null : () => onNote(note),
-              ),
-          ],
+        CatchText(
+          l10n.hostOrganizerPageNotesHelp(count: organizerNoteLimit),
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
         ),
+        if (notes.isNotEmpty)
+          CatchSection(
+            container: CatchSectionVariant.menu,
+            children: [
+              for (final note in notes)
+                CatchIndexRow(
+                  key: ValueKey<String>('page-notes-${note.id}'),
+                  title: note.text,
+                  titleMaxLines: 3,
+                  subtitle: organizerNoteDetail(note, l10n),
+                  end: const CatchRowEnd.opens(),
+                  onTap: busy ? null : () => onNote(note),
+                ),
+            ],
+          ),
         CatchButton(
-          key: const ValueKey<String>('page-edit-note-add'),
+          key: const ValueKey<String>('page-notes-add'),
           label: l10n.hostOrganizerPageNoteAdd,
           variant: CatchButtonVariant.secondary,
           size: CatchButtonSize.sm,

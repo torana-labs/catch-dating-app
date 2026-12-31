@@ -3,22 +3,19 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/data/event_participation_repository.dart';
 import 'package:catch_connections/data/swipe_candidate_repository.dart';
-import 'package:catch_consumer_app/catches/event_host_photo_viewer_screen.dart';
 import 'package:catch_consumer_app/catches/event_recap_controller.dart';
-import 'package:catch_consumer_app/catches/event_recap_host_photos_section.dart';
 import 'package:catch_consumer_app/catches/event_recap_screen_state.dart';
 import 'package:catch_consumer_app/catches/event_recap_view_model.dart';
 import 'package:catch_consumer_app/catches/swipe_keys.dart';
-import 'package:catch_events/data/event_host_photos_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_events/domain/event_host_photos.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_messaging/data/event_chat_repository.dart';
 import 'package:catch_organizers/actions/organizer_follow_controller.dart';
 import 'package:catch_organizers/data/organizer_follow_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_pages/event/photos/event_photos_live_section.dart';
 import 'package:catch_pages/reviews/review_star_copy.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -37,7 +34,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// After the event (RbAppAfter, RbAppDinnerAfter): how it went, the group
-/// chat, the host's photos, the people you'd like to see again and the
+/// chat, the photos, the people you'd like to see again and the
 /// organiser's next event.
 class EventRecapScreen extends ConsumerStatefulWidget {
   const EventRecapScreen({super.key, required this.eventId, this.now});
@@ -130,12 +127,6 @@ class _EventRecapScreenState extends ConsumerState<EventRecapScreen> {
       ),
     );
 
-    // Photos the host shared with guests who checked in. Anyone else, and a
-    // failed load, gets none and the section stays out.
-    final hostPhotos =
-        _value(ref.watch(eventHostPhotoAlbumProvider(eventId)))?.photos ??
-        const <EventHostPhoto>[];
-
     final followMutation = event == null
         ? null
         : OrganizerFollowController.joinMutation(event.organizerId);
@@ -179,13 +170,9 @@ class _EventRecapScreenState extends ConsumerState<EventRecapScreen> {
           ),
           EventRecapReady ready => EventRecapReadyBody(
             state: ready,
-            hostPhotos: hostPhotos,
-            onOpenHostPhoto: (index) => unawaited(
-              EventHostPhotoViewerScreen.open(
-                context,
-                photos: hostPhotos,
-                initialIndex: index,
-              ),
+            photos: EventPhotosLiveSection(
+              eventId: eventId,
+              showLoading: false,
             ),
             pendingPicks: _pending,
             onRate: event == null
@@ -352,8 +339,7 @@ class EventRecapReadyBody extends StatelessWidget {
     required this.onOpenNext,
     required this.onFollow,
     required this.onOpenOrganizer,
-    this.hostPhotos = const <EventHostPhoto>[],
-    this.onOpenHostPhoto,
+    this.photos,
     this.pendingPicks = const <String>{},
     this.followPending = false,
   });
@@ -371,9 +357,8 @@ class EventRecapReadyBody extends StatelessWidget {
   final VoidCallback onOpenOrganizer;
   final bool followPending;
 
-  /// The host's photos for checked-in guests; empty leaves the section out.
-  final List<EventHostPhoto> hostPhotos;
-  final ValueChanged<int>? onOpenHostPhoto;
+  /// The event's photos, for guests who checked in.
+  final Widget? photos;
 
   @override
   Widget build(BuildContext context) {
@@ -384,7 +369,8 @@ class EventRecapReadyBody extends StatelessWidget {
     final next = state.next;
     final organizerName = state.organizerName;
     final peopleEmpty = people.empty;
-    final Widget peopleList = people.needsProfile
+    // Null when there are people to pick; their rows follow the note instead.
+    final Widget? peopleList = people.needsProfile
         ? CatchEmptyState(
             key: SwipeKeys.afterEventFinishProfile,
             icon: CatchIcons.person,
@@ -413,34 +399,7 @@ class EventRecapReadyBody extends StatelessWidget {
               onRetry: onRetryPeople,
               mode: CatchErrorStateMode.inline,
             ),
-            EventRecapProfileLookupStatus.ready => CatchSection(
-              children: [
-                for (final row in people.rows)
-                  CatchIndexRow(
-                    key: SwipeKeys.afterEventPerson(row.attendeeId),
-                    leading: CatchAvatar.system(
-                      size: CatchAvatarSize.sm,
-                      name: row.name,
-                      imageUrl: row.photoUrl,
-                    ),
-                    title: row.name,
-                    subtitle: row.subtitle,
-                    body: row.body,
-                    onTap: null,
-                    end: CatchRowEnd.action(
-                      label: row.picked
-                          ? l10n.afterEventPicked
-                          : l10n.afterEventPick,
-                      onPressed:
-                          row.picked ||
-                              !people.canPick ||
-                              pendingPicks.contains(row.attendeeId)
-                          ? null
-                          : () => onPick(row.attendeeId),
-                    ),
-                  ),
-              ],
-            ),
+            EventRecapProfileLookupStatus.ready => null,
           };
     return CatchPageBody.screen(
       children: [
@@ -494,11 +453,7 @@ class EventRecapReadyBody extends StatelessWidget {
               ),
             ],
           ),
-        if (hostPhotos.isNotEmpty)
-          EventRecapHostPhotosSection(
-            photos: hostPhotos,
-            onOpen: (index) => onOpenHostPhoto?.call(index),
-          ),
+        ?photos,
         CatchSection(
           title: l10n.afterEventStayInTouchTitle,
           action: CatchSectionAction(
@@ -506,23 +461,43 @@ class EventRecapReadyBody extends StatelessWidget {
             onPressed: onFilters,
           ),
           children: [
-            CatchStack(
-              gap: CatchStackGap.g4,
-              children: [
-                CatchText(
-                  l10n.afterEventStayInTouchBody,
-                  tone: CatchTextTone.secondary,
-                ),
-                CatchText(
-                  [?people.countNote, people.windowNote].join(' · '),
-                  variant: CatchTextVariant.labelKicker,
-                  tone: CatchTextTone.secondary,
-                ),
-              ],
+            CatchText(
+              l10n.afterEventStayInTouchBody,
+              tone: CatchTextTone.secondary,
             ),
+            CatchText(
+              [?people.countNote, people.windowNote].join(' · '),
+              variant: CatchTextVariant.labelKicker,
+              tone: CatchTextTone.secondary,
+            ),
+            if (peopleList == null)
+              for (final row in people.rows)
+                CatchIndexRow(
+                  key: SwipeKeys.afterEventPerson(row.attendeeId),
+                  leading: CatchAvatar.system(
+                    size: CatchAvatarSize.sm,
+                    name: row.name,
+                    imageUrl: row.photoUrl,
+                  ),
+                  title: row.name,
+                  subtitle: row.subtitle,
+                  body: row.body,
+                  onTap: null,
+                  end: CatchRowEnd.action(
+                    label: row.picked
+                        ? l10n.afterEventPicked
+                        : l10n.afterEventPick,
+                    onPressed:
+                        row.picked ||
+                            !people.canPick ||
+                            pendingPicks.contains(row.attendeeId)
+                        ? null
+                        : () => onPick(row.attendeeId),
+                  ),
+                ),
           ],
         ),
-        peopleList,
+        ?peopleList,
         if (next != null)
           CatchSurface(
             key: SwipeKeys.afterEventNext,

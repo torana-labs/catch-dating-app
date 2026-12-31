@@ -275,7 +275,7 @@
       "id": "report_sheet",
       "kind": "mutation",
       "status": "captured",
-      "source": "Profile overflow Report action opens a CatchSheet with shared CatchSettingsRow reason choices.",
+      "source": "Profile overflow Report action opens PublicProfileReportSheet with one PublicProfileReportReasonTile for each reason.",
       "tests": [
         "packages/catch_pages/test/profile/public_profile_screen_test.dart"
       ],

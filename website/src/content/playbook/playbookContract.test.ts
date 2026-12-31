@@ -54,7 +54,7 @@ describe("playbook page contract", () => {
     ["unknown section type", fixture((page) => {page.sections[0].type = "carousel";})],
     ["ground as hex", fixture((page) => {page.sections[0].ground = "#F07A55";})],
     ["kit tone instead of a ground", fixture((page) => {page.sections[0].ground = "m-coral";})],
-    ["hex colour in copy", fixture((page) => {page.sections[0].lead = "Ink #3B1F14 on coral.";})],
+    ["hex color in copy", fixture((page) => {page.sections[0].lead = "Ink #3B1F14 on coral.";})],
     ["placeholder in copy", fixture((page) => {page.sections[0].title = "[N] run clubs run on us.";})],
     ["empty copy", fixture((page) => {page.sections[0].title = "  ";})],
     ["destination as a URL", fixture((page) => {

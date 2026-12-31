@@ -1,3 +1,4 @@
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_bookings/data/event_attendee_repository.dart';
@@ -10,6 +11,7 @@ import 'package:catch_formats/domain/event_success_playbooks.dart';
 import 'package:catch_host_app/events/host_event_manage_screen_state.dart';
 import 'package:catch_host_app/insights/host_event_report_state.dart';
 import 'package:catch_host_app/insights/host_insights_state.dart';
+import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_insights/data/host_analytics_repository.dart';
 import 'package:catch_insights/data/host_event_coach.dart';
 import 'package:catch_insights/parts/host_analytics_bar_indicator.dart';
@@ -18,6 +20,8 @@ import 'package:catch_insights/parts/host_analytics_night_row.dart';
 import 'package:catch_insights/parts/host_analytics_source_meter.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_live/data/event_success_repository.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -87,6 +91,41 @@ HostInsightsState hostInsightsController(Ref ref, HostInsightsRequest request) {
     currencyCode: currencyCodeForCityName(request.cityName),
     refreshFailedMinutes: refreshFailed
         ? cached.age(ref.watch(appClockProvider).now()).inMinutes
+        : null,
+  );
+}
+
+/// The all-time numbers under the report; null until the organizer is read.
+/// Followers and the rating come with the organizer, the hosted events are
+/// counted once, and the guests who came back are read only for someone who
+/// may see the guests.
+@riverpod
+HostInsightsAllTime? hostInsightsAllTime(Ref ref, String organizerId) {
+  T? read<T>(AsyncValue<T> value) => catchAsyncStateFromAsyncValue(value).value;
+  final organizer = read(ref.watch(watchOrganizerProvider(organizerId)));
+  final uid = read(ref.watch(uidProvider));
+  if (organizer == null || uid == null) return null;
+  final seesGuests = ref
+      .watch(
+        organizerMemberProvider(
+          OrganizerTabRequest(organizer: organizer, uid: uid),
+        ),
+      )
+      .has(OrganizerPermission.guests);
+  final rating = organizer.verifiedRating;
+  return HostInsightsAllTime(
+    followers: organizer.memberCount,
+    rating: rating?.average,
+    reviewCount: rating?.count ?? 0,
+    toAnswer: read(
+      ref.watch(watchReviewsForOrganizerProvider(organizerId)),
+    )?.where((review) => review.ownerResponse == null).length,
+    eventsHosted: read(ref.watch(hostedEventCountProvider(organizerId))),
+    showsCameBack: seesGuests,
+    cameBack: seesGuests
+        ? read(
+            ref.watch(hostCrmSummaryProvider(organizerId)),
+          )?.repeatAttendeeCount
         : null,
   );
 }

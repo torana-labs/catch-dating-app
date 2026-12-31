@@ -1,0 +1,89 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/balance_organizer_applications_response.schema.json",
+  "title": "BalanceOrganizerApplicationsCallableResponse",
+  "description": "Everyone waiting or already in on one form, each with their answer to the question the team counts by. Computed when asked for: no stored view copies the answers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["organizerId", "formId", "questions", "balance", "people", "morePeople", "event"],
+  "properties": {
+    "organizerId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+    "formId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+    "questions": {
+      "description": "The live version's single-choice questions, which are the ones a person has one answer to.",
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["questionId", "label", "options"],
+        "properties": {
+          "questionId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+          "label": {"type": "string", "minLength": 1, "maxLength": 240},
+          "options": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value", "label"],
+              "properties": {
+                "value": {"type": "string", "minLength": 1, "maxLength": 160},
+                "label": {"type": "string", "minLength": 1, "maxLength": 160}
+              }
+            }
+          }
+        }
+      }
+    },
+    "balance": {
+      "description": "Null until the team chooses a question, and when the live form no longer asks the one they chose.",
+      "anyOf": [
+        {"$ref": "../shared/organizer_form_common.schema.json#/definitions/applicationBalance"},
+        {"type": "null"}
+      ]
+    },
+    "people": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["applicationId", "alreadyIn", "answer"],
+        "properties": {
+          "applicationId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+          "alreadyIn": {"type": "boolean"},
+          "pile": {
+            "description": "The team pile of someone still waiting. Absent when to sort or already in.",
+            "type": "string",
+            "enum": ["letIn", "maybe", "notNow"]
+          },
+          "answer": {
+            "description": "Their answer to the balance question; null when they left it out or no question is chosen.",
+            "type": ["string", "null"], "maxLength": 160
+          }
+        }
+      }
+    },
+    "morePeople": {
+      "description": "The form has more people than were counted.",
+      "type": "boolean"
+    },
+    "event": {
+      "description": "The event the form is for; null for a form that is not for one.",
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["eventId", "capacity", "booked"],
+          "properties": {
+            "eventId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+            "capacity": {"type": "integer", "minimum": 0},
+            "booked": {"type": "integer", "minimum": 0}
+          }
+        },
+        {"type": "null"}
+      ]
+    }
+  }
+}

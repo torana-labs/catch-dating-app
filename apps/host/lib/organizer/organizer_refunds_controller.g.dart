@@ -8,16 +8,22 @@ part of 'organizer_refunds_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// A refund comes due while Today or Sales is hidden, so every return reads
+/// them again.
 
 @ProviderFor(OrganizerRefundsController)
 final organizerRefundsControllerProvider = OrganizerRefundsControllerFamily._();
 
+/// A refund comes due while Today or Sales is hidden, so every return reads
+/// them again.
 final class OrganizerRefundsControllerProvider
     extends
         $AsyncNotifierProvider<
           OrganizerRefundsController,
           OrganizerRefundsState
         > {
+  /// A refund comes due while Today or Sales is hidden, so every return reads
+  /// them again.
   OrganizerRefundsControllerProvider._({
     required OrganizerRefundsControllerFamily super.from,
     required String super.argument,
@@ -56,7 +62,10 @@ final class OrganizerRefundsControllerProvider
 }
 
 String _$organizerRefundsControllerHash() =>
-    r'e8cab9b2cf13fab6624373b11968f6d039cf43c8';
+    r'92d203d01805a869a7b35a53cd6e8d1290fce05d';
+
+/// A refund comes due while Today or Sales is hidden, so every return reads
+/// them again.
 
 final class OrganizerRefundsControllerFamily extends $Family
     with
@@ -76,12 +85,18 @@ final class OrganizerRefundsControllerFamily extends $Family
         isAutoDispose: true,
       );
 
+  /// A refund comes due while Today or Sales is hidden, so every return reads
+  /// them again.
+
   OrganizerRefundsControllerProvider call(String organizerId) =>
       OrganizerRefundsControllerProvider._(argument: organizerId, from: this);
 
   @override
   String toString() => r'organizerRefundsControllerProvider';
 }
+
+/// A refund comes due while Today or Sales is hidden, so every return reads
+/// them again.
 
 abstract class _$OrganizerRefundsController
     extends $AsyncNotifier<OrganizerRefundsState> {

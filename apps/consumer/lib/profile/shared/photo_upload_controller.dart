@@ -80,7 +80,9 @@ class PhotoUploadController extends _$PhotoUploadController {
     _updateJob(index, stage: ImageUploadJobStage.queued, progress: 0);
     try {
       final uid = requireSignedInUid(ref, action: 'upload photos');
+      // Both are read before the upload, which can outlive this controller.
       final imageUploadRepository = ref.read(imageUploadRepositoryProvider);
+      final userProfileRepository = ref.read(userProfileRepositoryProvider);
       final upload = await imageUploadRepository.uploadUserProfilePhoto(
         uid: uid,
         index: index,
@@ -95,7 +97,7 @@ class PhotoUploadController extends _$PhotoUploadController {
       _updateJob(index, stage: ImageUploadJobStage.attaching, progress: 1);
       try {
         await _persistUploadedPhoto(
-          userProfileRepository: ref.read(userProfileRepositoryProvider),
+          userProfileRepository: userProfileRepository,
           uid: uid,
           index: index,
           upload: upload,

@@ -81,7 +81,7 @@ function bootstrap(serverTimeMillis: number) {
 
 const liveState: EventRuntimeController["liveState"] = {
   assignments: [], compatibilityAnswerIds: [], feedback: null, lateArrival: null, mission: null,
-  plan: {attendeePrompt: null, activeStepIndex: 3, activeRevealRoundIndex: 0, publishedRevealRoundIndex: -1,
+  plan: {attendeePrompt: null, activeStepIndex: 3, sendsMessages: false, activeRevealRoundIndex: 0, publishedRevealRoundIndex: -1,
     publishedRotationRoundIndex: 0, revealCountdownSeconds: null, revealStartedAtMillis: null,
     revealStatus: "idle", status: "live"},
   standings: null, wingmanTargetUid: null,
@@ -93,7 +93,7 @@ const controller = {
   preEventFieldId: null, preEventConsent: false, offersPreferenceProfile: false, preferenceProfileEnabled: false,
   saveAsCatchPrefill: false, sensitiveConsent: false, gender: null, interestedInGenders: [], paceBand: null,
   skillBand: null, dietaryAndSeatingNotes: "", questionnaire: {title: "", questions: []}, questionAnswers: {},
-  attendeeInviteLink: null, attendeeInviteLinkLoading: false, wingmanCandidates: [], wingmanTargetUid: "",
+  attendeeInviteLink: null, attendeeInviteLinkLoading: false, wingmanCandidates: [], wingmanCandidatesFailed: false, wingmanTargetUid: "",
   eventEnded: false, conversationGraph: null, conversationGraphLoading: false, selectedConversationUids: [],
   welcomeRating: 4, structureRating: 4, metNewPeopleCount: 2, safetyConcern: false, privateNote: "",
   publicRuntimeId: "preview-runtime",
@@ -157,7 +157,7 @@ const revealAt = (elapsed: number, state: string): Story => ({
   parameters: {catchComponent: {id: "event_runtime_view", routeIds: ["event_runtime"], states: [state]}},
   beforeEach: pinClock(roundNow),
   render: () => <EventRuntimeView controller={{...controller, liveState: {...liveState,
-    plan: {...liveState.plan!, activeRevealRoundIndex: 1, revealCountdownSeconds: 10,
+    plan: {...liveState.plan!, sendsMessages: false, activeRevealRoundIndex: 1, revealCountdownSeconds: 10,
       revealStartedAtMillis: roundNow - elapsed, revealStatus: "countingDown"}}}} />,
   play: async ({canvasElement}) => {
     await expect(within(canvasElement).getByRole("progressbar", {name: eventRuntimeCopy.revealMeterLabel})).toBeVisible();

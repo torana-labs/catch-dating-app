@@ -6,6 +6,7 @@ import 'package:catch_organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_organizers/domain/update_organizer_patch.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_test_support/contract_schemas.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:json_schema/json_schema.dart';
 
@@ -91,6 +92,23 @@ void main() {
       expect(
         schema.validate(patch.toCallableJson(organizerId: 'club-1')).isValid,
         isTrue,
+      );
+    });
+
+    test('raw() sends a photo or logo a callable can carry', () {
+      final patch = UpdateOrganizerPatch.raw({
+        'organizerPhotos': [_uploadedPhoto(id: 'photo-1').toJson()],
+        'logoPhoto': _uploadedPhoto(id: 'logo').toJson(),
+      }).toCallableJson(organizerId: 'club-1');
+      final schema = JsonSchema.create(
+        contractSchema('UpdateOrganizerCallablePayload'),
+      );
+      expect(schema.validate(patch).isValid, isTrue);
+      // The message codec a callable crosses to the phone; a Firestore
+      // Timestamp in it throws after the photo has already uploaded.
+      expect(
+        () => const StandardMessageCodec().encodeMessage(patch),
+        returnsNormally,
       );
     });
 

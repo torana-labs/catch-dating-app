@@ -154,6 +154,14 @@ Stream<List<EventSuccessAssignmentDraft>> watchEventSuccessRotationDrafts(
     .watchRotationDraftsForEvent(eventId: eventId);
 
 @riverpod
+Stream<List<EventSuccessAssignmentDraft>> watchEventSuccessGroupDrafts(
+  Ref ref,
+  String eventId,
+) => ref
+    .watch(eventSuccessRepositoryProvider)
+    .watchDraftsForEvent(eventId: eventId);
+
+@riverpod
 Stream<EventSuccessPreference?> watchUserEventSuccessPreference(
   Ref ref, {
   required String eventId,

@@ -17,6 +17,7 @@ class CompanionStageScaffold extends StatelessWidget {
     required this.momentKind,
     required this.referenceNow,
     required this.content,
+    required this.showHero,
   });
 
   final Event event;
@@ -30,6 +31,9 @@ class CompanionStageScaffold extends StatelessWidget {
   final EventSuccessAttendeeMomentKind momentKind;
   final DateTime referenceNow;
   final Widget content;
+
+  /// False once the guest's matches say what comes next themselves.
+  final bool showHero;
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +74,7 @@ class CompanionStageScaffold extends StatelessWidget {
                   momentKey: momentKey,
                   momentKind: momentKind,
                   content: content,
+                  showHero: showHero,
                 ),
               ),
             ),
@@ -93,6 +98,7 @@ class CompanionMomentViewport extends StatelessWidget {
     required this.momentKey,
     required this.momentKind,
     required this.content,
+    required this.showHero,
   });
 
   final Event event;
@@ -104,6 +110,9 @@ class CompanionMomentViewport extends StatelessWidget {
   final String momentKey;
   final EventSuccessAttendeeMomentKind momentKind;
   final Widget content;
+
+  /// False once the guest's matches say what comes next themselves.
+  final bool showHero;
 
   /// The arrival count means something only while the room is still
   /// gathering. During the live event the room is known and the count would
@@ -141,15 +150,16 @@ class CompanionMomentViewport extends StatelessWidget {
         child: CatchStack(
           gap: CatchStackGap.g16,
           children: [
-            CompanionHeroSection._(
-              event: event,
-              presentation: presentation,
-              stageTheme: _stageTheme,
-              attended: attended,
-              showSelfCheckIn: showSelfCheckIn,
-              eventEnded: eventEnded,
-              showArrivalCount: _showArrivalCount,
-            ),
+            if (showHero)
+              CompanionHeroSection._(
+                event: event,
+                presentation: presentation,
+                stageTheme: _stageTheme,
+                attended: attended,
+                showSelfCheckIn: showSelfCheckIn,
+                eventEnded: eventEnded,
+                showArrivalCount: _showArrivalCount,
+              ),
             content,
           ],
         ),

@@ -1,5 +1,6 @@
 import 'package:catch_host_app/live/assistance/event_success_compatibility_section.dart';
 import 'package:catch_host_app/live/formats/formats_mix_state.dart';
+import 'package:catch_host_app/live/formats/widgets/formats_rule_results_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/parts/formats_table_row.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -22,6 +23,7 @@ class HostFormatsMixBody extends StatelessWidget {
     required this.onRetry,
     this.shuffling = false,
     this.savingOpeners = false,
+    this.ruleResults = const [],
     this.onEditTables,
   });
 
@@ -31,6 +33,9 @@ class HostFormatsMixBody extends StatelessWidget {
   final VoidCallback onRetry;
   final bool shuffling;
   final bool savingOpeners;
+
+  /// How each grouping rule turned out in the tables just made.
+  final List<String> ruleResults;
 
   /// Moves guests between tables by hand; null hides Edit groups.
   final VoidCallback? onEditTables;
@@ -71,21 +76,27 @@ class HostFormatsMixBody extends StatelessWidget {
           color: CatchSurfaceColor.games,
           child: CatchStack(
             children: [
+              CatchText(switch (startsAt) {
+                _ when state.forContests => l10n.hostMatchesGroupsKicker,
+                final startsAt? when state.steps > 0 =>
+                  l10n.hostFormatsMixKicker(
+                    index: state.stepIndex + 1,
+                    total: state.steps,
+                    time: AppTimeFormatters.time(startsAt),
+                  ),
+                _ => l10n.hostFormatsMixKickerPlain,
+              }, variant: CatchTextVariant.labelKicker),
               CatchText(
-                startsAt == null || state.steps == 0
-                    ? l10n.hostFormatsMixKickerPlain
-                    : l10n.hostFormatsMixKicker(
-                        index: state.stepIndex + 1,
-                        total: state.steps,
-                        time: AppTimeFormatters.time(startsAt),
-                      ),
-                variant: CatchTextVariant.labelKicker,
-              ),
-              CatchText(
-                l10n.hostFormatsMixTitle,
+                state.forContests
+                    ? l10n.hostMatchesGroupsTitle
+                    : l10n.hostFormatsMixTitle,
                 variant: CatchTextVariant.displayLg,
               ),
-              CatchText(l10n.hostFormatsMixBody),
+              CatchText(
+                state.forContests
+                    ? l10n.hostMatchesGroupsBody
+                    : l10n.hostFormatsMixBody,
+              ),
             ],
           ),
         ),
@@ -95,15 +106,21 @@ class HostFormatsMixBody extends StatelessWidget {
           minShare: 96,
           children: [
             CatchMetricTile.stat(
-              label: l10n.hostFormatsStatSeated,
+              label: state.forContests
+                  ? l10n.hostMatchesGroupsStatPeople
+                  : l10n.hostFormatsStatSeated,
               value: '${state.seated}',
             ),
             CatchMetricTile.stat(
-              label: l10n.hostFormatsStatTables,
+              label: state.forContests
+                  ? l10n.hostMatchesGroupsStat
+                  : l10n.hostFormatsStatTables,
               value: '$tables',
             ),
             CatchMetricTile.stat(
-              label: l10n.hostFormatsStatPerTable,
+              label: state.forContests
+                  ? l10n.hostMatchesGroupsStatEach
+                  : l10n.hostFormatsStatPerTable,
               value: tables == 0
                   ? '0'
                   : (state.seated / tables).toStringAsFixed(1),
@@ -111,12 +128,17 @@ class HostFormatsMixBody extends StatelessWidget {
           ],
         ),
         CatchSection(
-          title: l10n.hostFormatsNewTables,
+          title: state.forContests
+              ? l10n.hostMatchesGroupsList
+              : l10n.hostFormatsNewTables,
+          note: state.waiting ? l10n.hostFormatsOnlyYouSee : null,
           action: CatchSectionAction(
             label: l10n.hostFormatsShuffleAgain,
             onPressed: shuffling || state.countingDown ? null : onShuffle,
           ),
-          empty: l10n.hostFormatsNewTablesNone,
+          empty: state.forContests
+              ? l10n.hostMatchesGroupsNone
+              : l10n.hostFormatsNewTablesNone,
           children: [
             for (final table in state.tables)
               FormatsTableRow(
@@ -126,6 +148,8 @@ class HostFormatsMixBody extends StatelessWidget {
               ),
           ],
         ),
+        if (ruleResults.isNotEmpty)
+          HostFormatsRuleResultsSection(results: ruleResults),
         if (onEditTables != null && state.editable.isNotEmpty)
           CatchButton(
             key: const ValueKey<String>('formats-mix-edit-tables'),
@@ -135,29 +159,43 @@ class HostFormatsMixBody extends StatelessWidget {
             fullWidth: true,
             onPressed: shuffling || state.countingDown ? null : onEditTables,
           ),
-        CatchSection(
-          children: [
-            CatchIndexRow(
-              title: l10n.hostFormatsOpeners,
-              subtitle: l10n.hostFormatsOpenersNote,
-              onTap: null,
-              density: CatchIndexRowSize.roomy,
-              end: CatchRowEnd.control(
-                CatchToggleInput(
-                  key: const ValueKey<String>('formats-mix-openers'),
-                  value: state.openers,
-                  semanticLabel: l10n.hostFormatsOpeners,
-                  contract: CatchContractConstraints
-                      .eventSuccessPlanDocumentContextualOpenersEnabled,
-                  onChanged: savingOpeners ? null : onOpeners,
+        if (!state.forContests)
+          CatchSection(
+            children: [
+              CatchIndexRow(
+                title: l10n.hostFormatsOpeners,
+                subtitle: l10n.hostFormatsOpenersNote,
+                onTap: null,
+                density: CatchIndexRowSize.roomy,
+                end: CatchRowEnd.control(
+                  CatchToggleInput(
+                    key: const ValueKey<String>('formats-mix-openers'),
+                    value: state.openers,
+                    semanticLabel: l10n.hostFormatsOpeners,
+                    contract: CatchContractConstraints
+                        .eventSuccessPlanDocumentContextualOpenersEnabled,
+                    onChanged: savingOpeners ? null : onOpeners,
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
         if (state.compatibility && state.plan != null)
           EventSuccessCompatibilitySection(plan: state.plan!),
       ],
     );
   }
+}
+
+/// What the dock's button does with the groups here, or that it is done.
+String hostFormatsShowLabel(AppLocalizations l10n, HostFormatsMixState state) {
+  if (!state.canShow && state.tables.isNotEmpty) {
+    return state.forContests
+        ? l10n.hostMatchesGroupsShown
+        : l10n.hostFormatsRevealDone;
+  }
+  if (state.forContests) return l10n.hostMatchesGroupsShow;
+  return state.countsDown && state.countdownSeconds > 0
+      ? l10n.hostFormatsReveal(seconds: state.countdownSeconds)
+      : l10n.hostFormatsRevealNow;
 }

@@ -188,7 +188,7 @@ test("buildOrganizerHostProfileRepairPlan refreshes multi-host projections",
   }
 );
 
-test("a repair writes the organiser's access documents with its manager fields",
+test("a repair writes the organizer's access documents with its manager fields",
   async () => {
     const firestore = fakeFirestore({
       hostProfiles: {},

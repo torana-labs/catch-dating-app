@@ -73,6 +73,7 @@ Future<List<OrganizerAction>> _pump(
 }
 
 const _rows = {
+  'notes': OrganizerAction.pageNotes,
   'payments': OrganizerAction.payments,
   'sales': OrganizerAction.sales,
   'memberships': OrganizerAction.memberships,
@@ -92,7 +93,8 @@ void main() {
     expect(find.text('312'), findsOneWidget);
     expect(find.text('Up 18%'), findsOneWidget);
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
-    expect(top('Last 30 days'), lessThan(top('Money')));
+    expect(top('Last 30 days'), lessThan(top('Your page')));
+    expect(top('Your page'), lessThan(top('Money')));
     expect(top('Money'), lessThan(top('Team and tools')));
     expect(top('Team and tools'), lessThan(top('You')));
     // App Store guideline 3.1.3(f): what the organizer owes stays off the app.
@@ -117,12 +119,13 @@ void main() {
       expect(_row(id), findsNothing, reason: id);
     }
     expect(find.text('Money'), findsNothing);
-    for (final id in ['team', 'whatsapp', 'settings', 'help']) {
+    for (final id in ['notes', 'team', 'whatsapp', 'settings', 'help']) {
       expect(_row(id), findsOneWidget, reason: id);
     }
 
     await _pump(tester, _state(can: const {OrganizerPermission.sales}));
     expect(_row('sales'), findsOneWidget);
+    expect(_row('notes'), findsNothing);
     expect(_row('payments'), findsNothing);
     expect(_row('whatsapp'), findsNothing);
   });

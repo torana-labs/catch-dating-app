@@ -60,6 +60,23 @@ export async function loadSelectedEventSuccessLayout(
   return layout;
 }
 
+/** Courts, tables or lanes in order, from the layout or numbered. */
+export function resourceUnits(
+  layout: Pick<OrganizerEventSuccessLayoutDocument, "units"> | null,
+  count: number,
+  kind = "resource"
+): Array<{id: string; label: string}> {
+  if (layout !== null) {
+    return [...layout.units]
+      .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
+      .slice(0, count)
+      .map(({id, label}) => ({id, label}));
+  }
+  const name = kind.charAt(0).toUpperCase() + kind.slice(1);
+  return Array.from({length: count}, (_, index) =>
+    ({id: `${kind}-${index + 1}`, label: `${name} ${index + 1}`}));
+}
+
 /** Projects a stored layout without ownership timestamps. */
 export function publicEventSuccessLayout(
   layout: OrganizerEventSuccessLayoutDocument

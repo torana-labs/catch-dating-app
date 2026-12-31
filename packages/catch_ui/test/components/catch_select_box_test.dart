@@ -83,12 +83,12 @@ void main() {
     await pumpUi(tester);
     expect(_border(tester, _selectKey).color, CatchTokens.light.ink);
 
-    // The menu opens from the box: same edges, right under it.
+    // The menu opens from the box: same edges, a small gap under it.
     final box = tester.getRect(_box(_selectKey));
     final menu = tester.getRect(_menuPanel);
     expect(menu.left, box.left);
     expect(menu.right, box.right);
-    expect(menu.top, closeTo(box.bottom, 0.5));
+    expect(menu.top, closeTo(box.bottom + CatchLayout.menuAnchorGap, 0.5));
 
     await tester.tap(find.text('Park'));
     await pumpUi(tester);

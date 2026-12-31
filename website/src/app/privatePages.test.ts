@@ -4,6 +4,7 @@ import {isPrivatePageRewrite, privatePageForPath, privatePageIds, privatePageKey
 it("learns only which page a private link opens", () => {
   for (const [path, page] of Object.entries({
     "/f/secret-token/": "public_form", "/rsvp/abc/": "household_rsvp", "/join/abc": "event_runtime",
+    "/judge/event/": "event_judging", "/screen/event/secret-token/": "event_screen",
     "/booking/event/": "event_booking", "/event-update/abc/": "event_assistance", "/rehearse/abc/": "event_rehearsal",
     "/invite/abc/": "event_invite", "/demo/abc/": "sales_demo", "/itinerary/signed.token/": "programme_itinerary",
     "/ids/signed.token/": "programme_ids", "/hotel/signed.token/": "programme_hotel", "/trip/signed.token/": "programme_trip",

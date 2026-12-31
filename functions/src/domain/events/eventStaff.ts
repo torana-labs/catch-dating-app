@@ -3,7 +3,9 @@ import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../platform/access/auth";
 import {
   eventStaffGrantId,
+  eventOperatorExpiryMillis,
   eventOperatorPermissions,
+  type EventOperatorPermission,
 } from "../../platform/access/eventOperatorAuthority";
 import type {
   EventDocument,
@@ -54,6 +56,8 @@ const defaultDeps: EventStaffDeps = {
 };
 
 const maxStaff = 50;
+/** A judge sees the matches or turns and gives marks, and nothing else. */
+const judgePermissions: EventOperatorPermission[] = ["scoreContests"];
 const maxGrantDurationMillis = 14 * 24 * 60 * 60 * 1000;
 
 export async function grantEventStaffHandler(
@@ -132,17 +136,23 @@ export async function grantEventStaffHandler(
     }
     const groupDuties = current?.status === "active" ?
       current.groupDuties ?? [] : [];
+    const permissions = [...new Set([
+      ...currentIsActive && (eventOperatorExpiryMillis(current) ?? 0) >
+        now.toMillis() ? current.permissions : [],
+      ...data.role === "judge" ? judgePermissions : eventOperatorPermissions,
+    ])];
     const document: EventStaffGrantDocument = {
       organizerId,
       eventId: data.eventId,
       uid: authUser.uid,
       displayName: eventStaffDisplayName(authUser),
       phoneLastFour: phone.value!.slice(-4),
-      role: groupDuties.length ? "eventOperator" : "checkInOperator",
+      role: groupDuties.length ? "eventOperator" :
+        permissions.includes("viewRoster") ? "checkInOperator" : "judge",
       groupDuties,
       operatorExpiresAt: admin.firestore.Timestamp.fromMillis(
         data.expiresAtMillis),
-      permissions: eventOperatorPermissions,
+      permissions,
       status: "active",
       createdBy: current?.createdBy ?? actorUid,
       createdAt: current?.createdAt ?? committedAt,
@@ -227,6 +237,7 @@ async function eventStaffList(
         member.expiresAt.toMillis() <= now.toMillis() ? "expired" : "active",
       expiresAtMillis: member.expiresAt.toMillis(),
       revision: member.revision,
+      isJudge: member.permissions.includes("scoreContests"),
     })),
   };
 }

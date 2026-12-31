@@ -246,6 +246,21 @@
       ]
     },
     {
+      "id": "event-run-updates",
+      "title": "Guests hear about their team, next match, stage time, results and photos",
+      "for": "guests",
+      "state": "off",
+      "why": "What the emails cost is not agreed yet, and no real event has tried it.",
+      "next": "Agree the cost, then try a made-up tournament on dev.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [
+        "param:EVENT_RUN_UPDATES_ENABLED",
+        "param:EVENT_RUN_UPDATE_EMAIL_ENABLED",
+        "constant:packages/catch_formats/lib/domain/event_run_settings.dart#eventRunMessagesOffered"
+      ]
+    },
+    {
       "id": "payment-requests",
       "title": "A host asks a guest to pay for an offer",
       "for": "hosts",
@@ -290,11 +305,11 @@
       "id": "event-day-text-help",
       "title": "Guests get event-day help by text message",
       "for": "guests",
-      "state": "off",
-      "why": "Needs a provider account, a sender and a budget.",
-      "next": "The owner chooses the provider.",
-      "waitingOn": "provider",
-      "review": "2027-02-28",
+      "state": "parked",
+      "why": "The owner chose to leave it off. Guests get this help in the app, so paid texts are not needed.",
+      "next": "Look again at the review date.",
+      "waitingOn": "nobody",
+      "review": "2027-06-30",
       "issue": 1060,
       "gates": [
         "function:eventAssistanceSmsDeliveryWebhook",
@@ -352,19 +367,6 @@
       ]
     },
     {
-      "id": "organizer-ad-tags",
-      "title": "An organizer uses their own Meta Pixel and Google Analytics",
-      "for": "hosts",
-      "state": "off",
-      "why": "Needs test accounts at Meta and Google.",
-      "next": "The owner creates both test accounts.",
-      "waitingOn": "owner",
-      "review": "2027-01-31",
-      "issue": 2063,
-      "gates": [],
-      "code": "website/src/features"
-    },
-    {
       "id": "admin-marketing-menu",
       "title": "The Marketing area is in the Admin menu",
       "for": "staff",
@@ -404,11 +406,11 @@
       "id": "celebration-sounds",
       "title": "Sounds at reveals and celebrations",
       "for": "guests",
-      "state": "off",
-      "why": "There are no sound files.",
-      "next": "Choose the sounds and add them.",
-      "waitingOn": "owner",
-      "review": "2027-02-28",
+      "state": "parked",
+      "why": "The owner chose to leave it off. Not needed: reveals already have movement.",
+      "next": "Look again at the review date.",
+      "waitingOn": "nobody",
+      "review": "2027-06-30",
       "gates": [],
       "code": "packages/catch_pages/lib/celebration/celebration_effects_controller.dart"
     },
@@ -464,14 +466,15 @@
       "id": "organizer-web-address",
       "title": "An organizer page on its own web address",
       "for": "hosts",
-      "state": "unfinished",
-      "why": "The server side exists, but no screen uses it.",
-      "next": "Add a Host screen, an approval step and a provider connection.",
-      "waitingOn": "engineering",
-      "review": "2027-02-28",
+      "state": "off",
+      "why": "Built, with our own address and Cloudflare set up. The key that lets the backend add an address is not saved yet, and the Host screen ships with the next app version.",
+      "next": "Save the key, set the four settings, then try one address.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
       "issue": 1110,
-      "gates": [],
-      "code": "functions/src/entries/customDomains/functions.ts"
+      "gates": [
+        "param:CUSTOM_DOMAINS_ENABLED"
+      ]
     },
     {
       "id": "event-day-status",
@@ -592,11 +595,11 @@
       "id": "show-on-map",
       "title": "A guest can appear on a map",
       "for": "guests",
-      "state": "unfinished",
-      "why": "A setting was shown for a map that does not exist, so it is hidden.",
-      "next": "Build the map, then show the setting again.",
-      "waitingOn": "engineering",
-      "review": "2027-02-28",
+      "state": "parked",
+      "why": "The owner chose to leave it off. Showing where a guest is would harm their privacy.",
+      "next": "Look again at the review date.",
+      "waitingOn": "nobody",
+      "review": "2027-06-30",
       "gates": [],
       "code": "packages/catch_profiles/lib/domain/user_profile.dart"
     },
@@ -652,11 +655,11 @@
       "id": "guest-list-by-message",
       "title": "A host sends a guest list by email or WhatsApp",
       "for": "hosts",
-      "state": "off",
-      "why": "Needs an incoming address or number from a provider.",
-      "next": "The owner chooses the provider.",
-      "waitingOn": "provider",
-      "review": "2027-02-28",
+      "state": "parked",
+      "why": "The owner chose to leave it off. Hosts upload or paste a guest list instead.",
+      "next": "Look again at the review date.",
+      "waitingOn": "nobody",
+      "review": "2027-06-30",
       "gates": [],
       "code": "functions/src/domain/bookings/guestImport"
     },
@@ -682,7 +685,8 @@
       "waitingOn": "engineering",
       "review": "2027-02-28",
       "gates": [],
-      "code": "apps/host/lib/organizer/tracking"
+      "code": "apps/host/lib/organizer/tracking",
+      "issue": 2063
     },
     {
       "id": "location-check-in",
@@ -736,11 +740,11 @@
       "id": "sales-paid-drafts",
       "title": "A paid AI model writes sales drafts",
       "for": "staff",
-      "state": "unfinished",
-      "why": "The budget and call records exist, but nothing asks the model.",
-      "next": "The owner decides whether to use one.",
-      "waitingOn": "owner",
-      "review": "2027-01-31",
+      "state": "parked",
+      "why": "The owner chose to leave it off. Drafts come from approved wording, so a paid model is not needed.",
+      "next": "Look again at the review date.",
+      "waitingOn": "nobody",
+      "review": "2027-06-30",
       "gates": [],
       "code": "functions/src/domain/sales/salesIntelligence/providerAttempt.ts"
     },
@@ -905,6 +909,20 @@
       "gates": [
         "callable:sortTypedAnswers"
       ]
+    },
+    {
+      "id": "assistant-event-plan",
+      "title": "An assistant plans a whole event, and one approval makes it public",
+      "for": "hosts",
+      "state": "on",
+      "code": "website/src/features/eventReview"
+    },
+    {
+      "id": "event-matches",
+      "title": "Run a tournament or judged stage turns: draw, scores, no-shows, marks and a big screen",
+      "for": "hosts",
+      "state": "on",
+      "code": "apps/host/lib/live/matches"
     }
   ]
 }

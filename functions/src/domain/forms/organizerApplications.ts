@@ -24,23 +24,25 @@ import {checkRateLimit} from "../../platform/callables/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../../platform/callables/validation";
 import {organizerApplicationAccess, organizerApplicationContactId} from
   "./organizerApplicationAccess";
+import type {OrganizerApplicationAccess} from "./organizerApplicationAccess";
 import {applicationAdmissionContactId} from "./organizerApplicationAdmission";
 import {createOrganizerContactInTransaction} from "../audience/organizerContacts";
 import {organizerContactIdentityKey} from "../audience/organizerAudienceSecrets";
 import {resolveOrganizerAudienceCoverage} from "../audience/organizerAudienceCoverage";
+import {applicationPileField, waitsForAnswer} from "./applicationPile";
 import {applicationReviewRateLimit} from "./applicationReviewRateLimit";
 import {organizerManagers} from "../../platform/callables/policies";
 import {callableWithSecrets} from "../../platform/callables/callable";
 
 type Answer = OrganizerApplicationResponseDocument["answers"][number];
-interface OrganizerApplicationDeps {
+export interface OrganizerApplicationDeps {
   firestore: () => FirebaseFirestore.Firestore;
   checkRateLimit: typeof checkRateLimit;
   timestamp: () => FirebaseFirestore.Timestamp;
   identitySecret?: () => string;
 }
 
-const defaultDeps: OrganizerApplicationDeps = {
+export const organizerApplicationDeps: OrganizerApplicationDeps = {
   firestore: () => admin.firestore(),
   checkRateLimit,
   timestamp: () => admin.firestore.Timestamp.now(),
@@ -108,6 +110,8 @@ export async function organizerApplicationDetail(params: {
       visible.accessState === "revokedParticipantGrant" ?
         "Withdrawn applicant" : application.applicantDisplayName,
     reviewStatus: application.reviewStatus,
+    ...(visible.accessState === "revokedParticipantGrant" ? {} :
+      applicationPileField(application)),
     dataAccessState: visible.accessState,
     answers: visible.answers,
     outreach: applicationOutreach(visible.answers, visible.identity),
@@ -129,7 +133,7 @@ export async function organizerApplicationDetail(params: {
 /** Applies one optimistic manager review transition. */
 export async function reviewOrganizerApplicationHandler(
   request: CallableRequest<unknown>,
-  deps: OrganizerApplicationDeps = defaultDeps
+  deps: OrganizerApplicationDeps = organizerApplicationDeps
 ): Promise<ReviewOrganizerApplicationCallableResponse> {
   const actorUid = requireAuth(request);
   const data = validateCallableWithAjv<
@@ -168,8 +172,10 @@ export async function reviewOrganizerApplicationHandler(
       throw new HttpsError("failed-precondition",
         "This application was withdrawn or its response is unavailable.");
     }
+    const reviewNote = data.reviewNote === undefined ?
+      application.reviewNote : data.reviewNote;
     const replay = application.reviewStatus === data.reviewStatus &&
-      application.reviewNote === data.reviewNote &&
+      application.reviewNote === reviewNote &&
       application.revision === data.expectedRevision + 1 &&
       (data.reviewStatus !== "approved" || application.contactId !== null);
     if (replay) {
@@ -181,44 +187,77 @@ export async function reviewOrganizerApplicationHandler(
       throw new HttpsError("aborted",
         "This application changed. Reload before reviewing it.");
     }
-    let contactId = application.contactId;
-    if (data.reviewStatus === "approved") {
-      const outreach = applicationOutreach(access.answers, access.identity);
-      contactId = await applicationAdmissionContactId({
-        db, transaction: tx, applicationId: data.applicationId,
-        application, access, phoneE164: outreach.phoneE164,
-        email: outreach.email,
-      });
-      await createOrganizerContactInTransaction({
-        db, transaction: tx, initialSourceCoverage, contactId,
-        organizerId: data.organizerId, actorUid,
-        displayName: application.applicantDisplayName.slice(0, 120),
-        phoneE164: outreach.phoneE164, email: outreach.email,
-        initialNote: null,
-        identitySecret: (deps.identitySecret ??
-          (() => organizerContactIdentityKey.value()))(),
-        origin: {
-          kind: access.sourceResponseId ?
-            "hostFormResponse" : "hostApplicationResponse",
-          formId: application.formId, responseId: application.latestResponseId,
-          observedAt: application.submittedAt,
-        }, now,
-      });
-    }
-    const revision = application.revision + 1;
-    tx.update(ref, {
-      reviewStatus: data.reviewStatus, reviewNote: data.reviewNote,
-      assignedReviewerUid: actorUid, contactId, revision,
-      updatedAt: now, reviewedAt: now,
-      ...(data.reviewStatus === "approved" &&
-        application.reviewStatus !== "approved" ?
-        {approvalNotificationBasis: {revision,
-          approvedAtMillis: now.toMillis()}} : {}),
+    return writeApplicationAnswer({
+      db, tx, ref, application, access, actorUid, now, initialSourceCoverage,
+      reviewStatus: data.reviewStatus, reviewNote,
+      identitySecret: deps.identitySecret,
     });
-    return {revision, contactId, reviewedAtMillis: now.toMillis()};
   });
   return {organizerId: data.organizerId, applicationId: data.applicationId,
     reviewStatus: data.reviewStatus, ...result};
+}
+
+/**
+ * Writes one answer after its checks: an approved person is added to People
+ * and is told as the event's settings say, and an answered one leaves the
+ * team's piles.
+ */
+export async function writeApplicationAnswer(params: {
+  db: FirebaseFirestore.Firestore;
+  tx: FirebaseFirestore.Transaction;
+  ref: FirebaseFirestore.DocumentReference;
+  application: OrganizerApplicationDocument;
+  access: OrganizerApplicationAccess;
+  actorUid: string;
+  now: FirebaseFirestore.Timestamp;
+  initialSourceCoverage:
+    Awaited<ReturnType<typeof resolveOrganizerAudienceCoverage>>;
+  reviewStatus: ReviewOrganizerApplicationCallablePayload["reviewStatus"];
+  reviewNote: string | null;
+  identitySecret?: () => string;
+}): Promise<{revision: number; contactId: string | null;
+  reviewedAtMillis: number}> {
+  const {db, tx, ref, application, access, actorUid, now, reviewStatus} =
+    params;
+  const {organizerId} = application;
+  let contactId = application.contactId;
+  if (reviewStatus === "approved") {
+    const outreach = applicationOutreach(access.answers, access.identity);
+    contactId = await applicationAdmissionContactId({
+      db, transaction: tx, applicationId: ref.id,
+      application, access, phoneE164: outreach.phoneE164,
+      email: outreach.email,
+    });
+    await createOrganizerContactInTransaction({
+      db, transaction: tx, contactId, organizerId, actorUid,
+      initialSourceCoverage: params.initialSourceCoverage,
+      displayName: application.applicantDisplayName.slice(0, 120),
+      phoneE164: outreach.phoneE164, email: outreach.email,
+      initialNote: null,
+      identitySecret: (params.identitySecret ??
+        (() => organizerContactIdentityKey.value()))(),
+      origin: {
+        kind: access.sourceResponseId ?
+          "hostFormResponse" : "hostApplicationResponse",
+        formId: application.formId, responseId: application.latestResponseId,
+        observedAt: application.submittedAt,
+      }, now,
+    });
+  }
+  const revision = application.revision + 1;
+  tx.update(ref, {
+    reviewStatus, reviewNote: params.reviewNote,
+    assignedReviewerUid: actorUid, contactId, revision,
+    updatedAt: now, reviewedAt: now,
+    // Answered, so out of the team's piles.
+    ...(application.pile && !waitsForAnswer({reviewStatus}) ?
+      {pile: null} : {}),
+    ...(reviewStatus === "approved" &&
+      application.reviewStatus !== "approved" ?
+      {approvalNotificationBasis: {revision,
+        approvedAtMillis: now.toMillis()}} : {}),
+  });
+  return {revision, contactId, reviewedAtMillis: now.toMillis()};
 }
 
 export function applicationOutreach(
@@ -298,7 +337,8 @@ function normalizeReviewPayload(value: unknown): unknown {
     ...value,
     organizerId: normalizedString(value.organizerId),
     applicationId: normalizedString(value.applicationId),
-    reviewNote: normalizedNullableString(value.reviewNote),
+    ...(value.reviewNote === undefined ? {} :
+      {reviewNote: normalizedNullableString(value.reviewNote)}),
   };
 }
 

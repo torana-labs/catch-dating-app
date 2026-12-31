@@ -1,8 +1,6 @@
 import 'package:catch_insights/parts/host_analytics_metric_tile.dart';
 import 'package:catch_insights/parts/host_analytics_night_row.dart';
 import 'package:catch_insights/parts/host_analytics_source_meter.dart';
-import 'package:catch_insights/parts/host_event_review_row.dart';
-import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -156,34 +154,5 @@ void main() {
     ]);
     expect(meter.parts.last.value, 6);
     expect(meter.parts.last.color, CatchMeterPartColor.muted);
-  });
-
-  testWidgets('a review row marks a Catch booking and hides an anonymous '
-      'name', (tester) async {
-    await _pump(
-      tester,
-      const CatchStack(
-        children: [
-          HostEventReviewRow(
-            name: 'Rhea K.',
-            rating: 4,
-            comment: 'Great host.',
-            bookedOnCatch: true,
-          ),
-          HostEventReviewRow(
-            name: 'Hidden Name',
-            rating: 5,
-            comment: '',
-            anonymous: true,
-          ),
-        ],
-      ),
-    );
-
-    expect(find.text('Rhea K.'), findsOneWidget);
-    expect(find.text('★★★★☆'), findsOneWidget);
-    expect(find.text('Booked on ${Brand.name}'), findsOneWidget);
-    expect(find.text('Hidden Name'), findsNothing);
-    expect(find.text('A guest'), findsOneWidget);
   });
 }

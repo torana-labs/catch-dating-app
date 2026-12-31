@@ -1,4 +1,6 @@
 import {loadOrganizerMeetingHistory} from "./organizerMeetingHistory";
+import {contestProgressionFor, eventRunSettingsFor} from
+  "../../formats/eventRunSettings";
 import {
   DOUBLES_BENCH_NOTE,
   doublesRoundsFromPlannedRounds,
@@ -81,6 +83,7 @@ import {
   applyEventSuccessSpatialLayout,
   deriveEventSuccessUnitProximity,
   loadSelectedEventSuccessLayout,
+  resourceUnits,
 } from "./spatialLayout";
 import {buildEventSuccessSequenceSchedule} from "./sequenceScheduler";
 import {eventManagers} from "../../../platform/callables/policies";
@@ -574,6 +577,10 @@ async function loadRotationEventContext(
   const {plan} = context;
   assertPairRotationTopology(plan);
   const structureInputs = engineInputsForPlan(plan, event.eventFormat);
+  if (contestProgressionFor(eventRunSettingsFor(plan, event.eventFormat))) {
+    throw new HttpsError("failed-precondition",
+      "This event runs as matches or stage turns, so it has no rounds.");
+  }
 
   return {
     event,
@@ -683,18 +690,8 @@ function sequenceResourceUnitIds(params: {
       resourceCapacity: params.topology.resourceCapacity,
     },
   }, params.participantCount, params.layout?.units.length ?? null);
-  if (params.layout !== null) {
-    return [...params.layout.units]
-      .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
-      .slice(0, concurrentUnits)
-      .map((unit) => unit.id);
-  }
-  const prefix = params.topology.resourceCapacity?.resourceLabelId ??
-    "resource";
-  return Array.from(
-    {length: concurrentUnits},
-    (_, index) => `${prefix}-${index + 1}`
-  );
+  return resourceUnits(params.layout, concurrentUnits,
+    params.topology.resourceCapacity?.resourceLabelId).map(({id}) => id);
 }
 
 /** Scores explainability metadata without changing round-robin ordering. */

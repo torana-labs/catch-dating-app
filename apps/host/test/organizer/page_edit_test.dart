@@ -3,22 +3,15 @@ import 'package:catch_host_app/organizer/page_edit_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_organizers/domain/organizer.dart';
-import 'package:catch_organizers/domain/organizer_note.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_profiles/domain/image_upload_job.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/organizer/organizer_fixtures.dart';
-
-OrganizerNote _note(
-  String id,
-  String text,
-  DateTime createdAt, {
-  bool pinned = false,
-}) => OrganizerNote(id: id, text: text, pinned: pinned, createdAt: createdAt);
 
 void main() {
   group('PageEditDraft', () {
@@ -117,14 +110,11 @@ void main() {
           onCity: calls.add,
           onFormat: calls.add,
           onListed: calls.add,
-          onChangeLogo: () => calls.add('logo'),
+          onLogo: () => calls.add('logo'),
           onAddPhotos: () => calls.add('photos'),
           onPhoto: calls.add,
           onRetryUpload: (id) => calls.add('retry-$id'),
           onDropUpload: (id) => calls.add('drop-$id'),
-          onAddNote: () => calls.add('add-note'),
-          onNote: (note) => calls.add('note-${note.id}'),
-          onRemoveLogo: () => calls.add('remove-logo'),
         ),
       );
       return calls;
@@ -152,18 +142,17 @@ void main() {
         ),
       );
 
-      expect(find.text('Change logo'), findsOneWidget);
+      final logo = find.byKey(const ValueKey('page-edit-logo'));
+      expect(find.bySemanticsLabel('Add a logo'), findsOneWidget);
+      expect(find.text('Notes'), findsNothing);
       expect(find.text('Photos'), findsOneWidget);
-      expect(find.text('Where you run things'), findsOneWidget);
+      expect(find.text('Area'), findsOneWidget);
       expect(find.text('Quizzes'), findsOneWidget);
       expect(find.text('Parties'), findsOneWidget);
       expect(find.text('Links'), findsOneWidget);
-      expect(
-        find.text('Show your page in ${Brand.name} and on the web'),
-        findsOneWidget,
-      );
+      expect(find.text('Show my page'), findsOneWidget);
 
-      await tester.tap(find.text('Change logo'));
+      await tester.tap(logo);
       await tester.tap(find.byKey(const ValueKey('page-edit-add-photo')));
       await tester.tap(find.byKey(const ValueKey('page-edit-photo-0')));
       await tester.tap(find.text('Social runs'));
@@ -183,52 +172,9 @@ void main() {
       ]);
     });
 
-    testWidgets('a manager adds and opens notes, the pinned one first', (
-      tester,
-    ) async {
-      final organizer = lanternLane().copyWith(
-        notes: [
-          _note('old', 'Bring a light.', DateTime(2026, 10, 2)),
-          _note('new', 'We meet at the north gate.', DateTime(2026, 11, 2)),
-          _note(
-            'pin',
-            'Quiz starts at eight.',
-            DateTime(2026, 9),
-            pinned: true,
-          ),
-        ],
-      );
-      final calls = await pump(
-        tester,
-        OrganizerPageEditState(
-          organizer: organizer,
-          draft: PageEditDraft.of(organizer),
-          revision: 1,
-        ),
-      );
-
-      double top(String text) => tester.getTopLeft(find.text(text)).dy;
-      expect(
-        top('Quiz starts at eight.'),
-        lessThan(top('We meet at the north gate.')),
-      );
-      expect(
-        top('We meet at the north gate.'),
-        lessThan(top('Bring a light.')),
-      );
-      expect(find.textContaining('Pinned · '), findsOneWidget);
-      await tester.tap(find.text('Quiz starts at eight.'));
-      await tester.tap(find.text('Add a note'));
-      expect(calls, ['note-pin', 'add-note']);
-    });
-
-    testWidgets('five notes leave no room for another', (tester) async {
-      final organizer = lanternLane().copyWith(
-        notes: [
-          for (var i = 0; i < 5; i += 1)
-            _note('$i', 'Note $i', DateTime(2026, 10, i + 1)),
-        ],
-      );
+    testWidgets('an organizer whose city was saved by name has it listed '
+        'once', (tester) async {
+      final organizer = lanternLane().copyWith(location: 'Mumbai');
       await pump(
         tester,
         OrganizerPageEditState(
@@ -238,43 +184,109 @@ void main() {
           isOwner: true,
         ),
       );
-
-      final add = tester.widget<CatchButton>(
-        find.byKey(const ValueKey('page-edit-note-add')),
-      );
-      expect(add.onPressed, isNull);
+      expect(find.text('Mumbai'), findsOneWidget);
+      await tester.ensureVisible(find.text('Mumbai'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Mumbai'));
+      await pumpFeatureUi(tester);
+      // The field, and one row of the menu.
+      expect(find.text('Mumbai'), findsNWidgets(2));
     });
 
-    testWidgets('a host who is not the owner has no listing switch', (
+    testWidgets('a host changes the words but not the name, type or switch', (
       tester,
     ) async {
       final organizer = lanternLane();
-      await pump(
-        tester,
-        OrganizerPageEditState(
-          organizer: organizer,
-          draft: PageEditDraft.of(organizer),
-          revision: 1,
-        ),
-      );
-
-      expect(find.text('On your page'), findsNothing);
-      // Only the owner changes the details; the note says so and the
-      // kinds of night cannot be picked.
-      expect(
-        find.text('Only the organizer owner can edit organizer details.'),
-        findsOneWidget,
-      );
       final calls = await pump(
         tester,
         OrganizerPageEditState(
           organizer: organizer,
           draft: PageEditDraft.of(organizer),
           revision: 1,
+          ownerName: 'Meher',
+        ),
+      );
+      expect(find.text('Show my page'), findsNothing);
+      expect(find.text('Only Meher can change the name.'), findsOneWidget);
+
+      EditableText typed(String field) => tester.widget<EditableText>(
+        find.descendant(
+          of: find.byKey(ValueKey('page-edit-$field-lantern-lane-1')),
+          matching: find.byType(EditableText),
+        ),
+      );
+      expect(typed('name').readOnly, isTrue);
+      expect(typed('about').readOnly, isFalse);
+      expect(typed('area').readOnly, isFalse);
+      await tester.tap(find.text('Social runs'));
+      await tester.tap(find.byKey(const ValueKey('page-edit-logo')));
+      expect(calls, [CatchFormat.run, 'logo']);
+    });
+
+    testWidgets('a host without the page or event permission changes nothing', (
+      tester,
+    ) async {
+      final organizer = lanternLane();
+      final calls = await pump(
+        tester,
+        OrganizerPageEditState(
+          organizer: organizer,
+          draft: PageEditDraft.of(organizer),
+          revision: 1,
+          can: const {OrganizerPermission.door},
+          ownerName: 'Meher',
         ),
       );
       await tester.tap(find.text('Social runs'));
+      await tester.tap(find.byKey(const ValueKey('page-edit-logo')));
+      await tester.tap(find.byKey(const ValueKey('page-edit-add-photo')));
       expect(calls, isEmpty);
+    });
+
+    testWidgets('the switch comes first and waits for the words it needs', (
+      tester,
+    ) async {
+      final organizer = lanternLane().copyWith(
+        area: '',
+        appVisibility: OrganizerAppVisibility.hidden,
+      );
+      OrganizerPageEditState state(PageEditDraft draft) =>
+          OrganizerPageEditState(
+            organizer: organizer,
+            draft: draft,
+            revision: 1,
+            isOwner: true,
+          );
+      final draft = PageEditDraft.of(organizer);
+      final toggle = find.byKey(const ValueKey('page-edit-listed'));
+
+      var calls = await pump(tester, state(draft));
+      expect(
+        find.text('Add your area and a few words about you first'),
+        findsOneWidget,
+      );
+      expect(
+        tester.getTopLeft(toggle).dy,
+        lessThan(
+          tester.getTopLeft(find.byKey(const ValueKey('page-edit-logo'))).dy,
+        ),
+      );
+      await tester.tap(toggle);
+      expect(calls, isEmpty);
+
+      calls = await pump(tester, state(draft.copyWith(area: 'Bandra West')));
+      expect(find.text('Guests can’t see it yet'), findsOneWidget);
+      await tester.tap(toggle);
+      expect(calls, [true]);
+
+      // One that is on can always be turned off.
+      calls = await pump(tester, state(draft.copyWith(listed: true)));
+      expect(
+        find.text('Guests can find it in ${Brand.name} and on the web'),
+        findsOneWidget,
+      );
+      await tester.tap(toggle);
+      expect(calls, [false]);
     });
 
     testWidgets('a photo uploading shows its progress, and a failed one '
@@ -326,10 +338,7 @@ void main() {
       expect(find.text('Organizer type'), findsOneWidget);
       expect(find.text('Club'), findsOneWidget);
       expect(find.text('City'), findsOneWidget);
-      expect(
-        find.text('Only the organizer owner can edit organizer details.'),
-        findsNothing,
-      );
+      expect(find.textContaining('can change the name'), findsNothing);
     });
   });
 }

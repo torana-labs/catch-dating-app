@@ -26,6 +26,19 @@ class EventEntryMine extends EventEntryInvite {
   final List<String> memberNames;
 }
 
+/// One name in the draw that the caller plays under, with everyone's names.
+class EventEntryPlaying {
+  const EventEntryPlaying({
+    required this.entryId,
+    required this.name,
+    required this.memberNames,
+  });
+
+  final String entryId;
+  final String name;
+  final List<String> memberNames;
+}
+
 /// How guests enter an event, and where the caller stands.
 class EventEntryView {
   const EventEntryView({
@@ -34,6 +47,7 @@ class EventEntryView {
     required this.open,
     this.mine,
     this.invited,
+    this.playing = const [],
   });
 
   /// Decodes `ManageEventEntryCallableResponse` strictly.
@@ -45,6 +59,7 @@ class EventEntryView {
       'open': final bool open,
       'mine': final Object? mine,
       'invited': final Object? invited,
+      'playing': final List<Object?> playing,
     } when EventEntryKind.values.asNameMap().containsKey(kind)) {
       return EventEntryView(
         kind: EventEntryKind.values.byName(kind),
@@ -52,6 +67,7 @@ class EventEntryView {
         open: open,
         mine: _mine(mine),
         invited: _invite(invited),
+        playing: List.unmodifiable(playing.map(_playing)),
       );
     }
     throw const FormatException('Invalid event entry response.');
@@ -68,7 +84,25 @@ class EventEntryView {
 
   /// The one a link points to; null when it is gone or closed.
   final EventEntryInvite? invited;
+
+  /// Who the caller plays for in the draw; empty until there is one. The
+  /// draw decides it, never something a guest can type.
+  final List<EventEntryPlaying> playing;
 }
+
+EventEntryPlaying _playing(Object? value) => switch (value) {
+  {
+    'entryId': final String entryId,
+    'name': final String name,
+    'memberNames': final List<Object?> memberNames,
+  } =>
+    EventEntryPlaying(
+      entryId: entryId,
+      name: name,
+      memberNames: List.unmodifiable(memberNames.cast<String>()),
+    ),
+  _ => throw const FormatException('Invalid entry in the draw.'),
+};
 
 EventEntryMine? _mine(Object? value) => switch (value) {
   null => null,

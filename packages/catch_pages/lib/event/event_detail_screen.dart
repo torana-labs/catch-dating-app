@@ -27,8 +27,8 @@ import 'package:catch_pages/event/event_page_state.dart';
 import 'package:catch_pages/event/event_share_card.dart';
 import 'package:catch_pages/event/widgets/event_booking_dock.dart';
 import 'package:catch_pages/organizer/organizer_host_contact_controller.dart';
-import 'package:catch_pages/reviews/review_response_sheet.dart'
-    show showReviewResponseSheet;
+import 'package:catch_pages/reviews/review_reply_screen.dart'
+    show openReviewReply;
 import 'package:catch_pages/reviews/write_review_sheet.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/app_config.dart';
@@ -467,8 +467,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
               )
             : null,
         onRespondToReview: socialState.reviews.canRespond
-            ? (Review review) =>
-                  showReviewResponseSheet(context: context, review: review)
+            ? (Review review) => unawaited(openReviewReply(context, review))
             : null,
         onMessageHost:
             hostState.canMessage && hostUid != null && hostOrganizerId != null

@@ -119,6 +119,12 @@ String hostFormQuestionKindText(
   HostFormQuestionKind.signature => l10n.hostFormsQuestionSignature,
 };
 
+/// A choice's wording, or "Choice 2" while it has none.
+String hostFormChoiceLabel(AppLocalizations l10n, String label, int index) =>
+    label.trim().isEmpty
+    ? l10n.hostFormsQuestionChoice(number: index + 1)
+    : label.trim();
+
 /// What happens when the host lets someone in, one line per enabled action.
 String hostFormConsequenceText(
   AppLocalizations l10n,

@@ -97,6 +97,26 @@
       "description": "Whether guests sign up as one person, a pair or a team. Missing means one person. runSettings.entry wins when the plan has runSettings: read it through eventRunSettingsFor.",
       "x-catch-ownership": "callable-owned"
     },
+    "progression": {
+      "$ref": "../shared/event_run_settings.schema.json#/definitions/progression",
+      "description": "How the event moves on, when the host chose it. Missing means the event format decides. Read it through eventRunSettingsFor, as with entry.",
+      "x-catch-ownership": "callable-owned"
+    },
+    "result": {
+      "$ref": "../shared/event_run_settings.schema.json#/definitions/result",
+      "description": "What is recorded, when the host chose it. Missing means the event format decides. Read it through eventRunSettingsFor, as with entry.",
+      "x-catch-ownership": "callable-owned"
+    },
+    "messages": {
+      "$ref": "../shared/event_run_settings.schema.json#/definitions/messages",
+      "description": "What the event tells each guest by itself, when the host chose it. Missing means nothing. Read it through eventRunSettingsFor, as with entry.",
+      "x-catch-ownership": "callable-owned"
+    },
+    "guestPhotos": {
+      "$ref": "../shared/event_run_settings.schema.json#/definitions/guestPhotos",
+      "description": "Whether guests who checked in can add photos. Missing means only the host can. Read it through eventRunSettingsFor, as with entry.",
+      "x-catch-ownership": "callable-owned"
+    },
     "assignmentFeatureRules": {
       "type": "array",
       "maxItems": 8,

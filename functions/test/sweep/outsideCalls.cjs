@@ -8,12 +8,56 @@ const {AsyncLocalStorage} = require("node:async_hooks");
 
 const REFUSAL = "The sweep does not let calls leave this machine";
 const current = new AsyncLocalStorage();
+/**
+ * Forgets the machine's proxy. A client that uses one connects to it, often on
+ * this machine, and the call would leave through a door the guard lets open.
+ */
+function forgetProxy(env = process.env) {
+  for (const name of Object.keys(env)) {
+    if (/^(?:npm_config_)?(?:https?|all)_proxy$|^npm_config_proxy$|^NODE_USE_ENV_PROXY$/iu.test(name)) delete env[name];
+  }
+}
+
+/** What a provider answers while a story says it does, by host. */
+const answers = new Map();
+
+/** Has a provider answer until the returned function is called. */
+function answerFor(host, answer) {
+  answers.set(host, answer);
+  return () => answers.delete(host);
+}
 
 class OutsideWorldError extends Error {
   constructor(host) {
     super(`${REFUSAL} (${host}).`);
     this.code = "SWEEP_OUTSIDE_WORLD";
   }
+}
+
+let cut = null;
+
+/** Loses one answer: the one after `skip` others. Returns what was lost, once it is. */
+function loseAnswer(skip) {
+  cut = {left: skip, host: null, answered: 0};
+  return cut;
+}
+
+/** From now on every answer arrives. */
+function keepAnswers() {
+  cut = null;
+}
+
+/** A stand-in is about to answer. Counted, and once lost, as if the service had gone down just then. */
+function aboutToAnswer(host) {
+  if (!cut || cut.host || !current.getStore()) return;
+  if (cut.left > 0) {
+    cut.left -= 1;
+    cut.answered += 1;
+    return;
+  }
+  cut.host = host;
+  noteOutside(host);
+  throw new OutsideWorldError(host);
 }
 
 /** Runs one call; `outside` holds the hosts it reached for before it ended. */
@@ -37,4 +81,4 @@ function refusedHost(error) {
   return String(error?.message ?? "").match(/does not let calls leave this machine \((.*?)\)/u)?.[1] ?? null;
 }
 
-module.exports = {OutsideWorldError, followCall, noteOutside, refusedHost};
+module.exports = {OutsideWorldError, aboutToAnswer, answerFor, answers, followCall, forgetProxy, keepAnswers, loseAnswer, noteOutside, refusedHost};

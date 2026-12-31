@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/event_contest_marks.schema.json",
   "title": "EventContestMarkDocument",
-  "description": "One scorer's private mark for one contest, stored at eventContestMarks/{contestId_scorerUid}. Guests see only the contest's combined result.",
+  "description": "One judge's private mark for one stage turn, stored at eventContestMarks/{eventId}__{entryId}__{scorerUid}. The judge and the event's hosts can read it; guests see only the combined mark, after the host reveals it.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "eventContestMarks",
@@ -12,7 +12,7 @@
   "required": [
     "eventId",
     "organizerId",
-    "contestId",
+    "entryId",
     "scorerUid",
     "mark",
     "note",
@@ -28,9 +28,10 @@
       "$ref": "../shared/event_common.schema.json#/definitions/documentId",
       "x-catch-ownership": "callable-owned"
     },
-    "contestId": {
+    "entryId": {
       "$ref": "../shared/event_common.schema.json#/definitions/documentId",
-      "x-catch-ownership": "callable-owned"
+      "x-catch-ownership": "callable-owned",
+      "description": "Who the mark is for. It stays theirs if the stage order changes."
     },
     "scorerUid": {
       "$ref": "../shared/event_common.schema.json#/definitions/documentId",

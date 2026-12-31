@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Website imagery audit: opens every public website route against a running
 // dev server, at a phone and a desktop width, and flags large blocks that
-// paint a colour, gradient or pattern (or sit empty) with no real media and
+// paint a color, gradient or pattern (or sit empty) with no real media and
 // little text. Each flagged block gets a cropped screenshot so a person can
 // decide what belongs there. It reports; it never edits the site or makes
 // images. Output goes to ignored build/ output.

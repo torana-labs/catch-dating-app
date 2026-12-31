@@ -1,6 +1,5 @@
 import 'package:catch_host_app/programs/phone_import/phone_import_review_screen.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_screen.dart';
-import 'package:catch_host_app/programs/phone_import/widgets/phone_import_guest_section.dart';
 import 'package:catch_host_app/programs/phone_import/widgets/phone_import_saved_review_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -14,7 +13,6 @@ void main() {
     for (final (name, builder, type, count)
         in <(String, WidgetBuilder, Type, int)>[
           ('review', hostPhoneImportReviewStates, PhoneImportReviewScreen, 2),
-          ('guests', hostPhoneImportGuestStates, PhoneImportGuestSection, 3),
           (
             'saved',
             hostPhoneImportSavedReviewState,
@@ -56,10 +54,8 @@ void main() {
           expect(tester.takeException(), isNull);
           expect(find.byType(type), findsNWidgets(count));
           if (type == PhoneImportReviewScreen) {
-            expect(
-              find.textContaining('Nothing is saved or'),
-              findsNWidgets(2),
-            );
+            expect(find.text('Nobody picked yet'), findsOneWidget);
+            expect(find.text('2 left to check'), findsOneWidget);
           }
           await tester.pumpWidget(const SizedBox.shrink());
           await tester.pump();

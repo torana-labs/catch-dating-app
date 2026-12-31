@@ -29,13 +29,13 @@ import 'package:material_ui/material_ui.dart';
 /// with its own box, such as choice cards.
 enum CatchSectionPlacement { between, all, none, spaced }
 
-/// What a section sits on. [plain] is what almost every section uses. In the
-/// guest app that is the page itself. In Host every section boxes its rows,
-/// under a heading that lines up with their text, so a page never mixes boxed
-/// and loose rows; one that already sits in a box draws no second one.
+/// What a section sits on. [plain] is what almost every section uses: it boxes
+/// its rows, under a heading that lines up with their text, so a page never
+/// mixes boxed and loose rows; one that already sits in a box draws no second
+/// one.
 /// Children with a shape of their own (tiles, options, a map: [dividers] none
-/// or spaced) and outlined fields keep it. [menu] is that same box in the guest
-/// app, for a menu such as Settings. [tile] sets the whole section, heading
+/// or spaced) and outlined fields keep it. [menu] is that same box, named for a
+/// menu such as Settings. [tile] sets the whole section, heading
 /// too, in the filled block, for one small form that repeats down a page (each
 /// imported guest, each profile question).
 enum CatchSectionVariant { plain, tile, menu }
@@ -334,9 +334,7 @@ class CatchListSection extends StatelessWidget {
             !fields &&
             !CatchBoxScope.of(context) &&
             switch (container) {
-              CatchSectionVariant.menu => true,
-              CatchSectionVariant.plain =>
-                CatchRootScope.registerOf(context) == CatchRegister.quiet,
+              CatchSectionVariant.menu || CatchSectionVariant.plain => true,
               CatchSectionVariant.tile => false,
             };
         // Tiles, options and maps bring their own boxes, so only their heading
@@ -346,21 +344,10 @@ class CatchListSection extends StatelessWidget {
         // in columns need one box to run through.
         final pieces =
             boxed && !timeline && !split && usesAndroidLists(context);
-        // The heading and the footer line up with the text in the box.
-        Widget lined(Widget child) => grouped
-            ? Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: CatchSectionSurface.inset,
-                ),
-                child: child,
-              )
-            : child;
         Widget inBox(Widget child) =>
             boxed && !pieces ? CatchSectionSurface(child: child) : child;
         final list = CatchStepRowsLayout(
-          dividers: columns != null && !spaced
-              ? CatchSectionPlacement.none
-              : dividers,
+          dividers: split && !spaced ? CatchSectionPlacement.none : dividers,
           pieces: pieces,
           children: rows,
         );
@@ -378,7 +365,21 @@ class CatchListSection extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (header != null) lined(header),
+              if (header != null)
+                // Spacers, not padding: padding would cut off the part of
+                // the action's target that overhangs the title's line.
+                if (grouped)
+                  CatchOverhangStack(
+                    direction: Axis.horizontal,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(width: CatchSectionSurface.inset),
+                      Expanded(child: header),
+                      const SizedBox(width: CatchSectionSurface.inset),
+                    ],
+                  )
+                else
+                  header,
               if (children.isEmpty && empty != null)
                 if (grouped)
                   Padding(
@@ -429,8 +430,14 @@ class CatchListSection extends StatelessWidget {
                 ),
               if (footer case final footer?)
                 Padding(
-                  padding: const EdgeInsets.only(top: CatchSpacing.s2),
-                  child: lined(footer),
+                  // In line with the text in the box, as the heading is.
+                  padding: EdgeInsets.fromLTRB(
+                    grouped ? CatchSectionSurface.inset : 0,
+                    CatchSpacing.s2,
+                    grouped ? CatchSectionSurface.inset : 0,
+                    0,
+                  ),
+                  child: footer,
                 ),
             ],
           ),

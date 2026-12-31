@@ -3,6 +3,7 @@ import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_organizers/domain/organizer_page.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_organizers/domain/update_organizer_patch.dart';
 import 'package:catch_profiles/domain/image_upload_job.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -99,6 +100,10 @@ class PageEditDraft {
   /// The name is required, and an email, when given, has to look like one.
   bool get valid => name.trim().isNotEmpty && emailValid;
 
+  /// The words the server asks for before a page can be shown.
+  bool get readyToShow =>
+      ![name, about, city, area].any((words) => words.trim().isEmpty);
+
   /// Whether the email is empty or shaped like an address.
   bool get emailValid {
     final value = email.trim();
@@ -137,6 +142,13 @@ class PageEditDraft {
         'hostDefaults': pageEditDefaults(organizer, formats).toJson(),
       if (isOwner && listed != was.listed) 'publicListingEnabled': listed,
     });
+  }
+
+  /// Whether the words go in a save of their own before the switch: the
+  /// server shows a page only once its words are already saved.
+  bool savesWordsFirst(Organizer organizer) {
+    final was = PageEditDraft.of(organizer);
+    return listed && !was.listed && !was.readyToShow;
   }
 
   @override
@@ -222,9 +234,11 @@ class OrganizerPageEditState {
     required this.draft,
     required this.revision,
     this.isOwner = false,
+    this.can = OrganizerPermission.beforePermissions,
+    this.ownerName = '',
     this.saving = false,
     this.mediaPending = false,
-    this.notePending = false,
+    this.logoPending = false,
     this.pageLink,
     this.uploads = const <PageEditUpload>[],
   });
@@ -236,13 +250,19 @@ class OrganizerPageEditState {
   /// from the draft.
   final int revision;
   final bool isOwner;
+
+  /// What a host may do here; the owner may do everything.
+  final Set<OrganizerPermission> can;
+
+  /// Who a host asks to change what only the owner changes.
+  final String ownerName;
   final bool saving;
 
   /// A logo or photo is uploading.
   final bool mediaPending;
 
-  /// A note is being pinned or removed.
-  final bool notePending;
+  /// The logo is what is uploading.
+  final bool logoPending;
 
   /// The page address for the top bar, without its scheme.
   final String? pageLink;
@@ -250,6 +270,16 @@ class OrganizerPageEditState {
   /// Photos picked but not yet on the page: uploading, or failed and
   /// waiting for Retry.
   final List<PageEditUpload> uploads;
+
+  /// The page's words, links, logo and photos.
+  bool get canEditPage => isOwner || can.contains(OrganizerPermission.page);
+
+  /// The kinds of night, which new events start from.
+  bool get canEditFormats =>
+      isOwner || can.contains(OrganizerPermission.events);
+
+  /// Whether the page may be shown: turning it off always works.
+  bool get canList => draft.listed || draft.readyToShow;
 
   bool get dirty => draft != PageEditDraft.of(organizer);
 

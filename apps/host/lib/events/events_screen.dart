@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
 import 'package:catch_host_app/events/events_body.dart';
 import 'package:catch_host_app/events/events_controller.dart';
@@ -202,6 +203,11 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
                         );
                       }
                     },
+                    onOpenPhoneDraft: (draft) {
+                      if (organizer != null) {
+                        unawaited(_create(organizer, draft: draft));
+                      }
+                    },
                     onOpenProgram: (program) => context.pushNamed(
                       Routes.hostProgramWorkspaceScreen.name,
                       pathParameters: {'programId': program.programId},
@@ -265,13 +271,18 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
     _refreshHistoryWhenShown();
   }
 
-  Future<void> _create(Organizer organizer, {String? savedEventId}) async {
+  Future<void> _create(
+    Organizer organizer, {
+    String? savedEventId,
+    EventDraft? draft,
+  }) async {
     await context.pushNamed<void>(
       Routes.hostCreateEventScreen.name,
       pathParameters: {'organizerId': organizer.id},
       extra: HostCreateEventRouteArguments(
         initialOrganizer: organizer,
         initialSavedEventId: savedEventId,
+        initialDraft: draft,
       ),
     );
     _refreshHistoryWhenShown();

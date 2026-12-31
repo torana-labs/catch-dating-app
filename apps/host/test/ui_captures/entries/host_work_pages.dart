@@ -16,6 +16,7 @@ import 'package:catch_host_app/programs/phone_import/phone_import_route_controll
 import 'package:catch_host_app/programs/phone_import/phone_import_route_state.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_screen.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_submission_controller.dart';
+import 'package:catch_host_app/programs/phone_import/widgets/phone_import_person_sheet.dart';
 import 'package:catch_host_app/programs/planner/program_attendance_screen.dart';
 import 'package:catch_host_app/programs/planner/program_import_detach_controller.dart';
 import 'package:catch_host_app/programs/planner/program_import_screen.dart';
@@ -43,6 +44,7 @@ import 'package:catch_programmes/data/program_setup_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/phone_contact.dart';
 import 'package:catch_programmes/domain/phone_import_draft.dart';
+import 'package:catch_programmes/domain/phone_import_number.dart';
 import 'package:catch_programmes/domain/program_guest_difference.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/event_success/event_assistance_departure_fixtures.dart';
@@ -180,11 +182,12 @@ class _PickedContacts implements PhoneContactPicker {
                 value: '+91 98200 000${10 + index}',
                 label: 'Mobile',
               ),
-              if (index == 1)
-                const PhoneContactNumber(
-                  value: '+91 98200 00090',
-                  label: 'Home',
-                ),
+              if (index == 1) ...const [
+                PhoneContactNumber(value: '098200 00011', label: 'Office'),
+                PhoneContactNumber(value: '022 4000 0000', label: 'Home'),
+                PhoneContactNumber(value: '98200 00090', label: 'Mobile'),
+                PhoneContactNumber(value: '98200', label: 'Old'),
+              ],
             ],
           ),
       ]);
@@ -223,7 +226,10 @@ class _PhoneImport extends PhoneImportRouteController {
     if (_error case final error?) throw error;
     if (!_opens) return Completer<PhoneImportRouteSession>().future;
     final access = _access(ProgramStaffDuty.programCoordinator);
-    final review = PhoneImportController(picker: const _PickedContacts());
+    final review = PhoneImportController(
+      picker: const _PickedContacts(),
+      homeDialCode: indiaDialCode,
+    );
     final storage = MemoryCommandJournalStorage();
     final submission = PhoneImportSubmissionController(
       review: review,
@@ -261,6 +267,29 @@ List<Object> _phoneImport(_PhoneImport Function() controller) => [
   ..._staff(),
   phoneImportRouteControllerProvider.overrideWith(controller),
 ];
+
+/// Opens the contact with several numbers and ticks two of them.
+Future<void> _chooseNumbers(WidgetTester tester) async {
+  await _settleImport(tester);
+  await tester.ensureVisible(find.text('Asha Shah'));
+  await tester.tap(find.text('Asha Shah'));
+  await pumpFeatureUi(tester);
+  await _tickNumbers(tester);
+}
+
+/// Leaves them as they were for the next theme.
+Future<void> _closeNumbers(WidgetTester tester) async {
+  await _tickNumbers(tester);
+  Navigator.of(tester.element(find.byType(PhoneImportPersonSheet))).pop(false);
+  await pumpFeatureUi(tester);
+}
+
+Future<void> _tickNumbers(WidgetTester tester) async {
+  for (final number in const ['98200 00090', '+91 98200 00011']) {
+    await tester.tap(find.byKey(ValueKey<String>('phone-import-tick-$number')));
+    await tester.pump();
+  }
+}
 
 Future<void> _settleImport(WidgetTester tester) async {
   await tester.runAsync(flushTestEventQueue);
@@ -433,6 +462,13 @@ ProgramStakeholderCounts _stakeholderCounts({required bool any}) =>
             arrivedGuestCount: 40,
             legCount: 31,
           ),
+        ],
+      ],
+      foodNeeds: [
+        if (any) ...const [
+          (need: ProgramFoodNeed.jain, guests: 64),
+          (need: ProgramFoodNeed.vegan, guests: 18),
+          (need: ProgramFoodNeed.nutAllergy, guests: 7),
         ],
       ],
     );
@@ -692,6 +728,17 @@ final hostWorkPageCaptures = <ScreenCaptureEntry>[
     disableAnimations: true,
     providerOverrides: _phoneImport(() => _PhoneImport.review(picked: true)),
     drive: _settleImport,
+    builder: (context) => const PhoneImportScreen(programId: staffProgramId),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_work_phone_import_numbers',
+    routeIds: const <String>['hostWorkPhoneImportScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _phoneImport(() => _PhoneImport.review(picked: true)),
+    includeOverlays: true,
+    drive: _chooseNumbers,
+    cleanup: _closeNumbers,
     builder: (context) => const PhoneImportScreen(programId: staffProgramId),
   ),
   ScreenCaptureEntry(

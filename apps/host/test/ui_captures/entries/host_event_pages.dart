@@ -23,6 +23,7 @@ import 'package:catch_host_app/events/event_publish_state.dart';
 import 'package:catch_host_app/events/rehearsal_controller.dart';
 import 'package:catch_host_app/events/rehearsal_screen.dart';
 import 'package:catch_host_app/events/rehearsal_state.dart';
+import 'package:catch_host_app/events/widgets/event_guest_options_section.dart';
 import 'package:catch_host_app/insights/host_event_reviews_screen.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_live/data/event_assistance_group_staff_repository.dart';
@@ -86,12 +87,24 @@ List<Object> _publish(HostEventPublishState state) => [
 
 // ---- The plan -------------------------------------------------------------
 
+Future<void> _showGuestOptions(WidgetTester tester) async {
+  await tester.scrollUntilVisible(
+    find.byType(HostEventGuestOptionsSection),
+    300,
+    scrollable: findVerticalScrollable(
+      within: find.byType(HostEventPlanScreen),
+    ),
+  );
+  await pumpFeatureUi(tester);
+}
+
 HostEventPlanState _planState() {
   final ready = events_fixtures.planReady();
   return HostEventPlanState(
     status: HostEventPlanStatus.ready,
     eventTitle: _title,
     plan: ready.plan,
+    profile: ready.profile,
     format: ready.format,
     formatLabel: ready.formatLabel,
     playbookTitle: ready.playbookTitle,
@@ -416,6 +429,15 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
     providerOverrides: _plan(_planState()),
+    builder: (context) => const HostEventPlanScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_plan_running',
+    routeIds: const <String>['hostEventPlanScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _plan(_planState()),
+    drive: _showGuestOptions,
     builder: (context) => const HostEventPlanScreen(request: _request),
   ),
   ScreenCaptureEntry(

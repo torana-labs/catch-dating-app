@@ -48,30 +48,33 @@ class FiltersBody extends StatelessWidget {
       children: [
         CatchSection(
           title: l10n.swipesFiltersScreenTitleAge,
-          dividers: CatchSectionPlacement.none,
           children: [
-            CatchText(
-              l10n.swipesFiltersScreenVisiblecopyRoundFormatpreferredmatchage(
-                round: ageRange.start.round(),
-                formatPreferredMatchAge: formatPreferredMatchAge(
-                  ageRange.end.round(),
+            CatchStack(
+              children: [
+                CatchText(
+                  l10n.swipesFiltersScreenVisiblecopyRoundFormatpreferredmatchage(
+                    round: ageRange.start.round(),
+                    formatPreferredMatchAge: formatPreferredMatchAge(
+                      ageRange.end.round(),
+                    ),
+                  ),
+                  variant: CatchTextVariant.sectionTitle,
+                  numeric: true,
                 ),
-              ),
-              variant: CatchTextVariant.sectionTitle,
-              numeric: true,
-            ),
-            CatchRangeInput(
-              key: SwipeKeys.ageRangeSlider,
-              minimumContract: CatchContractConstraints
-                  .updateUserProfilePatchMinAgePreference,
-              maximumContract: CatchContractConstraints
-                  .updateUserProfilePatchMaxAgePreference,
-              min: minimumProfileAge.toDouble(),
-              max: preferredMatchAgeOpenEndedDisplayAge.toDouble(),
-              divisions:
-                  preferredMatchAgeOpenEndedDisplayAge - minimumProfileAge,
-              values: ageRange,
-              onChanged: saving ? null : onAgeRangeChanged,
+                CatchRangeInput(
+                  key: SwipeKeys.ageRangeSlider,
+                  minimumContract: CatchContractConstraints
+                      .updateUserProfilePatchMinAgePreference,
+                  maximumContract: CatchContractConstraints
+                      .updateUserProfilePatchMaxAgePreference,
+                  min: minimumProfileAge.toDouble(),
+                  max: preferredMatchAgeOpenEndedDisplayAge.toDouble(),
+                  divisions:
+                      preferredMatchAgeOpenEndedDisplayAge - minimumProfileAge,
+                  values: ageRange,
+                  onChanged: saving ? null : onAgeRangeChanged,
+                ),
+              ],
             ),
           ],
         ),

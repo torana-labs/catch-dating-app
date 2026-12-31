@@ -421,7 +421,7 @@
           "file": "apps/consumer/lib/reviews/reviews_history_screen.dart",
           "symbol": "ReviewsHistoryBody"
         },
-        "currentOwner": "ReviewsHistoryEmptyState",
+        "currentOwner": "ReviewsHistoryEmpty + CatchEmptyState",
         "targetOwner": "provider-free reviews history empty state",
         "dependencies": [
           "catch.surface"

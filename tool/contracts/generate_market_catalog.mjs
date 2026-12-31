@@ -142,7 +142,7 @@ const titleCase = (slug) => slug.split("-")
  * Cities the public website lists (websiteListed), in catalog order. Aliases
  * are the human spellings listings use ("New Delhi", "Bangalore");
  * legacySlugs are the website's retired path slugs, which redirect;
- * hostCreatable is whether an organiser can be created there (the try-it
+ * hostCreatable is whether an organizer can be created there (the try-it
  * tools' city picker).
  */
 export function websiteCitiesFromCatalog(catalog) {

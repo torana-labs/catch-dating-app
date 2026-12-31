@@ -53,6 +53,10 @@ export const ADMIN_AGENT_CALLABLES: AdminCallables = {
   ...from(() => import("../../../surfaces/admin/organizerClaimReview.js"), [
     "adminGetOrganizerClaimRequestDetails",
   ]),
+  ...from(() =>
+    import("../../../surfaces/admin/customDomains/manageCustomDomains.js"), [
+    "adminManageCustomDomains",
+  ]),
   ...from(() => import("../../../surfaces/admin/organizerDetails.js"), [
     "adminGetOrganizerDetails", "adminListOrganizerDetails",
     "adminUpdateOrganizerDetails",

@@ -38,20 +38,39 @@ void main() {
         expect(drafts, isEmpty);
       });
 
-      test('stale drafts are filtered out and removed', () async {
-        final oldDraft = EventDraft(
-          id: 'old-1',
-          organizerId: 'club-1',
-          savedAt: DateTime.now().subtract(const Duration(days: 10)),
-          distance: '5',
+      test(
+        'drafts left for more than 90 days are filtered out and removed',
+        () async {
+          final oldDraft = EventDraft(
+            id: 'old-1',
+            organizerId: 'club-1',
+            savedAt: DateTime.now().subtract(const Duration(days: 91)),
+            distance: '5',
+          );
+          await repo.saveDraft(userId: 'user-1', draft: oldDraft);
+
+          final drafts = await repo.loadDrafts(
+            organizerId: 'club-1',
+            userId: 'user-1',
+          );
+          expect(drafts, isEmpty);
+        },
+      );
+
+      test('a draft left for weeks is still there', () async {
+        await repo.saveDraft(
+          userId: 'user-1',
+          draft: buildDraft(
+            savedAt: DateTime.now().subtract(const Duration(days: 60)),
+            distance: '5',
+          ),
         );
-        await repo.saveDraft(userId: 'user-1', draft: oldDraft);
 
         final drafts = await repo.loadDrafts(
           organizerId: 'club-1',
           userId: 'user-1',
         );
-        expect(drafts, isEmpty);
+        expect(drafts.single.id, 'draft-1');
       });
 
       test('corrupted JSON returns empty list', () async {
@@ -120,14 +139,14 @@ void main() {
         expect(drafts[1].id, 'old');
       });
 
-      test('evicts oldest when exceeding max 5 drafts', () async {
+      test('evicts the oldest past 20 drafts', () async {
         final now = DateTime.now();
-        for (var i = 0; i < 7; i++) {
+        for (var i = 0; i < 22; i++) {
           await repo.saveDraft(
             userId: 'user-1',
             draft: buildDraft(
               id: 'draft-$i',
-              savedAt: now.subtract(Duration(days: 6 - i)),
+              savedAt: now.subtract(Duration(days: 21 - i)),
               distance: '$i',
             ),
           );
@@ -137,11 +156,11 @@ void main() {
           organizerId: 'club-1',
           userId: 'user-1',
         );
-        expect(drafts.length, 5);
-        // Oldest (May 1) should be evicted
+        expect(drafts.length, 20);
         final ids = drafts.map((d) => d.id).toList();
-        expect(ids, contains('draft-6'));
-        expect(ids, contains('draft-5'));
+        expect(ids, contains('draft-21'));
+        expect(ids, contains('draft-2'));
+        expect(ids, isNot(contains('draft-1')));
         expect(ids, isNot(contains('draft-0')));
       });
     });
@@ -187,6 +206,49 @@ void main() {
           userId: 'user-1',
         );
         expect(drafts.length, 1);
+      });
+    });
+
+    group('watchDrafts', () {
+      test('gives the drafts now and after each save and delete', () async {
+        await repo.saveDraft(
+          userId: 'user-1',
+          draft: buildDraft(id: 'd-1', distance: '5'),
+        );
+        final seen = <List<String>>[];
+        final subscription = repo
+            .watchDrafts(organizerId: 'club-1', userId: 'user-1')
+            .listen((drafts) => seen.add([for (final d in drafts) d.id]));
+        await pumpEventQueue();
+
+        await repo.saveDraft(
+          userId: 'user-1',
+          draft: buildDraft(
+            id: 'd-2',
+            distance: '6',
+            savedAt: DateTime.now().add(const Duration(minutes: 1)),
+          ),
+        );
+        await pumpEventQueue();
+        // Another organizer's draft says nothing here.
+        await repo.saveDraft(
+          userId: 'user-1',
+          draft: buildDraft(id: 'd-3', organizerId: 'club-2', distance: '7'),
+        );
+        await pumpEventQueue();
+        await repo.deleteDraft(
+          organizerId: 'club-1',
+          userId: 'user-1',
+          draftId: 'd-1',
+        );
+        await pumpEventQueue();
+        await subscription.cancel();
+
+        expect(seen, [
+          ['d-1'],
+          ['d-2', 'd-1'],
+          ['d-2'],
+        ]);
       });
     });
 

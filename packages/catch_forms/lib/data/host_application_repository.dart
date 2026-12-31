@@ -1,4 +1,5 @@
 import 'package:catch_forms/data/host_application_detail_reads.dart';
+import 'package:catch_forms/domain/host_application_balance.dart';
 import 'package:catch_forms/domain/host_application_summary.dart';
 import 'package:catch_forms/domain/host_community_membership.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -8,6 +9,7 @@ import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+export 'package:catch_forms/domain/host_application_balance.dart';
 export 'package:catch_forms/domain/host_application_summary.dart';
 export 'package:catch_forms/domain/host_community_membership.dart';
 
@@ -123,6 +125,7 @@ class HostApplicationDetail {
     this.sourceResponseId,
     this.dataAccessState,
     this.communityMembership,
+    this.pile,
   });
 
   factory HostApplicationDetail.fromCallableData(Object? data) {
@@ -158,6 +161,7 @@ class HostApplicationDetail {
       communityMembership: HostCommunityMembership.fromNullableMap(
         map['communityMembership'],
       ),
+      pile: HostApplicationPile.fromNullable(map['pile']),
     );
   }
 
@@ -183,7 +187,39 @@ class HostApplicationDetail {
   /// The applicant's community membership; null when this application
   /// cannot carry one.
   final HostCommunityMembership? communityMembership;
+
+  /// Null when it is still to sort, or already answered.
+  final HostApplicationPile? pile;
 }
+
+/// One application's place in the piles, and the team's note when it goes
+/// with it.
+class HostApplicationMove {
+  const HostApplicationMove({
+    required this.applicationId,
+    required this.pile,
+    this.note,
+  });
+
+  final String applicationId;
+
+  /// Null puts it back to sort.
+  final HostApplicationPile? pile;
+  final HostApplicationNote? note;
+
+  Map<String, Object?> toJson() => {
+    'applicationId': applicationId,
+    'pile': pile?.name,
+    if (note case final note?) ...{
+      'reviewNote': note.text.trim().isEmpty ? null : note.text.trim(),
+      'expectedRevision': note.expectedRevision,
+    },
+  };
+}
+
+/// The team's note, and the revision it was read at, so it never writes over
+/// one a teammate has just changed.
+typedef HostApplicationNote = ({String text, int expectedRevision});
 
 class HostApplicationReviewResult {
   const HostApplicationReviewResult({
@@ -246,6 +282,8 @@ class HostApplicationRepository {
         .map(HostApplicationDetail.fromCallableData);
   }
 
+  /// Answers one application. The team's note becomes [reviewNote]; an empty
+  /// one clears it, and none leaves it as it is.
   Future<HostApplicationReviewResult> reviewApplication({
     required String organizerId,
     required String applicationId,
@@ -254,17 +292,115 @@ class HostApplicationRepository {
     String? reviewNote,
   }) => _call(
     name: 'reviewOrganizerApplication',
-    payload: ReviewOrganizerApplicationCallableRequest(
-      organizerId: organizerId,
-      applicationId: applicationId,
-      expectedRevision: expectedRevision,
-      reviewStatus: reviewStatus.name,
-      reviewNote: reviewNote?.trim().isEmpty ?? true
-          ? null
-          : reviewNote?.trim(),
-    ).toJson(),
+    payload: {
+      ...ReviewOrganizerApplicationCallableRequest(
+        organizerId: organizerId,
+        applicationId: applicationId,
+        expectedRevision: expectedRevision,
+        reviewStatus: reviewStatus.name,
+        reviewNote: reviewNote?.trim(),
+      ).toJson(),
+      if (reviewNote?.trim().isEmpty ?? false) 'reviewNote': null,
+    },
     action: 'review organizer application',
     parse: HostApplicationReviewResult.fromCallableData,
+  );
+
+  /// Moves applications between the team's piles. Nobody is told. Answers
+  /// what became of each, by application.
+  Future<Map<String, HostApplicationSortOutcome>> sortApplications({
+    required String organizerId,
+    required List<HostApplicationMove> moves,
+  }) async {
+    final outcomes = <String, HostApplicationSortOutcome>{};
+    for (var start = 0; start < moves.length; start += _sortLimit) {
+      final lot = moves.skip(start).take(_sortLimit);
+      outcomes.addAll(
+        await _call(
+          name: 'sortOrganizerApplications',
+          payload: {
+            'organizerId': organizerId,
+            'applications': [for (final move in lot) move.toJson()],
+          },
+          action: 'sort organizer applications',
+          parse: (data) => {
+            for (final row in _mapList(
+              _requiredMap(data, 'sorted applications')['applications'],
+              'sorted applications',
+            ))
+              _requiredString(row, 'applicationId'): _enumByName(
+                HostApplicationSortOutcome.values,
+                _requiredString(row, 'outcome'),
+                'sort outcome',
+              ),
+          },
+        ),
+      );
+    }
+    return outcomes;
+  }
+
+  /// How many applications one call takes.
+  static const _sortLimit = 100;
+
+  /// How many people one [answerApplications] call takes.
+  static const answerLimit = 25;
+
+  /// Lets the In pile in and declines the Not now pile, up to [answerLimit]
+  /// people. Answers what became of each, by application.
+  Future<Map<String, HostApplicationAnswerOutcome>> answerApplications({
+    required String organizerId,
+    required Map<String, HostApplicationPile> piles,
+  }) => _call(
+    name: 'answerOrganizerApplications',
+    payload: {
+      'organizerId': organizerId,
+      'applications': [
+        for (final MapEntry(:key, :value) in piles.entries)
+          {'applicationId': key, 'pile': value.name},
+      ],
+    },
+    action: 'answer organizer applications',
+    parse: (data) => {
+      for (final row in _mapList(
+        _requiredMap(data, 'answered applications')['applications'],
+        'answered applications',
+      ))
+        _requiredString(row, 'applicationId'): _enumByName(
+          HostApplicationAnswerOutcome.values,
+          _requiredString(row, 'outcome'),
+          'answer outcome',
+        ),
+    },
+  );
+
+  /// Everyone waiting or already in on one form, by the answer the team
+  /// counts them by.
+  Future<HostApplicationBalanceRead> applicationBalance({
+    required String organizerId,
+    required String formId,
+  }) => _call(
+    name: 'balanceOrganizerApplications',
+    payload: {'organizerId': organizerId, 'formId': formId},
+    action: 'count organizer applications',
+    parse: HostApplicationBalanceRead.fromCallableData,
+  );
+
+  /// Chooses what the whole team counts [formId]'s applicants by, null for
+  /// nothing, and counts them.
+  Future<HostApplicationBalanceRead> chooseApplicationBalance({
+    required String organizerId,
+    required String formId,
+    required HostApplicationBalance? balance,
+  }) => _call(
+    name: 'balanceOrganizerApplications',
+    payload: {
+      'organizerId': organizerId,
+      'formId': formId,
+      'balance': balance?.toJson(),
+    },
+    action: 'choose what to count organizer applications by',
+    parse: HostApplicationBalanceRead.fromCallableData,
   );
 
   /// Grants or revokes the applicant's community membership. A grant cites

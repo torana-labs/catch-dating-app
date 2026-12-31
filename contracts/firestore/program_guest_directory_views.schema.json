@@ -122,6 +122,14 @@
           "maxLength": 20,
           "description": "Resolved from the selected phone assertion; null when none is selected, cleared or restricted."
         },
+        "backupPhoneE164": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 20,
+          "description": "The guest's second number; absent when there is none, or when no phone may be shown."
+        },
         "email": {
           "type": [
             "string",

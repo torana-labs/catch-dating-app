@@ -57,6 +57,7 @@ double catchIndexRowTitleWidth(
           CatchTextVariant.titleRow.style(
             CatchRootScope.sizeClassOf(context),
             register: CatchRootScope.registerOf(context),
+            inList: true,
           ),
     ),
     textDirection: Directionality.of(context),

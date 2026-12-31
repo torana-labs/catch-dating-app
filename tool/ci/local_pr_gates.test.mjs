@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import {fileURLToPath} from "node:url";
-import {JOBS, affectedPlan, dartPlan, jobPlan, kitPlan, operationsPlan, parseArgs, PICTURE_SUITES, picturesPlan, runPlan, webPlan} from "./local_pr_gates.mjs";
+import {JOBS, affectedPlan, dartPlan, jobPlan, kitPlan, operationsPlan, parseArgs, PICTURE_SUITES, picturesPlan, preflightPlan, runPlan, webPlan} from "./local_pr_gates.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const realPlan = (id) => jobPlan(fs.readFileSync(path.join(repoRoot, JOBS[id].workflow), "utf8"), JOBS[id].name);
@@ -125,16 +125,26 @@ test("the affected plan fails when the workflow stops running affected-tools --c
 
 test("--only takes the affected job", () => {
   assert.equal(parseArgs(["--only", "affected"]).only, "affected");
-  assert.throws(() => parseArgs(["--only", "nope"]), /semantic, generated, affected, operations, dart, kit, web, pictures/u);
+  assert.throws(() => parseArgs(["--only", "nope"]), /preflight, semantic, generated, affected, operations, dart, kit, web, pictures/u);
 });
 
 test("the dart job analyzes every package the way CI does, when Dart changed", () => {
-  const [step, ...rest] = dartPlan(fs.readFileSync(path.join(repoRoot, JOBS.dart.workflow), "utf8"));
+  const [step, checks, ...rest] = dartPlan(fs.readFileSync(path.join(repoRoot, JOBS.dart.workflow), "utf8"));
   assert.deepEqual(rest, []);
+  assert.match(checks.command, /git diff --quiet origin\/main -- '\*\.dart'/u, "runs only for a Dart change");
+  assert.match(checks.command, /run\.mjs check design:new-widget-inventory copy:mobile-ownership/u);
   assert.match(step.command, /git diff --quiet origin\/main -- '\*\.dart'/u, "runs only for a Dart change");
   assert.match(step.command, /check_flutter_workspace_analysis\.mjs --jobs 1/u, "one package at a time on a Mac in use");
   const text = "jobs:\n  one:\n    name: Flutter analysis and gates\n    steps:\n      - run: echo nothing\n";
   assert.throws(() => dartPlan(text), /no longer runs/u);
+});
+
+test("the preflight runs first and defers nothing, while CI still runs it", () => {
+  assert.equal(Object.keys(JOBS)[0], "preflight");
+  const [step, ...rest] = preflightPlan(fs.readFileSync(path.join(repoRoot, JOBS.preflight.workflow), "utf8"));
+  assert.deepEqual(rest, []);
+  assert.match(step.command, /verify_local\.mjs --preflight --base origin\/main$/u);
+  assert.throws(() => preflightPlan("jobs:\n  one:\n    name: Plan affected targets\n    steps: []\n"), /no longer runs/u);
 });
 
 test("the pictures job compares every picture suite the macOS goldens job runs", () => {

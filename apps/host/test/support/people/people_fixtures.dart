@@ -10,6 +10,7 @@ import 'package:catch_audience/domain/crm/host_saved_audience.dart';
 import 'package:catch_audience/domain/crm/host_saved_audience_definition.dart';
 import 'package:catch_audience/domain/crm/host_send_summary.dart';
 import 'package:catch_audience/domain/crm/host_whatsapp_thread.dart';
+import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_host_app/people/compose_state.dart';
@@ -572,27 +573,29 @@ HostFormAutomationRule peopleRule(
   updatedAt: DateTime(2026, 10),
 );
 
+/// The reminder and the thanks, both on.
+const eventMessagesState = HostEventMessagesReady(
+  ManagerEventSetupPreferences(
+    autoMessages: EventAutoMessages(thankYou: true, arrival: true),
+  ),
+);
+
 final automationsState = HostAutomationsState(
   status: HostAutomationsStatus.ready,
   whatsappOn: true,
   aroundEvents: [
     peopleRule(
-      'thanks',
-      'Thanks, photos and a rating',
-      HostFormAutomationTrigger.eventAttended,
-    ),
-    peopleRule(
       'welcome-in',
-      'You’re in: here’s the plan',
+      'Welcome when you let someone in',
       HostFormAutomationTrigger.applicationAccepted,
+      enabled: false,
     ),
   ],
   keepingPeople: [
     peopleRule(
       'answer',
-      'Welcome, here’s what’s on',
+      'Invite to the next supper',
       HostFormAutomationTrigger.responseSubmitted,
-      enabled: false,
     ),
   ],
   sentThisMonth: 1204,

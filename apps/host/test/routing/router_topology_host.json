@@ -110,10 +110,12 @@
     {"name":"hostOrganizerPaymentsScreen","path":"/host/organizers/payments","parent":null,"shell":"stateful shell 0, branch 3 > shell 5"},
     {"name":"hostOrganizerBillScreen","path":"/host/organizers/bill","parent":null,"shell":"stateful shell 0, branch 3 > shell 5"},
     {"name":"hostOrganizerSalesScreen","path":"/host/organizers/sales","parent":null,"shell":"stateful shell 0, branch 3 > shell 5"},
-    {"name":"hostOrganizerAudienceScreen","path":"/host/organizers/audience","parent":null,"shell":"stateful shell 0, branch 3 > shell 5"},
+    {"name":null,"path":"/host/organizers/audience","parent":null,"shell":"stateful shell 0, branch 3 > shell 5"},
+    {"name":"hostOrganizerReviewsScreen","path":"/host/organizers/reviews","parent":null,"shell":"stateful shell 0, branch 3 > shell 5"},
     {"name":"hostOrganizerMembershipsScreen","path":"/host/organizers/memberships","parent":null,"shell":"stateful shell 0, branch 3 > shell 5"},
     {"name":"hostOrganizersScreen","path":"/host/organizers","parent":null,"shell":"stateful shell 0, branch 3 > shell 5"},
     {"name":"hostCreateOrganizerScreen","path":"/host/organizers/create-organizer","parent":null,"shell":"stateful shell 0, branch 3 > shell 5"},
-    {"name":"hostOrganizerDetailScreen","path":"/host/organizers/:organizerId","parent":null,"shell":"stateful shell 0, branch 3 > shell 5"}
+    {"name":"hostOrganizerDetailScreen","path":"/host/organizers/:organizerId","parent":null,"shell":"stateful shell 0, branch 3 > shell 5"},
+    {"name":"reviewReplyScreen","path":"/reviews/:reviewId/reply","parent":null,"shell":"stateful shell 0, branch 3 > shell 5"}
   ]
 }

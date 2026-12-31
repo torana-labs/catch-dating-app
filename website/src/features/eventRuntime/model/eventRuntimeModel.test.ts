@@ -48,7 +48,7 @@ const momentPresentationCatalog = JSON.parse(fs.readFileSync(path.resolve(
   }[];
   parityFixture: {
     eventId: string;
-    activeRevealRoundIndex: number;
+    sendsMessages: false, activeRevealRoundIndex: number;
     serverAnchorMillis: number;
     revealCountdownMs: number;
     expected: EventSuccessCeremonyTimeline & {seed: number};
@@ -95,7 +95,7 @@ describe("eventRuntimeModel", () => {
     const ceremony = resolveEventRuntimeCeremony(fixture.eventId, {
       attendeePrompt: null,
       activeStepIndex: 1,
-      activeRevealRoundIndex: fixture.activeRevealRoundIndex,
+      sendsMessages: false, activeRevealRoundIndex: fixture.activeRevealRoundIndex,
       publishedRevealRoundIndex: -1,
       publishedRotationRoundIndex: -1,
       revealCountdownSeconds: fixture.revealCountdownMs / 1000,
@@ -123,7 +123,7 @@ describe("eventRuntimeModel", () => {
     const configured = resolveEventRuntimeCeremony("event-config", {
       attendeePrompt: null,
       activeStepIndex: 1,
-      activeRevealRoundIndex: 0,
+      sendsMessages: false, activeRevealRoundIndex: 0,
       publishedRevealRoundIndex: -1,
       publishedRotationRoundIndex: -1,
       revealCountdownSeconds: 18,
@@ -134,7 +134,7 @@ describe("eventRuntimeModel", () => {
     const fallback = resolveEventRuntimeCeremony("event-config", {
       attendeePrompt: null,
       activeStepIndex: 1,
-      activeRevealRoundIndex: 0,
+      sendsMessages: false, activeRevealRoundIndex: 0,
       publishedRevealRoundIndex: -1,
       publishedRotationRoundIndex: -1,
       revealCountdownSeconds: null,

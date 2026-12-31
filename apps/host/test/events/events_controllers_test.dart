@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
@@ -7,9 +8,11 @@ import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/data/event_participation_repository.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_bookings/domain/event_participation.dart';
+import 'package:catch_events/data/event_draft_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/data/read_models/host_event_summary_reads.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_host_app/events/event_close_out_controller.dart';
 import 'package:catch_host_app/events/event_close_out_state.dart';
 import 'package:catch_host_app/events/event_guests_controller.dart';
@@ -23,6 +26,7 @@ import 'package:catch_host_app/events/events_state.dart';
 import 'package:catch_host_app/events/host_events_timeline_controller.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_organizers/data/host_event_staff_repository.dart';
+import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_programmes/data/organizer_program_views_repository.dart';
 import 'package:catch_programmes/domain/organizer_program_views.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -30,6 +34,7 @@ import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod/misc.dart' show Override;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/events/events_fixtures.dart';
 
@@ -100,6 +105,7 @@ void main() {
     List<Override> base(
       Stream<List<Event>> upcoming, {
       Stream<HostEventDraftWindow> drafts = const Stream.empty(),
+      bool signedIn = false,
     }) => [
       watchActiveEventsForOrganizerProvider(
         ActiveOrganizerEventsQuery(
@@ -107,7 +113,8 @@ void main() {
           day: eventsNow,
         ),
       ).overrideWith((ref) => upcoming),
-      authenticatedSessionProvider.overrideWithValue(const AsyncLoading()),
+      if (!signedIn)
+        authenticatedSessionProvider.overrideWithValue(const AsyncLoading()),
       hostEventDraftsProvider(
         eventsOrganizerId,
         _eventsRequest.day,
@@ -177,6 +184,47 @@ void main() {
             .map((draft) => draft.eventId),
         ['draft-1'],
       );
+    });
+
+    test("lists this phone's drafts the team does not have", () async {
+      SharedPreferences.setMockInitialValues({});
+      final phone = EventDraftRepository(ErrorLogger());
+      addTearDown(phone.dispose);
+      EventDraft draft(String id, {String? eventId}) => EventDraft(
+        id: id,
+        organizerId: eventsOrganizerId,
+        savedAt: DateTime.now(),
+        name: 'Rooftop Supper',
+        eventCreateReceiptEventId: eventId,
+      );
+      await phone.saveDraft(userId: 'host-1', draft: draft('here'));
+      await phone.saveDraft(
+        userId: 'host-1',
+        draft: draft('saved', eventId: 'event-1'),
+      );
+      final container = _container([
+        ...base(Stream.value(comingEvents), signedIn: true),
+        uidProvider.overrideWith((ref) => Stream.value('host-1')),
+        eventDraftRepositoryProvider.overrideWithValue(phone),
+      ]);
+      container.listen(hostEventsControllerProvider(_eventsRequest), (_, _) {});
+      List<String> ids() => [
+        for (final draft
+            in container
+                .read(hostEventsControllerProvider(_eventsRequest))
+                .phoneDrafts)
+          draft.id,
+      ];
+      await flushTestEventQueue();
+      expect(ids(), ['here']);
+
+      await phone.deleteDraft(
+        organizerId: eventsOrganizerId,
+        userId: 'host-1',
+        draftId: 'here',
+      );
+      await flushTestEventQueue();
+      expect(ids(), isEmpty);
     });
 
     test('a failed drafts listener marks only drafts failed', () async {

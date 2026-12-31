@@ -3,35 +3,43 @@
 // host?" and the startup wait before it. Each capture draws the route's own screen.
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
-import 'package:catch_audience/domain/crm/host_crm_summary.dart';
 import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
+import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_defaults_controller.dart';
 import 'package:catch_host_app/events/event_defaults_screen.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
+import 'package:catch_host_app/insights/host_reviews_screen.dart';
 import 'package:catch_host_app/onboarding/host_landing.dart';
 import 'package:catch_host_app/onboarding/host_start_screen.dart';
-import 'package:catch_host_app/organizer/audience_screen.dart';
 import 'package:catch_host_app/organizer/live_guide_screen.dart';
+import 'package:catch_host_app/organizer/memberships/host_membership_plan_screen.dart';
 import 'package:catch_host_app/organizer/messaging_screen.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
+import 'package:catch_host_app/organizer/profile_edit_screen.dart';
+import 'package:catch_host_app/organizer/profile_preview_screen.dart';
+import 'package:catch_host_app/organizer/sale_screen.dart';
 import 'package:catch_host_app/organizer/sales_screen.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_organizers/domain/host_profile.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/frame/routing/route_loading_screen.dart';
+import 'package:catch_pages/reviews/review_reply_screen.dart';
 import 'package:catch_pages/startup/splash_screen.dart';
 import 'package:catch_payments/data/host_membership_sales_repository.dart';
 import 'package:catch_payments/data/host_sales_repository.dart';
+import 'package:catch_payments/domain/host_membership_plan.dart';
 import 'package:catch_payments/domain/host_membership_sales.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_programmes/data/host_work_repository.dart';
 import 'package:catch_programmes/data/program_staff_invites_repository.dart';
 import 'package:catch_programmes/domain/host_work_assignment.dart';
+import 'package:catch_reviews/data/reviews_repository.dart';
+import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
@@ -216,6 +224,8 @@ final _refundsToMake = [
     amountMinor: 150000,
     currency: 'INR',
     dueSince: _salesNow.subtract(const Duration(days: 3, hours: 2)),
+    guestName: 'Asha Verma',
+    itemName: 'Long Table Supper',
   ),
   OrganizerRefund(
     source: OrganizerRefundSource.offer,
@@ -223,6 +233,8 @@ final _refundsToMake = [
     amountMinor: 80000,
     currency: 'INR',
     dueSince: _salesNow.subtract(const Duration(hours: 5)),
+    guestName: 'Dev Patel',
+    itemName: 'Tuesday Trivia',
   ),
 ];
 
@@ -233,6 +245,7 @@ List<Object> _salesReads(
 }) => [
   ..._signedIn(),
   organizerCaptureRefunds(refunds),
+  hostHasSalesProvider(_organizerId).overrideWithValue(AsyncData(sold)),
   hostSalesPageProvider(
     organizerId: _organizerId,
     month: _december,
@@ -280,32 +293,123 @@ List<Object> _salesReads(
     ),
 ];
 
-// ---- Audience -------------------------------------------------------------
+// ---- Pages opened from Memberships and Settings ---------------------------
 
-List<Object> _audience(AsyncValue<HostCrmSummary> summary) => [
-  ..._signedIn(
-    events: [
-      HostOperationsFixtures.upcomingEvent,
-      HostOperationsFixtures.privateEvent,
-    ],
+final _plan = HostMembershipPlan(
+  id: 'plan-regulars',
+  organizerId: _organizerId,
+  name: 'Regulars',
+  description: 'For people who come most weeks.',
+  status: HostMembershipPlanStatus.published,
+  monthlyPriceInPaise: 150000,
+  annualPriceInPaise: 1500000,
+  memberCap: null,
+  activeMemberCount: 34,
+  trialDays: 0,
+  benefits: const [
+    HostMembershipEventDiscount(20),
+    HostMembershipEarlyAccess(),
+  ],
+  perks: const ['A coffee on the house after each run'],
+  maxUpcomingMemberPricedBookings: null,
+  sortOrder: 0,
+  revision: 1,
+);
+
+final _profile = HostProfile(
+  uid: HostOperationsFixtures.hostUid,
+  displayName: 'Meher',
+  roleTitle: 'Quizmaster',
+  bio: 'Runs the Tuesday quiz and the summer pub crawl.',
+  status: HostProfileStatus.active,
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+);
+
+// ---- Reviews --------------------------------------------------------------
+
+Review _guestReview(
+  String id,
+  String name,
+  int rating,
+  String comment, {
+  String eventId = 'supper',
+  bool answered = false,
+}) => Review(
+  id: id,
+  organizerId: _organizerId,
+  eventId: eventId,
+  reviewerName: name,
+  rating: rating,
+  comment: comment,
+  createdAt: DateTime(2026, 12, 20),
+  ownerResponse: answered
+      ? ReviewOwnerResponse(
+          hostUserId: HostOperationsFixtures.hostUid,
+          hostName: 'Meher',
+          message: 'Thank you. See you at the next one.',
+          createdAt: DateTime(2026, 12, 21),
+          updatedAt: DateTime(2026, 12, 21),
+        )
+      : null,
+);
+
+final _guestReviews = [
+  _guestReview(
+    'supper-1',
+    'Aanya Raghunathan-Sharma',
+    5,
+    'Best table of the year. I left with four new numbers.',
   ),
-  hostCrmSummaryProvider(_organizerId).overrideWithValue(summary),
+  _guestReview(
+    'supper-2',
+    'Ishaan Sen',
+    3,
+    'Lovely food, but we waited a long time for the second course.',
+  ),
+  _guestReview(
+    'supper-3',
+    'Dev Patel',
+    5,
+    'Came alone, left with plans.',
+    answered: true,
+  ),
+  _guestReview(
+    'trivia-1',
+    'Nila Thomas',
+    4,
+    'Great questions. The back room was a bit loud.',
+    eventId: 'trivia',
+  ),
 ];
 
-HostCrmSummary _crm({required bool people}) => HostCrmSummary(
-  organizerId: _organizerId,
-  contactCount: people ? 1284 : 0,
-  pastAttendeeCount: people ? 962 : 0,
-  repeatAttendeeCount: people ? 418 : 0,
-  linkedAccountCount: people ? 733 : 0,
-  importedContactCount: people ? 551 : 0,
-  whatsappOptInCount: people ? 640 : 0,
-  smsOptInCount: people ? 212 : 0,
-  truncated: false,
-  inAppReadiness: HostCrmChannelReadiness.currentEventOnly,
-  whatsappReadiness: HostCrmChannelReadiness.providerSetupRequired,
-  smsReadiness: HostCrmChannelReadiness.providerAndDltSetupRequired,
-);
+Event _reviewedEvent(String id, String title, DateTime start) =>
+    HostOperationsFixtures.upcomingEvent.copyWith(
+      id: id,
+      name: title,
+      startTime: start,
+      endTime: start.add(const Duration(hours: 3)),
+    );
+
+List<Object> _reviewReads(AsyncValue<List<Review>> reviews) => [
+  ..._signedIn(),
+  watchReviewsForOrganizerProvider(_organizerId).overrideWithValue(reviews),
+  watchEventProvider('supper').overrideWithValue(
+    AsyncData(
+      _reviewedEvent('supper', 'Long Table Supper', DateTime(2026, 12, 19, 19)),
+    ),
+  ),
+  watchEventProvider('trivia').overrideWithValue(
+    AsyncData(
+      _reviewedEvent('trivia', 'Tuesday Trivia', DateTime(2026, 12, 15, 19)),
+    ),
+  ),
+];
+
+List<Object> _reviewRead(AsyncValue<Review?> review) => [
+  ..._reviewReads(AsyncData(_guestReviews)),
+  watchReviewProvider('supper-2').overrideWithValue(review),
+];
 
 // ---- How will you host? ---------------------------------------------------
 
@@ -502,41 +606,135 @@ final hostOrganizerPageCaptures = <ScreenCaptureEntry>[
         HostSalesScreen(organizerId: _organizerId, now: _salesNow),
   ),
   ScreenCaptureEntry(
-    id: 'host_organizer_audience',
-    routeIds: const <String>['hostOrganizerAudienceScreen'],
+    id: 'host_organizer_sale',
+    routeIds: const <String>['hostOrganizerSalesScreen'],
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
-    providerOverrides: _audience(AsyncData(_crm(people: true))),
-    builder: (context) => OrganizerAudienceScreen(organizerId: _organizerId),
+    providerOverrides: _signedIn(),
+    builder: (context) => HostSaleScreen(
+      sale: _sale(3, 'Dev Patel', 'Long Table Supper', 499800),
+      currencyCode: 'INR',
+    ),
   ),
   ScreenCaptureEntry(
-    id: 'host_organizer_audience_empty',
-    routeIds: const <String>['hostOrganizerAudienceScreen'],
+    id: 'host_organizer_membership_plan',
+    routeIds: const <String>['hostOrganizerMembershipsScreen'],
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
-    providerOverrides: _audience(AsyncData(_crm(people: false))),
-    builder: (context) => OrganizerAudienceScreen(organizerId: _organizerId),
+    providerOverrides: _signedIn(),
+    builder: (context) => HostMembershipPlanScreen(
+      organizerId: _organizerId,
+      currencyCode: 'INR',
+      plan: _plan,
+    ),
   ),
   ScreenCaptureEntry(
-    id: 'host_organizer_audience_loading',
-    routeIds: const <String>['hostOrganizerAudienceScreen'],
+    id: 'host_organizer_profile_edit',
+    routeIds: const <String>['hostOrganizerScreen'],
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
-    providerOverrides: _audience(const AsyncLoading<HostCrmSummary>()),
-    builder: (context) => OrganizerAudienceScreen(organizerId: _organizerId),
+    providerOverrides: _signedIn(),
+    builder: (context) => HostProfileEditScreen(hostProfile: _profile),
   ),
   ScreenCaptureEntry(
-    id: 'host_organizer_audience_error',
-    routeIds: const <String>['hostOrganizerAudienceScreen'],
+    id: 'host_organizer_profile_preview',
+    routeIds: const <String>['hostOrganizerScreen'],
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
-    providerOverrides: _audience(
-      AsyncError<HostCrmSummary>(
-        StateError('Audience could not load'),
+    providerOverrides: _signedIn(),
+    builder: (context) =>
+        HostProfilePreviewScreen(profile: _profile, organizers: [_organizer]),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_reviews',
+    routeIds: const <String>['hostOrganizerReviewsScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _reviewReads(AsyncData(_guestReviews)),
+    builder: (context) => HostReviewsScreen(organizerId: _organizerId),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_reviews_all',
+    routeIds: const <String>['hostOrganizerReviewsScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _reviewReads(AsyncData(_guestReviews)),
+    drive: (tester) => tester.tap(find.text('All')),
+    builder: (context) => HostReviewsScreen(organizerId: _organizerId),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_reviews_answered',
+    routeIds: const <String>['hostOrganizerReviewsScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _reviewReads(AsyncData([_guestReviews[2]])),
+    builder: (context) => HostReviewsScreen(organizerId: _organizerId),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_reviews_empty',
+    routeIds: const <String>['hostOrganizerReviewsScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _reviewReads(const AsyncData(<Review>[])),
+    builder: (context) => HostReviewsScreen(organizerId: _organizerId),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_reviews_loading',
+    routeIds: const <String>['hostOrganizerReviewsScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _reviewReads(const AsyncLoading<List<Review>>()),
+    builder: (context) => HostReviewsScreen(organizerId: _organizerId),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_organizer_reviews_error',
+    routeIds: const <String>['hostOrganizerReviewsScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _reviewReads(
+      AsyncError<List<Review>>(
+        StateError('Reviews could not load'),
         StackTrace.empty,
       ),
     ),
-    builder: (context) => OrganizerAudienceScreen(organizerId: _organizerId),
+    builder: (context) => HostReviewsScreen(organizerId: _organizerId),
+  ),
+  ScreenCaptureEntry(
+    id: 'review_reply',
+    routeIds: const <String>['reviewReplyScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _reviewRead(AsyncData(_guestReviews[1])),
+    builder: (context) => const ReviewReplyScreen(reviewId: 'supper-2'),
+  ),
+  ScreenCaptureEntry(
+    id: 'review_reply_gone',
+    routeIds: const <String>['reviewReplyScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _reviewRead(const AsyncData(null)),
+    builder: (context) => const ReviewReplyScreen(reviewId: 'supper-2'),
+  ),
+  ScreenCaptureEntry(
+    id: 'review_reply_loading',
+    routeIds: const <String>['reviewReplyScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _reviewRead(const AsyncLoading<Review?>()),
+    builder: (context) => const ReviewReplyScreen(reviewId: 'supper-2'),
+  ),
+  ScreenCaptureEntry(
+    id: 'review_reply_error',
+    routeIds: const <String>['reviewReplyScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _reviewRead(
+      AsyncError<Review?>(
+        StateError('The review could not load'),
+        StackTrace.empty,
+      ),
+    ),
+    builder: (context) => const ReviewReplyScreen(reviewId: 'supper-2'),
   ),
   ScreenCaptureEntry(
     id: 'host_start',

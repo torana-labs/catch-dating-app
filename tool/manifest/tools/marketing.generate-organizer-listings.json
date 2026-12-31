@@ -22,6 +22,6 @@
       "root-npm"
     ]
   },
-  "runbook": "tool/README.md#organiser-listings-projection",
+  "runbook": "tool/README.md#organizer-listings-projection",
   "checkSafety": "local-readonly"
 }

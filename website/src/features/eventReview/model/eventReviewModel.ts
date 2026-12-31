@@ -1,6 +1,6 @@
 import {interpolateContent as fill} from "@content/interpolate";
 import {eventReviewCopy as copy} from "../../../content/eventReview";
-import {websiteCities} from "../../../content/markets";
+import {websiteCities, websiteCountries} from "../../../content/markets";
 import {formatMinorAmount} from "../../../content/markets/money";
 import type {PlaceDetails} from "../../../shared/firebase/firebase";
 
@@ -115,16 +115,26 @@ export function parseBooking(row: Data | null): {open: boolean; revision: number
     revision: number(row?.publicRegistrationRevision) ?? 0};
 }
 
-/** The parts this page fixes have their own sections; these go back to the agent. */
-export function agentNeeds(event: ReviewedEvent): string[] {
-  return event.missing.filter((id) => id !== "venue" && id !== "organizerVisibility")
+const ownSections: ReadonlySet<string> = new Set(["venue", "organizerVisibility", "plan"]);
+
+/** What is still missing, but for the parts that say so in their own sections. */
+export function stillNeeded(missing: readonly string[]): string[] {
+  return missing.filter((id) => !ownSections.has(id))
     .map((id) => Object.hasOwn(copy.needs, id) ? copy.needs[id as "duration"] : copy.needs.contract);
 }
 
-/** Whether nothing on the page stands between the draft and publishing it. */
-export function readyToPublish(event: ReviewedEvent, organizer: ReviewedOrganizer, nowMillis: number): boolean {
-  return !event.published && !event.canceled && event.startTimeMillis > nowMillis && organizer.isPublic &&
-    event.missing.every((id) => id === "organizerVisibility");
+/** What the event is priced in: its own currency, or its city's before it has a price. */
+export function currencyOf({terms, marketId}: ReviewedEvent): string {
+  const city = websiteCities.find((item) => item.id === marketId);
+  return terms?.currency ?? websiteCountries.find((item) => item.isoCode === city?.countryIsoCode.toUpperCase())?.currencyCode ?? "INR";
+}
+
+/** Up to two hours in minutes, and longer ones in hours. */
+export function lengthText(minutes: number): string {
+  const {details} = copy;
+  const rest = minutes % 60;
+  return minutes < 120 ? fill(details.minutes, {minutes}) : rest === 0 ? fill(details.hours, {hours: minutes / 60}) :
+    fill(details.hoursAndMinutes, {hours: Math.floor(minutes / 60), minutes: rest});
 }
 
 export interface DetailRow {
@@ -137,7 +147,7 @@ export function detailRows(event: ReviewedEvent): DetailRow[] {
   const {terms} = event;
   const rows: DetailRow[] = [
     {title: details.when, value: [whenLabel(event),
-      event.durationMinutes === null ? null : fill(details.minutes, {minutes: event.durationMinutes})].filter(Boolean).join(" · ")},
+      event.durationMinutes === null ? null : lengthText(event.durationMinutes)].filter(Boolean).join(" · ")},
     {title: details.activity, value: event.activity && Object.hasOwn(copy.activities, event.activity) ?
       copy.activities[event.activity as keyof typeof copy.activities] : details.missing},
     {title: details.price, value: !terms ? details.missing : terms.priceMinor === 0 ? details.free :

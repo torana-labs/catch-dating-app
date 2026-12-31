@@ -22,7 +22,7 @@ export function exploreFiltersFromSearch(search: string): ExploreFilters {
     query: (params.get("q") ?? "").trim().slice(0, 120),
     format: formats.has(format) ? format as HomeFormat : "all",
     when: (whens as string[]).includes(when) ? when as ExploreWhen : "any",
-    // Links shared before 2027 spell it "organisers".
+    // Links shared before 2027 spell it "organizers".
     view: /^organi[sz]ers$/u.test(params.get("show") ?? "") ? "organizers" : "plans",
   };
 }

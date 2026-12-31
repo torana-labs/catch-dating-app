@@ -10,7 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 /// The Organizer tab: what the page still needs, the last thirty days, then
-/// money, the team and its tools, and the person's own settings. A row shows
+/// the page's notes, money, the team and its tools, and the person's own settings. A row shows
 /// only when the signed-in person can use it, and says in its own words how
 /// things stand.
 class OrganizerBody extends StatelessWidget {
@@ -31,6 +31,9 @@ class OrganizerBody extends StatelessWidget {
     final numbers = state.numbers == OrganizerNumbers.hidden
         ? null
         : OrganizerNumbersSection(state: state, onAction: onAction);
+    final page = state.has(OrganizerPermission.page)
+        ? OrganizerPageSection(state: state, onAction: onAction)
+        : null;
     final money =
         state.has(OrganizerPermission.money) ||
             state.has(OrganizerPermission.sales)
@@ -40,7 +43,7 @@ class OrganizerBody extends StatelessWidget {
     final you = OrganizerYouSection(state: state, onAction: onAction);
     if (CatchRootScope.sizeClassOf(context) != CatchWindowSize.expanded) {
       return CatchPageBody.screen(
-        children: [...notices, ?numbers, ?money, team, you],
+        children: [...notices, ?numbers, ?page, ?money, team, you],
       );
     }
     return CatchPageBody.screen(
@@ -59,7 +62,7 @@ class OrganizerBody extends StatelessWidget {
             Expanded(
               child: CatchStack(
                 gap: CatchStackGap.g40,
-                children: [?numbers, you],
+                children: [?numbers, ?page, you],
               ),
             ),
           ],
@@ -325,6 +328,39 @@ CatchRowEnd _connectionEnd(
   ),
 };
 
+/// What the team keeps on the public page between edits: its notes.
+class OrganizerPageSection extends StatelessWidget {
+  const OrganizerPageSection({
+    super.key,
+    required this.state,
+    required this.onAction,
+  });
+
+  final OrganizerState state;
+  final ValueChanged<OrganizerAction> onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final notes = state.organizer.notes.length;
+    return CatchSection(
+      container: CatchSectionVariant.menu,
+      title: l10n.hostOrganizerPageTitle,
+      children: [
+        OrganizerDoorRow(
+          id: 'notes',
+          title: l10n.organizerPageNotes,
+          note: l10n.hostOrganizerTabNotesNote,
+          end: CatchRowEnd.value(
+            notes == 0 ? l10n.hostOrganizerTabNone : '$notes',
+          ),
+          onTap: () => onAction(OrganizerAction.pageNotes),
+        ),
+      ],
+    );
+  }
+}
+
 /// Getting paid, sales, memberships and the plan, for those who see money.
 class OrganizerMoneySection extends StatelessWidget {
   const OrganizerMoneySection({
@@ -516,6 +552,16 @@ class OrganizerTeamSection extends StatelessWidget {
                     agents == 0 ? l10n.hostOrganizerTabNone : '$agents',
                   ),
             onTap: () => onAction(OrganizerAction.agents),
+          ),
+        if (state.showsWebAddress)
+          OrganizerDoorRow(
+            id: 'web-address',
+            title: l10n.hostWebAddressTitle,
+            note:
+                state.webAddress?.address?.hostname ??
+                l10n.hostWebAddressRowNote,
+            end: _connectionEnd(l10n, state.webAddressConnection),
+            onTap: () => onAction(OrganizerAction.webAddress),
           ),
       ],
     );

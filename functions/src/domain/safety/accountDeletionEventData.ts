@@ -6,7 +6,7 @@ type Snapshot = FirebaseFirestore.QueryDocumentSnapshot;
 type Data = FirebaseFirestore.DocumentData;
 
 /** The name a deleted guest's half of a pair label shows. */
-const DELETED_GUEST_LABEL = "Deleted user";
+export const DELETED_GUEST_LABEL = "Deleted user";
 
 /**
  * Erases the account's live-event guidance and game records (#2468, group
@@ -39,8 +39,8 @@ export async function queueEventDataCleanup(params: {
   const [meetings, assignments, peerAssignments, drafts,
     peerDrafts, observedMissions, targetMissions, requestedWingman,
     targetWingman, preferences, presence, deferredCues, lateArrivals,
-    redemptions, claimRequests, dataRequests, bookings, entries, marks,
-    reported, confirmed] = await Promise.all([
+    redemptions, claimRequests, dataRequests, bookings, entries,
+    marks] = await Promise.all([
     byField("organizerMeetingHistory", "uid"),
     byField("eventSuccessAssignments", "uid"),
     byField("eventSuccessAssignments", "peerUids", "array-contains"),
@@ -61,8 +61,6 @@ export async function queueEventDataCleanup(params: {
     byField("eventBookings", "uid"),
     byField("eventEntries", "captainUid"),
     byField("eventContestMarks", "scorerUid"),
-    byField("eventContests", "result.reportedByUid"),
-    byField("eventContests", "result.confirmedByUid"),
   ]);
 
   const deleted = new Set<string>();
@@ -96,10 +94,6 @@ export async function queueEventDataCleanup(params: {
     captainUid: null,
     ...(doc.data().kind === "person" ? {name: DELETED_GUEST_LABEL} : {}),
   }));
-  reported.forEach((doc) =>
-    writer.update(doc.ref, {"result.reportedByUid": null}));
-  confirmed.forEach((doc) =>
-    writer.update(doc.ref, {"result.confirmedByUid": null}));
 
   const eventIds = new Set<string>();
   for (const doc of [...bookings.docs, ...assignments.docs, ...drafts.docs]) {

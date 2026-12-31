@@ -1,8 +1,10 @@
 import 'dart:io';
 
+import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_host_app/today/host_today_body.dart';
 import 'package:catch_host_app/today/host_today_setup_controller.dart';
 import 'package:catch_host_app/today/host_today_state.dart';
+import 'package:catch_host_app/today/host_today_unfinished_controller.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/today/host_today_fixtures.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
@@ -25,6 +27,7 @@ Widget _newHost(BuildContext context) => CatchRoot(
       onOpenEvent: (_) {},
       onOpenAttention: (_) {},
       onOpenRequests: (_) {},
+      onOpenRefunds: () {},
       onOpenAgentApprovals: () {},
       onOpenApplications: () {},
       onAction: (_) {},
@@ -35,7 +38,46 @@ Widget _newHost(BuildContext context) => CatchRoot(
   ),
 );
 
-/// Draws a new host's Today to PNGs when TODAY_CAPTURE_DIR is set; otherwise
+/// Today for a host with drafts to carry on with.
+Widget _unfinished(BuildContext context) => CatchRoot(
+  register: CatchRegister.quiet,
+  child: CatchScreen(
+    body: HostTodayBody(
+      state: const HostTodayState(status: HostTodayStatus.empty),
+      now: todayNow,
+      unfinished: [
+        for (final (id, name, date, left) in [
+          ('trivia', 'Saturday Trivia Social', '2026-10-31', 2),
+          ('supper', 'Rooftop Supper', null, 4),
+        ])
+          HostTodayPhoneDraft(
+            draft: EventDraft(
+              id: id,
+              organizerId: 'org-1',
+              savedAt: todayNow,
+              name: name,
+              eventLocalDate: date,
+            ),
+            left: left,
+            total: 6,
+          ),
+      ],
+      onOpenUnfinished: (_) {},
+      onOpenEvent: (_) {},
+      onOpenAttention: (_) {},
+      onOpenRequests: (_) {},
+      onOpenRefunds: () {},
+      onOpenAgentApprovals: () {},
+      onOpenApplications: () {},
+      onAction: (_) {},
+      onViewEvents: () {},
+      onOpenInsights: () {},
+      onRetry: () {},
+    ),
+  ),
+);
+
+/// Draws a new host's Today, and one with drafts, to PNGs when TODAY_CAPTURE_DIR is set; otherwise
 /// it only proves it builds at each size.
 void main() {
   const directory = String.fromEnvironment('TODAY_CAPTURE_DIR');
@@ -43,10 +85,13 @@ void main() {
   const large = CaptureDevice(id: 'today-large-text', size: Size(390, 2600));
   const wide = CaptureDevice(id: 'today-wide', size: Size(1440, 700));
   setUpAll(loadCatchTestFonts);
-  for (final (id, device) in [
-    ('host_today_setup_phone', phone),
-    ('host_today_setup_large_text', large),
-    ('host_today_setup_wide', wide),
+  for (final (id, device, build) in [
+    ('host_today_setup_phone', phone, _newHost),
+    ('host_today_setup_large_text', large, _newHost),
+    ('host_today_setup_wide', wide, _newHost),
+    ('host_today_unfinished_phone', phone, _unfinished),
+    ('host_today_unfinished_large_text', large, _unfinished),
+    ('host_today_unfinished_wide', wide, _unfinished),
   ]) {
     testWidgets('$id renders', (tester) async {
       final output = directory.isEmpty
@@ -55,7 +100,7 @@ void main() {
       final artifacts = await captureCatchWidget(
         tester,
         id: id,
-        builder: _newHost,
+        builder: build,
         outputDirectory: output,
         device: device,
         textScale: device == large ? 3.1 : 1,

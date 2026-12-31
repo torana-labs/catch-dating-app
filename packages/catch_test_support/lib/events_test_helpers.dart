@@ -17,6 +17,7 @@ import 'package:catch_events/domain/event_invite_link.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_events/domain/event_private_access.dart';
+import 'package:catch_events/domain/event_request_pile.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_organizers/domain/organizer.dart';
@@ -461,6 +462,15 @@ class FakeEventRepository extends Fake implements EventRepository {
   String? decidedJoinRequestUserId;
   String? decidedJoinRequestDecision;
 
+  /// Every move of requests between piles, a call at a time.
+  final List<Map<String, EventRequestPile?>> sortedRequests = [];
+
+  /// Every answer to requests, a call at a time.
+  final List<Map<String, EventRequestPile>> answeredRequests = [];
+
+  /// What becomes of a request; one that is not here goes through.
+  final Map<String, EventRequestAnswerOutcome> answerOutcomes = {};
+
   String? leftWaitlistEventId;
 
   String? selfCheckedInEventId;
@@ -537,6 +547,27 @@ class FakeEventRepository extends Fake implements EventRepository {
     }
     hostCancelledEventId = eventId;
     hostCancelReason = reason;
+  }
+
+  @override
+  Future<Map<String, EventRequestSortOutcome>> sortRequests({
+    required String eventId,
+    required Map<String, EventRequestPile?> piles,
+  }) async {
+    sortedRequests.add(piles);
+    return {for (final uid in piles.keys) uid: EventRequestSortOutcome.saved};
+  }
+
+  @override
+  Future<Map<String, EventRequestAnswerOutcome>> answerRequests({
+    required String eventId,
+    required Map<String, EventRequestPile> piles,
+  }) async {
+    answeredRequests.add(piles);
+    return {
+      for (final uid in piles.keys)
+        uid: answerOutcomes[uid] ?? EventRequestAnswerOutcome.sent,
+    };
   }
 
   @override

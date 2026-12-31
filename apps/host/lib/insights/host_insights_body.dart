@@ -7,11 +7,12 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
 
 /// Insights in board order: the period, the stats, bookings over time,
-/// where visitors came from and the fullest nights in one column; on
-/// expanded windows a feed with the stats and bookings on the left and
-/// the sources and nights on the right.
+/// where visitors came from, the fullest nights and the all-time numbers in
+/// one column; on expanded windows a feed with the stats and bookings on the
+/// left and the rest on the right.
 class HostInsightsBody extends StatelessWidget {
   const HostInsightsBody({
     super.key,
@@ -19,7 +20,9 @@ class HostInsightsBody extends StatelessWidget {
     required this.onRangeChanged,
     required this.onOpenNight,
     this.onRetryRefresh,
-    this.onOpenAudience,
+    this.allTime,
+    this.onOpenReviews,
+    this.onOpenCameBack,
   });
 
   final HostInsightsState state;
@@ -30,8 +33,14 @@ class HostInsightsBody extends StatelessWidget {
   /// stays on screen meanwhile.
   final VoidCallback? onRetryRefresh;
 
-  /// Opens the counts that cover all time: followers, past guests and events.
-  final VoidCallback? onOpenAudience;
+  /// The numbers that cover all time; null until they can be read.
+  final HostInsightsAllTime? allTime;
+
+  /// Opens every review, the ones to answer first.
+  final VoidCallback? onOpenReviews;
+
+  /// Opens People on the guests who came back.
+  final VoidCallback? onOpenCameBack;
 
   @override
   Widget build(BuildContext context) {
@@ -138,18 +147,55 @@ class HostInsightsBody extends StatelessWidget {
       ],
     );
 
-    final audience = onOpenAudience == null
-        ? null
-        : CatchSection(
-            children: [
-              CatchIndexRow(
-                key: const ValueKey<String>('host-insights-audience'),
-                title: l10n.hostsHostOrganizerCrmTitle,
-                end: const CatchRowEnd.opens(),
-                onTap: onOpenAudience,
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    String allTimeCount(int? value) =>
+        value == null ? '–' : NumberFormat.decimalPattern(locale).format(value);
+    // The numbers the period does not change.
+    final all = switch (allTime) {
+      final all? => CatchSection(
+        title: l10n.hostsHostAnalyticsLabelAllTime,
+        children: [
+          CatchIndexRow(
+            key: const ValueKey<String>('host-insights-rating'),
+            title: l10n.hostInsightsRating,
+            subtitle: (all.toAnswer ?? 0) == 0
+                ? l10n.hostInsightsRatingReviews(count: all.reviewCount)
+                : l10n.hostInsightsRatingToAnswer(
+                    reviews: l10n.hostInsightsRatingReviews(
+                      count: all.reviewCount,
+                    ),
+                    count: all.toAnswer ?? 0,
+                  ),
+            end: switch (all.rating) {
+              final rating? => CatchRowEnd.value(
+                NumberFormat('0.0', locale).format(rating),
               ),
-            ],
-          );
+              null => const CatchRowEnd.opens(),
+            },
+            onTap: onOpenReviews,
+          ),
+          CatchIndexRow(
+            title: l10n.hostOrganizerStatFollowers,
+            end: CatchRowEnd.value(allTimeCount(all.followers)),
+            onTap: null,
+          ),
+          CatchIndexRow(
+            title: l10n.hostsHostOrganizerLabelEventsHosted,
+            end: CatchRowEnd.value(allTimeCount(all.eventsHosted)),
+            onTap: null,
+          ),
+          if (all.showsCameBack)
+            CatchIndexRow(
+              key: const ValueKey<String>('host-insights-came-back'),
+              title: l10n.hostInsightsCameBackAllTime,
+              subtitle: l10n.hostInsightsCameBackAllTimeNote,
+              end: CatchRowEnd.value(allTimeCount(all.cameBack)),
+              onTap: onOpenCameBack,
+            ),
+        ],
+      ),
+      null => null,
+    };
 
     if (CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded) {
       return CatchPageBody(
@@ -162,7 +208,7 @@ class HostInsightsBody extends StatelessWidget {
             ),
             CatchStack(
               gap: CatchStackGap.g28,
-              children: [?sources, nights, ?audience],
+              children: [?sources, nights, ?all],
             ),
           ],
         ),
@@ -178,7 +224,7 @@ class HostInsightsBody extends StatelessWidget {
           bookings,
           ?sources,
           nights,
-          ?audience,
+          ?all,
         ],
       ),
     );

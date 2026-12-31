@@ -466,7 +466,7 @@
       "id": "map_route",
       "kind": "populated",
       "status": "captured",
-      "source": "ExploreMapScreen derives EventMapViewModel from exploreFeedViewModelProvider, selects pins into a bottom EventDateRailCard, opens Event Detail from the selected card with the map hero tag, and cycles distance filters.",
+      "source": "ExploreMapScreen derives EventMapViewModel from exploreFeedViewModelProvider, selects pins into a bottom event card, opens Event Detail from the selected card with the map hero tag, and cycles distance filters.",
       "captureIds": [
         "explore_map",
         "explore_map_selected_pin",
@@ -501,7 +501,7 @@
       "id": "selected_pin",
       "kind": "populated",
       "status": "captured",
-      "source": "ExploreMapScreen can seed an initial selected event id for deterministic captures; production pin taps select the pin and render the bottom EventDateRailCard without navigating until the card is tapped.",
+      "source": "ExploreMapScreen can seed an initial selected event id for deterministic captures; production pin taps select the pin and render the bottom event card without navigating until the card is tapped.",
       "captureIds": [
         "explore_map_selected_pin"
       ],

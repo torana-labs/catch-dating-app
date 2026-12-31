@@ -20,6 +20,18 @@ test("queries read the raw export views and bind their parameters", () => {
   assert.match(goingQuietSql("p.d"), /LIMIT @limit/u);
 });
 
+test("drafts, demo events and archived organizers stay out of the counts", () => {
+  for (const sql of [citiesSql("p.d"), guestCohortsSql("p.d"),
+    weeksSql("p.d"), goingQuietSql("p.d")]) {
+    assert.match(sql, /'\$\.publicationState'\) = 'published'/u);
+    assert.match(sql, /'\$\.synthetic'\) IS DISTINCT FROM 'true'/u);
+  }
+  assert.match(goingQuietSql("p.d"), /WHERE organizer_active\n/u);
+  // Live as the Organizers directory counts it: in the app and in search.
+  assert.match(citiesSql("p.d"), /appVisibility'\) IS DISTINCT FROM 'hidden'/u);
+  assert.match(citiesSql("p.d"), /indexStatus'\) IS DISTINCT FROM 'noindex'/u);
+});
+
 test("rows become cities, guest cohorts, weeks and quiet organizers", () => {
   const result = buildMarketplace({rangeDays: 30, marketId: null,
     nowMillis: 5,

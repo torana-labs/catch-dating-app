@@ -1,4 +1,5 @@
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,6 +55,50 @@ void main() {
     expect(hasError, isFalse);
     expect(tester.takeException(), isNull);
   });
+
+  for (final size in CatchFieldSize.values) {
+    testWidgets('a prefix and a suffix sit on the typed text in ${size.name}', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CatchTheme.light,
+          home: Scaffold(
+            body: CatchField.input(
+              copy: _copy,
+              title: 'Handle',
+              size: size,
+              initialValue: 'lanternlane',
+              prefixText: '@',
+              suffixText: 'km',
+            ),
+          ),
+        ),
+      );
+      final typed = tester.renderObject<RenderEditable>(
+        find.byElementPredicate(
+          (element) => element.renderObject is RenderEditable,
+        ),
+      );
+      double baseline(RenderBox box) =>
+          box.localToGlobal(Offset.zero).dy +
+          box.getDryBaseline(box.constraints, TextBaseline.alphabetic)!;
+      for (final affix in ['@', 'km']) {
+        final text = tester.renderObject<RenderParagraph>(find.text(affix));
+        expect(baseline(text), closeTo(baseline(typed), 0.5), reason: affix);
+        expect(
+          text.text.style!.fontSize,
+          typed.text!.style!.fontSize,
+          reason: affix,
+        );
+        expect(
+          text.text.style!.height,
+          typed.text!.style!.height,
+          reason: affix,
+        );
+      }
+    });
+  }
 }
 
 // Deliberately owns no Widget, State, controller or production field instance.

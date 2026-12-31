@@ -74,9 +74,10 @@ export const connectedAgentsCopy = {
     title: "Waiting for your approval",
     askedBy: "{agent} asked on {date}. Approve by {deadline}.",
     approve: "Approve and send",
+    review: "Review the plan",
     decline: "Decline",
     changed: "Something changed since your agent asked. Nothing was sent. Check the new version below.",
-    declined: "Declined. Nothing was sent.",
+    declined: "Declined. Nothing was sent or published.",
     gone: "This request isn't waiting any more. It was answered, it expired or its agent was disconnected.",
     phoneNeeded: "Sign in with your phone number to approve this.",
     failed: "We couldn't confirm that. Try again. Your guests won't get it twice.",
@@ -156,6 +157,9 @@ export const agentNameFallbacks = {
 
 /** What an agent did, by the command catalog's id (contracts/commands/catalog.json). */
 export const agentActionLabels: Readonly<Record<string, string>> = {
+  "event.plan": "Planned an event",
+  "event.approve-plan": "Asked to approve an event plan",
+  // Entries from before event.plan.
   "event.draft": "Drafted an event",
   "promotion.create-kit": "Made tracked links",
   "guests.import-list": "Added a guest list",

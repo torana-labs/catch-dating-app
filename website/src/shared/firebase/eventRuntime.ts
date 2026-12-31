@@ -87,6 +87,8 @@ export interface EventRuntimeLiveState {
 
 export interface EventRuntimePlanState {
   attendeePrompt: string | null;
+  /** Whether the event sends its guests messages by itself. */
+  sendsMessages: boolean;
   activeStepIndex: number;
   activeRevealRoundIndex: number;
   publishedRevealRoundIndex: number;
@@ -327,6 +329,7 @@ export async function watchEventRuntimeLiveState(
       state.plan = data ? {
         attendeePrompt: typeof data.attendeePrompt === "string" ?
           data.attendeePrompt : null,
+        sendsMessages: Array.isArray(data.messages) && data.messages.length > 0,
         activeStepIndex: Number.isInteger(data.activeStepIndex) ?
           Number(data.activeStepIndex) : 0,
         activeRevealRoundIndex: Number.isInteger(data.activeRevealRoundIndex) ?

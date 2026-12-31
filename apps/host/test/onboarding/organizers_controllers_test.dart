@@ -689,7 +689,7 @@ void main() {
     });
 
     test(
-      'create cleanup removes uploads when media attachment fails',
+      'a logo that fails is removed and leaves the organizer created',
       () async {
         final fakeRepository = FakeOrganizersRepository()
           ..generatedId = 'club-42'
@@ -712,18 +712,18 @@ void main() {
         addTearDown(uidSubscription.close);
         await container.pump();
 
-        await expectLater(
-          container
-              .read(createOrganizerControllerProvider.notifier)
-              .submit(
-                name: 'Sunset Striders',
-                location: buildOrganizer().location,
-                area: 'Bandra',
-                description: 'Easy social club',
-                profileImage: image,
-              ),
-          throwsStateError,
-        );
+        final created = await container
+            .read(createOrganizerControllerProvider.notifier)
+            .submit(
+              name: 'Sunset Striders',
+              location: buildOrganizer().location,
+              area: 'Bandra',
+              description: 'Easy social club',
+              profileImage: image,
+            );
+
+        // The organizer exists, so the host is not asked to create it again.
+        expect(created, (organizerId: 'club-42', logoMissing: true));
 
         expect(uploads.deletedStoragePaths, hasLength(1));
         expect(

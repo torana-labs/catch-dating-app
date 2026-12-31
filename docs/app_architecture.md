@@ -4650,18 +4650,6 @@ export function resolveIndividualCommunicationPlan(
 }
 ```
 
-The route screen starts the secondary request only after its primary customer
-resource exists, so loading, primary failure, secondary loading, secondary
-failure, and loaded states cannot masquerade as one another:
-
-```dart
-final communicationPlan = detailState.value == null
-    ? null
-    : ref.watch(
-        hostCommunicationPlanProvider(widget.organizerId, widget.contactId),
-      );
-```
-
 Every delivery mutation must recheck the authoritative facts. A previously
 resolved plan may explain the current UI, but it never authorizes a later send.
 External handoff means the host owns the final send; it must never generate a

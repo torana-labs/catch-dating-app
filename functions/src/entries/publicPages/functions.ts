@@ -2,6 +2,7 @@
 // (read by functions/scripts/functionExports.cjs).
 
 export {
+  onPublicPageCustomDomainWritten,
   onPublicPageExternalEventWritten,
   onPublicPageReviewWritten,
   reconcilePublicPages,

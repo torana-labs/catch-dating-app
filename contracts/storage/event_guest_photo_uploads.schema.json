@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/storage/event_guest_photo_uploads.schema.json",
+  "title": "EventGuestPhotoUploadsStoragePath",
+  "description": "Private staging object for a photo a guest is adding, at events/{eventId}/guestPhotoUploads/{uid}/{photoId}/{fileName}. addEventHostPhoto checks that the guest checked in and may add photos, re-encodes it without EXIF or location metadata into events/{eventId}/hostPhotos/{photoId}/ and deletes it.",
+  "type": "object",
+  "x-storage-rules-match": "match /events/{eventId}/guestPhotoUploads/{uid}/{photoId}/{fileName}",
+  "x-storage-read": "denied; the server reads the staged object",
+  "x-storage-write": "a guest with an attended booking or a ready event-day place may create one JPEG or PNG original under their own uid, with uploaderUid metadata naming themselves; reads, updates and deletes denied",
+  "x-storage-content-type-pattern": "image/(jpeg|png)",
+  "x-storage-file-name-pattern": "original\\.(jpg|jpeg|png)",
+  "x-storage-max-bytes": 8388608,
+  "x-storage-rules-test-file": "functions/test/storage.rules.test.cjs",
+  "x-storage-related-collection": "eventHostPhotos",
+  "x-storage-known-consumers": [
+    "functions/src/domain/events/eventHostPhotos.ts"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "description": "Event document id; path segment."
+    },
+    "uid": {
+      "type": "string",
+      "description": "The guest's account; path segment."
+    },
+    "photoId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{16,64}$",
+      "description": "Client-generated random photo id."
+    },
+    "fileName": {
+      "type": "string",
+      "enum": [
+        "original.jpg",
+        "original.jpeg",
+        "original.png"
+      ]
+    }
+  }
+}

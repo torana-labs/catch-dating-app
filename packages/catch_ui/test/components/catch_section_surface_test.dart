@@ -36,8 +36,9 @@ CatchSection _list() => CatchSection(
 final _boxes = find.byType(CatchSectionSurface);
 
 void main() {
-  testWidgets('on iPhone a Host list is one box, with its heading over the '
-      'text', (tester) async {
+  testWidgets('on iPhone a list is one box, with its heading over the text', (
+    tester,
+  ) async {
     await _pump(tester, _list());
     expect(_boxes, findsOneWidget);
     expect(
@@ -121,8 +122,7 @@ void main() {
     expect(_boxes, findsNothing);
   }, variant: TargetPlatformVariant.mobile());
 
-  testWidgets('a guest app menu keeps its box inside a tile, and a Host one '
-      'draws none', (tester) async {
+  testWidgets('a menu inside a tile draws no second box', (tester) async {
     final menu = CatchSurface(
       child: CatchSection(
         container: CatchSectionVariant.menu,
@@ -135,40 +135,109 @@ void main() {
         ],
       ),
     );
-    await _pump(tester, menu, register: CatchRegister.app);
-    expect(_boxes, findsOneWidget);
-    await _pump(tester, menu);
-    expect(_boxes, findsNothing);
+    for (final register in CatchRegister.values) {
+      await _pump(tester, menu, register: register);
+      expect(_boxes, findsNothing);
+    }
   });
 
-  testWidgets('a guest app menu adds no room around a message, and a row '
-      'keeps its arrow while it cannot be pressed', (tester) async {
+  testWidgets('the guest app boxes a list as Host does', (tester) async {
+    final counts = <int>{};
+    for (final register in CatchRegister.values) {
+      await _pump(tester, _list(), register: register);
+      counts.add(_boxes.evaluate().length);
+    }
+    expect(counts.single, greaterThan(0));
+  }, variant: TargetPlatformVariant.mobile());
+
+  testWidgets('on Android paragraphs that introduce a list share a piece', (
+    tester,
+  ) async {
     await _pump(
       tester,
       const CatchSection(
-        container: CatchSectionVariant.menu,
+        title: 'Stay in touch',
         children: [
-          SizedBox(height: 40, key: ValueKey('message')),
-          CatchIndexRow(
-            title: 'Payments',
-            onTap: null,
-            end: CatchRowEnd.opens(),
-          ),
+          CatchText('Pick anyone you would like to see again.'),
+          CatchText('5 people, by your filters'),
+          CatchIndexRow(title: 'Asha', onTap: null, end: CatchRowEnd.none()),
+        ],
+      ),
+    );
+    expect(_boxes, findsNWidgets(2));
+    expect(
+      find
+          .ancestor(
+            of: find.text('5 people, by your filters'),
+            matching: _boxes,
+          )
+          .evaluate(),
+      find
+          .ancestor(
+            of: find.text('Pick anyone you would like to see again.'),
+            matching: _boxes,
+          )
+          .evaluate(),
+    );
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets('in the guest app Android sets a row title lighter than a title '
+      'that stands alone', (tester) async {
+    await _pump(
+      tester,
+      const Column(
+        children: [
+          CatchText('Guest name', variant: CatchTextVariant.titleRow),
+          CatchIndexRow(title: 'Row', onTap: null, end: CatchRowEnd.none()),
         ],
       ),
       register: CatchRegister.app,
     );
-    expect(
-      tester.getTopLeft(find.byKey(const ValueKey('message'))).dy,
-      tester.getTopLeft(_boxes).dy,
-    );
-    expect(find.byIcon(CatchIcons.disclosure), findsOneWidget);
-  }, variant: TargetPlatformVariant.mobile());
+    FontWeight weight(String text) =>
+        tester.widget<Text>(find.text(text)).style!.fontWeight!;
+    expect(weight('Guest name'), FontWeight.w600);
+    expect(weight('Row'), FontWeight.w400);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
-  testWidgets('a guest app list stays on the page', (tester) async {
-    await _pump(tester, _list(), register: CatchRegister.app);
-    expect(_boxes, findsNothing);
-  }, variant: TargetPlatformVariant.mobile());
+  testWidgets('a list that may take two columns keeps its lines while it has '
+      'one', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 800);
+    addTearDown(tester.view.reset);
+    await _pump(
+      tester,
+      const CatchSection(
+        columns: 2,
+        children: [
+          CatchIndexRow(title: 'Asha', onTap: null, end: CatchRowEnd.none()),
+          CatchIndexRow(title: 'Kabir', onTap: null, end: CatchRowEnd.none()),
+        ],
+      ),
+    );
+    expect(find.byType(CatchDivider), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('a field that opens is as tall on Android as one that does not', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      CatchSection(
+        children: [
+          const CatchField.read(copy: _copy, title: 'Born', body: '1998'),
+          CatchField.control(
+            copy: _copy,
+            title: 'City',
+            body: 'Mumbai',
+            child: const SizedBox(height: 80),
+          ),
+        ],
+      ),
+    );
+    final heights = [for (final box in _boxes.evaluate()) box.size!.height];
+    expect(heights, hasLength(2));
+    expect(heights.last, closeTo(heights.first, 2));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 }
 
 const _copy = CatchFieldCopy(

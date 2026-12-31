@@ -78,6 +78,8 @@ void main() {
       onPickDate: () {},
       onStart: () => calls.add('start'),
       onEnd: () => calls.add('end'),
+      onMultiDay: (on) => calls.add('more than one day: $on'),
+      onEndDate: () => calls.add('end date'),
       onPlace: () {},
       onDirections: (_) {},
     );

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-// Which Firestore stores an organiser can live in, and what a takedown does
+// Which Firestore stores an organizer can live in, and what a takedown does
 // with each. The contract schemas (contracts/firestore/*.schema.json) are the
 // complete inventory: every top-level collection whose documents carry an
 // organizerId field is scanned by that field, every collection keyed by

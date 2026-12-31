@@ -48,6 +48,10 @@ const paymentRequestEmail = defineBoolean("PAYMENT_REQUEST_EMAIL_ENABLED",
   {default: false});
 const paymentRequestWhatsapp = defineBoolean(
   "PAYMENT_REQUEST_WHATSAPP_ENABLED", {default: false});
+// News of a running event, for guests the app can't reach
+// (eventRunUpdates/tellGuests.ts).
+const eventRunUpdateEmail = defineBoolean("EVENT_RUN_UPDATE_EMAIL_ENABLED",
+  {default: false});
 const repliesEnabled = defineBoolean("CATCH_WHATSAPP_REPLIES_ENABLED",
   {default: false});
 const wabaId = defineString("CATCH_WHATSAPP_WABA_ID", {default: ""});
@@ -75,6 +79,10 @@ export function bridgeConfig(): BridgeConfig {
       paymentRequest: {
         email: on("paymentRequest", "email", paymentRequestEmail),
         whatsapp: on("paymentRequest", "whatsapp", paymentRequestWhatsapp),
+      },
+      eventRunUpdate: {
+        email: on("eventRunUpdate", "email", eventRunUpdateEmail),
+        whatsapp: false,
       },
     },
     catchWhatsapp: whatsappReady ?
