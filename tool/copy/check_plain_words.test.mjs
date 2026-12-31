@@ -4,9 +4,10 @@ import test from "node:test";
 import {findPlainWords, plainWordProblems, plainWordsLowered, readableText} from "./check_plain_words.mjs";
 
 const roster = {word: "roster", match: "rosters?", say: "guest list"};
+const titleKey = "title";
 const messages = {
-  title: "Your roster",
-  "@title": {description: "The roster title."},
+  [titleKey]: "Your roster",
+  [`@${titleKey}`]: {description: "The roster title."},
   count: "{roster, plural, =1{1 guest} other{{roster} guests}}",
   nested: "{count, plural, =1{1 roster} other{{count} Rosters}}",
   before: "Open the roster {name}",
