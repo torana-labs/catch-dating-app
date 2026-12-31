@@ -1,6 +1,6 @@
-import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_currency.dart';
 import 'package:catch_ui/src/components/catch_field.dart';
+import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
