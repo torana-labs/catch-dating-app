@@ -106,7 +106,8 @@ void main() {
       await finger.moveTo(item(tester, 1));
       await tester.pumpAndSettle();
       expectPillOn(tester, 1);
-      expect((ticks, picks), (1, isEmpty), reason: 'nothing is picked yet');
+      expect(ticks, 1);
+      expect(picks, isEmpty, reason: 'nothing is picked yet');
 
       await finger.moveTo(item(tester, 2));
       await tester.pumpAndSettle();

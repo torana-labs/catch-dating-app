@@ -273,7 +273,7 @@ class _CatchSegmentedPillState<T> extends State<_CatchSegmentedPill<T>> {
       final pressable = option.enabled && onChanged != null;
       final pick = pressable ? () => _pick(option) : null;
       return Semantics(
-        role: SemanticsRole.tab,
+        role: fill ? SemanticsRole.tab : null,
         selected: on,
         button: true,
         enabled: pressable,
@@ -453,7 +453,8 @@ class _CatchSegmentedPillState<T> extends State<_CatchSegmentedPill<T>> {
             },
           );
     return Semantics(
-      role: SemanticsRole.tabBar,
+      // A tab bar holds nothing but tabs, and a scroller would come between.
+      role: fill ? SemanticsRole.tabBar : null,
       container: true,
       explicitChildNodes: true,
       label: label,
