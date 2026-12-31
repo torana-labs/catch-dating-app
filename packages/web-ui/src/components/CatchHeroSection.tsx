@@ -10,6 +10,7 @@ import {catchDeviceFrameVariables} from "./CatchDeviceFrame";
 import {CatchGroundProvider} from "./CatchGroundProvider";
 import {CatchHeroImage} from "./CatchHeroImage";
 import {CatchIcon} from "./CatchIcon";
+import {CatchSizeSwitch} from "./catchSizeSwitch";
 import {CatchStack} from "./CatchStack";
 import {CatchSurface} from "./CatchSurface";
 import {CatchText} from "./CatchText";
@@ -72,6 +73,8 @@ export interface CatchHeroSectionNotice {
   children: ReactNode;
   /** A picture before the words, such as the host landing's QR code (PlaybookHosts .qr): it sits beside them. */
   leading?: ReactNode;
+  /** Leaves the card out on phones (the compact size class), as for a QR code that a phone cannot scan. */
+  wideOnly?: boolean;
 }
 
 export interface CatchHeroSectionProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "className" | "color" | "style" | "title"> {
@@ -171,6 +174,18 @@ export function CatchHeroSection({
 }: CatchHeroSectionProps) {
   const titleId = `${useId()}-title`;
   const chips = labels?.filter((label) => label.trim() !== "") ?? [];
+  const noticeCard = notice ? (
+    <div className={styles.notice} data-catch-theme="light" data-leading={notice.leading != null ? "" : undefined}>
+      <CatchGroundProvider ground="ground" theme="day">
+        {notice.leading != null ? <div className={styles.noticeLeading}>{notice.leading}</div> : null}
+        <div className={styles.noticeCopy}>
+          <CatchText as="h2" variant="label-button">{notice.title}</CatchText>
+          {notice.body ? <CatchText as="p" className={styles.noticeBody} tone="secondary" variant="body-meta">{notice.body}</CatchText> : null}
+          {notice.children}
+        </div>
+      </CatchGroundProvider>
+    </div>
+  ) : null;
   const copy = (
     <CatchStack className={styles.copy} gap={24}>
       <CatchBandHeader kicker={kicker} kickerAccent={catchBandKickerAccent(kickerAccent, layout === "photo" ? "ink" : ground, "pink")} kickerTone={kickerTone} lead={lead} level={level} size="hero" title={title} titleId={titleId} />
@@ -189,18 +204,7 @@ export function CatchHeroSection({
         </CatchStack>
       ) : null}
       {catchBandActions(actions)}
-      {notice ? (
-        <div className={styles.notice} data-catch-theme="light" data-leading={notice.leading != null ? "" : undefined}>
-          <CatchGroundProvider ground="ground" theme="day">
-            {notice.leading != null ? <div className={styles.noticeLeading}>{notice.leading}</div> : null}
-            <div className={styles.noticeCopy}>
-              <CatchText as="h2" variant="label-button">{notice.title}</CatchText>
-              {notice.body ? <CatchText as="p" className={styles.noticeBody} tone="secondary" variant="body-meta">{notice.body}</CatchText> : null}
-              {notice.children}
-            </div>
-          </CatchGroundProvider>
-        </div>
-      ) : null}
+      {notice?.wideOnly ? <CatchSizeSwitch from="medium">{noticeCard}</CatchSizeSwitch> : noticeCard}
       {note ? <CatchText as="p" tone="secondary" variant="body-meta">{note}</CatchText> : null}
       {link ? (
         <CatchText as="p" className={styles.link} tone="secondary" variant="body-meta">

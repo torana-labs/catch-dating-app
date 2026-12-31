@@ -124,6 +124,8 @@ function shareBasis(count: number, minShare: number, gap: number): string {
  * catch.stack: lays children out in a column or a row with a token gap. Use
  * it instead of hand-written flex boxes. Below `collapseBelow` a row renders
  * as a column, with `equal` off and only a center or end alignment kept.
+ * Until the root has measured itself the row is drawn whole with
+ * data-collapse-below, and the stylesheet stacks it by the window's width.
  */
 export function CatchStack({
   direction = "column",
@@ -146,7 +148,7 @@ export function CatchStack({
   style,
   ...rest
 }: CatchStackProps) {
-  const {sizeClass} = useCatch();
+  const {sizeClass, sizeMeasured} = useCatch();
   if (columns !== undefined) {
     const items = Children.toArray(children);
     return (
@@ -171,7 +173,8 @@ export function CatchStack({
   let resolvedEqual = equal;
   let resolvedAlign = align;
   let resolvedRail = direction === "row" ? railWidth : undefined;
-  if (direction === "row" && collapseBelow && catchSizeClasses.indexOf(sizeClass) < catchSizeClasses.indexOf(collapseBelow)) {
+  const collapses = direction === "row" && collapseBelow !== undefined;
+  if (collapses && sizeMeasured && catchSizeClasses.indexOf(sizeClass) < catchSizeClasses.indexOf(collapseBelow)) {
     resolvedDirection = "column";
     resolvedEqual = false;
     resolvedAlign = align === "center" || align === "end" ? align : undefined;
@@ -187,6 +190,7 @@ export function CatchStack({
       data-min-share={share === undefined ? undefined : ""}
       style={share === undefined ? style : {...style, "--catch-stack-share": share} as CSSProperties}
       data-align={resolvedAlign}
+      data-collapse-below={collapses && !sizeMeasured ? collapseBelow : undefined}
       data-direction={resolvedDirection}
       data-divider-above={dividerAbove ? "" : undefined}
       data-equal={resolvedEqual ? "" : undefined}

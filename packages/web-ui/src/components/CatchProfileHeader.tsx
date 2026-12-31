@@ -4,7 +4,7 @@ import type {ReactNode} from "react";
 import {CatchAvatar} from "./CatchAvatar";
 import {CatchHeroImage} from "./CatchHeroImage";
 import {CatchText} from "./CatchText";
-import {useCatch} from "./catchRootContext";
+import {CatchSizeSwitch} from "./catchSizeSwitch";
 import type {Ground, SharedGround} from "./palette";
 import styles from "./CatchProfileHeader.module.css";
 
@@ -90,10 +90,8 @@ export function CatchProfileHeader({
   tag,
   verifiedLabel,
 }: CatchProfileHeaderProps) {
-  const {sizeClass} = useCatch();
   const photo = Boolean(coverUrl?.trim());
   const hero = layout === "hero";
-  const size = hero ? (sizeClass === "expanded" ? monogramSize.hero : monogramSize.heroCompact) : monogramSize.rail;
   // Without a photo the hero's heading sits in the color; without a logo no initials stand in for one.
   const headingInCover = hero && !photo;
   const showsLogo = !hero || Boolean(logoUrl?.trim());
@@ -137,6 +135,27 @@ export function CatchProfileHeader({
       ) : null}
     </div>
   );
+  const logo = (size: number) => logoUrl?.trim() ? (
+    <CatchAvatar
+      borderColor="var(--catch-palette-white)"
+      borderWidth={monogramRing}
+      imageUrl={logoUrl}
+      initials={monogram}
+      name={name}
+      size={size}
+      variant="square"
+    />
+  ) : (
+    <CatchAvatar
+      borderColor="var(--catch-palette-white)"
+      borderWidth={monogramRing}
+      ground={monogramGround}
+      initials={monogram}
+      name={name}
+      recipe="monogram"
+      size={size}
+    />
+  );
   return (
     <div className={styles.header} data-layout={layout} data-logo={showsLogo ? "" : undefined}>
       <div className={styles.identity}>
@@ -145,27 +164,7 @@ export function CatchProfileHeader({
           {headingInCover ? heading : null}
         </span>
         {showsLogo ? <span aria-hidden="true" className={styles.monogram}>
-          {logoUrl?.trim() ? (
-            <CatchAvatar
-              borderColor="var(--catch-palette-white)"
-              borderWidth={monogramRing}
-              imageUrl={logoUrl}
-              initials={monogram}
-              name={name}
-              size={size}
-              variant="square"
-            />
-          ) : (
-            <CatchAvatar
-              borderColor="var(--catch-palette-white)"
-              borderWidth={monogramRing}
-              ground={monogramGround}
-              initials={monogram}
-              name={name}
-              recipe="monogram"
-              size={size}
-            />
-          )}
+          {hero ? <CatchSizeSwitch below={logo(monogramSize.heroCompact)} from="expanded">{logo(monogramSize.hero)}</CatchSizeSwitch> : logo(monogramSize.rail)}
         </span> : null}
       </div>
       {hero ? (

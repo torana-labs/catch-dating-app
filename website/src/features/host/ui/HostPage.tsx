@@ -21,7 +21,6 @@ import {
   CatchSurface,
   CatchText,
   CatchTimelineSection,
-  useCatch,
 } from "@catch/web-ui";
 import {appDownloadCopy} from "@content/appDownload";
 import {hostLandingCopy as copy, hostNightFormats} from "@content/hostLanding";
@@ -80,7 +79,6 @@ function LaptopLink() {
 
 /** The coral hero: the trial first, a person on WhatsApp one tap away (leak 7), the walkthrough for organizations and, on a laptop, the QR card. */
 function Hero({captures}: {captures: CaptureSlots}) {
-  const {sizeClass} = useCatch();
   const today = captureSlot(captures, "host-today", "eager");
   const hero = copy.hero;
   return (
@@ -98,7 +96,8 @@ function Hero({captures}: {captures: CaptureSlots}) {
       media={today ? <CatchAppCaptureImage {...today} bleed caption={undefined} size="hero" tilt="left" /> : undefined}
       note={hero.terms}
       // A phone already has the stores a tap away (the start band and the dock); the card is for a laptop.
-      notice={sizeClass === "compact" ? undefined : {
+      notice={{
+        wideOnly: true,
         title: appDownloadCopy.host.title,
         // The QR code opens the start band on the phone, where both store buttons are.
         leading: <CatchQrCode label={appDownloadCopy.host.qrLabel} size="s" value={`${brand.web.origin}/host/#start`} />,
