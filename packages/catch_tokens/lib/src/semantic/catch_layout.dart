@@ -52,10 +52,6 @@ abstract final class CatchLayout {
   static const double searchFieldIconGap = 10.0;
   static const double searchFieldClearSize = 32.0;
   static const double searchFieldClearIconSize = 16.0;
-  static const double toggleTrackWidth = 46.0;
-  static const double toggleTrackHeight = 28.0;
-  static const double toggleKnobExtent = 22.0;
-  static const double toggleTrackPadding = CatchSpacing.micro3;
   static const double menuRowMinHeight = 56.0;
   static const double menuRowVerticalPadding = 10.0;
   static const double menuRowGap = 12.0;
