@@ -16,6 +16,7 @@
   },
   "corners": {
     "allowed": [0, 4, 10, 16, 20, 24],
+    "small": {"radius": 6, "maxSide": 36},
     "minSide": 8,
     "pillTolerance": 0.6
   },

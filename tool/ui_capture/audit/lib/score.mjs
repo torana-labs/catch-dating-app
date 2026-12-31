@@ -143,9 +143,11 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   const corners = rules.corners;
   for (const b of d.boxes) {
     const r = b.rad;
-    const [, , w, h] = b.r;
-    if (r === null || r === undefined || r === -1 || Math.min(w, h) < corners.minSide) continue;
-    if (r >= Math.min(w, h) / 2 - corners.pillTolerance) continue;
+    const side = Math.min(b.r[2], b.r[3]);
+    if (r === null || r === undefined || r === -1 || side < corners.minSide) continue;
+    if (r >= side / 2 - corners.pillTolerance) continue;
+    const {small} = corners;
+    if (side <= small.maxSide && pyRound(r, 1) === small.radius) continue;
     if (!corners.allowed.includes(pyRound(r, 1))) {
       out.corner.push(f("corner", {value: r, piece: owner(d, b.o, rules), r: b.r}));
     }
