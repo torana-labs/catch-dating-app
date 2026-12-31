@@ -1,5 +1,9 @@
 import 'package:catch_host_app/insights/host_insights_state.dart';
-import 'package:catch_host_app/insights/widgets/host_insights_sections.dart';
+import 'package:catch_host_app/insights/widgets/host_insights_all_time_section.dart';
+import 'package:catch_host_app/insights/widgets/host_insights_bookings_section.dart';
+import 'package:catch_host_app/insights/widgets/host_insights_nights_section.dart';
+import 'package:catch_host_app/insights/widgets/host_insights_sources_section.dart';
+import 'package:catch_host_app/insights/widgets/host_insights_stats_section.dart';
 import 'package:catch_insights/parts/host_analytics_night_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';

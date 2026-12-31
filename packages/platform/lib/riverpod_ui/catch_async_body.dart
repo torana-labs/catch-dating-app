@@ -47,14 +47,12 @@ class CatchAsyncBody<T> extends StatelessWidget {
       sections: sections,
     ),
     errorBuilder: (context, error, _, onRetry) => CatchDataBody<T>(
-      data: CatchData.failed(
-        catchErrorStateOf(
-          context,
-          error,
-          failed: failed,
-          errorContext: errorContext,
-          onRetry: onRetry,
-        ),
+      data: catchDataFailed(
+        context,
+        error,
+        failed: failed,
+        errorContext: errorContext,
+        onRetry: onRetry,
       ),
       sample: sample,
       lane: lane,
@@ -72,10 +70,9 @@ class CatchAsyncBody<T> extends StatelessWidget {
   );
 }
 
-/// What to tell the person when a page's data didn't load, for
-/// [CatchData.failed]: what [failed], by its name, then the app's words for the
-/// [error] and what to do about it.
-CatchErrorState catchErrorStateOf(
+/// A page's data that didn't load: what [failed], by its name, then the app's
+/// words for the [error] and what to do about it.
+CatchData<T> catchDataFailed<T>(
   BuildContext context,
   Object error, {
   required String failed,
@@ -87,11 +84,13 @@ CatchErrorState catchErrorStateOf(
     l10n: context.l10n,
     context: errorContext,
   );
-  return CatchErrorState(
-    title: failed,
-    message: words.message,
-    icon: words.icon,
-    onRetry: onRetry,
-    retryLabel: words.retryLabel,
+  return CatchData.failed(
+    CatchErrorState(
+      title: failed,
+      message: words.message,
+      icon: words.icon,
+      onRetry: onRetry,
+      retryLabel: words.retryLabel,
+    ),
   );
 }

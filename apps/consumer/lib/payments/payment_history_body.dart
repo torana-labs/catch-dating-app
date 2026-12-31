@@ -83,14 +83,12 @@ class PaymentHistoryBody extends StatelessWidget {
             message: l10n.paymentsPaymentHistoryScreenMessageSignInAgainTo,
           ),
         ),
-      PaymentHistoryState(:final error?) => CatchData.failed(
-        catchErrorStateOf(
-          context,
-          error,
-          failed: l10n.paymentsHistoryFailed,
-          errorContext: AppErrorContext.payments,
-          onRetry: retry == null ? null : () => onRetry(retry),
-        ),
+      PaymentHistoryState(:final error?) => catchDataFailed(
+        context,
+        error,
+        failed: l10n.paymentsHistoryFailed,
+        errorContext: AppErrorContext.payments,
+        onRetry: retry == null ? null : () => onRetry(retry),
       ),
       PaymentHistoryState(:final history?) when !history.isEmpty =>
         CatchData.ready(history),
