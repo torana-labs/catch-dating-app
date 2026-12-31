@@ -6,7 +6,7 @@ import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 
 import '../shared/marketing_vertical_drafts.dart';
 
-/// Creating a creator meetup in Outmore Host: the first step of the create flow.
+/// Creating a creator meetup in the host app: the first step of the create flow.
 final hostCreateCreatorsCapture = ScreenCaptureEntry(
   id: 'host_create_creators',
   routeIds: const <String>['hostCreateEventScreen'],

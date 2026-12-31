@@ -6,7 +6,7 @@ import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 
 import '../shared/marketing_vertical_drafts.dart';
 
-/// Creating a brand's community run in Outmore Host: the first step of the create flow.
+/// Creating a brand's community run in the host app: the first step of the create flow.
 final hostCreateBrandsCapture = ScreenCaptureEntry(
   id: 'host_create_brands',
   routeIds: const <String>['hostCreateEventScreen'],
