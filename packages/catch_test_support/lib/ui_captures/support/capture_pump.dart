@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/provider_retry_policy.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_platform/theme/material_sdk_bridge.dart';
@@ -316,6 +317,9 @@ Widget _frame({
 }) {
   final app = ProviderScope(
     observers: [observer],
+    // The app retries a failed read for about a second. A capture shows what
+    // is on screen after that, not the loader before it.
+    retry: noAutomaticRetry,
     overrides: [...providerOverrides],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
