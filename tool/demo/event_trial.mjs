@@ -77,7 +77,7 @@ async function remove(args, tools, target, say) {
   if (!args.apply) return say("\nNothing has been removed. To remove it, add --apply.");
   say("\nRemoving, and waiting for background work to settle...");
   const left = await removeTrial(tools, trial);
-  return say(left ? `\n${left} records are still there. Run this again.` : "\nRemoved. A few short-lived receipts, with no one's name in them, expire by themselves.");
+  return say(left ? `\n${left} records are still there. Run this again.` : "\nRemoved. Only receipts with no one's name in them stay, and nearly all of those expire by themselves.");
 }
 
 export async function main(argv, say = console.log) {
