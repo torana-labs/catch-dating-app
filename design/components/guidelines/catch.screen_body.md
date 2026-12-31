@@ -5,6 +5,8 @@ The scrolling content of a screen: gutters and the gap between sections.
 ## When to use
 List the page's sections in `CatchPageBody.sections` (the apps). The page sets the space between them and a section with nothing to show leaves none, so what belongs together goes inside one section. Use `lane` for reading and forms, and `aside` for a second column on wide windows.
 
+A settings page is a `CatchSettingsBody` (the apps): titled groups of link, setting and fact rows, then one button that leaves (Sign out, Disconnect). It takes nothing else, so chips and text boxes open from a link row.
+
 ## What you provide
 Sections, `lane`, `aside` (the apps), `rhythm` (section, tight, none), `bleed`.
 

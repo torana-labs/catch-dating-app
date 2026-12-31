@@ -1,0 +1,85 @@
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_link_row.dart';
+import 'package:catch_ui/src/components/catch_section.dart';
+import 'package:catch_ui/src/components/catch_settings_entry.dart';
+import 'package:catch_ui/src/patterns/catch_page_body.dart';
+import 'package:catch_ui/src/patterns/catch_page_body_size.dart';
+import 'package:catch_ui/src/components/catch_button.dart';
+import 'package:flutter/widgets.dart';
+
+/// One group of a [CatchSettingsBody]: a title and its settings. A group with
+/// no [rows] is not drawn.
+@immutable
+class CatchSettingsGroup {
+  const CatchSettingsGroup({required this.title, required this.rows});
+
+  final String title;
+
+  /// A row that deletes comes last.
+  final List<CatchSettingsEntry> rows;
+}
+
+/// The way out under the groups of a [CatchSettingsBody]: Sign out,
+/// Disconnect. It opens nothing, so it is a button and not a row.
+@immutable
+class CatchSettingsLeave {
+  const CatchSettingsLeave({
+    this.buttonKey,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final Key? buttonKey;
+  final String label;
+
+  /// Null while something is being saved.
+  final VoidCallback? onPressed;
+}
+
+/// A settings page: groups of rows, then the one button that [leave]s.
+///
+/// The page owns its layout, so every settings page looks the same. It is one
+/// column at the reading width on every window.
+class CatchSettingsBody extends StatelessWidget {
+  const CatchSettingsBody({
+    super.key,
+    required this.groups,
+    this.notice,
+    this.leave,
+  });
+
+  final List<CatchSettingsGroup> groups;
+
+  /// A banner over the groups, such as an account that didn't load.
+  final Widget? notice;
+  final CatchSettingsLeave? leave;
+
+  static bool _deletes(CatchSettingsEntry row) =>
+      row is CatchLinkRow && row.destructive;
+
+  @override
+  Widget build(BuildContext context) {
+    assert(
+      groups.every(
+        (group) => group.rows.reversed.skip(1).every((row) => !_deletes(row)),
+      ),
+      'A row that deletes is the last of its group.',
+    );
+    final leave = this.leave;
+    return CatchPageBody.sections([
+      ?notice,
+      for (final group in groups)
+        if (group.rows.isNotEmpty)
+          CatchSection(title: group.title, children: group.rows),
+      if (leave != null)
+        CatchButton(
+          key: leave.buttonKey,
+          label: leave.label,
+          variant: CatchButtonVariant.secondary,
+          foregroundColor: CatchTokens.of(context).danger,
+          fullWidth: true,
+          onPressed: leave.onPressed,
+        ),
+    ], lane: CatchPageBodySize.reading);
+  }
+}

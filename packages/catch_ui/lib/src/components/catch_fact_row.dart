@@ -3,6 +3,7 @@ import 'package:catch_ui/src/components/catch_index_row.dart';
 import 'package:catch_ui/src/components/catch_index_row_band.dart';
 import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
+import 'package:catch_ui/src/components/catch_settings_entry.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_box_scope.dart';
 import 'package:flutter/widgets.dart';
@@ -15,7 +16,7 @@ import 'package:flutter/widgets.dart';
 ///
 /// One [action] may use the value where it stands: Copy, Export, Open file. The
 /// value then goes under the label, beside the button.
-class CatchFactRow extends StatelessWidget {
+class CatchFactRow extends StatelessWidget implements CatchSettingsEntry {
   const CatchFactRow({
     super.key,
     required this.label,
