@@ -42,7 +42,7 @@ const status = {trial: {days: 30, anchor: "firstEvent", startsAtMillis: Date.now
   endsAtMillis: null}};
 const plan = {organizerId: "lantern", plan: status.plan, revision: 0, paymentUrl: null, amountDueMinor: null,
   prices: {toolsOnlyFeeMinor: 500000, commissionRateBasisPoints: 500, commissionCapMinor: 1000000, cycleDays: 30,
-    gstRegistered: false, gstRateBasisPoints: 1800}};
+    gstRegistered: false, gstRateBasisPoints: 1800, taxTreatment: "exclusive"}};
 
 const trial = {state: "ended", anchor: "firstEvent", days: 30, startsAtMillis: 1e12, endsAtMillis: 2e12,
   daysLeft: null};

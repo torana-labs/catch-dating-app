@@ -196,7 +196,7 @@ export function CatchHeroSection({
             <div className={styles.noticeCopy}>
               <CatchText as="h2" variant="label-button">{notice.title}</CatchText>
               {notice.body ? <CatchText as="p" className={styles.noticeBody} tone="secondary" variant="body-meta">{notice.body}</CatchText> : null}
-              {notice.children}
+              {notice.body || notice.leading != null ? notice.children : <div className={styles.noticeForm}>{notice.children}</div>}
             </div>
           </CatchGroundProvider>
         </div>

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/callable_responses/manage_organizer_billing_plan_response.schema.json",
   "title": "ManageOrganizerBillingPlanCallableResponse",
-  "description": "The organizer's Catch plan for the host billing website, with prices: the tools-only fee per cycle, the commission rate and cap, the cycle length and whether GST is added. paymentUrl is the tools-only payment link while a purchase waits to be paid. revision is 0 before any plan change.",
+  "description": "The organizer's Catch plan for the host billing website, with prices: the tools-only fee per cycle, the commission rate and cap, the cycle length, whether Catch charges GST and whether the prices include it. paymentUrl is the tools-only payment link while a purchase waits to be paid. revision is 0 before any plan change.",
   "type": "object",
   "additionalProperties": false,
   "required": ["organizerId", "plan", "revision", "paymentUrl", "amountDueMinor", "prices"],
@@ -18,14 +18,15 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["toolsOnlyFeeMinor", "commissionRateBasisPoints", "commissionCapMinor", "cycleDays", "gstRegistered", "gstRateBasisPoints"],
+          "required": ["toolsOnlyFeeMinor", "commissionRateBasisPoints", "commissionCapMinor", "cycleDays", "gstRegistered", "gstRateBasisPoints", "taxTreatment"],
           "properties": {
             "toolsOnlyFeeMinor": {"type": "integer", "minimum": 0, "maximum": 100000000000},
             "commissionRateBasisPoints": {"type": "integer", "minimum": 0, "maximum": 10000},
             "commissionCapMinor": {"type": ["integer", "null"], "minimum": 0, "maximum": 100000000000},
             "cycleDays": {"type": "integer", "minimum": 1, "maximum": 366},
             "gstRegistered": {"type": "boolean"},
-            "gstRateBasisPoints": {"type": "integer", "minimum": 0, "maximum": 10000}
+            "gstRateBasisPoints": {"type": "integer", "minimum": 0, "maximum": 10000},
+            "taxTreatment": {"description": "Once Catch is GST registered: inclusive means these prices, the cap among them, already include GST; exclusive means GST is added on top.", "enum": ["exclusive", "inclusive"]}
           }
         }
       ]

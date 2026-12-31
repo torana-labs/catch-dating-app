@@ -16,7 +16,7 @@ afterEach(cleanup);
 const now = Date.parse("2026-12-20T12:00:00+05:30");
 const day = 24 * 60 * 60 * 1000;
 const prices = {toolsOnlyFeeMinor: 500_000, commissionRateBasisPoints: 500, commissionCapMinor: 1_000_000,
-  cycleDays: 30, gstRegistered: false, gstRateBasisPoints: 1800};
+  cycleDays: 30, gstRegistered: false, gstRateBasisPoints: 1800, taxTreatment: "exclusive" as "exclusive" | "inclusive"};
 
 const charges: MessageCharges = {organizerId: "lantern", period: "current", fromMillis: now - 11 * day, toMillis: now,
   billing: "next", currency: "INR", count: 1_242, freeCount: 30, unpricedCount: 0, amountMinor: 17_265,
@@ -58,6 +58,20 @@ it("shows the trial, Catch's prices and a bill to pay from its invoice", () => {
   expect(props.openPayment).toHaveBeenCalledWith("https://rzp.io/i/abc");
   fireEvent.click(screen.getByRole("button", {name: copy.plan.buy}));
   expect(props.buyToolsOnly).toHaveBeenCalled();
+});
+
+it("says how GST sits in the prices: nothing yet, inside them, or on top", () => {
+  const view = controller().planView!;
+  const shown = (gst: Partial<typeof prices> & {taxTreatment?: "inclusive" | "exclusive"}) => {
+    const {container, unmount} = render(<HostBillingView {...controller({planView: {...view, prices: {...prices, ...gst} as typeof view.prices}})} />);
+    const lines = [copy.plan.gstOff, copy.plan.gstIncluded, copy.plan.gstOnTop].filter((line) => container.textContent?.includes(line));
+    unmount();
+    return lines;
+  };
+  // Not registered: no page may say GST is charged, whatever the terms say.
+  expect(shown({taxTreatment: "inclusive"})).toEqual([copy.plan.gstOff]);
+  expect(shown({gstRegistered: true, taxTreatment: "inclusive"})).toEqual([copy.plan.gstIncluded]);
+  expect(shown({gstRegistered: true, taxTreatment: "exclusive"})).toEqual([copy.plan.gstOnTop]);
 });
 
 it("shows a refund credit taken off a bill, and what carries to the next", () => {

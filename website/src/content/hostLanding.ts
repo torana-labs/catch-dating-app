@@ -39,6 +39,8 @@ export interface HostNightFormat {
 
 const startTrial = "Start free trial";
 const facts = hostPricingFacts;
+/** How soon a host can start: free events at once, paid tickets after Razorpay's check (host/first-event.json answers the same). */
+const firstEventTiming = "Free events can go live tonight. Paid tickets start once Razorpay approves you, usually in 1 to 2 working days, so start that first.";
 
 /** Where a link on the page goes: a band on this page, or a WhatsApp chat with the message typed. */
 export type HostLandingTarget = {anchor: string} | {whatsapp: string} | {href: string};
@@ -57,8 +59,12 @@ export const hostLandingCopy = {
   },
   hero: {
     kicker: fill("{brand} for hosts · Free for {trialDays} days · Free events stay free", {brand: brand.name, trialDays: facts.trialDays}),
-    title: "Run great events. Build a business around them.",
+    title: `Most event tools stop at the ticket. ${brand.name} runs the night.`,
     body: "Guests pay upfront, the door checks itself in, newcomers get a group, and regulars come back. One app, no spreadsheets, no chasing.",
+    /** Where the ticket money goes, under the lead. */
+    money: hostPricingLines.money,
+    /** The page tool's card: one field, handed to the page-from-link tool (features/tryIt). */
+    tryIt: {title: "Paste your Instagram and see your page", label: "Your Instagram", submit: "See my page"},
     start: startTrial,
     /** A person on WhatsApp, one tap from the headline (leak 7). */
     talk: "Talk to us on WhatsApp",
@@ -154,7 +160,7 @@ export const hostLandingCopy = {
     title: "Start now, look first, or talk to a person.",
     body: "No call needed to begin. If you’d rather see it or ask first, every route ends in the same free trial.",
     paths: [
-      {ground: "coral", kicker: "Ready now", title: "Start your free trial", body: `Download ${brand.stores.hostAppName} and publish your first event tonight. No call, no application.`, link: startTrial, to: {anchor: "start"}},
+      {ground: "coral", kicker: "Ready now", title: "Start your free trial", body: `Download ${brand.stores.hostAppName}. ${firstEventTiming} No call, no application.`, link: startTrial, to: {anchor: "start"}},
       {ground: "paper", kicker: "Want to see it", title: "Follow a night", body: "Pick a format and follow its evening, from the first booking to the morning after.", link: "See a night", to: {anchor: "night"}},
       {ground: "mint", kicker: "Want a person", title: "Talk to us on WhatsApp", body: "A real person who knows hosting. We reply on WhatsApp, usually within an hour.", link: "Open WhatsApp", to: {whatsapp: whatsappChatCopy.hostQuestionMessage}},
       {ground: "ink", kicker: "Want a meeting", title: "Book a 15-minute walkthrough", body: "For venues, studios, companies and multi-day programs. We’ll set it up with you.", link: "Book a walkthrough", to: {href: hostWalkthroughHref}},
@@ -184,7 +190,7 @@ export const hostLandingCopy = {
   start: {
     kicker: fill("Free for {trialDays} days · founding hosts get {foundingTrialDays}", {trialDays: facts.trialDays, foundingTrialDays: facts.foundingTrialDays}),
     title: "Your next event. A stronger foundation.",
-    body: `Download ${brand.stores.hostAppName}, set up your first event, and run it tonight if you like.`,
+    body: `Download ${brand.stores.hostAppName} and set up your first event. ${firstEventTiming}`,
     steps: [
       {title: `Download ${brand.stores.hostAppName}`, body: "On iPhone, Android or iPad."},
       {title: "Set up your page and your first event", body: "Pick a format, set the price and publish when you’re ready."},

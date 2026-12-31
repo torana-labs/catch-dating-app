@@ -11,7 +11,6 @@ import {
   CatchFeatureTile,
   CatchHeroSection,
   CatchLinkedText,
-  CatchQrCode,
   CatchRoot,
   CatchRouteCard,
   CatchSectionTopBar,
@@ -21,9 +20,7 @@ import {
   CatchSurface,
   CatchText,
   CatchTimelineSection,
-  useCatch,
 } from "@catch/web-ui";
-import {appDownloadCopy} from "@content/appDownload";
 import {hostLandingCopy as copy, hostNightFormats} from "@content/hostLanding";
 import {brand} from "@content/brand";
 import {hostWalkthroughHref, whatsappChatCopy, whatsappChatHref} from "@content/site";
@@ -35,7 +32,9 @@ import {AppLinkCapture} from "../../marketing/ui/AppLinkCapture";
 import {useAppDownloadCtas} from "../../marketing/controllers/useAppDownloadCtas";
 import {linkedParts} from "../../../shared/text/linkedParts";
 import {FoundingPlacesStrip} from "../../marketing/ui/FoundingPlacesStrip";
+import {FounderNote} from "../../marketing/ui/FounderNote";
 import {PricingFeeBand} from "../../marketing/ui/PricingBands";
+import {tryItToolNode} from "../../tryIt/ui/TryItTool";
 import {hostLandingHref, useHostLandingController, type HostLandingController} from "../controllers/useHostLandingController";
 
 type Host = HostLandingController;
@@ -73,22 +72,19 @@ function nightScreens(captures: CaptureSlots): Record<string, CatchAppCaptureIma
   };
 }
 
-/** The hero's laptop card's action (wide screens only, leak 6): a WhatsApp chat that asks for the link, as a text link like the start band's. */
-function LaptopLink() {
-  return <CatchButton href={whatsappChatHref(appDownloadCopy.host.whatsappMessage)} label={appDownloadCopy.host.whatsappLink} newTab recipe="text" tone="neutral" />;
-}
+/** The page tool's form in the hero: the same organizer import the page builder page runs. */
+const heroTryItForm = {id: "host_page", requestKind: "tool", input: "url", label: copy.hero.tryIt.label, submitLabel: copy.hero.tryIt.submit} as const;
 
-/** The coral hero: the trial first, a person on WhatsApp one tap away (leak 7), the walkthrough for organizations and, on a laptop, the QR card. */
+/**
+ * The coral hero: paste an Instagram and the page-from-link tool
+ * (features/tryIt) takes it from there in place, with the free trial beside
+ * it; a person on WhatsApp (leak 7) and the walkthrough are text links.
+ */
 function Hero({captures}: {captures: CaptureSlots}) {
-  const {sizeClass} = useCatch();
   const today = captureSlot(captures, "host-today", "eager");
   const hero = copy.hero;
   return (
     <CatchHeroSection
-      actions={[
-        {label: hero.start, href: "#start"},
-        {label: hero.talk, href: whatsappChatHref(whatsappChatCopy.hostQuestionMessage), newTab: true, variant: "secondary"},
-      ]}
       ground="coral"
       id="top-hero"
       kicker={hero.kicker}
@@ -97,13 +93,19 @@ function Hero({captures}: {captures: CaptureSlots}) {
       linkLead={hero.walkthroughLead}
       media={today ? <CatchAppCaptureImage {...today} bleed caption={undefined} size="hero" tilt="left" /> : undefined}
       note={hero.terms}
-      // A phone already has the stores a tap away (the start band and the dock); the card is for a laptop.
-      notice={sizeClass === "compact" ? undefined : {
-        title: appDownloadCopy.host.title,
-        // The QR code opens the start band on the phone, where both store buttons are.
-        leading: <CatchQrCode label={appDownloadCopy.host.qrLabel} size="s" value={`${brand.web.origin}/host/#start`} />,
-        children: <LaptopLink />,
+      notice={{
+        title: hero.tryIt.title,
+        children: (
+          <CatchStack gap={16}>
+            {tryItToolNode({form: heroTryItForm, tool: "organizer", placement: "cta", pageId: "host", sectionId: "hero"})}
+            <CatchStack align="center" direction="row" gap={16} wrap>
+              <CatchButton href="#start" label={hero.start} variant="secondary" />
+              <CatchButton href={whatsappChatHref(whatsappChatCopy.hostQuestionMessage)} label={hero.talk} newTab recipe="text" tone="neutral" />
+            </CatchStack>
+          </CatchStack>
+        ),
       }}
+      proof={[{text: hero.money}]}
       title={hero.title}
     />
   );
@@ -336,7 +338,7 @@ function Start({captures}: {captures: CaptureSlots}) {
  * The host landing, band for band as the PlaybookHosts board: the coral
  * hero, find your page (each format and organization to its page), where
  * you are today, on the night, the comparison, the fee band with the shared
- * calculator, the ways to start, the FAQ and the yellow free-trial start.
+ * calculator, the founder's note (once it is supplied), the ways to start, the FAQ and the yellow free-trial start.
  * The legacy route anchors (#features, #use-cases, #how-it-works,
  * #existing-tools, #layers, #apply) sit on the bands that now carry that
  * content, so retired links still land. The board's proof, story, no-show
@@ -351,6 +353,7 @@ function HostLandingBands({captures, host}: {captures: CaptureSlots; host: Host}
       <Night captures={captures} host={host} />
       <Compare />
       <Pricing />
+      <FounderNote id="founder" />
       <Talk captures={captures} />
       <Faq />
       <Start captures={captures} />

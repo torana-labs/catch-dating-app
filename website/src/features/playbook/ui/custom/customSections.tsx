@@ -1,6 +1,7 @@
 import type {ComponentType} from "react";
 import type {PlaybookSectionOf} from "../../../../content/playbook/playbookContract";
 import type {CaptureSlots} from "../../../../shared/media/captureSlot";
+import {FounderNote} from "../../../marketing/ui/FounderNote";
 import {FoundingPlacesBand} from "../../../marketing/ui/FoundingPlacesBand";
 import {AppLaunchNotice} from "../../../marketing/ui/AppLaunchNotice";
 import {LastEventReport} from "../../../marketing/ui/LastEventReport";
@@ -73,6 +74,11 @@ function FoundingPlacesSection({section}: PlaybookCustomSectionProps) {
   return <FoundingPlacesBand ground={section.ground} id={section.id} kicker={section.kicker} lead={section.lead} title={section.title} />;
 }
 
+/** /about/'s founder note (founderNote): its words and the person live in content/founder.ts; nothing until both name and photo are supplied. */
+function FounderNoteSection({section}: PlaybookCustomSectionProps) {
+  return <FounderNote ground={section.ground} id={section.id} />;
+}
+
 /** /tools/no-show-calculator/'s calculator (noShowCalculator): the host's own numbers in, what no-shows cost out, with its words from its labels. */
 function NoShowCalculatorSection({section, labels}: PlaybookCustomSectionProps) {
   if (section.type !== "custom") return null;
@@ -112,4 +118,5 @@ export const playbookCustomSections: {readonly [K in ReadyPlaybookCustomComponen
   appLaunchNotice: AppLaunchNoticeSection,
   lastEventReport: LastEventReportSection,
   hostCompare: HostCompareSection,
+  founderNote: FounderNoteSection,
 };

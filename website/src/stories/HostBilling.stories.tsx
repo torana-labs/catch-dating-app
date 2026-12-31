@@ -19,7 +19,7 @@ const ticketing: PlanView = {
   plan: {plan: "ticketing", status: "none", startsAtMillis: null, endsAtMillis: null},
   revision: 0, paymentUrl: null, amountDueMinor: null,
   prices: {toolsOnlyFeeMinor: 500_000, commissionRateBasisPoints: 500, commissionCapMinor: 1_000_000, cycleDays: 30,
-    gstRegistered: false, gstRateBasisPoints: 1800},
+    gstRegistered: false, gstRateBasisPoints: 1800, taxTreatment: "exclusive"},
 };
 
 const bills: Bill[] = [

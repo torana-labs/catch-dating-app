@@ -173,6 +173,9 @@
 
 .noticeCopy { min-width: 0; }
 
+/* A notice without a body: its form keeps off the title. */
+.noticeForm { margin-top: var(--catch-space-micro10); }
+
 .noticeBody {
   margin: var(--catch-space-micro2) 0 var(--catch-space-micro10);
 }
