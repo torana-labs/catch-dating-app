@@ -1,7 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field_box_layout.dart';
-import 'package:catch_ui/src/components/catch_field_label_text_mode.dart';
 import 'package:catch_ui/src/components/catch_field_trailing_row.dart';
+import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
@@ -85,9 +85,13 @@ class _CatchPickerFieldState extends State<CatchPickerField> {
       copy: copy.label,
       label: widget.label,
       labelMaxLines: 3,
-      labelMode: widget.optional
-          ? CatchFieldLabelTextMode.optional
-          : CatchFieldLabelTextMode.visible,
+      labelMode: CatchFormScope.labelModeOf(
+        context,
+        field: null,
+        optional: widget.optional,
+        empty: text == null,
+        error: error.isEmpty ? null : error,
+      ),
       trailing: onClear != null
           ? CatchFieldTrailingRow.clear(
               tooltip: copy.clearTooltip(widget.label),
