@@ -9,7 +9,9 @@ export function newFormAttendee(eventId: string, organizerId: string,
   const displayName = contact.displayNameOverride?.trim() ||
     contact.displayName.trim() || response.identity.displayName?.trim() ||
     "Guest";
-  const linkedUid = response.respondentUid === contact.linkedUid ?
+  // A phone checked in this transaction already ties the seat to this account.
+  const linkedUid = verifiedPhone !== null ||
+    response.respondentUid === contact.linkedUid ?
     response.respondentUid : null;
   return {eventId, organizerId,
     displayName, searchName: displayName.toLocaleLowerCase("en"),

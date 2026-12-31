@@ -291,6 +291,22 @@ test("stored manual payment attestation is copied exactly into receipt",
     assert.equal(attendee?.revenueAllocation, "perAttendee");
   });
 
+test("someone let in with a verified phone holds the place on their account",
+  async () => {
+    const {store, commit} = fixture();
+    const phone = "+919999999999";
+    Object.assign(store.get(`organizerFormResponses/${responseId}`)!, {
+      identityKind: "phoneVerified", respondentUid: "respondent1",
+      identity: {displayName: "Ada Guest", email: null, phoneE164: phone,
+        searchName: "ada guest", origin: "respondentGranted"}});
+    store.get(`organizerContacts/${contactId}`)!.phoneE164 = phone;
+    const {attendeeId} = await commit();
+    const attendee = store.get(`eventAttendees/${attendeeId}`);
+    assert.equal(attendee?.linkedUid, "respondent1");
+    assert.equal(attendee?.phoneE164, phone);
+    assert.ok(attendee?.linkedAt);
+  });
+
 test("attested manual payment lands on a linked imported attendee",
   async () => {
     const {store, commit} = fixture();

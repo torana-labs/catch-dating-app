@@ -777,8 +777,7 @@ async function prepareVerifiedUidAttendeeEnrollmentInternal(params: Parameters<
     fail("Guest reservation is unavailable.");
   }
   if (uidAlias || proof || attendee.linkedUid === uid) {
-    if (attendee.linkedUid !== uid ||
-        !matching(uidAlias, "uid", uid) ||
+    if (!matching(uidAlias, "uid", uid) ||
         uidAlias!.canonicalKey !== key ||
         uidAlias!.identityRevision !== attendeeAlias!.identityRevision ||
         !proof || proof.eventId !== eventId ||
@@ -790,7 +789,13 @@ async function prepareVerifiedUidAttendeeEnrollmentInternal(params: Parameters<
     }
     return {identity: {key, revision: attendeeAlias!.identityRevision},
       seatActive, ledgerRevision: ledger.revision,
-      replayed: true, apply: () => undefined};
+      replayed: true, apply: () => {
+        // Form admission once tied the seat to the account and left the row.
+        if (attendee.linkedUid === null) {
+          tx.update(attendeeRef, {linkedUid: uid, linkedAt: now,
+            updatedAt: now});
+        }
+      }};
   }
   let applied = false;
   return {identity: {key, revision: attendeeAlias!.identityRevision},
