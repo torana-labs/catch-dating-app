@@ -7049,7 +7049,8 @@ and the host billing website for that organizer
 (`/host/billing/?organizerId={organizerId}`); the push carries no link.
 
 Operator alerts. The same settings document can turn on staff emails about new
-support conversations and leads (`functions/src/surfaces/host/hostAlerts`). Its optional
+support conversations, leads, walkthrough bookings, page claims and listing
+requests (`functions/src/surfaces/host/hostAlerts`). Its optional
 `operatorAlerts` field is `{enabled, recipients, from, hourlyCap}`:
 `recipients` is one to five staff addresses sharing one email, `from` an
 address on the verified sender domain (for example
@@ -7060,12 +7061,17 @@ field to the existing document with `enabled: true` (Firestore console or an
 owner script); setting `enabled: false` switches them off again. An alert goes
 out within a minute of a new `supportConversations` thread, of an inbound
 message after four hours with none in that thread (staff notes, replies and
-emails staff logged by hand do not count), or of a new `salesInboundIntents`
+emails staff logged by hand do not count), of a new `walkthroughBookings` row, of
+an `organizerClaimRequests` row becoming pending, of a new `takedownRequests` row
+(court orders included), or of a new `salesInboundIntents`
 row from a Meta lead form or the website (Host applications, the weddings
 pilot and website leads; partner nominations, city-alert sign-ups and internal
 QA rows are skipped). Each email gives what it is, the sender's or business's
 name, the channel, a preview of at most 140 characters, the India time and the
-Admin link (`/support/{conversationId}` or `/inbox/enquiry-{intentId}`); the
+Admin link (`/support/{conversationId}` or `/inbox/{itemId}`). Walkthroughs,
+claims and listing requests also say when a reply or action is due: the slot's
+start, or the listing policy's own times (a court order is due in three hours). A
+listing request shows its reference, never the person's name or words. The
 subject never carries a phone number or email address. One
 `hostOperatorAlerts/{alertId}` receipt per source (ids, links and outcome only)
 is written before sending, so a retried trigger never sends twice and an

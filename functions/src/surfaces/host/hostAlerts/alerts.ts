@@ -3,6 +3,9 @@ import {assertTransactionalEmail, type TransactionalEmail} from
   "../../../platform/email/emailProvider";
 import {BRAND} from "../../../platform/generated/brand";
 import {isInternalTestLead} from "../../../domain/sales/waitlist/internalTestLead";
+import {slotLabel} from "../../../domain/sales/walkthroughs/calendar";
+import {deadlinesFor, requestTypeLabels, type RequestType} from
+  "../../../domain/supply/takedownRequests/model";
 import type {HostOperatorAlertDocument} from
   "../../../platform/generated/firestoreAdminTypes";
 
@@ -30,6 +33,14 @@ export interface OperatorAlert {
   channel: string;
   /** At most 140 characters. */
   preview: string;
+  /** What staff owe the person, soonest first; absent when nothing is timed. */
+  due?: AlertDeadline[];
+}
+
+export interface AlertDeadline {
+  /** "Reply", "Confirm on WhatsApp": the start of "Reply by 5 Jan…". */
+  action: string;
+  atMillis: number;
 }
 
 /** A support message is a "return" after this long with no inbound one. */
@@ -57,6 +68,12 @@ function millis(value: unknown): number | null {
   const result = (toMillis as () => unknown).call(value);
   return typeof result === "number" && Number.isSafeInteger(result) &&
     result > 0 ? result : null;
+}
+
+/** An ISO instant, as walkthrough bookings store their times. */
+function isoMillis(value: unknown): number | null {
+  const result = typeof value === "string" ? Date.parse(value) : NaN;
+  return Number.isSafeInteger(result) && result > 0 ? result : null;
 }
 
 /**
@@ -279,12 +296,150 @@ export function salesLeadAlert(intentId: string, value: unknown):
   };
 }
 
+/** An id safe in a Firestore path, an Admin link and an email. */
+const claimIdPattern = /^[A-Za-z0-9_-]{1,180}$/u;
+
+function sourceAlertId(prefix: string, ...parts: Array<string | number>) {
+  return `${prefix}_${createHash("sha256").update(parts.join("|"))
+    .digest("hex")}`;
+}
+
+/**
+ * The alert for a new walkthrough booking. The host expects a WhatsApp
+ * confirmation before the slot they picked, so that is when it is due.
+ * @param {string} bookingId Document id.
+ * @param {unknown} value The booking.
+ * @return {OperatorAlert|null} The alert.
+ */
+export function walkthroughAlert(bookingId: string, value: unknown):
+  OperatorAlert | null {
+  const booking = record(value);
+  const at = isoMillis(booking?.createdAt);
+  const startsAt = isoMillis(record(booking?.slot)?.startAt);
+  if (!booking || at === null || startsAt === null ||
+      !/^wt-[a-f0-9]{40}$/u.test(bookingId) || booking.status !== "booked" ||
+      booking.staffConfirmation ||
+      isInternalTestLead({fullName: booking.name})) return null;
+  const details = record(booking.details) ?? {};
+  const person = text(booking.name);
+  const business = text(details.organisation);
+  const sourcePath = `walkthroughBookings/${bookingId}`;
+  return {
+    alertId: sourceAlertId("walkthrough", sourcePath),
+    kind: "walkthroughBooking",
+    sourcePath,
+    adminPath: `/inbox/walkthrough-${bookingId}`,
+    occurredAtMillis: at,
+    headline: "Walkthrough booked",
+    detail: slotLabel(new Date(startsAt)),
+    sender: person && business ? `${person}, ${business}` :
+      person ?? business ?? "No name given",
+    channel: "Website",
+    preview: clip(joined(details.whatYouRun) ?? "No details given",
+      PREVIEW_LIMIT),
+    due: [{action: "Confirm on WhatsApp", atMillis: startsAt}],
+  };
+}
+
+const claimRoleLabels: Record<string, string> = {
+  owner: "Owner", founder: "Founder", manager: "Manager",
+  marketer: "Marketer", venueManager: "Venue manager", other: "Other role",
+};
+
+/**
+ * The alert for an organizer page claim waiting for review. A claim made
+ * again after a rejection reuses its document, so the alert is per claim
+ * time, not per document.
+ * @param {string} requestId Document id.
+ * @param {unknown} value The claim.
+ * @param {string|null} organizerName The page's name.
+ * @return {OperatorAlert|null} The alert.
+ */
+export function organizerClaimAlert(requestId: string, value: unknown,
+  organizerName: string | null): OperatorAlert | null {
+  const claim = record(value);
+  const at = millis(claim?.createdAt);
+  if (!claim || at === null || !claimIdPattern.test(requestId) ||
+      claim.status !== "pending" || isInternalTestLead({
+    fullName: claim.requesterName, email: claim.businessEmail})) return null;
+  const sourcePath = `organizerClaimRequests/${requestId}`;
+  const proofs = Array.isArray(claim.proofUrls) ? claim.proofUrls.length : 0;
+  return {
+    alertId: sourceAlertId("claim", sourcePath, at),
+    kind: "organizerClaim",
+    sourcePath,
+    adminPath: `/inbox/claim-${requestId}`,
+    occurredAtMillis: at,
+    headline: "Page claim",
+    detail: text(organizerName) ?? "Organizer page",
+    sender: text(claim.requesterName) ?? "No name given",
+    channel: "Host app",
+    preview: clip([claimRoleLabels[String(claim.requesterRole)],
+      proofs ? `${proofs} proof ${proofs === 1 ? "link" : "links"}` :
+        "No proof yet", text(claim.message)].filter(Boolean).join(" · "),
+    PREVIEW_LIMIT),
+    due: requestDeadlines("claim", at),
+  };
+}
+
+/** The listing policy's own reply and action times, soonest first. */
+function requestDeadlines(type: RequestType, receivedAt: number):
+  AlertDeadline[] {
+  const {ackDueAt, actionDueAt, resolveDueAt} =
+    deadlinesFor(type, new Date(receivedAt));
+  return [{action: "Reply", atMillis: ackDueAt.getTime()},
+    {action: "Act on it", atMillis: (actionDueAt ?? resolveDueAt).getTime()}]
+    .sort((a, b) => a.atMillis - b.atMillis);
+}
+
+const requestTargets: Record<string, string> = {
+  organizer: "Organizer page", event: "Event page",
+};
+
+/**
+ * The alert for a listing request: a takedown, a court order, a privacy
+ * request, a correction or a claim from the website. It carries the request's
+ * reference, never the person's name or words: they may be the very details
+ * the person wants removed.
+ * @param {string} requestId Document id.
+ * @param {unknown} value The request.
+ * @return {OperatorAlert|null} The alert.
+ */
+export function listingRequestAlert(requestId: string, value: unknown):
+  OperatorAlert | null {
+  const request = record(value);
+  const at = millis(request?.createdAt);
+  const type = String(request?.requestType) as RequestType;
+  const requester = record(request?.requester) ?? {};
+  if (!request || at === null || !/^lr-[a-f0-9]{40}$/u.test(requestId) ||
+      request.status !== "received" || !requestTypeLabels[type] ||
+      isInternalTestLead({fullName: requester.name,
+        email: requester.email})) return null;
+  const sourcePath = `takedownRequests/${requestId}`;
+  return {
+    alertId: sourceAlertId("request", sourcePath),
+    kind: "listingRequest",
+    sourcePath,
+    adminPath: `/inbox/takedown-${requestId}`,
+    occurredAtMillis: at,
+    headline: requestTypeLabels[type],
+    detail: "Listing request",
+    sender: text(request.reference) ?? "No reference",
+    channel: "Website",
+    preview: requestTargets[String(record(request.target)?.kind)] ?? "A page",
+    due: requestDeadlines(type, at),
+  };
+}
+
 const kindLabels: Record<OperatorAlertKind, string> = {
   supportConversation: "new support conversations",
   supportReturn: "support messages after a quiet spell",
   metaLead: "Meta leads",
   websiteHostApplication: "website host applications",
   websiteLead: "website leads",
+  walkthroughBooking: "walkthrough bookings",
+  organizerClaim: "page claims",
+  listingRequest: "listing and legal requests",
 };
 
 /**
@@ -329,6 +484,8 @@ export function operatorAlertEmail(alert: OperatorAlert, route: {
       `From: ${alert.sender}`,
       `Channel: ${alert.channel}`,
       `Time: ${istTime(alert.occurredAtMillis)}`,
+      ...(alert.due ?? []).map(({action, atMillis}) =>
+        `${action} by: ${istTime(atMillis)}`),
       `Preview: ${alert.preview}`,
       "",
       `Open in ${BRAND.adminName}: ${BRAND.web.adminOrigin}${alert.adminPath}`,

@@ -8,10 +8,13 @@ import {
   classifySupportMessage,
   isFresh,
   istTime,
+  listingRequestAlert,
   operatorAlertEmail,
+  organizerClaimAlert,
   overflowSummaryEmail,
   salesLeadAlert,
   supportAlert,
+  walkthroughAlert,
   withoutContactDetails,
 } from "./alerts";
 
@@ -135,6 +138,95 @@ test("the email: what, who, channel, preview, time and an Admin link; " +
   assert.equal(mail.text.includes("sample.person@organizer.in"), false);
   assert.equal(mail.idempotencyKey, `operator-alert-lead_${intentId}`);
   assert.equal(mail.html, undefined);
+});
+
+const route = {from: `alerts@${BRAND.senders.emailDomain}`,
+  to: ["staff@catch.example"], nowMillis: at};
+const iso = (value: number) => new Date(value).toISOString();
+const hour = 3_600_000;
+
+test("a walkthrough booking alert is due when the slot starts", () => {
+  const bookingId = `wt-${"a".repeat(40)}`;
+  const booking = {status: "booked", name: "Sample Person",
+    phone: "+919800000000", createdAt: iso(at), staffConfirmation: null,
+    slot: {startAt: iso(at + 26 * hour)},
+    details: {organisation: "Lantern Run Club", whatYouRun: "Sunday runs"}};
+  const alert = walkthroughAlert(bookingId, booking);
+  assert.ok(alert);
+  assert.equal(alert.kind, "walkthroughBooking");
+  assert.equal(alert.adminPath, `/inbox/walkthrough-${bookingId}`);
+  assert.match(alert.alertId, /^walkthrough_[a-f0-9]{64}$/u);
+  const mail = operatorAlertEmail(alert, route);
+  assert.equal(mail.subject,
+    "Walkthrough booked: Sample Person, Lantern Run Club");
+  assert.ok(mail.text.includes(
+    "Confirm on WhatsApp by: 22 Nov 2026, 16:05 IST"));
+  assert.equal(mail.text.includes("98000"), false);
+  for (const patch of [{status: "cancelled"}, {createdAt: null},
+    {slot: null}, {name: "[QA] Synthetic"},
+    {staffConfirmation: {byUid: "staff"}}]) {
+    assert.equal(walkthroughAlert(bookingId, {...booking, ...patch}), null);
+  }
+  assert.equal(walkthroughAlert("not-an-id", booking), null);
+});
+
+test("a page claim alert names the page, and a repeat claim alerts again",
+  () => {
+    const requestId = "organizer_claim_abc123";
+    const claim = {status: "pending", requesterName: "Sample Person",
+      requesterRole: "founder", businessEmail: "sample@organizer.in",
+      businessPhone: "+919800000000", proofUrls: ["https://organizer.in/us"],
+      message: null, createdAt: Timestamp.fromMillis(at)};
+    const alert = organizerClaimAlert(requestId, claim, "Lantern Run Club");
+    assert.ok(alert);
+    assert.equal(alert.detail, "Lantern Run Club");
+    assert.equal(alert.preview, "Founder · 1 proof link");
+    assert.equal(alert.adminPath, `/inbox/claim-${requestId}`);
+    const mail = operatorAlertEmail(alert, route);
+    // The listing policy: reply within a day, decide within two.
+    assert.match(mail.text, new RegExp("Reply by: 22 Nov 2026, 14:05 IST\n" +
+      "Act on it by: 23 Nov 2026, 14:05 IST", "u"));
+    assert.equal(/98000|sample@/u.test(mail.text), false);
+    const again = organizerClaimAlert(requestId, {...claim, proofUrls: [],
+      createdAt: Timestamp.fromMillis(at + hour)}, null);
+    assert.notEqual(again?.alertId, alert.alertId);
+    assert.equal(again?.detail, "Organizer page");
+    assert.equal(again?.preview, "Founder · No proof yet");
+    for (const patch of [{status: "approved"}, {createdAt: null},
+      {businessEmail: "qa@example.test"}]) {
+      assert.equal(organizerClaimAlert(requestId, {...claim, ...patch}, null),
+        null);
+    }
+    assert.equal(organizerClaimAlert("a/b", claim, null), null);
+  });
+
+test("a court order alert leads with its three-hour deadline, and no listing " +
+  "request puts the person's name or words in an email", () => {
+  const requestId = `lr-${"b".repeat(40)}`;
+  const request = {status: "received", requestType: "legalOrder",
+    reference: "LR-ABCD2345", createdAt: Timestamp.fromMillis(at),
+    target: {kind: "organizer"}, context: "My home address is shown",
+    requester: {name: "Sample Person", email: "sample@organizer.in",
+      phone: "+919800000000", organisation: "Driftwood Legal"}};
+  const order = listingRequestAlert(requestId, request);
+  assert.ok(order);
+  const mail = operatorAlertEmail(order, route);
+  assert.equal(mail.subject, "Court or government order: LR-ABCD2345");
+  assert.match(mail.text, new RegExp("Act on it by: 21 Nov 2026, 17:05 IST\n" +
+    "Reply by: 22 Nov 2026, 14:05 IST", "u"));
+  assert.ok(mail.text.includes(
+    `${BRAND.web.adminOrigin}/inbox/takedown-${requestId}`));
+  const privacy = listingRequestAlert(requestId,
+    {...request, requestType: "privacy"});
+  assert.ok(privacy);
+  for (const text of [mail.text, operatorAlertEmail(privacy, route).text]) {
+    assert.doesNotMatch(text, /Sample|sample|Driftwood|home address|98000/u);
+  }
+  for (const patch of [{status: "acknowledged"}, {requestType: "other"},
+    {createdAt: null}, {requester: {name: "[QA] Synthetic"}}]) {
+    assert.equal(listingRequestAlert(requestId, {...request, ...patch}), null);
+  }
+  assert.equal(listingRequestAlert("lr-short", request), null);
 });
 
 test("helpers: windows, freshness, IST time and contact scrubbing", () => {
