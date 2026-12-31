@@ -123,10 +123,10 @@ class _CreatePlanStepSheetState extends State<CreatePlanStepSheet> {
           CatchDurationField(
             key: const ValueKey<String>('create-plan-step-length'),
             label: context.l10n.hostCreateStepLength,
-            value: Duration(minutes: _step.durationMinutes ?? 30),
+            minutes: _step.durationMinutes ?? 30,
             steps: _lengths,
-            onChanged: (length) => setState(
-              () => _step = _step.copyWith(durationMinutes: length!.inMinutes),
+            onChanged: (minutes) => setState(
+              () => _step = _step.copyWith(durationMinutes: minutes),
             ),
           ),
           if (detailed) ...[
@@ -221,23 +221,8 @@ class _CreatePlanStepSheetState extends State<CreatePlanStepSheet> {
   }
 }
 
-/// Five minutes at a time while a step is short, then coarser.
-const _lengths = [
-  Duration(minutes: 5),
-  Duration(minutes: 10),
-  Duration(minutes: 15),
-  Duration(minutes: 20),
-  Duration(minutes: 30),
-  Duration(minutes: 45),
-  Duration(hours: 1),
-  Duration(minutes: 90),
-  Duration(hours: 2),
-  Duration(hours: 3),
-  Duration(hours: 4),
-  Duration(hours: 6),
-  Duration(hours: 8),
-  Duration(hours: 10),
-];
+/// In minutes: five at a time while a step is short, then coarser.
+const _lengths = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 480, 600];
 
 String _kindLabel(BuildContext context, EventItineraryKind kind) =>
     switch (kind) {

@@ -210,17 +210,13 @@ void main() {
     tester,
   ) async {
     _useWindow(tester, const Size(390, 812));
-    final picked = <Duration?>[];
+    final picked = <int?>[];
     await tester.pumpWidget(
       _app(
         CatchDurationField(
           label: 'How long',
-          value: const Duration(minutes: 75),
-          steps: const [
-            Duration(minutes: 45),
-            Duration(hours: 2),
-            Duration(days: 1),
-          ],
+          minutes: 75,
+          steps: const [45, 120, 1440],
           onChanged: picked.add,
         ),
       ),
@@ -230,8 +226,8 @@ void main() {
     await pumpUi(tester);
     expect(
       [
-        for (final row in tester.widgetList<CatchMenuRow<Duration?>>(
-          find.byType(CatchMenuRow<Duration?>),
+        for (final row in tester.widgetList<CatchMenuRow<int?>>(
+          find.byType(CatchMenuRow<int?>),
         ))
           row.item.label,
       ],
@@ -239,7 +235,7 @@ void main() {
     );
     await tester.tap(find.text('1 day'));
     await pumpUi(tester);
-    expect(picked, [const Duration(days: 1)]);
+    expect(picked, [1440]);
   });
 
   testWidgets('a screen reader hears one button with its value, and the '
