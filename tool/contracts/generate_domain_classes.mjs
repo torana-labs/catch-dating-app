@@ -36,7 +36,7 @@
 //     Converter() for timestamp fields, @JsonKey flags, and @Default(...) values.
 //
 // Hand-written derived getters / computed methods / label maps move to companion
-// hand-written EXTENSION files (e.g. event_constraints_extensions.dart). The
+// hand-written EXTENSION files (e.g. event_extensions.dart). The
 // generated class is pure data shape; behavior is layered on via `extension on`.
 //
 // Classes that cannot be safely synthesized (custom fromJson migrations, hand-
@@ -198,7 +198,8 @@ const SPECS = [
     "import 'package:catch_events/domain/event_constraints.dart';",
     "import 'package:catch_events/domain/event_itinerary.dart';",
     "import 'package:catch_events/domain/event_meeting_location.dart';",
-    "import 'package:catch_events/domain/event_types.dart';"
+    "import 'package:catch_events/domain/event_types.dart';",
+    "import 'package:catch_events/domain/women_led.dart';"
   ],
   "extensionFile": "packages/catch_events/lib/domain/event_extensions.dart",
   "exports": [
@@ -394,6 +395,26 @@ const SPECS = [
           "name": "priceInPaise",
           "dartType": "int"
         },
+        // Only the public copy (public_events.schema.json) says these two:
+        // whether an early-bird price can still go up, null when the price
+        // stays put, and the genders a limit leaves no place for.
+        {
+          "name": "priceRisesAsPlacesFill",
+          "dartType": "bool",
+          "synthetic": true,
+          "jsonKey": {
+            "includeToJson": false
+          }
+        },
+        {
+          "name": "fullGenders",
+          "dartType": "List<String>",
+          "synthetic": true,
+          "default": "[]",
+          "jsonKey": {
+            "includeToJson": false
+          }
+        },
         {
           "name": "currency",
           "dartType": "String",
@@ -435,6 +456,11 @@ const SPECS = [
         },
         {
           "name": "crossPathsPairHeldCohortCounts",
+          "dartType": "Map<String, int>",
+          "default": "{}"
+        },
+        {
+          "name": "crossPathsPairHeldGenderCounts",
           "dartType": "Map<String, int>",
           "default": "{}"
         },
@@ -527,6 +553,16 @@ const SPECS = [
           "dartType": "EventPolicyBundle",
           "jsonKey": {
             "includeIfNull": false
+          }
+        },
+        // This event's own word on being women-led; without one it follows its
+        // organizer. Only the server writes it.
+        {
+          "name": "womenLed",
+          "dartType": "WomenLed",
+          "jsonKey": {
+            "fromJson": "WomenLed.fromField",
+            "includeToJson": false
           }
         },
         {
@@ -813,9 +849,6 @@ const SPECS = [
     schema: "shared/event_common.schema.json",
     pointer: "/definitions/eventConstraints",
     output: "packages/catch_events/lib/domain/event_constraints.dart",
-    // No extra imports: the generated class is pure scalars. Gender (used by
-    // the extension's maxForGender) is imported only by the extension file.
-    extensionFile: "packages/catch_events/lib/domain/event_constraints_extensions.dart",
     classes: [
       {
         name: "EventConstraints",

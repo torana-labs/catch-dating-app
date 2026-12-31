@@ -7,23 +7,6 @@ import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('EventConstraints.maxForGender', () {
-    const constraints = EventConstraints(maxMen: 8, maxWomen: 10);
-
-    test('returns the configured cap for men', () {
-      expect(constraints.maxForGender(Gender.man), 8);
-    });
-
-    test('returns the configured cap for women', () {
-      expect(constraints.maxForGender(Gender.woman), 10);
-    });
-
-    test('returns null for uncapped genders', () {
-      expect(constraints.maxForGender(Gender.nonBinary), isNull);
-      expect(constraints.maxForGender(Gender.other), isNull);
-    });
-  });
-
   group('Event derived helpers', () {
     test(
       'women-led reads what was declared and whether an admin locked it',

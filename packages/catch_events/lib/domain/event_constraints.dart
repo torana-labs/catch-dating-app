@@ -6,11 +6,6 @@
 // Derived behavior, if any, lives in a hand-written companion extension file.
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-// Hand-written derived behavior for this data shape lives in the
-// companion file below; it is re-exported so consumers of this file
-// keep seeing those getters/helpers/types unchanged.
-export 'event_constraints_extensions.dart';
-
 part 'event_constraints.freezed.dart';
 part 'event_constraints.g.dart';
 

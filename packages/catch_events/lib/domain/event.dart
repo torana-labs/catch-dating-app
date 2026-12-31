@@ -97,11 +97,7 @@ abstract class Event with _$Event {
     required int capacityLimit,
     required String description,
     required int priceInPaise,
-    // Only the public copy of an early-bird event says it: whether the price
-    // can still go up as places fill. Null when the price stays put.
     @JsonKey(includeToJson: false) bool? priceRisesAsPlacesFill,
-    // Only the public copy of an event that limits women or men says it: the
-    // genders with no place left, as gender names.
     @JsonKey(includeToJson: false) @Default([]) List<String> fullGenders,
     @Default(defaultCurrencyCode) String currency,
     @JsonKey(includeIfNull: false) int? bookedCount,
@@ -133,9 +129,6 @@ abstract class Event with _$Event {
     @JsonKey(includeIfNull: false) EventExternalBooking? externalBooking,
     @Default(EventConstraints()) EventConstraints constraints,
     @JsonKey(includeIfNull: false) EventPolicyBundle? eventPolicy,
-
-    /// This event's own word on being women-led; without one it follows its
-    /// organizer. Only the server writes it.
     @JsonKey(fromJson: WomenLed.fromField, includeToJson: false)
     WomenLed? womenLed,
     @JsonKey(includeIfNull: false) EventOrigin? eventOrigin,
