@@ -10,7 +10,9 @@ import 'package:catch_host_app/organizer/host_organizer_journey_section.dart';
 import 'package:catch_host_app/organizer/organizer_refunds_controller.dart';
 import 'package:catch_host_app/organizer/profile_edit_screen.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
+import 'package:catch_host_app/people/messages_screen.dart';
 import 'package:catch_host_app/programs/staff/widgets/staff_invites_section.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_host_app/today/host_today_body.dart';
 import 'package:catch_host_app/today/host_today_controller.dart';
 import 'package:catch_host_app/today/host_today_requests_sheet.dart';
@@ -170,7 +172,7 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
         title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
         message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
         retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
-        onRetry: () => context.go(Routes.authScreen.path),
+        onRetry: () => hostSwitchTo(context, Routes.authScreen),
       );
     } else if (organizersValue.hasError && organizers == null) {
       body = CatchLocalizedErrorState(
@@ -289,7 +291,7 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
                 Routes.hostOrganizerSalesScreen.name,
                 queryParameters: {'organizerId': organizer.id},
               ),
-              onOpenAgentApprovals: () => context.goNamed(
+              onOpenAgentApprovals: () => context.pushNamed(
                 Routes.hostOrganizerScreen.name,
                 queryParameters: {'organizerId': organizer.id, 'tab': 'agents'},
               ),
@@ -301,8 +303,9 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
                 },
               ),
               onAction: (action) => _act(organizer, state, action),
-              onViewEvents: () => context.goNamed(Routes.hostEventsScreen.name),
-              onOpenInsights: () => context.goNamed(
+              onViewEvents: () =>
+                  hostSwitchTo(context, Routes.hostEventsScreen),
+              onOpenInsights: () => context.pushNamed(
                 Routes.hostOrganizerScreen.name,
                 queryParameters: {
                   'organizerId': organizer.id,
@@ -364,7 +367,7 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
           queryParameters: const {'source': 'custom'},
         );
       case HostTodaySetupStep.page:
-        context.goNamed(
+        context.pushNamed(
           Routes.hostOrganizerScreen.name,
           queryParameters: {'organizerId': organizer.id, 'tab': 'page'},
         );
@@ -424,7 +427,7 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         ref.read(hostLandingRoutedProvider(uid).notifier).markRouted();
-        context.go(route.path);
+        hostSwitchTo(context, route);
       });
     }
     return true;
@@ -527,21 +530,32 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
     );
   }
 
-  /// Opens an event beside Today, in the section asked for.
+  /// Opens an event in the section asked for: beside Today on a wide screen,
+  /// over it on a phone.
   void _openManage(
     Organizer organizer,
     String eventId, {
     required String section,
     Event? event,
-  }) => context.goNamed(
-    Routes.hostTodayScreen.name,
-    queryParameters: {
-      'organizerId': organizer.id,
-      'eventId': eventId,
-      'section': section,
-    },
-    extra: event,
-  );
+  }) => hostOpensBeside(context)
+      ? hostSwitchTo(
+          context,
+          Routes.hostTodayScreen,
+          query: {
+            'organizerId': organizer.id,
+            'eventId': eventId,
+            'section': section,
+          },
+          extra: event,
+        )
+      : unawaited(
+          context.pushNamed(
+            Routes.hostAppEventManageScreen.name,
+            pathParameters: {'organizerId': organizer.id, 'eventId': eventId},
+            queryParameters: {'section': section},
+            extra: event,
+          ),
+        );
 
   void _openAttention(Organizer organizer, HostAttentionItem item) {
     final destination = item.destination;
@@ -584,20 +598,42 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
           );
           return;
         }
-        context.goNamed(
-          Routes.hostAudienceScreen.name,
-          queryParameters: {
-            'organizerId': organizer.id,
-            'view': destination.section == 'responses' ? 'responses' : 'forms',
-            'formId': ?formId,
-          },
-        );
+        if (destination.section == 'responses') {
+          context.pushNamed(
+            Routes.hostAudienceScreen.name,
+            queryParameters: {
+              'organizerId': organizer.id,
+              'view': 'responses',
+              'formId': ?formId,
+            },
+          );
+        } else {
+          hostSwitchTo(
+            context,
+            Routes.hostAudienceScreen,
+            query: {
+              'organizerId': organizer.id,
+              'view': 'forms',
+              'formId': ?formId,
+            },
+          );
+        }
       case HostAttentionDestinationRoute.hostInbox:
-        context.goNamed(
-          Routes.hostInboxScreen.name,
-          queryParameters: {'threadId': ?destination.threadId},
-          extra: organizer,
-        );
+        final threadId = destination.threadId;
+        if (threadId == null) {
+          hostSwitchTo(
+            context,
+            Routes.hostInboxScreen,
+            query: {'organizerId': organizer.id},
+          );
+        } else {
+          openHostConversation(
+            context,
+            organizerId: organizer.id,
+            threadId: threadId,
+            beside: hostOpensBeside(context),
+          );
+        }
       case HostAttentionDestinationRoute.hostDressRehearsal:
         context.pushNamed(
           Routes.hostEventRehearsalStartScreen.name,
@@ -605,7 +641,7 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
           queryParameters: const {'source': 'custom'},
         );
       case HostAttentionDestinationRoute.hostEvents:
-        context.goNamed(Routes.hostEventsScreen.name);
+        hostSwitchTo(context, Routes.hostEventsScreen);
       case HostAttentionDestinationRoute.hostProgramWork:
         // Program-scoped items carry the program id as the source prefix.
         final programId = item.sourceId.split(':').first;

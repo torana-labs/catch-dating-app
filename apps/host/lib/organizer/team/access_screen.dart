@@ -4,6 +4,7 @@ import 'package:catch_host_app/organizer/team/access_section.dart';
 import 'package:catch_host_app/organizer/team/access_state.dart';
 import 'package:catch_host_app/organizer/team/host_team_management_controller.dart';
 import 'package:catch_host_app/organizer/team/team_host_scope.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_access.dart';
@@ -216,7 +217,7 @@ class _OrganizerHostAccessFormState
       );
       if (!mounted) return;
       showCatchNotice(context, l10n.hostOrganizerAccessSaved(name: name));
-      Navigator.of(context).pop();
+      hostWorkspaceDone(context);
     } on Object {
       if (mounted) setState(() => _failed = true);
     } finally {
@@ -231,7 +232,7 @@ class _OrganizerHostAccessFormState
       if (!await confirmOrganizerAccessLeave(context) || !mounted) return;
       setState(() => _picked = null);
     }
-    context.goNamed(
+    await context.pushNamed(
       Routes.hostOrganizerHostAgentsScreen.name,
       pathParameters: {'hostId': widget.host.uid},
       queryParameters: {'organizerId': widget.organizer.id},

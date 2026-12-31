@@ -26,6 +26,7 @@ import 'package:catch_host_app/people/saved_group_controller.dart';
 import 'package:catch_host_app/people/widgets/people_scope_body.dart';
 import 'package:catch_host_app/people/widgets/people_text_sheet.dart';
 import 'package:catch_host_app/people/widgets/person_menu.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/device/external_share.dart';
@@ -149,7 +150,7 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                   onRetry: () => ref
                       .read(hostPeopleReadActionsProvider)
                       .retryHostPeopleOrganizer(scope.uid),
-                  onSignIn: () => context.go(Routes.authScreen.path),
+                  onSignIn: () => hostSwitchTo(context, Routes.authScreen),
                 );
           final organizerId = organizer?.id;
           final contacts = member?.has(OrganizerPermission.contacts) ?? false;

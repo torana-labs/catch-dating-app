@@ -249,12 +249,7 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
                 switchRouteView(context, hostProgramRouteView, view),
             topBar: CatchTopBar(
               variant: CatchTopBarVariant.tool,
-              back: CatchTopBarBack(
-                label: l10n.hostProgramBack,
-                onPressed: () => context.canPop()
-                    ? context.pop()
-                    : context.goNamed(Routes.hostEventsScreen.name),
-              ),
+              back: CatchTopBarBack(label: l10n.hostProgramBack),
               title: program?.title,
               actions: [
                 // One More menu: what the family and the caterer need, then

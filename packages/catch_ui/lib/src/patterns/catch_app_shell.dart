@@ -10,6 +10,7 @@ class CatchShellScopeData {
   const CatchShellScopeData({
     required this.navigationPlacement,
     this.bottomBarShown = false,
+    this.yieldedExtent = 0,
   });
 
   /// Bottom, rail or sidebar (never auto). How much a floating bottom bar
@@ -20,14 +21,21 @@ class CatchShellScopeData {
   /// or a sidebar, and while the bar steps aside.
   final bool bottomBarShown;
 
+  /// How much of the window the bottom bar takes when it is back, while it steps
+  /// aside for one page's own dock; zero otherwise. Every other page keeps that
+  /// room, so the page under the one with the dock stays where it was.
+  final double yieldedExtent;
+
   @override
   bool operator ==(Object other) =>
       other is CatchShellScopeData &&
       other.navigationPlacement == navigationPlacement &&
-      other.bottomBarShown == bottomBarShown;
+      other.bottomBarShown == bottomBarShown &&
+      other.yieldedExtent == yieldedExtent;
 
   @override
-  int get hashCode => Object.hash(navigationPlacement, bottomBarShown);
+  int get hashCode =>
+      Object.hash(navigationPlacement, bottomBarShown, yieldedExtent);
 }
 
 /// Where a [CatchAppShell] hears which screens have a bottom bar of their own,
@@ -167,7 +175,8 @@ class _CatchAppShellState extends State<CatchAppShell>
         navigation?.placementOf(context) ?? CatchTabBarPlacement.bottom;
     final bottom = placement == CatchTabBarPlacement.bottom;
     final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final aside = keyboard || widget.navigationYieldsToDock && _yields;
+    final yields = widget.navigationYieldsToDock && _yields;
+    final aside = keyboard || yields;
     final barShown = bar != null && (!bottom || !aside);
     // A dock never floats: it sits below the screen.
     final floats =
@@ -192,6 +201,9 @@ class _CatchAppShellState extends State<CatchAppShell>
           data: CatchShellScopeData(
             navigationPlacement: placement,
             bottomBarShown: bottom && barShown,
+            yieldedExtent: navigation != null && bottom && yields && !keyboard
+                ? CatchTabBar.bottomExtentOf(context)
+                : 0,
           ),
           docks: widget.navigationYieldsToDock ? this : null,
           child: CatchTabViewportScope(

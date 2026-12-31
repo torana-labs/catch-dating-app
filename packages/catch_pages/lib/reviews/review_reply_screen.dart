@@ -104,7 +104,7 @@ class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen>
     final posting = ref.watch(WriteReviewController.responseMutation);
     ref.listen(WriteReviewController.responseMutation, (previous, next) {
       if ((previous?.isPending ?? false) && next.isSuccess) {
-        Navigator.of(context).pop();
+        CatchWorkspaceBackScope.finish(context);
       }
     });
     final reply = review == null

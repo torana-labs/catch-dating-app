@@ -1,7 +1,8 @@
 part of 'host_router.dart';
 
-/// One route index recipe shared by the visible workspace and its navigator.
-/// The navigator anchor retains routing state without mounting a second index.
+/// One route index recipe, shared by the page a phone shows and the pane a wide
+/// screen shows. [HostWorkspaceRouteBody.index] mounts whichever is in view, so
+/// there is never a second index.
 class HostWorkspaceIndexScreen extends StatelessWidget {
   const HostWorkspaceIndexScreen({
     super.key,
@@ -27,11 +28,74 @@ class HostWorkspaceIndexScreen extends StatelessWidget {
   final Event? initialEvent;
   final String? initialOrganizerId;
 
+  /// The page this address shows: a tab's home, or one of the pages the tab
+  /// opens by query. What is only selected on a page is not part of it.
+  String get _id {
+    final query = uri.queryParameters;
+    return [
+      root.name,
+      ...switch (root) {
+        Routes.hostOrganizerScreen => [
+          query['editField'],
+          query['tab'],
+          query['agentId'],
+        ],
+        Routes.hostAudienceScreen when _isResponses => [
+          HostAudienceView.responses.name,
+          query['formId'],
+        ],
+        _ => const <String?>[],
+      }.nonNulls,
+    ].join('/');
+  }
+
+  bool get _isResponses =>
+      hostAudienceViewFromName(uri.queryParameters['view']) ==
+      HostAudienceView.responses;
+
+  /// Where Back goes when a link opened this page with nothing beneath it.
+  Uri get _parent {
+    final organizerId = uri.queryParameters['organizerId'];
+    Uri home(Routes route, [Map<String, String> query = const {}]) => Uri(
+      path: route.path,
+      queryParameters: {'organizerId': ?organizerId, ...query},
+    );
+    return switch (root) {
+      Routes.hostInboxScreen => home(Routes.hostAudienceScreen, {
+        'view': HostAudienceView.messages.name,
+      }),
+      Routes.hostAudienceScreen when _isResponses => home(root, {
+        'view': HostAudienceView.forms.name,
+      }),
+      Routes.hostOrganizerScreen => home(root, {
+        if (uri.queryParameters['agentId'] != null) 'tab': 'agents',
+      }),
+      _ => hostWorkspaceIndexUri(uri),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) => HostWorkspaceRouteBody.index(
+    id: _id,
+    onBack: () =>
+        context.canPop() ? context.pop() : context.go(_parent.toString()),
+    builder: (_) => _HostWorkspaceIndex(screen: this),
+  );
+}
+
+/// The list a workspace opens on, or the page its address names.
+class _HostWorkspaceIndex extends StatelessWidget {
+  const _HostWorkspaceIndex({required this.screen});
+  final HostWorkspaceIndexScreen screen;
+
   @override
   Widget build(BuildContext context) {
-    if (HostWorkspaceRouteScope.isNavigatorRoot(context)) {
-      return const SizedBox.shrink();
-    }
+    final HostWorkspaceIndexScreen(
+      :root,
+      :uri,
+      :initialEvent,
+      :initialOrganizerId,
+    ) = screen;
     final organizerId = uri.queryParameters['organizerId'];
     final eventId = uri.queryParameters['eventId'];
     return switch (root) {
@@ -81,9 +145,7 @@ class HostWorkspaceIndexScreen extends StatelessWidget {
         ),
       ),
       Routes.hostAudienceScreen
-          when hostAudienceViewFromName(uri.queryParameters['view']) ==
-                  HostAudienceView.responses &&
-              organizerId != null =>
+          when screen._isResponses && organizerId != null =>
         HostNavigationWorkspace(
           spec: HostDirectoryWorkspace<String>(
             index: hostAudienceScreenForUri(uri),

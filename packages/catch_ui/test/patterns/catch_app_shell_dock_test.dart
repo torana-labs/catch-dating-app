@@ -216,6 +216,51 @@ void main() {
     expect(_bar, findsOneWidget);
   }, variant: _platforms);
 
+  testWidgets('the page under a dock page never moves', (tester) async {
+    final navigator = await _pumpShell(
+      tester,
+      root: CatchScreen(
+        topBar: const CatchTopBar(
+          variant: CatchTopBarVariant.tabHome,
+          title: 'Events',
+        ),
+        body: CatchStack(
+          children: [
+            for (var row = 0; row < 40; row += 1)
+              SizedBox(height: 64, child: Text('Event $row')),
+          ],
+        ),
+      ),
+    );
+    await _settleFrameByFrame(tester);
+    final last = find.text('Event 39', skipOffstage: false);
+    final scroll = Scrollable.of(tester.element(last)).position;
+    scroll.jumpTo(scroll.maxScrollExtent);
+    await _settleFrameByFrame(tester);
+    final offset = scroll.pixels;
+    final height = tester.getTopLeft(last).dy;
+    expect(
+      tester.getRect(last).bottom,
+      lessThanOrEqualTo(tester.getRect(_bar).top),
+    );
+
+    Future<void> settle(String when) async {
+      await tester.pump();
+      for (var frame = 0; frame < 60; frame += 1) {
+        expect(scroll.pixels, offset, reason: '$when, frame $frame');
+        await pumpUiFor(tester, _frame);
+      }
+      expect(tester.getTopLeft(last).dy, height, reason: when);
+    }
+
+    _push(navigator, _inner(dock: _dock()));
+    await settle('opening');
+    _expectDockAtTheBottom(tester);
+    navigator.pop();
+    await settle('closing');
+    expect(_bar, findsOneWidget);
+  }, variant: _platforms);
+
   testWidgets('a page over a dock page decides for itself', (tester) async {
     final navigator = await _pumpShell(tester, root: _root());
     _push(navigator, _inner(dock: _dock()));

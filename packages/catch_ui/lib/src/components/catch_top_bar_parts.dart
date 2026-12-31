@@ -10,7 +10,8 @@ class CatchTopBarBack {
   /// close label.
   final String? label;
 
-  /// Null pops the nearest navigator.
+  /// Null goes back the way the page's route says (`CatchWorkspaceBackScope`):
+  /// what a page wants unless something inside it closes first.
   final VoidCallback? onPressed;
 
   /// Draws close instead of back (a moment, a sheet-like flow).

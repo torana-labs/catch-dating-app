@@ -216,11 +216,8 @@ class CatchTopBar extends StatelessWidget {
                 (close
                     ? localizations.closeButtonTooltip
                     : localizations.backButtonTooltip),
-            // A workspace pane goes back through its scope, not the Navigator.
             onPressed:
-                back.onPressed ??
-                CatchWorkspaceBackScope.maybeOf(context) ??
-                () => Navigator.of(context).maybePop(),
+                back.onPressed ?? () => CatchWorkspaceBackScope.goBack(context),
             variant: tone == CatchTopBarTone.media
                 ? CatchIconActionVariant.float
                 : CatchIconActionVariant.plain,

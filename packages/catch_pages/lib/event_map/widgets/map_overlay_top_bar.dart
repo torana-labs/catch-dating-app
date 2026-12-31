@@ -82,7 +82,8 @@ class MapOverlayTopBar extends StatelessWidget {
                             backLabel ??
                             MaterialLocalizations.of(context).backButtonTooltip,
                         onPressed:
-                            onBack ?? () => Navigator.of(context).maybePop(),
+                            onBack ??
+                            () => CatchWorkspaceBackScope.goBack(context),
                         child: CatchIcon(CatchIcons.back),
                       ),
                       Expanded(

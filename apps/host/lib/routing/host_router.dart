@@ -1461,6 +1461,9 @@ StatefulShellRoute _hostShellRoute(
               ),
             ),
         ],
+        hasPageBeneath: _hasPageBeneath(
+          GoRouter.of(context).routerDelegate.currentConfiguration.matches,
+        ),
         onBack: () {
           if (context.canPop()) {
             context.pop();
@@ -1518,6 +1521,15 @@ StatefulShellRoute _hostShellRoute(
     ],
   );
 }
+
+/// Whether the top page lies over another. The router's own `canPop` asks its
+/// Navigators, which still hold the last pages while these ones build.
+bool _hasPageBeneath(List<RouteMatchBase> matches) =>
+    matches.length > 1 ||
+    switch (matches.lastOrNull) {
+      ShellRouteMatch(:final matches) => _hasPageBeneath(matches),
+      _ => false,
+    };
 
 EventDetailScreen _eventDetailScreen(GoRouterState state) {
   final extra = eventDetailRouteExtra(state);

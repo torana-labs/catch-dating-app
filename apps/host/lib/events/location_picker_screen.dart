@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_events/data/places_repository.dart'
     show PlaceAutocompleteSuggestion;
 import 'package:catch_host_app/events/location_picker_controller.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -167,7 +168,7 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
             child: SafeArea(
               bottom: false,
               child: MapPickerSearchRow(
-                onBack: () => Navigator.of(context).maybePop(),
+                onBack: () => hostWorkspaceBack(context),
                 searchPanel: PlaceSearchSection(
                   controller: _searchController,
                   suggestions: _suggestions,
@@ -190,7 +191,8 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
                 hasSelection: _selected != null,
                 onConfirm: _selected == null || _pendingSuggestion != null
                     ? null
-                    : () => Navigator.of(context).pop(
+                    : () => hostWorkspaceDone(
+                        context,
                         LocationPickerResult(
                           coordinate: _selected!,
                           name: _selectedLabel,

@@ -64,8 +64,11 @@ class HostProgramRoomsBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     if (state.status != HostProgramStatus.ready) {
-      return CatchPane(
-        child: HostProgramStateBody(status: state.status, onRetry: onRetry),
+      return HostProgramStatePane(
+        title: l10n.hostProgramRoomsTitle,
+        status: state.status,
+        onBack: onBack,
+        onRetry: onRetry,
       );
     }
     final hotelId = state.hotelId;

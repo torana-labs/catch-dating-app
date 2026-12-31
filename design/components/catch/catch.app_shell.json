@@ -59,7 +59,7 @@
         "required": false,
         "dartType": "bool",
         "tsType": "boolean",
-        "notes": "The bottom bar steps aside while the page on top has back or close and a bar dock of its own, or is a message thread with its composer. Host sets it."
+        "notes": "The bottom bar steps aside while the page on top has back or close and a bar dock of its own, or is a message thread with its composer. Every other page keeps the bar's room meanwhile, so the page underneath never moves. Host sets it."
       },
       {
         "name": "child",

@@ -7,6 +7,7 @@ import 'package:catch_host_app/organizer/team/host_agents_state.dart';
 import 'package:catch_host_app/organizer/team/host_team_management_controller.dart';
 import 'package:catch_host_app/organizer/team/permission_copy.dart';
 import 'package:catch_host_app/organizer/team/team_host_scope.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/agent_connections_repository.dart';
 import 'package:catch_organizers/domain/agent_connection.dart';
@@ -216,7 +217,7 @@ class _OrganizerHostAgentsFormState
       if (!await confirmOrganizerAccessLeave(context) || !mounted) return;
       setState(() => _picked = null);
     }
-    context.goNamed(
+    await context.pushNamed(
       Routes.hostOrganizerScreen.name,
       queryParameters: {
         'organizerId': widget.organizer.id,
@@ -248,7 +249,7 @@ class _OrganizerHostAgentsFormState
       );
       if (!mounted) return;
       showCatchNotice(context, l10n.hostOrganizerAgentLimitSaved(name: name));
-      Navigator.of(context).pop();
+      hostWorkspaceDone(context);
     } on Object {
       if (mounted) setState(() => _failed = true);
     } finally {

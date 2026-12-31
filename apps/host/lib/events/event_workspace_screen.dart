@@ -20,6 +20,7 @@ import 'package:catch_host_app/events/requests/request_answer_controller.dart';
 import 'package:catch_host_app/events/requests/request_feedback.dart';
 import 'package:catch_host_app/forms/sort/application_sort_state.dart';
 import 'package:catch_host_app/forms/sort/widgets/pile_choice_row.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
@@ -392,18 +393,8 @@ class _HostEventWorkspaceActions {
     'eventId': ?event?.id,
   };
 
-  void back() {
-    // Opened beside Today or in the wide split view, Back returns to that
-    // list rather than switching tabs.
-    final workspaceBack = CatchWorkspaceBackScope.maybeOf(context);
-    if (workspaceBack != null) {
-      workspaceBack();
-    } else if (context.canPop()) {
-      context.pop();
-    } else {
-      context.goNamed(Routes.hostEventsScreen.name);
-    }
-  }
+  void back() =>
+      hostWorkspaceBack(context, fallback: Routes.hostEventsScreen.path);
 
   void act(HostEventWorkspaceAction action) {
     final event = this.event;
@@ -530,6 +521,8 @@ class _HostEventWorkspaceActions {
       return;
     }
     if (context.mounted) showCatchNotice(context, done);
+    // page-route: replaces -- the event is gone, and so may be this page and the
+    // one under it.
     router.goNamed(Routes.hostEventsScreen.name);
   }
 

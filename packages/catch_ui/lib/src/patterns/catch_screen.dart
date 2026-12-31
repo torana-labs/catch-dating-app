@@ -12,6 +12,7 @@ import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_screen_body_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_screen_frame_layout.dart';
 import 'package:catch_ui/src/patterns/catch_screen_title_scope.dart';
+import 'package:catch_ui/src/patterns/catch_shell_bar_inset.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:flutter/foundation.dart' show internal, precisionErrorTolerance;
 import 'package:material_ui/material_ui.dart';
@@ -460,7 +461,12 @@ class _CatchScreenState extends State<CatchScreen>
       CatchTopBar.shapeOf(context) == CatchWindowSize.compact;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => CatchShellBarInset(
+    keep: !_replacesShellBar(context) && ModalRoute.of(context) is! PopupRoute,
+    child: Builder(builder: _buildFrame),
+  );
+
+  Widget _buildFrame(BuildContext context) {
     final tokens = CatchTokens.of(context);
     final topBar = widget.topBar;
     final dock = widget.dock;

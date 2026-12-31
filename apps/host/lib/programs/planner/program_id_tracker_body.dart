@@ -69,8 +69,11 @@ class HostProgramIdTrackerBody extends StatelessWidget {
     final l10n = context.l10n;
     final tracker = this.tracker;
     if (status != HostProgramStatus.ready || tracker == null) {
-      return CatchPane(
-        child: HostProgramStateBody(status: status, onRetry: onRetry),
+      return HostProgramStatePane(
+        title: l10n.hostProgramIdsTitle,
+        status: status,
+        onBack: onBack,
+        onRetry: onRetry,
       );
     }
     final rows = tracker.rows.where(filter.matches).toList();

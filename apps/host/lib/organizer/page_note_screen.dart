@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_host_app/events/event_commands_controller.dart';
 import 'package:catch_host_app/organizer/page_notes_controller.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -86,7 +87,7 @@ class _OrganizerPageNoteScreenState
     final adding = ref.watch(OrganizerPageNotesController.addMutation);
     ref.listen(OrganizerPageNotesController.addMutation, (previous, next) {
       if ((previous?.isPending ?? false) && next.isSuccess) {
-        Navigator.of(context).pop(true);
+        hostWorkspaceDone(context, true);
       }
     });
     // Leaving while the note is on its way would hide whether it was added.

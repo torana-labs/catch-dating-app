@@ -1165,9 +1165,27 @@ body and scroll position under that frame. Inside `CatchWorkspacePaneScope`,
 `CatchPaneHeader` and `CatchPane` give each full-height pane its title, actions,
 peer rail and body scroll. Peer rails start at the same header boundary; actions stay
 in the pane they affect. Visited ancestors keep state across resizing, while
-unvisited previews do not initialize until visible. `CatchWorkspaceBackScope`
-provides parent navigation to existing top bars; viewport back handling uses the
-same path on mobile. Events and Today encode event selection in root query
+unvisited previews do not initialize until visible.
+
+A Host page opens one way and closes one way. It opens with
+`context.pushNamed`, on every width, so it slides over the page it was asked
+from, which stays in view until it is covered. It closes to that page: the bar's
+`CatchTopBarBack` does it by default, and any other Back, X or Cancel calls
+`hostWorkspaceBack`, which hears a page that asks first (`PopScope`). A page
+whose task is done calls `hostWorkspaceDone`, with its result, and is not asked.
+Both go to the page's parent when a link opened it with nothing beneath. A page
+never pops a Navigator or calls `context.pop` itself: opened from another tab it
+is alone on its Navigator, so that does nothing. `hostSwitchTo` is for the
+places that are not pages (`hostPlaces`: a tab's home, sign-in, the first
+screens); beside a list on a wide screen (`hostOpensBeside`) it also selects the
+record the list's address names. `check_route_string_literals.mjs` refuses any
+other way unless a comment above the call says why
+(`// page-route: replaces -- <why>` or `// page-route: closes -- <why>`), and `host_page_navigation_test.dart` opens every destination from
+every tab and closes it again. The route provides both closes to the kit through
+`CatchWorkspaceBackScope`, which answers only for its own route, so pages in
+`catch_pages` use `goBack` and `finish` on it.
+
+Events and Today encode event selection in root query
 parameters; Organizer settings replace the adjacent preview; Audience can add a
 response/application level after a person. Every Host destination is registered
 inside one of the five workspace branches. `HostWorkspaceDestination` requires
@@ -1179,11 +1197,13 @@ Program subpages, Audience editors, setup flows and live work use this same
 adapter. Named push/pop results remain intact. No Host content route escapes
 to the root navigator based on width. Every named route keeps one explicit,
 canonical absolute-path declaration. The shell uses its root recipe to build
-the visible index; a routing anchor retains the navigator root for Back and
-push results without mounting a duplicate index. `HostWorkspaceRouteBody`
-uses one content key per route record: inactive Navigator pages relinquish their
-content to ancestor panes, and Back moves the same element back. This preserves
-local editor drafts rather than mounting a second parent editor. Routed editor
+the visible index. `HostWorkspaceRouteBody` frames the index and every
+destination, and decides where the content is mounted. On a phone each page
+shows its own, so the one beneath stays put under the page sliding over it. On a
+wide screen the top page shows its content and the pages beneath hand theirs to
+the panes. `HostWorkspaceRecords` keeps one content key per record, so resizing
+moves the same element and preserves local editor drafts rather than mounting a
+second editor. Routed editor
 previews contribute to the enclosing strip; the adapter does not create a
 second horizontal workspace inside a route pane. Peer tabs are
 URI-owned; Customers and Forms do not keep competing tab controllers.
@@ -4275,7 +4295,8 @@ Rules:
 - Legacy/deep-link aliases should delegate to canonical screens rather than
   duplicate product behavior.
 - A page that belongs in the app's map gets a `Routes` entry and opens with
-  `pushNamed` or `goNamed`, so a link, a restore and Back all reach it. A
+  `pushNamed`, so a link, a restore and Back all reach it (in the Host app,
+  only `pushNamed`; `goNamed` leaves every open page). A
   raw `MaterialPageRoute` is only for a modal moment: `fullscreenDialog: true`
   or `Navigator.of(context, rootNavigator: true)`. A page that must stay in
   place because it takes live objects or callbacks says
