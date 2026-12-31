@@ -172,11 +172,16 @@
     "errorState": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["comment", "idWords", "phrases", "expected"],
+      "required": ["comment", "idWords", "phrases", "showsError", "failurePhrases", "fieldMessage", "dangerColors", "silent", "expected"],
       "properties": {
         "comment": {"type": "string", "minLength": 1},
         "idWords": {"$ref": "#/$defs/names"},
         "phrases": {"$ref": "#/$defs/names"},
+        "showsError": {"$ref": "#/$defs/names"},
+        "failurePhrases": {"$ref": "#/$defs/names"},
+        "fieldMessage": {"type": "string", "minLength": 1},
+        "dangerColors": {"$ref": "#/$defs/colors"},
+        "silent": {"type": "object", "additionalProperties": {"type": "string", "minLength": 12}},
         "expected": {"type": "object", "additionalProperties": {"type": "string", "minLength": 12}}
       }
     },

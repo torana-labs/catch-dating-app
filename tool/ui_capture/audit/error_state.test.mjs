@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import {expectsError, unexpectedError} from "./lib/error_state.mjs";
+import {expectsError, missingError, unexpectedError} from "./lib/error_state.mjs";
 import {buildReport} from "./lib/report.mjs";
 import {loadRules} from "./lib/rules.mjs";
 
@@ -30,6 +30,18 @@ test("a capture named for an error, or listed with its reason, may show one", ()
   assert.ok(expectsError("host_work_event_cancelled", rules));
   assert.ok(!expectsError("host_terror_night", rules), "a word, not a part of one");
   assert.equal(unexpectedError("host_today_load_error", page({errorState: broken}), rules), null);
+});
+
+test("a capture named for an error has to show one", () => {
+  assert.match(missingError("settings_sign_out_error", page(), rules), /shows none/u);
+  assert.equal(missingError("settings_sign_out_error", page({errorState: broken}), rules), null);
+  assert.equal(missingError("settings_sign_out_error", page({texts: [text("We couldn’t sign you out")]}), rules), null);
+  assert.equal(missingError("settings_page", page(), rules), null);
+  const field = page({pieces: [{i: 0, n: "CatchFieldSupportRow", p: -1, r: [36, 200, 200, 20]}], texts: [text("First name is required", {o: 0, c: "ffb5451f"})]});
+  assert.equal(missingError("setup_validation_error", field, rules), null, "a message under a field counts");
+  const quiet = structuredClone(rules);
+  quiet.errorState.silent.settings_sign_out_error = "The app says it on the next screen.";
+  assert.equal(missingError("settings_sign_out_error", page(), quiet), null);
 });
 
 test("an unexpected error and a cut-off dialog are failures in the report", () => {
