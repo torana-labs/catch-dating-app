@@ -46,7 +46,7 @@ export function CatchStoryCard({title, level = 3, meta, body, stat, image, image
   return (
     <article {...rest} aria-labelledby={titleId} className={styles.card} data-pressable={href ? "" : undefined}>
       <span className={styles.photo} data-catch-theme={ground === "ink" ? "dark" : "light"} data-ground={ground}>
-        {image ? <CatchHeroImage imageUrl={image} semanticLabel={imageAlt} showScrim={false} /> : null}
+        {image ? <CatchHeroImage drawnWidth="(width < 600px) 100vw, 33vw" imageUrl={image} semanticLabel={imageAlt} showScrim={false} /> : null}
       </span>
       <span className={styles.body}>
         {meta ? <CatchText tone="secondary" variant="label-kicker">{meta}</CatchText> : null}

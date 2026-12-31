@@ -1,0 +1,23 @@
+/*
+ * useCatchSizeSwitch: both versions are in the HTML until CatchRoot has measured
+ * itself, and the site frame's width shows one. The wrappers draw no box, so each
+ * version lays out as a child of the parent.
+ */
+.below,
+.above { display: contents; }
+
+@container catch-site (width < 600px) {
+  .above[data-from="medium"] { display: none; }
+}
+
+@container catch-site (width >= 600px) {
+  .below[data-from="medium"] { display: none; }
+}
+
+@container catch-site (width < 840px) {
+  .above[data-from="expanded"] { display: none; }
+}
+
+@container catch-site (width >= 840px) {
+  .below[data-from="expanded"] { display: none; }
+}

@@ -10,6 +10,8 @@ import {catchDeviceFrameVariables} from "./CatchDeviceFrame";
 import {CatchGroundProvider} from "./CatchGroundProvider";
 import {CatchHeroImage} from "./CatchHeroImage";
 import {CatchIcon} from "./CatchIcon";
+import {useCatchPicture} from "./catchPictureContext";
+import {useCatchSizeSwitch} from "./catchSizeSwitch";
 import {CatchStack} from "./CatchStack";
 import {CatchSurface} from "./CatchSurface";
 import {CatchText} from "./CatchText";
@@ -72,6 +74,8 @@ export interface CatchHeroSectionNotice {
   children: ReactNode;
   /** A picture before the words, such as the host landing's QR code (PlaybookHosts .qr): it sits beside them. */
   leading?: ReactNode;
+  /** Leaves the card out on phones (the compact size class), as for a QR code that a phone cannot scan. */
+  wideOnly?: boolean;
 }
 
 export interface CatchHeroSectionProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "className" | "color" | "style" | "title"> {
@@ -125,6 +129,10 @@ function fragmentPlace(rect: CatchHeroSectionFragmentRect): CSSProperties {
   return {"--catch-hero-fragment-x": rect.x, "--catch-hero-fragment-y": rect.y, "--catch-hero-fragment-width": rect.width} as CSSProperties;
 }
 
+/** The width a cut-out draws at: its share of the hero phone (360px, 230px on phones). */
+const fragmentDrawnWidth = (rect: CatchHeroSectionFragmentRect) =>
+  `(width < 840px) ${Math.ceil(rect.width * 230)}px, ${Math.ceil(rect.width * 360)}px`;
+
 /** The edge a cut-out leans toward: the nearer one, alternating for a full-width row. */
 function fragmentSide(rect: CatchHeroSectionFragmentRect, index: number): "start" | "end" {
   const centre = rect.x + rect.width / 2;
@@ -170,7 +178,21 @@ export function CatchHeroSection({
   ...rest
 }: CatchHeroSectionProps) {
   const titleId = `${useId()}-title`;
+  const picture = useCatchPicture();
+  const bySize = useCatchSizeSwitch();
   const chips = labels?.filter((label) => label.trim() !== "") ?? [];
+  const noticeCard = notice ? (
+    <div className={styles.notice} data-catch-theme="light" data-leading={notice.leading != null ? "" : undefined}>
+      <CatchGroundProvider ground="ground" theme="day">
+        {notice.leading != null ? <div className={styles.noticeLeading}>{notice.leading}</div> : null}
+        <div className={styles.noticeCopy}>
+          <CatchText as="h2" variant="label-button">{notice.title}</CatchText>
+          {notice.body ? <CatchText as="p" className={styles.noticeBody} tone="secondary" variant="body-meta">{notice.body}</CatchText> : null}
+          {notice.body || notice.leading != null ? notice.children : <div className={styles.noticeForm}>{notice.children}</div>}
+        </div>
+      </CatchGroundProvider>
+    </div>
+  ) : null;
   const copy = (
     <CatchStack className={styles.copy} gap={24}>
       <CatchBandHeader kicker={kicker} kickerAccent={catchBandKickerAccent(kickerAccent, layout === "photo" ? "ink" : ground, "pink")} kickerTone={kickerTone} lead={lead} level={level} size="hero" title={title} titleId={titleId} />
@@ -189,18 +211,7 @@ export function CatchHeroSection({
         </CatchStack>
       ) : null}
       {catchBandActions(actions)}
-      {notice ? (
-        <div className={styles.notice} data-catch-theme="light" data-leading={notice.leading != null ? "" : undefined}>
-          <CatchGroundProvider ground="ground" theme="day">
-            {notice.leading != null ? <div className={styles.noticeLeading}>{notice.leading}</div> : null}
-            <div className={styles.noticeCopy}>
-              <CatchText as="h2" variant="label-button">{notice.title}</CatchText>
-              {notice.body ? <CatchText as="p" className={styles.noticeBody} tone="secondary" variant="body-meta">{notice.body}</CatchText> : null}
-              {notice.body || notice.leading != null ? notice.children : <div className={styles.noticeForm}>{notice.children}</div>}
-            </div>
-          </CatchGroundProvider>
-        </div>
-      ) : null}
+      {notice?.wideOnly ? bySize("medium", null, noticeCard) : noticeCard}
       {note ? <CatchText as="p" tone="secondary" variant="body-meta">{note}</CatchText> : null}
       {link ? (
         <CatchText as="p" className={styles.link} tone="secondary" variant="body-meta">
@@ -249,7 +260,8 @@ export function CatchHeroSection({
                   <ul className={styles.fragmentScreen}>
                     {cutouts.map((fragment, index) => (
                       <li className={styles.fragment} data-side={fragmentSide(fragment.rect, index)} key={fragment.src} style={fragmentPlace(fragment.rect)}>
-                        <img alt="" className={styles.fragmentImage} decoding="async" height={fragment.height} src={fragment.src} width={fragment.width} />
+                        <img alt="" className={styles.fragmentImage} decoding="async" height={fragment.height} width={fragment.width}
+                          {...picture(fragment.src, fragmentDrawnWidth(fragment.rect), {width: fragment.width, lazy: false})} src={fragment.src} />
                       </li>
                     ))}
                   </ul>

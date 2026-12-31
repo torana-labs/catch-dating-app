@@ -1,4 +1,5 @@
 import {cleanup, render, screen} from "@testing-library/react";
+import {renderToString} from "react-dom/server";
 import {afterEach, describe, expect, it} from "vitest";
 import {CatchRoot} from "./CatchRoot";
 import {CatchStack} from "./CatchStack";
@@ -92,6 +93,19 @@ describe("CatchStack", () => {
   it("collapses outside a root, which is compact", () => {
     render(<CatchStack collapseBelow="medium" data-testid="stack" direction="row" />);
     expect(screen.getByTestId("stack").dataset.direction).toBe("column");
+  });
+
+  it("draws the whole row for the stylesheet to stack until the root has measured itself", () => {
+    const html = renderToString(
+      <CatchRoot><CatchStack align="center" collapseBelow="expanded" direction="row" equal railWidth="wide" /></CatchRoot>);
+    expect(html).toContain('data-collapse-below="expanded"');
+    expect(html).toContain('data-direction="row"');
+    expect(html).toContain('data-equal=""');
+    expect(html).toContain('data-rail="wide"');
+    // A known size needs no media query.
+    render(<CatchRoot size="expanded"><CatchStack collapseBelow="expanded" data-testid="known" direction="row" /></CatchRoot>);
+    expect(screen.getByTestId("known").hasAttribute("data-collapse-below")).toBe(false);
+    expect(renderToString(<CatchRoot><CatchStack collapseBelow="expanded" /></CatchRoot>)).not.toContain("data-collapse-below");
   });
 
   it("never collapses a column", () => {

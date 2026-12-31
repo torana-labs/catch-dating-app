@@ -1,13 +1,16 @@
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {cleanup, fireEvent, render as renderInto, screen, waitFor, within} from "@testing-library/react";
 import {StrictMode, type ReactNode} from "react";
-import {afterEach, describe, expect, it, vi} from "vitest";
+import {afterEach, beforeAll, describe, expect, it, vi} from "vitest";
 import {pastSalesTryItCopy} from "@content/pastSalesTryIt";
 import {tryItCopy} from "@content/tryIt";
 import {eventFixtures, fixtureEventId, kitFixtures, organizerFixtures, scriptedTryItClient} from "../../../stories/fixtures/tryItCommands";
 import {loadPlaybookPage, resolvePlaybookPage} from "../model/playbookPages";
 import {PlaybookPage} from "./PlaybookPage";
 import {provideTryItDeps} from "../../tryIt/controllers/useTryItToolController";
+import {loadDynamicParts} from "../../../stories/fixtures/nextDynamic";
+
+beforeAll(loadDynamicParts);
 
 vi.mock("../../../shared/firebase/firebase", () => ({getWebsiteAppCheckToken: vi.fn(async () => "site-token")}));
 

@@ -1,6 +1,7 @@
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {spawnSync} from "node:child_process";
+import {existsSync, readFileSync} from "node:fs";
 const root = path.dirname(fileURLToPath(import.meta.url));
 const browserKeys = [
   "VITE_FIREBASE_API_KEY", "VITE_FIREBASE_AUTH_DOMAIN", "VITE_FIREBASE_PROJECT_ID",
@@ -8,6 +9,13 @@ const browserKeys = [
   "VITE_FIREBASE_MEASUREMENT_ID", "VITE_WEBSITE_APPCHECK_SITE_KEY",
   "VITE_CONSUMER_APP_URL",
 ];
+/** The copies tool/marketing/size_website_pictures.mjs made before this build, or none: pages then load each picture as it is. */
+function sizedPictures() {
+  const record = path.join(root, "public/assets/sized/sizes.json");
+  if (!existsSync(record)) return undefined;
+  const {version, widths} = JSON.parse(readFileSync(record, "utf8"));
+  return {version, widths};
+}
 export default {
   // Bind production eligibility to the browser configuration of this build.
   // A runtime stage switch cannot turn an unconfigured preview into production.
@@ -18,7 +26,11 @@ export default {
   outputFileTracingRoot: path.resolve(root, ".."),
   poweredByHeader: false,
   async headers() {
-    return [{source: "/.well-known/apple-app-site-association", headers: [{key: "Content-Type", value: "application/json"}]}];
+    return [
+      {source: "/.well-known/apple-app-site-association", headers: [{key: "Content-Type", value: "application/json"}]},
+      // A copy's address changes with its bytes (?v=), so browsers and the CDN may keep it.
+      {source: "/assets/sized/:path*", headers: [{key: "Cache-Control", value: "public, max-age=2592000, s-maxage=2592000"}]},
+    ];
   },
   // A hosted payment page returns a guest who paid in the app to
   // /app/booking/..., the one address the app claims as a link. Without the
@@ -49,6 +61,7 @@ export default {
     // Construct that object only from public keys; never serialize process.env.
     const browserEnvironment = Object.fromEntries(browserKeys.map(key => [key, process.env[key] ?? ""]));
     config.plugins.push(new webpack.DefinePlugin({
+      "import.meta.env.SIZED_PICTURES": JSON.stringify(sizedPictures()) ?? "undefined",
       "import.meta.env": JSON.stringify({...browserEnvironment, DEV: false, MODE: "production"}),
     }));
     return config;
