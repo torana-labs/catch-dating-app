@@ -4,7 +4,6 @@ import 'package:catch_insights/parts/host_analytics_metric_tile.dart';
 import 'package:catch_insights/parts/host_analytics_night_row.dart';
 import 'package:catch_insights/parts/host_analytics_source_meter.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -63,9 +62,7 @@ class HostInsightsBody extends StatelessWidget {
       ],
     );
     if (state.status == HostInsightsStatus.loading) {
-      return CatchPageBody.sections(
-        children: [period, const _HostInsightsLoading()],
-      );
+      return CatchPageBody.sections([period, const _HostInsightsLoading()]);
     }
 
     final refreshFailedMinutes = state.refreshFailedMinutes;
@@ -195,7 +192,7 @@ class HostInsightsBody extends StatelessWidget {
     };
 
     return CatchPageBody.sections(
-      children: [period, ?refreshFailed, ?stats, bookings],
+      [period, ?refreshFailed, ?stats, bookings],
       aside: [?sources, nights, ?all],
     );
   }

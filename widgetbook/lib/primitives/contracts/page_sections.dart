@@ -35,14 +35,16 @@ Widget catchSectionsLayoutContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'sections',
         description: 'The page sets the space between its sections.',
-        child: CatchPageBody.sections(children: [guests, sales, reviews]),
+        child: CatchPageBody.sections([guests, sales, reviews]),
       ),
       WidgetbookContractStateCard(
         label: 'empty-section',
         description: 'A section with nothing to show leaves no gap.',
-        child: CatchPageBody.sections(
-          children: [guests, const SizedBox.shrink(), reviews],
-        ),
+        child: CatchPageBody.sections([
+          guests,
+          const SizedBox.shrink(),
+          reviews,
+        ]),
       ),
       WidgetbookContractStateCard(
         label: 'column',
@@ -54,10 +56,7 @@ Widget catchSectionsLayoutContractStates(BuildContext context) {
             child: CatchRoot(
               theme: widgetbookThemeOf(context),
               size: CatchWindowSize.expanded,
-              child: CatchPageBody.sections(
-                aside: [reviews],
-                children: [guests, sales],
-              ),
+              child: CatchPageBody.sections([guests, sales], aside: [reviews]),
             ),
           ),
         ),
