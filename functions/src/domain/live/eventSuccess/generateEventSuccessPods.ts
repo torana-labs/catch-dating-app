@@ -42,6 +42,7 @@ import {
 } from "./assignmentPrimitiveControls";
 import type {EventRunSettings} from
   "../../formats/eventRunSettings";
+import {changingReason, groupReason} from "./assignmentReasons";
 import {GROUPS_KIND, loadGroupingContext, loadGroupingGuests,
   type GroupingGuest} from "./groupingInputs";
 import type {GroupingRuleResult} from "./groupingResults";
@@ -698,11 +699,11 @@ function buildAssignments(params: {
         unitKind: params.unitKind,
         unitIndex: group.groupIndex,
         unitLabel: label,
-        whySummary: groupWhySummary({
-          group,
+        whySummary: groupReason({
           unitKind: params.unitKind,
-          unitLabel: label,
           source: params.source,
+          groupSize: group.participants.length,
+          mutualDyadCount: group.mutualDyadCount,
         }),
         whyCodes,
         source: params.source,
@@ -764,11 +765,11 @@ function buildGroupRotationAssignments(params: {
           peerUids: groupUids.filter((uid) => uid !== participant.uid),
           peerCount: Math.max(0, group.participants.length - 1),
           compatibility,
-          whySummary: groupWhySummary({
-            group,
+          whySummary: groupReason({
             unitKind: params.unitKind,
-            unitLabel: unitDisplayLabel,
             source: params.source,
+            groupSize: group.participants.length,
+            mutualDyadCount: group.mutualDyadCount,
           }),
           whyCodes,
         };
@@ -810,7 +811,7 @@ function buildGroupRotationAssignments(params: {
       peerUids,
       unitKind: params.unitKind,
       unitLabel: `${unitSingularLabel(params.unitKind)} rotations`,
-      whySummary: `${title} with ${peerCountLabel}.`,
+      whySummary: changingReason(slots.length, params.unitKind),
       whyCodes: [...new Set(slots.flatMap((slot) => slot.whyCodes ?? []))],
       rotationFairness: rotationFairness(slots.map((slot) => slot.peerUids), 0),
       groupRotationSlots: slots,
@@ -820,32 +821,6 @@ function buildGroupRotationAssignments(params: {
     });
   }
   return assignments;
-}
-
-/**
- * Builds a short reason summary for a generated group.
- * @param {object} params Group metadata inputs.
- * @return {string} Human-readable assignment reason.
- */
-function groupWhySummary(params: {
-  group: OptimizedGroup<GroupingGuest>;
-  unitKind: EventSuccessUnitKind;
-  unitLabel: string;
-  source: string;
-}): string {
-  const peerCount = Math.max(0, params.group.participants.length - 1);
-  const peerLabel = `${peerCount} ${peerCount === 1 ? "peer" : "peers"}`;
-  if (params.source === "host_override_v1") {
-    return `Host override for ${params.unitLabel} with ${peerLabel}.`;
-  }
-  if (params.group.mutualDyadCount > 0) {
-    return `${params.unitLabel} balances ${peerLabel} with compatible dyads.`;
-  }
-  if (params.group.plausibleDyadCount > 0) {
-    return `${params.unitLabel} creates a social fallback with ${peerLabel}.`;
-  }
-  const unitName = unitSingularLabel(params.unitKind).toLowerCase();
-  return `${params.unitLabel} keeps this ${unitName} assignment available.`;
 }
 
 /**

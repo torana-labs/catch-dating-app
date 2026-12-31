@@ -46,6 +46,7 @@ import {validateAssignmentFeatureRules} from
   "./assignmentFeatureScoring";
 import type {AssignmentFeatureRule, EventAssignmentFeatureSnapshot} from
   "./assignmentFeatureScoring";
+import {changingReason} from "./assignmentReasons";
 import {GROUPS_KIND, ROTATIONS_KIND} from "./groupingInputs";
 import {groupingRecords, wholeGrouping} from "./groupingWrites";
 import {integerOr, nextRevision, nonNegativeInteger,
@@ -378,9 +379,7 @@ export function publishedAssignmentThroughRound(
     displaySubtitle: `${peerUids.length} ${
       peerUids.length === 1 ? "person" : "people"}${breakLabel}`,
     peerUids,
-    whySummary: `${rotationSlots.length} partner round${
-      rotationSlots.length === 1 ? "" : "s"} with ${peerUids.length} unique ${
-      peerUids.length === 1 ? "person" : "people"}.`,
+    whySummary: changingReason(rotationSlots.length, "partners"),
     whyCodes,
     rotationFairness: {
       assignedRoundCount: rotationSlots.length,

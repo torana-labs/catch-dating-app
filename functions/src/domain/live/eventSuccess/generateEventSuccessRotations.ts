@@ -66,6 +66,8 @@ import {
 } from "./assignmentPrimitiveControls";
 import type {EventRunSettings} from
   "../../formats/eventRunSettings";
+import {changingReason, partnerReason, sitOutReason} from
+  "./assignmentReasons";
 import {ROTATIONS_KIND, loadGroupingContext, loadGroupingGuests,
   planUsesModule, type GroupingGuest} from "./groupingInputs";
 import {assignmentFeaturePairAdjustment,
@@ -1080,9 +1082,8 @@ function buildAssignments(params: {
           resourceUnitId: pair.resourceUnitId,
         }),
         compatibility: pair.compatibility,
-        whySummary: rotationWhySummary({
+        whySummary: partnerReason({
           compatibility: pair.compatibility,
-          peerLabel: "partner",
           source: params.source,
           repeatedPeer: repeatedForA,
         }),
@@ -1107,9 +1108,8 @@ function buildAssignments(params: {
           resourceUnitId: pair.resourceUnitId,
         }),
         compatibility: pair.compatibility,
-        whySummary: rotationWhySummary({
+        whySummary: partnerReason({
           compatibility: pair.compatibility,
-          peerLabel: "partner",
           source: params.source,
           repeatedPeer: repeatedForB,
         }),
@@ -1135,10 +1135,7 @@ function buildAssignments(params: {
         startsAt,
         endsAt,
         ...(doubles ? {benchNote: DOUBLES_BENCH_NOTE} : {}),
-        whySummary: doubles ?
-          "Sitting out this round to share court time. Mix in the " +
-            "common area." :
-          "Planned break to keep rotation counts fair.",
+        whySummary: sitOutReason(doubles),
         whyCodes: ["sit_out"],
       });
     }
@@ -1176,10 +1173,7 @@ function buildAssignments(params: {
       peerUids,
       unitKind: "pairs",
       unitLabel: "Guided rotations",
-      whySummary: `${slots.length} partner rounds with ` +
-        `${peerUids.length} unique ${peerUids.length === 1 ?
-          "person" :
-          "people"}.`,
+      whySummary: changingReason(slots.length, "partners"),
       whyCodes: [...new Set([
         ...slots.flatMap((slot) => slot.whyCodes ?? []),
         ...sitOutSlots.flatMap((slot) => slot.whyCodes),
@@ -1205,34 +1199,6 @@ function rotationSlotLabel(
   const resource = resourceLabelId.charAt(0).toUpperCase() +
     resourceLabelId.slice(1);
   return `${round} · ${resource} ${unitIndex + 1}`;
-}
-
-/**
- * Builds a short reason summary for a rotation slot.
- * @param {object} params Slot metadata inputs.
- * @return {string} Human-readable slot reason.
- */
-function rotationWhySummary(params: {
-  compatibility: RotationPair["compatibility"];
-  peerLabel: string;
-  source: string;
-  repeatedPeer: boolean;
-}): string {
-  if (params.source === "host_override_v1") {
-    return `Host override selected this ${params.peerLabel}.`;
-  }
-  const freshness = params.repeatedPeer ? "repeat" : "new";
-  switch (params.compatibility) {
-  case "mutual_interest":
-    return `Matched with a ${freshness} ${params.peerLabel}.`;
-  case "questionnaire_match":
-    return `Matched with a ${freshness} ${params.peerLabel} by answers.`;
-  case "one_way_interest":
-    return `Fallback ${params.peerLabel} with one-way interest.`;
-  case "social":
-  default:
-    return `Social fallback with a ${freshness} ${params.peerLabel}.`;
-  }
 }
 
 /**
