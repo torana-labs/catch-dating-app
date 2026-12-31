@@ -73,7 +73,7 @@ void _dashboardFullHomeShellTests() {
         findsOneWidget,
       );
       expect(find.text(event.title), findsOneWidget);
-      expect(find.text('This page didn’t load'), findsNothing);
+      expect(find.text('This didn’t load'), findsNothing);
       expect(
         find.text('Something went wrong. Please try again.'),
         findsNothing,

@@ -91,7 +91,7 @@ void main() {
     expect(find.text('Review before publishing'), findsOneWidget);
     expect(find.text('What publishing does'), findsOneWidget);
     expect(
-      find.text('Verifies phone · Sends a record to application review'),
+      find.text('Checks their phone · Puts them on the list to review'),
       findsOneWidget,
     );
     expect(find.text('Messaging permission'), findsOneWidget);
@@ -114,8 +114,8 @@ void main() {
 
     expect(
       find.text(
-        'Verifies phone · Sends a record to application review · '
-        'Automation consequences need review',
+        'Checks their phone · Puts them on the list to review · '
+        'Check what your automations do',
       ),
       findsOneWidget,
     );

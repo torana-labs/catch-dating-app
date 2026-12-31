@@ -222,7 +222,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('This page didn’t load'), findsNothing);
+      expect(find.text('This didn’t load'), findsNothing);
       expect(find.text('Try again'), findsOneWidget);
     });
 

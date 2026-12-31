@@ -74,8 +74,8 @@ void main() {
     expect(find.text('${Brand.name} account'), findsOneWidget);
     expect(find.text('Same confirmed phone'), findsOneWidget);
     expect(find.text('Both on 2 nights'), findsOneWidget);
-    expect(find.textContaining('A name alone never makes a pair'), findsOne);
-    expect(find.textContaining('more pairs may show up later'), findsOne);
+    expect(find.textContaining('The same name alone doesn’t count'), findsOne);
+    expect(find.textContaining('more may show up later'), findsOne);
 
     await tester.tap(find.byKey(const ValueKey('host-duplicate-merge-pair-1')));
     await tester.tap(

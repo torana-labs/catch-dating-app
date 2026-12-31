@@ -196,7 +196,7 @@ void main() {
         onRetry: () => retries++,
       ),
     );
-    expect(find.textContaining('labels are unavailable'), findsOneWidget);
+    expect(find.textContaining('labels didn’t load'), findsOneWidget);
     await tester.tap(find.text('Load labels again'));
     expect(retries, 1);
 
@@ -207,7 +207,7 @@ void main() {
         list: HostEventGuestList.booked,
       ),
     );
-    expect(find.textContaining('still being prepared'), findsOneWidget);
+    expect(find.textContaining('aren’t ready yet'), findsOneWidget);
     expect(find.text('Load labels again'), findsNothing);
   });
 

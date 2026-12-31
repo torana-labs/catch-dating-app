@@ -51,7 +51,7 @@ void main() {
 
       expect(find.text('Your forms'), findsOneWidget);
       expect(find.text('Join the Sunday run'), findsOneWidget);
-      expect(find.text('61 responses · on your page'), findsOneWidget);
+      expect(find.text('61 answers · on your page'), findsOneWidget);
       expect(find.text('Application'), findsNWidgets(2));
       expect(find.text('Inquiry'), findsOneWidget);
       expect(find.text('Interest list'), findsOneWidget);

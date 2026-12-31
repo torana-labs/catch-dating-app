@@ -202,8 +202,8 @@ void main() {
     expect(find.text('Undo this merge?'), findsOneWidget);
     expect(
       find.text(
-        'Rhea K’s nights, sources and contact details go back to their own '
-        'record.',
+        'Rhea K becomes a separate person again, with their own nights and '
+        'contact details.',
       ),
       findsOneWidget,
     );

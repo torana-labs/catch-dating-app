@@ -12601,7 +12601,7 @@
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessagePageNotLoaded": "This page didn’t load",
+  "coreAppErrorMessagePageNotLoaded": "This didn’t load",
   "@coreAppErrorMessagePageNotLoaded": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
@@ -15484,7 +15484,7 @@
   "@hostApplicationsSourceImport": {"description": "Provider-neutral spreadsheet source label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.applications"},
   "hostApplicationsSourceConnector": "Connected form",
   "@hostApplicationsSourceConnector": {"description": "Generic external form connector source label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.applications"},
-  "hostFormsUnavailableTitle": "This page didn’t load",
+  "hostFormsUnavailableTitle": "This didn’t load",
   "@hostFormsUnavailableTitle": {"description": "Forms workspace load failure title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
   "hostFormsUnavailableBody": "Forms aren’t working right now. Try again in a moment.",
   "@hostFormsUnavailableBody": {"description": "Forms workspace temporary service failure guidance.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
@@ -15504,7 +15504,7 @@
   "@hostFormsEmptyBody": {"description": "Empty Forms workspace guidance.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
   "hostFormsActions": "Form actions",
   "@hostFormsActions": {"description": "Opens lifecycle and duplication actions for a form.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
-  "hostFormAutomationConsequencesUnavailable": "Automation consequences need review",
+  "hostFormAutomationConsequencesUnavailable": "Check what your automations do",
   "@hostFormAutomationConsequencesUnavailable": {"description": "Identity is known but automation consequence coverage is not exact.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
   "hostFormConsequenceIdentityAnonymous": "Answers have no name, so they don’t join your people",
   "@hostFormConsequenceIdentityAnonymous": {"description": "Consequence of allowing anonymous form responses.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
