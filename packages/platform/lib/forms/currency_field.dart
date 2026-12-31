@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 /// The currency something is priced in, picked from the ones the app supports
 /// and named in the app's language. A new thing starts in the currency of the
 /// organizer's market, which the caller passes as [value].
-class CurrencyField extends StatelessWidget {
+class CurrencyField extends StatelessWidget with CatchOutlinedField {
   const CurrencyField({
     super.key,
     required this.label,

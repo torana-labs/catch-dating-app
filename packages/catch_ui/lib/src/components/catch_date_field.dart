@@ -1,3 +1,4 @@
+import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_adaptive_picker.dart';
 import 'package:catch_ui/src/components/catch_picker_field.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
@@ -9,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Only the year, month and day of the dates count. The picker opens on
 /// [value], else on [opensOn], else on the first day it allows.
-class CatchDateField extends StatelessWidget {
+class CatchDateField extends StatelessWidget with CatchOutlinedField {
   const CatchDateField({
     super.key,
     required this.label,
