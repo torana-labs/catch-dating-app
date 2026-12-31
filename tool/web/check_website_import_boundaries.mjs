@@ -35,6 +35,7 @@ const allowedFeatureImports = new Map([
   ["eventMatches", new Set(["account"])],
   // The guest list try-it tool shares the try-it tools' phone step (the one
   // sign-in sheet), cities, column choice and store badges.
+  ["demoNight", new Set(["account", "tryIt"])],
   ["guestImportTryIt", new Set(["account", "marketing", "tryIt"])],
   // The discovery pages (/<city>/<format>/, /new-to-<city>/) read the city
   // catalog and chrome the city pages own, and send city alerts through the
@@ -61,7 +62,7 @@ const allowedFeatureImports = new Map([
   // uploads are their own features), and the /refer/ form carries the
   // referral sign-in above it.
   // The walkthrough page's form is the slot picker (features/walkthroughs).
-  ["playbook", new Set(["guestImportTryIt", "marketing", "pastSalesTryIt", "referral", "tryIt", "walkthroughs"])],
+  ["playbook", new Set(["demoNight", "guestImportTryIt", "marketing", "pastSalesTryIt", "referral", "tryIt", "walkthroughs"])],
   // The /refer/ form signs the referrer in with the one shared sign-in sheet.
   ["referral", new Set(["account"])],
   ["reviews", new Set(["organizers"])],

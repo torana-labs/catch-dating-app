@@ -297,6 +297,14 @@ that uses a section or option no kit component draws yet
   colour (coral, indigo, yellow, magenta, mint, pink, sky); sky and the soft
   tile tints (`coralSoft` … `skySoft`, tiles only) are canvas-owned tokens
   imported by `tool/design/playbook/import_kit_tokens.mjs`.
+- **Demo nights.** `/host/demo/` starts a practice session on the spot: the
+  `demoNights` custom section (`features/demoNight`) offers a quiz, a run and
+  a supper. A tap runs the plan-a-night flow (`features/tryIt/model/nightPlanFlow.ts`)
+  with that night's format and size, then starts the session by itself; only a
+  first-time visitor sees the name, city and phone steps. Phones join as
+  different sample guests by QR code, and the visitor moves the night along
+  from the page through the Host app's own practice callables. The personal
+  demo form stays below it, for bigger organizers.
 - **AI assistants.** `/product/ai-assistants/` tells hosts they can connect
   their own AI assistant: what it can do, what always waits for the person,
   what it never can, and the connector address. Its promises are held to the

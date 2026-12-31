@@ -230,6 +230,14 @@ export type {
   TryItRehearsalPayload,
 } from "./tryIt";
 export {
+  readDemoNight,
+  controlDemoNight,
+} from "./demoNight";
+export type {
+  DemoNightControl,
+  DemoNightSession,
+} from "./demoNight";
+export {
   invokeSalesDemoCallable,
 } from "./salesDemo";
 export {
