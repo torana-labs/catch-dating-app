@@ -510,6 +510,32 @@
       "notes": "A booking or guest step with no event page around it: a payment receipt, an offer, an invitation on its way to its event, an event whose public page is gone, the guest's event update, a rehearsal or the private sales demo. The page's step on the flow layout: a kicker, a heading that says what the booking is for, an optional banner, and the card (or bare blocks with card={false}), with no event detail beyond what its steps show."
     },
     {
+      "id": "shared_one_job_help",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_booking",
+        "event_offer",
+        "event_invite",
+        "event_assistance",
+        "event_rehearsal",
+        "sales_demo"
+      ],
+      "owner": "shared/site",
+      "source": "website/src/shared/site/PublicSiteChrome.tsx",
+      "exportName": "OneJobHelp",
+      "css": [
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "not-required",
+        "states": [
+          "ready",
+          "request-in-flight"
+        ]
+      },
+      "notes": "The quiet Help link in a one-job page's plain header. The private booking page story draws it."
+    },
+    {
       "id": "shared_host_app_handoff",
       "kind": "supporting-component",
       "routeIds": [
@@ -553,7 +579,31 @@
           "external-source"
         ]
       },
-      "notes": "The price, the places left and where to book: the booking steps for an event sold here, the source link and its note for an imported one. The page leaves it out once the event is over or cancelled."
+      "notes": "The price, the date, the places left and where to book: the booking steps for an event sold here, the source link and its note for an imported one. The page leaves it out once the event is over or cancelled."
+    },
+    {
+      "id": "event_invite_elsewhere",
+      "kind": "section",
+      "routeIds": [
+        "event_invite"
+      ],
+      "owner": "features/events",
+      "source": "website/src/features/events/ui/EventInvitePage.tsx",
+      "exportName": "InviteElsewhere",
+      "css": [
+        "packages/web-ui/src/components/CatchFlowLayout.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/EventPage.stories.tsx",
+        "exportName": "InvitationElsewhere",
+        "states": [
+          "external-step"
+        ]
+      },
+      "notes": "An invitation to an event sold on another site: the event, its date and place, one sentence on who keeps the booking, and the way on."
     },
     {
       "id": "public_page_review_row",
@@ -4342,6 +4392,27 @@
         ]
       },
       "notes": "Authenticated guest status and next actions from the canonical viewer contract: a state the guest cannot book from here says what it means and links to its next step. No consumer profile is required."
+    },
+    {
+      "id": "event_add_to_calendar",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_detail_canonical",
+        "event_booking"
+      ],
+      "owner": "features/events",
+      "source": "website/src/features/events/ui/AddToCalendar.tsx",
+      "exportName": "AddToCalendar",
+      "css": [
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "not-required",
+        "states": [
+          "booked"
+        ]
+      },
+      "notes": "A booked guest's calendar file, made in the browser from the event's name, times and place. The confirmed booking story draws it."
     },
     {
       "id": "event_entry_panel",

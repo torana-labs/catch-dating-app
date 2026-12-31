@@ -23,7 +23,7 @@ import {
   offerCancellationRefund,
 } from "../../../content/eventOffer";
 import {usePendingRequestNavigationBlocked} from "../../../shared/pendingRequest";
-import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
+import {OneJobHelp, PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
 import type {OfferCredential} from "../model/offerCredential";
 import {useOfferCheckoutController} from "../controllers/useOfferCheckoutController";
 import {formatOfferAmount, paymentCopy} from "../model/offerCheckoutModel";
@@ -56,7 +56,7 @@ export function EventOfferView(controller: ReturnType<typeof useOfferCheckoutCon
   const card = phase === "ready" && (grant || payment || admission) ? <PlaceCard controller={controller} /> : null;
   return (
     <CatchRoot theme="day">
-      <PublicSiteHeader variant="minimal" />
+      <PublicSiteHeader actions={<OneJobHelp />} variant="minimal" />
       <WebsitePageMain id="offer">
         <CatchPageBody gutter={false} pb="s0" pt="s4">
           <CatchPaneLayout
@@ -129,6 +129,7 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
           title={phase === "phone" ? text.phoneTitle : text.otpTitle} />
         <CatchPhoneCodeStep
           {...phoneStepField}
+          boxed
           code={controller.code}
           copy={{...phoneCodeCopy, phone: text.phoneLabel, phoneHint: text.phonePlaceholder, send: text.send, code: text.codeLabel,
             verify: text.verify}}
@@ -234,7 +235,8 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
 
 /**
  * The board's place card: an ink spotlight (the offer does not say the
- * event's format) with the kicker, the event, its time and the amount.
+ * event's format) with the kicker, the event, its time and place, who
+ * invited the guest and the amount.
  */
 function PlaceCard({controller}: {controller: Controller}) {
   const {grant, payment, admission} = controller;
@@ -246,6 +248,8 @@ function PlaceCard({controller}: {controller: Controller}) {
       <CatchText variant="label-kicker">{page.placeKicker}</CatchText>
       <CatchText as="h2" variant="display-sm">{grant?.eventName ?? text.invitationTitle}</CatchText>
       {grant ? <CatchText variant="body-small">{longDate(grant.startTimeMillis)}</CatchText> : null}
+      {grant?.locationName ? <CatchText variant="body-small">{grant.locationName}</CatchText> : null}
+      {grant?.organizerName ? <CatchText variant="body-small">{fill(page.invitedBy, {organizer: grant.organizerName})}</CatchText> : null}
       <CatchText variant="label-action">{amount}</CatchText>
     </CatchSurface>
   );

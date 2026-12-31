@@ -75,6 +75,36 @@ test("public capture and frozen attempt recovery", async () => {
   assert.equal(h.calls.executions, before);
 });
 
+test("a receipt names its organizer and place only on request", async () => {
+  const h = await ready();
+  const first = await handle(request(h.prepare), h.deps);
+  assert.equal(first.eventDetails, undefined);
+  h.store.get(`organizers/${h.event.organizerId}`)!.name =
+    "Lantern Lane Social";
+  const status = {action: "status", paymentId: first.payment!.paymentId,
+    callback: null};
+  assert.equal(
+    (await handle(request(status), h.deps)).eventDetails, undefined);
+  const details = async () => (await handle(request({...status,
+    includeEventDetails: true}), h.deps)).eventDetails;
+  assert.equal((await details())?.locationName, "Park");
+  assert.equal((await details())?.organizerName, "Lantern Lane Social");
+  const found = await handle(request({action: "find", eventId,
+    includeEventDetails: true}), h.deps);
+  assert.deepEqual(found.eventDetails, await details());
+  // An unpaid hold no longer shows the place once the event leaves public.
+  h.event.publicationState = "private";
+  assert.equal((await details())?.locationName, null);
+});
+
+test("a search that finds no booking carries no event details", async () => {
+  const h = await ready();
+  const found = await handle(request({action: "find", eventId,
+    includeEventDetails: true}), h.deps);
+  assert.equal(found.payment, null);
+  assert.equal(found.eventDetails, undefined);
+});
+
 test("lost order response recovers without a second POST", async () => {
   const h = await ready();
   h.loseOrder();

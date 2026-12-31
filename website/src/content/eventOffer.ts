@@ -52,6 +52,7 @@ export const eventOfferPageCopy = {
   heldUntil: "Held for you until {time}",
   placeTitle: "You’ve got a place.",
   placeKicker: "Your place",
+  invitedBy: "Invited by {organizer}",
   takeFree: "Take the place · free",
   takePaid: "Take the place · {amount}",
   /** Until the guest app is on a store, one message on launch (guestAppLive); the link after it goes to the app page. */

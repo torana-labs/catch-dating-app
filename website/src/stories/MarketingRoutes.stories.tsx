@@ -106,10 +106,10 @@ export const EventInvite: Story = {
     catchRoute: {
       id: "event_invite",
       pathPattern: "/invite/:inviteToken/",
-      reviewStates: ["opening", "redirect-event", "redirect-external", "unavailable"],
+      reviewStates: ["opening", "redirect-event", "external-step", "unavailable"],
       stateCoverage: {
         storybook: ["opening"],
-        manual: ["redirect-event", "redirect-external", "unavailable"],
+        manual: ["redirect-event", "external-step", "unavailable"],
       },
     },
     catchComponent: {

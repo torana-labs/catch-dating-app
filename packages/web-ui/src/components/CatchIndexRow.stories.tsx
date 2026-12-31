@@ -152,6 +152,7 @@ export const SystemRows: Story = {
             <CatchIndexRow density="regular" status="8 left" statusTone="warning" subtitle="Sat 6:30 PM" title="Saturday Game Night" />
             <CatchIndexRow density="regular" progress={{value: 24, max: 40, label: "Booked"}} title="Salt Air Social Run" value="24" />
             <CatchIndexRow action={{label: "Remind"}} density="regular" subtitle="Hasn’t paid yet" title="Asha Rao" />
+            <CatchIndexRow action={{label: "Pass"}} chevron density="regular" href="#" subtitle="Opens the booking; Pass is its own button" title="Sunday 10K" wrap />
             <CatchIndexRow density="regular" href="#" subtitle="Your monthly email" title="Community newsletter" />
             <CatchIndexRow density="regular" href="#" selected subtitle="A promoter who brings friends" title="Partner · Meera" />
           </CatchSection>

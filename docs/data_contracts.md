@@ -4730,6 +4730,16 @@ the roster row, while the old cancelled charge remains independent historical
 financial evidence. A no-refund charge can settle only after event completion
 and the scheduled end, even when a subsequent registration replaced that row.
 
+A `find` or `status` that sets `includeEventDetails` also gets `eventDetails`
+with its payment: the organizer's name, the meeting place's name and the end
+time, for the guest's receipt. The place is null once the event leaves public,
+unless the guest holds a place. An offer's `claim` and `find`
+(`manageEventOfferCheckout`) take the same flag and add `organizerName` and
+`locationName` to the grant. Both responses are checked strictly by their
+clients, so a request without the flag keeps the earlier shape, and the website
+asks again without it when an older server answers
+`includeEventDetails: must NOT have additional properties`.
+
 ### Organizer-connected form payments
 
 `paymentRoutingPolicies/app` owns application defaults; organizer overrides use

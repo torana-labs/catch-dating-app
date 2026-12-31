@@ -7,3 +7,13 @@ export function isEventPubliclyAccessible(event: object): boolean {
   return (event as {publicationState?: unknown}).publicationState ===
     "published";
 }
+
+/** The meeting place's name as guests read it, or null without one. */
+export function eventLocationName(event: {
+  meetingLocation?: {name?: string} | null;
+  meetingPoint?: string | null;
+}): string | null {
+  const name = event.meetingLocation?.name?.trim() ||
+    event.meetingPoint?.trim();
+  return name ? name.slice(0, 240) : null;
+}

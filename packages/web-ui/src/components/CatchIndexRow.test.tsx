@@ -42,6 +42,20 @@ describe("CatchIndexRow", () => {
   });
 });
 
+describe("CatchIndexRow with a link and an action", () => {
+  it("keeps the link and the button as two separate targets", () => {
+    const onPressed = vi.fn();
+    render(<CatchIndexRow action={{label: "Pass", onPressed}} density="regular" href="/booking/long-run/" subtitle="Carter Road"
+      title="Sunday Long Run" />);
+    const link = screen.getByRole("link", {name: "Sunday Long Run"});
+    const button = screen.getByRole("button", {name: "Pass"});
+    expect(link.getAttribute("href")).toBe("/booking/long-run/");
+    expect(link.contains(button)).toBe(false);
+    fireEvent.click(button);
+    expect(onPressed).toHaveBeenCalledOnce();
+  });
+});
+
 describe("CatchIndexRow as the system ListRow", () => {
   it("draws a density row with a rank, a value and no browse-row title style", () => {
     render(<CatchIndexRow density="compact" rank={1} title="Quizzy Rascals" value="41" />);

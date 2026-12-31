@@ -59,6 +59,11 @@ export const publicCheckoutCopy = {
   pay: (amount: string) => `Reserve a seat and pay ${amount}`,
 } as const;
 
+/** The calendar file a booked guest can save. */
+export const eventCalendarCopy = {
+  add: "Add to calendar",
+} as const;
+
 export const guestEventCopy = {
   close: "Close", details: "View your status",
   register: "Reserve a place", book: "Book now",
@@ -213,6 +218,8 @@ export const eventPageCopy = {
     close: "Close",
     book: "Book",
     getTickets: "Get tickets",
+    /** The start button with the whole amount: "Book 2 · ₹598". */
+    bookPlaces: "Book {count} · {amount}",
     externalNote: (source: string) => `Tickets for this event are sold on ${source}. You’ll finish booking there.`,
     externalAction: (source: string) => `Get tickets on ${source}`,
     phoneNote: "Your pass and updates come by text. No account needed.",

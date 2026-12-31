@@ -77,8 +77,8 @@ export function EventDetailPage({page, listing, mapImageUrl}: {
     <EventPageFrame
       booking={(
         <EventBooking
-          catchEntry={<GuestEventEntry eventId={eventId} key={eventId}
-            startLabel={paid ? guestEventCopy.book : guestEventCopy.register} />}
+          catchEntry={<GuestEventEntry event={view.calendar ?? undefined} eventId={eventId} key={eventId}
+            startLabel={paid ? guestEventCopy.book : guestEventCopy.register} terms={view.terms ?? undefined} />}
           onExternalClick={trackBookingClick}
           view={view}
         />
