@@ -648,8 +648,8 @@ async function joinByWhatsapp(
       email: null,
       consents,
       // The chips they picked; a later request without any keeps the last ones.
-      ...(!appLaunch && Array.isArray(whatsapp.interests) &&
-        whatsapp.interests.length > 0 ? {interests: whatsapp.interests} : {}),
+      ...(Array.isArray(whatsapp.interests) && whatsapp.interests.length > 0 ?
+        {interests: whatsapp.interests} : {}),
       source: BRAND.web.domain,
       referrer: normalizeText(request.get("referer")) || null,
       userAgent: normalizeText(request.get("user-agent")) || null,

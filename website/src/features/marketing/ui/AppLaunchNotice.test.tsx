@@ -71,19 +71,19 @@ describe("AppLaunchNotice", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("asks what they would go to once new plans is ticked, and sends the chips as a city_alerts lead after the notice", async () => {
+  it("asks what they would go to once new plans is ticked, and sends the chips with the sign-up", async () => {
     const fetch = stubWaitlist();
     render(<AppLaunchNotice ground="paper" id="notify" labels={labels} />);
     expect(screen.queryByRole("group", {name: labels.interests})).toBeNull();
     fireEvent.click(screen.getByRole("checkbox"));
-    expect(within(screen.getByRole("group", {name: labels.interests})).getAllByRole("button")).toHaveLength(8);
-    for (const name of [labels.nightsOut, labels.runs, labels.books, labels.books]) fireEvent.click(screen.getByRole("button", {name}));
+    expect(within(screen.getByRole("group", {name: labels.interests})).getAllByRole("button")).toHaveLength(homePageCopy.notice.interestOptions.length);
+    for (const name of ["Nights out", "Run clubs", "Workshops", "Workshops"]) fireEvent.click(screen.getByRole("button", {name}));
     fireEvent.change(screen.getByRole("textbox", {name: notify.phone}), {target: {value: "9876543210"}});
     fireEvent.click(screen.getByRole("button", {name: notify.action}));
-    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
-    const body = JSON.parse(String(fetch.mock.calls[1][1].body));
-    expect(body).toMatchObject({requestKind: "city_alerts", lead: {phone: "+919876543210", sourcePage: "/app/", entry: "app_notify_interests",
-      consent: {purpose: "cityNewPlans", version: notify.consentVersion}, cityAlerts: {interests: ["runs", "nights_out"]}}});
+    await waitFor(() => expect(screen.getByRole("status").textContent).toBe(notify.joined));
+    expect(fetch).toHaveBeenCalledTimes(1);
+    const body = JSON.parse(String(fetch.mock.calls[0][1].body));
+    expect(body.whatsapp).toMatchObject({notice: "appLaunch", newPlans: true, marketing: false, interests: ["nights_out", "runs"]});
     expect(isJoinWaitlistHttpRequest(body)).toBe(true);
   });
 
@@ -91,11 +91,11 @@ describe("AppLaunchNotice", () => {
     const fetch = stubWaitlist();
     render(<AppLaunchNotice ground="paper" id="notify" labels={labels} />);
     fireEvent.click(screen.getByRole("checkbox"));
-    fireEvent.click(screen.getByRole("button", {name: labels.runs}));
+    fireEvent.click(screen.getByRole("button", {name: "Run clubs"}));
     fireEvent.click(screen.getByRole("checkbox"));
     fireEvent.change(screen.getByRole("textbox", {name: notify.phone}), {target: {value: "9876543210"}});
     fireEvent.click(screen.getByRole("button", {name: notify.action}));
     await waitFor(() => expect(screen.getByRole("status").textContent).toBe(notify.joined));
-    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(String(fetch.mock.calls[0][1].body)).whatsapp).not.toHaveProperty("interests");
   });
 });

@@ -18,21 +18,15 @@ import {homePageCopy} from "@content/homePage";
 import {activePhoneCountry, websiteCities} from "@content/markets";
 import {phoneFieldCopy} from "@content/phoneField";
 import type {MarketCity} from "@content/markets/types";
-import {planInterestsLead, type PlanInterest} from "../api/launchNoticeModel";
 import {useAppNoticeController} from "../controllers/useAppNoticeController";
-import {createSiteLeadSubmission} from "../model/websiteLead";
 
 /** The cities a visitor can ask about: every market city that is not paused, as the city picker lists them. */
 const noticeCities: readonly MarketCity[] = websiteCities.filter((city) => city.status !== "paused");
 /** The form opens on the first open city; the visitor picks theirs. */
 const firstCity = noticeCities.find((city) => city.status === "live") ?? noticeCities[0];
 
-/** The kinds of plan to choose from, in the lead's order, by the page label that names each. */
-const planInterests = {
-  runs: "runs", courts: "courts", dinners: "dinners", quizzes: "quizzes", nightsOut: "nights_out", fitness: "fitness", workshops: "workshops", books: "books",
-} as const satisfies Record<string, PlanInterest>;
 /** Every label the form reads from the page. */
-export const appLaunchNoticeLabelKeys = ["city", "interests", ...Object.keys(planInterests)];
+export const appLaunchNoticeLabelKeys = ["city", "interests"];
 
 function fill(template: string, values: Readonly<Record<string, string>>): string {
   return template.replace(/\{([A-Za-z0-9_]+)\}/gu, (match, token: string) => values[token] ?? match);
@@ -44,7 +38,7 @@ export interface AppLaunchNoticeProps {
   readonly kicker?: string;
   readonly title?: string;
   readonly lead?: string;
-  /** The words only this page has, by key (appLaunchNoticeLabelKeys): the city field's label, and the plan chips' question and names. */
+  /** The words only this page has, by key (appLaunchNoticeLabelKeys): the city field's label and the question over the plan chips. */
   readonly labels: Readonly<Record<string, string>>;
 }
 
@@ -55,19 +49,12 @@ export interface AppLaunchNoticeProps {
  * request as the homepage's app band, through the same controller
  * (useAppNoticeController: joinWaitlist with notice appLaunch), with the
  * homepage's consent line and version. Ticking new plans asks what they
- * would go to; any chips they pick follow as a city_alerts lead.
+ * would go to, with the homepage's chips; what they pick goes along.
  */
 export function AppLaunchNotice({id, ground, kicker, title, lead, labels}: AppLaunchNoticeProps) {
   const [picked, setPicked] = useState<MarketCity | null>(null);
   const city = picked ?? firstCity;
-  const [interests, setInterests] = useState<readonly PlanInterest[]>([]);
-  const [interestLead] = useState(() => createSiteLeadSubmission());
-  const place = {slug: city.slug, ...(picked ? {source: "picked" as const} : {})};
-  const notice = useAppNoticeController(city.label, undefined, place, (phone) => {
-    if (interests.length > 0) void interestLead.submit(planInterestsLead(city.label, phone, interests, place));
-  });
-  const toggle = (interest: PlanInterest) => setInterests((current) => Object.values(planInterests)
-    .filter((item) => item === interest ? !current.includes(item) : current.includes(item)));
+  const notice = useAppNoticeController(city.label, undefined, {slug: city.slug, ...(picked ? {source: "picked" as const} : {})});
   const interestsLabelId = useId();
   const notify = homePageCopy.app.notify;
   return (
@@ -89,8 +76,9 @@ export function AppLaunchNotice({id, ground, kicker, title, lead, labels}: AppLa
                     <CatchStack aria-labelledby={interestsLabelId} gap={8} role="group">
                       <CatchText as="p" id={interestsLabelId} variant="label-action">{labels.interests}</CatchText>
                       <CatchStack direction="row" gap={8} wrap>
-                        {Object.entries(planInterests).map(([key, interest]) => (
-                          <CatchChip disabled={notice.sending} key={key} kind="filter" label={labels[key] ?? ""} onPressed={() => toggle(interest)} selected={interests.includes(interest)} />
+                        {homePageCopy.notice.interestOptions.map((option) => (
+                          <CatchChip disabled={notice.sending} key={option.id} kind="filter" label={option.label} onPressed={() => notice.toggleInterest(option.id)}
+                            selected={notice.interests.includes(option.id)} />
                         ))}
                       </CatchStack>
                     </CatchStack>

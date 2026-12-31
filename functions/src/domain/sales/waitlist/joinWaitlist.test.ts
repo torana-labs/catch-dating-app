@@ -179,12 +179,13 @@ test("WhatsApp launch notices store the consented phone per city",
     // The guest app's notice is its own row, purpose and source, with the
     // new-plans choice recorded separately and off unless ticked.
     assert.deepEqual(await submit({...body, whatsapp: {...whatsapp,
-      notice: "appLaunch", newPlans: true,
+      notice: "appLaunch", newPlans: true, interests: ["runs"],
       consentVersion: "app-launch-whatsapp-v1"}}),
     {status: 200, result: {ok: true, alreadyJoined: false}});
     const app = records.get(
       `launchWaitlist/${whatsappAppNoticeId("+919812345678", "Pune")}`)!;
     assert.equal(app.notice, "appLaunch");
+    assert.deepEqual(app.interests, ["runs"]);
     const appConsents = app.consents as typeof consents;
     assert.equal(appConsents.launchNotice.purpose, "appLaunchNotice");
     assert.equal(appConsents.launchNotice.source, "website_app_notify");

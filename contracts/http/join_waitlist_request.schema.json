@@ -543,7 +543,7 @@
           "type": "array",
           "maxItems": 8,
           "uniqueItems": true,
-          "description": "City-opening requests: the kinds of plan the person picked, so we know which hosts to bring first. Absent when they picked none.",
+          "description": "The kinds of plan the person picked, so we know which hosts to bring to their city first. The app-launch form asks only someone who ticked newPlans. Absent when they picked none.",
           "items": {
             "type": "string",
             "enum": [

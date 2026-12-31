@@ -3954,8 +3954,9 @@ the catalog, and reject a different `countryIsoCode`; a null `cityId` needs
 `cityOther`. The fields are stored on the `launchWaitlist` row. A submission
 without `cityId` (older clients, Host and weddings forms) is unchanged.
 
-A city-opening request may also carry `whatsapp.interests`, the kinds of plan
-the person picked on the form (`runs`, `courts`, `dinners`, `quizzes`,
+A city-opening request, or an app-launch request from someone who ticked
+`newPlans`, may also carry `whatsapp.interests`, the kinds of plan the person
+picked on the form (`runs`, `courts`, `dinners`, `quizzes`,
 `nights_out`, `fitness`, `workshops`, `books`). The row stores them as
 `interests` only when some were picked, so a later request without any keeps
 the last answer, and `adminListNotifySignups` counts people for each kind by
