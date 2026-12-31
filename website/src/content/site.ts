@@ -20,9 +20,65 @@ export function whatsappChatHref(message: string) {
   return `https://wa.me/${brand.support.whatsapp.replace(/\D/gu, "")}?text=${encodeURIComponent(message)}`;
 }
 
+const hostQuestionFor = (topic: string) => `Hi ${brand.name}, I have a question about ${topic}.`;
+
+/**
+ * What each host page is about, by its path, so a WhatsApp message from its
+ * menu, footer or phone bar says which page it came from. A page not listed
+ * asks about hosting.
+ */
+const hostPageTopics: Readonly<Record<string, string>> = {
+  "/host/run-clubs/": `hosting run and walk clubs on ${brand.name}`,
+  "/host/racket-sports/": `hosting racket sports on ${brand.name}`,
+  "/host/supper-clubs/": `hosting supper clubs on ${brand.name}`,
+  "/host/quiz-nights/": `hosting quiz and game nights on ${brand.name}`,
+  "/host/nightlife/": `hosting nights out on ${brand.name}`,
+  "/host/studios/": `hosting studio and fitness classes on ${brand.name}`,
+  "/host/workshops/": `hosting workshops and classes on ${brand.name}`,
+  "/host/communities/": `hosting community events on ${brand.name}`,
+  "/host/outdoors/": `hosting outdoor trips on ${brand.name}`,
+  "/host/venues/": `hosting nights at a venue on ${brand.name}`,
+  "/host/facilities/": `hosting at courts and clubhouses on ${brand.name}`,
+  "/host/teams/": `hosting team socials on ${brand.name}`,
+  "/host/colleges/": `hosting college and alumni events on ${brand.name}`,
+  "/host/creators/": `hosting meetups as a creator on ${brand.name}`,
+  "/host/brands/": `hosting brand events on ${brand.name}`,
+  "/host/first-event/": `hosting my first event on ${brand.name}`,
+  "/host/switch/": `switching to ${brand.name}`,
+  "/host/demo/": `the ${brand.name} demo night`,
+  "/programmes/": `hosting offsites, retreats and birthdays on ${brand.name}`,
+  "/weddings/": `hosting weddings on ${brand.name}`,
+  "/weddings/apply/": `hosting weddings on ${brand.name}`,
+  "/how-it-works/": `how ${brand.name} works for hosts`,
+  "/product/your-page/": `my page on ${brand.name}`,
+  "/product/bookings-and-memberships/": `bookings and memberships on ${brand.name}`,
+  "/product/messages-and-growth/": `messages and growth on ${brand.name}`,
+  "/product/the-room/": `the room tools on ${brand.name}`,
+  "/product/running-the-event/": `running an event on ${brand.name}`,
+  "/product/guest-records/": `guest records on ${brand.name}`,
+  "/product/reports-and-payouts/": `reports and payouts on ${brand.name}`,
+  "/product/forms/": `forms on ${brand.name}`,
+  "/pricing/": `pricing for hosts on ${brand.name}`,
+  "/claim/": `claiming my page on ${brand.name}`,
+  "/refer/": `referring a host to ${brand.name}`,
+  "/playbooks/": "the host playbooks",
+  "/playbooks/run-club/": "the run club playbook",
+  "/playbooks/racket-sports/": "the racket sports playbook",
+  "/playbooks/supper-club/": "the supper club playbook",
+  "/playbooks/quiz-night/": "the quiz night playbook",
+  "/tools/no-show-calculator/": "the no-show calculator",
+  "/tools/event-page-from-link/": "making an event page from a link",
+};
+
+/** The host question a page's menu, footer and phone bar type on WhatsApp, naming the page's topic where it has one. */
+export function hostQuestionMessageFor(path: string | null) {
+  const topic = path === null ? undefined : hostPageTopics[`${path.replace(/\/+$/u, "")}/`];
+  return topic ? hostQuestionFor(topic) : whatsappChatCopy.hostQuestionMessage;
+}
+
 /** The messages each WhatsApp button types for the person, and the buttons' words. */
 export const whatsappChatCopy = {
-  hostQuestionMessage: `Hi ${brand.name}, I have a question about hosting on ${brand.name}.`,
+  hostQuestionMessage: hostQuestionFor(`hosting on ${brand.name}`),
   generalMessage: `Hi ${brand.name}, I have a question.`,
   chat: "Chat on WhatsApp",
 } as const;
@@ -196,7 +252,7 @@ export const siteHeaderCopy = {
     ] as readonly (SiteLinkCopy | SiteNavGroupCopy)[],
     action: hostStartLink,
     /** The bar shows the short label beside the WhatsApp mark; the full one names the link. */
-    whatsapp: {label: "Talk to us on WhatsApp", shortLabel: "Talk to us", message: whatsappChatCopy.hostQuestionMessage},
+    whatsapp: {label: "Talk to us on WhatsApp", shortLabel: "Talk to us"},
   },
 } as const;
 
@@ -288,7 +344,6 @@ export const siteFooterCopy = {
     title: "We reply on WhatsApp, usually within an hour.",
     whatsapp: whatsappChatCopy.chat,
     guestMessage: whatsappChatCopy.generalMessage,
-    hostMessage: whatsappChatCopy.hostQuestionMessage,
     guestHelp: helpLink,
     walkthrough: {href: hostWalkthroughHref, label: "Book a walkthrough"},
   },

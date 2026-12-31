@@ -30,9 +30,13 @@ export function readCityChoice(store: Storage | null = storage()): CityChoice | 
   } catch { return null; }
 }
 
+/** Sent on the window when the visitor chooses a city, with its slug, so every part of the page follows the choice. */
+export const cityChoiceEvent = "catch:city-choice";
+
 /** Remembers a city the visitor chose. Only the city is kept, never a location. */
 export function rememberCityChoice(slug: string, source: CityChoice["source"], store: Storage | null = storage()) {
   const city = websiteCities.find((item) => item.slug === slug);
   if (!city) return;
   try { store?.setItem(storageKey, JSON.stringify({slug: city.slug, source})); } catch { /* Optional storage. */ }
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent<string>(cityChoiceEvent, {detail: city.slug}));
 }

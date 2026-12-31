@@ -4,6 +4,7 @@ import type {PlaybookPageDocument} from "../../../content/playbook/playbookContr
 import type {CaptureSlots} from "../../../shared/media/captureSlot";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
 import {playbookFormsPreviewToolSlot, playbookLeadForms} from "../model/playbookLeadForms";
+import {PlaybookPhoneBar} from "./PlaybookPhoneBar";
 import {playbookSectionNode} from "./PlaybookSections";
 import {FoundingPlacesStrip} from "../../marketing/ui/FoundingPlacesStrip";
 import {usePlaybookPageController, type PlaybookLeadFormSlots, type PlaybookPageController} from "../controllers/usePlaybookPageController";
@@ -37,7 +38,8 @@ function PlaybookHeader({page, controller}: {page: PlaybookPageDocument; control
  * A page of the website redesign, drawn from its content file: the site
  * header in the page's variant, its sections in order through the kit's
  * components (./PlaybookSections), then the site footer in the page's
- * variant, or with the page's own columns, and the page's numbered notes. `page` is validated and has its
+ * variant, or with the page's own columns, and the page's numbered notes, and the phone bar where
+ * the page turns it on. `page` is validated and has its
  * brand tokens resolved (loadPlaybookPage); `captures` are the marketing
  * capture slots its media names. On the Forms page's owner preview
  * (./usePlaybookTryItReveal.ts) it draws the page with its try band and the
@@ -65,6 +67,7 @@ export function PlaybookPage({page: written, captures, leadForms: slots = playbo
         {page.sections.map((section) => playbookSectionNode(section, context))}
       </WebsitePageMain>
       <PublicSiteFooter columns={columns} footnotes={footnotes} variant={page.footer.variant} />
+      {page.footer.phoneBar ? <PlaybookPhoneBar pageId={page.id} /> : null}
     </CatchRoot>
   );
 }

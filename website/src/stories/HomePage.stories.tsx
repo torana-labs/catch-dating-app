@@ -78,6 +78,13 @@ export const ThinCity: Story = {
   render: () => page(homeCatalogFixture("indore"), 1280),
 };
 
+/** An open city with no plans on a phone: no What's on, no format band, and every way in ends at the sign-up. */
+export const NoPlans390: Story = {
+  name: "Indore, no plans · 390",
+  parameters: {catchComponent: {id: "home_page_sections", routeIds: ["home"], states: ["phone-live"]}},
+  render: () => page(homeCatalogFixture("indore"), 390),
+};
+
 /** Mumbai with three plans in two weeks, as the board's "live but thin" state: the plans dated, nearest first, and the host band moved up. */
 export const MumbaiThin1280: Story = {
   name: "Mumbai thin · 1280",

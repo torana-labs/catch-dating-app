@@ -415,8 +415,12 @@ const pageSpec = obj({
      * column ends with Privacy choices; pages that pass none render as before.
      */
     columns: list(obj({title: copy(), links: list(footerLink, 1, 12)}), 1, 5),
-    /** A bar fixed to the foot of a phone screen with the page's one action. */
-    phoneBar: obj({action}, {note: copy()}),
+    /**
+     * The bar at the foot of a phone screen: the free trial, with the free days
+     * the visitor's city gives, and WhatsApp (features/playbook/ui/PlaybookPhoneBar.tsx).
+     * Its words are playbookCopy's, the same on every page.
+     */
+    phoneBar: bool(),
   }),
   sections: list(sectionSpec, 1, 24),
 });
@@ -672,11 +676,7 @@ function pageErrors(page: PlaybookPageDocument, context: PlaybookValidationConte
     }
   });
   page.header.breadcrumbs?.links.forEach((link, index) => destinationErrors(`header.breadcrumbs.links[${index}]`, link.to));
-  const chromeActions = [
-    ["header.action", page.header.action],
-    ["footer.phoneBar.action", page.footer.phoneBar?.action],
-  ] as const;
-  for (const [label, item] of chromeActions) if (item) destinationErrors(label, item.to, playbookIsLive(item));
+  if (page.header.action) destinationErrors("header.action", page.header.action.to, playbookIsLive(page.header.action));
   page.footer.columns?.forEach((column, columnIndex) => column.links.forEach((link, linkIndex) =>
     destinationErrors(`footer.columns[${columnIndex}].links[${linkIndex}]`, link.to)));
   for (const id of footnoteIds) {

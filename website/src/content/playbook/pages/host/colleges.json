@@ -13,7 +13,7 @@
     "foundingPlaces": true,
     "breadcrumbs": {"links": [{"label": "For hosts", "to": {"route": "host"}}], "current": "Colleges and alumni"}
   },
-  "footer": {"variant": "host"},
+  "footer": {"variant": "host", "phoneBar": true},
   "sections": [
     {
       "type": "hero",

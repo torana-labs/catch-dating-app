@@ -15,6 +15,7 @@ import {
 import {createContext, useContext, useSyncExternalStore, type ReactNode} from "react";
 import {openMarketingConsentPreferences} from "../analytics/analytics";
 import {
+  hostQuestionMessageFor,
   publicSiteCopy,
   siteFooterCopy,
   siteFooterDefaultCities,
@@ -107,6 +108,10 @@ const subscribeToPath = (onChange: () => void) => {
 };
 const currentPath = () => window.location.pathname;
 const pathOnServer = () => null;
+/** The page's path; null on the server and while hydrating, so both draw the same chrome. */
+const usePagePath = () => useSyncExternalStore(subscribeToPath, currentPath, pathOnServer);
+/** A WhatsApp chat with the host question typed, naming the topic of the page the visitor is on. */
+export const useHostQuestionHref = () => whatsappChatHref(hostQuestionMessageFor(usePagePath()));
 /** Whether a header link is the page the visitor is on; a link into part of a page is not. */
 const isCurrent = (href: string, path: string | null) => path !== null && !/[?#]/u.test(href) &&
   href.replace(/\/+$/u, "") === path.replace(/\/+$/u, "");
@@ -175,7 +180,8 @@ export function PublicSiteHeader({
   wideActions?: ReactNode;
 }) {
   const account = useContext(SiteAccountActionContext);
-  const path = useSyncExternalStore(subscribeToPath, currentPath, pathOnServer);
+  const path = usePagePath();
+  const hostQuestion = useHostQuestionHref();
   const {brand, subBrand} = wordmarkParts(title);
   const minimal = variant === "minimal";
   const whatsOn = showWhatsOn ? [{...publicSiteCopy.whatsOn, href: whatsOnHref ?? publicSiteCopy.whatsOn.href}] : [];
@@ -193,7 +199,7 @@ export function PublicSiteHeader({
       <CatchTopBar
         account={minimal ? undefined : account?.bar}
         actions={primary}
-        contact={variant === "host" ? hostWhatsAppContact() : undefined}
+        contact={variant === "host" ? hostWhatsAppContact(hostQuestion) : undefined}
         homeHref="/"
         links={plan.items.map((item) => navAction(item, path))}
         linksLabel={publicSiteCopy.menu.navLabel}
@@ -224,9 +230,9 @@ function PrimaryAction({link}: {link: SiteNavItem}) {
 }
 
 /** The host bar's WhatsApp link: the mark and "Talk to us", in green, before Sign in and the free trial. */
-function hostWhatsAppContact() {
-  const {label, message, shortLabel} = siteHeaderCopy.host.whatsapp;
-  return {accessibleLabel: label, href: whatsappChatHref(message), label: shortLabel};
+function hostWhatsAppContact(href: string) {
+  const {label, shortLabel} = siteHeaderCopy.host.whatsapp;
+  return {accessibleLabel: label, href, label: shortLabel};
 }
 
 /** "Privacy choices" as the last item of the site footer's last link column. */
@@ -256,8 +262,9 @@ function siteLinks(hrefs: readonly string[]): SiteNavItem[] {
  * hours.
  */
 function FooterHelpActions({variant}: {variant: Exclude<SiteFooterVariant, "minimal">}) {
+  const hostQuestion = useHostQuestionHref();
   const band = siteFooterCopy.helpBand;
-  const whatsapp = {href: whatsappChatHref(variant === "host" ? band.hostMessage : band.guestMessage), label: band.whatsapp};
+  const whatsapp = {href: variant === "host" ? hostQuestion : whatsappChatHref(band.guestMessage), label: band.whatsapp};
   const second = variant === "host" ? band.walkthrough : band.guestHelp;
   return (
     <>

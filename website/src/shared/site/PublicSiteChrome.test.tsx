@@ -1,7 +1,7 @@
 import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
 import {brand} from "@catch/brand";
 import {afterEach, describe, expect, it, vi} from "vitest";
-import {guestAppActionLabel, publicSiteCopy, siteFooterCopy, siteFooterDefaultCities, siteHeaderCopy} from "../../content/site";
+import {guestAppActionLabel, hostQuestionMessageFor, publicSiteCopy, siteFooterCopy, siteFooterDefaultCities, siteHeaderCopy, whatsappChatCopy} from "../../content/site";
 import {PublicSiteFooter, PublicSiteHeader, SiteAccountActionProvider} from "./PublicSiteChrome";
 import {trackSiteCtaClick} from "./siteTracking";
 
@@ -252,7 +252,7 @@ describe("canonical public chrome", () => {
     // The walkthrough goes to its request page, a tracked lead form.
     expect(host.getByRole("link", {name: siteFooterCopy.helpBand.walkthrough.label}).getAttribute("href")).toBe("/host/walkthrough/");
     expect(host.getByRole("link", {name: siteFooterCopy.helpBand.whatsapp}).getAttribute("href"))
-      .toContain(encodeURIComponent(siteFooterCopy.helpBand.hostMessage));
+      .toContain(encodeURIComponent(whatsappChatCopy.hostQuestionMessage));
     expect(host.queryByRole("link", {name: siteFooterCopy.helpBand.guestHelp.label})).toBeNull();
   });
 
@@ -322,6 +322,27 @@ describe("canonical public chrome", () => {
     const nav = within(screen.getByRole("navigation", {name: "Footer"}));
     expect(nav.getAllByRole("heading", {level: 2}).map((heading) => heading.textContent)).toEqual(["Own column"]);
     expect(nav.getByRole("button", {name: publicSiteCopy.privacyChoices})).toBeTruthy();
+  });
+
+  it("types the page's topic in the host menu's and footer's WhatsApp links, and the general question where a page has none", () => {
+    const messages = () => screen.getAllByRole("link").map((link) => link.getAttribute("href") ?? "").filter((href) => href.startsWith("https://wa.me/"))
+      .map((href) => new URL(href).searchParams.get("text"));
+    const chrome = () => render(<><PublicSiteHeader variant="host" /><PublicSiteFooter variant="host" /></>);
+    window.history.replaceState({}, "", "/host/supper-clubs/?utm_source=ig");
+    chrome();
+    const question = `Hi ${brand.name}, I have a question about hosting supper clubs on ${brand.name}.`;
+    expect(messages()).toEqual([question, question]);
+    cleanup();
+    window.history.replaceState({}, "", "/account/");
+    chrome();
+    expect(messages()).toEqual([whatsappChatCopy.hostQuestionMessage, whatsappChatCopy.hostQuestionMessage]);
+    window.history.replaceState({}, "", "/");
+  });
+
+  it("has a topic of its own for every product and organizer type page the site links", () => {
+    const messages = [...hostTypePages, ...productPages, "/pricing/"].map(hostQuestionMessageFor);
+    expect(messages).not.toContain(whatsappChatCopy.hostQuestionMessage);
+    expect(new Set(messages).size).toBe(messages.length);
   });
 
   it("marks the page the visitor is on, in the bar and in a dropdown", () => {

@@ -16,7 +16,7 @@
       "current": "Run and walk clubs"
     }
   },
-  "footer": {"variant": "host"},
+  "footer": {"variant": "host", "phoneBar": true},
   "sections": [
     {
       "type": "hero",
