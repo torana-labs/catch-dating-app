@@ -102,6 +102,7 @@ export {
   eventSuccessMomentPresentationFor,
   eventSuccessSocialMissionPromptFor,
   resolveEventSuccessCeremonyTimeline,
+  eventRuntimeTimestampMillis,
   getEventRuntimeBootstrap,
   claimEventRuntimeAccess,
   submitEventRuntimeProfile,

@@ -114,11 +114,13 @@ export function useEventRuntimeController(
   const [wingmanCandidates, setWingmanCandidates] = useState<WingmanCandidate[]>([]);
   const [wingmanCandidatesFailed, setWingmanCandidatesFailed] = useState(false);
   const [wingmanTargetUid, setWingmanTargetUid] = useState("");
-  const [welcomeRating, setWelcomeRating] = useState(4);
-  const [structureRating, setStructureRating] = useState(4);
+  const [welcomeRating, setWelcomeRating] = useState<number | null>(null);
+  const [structureRating, setStructureRating] = useState<number | null>(null);
   const [metNewPeopleCount, setMetNewPeopleCount] = useState(2);
   const [safetyConcern, setSafetyConcern] = useState(false);
   const [privateNote, setPrivateNote] = useState("");
+  /** Skipping only puts the card away on this visit; nobody is told. */
+  const [firstHelloSkipped, setFirstHelloSkipped] = useState(false);
   const [eventEnded, setEventEnded] = useState(false);
   const [selectedConversationUids, setSelectedConversationUids] =
     useState<string[]>([]);
@@ -253,7 +255,7 @@ export function useEventRuntimeController(
       setSaveAsCatchPrefill(false); setPreEventConsent(false);
       setPaceBand(null); setSkillBand(null); setDietaryAndSeatingNotes("");
       setTeamName(""); setPrivateNote(""); setSafetyConcern(false);
-      setWelcomeRating(4); setStructureRating(4); setMetNewPeopleCount(2);
+      setWelcomeRating(null); setStructureRating(null); setFirstHelloSkipped(false); setMetNewPeopleCount(2);
       attendeeLinkEventIdRef.current = null;
       resetAction(); resetLink();
       setStatus({message: "", tone: ""}); setStage("loading");
@@ -703,14 +705,12 @@ export function useEventRuntimeController(
   async function startFirstHello() {
     const participant = bootstrap?.participant;
     if (!participant || pending) return;
-    if (!venueSessionToken) {
-      setStatus({message: eventRuntimeCopy.venueBody, tone: "is-error"});
-      return;
-    }
+    setStatus({message: "", tone: ""});
     await runAction(async () => {
+      // Checked in is enough; the QR only comes along when this visit began with one.
       await startEventRuntimeFirstHello({
         eventId: participant.eventId,
-        venueSessionToken,
+        ...(venueSessionToken ? {venueSessionToken} : {}),
       });
     }).catch(() => undefined);
   }
@@ -767,6 +767,10 @@ export function useEventRuntimeController(
   async function submitFeedback() {
     const participant = bootstrap?.participant;
     if (!participant || !user || pending) return;
+    if (welcomeRating === null || structureRating === null) {
+      setStatus({message: eventRuntimeCopy.feedbackMissing, tone: "is-error"});
+      return;
+    }
     await runAction(async (current) => {
       await saveEventRuntimeFeedback({
         eventId: participant.eventId,
@@ -826,6 +830,8 @@ export function useEventRuntimeController(
     displayName,
     dietaryAndSeatingNotes,
     eventEnded,
+    firstHelloSkipped,
+    skipFirstHello: () => setFirstHelloSkipped(true),
     gender,
     handleCodeSubmit,
     handlePhoneSubmit,

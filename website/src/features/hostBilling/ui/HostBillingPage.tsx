@@ -5,10 +5,13 @@ import {
   CatchGroundCard,
   CatchIndexRow,
   CatchLoadingIndicator,
+  CatchMetricTile,
+  CatchNotice,
   CatchPageTabBar,
   CatchRoot,
   CatchSection,
   CatchStack,
+  CatchSurface,
   CatchText,
 } from "@catch/web-ui";
 import {interpolateContent as fill} from "@content/interpolate";
@@ -55,6 +58,7 @@ export function HostBillingView(props: HostBillingController) {
       <PublicSiteHeader breadcrumbs={{links: [publicSiteCopy.forHosts, hostHomeCopy.crumb], current: copy.title}} variant="host" />
       <WebsitePageMain id="host-billing">
         <CatchFlowLayout
+          banner={phase === "ready" ? <OverdueBills {...props} /> : undefined}
           kicker={signedOut ? copy.title : organizerName ? fill(copy.kicker, {name: organizerName}) : undefined}
           lead={signedOut ? copy.signedOut.message : copy.subtitle}
           navigation={props.organizers.length > 1 && props.organizerId ? <CatchPageTabBar
@@ -100,7 +104,37 @@ function BillingSections(props: HostBillingController) {
   );
 }
 
+/** Late bills lead the page, each with its own pay button; the list below keeps them too. */
+function OverdueBills({bills, nowMillis, openPayment}: HostBillingController) {
+  const overdue = bills.filter((bill) => isOverdue(bill, nowMillis));
+  if (!overdue.length) return null;
+  return <CatchStack gap={12}>
+    {overdue.map((bill) => {
+      const {paymentUrl} = bill;
+      const amount = rupees(bill.totalMinor);
+      return <CatchNotice key={bill.billId} recipe="inline" tone="danger" title={billStatus(bill, nowMillis).text}
+        body={fill(bill.invoiceNumber ? copy.bills.overdueInvoice : copy.bills.overdueBill,
+          {number: bill.invoiceNumber ?? "", period: billPeriod(bill), amount})}
+        footer={paymentUrl ? <CatchStack align="start">
+          <CatchButton label={fill(copy.bills.pay, {amount})} onPressed={() => openPayment(paymentUrl)} size="md" />
+        </CatchStack> : undefined} />;
+    })}
+  </CatchStack>;
+}
+
 function TrialSection({trial}: {trial: TrialStatus}) {
+  if (trial.state === "active" && trial.daysLeft !== null && trial.endsAtMillis !== null) {
+    return (
+      <CatchSection title={copy.trial.title}>
+        <CatchSurface block="tile"><CatchStack gap={8}>
+          <CatchMetricTile layout="inline"
+            value={trial.daysLeft === 1 ? copy.trial.oneDay : fill(copy.trial.days, {count: String(trial.daysLeft)})}
+            label={fill(copy.trial.left, {date: dayLabel(trial.endsAtMillis)})} />
+          <CatchText as="p" variant="body">{copy.trial.free}</CatchText>
+        </CatchStack></CatchSurface>
+      </CatchSection>
+    );
+  }
   return (
     <CatchSection container="tile" dividers="between" title={copy.trial.title}>
       <CatchIndexRow density="regular" title={trialText(trial)} wrap />
