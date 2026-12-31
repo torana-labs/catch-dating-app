@@ -139,6 +139,8 @@ export type {CatchDeviceFrameKind, CatchDeviceFrameOrientation, CatchDeviceFrame
 export {CatchHeroShowcase} from "./components/CatchHeroShowcase";
 export type {CatchHeroShowcaseProps, CatchHeroShowcaseSticker} from "./components/CatchHeroShowcase";
 export type {CatchPlanCardProps} from "./components/CatchPlanCard";
+export {CatchOfferBar, CatchOfferBarChoice} from "./components/CatchOfferBar";
+export type {CatchOfferBarChoiceProps, CatchOfferBarProps} from "./components/CatchOfferBar";
 export {CatchOrganizerCard} from "./components/CatchOrganizerCard";
 export type {CatchOrganizerCardPaperProps, CatchOrganizerCardProps, CatchOrganizerCardSystemProps} from "./components/CatchOrganizerCard";
 export {CatchButton} from "./components/CatchButton";

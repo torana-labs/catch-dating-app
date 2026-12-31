@@ -8,10 +8,11 @@ import {brand} from "./brand.ts";
 export const foundingPlacesCopy = {
   strip: {
     label: "Founding host places",
-    lead: "{count} founding places open in {city}.",
-    leadOne: "1 founding place open in {city}.",
-    body: `{days} days with no ${brand.name} fee.`,
-    change: "Change city",
+    lead: "Founding hosts in",
+    body: `get {days}\u00a0days without ${brand.name} fees instead of {trialDays}.`,
+    bodyAlone: `get {days}\u00a0days without ${brand.name} fees.`,
+    left: "{count} of {cap} places left",
+    change: "change city",
     cities: "Founding places by city",
     close: "Close",
     action: "Claim a place",

@@ -208,9 +208,10 @@ canvas's Resources menu is built. The other agreed future paths
 Every "Get the app" link off the homepage (`guestAppHref`, the guest header's
 action, the guest footer's Explore link, the city and event chrome) goes to
 `/app/`; the homepage's own header and dock keep their in-page `#app` band.
-An optional offer strip (`CatchBanner`, persistent, no dismiss) sits above the
-bar when a page passes `offer`; no page does yet, because the founding-host
-offer waits for its live counter. An optional breadcrumb row
+An optional offer strip (`CatchOfferBar`, persistent, no dismiss) sits above the
+bar when a page passes `offer`, as host pages do for the founding places
+(below). It is one flat, centered line from edge to edge with a plain link, as
+the website playbook draws it, never an inset panel. An optional breadcrumb row
 (`CatchBreadcrumbRow`) sits below the bar when a page passes `breadcrumbs`, as
 host billing does (For hosts, Billing). The event page draws none, because it
 would repeat the event's name above the heading; the Next render still states
@@ -1409,9 +1410,9 @@ both layouts in the Storybook visual review.
 ### Founding places on host pages
 
 `/host/`, `/pricing/`, the trial page and the organizer-type pages carry a strip
-above the header: how many founding places are open in the visitor's city, the
-free days, another city's places and "Claim a place"
-(`features/marketing/ui/FoundingPlacesStrip.tsx`). `/pricing/` also lists every
+above the header: the free days a founding host gets in the visitor's city, how
+many places are left there and "Claim a place"; the city's name opens the other
+cities (`features/marketing/ui/FoundingPlacesStrip.tsx`). `/pricing/` also lists every
 city (`FoundingPlacesBand`, the `foundingPlaces` custom section). A playbook page
 asks for the strip with `"foundingPlaces": true` in its header.
 
