@@ -412,7 +412,7 @@
       "renderedBy": "private-page",
       "indexing": "noindex-follow",
       "sitemap": "excluded",
-      "notes": "Opaque invitation resolver for private or public operational events. It records a deduplicated open, then sends a Catch event's invitation to its event page with the token as il, and an external or event-mode invitation to its issued destination, without adding the event to public discovery. Booking happens on the event page (CAT-252).",
+      "notes": "Opaque invitation resolver for private or public operational events. It records a deduplicated open, then sends a Catch event's invitation to its event page with the token as il, and an event-mode invitation to its issued destination. An invitation to an event sold on another site first says where the booking is made and kept, without adding the event to public discovery. Booking happens on the event page (CAT-252).",
       "review": {
         "priority": "p0",
         "status": "ready",
@@ -423,7 +423,7 @@
         "states": [
           "opening",
           "redirect-event",
-          "redirect-external",
+          "external-step",
           "unavailable"
         ],
         "stateCoverage": {
@@ -432,7 +432,7 @@
           ],
           "manual": [
             "redirect-event",
-            "redirect-external",
+            "external-step",
             "unavailable"
           ]
         }

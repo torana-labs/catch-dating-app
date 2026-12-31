@@ -216,7 +216,7 @@ function EventMore({events}: {events: EventPageView["more"]}) {
 }
 
 /**
- * The booking card: the price and the places left, then where to book. A
+ * The booking card: the price, the date and the places left, then where to book. A
  * Catch event takes the booking steps the page passes; an event sold
  * elsewhere links out to its source. The sticky aside that holds it names the
  * booking landmark, so the card is not one.
@@ -234,7 +234,7 @@ export function EventBookingCard({view, catchEntry, onExternalClick}: {
           <CatchText as="h2" variant="display-sm">{price.label}</CatchText>
           {price.unit ? <CatchText tone="secondary" variant="body-small">{price.unit}</CatchText> : null}
         </CatchStack>
-        {price.places ? <CatchText as="p" tone="secondary" variant="body-small">{price.places}</CatchText> : null}
+        <CatchText as="p" tone="secondary" variant="body-small">{[price.when, price.places].filter(Boolean).join(" · ")}</CatchText>
       </CatchStack>
       {booking.kind === "catch" ? catchEntry : (
         <CatchStack gap={12}>

@@ -51,6 +51,7 @@ export const eventOfferPageCopy = {
   heldUntil: "Held for you until {time}",
   placeTitle: "You’ve got a place.",
   placeKicker: "Your place",
+  invitedBy: "Invited by {organizer}",
   takeFree: "Take the place · free",
   takePaid: "Take the place · {amount}",
   appNote: `Get the ${brand.name} app to keep your ticket and meet everyone before the night.`,

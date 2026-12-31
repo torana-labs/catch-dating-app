@@ -449,3 +449,19 @@ it("starts one payment after signing in with a code, however often Verify and Pa
   expect(api.open).toHaveBeenCalledOnce();
   expect(result.current.admission).toEqual(admission);
 });
+it("quotes the places chosen before signing in, at most four", async () => {
+  api.call.mockImplementation(async (input) => input.action === "find" ? response() :
+    {...response(), quote: {...quote, amountPaise: 10000 * input.placeCount, unitAmountPaise: 10000, placeCount: input.placeCount}});
+  const {result} = renderHook(() => usePublicCheckoutController("event1", null, true, null, "", 9), {wrapper});
+  await waitFor(() => expect(result.current.quote?.placeCount).toBe(4));
+  expect(api.call).toHaveBeenCalledWith({action: "quote", eventId: "event1", placeCount: 4});
+  expect([result.current.places, result.current.guestNames.length]).toEqual([4, 3]);
+});
+it("keeps a receipt's organizer and place, and refuses malformed or paymentless ones", async () => {
+  const eventDetails = {organizerName: "Lantern Lane Social", locationName: "The Courtyard", endTimeMillis: null};
+  api.call.mockResolvedValue({...response(admitted, admission), eventDetails});
+  const {result} = renderHook(() => usePublicCheckoutController("event1", null, false, admitted.paymentId), {wrapper});
+  await waitFor(() => expect(result.current.eventDetails).toEqual(eventDetails));
+  expect(() => assertPublicCheckoutResponse({...response(), eventDetails}, "event1")).toThrow();
+  expect(() => assertPublicCheckoutResponse({...response(admitted, admission), eventDetails: {...eventDetails, phone: "x"}}, "event1")).toThrow();
+});

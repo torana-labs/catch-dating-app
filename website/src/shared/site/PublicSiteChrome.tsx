@@ -25,6 +25,7 @@ import {
   type SiteLinkCopy,
   type SiteNavGroupCopy,
 } from "../../content/site";
+import {usePendingRequestNavigationBlocked} from "../pendingRequest";
 import {slugForTracking, trackSiteCtaClick} from "./siteTracking";
 
 /**
@@ -223,6 +224,20 @@ export function PublicSiteHeader({
       ) : null}
     </>
   );
+}
+
+const noop = () => undefined;
+
+/**
+ * The one link a one-job page's plain header carries: Help, so someone stuck
+ * while paying or outside the venue need not hunt for it under the form. It
+ * holds, like the page's other links, while a booking or payment request is
+ * in flight.
+ */
+export function OneJobHelp() {
+  const blocked = usePendingRequestNavigationBlocked();
+  const {href, label} = siteFooterCopy.helpBand.guestHelp;
+  return <CatchButton href={href} label={label} onPressed={blocked ? null : noop} size="sm" variant="quiet" />;
 }
 
 function PrimaryAction({link}: {link: SiteNavItem}) {

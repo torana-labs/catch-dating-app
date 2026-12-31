@@ -30,6 +30,7 @@ import {
   type PublicQuote,
   type PublicPayment,
   type PublicAdmission,
+  type PublicEventDetails,
 } from "../model/publicCheckoutModel";
 import {
   clampPlaces,
@@ -104,6 +105,8 @@ export function usePublicCheckoutController(
   allowNewBookings = true,
   initialPaymentId: string | null = null,
   initialDisplayName = "",
+  /** The places chosen beside the start button, before signing in. */
+  initialPlaces = 1,
 ) {
   const [phase, setPhase] = useState<Phase>("loading");
   const [user, setUser] = useState<User | null | undefined>(undefined);
@@ -112,7 +115,7 @@ export function usePublicCheckoutController(
   const [name, setName] = useState(initialDisplayName);
   const [nameLocked, setNameLocked] = useState(false);
   // Places on this booking (1 to 4) and a name for each guest after the booker.
-  const [places, setPlacesState] = useState(1);
+  const [places, setPlacesState] = useState(() => clampPlaces(initialPlaces));
   // What `load` asks a fresh quote for, without loading again on every change.
   const chosenPlaces = useRef(places);
   useEffect(() => {chosenPlaces.current = places;}, [places]);
@@ -125,6 +128,8 @@ export function usePublicCheckoutController(
     null,
   );
   const [admission, setAdmission] = useState<PublicAdmission | null>(null);
+  // Who runs the event and where, once a payment answer has said so.
+  const [eventDetails, setEventDetails] = useState<PublicEventDetails | null>(null);
   const [cancellationReview, setCancellationReview] = useState<{
     paymentId: string;
     refundAmountPaise: number;
@@ -196,6 +201,7 @@ export function usePublicCheckoutController(
       setQuote(value.quote);
       setPayment(value.payment);
       setAdmission(value.admission);
+      if (value.eventDetails) setEventDetails(value.eventDetails);
       setStatus({ message: "", tone: "" });
       return value;
     },
@@ -203,6 +209,7 @@ export function usePublicCheckoutController(
   );
   // The page's name for this person may arrive after the listener starts.
   const restoreName = useEffectEvent(() => setName(initialDisplayName));
+  const restorePlaces = useEffectEvent(() => setPlacesState(clampPlaces(initialPlaces)));
   useEffect(() => {
     scope.current.mounted = true;
     scope.current.initialized = false;
@@ -226,7 +233,8 @@ export function usePublicCheckoutController(
       setPreviousPayment(null);
       restoreName();
       setNameLocked(false);
-      setPlacesState(1);
+      setEventDetails(null);
+      restorePlaces();
       setGuestNames([]);
       setPlacesLeft(null);
       setCode("");
@@ -687,6 +695,7 @@ export function usePublicCheckoutController(
     payment,
     previousPayment,
     admission,
+    eventDetails,
     user,
     pending,
     status,

@@ -127,7 +127,7 @@ describe("Event booking card", () => {
     card(fullEventPage);
     expect(screen.getByRole("heading", {name: "₹299"})).toBeTruthy();
     expect(screen.getByText("a place")).toBeTruthy();
-    expect(screen.getByText("13 places left")).toBeTruthy();
+    expect(screen.getByText("Sun 22 Nov, 5:45 AM · 13 places left")).toBeTruthy();
     expect(screen.getByText("Guest entry")).toBeTruthy();
   });
 
