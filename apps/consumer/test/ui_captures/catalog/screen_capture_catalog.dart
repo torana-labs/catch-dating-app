@@ -5423,7 +5423,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const _OnboardingCapture(),
     drive: _driveOnboardingContinueValidation,
     // The form's own timer ends before the test does.
-    cleanup: (tester) => tester.pump(const Duration(seconds: 5)),
+    cleanup: (tester) => pumpFeatureUiFor(tester, const Duration(seconds: 5)),
   ),
   ScreenCaptureEntry(
     id: 'onboarding_setup_you_expanded',
