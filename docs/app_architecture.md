@@ -1145,9 +1145,10 @@ Screen composition is a closed family, not a per-feature assembly exercise:
   tabs) draws `CatchViewScreen`, which switches each view's body in place
   under one top bar and keeps each view's scroll position. The body picks its
   `CatchPageBody` recipe, which owns the readable lane and gutters.
-- A section-composed page puts `CatchSectionList.responsive` in
-  `CatchPageBody.screen`; the screen frame scrolls
-  it. Navigation depth uses `CatchNavigationViewport`
+- A section-composed page lists its sections in `CatchPageBody.sections`,
+  which spaces them, with a second column's in `aside`; the screen frame
+  scrolls it. Older pages still put `CatchSectionList.responsive` in
+  `CatchPageBody.screen`. Navigation depth uses `CatchNavigationViewport`
   with route-owned ordered levels; expanded layouts retain the entire path in
   a horizontally scrollable strip with pointer/keyboard resizing. Compact
   layouts show the active pane without changing the navigation destination.
