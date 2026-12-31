@@ -5,6 +5,7 @@ import {citiesPageCopy} from "@content/citiesPage";
 import {nightPlanTryItCopy} from "@content/nightPlanTryIt";
 import {websiteCities} from "@content/markets";
 import {playbookCopy} from "@content/playbook/playbookCopy";
+import {whatsappChatCopy} from "@content/site";
 import {websiteLeadCopy} from "@content/websiteLead";
 import {loadPlaybookPage, resolvePlaybookPage} from "../model/playbookPages";
 import {PlaybookPage} from "./PlaybookPage";
@@ -301,6 +302,22 @@ describe("playbook page", () => {
     const forHosts = within(screen.getByRole("banner")).getByRole("button", {name: "For hosts"});
     const menu = within(document.getElementById(forHosts.getAttribute("aria-controls")!)!);
     expect(menu.getByRole("link", {name: "Workshops and classes", hidden: true}).getAttribute("href")).toBe("/host/workshops/");
+  });
+
+  it("ends a host page's questions with a person to ask, its topic typed, unless the page has an action of its own there", async () => {
+    window.history.replaceState(null, "", "/host/run-clubs/");
+    render(<PlaybookPage captures={captures} page={page} />);
+    const questions = page.sections.find((section) => section.type === "faq")!;
+    const ask = within(document.getElementById(questions.id)!).getByRole("link", {name: whatsappChatCopy.ask});
+    expect(decodeURIComponent(ask.getAttribute("href")!)).toContain("I have a question about hosting run and walk clubs on");
+    cleanup();
+    window.history.replaceState(null, "", "/");
+    const own = {...page, sections: page.sections.map((section) => section === questions
+      ? {...questions, action: {label: "See every step", to: {route: "host_first_event" as const}}} : section)};
+    render(<PlaybookPage captures={captures} page={own} />);
+    const band = within(document.getElementById(questions.id)!);
+    expect(band.getByRole("link", {name: "See every step"})).toBeTruthy();
+    expect(band.queryByRole("link", {name: whatsappChatCopy.ask})).toBeNull();
   });
 
   it("states its questions as FAQPage and its breadcrumb as BreadcrumbList", () => {

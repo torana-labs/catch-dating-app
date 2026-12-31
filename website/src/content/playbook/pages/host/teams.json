@@ -97,6 +97,9 @@
         {"title": "Feedback afterwards", "body": "Ratings and who they met."},
         {"title": "A short report", "body": "For whoever asks if it worked."},
         {"title": "Free when nobody pays", "body": "No fee on free events."}
+      ],
+      "actions": [
+        {"label": "Compare {{brand.name}} with the alternatives", "to": {"route": "pricing", "anchor": "compare"}, "emphasis": "secondary"}
       ]
     },
     {

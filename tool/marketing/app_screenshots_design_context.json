@@ -1087,8 +1087,8 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-door-in.png"
       },
       "copy": {
-        "alt": "Outmore Host's door screen with a guest checked in and their group shown",
-        "caption": "Guests check in at the door and see their group once.",
+        "alt": "Outmore Host's door screen listing the guests who are in, each with the time they arrived",
+        "caption": "Everyone who's in, with the time they arrived.",
         "walkthroughStep": "Check in"
       }
     },
@@ -1705,8 +1705,8 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-formats-courts-setup.png"
       },
       "copy": {
-        "alt": "Outmore Host planning rounds on three courts from each player's level",
-        "caption": "Rounds planned so every match is close.",
+        "alt": "Outmore Host planning rounds on four courts from each player's level",
+        "caption": "Rounds planned so everyone gets on court.",
         "walkthroughStep": "Plan"
       }
     },

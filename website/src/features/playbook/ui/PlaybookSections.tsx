@@ -43,11 +43,14 @@ import {AppDownloadQr} from "../../marketing/ui/AppDownloadQr";
 import type {PlaybookCustomSectionProps} from "./custom/customSections";
 import {brand} from "../../../content/brand";
 import {citiesPageCopy} from "../../../content/citiesPage";
+import {whatsappChatCopy} from "../../../content/site";
 import {websiteCities} from "../../../content/markets";
 import {publishedHostStories} from "../../../content/stories/hostStories";
 import {hostStoryCards} from "../../marketing/model/hostStoryCards";
 import {playbookHref} from "../model/playbookHrefs";
-import type {PlaybookPageController} from "../controllers/usePlaybookPageController";
+import {playbookCtaLabel, type PlaybookPageController} from "../controllers/usePlaybookPageController";
+import {useHostQuestionHref} from "../../../shared/site";
+import {trackSiteCtaClick} from "../../../shared/site/siteTracking";
 
 // The contract's grounds are exactly the kit's: a ground added to either
 // side fails here until the other has it too.
@@ -238,9 +241,28 @@ const ChecklistBinding: Binding<"checklist"> = ({section, context}) => (
   />
 );
 
+/** "Something else? Ask us on WhatsApp": where a host asks what the page's questions leave out, with the page's topic typed. */
+function AskElsewhere({pageId, sectionId}: {pageId: string; sectionId: string}) {
+  const href = useHostQuestionHref();
+  return (
+    <CatchStack align="center" direction="row" gap={8} wrap>
+      <CatchText variant="body">{whatsappChatCopy.elsewhere}</CatchText>
+      <CatchButton href={href} label={whatsappChatCopy.ask} newTab
+        onPressed={() => trackSiteCtaClick(playbookCtaLabel(pageId, sectionId, whatsappChatCopy.ask), href)} size="sm" trailingIcon="forward" variant="quiet" />
+    </CatchStack>
+  );
+}
+
+/** The questions band's foot: the page's own action, or on a host page's last questions a person to ask. */
+function faqFooter(section: PlaybookSectionOf<"faq">, context: PlaybookSectionContext): ReactNode {
+  if (section.action) return <ActionRow actions={[context.controller.action(section.action, section.id)]} whatsapp={opensWhatsApp([section.action])} />;
+  const last = context.page.sections.filter((other) => other.type === "faq").at(-1);
+  return context.page.header.variant === "host" && last === section ? <AskElsewhere pageId={context.page.id} sectionId={section.id} /> : undefined;
+}
+
 const FaqBinding: Binding<"faq"> = ({section, context}) => (
   <CatchFaqSection
-    footer={section.action ? <ActionRow actions={[context.controller.action(section.action, section.id)]} whatsapp={opensWhatsApp([section.action])} /> : undefined}
+    footer={faqFooter(section, context)}
     ground={section.ground}
     id={section.id}
     items={section.items.map((item, index) => ({id: `${section.id}-${index + 1}`, question: item.question, answer: item.answer}))}

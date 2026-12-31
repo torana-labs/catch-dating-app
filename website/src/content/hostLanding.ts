@@ -169,8 +169,8 @@ export const hostLandingCopy = {
   faq: {
     kicker: "Questions",
     title: "A few things you might be wondering.",
-    elsewhere: "Something else?",
-    ask: "Ask us on WhatsApp",
+    elsewhere: whatsappChatCopy.elsewhere,
+    ask: whatsappChatCopy.ask,
     items: [
       {title: `Is ${brand.name} only for one kind of event?`, body: `No. Runs, racket sports, dinners, quizzes, nights out, classes, workshops and clubs all run on ${brand.name}, and each format gets its own tools for the night.`},
       {title: "What does the free trial include?", body: fill(
