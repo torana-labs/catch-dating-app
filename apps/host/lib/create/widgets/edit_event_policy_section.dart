@@ -8,7 +8,7 @@ import 'package:catch_host_app/create/create_policy_handlers.dart';
 import 'package:catch_host_app/create/create_policy_values.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_host_app/create/validators.dart';
-import 'package:catch_host_app/create/widgets/early_bird_pricing.dart';
+import 'package:catch_host_app/create/widgets/early_bird_pricing_section.dart';
 import 'package:catch_host_app/create/widgets/event_age_range_field.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';

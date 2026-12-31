@@ -24,8 +24,8 @@ import 'package:flutter/widgets.dart';
 ///
 /// Demand pricing moves the price already, so while that is on the switch is
 /// off and says why. Show it only where it is [offered].
-class EarlyBirdPricing extends StatelessWidget {
-  const EarlyBirdPricing({
+class EarlyBirdPricingSection extends StatelessWidget {
+  const EarlyBirdPricingSection({
     super.key,
     required this.state,
     required this.handlers,

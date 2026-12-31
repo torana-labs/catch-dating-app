@@ -1,7 +1,7 @@
 import 'package:catch_events/domain/event_policy_defaults.dart';
 import 'package:catch_host_app/create/validators.dart';
 import 'package:catch_host_app/create/widgets/event_age_range_field.dart';
-import 'package:catch_host_app/organizer/edit/organizer_early_bird_defaults.dart';
+import 'package:catch_host_app/organizer/widgets/organizer_early_bird_defaults_section.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -445,7 +445,7 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
           ],
         ],
         if (widget.canPrice)
-          OrganizerEarlyBirdDefaults(
+          OrganizerEarlyBirdDefaultsSection(
             fillPricing: defaults.fillPricing,
             currencyCode: widget.currencyCode,
             blocked:

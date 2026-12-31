@@ -16,8 +16,8 @@ import 'package:flutter/widgets.dart';
 ///
 /// Demand pricing moves the price already, so while that is on ([blocked]) the
 /// switch is off and says why.
-class OrganizerEarlyBirdDefaults extends StatefulWidget {
-  const OrganizerEarlyBirdDefaults({
+class OrganizerEarlyBirdDefaultsSection extends StatefulWidget {
+  const OrganizerEarlyBirdDefaultsSection({
     super.key,
     required this.fillPricing,
     required this.currencyCode,
@@ -31,8 +31,8 @@ class OrganizerEarlyBirdDefaults extends StatefulWidget {
   final ValueChanged<EventFillPricing?> onChanged;
 
   @override
-  State<OrganizerEarlyBirdDefaults> createState() =>
-      _OrganizerEarlyBirdDefaultsState();
+  State<OrganizerEarlyBirdDefaultsSection> createState() =>
+      _OrganizerEarlyBirdDefaultsSectionState();
 }
 
 /// The three amounts, each edited on its own.
@@ -45,8 +45,8 @@ const _toStart = EventFillPricing(
   placesPerStep: 10,
 );
 
-class _OrganizerEarlyBirdDefaultsState
-    extends State<OrganizerEarlyBirdDefaults> {
+class _OrganizerEarlyBirdDefaultsSectionState
+    extends State<OrganizerEarlyBirdDefaultsSection> {
   late final Map<_Amount, TextEditingController> _text = {
     for (final amount in _Amount.values)
       amount: TextEditingController(text: _saved(amount)),
@@ -55,7 +55,7 @@ class _OrganizerEarlyBirdDefaultsState
   String? _error;
 
   @override
-  void didUpdateWidget(covariant OrganizerEarlyBirdDefaults oldWidget) {
+  void didUpdateWidget(covariant OrganizerEarlyBirdDefaultsSection oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.fillPricing == widget.fillPricing &&
         oldWidget.currencyCode == widget.currencyCode) {

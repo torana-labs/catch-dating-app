@@ -10,6 +10,7 @@
     "host_create_step_when_multi_day",
     "host_create_step_when_end_date",
     "host_create_step_tickets",
+    "host_create_step_tickets_early_bird",
     "host_create_step_plan",
     "host_create_step_plan_still_to_set",
     "host_create_whats_left",

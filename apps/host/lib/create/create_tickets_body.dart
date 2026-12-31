@@ -7,7 +7,7 @@ import 'package:catch_host_app/create/create_policy_values.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_host_app/create/validators.dart';
 import 'package:catch_host_app/create/widgets/create_optional_section.dart';
-import 'package:catch_host_app/create/widgets/early_bird_pricing.dart';
+import 'package:catch_host_app/create/widgets/early_bird_pricing_section.dart';
 import 'package:catch_host_app/create/widgets/edit_event_policy_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
@@ -161,8 +161,8 @@ class CreateTicketsBody extends StatelessWidget {
                 ),
               ],
             ),
-          if (!edit.policyLocked && EarlyBirdPricing.offered(state))
-            EarlyBirdPricing(
+          if (!edit.policyLocked && EarlyBirdPricingSection.offered(state))
+            EarlyBirdPricingSection(
               state: state,
               handlers: policy,
               currencySymbol: symbol,
@@ -267,8 +267,8 @@ class CreateTicketsBody extends StatelessWidget {
               ),
             ],
           ),
-        if (!elsewhere && EarlyBirdPricing.offered(state))
-          EarlyBirdPricing(
+        if (!elsewhere && EarlyBirdPricingSection.offered(state))
+          EarlyBirdPricingSection(
             state: state,
             handlers: policy,
             currencySymbol: symbol,
