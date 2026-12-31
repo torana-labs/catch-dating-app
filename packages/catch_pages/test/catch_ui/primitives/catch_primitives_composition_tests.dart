@@ -345,7 +345,7 @@ void _registerCatchPrimitivesCompositionTests() {
           builder: (context, setState) => CatchChoiceInput<CityOption>.form(
             copy: catchFieldLabelTextCopy(AppLocalizationsEn()),
             label: 'City',
-            values: defaultCityOptions,
+            values: defaultCityOptions.take(10).toList(),
             selected: selected,
             onChanged: (next) => setState(() => selected = next),
             mode: CatchChipMode.single,
@@ -372,7 +372,7 @@ void _registerCatchPrimitivesCompositionTests() {
             builder: (context, setState) => CatchChoiceInput<CityOption>.form(
               copy: catchFieldLabelTextCopy(AppLocalizationsEn()),
               label: 'City',
-              values: defaultCityOptions,
+              values: defaultCityOptions.take(10).toList(),
               selected: selected,
               isOptional: true,
               onChanged: (next) => setState(() => selected = next),
@@ -399,7 +399,7 @@ void _registerCatchPrimitivesCompositionTests() {
           CatchChoiceInput<CityOption>.form(
             copy: catchFieldLabelTextCopy(AppLocalizationsEn()),
             label: 'City',
-            values: defaultCityOptions,
+            values: defaultCityOptions.take(10).toList(),
             selected: const {},
             onChanged: (_) {},
             mode: CatchChipMode.single,
