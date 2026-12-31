@@ -21,6 +21,10 @@
         "includeEventAccess": {
           "type": "boolean",
           "description": "Opt in to additive event access metadata; omitted clients retain the prior paid receipt shape."
+        },
+        "includeEventDetails": {
+          "type": "boolean",
+          "description": "Opt in to the organizer's name and the meeting place on the grant. Omitted clients keep the shape they check."
         }
       }
     },
@@ -89,6 +93,10 @@
         "includeEventAccess": {
           "type": "boolean",
           "description": "Opt in to additive event access metadata; omitted clients retain the prior paid receipt shape."
+        },
+        "includeEventDetails": {
+          "type": "boolean",
+          "description": "Opt in to the organizer's name and the meeting place on the grant. Omitted clients keep the shape they check."
         }
       }
     },
