@@ -151,6 +151,7 @@ folder. Treat these as source-of-truth documents too:
 | Firebase | `../firebase/README.md` | Environment config, App Check, deploy prerequisites, and Firebase current state. |
 | Functions | `../functions/README.md` | Cloud Functions inventory, security defaults, secrets, and backend runbook. |
 | Marketing website | `../website/README.md` | Public website CI/CD, route-contract gate, analytics setup, and local marketing app workflow. |
+| Shared web data | `../packages/web-data/README.md` | Money, error words, phone wording and the reCAPTCHA slot the website and Admin share. |
 | Shared React web config | `../packages/web-config/README.md` | Shared Vite, TypeScript, generated token CSS, and browser baseline plumbing for web-native surfaces. |
 
 ## Temporary Active Trackers
