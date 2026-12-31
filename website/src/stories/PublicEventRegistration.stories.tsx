@@ -5,12 +5,15 @@ import {PublicPaidRegistrationView} from "../features/events/ui/PublicPaidEventR
 import type {usePublicCheckoutController} from "../features/events/controllers/usePublicCheckoutController";
 import {EventBookingFrame} from "../shared/site/EventBookingFrame";
 import {demoEventId, demoEventName, eventTimesMillis, viewerGuest} from "./fixtures/demoWorld";
-const meta = {title: "Marketing Website/Public paid registration"} satisfies Meta;
+import {pinClock} from "./fixtures/pinClock";
+const {startMillis} = eventTimesMillis(demoEventId);
+const refundDeadlineMillis = startMillis - 86_400_000;
+// A date names its year only outside the reader's own, so the stories are read two days before the event.
+const meta = {title: "Marketing Website/Public paid registration",
+  beforeEach: pinClock(startMillis - 2 * 86_400_000)} satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 const empty = () => undefined;
-const {startMillis} = eventTimesMillis(demoEventId);
-const refundDeadlineMillis = startMillis - 86_400_000;
 const guestName = viewerGuest(demoEventId).displayName;
 // The world's trivia night is free; the paid checkout adds a price.
 const amountPaise = 85000;

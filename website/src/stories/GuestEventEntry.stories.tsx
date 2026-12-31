@@ -11,6 +11,7 @@ import {PublicPaidRegistrationView} from "../features/events/ui/PublicPaidEventR
 import {EventBookingCard} from "../features/events/ui/sections/EventPageSections";
 import {demoEventId} from "./fixtures/demoWorld";
 import {eventPageFixtureNow, fullEventPage} from "./fixtures/eventPages";
+import {pinClock} from "./fixtures/pinClock";
 
 type Controller = Parameters<typeof GuestEventEntryView>[0]["controller"];
 type Checkout = Parameters<typeof PublicPaidRegistrationView>[0];
@@ -25,6 +26,8 @@ const signedIn = (action: string, extra = {}) => ({...controller, user: {uid: "p
 
 const meta = {title: "Events/Booking steps", component: GuestEventEntryView,
   parameters: {a11y: {test: "error"}},
+  // A date names its year only outside the reader's own.
+  beforeEach: pinClock(eventPageFixtureNow),
   args: {eventId: demoEventId, controller, startLabel: "Book now"},
 } satisfies Meta<typeof GuestEventEntryView>;
 export default meta;
