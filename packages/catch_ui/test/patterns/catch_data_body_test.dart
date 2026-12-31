@@ -75,7 +75,14 @@ void main() {
   testWidgets('loading takes no tap and is not read aloud', (tester) async {
     final semantics = tester.ensureSemantics();
     await pump(tester, const CatchData.loading());
-    await tester.tap(find.text('One').first, warnIfMissed: false);
+    await tester.tapAt(
+      tester.getCenter(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('Guests')),
+          matching: find.text('One'),
+        ),
+      ),
+    );
     expect(taps, isEmpty);
     expect(find.bySemanticsLabel(RegExp('One|Guests')), findsNothing);
     semantics.dispose();
