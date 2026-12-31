@@ -59,7 +59,7 @@
         }
       ],
       "note": "Free to set up. Your page is made and edited in the {{brand.stores.hostAppName}} app.",
-      "media": {"kind": "capture", "slot": "guest-follow-host"}
+      "media": {"kind": "capture", "slot": "organizer-web-page"}
     },
     {
       "type": "split",
@@ -143,6 +143,21 @@
           "body": "Who runs it, when and where, and who it suits, with a verified mark once you’ve claimed it."
         }
       ]
+    },
+    {
+      "type": "split",
+      "id": "reviews",
+      "ground": "ink",
+      "status": "built",
+      "kicker": "Reviews",
+      "title": "Let people who came do the selling.",
+      "lead": "Someone who came to your event can rate it and say how it went. Their review is marked “Booked on {{brand.name}}”, and your reply shows under it for everyone to see.",
+      "ticks": [
+        "Only people who were checked in get the “Booked on {{brand.name}}” mark",
+        "Reply from {{brand.stores.hostAppName}}, with the ones still to answer listed first",
+        "The rating on your page counts only those reviews"
+      ],
+      "media": {"kind": "capture", "slot": "host-reviews"}
     },
     {
       "type": "tiles",
