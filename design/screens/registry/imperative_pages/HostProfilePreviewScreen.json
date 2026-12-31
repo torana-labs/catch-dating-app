@@ -1,0 +1,13 @@
+{
+  "owners": [
+    {
+      "file": "apps/host/lib/organizer/profile_preview_screen.dart",
+      "symbol": "HostProfilePreviewScreen",
+      "family": "pushed-route",
+      "expression": "CatchScreen",
+      "bodyGeometry": "standard",
+      "topEdge": "safe-area"
+    }
+  ],
+  "reason": "Settings pushes the profile guests see as a system pushed screen."
+}

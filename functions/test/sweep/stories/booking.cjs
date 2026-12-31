@@ -66,7 +66,10 @@ async function applied(t, eventId) {
   const convert = async (kind) => (await step("convertOrganizerFormResponse", "owner", {...at, responseId, kind, eventId: null, overrides: {}, requestId: newId("convert")})).resultId;
   const contactId = await convert("crmContact"), applicationId = await convert("application");
   const {revision} = (await db.doc(`organizerApplications/${applicationId}`).get()).data();
-  await step("reviewOrganizerApplication", "owner", {...at, applicationId, expectedRevision: revision, reviewStatus: "approved", reviewNote: null});
+  await step("sortOrganizerApplications", "owner", {...at, applications: [{applicationId, pile: "letIn"}]});
+  await step("balanceOrganizerApplications", "owner", {...at, formId: form.formId});
+  await step("answerOrganizerApplications", "owner", {...at, applications: [{applicationId, pile: "letIn"}]});
+  await step("reviewOrganizerApplication", "owner", {...at, applicationId, expectedRevision: revision + 1, reviewStatus: "approved", reviewNote: "Knows two regulars"});
   return {...form, ...answer, contactId, applicationId};
 }
 
@@ -187,13 +190,27 @@ module.exports = {
     await step("setEventPublication", me, {...on, requestId: newId("publish"), expectedSetupRevision: preferred.setupRevision, publicationState: "published"});
     const first = basics(t, 20);
     const weekday = "sunday monday tuesday wednesday thursday friday saturday".split(" ")[new Date(first.localDate).getUTCDay()];
-    await step("createPrivateEventSeries", me, {...own, requestId: newId("series"), sourceEventId: eventId, template: first, cadence: {kind: "weekly", weekday, count: 3}});
+    const {seriesId, eventIds} = await step("createPrivateEventSeries", me, {...own, requestId: newId("series"), sourceEventId: eventId, template: first, cadence: {kind: "weekly", weekday, count: 3}});
+    // The other weeks take the first one's place, tickets and settings.
+    const {events} = await step("publishEventSeries", me, {...own, seriesId, eventIds});
+    if (events.some(({outcome}) => outcome !== "published")) throw new Error(`the weeks were not published: ${JSON.stringify(events)}`);
   },
   "a published event is changed, then deleted unused": async (t) => {
     const {step} = t;
     const eventId = await openEvent(t, {ahead: 9});
     await step("updateEvent", "host", {eventId, expectedSetupRevision: 1, fields: {name: "Open evening, again", description: "Doors at seven.", capacityLimit: 25}});
     await step("deleteEvent", "owner", {eventId});
+  },
+  "people ask to join, and the team sorts them before anyone hears": async (t) => {
+    const {step, PEOPLE} = t;
+    await adult(t, "guest");
+    const eventId = await openEvent(t, {ahead: 8});
+    // The team lets people in by hand.
+    await step("setEventPublication", "owner", {...at, eventId, requestId: newId("askfirst"), expectedSetupRevision: 1, publicationState: "published", bookingMode: "askFirst"});
+    await step("joinEventWaitlist", "guest", {eventId});
+    await step("sortEventRequests", "owner", {eventId, guests: [{userId: PEOPLE.guest, pile: "letIn"}]});
+    const {guests: [answered]} = await step("answerEventRequests", "owner", {eventId, guests: [{userId: PEOPLE.guest, pile: "letIn"}]});
+    if (answered.outcome !== "sent") throw new Error(`the request was not answered: ${answered.outcome}`);
   },
   "an accepted guest is asked to pay the organizer directly": async (t) => {
     const {on, contactId, offer} = await offered(t, {ahead: 10, priceInPaise: 50000, collection: "manualInstructions"});

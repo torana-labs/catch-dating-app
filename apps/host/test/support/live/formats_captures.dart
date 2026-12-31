@@ -184,7 +184,7 @@ List<Override> hostFormatsCaptureOverrides() => [
     hostFormatsMixState(
       event: mixEvent,
       plan: mixPlan(),
-      assignments: mixAssignments(),
+      shown: mixAssignments(),
       attendees: formatsAttendees(mixEvent, names: mixNames),
     ),
   ),

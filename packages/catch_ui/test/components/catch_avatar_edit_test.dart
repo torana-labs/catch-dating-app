@@ -16,7 +16,7 @@ final _pixel = base64Decode(
 
 void main() {
   testWidgets('an avatar with an edit label is one button that wears a '
-      'pencil', (tester) async {
+      'plus until it has a picture', (tester) async {
     final semantics = tester.ensureSemantics();
     var edits = 0;
     await tester.pumpWidget(
@@ -40,7 +40,7 @@ void main() {
         hasTapAction: true,
       ),
     );
-    expect(find.byIcon(CatchIcons.edit), findsOneWidget);
+    expect(find.byIcon(CatchIcons.add), findsOneWidget);
     await tester.tap(find.byType(CatchAvatar));
     expect(edits, 1);
     semantics.dispose();
@@ -88,5 +88,21 @@ void main() {
       isA<MemoryImage>().having((image) => image.bytes, 'bytes', _pixel),
     );
     expect(find.byIcon(CatchIcons.edit), findsNothing);
+  });
+
+  testWidgets('with a picture it wears a pencil', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        CatchAvatar.system(
+          size: CatchAvatarSize.lg,
+          name: 'Lantern Lane Social',
+          imageBytes: _pixel,
+          editLabel: 'Change logo',
+          onEdit: () {},
+        ),
+      ),
+    );
+    expect(find.byIcon(CatchIcons.edit), findsOneWidget);
+    expect(find.byIcon(CatchIcons.add), findsNothing);
   });
 }

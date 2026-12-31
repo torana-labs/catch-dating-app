@@ -72,7 +72,6 @@ class _HostTrackingSettingsInputSectionState
         emptyStateOmitted: true,
         children: [
           CatchSection(
-            title: l10n.hostsTrackingSettingsTitle,
             children: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

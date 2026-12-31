@@ -29,6 +29,7 @@ import type {UpsertProgramHouseholdCallablePayload} from
   "../../platform/generated/upsertProgramHouseholdCallablePayload";
 import type {ProgramIdCallablePayload} from
   "../../platform/generated/programIdCallablePayload";
+import {programGuestBackupPhone} from "./programGuestBackupPhone";
 import type {ProgramGuestListCallableResponse} from
   "../../platform/generated/programGuestListCallableResponse";
 import type {ProgramMutationCallableResponse} from
@@ -189,6 +190,8 @@ export async function upsertProgramGuestHandler(
       contactId: existing?.contactId ?? null,
       phoneE164: fields.values.phoneE164,
       email: fields.values.email,
+      ...programGuestBackupPhone(fields.values.phoneE164,
+        data.backupPhoneE164, existing),
       fieldSelections: fields.fieldSelections,
       fieldConflicts: fields.fieldConflicts,
       externalReference: data.externalReference === undefined ?

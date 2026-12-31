@@ -1,0 +1,146 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/plan_event_response.schema.json",
+  "title": "PlanEventCallableResponse",
+  "description": "Response of event.plan. previewed: result.draft and result.plan are the event as apply would save it. needs_input or refused: result.reasons says what is missing or why it can't be saved, and result.problems explains and offers fixes. applied or replayed: the private draft is saved; result.missing lists what it still needs before a person can approve it at result.reviewUrl.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "commandId",
+    "status",
+    "previewHash",
+    "summary",
+    "effects",
+    "result",
+    "next",
+    "receiptId"
+  ],
+  "properties": {
+    "commandId": {
+      "const": "event.plan"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "previewed",
+        "applied",
+        "replayed",
+        "needs_input",
+        "refused"
+      ]
+    },
+    "previewHash": {
+      "$ref": "../shared/command_envelope.schema.json#/definitions/previewHash"
+    },
+    "summary": {
+      "$ref": "../shared/command_envelope.schema.json#/definitions/summary"
+    },
+    "effects": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "$ref": "../shared/command_envelope.schema.json#/definitions/effect"
+      }
+    },
+    "next": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "$ref": "../shared/command_envelope.schema.json#/definitions/next"
+      }
+    },
+    "receiptId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z][A-Za-z0-9]{0,63}_[a-f0-9]{64}$"
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "organizerId",
+        "eventId",
+        "draft",
+        "missing",
+        "reviewUrl",
+        "reasons",
+        "plan",
+        "problems"
+      ],
+      "properties": {
+        "organizerId": {
+          "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+        },
+        "eventId": {
+          "anyOf": [
+            {
+              "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "draft": {
+          "anyOf": [
+            {
+              "$ref": "../shared/event_plan.schema.json#/definitions/eventDraft"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "missing": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "description": "What publishing still needs. Null until the draft is saved."
+        },
+        "reviewUrl": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 400,
+          "description": "The page where a person on the team checks the draft and publishes it. Null until the draft is saved."
+        },
+        "reasons": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,79}$"
+          }
+        },
+        "plan": {
+          "anyOf": [
+            {
+              "$ref": "../shared/event_plan.schema.json#/definitions/runPlan"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How the event runs. Null while the draft only has its basics."
+        },
+        "problems": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "../shared/event_plan.schema.json#/definitions/problem"
+          }
+        }
+      }
+    }
+  }
+}

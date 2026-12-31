@@ -309,7 +309,7 @@ final class HostAutomationsControllerProvider
 }
 
 String _$hostAutomationsControllerHash() =>
-    r'11cc20b3c71f00c1a12216bd0614feeb660830e3';
+    r'53d4af51b7abdb0d0fcb346ab7a206d438f96571';
 
 /// Automatic messages, composed from the WhatsApp setup read and the
 /// automation rules; [month] is the first day of the month runs count in.
@@ -336,6 +336,103 @@ final class HostAutomationsControllerFamily extends $Family
 
   @override
   String toString() => r'hostAutomationsControllerProvider';
+}
+
+/// The reminder and the thanks, from the event defaults, for someone who may
+/// change events.
+
+@ProviderFor(hostEventMessages)
+final hostEventMessagesProvider = HostEventMessagesFamily._();
+
+/// The reminder and the thanks, from the event defaults, for someone who may
+/// change events.
+
+final class HostEventMessagesProvider
+    extends
+        $FunctionalProvider<
+          HostEventMessages,
+          HostEventMessages,
+          HostEventMessages
+        >
+    with $Provider<HostEventMessages> {
+  /// The reminder and the thanks, from the event defaults, for someone who may
+  /// change events.
+  HostEventMessagesProvider._({
+    required HostEventMessagesFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'hostEventMessagesProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostEventMessagesHash();
+
+  @override
+  String toString() {
+    return r'hostEventMessagesProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<HostEventMessages> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  HostEventMessages create(Ref ref) {
+    final argument = this.argument as String;
+    return hostEventMessages(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(HostEventMessages value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<HostEventMessages>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is HostEventMessagesProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$hostEventMessagesHash() => r'2cd968a94c4474bc7e850815d6dc8523031bdd92';
+
+/// The reminder and the thanks, from the event defaults, for someone who may
+/// change events.
+
+final class HostEventMessagesFamily extends $Family
+    with $FunctionalFamilyOverride<HostEventMessages, String> {
+  HostEventMessagesFamily._()
+    : super(
+        retry: null,
+        name: r'hostEventMessagesProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The reminder and the thanks, from the event defaults, for someone who may
+  /// change events.
+
+  HostEventMessagesProvider call(String organizerId) =>
+      HostEventMessagesProvider._(argument: organizerId, from: this);
+
+  @override
+  String toString() => r'hostEventMessagesProvider';
 }
 
 /// The existing automation command: turn one rule on or off, fenced by its

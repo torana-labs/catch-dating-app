@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/report_event_host_photo_response.schema.json",
+  "title": "ReportEventHostPhotoCallableResponse",
+  "description": "The report was filed. hidden says whether the photo is hidden until the host looks at it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "photoId",
+    "hidden"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "photoId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{16,64}$"
+    },
+    "hidden": {
+      "type": "boolean"
+    }
+  }
+}

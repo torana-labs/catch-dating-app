@@ -34,6 +34,8 @@ function bucket(pages: {name: string; ageHours: number; fails?: boolean}[][]) {
   return {fake, deleted, queries};
 }
 
+const stagedByGuest = "events/e1/guestPhotoUploads/guest-1/" +
+  "old0000000000000003/original.jpg";
 const staged = (event: string, photo: string, ext = "jpg") =>
   `events/${event}/hostPhotoUploads/${photo}/original.${ext}`;
 
@@ -42,6 +44,7 @@ test("deletes staged originals older than a day across pages", async () => {
     [
       {name: staged("e1", "old0000000000000001"), ageHours: 30},
       {name: staged("e1", "new0000000000000001"), ageHours: 2},
+      {name: stagedByGuest, ageHours: 30},
     ],
     [
       {name: staged("e2", "old0000000000000002", "png"), ageHours: 25},
@@ -53,10 +56,11 @@ test("deletes staged originals older than a day across pages", async () => {
 
   assert.deepEqual(deleted, [
     staged("e1", "old0000000000000001"),
+    stagedByGuest,
     staged("e2", "old0000000000000002", "png"),
   ]);
   assert.deepEqual(result,
-    {scanned: 4, deleted: 2, failed: 0, truncated: false});
+    {scanned: 5, deleted: 3, failed: 0, truncated: false});
   assert.equal(queries.length, 2);
   assert.ok(queries.every((query) =>
     query.matchGlob === HOST_PHOTO_STAGING_GLOB));
@@ -68,6 +72,7 @@ test("never touches shared photos or other event media", async () => {
     {name: "events/e1/hostPhotos/p1/display.jpg", ageHours: 100},
     {name: "events/e1/media/m1/original.jpg", ageHours: 100},
     {name: "events/e1/hostPhotoUploads/stray.jpg", ageHours: 100},
+    {name: "events/e1/guestPhotoUploads/guest-1/stray.jpg", ageHours: 100},
   ]]);
 
   const result = await cleanUpStagedHostPhotos(fake, NOW);

@@ -89,6 +89,7 @@ function retentionSeed(): Record<string, FakeData> {
     foodNeeds: ["jain", "nutAllergy"],
     householdId: "house-1",
     contactId: "contact-1",
+    backupPhoneE164: "+919800000009",
     email: "rohan@example.com",
     externalReference: "row-17",
     groupIds: [],
@@ -596,6 +597,7 @@ test("anonymizeProgram scrubs identity and preserves operational truth",
     const guest = db.getDoc("programGuests/guest-1")!;
     assert.equal(guest.displayName, "Guest guest1");
     assert.equal(guest.phoneE164, null);
+    assert.equal(guest.backupPhoneE164, null);
     assert.equal(guest.email, null);
     assert.equal(guest.externalReference, null);
     assert.deepEqual(guest.foodNeeds, []);

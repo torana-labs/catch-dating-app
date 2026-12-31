@@ -1172,6 +1172,10 @@ describe("firestore.rules", () => {
       await assertSucceeds(getDocs(query(collection(authedDb("host-1"), "eventContestMarks"),
         where("eventId", "==", "event-1"))));
 
+      await seed(["eventScreenLinks", "event-1"], {eventId: "event-1"});
+      for (const uid of ["host-1", "runner-1"]) {
+        await assertFails(getDoc(doc(authedDb(uid), "eventScreenLinks", "event-1")));
+      }
       for (const name of ["eventContests", "eventContestMarks"]) {
         const id = name === "eventContests" ? "event-1" : "one";
         for (const uid of ["runner-1", "host-1", "judge-1", "other-1"]) {

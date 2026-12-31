@@ -347,3 +347,23 @@ test("while staff have stopped email the bill waits without using a try",
     assert.equal(notice(db, id).email.state, "accepted");
     assert.equal(sent.length, 1);
   });
+
+test("a bill whose address can't be read now is tried again, not given up on",
+  async () => {
+    const {db, deps, sent, setNow} = harness({
+      "organizerBills/org_c2026-11-09": sentBill as unknown as FakeData});
+    let down = true;
+    const {verifiedEmail} = deps;
+    deps.verifiedEmail = async (uid) => {
+      if (down) throw new Error("Auth didn't answer");
+      return verifiedEmail(uid);
+    };
+    await enqueueBillNotice(deps, sentBill, "issued");
+    await deliverBillNotice(deps, "org_c2026-11-09_issued");
+    assert.equal(notice(db, "org_c2026-11-09_issued").email.state, "deferred");
+    down = false;
+    setNow(end + 60 * 60_000);
+    assert.equal(await retryDeferredBillNotices(deps), 1);
+    assert.equal(notice(db, "org_c2026-11-09_issued").email.state, "accepted");
+    assert.equal(sent.length, 1);
+  });

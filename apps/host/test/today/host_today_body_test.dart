@@ -1,7 +1,9 @@
 import 'package:catch_bookings/domain/host_request.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_host_app/today/host_today_body.dart';
 import 'package:catch_host_app/today/host_today_state.dart';
+import 'package:catch_host_app/today/host_today_unfinished_controller.dart';
 import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_insights/parts/host_applications_row.dart';
 import 'package:catch_insights/parts/host_attention_row.dart';
@@ -74,6 +76,7 @@ class _Calls {
   final attention = <HostAttentionItem>[];
   final requests = <HostTodayRequestFocus>[];
   final actions = <HostTodayAction>[];
+  int refunds = 0;
   int agentApprovals = 0;
   int applications = 0;
   int viewEvents = 0;
@@ -86,6 +89,7 @@ Future<_Calls> _pump(
   HostTodayState state, {
   Size size = const Size(390, 1800),
   List<ProgramStaffInvite> invites = const [],
+  List<HostTodayUnfinished> unfinished = const [],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -103,6 +107,7 @@ Future<_Calls> _pump(
             onOpenEvent: calls.events.add,
             onOpenAttention: calls.attention.add,
             onOpenRequests: calls.requests.add,
+            onOpenRefunds: () => calls.refunds++,
             onOpenAgentApprovals: () => calls.agentApprovals++,
             onOpenApplications: () => calls.applications++,
             onAction: calls.actions.add,
@@ -111,6 +116,8 @@ Future<_Calls> _pump(
             onRetry: () => calls.retries++,
             invites: invites,
             onJoinInvite: calls.joined.add,
+            unfinished: unfinished,
+            onOpenUnfinished: (_) {},
           ),
         ),
       ),
@@ -121,6 +128,37 @@ Future<_Calls> _pump(
 }
 
 void main() {
+  for (final size in const [Size(390, 1800), Size(1280, 1400)]) {
+    testWidgets('unfinished drafts sit above Needs you, and wait while an '
+        'event is live, ${size.width} wide', (tester) async {
+      final unfinished = [
+        HostTodayPhoneDraft(
+          draft: EventDraft(
+            id: 'draft-1',
+            organizerId: 'org-1',
+            savedAt: todayNow,
+            name: 'Rooftop Supper',
+          ),
+          left: 4,
+          total: 6,
+        ),
+      ];
+      final title = find.text('Pick up where you left off');
+      await _pump(tester, _content(), size: size, unfinished: unfinished);
+      expect(
+        tester.getTopLeft(title).dy,
+        lessThan(tester.getTopLeft(find.text('Needs you')).dy),
+      );
+      await _pump(
+        tester,
+        _content(live: true),
+        size: size,
+        unfinished: unfinished,
+      );
+      expect(title, findsNothing);
+    });
+  }
+
   for (final size in const [Size(390, 1800), Size(1280, 1400)]) {
     testWidgets('a staff invite sits above Needs you, ${size.width} wide', (
       tester,
@@ -165,6 +203,52 @@ void main() {
     await _pump(tester, waiting(1));
     expect(find.byType(HostApplicationsRow), findsNothing);
     expect(find.byType(HostAttentionRow), findsOneWidget);
+  });
+
+  testWidgets('refunds to make lead Needs you with the total and the wait', (
+    tester,
+  ) async {
+    HostTodayState owed(int count, Map<String, int> amounts, Duration waited) =>
+        HostTodayState(
+          status: HostTodayStatus.empty,
+          needsYou: HostTodayNeedsYou(
+            refunds: HostTodayRefunds(
+              count: count,
+              amounts: amounts,
+              dueSince: todayNow.subtract(waited),
+            ),
+            agentApprovals: const HostTodayAgentApprovals(
+              headline: 'Update to 38 guests of Harbor Night Run',
+              count: 1,
+            ),
+          ),
+        );
+    final calls = await _pump(
+      tester,
+      owed(2, {'INR': 180000}, const Duration(days: 4, hours: 2)),
+    );
+    expect(
+      tester.getTopLeft(find.text('Make 2 refunds')).dy,
+      lessThan(
+        tester.getTopLeft(find.text('Your agent needs your approval')).dy,
+      ),
+    );
+    await tester.tap(
+      find.text('₹1,800 to send back. The first has waited 4 days.'),
+    );
+    expect(calls.refunds, 1);
+
+    await _pump(tester, owed(1, {'INR': 120000}, Duration.zero));
+    expect(find.text('Make 1 refund'), findsOneWidget);
+    expect(find.text('₹1,200 to send back. Due today.'), findsOneWidget);
+    await _pump(
+      tester,
+      owed(2, {'INR': 120000, 'USD': 4999}, const Duration(days: 1)),
+    );
+    expect(
+      find.text(r'₹1,200 + $49.99 to send back. The first has waited 1 day.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('what an agent asks to approve leads Needs you', (tester) async {

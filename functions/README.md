@@ -136,6 +136,8 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `createStripeCheckoutSession` | `src/domain/bookings/createStripeCheckoutSession.ts` | Create a non-INR Stripe destination checkout for an enabled host account. Paid host-membership members-only and early-access gates apply; the charge stays at list price because member prices apply only in the membership's currency |
 | `previewOrganizerFormAdmission` / `commitOrganizerFormAdmission` | `src/domain/forms/organizerFormAdmission/callable.ts` | Read-only preview and atomic manager-reviewed free/manual-payment admission; validates current response, CRM origin or native application approval, issued offer, and ready seat ledger before roster and receipt writes |
 | `previewEventOffers` / `commitEventOffers` / `mutateEventOffer` / `prepareEventOfferHandoff` / `configureEventOfferPreferences` / `previewEventOfferPreferences` | `src/domain/forms/organizerEventOffers/` | Reviewed event-specific offers and manual bank-reference review; private storage, historical payment snapshots, no admission/provider effects |
+| `tellEventGuestsPhotosReady` | `src/domain/messaging/eventRunUpdates/photosReady.ts` | Tell every guest who came that the event's photos are ready, each once. Off by default. |
+| `onEventContestsRunUpdate` / `onEventGroupRunUpdate` / `onEventPlanRunUpdate` | `src/domain/messaging/eventRunUpdates/triggers.ts` | Tell each guest once about their team, next match or stage turn, and results, in the app or by email. Off by default. |
 | `sendEventOfferPaymentRequest` | `src/domain/messaging/paymentRequests/` | Ask one guest to pay for an open offer by the organizer's payment link or written instructions, by email or the platform's WhatsApp, once per offer generation and lane |
 | `createPrivateEventSetup` / `createPrivateEventSeries` / `updatePrivateEventBasics` / `updatePrivateEventPreferences` / `updatePrivateEventDetails` | `src/domain/events/progressiveSetup/` | Manager-only basic event setup, private event-local payment/preferences snapshots and sanitized reopen; mutations remain closed pending privacy migration |
 | `queryOrganizerFormResponses` | `src/domain/forms/organizerResponseQuery/` | Manager-only bounded typed filtering/sorting, safe display page and structured stale-result errors |
@@ -147,6 +149,7 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `cancelEventSignUp` | `src/domain/bookings/` | Cancel booking (refunds paid events) |
 | `configureEventRegistration` / `managePublicEventCheckout` | `src/domain/bookings/publicRegistration/callables.ts` | Explicit manager registration settings and phone-authorized public paid checkout, the only INR paid-seat sale path (organizer's own Razorpay via `razorpayOAuth`; Catch's account only when routing explicitly selects `razorpayRoute`); frozen terms, seat holds, admission, cancellation and recovery |
 | `setEventPublication` | `src/domain/events/progressiveSetup/callables.ts` | Manager-only revision-fenced publish/unpublish |
+| `publishEventSeries` | `src/domain/events/progressiveSetup/seriesPublication.ts` | Publishes up to 8 dates of a weekly series, each filled from its published event and with its own outcome |
 | `joinEventWaitlist` / `leaveEventWaitlist` | `src/domain/bookings/` | Join or leave a full event's waitlist |
 | `placeDetails` / `placesAutocomplete` | `src/domain/discovery/places/` | Google Places lookup seam for event locations |
 | `createOrganizer` | `src/domain/organizers/` | Create a canonical organizer and follow it as owner |
@@ -209,10 +212,15 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `manageEventContests` | `src/domain/live/eventContests.ts` | The host draws an event's matches or stage turns, shows them, sends them on, settles scores, handles no-shows and reveals judges' marks. Each change plans everything not begun again |
 | `reportEventContestResult` | `src/domain/live/eventContests.ts` | Someone in a match enters its score. The same score from both sides is final; different ones wait for the host |
 | `saveEventContestMark` | `src/domain/live/eventContestMarks.ts` | A judge gives one entry's stage turn a private mark, which can change until the host reveals the results |
+| `manageEventScreenLink` | `src/domain/live/eventScreens.ts` | The host turns the private link to an event's big screen on or off |
+| `getEventScreen` | `src/domain/live/eventScreens.ts` | Whoever holds the big screen's link reads the names, schedule, settled scores and final places, never marks |
 | `setEventSuccessAccountabilityResolution` | `src/domain/live/eventSuccess/accountability.ts` | Acknowledge the configured completion sweep and resolve checked-in attendees |
 | `manageEventApprovalNotifications` | `src/domain/messaging/approvalNotifications/preferences.ts` | Account-bound optional application-update choices and immutable permission receipts |
 | `onEventApplicationApprovalNotification` / `onEventApprovalNotificationMessage` / `onEventApprovalWhatsappReceipt` / `retryEventApprovalNotifications` | `src/domain/messaging/approvalNotifications/triggers.ts` | Durable approval jobs, shared outbox, correlated WhatsApp failure fallback, independent email and bounded recovery |
 | `reviewOrganizerApplication` | `src/domain/forms/organizerApplications.ts` | Exact-grant-aware, optimistic application review actions |
+| `answerOrganizerApplications` | `src/domain/forms/organizerApplicationAnswers.ts` | Answers up to 25 people as the team sorted them: In lets them in, Not now declines. Each is written on their own and reports its own outcome |
+| `balanceOrganizerApplications` | `src/domain/forms/organizerApplicationBalance.ts` | Everyone waiting or already in on one form, by the single-choice answer the team chose to count by, with the event's places; can also choose that question |
+| `sortOrganizerApplications` | `src/domain/forms/organizerApplicationPiles.ts` | Moves up to 100 waiting applications between the team's shared piles (let in, maybe, not now, to sort) or keeps the team's note on one. Nobody is told and no review status changes |
 | `decideOrganizerCommunityMembership` | `src/domain/forms/memberships/communityMembership.ts` | Manager-reviewed, revision-bound native community membership grants and prospective revocation with immutable decision receipts |
 | `getHostMembershipSales` | `src/domain/payments/money/membershipSales.ts` | Organizer owner reads what memberships brought in for one month: collected, refunded and how many payments, by currency, from `hostMembershipCharges`. Totals only, never a member. Test-mode charges are left out. |
 | `getOrganizerMessageCharges` | `src/domain/payments/money/organizerMessageCharges.ts` | Organizer owner reads what its WhatsApp messages from the platform's number cost, for the host billing website: this cycle, the last one or any dates up to 366 days, by kind, event and day, from `organizerMessageCharges`. Counts and amounts only, never who was messaged |
@@ -349,6 +357,7 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `generateEventSuccessRotations` / `overrideEventSuccessRotations` | `src/domain/live/eventSuccess/` | Generate or override revision-fenced Host-only rotation drafts |
 | `controlEventSuccessLive` / `publishEventSuccessRotationRound` | `src/domain/live/eventSuccess/liveControl.ts` | Revision-fenced live state (incl. pause/resume of the active step) and confirmed, idempotent prepared-round publication |
 | `saveEventPlanStep` | `src/domain/live/eventSuccess/planSteps.ts` | Revision-fenced, replay-safe run-of-show step edit (add, edit, remove, reorder) into the plan's `stepOverrides` |
+| `saveEventGuestOptions` | `src/domain/live/eventSuccess/guestOptions.ts` | Saves what an event tells its guests by itself, and whether they can add photos. |
 | `saveEventSuccessPlanSetup` | `src/domain/live/eventSuccess/saveEventSuccessPlanSetup.ts` | Catch Host's plan setup save: the setup fields, fenced on `updatedAt`, through the shared plan-setup write in `src/domain/live/eventSuccess/planSetup.ts` |
 | `setEventCloseOut` | `src/domain/live/eventSuccess/closeOut.ts` | Saves the night's close-out on `eventCloseOuts`; arms or pauses the event-scope thank-you moment |
 | `changeEventCrawlStop` | `src/domain/live/eventSuccess/crawlStop.ts` | Changes one crawl stop on the plan and sends one event broadcast under one requestId |
@@ -427,7 +436,7 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `listAgentActivity` | `src/surfaces/website/commands/agentDoor/callables.ts` | What one connected agent did in the last 30 days, without contents, for the member who connected it or the owner. |
 | `listAgentApprovals` / `decideAgentApproval` | `src/surfaces/website/commands/agentDoor/callables.ts` | What a member's own agents ask them to approve, and their answer. Approving runs the command as them, only for the preview they saw. |
 | `acceptEventWaitlistOffer` | `src/domain/bookings/waitlistOffers.ts` | A guest takes the place they were offered before it expires. |
-| `addEventHostPhoto` | `src/domain/events/eventHostPhotos.ts` | Shares a staged host photo with checked-in guests, re-encoded without EXIF or location. |
+| `addEventHostPhoto` | `src/domain/events/eventHostPhotos.ts` | Shares a staged photo from the host, or from a checked-in guest once it is screened, re-encoded without EXIF or location. |
 | `adminDecideAccessApplication` | `src/surfaces/admin/accessApplications.ts` | An access reviewer decides one launch access application. |
 | `adminDecideOrganizerPolicyGap` | `src/surfaces/admin/organizerPolicyGap.ts` | Records the latest staff decision on a gap in the listing policy. It changes nothing by itself: the policy still has to be updated. |
 | `adminGetEventIntakeDashboard` | `src/surfaces/admin/eventIntakeDashboard.ts` | Event intake as Admin shows it, read from completed supply intake runs and their work items. |
@@ -440,12 +449,14 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `createEventWaitlistOffers` | `src/domain/bookings/waitlistOffers.ts` | A manager offers a freed place to chosen people on the waitlist; each offer has a deadline and sends a notification. |
 | `createProgramAssetUpload` | `src/domain/programmes/programAssets.ts` | Signs one private programme file upload (guest ID, hamper photo, function photo, cover). |
 | `createPromotionKit` | `src/surfaces/website/commands/createPromotionKit.ts` | Command `promotion.create-kit`: one tracked invite link per channel or promoter for an event the caller manages. |
+| `sortEventRequests` / `answerEventRequests` | `src/domain/bookings/eventRequestPiles.ts` | Moves people who asked to join between the team's shared piles, and answers up to 25 of them as they were sorted, each with its own outcome |
 | `decideEventJoinRequest` | `src/domain/bookings/decideEventJoinRequest.ts` | A manager approves or declines a request to join. A free request is booked at once; a paid one can then be paid for. |
 | `decideProgramGuestId` | `src/domain/programmes/guestIds.ts` | Guest relations accept a guest's ID or ask again. |
 | `declineEventWaitlistOffer` | `src/domain/bookings/waitlistOffers.ts` | A guest turns down the place they were offered. |
-| `deleteEventHostPhoto` | `src/domain/events/eventHostPhotos.ts` | Removes a shared host photo and its files. |
+| `deleteEventHostPhoto` | `src/domain/events/eventHostPhotos.ts` | Removes an event photo and its files: any for the host, their own for a guest. |
 | `disableEventInviteLink` | `src/domain/events/inviteLinks.ts` | Turns an invite link off: a manager, or the guest who owns a referral link. |
-| `draftEvent` | `src/surfaces/website/commands/draftEvent.ts` | Command `event.draft`: a manager's connected agent creates or edits a private event draft from plain fields; a person picks its place and publishes it on `/host/events/review/`. |
+| `planEvent` | `src/surfaces/website/commands/planEvent.ts` | Command `event.plan`: a manager's connected agent, or the manager on the review page, creates or edits a private event, its run settings and its sign-up form from plain fields; it asks for what is missing and refuses a plan that doesn't fit the time. |
+| `approveEventPlan` | `src/surfaces/website/commands/approveEventPlan.ts` | Command `event.approve-plan`: a manager approves that plan once; its form opens, the event becomes public and booking opens. |
 | `ensureTryItWorkspace` | `src/surfaces/website/commands/ensureTryItWorkspace.ts` | Command `workspace.ensure`: gives a phone-verified caller their one private try-it organizer workspace. |
 | `exploreSearch` | `src/domain/discovery/search/exploreSearch.ts` | Searches organizers and upcoming events through Algolia and returns matching ids. |
 | `findClaimableOrganizers` | `src/domain/organizers/phoneLeads/find.ts` | Shadow profiles (off): the "Is this you?" read for Catch Host setup; unclaimed organizers matched to the caller's verified phone, with prefill and missing fields. |
@@ -464,7 +475,8 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `importOrganizerFromLink` | `src/surfaces/website/commands/importOrganizerFromLink.ts` | Command `organizer.import-from-link`: fills a try-it workspace from one public link, or routes to an existing listing's claim. |
 | `importPastSales` | `src/surfaces/website/commands/importPastSales.ts` | Command `sales.import-past`: reads one past night's guest or sales export into a sales, attendance and fee comparison report, and saves the night as a private past draft event in the try-it workspace. |
 | `issueProgramWebLink` | `src/domain/programmes/programWebLinks.ts` | Creates a driver, vendor, hotel, porter or family link. Dispatchers may create driver links; the rest need a manager. |
-| `listEventHostPhotos` | `src/domain/events/eventHostPhotos.ts` | Host photos as signed URLs for checked-in guests and the host team. |
+| `listEventHostPhotos` | `src/domain/events/eventHostPhotos.ts` | Event photos as signed URLs for checked-in guests and the host team. |
+| `reportEventHostPhoto` / `showEventHostPhoto` | `src/domain/events/eventPhotoReview.ts` | Reports an event photo, which holds it, and lets the host show it again. |
 | `listProgramIdTracker` | `src/domain/programmes/guestIds.ts` | ID tracker: staying guests with ID status and signed images. |
 | `manageOrganizerOwnerPage` | `src/surfaces/website/organizerInsights/ownerPage.ts` | Owner view writes: owner links (add, reorder, pin, schedule), the photo order, and Message followers at most twice a calendar month. |
 | `markProgramWhatsappThreadRead` | `src/domain/programmes/programWhatsapp/callables.ts` | Marks one programme WhatsApp thread read (the write half of opening it); managers and communications staff; answers the thread's handling and new revision. |

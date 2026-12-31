@@ -55,6 +55,35 @@ mixin _EventSuccessPlanRepository on _EventSuccessRepositoryCore {
     ),
   );
 
+  /// Saves what the event tells its guests by itself and whether they can add
+  /// photos. Unlike [savePlan] this works after guests have booked.
+  Future<void> saveGuestOptions({
+    required String eventId,
+    required Set<EventRunMessage> messages,
+    required bool guestPhotos,
+  }) => withBackendErrorContext(
+    () async {
+      final functions = _functions;
+      if (functions == null) {
+        throw StateError('FirebaseFunctions is not configured.');
+      }
+      await functions
+          .httpsCallable('saveEventGuestOptions')
+          .call<Object?>(
+            SaveEventGuestOptionsCallableRequest(
+              eventId: eventId,
+              messages: EventRunMessage.toJson(messages),
+              guestPhotos: guestPhotos,
+            ).toJson(),
+          );
+    },
+    context: const BackendErrorContext(
+      service: BackendService.functions,
+      action: 'save what guests get',
+      resource: _plansPath,
+    ),
+  );
+
   /// Adds, edits, removes or reorders one run-of-show step through
   /// `saveEventPlanStep`, fenced on the plan's live-control revision. The
   /// first edit of a plan still on its playbook sends [baseSteps], the
@@ -305,6 +334,10 @@ Map<String, Object?> eventSuccessPlanSetupFields(EventSuccessPlan plan) => {
   'targetAttendeeCount': plan.targetAttendeeCount,
   'structureConfig': plan.structureConfig.toJson(),
   'entry': (plan.entry ?? const EventEntrySettings.person()).toJson(),
+  'progression': ?plan.progression?.toJson(),
+  'result': ?plan.result?.toJson(),
+  'messages': EventRunMessage.toJson(plan.messages),
+  'guestPhotos': plan.guestPhotos,
   'hostGoal': plan.hostGoal,
   'wingmanRequestsEnabled': plan.wingmanRequestsEnabled,
   'contextualOpenersEnabled': plan.contextualOpenersEnabled,

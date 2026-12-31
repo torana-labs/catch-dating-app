@@ -38,6 +38,11 @@
       ],
       "x-catch-ownership": "server-only"
     },
+    "seriesId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+      "description": "The weekly series the draft belongs to. It is beside the row because released Host builds refuse a row with a field they do not know.",
+      "x-catch-ownership": "server-only"
+    },
     "row": {
       "$ref": "../callable_responses/private_event_setup_list_response.schema.json#/properties/events/items",
       "x-catch-ownership": "server-only"

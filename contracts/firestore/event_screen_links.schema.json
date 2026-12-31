@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/event_screen_links.schema.json",
+  "title": "EventScreenLinkDocument",
+  "description": "The private link that opens one event's big screen, stored at eventScreenLinks/{eventId}. Turning the link off deletes it, so an old link never works again.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-firestore-collection": "eventScreenLinks",
+  "x-firestore-path": "eventScreenLinks/{eventId}",
+  "required": [
+    "eventId",
+    "organizerId",
+    "token",
+    "createdAt"
+  ],
+  "properties": {
+    "eventId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+      "x-catch-ownership": "callable-owned"
+    },
+    "organizerId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+      "x-catch-ownership": "callable-owned"
+    },
+    "token": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "description": "The secret in the link.",
+      "x-catch-ownership": "callable-owned"
+    },
+    "createdAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp",
+      "x-catch-ownership": "callable-owned"
+    }
+  },
+  "x-document-id-field": "id",
+  "x-owner": "event screen callables"
+}

@@ -28,6 +28,7 @@
     "adminDecideEventMessagingBudget",
     "adminGenerateSalesOutreachDraft",
     "adminGetAssistantConnection",
+    "adminGetHostAnalytics",
     "adminGetListingEventReview",
     "adminGetOrganizerListingReview",
     "adminGetSafetyTriageDetails",
@@ -37,6 +38,7 @@
     "adminGetSalesOutreachDraft",
     "adminGetSalesOutreachDraftJob",
     "adminGetSalesReceipt",
+    "adminGetUserAnalytics",
     "adminIssueSalesDemoInvitation",
     "adminListSalesFitQueue",
     "adminNextSalesOutreach",
@@ -46,6 +48,7 @@
     "adminPublishListingEvents",
     "adminRecordActionExecution",
     "adminRefreshSalesFitQueue",
+    "adminRefreshSalesFitQueueBatch",
     "adminReviewSalesOutreachDraft",
     "adminReviewSalesOutreachProposal",
     "adminReviewSalesPrivacyPlan",
@@ -56,10 +59,14 @@
     "adminSaveSalesIntelligenceClause",
     "adminSaveSalesIntelligencePolicy",
     "adminSaveSalesScoreSnapshot",
+    "adminSendCatchWhatsappReply",
     "adminShareSalesDemoPartnerReview",
     "adminUpsertSalesPilotPlan",
     "advanceSalesDemo",
+    "answerEventRequests",
+    "answerOrganizerApplications",
     "approveOrganizerCampaign",
+    "balanceOrganizerApplications",
     "beginOrganizerFormResponse",
     "bookWalkthrough",
     "cancelCrossPathsInvitationOrPlan",
@@ -141,7 +148,6 @@
     "listOrganizerLumaEvents",
     "manageEventApprovalNotifications",
     "manageEventContests",
-    "manageEventContests",
     "manageEventEntry",
     "manageEventOfferCheckout",
     "manageHostMembershipCheckout",
@@ -163,6 +169,7 @@
     "promoteFormCommunicationIntent",
     "proposeSalesPartnerDemoWording",
     "publishEventLivePosition",
+    "publishEventSeries",
     "publishOrganizerForm",
     "reassignEventAssistanceCheckpointReporter",
     "recordEventAssistanceCheckpoint",
@@ -201,6 +208,8 @@
     "setEventAttendeeAttendance",
     "setEventChatReaction",
     "signUpForFreeEvent",
+    "sortEventRequests",
+    "sortOrganizerApplications",
     "sortTypedAnswers",
     "startOrganizerClaimVerification",
     "startOrganizerContactConversation",
@@ -247,7 +256,5 @@
       "reason": "The record has no contract yet. Adding one also changes firestore.rules, which another change holds now; remove this entry with it."
     }
   ],
-  "unreached": {
-    "adminSendCatchWhatsappReply": "Stops at: failed-precondition: Sending from our own WhatsApp number is switched off."
-  }
+  "unreached": {}
 }

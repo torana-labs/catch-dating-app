@@ -161,8 +161,10 @@ Before that release is submitted, check these answers in each store:
 The published App Store types already include all three. Their purposes, and the
 Google Play collected-data section, are visible only in each store's console.
 
-The wedding selected-contact import is covered by the Contacts row whenever
-Remote Config enables it.
+The wedding selected-contact import is covered by the Contacts row. It is always
+on since its Remote Config hold was retired. Contacts a host picks and has not
+added to the guest list stay on that phone, out of its backups, and are not
+collected; only the people they add are, with one number each.
 
 ## Google Play declarations (same source)
 

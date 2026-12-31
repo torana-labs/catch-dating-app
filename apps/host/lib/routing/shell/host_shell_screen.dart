@@ -6,6 +6,7 @@ import 'package:catch_host_app/create/create_route_screen.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_switcher_sheet.dart';
+import 'package:catch_host_app/programs/phone_import/phone_import_pile_keeper.dart';
 import 'package:catch_host_app/routing/shell/host_shell_navigation.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_entitlement_repository.dart';
@@ -129,6 +130,7 @@ class _HostShellScreenState extends ConsumerState<HostShellScreen> {
       });
     }
 
+    ref.watch(phoneImportSignOutProvider);
     errorLogger.setUserId(uid.isEmpty ? null : uid);
     analytics.setUserId(uid.isEmpty ? null : uid);
     ref.listen(uidProvider, (previous, next) {

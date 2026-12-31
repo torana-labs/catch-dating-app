@@ -186,6 +186,89 @@ final class HostSalesPageFamily extends $Family
   String toString() => r'hostSalesPageProvider';
 }
 
+/// Whether the organizer has sold anything yet, for Sales before the first
+/// paid booking.
+
+@ProviderFor(hostHasSales)
+final hostHasSalesProvider = HostHasSalesFamily._();
+
+/// Whether the organizer has sold anything yet, for Sales before the first
+/// paid booking.
+
+final class HostHasSalesProvider
+    extends $FunctionalProvider<AsyncValue<bool>, bool, FutureOr<bool>>
+    with $FutureModifier<bool>, $FutureProvider<bool> {
+  /// Whether the organizer has sold anything yet, for Sales before the first
+  /// paid booking.
+  HostHasSalesProvider._({
+    required HostHasSalesFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'hostHasSalesProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostHasSalesHash();
+
+  @override
+  String toString() {
+    return r'hostHasSalesProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<bool> create(Ref ref) {
+    final argument = this.argument as String;
+    return hostHasSales(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is HostHasSalesProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$hostHasSalesHash() => r'1ab70bea67187f3c868d6cb5395848ae12180c3f';
+
+/// Whether the organizer has sold anything yet, for Sales before the first
+/// paid booking.
+
+final class HostHasSalesFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<bool>, String> {
+  HostHasSalesFamily._()
+    : super(
+        retry: null,
+        name: r'hostHasSalesProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Whether the organizer has sold anything yet, for Sales before the first
+  /// paid booking.
+
+  HostHasSalesProvider call(String organizerId) =>
+      HostHasSalesProvider._(argument: organizerId, from: this);
+
+  @override
+  String toString() => r'hostHasSalesProvider';
+}
+
 /// One month's totals. The screen refetches it when that month's sales
 /// listener changes.
 

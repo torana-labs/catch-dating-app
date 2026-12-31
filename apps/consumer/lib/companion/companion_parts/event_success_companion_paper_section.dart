@@ -12,6 +12,8 @@ class CompanionPaperScaffold extends StatelessWidget {
     required this.eventEnded,
     required this.selfCheckInActionState,
     required this.onSelfCheckIn,
+    this.matches,
+    this.photos,
   });
 
   final Event event;
@@ -21,6 +23,12 @@ class CompanionPaperScaffold extends StatelessWidget {
   final bool eventEnded;
   final SelfCheckInActionState selfCheckInActionState;
   final Future<void> Function(String venueSessionToken) onSelfCheckIn;
+
+  /// The guest's matches or stage turn, under the ticket.
+  final Widget? matches;
+
+  /// Photos the guests add, once this guest has checked in.
+  final Widget? photos;
 
   @override
   Widget build(BuildContext context) {
@@ -39,14 +47,17 @@ class CompanionPaperScaffold extends StatelessWidget {
       body: CatchPageBody.screen(
         lane: CatchPageBodySize.reading,
         children: [
-          CompanionPaperNavigationRow(plan: plan),
+          // Matches keep their own time; no step of the run of show counts.
+          if (matches == null) CompanionPaperNavigationRow(plan: plan),
           CompanionPaperTicket(event: event),
+          ?matches,
           CompanionExpectationSection(
             event: event,
             plan: plan,
             showSelfCheckIn: showSelfCheckIn,
             eventEnded: eventEnded,
           ),
+          ?photos,
           if (!showSelfCheckIn)
             CompanionPrivacySection(text: presentation.privacyLine),
         ],

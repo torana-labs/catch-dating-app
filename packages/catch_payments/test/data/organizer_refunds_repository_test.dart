@@ -124,6 +124,29 @@ void main() {
     expect(parsed.confirmedStatus, isNull);
   });
 
+  test(
+    'names come through, and an older server that sends none still reads',
+    () {
+      final named = _response([
+        {..._refund(), 'guestName': 'Asha Verma', 'itemName': null},
+      ]);
+      _expectValid('ManageOrganizerRefundsCallableResponse', named);
+      final refund = organizerRefundsFromCallableData(named).refunds.single;
+      expect(refund.guestName, 'Asha Verma');
+      expect(refund.itemName, isNull);
+      final bare = organizerRefundsFromCallableData(_response([_refund()]));
+      expect(bare.refunds.single.guestName, isNull);
+      expect(
+        () => organizerRefundsFromCallableData(
+          _response([
+            {..._refund(), 'guestName': ''},
+          ]),
+        ),
+        throwsFormatException,
+      );
+    },
+  );
+
   test('a refund no longer waiting becomes a domain error', () async {
     callable().error = TestFirebaseFunctionsException(
       code: 'failed-precondition',

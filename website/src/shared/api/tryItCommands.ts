@@ -111,7 +111,7 @@ export function tryItProblemFor(error: unknown): {problem: TryItProblem; reason:
 const keyPattern = /^[A-Za-z0-9][A-Za-z0-9_-]{15,79}$/u;
 
 /** 32 random hex characters. getRandomValues works outside secure contexts and in browsers without randomUUID. */
-function randomHex(): string {
+export function randomHex(): string {
   return Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 

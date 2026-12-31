@@ -275,7 +275,7 @@ class HostFormQuestionSheet extends StatelessWidget {
                     key: ValueKey<String>(
                       'host-form-question-choice-${option.optionId}',
                     ),
-                    title: option.label,
+                    title: hostFormChoiceLabel(l10n, option.label, index),
                     titleMaxLines: 3,
                     density: CatchIndexRowSize.compact,
                     end: CatchRowEnd.action(
@@ -284,7 +284,7 @@ class HostFormQuestionSheet extends StatelessWidget {
                       ),
                       label: l10n.hostResponseQueryRemove,
                       semanticLabel: context.l10n.hostFormsQuestionRemoveChoice(
-                        choice: option.label,
+                        choice: hostFormChoiceLabel(l10n, option.label, index),
                       ),
                       onPressed: () => editor.removeOption(
                         sectionIndex,

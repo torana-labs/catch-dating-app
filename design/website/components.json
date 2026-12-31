@@ -2249,6 +2249,469 @@
       "notes": "Pure guest-phone presentation used by the route and deterministic Storybook fixtures; all remote state remains in the feature controller. Visual promotion remains planned until reviewed Darwin and pinned Linux baselines exist. Drawn on @catch/web-ui since P4.6; event-runtime.css stays only for the map primitives."
     },
     {
+      "id": "event_guest_photos",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_runtime"
+      ],
+      "owner": "features/eventPhotos",
+      "source": "website/src/features/eventPhotos/ui/EventPhotos.tsx",
+      "exportName": "EventPhotosView",
+      "css": [
+        "packages/web-ui/src/components/CatchAdaptiveSheet.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchErrorState.module.css",
+        "packages/web-ui/src/components/CatchHeroImage.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchNotice.module.css",
+        "packages/web-ui/src/components/CatchPhotoTile.module.css",
+        "packages/web-ui/src/components/CatchRail.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventPhotos.stories.tsx",
+        "exportName": "Shared",
+        "states": [
+          "shared",
+          "none-yet",
+          "uploading",
+          "from-host",
+          "offline",
+          "failed",
+          "own-photo",
+          "report"
+        ]
+      },
+      "notes": "Photos the host and guests shared, on the live page: add, view, remove your own, report another's."
+    },
+    {
+      "id": "event_guest_photos_container",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_runtime"
+      ],
+      "owner": "features/eventPhotos",
+      "source": "website/src/features/eventPhotos/ui/EventPhotos.tsx",
+      "exportName": "EventPhotos",
+      "css": [
+        "packages/web-ui/src/components/CatchAdaptiveSheet.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchErrorState.module.css",
+        "packages/web-ui/src/components/CatchHeroImage.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchNotice.module.css",
+        "packages/web-ui/src/components/CatchPhotoTile.module.css",
+        "packages/web-ui/src/components/CatchRail.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventPhotos.stories.tsx",
+        "exportName": "Shared",
+        "states": [
+          "shared",
+          "none-yet",
+          "uploading",
+          "from-host",
+          "offline",
+          "failed",
+          "own-photo",
+          "report"
+        ]
+      },
+      "notes": "The live data and actions behind the event's photos."
+    },
+    {
+      "id": "event_update_email",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_runtime"
+      ],
+      "owner": "features/eventRuntime",
+      "source": "website/src/features/eventRuntime/ui/EventUpdateEmailPanel.tsx",
+      "exportName": "EventUpdateEmailPanel",
+      "css": [
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchForm.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventPhotos.stories.tsx",
+        "exportName": "UpdatesByEmail",
+        "states": [
+          "email"
+        ]
+      },
+      "notes": "Asks a guest without an email for one, so an event's messages reach them without the app."
+    },
+    {
+      "id": "event_guest_matches",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_runtime"
+      ],
+      "owner": "features/eventMatches",
+      "source": "website/src/features/eventMatches/ui/GuestMatches.tsx",
+      "exportName": "GuestMatchesView",
+      "css": [
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchEmptyState.module.css",
+        "packages/web-ui/src/components/CatchErrorState.module.css",
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchForm.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchNotice.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchSkeleton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventMatches.stories.tsx",
+        "exportName": "NextMatch",
+        "states": [
+          "next-match",
+          "enter-score",
+          "confirm-score",
+          "waiting",
+          "disputed",
+          "unsent",
+          "pools",
+          "stage-turn",
+          "final-place",
+          "empty",
+          "loading",
+          "offline",
+          "failed"
+        ]
+      },
+      "notes": "A guest's matches or stage turn on the live page: what they do next, a score to enter or confirm, and how everyone stands. An event that moves on by rounds keeps its own spotlight."
+    },
+    {
+      "id": "event_guest_matches_container",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_runtime"
+      ],
+      "owner": "features/eventMatches",
+      "source": "website/src/features/eventMatches/ui/GuestMatches.tsx",
+      "exportName": "GuestMatches",
+      "css": [
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchEmptyState.module.css",
+        "packages/web-ui/src/components/CatchErrorState.module.css",
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchForm.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchNotice.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchSkeleton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventMatches.stories.tsx",
+        "exportName": "NextMatch",
+        "states": [
+          "next-match",
+          "enter-score",
+          "confirm-score",
+          "waiting",
+          "disputed",
+          "unsent",
+          "pools",
+          "stage-turn",
+          "final-place",
+          "empty",
+          "loading",
+          "offline",
+          "failed"
+        ]
+      },
+      "notes": "The live data and actions behind the guest's matches."
+    },
+    {
+      "id": "event_matches_offline_notice",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_runtime",
+        "event_judging"
+      ],
+      "owner": "features/eventMatches",
+      "source": "website/src/features/eventMatches/ui/boardRows.tsx",
+      "exportName": "OfflineNotice",
+      "css": [
+        "packages/web-ui/src/components/CatchNotice.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventMatches.stories.tsx",
+        "exportName": "ScoreNotSent",
+        "states": [
+          "offline"
+        ]
+      },
+      "notes": "Says when the page last heard from the server."
+    },
+    {
+      "id": "event_matches_stage_order",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_runtime"
+      ],
+      "owner": "features/eventMatches",
+      "source": "website/src/features/eventMatches/ui/boardRows.tsx",
+      "exportName": "StageOrder",
+      "css": [
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventMatches.stories.tsx",
+        "exportName": "StageTurn",
+        "states": [
+          "stage-turn"
+        ]
+      },
+      "notes": "The stage order from the turn before the one that is on."
+    },
+    {
+      "id": "event_matches_final_places",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_runtime"
+      ],
+      "owner": "features/eventMatches",
+      "source": "website/src/features/eventMatches/ui/boardRows.tsx",
+      "exportName": "FinalPlaces",
+      "css": [
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventMatches.stories.tsx",
+        "exportName": "FinalPlace",
+        "states": [
+          "final-place"
+        ]
+      },
+      "notes": "The final places, best first."
+    },
+    {
+      "id": "event_matches_pool_table",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_runtime"
+      ],
+      "owner": "features/eventMatches",
+      "source": "website/src/features/eventMatches/ui/boardRows.tsx",
+      "exportName": "PoolTable",
+      "css": [
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventMatches.stories.tsx",
+        "exportName": "NextMatch",
+        "states": [
+          "pools"
+        ]
+      },
+      "notes": "One pool's places, with who goes through."
+    },
+    {
+      "id": "route_event_judging",
+      "kind": "route",
+      "routeIds": [
+        "event_judging"
+      ],
+      "owner": "features/eventMatches",
+      "source": "website/src/features/eventMatches/ui/JudgeScoringPage.tsx",
+      "exportName": "JudgeScoringPage",
+      "css": [
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchChip.module.css",
+        "packages/web-ui/src/components/CatchEmptyState.module.css",
+        "packages/web-ui/src/components/CatchErrorState.module.css",
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchForm.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchNotice.module.css",
+        "packages/web-ui/src/components/CatchPageBody.module.css",
+        "packages/web-ui/src/components/CatchPaneLayout.module.css",
+        "packages/web-ui/src/components/CatchRoot.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchSkeleton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchTopBar.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventMatches.stories.tsx",
+        "exportName": "JudgeOnStage",
+        "states": [
+          "signed-out",
+          "not-a-judge",
+          "nobody-on-stage",
+          "on-stage",
+          "marked",
+          "unsent",
+          "revealed",
+          "loading",
+          "offline",
+          "failed"
+        ]
+      },
+      "notes": "/judge/:eventId/: the judge's page."
+    },
+    {
+      "id": "event_judging_view",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_judging"
+      ],
+      "owner": "features/eventMatches",
+      "source": "website/src/features/eventMatches/ui/JudgeScoringPage.tsx",
+      "exportName": "JudgeScoringView",
+      "css": [
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchChip.module.css",
+        "packages/web-ui/src/components/CatchEmptyState.module.css",
+        "packages/web-ui/src/components/CatchErrorState.module.css",
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchForm.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchNotice.module.css",
+        "packages/web-ui/src/components/CatchPageBody.module.css",
+        "packages/web-ui/src/components/CatchPaneLayout.module.css",
+        "packages/web-ui/src/components/CatchRoot.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchSkeleton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchTopBar.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventMatches.stories.tsx",
+        "exportName": "JudgeOnStage",
+        "states": [
+          "signed-out",
+          "not-a-judge",
+          "nobody-on-stage",
+          "on-stage",
+          "marked",
+          "unsent",
+          "revealed",
+          "loading",
+          "offline",
+          "failed"
+        ]
+      },
+      "notes": "Presentation only; the route's controller brings the data."
+    },
+    {
+      "id": "route_event_screen",
+      "kind": "route",
+      "routeIds": [
+        "event_screen"
+      ],
+      "owner": "features/eventMatches",
+      "source": "website/src/features/eventMatches/ui/EventScreenPage.tsx",
+      "exportName": "EventScreenPage",
+      "css": [
+        "packages/web-ui/src/components/CatchEmptyState.module.css",
+        "packages/web-ui/src/components/CatchErrorState.module.css",
+        "packages/web-ui/src/components/CatchNotice.module.css",
+        "packages/web-ui/src/components/CatchPageBody.module.css",
+        "packages/web-ui/src/components/CatchRoot.module.css",
+        "packages/web-ui/src/components/CatchSkeleton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchViewport.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventMatches.stories.tsx",
+        "exportName": "ScreenBracket",
+        "states": [
+          "bracket",
+          "pools",
+          "stage-order",
+          "final-places",
+          "empty",
+          "loading",
+          "offline",
+          "gone",
+          "failed"
+        ]
+      },
+      "notes": "/screen/:eventId/:token/: the big screen."
+    },
+    {
+      "id": "event_screen_view",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_screen"
+      ],
+      "owner": "features/eventMatches",
+      "source": "website/src/features/eventMatches/ui/EventScreenPage.tsx",
+      "exportName": "EventScreenView",
+      "css": [
+        "packages/web-ui/src/components/CatchEmptyState.module.css",
+        "packages/web-ui/src/components/CatchErrorState.module.css",
+        "packages/web-ui/src/components/CatchNotice.module.css",
+        "packages/web-ui/src/components/CatchPageBody.module.css",
+        "packages/web-ui/src/components/CatchRoot.module.css",
+        "packages/web-ui/src/components/CatchSkeleton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchViewport.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "story": "website/src/stories/EventMatches.stories.tsx",
+        "exportName": "ScreenBracket",
+        "states": [
+          "bracket",
+          "pools",
+          "stage-order",
+          "final-places",
+          "empty",
+          "loading",
+          "offline",
+          "gone",
+          "failed"
+        ]
+      },
+      "notes": "Presentation only; the route's controller brings the data."
+    },
+    {
       "id": "route_event_invite",
       "kind": "route",
       "routeIds": [
@@ -5387,6 +5850,11 @@
           "still-needed",
           "ready",
           "past",
+          "plan",
+          "plan-problem",
+          "plan-loading",
+          "plan-failed",
+          "editing",
           "published",
           "booking-open",
           "canceled",
@@ -5428,6 +5896,11 @@
           "still-needed",
           "ready",
           "past",
+          "plan",
+          "plan-problem",
+          "plan-loading",
+          "plan-failed",
+          "editing",
           "published",
           "booking-open",
           "canceled",
@@ -5436,6 +5909,264 @@
         ]
       },
       "notes": "/host/events/review/: the page drawn from the system, one state per phase."
+    },
+    {
+      "id": "event_review_event_details_section",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_review"
+      ],
+      "owner": "features/eventReview",
+      "source": "website/src/features/eventReview/ui/EventPlanSections.tsx",
+      "exportName": "EventDetailsSection",
+      "css": [
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "ready",
+          "past",
+          "editing"
+        ]
+      },
+      "notes": "/host/events/review/: The event's name, time, price and places, with the way to change them."
+    },
+    {
+      "id": "event_review_event_plan_sections",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_review"
+      ],
+      "owner": "features/eventReview",
+      "source": "website/src/features/eventReview/ui/EventPlanSections.tsx",
+      "exportName": "EventPlanSections",
+      "css": [
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchSkeleton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "plan",
+          "plan-problem",
+          "plan-loading",
+          "plan-failed"
+        ]
+      },
+      "notes": "/host/events/review/: Who takes part, how it runs, the sign-up form, messages and photos."
+    },
+    {
+      "id": "event_review_plan_problems",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_review"
+      ],
+      "owner": "features/eventReview",
+      "source": "website/src/features/eventReview/ui/EventPlanEditor.tsx",
+      "exportName": "PlanProblems",
+      "css": [
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "plan-problem"
+        ]
+      },
+      "notes": "/host/events/review/: Why a plan can't run as it is, with changes that would work."
+    },
+    {
+      "id": "event_review_plan_editor",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_review"
+      ],
+      "owner": "features/eventReview",
+      "source": "website/src/features/eventReview/ui/EventPlanEditor.tsx",
+      "exportName": "PlanEditor",
+      "css": [
+        "packages/web-ui/src/components/CatchForm.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "editing"
+        ]
+      },
+      "notes": "/host/events/review/: One part of the plan being changed: its fields, Save and Cancel."
+    },
+    {
+      "id": "event_review_number_row",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_review"
+      ],
+      "owner": "features/eventReview",
+      "source": "website/src/features/eventReview/ui/EventPlanEditor.tsx",
+      "exportName": "NumberRow",
+      "css": [
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchStepper.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "editing"
+        ]
+      },
+      "notes": "/host/events/review/: A number in an editor."
+    },
+    {
+      "id": "event_review_switch_field",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_review"
+      ],
+      "owner": "features/eventReview",
+      "source": "website/src/features/eventReview/ui/EventPlanEditor.tsx",
+      "exportName": "SwitchField",
+      "css": [
+        "packages/web-ui/src/components/CatchField.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "editing"
+        ]
+      },
+      "notes": "/host/events/review/: A yes or no in an editor."
+    },
+    {
+      "id": "event_review_event_editor",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_review"
+      ],
+      "owner": "features/eventReview",
+      "source": "website/src/features/eventReview/ui/EventPlanEditors.tsx",
+      "exportName": "EventEditor",
+      "css": [
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "editing"
+        ]
+      },
+      "notes": "/host/events/review/: Changes the event itself."
+    },
+    {
+      "id": "event_review_groups_editor",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_review"
+      ],
+      "owner": "features/eventReview",
+      "source": "website/src/features/eventReview/ui/EventPlanEditors.tsx",
+      "exportName": "GroupsEditor",
+      "css": [
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "editing"
+        ]
+      },
+      "notes": "/host/events/review/: Changes who signs up together and how groups are made."
+    },
+    {
+      "id": "event_review_run_editor",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_review"
+      ],
+      "owner": "features/eventReview",
+      "source": "website/src/features/eventReview/ui/EventPlanEditors.tsx",
+      "exportName": "RunEditor",
+      "css": [
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "editing"
+        ]
+      },
+      "notes": "/host/events/review/: Changes the format, times and result."
+    },
+    {
+      "id": "event_review_form_editor",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_review"
+      ],
+      "owner": "features/eventReview",
+      "source": "website/src/features/eventReview/ui/EventPlanEditors.tsx",
+      "exportName": "FormEditor",
+      "css": [
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "editing"
+        ]
+      },
+      "notes": "/host/events/review/: Changes the plan's own questions."
+    },
+    {
+      "id": "event_review_messages_editor",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_review"
+      ],
+      "owner": "features/eventReview",
+      "source": "website/src/features/eventReview/ui/EventPlanEditors.tsx",
+      "exportName": "MessagesEditor",
+      "css": [
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "editing"
+        ]
+      },
+      "notes": "/host/events/review/: Changes which messages go out and whether guests add photos."
     },
     {
       "id": "agent_connect_view",

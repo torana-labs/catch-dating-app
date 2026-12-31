@@ -42,8 +42,8 @@ void main() {
       '$event/reviews': Routes.hostEventReviewsScreen,
       '$rehearsal/practice': Routes.hostEventRehearsalPracticeScreen,
       '$rehearsal/practice/tools': Routes.hostEventRehearsalPracticeToolsScreen,
-      '/host/organizers/audience?organizerId=club-1':
-          Routes.hostOrganizerAudienceScreen,
+      '/host/organizers/reviews?organizerId=club-1':
+          Routes.hostOrganizerReviewsScreen,
       '/host/organizers/bill?organizerId=club-1':
           Routes.hostOrganizerBillScreen,
       '/host/organizers/team/invite?organizerId=club-1':

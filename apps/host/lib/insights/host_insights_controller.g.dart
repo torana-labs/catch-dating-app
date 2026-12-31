@@ -112,6 +112,114 @@ final class HostInsightsControllerFamily extends $Family
   String toString() => r'hostInsightsControllerProvider';
 }
 
+/// The all-time numbers under the report; null until the organizer is read.
+/// Followers and the rating come with the organizer, the hosted events are
+/// counted once, and the guests who came back are read only for someone who
+/// may see the guests.
+
+@ProviderFor(hostInsightsAllTime)
+final hostInsightsAllTimeProvider = HostInsightsAllTimeFamily._();
+
+/// The all-time numbers under the report; null until the organizer is read.
+/// Followers and the rating come with the organizer, the hosted events are
+/// counted once, and the guests who came back are read only for someone who
+/// may see the guests.
+
+final class HostInsightsAllTimeProvider
+    extends
+        $FunctionalProvider<
+          HostInsightsAllTime?,
+          HostInsightsAllTime?,
+          HostInsightsAllTime?
+        >
+    with $Provider<HostInsightsAllTime?> {
+  /// The all-time numbers under the report; null until the organizer is read.
+  /// Followers and the rating come with the organizer, the hosted events are
+  /// counted once, and the guests who came back are read only for someone who
+  /// may see the guests.
+  HostInsightsAllTimeProvider._({
+    required HostInsightsAllTimeFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'hostInsightsAllTimeProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$hostInsightsAllTimeHash();
+
+  @override
+  String toString() {
+    return r'hostInsightsAllTimeProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<HostInsightsAllTime?> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  HostInsightsAllTime? create(Ref ref) {
+    final argument = this.argument as String;
+    return hostInsightsAllTime(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(HostInsightsAllTime? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<HostInsightsAllTime?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is HostInsightsAllTimeProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$hostInsightsAllTimeHash() =>
+    r'26d36a1e83b0b66bda19fbd2cce0949730940ec6';
+
+/// The all-time numbers under the report; null until the organizer is read.
+/// Followers and the rating come with the organizer, the hosted events are
+/// counted once, and the guests who came back are read only for someone who
+/// may see the guests.
+
+final class HostInsightsAllTimeFamily extends $Family
+    with $FunctionalFamilyOverride<HostInsightsAllTime?, String> {
+  HostInsightsAllTimeFamily._()
+    : super(
+        retry: null,
+        name: r'hostInsightsAllTimeProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The all-time numbers under the report; null until the organizer is read.
+  /// Followers and the rating come with the organizer, the hosted events are
+  /// counted once, and the guests who came back are read only for someone who
+  /// may see the guests.
+
+  HostInsightsAllTimeProvider call(String organizerId) =>
+      HostInsightsAllTimeProvider._(argument: organizerId, from: this);
+
+  @override
+  String toString() => r'hostInsightsAllTimeProvider';
+}
+
 /// The commands Insights and the event report run on their reads.
 
 @ProviderFor(hostInsightsActions)

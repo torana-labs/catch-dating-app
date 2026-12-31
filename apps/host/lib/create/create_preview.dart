@@ -15,6 +15,7 @@ class CreatePreview {
     required this.formatLabel,
     required this.when,
     required this.place,
+    required this.placeName,
     required this.counts,
   });
 
@@ -52,6 +53,7 @@ class CreatePreview {
           : context.l10n.hostCreateFormatShort(format: format.name),
       when: when,
       place: place,
+      placeName: placeName,
       counts: [
         CatchMetricValue(
           value: places == null ? context.l10n.hostCreateNoValue : '$places',
@@ -67,6 +69,9 @@ class CreatePreview {
 
   final String? formatLabel;
   final String when;
+
+  /// Where, with the price.
   final String place;
+  final String placeName;
   final List<CatchMetricValue> counts;
 }

@@ -5,6 +5,10 @@ import {leaveEventWaitlistHandler, safetyLeaveWaitlistDeps} from
   "../../../domain/bookings/joinEventWaitlist";
 import {callable, callableWithLimits} from
   "../../../platform/callables/callable";
+import {defaultEventHostPhotoDeps} from
+  "../../../domain/events/eventHostPhotos";
+import {reportEventHostPhotoHandler} from
+  "../../../domain/events/eventPhotoReview";
 import {guestRequest} from "../../../domain/safety/accountActionBookings";
 import {
   accountActionPlatformDeps,
@@ -15,6 +19,7 @@ import {
   expireAccountSafetyActionsNow,
 } from "../../../domain/safety/accountActions";
 import {
+  fileSafetyReport,
   type ReportingDeps,
   reportGuestEndpoint,
   reportingPlatformDeps,
@@ -22,7 +27,10 @@ import {
 } from "../../../domain/safety/reporting";
 import {adminDecideSafetyAppealSpec, submitSafetyAppealHandler} from
   "../../../domain/safety/safetyAppeals";
-import {eventTeam, signedIn} from "../../../platform/callables/policies";
+import {eventTeam, signedIn, signedInWithin} from
+  "../../../platform/callables/policies";
+import {validateReportEventHostPhotoCallablePayload} from
+  "../../../platform/generated/validators/reportEventHostPhotoInput";
 import {validateSubmitSafetyAppealCallablePayload} from
   "../../../platform/generated/validators/submitSafetyAppealInput";
 import {validateReportUserCallablePayload} from
@@ -86,4 +94,15 @@ export const reportGuest = callable({
   policy: eventTeam,
   input: validateReportGuestCallablePayload,
   handler: (request) => reportGuestEndpoint(request, reportingDeps),
+});
+
+export const reportEventHostPhoto = callable({
+  name: "reportEventHostPhoto",
+  policy: signedInWithin(
+    "only checked-in guests and the event's managers see its photos"),
+  input: validateReportEventHostPhotoCallablePayload,
+  handler: (request) => reportEventHostPhotoHandler(request, {
+    ...defaultEventHostPhotoDeps,
+    fileReport: (input) => fileSafetyReport(reportingDeps, input),
+  }),
 });

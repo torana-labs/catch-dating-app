@@ -1,4 +1,5 @@
 import 'package:catch_host_app/organizer/tracking/host_tracking_settings_input_section.dart';
+import 'package:catch_host_app/organizer/tracking/host_tracking_settings_screen.dart';
 import 'package:catch_host_app/organizer/tracking/host_tracking_settings_section.dart';
 import 'package:catch_organizers/data/host_tracking_settings_repository.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
@@ -58,6 +59,18 @@ Widget hostStrictCatchBarIndicatorCatalogStates(BuildContext context) =>
 Widget hostTrackingSettingsSectionState(BuildContext context) =>
     WidgetbookHostComponentFrame(
       child: HostTrackingSettingsSection(
+        organizerId: HostOperationsFixtures.primaryOrganizer.id,
+      ),
+    );
+
+@widgetbook.UseCase(
+  name: 'Hidden until tracking works',
+  type: HostTrackingSettingsScreen,
+  path: '[P1 product surfaces]/Host operations/Analytics',
+)
+Widget hostTrackingSettingsScreenState(BuildContext context) =>
+    WidgetbookHostDeviceFrame(
+      child: HostTrackingSettingsScreen(
         organizerId: HostOperationsFixtures.primaryOrganizer.id,
       ),
     );

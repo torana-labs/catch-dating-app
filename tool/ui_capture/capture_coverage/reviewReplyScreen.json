@@ -1,0 +1,12 @@
+{
+  "routeId": "reviewReplyScreen",
+  "status": "captured",
+  "priority": "P2",
+  "captureIds": [
+    "review_reply",
+    "review_reply_gone",
+    "review_reply_loading",
+    "review_reply_error"
+  ],
+  "reason": "The route's own screen has deterministic captures with a review to answer, one that is gone, and in its error and loading states."
+}

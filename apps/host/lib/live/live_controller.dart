@@ -15,6 +15,7 @@ import 'package:catch_host_app/live/formats/formats_courts_controller.dart';
 import 'package:catch_host_app/live/live_scores_state.dart';
 import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_kernel/event_entry_kind.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_assistance_case.dart';
 import 'package:catch_live/domain/event_assistance_case_scope.dart';
@@ -196,6 +197,7 @@ HostLiveState hostLiveState({
   final profile = EventSuccessActivityProfile.forFormat(event.eventFormat);
   final scores = profile.unitOutcome != EventSuccessUnitOutcome.none;
   final units = _units(plan, assignments);
+  final contests = boards && plan.hostDraft.hasContests;
   final ranked = [...?(scores ? standings : null)?.entries]
     ..sort((a, b) => a.position.compareTo(b.position));
 
@@ -243,7 +245,15 @@ HostLiveState hostLiveState({
     outcome: profile.unitOutcome,
     units: boards ? units : const <HostLiveUnit>[],
     presenceRevision: presence?.liveControlRevision ?? plan.liveControlRevision,
-    formatView: boards ? hostLiveFormatView(event) : null,
+    contests: contests,
+    formatView: !boards
+        ? null
+        : !contests
+        ? hostLiveFormatView(event)
+        // Who plays together; anyone who plays alone has no board to open.
+        : (plan.entry?.kind ?? EventEntryKind.person) == EventEntryKind.person
+        ? null
+        : HostLiveFormatView.mix,
     stepStartedAt: _millis(plan.stepStartedAtMs),
     pausedAt: finished ? null : _millis(plan.pausedAtMs),
   );

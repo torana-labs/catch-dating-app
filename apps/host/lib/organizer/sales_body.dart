@@ -1,10 +1,11 @@
 import 'package:catch_host_app/organizer/refunds_section.dart';
+import 'package:catch_host_app/organizer/sales_line_row.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_payments/domain/organizer_refund.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -34,12 +35,16 @@ class HostSalesBody extends StatelessWidget {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final monthName = DateFormat.yMMMM(locale).format(state.month.firstDay);
-    final fieldCopy = catchFieldCopy(l10n);
     final summary = state.summary;
     // A part that failed is left out: the notice says why, and a placeholder
     // would look like it is still on its way.
     final failed = state.error != null;
     final page = state.page;
+    // A market with one provider names it: every sale there runs through it.
+    final provider = switch (providersForCurrency(state.currencyCode)) {
+      [final only] => only.label,
+      _ => null,
+    };
     String money(int minor) =>
         hostSalesMoney(locale, state.currencyCode, minor);
     String less(int minor) =>
@@ -65,7 +70,7 @@ class HostSalesBody extends StatelessWidget {
                 child: CatchText(
                   monthName,
                   key: const ValueKey<String>('host-sales-month'),
-                  variant: CatchTextVariant.titleRow,
+                  variant: CatchTextVariant.displaySection,
                 ),
               ),
             ),
@@ -84,6 +89,9 @@ class HostSalesBody extends StatelessWidget {
                   key: const ValueKey<String>('host-sales-next'),
                   tooltip: l10n.hostSalesNextMonth,
                   size: GeneratedCatchSizeTokens.controlMd,
+                  status: state.canGoNext
+                      ? CatchIconActionStatus.enabled
+                      : CatchIconActionStatus.disabled,
                   onPressed: state.canGoNext
                       ? () => onAction(HostSalesAction.nextMonth)
                       : null,
@@ -96,16 +104,23 @@ class HostSalesBody extends StatelessWidget {
         CatchStack(
           gap: CatchStackGap.none,
           children: [
-            CatchText(
-              state.isCurrentMonth
-                  ? l10n.hostSalesNetKickerSoFar
-                  : l10n.hostSalesNetKicker,
-              variant: CatchTextVariant.labelKicker,
-            ),
             if (summary != null)
               net
             else if (!failed)
               CatchSkeleton.content(child: net),
+            if (summary != null || !failed)
+              CatchText(
+                switch ((provider, state.isCurrentMonth)) {
+                  (final name?, true) => l10n.hostSalesNetToSoFar(
+                    provider: name,
+                  ),
+                  (final name?, false) => l10n.hostSalesNetTo(provider: name),
+                  (null, true) => l10n.hostSalesNetKickerSoFar,
+                  (null, false) => l10n.hostSalesNetKicker,
+                },
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
           ],
         ),
       ],
@@ -118,11 +133,11 @@ class HostSalesBody extends StatelessWidget {
         ? CatchSkeleton.content(
             child: CatchSection(
               children: [
-                for (var index = 0; index < 4; index++)
-                  CatchField.read(
-                    copy: fieldCopy,
-                    title: CatchSkeleton.sampleRecordTitle,
-                    valueText: money(0),
+                for (var index = 0; index < 3; index++)
+                  HostSalesLineRow(
+                    'loading-$index',
+                    CatchSkeleton.sampleRecordTitle,
+                    money(0),
                   ),
               ],
             ),
@@ -130,35 +145,27 @@ class HostSalesBody extends StatelessWidget {
         : CatchSection(
             key: const ValueKey<String>('host-sales-breakdown'),
             children: [
-              CatchField.read(
-                copy: fieldCopy,
-                key: const ValueKey<String>('host-sales-line-sales'),
-                title: l10n.hostSalesLineSales,
-                body: l10n.hostSalesLineSalesNote(
+              HostSalesLineRow(
+                'line-sales',
+                l10n.hostSalesLineSales,
+                money(summary.amountMinor),
+                l10n.hostSalesLineSalesNote(
                   payments: summary.paymentCount,
                   tickets: summary.placeCount,
                 ),
-                valueText: money(summary.amountMinor),
               ),
-              CatchField.read(
-                copy: fieldCopy,
-                key: const ValueKey<String>('host-sales-line-refunds'),
-                title: l10n.hostSalesLineRefunds,
-                valueText: less(summary.refundedMinor),
+              HostSalesLineRow(
+                'line-refunds',
+                l10n.hostSalesLineRefunds,
+                less(summary.refundedMinor),
               ),
-              CatchField.read(
-                copy: fieldCopy,
-                key: const ValueKey<String>('host-sales-line-fees'),
-                title: l10n.hostSalesLineFees,
-                body: l10n.hostSalesLineFeesNote,
-                valueText: less(summary.providerFeeMinor),
-              ),
-              CatchField.read(
-                copy: fieldCopy,
-                key: const ValueKey<String>('host-sales-line-net'),
-                title: l10n.hostSalesLineNet,
-                emphasis: CatchFieldEmphasis.title,
-                valueText: money(summary.netMinor),
+              HostSalesLineRow(
+                'line-fees',
+                provider == null
+                    ? l10n.hostSalesLineFees
+                    : l10n.hostSalesLineProviderFees(provider: provider),
+                less(summary.providerFeeMinor),
+                state.currencyCode == 'INR' ? l10n.hostSalesLineFeesNote : null,
               ),
             ],
           );
@@ -172,31 +179,17 @@ class HostSalesBody extends StatelessWidget {
             title: l10n.hostSalesMembershipsTitle,
             children: [
               for (final total in totals) ...[
-                CatchField.read(
-                  copy: fieldCopy,
-                  key: ValueKey<String>('host-sales-members-${total.currency}'),
-                  title: l10n.hostSalesMembershipsPaid,
-                  body: l10n.hostSalesMembershipsNote(
-                    payments: total.paymentCount,
-                  ),
-                  valueText: hostSalesMoney(
-                    locale,
-                    total.currency,
-                    total.paidMinor,
-                  ),
+                HostSalesLineRow(
+                  'members-${total.currency}',
+                  l10n.hostSalesMembershipsPaid,
+                  hostSalesMoney(locale, total.currency, total.paidMinor),
+                  l10n.hostSalesMembershipsNote(payments: total.paymentCount),
                 ),
                 if (total.receivedMinor != total.paidMinor)
-                  CatchField.read(
-                    copy: fieldCopy,
-                    key: ValueKey<String>(
-                      'host-sales-members-received-${total.currency}',
-                    ),
-                    title: l10n.hostSalesMembershipsReceived,
-                    valueText: hostSalesMoney(
-                      locale,
-                      total.currency,
-                      total.receivedMinor,
-                    ),
+                  HostSalesLineRow(
+                    'members-received-${total.currency}',
+                    l10n.hostSalesMembershipsReceived,
+                    hostSalesMoney(locale, total.currency, total.receivedMinor),
                   ),
               ],
             ],
@@ -216,6 +209,11 @@ class HostSalesBody extends StatelessWidget {
               state.history[index]?.amountMinor ?? 0,
               state.currencyCode,
             ).round(),
+            valueLabel: hostSalesCompactMoney(
+              locale,
+              state.currencyCode,
+              state.history[index]?.amountMinor ?? 0,
+            ),
             partial: month == state.currentMonth,
           ),
       ],
@@ -224,20 +222,12 @@ class HostSalesBody extends StatelessWidget {
         ? null
         : CatchSection(
             title: l10n.hostSalesChartTitle,
+            note: l10n.hostSalesChartNote,
             children: [
-              CatchStack(
-                children: [
-                  if (state.history.any((item) => item == null))
-                    CatchSkeleton.content(child: chart)
-                  else
-                    chart,
-                  CatchText(
-                    l10n.hostSalesChartNote,
-                    variant: CatchTextVariant.bodyMeta,
-                    tone: CatchTextTone.secondary,
-                  ),
-                ],
-              ),
+              if (state.history.any((item) => item == null))
+                CatchSkeleton.content(child: chart)
+              else
+                chart,
             ],
           );
 
@@ -277,14 +267,10 @@ class HostSalesBody extends StatelessWidget {
               children: [
                 for (var index = 0; index < 3; index++)
                   CatchIndexRow(
-                    leading: CatchAvatar.system(
-                      size: CatchAvatarSize.md,
-                      name: CatchSkeleton.samplePersonName,
-                    ),
                     title: CatchSkeleton.samplePersonName,
                     subtitle: CatchSkeleton.sampleSupportingText,
                     meta: CatchSkeleton.sampleContextText,
-                    end: const CatchRowEnd.opens(),
+                    end: CatchRowEnd.value(money(0)),
                     onTap: null,
                   ),
               ],
@@ -313,17 +299,12 @@ class HostSalesBody extends StatelessWidget {
             ],
           ),
         if (page?.hasMore ?? false)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            children: [
-              CatchButton(
-                key: const ValueKey<String>('host-sales-more'),
-                label: l10n.hostSalesShowMore,
-                variant: CatchButtonVariant.secondary,
-                size: CatchButtonSize.md,
-                onPressed: () => onAction(HostSalesAction.showMore),
-              ),
-            ],
+          CatchButton(
+            key: const ValueKey<String>('host-sales-more'),
+            label: l10n.hostSalesShowMore,
+            variant: CatchButtonVariant.secondary,
+            fullWidth: true,
+            onPressed: () => onAction(HostSalesAction.showMore),
           ),
       ],
     );
@@ -349,29 +330,43 @@ class HostSalesBody extends StatelessWidget {
             now: state.now ?? state.currentMonth.firstDay,
             confirming: state.confirmingRefundId != null,
             failed: state.refundsError != null,
-            onConfirm: (refund) => onConfirmRefund?.call(refund),
+            ownerName: state.ownerName,
+            onConfirm: state.isOwner
+                ? (refund) => onConfirmRefund?.call(refund)
+                : null,
           ),
-        monthTotal,
-        if (state.error != null)
+        if (state.nothingYet)
           CatchNotice.inline(
-            body: l10n.hostSalesFailed,
-            tone: CatchNoticeTone.warning,
-            action: CatchNoticeAction(
-              label: l10n.hostOrganizerRetry,
-              onPressed: () => onAction(HostSalesAction.retry),
+            key: const ValueKey<String>('host-sales-nothing'),
+            title: l10n.hostSalesNothingTitle,
+            body: l10n.hostSalesNothingBody,
+            tone: CatchNoticeTone.neutral,
+          )
+        else ...[
+          monthTotal,
+          if (failed)
+            CatchNotice.inline(
+              key: const ValueKey<String>('host-sales-failed'),
+              title: l10n.hostSalesFailed,
+              body: l10n.hostSalesFailedBody,
+              tone: CatchNoticeTone.warning,
+              action: CatchNoticeAction(
+                label: l10n.hostOrganizerRetry,
+                onPressed: () => onAction(HostSalesAction.retry),
+              ),
             ),
-          ),
-        ?breakdown,
-        ?memberships,
-        ?history,
-        payments,
+          ?breakdown,
+          ?memberships,
+          ?history,
+          if (page != null || !failed) payments,
+        ],
       ],
     );
   }
 }
 
-/// One payment's row: who paid, the amount, what for and when, and a badge
-/// when any of it was refunded.
+/// One payment's row: who paid, what for, when and whether any of it was
+/// refunded, with the amount at its end.
 class HostSaleRow extends StatelessWidget {
   const HostSaleRow({
     super.key,
@@ -389,18 +384,23 @@ class HostSaleRow extends StatelessWidget {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final name = sale.guestName ?? l10n.hostSalesGuest;
-    final amount = hostSalesMoney(locale, currencyCode, sale.amountMinor);
-    final detail = l10n.hostSalesRowDetail(
-      item: hostSaleItemName(l10n, sale),
-      tickets: sale.placeCount,
-    );
+    final date = DateFormat.MMMd(
+      locale,
+    ).addPattern(DateFormat.jm(locale).pattern, ', ').format(sale.capturedAt);
+    final refund = hostSaleBadge(l10n, sale.status);
     return CatchIndexRow(
-      leading: CatchAvatar.system(size: CatchAvatarSize.md, name: name),
       title: name,
-      subtitle: '$amount · $detail',
-      meta: DateFormat.MMMEd(locale).add_jm().format(sale.capturedAt),
-      badge: hostSaleBadge(l10n, sale.status),
-      end: const CatchRowEnd.opens(),
+      titleMaxLines: 2,
+      subtitle: l10n.hostSalesRowDetail(
+        item: hostSaleItemName(l10n, sale),
+        tickets: sale.placeCount,
+      ),
+      meta: refund == null
+          ? date
+          : l10n.hostSalesRowRefund(date: date, status: refund.label),
+      end: CatchRowEnd.value(
+        hostSalesMoney(locale, currencyCode, sale.amountMinor),
+      ),
       onTap: onOpen,
     );
   }

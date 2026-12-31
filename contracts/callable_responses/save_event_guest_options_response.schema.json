@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/save_event_guest_options_response.schema.json",
+  "title": "SaveEventGuestOptionsCallableResponse",
+  "description": "Response of saveEventGuestOptions. The plan's new values arrive through the plan listener.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId", "saved"],
+  "properties": {
+    "eventId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+    "saved": {"const": true}
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/balance_organizer_applications_payload.schema.json",
+  "title": "BalanceOrganizerApplicationsCallablePayload",
+  "description": "Reads who is waiting and who is in on one form, by the answer the team counts them by. With balance, first chooses that question.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["organizerId", "formId"],
+  "properties": {
+    "organizerId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+    "formId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+    "balance": {
+      "description": "The question to count by from now on, for the whole team; null stops counting. Absent only reads.",
+      "anyOf": [
+        {"$ref": "../shared/organizer_form_common.schema.json#/definitions/applicationBalance"},
+        {"type": "null"}
+      ]
+    }
+  }
+}

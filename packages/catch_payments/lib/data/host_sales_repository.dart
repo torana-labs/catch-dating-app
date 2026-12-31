@@ -10,7 +10,8 @@ part 'host_sales_repository.g.dart';
 
 /// The organizer's own sales from the owner's `hostSaleViews`: one view per
 /// captured guest payment into the organizer's provider account, keyed by
-/// India-time month. Only the organizer's owner may read them.
+/// India-time month. Only the owner, or a host who may see sales,
+/// can read them.
 class HostSalesRepository {
   const HostSalesRepository(this._firestore);
 
@@ -75,6 +76,26 @@ class HostSalesRepository {
     );
   }
 
+  /// Whether the organizer has sold anything, in any month.
+  Future<bool> hasSales(String organizerId) async {
+    if (!_documentId.hasMatch(organizerId)) {
+      throw ArgumentError.value(organizerId, 'organizerId');
+    }
+    final snapshot = await withBackendErrorContext(
+      () => _firestore
+          .collection(views)
+          .where('organizerId', isEqualTo: organizerId)
+          .limit(ReadLimitPolicy.lookup)
+          .get(),
+      context: const BackendErrorContext(
+        service: BackendService.firestore,
+        action: 'check for organizer sales',
+        resource: views,
+      ),
+    );
+    return snapshot.docs.isNotEmpty;
+  }
+
   /// The month added up with one Firestore aggregate query (a count and four
   /// sums), so a busy month costs a read per thousand sales, not one each.
   Future<HostSalesSummary> summary({
@@ -130,6 +151,12 @@ Stream<HostSalesPage> hostSalesPage(
       filter: filter,
       limit: limit,
     );
+
+/// Whether the organizer has sold anything yet, for Sales before the first
+/// paid booking.
+@riverpod
+Future<bool> hostHasSales(Ref ref, String organizerId) =>
+    ref.watch(hostSalesRepositoryProvider).hasSales(organizerId);
 
 /// One month's totals. The screen refetches it when that month's sales
 /// listener changes.

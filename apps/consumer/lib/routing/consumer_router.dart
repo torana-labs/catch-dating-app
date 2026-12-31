@@ -37,6 +37,7 @@ import 'package:catch_pages/frame/routing/route_not_found_screen.dart';
 import 'package:catch_pages/frame/routing/router_frame.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_pages/profile/public_profile_screen.dart';
+import 'package:catch_pages/reviews/review_reply_screen.dart';
 import 'package:catch_payments/data/organizer_event_checkout.dart';
 import 'package:catch_payments/domain/payment_confirmation_data.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
@@ -213,6 +214,12 @@ GoRouter consumerGoRouter(Ref ref) {
         path: Routes.launchAccessScreen.path,
         name: Routes.launchAccessScreen.name,
         builder: (context, state) => const LaunchAccessApplicationScreen(),
+      ),
+      GoRoute(
+        path: Routes.reviewReplyScreen.path,
+        name: Routes.reviewReplyScreen.name,
+        builder: (context, state) =>
+            ReviewReplyScreen(reviewId: state.pathParameters['reviewId']!),
       ),
       GoRoute(
         path: Routes.publicProfileScreen.path,

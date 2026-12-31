@@ -312,7 +312,7 @@ export async function syncOrganizerProviderEventHandler(
   const connection = connectionSnap.data() as
     OrganizerProviderConnectionDocument | undefined;
   if (!connection || connection.organizerId !== data.organizerId ||
-      connection.status !== "active" || !connection.secretVersionResource) {
+      !canSync(connection) || !connection.secretVersionResource) {
     throw new HttpsError(
       "failed-precondition", "The provider connection must be reconnected."
     );
@@ -342,7 +342,8 @@ export async function syncOrganizerProviderEventHandler(
     if (existing.status === "running") {
       throw new HttpsError("aborted", "This provider sync is still running.");
     }
-    return syncResponse(existing, true);
+    // A sync that failed did nothing, so asking again does it now.
+    if (existing.status !== "failed") return syncResponse(existing, true);
   }
 
   const startedAt = deps.now();
@@ -371,8 +372,11 @@ export async function syncOrganizerProviderEventHandler(
   };
   const created = await db.runTransaction(async (tx) => {
     const currentRun = await tx.get(runRef);
-    if (currentRun.exists) return false;
-    tx.create(runRef, running);
+    if (currentRun.exists) {
+      const run = currentRun.data() as ProviderSyncRunDocument;
+      if (run.status !== "failed" || run.inputHash !== inputHash) return false;
+    }
+    tx.set(runRef, running);
     tx.update(mappingRef, {
       lastSyncAt: startedAt,
       lastSyncStatus: "running",
@@ -454,7 +458,7 @@ export async function syncOrganizerProviderEventHandler(
           updatedAt: failedAt});
       }
       if (error instanceof LumaProviderError &&
-          currentConnection?.status === "active" &&
+          currentConnection && canSync(currentConnection) &&
           currentConnection.organizerId === data.organizerId &&
           currentConnection.revision === connection.revision &&
           currentConnection.secretVersionResource ===
@@ -546,6 +550,12 @@ export async function disconnectOrganizerProviderHandler(
   return providerSetupResponse(db, data.organizerId, data.eventId);
 }
 
+/** A provider that had a bad moment is asked again; only a refused key or a
+ *  disconnected calendar needs the host to connect it again. */
+function canSync(connection: OrganizerProviderConnectionDocument): boolean {
+  return connection.status === "active" || connection.status === "degraded";
+}
+
 async function fetchLumaGuests(params: {
   provider: LumaProvider;
   apiKey: string;
@@ -620,7 +630,7 @@ export async function reconcileLumaGuests(params: {
       mapping.revision !== params.expectedMappingRevision ||
       mapping.externalEventId !== params.expectedExternalEventId ||
       connection?.organizerId !== params.run.organizerId ||
-      connection.status !== "active" ||
+      !canSync(connection) ||
       connection.revision !== params.expectedConnectionRevision ||
       connection.secretVersionResource !==
         params.expectedSecretVersionResource ||

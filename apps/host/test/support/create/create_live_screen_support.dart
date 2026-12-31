@@ -218,8 +218,21 @@ class FakeVenues implements OrganizerEventVenueRepository {
 }
 
 class _Drafts extends CreateEventDraftController {
+  _Drafts(this.kept);
+
+  final List<EventDraft> kept;
+
   @override
-  Future<EventDraft?> saveDraft(EventDraft draft) async => draft;
+  Future<EventDraft?> saveDraft(EventDraft draft) async {
+    kept.add(draft);
+    return draft;
+  }
+
+  @override
+  Future<void> deleteDraft({
+    required String organizerId,
+    required String draftId,
+  }) async => kept.removeWhere((draft) => draft.id == draftId);
 }
 
 class _NoDefaults extends HostEventSetupDefaultViewReads {
@@ -255,11 +268,19 @@ class CreateScreenHarness {
     locationMarketId: 'in-mh-mumbai',
   );
 
+  /// The drafts Create kept on the phone, newest last.
+  final kept = <EventDraft>[];
+
+  /// [frame] puts the screen inside what the app draws around it. A reopened
+  /// draft shows what is left of it on a phone; without [whatsLeft] its basics
+  /// open from there.
   Future<void> pump(
     WidgetTester tester, {
     double width = 390,
     double textScale = 1,
     EventDraft Function(EventDraft draft)? draft,
+    Widget Function(Widget page)? frame,
+    bool whatsLeft = false,
   }) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = Size(width, 3200);
@@ -275,7 +296,7 @@ class CreateScreenHarness {
     container = ProviderContainer(
       overrides: [
         uidProvider.overrideWith((ref) => Stream.value('host-1')),
-        createEventDraftControllerProvider.overrideWith(_Drafts.new),
+        createEventDraftControllerProvider.overrideWith(() => _Drafts(kept)),
         imageUploadRepositoryProvider.overrideWithValue(images),
         organizerEventVenueRepositoryProvider.overrideWithValue(venues),
         hostEventSetupDefaultViewReadsProvider.overrideWithValue(_NoDefaults()),
@@ -325,16 +346,18 @@ class CreateScreenHarness {
       eventLocalStartTime: '19:30',
       eventCreateReceiptEventId: 'event-1',
     );
-    await show(
-      tester,
-      CreateScreen(
-        organizer: organizer,
-        userId: 'host-1',
-        initialDraft: draft?.call(start) ?? start,
-        now: DateTime(2026, 11, 27),
-      ),
-      textScale: textScale,
+    final page = CreateScreen(
+      organizer: organizer,
+      userId: 'host-1',
+      initialDraft: draft?.call(start) ?? start,
+      now: DateTime(2026, 11, 27),
     );
+    await show(tester, frame?.call(page) ?? page, textScale: textScale);
+    final basics = find.byKey(const ValueKey<String>('create-left-basics'));
+    if (!whatsLeft && basics.evaluate().isNotEmpty) {
+      await tester.tap(basics);
+      await pumpFeatureUi(tester);
+    }
   }
 
   /// Replaces the page, as leaving it does.

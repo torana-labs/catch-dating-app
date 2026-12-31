@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_bookings/data/host_attendance_outbox.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
+import 'package:catch_formats/domain/event_run_settings.dart';
 import 'package:catch_host_app/events/event_plan_state.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
@@ -18,6 +19,7 @@ part 'event_commands_controller.g.dart';
 @riverpod
 class HostEventCommands extends _$HostEventCommands {
   static final savePlanMutation = Mutation<void>();
+  static final guestOptionsMutation = Mutation<void>();
   static final publicationMutation = Mutation<void>();
   static final attendanceMutation = Mutation<void>();
   static final defaultsMutation = Mutation<void>();
@@ -48,6 +50,23 @@ class HostEventCommands extends _$HostEventCommands {
                 plan.compatibilityAffectsRanking,
           ),
           expectedUpdatedAt: plan.updatedAt,
+        );
+  }
+
+  /// Saves what guests get from the event by itself, apart from the plan:
+  /// it can change after guests have booked.
+  Future<void> saveGuestOptions({
+    required String eventId,
+    required Set<EventRunMessage> messages,
+    required bool guestPhotos,
+  }) async {
+    requireSignedInUid(ref, action: 'change what guests get');
+    await ref
+        .read(eventSuccessRepositoryProvider)
+        .saveGuestOptions(
+          eventId: eventId,
+          messages: messages,
+          guestPhotos: guestPhotos,
         );
   }
 

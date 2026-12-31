@@ -17,11 +17,14 @@ class HostEventStaffGrantInput {
   final HostEventStaffGrantWindow window;
 }
 
-/// The sheet that grants temporary door access: a phone number (at least
+/// The sheet that grants temporary door access, or lets a [judge] give marks:
+/// a phone number (at least
 /// eight characters, with the required-number error) and an access window.
 /// It pops a [HostEventStaffGrantInput], or nothing when dismissed.
 class HostEventStaffGrantSheet extends StatefulWidget {
-  const HostEventStaffGrantSheet({super.key});
+  const HostEventStaffGrantSheet({super.key, this.judge = false});
+
+  final bool judge;
 
   @override
   State<HostEventStaffGrantSheet> createState() =>
@@ -42,12 +45,17 @@ class _HostEventStaffGrantSheetState extends State<HostEventStaffGrantSheet> {
   @override
   Widget build(BuildContext context) {
     return CatchSheet.standard(
-      title: context.l10n.hostsEventStaffGrantTitle,
-      subtitle: context.l10n.hostsEventStaffGrantSubtitle,
+      title: widget.judge
+          ? context.l10n.hostMatchesJudgeTitle
+          : context.l10n.hostsEventStaffGrantTitle,
+      subtitle: widget.judge
+          ? context.l10n.hostMatchesJudgeSubtitle
+          : context.l10n.hostsEventStaffGrantSubtitle,
       footer: CatchButton.sheet(
         role: CatchButtonEmphasis.commit,
-        label: context.l10n.hostsEventStaffGrantAction,
-
+        label: widget.judge
+            ? context.l10n.hostMatchesJudgeAction
+            : context.l10n.hostsEventStaffGrantAction,
         onPressed: _submit,
       ),
       child: CatchFieldLanes.divided(

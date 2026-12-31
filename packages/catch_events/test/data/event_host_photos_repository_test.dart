@@ -24,21 +24,35 @@ void main() {
         'eventId': 'event-1',
         'organizerName': 'Saturday Supper Club',
         'access': 'guest',
-        'maxPhotos': 100,
-        'photos': [_photo],
+        'maxPhotos': 20,
+        'canAdd': true,
+        'guestPhotos': true,
+        'photos': [
+          {..._photo, 'addedBy': 'guest', 'mine': true, 'status': 'held'},
+          {..._photo, 'photoId': 'hostPhoto0000000002', 'addedBy': 'host'},
+        ],
         'urlsExpireAtMillis': 1800000900000,
       };
     final repository = FirebaseEventHostPhotosRepository(functions, _Uploads());
 
     final album = await repository.listPhotos('event-1');
 
-    expect(functions.payloads['listEventHostPhotos'], {'eventId': 'event-1'});
+    expect(functions.payloads['listEventHostPhotos'], {
+      'eventId': 'event-1',
+      'includeHeld': true,
+    });
     expect(album.access, EventHostPhotoAccess.guest);
     expect(album.canManage, isFalse);
     expect(album.organizerName, 'Saturday Supper Club');
-    expect(album.photos.single.displayUrl, 'https://signed.test/display.jpg');
-    expect(album.photos.single.aspectRatio, closeTo(4 / 3, 0.001));
-    expect(album.remainingSlots, 99);
+    expect(album.open, isTrue);
+    expect(album.guestPhotos, isTrue);
+    final [mine, hosts] = album.photos;
+    expect(mine.displayUrl, 'https://signed.test/display.jpg');
+    expect(mine.aspectRatio, closeTo(4 / 3, 0.001));
+    expect((mine.mine, mine.held, mine.fromGuest), (true, true, true));
+    expect((hosts.mine, hosts.held, hosts.fromGuest), (false, false, false));
+    // Only the guest's own photos count against what they can add.
+    expect(album.remainingSlots, 19);
   });
 
   test('an outsider album is empty and cannot be managed', () {
@@ -83,10 +97,12 @@ void main() {
       photoId: 'hostPhoto0000000001',
       uploaderUid: 'host-1',
       image: XFile.fromData(Uint8List(3), name: 'photo.jpg'),
+      asGuest: true,
       onProgress: progress.add,
     );
 
     expect(uploads.staged, ['event-1/hostPhoto0000000001/host-1']);
+    expect(uploads.guests, [true]);
     expect(progress.single.stage, ImageUploadJobStage.uploading);
     expect(functions.calls, ['addEventHostPhoto']);
     expect(functions.payloads['addEventHostPhoto'], {
@@ -132,10 +148,77 @@ void main() {
       'photoId': 'hostPhoto0000000001',
     });
   });
+
+  test('shows and reports a photo by event and id', () async {
+    final functions = _Functions()
+      ..responses['showEventHostPhoto'] = {
+        'eventId': 'event-1',
+        'photo': {..._photo, 'addedBy': 'guest', 'status': 'shown'},
+        'urlsExpireAtMillis': 1800000900000,
+      }
+      ..responses['reportEventHostPhoto'] = {
+        'eventId': 'event-1',
+        'photoId': 'hostPhoto0000000001',
+        'hidden': true,
+      };
+    final repository = FirebaseEventHostPhotosRepository(functions, _Uploads());
+
+    final shown = await repository.showPhoto(
+      eventId: 'event-1',
+      photoId: 'hostPhoto0000000001',
+    );
+    expect(shown.held, isFalse);
+    expect(shown.fromGuest, isTrue);
+
+    final hidden = await repository.reportPhoto(
+      eventId: 'event-1',
+      photoId: 'hostPhoto0000000001',
+      reasonCode: 'privacy',
+    );
+    expect(hidden, isTrue);
+    expect(functions.payloads['reportEventHostPhoto'], {
+      'eventId': 'event-1',
+      'photoId': 'hostPhoto0000000001',
+      'reasonCode': 'privacy',
+    });
+  });
+
+  test('asks before telling guests, and says who was told', () async {
+    final functions = _Functions()
+      ..responses['tellEventGuestsPhotosReady'] = {
+        'eventId': 'event-1',
+        'available': true,
+        'newlyTold': 0,
+        'toldAtMillis': null,
+      };
+    final repository = FirebaseEventHostPhotosRepository(functions, _Uploads());
+
+    final before = await repository.photosReady('event-1', send: false);
+    expect((before.available, before.toldAt), (true, null));
+    expect(functions.payloads['tellEventGuestsPhotosReady'], {
+      'eventId': 'event-1',
+      'action': 'view',
+    });
+
+    functions.responses['tellEventGuestsPhotosReady'] = {
+      'eventId': 'event-1',
+      'available': true,
+      'newlyTold': 12,
+      'toldAtMillis': 1800000000000,
+    };
+    final after = await repository.photosReady('event-1', send: true);
+    expect(after.newlyTold, 12);
+    expect(after.toldAt, isNotNull);
+    expect(functions.payloads['tellEventGuestsPhotosReady'], {
+      'eventId': 'event-1',
+      'action': 'send',
+    });
+  });
 }
 
 class _Uploads extends Fake implements ImageUploadRepository {
   final staged = <String>[];
+  final guests = <bool>[];
   Object? failure;
 
   @override
@@ -144,11 +227,13 @@ class _Uploads extends Fake implements ImageUploadRepository {
     required String photoId,
     required String uploaderUid,
     required XFile image,
+    bool asGuest = false,
     ValueChanged<ImageUploadProgress>? onProgress,
     ImageUploadCancellationToken? cancellationToken,
   }) async {
     if (failure case final error?) throw error;
     staged.add('$eventId/$photoId/$uploaderUid');
+    guests.add(asGuest);
     onProgress?.call(
       const ImageUploadProgress(
         stage: ImageUploadJobStage.uploading,

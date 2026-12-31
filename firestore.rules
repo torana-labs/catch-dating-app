@@ -1858,7 +1858,7 @@ service cloud.firestore {
         || hostSummaryCan(resource.data.organizerId, ['events', 'door']);
       allow list, write: if false;
     }
-    // One application exactly as getOrganizerApplicationDetail returns it:
+    // One application exactly as getOrganizerApplicationDetail returned it:
     // the submitted answers (none once the response is withdrawn), outreach
     // derived from them, the People link and the applicant's membership.
     // Only the organizer's current managers read it, by id; review and
@@ -2404,6 +2404,11 @@ service cloud.firestore {
     // The one outbox and WhatsApp dispatch log for campaigns, automations,
     // programmes and approval notices; source names the flow.
     match /deliveryMessages/{messageId} {
+      allow read, write: if false;
+    }
+
+    // Who has been told what at a running event, so nobody hears it twice.
+    match /eventRunUpdates/{updateId} {
       allow read, write: if false;
     }
 
@@ -3828,19 +3833,23 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
-    // Photos the event's host team shared after the event started. The
-    // files stay in private Storage and leave the server only as short-lived
-    // signed URLs from listEventHostPhotos; this document is readable by the
-    // guests who checked in and by the organizer's owner and managers.
-    // addEventHostPhoto and deleteEventHostPhoto own every write.
+    // Photos the event's host team and its guests shared after the event
+    // started. The files stay in private Storage and leave the server only as
+    // short-lived signed URLs from listEventHostPhotos; this document is
+    // readable by the organizer's owner and managers and, unless it is held
+    // for them to look at, by the guests who checked in. The server owns
+    // every write.
     match /eventHostPhotos/{eventHostPhotoId} {
       allow get, list: if isAuthed()
         && resource.data.eventId is string
         && (
           eventHostCan(resource.data.eventId, ['events', 'door', 'page'])
-          || hasCheckedInEventSuccessAccess(
-            resource.data.eventId,
-            request.auth.uid
+          || (
+            resource.data.get('status', 'shown') == 'shown'
+            && hasCheckedInEventSuccessAccess(
+              resource.data.eventId,
+              request.auth.uid
+            )
           )
         );
       allow create, update, delete: if false;
@@ -4106,6 +4115,11 @@ service cloud.firestore {
         && (resource.data.scorerUid == request.auth.uid
           || eventHostCan(resource.data.eventId, ['events', 'door']));
       allow write: if false;
+    }
+
+    // The secret in a big screen's link. Only the server reads it.
+    match /eventScreenLinks/{eventId} {
+      allow read, write: if false;
     }
 
     match /eventSuccessStandings/{eventId} {

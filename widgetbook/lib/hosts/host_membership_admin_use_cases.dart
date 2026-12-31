@@ -1,23 +1,23 @@
 import 'package:catch_host_app/create/host_event_membership_rules_controller.dart';
 import 'package:catch_host_app/create/hosted_event_membership_rules_section.dart';
-import 'package:catch_host_app/organizer/memberships/host_membership_plan_editor_sheet.dart';
+import 'package:catch_host_app/organizer/memberships/host_membership_plan_screen.dart';
 import 'package:catch_payments/domain/host_membership_admin.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/host_memberships/fixtures.dart';
+import 'package:widgetbook_workspace/preview_layout_contracts.dart';
 import 'package:widgetbook_workspace/support/page_preview.dart';
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
-import 'package:widgetbook_workspace/utility/preview.dart';
 
 const _path = '[P2 host surfaces]/Memberships';
 const _previewEventId = 'event-preview';
 
 @widgetbook.UseCase(
   name: 'New and existing plan',
-  type: HostMembershipPlanEditorSheet,
+  type: HostMembershipPlanScreen,
   path: _path,
 )
-Widget hostMembershipPlanEditorSheetStates(BuildContext context) =>
+Widget hostMembershipPlanScreenStates(BuildContext context) =>
     WidgetbookFixtureScope(
       overrides: const [],
       child: WidgetbookScrollCatalogFrame(
@@ -26,8 +26,10 @@ Widget hostMembershipPlanEditorSheetStates(BuildContext context) =>
         children: [
           const WidgetbookPageStateCard(
             label: 'new plan',
-            child: WidgetbookUtilitySheetFrame(
-              child: HostMembershipPlanEditorSheet(
+            child: SizedBox(
+              width: WidgetbookPreviewLayout.phoneChromeWidth,
+              height: WidgetbookPreviewLayout.hostEditorViewportHeight,
+              child: HostMembershipPlanScreen(
                 organizerId: widgetbookMembershipOrganizerId,
                 currencyCode: 'INR',
               ),
@@ -35,8 +37,10 @@ Widget hostMembershipPlanEditorSheetStates(BuildContext context) =>
           ),
           WidgetbookPageStateCard(
             label: 'published plan',
-            child: WidgetbookUtilitySheetFrame(
-              child: HostMembershipPlanEditorSheet(
+            child: SizedBox(
+              width: WidgetbookPreviewLayout.phoneChromeWidth,
+              height: WidgetbookPreviewLayout.hostEditorViewportHeight,
+              child: HostMembershipPlanScreen(
                 organizerId: widgetbookMembershipOrganizerId,
                 currencyCode: 'INR',
                 plan: widgetbookMembershipPlan(),

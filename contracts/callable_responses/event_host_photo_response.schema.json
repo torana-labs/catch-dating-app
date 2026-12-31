@@ -62,7 +62,11 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 9007199254740991
-        }
+        },
+        "addedBy": {"type": "string", "enum": ["host", "guest"]},
+        "mine": {"type": "boolean", "description": "The caller added it, so they can remove it."},
+        "status": {"type": "string", "enum": ["shown", "held"]},
+        "heldReason": {"type": ["string", "null"], "enum": ["unscreened", "flagged", "reported", null], "description": "Sent only to the host team; null for everyone else."}
       }
     },
     "urlsExpireAtMillis": {

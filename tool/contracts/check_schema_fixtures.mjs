@@ -35,6 +35,8 @@ export const fixtureSchemaCases = Object.freeze([
   ["invalid/update_private_event_details_external_booking_http.json", "updatePrivateEventDetailsCallablePayloadSchema"],
   ["valid/create_private_event_series_payload.json", "createPrivateEventSeriesCallablePayloadSchema"],
   ["invalid/create_private_event_series_payload_too_many.json", "createPrivateEventSeriesCallablePayloadSchema"],
+  ["valid/publish_event_series_payload.json", "publishEventSeriesCallablePayloadSchema"],
+  ["invalid/publish_event_series_payload_no_dates.json", "publishEventSeriesCallablePayloadSchema"],
   ["valid/host_event_setup_view_facts.json", "hostEventSetupViewDocumentSchema"],
   ["valid/listing_suppression_doc.json", "listingSuppressionDocumentSchema"],
   ["valid/listing_suppression_doc_flagged.json", "listingSuppressionDocumentSchema"],

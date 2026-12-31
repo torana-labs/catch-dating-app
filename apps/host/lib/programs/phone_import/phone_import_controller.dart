@@ -4,6 +4,8 @@ import 'dart:math';
 import 'package:catch_programmes/data/phone_contact_picker.dart';
 import 'package:catch_programmes/domain/phone_contact.dart';
 import 'package:catch_programmes/domain/phone_import_draft.dart';
+import 'package:catch_programmes/domain/phone_import_number.dart';
+import 'package:catch_programmes/domain/phone_import_pile.dart';
 import 'package:flutter/foundation.dart';
 
 enum PhoneImportNotice {
@@ -14,23 +16,38 @@ enum PhoneImportNotice {
   tooMany,
   reviewLimit,
   empty,
+  alreadyAdded,
 }
 
 // provider-graph: ownership-listenable:PhoneImportController:reactive-state planned CAT156 -- PhoneImportController is a verified existing business-state Listenable owner (the EventPreferencesEditorController entry is the shared abstract base). Migrate its manual loaded/operation/error publication to an immutable generated owner in the bounded CAT156 slice, preserving identity, cancellation, in-flight deduplication and any journal/idempotency guarantees.
-/// Owns the disposable in-memory review; submission uses the canonical adapter.
+/// The pile of picked contacts one host is working through: who is left, what
+/// each still needs, and how many are on the guest list already. Submission
+/// uses the canonical adapter; the keeper saves each change on this phone.
 class PhoneImportController extends ChangeNotifier {
-  PhoneImportController({required this.picker, this.contactReferenceId});
+  PhoneImportController({
+    required this.picker,
+    this.contactReferenceId,
+    this.homeDialCode,
+  });
+
+  /// The country code a number saved without one takes.
+  final String? homeDialCode;
+
+  /// How many contacts a pile holds. They go out in lots of 100.
+  static const limit = 300;
+
   final String Function(String localContactId)? contactReferenceId;
   final PhoneContactPicker picker;
   final Map<String, String> _localIds = {};
   List<PhoneImportEntry> _entries = [];
+  Set<String> _added = {};
   bool _picking = false;
   bool _submissionLocked = false;
-  bool _sharingConfirmed = false;
+  bool _sharingAgreed = false;
   bool _disposed = false;
+  bool _kept = true;
   int _generation = 0;
   PhoneImportNotice? _notice;
-  PhoneImportReview? _review;
   List<PhoneImportEntry> get entries => List.unmodifiable(_entries);
   bool get picking => _picking;
   bool get interactionLocked => _picking || _submissionLocked;
@@ -41,12 +58,28 @@ class PhoneImportController extends ChangeNotifier {
   }
 
   PhoneImportNotice? get notice => _notice;
-  bool get sharingConfirmed => _sharingConfirmed;
-  bool get canReview =>
-      !_picking &&
-      _sharingConfirmed &&
-      _entries.isNotEmpty &&
-      _entries.every((entry) => entry.valid);
+
+  /// The host said yes to sharing what they add with the wedding's team. It
+  /// is asked once for a wedding.
+  bool get sharingAgreed => _sharingAgreed;
+
+  Set<String> get addedIds => Set.unmodifiable(_added);
+  int get added => _added.length;
+  int get total => _entries.length + _added.length;
+
+  List<PhoneImportEntry> get ready => _at(PhoneImportEntryStage.ready);
+  List<PhoneImportEntry> get toChoose =>
+      _at(PhoneImportEntryStage.chooseNumber);
+  List<PhoneImportEntry> get toFix => _at(PhoneImportEntryStage.fix);
+  List<PhoneImportEntry> _at(PhoneImportEntryStage stage) => [
+    for (final entry in _entries)
+      if (entry.stage == stage) entry,
+  ];
+
+  PhoneImportEntry? entry(String id) =>
+      _entries.where((entry) => entry.id == id).firstOrNull;
+
+  /// The numbers more than one person in the pile would be added with.
   Set<String> get sharedPhones {
     final keys = <String, int>{};
     for (final entry in _entries) {
@@ -59,6 +92,28 @@ class PhoneImportController extends ChangeNotifier {
         .where((entry) => entry.value > 1)
         .map((entry) => entry.key)
         .toSet();
+  }
+
+  bool sharesPhone(PhoneImportEntry entry) {
+    final phone = entry.phoneForImport ?? entry.selectedPhone;
+    return phone != null && sharedPhones.contains(phoneSelectionKey(phone));
+  }
+
+  /// Whether the pile is saved on this phone. False once a save fails.
+  bool get kept => _kept;
+  void setKept(bool value) {
+    if (_disposed || value == _kept) return;
+    _kept = value;
+    _changed();
+  }
+
+  /// Opens the pile this phone kept.
+  void restore(PhoneImportPile pile) {
+    if (_disposed || total > 0) return;
+    _entries = [...pile.entries];
+    _added = {...pile.addedIds};
+    _sharingAgreed = pile.sharingAgreed;
+    _changed();
   }
 
   Future<void> pickContacts() async {
@@ -83,76 +138,101 @@ class PhoneImportController extends ChangeNotifier {
       PhoneContactPickerStatus.unavailable => PhoneImportNotice.unavailable,
       PhoneContactPickerStatus.failed => PhoneImportNotice.failed,
       PhoneContactPickerStatus.tooMany => PhoneImportNotice.tooMany,
-      PhoneContactPickerStatus.selected => null,
+      PhoneContactPickerStatus.selected => _take(result.contacts),
     };
-    if (result.status == PhoneContactPickerStatus.selected) {
-      final newIds = result.contacts
-          .map((contact) => contact.localId)
-          .toSet()
-          .difference(_localIds.keys.toSet());
-      if (_entries.length + newIds.length > 100) {
-        _notice = PhoneImportNotice.reviewLimit;
-      } else {
-        var changed = false;
-        for (final contact in result.contacts) {
-          final existingId = _localIds[contact.localId];
-          if (existingId != null) {
-            final index = _entries.indexWhere(
-              (entry) => entry.id == existingId,
-            );
-            if (index >= 0) {
-              final entry = _entries[index];
-              final numbers = [...entry.numbers];
-              for (final number in contact.numbers) {
-                if (!numbers.any(
-                  (n) =>
-                      phoneSelectionKey(n.value) ==
-                      phoneSelectionKey(number.value),
-                )) {
-                  numbers.add(number);
-                  changed = true;
-                }
-              }
-              _entries[index] = entry.copyWith(numbers: numbers);
-            }
-            continue;
-          }
-          final id = contactReferenceId?.call(contact.localId) ?? _id();
-          _localIds[contact.localId] = id;
-          _entries.add(
-            PhoneImportEntry(
-              id: id,
-              displayName: contact.displayName,
-              originalName: contact.displayName,
-              numbers: contact.numbers,
-              selectedPhone: contact.numbers.length == 1
-                  ? contact.numbers.single.value
-                  : null,
-            ),
-          );
-          changed = true;
-        }
-        if (changed) _invalidateReview();
-        if (result.contacts.isEmpty) {
-          _notice = PhoneImportNotice.empty;
-        }
+    _changed();
+  }
+
+  PhoneImportNotice? _take(List<PhoneContact> contacts) {
+    if (contacts.isEmpty) return PhoneImportNotice.empty;
+    final waiting = {for (final entry in _entries) entry.id};
+    final picked = <String, PhoneContact>{
+      for (final contact in contacts) _idFor(contact): contact,
+    };
+    final fresh = [
+      for (final id in picked.keys)
+        if (!waiting.contains(id) && !_added.contains(id)) id,
+    ];
+    if (_entries.length + fresh.length > limit) {
+      return PhoneImportNotice.reviewLimit;
+    }
+    for (final MapEntry(key: id, value: contact) in picked.entries) {
+      if (waiting.contains(id)) {
+        _addNumbers(id, contact.numbers);
+      } else if (fresh.contains(id)) {
+        _entries.add(_picked(id, contact));
       }
     }
-    _changed();
+    return picked.keys.any(_added.contains)
+        ? PhoneImportNotice.alreadyAdded
+        : null;
+  }
+
+  /// Someone new, with their number chosen when they have only one: saved
+  /// twice, or beside ones that are not whole, it still is.
+  PhoneImportEntry _picked(String id, PhoneContact contact) {
+    final entry = PhoneImportEntry(
+      id: id,
+      displayName: contact.displayName,
+      originalName: contact.displayName,
+      numbers: contact.numbers,
+      homeDialCode: homeDialCode,
+    );
+    final whole = <String, String>{};
+    var unsure = false;
+    for (final number in contact.numbers) {
+      final read = entry.read(number.value);
+      unsure |= read.kind == PhoneImportNumberKind.countryCode;
+      if (read.e164 case final phone?) {
+        whole.putIfAbsent(phone, () => number.value);
+      }
+    }
+    final only = contact.numbers.length == 1
+        ? contact.numbers.single.value
+        : whole.length == 1 && !unsure
+        ? whole.values.single
+        : null;
+    return only == null ? entry : entry.copyWith(selectedPhone: only);
+  }
+
+  String _idFor(PhoneContact contact) => _localIds.putIfAbsent(
+    contact.localId,
+    () => contactReferenceId?.call(contact.localId) ?? _id(),
+  );
+
+  /// Picking someone again brings any number saved for them since.
+  void _addNumbers(String id, List<PhoneContactNumber> found) {
+    final index = _entries.indexWhere((entry) => entry.id == id);
+    final entry = _entries[index];
+    final known = {for (final n in entry.numbers) phoneSelectionKey(n.value)};
+    final fresh = [
+      for (final number in found)
+        if (known.add(phoneSelectionKey(number.value))) number,
+    ];
+    if (fresh.isEmpty) return;
+    _entries[index] = entry.copyWith(numbers: [...entry.numbers, ...fresh]);
   }
 
   void rename(String id, String name) =>
       _update(id, (entry) => entry.copyWith(displayName: name));
-  void choosePhone(String id, String? phone) => _update(
-    id,
-    (entry) => phone == null || entry.numbers.any((n) => n.value == phone)
-        ? entry.copyWith(
-            selectedPhone: phone,
-            clearPhone: phone == null,
-            clearReviewedPhone: true,
-          )
-        : entry,
-  );
+
+  /// Ticks or unticks one of their numbers. The first ticked is the one
+  /// invites go to and the second is the backup. Ticking a third changes the
+  /// backup, and unticking the first leaves the backup in its place.
+  void tickPhone(String id, String phone) => _update(id, (entry) {
+    if (!entry.numbers.any((n) => n.value == phone)) return entry;
+    if (entry.backupPhone == phone) return entry.copyWith(clearBackup: true);
+    if (entry.selectedPhone == null) {
+      return entry.copyWith(selectedPhone: phone, clearReviewedPhone: true);
+    }
+    if (entry.selectedPhone != phone) return entry.copyWith(backupPhone: phone);
+    return entry.copyWith(
+      selectedPhone: entry.backupPhone,
+      clearPhone: entry.backupPhone == null,
+      clearReviewedPhone: true,
+      clearBackup: true,
+    );
+  });
   void reviewInternationalPhone(String id, String value) =>
       _update(id, (entry) => entry.copyWith(reviewedInternationalPhone: value));
 
@@ -160,49 +240,69 @@ class PhoneImportController extends ChangeNotifier {
       _update(id, (entry) => entry.copyWith(familySide: side));
   void assignHousehold(String id, String value) =>
       _update(id, (entry) => entry.copyWith(household: value));
+
+  /// Takes someone out of the pile without adding them.
   void remove(String id) {
     if (interactionLocked || _disposed) return;
     _entries.removeWhere((entry) => entry.id == id);
-    _localIds.removeWhere((_, value) => value == id);
-    _invalidateReview();
     _changed();
   }
 
-  void addHouseholdMember({required String name, String household = ''}) {
-    if (interactionLocked || _disposed || _entries.length >= 100) return;
+  /// Puts someone in the pile who has no phone contact; returns their id.
+  String? addHouseholdMember({required String name, String household = ''}) {
+    if (interactionLocked || _disposed || _entries.length >= limit) return null;
+    final id = _id();
     _entries.add(
       PhoneImportEntry(
-        id: _id(),
+        id: id,
         displayName: name,
         numbers: const [],
         household: household,
         source: PhoneImportEntrySource.manualHouseholdMember,
       ),
     );
-    _invalidateReview();
+    _changed();
+    return id;
+  }
+
+  void agreeToShare() {
+    if (_disposed || _sharingAgreed) return;
+    _sharingAgreed = true;
     _changed();
   }
 
-  void confirmSharing(bool value) {
-    if (interactionLocked || _disposed) return;
-    _sharingConfirmed = value;
-    _review = null;
+  /// These people are on the guest list: they leave the pile and count.
+  void markAdded(Iterable<String> ids) {
+    if (_disposed) return;
+    final gone = ids.toSet();
+    _entries.removeWhere((entry) => gone.contains(entry.id));
+    _added.addAll(gone);
     _changed();
   }
 
-  PhoneImportReview? prepareReview() {
-    if (!canReview) return null;
-    return _review ??= PhoneImportReview(reviewId: _id(), entries: _entries);
+  /// The guest list refused these people, each with why.
+  void markIssues(Map<String, String> issues) {
+    if (_disposed) return;
+    _entries = [
+      for (final entry in _entries)
+        issues.containsKey(entry.id)
+            ? entry.copyWith(issue: issues[entry.id])
+            : entry,
+    ];
+    _changed();
   }
 
+  /// What is about to be added, under an id of its own.
+  static PhoneImportReview review(List<PhoneImportEntry> entries) =>
+      PhoneImportReview(reviewId: _id(), entries: entries);
+
+  /// Empties the pile. Who is on the guest list stays there.
   void discard() {
     if (_submissionLocked || _disposed) return;
     _generation++;
     _picking = false;
     _entries = [];
-    _localIds.clear();
     _notice = null;
-    _invalidateReview();
     _changed();
   }
 
@@ -211,13 +311,7 @@ class PhoneImportController extends ChangeNotifier {
     final index = _entries.indexWhere((entry) => entry.id == id);
     if (index < 0) return;
     _entries[index] = update(_entries[index]);
-    _invalidateReview();
     _changed();
-  }
-
-  void _invalidateReview() {
-    _sharingConfirmed = false;
-    _review = null;
   }
 
   void _changed() {
@@ -232,7 +326,6 @@ class PhoneImportController extends ChangeNotifier {
     _generation++;
     _entries.clear();
     _localIds.clear();
-    _review = null;
     super.dispose();
   }
 }

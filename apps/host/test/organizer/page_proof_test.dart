@@ -6,6 +6,7 @@ import 'package:catch_host_app/organizer/page_edit_screen.dart';
 import 'package:catch_host_app/organizer/page_proof_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_page_proof_repository.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_page_proof.dart';
 import 'package:catch_organizers/domain/update_organizer_patch.dart';
 import 'package:catch_platform/device/clipboard.dart';
@@ -35,6 +36,32 @@ const _luma = OrganizerProofOption(
 );
 
 void main() {
+  testWidgets('words typed with the switch are saved before the page shows', (
+    tester,
+  ) async {
+    final edits = _Edits(refusals: 0);
+    await _pumpEditor(
+      tester,
+      proof: _Proof(options: const []),
+      edits: edits,
+      page: lanternLane().copyWith(area: ''),
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey('page-edit-area-lantern-lane-1')),
+        matching: find.byType(EditableText),
+      ),
+      'Bandra West',
+    );
+    await pumpFeatureUi(tester);
+    await _switchOnAndSave(tester);
+    expect(edits.saves, [
+      {'area': 'Bandra West'},
+      {'area': 'Bandra West', 'publicListingEnabled': true},
+    ]);
+    expect(find.text('Organizer tab'), findsOneWidget);
+  });
+
   group('publishing an imported page', () {
     testWidgets('a refused save asks for proof, then goes through by itself', (
       tester,
@@ -283,10 +310,11 @@ Future<ProviderContainer> _pumpEditor(
   WidgetTester tester, {
   required _Proof proof,
   required _Edits edits,
+  Organizer? page,
 }) async {
   _size(tester, const Size(390, 2400));
   addTearDown(proof.dispose);
-  final organizer = lanternLane();
+  final organizer = page ?? lanternLane();
   final router = GoRouter(
     routes: [
       GoRoute(

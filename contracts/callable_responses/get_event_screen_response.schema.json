@@ -1,0 +1,98 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/get_event_screen_response.schema.json",
+  "title": "GetEventScreenCallableResponse",
+  "description": "What an event's big screen shows. It names pairs, teams or players, never accounts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "board"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "board": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "progression",
+            "result",
+            "startsAtMillis",
+            "entries",
+            "resources",
+            "contests",
+            "pools",
+            "placings"
+          ],
+          "properties": {
+            "progression": {
+              "$ref": "../shared/event_run_settings.schema.json#/definitions/progression",
+              "description": "How the event moves on, as it was when the draw was made. Later setup changes apply from the next draw."
+            },
+            "result": {
+              "$ref": "../shared/event_run_settings.schema.json#/definitions/result",
+              "description": "What each match or turn records, as it was when the draw was made."
+            },
+            "startsAtMillis": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Nothing is planned to start before this."
+            },
+            "entries": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 128,
+              "items": {
+                "$ref": "../firestore/event_contests.schema.json#/definitions/entry"
+              },
+              "description": "Who takes part, in the order of the draw or of the stage. The order is fixed once anything has begun."
+            },
+            "resources": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 200,
+              "items": {
+                "$ref": "../firestore/event_contests.schema.json#/definitions/resource"
+              },
+              "description": "The courts, main court first, or the stage."
+            },
+            "contests": {
+              "type": "array",
+              "maxItems": 800,
+              "items": {
+                "$ref": "../firestore/event_contests.schema.json#/definitions/contest"
+              },
+              "description": "As guests see them: no score only one side has entered, and no judge's mark at all."
+            },
+            "pools": {
+              "type": "array",
+              "maxItems": 43,
+              "items": {
+                "$ref": "../firestore/event_contests.schema.json#/definitions/pool"
+              }
+            },
+            "placings": {
+              "type": "array",
+              "maxItems": 128,
+              "items": {
+                "$ref": "../firestore/event_contests.schema.json#/definitions/placing"
+              },
+              "description": "Final places, as they become certain. Equal places are shared."
+            }
+          }
+        }
+      ],
+      "description": "Null until the host shows the matches or stage order."
+    }
+  }
+}

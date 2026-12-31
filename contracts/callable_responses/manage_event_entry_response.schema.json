@@ -11,7 +11,8 @@
     "holdsPlace",
     "open",
     "mine",
-    "invited"
+    "invited",
+    "playing"
   ],
   "properties": {
     "kind": {
@@ -108,6 +109,40 @@
         }
       ],
       "description": "Null when the link's pair or team is gone or closed."
+    },
+    "playing": {
+      "type": "array",
+      "maxItems": 20,
+      "description": "Who the caller plays or presents as, once the host has shown the matches or stage order. Usually one; someone who booked two places alone has two.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "entryId",
+          "name",
+          "memberNames"
+        ],
+        "properties": {
+          "entryId": {
+            "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "memberNames": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "description": "Everyone in it, the caller included."
+          }
+        }
+      }
     }
   }
 }

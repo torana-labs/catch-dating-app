@@ -1,4 +1,5 @@
-import {currencyFor} from "../../../platform/locations/marketConfig";
+import {currencyFor, marketForIdOrAlias} from
+  "../../../platform/locations/marketConfig";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {createHash} from "node:crypto";
@@ -141,6 +142,8 @@ const maxHostOrganizers = 25;
 const maxHostEventsPerOrganizer = 500;
 const maxAdminOrganizers = 100;
 const maxAdminEvents = 1000;
+/** Admin works in India time throughout. */
+const ADMIN_TIMEZONE = "Asia/Kolkata";
 const hostAnalyticsSnapshotCollection = "hostAnalyticsSnapshots";
 const maxFollowEdgesPerOrganizer = 5000;
 export const hostAnalyticsSnapshotTtlMs = 15 * 60 * 1000;
@@ -565,6 +568,14 @@ export function buildHostAnalyticsFromRecords(
   return response;
 }
 
+/** Whose days Admin counts in when it names no zone: the organizer's own. */
+function adminTimezone(payload: HostAnalyticsQueryCallablePayload,
+  organizers: OrganizerRecord[]): string {
+  const [organizer] = payload.organizerId || payload.eventId ? organizers : [];
+  return marketForIdOrAlias(organizer?.data.locationMarketId)?.timeZone ??
+    ADMIN_TIMEZONE;
+}
+
 async function loadHostAnalytics(
   db: FirebaseFirestore.Firestore,
   payload: HostAnalyticsQueryCallablePayload,
@@ -573,9 +584,11 @@ async function loadHostAnalytics(
   uid: string,
   deps: HostAnalyticsDeps
 ): Promise<HostAnalyticsCallableResponse> {
-  const range = resolveAnalyticsRange(payload, now);
-  const previousRange = comparisonRange(range);
   const organizers = await resolveOrganizers(db, payload, scope, uid);
+  const range = resolveAnalyticsRange(scope === "admin" ? {...payload,
+    timezone: payload.timezone ?? adminTimezone(payload, organizers)} :
+    payload, now);
+  const previousRange = comparisonRange(range);
   const snapshotId = hostAnalyticsSnapshotId(uid, payload, range, organizers);
   if (scope === "host") {
     const cached = await readHostAnalyticsSnapshot(db, snapshotId, now);
