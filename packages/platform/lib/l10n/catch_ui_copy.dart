@@ -16,7 +16,8 @@ CatchCopy catchCopy(AppLocalizations l10n) => _copies[l10n] ??= CatchCopy(
   fewer: (label) => l10n.coreCatchStepperFewer(label: label.toLowerCase()),
   more: (label) => l10n.coreCatchStepperMore(label: label.toLowerCase()),
   noMatches: l10n.coreCatchSearchNoMatches,
-  date: DateFormat('EEE d MMM y', l10n.localeName).format,
+  // Made when a date is shown: a root builds before the dates' words load.
+  date: (day) => DateFormat('EEE d MMM y', l10n.localeName).format(day),
 );
 
 final _copies = Expando<CatchCopy>();
