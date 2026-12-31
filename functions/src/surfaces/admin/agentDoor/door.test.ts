@@ -10,6 +10,7 @@ import {
 } from "./approvals";
 import {ADMIN_AGENT_CALLABLES} from "../../../entries/admin/wiring/agentCallables";
 import type {AdminCallable} from "./callables";
+import {salesError} from "../../../domain/sales/errors";
 import {redactContacts} from "../../../domain/sales/salesAssistant/redact";
 import {adminDecideAssistantRequest} from "../../../entries/admin/wiring/assistantRequests";
 import {payloadFor} from "./run";
@@ -299,6 +300,39 @@ test("no answer holds a phone number or an email", async () => {
   };
   await assert.rejects(d.session.callTool(tool("organizers.get").name, {organizerId: "org-one"}),
     (error: Error) => !error.message.includes("host@example"));
+});
+
+test("a refusal that says what to do keeps its own code and remedy", async () => {
+  const d = door();
+  const {name} = tool("sales.fitQueue.list");
+  const refused = async (error: HttpsError) => {
+    d.answers.adminListSalesFitQueue = () => {
+      throw error;
+    };
+    return d.session.callTool(name, {view: "ranked"})
+      .then(() => assert.fail("answered"), (failure: unknown) => failure);
+  };
+  const own = await refused(salesError("failed-precondition", "fit_policy_missing",
+    "Fit scoring isn't set up yet.", "The Owner saves one in Admin, or host@example.test."));
+  assert.deepEqual([(own as Data).code, (own as Data).remedy],
+    ["fit_policy_missing", "The Owner saves one in Admin, or [hidden]."]);
+  const plain = await refused(new HttpsError("failed-precondition", "It changed."));
+  assert.equal((plain as Data).code, undefined);
+  assert.match(String((plain as Data).remedy), /Read the record again/u);
+});
+
+test("a walkthrough as far ahead as the calendar goes can be asked about", async () => {
+  const d = door();
+  const bookingId = `wt-${"b".repeat(40)}`;
+  // The list answers two weeks unless it is asked for more.
+  d.answers.adminListWalkthroughBookings = ({days = 14}) =>
+    ({bookings: Number(days) > 27 ? [{bookingId}] : []});
+  for (const id of ["walkthroughs.update-booking:confirm", "walkthroughs.update-booking:cancel"]) {
+    const ask = tool(id);
+    const asked = await d.session.callTool(ask.name,
+      {...exampleInput(ask), bookingId}) as Data;
+    assert.equal(asked.status, "pending", id);
+  }
 });
 
 /** Asks to stop or let search engines list one organizer. */

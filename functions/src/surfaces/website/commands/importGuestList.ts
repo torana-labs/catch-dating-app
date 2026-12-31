@@ -143,7 +143,9 @@ export async function importGuestListHandler(
   const data = validateCallableWithAjv<ImportGuestListCallablePayload>(
     request, validateImportGuestListCallablePayload);
   const db = deps.firestore();
-  await deps.checkRateLimit(db, caller.uid, "importGuestList",
+  // An agent's previews never use up the person's own allowance.
+  await deps.checkRateLimit(db, caller.uid,
+    data.surface === "agent" ? "agent_importGuestList" : "importGuestList",
     {maxRequests: 60, windowMs: HOUR_MS});
   const input = data.input;
   if (input.sessionId !== undefined) {
