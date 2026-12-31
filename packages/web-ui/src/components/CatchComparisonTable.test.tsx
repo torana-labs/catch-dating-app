@@ -58,4 +58,17 @@ describe("CatchComparisonTable", () => {
     expect(within(table).getAllByRole("columnheader").map((cell) => cell.textContent)).toEqual(["What you need", "Our option", "Second option"]);
     expect(within(table).getAllByRole("cell")[1].dataset.status).toBe("unknown");
   });
+
+  it("shows the picked column's own notes over the ledger, and a last line under the source", () => {
+    render(<CatchComparisonTable {...props} columnNotes={[[], [{label: "Good at", text: "The first thing"}], []]} compareLabel="Compare our option with"
+      foot={<a href="#sample">Report a mistake</a>} highlightColumn={0} />);
+    const term = screen.getByText("Good at");
+    expect(screen.getByText("The first thing").closest("dl")).toBe(term.closest("dl"));
+    expect(term.compareDocumentPosition(screen.getByRole("table")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("link", {name: "Report a mistake"})).toBeTruthy();
+    // A column with nothing said about it leaves no empty list.
+    fireEvent.click(screen.getByRole("radio", {name: "Second option"}));
+    expect(screen.queryByText("Good at")).toBeNull();
+    expect(document.querySelector("dl")).toBeNull();
+  });
 });

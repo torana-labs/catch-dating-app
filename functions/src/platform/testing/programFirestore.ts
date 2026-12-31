@@ -18,6 +18,9 @@ export function timestampMillis(value: unknown): number {
   return typeof value === "number" ? value : 0;
 }
 
+const isTimestamp = (value: unknown): boolean => typeof (value as
+  {toMillis?: unknown} | null | undefined)?.toMillis === "function";
+
 /** Copy mutable fixture containers; SDK value objects retain their prototypes.
  * This deliberately does not clone arbitrary class instances or cyclic data.
  */
@@ -397,7 +400,11 @@ function matchWhere(data: FakeData, where: Where): boolean {
   const value = where.field.split(".").reduce<unknown>((current, key) =>
     current && typeof current === "object" ?
       (current as FakeData)[key] : undefined, data);
-  if (where.op === "==") return value === where.value;
+  if (where.op === "==") {
+    return value === where.value || isTimestamp(value) &&
+      isTimestamp(where.value) &&
+      timestampMillis(value) === timestampMillis(where.value);
+  }
   if (where.op === "array-contains") {
     return Array.isArray(value) && value.includes(where.value);
   }
@@ -411,8 +418,13 @@ function matchWhere(data: FakeData, where: Where): boolean {
   if (where.op === ">" || where.op === "<=" || where.op === ">=" ||
       where.op === "<") {
     if (value == null) return false;
-    const left = timestampMillis(value);
-    const right = timestampMillis(where.value);
+    // Firestore compares text with text only.
+    if (typeof where.value === "string" && typeof value !== "string") {
+      return false;
+    }
+    const text = typeof value === "string" && typeof where.value === "string";
+    const left = text ? value : timestampMillis(value);
+    const right = text ? where.value as string : timestampMillis(where.value);
     return where.op === ">" ? left > right : where.op === "<=" ?
       left <= right : where.op === ">=" ? left >= right : left < right;
   }

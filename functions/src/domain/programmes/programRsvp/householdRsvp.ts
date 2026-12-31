@@ -273,7 +273,7 @@ async function loadHouseholdBundle(
 const GUEST_JOURNEY_LIMIT = 50;
 
 /** Every journey these guests have, whoever entered it. */
-async function loadGuestJourneys(
+export async function loadGuestJourneys(
   db: FirebaseFirestore.Firestore,
   scope: {programId: string; organizerId: string; guestIds: string[]},
   tx?: FirebaseFirestore.Transaction,

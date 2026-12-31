@@ -17,5 +17,9 @@ export const discoveryPagesCopy = {
     explore: "See plans",
     cityFormat: "See all {plans}",
     newToCity: "This week’s plans",
+    /** Nothing this week: the next two weeks are listed instead. */
+    newToCityQuiet: "See plans",
+    /** No plans to list: the page's WhatsApp sign-up. */
+    notify: "Get notified",
   },
 } as const;

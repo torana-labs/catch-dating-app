@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import {readCityChoice, type CitySource} from "../model/cityChoice";
+import {readCityChoice, type CitySource} from "../../marketing/model/cityChoice";
 import type {HomeCatalog, HomeCatalogReply} from "../model/homeTypes";
 
 export type HomeCatalogLoader = (query: string, signal: AbortSignal) => Promise<HomeCatalogReply | null>;

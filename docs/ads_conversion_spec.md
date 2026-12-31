@@ -50,7 +50,8 @@ The owner approved removing the October 2026 pilot pipeline on 18 November
   and the browser `hostMeasurement` packet), whose gate was off;
 - the website `Lead` Meta dispatcher (`metaDispatcher.ts`), which was never
   exported, and the consent-bound `acquisitionAttribution` snapshot on Host
-  intake.
+  intake (a smaller one returned in December 2026: see
+  [Host intake attribution](#host-intake-attribution)).
 
 The server queue under [Server delivery](#server-delivery) and the Meta lead
 forms replace them. The consent banner, the closed campaign vocabulary and the
@@ -159,7 +160,7 @@ update and consent change; it is not injected into the host-only controller.
     when marketing is first chosen (never earlier pages).
   - GA4 only, under analytics: the site events `analytics.ts` projects to a
     closed parameter set (`cta_click`, `store_cta_click`,
-    `store_cta_pending`, `lead_form_*`, `city_alerts_submitted`,
+    `store_cta_pending`, `lead_form_*`, `try_it_*`, `city_alerts_submitted`,
     `weddings_apply_step`, `explore_filters_applied`, `scroll_depth`,
     `section_read`), through `adTags.analyticsEvent`.
   - Member and referral leads (`adTags.siteLead`): GA4 `generate_lead` with
@@ -534,12 +535,27 @@ proof of a paid click being attributed.
 
 ### Host intake attribution
 
-Host intake no longer writes `salesInboundIntents.acquisitionAttribution`: the
-consent-bound snapshot was retired with the server permission handshake, whose
-gate was off. Reports that read the field (`organizerGrowthFacts`) treat a
-missing snapshot as unassigned; do not backfill it from the waitlist row or a
-consumer conversion record. The legacy mutable waitlist attribution field is
-null for Host submissions; consumer handling is unchanged.
+Every host lead keeps the campaign it came from (owner decision, December
+2026): `acquisitionAttribution` on `salesInboundIntents` (Host applications,
+wedding enquiries and website lead forms) and `walkthroughBookings`, and
+`source.attribution` on `tryItWorkspaces`. The shape is
+`contracts/shared/lead_attribution.schema.json`: the first and latest public
+landing page with reviewed campaign labels, and when the visitor allowed
+analytics. The site sends it only while that choice stands
+(`leadAttribution()` in `analytics.ts`); a Host application is also checked
+against the consent it carries. Click identifiers, referrers, full addresses and
+search words are never stored, and it is outside every replay hash. It replaces
+the snapshot retired with the server permission handshake, which never ran in
+production. Admin's Where hosts come from (`adminGetHostSources`) and Growth's
+Ads channel (`organizerGrowthFacts`) read it; a missing one means unknown. Do
+not backfill it from the waitlist row, whose attribution field stays null for
+Host submissions, or from a consumer conversion record.
+
+The page a lead's form is on is kept without that choice, as part of the
+request: `sourcePage`, or `entryRoute` for Host applications. `leadPagePath`
+names public pages in full and any other page by its first segment, so a token
+or an organizer's address never leaves the browser. Host applications stored
+before this change all say `/`.
 
 ### Host response calendar
 

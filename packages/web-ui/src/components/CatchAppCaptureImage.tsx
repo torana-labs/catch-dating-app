@@ -1,5 +1,6 @@
 import type {ReactNode} from "react";
 import {CatchDeviceFrame, type CatchDeviceFrameKind} from "./CatchDeviceFrame";
+import {useCatchPicture} from "./catchPictureContext";
 import {CatchText} from "./CatchText";
 import styles from "./CatchAppCaptureImage.module.css";
 
@@ -47,6 +48,11 @@ export interface CatchAppCaptureImageProps {
   tilt?: CatchAppCaptureImageTilt;
 }
 
+/** The width each size draws at, for the browser's choice of copy (CatchAppCaptureImage.module.css). */
+const drawnWidth: Record<CatchAppCaptureImageSize, string> = {
+  sm: "280px", md: "330px", lg: "380px", hero: "(width < 600px) 230px, 360px", fill: "(width < 840px) 100vw, 50vw",
+};
+
 /**
  * An app capture, in its device's frame when `device` is given, with an
  * optional caption. Draws only: callers choose the capture and arrange the
@@ -64,17 +70,19 @@ export function CatchAppCaptureImage({
   size = "fill",
   tilt = "none",
 }: CatchAppCaptureImageProps) {
+  const picture = useCatchPicture();
   const hasCaption = !bleed && caption != null;
   const image = (
     <img
       className={device ? undefined : styles.image}
-      src={src}
       alt={alt}
       width={width}
       height={height}
       loading={loading}
       decoding="async"
       fetchPriority={loading === "eager" ? "high" : undefined}
+      {...picture(src, drawnWidth[size], {width, lazy: loading === "lazy"})}
+      src={src}
     />
   );
   return (

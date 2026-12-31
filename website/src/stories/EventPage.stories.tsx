@@ -4,7 +4,8 @@ import {expect, userEvent, waitFor, within} from "storybook/test";
 import {publicCheckoutCopy} from "../content/events";
 import {EventBooking} from "../features/events/ui/EventBooking";
 import {EventPageFrame} from "../features/events/ui/EventDetailPage";
-import {buildEventPageView, type EventPageData} from "../features/events/model/eventPageModel";
+import {buildEventPageView, type EventPageData, type EventPageView} from "../features/events/model/eventPageModel";
+import {InviteElsewhere} from "../features/events/ui/EventInvitePage";
 import {GuestEventEntryView} from "../features/events/ui/GuestEventEntry";
 import {EventBookingFrame} from "../shared/site/EventBookingFrame";
 import {EventBookingCard} from "../features/events/ui/sections/EventPageSections";
@@ -41,15 +42,18 @@ const sections = ["catch-native", "external-source", "optional-fields", "photo-o
 const noop = () => undefined;
 const signedOut = {user: null, phone: "", setPhone: noop, code: "", setCode: noop, codeSent: false,
   submit: noop, message: "", pending: false, recaptchaId: "story", viewer: null, loading: false, error: false,
-  refresh: noop, changePhone: noop, changeAccount: noop,
+  refresh: noop, changePhone: noop, resendIn: 28, resendCode: noop, changeAccount: noop,
 } as unknown as Parameters<typeof GuestEventEntryView>[0]["controller"];
-const bookStandIn = <GuestEventEntryView controller={signedOut} eventId="story" startLabel="Book now" />;
+const bookStandIn = (view: EventPageView) => (
+  <GuestEventEntryView controller={signedOut} event={view.calendar ?? undefined} eventId="story" startLabel="Book now"
+    terms={view.terms ?? undefined} />
+);
 
 /** The page as the route renders it, with a stand-in for the booking steps. */
 function EventPageStory({page}: {page: EventPageData}) {
   const view = buildEventPageView(page, eventPageFixtureNow);
   return (
-    <EventPageFrame booking={<EventBooking catchEntry={bookStandIn} onExternalClick={noop} view={view} />}
+    <EventPageFrame booking={<EventBooking catchEntry={bookStandIn(view)} onExternalClick={noop} view={view} />}
       onShare={noop} view={view} />
   );
 }
@@ -75,7 +79,7 @@ export const OptionalFields: Story = {
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", {level: 1, name: "Half-marathon training: 15K"})).toBeVisible();
-    for (const name of ["You won’t be sitting alone.", "The plan for the morning", "Getting there", "Good to know",
+    for (const name of ["You won’t be running alone.", "The plan for the morning", "Getting there", "Good to know",
       "27 going", "What people say", "More from this organizer"]) {
       await expect(canvas.getByRole("heading", {name})).toBeVisible();
     }
@@ -88,7 +92,7 @@ export const NoOptionalFields: Story = {
   render: () => <EventPageStory page={bareEventPage} />,
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
-    for (const name of ["You won’t be sitting alone.", "Good to know", "What people say"]) {
+    for (const name of ["You won’t be running alone.", "Good to know", "What people say"]) {
       await expect(canvas.queryByRole("heading", {name})).toBeNull();
     }
     await expect(canvas.getByRole("link", {name: /Open in Google Maps/})).toHaveAttribute("target", "_blank");
@@ -125,9 +129,8 @@ export const BookingCard: Story = {
     <CatchRoot theme="day">
       <CatchPageBody gutter>
         <CatchStack collapseBelow="medium" direction="row" equal gap={24}>
-          {[fullEventPage, importedEventPage].map((page) => (
-            <EventBookingCard catchEntry={bookStandIn} key={page.eventId}
-              onExternalClick={noop} view={buildEventPageView(page, eventPageFixtureNow)} />
+          {[fullEventPage, importedEventPage].map((page) => buildEventPageView(page, eventPageFixtureNow)).map((view) => (
+            <EventBookingCard catchEntry={bookStandIn(view)} key={view.eventId} onExternalClick={noop} view={view} />
           ))}
         </CatchStack>
       </CatchPageBody>
@@ -156,10 +159,10 @@ export const PhoneSheet: Story = {
       await expect(canvas.getByRole("complementary", {name: "Booking"})).toBeVisible();
       return;
     }
-    await expect(canvas.getByText("13 places left")).toBeVisible();
+    await expect(canvas.getByText("Sun 22 Nov, 5:45 AM · 13 places left")).toBeVisible();
     await userEvent.click(open);
     const sheet = await within(canvasElement.ownerDocument.body).findByRole("dialog", {name: "Half-marathon training: 15K"});
-    await expect(within(sheet).getByRole("button", {name: "Book now"})).toBeVisible();
+    await expect(within(sheet).getByRole("button", {name: "Book 1 · ₹299"})).toBeVisible();
     await userEvent.click(within(sheet).getByRole("button", {name: "Close"}));
     await waitFor(() => expect(sheet).not.toBeVisible());
   },
@@ -183,5 +186,20 @@ export const PrivateBookingPage: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", {level: 1, name: publicCheckoutCopy.bookingTitle})).toBeVisible();
     await expect(canvas.getByLabelText("Mobile number")).toBeVisible();
+  },
+};
+
+/** An invitation to an event sold on another site: where the guest goes and who keeps the booking, before they leave. */
+export const InvitationElsewhere: Story = {
+  name: "Invitation sold elsewhere",
+  parameters: {catchComponent: {id: "event_invite_elsewhere", routeIds: ["event_invite"], states: ["external-step"]}},
+  render: () => (
+    <InviteElsewhere url="https://tickets.example.com/courtyard-social" landing={{eventId: "story", title: "Courtyard Social",
+      startTimeMillis: Date.parse("2026-11-21T14:00:00.000Z"), endTimeMillis: Date.parse("2026-11-21T17:00:00.000Z"),
+      locationName: "The Courtyard", destinationKind: "externalBooking",
+      destinationUrl: "https://tickets.example.com/courtyard-social", sourceLabel: "Luma"}} />
+  ),
+  play: async ({canvasElement}) => {
+    await expect(within(canvasElement).getByRole("link", {name: /Continue to Luma/})).toBeVisible();
   },
 };

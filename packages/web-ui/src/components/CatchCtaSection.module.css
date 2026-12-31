@@ -12,6 +12,22 @@
 
 .capture { max-width: 520px; }
 
+.ticks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--catch-space-micro10);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tick {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--catch-space-micro10);
+  min-width: 0;
+}
+
 .stores {
   margin: 0;
   padding: 0;

@@ -54,7 +54,8 @@ interface DiscoveryTags {
   discoveryFormats?: readonly DiscoveryFormatKey[];
   womenLed?: boolean;
 }
-export type DiscoveryPlan = HomePlan & DiscoveryTags;
+/** `isFree` is the backend's answer from the price itself; absent on an older document or a city read from the catalog. */
+export type DiscoveryPlan = HomePlan & DiscoveryTags & {isFree?: boolean};
 export type DiscoveryOrganizer = HomeOrganizer & DiscoveryTags;
 
 /** A city's read model as the discovery pages read it: the homepage shape plus the fields above. */

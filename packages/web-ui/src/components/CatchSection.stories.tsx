@@ -94,3 +94,21 @@ export const SpacedCards: Story = {
     </CatchRoot>
   ),
 };
+
+/** size="lg": the sections of a long public page, their titles a step above the text. */
+export const PageSections: Story = {
+  render: () => (
+    <CatchStack gap={0}>
+      {(["compact", "expanded"] as const).map((size) => (
+        <CatchRoot key={size} size={size} theme="day">
+          <CatchSurface block="plain" padding="lg">
+            <CatchSection size="lg" title="Good to know">
+              <CatchIndexRow body="Flat promenade the whole way." density="regular" title="Accessibility" wrap />
+              <CatchIndexRow body="Water and breakfast after." density="regular" title="What’s included" wrap />
+            </CatchSection>
+          </CatchSurface>
+        </CatchRoot>
+      ))}
+    </CatchStack>
+  ),
+};

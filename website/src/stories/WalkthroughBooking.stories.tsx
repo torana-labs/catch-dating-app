@@ -1,3 +1,4 @@
+import {phoneCodeCopy} from "@content/phoneField";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {useState} from "react";
 import {expect, userEvent, waitFor, within} from "storybook/test";
@@ -104,7 +105,7 @@ export const SignInAndBook360: Story = {
 
     // A send that fails says so, and nothing typed is lost.
     await userEvent.click(sheet.getByRole("button", {name: signInCopy.sendCode}));
-    await expect(await sheet.findByText(signInCopy.failed)).toBeInTheDocument();
+    await expect(await sheet.findByText(phoneCodeCopy.tooManyRequests)).toBeInTheDocument();
     await expect((window as unknown as Record<symbol, boolean>)[marker]).toBe(true);
     await expect(within(canvasElement).getByRole("textbox", {name: /Your name/u})).toHaveValue("Asha Rivera");
 
@@ -113,16 +114,16 @@ export const SignInAndBook360: Story = {
     const code = await sheet.findByRole("textbox", {name: signInCopy.code});
     await userEvent.type(code, "111111");
     await userEvent.click(sheet.getByRole("button", {name: signInCopy.verify}));
-    await expect(await sheet.findByText(signInCopy.incorrectCode)).toBeInTheDocument();
+    await expect(await sheet.findByText(phoneCodeCopy.invalidCode)).toBeInTheDocument();
 
     // An expired code says so and asks for a new one.
     await userEvent.clear(sheet.getByRole("textbox", {name: signInCopy.code}));
     await userEvent.type(sheet.getByRole("textbox", {name: signInCopy.code}), "000000");
     await userEvent.click(sheet.getByRole("button", {name: signInCopy.verify}));
-    await expect(await sheet.findByText(signInCopy.expired)).toBeInTheDocument();
+    await expect(await sheet.findByText(phoneCodeCopy.verificationExpired)).toBeInTheDocument();
 
     // A new code, entered right, books the chosen time with the typed details.
-    await userEvent.click(sheet.getByRole("button", {name: signInCopy.sendCode}));
+    await userEvent.click(sheet.getByRole("button", {name: phoneCodeCopy.resend}));
     await userEvent.type(await sheet.findByRole("textbox", {name: signInCopy.code}), "123456");
     await userEvent.click(sheet.getByRole("button", {name: signInCopy.verify}));
     await expect(await within(canvasElement).findByText(copy.done.next)).toBeInTheDocument();

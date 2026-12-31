@@ -54,6 +54,8 @@
 /* An organizer card sets a logo beside its name; a format card is a square mat. */
 .grid[data-kind="org"] { --catch-card-grid-min: 16rem; }
 .grid[data-kind="format"] { --catch-card-grid-min: 9.5rem; }
+/* Small cards sit two in a row on a phone, 12px apart. */
+.grid[data-compact-columns="2"] { --catch-card-grid-min: 9rem; }
 /* The canvas's rail of three plans sits 20px apart (.r3); entry tiles 12px (.entries). */
 .grid[data-layout="rail"][data-columns="3"] { --catch-card-grid-gap: var(--catch-space-s5); }
 

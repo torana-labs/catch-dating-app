@@ -12,6 +12,12 @@
 }
 
 :global([data-size="compact"]) .grid { grid-template-columns: minmax(0, 1fr); }
+
+/* The same before the root has measured itself (CatchRoot data-size auto). */
+@container catch-site (width < 600px) {
+  :global([data-size="auto"]) .grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 .entry { display: flex; flex-direction: column; gap: var(--catch-space-micro2); min-width: 0; }
 .entry[data-wide] { grid-column: 1 / -1; }
 .entry dt { color: var(--catch-theme-ink2); font-size: 13px; font-weight: 500; }

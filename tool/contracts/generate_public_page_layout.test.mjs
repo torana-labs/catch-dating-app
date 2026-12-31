@@ -44,6 +44,16 @@ test("refuses an unknown, repeated or unplaced section", () => {
   assert.match(errors, /photos is in no layout/u);
 });
 
+test("a fact repeated beside the booking keeps a home of its own", () => {
+  const layout = copy();
+  assert.deepEqual(layout.pages.event.alsoInBooking, ["when", "cancellation"]);
+  layout.pages.event.alsoInBooking.push("price", "nothing");
+  const errors = layoutErrors(layout, readStrings()).join("\n");
+  assert.match(errors, /price is repeated in booking/u);
+  assert.match(errors, /nothing is repeated in booking/u);
+  assert.doesNotMatch(errors, /when is repeated/u);
+});
+
 test("refuses a fact without a home and a heading the app says differently", () => {
   const layout = copy();
   layout.pages.event.facts.when = "elsewhere";

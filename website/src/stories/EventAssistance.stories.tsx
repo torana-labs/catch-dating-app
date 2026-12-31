@@ -4,7 +4,7 @@ import {EventAssistanceView} from "../features/eventAssistance/ui/EventAssistanc
 import {guestUpdateFixture} from "./fixtures/eventAssistance";
 import type {AssistanceScreen} from "../features/eventAssistance/model/eventAssistanceModel";
 
-const states = ["loading", "instructions", "responded", "stale", "unavailable"];
+const states = ["loading", "instructions", "responded", "stale", "unavailable", "checked-in", "expired"];
 const meta = {
   title: "Marketing Website/Event update",
   parameters: {
@@ -40,6 +40,13 @@ export const Stale: Story = {
 };
 export const Unavailable: Story = {
   render: () => preview({kind: "unavailable", reason: "invalid"}),
+};
+/** Nothing to reply to, said as what happened. */
+export const CheckedIn: Story = {
+  render: () => preview({kind: "unavailable", reason: "alreadyJoined"}),
+};
+export const Expired: Story = {
+  render: () => preview({kind: "unavailable", reason: "expired"}),
 };
 export const Loading: Story = {
   render: () => preview({kind: "loading"}),

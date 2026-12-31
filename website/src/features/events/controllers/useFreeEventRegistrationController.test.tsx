@@ -6,6 +6,7 @@ import type {User} from "../../../shared/firebase/firebase";
 const api = vi.hoisted(() => ({register: vi.fn(), watch: vi.fn(), otp: vi.fn()}));
 vi.mock("../../../shared/firebase/firebase", () => ({registerPublicEvent: api.register,
   watchPublicFormAuthState: api.watch, beginPublicEventPhoneVerification: api.otp}));
+import {eventDetailCopy} from "../../../content/events";
 import {useFreeEventRegistrationController} from "./useFreeEventRegistrationController";
 let auth: (user: User | null) => void;
 const user = {uid: "one", phoneNumber: "+919000000001"} as User;
@@ -49,4 +50,50 @@ it("tells the guest why the server refused", async () => {
   act(() => result.current.setDisplayName("Guest"));
   await act(() => result.current.handleSubmit(submit));
   expect(result.current.status).toEqual({message: reason, tone: "is-error"});
+});
+
+const words = eventDetailCopy.hero.webRegistration;
+/** A signed-out guest who has asked for a code. */
+async function toCode(challenge: {confirm: () => Promise<User>; clear?: () => void}) {
+  api.watch.mockImplementation((callback) => {auth = callback; callback(null); return vi.fn();});
+  api.otp.mockResolvedValue({clear: vi.fn(), ...challenge});
+  const {result} = renderHook(() => useFreeEventRegistrationController("event1"), {wrapper});
+  act(() => {result.current.setDisplayName("Guest"); result.current.setPhoneNumber(user.phoneNumber!);});
+  await act(() => result.current.handleSubmit(submit));
+  expect(result.current).toMatchObject({stage: "code", resendIn: 60});
+  act(() => result.current.setCode("123456"));
+  return result;
+}
+it("registers once with the right code, staying busy until the booking answers", async () => {
+  let booked!: (value: unknown) => void;
+  api.register.mockImplementation(() => new Promise((done) => {booked = done;}));
+  const result = await toCode({confirm: async () => {auth(user); return user;}});
+  let first!: Promise<void>;
+  await act(async () => {first = result.current.handleSubmit(submit); void result.current.handleSubmit(submit);});
+  await waitFor(() => expect(api.register).toHaveBeenCalledOnce());
+  expect(result.current.pending).toBe(true);
+  await act(async () => {await result.current.handleSubmit(submit);});
+  await act(async () => {booked({eventId: "event1", attendeeId: "one", status: "registered"}); await first;});
+  expect(api.register).toHaveBeenCalledOnce();
+  expect(result.current.stage).toBe("success");
+});
+it.each([
+  ["auth/invalid-verification-code", words.invalidCode, {code: "123456", resendIn: 60}],
+  ["auth/too-many-requests", words.tooManyRequests, {code: "123456", resendIn: 60}],
+  ["auth/code-expired", words.verificationExpired, {code: "", resendIn: 0}],
+])("keeps the code step after %s and never registers", async (code, message, state) => {
+  const result = await toCode({confirm: vi.fn().mockRejectedValue(Object.assign(new Error("Firebase"), {code}))});
+  await act(() => result.current.handleSubmit(submit));
+  expect(result.current).toMatchObject({stage: "code", status: {message, tone: "is-error"}, ...state});
+  expect(api.register).not.toHaveBeenCalled();
+});
+it("sends to a changed number and keeps the name", async () => {
+  const clear = vi.fn();
+  const result = await toCode({confirm: vi.fn(), clear});
+  act(() => result.current.changePhone());
+  expect(result.current).toMatchObject({stage: "details", displayName: "Guest", code: "", resendIn: 0});
+  expect(clear).toHaveBeenCalledOnce();
+  act(() => result.current.setPhoneNumber("+919000000002"));
+  await act(() => result.current.handleSubmit(submit));
+  expect(api.otp).toHaveBeenLastCalledWith("+919000000002", expect.any(String));
 });

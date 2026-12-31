@@ -4,7 +4,7 @@
 
 /// The event page's sections in the app.
 enum EventPageSection {
-  /// The kind of event and its name, inside the format's color when there is no photo.
+  /// The kind of event, its name and its women-led label, inside the format's color when there is no photo.
   heading,
 
   /// How the event stands for this reader: booked, waitlisted, ended or cancelled.
@@ -131,8 +131,8 @@ class OrganizerPageLayout {
     hero: [OrganizerPageSection.heading, OrganizerPageSection.follow],
     rail: [OrganizerPageSection.nextUp, OrganizerPageSection.links],
     main: [
-      OrganizerPageSection.notes,
       OrganizerPageSection.moreDates,
+      OrganizerPageSection.notes,
       OrganizerPageSection.memberships,
       OrganizerPageSection.photos,
       OrganizerPageSection.reviews,

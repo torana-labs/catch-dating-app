@@ -100,6 +100,8 @@ void runScreenCaptures(
         outputDirectory: outputDirectory,
         precache: entry.precache,
         providerOverrides: entry.providerOverrides,
+        // These pictures go on the public website.
+        refuseErrorStates: entry.marketingFixtureKeys.isNotEmpty,
       );
 
       for (final artifact in artifacts) {
@@ -107,6 +109,42 @@ void runScreenCaptures(
         expect(artifact.file.lengthSync(), greaterThan(0));
       }
     }, variant: platformVariant);
+  }
+}
+
+/// One test per marketing capture in [captures]: it draws the capture as the
+/// website's export does, in the light theme the website uses, and fails when
+/// the screen shows one of the app's error states. The export refuses the same
+/// pictures; this finds them on the change that broke the fixture.
+void testMarketingCapturesShowNoErrors(
+  Map<String, ScreenCaptureEntry Function()> captures,
+) {
+  late final Directory output;
+  setUpAll(() => output = Directory.systemTemp.createTempSync('captures-'));
+  tearDownAll(() => output.deleteSync(recursive: true));
+
+  for (final id in captures.keys) {
+    testWidgets('$id shows no error state', (tester) async {
+      final entry = captures[id]!();
+      expect(entry.marketingFixtureKeys, isNotEmpty);
+      await captureCatchWidget(
+        tester,
+        id: entry.id,
+        builder: entry.builder,
+        drive: entry.drive,
+        cleanup: entry.cleanup,
+        device: entry.device,
+        fragment: entry.fragment,
+        textScale: entry.textScale,
+        disableAnimations: entry.disableAnimations,
+        includeOverlays: entry.includeOverlays,
+        themes: const [CaptureTheme.light],
+        outputDirectory: output,
+        precache: entry.precache,
+        providerOverrides: entry.providerOverrides,
+        refuseErrorStates: true,
+      );
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
   }
 }
 

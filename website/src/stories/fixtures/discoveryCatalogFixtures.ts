@@ -90,6 +90,15 @@ export const mumbaiQuietCatalog: HomeCatalog = (() => {
   return {...mumbaiDiscoveryCatalog, plans: {...mumbaiDiscoveryCatalog.plans, plans: later, planCount: later.length}};
 })();
 
+const areaVenues: Readonly<Record<string, string>> = {
+  "thursday-pub-quiz": "Lantern Lane Tavern, Khar", "strangers-supper": "Long Table House, Khar", "pickleball-social": "Andheri Courts, Andheri West",
+  "run-and-rave": "Sea Face Steps, Worli, Mumbai", "sunday-board-games": "Harbour Room, Pali Hill",
+};
+
+/** Mumbai whose venues name their neighborhoods, as an imported plan's address does. */
+export const mumbaiAreasCatalog: HomeCatalog = {...mumbaiDiscoveryCatalog, plans: {...mumbaiDiscoveryCatalog.plans,
+  plans: mumbaiDiscoveryCatalog.plans.plans.map((plan) => ({...plan, location: areaVenues[plan.eventId] ?? plan.location}))}};
+
 /** Mumbai with nothing in the next 30 days: What's on leaves the header. */
 export const mumbaiEmptyMonthCatalog: HomeCatalog = {
   ...mumbaiDiscoveryCatalog,

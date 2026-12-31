@@ -2,7 +2,7 @@ import {cleanup, fireEvent, render, screen, waitFor, within} from "@testing-libr
 import {afterEach, beforeAll, beforeEach, describe, expect, it, vi} from "vitest";
 import {homePageCopy} from "@content/homePage";
 import {websiteCities} from "@content/markets";
-import {readCityChoice} from "../../model/cityChoice";
+import {readCityChoice} from "../../../marketing/model/cityChoice";
 import {mumbaiLiveCatalog, twentyFiveCityCatalog, twoCityCatalog} from "../../../../stories/fixtures/homeCatalogs";
 import {CityPicker} from "./CityPicker";
 
@@ -80,7 +80,7 @@ describe("CityPicker", () => {
   it("keeps a live city's honest count in the menu", () => {
     render(<CityPicker cities={mumbaiLiveCatalog.cities} onChoose={vi.fn()} selected={mumbaiLiveCatalog.selected} />);
     fireEvent.click(screen.getByRole("button", {name: mumbaiLiveCatalog.selected.label}));
-    expect(screen.getByRole("menuitemradio", {name: /plans? this week|New/u, checked: true})).toBeTruthy();
+    expect(screen.getByRole("option", {name: /plans? this week|New/u, selected: true})).toBeTruthy();
   });
 
   it("remembers a city picked from the list", () => {
@@ -88,7 +88,7 @@ describe("CityPicker", () => {
     render(<CityPicker cities={mumbaiLiveCatalog.cities} onChoose={onChoose} selected={mumbaiLiveCatalog.selected} />);
     const other = mumbaiLiveCatalog.cities.find((city) => city.slug !== mumbaiLiveCatalog.selected.slug)!;
     fireEvent.click(screen.getByRole("button", {name: mumbaiLiveCatalog.selected.label}));
-    fireEvent.click(screen.getByRole("menuitemradio", {name: new RegExp(other.label, "u")}));
+    fireEvent.click(screen.getByRole("option", {name: new RegExp(other.label, "u")}));
     expect(onChoose).toHaveBeenCalledWith(other.slug);
     expect(readCityChoice()).toEqual(expect.objectContaining({slug: other.slug, source: "picked"}));
   });

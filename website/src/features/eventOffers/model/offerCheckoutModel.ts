@@ -21,7 +21,10 @@ export function assertOfferResponse(value: unknown): Response {
   const grant = value.grant;
   if (grant !== null && (!record(grant) || !keys(grant, ["grantId", "eventName", "eventId",
     "startTimeMillis", "amountPaise", "currency", "expiresAtMillis", "cancellationPolicy",
-    ...(grant.freeAdmission ? ["freeAdmission"] : []), ...(grant.transfer ? ["transfer"] : [])]) ||
+    ...(grant.freeAdmission ? ["freeAdmission"] : []), ...(grant.transfer ? ["transfer"] : []),
+    ...["organizerName", "locationName"].filter((key) => key in grant)]) ||
+    grant.organizerName !== undefined && !text(grant.organizerName, 200) ||
+    grant.locationName !== undefined && !text(grant.locationName, 240) ||
     grant.transfer !== undefined && (!grant.amountPaise || !validTransfer(grant.transfer)) ||
     !matches(grant.grantId, /^[a-f0-9]{64}$/u) ||
     !matches(grant.eventId, /^[A-Za-z0-9_:-]{1,180}$/u) ||

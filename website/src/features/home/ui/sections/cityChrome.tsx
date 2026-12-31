@@ -2,21 +2,19 @@ import {CatchButton} from "@catch/web-ui";
 import {homePageCopy as copy} from "@content/homePage";
 import {interpolateContent as fill} from "@content/interpolate";
 import {countryName} from "@content/markets";
-import {guestAppHref, siteFooterCopy, siteHeaderCopy} from "@content/site";
+import {guestAppHref, siteFooterCopy} from "@content/site";
 import type {ReactNode} from "react";
-import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain, type SiteFooterCity, type SiteFooterCityPages, type SiteNavItem} from "../../../../shared/site";
+import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain, type SiteFooterCity} from "../../../../shared/site";
 import type {CityDiscoveryLinks} from "../../../discovery/model/discoveryModel";
+import {cityChromeLinks, cityPagePath} from "../../model/cityLinks";
 import {citiesHref, cityFooterNote, cityGroups} from "../../model/homeModel";
 
-export {citiesHref};
+export {citiesHref, cityChromeLinks, cityPagePath};
 import {CityPicker} from "./CityPicker";
 import type {HomeCity} from "../../model/homeTypes";
 
 // A link button's press only navigates.
 const follow = () => undefined;
-
-/** Where a city's pages live: its city page for Explore and the footer, the homepage for the picker. */
-export const cityPagePath = (slug: string) => ["", encodeURIComponent(slug), ""].join("/");
 
 /**
  * The footer's Cities column: open cities with their honest note, one
@@ -31,21 +29,6 @@ export function footerCities(cities: readonly HomeCity[]): SiteFooterCity[] {
       .map((group) => ({href: citiesHref, label: fill(siteFooterCopy.countrySoon, {country: group.name}), soon: false})),
     {href: citiesHref, label: siteFooterCopy.moreCities, soon: false},
   ];
-}
-
-/**
- * A city's discovery pages in the chrome: "New to <city>" for the header,
- * after What's on, and for the footer's Explore column, then its format
- * pages as the footer's "Things to do in <city>" column. Only pages that
- * exist are linked (cityDiscoveryLinks).
- */
-export function cityChromeLinks(city: HomeCity, discovery?: CityDiscoveryLinks): {newToCity?: SiteNavItem; cityFormats?: SiteFooterCityPages} {
-  if (!discovery) return {};
-  const newToCity = discovery.newToCity ? {href: discovery.newToCity, label: fill(siteHeaderCopy.guest.newToCity, {city: city.label})} : undefined;
-  return {
-    newToCity,
-    cityFormats: {newToCity, title: fill(siteFooterCopy.cityFormats, {city: city.label}), formats: discovery.formats.map(({href, label}) => ({href, label}))},
-  };
 }
 
 /**
@@ -67,24 +50,24 @@ export function CitySiteChrome({appHref = guestAppHref, children, cities, city, 
   exploreHref: string;
   onChooseCity: (slug: string) => void;
   /**
-   * The header's What's on link. A city with no plan in the next 30 days
-   * hides it (the read model's hasUpcomingMonth); shown when unknown.
+   * The header's and footer's What's on link. A city with nothing to list
+   * hides it (showWhatsOnFor); shown when unknown.
    */
   showWhatsOn?: boolean;
 }) {
   const links = cityChromeLinks(city, discovery);
   return <>
     <PublicSiteHeader
-      actions={<>
-        <CityPicker cities={cities} onChoose={onChooseCity} selected={city} />
-        <CatchButton href={appHref} label={copy.header.app} onPressed={follow} size="sm" />
-      </>}
+      actions={<CityPicker cities={cities} onChoose={onChooseCity} selected={city} />}
+      // A phone has room for the picker or this button: there it is in the menu, and the page's bar carries the sign-up.
+      menuLinks={[{href: appHref, label: copy.header.app}]}
       newToCity={links.newToCity}
       showWhatsOn={showWhatsOn}
       whatsOnHref={exploreHref}
+      wideActions={<CatchButton href={appHref} label={copy.header.app} onPressed={follow} size="sm" />}
     />
     <WebsitePageMain id="top">{children}</WebsitePageMain>
-    <PublicSiteFooter appHref={appHref} cities={footerCities(cities)} cityFormats={links.cityFormats} exploreHref={exploreHref} />
+    <PublicSiteFooter appHref={appHref} cities={footerCities(cities)} cityFormats={links.cityFormats} exploreHref={exploreHref} showWhatsOn={showWhatsOn} />
     {dock}
   </>;
 }

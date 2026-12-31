@@ -145,6 +145,38 @@ export const generatedWebsiteCities = [
     "longitude": 78.4867
   },
   {
+    "id": "in-tn-chennai",
+    "slug": "chennai",
+    "marketSlug": "chennai",
+    "label": "Chennai",
+    "aliases": [
+      "Madras"
+    ],
+    "legacySlugs": [],
+    "timezone": "Asia/Kolkata",
+    "status": "waitlist",
+    "hostCreatable": true,
+    "countryIsoCode": "IN",
+    "latitude": 13.0827,
+    "longitude": 80.2707
+  },
+  {
+    "id": "in-wb-kolkata",
+    "slug": "kolkata",
+    "marketSlug": "kolkata",
+    "label": "Kolkata",
+    "aliases": [
+      "Calcutta"
+    ],
+    "legacySlugs": [],
+    "timezone": "Asia/Kolkata",
+    "status": "waitlist",
+    "hostCreatable": true,
+    "countryIsoCode": "IN",
+    "latitude": 22.5726,
+    "longitude": 88.3639
+  },
+  {
     "id": "in-mh-pune",
     "slug": "pune",
     "marketSlug": "pune",
@@ -157,6 +189,37 @@ export const generatedWebsiteCities = [
     "countryIsoCode": "IN",
     "latitude": 18.5204,
     "longitude": 73.8567
+  },
+  {
+    "id": "in-gj-ahmedabad",
+    "slug": "ahmedabad",
+    "marketSlug": "ahmedabad",
+    "label": "Ahmedabad",
+    "aliases": [],
+    "legacySlugs": [],
+    "timezone": "Asia/Kolkata",
+    "status": "waitlist",
+    "hostCreatable": true,
+    "countryIsoCode": "IN",
+    "latitude": 23.0225,
+    "longitude": 72.5714
+  },
+  {
+    "id": "in-ga-goa",
+    "slug": "goa",
+    "marketSlug": "goa",
+    "label": "Goa",
+    "aliases": [
+      "Panaji",
+      "Panjim"
+    ],
+    "legacySlugs": [],
+    "timezone": "Asia/Kolkata",
+    "status": "waitlist",
+    "hostCreatable": true,
+    "countryIsoCode": "IN",
+    "latitude": 15.4909,
+    "longitude": 73.8278
   }
 ] as const;
 
@@ -665,69 +728,5 @@ export const generatedHostCities = [
     "countryIsoCode": "IN",
     "latitude": 17.6868,
     "longitude": 83.2185
-  }
-] as const;
-
-/** Every currency Catch prices or formats in, with its decimal places. */
-export const generatedCurrencies = [
-  {
-    "code": "INR",
-    "symbol": "₹",
-    "minorUnitExponent": 2
-  },
-  {
-    "code": "NPR",
-    "symbol": "Rs ",
-    "minorUnitExponent": 2
-  },
-  {
-    "code": "AUD",
-    "symbol": "A$",
-    "minorUnitExponent": 2
-  },
-  {
-    "code": "USD",
-    "symbol": "$",
-    "minorUnitExponent": 2
-  },
-  {
-    "code": "CAD",
-    "symbol": "C$",
-    "minorUnitExponent": 2
-  },
-  {
-    "code": "NZD",
-    "symbol": "NZ$",
-    "minorUnitExponent": 2
-  },
-  {
-    "code": "SGD",
-    "symbol": "S$",
-    "minorUnitExponent": 2
-  },
-  {
-    "code": "GBP",
-    "symbol": "£",
-    "minorUnitExponent": 2
-  },
-  {
-    "code": "EUR",
-    "symbol": "€",
-    "minorUnitExponent": 2
-  },
-  {
-    "code": "AED",
-    "symbol": "د.إ ",
-    "minorUnitExponent": 2
-  },
-  {
-    "code": "JPY",
-    "symbol": "¥",
-    "minorUnitExponent": 0
-  },
-  {
-    "code": "KRW",
-    "symbol": "₩",
-    "minorUnitExponent": 0
   }
 ] as const;

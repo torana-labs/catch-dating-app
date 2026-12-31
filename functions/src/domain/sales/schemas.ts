@@ -380,7 +380,8 @@ const baseActionSchemas = {
   ),
   "intents.link": strict(
     ["intentId", "organizerId", "requestId", "expectedRevision"],
-    {intentId: id, organizerId: id, requestId, expectedRevision: revision},
+    {intentId: id, organizerId: id, requestId, expectedRevision: revision,
+      followUpAt: dateTime},
   ),
   "imports.apply": anyOf(
     strict(["requestId", "previewHash", "sourceId", "contentHash",

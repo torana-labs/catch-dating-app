@@ -87,3 +87,4 @@ export const Card: Story = {};
 export const PhoneCard: Story = {args: {kind: "phonecard"}};
 export const Flat: Story = {args: {flat: true}};
 export const Captioned: Story = {args: {caption: "Illustrative screen"}};
+export const Poster: Story = {args: {poster: {label: "Quiz night", ground: "yellow"}}};

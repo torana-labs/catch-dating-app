@@ -1,0 +1,92 @@
+{
+  "id": "catch.phone_code_step",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "React only today: the React stories and tests cover it, and this check applies once the record has a Dart symbol."
+  },
+  "name": "CatchPhoneCodeStep",
+  "status": "planned",
+  "kind": "composite",
+  "tier": "T2",
+  "aliases": [
+    "PhoneStep",
+    "CodeStep",
+    "OtpStep"
+  ],
+  "summary": "A phone number, then its six-digit code: paste and SMS autofill, a resend wait, a way back to change the number, and errors that clear when the answer is edited.",
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/PhoneCodeStep",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "PhoneCodeStep",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [],
+    "states": [],
+    "slots": [],
+    "tokens": [],
+    "dartRoles": [],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Every website and Admin screen that asks for a phone code. The Consumer and Host apps draw theirs in their own sign-in screen from catch.code_input, so Flutter has no twin yet.",
+      "The page sends and checks the code; the step owns the layout, the countdown's words, when an error leaves and the reCAPTCHA element. Shared words are phoneCodeCopy in @catch/web-data/phone.",
+      "It draws its own form: page fields go in leading and children, never a form around it."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.phone_code_step",
+    "publicApi": true,
+    "stateOwnership": "slot-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.phone_code_step"
+  },
+  "react": {
+    "symbol": "CatchPhoneCodeStep",
+    "file": "packages/web-ui/src/components/CatchPhoneCodeStep.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchPhoneCodeStep.stories.tsx",
+      "exportName": "States",
+      "states": [
+        "phone",
+        "code",
+        "resend",
+        "error"
+      ]
+    },
+    "notes": "useCatchPhoneCode holds its state for a page whose only business is the code; a booking keeps its own state with useCatchResendCooldown and passes the same props."
+  }
+}
