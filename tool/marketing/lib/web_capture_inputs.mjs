@@ -158,7 +158,7 @@ function readLock() {
 
 // npm hoists packages to the root; a version conflict nests one under the
 // workspace that needs it instead.
-const lockLocations = ["", "website/", "packages/web-ui/", "packages/web-config/"];
+const lockLocations = ["", "website/", "packages/web-ui/", "packages/web-config/", "packages/web-data/"];
 
 function packageVersion(lock, name) {
   const version = lockLocations.map(prefix => lock[`${prefix}node_modules/${name}`]?.version).find(Boolean);

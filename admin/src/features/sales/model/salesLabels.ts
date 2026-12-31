@@ -1,4 +1,5 @@
 import {brand} from "@catch/brand";
+import {formatMinorAmount} from "@catch/web-data/money";
 import {errorText} from "../../../shared/errors/errorText";
 import type {
   SalesLifecycleStage,
@@ -190,8 +191,7 @@ export const billingCadenceLabels: Record<CommercialTerms["billingCadence"], str
 export const settlementMethodLabels: Record<CommercialSettlementInput["settlementMethod"], string> = {
   bank_transfer: "Bank transfer", cash: "Cash", other_external: `Another way, outside ${brand.name}`,
 };
-export const moneyLabel = (amountMinor: number, currency: string) =>
-  new Intl.NumberFormat("en-IN", {style: "currency", currency}).format(amountMinor / 100);
+export const moneyLabel = (amountMinor: number, currency: string) => formatMinorAmount(amountMinor, currency);
 
 /**
  * What logging an activity changed. A reply closes the follow-ups of the
