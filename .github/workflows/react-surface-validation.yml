@@ -132,7 +132,7 @@ jobs:
         run: >-
           node tool/audit/check_unused_code.mjs --check
           --workspace ${{ inputs.surface == 'admin' && 'admin' || 'website' }}
-          --workspace packages/web-ui --workspace packages/web-config
+          --workspace packages/web-ui --workspace packages/web-config --workspace packages/web-data
 
       - name: Check React dependency topology
         run: node tool/web/react_dependency_graph.mjs --check
@@ -170,7 +170,7 @@ jobs:
       # The marketing lane runs these in its unit-tests job below.
       - name: Run shared web UI tests and typecheck
         if: ${{ inputs.surface == 'admin' }}
-        run: npm run web:ui:test && npm run web:ui:typecheck
+        run: npm run web:ui:test && npm run web:ui:typecheck && npm run web:data:test && npm run web:data:typecheck
 
       - name: Validate admin build prerequisites without emitting a bundle
         if: ${{ inputs.surface == 'admin' && inputs.skip_deployable_build }}
@@ -315,7 +315,7 @@ jobs:
         run: npm --workspace catch-marketing run test:unit:coverage
 
       - name: Run website shared web UI tests and typecheck
-        run: npm run web:ui:test && npm run web:ui:typecheck
+        run: npm run web:ui:test && npm run web:ui:typecheck && npm run web:data:test && npm run web:data:typecheck
 
   # Opens every Admin or website page in a browser against the real Functions
   # on an emulator, presses every control and makes every load fail once

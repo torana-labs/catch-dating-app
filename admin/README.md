@@ -233,6 +233,28 @@ to hear when each city opens, from the website's launch notice, with the last
 7 and 30 days against the days before. Cities the catalog does not have show
 as their country's Other.
 
+Get notified reads `adminListNotifySignups`: who left their WhatsApp number on
+the homepage or the app page, by city and by what they asked for. Numbers are
+masked. Its export (`adminManageNotifySignups`, admins and the owner) holds
+them, and records who took it before the file leaves. For a city that is live,
+the owner sees the message its people would get and how many, then approves it;
+each person gets it once. It can't be sent until WhatsApp approves the wording
+(`docs/whatsapp_templates.md`).
+
+Website questions reads `adminListAskOutmoreQuestions`: what people asked the
+website's assistant, opening on the questions no page answered, because they
+say what the pages should explain next. Phone numbers and emails are taken out
+before a question is saved, and it is deleted after 90 days.
+
+Where hosts come from reads `adminGetHostSources`: host leads by the page of
+their first contact and by campaign, with how many signed up and how many pay.
+Stopped drafts reads `adminListStoppedDrafts`: hosts who confirmed a phone,
+started a draft with a website tool and left. It shows a number only when the
+phone step said we may message it. Test records reads `adminListTestRecords` and
+marks with `adminMarkTestRecord`; marked records are left out of counts and
+lists, and Organizers, Events, Marketplace, Stopped drafts and Where hosts come
+from have a "Show tests" chip.
+
 Finance reads `adminGetFinanceMonth` for one month line by line: sales, what
 Catch earned, what it cost and what isn't Catch's money. Costs other than ad
 spend are entered by hand through `adminManagePlatformCosts`, and the ledger

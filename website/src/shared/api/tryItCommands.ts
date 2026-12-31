@@ -1,3 +1,5 @@
+import {leadAttribution, leadPagePath} from "../analytics/analytics";
+import {isPrivateEventUpdatePath} from "../analytics/privateRoutes";
 import type {TryItCaller, TryItCommandCallables} from "../firebase/firebase";
 
 /**
@@ -142,15 +144,33 @@ export interface TryItCommandClient {
   caller(): Promise<TryItCaller | null>;
 }
 
+/** The wording under which the phone step says we may message the number (content/tryIt.ts). */
+export const tryItHelpNotice = "try-it-help-v1" as const;
+
+/**
+ * Where a try-it draft starts. Every tool's phone step (tryItCopy.account)
+ * says we may message the number to help the visitor finish, so a draft set
+ * up from a tool's page records that it was told. The agent connection page
+ * sets up an organizer without that step; it is private, and records nothing.
+ */
+function siteTryItSource(): TryItPayload<"workspace.ensure">["source"] {
+  if (typeof window === "undefined" || isPrivateEventUpdatePath(window.location.pathname)) return undefined;
+  const attribution = leadAttribution();
+  return {page: leadPagePath(window.location.pathname), helpNotice: tryItHelpNotice, ...(attribution ? {attribution} : {})};
+}
+
 /** The site's client: the callable through the site's Firebase and App Check, as the signed-in account. */
-export function createTryItCommandClient(options: {invoke?: TryItInvoke; caller?: () => Promise<TryItCaller | null>} = {}): TryItCommandClient {
+export function createTryItCommandClient(options: {invoke?: TryItInvoke; caller?: () => Promise<TryItCaller | null>;
+  source?: () => TryItPayload<"workspace.ensure">["source"]} = {}): TryItCommandClient {
   const invoke: TryItInvoke = options.invoke ?? siteInvoke;
   const caller = options.caller ?? siteCaller;
+  const source = options.source ?? siteTryItSource;
   return {
     caller: () => caller().catch(() => null),
     async call(commandId, {mode, idempotencyKey, input, previewHash}) {
       const callable = tryItCommandCallables[commandId];
-      const payload = {mode, idempotencyKey, surface: "website", input,
+      const startedAt = commandId === "workspace.ensure" ? source() : undefined;
+      const payload = {mode, idempotencyKey, surface: "website", input, ...(startedAt ? {source: startedAt} : {}),
         ...(previewHash ? {confirm: {commandId, previewHash}} : {})} as TryItCommandCallables[typeof callable]["payload"];
       try {
         const response = await invoke(callable, payload);

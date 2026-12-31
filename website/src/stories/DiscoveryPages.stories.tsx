@@ -4,7 +4,7 @@ import {MemoryRouter} from "react-router";
 import {expect, within} from "storybook/test";
 import {marketingCaptures} from "../app/marketingCaptures";
 import {CityFormatPage} from "../features/discovery/ui/CityFormatPage";
-import {mumbaiDiscoveryCatalog, mumbaiQuietCatalog} from "./fixtures/discoveryCatalogFixtures";
+import {mumbaiAreasCatalog, mumbaiDiscoveryCatalog, mumbaiEmptyMonthCatalog, mumbaiQuietCatalog} from "./fixtures/discoveryCatalogFixtures";
 import type {DiscoveryFormatKey} from "../features/discovery/model/discoveryTypes";
 import {NewToCityPage} from "../features/discovery/ui/NewToCityPage";
 import type {HomeCatalog} from "../features/home/model/homeTypes";
@@ -98,4 +98,22 @@ export const NewToCity390: Story = {
 export const NewToCityQuietWeek: Story = {
   name: "/new-to-mumbai/ · quiet week · 1280",
   render: () => newToCity(mumbaiQuietCatalog),
+};
+
+/** Nothing in the city in the next two weeks, on a phone: the page leads with the WhatsApp sign-up in place of the plans. */
+export const NewToCityNoPlans390: Story = {
+  name: "/new-to-mumbai/ · no plans · 390",
+  render: () => newToCity(mumbaiEmptyMonthCatalog, 390),
+};
+
+/** Venues that name their neighborhoods: a link for each area with a plan. */
+export const NewToCityAreas: Story = {
+  name: "/new-to-mumbai/ · areas · 1280",
+  render: () => newToCity(mumbaiAreasCatalog),
+};
+
+/** The areas on a 390px page. */
+export const NewToCityAreas390: Story = {
+  name: "/new-to-mumbai/ · areas · 390",
+  render: () => newToCity(mumbaiAreasCatalog, 390),
 };

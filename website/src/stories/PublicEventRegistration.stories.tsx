@@ -1,15 +1,19 @@
 import {useState} from "react";
 import type {Meta, StoryObj} from "@storybook/react-vite";
+import {expect, within} from "storybook/test";
 import {PublicPaidRegistrationView} from "../features/events/ui/PublicPaidEventRegistration";
 import type {usePublicCheckoutController} from "../features/events/controllers/usePublicCheckoutController";
 import {EventBookingFrame} from "../shared/site/EventBookingFrame";
 import {demoEventId, demoEventName, eventTimesMillis, viewerGuest} from "./fixtures/demoWorld";
-const meta = {title: "Marketing Website/Public paid registration"} satisfies Meta;
+import {pinClock} from "./fixtures/pinClock";
+const {startMillis} = eventTimesMillis(demoEventId);
+const refundDeadlineMillis = startMillis - 86_400_000;
+// A date names its year only outside the reader's own, so the stories are read two days before the event.
+const meta = {title: "Marketing Website/Public paid registration",
+  beforeEach: pinClock(startMillis - 2 * 86_400_000)} satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
 const empty = () => undefined;
-const {startMillis} = eventTimesMillis(demoEventId);
-const refundDeadlineMillis = startMillis - 86_400_000;
 const guestName = viewerGuest(demoEventId).displayName;
 // The world's trivia night is free; the paid checkout adds a price.
 const amountPaise = 85000;
@@ -20,8 +24,8 @@ const fixture: ReturnType<typeof usePublicCheckoutController> = {
   quote: {eventId: demoEventId, eventName: demoEventName, registrationRevision: 1,
     cancellationPolicy: {refundDeadlineMillis, eventStartsAtMillis: startMillis},
     startTimeMillis: startMillis, amountPaise, currency: "INR"},
-  payment: null, previousPayment: null, admission: null, pending: false, status: {message: "", tone: ""}, recaptchaId: "preview-public-otp",
-  sendCode: async () => undefined, verifyCode: async () => undefined, changePhone: empty,
+  payment: null, previousPayment: null, admission: null, eventDetails: null, pending: false, status: {message: "", tone: ""}, recaptchaId: "preview-public-otp",
+  sendCode: async () => undefined, verifyCode: async () => undefined, resendIn: 28, resendCode: async () => undefined, changePhone: empty,
   cancellationReview: null, reviewCancellation: async () => undefined,
   cancelAdmission: async () => undefined, dismissCancellation: empty,
   startAgain: async () => undefined, pay: async () => undefined, check: async () => undefined, load: async () => undefined,
@@ -31,7 +35,7 @@ const payment = {paymentId: `pp_${"a".repeat(32)}`, status: "verifying" as const
   amountPaise, currency: "INR" as const, mode: "test" as const,
   refundedAmountPaise: 0, cancellationReason: null, cancellationPolicy: fixture.quote!.cancellationPolicy,
   cancellationQuote: null, expiresAtMillis: refundDeadlineMillis, checkout: null};
-function Preview(props: Partial<typeof fixture>) {
+function Preview(props: Partial<Parameters<typeof PublicPaidRegistrationView>[0]>) {
   return <EventBookingFrame body="Book or manage your place with your verified phone number." kicker="Open registration" title="Your event registration">
     <PublicPaidRegistrationView {...fixture} {...props} />
   </EventBookingFrame>;
@@ -58,6 +62,18 @@ export const NotEnoughPlaces: Story = {render: () => <Preview places={2} guestNa
 export const Phone: Story = {render: () => <Preview phase="phone" />};
 export const Otp: Story = {render: () => <Preview phase="otp" />};
 export const Pending: Story = {render: () => <Preview quote={null} payment={payment} />};
+const confirmed = {quote: null, admission: {eventId: demoEventId, attendeeId: viewerGuest(demoEventId).personId, status: "registered" as const},
+  payment: {...payment, status: "admitted" as const, mode: "live" as const, cancellationQuote: {refundAmountPaise: amountPaise}},
+  eventDetails: {organizerName: "Lantern Lane Social", locationName: "Lantern Lane Tavern", endTimeMillis: null}};
+/** After paying: what comes next, the refund, the calendar file and the way into the event. */
+export const Confirmed: Story = {render: () => <Preview {...confirmed} />,
+  play: async ({canvasElement}) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", {name: "Add to calendar"})).toBeVisible();
+    await expect(canvas.queryByRole("button", {name: "Refresh payment status"})).toBeNull();
+  }};
+/** The receipt's own page, linked back to the event while its page exists. */
+export const Receipt: Story = {render: () => <Preview {...confirmed} allowNewBookings={false} eventHref={`/events/${demoEventId}/`} receipt />};
 export const Cancellation: Story = {render: () => <Preview quote={null}
   payment={{...payment, status: "admitted", cancellationQuote: {refundAmountPaise: 0}}}
   cancellationReview={{paymentId: payment.paymentId, refundAmountPaise: 0}} />};

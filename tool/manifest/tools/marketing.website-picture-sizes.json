@@ -1,0 +1,25 @@
+{
+  "id": "marketing:website-picture-sizes",
+  "category": "marketing",
+  "path": "tool/marketing/size_website_pictures.mjs",
+  "command": "node tool/marketing/size_website_pictures.mjs",
+  "surface": "local-writes-repo",
+  "status": "active",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node",
+      "root-npm"
+    ]
+  },
+  "description": "Saves smaller WebP copies of the website's captures and photos in ignored website/public/assets/sized, at the widths website/src/shared/media/pictureSizes.ts names, for the browser to choose from. npm run build:next runs it before every website build, so the copies match the captures in the checkout.",
+  "checks": [
+    "node --check tool/marketing/size_website_pictures.mjs",
+    "node --test tool/marketing/size_website_pictures.test.mjs"
+  ],
+  "role": "finder",
+  "impactPaths": [
+    "tool/marketing/size_website_pictures.test.mjs",
+    "website/src/shared/media/pictureSizes.ts"
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/admin_list_stopped_drafts_response.schema.json",
+  "title": "AdminListStoppedDraftsCallableResponse",
+  "description": "Try-it drafts, the ones deleted soonest first.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-owner": "Catch operators (Admin)",
+  "required": [
+    "generatedAt",
+    "complete",
+    "totals",
+    "rows"
+  ],
+  "properties": {
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "complete": {
+      "type": "boolean",
+      "description": "False when there are more drafts than one read covers."
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unclaimed",
+        "mayMessage",
+        "claimed",
+        "test"
+      ],
+      "properties": {
+        "unclaimed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mayMessage": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Unclaimed drafts whose phone step said we may message the number."
+        },
+        "claimed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "test": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Drafts left out because they are marked as tests."
+        }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "organizerId",
+          "name",
+          "cityLabel",
+          "tool",
+          "tools",
+          "page",
+          "claimed",
+          "startedAt",
+          "lastStepAt",
+          "daysLeft",
+          "contact",
+          "phone"
+        ],
+        "properties": {
+          "organizerId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "cityLabel": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 120
+          },
+          "tool": {
+            "enum": [
+              "page",
+              "event",
+              "form",
+              "guests",
+              "sales",
+              "night",
+              "setup",
+              "unknown"
+            ],
+            "description": "The last tool used. setup: only the profile was set up. unknown: made before tools were recorded, with nothing left to tell."
+          },
+          "tools": {
+            "type": "array",
+            "maxItems": 8,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "page",
+                "event",
+                "form",
+                "guests",
+                "sales",
+                "night"
+              ]
+            }
+          },
+          "page": {
+            "anyOf": [
+              {
+                "$ref": "../shared/lead_attribution.schema.json#/definitions/pagePath"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "claimed": {
+            "type": "boolean",
+            "description": "The owner opened it in the host app, published it, or otherwise kept it."
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastStepAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "daysLeft": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Whole days until the draft is deleted; null once kept."
+          },
+          "contact": {
+            "enum": [
+              "mayMessage",
+              "notTold",
+              "noNumber",
+              "optedOut"
+            ],
+            "description": "mayMessage: the phone step said we may message the number to help them finish. notTold: the draft was made before that wording or outside the website; nobody messages them."
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\+[1-9][0-9]{7,14}$",
+            "description": "Given only when contact is mayMessage."
+          }
+        }
+      }
+    }
+  }
+}

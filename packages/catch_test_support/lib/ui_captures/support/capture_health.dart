@@ -1,0 +1,92 @@
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderException;
+import 'package:flutter_test/flutter_test.dart';
+
+/// Keeps the provider failures of one capture, so a picture that shows one can
+/// say which read its fixture left unanswered.
+base class CaptureFailureObserver extends ProviderObserver {
+  final List<({String provider, Object error, Object cause})> failures = [];
+
+  @override
+  void didAddProvider(ProviderObserverContext context, Object? value) =>
+      _keep(context, value);
+
+  @override
+  void didUpdateProvider(
+    ProviderObserverContext context,
+    Object? previousValue,
+    Object? newValue,
+  ) => _keep(context, newValue);
+
+  // A provider that throws while it is built, such as a repository with no
+  // Firebase app behind it.
+  @override
+  void providerDidFail(
+    ProviderObserverContext context,
+    Object error,
+    StackTrace stackTrace,
+  ) => _add(context, error);
+
+  void _keep(ProviderObserverContext context, Object? value) {
+    if (value is AsyncError) _add(context, value.error);
+  }
+
+  void _add(ProviderObserverContext context, Object error) {
+    final provider = context.provider;
+    // A provider that watches a failed one fails with that failure, wrapped.
+    var cause = error;
+    while (cause is ProviderException) {
+      cause = cause.exception;
+    }
+    failures.add((
+      provider: provider.name ?? '${provider.runtimeType}',
+      error: error,
+      cause: cause,
+    ));
+  }
+}
+
+/// Every widget the apps draw a failure with.
+bool isErrorStateWidget(Widget widget) =>
+    widget is ErrorWidget ||
+    widget is CatchErrorState ||
+    widget is CatchFrameworkErrorState ||
+    widget is CatchLocalizedErrorBanner;
+
+/// Fails when the screen on [tester] shows one of the app's error states.
+///
+/// A marketing picture goes on the public website, and a capture whose fixture
+/// misses a provider override still renders: the screen catches the failure
+/// and draws "Something went wrong". So the picture is refused when an error
+/// widget is on screen, or when a screen has put a failed read into words
+/// (`isExplained`), whichever widget it used.
+void expectNoErrorState(
+  WidgetTester tester, {
+  required String id,
+  required CaptureFailureObserver observer,
+}) {
+  final shown = <String>[
+    for (final element in find.byWidgetPredicate(isErrorStateWidget).evaluate())
+      '${element.widget.runtimeType}',
+  ];
+  final explained = [
+    for (final failure in observer.failures)
+      if (isExplained(failure.error) || isExplained(failure.cause)) failure,
+  ];
+  if (shown.isEmpty && explained.isEmpty) return;
+  final failures = {
+    for (final (:provider, error: _, :cause)
+        in explained.isEmpty ? observer.failures : explained)
+      '  $provider: ${'$cause'.split('\n').first}',
+  };
+  fail(
+    'The marketing capture $id shows an app error state'
+    '${shown.isEmpty ? '' : ' (${shown.toSet().join(', ')})'}.\n'
+    'Answer the failed reads in its providerOverrides:\n'
+    '${failures.isEmpty ? '  no provider failed; the fixture state holds the error' : failures.join('\n')}',
+  );
+}

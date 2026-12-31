@@ -14,10 +14,11 @@ const amountPaise = 85000;
 const fixture: ReturnType<typeof useOfferCheckoutController> = {
   hasInvitation: true, phase: "ready", phone: "+91 98765 43210", setPhone: empty, code: "", setCode: empty,
   grant: {grantId: "a".repeat(64), eventId: demoEventId, eventName: demoEventName,
+    organizerName: "Lantern Lane Social", locationName: "Lantern Lane Tavern",
     cancellationPolicy: {refundDeadlineMillis: startMillis - 86_400_000, eventStartsAtMillis: startMillis},
     startTimeMillis: startMillis, amountPaise, currency: "INR", expiresAtMillis: 9e12},
   payment: null, admission: undefined, pending: false, status: {message: "", tone: ""}, recaptchaId: "preview-otp",
-  sendCode: async () => undefined, verifyCode: async () => undefined, changePhone: empty,
+  sendCode: async () => undefined, verifyCode: async () => undefined, resendIn: 28, resendCode: async () => undefined, changePhone: empty,
   cancellationReview: null, reviewCancellation: async () => undefined,
   cancelAdmission: async () => undefined, dismissCancellation: empty,
   pay: async () => undefined, check: async () => undefined, load: async () => undefined,

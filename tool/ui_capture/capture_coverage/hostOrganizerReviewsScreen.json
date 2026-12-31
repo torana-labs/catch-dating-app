@@ -8,7 +8,8 @@
     "host_organizer_reviews_answered",
     "host_organizer_reviews_empty",
     "host_organizer_reviews_loading",
-    "host_organizer_reviews_error"
+    "host_organizer_reviews_error",
+    "host_reviews_phone"
   ],
   "reason": "The route's own screen has deterministic captures of the reviews to answer, all of them and none left to answer, and in its empty, error and loading states."
 }

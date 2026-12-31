@@ -17,7 +17,7 @@ import {
 const validateSchema = new Ajv2020({allErrors: true}).compile(schema);
 const context: PlaybookValidationContext = {
   routeIds: new Set(["host", "host_run_clubs", "host_start", "host_walkthrough", "pricing"]),
-  captureSlots: new Set(["host-formats-pods", "host-live-tablet-run-clubs", "host-create-run-clubs",
+  captureSlots: new Set(["host-formats-pods", "host-live-phone-run-clubs", "host-create-run-clubs", "host-today",
     "host-formats-pods-chatty", "host-formats-pods-needs-pod"]),
   captureFragments: new Map([["host-formats-pods-chatty", "host-formats-pods"], ["host-formats-pods-needs-pod", "host-formats-pods"]]),
 };
@@ -134,7 +134,7 @@ describe("playbook page contract", () => {
     expect(validateSchema(drawn)).toBe(false);
     const other = fixture((page) => {section(page, "hero").media = {kind: "capture", slot: "host-create-run-clubs"};});
     expect(validatePlaybookPage(other, context).join("\n")).toMatch(/host-formats-pods-chatty is not a fragment cut from the hero's capture host-create-run-clubs/u);
-    const notFragment = fixture((page) => {section(page, "hero").fragments = ["host-live-tablet-run-clubs"];});
+    const notFragment = fixture((page) => {section(page, "hero").fragments = ["host-live-phone-run-clubs"];});
     expect(validatePlaybookPage(notFragment, context).join("\n")).toMatch(/is not a fragment cut from/u);
     const noScreen = fixture((page) => {delete section(page, "hero").media;});
     expect(validatePlaybookPage(noScreen).join("\n")).toMatch(/fragments are cut from the hero's capture/u);
@@ -250,6 +250,33 @@ describe("playbook page contract", () => {
         groups: [{title: "Your page", list: ["A line"], links: [{to: {route: "host"}}]}]});
     });
     expect(validatePlaybookPage(groupArrow).join("\n")).not.toMatch(/repeats/u);
+  });
+
+  it("keeps a split's cards alone in the second column, and asks an article section for words", () => {
+    const cards = [{title: "You must", list: ["A rule"]}];
+    const split = {type: "split", id: "rules", ground: "paper", title: "Rules", cards};
+    const added = (section: Mutable) => validatePlaybookPage(fixture((page) => {page.sections.push(section);}));
+    expect(added(split)).toEqual([]);
+    expect(added({...split, steps: [{label: "1", title: "A", body: "B"}]}).join()).toContain("cards take the second column");
+    const article = {type: "article", id: "text", ground: "white", title: "Text"};
+    expect(added({...article, sections: [{heading: "One", list: ["A line"]}]})).toEqual([]);
+    expect(added({...article, sections: [{heading: "One", tip: "A tip"}]}).join()).toContain("needs paragraphs or a list");
+  });
+
+  it("checks where a hero's card of links goes, and hides an unbuilt action beside an article", () => {
+    const links = (to: Mutable) => fixture((page) => {
+      const hero = page.sections[0];
+      delete hero.fragments;
+      hero.media = {kind: "links", title: "Guides", items: [{title: "A guide", note: "2 minute read", to}]};
+    });
+    expect(validatePlaybookPage(links({route: "pricing"}), context)).toEqual([]);
+    expect(validatePlaybookPage(links({route: "nowhere"}), context).join()).toContain("links unknown route nowhere");
+    const page = fixture((value) => {
+      value.sections.push({type: "article", id: "text", ground: "white", title: "Text", sections: [{heading: "One", paragraphs: ["A line"]}],
+        aside: {ground: "coral", title: "Next", body: "A line", actions: [{label: "Shown", to: {route: "pricing"}}, {label: "Hidden", to: {route: "pricing"}, status: "new"}]}});
+    }) as unknown as PlaybookPageDocument;
+    const shown = livePlaybookPage(page).sections.at(-1)!;
+    expect(shown.type === "article" && shown.aside?.actions?.map((action) => action.label)).toEqual(["Shown"]);
   });
 
   it("checks the footer's own columns like any other link", () => {

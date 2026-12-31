@@ -61,6 +61,7 @@ export const Compact: Story = {
 };
 
 export const WithMedia: Story = {args: {flush: true, ground: "pink", media}};
+export const WithTicks: Story = {args: {ground: "coral", stores, ticks: ["A first sample term", "A second sample term"]}};
 export const WithCapture: Story = {args: {capture, stores}};
 
 const tiles = [

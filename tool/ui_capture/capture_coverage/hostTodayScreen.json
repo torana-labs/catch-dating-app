@@ -4,6 +4,7 @@
   "priority": "P1",
   "captureIds": [
     "host_home_dashboard",
+    "host_today_needs_you_fragment",
     "host_today_phone",
     "host_today_medium",
     "host_today_tablet",

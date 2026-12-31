@@ -101,16 +101,20 @@ test("agreed channels stay off until someone switches them on", () => {
   const off = Object.fromEntries(Object.entries(messageRules)
     .filter(([, rule]) => rule.off.length > 0)
     .map(([type, rule]) => [type, [...rule.off]]));
-  const beyondTheApp = ["whatsapp", "rcs", "sms", "email"];
-  assert.deepEqual(off, {eventCancelled: beyondTheApp,
-    eventChanged: beyondTheApp, organizerNews: ["whatsapp"],
+  assert.deepEqual(off, {bookingConfirmed: ["whatsapp"],
+    eventCancelled: ["whatsapp", "rcs", "sms"],
+    eventChanged: ["whatsapp", "rcs", "sms"], organizerNews: ["whatsapp"],
     eventReminder: ["whatsapp"], guestPaymentReceipt: ["whatsapp"],
     paymentRequest: ["whatsapp"],
-    hostMembershipRenewalReminder: ["whatsapp", "email"]});
-  for (const type of ["eventCancelled", "eventChanged", "organizerNews",
-    "eventReminder"] as const) {
+    hostMembershipRenewalReminder: ["whatsapp", "email"],
+    cityOpening: ["whatsapp"]});
+  for (const type of ["organizerNews", "eventReminder"] as const) {
     assert.deepEqual(chooseChannels(messageRules[type], given()).legs,
       [["app"]], type);
+  }
+  for (const type of ["eventCancelled", "eventChanged"] as const) {
+    assert.deepEqual(chooseChannels(messageRules[type], given()).legs,
+      [["app", "email"]], type);
   }
 });
 

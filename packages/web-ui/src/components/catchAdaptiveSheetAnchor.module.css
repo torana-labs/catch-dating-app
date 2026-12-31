@@ -1,0 +1,2 @@
+/* An anchor for a sheet drawn elsewhere: the inline wrapper the dropdown measures, as CatchAdaptiveSheet's own trigger. */
+.anchor { display: inline-flex; }

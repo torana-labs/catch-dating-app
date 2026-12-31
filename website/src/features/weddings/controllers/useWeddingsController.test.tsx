@@ -61,7 +61,47 @@ describe("weddings controllers", () => {
     }
     expect(result.current.stepOne.errors).toEqual({});
     act(() => result.current.continueToApply());
-    expect(readStepOne()).toMatchObject({who: stepOne.who, name: stepOne.name, guests: stepOne.guests});
+    expect(readStepOne()?.draft).toMatchObject({who: stepOne.who, name: stepOne.name, guests: stepOne.guests});
+  });
+
+  it("sends step 1 on Continue and finishes under the same id, even when that first send fails", async () => {
+    const started: string[] = [];
+    const landing = renderHook(() => useWeddingsLandingController({start: (draft, id) => {
+      started.push(`${draft.name} ${id}`);
+      return Promise.reject(new Error("offline"));
+    }}));
+    act(() => landing.result.current.continueToApply());
+    expect(started).toEqual([]);
+    for (const [key, value] of Object.entries(stepOne).filter(([key]) => key !== "tools")) {
+      act(() => landing.result.current.stepOne.update(key as "name", value as string));
+    }
+    act(() => landing.result.current.continueToApply());
+    const id = readStepOne()?.applicationId;
+    expect(id).toBeTruthy();
+    expect(started).toEqual([`Meher Shah ${id}`]);
+
+    const finished: Array<string | undefined> = [];
+    const restarted: string[] = [];
+    const {result} = renderHook(() => useWeddingsApplicationController({
+      start: async (_draft, applicationId) => { restarted.push(applicationId); },
+      submit: async (_application, applicationId) => { finished.push(applicationId); },
+    }));
+    expect(result.current.stage).toBe("stepTwo");
+    // Changing step 1 before finishing updates the same enquiry.
+    act(() => result.current.changeStepOne());
+    act(() => result.current.continueToStepTwo());
+    expect(restarted).toEqual([id]);
+    act(() => {
+      result.current.updateStepTwo("flying", "Under half");
+      result.current.updateStepTwo("heard", "A hotel");
+      result.current.toggleWant("Door check-in");
+    });
+    await act(() => result.current.send());
+    expect(finished).toEqual([id]);
+    // Editing afterwards does not start another enquiry.
+    act(() => result.current.changeStepOne());
+    act(() => result.current.continueToStepTwo());
+    expect(restarted).toHaveLength(1);
   });
 
   it("the application starts at step 2 with a handed-over step 1 and cannot send without a front door", () => {
