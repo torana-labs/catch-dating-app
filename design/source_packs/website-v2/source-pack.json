@@ -20,7 +20,7 @@
   "files": [
     {
       "path": "README.md",
-      "sha256": "81e4cd7bc69207ff9bf3034f3f1c7dfcfd3130148438fcdda13098c5b6d48371"
+      "sha256": "1f6c21996b1574fd139213175577b4ba5987870a2d6f5a1a080c34aa430058b2"
     },
     {
       "path": "assets/photos/catch-hero-event-1280.jpg",
@@ -92,11 +92,11 @@
     },
     {
       "path": "boards/WebHostV2.dc.html",
-      "sha256": "c706bfdf098cc1381c9ef8c0f41b2206b331ecc49f91c307ea5b0b7c45f4161f"
+      "sha256": "e18cc89d788ac6235d84407a51d5015b0d5902f0c508c5d01c564c1538c6ee0e"
     },
     {
       "path": "boards/WebOrgV2.dc.html",
-      "sha256": "ad890b2456ce4dfb948d9539054cdb5046ce7c232871df0bec5b3b61a602f488"
+      "sha256": "9d9e29e6d81e250b0f1140139c8e9609e64697658c1c453733cfd23f1ae0354f"
     }
   ]
 }
