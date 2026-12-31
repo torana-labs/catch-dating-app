@@ -341,6 +341,11 @@
         "required": false
       },
       {
+        "name": "size",
+        "tsType": "\"sm\" | \"md\"",
+        "required": false
+      },
+      {
         "name": "icon",
         "tsType": "IconName",
         "required": false

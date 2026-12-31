@@ -19,11 +19,7 @@ Static; a live dot pulses every 1.6 s.
 
 `catch.badge`:
 - `CatchBadge`
-- `CatchBadge.functional`
-- `CatchBadge.solid`
 - `CatchBadge.live`
-- `CatchBadge.onDark`
-- `CatchBadge.privacy`
 - `CatchBadge.optional`
 <!-- generated:flutter:end -->
 
