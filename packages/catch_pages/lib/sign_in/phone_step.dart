@@ -8,8 +8,8 @@ import 'package:flutter/widgets.dart';
 
 /// The dial code in the sign-in phone field: it opens the country list.
 ///
-/// It names every country in the app's language and pins the ones Outmore
-/// serves. Countries can share a dial code, so it keeps the one that was
+/// It names every country in the app's language and pins the ones the
+/// app serves. Countries can share a dial code, so it keeps the one that was
 /// picked while the code stays its own.
 class PhoneCountryCodePicker extends StatefulWidget {
   const PhoneCountryCodePicker({

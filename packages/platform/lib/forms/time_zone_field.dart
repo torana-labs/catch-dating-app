@@ -5,8 +5,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// The time zone something happens in, picked by its city. A search finds a
-/// zone by any city Outmore knows in it, so "Mumbai" finds Kolkata's, and the
-/// zones of the countries Outmore serves come first. A new thing starts in the
+/// zone by any city the app knows in it, so "Mumbai" finds Kolkata's, and the
+/// zones of the countries the app serves come first. A new thing starts in the
 /// zone of the organizer's market, which the caller passes as [value].
 class TimeZoneField extends StatefulWidget {
   const TimeZoneField({
