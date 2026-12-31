@@ -12,7 +12,7 @@ const _limits = {
   _Field.note: CatchFieldLimits(maxLength: 40),
   _Field.distance: CatchFieldLimits(max: 100),
 };
-const _rupee = CatchCurrency(code: 'INR', symbol: '₹');
+const _rupee = CatchCurrency(code: 'INR', symbol: '₹', lakhs: true);
 const _yen = CatchCurrency(code: 'JPY', symbol: '¥', decimals: 0);
 
 /// Holds a value as a screen does, and what the field reported.
@@ -293,9 +293,45 @@ void main() {
         await tester.enterText(find.byType(TextField), typed);
         await tester.pump();
         expect(reported.last, amount, reason: typed);
-        expect(_text(tester), typed);
+        expect(_text(tester).replaceAll(',', ''), typed);
       }
     });
+
+    testWidgets('groups its digits as they are typed', (tester) async {
+      await tester.pumpWidget(field([], start: 1249900));
+      expect(_text(tester), '12,499');
+      await tester.enterText(find.byType(TextField), '148000.5');
+      expect(_text(tester), '1,48,000.5');
+      await tester.pumpWidget(field([], start: 148000, currency: _yen));
+      expect(_text(tester), '148,000');
+    });
+
+    testWidgets(
+      'the cursor keeps its place, and a deleted comma takes a digit',
+      (tester) async {
+        await tester.pumpWidget(field([], start: 1249900));
+        Future<TextEditingValue> edit(String text, int cursor) async {
+          await tester.showKeyboard(find.byType(TextField));
+          tester.testTextInput.updateEditingValue(
+            TextEditingValue(
+              text: text,
+              selection: TextSelection.collapsed(offset: cursor),
+            ),
+          );
+          await tester.pump();
+          return _box(tester).controller!.value;
+        }
+
+        // 12|,499 with a 3 typed at the bar.
+        var value = await edit('123,499', 3);
+        expect(value.text, '1,23,499');
+        expect(value.selection.baseOffset, 4);
+        // The comma before 499 deleted: the 3 goes with it.
+        value = await edit('1,23499', 4);
+        expect(value.text, '12,499');
+        expect(value.selection.baseOffset, 2);
+      },
+    );
 
     testWidgets('a currency without coins takes no decimals', (tester) async {
       final reported = <int?>[];
