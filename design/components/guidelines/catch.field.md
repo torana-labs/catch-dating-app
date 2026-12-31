@@ -8,7 +8,7 @@ Always give a `label` (search fields excepted). Put help under the field, not in
 ## Which one
 In Flutter each kind of value has its own field, with `label`, `help`, `error` and `optional` on all of them and `onChanged: null` to lock it:
 
-- `CatchTextField` for words. Say what it is for with `entry` (a name, an email, a web address, a handle, a code); `CatchTextField.paragraph` for more than a line.
+- `CatchTextField` for words. Say what it is for with `mode` (a name, an email, a web address, a handle, a code); `CatchTextField.paragraph` for more than a line.
 - `CatchNumberField` for a number, with its `unit`.
 - `CatchMoneyField` for an amount, in the currency's smallest coin.
 - `CatchStepperField` for a small count people step through.

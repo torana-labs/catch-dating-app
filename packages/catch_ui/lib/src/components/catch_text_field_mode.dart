@@ -2,7 +2,7 @@ import 'package:catch_ui/src/components/catch_text_field.dart';
 
 /// What a [CatchTextField] is for, which decides its keyboard, its capitals and
 /// what the phone offers to fill in.
-enum CatchTextEntry {
+enum CatchTextFieldMode {
   /// Words: a title, a note. Sentences start with a capital.
   sentence,
 
