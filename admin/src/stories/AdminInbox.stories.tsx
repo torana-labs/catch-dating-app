@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {sampleClaimEvidence, sampleEventReviews, sampleInboxItems, sampleInboxJourneys, sampleNow, sampleWalkthroughItem} from "../features/inbox/model/inboxSampleData";
+import {sampleClaimEvidence, sampleEventReviews, sampleInboxItems, sampleInboxJourneys, sampleLeads, sampleNow, sampleWalkthroughItem} from "../features/inbox/model/inboxSampleData";
 import {InboxScreen, type InboxScreenModel} from "../features/inbox/ui/InboxScreen";
 
 const meta = {
@@ -32,8 +32,10 @@ function model(selectedItemId: string | null, canDecideClaim = false, eventSheet
   const index = items.findIndex((item) => item.itemId === selectedItemId);
   const item = index >= 0 ? items[index] : null;
   return {
-    scope: "waiting", type: null, setScope: noop, setType: noop,
-    items, listState: "ready", retryList: noop, hostSearchFailed: false, retryHostSearch: noop,
+    scope: "waiting", type: null, setScope: noop, setType: noop, leadsOnly: false,
+    search: "", setSearch: noop, isSearched: false, searchTruncated: false,
+    replies: {overdue: 1, weekCount: 6, weekMedianMinutes: 130}, createHostFromLead: done,
+    items, listState: "ready", listError: null, retryList: noop, hostSearchFailed: false, retryHostSearch: noop,
     totals: {scopes: {waiting: items.length, mine: 1, snoozed: 0, working: 2},
       types: {all: items.length, listing: 3, event: 1, claim: 1, enquiry: 1, lead: 1, access: 0, stuck: 1, takedown: 0}},
     oldestWaitingSince: items[0]?.waitingSince ?? null,
@@ -52,7 +54,7 @@ function model(selectedItemId: string | null, canDecideClaim = false, eventSheet
     hostQuery: selectedItemId === "enquiry-harbor" ? "Harbor" : "", setHostQuery: noop,
     hostMatches: selectedItemId === "enquiry-harbor" ? [{organizerId: "quayside-supper", name: "Quayside Supper Club", city: "Mumbai"}] : [],
     isWorking: false,
-    detail: item ? {item, journey: sampleInboxJourneys[item.itemId] ?? [], canWork: true, canDecideClaim} : null,
+    detail: item ? {item, journey: sampleInboxJourneys[item.itemId] ?? [], canWork: true, canDecideClaim, lead: sampleLeads[item.itemId] ?? null} : null,
     detailError: false, detailErrorText: null, retryDetail: noop,
   };
 }
@@ -91,6 +93,12 @@ export const InboxStuckStory: Story = {
   name: "Inbox · a stuck nomination",
   beforeEach: pinClock,
   render: () => screen("supply-saffron-table"),
+};
+
+export const InboxLeadStory: Story = {
+  name: "Inbox · a website lead, answering it",
+  beforeEach: pinClock,
+  render: () => screen("enquiry-lead-loft"),
 };
 
 export const InboxEnquiryStory: Story = {

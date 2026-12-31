@@ -7959,6 +7959,104 @@
       ]
     },
     {
+      "collectionGroup": "adminInboxItems",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "salesLead",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "waitingSince",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "adminInboxItems",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "salesLead",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "doneAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "adminInboxItems",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "salesLead",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "replyDueAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "adminInboxItems",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "assigneeUid",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "followUpAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "adminInboxItems",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "salesLead",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "followUpAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "adminInboxItems",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "type",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "followUpAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "adminInboxItems",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "city",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "followUpAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "programGuests",
       "queryScope": "COLLECTION",
       "fields": [

@@ -63,7 +63,7 @@
     },
     "adminInboxItems": {
       "handling": "anonymised",
-      "how": "queueSupportRecordCleanup clears nominatorUid: a deleted account earns no nominator credit. assigneeUid and the byUid fields name staff and are left for the staff-access pass (#2468).",
+      "how": "queueSupportRecordCleanup clears nominatorUid: a deleted account earns no nominator credit. assigneeUid and the byUid fields (firstReply.byUid included) name staff and are left for the staff-access pass (#2468).",
       "handledBy": [
         "functions/src/domain/safety/accountDeletionSupportRecords.ts"
       ]
