@@ -7,7 +7,6 @@ import 'package:catch_pages/account/auth_session_controller.dart';
 import 'package:catch_pages/account/settings_controller.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_platform/device/external_links.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/data/public_profiles_lookup.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
@@ -96,6 +95,7 @@ Widget settingsAccountSectionStates(BuildContext context) {
               onRetryProfile: () {},
               onReviewForms: () {},
               onLaunchAccess: () {},
+              onDeleteAccount: () {},
             ),
           ),
         ),
@@ -104,7 +104,7 @@ Widget settingsAccountSectionStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Help and delete',
+  name: 'Help and legal',
   type: SettingsHelpSection,
   path: '[P3 utility surfaces]/Settings',
 )
@@ -113,10 +113,9 @@ Widget settingsHelpSectionStates(BuildContext context) {
     title: 'SettingsHelpSection',
     contractId: 'screen.settings.account',
     children: [
-      for (final (label, busy, termsPending) in [
-        ('rest', false, false),
-        ('opening terms', false, true),
-        ('busy elsewhere', true, false),
+      for (final (label, termsPending) in [
+        ('rest', false),
+        ('opening terms', true),
       ])
         WidgetbookPageStateCard(
           label: label,
@@ -125,41 +124,7 @@ Widget settingsHelpSectionStates(BuildContext context) {
               onHelp: () {},
               onTerms: () {},
               onPrivacyPolicy: () {},
-              onDeleteAccount: busy ? null : () {},
               termsPending: termsPending,
-            ),
-          ),
-        ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'On, off and locked',
-  type: SettingsSwitchRow,
-  path: '[P3 utility surfaces]/Settings',
-)
-Widget settingsSwitchRowStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'SettingsSwitchRow',
-    contractId: 'screen.settings.account',
-    children: [
-      for (final (label, value, locked, note) in [
-        ('on', true, false, null),
-        ('off with a note', false, false, 'Who sees you and where'),
-        ('locked while saving', true, true, null),
-      ])
-        WidgetbookPageStateCard(
-          label: label,
-          child: CatchRoot(
-            child: SettingsSwitchRow(
-              switchKey: ValueKey<String>('switch-$label'),
-              contract: CatchContractConstraints
-                  .updateUserProfilePatchPrefsWeeklyDigest,
-              title: 'Email updates',
-              note: note,
-              value: value,
-              onChanged: locked ? null : (_) {},
             ),
           ),
         ),
