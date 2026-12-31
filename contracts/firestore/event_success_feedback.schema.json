@@ -23,7 +23,6 @@
     "uid",
     "welcomeRating",
     "structureRating",
-    "metNewPeopleCount",
     "safetyConcern",
     "createdAt",
     "updatedAt"
@@ -54,6 +53,7 @@
       "x-catch-ownership": "callable-owned"
     },
     "metNewPeopleCount": {
+      "description": "Absent when the guest left the question unanswered; never a default.",
       "type": "integer",
       "minimum": 0,
       "maximum": 100,

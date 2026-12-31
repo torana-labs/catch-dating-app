@@ -456,7 +456,8 @@ describe("useEventRuntimeController", () => {
     expect(result.current.status.message).toBe(eventRuntimeCopy.feedbackMissing);
     act(() => result.current.setStructureRating(3));
     await act(() => result.current.submitFeedback());
-    expect(saveEventRuntimeFeedback.mock.calls[0]![1]).toMatchObject({welcomeRating: 5, structureRating: 3});
+    // The people-met answer nobody gave goes as no answer, never as a number.
+    expect(saveEventRuntimeFeedback.mock.calls[0]![1]).toMatchObject({welcomeRating: 5, structureRating: 3, metNewPeopleCount: null});
   });
 });
 

@@ -91,7 +91,7 @@ const controller = {
   skillBand: null, dietaryAndSeatingNotes: "", questionnaire: {title: "", questions: []}, questionAnswers: {},
   attendeeInviteLink: null, attendeeInviteLinkLoading: false, wingmanCandidates: [], wingmanCandidatesFailed: false, wingmanTargetUid: "",
   eventEnded: false, conversationGraph: null, conversationGraphLoading: false, selectedConversationUids: [],
-  firstHelloSkipped: false, skipFirstHello: empty, welcomeRating: null, structureRating: null, metNewPeopleCount: 2, safetyConcern: false, privateNote: "",
+  firstHelloSkipped: false, skipFirstHello: empty, welcomeRating: null, structureRating: null, metNewPeopleCount: null, safetyConcern: false, privateNote: "",
   publicRuntimeId: "preview-runtime",
   handlePhoneSubmit: (event: {preventDefault: () => void}) => event.preventDefault(),
   handleCodeSubmit: (event: {preventDefault: () => void}) => event.preventDefault(),

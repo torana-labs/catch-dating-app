@@ -40,7 +40,8 @@ interface EventSuccessFeedbackDocument {
   uid: string;
   welcomeRating: number;
   structureRating: number;
-  metNewPeopleCount: number;
+  /** Absent when the guest left it unanswered; that counts as no answer. */
+  metNewPeopleCount?: number;
   safetyConcern: boolean;
   privateNote?: string | null;
   createdAt?: FirebaseFirestore.Timestamp;
@@ -283,7 +284,7 @@ export function buildEventSuccessScorecard(params: {
     checkedInCount,
     feedbackCount,
     attendeesWhoMetTwoPlusPeople: feedback.filter(
-      (item) => item.metNewPeopleCount >= 2
+      (item) => (item.metNewPeopleCount ?? 0) >= 2
     ).length,
     catchSentCount: catchAggregates.catchSentCount,
     attendeesWhoCaughtSomeone: catchAggregates.attendeesWhoCaughtSomeone,

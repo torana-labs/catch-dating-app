@@ -3764,8 +3764,7 @@ service cloud.firestore {
         ])
         && data.keys().hasAll([
           'eventId', 'organizerId', 'uid', 'welcomeRating', 'structureRating',
-          'metNewPeopleCount', 'safetyConcern',
-          'createdAt', 'updatedAt'
+          'safetyConcern', 'createdAt', 'updatedAt'
         ])
         && exists(/databases/$(database)/documents/events/$(data.eventId))
         && feedbackId == eventSuccessFeedbackDocId(data.eventId, data.uid)
@@ -3779,9 +3778,10 @@ service cloud.firestore {
         && data.structureRating is number
         && data.structureRating >= 1
         && data.structureRating <= 5
-        && data.metNewPeopleCount is number
-        && data.metNewPeopleCount >= 0
-        && data.metNewPeopleCount <= 100
+        && (!hasField(data, 'metNewPeopleCount')
+          || (data.metNewPeopleCount is number
+            && data.metNewPeopleCount >= 0
+            && data.metNewPeopleCount <= 100))
         && data.safetyConcern is bool
         && optionalString(data, 'privateNote')
         && (!hasField(data, 'privateNote') || data.privateNote == null || data.privateNote.size() <= 500)

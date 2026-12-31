@@ -418,7 +418,8 @@ describe("EventRuntimePage conversation graph", () => {
     runtimeController.value.bootstrap.participant.runtimeProfile = {displayName: "Asha"};
     runtimeController.value.welcomeRating = null;
     runtimeController.value.structureRating = null;
-    runtimeController.value.metNewPeopleCount = 2;
+    runtimeController.value.metNewPeopleCount = null;
+    runtimeController.value.setMetNewPeopleCount = vi.fn();
     runtimeController.value.privateNote = "";
     const next = {title: "Steady 5K", path: "/events/steady/", startTimeMillis: Date.parse("2027-01-03T01:00:00Z"),
       timezone: "Asia/Kolkata", locationName: "The jetty", priceLabel: "₹300", placesLeft: 8, bookable: true};
@@ -428,6 +429,11 @@ describe("EventRuntimePage conversation graph", () => {
     expect(headings).toEqual([eventRuntimeCopy.thanks("Asha"), eventRuntimeCopy.feedbackEvent("Courtyard Social"),
       eventRuntimeCopy.nextFrom("Lantern Lane"), "Who were your tablemates?"]);
     expect(screen.queryByRole("radio", {checked: true})).toBeNull();
+    // Nothing is filled in for the guest, and clearing an answer takes it back.
+    const peopleMet = screen.getByLabelText<HTMLInputElement>(eventRuntimeCopy.peopleMet);
+    expect(peopleMet.value).toBe("");
+    fireEvent.change(peopleMet, {target: {value: "4"}});
+    expect(runtimeController.value.setMetNewPeopleCount).toHaveBeenLastCalledWith(4);
     expect(screen.getByText(/Sun, 3 Jan, 6:30\s?am · The jetty/iu)).toBeTruthy();
     expect(screen.getByText("₹300 · 8 places left")).toBeTruthy();
     expect(screen.getByRole("link", {name: eventRuntimeCopy.nextBook}).getAttribute("href")).toBe("/events/steady/");

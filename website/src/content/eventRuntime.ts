@@ -154,7 +154,7 @@ export const eventRuntimeCopy = {
   feedbackBody: `This goes to ${brand.name}'s event-quality and safety systems. Hosts receive aggregate coaching, not your private note.`,
   welcomeRating: "How welcome did you feel?",
   structureRating: "How useful was the event structure?",
-  peopleMet: "How many new people did you meet?",
+  peopleMet: "How many new people did you meet? (optional)",
   safetyConcern: `I want ${brand.name}'s safety team to review a concern.`,
   privateNote: "Private note (optional)",
   feedbackEvent: (eventTitle: string) => `How was ${eventTitle}?`,

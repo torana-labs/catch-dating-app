@@ -102,7 +102,8 @@ export interface EventRuntimePlanState {
 export interface EventRuntimeFeedback {
   welcomeRating: number;
   structureRating: number;
-  metNewPeopleCount: number;
+  /** Null when the guest left it unanswered; then nothing is stored. */
+  metNewPeopleCount: number | null;
   safetyConcern: boolean;
   privateNote: string | null;
 }
@@ -400,7 +401,7 @@ export async function watchEventRuntimeLiveState(
       state.feedback = data ? {
         welcomeRating: Number(data.welcomeRating),
         structureRating: Number(data.structureRating),
-        metNewPeopleCount: Number(data.metNewPeopleCount),
+        metNewPeopleCount: typeof data.metNewPeopleCount === "number" ? data.metNewPeopleCount : null,
         safetyConcern: data.safetyConcern === true,
         privateNote: typeof data.privateNote === "string" ? data.privateNote : null,
       } : null;
@@ -505,11 +506,13 @@ export async function saveEventRuntimeFeedback(
     `${context.eventId}_${context.uid}`
   );
   const existing = await getDoc(ref);
+  const {metNewPeopleCount, ...answers} = feedback;
   await setDoc(ref, {
     eventId: context.eventId,
     organizerId: context.organizerId,
     uid: context.uid,
-    ...feedback,
+    ...answers,
+    ...(metNewPeopleCount === null ? {} : {metNewPeopleCount}),
     createdAt: existing.data()?.createdAt ?? serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
