@@ -130,14 +130,16 @@ void main() {
             home: MediaQuery(
               data: MediaQueryData(textScaler: TextScaler.linear(scale)),
               child: Scaffold(
-                body: SizedBox(
-                  width: 200,
-                  child: CatchTextField(
-                    label: 'What people should bring along with them',
-                    optional: true,
-                    help: help,
-                    value: '',
-                    onChanged: (_) {},
+                body: SingleChildScrollView(
+                  child: SizedBox(
+                    width: 200,
+                    child: CatchTextField(
+                      label: 'What people should bring along with them',
+                      optional: true,
+                      help: help,
+                      value: '',
+                      onChanged: (_) {},
+                    ),
                   ),
                 ),
               ),
@@ -387,7 +389,22 @@ void main() {
       expect(_text(tester), '5');
       await tester.pumpWidget(field([], start: 500, currency: _yen));
       expect(_text(tester), '500');
+      expect(tester.takeException(), isNull);
     });
+  });
+
+  testWidgets('a new value from above reaches the box inside a form', (
+    tester,
+  ) async {
+    Widget field(String value) =>
+        _app(CatchTextField(label: 'Name', value: value, onChanged: (_) {}));
+    await tester.pumpWidget(field(''));
+    await tester.pumpWidget(field('Lantern'));
+    expect(tester.takeException(), isNull);
+    expect(_text(tester), 'Lantern');
+    await tester.pump();
+    final box = find.byType(FormField<String>);
+    expect(tester.state<FormFieldState<String>>(box).value, 'Lantern');
   });
 
   testWidgets('a section draws no line and no box around fields', (
