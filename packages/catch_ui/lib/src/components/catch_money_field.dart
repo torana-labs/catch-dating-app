@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_currency.dart';
+import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_number_field.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -40,7 +40,7 @@ class CatchMoneyField extends StatelessWidget with CatchOutlinedField {
     final coins = math.pow(10, currency.decimals);
     final amount = this.amount;
     final onChanged = this.onChanged;
-    return CatchNumberField.prefixed(
+    return CatchNumberField.money(
       label: label,
       currency: currency,
       value: amount == null ? null : amount / coins,
