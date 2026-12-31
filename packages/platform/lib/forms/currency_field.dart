@@ -3,7 +3,7 @@ import 'package:catch_kernel/currency_names.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The currency something is priced in, picked from the ones Outmore supports
+/// The currency something is priced in, picked from the ones the app supports
 /// and named in the app's language. A new thing starts in the currency of the
 /// organizer's market, which the caller passes as [value].
 class CurrencyField extends StatelessWidget {
