@@ -333,7 +333,7 @@ describe("organizerPageView", () => {
   it("shows the star bars once there are enough reviews, and explains the score only when it counts fewer", () => {
     const stars = (summary: Partial<typeof claimedOrganizerPage.reviewSummary>) =>
       view({...claimedOrganizerPage, reviewSummary: {...claimedOrganizerPage.reviewSummary, ...summary}}).reviews.stars;
-    expect(stars({})?.rows[0]).toEqual({label: "5 stars", value: 142});
+    expect(stars({})?.rows.map((row) => [row.label, row.value])).toEqual([["5 stars", 142], ["4 stars", 32], ["3 stars", 8], ["2 stars", 3], ["1 star", 1]]);
     expect(stars({verifiedCount: 186})?.note).toBe("All 186 published reviews.");
     expect(stars({count: 4})).toBeNull();
     expect(stars({readState: "disabled"})).toBeNull();

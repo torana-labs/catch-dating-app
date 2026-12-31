@@ -25,8 +25,8 @@ describe("ownerInsightLines", () => {
   });
 
   it("compares the last 14 days with the 14 before", () => {
-    expect(ownerInsightLines(withVisits((index) => index < 16 ? 10 : 15)).trend).toEqual({
-      title: "Visits are up 50% over the last 14 days.", body: "210, against 140 in the 14 days before."});
+    const up = ownerInsightLines(withVisits((index) => index < 16 ? 10 : 15)).trend;
+    expect([up?.title, up?.body]).toEqual(["Visits are up 50% over the last 14 days.", "210, against 140 in the 14 days before."]);
     expect(ownerInsightLines(withVisits((index) => index < 16 ? 20 : 10)).trend?.title).toBe("Visits are down 50% over the last 14 days.");
     expect(ownerInsightLines(withVisits(() => 10)).trend?.title).toBe("Visits held steady over the last 14 days.");
   });
