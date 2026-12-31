@@ -196,6 +196,7 @@ void main() {
       await pumpYou(tester);
       final row = find.byKey(ValueKey('you-row-${destination.name}'));
       await tester.ensureVisible(row);
+      await tester.pump();
       await tester.tap(row);
       await pumpFeatureUi(tester);
 
@@ -236,6 +237,7 @@ void main() {
       findsOneWidget,
     );
     await tester.ensureVisible(row);
+    await tester.pump();
     await tester.tap(row);
     await pumpFeatureUi(tester);
 
@@ -275,6 +277,7 @@ void main() {
     await pumpYou(tester);
     final row = find.byKey(const ValueKey('you-strength-photos'));
     await tester.ensureVisible(row);
+    await tester.pump();
     await tester.tap(row);
     await pumpFeatureUi(tester);
 

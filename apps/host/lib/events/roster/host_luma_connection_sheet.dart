@@ -156,24 +156,18 @@ class HostLumaEventChoiceSheet extends StatelessWidget {
                   ),
                   gapH12,
                 ],
-                CatchFieldLanes.single(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final indexed in choices.events.indexed) ...[
-                        if (indexed.$1 > 0) const CatchDivider.fieldRow(),
-                        CatchField.nav(
-                          copy: catchFieldCopy(context.l10n),
-                          title: indexed.$2.name,
-                          body: AppTimeFormatters.dateTime(
-                            indexed.$2.startAt.toLocal(),
-                          ),
-                          onTap: () => Navigator.of(context).pop(indexed.$2),
+                CatchSection(
+                  children: [
+                    for (final event in choices.events)
+                      CatchField.nav(
+                        copy: catchFieldCopy(context.l10n),
+                        title: event.name,
+                        body: AppTimeFormatters.dateTime(
+                          event.startAt.toLocal(),
                         ),
-                      ],
-                    ],
-                  ),
+                        onTap: () => Navigator.of(context).pop(event),
+                      ),
+                  ],
                 ),
               ],
             ),

@@ -119,7 +119,7 @@ void main() {
       find.byType(OrganizerAboutSection),
       300,
       scrollable: find.descendant(
-        of: find.byType(SingleChildScrollView),
+        of: find.byType(CustomScrollView),
         matching: find.byType(Scrollable),
       ),
     );

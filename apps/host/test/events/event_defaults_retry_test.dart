@@ -90,6 +90,7 @@ void main() {
     await open();
     await _settle(tester);
     await tester.ensureVisible(find.text('No refunds'));
+    await tester.pump();
     await tester.tap(find.text('No refunds'));
     await _settle(tester);
     expect(repository.sent, hasLength(1));
@@ -102,11 +103,13 @@ void main() {
     await _settle(tester);
     expect(find.text('Previous defaults save unresolved'), findsOneWidget);
     await tester.ensureVisible(find.text('No refunds'));
+    await tester.pump();
     await tester.tap(find.text('No refunds'));
     await pumpFeatureUi(tester);
     expect(repository.sent, hasLength(1));
 
     await tester.ensureVisible(find.text('Retry previous defaults save'));
+    await tester.pump();
     await tester.tap(find.text('Retry previous defaults save'));
     await _settle(tester);
     expect(repository.sent, [frozen, frozen]);

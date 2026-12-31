@@ -114,16 +114,18 @@ class OrganizerPageHeader extends StatelessWidget {
               organizerPageKicker(page),
               variant: CatchTextVariant.labelKicker,
             ),
-            CatchText(
-              page.name,
-              variant: CatchTextVariant.pageTitle,
-              trailing: page.verified
-                  ? CatchIcon(
-                      CatchIcons.verified,
-                      size: CatchIconSize.lg,
-                      label: context.l10n.organizerPageVerified,
-                    )
-                  : null,
+            CatchScreenTitleMarker(
+              child: CatchText(
+                page.name,
+                variant: CatchTextVariant.pageTitle,
+                trailing: page.verified
+                    ? CatchIcon(
+                        CatchIcons.verified,
+                        size: CatchIconSize.lg,
+                        label: context.l10n.organizerPageVerified,
+                      )
+                    : null,
+              ),
             ),
           ],
         ),

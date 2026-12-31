@@ -70,7 +70,7 @@ class HostPeopleFilterSheet extends StatelessWidget {
       footer: CatchButton.sheet(
         key: const ValueKey<String>('host-people-filter-done'),
         label: l10n.hostMessagesFilterDone,
-        role: CatchButtonEmphasis.commit,
+        role: CatchButtonEmphasis.dismiss,
         onPressed: onDone,
       ),
       child: CatchStack(

@@ -59,6 +59,7 @@ class OrganizerMomentsController extends _$OrganizerMomentsController {
     );
     try {
       final updated = await call();
+      if (!ref.mounted) return;
       final latest = state.asData?.value ?? current;
       state = AsyncData(
         latest.copyWith(
@@ -70,6 +71,7 @@ class OrganizerMomentsController extends _$OrganizerMomentsController {
         ),
       );
     } on Object {
+      if (!ref.mounted) rethrow;
       final latest = state.asData?.value ?? current;
       state = AsyncData(
         latest.copyWith(
@@ -127,6 +129,8 @@ class OrganizerMomentsController extends _$OrganizerMomentsController {
           audience: audience,
           action: action,
         );
+    // It is saved, whether or not the list is still open to show it.
+    if (!ref.mounted) return saved;
     final latest = state.asData?.value;
     if (latest != null) {
       state = AsyncData(

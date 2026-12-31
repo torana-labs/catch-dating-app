@@ -17,11 +17,36 @@ import 'package:catch_ui/src/components/catch_section_content_layout.dart';
 import 'package:catch_ui/src/patterns/catch_page_tabs_scope.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
 import 'package:catch_ui/src/primitives/catch_box_scope.dart';
+import 'package:catch_ui/src/primitives/catch_press_surface.dart';
+import 'package:catch_ui/src/primitives/catch_row_band_marker.dart';
+import 'package:catch_ui/src/primitives/catch_row_lines_layout.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/preview_layout_contracts.dart';
 import 'package:widgetbook_workspace/support/contract_preview.dart';
+
+Widget _choiceGroup(BuildContext context) => WidgetbookContractFrame(
+  title: 'A pressed row takes in the lines above and below it',
+  contractId: 'catch.section.row_band',
+  states: const ['resting', 'lit'],
+  children: [
+    CatchSection(
+      children: [
+        for (final label in const ['All', 'Unread', 'Tonight'])
+          CatchMenuRow<String>.sheet(
+            item: CatchMenuItem<String>(
+              value: label,
+              label: label,
+              selected: label == 'All',
+              variant: CatchMenuItemVariant.choice,
+            ),
+            onSelected: (_, _) {},
+          ),
+      ],
+    ),
+  ],
+);
 
 Widget _fieldGroup(BuildContext context) => WidgetbookContractFrame(
   title: 'Section owns the perimeter; Field owns interaction',
@@ -63,6 +88,44 @@ Widget catchFieldActivityContract(BuildContext context) => _fieldGroup(context);
 )
 Widget catchInternalRowPressContract(BuildContext context) =>
     _fieldGroup(context);
+
+@widgetbook.UseCase(
+  name: 'Lines join a lit row',
+  type: CatchRowLinesLayout,
+  path: '[Core primitives]/Rows',
+)
+Widget catchRowLinesLayoutContract(BuildContext context) =>
+    _choiceGroup(context);
+
+@widgetbook.UseCase(
+  name: 'Row band beside its lines',
+  type: CatchRowBandMarker,
+  path: '[Core primitives]/Rows',
+)
+Widget catchRowBandMarkerContract(BuildContext context) =>
+    _choiceGroup(context);
+
+@widgetbook.UseCase(
+  name: 'Control press states',
+  type: CatchPressSurface,
+  path: '[Core primitives]/Inputs',
+)
+Widget catchPressSurfaceContract(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'A control presses with a flat tint in its own shape',
+      contractId: 'catch.surface.press',
+      states: const ['resting', 'hovered', 'pressed'],
+      children: [
+        CatchSearchField(
+          copy: catchSearchFieldCopy(context.l10n),
+          value: '',
+          placeholder: 'Search events',
+          onChanged: (_) {},
+          onFilter: () {},
+          filterCount: 2,
+        ),
+      ],
+    );
 
 @widgetbook.UseCase(
   name: 'Pane interaction width',

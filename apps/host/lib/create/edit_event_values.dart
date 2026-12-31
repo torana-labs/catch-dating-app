@@ -65,10 +65,11 @@ EventAdmissionPreset editAdmissionPreset(EventDraft draft) =>
 bool editCohortCapsEnabled(EventDraft draft) =>
     draft.admissionPreset == editFixedCohortCapsPreset;
 
-/// The cancellation policy a draft stores, read back.
+/// The cancellation policy a draft stores, read back. A free event has none, so
+/// one that gets a price starts from the standard policy.
 EventCancellationPolicyId editCancellationPolicy(EventDraft draft) =>
     EventCancellationPolicyId.values.firstWhereOrNull(
-      (id) => id.name == draft.cancellationPolicy,
+      (id) => id.isApplicable && id.name == draft.cancellationPolicy,
     ) ??
     EventCancellationPolicyId.standard;
 

@@ -88,7 +88,7 @@ class CatchPageBody extends StatelessWidget {
           screen.padding ??
           EdgeInsets.fromLTRB(
             horizontal,
-            screen.pt ?? _top(context),
+            screen.pt ?? topOf(context),
             horizontal,
             screen.pb ?? CatchSpacing.screenPb,
           );
@@ -128,7 +128,7 @@ class CatchPageBody extends StatelessWidget {
     }
     final inset = _inset!;
     final padding = inset.padding == CatchInsets.pageBody
-        ? CatchInsets.pageBody.copyWith(top: _top(context))
+        ? CatchInsets.pageBody.copyWith(top: topOf(context))
         : inset.padding;
     return Padding(
       padding: padding,
@@ -143,7 +143,7 @@ class CatchPageBody extends StatelessWidget {
   /// The room above the first thing on the page. On a Host phone the clear
   /// space inside the bar (8 under its title) or the view switcher (12 under
   /// its pill) counts toward it, so content starts 16 below what is seen.
-  static double _top(BuildContext context) {
+  static double topOf(BuildContext context) {
     if (CatchRootScope.registerOf(context) != CatchRegister.quiet ||
         CatchRootScope.sizeClassOf(context) != CatchWindowSize.compact) {
       return CatchSpacing.screenPt;

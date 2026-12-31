@@ -14,11 +14,11 @@
     "./eslint": "./lint/eslint.mjs"
   },
   "peerDependencies": {
-    "@tanstack/react-query": "^5.108.7"
+    "@tanstack/react-query": "^5.108.9"
   },
   "devDependencies": {
-    "@typescript-eslint/eslint-plugin": "8.76.0",
-    "@typescript-eslint/parser": "8.76.0",
+    "@typescript-eslint/eslint-plugin": "8.77.0",
+    "@typescript-eslint/parser": "8.77.0",
     "eslint": "9.39.5",
     "eslint-plugin-react": "7.37.5",
     "eslint-plugin-react-hooks": "7.1.1",
@@ -26,6 +26,6 @@
     "stylelint": "17.16.0"
   },
   "dependencies": {
-    "@sentry/browser": "11.27.0"
+    "@sentry/browser": "11.29.0"
   }
 }

@@ -88,6 +88,7 @@ void main() {
         expect(find.byKey(key), findsOneWidget);
       }
       await tester.scrollUntilVisible(find.byKey(rowKey), 300);
+      await tester.pump();
       await tester.tap(find.byKey(rowKey));
       await pumpFeatureUi(tester);
 
@@ -122,6 +123,7 @@ void main() {
       find.byKey(SettingsKeys.privacyPolicyRow),
       300,
     );
+    await tester.pump();
     await tester.tap(find.byKey(SettingsKeys.privacyPolicyRow));
     await pumpFeatureUi(tester);
 

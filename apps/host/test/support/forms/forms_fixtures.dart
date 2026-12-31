@@ -218,6 +218,8 @@ Future<void> pumpFormsBody(
   WidgetTester tester,
   Widget child, {
   Size size = const Size(390, 2400),
+  String title = 'Page',
+  Widget? titleCard,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -227,7 +229,19 @@ Future<void> pumpFormsBody(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: MaterialSdkBridge.builder(),
-      home: CatchRoot(child: CatchScreen(body: child)),
+      home: CatchRoot(
+        child: CatchScreen(
+          topBar: titleCard == null
+              ? null
+              : CatchTopBar(
+                  variant: CatchTopBarVariant.tool,
+                  title: title,
+                  back: const CatchTopBarBack(),
+                ),
+          titleCard: titleCard,
+          body: child,
+        ),
+      ),
     ),
   );
   await tester.pump();

@@ -434,8 +434,8 @@ void main() {
     expect(header.note, '28 guests');
   });
 
-  testWidgets('on a phone the top bar has the name, with the audience and its '
-      'size above it', (tester) async {
+  testWidgets('on a phone the top bar has the name, with the size of its '
+      'audience under it', (tester) async {
     tester.view.physicalSize = const Size(320, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -451,8 +451,10 @@ void main() {
     );
     await pumpFeatureUi(tester);
     expect(
-      tester.getRect(find.text('28 guests')).bottom,
-      lessThanOrEqualTo(tester.getRect(find.text('Tuesday Trivia Night')).top),
+      tester.getRect(find.text('28 guests')).top,
+      greaterThanOrEqualTo(
+        tester.getRect(find.text('Tuesday Trivia Night')).bottom,
+      ),
     );
     expect(find.byType(CatchPaneHeader), findsNothing);
   });

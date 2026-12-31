@@ -61,6 +61,7 @@ void main() {
         expect(tester.takeException(), isNull);
         await _capture(tester, 'entry-$width-$scale-$dark');
         await tester.ensureVisible(find.text('Customise rehearsal'));
+        await tester.pump();
         await tester.tap(find.text('Customise rehearsal'));
         await pumpFeatureUi(tester);
         expect(find.text('24 attendees from this event'), findsOneWidget);
@@ -86,6 +87,7 @@ void main() {
     await tester.pumpWidget(_app(_Harness(configuration: _configuration())));
     await pumpFeatureUi(tester);
     await tester.ensureVisible(find.text('Customise rehearsal'));
+    await tester.pump();
     await tester.tap(find.text('Customise rehearsal'));
     await pumpFeatureUi(tester);
     await tester.ensureVisible(find.text('Use simulated guests'));
@@ -101,6 +103,7 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.text('Custom settings · Edit or reset'), findsOneWidget);
     await tester.ensureVisible(find.text('Customise rehearsal'));
+    await tester.pump();
     await tester.tap(find.text('Customise rehearsal'));
     await pumpFeatureUi(tester);
     expect(find.text('31'), findsOneWidget);
@@ -119,6 +122,7 @@ void main() {
     await tester.pumpWidget(_app(_Harness(configuration: _configuration())));
     await pumpFeatureUi(tester);
     await tester.ensureVisible(find.text('Customise rehearsal'));
+    await tester.pump();
     await tester.tap(find.text('Customise rehearsal'));
     await pumpFeatureUi(tester);
     await tester.ensureVisible(find.text('Use simulated guests'));

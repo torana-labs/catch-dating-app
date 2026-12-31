@@ -31,7 +31,7 @@ Future<String?> showHostOrganizerSwitcherSheet({
 }
 
 /// Every organizer the account works for, each with the account's role
-/// there, and a last row to start another organizer.
+/// there, and under them a way to start another organizer.
 class HostOrganizerSwitcherSheet extends StatelessWidget {
   const HostOrganizerSwitcherSheet({
     super.key,
@@ -63,6 +63,8 @@ class HostOrganizerSwitcherSheet extends StatelessWidget {
                 ? l10n.hostOrganizerTeamRoleOwner
                 : l10n.hostOrganizerTeamRoleHost,
           ),
+      ],
+      actions: [
         CatchSelectionMenuItem(
           value: startAnotherValue,
           label: l10n.hostOrganizerSwitcherStartAnother,

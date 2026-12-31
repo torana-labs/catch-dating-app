@@ -1,9 +1,11 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_index_row.dart';
 import 'package:catch_ui/src/components/catch_menu_item.dart';
 import 'package:catch_ui/src/components/catch_row_text_layout.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_box_scope.dart';
+import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CatchMenuRow<T> extends StatelessWidget {
@@ -63,46 +65,47 @@ class CatchMenuRow<T> extends StatelessWidget {
       enabled: item.enabled,
       selected: item.selected,
       inMutuallyExclusiveGroup: item.variant == CatchMenuItemVariant.choice,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minHeight: _sheet
-                  ? CatchPlatformTokens.minimumInteractiveExtent
-                  : CatchLayout.menuRowMinHeight,
+      child: CatchRowPressSurface(
+        onTap: onTap,
+        semantics: CatchRowPressSurfaceMode.focus,
+        // In a box the press runs to the box's sides; in a menu the row is
+        // already as wide as the menu.
+        bandBuilder: _sheet ? CatchIndexRow.bandFor : null,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: _sheet
+                ? CatchPlatformTokens.minimumInteractiveExtent
+                : CatchLayout.menuRowMinHeight,
+          ),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: _sheet ? 0 : CatchSpacing.micro14,
+              vertical: CatchLayout.menuRowVerticalPadding,
             ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: _sheet ? 0 : CatchSpacing.micro14,
-                vertical: CatchLayout.menuRowVerticalPadding,
-              ),
-              child: Row(
-                children: [
-                  if (item.icon != null) ...[
-                    Icon(
-                      item.icon,
-                      size: CatchLayout.menuRowIconSize,
-                      color: item.danger ? t.danger : t.ink2,
-                    ),
-                    const SizedBox(width: CatchLayout.menuRowGap),
-                  ],
-                  Expanded(
-                    child: CatchBoxScope.of(context)
-                        ? CatchRowTextLayout(child: copy)
-                        : copy,
+            child: Row(
+              children: [
+                if (item.icon != null) ...[
+                  Icon(
+                    item.icon,
+                    size: CatchLayout.menuRowIconSize,
+                    color: item.danger ? t.danger : t.ink2,
                   ),
-                  if (item.selected) ...[
-                    const SizedBox(width: CatchLayout.menuRowGap),
-                    Icon(
-                      CatchIcons.check,
-                      size: CatchLayout.menuRowCheckSize,
-                      color: t.ink,
-                    ),
-                  ],
+                  const SizedBox(width: CatchLayout.menuRowGap),
                 ],
-              ),
+                Expanded(
+                  child: CatchBoxScope.of(context)
+                      ? CatchRowTextLayout(child: copy)
+                      : copy,
+                ),
+                if (item.selected) ...[
+                  const SizedBox(width: CatchLayout.menuRowGap),
+                  Icon(
+                    CatchIcons.check,
+                    size: CatchLayout.menuRowCheckSize,
+                    color: t.ink,
+                  ),
+                ],
+              ],
             ),
           ),
         ),

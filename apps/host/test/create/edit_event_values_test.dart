@@ -245,6 +245,34 @@ void main() {
     expect(request.nextEvent.description, 'Updated route notes');
   });
 
+  test('a free event that gets a price starts from the standard policy', () {
+    final start = DateTime(2026, 5, 22, 7);
+    final event = buildEvent(
+      startTime: start,
+      endTime: start.add(const Duration(hours: 1)),
+      startingPointLat: 19.076,
+      startingPointLng: 72.8777,
+    );
+    final draft = editDraftFromEvent(event, savedAt: start);
+    expect(
+      draft.cancellationPolicy,
+      EventCancellationPolicyId.notApplicable.name,
+    );
+    EventCancellationPolicyId saved(EventDraft draft) =>
+        EditEventSaveRequest.fromDraft(
+          event: event,
+          draft: draft,
+          scheduleLocked: false,
+          policyLocked: false,
+        ).nextEvent.effectiveEventPolicy.cancellationPolicy.id;
+
+    expect(saved(draft), EventCancellationPolicyId.notApplicable);
+    expect(
+      saved(draft.copyWith(price: '900')),
+      EventCancellationPolicyId.standard,
+    );
+  });
+
   test('cohort caps and demand pricing round-trip through the draft', () {
     final start = DateTime(2026, 5, 22, 7);
     final event = buildEvent(

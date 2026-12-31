@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum CatchControlSurfaceSize { floating, compact, md }
@@ -133,15 +134,10 @@ class CatchControlSurface extends StatelessWidget {
 
     final tappable = onTap == null
         ? content
-        : Material(
-            color: Colors.transparent,
-            borderRadius: radius,
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: enabled ? onTap : null,
-              borderRadius: radius,
-              child: content,
-            ),
+        : CatchPressSurface(
+            onTap: enabled ? onTap : null,
+            shape: RoundedRectangleBorder(borderRadius: radius),
+            child: content,
           );
 
     if (!semanticButton) return tappable;

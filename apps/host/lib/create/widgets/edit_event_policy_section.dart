@@ -344,9 +344,7 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
                 .toList(growable: false),
             itemTitleBuilder: (value) => policyFor(value).title,
             itemDescriptionBuilder: (value) => policyFor(value).attendeeSummary,
-            selected: cancellation.isApplicable
-                ? cancellation
-                : EventCancellationPolicyId.standard,
+            selected: cancellation,
             onChanged: frozen ? null : handlers.onCancellationPolicy,
             icon: CatchIcons.rules,
           ),

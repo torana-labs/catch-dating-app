@@ -358,34 +358,46 @@ class _CatchButtonState extends State<CatchButton> {
       return TextButton(
         onPressed: widget.isLoading ? null : widget.onPressed,
         focusNode: widget.focusNode,
-        style: TextButton.styleFrom(
-          foregroundColor: color,
-          backgroundColor: widget.backgroundColor,
-          disabledForegroundColor: effectiveDisabledColor,
-          disabledBackgroundColor: widget.disabledBackgroundColor,
-          minimumSize: Size(
-            math.max(
-              widget.minimumSize.width,
-              CatchPlatformTokens.minimumInteractiveExtent,
-            ),
-            math.max(
-              widget.minimumSize.height,
-              CatchPlatformTokens.minimumInteractiveExtent,
-            ),
-          ),
-          // Compact density must not subtract pixels from the platform floor.
-          visualDensity: VisualDensity.standard,
-          padding: widget.padding,
-          alignment: widget.alignment,
-          tapTargetSize: widget.tapTargetSize,
-          side: widget.side,
-          shape:
-              widget.shape ??
-              RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(CatchButtonTokens.radius),
+        style:
+            TextButton.styleFrom(
+              foregroundColor: color,
+              backgroundColor: widget.backgroundColor,
+              disabledForegroundColor: effectiveDisabledColor,
+              disabledBackgroundColor: widget.disabledBackgroundColor,
+              minimumSize: Size(
+                math.max(
+                  widget.minimumSize.width,
+                  CatchPlatformTokens.minimumInteractiveExtent,
+                ),
+                math.max(
+                  widget.minimumSize.height,
+                  CatchPlatformTokens.minimumInteractiveExtent,
+                ),
               ),
-          textStyle: effectiveTextStyle,
-        ),
+              // Compact density must not subtract pixels from the platform floor.
+              visualDensity: VisualDensity.standard,
+              padding: widget.padding,
+              alignment: widget.alignment,
+              tapTargetSize: widget.tapTargetSize,
+              side: widget.side,
+              shape:
+                  widget.shape ??
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(
+                      CatchButtonTokens.radius,
+                    ),
+                  ),
+              textStyle: effectiveTextStyle,
+            ).copyWith(
+              overlayColor: WidgetStateProperty<Color?>.fromMap({
+                WidgetState.pressed: color.withValues(
+                  alpha: CatchOpacity.controlOverlayPressed,
+                ),
+                WidgetState.hovered | WidgetState.focused: color.withValues(
+                  alpha: CatchOpacity.controlOverlayHover,
+                ),
+              }),
+            ),
         child: widget.isLoading
             // The spinner stands in the label's place and color, no fill.
             ? Semantics(

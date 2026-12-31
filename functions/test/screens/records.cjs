@@ -80,8 +80,14 @@ const PAGE_PATH = "/organizers/indore/sample-organizer/";
 const nights = (startsAt) => ({...startsAt, _seconds: startsAt._seconds + 3 * 86400});
 /** Marks of made-up data keep a record off the public site, where these belong. */
 const REAL = {seedPrefix: undefined, scenario: undefined, demoOps: undefined, demoOpsId: undefined, demoOpsCommand: undefined};
+/** A message sent by hand goes to a group, never to one person. */
+const eventMoment = ({action, scopeKind}) => scopeKind === "program" ? {} : ({action: {...action, kind: "push"},
+  sense: "audience", initiation: {kind: "manual"}, audience: {kind: "eventParticipants", statuses: ["signedUp"]}});
+/** A route with a drawn path is the second version of a route. */
+const drawn = (format) => format?.activityDetails?.routePlan?.path ? {eventFormat: {...format, activityDetails: {...format.activityDetails,
+  routePlan: {...format.activityDetails.routePlan, version: 2}}}} : {};
 const FACTS = {
-  events: () => REAL,
+  events: (now, {eventFormat}) => ({...REAL, ...drawn(eventFormat)}),
   publicOrganizers: () => ({publicPagePath: PAGE_PATH}),
   hostEventAssistanceSettingViews: (now, {eventId, organizerId, view}) => ({settingId: LIVE.setting(eventId, organizerId),
     groupId: "event:whole", workflowKind: "lateJoin", sourceCoverage: "complete", incompleteSource: null,
@@ -98,8 +104,11 @@ const FACTS = {
   users: (now, {profilePhotos}, uid) => ({profilePhotos: profilePhotos?.map((photo) => ({...photo,
     storagePath: `users/${uid}/photo.jpg`, thumbnailStoragePath: `users/${uid}/photo-small.jpg`}))}),
   accessApplications: () => ({city: "in-mp-indore", inviteCode: "SAMPLE2026", instagramHandle: "sample.person"}),
+  // A rule for every answer: only one that waits for an answer has a condition.
+  hostFormAutomationRuleViews: (now, {row}) => ({row: {...row, trigger: "responseSubmitted", condition: null, triggerEventId: null}}),
   // A rule someone may switch on.
-  organizerMoments: (now, {action, scopeKind}) => scopeKind === "program" ? {} : ({action: {...action, kind: "push"}, sense: "audience", initiation: {kind: "manual"}, audience: {kind: "eventParticipants", statuses: ["signedUp"]}}),
+  organizerMoments: (now, moment) => eventMoment(moment),
+  organizerMomentViews: (now, {scopeKind, moment}) => ({moment: {...moment, ...eventMoment({...moment, scopeKind})}}),
   adminInboxItems: (now) => {
     const at = now.toISOString();
     return {waitingSince: at, updatedAt: at, doneAt: null, snoozedUntil: null, nominatorUid: world.PEOPLE.staff,

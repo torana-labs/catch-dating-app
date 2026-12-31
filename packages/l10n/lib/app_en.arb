@@ -19635,6 +19635,8 @@
   "@hostSalesNetKicker": {"description": "Sales line under a past month's net amount when the provider isn't known.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostSalesNetKickerSoFar": "To your account so far",
   "@hostSalesNetKickerSoFar": {"description": "Sales line under the current month's net amount when the provider isn't known.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
+  "hostSalesNetInMonth": "{amount} in {month}",
+  "@hostSalesNetInMonth": {"description": "The one line the small Sales bar keeps once the page has scrolled: a month's net, such as ₹41,400 in December.", "placeholders": {"amount": {"type": "String"}, "month": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostSalesNetTo": "To your {provider} account",
   "@hostSalesNetTo": {"description": "Sales line under a past month's net amount.", "placeholders": {"provider": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostSalesNetToSoFar": "To your {provider} account so far",

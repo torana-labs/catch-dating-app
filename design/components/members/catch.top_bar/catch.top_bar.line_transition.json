@@ -1,0 +1,26 @@
+{
+  "id": "catch.top_bar.line_transition",
+  "symbol": "CatchTopBarLineTransition",
+  "file": "packages/catch_ui/lib/src/components/catch_top_bar_title_transition.dart",
+  "summary": "Holds the context line or the status line clear of a large title, and lets it back in as the title shrinks.",
+  "states": [
+    "rest",
+    "scrolled"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.top_bar",
+    "parentConceptId": "catch.top_bar",
+    "qualifier": "layout",
+    "decisionRef": "pattern-family:top-bar-recipes"
+  },
+  "level": "L3",
+  "roleNoun": "Transition",
+  "naming": {
+    "useCase": "TopBarLine",
+    "comparedWith": [
+      "catch.top_bar"
+    ],
+    "reason": "The large title only paints larger, so the lines beside it make its room by painting further away."
+  }
+}
