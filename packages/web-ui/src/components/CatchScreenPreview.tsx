@@ -136,7 +136,7 @@ function CardBody(props: CatchScreenPreviewProps) {
   const {cover, label, title, subtitle, search, stats, bars, rows, qr, choices, counters, fields, buttons, chip, fine} = props;
   return (
     <>
-      {cover ? <img alt="" className={styles.cover} src={cover} /> : null}
+      {cover ? <img alt="" className={styles.cover} decoding="async" loading="lazy" src={cover} /> : null}
       {label ? <span className={styles.pill}><CatchText variant="label-badge">{label}</CatchText></span> : null}
       {title ? <CatchText className={styles.title} variant="title-row">{title}</CatchText> : null}
       {subtitle ? <CatchText tone="secondary" variant="body-small">{subtitle}</CatchText> : null}
@@ -250,7 +250,7 @@ function Visual(props: CatchScreenPreviewProps) {
     return (
       <div className={styles.device} data-kind={kind}>
         <CatchDeviceFrame kind={kind} tilt={tilt}>
-          {image ? <img alt="" src={image} /> : <span className={styles.blank} />}
+          {image ? <img alt="" decoding="async" loading="lazy" src={image} /> : <span className={styles.blank} />}
         </CatchDeviceFrame>
       </div>
     );
@@ -258,7 +258,7 @@ function Visual(props: CatchScreenPreviewProps) {
   if (kind === "photo") {
     return (
       <div className={styles.photo}>
-        {image ? <img alt="" src={image} /> : null}
+        {image ? <img alt="" decoding="async" loading="lazy" src={image} /> : null}
         {tag ? <span className={styles.tag}><CatchText variant="label-badge">{tag}</CatchText></span> : null}
       </div>
     );
