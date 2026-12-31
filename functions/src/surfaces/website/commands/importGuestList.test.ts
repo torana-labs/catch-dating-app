@@ -448,3 +448,15 @@ test("a named event is used as it is, and the workspace is not touched", async (
   assert.equal(preview.result.eventId, EVENT);
   assert.deepEqual(db.read(`tryItWorkspaces/${UID}`), before);
 });
+
+test("an agent's previews have their own allowance", async () => {
+  const {deps} = harness();
+  const limits: string[] = [];
+  deps.checkRateLimit = (async (_db: unknown, _uid: string, action: string) => {
+    limits.push(action);
+  }) as never;
+  for (const surface of ["agent", "cli"]) {
+    await importGuestListHandler(call({...envelope("preview", LUMA_CSV), surface}), deps);
+  }
+  assert.deepEqual(limits, ["agent_importGuestList", "importGuestList"]);
+});

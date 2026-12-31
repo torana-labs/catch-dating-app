@@ -1,6 +1,7 @@
 import Ajv, {type ValidateFunction} from "ajv";
 import addFormats from "ajv-formats";
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
+import {salesErrorDetails} from "../../../domain/sales/errors";
 import {GatewayError} from "../../../domain/sales/salesAssistant/failures";
 import {inputProblems} from "../../../platform/callables/inputProblems";
 import type {AdminAgentTool} from "../../../platform/generated/adminActionCatalog";
@@ -85,10 +86,15 @@ export async function runTool(callables: Callables, tool: AdminAgentTool,
     answer as Data : {result: answer ?? null};
 }
 
-/** A callable's refusal in words an agent can act on. */
+/**
+ * A callable's refusal in words an agent can act on. A refusal that says what
+ * to do itself keeps its own code and remedy.
+ */
 export function agentError(error: unknown): unknown {
   if (!(error instanceof HttpsError)) return error;
   const known = REMEDY[error.code];
-  return known ? new GatewayError(known[0],
-    String(redactContacts(error.message)), undefined, known[1]) : error;
+  if (!known) return error;
+  const own = salesErrorDetails(error);
+  return new GatewayError(known[0], String(redactContacts(error.message)),
+    own?.code, own ? String(redactContacts(own.remedy)) : known[1]);
 }
