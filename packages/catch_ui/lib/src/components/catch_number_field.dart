@@ -1,3 +1,4 @@
+import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_currency.dart';
 import 'package:catch_ui/src/components/catch_field.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
@@ -11,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// form (`CatchFormScope`), where [field] names it; the form says what is wrong
 /// with a number outside them. A small whole number people step through is a
 /// `CatchStepperField`, and money is a `CatchMoneyField`.
-class CatchNumberField extends StatefulWidget {
+class CatchNumberField extends StatefulWidget with CatchOutlinedField {
   const CatchNumberField({
     super.key,
     required this.label,
