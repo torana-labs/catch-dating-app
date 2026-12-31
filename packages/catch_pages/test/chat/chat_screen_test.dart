@@ -1648,12 +1648,12 @@ void main() {
       );
 
       // The read retries on its own first; the error shows once it fails.
-      await pumpUntilFound(tester, find.text('Messages unavailable'));
+      await pumpUntilFound(tester, find.text('These messages didn’t load'));
 
-      expect(find.text('Messages unavailable'), findsOneWidget);
+      expect(find.text('These messages didn’t load'), findsOneWidget);
       final callsBeforeRetry = matchRepository.watchMatchCalls;
 
-      await tester.tap(find.widgetWithText(CatchButton, 'Reload messages'));
+      await tester.tap(find.widgetWithText(CatchButton, 'Try again'));
       await pumpFeatureUi(tester);
 
       expect(matchRepository.watchMatchCalls, greaterThan(callsBeforeRetry));

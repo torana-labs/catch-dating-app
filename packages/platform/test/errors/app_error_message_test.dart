@@ -23,7 +23,7 @@ void main() {
 
       final descriptor = appErrorDescriptor(error);
 
-      expect(descriptor.title, 'Connection issue');
+      expect(descriptor.title, 'We can’t connect');
       expect(descriptor.message, 'The request timed out. Please try again.');
       expect(descriptor.icon, CatchIcons.offline);
       expect(descriptor.retryable, isTrue);
@@ -65,8 +65,8 @@ void main() {
         context: AppErrorContext.chat,
       );
 
-      expect(descriptor.title, 'Messages unavailable');
-      expect(descriptor.retryLabel, 'Reload messages');
+      expect(descriptor.title, 'These messages didn’t load');
+      expect(descriptor.retryLabel, 'Try again');
       expect(descriptor.retryable, isTrue);
     });
 
@@ -112,8 +112,8 @@ void main() {
         context: AppErrorContext.swipes,
       );
 
-      expect(descriptor.title, 'People unavailable');
-      expect(descriptor.retryLabel, 'Reload people');
+      expect(descriptor.title, 'These people didn’t load');
+      expect(descriptor.retryLabel, 'Try again');
       expect(descriptor.retryable, isTrue);
     });
 
@@ -136,12 +136,12 @@ void main() {
         context: AppErrorContext.explore,
       );
 
-      expect(descriptor.title, 'Explore unavailable');
+      expect(descriptor.title, 'Explore didn’t load');
       expect(
         descriptor.message,
         'Explore is still getting set up. Please try again in a moment.',
       );
-      expect(descriptor.retryLabel, 'Reload Explore');
+      expect(descriptor.retryLabel, 'Try again');
       expect(descriptor.retryable, isTrue);
     });
 
@@ -162,12 +162,12 @@ void main() {
         context: AppErrorContext.forms,
       );
 
-      expect(descriptor.title, 'Forms unavailable');
+      expect(descriptor.title, 'This page didn’t load');
       expect(
         descriptor.message,
-        'Forms is not available right now. Please try again in a moment.',
+        'Forms aren’t working right now. Try again in a moment.',
       );
-      expect(descriptor.retryLabel, 'Reload forms');
+      expect(descriptor.retryLabel, 'Try again');
       expect(descriptor.retryable, isTrue);
     });
 
@@ -188,12 +188,12 @@ void main() {
         context: AppErrorContext.formResponses,
       );
 
-      expect(descriptor.title, 'Responses unavailable');
+      expect(descriptor.title, 'These answers didn’t load');
       expect(
         descriptor.message,
-        'Form responses are not available right now. Please try again in a moment.',
+        'Answers aren’t loading right now. Try again in a moment.',
       );
-      expect(descriptor.retryLabel, 'Reload responses');
+      expect(descriptor.retryLabel, 'Try again');
       expect(descriptor.retryable, isTrue);
     });
 

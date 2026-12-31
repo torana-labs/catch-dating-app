@@ -123,7 +123,7 @@ void main() {
     await tester.pumpWidget(_app(router, controller));
     await pumpFeatureUi(tester);
 
-    expect(find.text('Practise hosting'), findsOneWidget);
+    expect(find.text('Practice hosting'), findsOneWidget);
     expect(find.text('Organizer default'), findsOneWidget);
     expect(find.text('Sample Social run'), findsOneWidget);
     expect(find.text('Saturday singles mixer'), findsNothing);
