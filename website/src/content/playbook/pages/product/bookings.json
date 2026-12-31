@@ -57,7 +57,11 @@
           },
           "emphasis": "secondary"
         }
-      ]
+      ],
+      "media": {
+        "kind": "capture",
+        "slot": "host-application"
+      }
     },
     {
       "type": "tiles",
@@ -284,7 +288,7 @@
       "storeBadges": "host",
       "media": {
         "kind": "capture",
-        "slot": "host-create-first-event"
+        "slot": "host-today"
       }
     }
   ]

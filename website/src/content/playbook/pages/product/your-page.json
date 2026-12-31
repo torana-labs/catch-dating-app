@@ -59,7 +59,10 @@
         }
       ],
       "note": "Free to set up. Your page is made and edited in the {{brand.stores.hostAppName}} app.",
-      "media": {"kind": "capture", "slot": "guest-follow-host"}
+      "media": {"kind": "capture", "slot": "guest-follow-host"},
+      "fragments": [
+        "guest-follow-host-followers"
+      ]
     },
     {
       "type": "split",
@@ -93,21 +96,6 @@
         "Audiences you own, instead of paying to reach strangers every time"
       ],
       "body": "Why it matters: someone who has already visited your page costs far less to win back than someone who’s never heard of you."
-    },
-    {
-      "type": "split",
-      "id": "for-owners",
-      "ground": "paper",
-      "status": "built",
-      "kicker": "For owners",
-      "title": "See what your page is doing.",
-      "lead": "Signed in as the owner, your page shows the last 30 days: visits, new followers, link clicks and taps on Book, and where the clicks came from.",
-      "ticks": [
-        "Visits, new followers, link clicks and taps on Book",
-        "Where clicks came from: Instagram, WhatsApp, a QR code and more",
-        "Every page carries “Made with {{brand.name}}”, so the next organizer can make one too"
-      ],
-      "media": {"kind": "capture", "slot": "host-insights"}
     },
     {
       "type": "tiles",
@@ -181,6 +169,21 @@
           "emphasis": "primary"
         }
       ]
+    },
+    {
+      "type": "split",
+      "id": "for-owners",
+      "ground": "white",
+      "status": "built",
+      "kicker": "For owners",
+      "title": "See what your page is doing.",
+      "lead": "Signed in as the owner, your page shows the last 30 days: visits, new followers, link clicks and taps on Book, and where the clicks came from.",
+      "ticks": [
+        "Visits, new followers, link clicks and taps on Book",
+        "Where clicks came from: Instagram, WhatsApp, a QR code and more",
+        "Every page carries “Made with {{brand.name}}”, so the next organizer can make one too"
+      ],
+      "media": {"kind": "capture", "slot": "host-insights"}
     },
     {
       "type": "split",
@@ -280,7 +283,7 @@
       "storeBadges": "host",
       "media": {
         "kind": "capture",
-        "slot": "host-create-first-event"
+        "slot": "host-today"
       }
     }
   ]

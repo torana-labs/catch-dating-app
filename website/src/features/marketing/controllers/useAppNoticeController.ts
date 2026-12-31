@@ -18,8 +18,10 @@ type AppNoticeStatus = {phase: "idle" | "sending" | "joined"; message: string; t
  * Owns the guest app's "Get notified" form (leak 2): a WhatsApp number for
  * one message when the app is on the stores, and a separate new-plans choice
  * that stays off unless the person ticks it. Nothing is sent from here.
+ * `onNewPlans` runs once the notice is in, for someone who ticked it (/app/
+ * sends what they would go to); the sign-up stands whatever becomes of it.
  */
-export function useAppNoticeController(city: string, submit = postLaunchNotice, place?: LaunchNoticePlace) {
+export function useAppNoticeController(city: string, submit = postLaunchNotice, place?: LaunchNoticePlace, onNewPlans?: (phone: string) => void) {
   const [phone, setPhone] = useState("");
   const [newPlans, setNewPlans] = useState(false);
   const [status, setStatus] = useState<AppNoticeStatus>({phase: "idle", message: "", tone: ""});
@@ -43,6 +45,7 @@ export function useAppNoticeController(city: string, submit = postLaunchNotice, 
       const receipt = await submit(body);
       setStatus({phase: "joined", tone: "is-success", message: receipt.alreadyJoined ? copy.app.notify.alreadyJoined : copy.app.notify.joined});
       trackMarketingEvent("app_notice_submitted", {already_joined: receipt.alreadyJoined, city, event_id: eventId, new_plans: newPlans});
+      if (newPlans) onNewPlans?.(e164);
       trackAcceptedMarketingLead(eventId, "member_waitlist", receipt.alreadyJoined, consent);
     } catch (error) {
       setStatus({phase: "idle", tone: "is-error", message: errorText(error, copy.app.notify.failed)});

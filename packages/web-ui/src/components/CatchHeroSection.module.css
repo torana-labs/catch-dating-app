@@ -50,7 +50,11 @@
 
 .split { padding-top: var(--catch-website-panel-pad-block); }
 
-.text { padding-bottom: var(--catch-website-hero-text-pad-bottom); }
+/* Beside taller media the copy sits at the middle of the panel, not at its foot. */
+.text {
+  align-self: center;
+  padding-bottom: var(--catch-website-hero-text-pad-bottom);
+}
 
 .media {
   position: relative;
@@ -207,7 +211,10 @@
   /* Stacked, the media follows the copy at the band's own stack gap. */
   .split { padding-top: var(--catch-space-s10); }
   .split.split[data-gap] { gap: var(--catch-space-s6); }
-  .text { padding-bottom: 0; }
+  .text {
+    align-self: auto;
+    padding-bottom: 0;
+  }
 
   /*
    * The media starts under the copy and its actions and never rises over

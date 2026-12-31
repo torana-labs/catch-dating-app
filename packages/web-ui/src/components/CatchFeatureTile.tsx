@@ -19,6 +19,8 @@ export interface CatchFeatureTileProps extends Omit<HTMLAttributes<HTMLElement>,
    * level.
    */
   level?: 2 | 3;
+  /** A small label above the title, such as when it applies: "Today". */
+  kicker?: string;
   /** A sentence or two under the title. */
   body?: string;
   /** A big number or short figure above the title, such as "3" or "2×". */
@@ -47,15 +49,15 @@ export interface CatchFeatureTileProps extends Omit<HTMLAttributes<HTMLElement>,
 }
 
 /**
- * One feature in a grid of features: an optional figure with its note, a
- * title, a body, ticked lines, and a foot of the fix, an afterwards line and
+ * One feature in a grid of features: an optional figure with its note, an
+ * optional kicker, a title, a body, ticked lines, and a foot of the fix, an afterwards line and
  * a link. With a link the whole tile is the link, so it takes a hover and a
  * press across its whole face rather than a small button repeating its title.
  * The foot sits at the bottom, so tiles that a row stretches to one height
  * line up their feet. Lay tiles out with CatchStack (a row with equal set and
  * collapseBelow, or columns).
  */
-export function CatchFeatureTile({title, level = 3, body, figure, figureNote, list, fix, then, link, ground, ...rest}: CatchFeatureTileProps) {
+export function CatchFeatureTile({title, level = 3, kicker, body, figure, figureNote, list, fix, then, link, ground, ...rest}: CatchFeatureTileProps) {
   const context = useCatch();
   const resolved: Ground = ground ?? (catchGroundIsNight(context.ground) ? "ink" : "paper");
   const lines = list?.filter((line) => line.trim() !== "") ?? [];
@@ -79,6 +81,7 @@ export function CatchFeatureTile({title, level = 3, body, figure, figureNote, li
             {figureNote ? <CatchText tone="secondary" variant="label-kicker">{figureNote}</CatchText> : null}
           </span>
         ) : null}
+        {kicker ? <CatchText as="p" tone="secondary" variant="label-kicker">{kicker}</CatchText> : null}
         <CatchText as={level === 2 ? "h2" : "h3"} variant="title-bar">{title}</CatchText>
         {body ? <CatchText as="p" tone="secondary" variant="body">{body}</CatchText> : null}
         {lines.length > 0 ? (

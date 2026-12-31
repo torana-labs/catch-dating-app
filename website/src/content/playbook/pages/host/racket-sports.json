@@ -147,7 +147,7 @@
         {"label": "Read the racket social guide", "to": {"page": "playbook_guide/racket-sports"}, "emphasis": "secondary"}
       ],
       "leadForm": {"id": "racket_social_setup_guide", "requestKind": "guide", "format": "racket-sports", "label": "Your WhatsApp number", "submitLabel": "Send me the guide"},
-      "media": {"kind": "capture", "slot": "host-create-racket-sports"}
+      "media": {"kind": "capture", "slot": "host-today"}
     }
   ]
 }

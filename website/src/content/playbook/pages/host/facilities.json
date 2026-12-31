@@ -146,7 +146,7 @@
         {"label": "Start free trial", "to": {"route": "host_start"}, "emphasis": "primary"}
       ],
       "leadForm": {"id": "facility_setup_guide", "requestKind": "guide", "format": "facilities", "label": "Your WhatsApp number", "submitLabel": "Message me"},
-      "media": {"kind": "capture", "slot": "host-create-racket-sports"}
+      "media": {"kind": "capture", "slot": "host-today"}
     }
   ]
 }

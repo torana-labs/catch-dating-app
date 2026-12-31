@@ -146,7 +146,7 @@
         {"label": "Set up a free social", "to": {"route": "host_start"}, "emphasis": "primary"}
       ],
       "leadForm": {"id": "team_social_setup_guide", "requestKind": "guide", "format": "teams", "label": "Your WhatsApp number", "submitLabel": "Message me"},
-      "media": {"kind": "capture", "slot": "host-create-teams"}
+      "media": {"kind": "capture", "slot": "host-today"}
     }
   ]
 }

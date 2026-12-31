@@ -142,7 +142,7 @@
         {"label": "Read the supper club guide", "to": {"page": "playbook_guide/supper-club"}, "emphasis": "secondary"}
       ],
       "leadForm": {"id": "supper_club_setup_guide", "requestKind": "guide", "format": "supper-clubs", "label": "Your WhatsApp number", "submitLabel": "Send me the guide"},
-      "media": {"kind": "capture", "slot": "host-create-supper-clubs"}
+      "media": {"kind": "capture", "slot": "host-today"}
     }
   ]
 }

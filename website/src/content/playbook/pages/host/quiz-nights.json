@@ -167,7 +167,7 @@
       ],
       "leadForm": {"id": "quiz_night_setup_guide", "requestKind": "guide", "format": "quiz-nights", "label": "Your WhatsApp number", "submitLabel": "Send me the guide"},
       "storeBadges": "host",
-      "media": {"kind": "capture", "slot": "host-create-first-event"}
+      "media": {"kind": "capture", "slot": "host-today"}
     }
   ]
 }
