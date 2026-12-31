@@ -32,18 +32,20 @@ const _form = 'join-the-run';
 /// opens the next.
 void main() {
   late SortApplicationsFake applications;
+  late SortFormsFake forms;
 
   Future<void> open(
     WidgetTester tester, {
     HostFormPurpose purpose = HostFormPurpose.application,
+    HostApplicationBalanceRead? balance = const HostApplicationBalanceRead(),
   }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final forms = SortFormsFake()
+    forms = SortFormsFake()
       ..show(HostApplicationReviewStatus.submitted, formEntries)
       ..show(HostApplicationReviewStatus.inReview, const []);
-    applications = SortApplicationsFake();
+    applications = SortApplicationsFake()..balance = balance;
     final router = GoRouter(
       initialLocation: '/',
       routes: [
@@ -198,6 +200,66 @@ void main() {
     expect(notice(tester)!.title, contains('changed this note'));
     expect(find.text('3 left to sort'), findsOneWidget);
     expect(tester.widget<EditableText>(input).controller.text, 'Mine');
+  });
+
+  testWidgets('the count follows every move, and the answer it goes by', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      balance: const HostApplicationBalanceRead(
+        questions: [
+          (
+            questionId: 'side',
+            label: 'Which side will you join?',
+            options: {'women': 'Women', 'men': 'Men'},
+          ),
+        ],
+        people: {
+          'application-tara': (alreadyIn: false, pile: null, answer: 'women'),
+          'application-nikhil': (alreadyIn: false, pile: null, answer: 'men'),
+          'application-old': (alreadyIn: true, pile: null, answer: 'women'),
+        },
+        event: (capacity: 24, booked: 0),
+      ),
+    );
+    expect(find.text('1 of 24 places'), findsOneWidget);
+    expect(find.text('Women'), findsNothing);
+    await tap(tester, 'host-balance-choose');
+    await tap(tester, 'host-balance-question-side');
+    await tester.tap(find.bySemanticsLabel('More Women'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.bySemanticsLabel('More Women'));
+    await pumpFeatureUi(tester);
+    await tap(tester, 'host-balance-save');
+    expect(applications.balance!.balance!.goals, {'women': 2});
+    expect(find.text('1 of 2'), findsOneWidget);
+    await tap(tester, 'host-sort-application-tara-letIn');
+    // Before the server has it.
+    expect(find.text('2 of 24 places'), findsOneWidget);
+    expect(find.text('2 of 2'), findsOneWidget);
+    applications.answer();
+    await pumpFeatureUi(tester);
+  });
+
+  testWidgets('someone new is counted, and a failed count can be read again', (
+    tester,
+  ) async {
+    await open(tester, balance: null);
+    expect(find.text('The count could not load.'), findsOneWidget);
+    // Sorting goes on without it.
+    expect(find.text('Tara Menon'), findsOneWidget);
+    applications.balance = const HostApplicationBalanceRead();
+    await tester.tap(find.text('Try again'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Nobody in yet'), findsOneWidget);
+    final reads = applications.balanceReads;
+    forms.show(HostApplicationReviewStatus.submitted, [
+      ...formEntries,
+      formEntry(id: 'meera', name: 'Meera Joshi'),
+    ]);
+    await pumpFeatureUi(tester);
+    expect(applications.balanceReads, reads + 1);
   });
 
   testWidgets('a form nobody reviews has no Sort', (tester) async {

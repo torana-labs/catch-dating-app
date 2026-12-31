@@ -4,6 +4,28 @@
   "title": "Organizer form common contract definitions",
   "description": "Generic Host form definitions shared by draft, published-version, response, and callable contracts.",
   "definitions": {
+    "applicationBalance": {
+      "description": "What the organizer's team counts applicants by while sorting them: one single-choice question of the form, and how many people they want for each answer. The team's own working state, never shown to respondents.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["questionId", "goals"],
+      "properties": {
+        "questionId": {"$ref": "event_common.schema.json#/definitions/documentId"},
+        "goals": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["value", "people"],
+            "properties": {
+              "value": {"type": "string", "minLength": 1, "maxLength": 160},
+              "people": {"type": "integer", "minimum": 1, "maximum": 10000}
+            }
+          }
+        }
+      }
+    },
     "formPurpose": {
       "type": "string",
       "enum": ["application", "registration", "intake", "waiver", "feedback", "survey"]

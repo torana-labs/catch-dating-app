@@ -18,6 +18,9 @@
     "addOrganizerManagerCallablePayload": [
       "phoneNumber"
     ],
+    "balanceOrganizerApplicationsCallablePayload": [
+      "balance.goals.items.people"
+    ],
     "commitEventOffersCallablePayload": [
       "eventId"
     ],

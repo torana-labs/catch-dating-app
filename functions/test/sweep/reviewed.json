@@ -64,6 +64,7 @@
     "adminUpsertSalesPilotPlan",
     "advanceSalesDemo",
     "approveOrganizerCampaign",
+    "balanceOrganizerApplications",
     "beginOrganizerFormResponse",
     "bookWalkthrough",
     "cancelCrossPathsInvitationOrPlan",

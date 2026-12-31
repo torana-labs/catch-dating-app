@@ -6194,6 +6194,12 @@ outcome for each. A pile is the team's own working state: it is shared by every
 manager, moves no `reviewStatus`, bumps no revision and notifies nobody. The
 last move wins; a reviewer note sent with a move still needs the revision it
 was read at. Answering the application clears its pile.
+`organizerForms/{formId}.applicationBalance` is the team's choice of what to
+count applicants by: one single-choice question and an optional goal for each
+answer. `balanceOrganizerApplications` sets it and returns the people waiting
+or already in, each with that one answer, computed on request. The answer may
+be a sensitive one, so no summary or view keeps a copy, and nothing is counted
+until a manager picks the question.
 The manager accept operation now atomically approves
 and creates or links an organizer contact through the shared contact writer.
 It resolves a unique active contact by provenance or exact endpoint/linked-UID

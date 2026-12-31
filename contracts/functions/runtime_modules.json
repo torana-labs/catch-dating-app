@@ -819,7 +819,8 @@
     "AdminApproveSalesPartnerMarketingCallablePayload",
     "AdminRevokeSalesPartnerMarketingCallablePayload",
     "GetSalesPartnerMarketingAssetsCallablePayload",
-    "SortOrganizerApplicationsCallablePayload"
+    "SortOrganizerApplicationsCallablePayload",
+    "BalanceOrganizerApplicationsCallablePayload"
   ],
   "types": [
     "ActOnEventChatMessageCallableResponse",
@@ -1067,6 +1068,7 @@
     "AdminSetAgentAppBlockCallableResponse",
     "AdminListAgentFeatureRequestsCallableResponse",
     "ListMyOrganizerJourneysCallableResponse",
-    "SortOrganizerApplicationsCallableResponse"
+    "SortOrganizerApplicationsCallableResponse",
+    "BalanceOrganizerApplicationsCallableResponse"
   ]
 }

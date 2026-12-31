@@ -199,6 +199,30 @@ Widget catchMeterContractStates(BuildContext context) {
       ),
       _state(
         context,
+        label: 'stack-counts',
+        description: 'Shares of a table, each as its own count.',
+        child: const CatchMeter(
+          value: 15,
+          variant: CatchMeterVariant.stack,
+          legend: CatchMeterMode.count,
+          label: 'Places',
+          parts: [
+            CatchMeterPart(label: 'Already in', value: 6),
+            CatchMeterPart(
+              label: 'In',
+              value: 9,
+              color: CatchMeterPartColor.courts,
+            ),
+            CatchMeterPart(
+              label: 'Free',
+              value: 9,
+              color: CatchMeterPartColor.muted,
+            ),
+          ],
+        ),
+      ),
+      _state(
+        context,
         label: 'on-colour',
         description: 'Inside a format spotlight the fill turns ink.',
         child: const CatchSurface(

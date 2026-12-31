@@ -1,9 +1,11 @@
 import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/domain/host_application_summary.dart';
 import 'package:catch_forms/parts/host_form_response_row.dart';
+import 'package:catch_host_app/forms/sort/application_balance_state.dart';
 import 'package:catch_host_app/forms/sort/application_sort_copy.dart';
 import 'package:catch_host_app/forms/sort/application_sort_state.dart';
 import 'package:catch_host_app/forms/sort/widgets/application_sort_row.dart';
+import 'package:catch_host_app/forms/sort/widgets/balance_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
@@ -31,6 +33,9 @@ class HostApplicationSortBody extends StatelessWidget {
     this.filterCount = 0,
     this.filterSummary,
     this.onClearFilters,
+    this.tally,
+    this.onBalance,
+    this.onRetryTally,
   });
 
   final HostApplicationSortState state;
@@ -63,6 +68,15 @@ class HostApplicationSortBody extends StatelessWidget {
   final String? filterSummary;
   final VoidCallback? onClearFilters;
 
+  /// The running count; null until it is read.
+  final HostApplicationTally? tally;
+
+  /// Opens what to count by.
+  final VoidCallback? onBalance;
+
+  /// Reads the count again; null unless reading it failed.
+  final VoidCallback? onRetryTally;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -78,6 +92,17 @@ class HostApplicationSortBody extends StatelessWidget {
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
+        if (tally case final tally? when picked == null)
+          HostBalanceSection(tally: tally, onChoose: onBalance)
+        else if (onRetryTally != null && picked == null)
+          CatchNotice.inline(
+            body: l10n.hostBalanceFailed,
+            tone: CatchNoticeTone.warning,
+            action: CatchNoticeAction(
+              label: l10n.hostFormsTryAgain,
+              onPressed: onRetryTally!,
+            ),
+          ),
         CatchPageTabBar<HostPileFilter>.segmented(
           selected: tab,
           size: CatchPageTabBarSize.sm,
