@@ -48,9 +48,9 @@ void main() {
     await _pump(tester);
     for (final title in [
       'Form title',
-      'Who can respond',
+      'Who can answer',
       'No payment required',
-      'Conditional logic',
+      'Show questions only when needed',
     ]) {
       await ensureCentered(tester, find.text(title));
       expect(find.text(title), findsWidgets);
@@ -128,7 +128,7 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.text('Preview'), findsOneWidget);
     expect(find.text('Share form'), findsOneWidget);
-    await tester.tap(find.text('Pause responses'));
+    await tester.tap(find.text('Pause answers'));
     await pumpFeatureUi(tester);
     expect(controller.lifecycle, [HostFormLifecycleAction.pause]);
   });
@@ -139,7 +139,7 @@ void main() {
     await tester.tap(find.byIcon(CatchIcons.more));
     await pumpFeatureUi(tester);
     expect(find.text('Share form'), findsNothing);
-    expect(find.text('Pause responses'), findsNothing);
+    expect(find.text('Pause answers'), findsNothing);
     await tester.tap(find.text('Archive form'));
     await pumpFeatureUi(tester);
     expect(controller.lifecycle, [HostFormLifecycleAction.archive]);

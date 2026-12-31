@@ -197,7 +197,7 @@ void main() {
       ),
     );
     expect(find.textContaining('labels are unavailable'), findsOneWidget);
-    await tester.tap(find.text('Retry labels'));
+    await tester.tap(find.text('Load labels again'));
     expect(retries, 1);
 
     await pumpPeopleBody(
@@ -208,7 +208,7 @@ void main() {
       ),
     );
     expect(find.textContaining('still being prepared'), findsOneWidget);
-    expect(find.text('Retry labels'), findsNothing);
+    expect(find.text('Load labels again'), findsNothing);
   });
 
   testWidgets('the door greets by label and keeps spend and missed nights '

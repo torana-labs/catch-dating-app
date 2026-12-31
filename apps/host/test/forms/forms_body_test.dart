@@ -228,7 +228,7 @@ void main() {
       await tester.ensureVisible(find.text('Load more forms'));
       await tester.tap(find.text('Load more forms'));
       expect(more, 1);
-      expect(find.text('More could not be loaded.'), findsOneWidget);
+      expect(find.text('We couldn’t load more.'), findsOneWidget);
     });
 
     testWidgets('loading draws the rows as a skeleton', (tester) async {
