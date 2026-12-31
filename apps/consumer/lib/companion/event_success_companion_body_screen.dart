@@ -501,7 +501,9 @@ class _EventSuccessCompanionScreenState
         ? EventPhotosLiveSection(eventId: event.id)
         : null;
     if (photos != null) momentContents.add(photos);
-    if (!attendeeMoment.hasVisibleModule && matches == null && photos == null) {
+    if (!attendeeMoment.hasVisibleModule &&
+        matches == null &&
+        photos == null) {
       addMomentContent(
         const CompanionActionsEmptyState(),
         momentKey: screenState.transitionKey(
