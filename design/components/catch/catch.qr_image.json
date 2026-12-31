@@ -7,7 +7,6 @@
   "aliases": [
     "CatchQrCode",
     "QrCode",
-    "QrImageView",
     "QrTile",
     "ScanCode"
   ],
