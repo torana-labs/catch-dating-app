@@ -208,6 +208,14 @@
           "answer": "The fee stops growing once it reaches ₹10,000 in a month. That happens at ₹2,00,000 of ticket sales; anything you sell after that in the same month carries no {{brand.name}} fee. The cap starts again each month."
         },
         {
+          "question": "When do I get paid?",
+          "answer": "Ticket money goes straight to your own Razorpay account when a guest pays. We never hold it. Razorpay then sends it to your bank, usually in about 2 working days. Your Razorpay dashboard shows the dates."
+        },
+        {
+          "question": "Is GST added to your fee?",
+          "answer": "No. The 5% and the ₹10,000 monthly cap are the whole fee. If GST applies to it, it is already inside those amounts, never added on top."
+        },
+        {
           "question": "Do venues and companies pay more?",
           "answer": "No. Venues and companies pay the same 5%, with the same ₹10,000 monthly cap."
         },

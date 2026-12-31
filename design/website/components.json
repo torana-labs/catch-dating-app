@@ -293,7 +293,7 @@
           "phone"
         ]
       },
-      "notes": "The host landing, band for band as the PlaybookHosts board on the canvas system: the coral hero (the bezel phone, a person on WhatsApp, the walkthrough link and the laptop QR card); every kind of host (canvas format cards, each linking to #night-<format>); where you are today (CatchRouteCard); on the night (CatchTimelineSection with the format picker, each moment's capture beside it); how Catch compares; the fee band on ink (5% after the trial, capped per 30-day billing cycle, with the shared fee calculator, three worked examples and See full pricing); four ways to start (CatchRouteCard, the iPad capture in the see-it card); the FAQ; the yellow free-trial start band (step cards, Catch Host's badges); the footer's help band titled for hosts; and the phone dock. App screens are capture slots (tool/marketing/capture_manifest.json). Retired-route anchors are empty marks beside the bands that carry their content. The board's proof, story, no-show tool and referral bands wait for real data and backends. The route story covers the default state; the other review states are manual."
+      "notes": "The host landing, band for band as the PlaybookHosts board on the canvas system: the coral hero (one field for the host's Instagram that the page-from-link tool takes in place, the free trial beside it, where ticket money goes, the bezel phone, and WhatsApp and the walkthrough as text links); every kind of host (canvas format cards, each linking to #night-<format>); where you are today (CatchRouteCard); on the night (CatchTimelineSection with the format picker, each moment's capture beside it); how Catch compares; the fee band on ink (5% after the trial, capped per 30-day billing cycle, with the shared fee calculator, three worked examples and See full pricing); the founder's note once their name and photo are supplied; four ways to start (CatchRouteCard, the iPad capture in the see-it card); the FAQ; the yellow free-trial start band (step cards, Catch Host's badges); the footer's help band titled for hosts; and the phone dock. App screens are capture slots (tool/marketing/capture_manifest.json). Retired-route anchors are empty marks beside the bands that carry their content. The board's proof, story, no-show tool and referral bands wait for real data and backends. The route story covers the default state; the other review states are manual."
     },
     {
       "id": "route_organizer_listing",
@@ -6555,6 +6555,30 @@
         ]
       },
       "notes": "The founding-host strip above a host page's header: the visitor's city, its places still open and the free days, from the public counters the server reads. Nothing while no city has a place."
+    },
+    {
+      "id": "founder_note",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host",
+        "about"
+      ],
+      "owner": "features/marketing",
+      "source": "website/src/features/marketing/ui/FounderNote.tsx",
+      "exportName": "FounderNote",
+      "css": [
+        "packages/web-ui/src/components/CatchSplitSection.module.css",
+        "packages/web-ui/src/components/CatchPhotoTile.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/FounderNote.stories.tsx",
+        "exportName": "Supplied",
+        "states": [
+          "supplied"
+        ]
+      },
+      "notes": "The founder's note on /host/ and /about/ (the founderNote custom section): their photo and name beside a promise to set each new host up, one tap from WhatsApp. Nothing until content/founder.ts has both."
     },
     {
       "id": "founding_places_band",

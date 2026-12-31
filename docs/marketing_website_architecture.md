@@ -1352,6 +1352,41 @@ the visitor is; caching one means moving the city guess to the browser first.
 No page's own words name a count: the strip and the table vanish once no city
 has a place, or when the counters can't be read within 1.5 seconds.
 
+### Money claims on host pages
+
+"Ticket money goes straight to your own Razorpay account. We never hold it."
+(`hostPricingLines.money`, on `/host/` and `/pricing/`; `content/legal.json`
+says the same) is true of the *selected* payment route, not of every route the
+code can run (`functions/src/platform/payments/paymentRoutes.ts`):
+
+| Route | Whose account takes the payment | Claim |
+|---|---|---|
+| `razorpayOAuth` | The host's own Razorpay account | True |
+| `nepalDirect`, `stripeConnectDirect` | The host's own account, another provider | We hold nothing, but it isn't Razorpay |
+| `razorpayRoute`, `stripeConnectDestination` | Ours, which passes on the host's share | **False** |
+
+The live app policy selected `razorpayOAuth` for tickets, form fees and
+memberships, with no policy for India, when read on 31 Dec 2026, and Razorpay
+Route is not pursued (#1125). A policy for one organizer can still differ.
+Before selecting a platform-split route for anyone in India, change these lines
+and the legal pages first.
+
+The fee pages say GST is never added on top, in words that hold before and after
+registration; `docs/release_operations.md` ("GST inside the cap") has the terms
+change that must come before registering. The calculator's "You keep" takes off
+a typical gateway fee (`typicalGateway` in `content/pricing.ts`): Razorpay's
+published 2% plus 18% GST on that fee. Check it when Razorpay changes its prices.
+
+`/host/` opens on the page-from-link tool (`features/tryIt`), drawn in the hero
+with its own form words, so a pasted Instagram is read in place.
+
+### Founder note
+
+`/host/` and `/about/` carry a note from the founder (`FounderNote`, the
+`founderNote` custom section). It draws nothing until `content/founder.ts` has
+both their name and a photo under `website/public/assets/`, which they supply.
+Never fill either with a stand-in.
+
 ### City guess and "Use my location"
 
 The CDN keeps one homepage for everyone, so the HTML always shows the default
