@@ -1418,7 +1418,7 @@ No keys or secrets are created, and no Editor/Owner/Token Creator grant is added
 
 The same prerequisite checks IAM Credentials API enablement and browser POST
 CORS. Provisioning preserves unrelated CORS rules and adds only POST for
-`https://catchdates.com` and `https://www.catchdates.com` in production, or the
+`https://joinoutmore.com` and `https://www.joinoutmore.com` in production, or the
 selected project's `web.app` and `firebaseapp.com` origins in dev.
 No wildcard or localhost origin is added. CORS permits the browser to read the
 upload response; it does not replace the signed policy or make objects public.
@@ -1507,24 +1507,24 @@ After applying, verify:
 1. `curl -sI https://<zone>` shows a `cf-ray` header for every zone, with a 200 on the brand domain.
 2. A shared organizer link still previews in WhatsApp, Instagram, X and LinkedIn.
 3. Google Search Console's URL inspection fetches an organizer page.
-4. `curl -s -o /dev/null -w '%{http_code}' https://catchdates.com/organizers/` returns a challenge (403), while a browser loads the page.
+4. `curl -s -o /dev/null -w '%{http_code}' https://joinoutmore.com/organizers/` returns a challenge (403), while a browser loads the page.
 5. Sign-in, checkout and the forms still work.
 
-The production Firebase hosts (`catch-dating-app-64e51.web.app` and `.firebaseapp.com`) would otherwise bypass Cloudflare. The production website therefore answers them with a 301 to catchdates.com, except Firebase's `/__/` Auth handlers and `/api/`. Preview channels are not redirected.
+The production Firebase hosts (`catch-dating-app-64e51.web.app` and `.firebaseapp.com`) would otherwise bypass Cloudflare. The production website therefore answers them with a 301 to joinoutmore.com, except Firebase's `/__/` Auth handlers and `/api/`. Preview channels are not redirected.
 
 **Rollback:** set the two records back to DNS-only in the dashboard (or `PATCH` `proxied: false`). The site then serves directly from Firebase Hosting again. The Bot Fight Mode and rule settings can stay; they only act on proxied traffic.
 
 ### Release and monitoring checks behind the edge
 
-Bot Fight Mode answers GitHub-hosted runners with 403 on every catchdates.com path. Runners run on data-centre addresses, and on the free plan no WAF rule can let a request past Bot Fight Mode ([#1272](https://github.com/torana-labs/catch-dating-app/issues/1272)). Real visitors are not affected. So the automated checks don't read pages through the public domain. `website/scripts/next/liveOriginCheck.mjs` checks each leg of a visitor's path on its own:
+Bot Fight Mode answers GitHub-hosted runners with 403 on every joinoutmore.com path. Runners run on data-centre addresses, and on the free plan no WAF rule can let a request past Bot Fight Mode ([#1272](https://github.com/torana-labs/catch-dating-app/issues/1272)). Real visitors are not affected. So the automated checks don't read pages through the public domain. `website/scripts/next/liveOriginCheck.mjs` checks each leg of a visitor's path on its own:
 
 - **Origin:** `https://catch-dating-app-64e51.web.app/api/public-catalog` must answer 200, uncached, with the expected `x-catch-release`. That host skips its canonical redirect only for `/api/` and `/__/`, so this reads what live Hosting serves without passing through Cloudflare.
-- **Redirect:** every page on the Firebase host must still answer 301 to catchdates.com, so the host never becomes a way round Cloudflare.
-- **Edge:** catchdates.com must answer through Cloudflare (`server: cloudflare` and a `cf-ray`). A 200 must carry the same release; a Cloudflare 403 counts as "edge up".
+- **Redirect:** every page on the Firebase host must still answer 301 to joinoutmore.com, so the host never becomes a way round Cloudflare.
+- **Edge:** joinoutmore.com must answer through Cloudflare (`server: cloudflare` and a `cf-ray`). A 200 must carry the same release; a Cloudflare 403 counts as "edge up".
 
 `Next Website Promotion` runs this check after cloning to live, with up to 18 attempts for the new release to reach the origin. It runs main's copy of the script, not the release's. The pages themselves are proven before that, on the `next-release` channel with the same Hosting version. `Website Production Observability` runs the same check every 15 minutes, accepting any release.
 
-These checks don't prove that a visitor at catchdates.com sees correct page content. Cloudflare passes HTML through uncached (`cf-cache-status: DYNAMIC`), so the origin and the edge serve the same pages, but nothing automated checks that end to end. To check it by hand, from a machine Cloudflare lets through, run `node website/scripts/probeProduction.mjs --json`.
+These checks don't prove that a visitor at joinoutmore.com sees correct page content. Cloudflare passes HTML through uncached (`cf-cache-status: DYNAMIC`), so the origin and the edge serve the same pages, but nothing automated checks that end to end. To check it by hand, from a machine Cloudflare lets through, run `node website/scripts/probeProduction.mjs --json`.
 
 **The Meta Pixel.** Neither check above sees whether ad tags fire. The Pixel has two of its own checks ([#2980](https://github.com/torana-labs/catch-dating-app/issues/2980)):
 
@@ -2469,7 +2469,7 @@ reintroduces Google sign-in must fail before Hosting deploys.
 
 That local environment check cannot prove Firebase console state. After admin
 Auth, Hosting-domain, provider, reCAPTCHA-key, or App Check changes, record live
-evidence that `admin.catchdates.com` and `catchdates-admin.web.app` are
+evidence that `admin.joinoutmore.com` and `catchdates-admin.web.app` are
 authorized Auth domains, the Phone provider is enabled, the Google provider is
 disabled, the deployed web app's reCAPTCHA v3 key has a matching Firebase App
 Check server secret, and the live page completes App Check token exchange
@@ -2477,11 +2477,11 @@ before sign-in.
 
 The standalone Host target is the Firebase Hosting site `catchdates-host`
 (`https://catchdates-host.web.app`) and is mapped as `hosting:host` in
-`.firebaserc`. Before making `hosts.catchdates.com` the advertised entrypoint,
+`.firebaserc`. Before making `hosts.joinoutmore.com` the advertised entrypoint,
 attach that custom domain to the site, complete the Firebase DNS verification,
 add both domains to Firebase Auth's authorized domains, and verify phone OTP and
 App Check in the deployed Host Flutter shell. Public OTP registration on
-`catchdates.com` uses the same production Firebase project but a separate
+`joinoutmore.com` uses the same production Firebase project but a separate
 event-scoped registration callable; verify its reCAPTCHA/App Check exchange and
 phone-provider state independently. Creating the Hosting site does not prove
 any of these console or DNS gates.
@@ -2912,7 +2912,7 @@ produces that evidence; it is run by hand and changes no gating.
 ### Website release train
 
 `Website Release` (`.github/workflows/website-release.yml`, driven by
-`website/scripts/next/releaseTrain.mjs`) releases main to `catchdates.com`
+`website/scripts/next/releaseTrain.mjs`) releases main to `joinoutmore.com`
 after main CI completes, with an hourly fallback. It plans the newest commit
 of main newer than live whose own CI passed with website validation, not
 main's head (owner decision, 12 Nov 2026): on a busy day the head's CI has
@@ -3385,7 +3385,7 @@ complete for each target environment (`dev` and `prod`):
 - [ ] Set production-safe redirect URLs for Stripe onboarding and checkout:
   `STRIPE_CONNECT_RETURN_URL`, `STRIPE_CONNECT_REFRESH_URL`,
   `STRIPE_CHECKOUT_SUCCESS_URL`, and `STRIPE_CHECKOUT_CANCEL_URL`. The checked-in
-  code defaults point at `catchdates.com` and exist only so noninteractive
+  code defaults point at `joinoutmore.com` and exist only so noninteractive
   Functions deploys keep working before Stripe launch. Review and override them
   before prod payment rollout.
 - [ ] Create environment-owned Razorpay credentials before live INR payments.
@@ -3516,7 +3516,7 @@ the evidence in the release ticket.
   "resend"`, `accountId`, `apiKey`), and note its exact version resource.
 - [ ] Write `billingNoticeSettings/platform`:
   `{schemaVersion: 1, email: {provider: "resend", accountId, from:
-  "billing@notify.catchdates.com", credentialVersion: "projects/<project>/secrets/<name>/versions/<n>"},
+  "billing@notify.joinoutmore.com", credentialVersion: "projects/<project>/secrets/<name>/versions/<n>"},
   updatedAtMillis}`. Without it, bill emails are recorded `notConfigured` and
   only the push goes out.
 - [ ] Verify the sender domain in Resend. Send one test bill to a test

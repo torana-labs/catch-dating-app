@@ -75,9 +75,6 @@ export function waitlistAllowedOrigins(projectId: string): Set<string> {
     return new Set([
       BRAND.web.origin,
       BRAND.web.wwwOrigin,
-      // Retired domain: pages cached before the rename still submit from it.
-      "https://catchdates.com", // brand-literal-ok: retired domain
-      "https://www.catchdates.com", // brand-literal-ok: retired domain
       ...firebaseHostingOrigins,
       ...localOrigins,
     ]);

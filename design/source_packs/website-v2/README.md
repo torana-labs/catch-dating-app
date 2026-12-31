@@ -1,6 +1,6 @@
 # Website v2 prototype boards
 
-Approved by the owner on 2026-10-25 as the target design for catchdates.com. They were drawn on the Catch directions design canvas, on its "Website v2" page: https://claude.ai/artifact/S6RC4qZwMpNhyUrtxQ2xKf. The build plan is https://claude.ai/artifact/CBpW6KApEA3dVrTqpwFgor, and the work is tracked in GitHub Issues with the `project: website v2` label. (Older notes cite Linear ids CAT-245 to CAT-265; Linear is retired, and each migrated issue links to its original.)
+Approved by the owner on 2026-10-25 as the target design for joinoutmore.com. They were drawn on the Catch directions design canvas, on its "Website v2" page: https://claude.ai/artifact/S6RC4qZwMpNhyUrtxQ2xKf. The build plan is https://claude.ai/artifact/CBpW6KApEA3dVrTqpwFgor, and the work is tracked in GitHub Issues with the `project: website v2` label. (Older notes cite Linear ids CAT-245 to CAT-265; Linear is retired, and each migrated issue links to its original.)
 
 ## What is here
 

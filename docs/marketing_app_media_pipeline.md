@@ -152,7 +152,7 @@ fragments only when their `fragmentOf` is the hero's own capture slot.
 ## Website Safari Captures
 
 A `web-capture` record names `story.file`, `story.id`, the website `routeId`
-and the displayed `address` (`catchdates.com`) instead of an app `fixtureKey`.
+and the displayed `address` (`joinoutmore.com`) instead of an app `fixtureKey`.
 It uses the same manifest slots, PNG size, sync and artifact-import protocol.
 The one slot, `guest-join-phone`, shows the synthetic Mumbai event's guest
 check-in story. No page lists it today.

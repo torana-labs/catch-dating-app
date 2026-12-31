@@ -83,6 +83,7 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
         .read(onboardingControllerProvider.notifier)
         .clearSaveProfileErrorIfIdle();
     setState(() => _gender = gender);
+    _keep();
   }
 
   void _toggleInterest(Gender gender) {
@@ -94,6 +95,23 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
           ? ({..._interestedIn}..remove(gender))
           : {..._interestedIn, gender};
     });
+    _keep();
+  }
+
+  /// Setup keeps what is filled in so far; a completion visit saves only when
+  /// it is done.
+  void _keep() {
+    if (widget.completionOnly) return;
+    ref
+        .read(onboardingControllerProvider.notifier)
+        .keepAbout(
+          gender: _gender,
+          interestedInGenders: SetupAboutState.genderOrder
+              .where(_interestedIn.contains)
+              .toList(),
+          aboutYou: _aboutController.text,
+          instagramHandle: _instagramController.text,
+        );
   }
 
   void _submit(SetupAboutState state) {
@@ -222,6 +240,7 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
                 textCapitalization: TextCapitalization.sentences,
                 minLines: 3,
                 maxLines: 5,
+                onChanged: (_) => _keep(),
               ),
               CatchField.input(
                 copy: fieldCopy,
@@ -234,6 +253,7 @@ class _SetupAboutStepBodyState extends ConsumerState<SetupAboutStepBody> {
                 prefixText: '@',
                 textInputAction: TextInputAction.done,
                 autofillHints: const [AutofillHints.username],
+                onChanged: (_) => _keep(),
               ),
             ],
           ),

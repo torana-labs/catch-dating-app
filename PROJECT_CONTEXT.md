@@ -74,9 +74,9 @@ Firebase aliases are `dev` and `prod`; the local default is `dev` as a guardrail
 
 Public web surfaces deploy independently:
 
-- `catchdates.com` from the Next app in `website/` (`marketing` target)
-- `app.catchdates.com` from `apps/consumer/build/web` (`app` target)
-- `admin.catchdates.com` from `admin/dist` (`admin` target)
+- `joinoutmore.com` from the Next app in `website/` (`marketing` target)
+- `app.joinoutmore.com` from `apps/consumer/build/web` (`app` target)
+- `admin.joinoutmore.com` from `admin/dist` (`admin` target)
 
 Use [docs/release_operations.md](docs/release_operations.md) for exact CI, signing, deployment, TestFlight, Xcode Cloud, rollback, observability, and smoke-test procedures. Do not infer production verification from code wiring alone.
 
