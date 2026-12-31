@@ -92,7 +92,7 @@
       ],
       "requestSchema": "contracts/callables/admin_get_finance_month_payload.schema.json",
       "responseSchema": "contracts/callable_responses/admin_get_finance_month_response.schema.json",
-      "summary": "Read one month of Finance line by line: ticket sales, what Catch earned, costs and what is not Catch's money.",
+      "summary": "Read one month of Finance line by line: ticket sales, what the platform earned, costs and what is not the platform's money.",
       "example": {
         "month": "2026-10"
       },
@@ -171,7 +171,7 @@
       ],
       "requestSchema": "contracts/callables/admin_list_commercial_terms_payload.schema.json",
       "responseSchema": "contracts/callable_responses/admin_list_commercial_terms_response.schema.json",
-      "summary": "Review Catch's platform commercial terms, one scope's recent revisions, every organizer override, and find an organizer to add an override for.",
+      "summary": "Review the platform's commercial terms, one scope's recent revisions, every organizer override, and find an organizer to add an override for.",
       "example": {
         "organizerId": null,
         "organizerQuery": null
@@ -351,7 +351,7 @@
       "confirmation": "action",
       "requestSchema": "contracts/callables/admin_manage_money_settings_payload.schema.json",
       "responseSchema": "contracts/callable_responses/admin_manage_money_settings_response.schema.json",
-      "summary": "Read or replace Catch's money settings: GST registered, bill due day and the nominator credit rule.",
+      "summary": "Read or replace the platform's money settings: GST registered, bill due day and the nominator credit rule.",
       "example": {
         "action": "read",
         "expectedRevision": null,

@@ -38,7 +38,6 @@ function publicReaderApp() {
     projectId, credential: applicationDefault(),
   }, name);
 }
-export function publicFirestore() {return getFirestore(publicReaderApp());}
 
 /** Cloud Run's metadata server answers within milliseconds; elsewhere the lookup gives up within seconds. */
 export const PUBLIC_READER_CREDENTIAL_DEADLINE_MS = 3_000;

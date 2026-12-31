@@ -59,6 +59,11 @@ export function brandConsistencyErrors(candidate = brand) {
     if (host !== domain && !host.endsWith(`.${domain}`)) errors.push(`web.${key} (${origin}) is not on ${domain}.`);
   }
   if (candidate.web.origin !== `https://${domain}`) errors.push(`web.origin must be https://${domain}.`);
+  // A published address on another domain is somebody's own inbox.
+  for (const key of ["email", "billingEmail", "privacyEmail"]) {
+    const address = candidate.support[key];
+    if (address.split("@")[1] !== domain) errors.push(`support.${key} (${address}) is not on ${domain}.`);
+  }
   const sender = candidate.senders.emailDomain;
   if (sender !== domain && !sender.endsWith(`.${domain}`)) errors.push(`senders.emailDomain (${sender}) is not on ${domain}.`);
   return errors;
