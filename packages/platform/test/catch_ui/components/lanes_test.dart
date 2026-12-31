@@ -468,9 +468,7 @@ void main() {
     final labelCenter = tester.getCenter(
       find.text('Show my pace on my profile'),
     );
-    final toggleCenter = tester.getCenter(
-      find.byKey(const ValueKey('catch-field-toggle')),
-    );
+    final toggleCenter = tester.getCenter(find.byType(CatchToggleInput));
 
     expect(iconCenter.dy, closeTo(labelCenter.dy, 0.5));
     expect(toggleCenter.dy, closeTo(labelCenter.dy, 0.5));

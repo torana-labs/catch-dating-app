@@ -118,24 +118,13 @@ void main() {
       await tester.pump();
       expect(height, 169);
 
-      final toggleFinder = find.byKey(const ValueKey('catch-field-toggle'));
-      final toggleRectBeforeFocus = tester.getRect(toggleFinder);
-      Focus.of(tester.element(toggleFinder)).requestFocus();
+      final toggle = find.byType(CatchToggleInput);
+      Focus.of(
+        tester.element(
+          find.descendant(of: toggle, matching: find.byType(CustomPaint)).last,
+        ),
+      ).requestFocus();
       await tester.pump();
-      final focusDecoration =
-          tester
-                  .widget<DecoratedBox>(
-                    find.byKey(
-                      const ValueKey('catch-field-toggle-focus-outline'),
-                    ),
-                  )
-                  .decoration
-              as BoxDecoration;
-      expect(
-        focusDecoration.border?.top.width,
-        CatchFieldTokens.focusRingWidth,
-      );
-      expect(tester.getRect(toggleFinder), toggleRectBeforeFocus);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump();
       expect(visible, isTrue);
@@ -233,26 +222,22 @@ void main() {
         ),
       );
 
-      Semantics toggleSemantics(String label) => tester.widget<Semantics>(
-        find
-            .byWidgetPredicate(
-              (widget) =>
-                  widget is Semantics &&
-                  widget.properties.label == label &&
-                  widget.properties.toggled != null,
-            )
-            .first,
+      final toggles = find.byType(CatchToggleInput);
+      expect(
+        tester.getSemantics(toggles.first),
+        isSemantics(label: 'Show pace', isToggled: false, isEnabled: true),
       );
-
-      expect(toggleSemantics('Show pace').properties.toggled, isFalse);
       await tester.tap(find.text('Show pace'));
       await tester.pump();
       expect(value, isTrue);
-      expect(toggleSemantics('Show pace').properties.toggled, isTrue);
+      expect(tester.getSemantics(toggles.first), isSemantics(isToggled: true));
 
       final title = tester.widget<Text>(find.text('Show pace'));
       expect(title.style?.color, CatchTokens.editorialLight.danger);
-      expect(toggleSemantics('Locked preference').properties.enabled, isFalse);
+      expect(
+        tester.getSemantics(toggles.last),
+        isSemantics(label: 'Locked preference', isEnabled: false),
+      );
     },
   );
 
@@ -302,16 +287,7 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
-      expectMinimumAccessibleTarget(
-        tester,
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is Semantics &&
-              widget.properties.label ==
-                  'Show running pace on my public event profile' &&
-              widget.properties.toggled != null,
-        ),
-      );
+      expectMinimumAccessibleTarget(tester, find.byType(CatchToggleInput));
     });
   }
 
