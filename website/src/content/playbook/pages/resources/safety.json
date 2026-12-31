@@ -99,7 +99,7 @@
       "ground": "white",
       "kicker": "Choosing a plan",
       "title": "Find plans that feel right.",
-      "columns": 2,
+      "columns": 3,
       "items": [
         {
           "title": "What’s on",
@@ -112,6 +112,11 @@
           "body": "Plans that welcome first-timers, and a group on day one.",
           "ground": "mint",
           "link": {"to": {"kind": "newToCity"}, "label": "New to {city}"}
+        },
+        {
+          "title": "Women-led plans",
+          "body": "When women lead or host a plan, its page says Women-led under the name. The host sets it.",
+          "ground": "coral"
         }
       ]
     },

@@ -57,7 +57,7 @@ export const homePageCopy = {
       {id: "level", title: "Find your level", body: "Runs by pace, courts by level, quizzes by team."},
       {id: "friends", title: "Bring your friends", body: "Book together and stay on the same team."},
       {id: "daytime", title: "Weekdays and daytime", body: "For remote workers, freelancers and early birds."},
-      /** The two checks the safety band can stand behind (the board's "verified hosts" and "women-led plans" have nothing behind them yet). */
+      /** Two checks that hold for every plan. Women-led is a label some plans carry: the Safety page explains it. */
       {id: "safety", title: "Safety first", body: "Reviews from people who went, and a quieter way to ask."},
     ],
   },
