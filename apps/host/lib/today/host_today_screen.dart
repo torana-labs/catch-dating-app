@@ -465,23 +465,37 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
     }
   }
 
-  /// Opens a draft where it stopped.
+  /// Opens a draft, or the contacts of a wedding, where it stopped.
   void _openUnfinished(Organizer organizer, HostTodayUnfinished item) =>
-      context.pushNamed(
-        Routes.hostCreateEventScreen.name,
-        pathParameters: {'organizerId': organizer.id},
-        extra: HostCreateEventRouteArguments(
-          initialOrganizer: organizer,
-          initialDraft: switch (item) {
-            HostTodayPhoneDraft(:final draft) => draft,
-            HostTodayEventDraft() => null,
-          },
-          initialSavedEventId: switch (item) {
-            HostTodayPhoneDraft() => null,
-            HostTodayEventDraft(:final item) => item.eventId,
-          },
+      switch (item) {
+        HostTodayPhoneContacts(:final pile) => context.pushNamed(
+          Routes.hostWorkPhoneImportScreen.name,
+          pathParameters: {'programId': pile.programId},
         ),
-      );
+        HostTodayPhoneDraft(:final draft) => _openDraft(
+          organizer,
+          HostCreateEventRouteArguments(
+            initialOrganizer: organizer,
+            initialDraft: draft,
+          ),
+        ),
+        HostTodayEventDraft(:final item) => _openDraft(
+          organizer,
+          HostCreateEventRouteArguments(
+            initialOrganizer: organizer,
+            initialSavedEventId: item.eventId,
+          ),
+        ),
+      };
+
+  void _openDraft(
+    Organizer organizer,
+    HostCreateEventRouteArguments arguments,
+  ) => context.pushNamed(
+    Routes.hostCreateEventScreen.name,
+    pathParameters: {'organizerId': organizer.id},
+    extra: arguments,
+  );
 
   void _openEvent(Organizer organizer, Event event) {
     final now = _now;

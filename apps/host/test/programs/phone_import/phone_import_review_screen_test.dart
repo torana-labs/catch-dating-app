@@ -1,379 +1,209 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:catch_host_app/programs/phone_import/phone_import_controller.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_review_screen.dart';
+import 'package:catch_host_app/programs/phone_import/widgets/phone_import_people_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_programmes/data/phone_contact_picker.dart';
 import 'package:catch_programmes/domain/phone_contact.dart';
-import 'package:catch_programmes/domain/phone_import_draft.dart';
-import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:catch_test_support/ui_captures/support/capture_device.dart';
-import 'package:catch_test_support/ui_captures/support/capture_pump.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _wedding = 'Asha & Ravi · sample wedding';
-const _mobile = '+1 202 555 0106';
-const _home = '+1 202 555 0107';
+
+PhoneContact _person(String name, List<String> numbers) => PhoneContact(
+  localId: 'sample-$name',
+  displayName: name,
+  numbers: [
+    for (final number in numbers)
+      PhoneContactNumber(value: number, label: 'Mobile'),
+  ],
+);
 
 void main() {
-  testWidgets(
-    'chooses a number, edits guest grouping, and confirms the exact scope',
-    (tester) async {
-      final picker = _Picker([
-        PhoneContactPickerResult(PhoneContactPickerStatus.selected, [
-          PhoneContact(
-            localId: 'sample-one',
-            displayName: '',
-            numbers: const [
-              PhoneContactNumber(value: _mobile, label: 'Mobile'),
-              PhoneContactNumber(value: _home, label: 'Home'),
-            ],
-          ),
-        ]),
-      ]);
-      final controller = PhoneImportController(picker: picker);
-      addTearDown(controller.dispose);
-      await _mount(tester, controller);
-      expect(find.text('No guests selected'), findsOneWidget);
-      await _tap(tester, const ValueKey('phone-import-pick'));
-      final id = controller.entries.single.id;
-      expect(controller.entries.single.selectedPhone, isNull);
-      await _edit(tester, ValueKey('phone-import-name-$id'), 'Mira Rao');
-      await _select(
-        tester,
-        ValueKey('phone-import-phone-$id'),
-        'Home · $_home',
-      );
-      await _select(
-        tester,
-        ValueKey('phone-import-family-$id'),
-        'Partner two’s side',
-      );
-      await _edit(
-        tester,
-        ValueKey('phone-import-household-$id'),
-        'Rao household',
-      );
-      final entry = controller.entries.single;
-      expect(entry.displayName, 'Mira Rao');
-      expect(entry.selectedPhone, _home);
-      expect(entry.familySide, PhoneImportFamilySide.partnerTwo);
-      expect(entry.household, 'Rao household');
-      expect(controller.canReview, isFalse);
-      await _tap(tester, const ValueKey('phone-import-sharing'));
-      expect(controller.canReview, isTrue);
-      expect(
-        find.textContaining(
-          'with $_wedding and its authorized program collaborators',
-        ),
-        findsOneWidget,
-      );
-      expect(
-        tester
-            .widget<CatchButton>(
-              find.byKey(const ValueKey('phone-import-share')),
-            )
-            .onPressed,
-        isNull,
-      );
-      await _edit(tester, ValueKey('phone-import-name-$id'), 'Mira Shah');
-      expect(controller.sharingConfirmed, isFalse);
-      expect(tester.takeException(), isNull);
-    },
-  );
-
-  testWidgets('local chosen phone requires explicit international review', (
-    tester,
+  Future<PhoneImportController> open(
+    WidgetTester tester,
+    List<PhoneContact> people,
   ) async {
-    final controller = PhoneImportController(
-      picker: _Picker([
-        PhoneContactPickerResult(PhoneContactPickerStatus.selected, [
-          PhoneContact(
-            localId: 'synthetic-local',
-            displayName: 'Synthetic guest',
-            numbers: const [
-              PhoneContactNumber(value: '202-555-0100', label: 'Mobile'),
-            ],
-          ),
-        ]),
-      ]),
-    );
+    final controller = PhoneImportController(picker: _Picker(people));
     addTearDown(controller.dispose);
     await _mount(tester, controller);
-    await _tap(tester, const ValueKey('phone-import-pick'));
-    final id = controller.entries.single.id;
-    await _tap(tester, const ValueKey('phone-import-sharing'));
-    expect(controller.canReview, isFalse);
-    await _edit(
-      tester,
-      ValueKey('phone-import-international-$id'),
-      '+1 202 555 0100',
+    if (people.isNotEmpty) await _tap(tester, 'phone-import-pick');
+    return controller;
+  }
+
+  testWidgets('people sit under what they need, with why', (tester) async {
+    await open(tester, [
+      _person('Rhea', ['+1 202 555 0106']),
+      _person('Dad', ['+1 202 555 0107', '+1 202 555 0108', '0755 0109']),
+      _person('Priya', ['0755 0110']),
+      _person('Caterer', []),
+    ]);
+    expect(find.text('4 left to check'), findsOneWidget);
+    expect(
+      find.text('Only on this phone. Your team can’t see these.'),
+      findsOneWidget,
     );
-    expect(controller.entries.single.phoneForImport, '+12025550100');
-    expect(controller.sharingConfirmed, isFalse);
-    await _tap(tester, const ValueKey('phone-import-sharing'));
-    expect(controller.canReview, isTrue);
-    await _edit(
-      tester,
-      ValueKey('phone-import-international-$id'),
-      '+0 202 555 0100',
-    );
-    expect(controller.canReview, isFalse);
+    for (final (section, name, why) in [
+      ('phone-import-ready', 'Rhea', '+1 202 555 0106'),
+      ('phone-import-choose', 'Dad', '3 numbers'),
+      ('phone-import-fix', 'Priya', '0755 0110 · no country code'),
+      ('phone-import-fix', 'Caterer', 'No number saved'),
+    ]) {
+      final under = find.byKey(ValueKey<String>(section));
+      await tester.ensureVisible(find.text(name));
+      expect(
+        find.descendant(of: under, matching: find.text(name)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: under, matching: find.text(why)),
+        findsOneWidget,
+      );
+    }
     expect(tester.takeException(), isNull);
   });
-  testWidgets(
-    'no-number contacts require removal; household members need no phone',
-    (tester) async {
-      final controller = PhoneImportController(
-        picker: _Picker([
-          PhoneContactPickerResult(PhoneContactPickerStatus.selected, [
-            PhoneContact(
-              localId: 'sample-no-number',
-              displayName: 'Ravi Rao',
-              numbers: const [],
-            ),
-          ]),
-        ]),
-      );
-      addTearDown(controller.dispose);
-      await _mount(tester, controller);
-      await _tap(tester, const ValueKey('phone-import-pick'));
-      final id = controller.entries.single.id;
-      expect(controller.entries.single.valid, isFalse);
-      expect(
-        find.textContaining('This contact has no phone number'),
-        findsOneWidget,
-      );
-      await _tap(tester, ValueKey('phone-import-remove-$id'));
-      await _tap(tester, const ValueKey('phone-import-add-member'));
-      final manual = controller.entries.single;
-      expect(manual.source, PhoneImportEntrySource.manualHouseholdMember);
-      expect(manual.valid, isFalse);
-      await _edit(
-        tester,
-        ValueKey('phone-import-name-${manual.id}'),
-        'Mira Rao',
-      );
-      await _edit(
-        tester,
-        ValueKey('phone-import-household-${manual.id}'),
-        'Rao household',
-      );
-      await _tap(tester, const ValueKey('phone-import-sharing'));
-      expect(controller.canReview, isTrue);
-      expect(controller.entries.single.selectedPhone, isNull);
-      expect(
-        find.text('No phone needed for this household member.'),
-        findsOneWidget,
-      );
-      await _tap(tester, const ValueKey('phone-import-discard'));
-      expect(controller.entries, isEmpty);
-      expect(controller.sharingConfirmed, isFalse);
-      expect(find.text('No guests selected'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
 
-  testWidgets(
-    'repeated selection stays deduplicated and shared phones stay separate',
-    (tester) async {
-      final contacts = [
-        PhoneContact(
-          localId: 'sample-one',
-          displayName: 'Asha Shah',
-          numbers: const [PhoneContactNumber(value: _mobile)],
-        ),
-        PhoneContact(
-          localId: 'sample-two',
-          displayName: 'Ravi Rao',
-          numbers: const [PhoneContactNumber(value: _mobile)],
-        ),
-      ];
-      final picker = _Picker([
-        PhoneContactPickerResult(PhoneContactPickerStatus.selected, contacts),
-        PhoneContactPickerResult(PhoneContactPickerStatus.selected, contacts),
-      ]);
-      final controller = PhoneImportController(picker: picker);
-      addTearDown(controller.dispose);
-      await _mount(tester, controller);
-      await _tap(tester, const ValueKey('phone-import-pick'));
-      expect(controller.entries, hasLength(2));
-      expect(
-        find.byKey(const ValueKey('phone-import-shared-phones')),
-        findsOneWidget,
-      );
-      await _tap(tester, const ValueKey('phone-import-pick'));
-      expect(picker.calls, 2);
-      expect(controller.entries, hasLength(2));
-      expect(controller.entries.map((entry) => entry.displayName), [
-        'Asha Shah',
-        'Ravi Rao',
-      ]);
-      expect(tester.takeException(), isNull);
-    },
-  );
+  testWidgets('a number without its country opens under India’s and is '
+      'the host’s to change', (tester) async {
+    final controller = await open(tester, [
+      _person('Priya', ['98765 43210']),
+    ]);
+    await tester.tap(find.text('Priya'));
+    await pumpFeatureUi(tester);
+    expect(find.text('+91'), findsOneWidget);
+    // Looking is not choosing: nothing about her has changed yet.
+    expect(controller.toFix, hasLength(1));
+    await _edit(tester, 'phone-import-number', '9876543211');
+    expect(controller.ready.single.phoneForImport, '+919876543211');
+    await _edit(tester, 'phone-import-name', 'Priya Nair');
+    await _edit(tester, 'phone-import-household', 'Nair household');
+    expect(controller.entries.single.displayName, 'Priya Nair');
+    expect(controller.entries.single.household, 'Nair household');
+    await _tap(tester, 'phone-import-remove');
+    expect(controller.entries, isEmpty);
+    expect(tester.takeException(), isNull);
+  });
 
-  for (final status in [
-    PhoneContactPickerStatus.cancelled,
-    PhoneContactPickerStatus.denied,
-    PhoneContactPickerStatus.unavailable,
-    PhoneContactPickerStatus.failed,
+  testWidgets('someone started by hand and left without a name is not kept', (
+    tester,
+  ) async {
+    final controller = await open(tester, []);
+    await _tap(tester, 'phone-import-add-member');
+    Navigator.of(
+      tester.element(find.byKey(const ValueKey('phone-import-person-sheet'))),
+    ).pop();
+    await pumpFeatureUi(tester);
+    expect(controller.entries, isEmpty);
+    expect(find.text('Nobody picked yet'), findsOneWidget);
+  });
+
+  testWidgets('a long section shows a few and then the rest', (tester) async {
+    await open(tester, [
+      for (var n = 0; n < 8; n++) _person('Guest $n', ['+1202555010$n']),
+    ]);
+    expect(find.byKey(const ValueKey('phone-import-ready')), findsOneWidget);
+    expect(find.textContaining('Guest '), findsNWidgets(5));
+    await tester.ensureVisible(find.text('Show 3 more'));
+    await tester.tap(find.text('Show 3 more'));
+    await pumpFeatureUi(tester);
+    expect(find.textContaining('Guest '), findsNWidgets(8));
+    expect(find.byType(PhoneImportPeopleSection), findsOneWidget);
+  });
+
+  testWidgets('clearing the list asks first', (tester) async {
+    final controller = await open(tester, [
+      _person('Rhea', ['+1 202 555 0106']),
+    ]);
+    await _tap(tester, 'phone-import-discard');
+    await tester.tap(find.text('Cancel'));
+    await pumpFeatureUi(tester);
+    expect(controller.entries, hasLength(1));
+    await _tap(tester, 'phone-import-discard');
+    await tester.tap(find.text('Remove'));
+    await pumpFeatureUi(tester);
+    expect(controller.entries, isEmpty);
+  });
+
+  for (final (status, words) in [
+    (PhoneContactPickerStatus.cancelled, 'Nobody new was picked.'),
+    (PhoneContactPickerStatus.denied, 'This phone didn’t allow it'),
+    (PhoneContactPickerStatus.unavailable, 'Contacts open in the'),
+    (PhoneContactPickerStatus.failed, 'We couldn’t read those contacts'),
+    (PhoneContactPickerStatus.tooMany, 'Pick up to 100 people'),
   ]) {
-    testWidgets('$status gives honest feedback without a permission loop', (
+    testWidgets('$status says so once and lets the host try again', (
       tester,
     ) async {
-      final picker = _Picker([PhoneContactPickerResult(status)]);
+      final picker = _Picker([], status: status);
       final controller = PhoneImportController(picker: picker);
       addTearDown(controller.dispose);
       await _mount(tester, controller);
-      await _tap(tester, const ValueKey('phone-import-pick'));
+      await _tap(tester, 'phone-import-pick');
       expect(picker.calls, 1);
-      expect(find.byKey(const ValueKey('phone-import-notice')), findsOneWidget);
-      expect(controller.entries, isEmpty);
-      expect(
-        tester
-            .widget<CatchButton>(
-              find.byKey(const ValueKey('phone-import-pick')),
-            )
-            .onPressed,
-        isNotNull,
-      );
-      expect(tester.takeException(), isNull);
+      expect(find.textContaining(words), findsOneWidget);
+      await _tap(tester, 'phone-import-pick');
+      expect(picker.calls, 2);
     });
   }
 
-  testWidgets('picker pending state freezes conflicting review controls', (
+  testWidgets('nothing can be pressed while the picker is open', (
     tester,
   ) async {
-    final picker = _PendingPicker();
+    final picker = _Picker([])..pending = Completer();
     final controller = PhoneImportController(picker: picker)
       ..addHouseholdMember(name: 'Mira Rao');
     addTearDown(controller.dispose);
     await _mount(tester, controller);
-    await _tap(tester, const ValueKey('phone-import-pick'), settle: false);
-    expect(controller.picking, isTrue);
-    for (final key in [
-      'phone-import-pick',
-      'phone-import-add-member',
-      'phone-import-discard',
-    ]) {
+    await _tap(tester, 'phone-import-pick', settle: false);
+    for (final key in ['phone-import-add-member', 'phone-import-discard']) {
       expect(
         tester.widget<CatchButton>(find.byKey(ValueKey(key))).onPressed,
         isNull,
       );
     }
-    expect(
-      tester
-          .widget<CatchCheckboxInput>(
-            find.byKey(const ValueKey('phone-import-sharing')),
-          )
-          .onChanged,
-      isNull,
-    );
-    picker.result.complete(
+    picker.pending!.complete(
       PhoneContactPickerResult(PhoneContactPickerStatus.cancelled),
     );
     await pumpFeatureUi(tester);
     expect(controller.entries.single.displayName, 'Mira Rao');
-    expect(tester.takeException(), isNull);
   });
 
   for (final scale in [1.0, 2.0]) {
     for (final size in [const Size(390, 812), const Size(1024, 1000)]) {
-      testWidgets(
-        'sharing remains reachable at $size / text scale $scale in both themes',
-        (tester) async {
-          tester.view.devicePixelRatio = 1;
-          tester.view.physicalSize = size;
-          addTearDown(tester.view.resetDevicePixelRatio);
-          addTearDown(tester.view.resetPhysicalSize);
-          final controller = PhoneImportController(picker: _Picker([]))
-            ..addHouseholdMember(name: 'Mira Rao', household: 'Rao household');
-          addTearDown(controller.dispose);
-          for (final theme in [AppTheme.light, AppTheme.dark]) {
-            await _mount(tester, controller, scale: scale, theme: theme);
-            await _tap(tester, const ValueKey('phone-import-sharing'));
-            expect(tester.takeException(), isNull);
-            await tester.ensureVisible(
-              find.byKey(const ValueKey('phone-import-share')),
-            );
-            await pumpFeatureUi(tester);
-            expect(
-              find.byKey(const ValueKey('phone-import-share')).hitTestable(),
-              findsOneWidget,
-            );
-            expect(
-              tester
-                  .widget<CatchButton>(
-                    find.byKey(const ValueKey('phone-import-share')),
-                  )
-                  .onPressed,
-              isNull,
-            );
-            await tester.pumpWidget(const SizedBox.shrink());
-            await tester.pump();
-          }
-        },
-      );
-    }
-  }
-
-  const captureDirectory = String.fromEnvironment(
-    'PHONE_IMPORT_CAPTURE_DIRECTORY',
-  );
-  if (captureDirectory.isNotEmpty) {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    setUpAll(loadCatchTestFonts);
-    for (final scale in [1.0, 2.0]) {
-      for (final state in ['selection', 'guest', 'sharing']) {
-        testWidgets('capture $state at text scale $scale', (tester) async {
-          final controller = PhoneImportController(
-            picker: _Picker([
-              PhoneContactPickerResult(PhoneContactPickerStatus.selected, [
-                PhoneContact(
-                  localId: 'sample-asha',
-                  displayName: 'Asha Shah',
-                  numbers: const [
-                    PhoneContactNumber(value: _mobile, label: 'Mobile'),
-                    PhoneContactNumber(value: _home, label: 'Home'),
-                  ],
-                ),
-              ]),
-            ]),
-          );
-          addTearDown(controller.dispose);
-          if (state != 'selection') await controller.pickContacts();
-          await captureCatchWidget(
-            tester,
-            id: 'phone-import-$state-$scale',
-            device: CaptureDevice.iphone17Pro,
-            textScale: scale,
-            disableAnimations: true,
-            outputDirectory: Directory(captureDirectory),
-            builder: (_) => PhoneImportReviewScreen(
-              controller: controller,
-              weddingName: _wedding,
-            ),
-            drive: state == 'selection'
-                ? null
-                : (tester) async {
-                    final key = state == 'sharing'
-                        ? const ValueKey('phone-import-sharing')
-                        : ValueKey(
-                            'phone-import-name-${controller.entries.single.id}',
-                          );
-                    await tester.ensureVisible(find.byKey(key));
-                    await pumpFeatureUi(tester);
-                  },
-          );
+      testWidgets('fits at $size with text at $scale in both themes', (
+        tester,
+      ) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = size;
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.view.resetPhysicalSize);
+        final controller = PhoneImportController(
+          picker: _Picker([
+            _person('Lakshmi Venkataraman Subramaniam', ['+1 202 555 0106']),
+            _person('Dad', ['+1 202 555 0107', '+1 202 555 0108']),
+            _person('Priya', ['0755 0110']),
+          ]),
+        );
+        addTearDown(controller.dispose);
+        await controller.pickContacts();
+        for (final theme in [AppTheme.light, AppTheme.dark]) {
+          await _mount(tester, controller, scale: scale, theme: theme);
+          await tester.ensureVisible(find.text('Dad'));
+          await tester.tap(find.text('Dad'));
+          await pumpFeatureUi(tester);
+          final add = find.byKey(const ValueKey('phone-import-person-add'));
+          await tester.ensureVisible(add);
+          await pumpFeatureUi(tester);
+          expect(add.hitTestable(), findsOneWidget);
           expect(tester.takeException(), isNull);
-        });
-      }
+          await tester.pumpWidget(const SizedBox.shrink());
+          await tester.pump();
+        }
+      });
     }
   }
 }
@@ -405,48 +235,35 @@ Future<void> _mount(
   await pumpFeatureUi(tester);
 }
 
-Future<void> _tap(WidgetTester tester, Key key, {bool settle = true}) async {
-  final target = find.byKey(key);
+Future<void> _tap(WidgetTester tester, String key, {bool settle = true}) async {
+  final target = find.byKey(ValueKey<String>(key));
   await tester.ensureVisible(target);
   await tester.pump();
   await tester.tap(target);
-  if (settle) {
-    await pumpFeatureUi(tester);
-  } else {
-    await tester.pump();
-  }
+  settle ? await pumpFeatureUi(tester) : await tester.pump();
 }
 
-Future<void> _edit(WidgetTester tester, Key key, String value) async {
-  final field = find.byKey(key);
-  await tester.ensureVisible(field);
-  await tester.pump();
-  await tester.tap(field);
-  await tester.pump();
-  final input = find.descendant(of: field, matching: find.byType(EditableText));
+Future<void> _edit(WidgetTester tester, String key, String value) async {
+  final field = find.byKey(ValueKey<String>(key));
+  final input = find.descendant(
+    of: field,
+    matching: find.byType(TextField),
+    matchRoot: true,
+  );
+  await tester.ensureVisible(input);
   await tester.enterText(input, value);
-  FocusManager.instance.primaryFocus?.unfocus();
-  await pumpFeatureUi(tester);
-}
-
-Future<void> _select(WidgetTester tester, Key key, String label) async {
-  await _tap(tester, key);
-  final choice = find.text(label).hitTestable();
-  expect(choice, findsOneWidget);
-  await tester.tap(choice);
   await pumpFeatureUi(tester);
 }
 
 class _Picker implements PhoneContactPicker {
-  _Picker(this.results);
-  final List<PhoneContactPickerResult> results;
+  _Picker(this.people, {this.status = PhoneContactPickerStatus.selected});
+  final List<PhoneContact> people;
+  final PhoneContactPickerStatus status;
+  Completer<PhoneContactPickerResult>? pending;
   int calls = 0;
   @override
-  Future<PhoneContactPickerResult> pickContacts() async => results[calls++];
-}
-
-class _PendingPicker implements PhoneContactPicker {
-  final result = Completer<PhoneContactPickerResult>();
-  @override
-  Future<PhoneContactPickerResult> pickContacts() => result.future;
+  Future<PhoneContactPickerResult> pickContacts() async {
+    calls++;
+    return pending?.future ?? PhoneContactPickerResult(status, people);
+  }
 }

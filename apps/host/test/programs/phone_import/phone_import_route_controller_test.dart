@@ -12,6 +12,7 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/persistence/command_journal_provider.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
+import 'package:catch_platform/persistence/on_device_storage_provider.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_programmes/data/host_work_repository.dart';
@@ -174,6 +175,7 @@ class _Fixture {
   final organizers = _Organizers();
   final assignments = _Assignments();
   final db = MemoryCommandJournalStorage();
+  final kept = MemoryCommandJournalStorage();
   late final work = ProgramWorkRepository(
     functions,
     SharedPreferencesProgramReadSnapshotStore(),
@@ -200,6 +202,7 @@ class _Fixture {
       organizersRepositoryProvider.overrideWithValue(organizers),
       hostWorkRepositoryProvider.overrideWithValue(assignments),
       commandJournalStorageProvider.overrideWithValue(() async => db),
+      onDeviceStorageProvider.overrideWithValue(() async => kept),
       organizerProgramDetailProvider(_programId).overrideWith(
         (ref) async => OrganizerProgramDetail.fromCallableData({
           'program': {
@@ -339,10 +342,7 @@ void main() {
     await pumpFeatureUi(tester);
     expect(f.router!.state.uri.path, '/host/work/wedding/phone-import');
     expect(find.byType(PhoneImportReviewScreen), findsOneWidget);
-    expect(
-      find.text('Visible to authorized program collaborators'),
-      findsOneWidget,
-    );
+    expect(find.text('Nobody picked yet'), findsOneWidget);
     expect(find.text('Action unavailable'), findsNothing);
     expect(f.assignments.calls, 0);
     expect(f.organizers.requestedIds, isEmpty);

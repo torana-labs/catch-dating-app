@@ -4,8 +4,8 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// One unfinished draft: its day once it has one, whether it is only on this
-/// phone, and how much is left.
+/// One thing left unfinished: its day once it has one, whether it is only on
+/// this phone, and how much is left.
 class HostTodayUnfinishedRow extends StatelessWidget {
   const HostTodayUnfinishedRow({
     super.key,
@@ -29,12 +29,17 @@ class HostTodayUnfinishedRow extends StatelessWidget {
               day: EventFormatters.shortWeekday(day),
               date: '${day.day}',
             ),
-      icon: day == null ? CatchIcons.edit : null,
+      icon: switch (item) {
+        HostTodayPhoneContacts() => CatchIcons.people,
+        _ when day == null => CatchIcons.edit,
+        _ => null,
+      },
       meta: switch (item) {
         HostTodayPhoneDraft() => l10n.hostTodayUnfinishedPhoneDraft,
         HostTodayEventDraft(:final item) when item.detailsConfigured =>
           l10n.hostTodayUnfinishedReady,
         HostTodayEventDraft() => l10n.hostTodayUnfinishedDetails,
+        HostTodayPhoneContacts() => l10n.hostTodayUnfinishedContacts,
       },
       progress: switch (item) {
         HostTodayPhoneDraft(:final left, :final total) => CatchIndexRowProgress(
@@ -42,12 +47,20 @@ class HostTodayUnfinishedRow extends StatelessWidget {
           max: total,
           label: l10n.hostTodayUnfinishedProgress,
         ),
+        HostTodayPhoneContacts(:final pile) => CatchIndexRowProgress(
+          value: pile.total - pile.left,
+          max: pile.total,
+          label: l10n.hostTodayUnfinishedContactsProgress,
+        ),
         HostTodayEventDraft() => null,
       },
       onTap: onTap,
       end: switch (item) {
         HostTodayPhoneDraft(:final left) when left > 0 => CatchRowEnd.value(
           l10n.hostTodayUnfinishedLeft(count: left),
+        ),
+        HostTodayPhoneContacts(:final pile) => CatchRowEnd.value(
+          l10n.hostTodayUnfinishedLeft(count: pile.left),
         ),
         _ => const CatchRowEnd.opens(),
       },

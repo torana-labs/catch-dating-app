@@ -8,6 +8,9 @@ import 'package:catch_host_app/events/host_events_timeline_controller.dart';
 import 'package:catch_host_app/today/host_today_unfinished_controller.dart';
 import 'package:catch_host_app/today/widgets/host_today_unfinished_section.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_programmes/data/phone_import_pile_store.dart';
+import 'package:catch_programmes/domain/phone_import_draft.dart';
+import 'package:catch_programmes/domain/phone_import_pile.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -51,9 +54,32 @@ PrivateEventSetupInventoryItem _saved(String id, DateTime start) =>
       detailsConfigured: true,
     );
 
+PhoneImportPile _pile(
+  String program, {
+  int left = 42,
+  int added = 18,
+  String? organizerId,
+}) => PhoneImportPile(
+  accountId: 'host-1',
+  programId: program,
+  organizerId: organizerId ?? _organizer.id,
+  weddingName: 'Wedding $program',
+  savedAt: _day,
+  addedIds: {for (var n = 0; n < added; n++) 'added-$n'},
+  entries: [
+    for (var n = 0; n < left; n++)
+      PhoneImportEntry(
+        id: 'left-$n',
+        displayName: 'Guest $n',
+        numbers: const [],
+      ),
+  ],
+);
+
 Future<List<HostTodayUnfinished>> _read({
   Stream<List<EventDraft>> phone = const Stream.empty(),
   Stream<HostEventDraftWindow> saved = const Stream.empty(),
+  Stream<List<PhoneImportPile>> piles = const Stream.empty(),
 }) async {
   final container = ProviderContainer.test(
     overrides: [
@@ -62,6 +88,7 @@ Future<List<HostTodayUnfinished>> _read({
         organizerId: _organizer.id,
       ).overrideWith((ref) => phone),
       hostEventDraftsProvider(_organizer.id, _day).overrideWith((ref) => saved),
+      phoneImportPilesProvider('host-1').overrideWith((ref) => piles),
     ],
   );
   final provider = hostTodayUnfinishedProvider(
@@ -96,6 +123,18 @@ void main() {
       'phone-late',
       'phone-undated',
     ]);
+  });
+
+  test('contacts left for this organizer’s weddings lead', () async {
+    final items = await _read(
+      phone: Stream.value([_draft('dated', date: '2026-11-20')]),
+      piles: Stream.value([
+        _pile('open'),
+        _pile('done', left: 0),
+        _pile('elsewhere', organizerId: 'another'),
+      ]),
+    );
+    expect(items.map((item) => item.id), ['contacts-open', 'phone-dated']);
   });
 
   test('a phone draft counts what is still to set', () async {
@@ -187,6 +226,22 @@ void main() {
       expect(find.text('Draft d'), findsNothing);
       await tester.tap(find.text('All 5'));
       expect(all, ['all']);
+    });
+
+    testWidgets('contacts show beside three drafts, and All counts drafts', (
+      tester,
+    ) async {
+      final contacts = HostTodayPhoneContacts(_pile('open'));
+      final (opened, _) = await pump(tester, [
+        contacts,
+        for (final id in ['a', 'b', 'c', 'd']) phone(id),
+      ]);
+      expect(find.text('Phone contacts · only on this phone'), findsOneWidget);
+      expect(find.text('42 left'), findsOneWidget);
+      expect(find.text('Draft c'), findsOneWidget);
+      expect(find.text('All 4'), findsOneWidget);
+      await tester.tap(find.text('Wedding open'));
+      expect(opened.single, contacts);
     });
 
     testWidgets('it fits at 320 with double text', (tester) async {

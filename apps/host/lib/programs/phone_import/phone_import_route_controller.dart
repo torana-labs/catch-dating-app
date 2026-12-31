@@ -1,11 +1,13 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_controller.dart';
+import 'package:catch_host_app/programs/phone_import/phone_import_pile_keeper.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_route_state.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_submission_controller.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/persistence/command_journal_provider.dart';
 import 'package:catch_programmes/data/phone_contact_picker.dart';
 import 'package:catch_programmes/data/phone_import_adapter.dart';
+import 'package:catch_programmes/data/phone_import_pile_store.dart';
 import 'package:catch_programmes/data/phone_import_retry_store.dart';
 import 'package:catch_programmes/data/program_setup_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
@@ -21,6 +23,8 @@ part 'phone_import_route_controller.g.dart';
 /// subscriptions, navigation and Flutter lifetime mechanics, not repositories.
 @riverpod
 class PhoneImportRouteController extends _$PhoneImportRouteController {
+  PhoneImportPileKeeper? _keeper;
+
   @override
   void build() {}
 
@@ -45,18 +49,48 @@ class PhoneImportRouteController extends _$PhoneImportRouteController {
       throw const SignInRequiredException('import wedding guests');
     }
     _assertCurrent(accountId, isCurrent);
-    final access = await ref
-        .read(programWorkRepositoryProvider)
-        .getWorkAccess(programId, snapshotAccountId: accountId);
+    final ProgramWorkAccess access;
+    try {
+      access = await ref
+          .read(programWorkRepositoryProvider)
+          .getWorkAccess(programId, snapshotAccountId: accountId);
+    } on AppException catch (error) {
+      if (error is PermissionException || error is DocumentNotFoundException) {
+        await _dropPile(accountId, programId);
+      }
+      rethrow;
+    }
     _assertCurrent(accountId, isCurrent);
+    final allowed = canImportWeddingPhoneContacts(access, DateTime.now());
+    if (!allowed && access.programId == programId) {
+      await _dropPile(accountId, programId);
+    }
     if (access.programId != programId ||
         (organizerId != null && organizerId != access.organizerId) ||
-        !canImportWeddingPhoneContacts(access, DateTime.now())) {
+        !allowed) {
       throw const PermissionException(
         'Current wedding-wide guest access is required.',
       );
     }
     return access;
+  }
+
+  /// This account may not see the wedding's guests any more, so what it
+  /// picked for them goes from this phone.
+  Future<void> _dropPile(String accountId, String programId) async {
+    if (!ref.mounted) return;
+    try {
+      final keeper = _keeper;
+      if (keeper != null && keeper.programId == programId) {
+        await keeper.drop();
+      } else {
+        await ref
+            .read(phoneImportPileStoreProvider)
+            .remove(accountId, programId);
+      }
+    } on AppException {
+      // The refusal is what the page shows; the next open drops it again.
+    }
   }
 
   Future<PhoneImportRouteSession> open({
@@ -80,6 +114,14 @@ class PhoneImportRouteController extends _$PhoneImportRouteController {
         localContactId: localId,
       ),
     );
+    final keeper = PhoneImportPileKeeper(
+      review: review,
+      store: ref.read(phoneImportPileStoreProvider),
+      accountId: account,
+      programId: programId,
+      organizerId: access.organizerId,
+      weddingName: access.title,
+    );
     final submission = PhoneImportSubmissionController(
       review: review,
       adapter: PhoneImportAdapter(
@@ -100,8 +142,11 @@ class PhoneImportRouteController extends _$PhoneImportRouteController {
         PhoneImportFamilySide.partnerTwo: 'Partner two family',
         PhoneImportFamilySide.both: 'Both families',
       },
+      savePile: keeper.flush,
     );
+    _keeper = keeper;
     try {
+      await keeper.open();
       await submission.initialize();
       final currentAccess = await refreshAccess(
         programId: programId,
@@ -119,8 +164,10 @@ class PhoneImportRouteController extends _$PhoneImportRouteController {
         access: currentAccess,
         review: review,
         submission: submission,
+        keeper: keeper,
       );
     } catch (_) {
+      keeper.close();
       submission.dispose();
       review.dispose();
       rethrow;
