@@ -1,3 +1,4 @@
+import {isDeepStrictEqual} from "node:util";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
@@ -168,7 +169,9 @@ function changesPrices(organizer: OrganizerDocument,
   if (!next) return false;
   const before = organizer.hostDefaults?.eventPolicy;
   return priceDefaults.some((field) =>
-    (next.eventPolicy?.[field] || null) !== (before?.[field] || null));
+    (next.eventPolicy?.[field] || null) !== (before?.[field] || null)) ||
+    !isDeepStrictEqual(next.eventPolicy?.fillPricing ?? null,
+      before?.fillPricing ?? null);
 }
 
 function assertCanUpdateOrganizer(

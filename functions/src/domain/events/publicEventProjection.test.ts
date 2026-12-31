@@ -204,7 +204,7 @@ test("an early-bird price is the next booking's, without the host's numbers",
       .priceInPaise, 50000);
     const top = projectPublicEvent({...source, bookedCount: 36});
     assert.equal(top.priceInPaise, 64001);
-    assert.equal("priceRisesAsPlacesFill" in top, false);
+    assert.equal(top.priceRisesAsPlacesFill, false);
 
     const hidden = projectPublicEvent({...source,
       priceHiddenUntilBookingOpens: true, publicRegistrationEnabled: false});

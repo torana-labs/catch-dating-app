@@ -136,7 +136,7 @@
     "priceRisesAsPlacesFill": {
       "type": "boolean",
       "x-catch-ownership": "trigger-owned",
-      "description": "True while early-bird pricing can still raise the price as more places are taken. Left out otherwise, and while the price is hidden. The host's own step, interval and maximum never reach this copy."
+      "description": "Only on an event with early-bird pricing: true while more places taken can still raise the price, false once it is at its highest. Left out while the price is hidden. The host's own step, interval and maximum never reach this copy."
     },
     "currency": {
       "type": "string",

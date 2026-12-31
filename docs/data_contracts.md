@@ -2978,8 +2978,9 @@ the server:
   registration closed) `priceInPaise` is left out and every `eventPolicy`
   amount is zero; guest event cards carry a null price too;
 - with early-bird pricing, `priceInPaise` and the policy's base price are the
-  price of the next booking and `priceRisesAsPlacesFill: true` says it can still
-  go up; the host's step, interval and maximum never reach the copy;
+  price of the next booking and `priceRisesAsPlacesFill` says whether it can
+  still go up (absent without early-bird pricing); the host's step, interval and
+  maximum never reach the copy;
 - while the guest list is hidden, `checkedInCount` and `waitlistedCount` are
   left out. `bookedCount` stays, because both apps and the website show places
   left for every event; hiding it would need those surfaces to show open or

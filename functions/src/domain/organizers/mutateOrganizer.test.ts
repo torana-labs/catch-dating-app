@@ -186,6 +186,10 @@ test("event defaults need events, and new prices need money too",
     await rejectsWith(save(["page", "money"], ages), "permission-denied");
     await rejectsWith(save(["events"], prices), "permission-denied");
     await save(["events", "money"], prices);
+    const earlyBird = {...ages, fillPricing: {
+      stepInPaise: 5000, maxIncreaseInPaise: 20000, placesPerStep: 10}};
+    await rejectsWith(save(["events"], earlyBird), "permission-denied");
+    await save(["events", "money"], earlyBird);
   });
 
 test("people outside the organizer team cannot declare women-led",

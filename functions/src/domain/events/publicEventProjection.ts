@@ -1,7 +1,7 @@
 import {isDeepStrictEqual} from "node:util";
 import * as admin from "firebase-admin";
 import type {EventDocument} from "../../platform/generated/firestoreAdminTypes";
-import {currentListPrice} from "./eventPolicy";
+import {currentListPrice, fillPricingOf} from "./eventPolicy";
 import {isEventPubliclyAccessible} from "./eventPublicationAccess";
 
 /**
@@ -124,7 +124,8 @@ function withoutPrices(policy: unknown): unknown {
 
 /**
  * An early-bird event at the price of its next booking. Guests see that
- * price and that it can go up, never the host's step, interval or maximum.
+ * price and whether it can still go up, never the host's step, interval or
+ * maximum. Off, the flag is absent.
  * @param {Source} source The canonical event document.
  * @return {Source} The public fields to replace, empty without such pricing.
  */
@@ -138,7 +139,8 @@ function earlyBirdPrice(source: Source): Source {
     priceInPaise,
     eventPolicy: {...bundle, pricing: {...withoutFillPricing(pricing),
       basePriceInPaise: priceInPaise}},
-    ...(risesAsPlacesFill ? {priceRisesAsPlacesFill: true} : {}),
+    ...(fillPricingOf(pricing) ?
+      {priceRisesAsPlacesFill: risesAsPlacesFill} : {}),
   };
 }
 

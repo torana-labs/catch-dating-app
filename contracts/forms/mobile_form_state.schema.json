@@ -33,6 +33,10 @@
       "type": "boolean",
       "description": "Whether the event form reveals and emits demand-pricing rules."
     },
+    "eventFillPricingEnabled": {
+      "type": "boolean",
+      "description": "Whether the event form reveals and emits early-bird pricing."
+    },
     "eventSuccessAttributeObjective": {
       "type": "string",
       "enum": ["none", "balance", "cluster", "cover"],
