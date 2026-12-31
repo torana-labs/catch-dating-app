@@ -74,14 +74,6 @@ abstract final class CatchElevation {
     BoxShadow(color: t.primarySoft, spreadRadius: CatchSpacing.micro3),
   ];
 
-  /// Exact active-field lift from the Field handoff. Field rows deliberately
-  /// use one shadow layer so the pressed-to-focused handoff reads as one tile
-  /// instead of two competing elevations.
-  static List<BoxShadow> fieldActive(Brightness brightness) =>
-      brightness == Brightness.dark
-      ? GeneratedCatchThemeElevationTokens.darkFieldActive
-      : GeneratedCatchThemeElevationTokens.lightFieldActive;
-
   /// The soft drop under a map pin's label.
   static final List<BoxShadow> mapPin = <BoxShadow>[
     BoxShadow(

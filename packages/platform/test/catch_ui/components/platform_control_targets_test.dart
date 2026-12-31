@@ -307,8 +307,7 @@ void main() {
           debugDefaultTargetPlatformOverride = platform;
           addTearDown(() => debugDefaultTargetPlatformOverride = null);
           final controller = TextEditingController(
-            text:
-                'A long public organizer name that fills the available value lane',
+            text: 'A long public organizer name that fills the available value lane',
           );
           addTearDown(controller.dispose);
           await _pump(

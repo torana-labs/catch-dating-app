@@ -34,9 +34,8 @@ void main() {
                   builder: (context) {
                     accent = CatchTokens.of(context).success;
                     return MediaQuery(
-                      data: MediaQuery.of(
-                        context,
-                      ).copyWith(textScaler: TextScaler.linear(scale)),
+                      data: MediaQuery.of(context)
+                          .copyWith(textScaler: TextScaler.linear(scale)),
                       child: CatchNotice(
                         dismissLabel: 'Dismiss',
                         notice: CatchNoticeData(

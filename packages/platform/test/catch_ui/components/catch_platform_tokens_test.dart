@@ -63,9 +63,8 @@ void main() {
           MaterialApp(
             theme: AppTheme.light,
             builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: const TextScaler.linear(2)),
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: const TextScaler.linear(2)),
               child: child!,
             ),
             home: CatchRoot(
@@ -158,8 +157,7 @@ void main() {
                             ),
                             const CatchFieldSupportRow(
                               color: Colors.black,
-                              text:
-                                  'A complete explanation including its final sentence must remain visible.',
+                              text: 'A complete explanation including its final sentence must remain visible.',
                             ),
                           ],
                         ),

@@ -364,9 +364,8 @@ void main() {
       final editableNode = tester.getSemantics(find.byType(TextField));
       expect(editableNode.flagsCollection.isTextField, isTrue);
       final label = mode == CatchFieldLabelTextMode.hiddenOptional
-          ? catchFieldCopy(
-              AppLocalizationsEn(),
-            ).label.optionalSemantics('Message')
+          ? catchFieldCopy(AppLocalizationsEn()).label
+                .optionalSemantics('Message')
           : 'Message';
       expect(editableNode.label, label);
       expect(find.text('Message'), findsNothing);
@@ -603,7 +602,8 @@ void main() {
       activeDecoration().borderRadius,
       BorderRadius.circular(CatchFieldTokens.tileRadius),
     );
-    expect(activeDecoration().boxShadow, isNotEmpty);
+    // A shadow means floating, and an open field stays on the page.
+    expect(activeDecoration().boxShadow, isNull);
     expect(focusNode.hasFocus, isTrue);
     expect(tester.testTextInput.isVisible, isTrue);
 
@@ -680,7 +680,7 @@ void main() {
       ).all,
     );
     expect(decoration.borderRadius, BorderRadius.zero);
-    expect(decoration.boxShadow, isEmpty);
+    expect(decoration.boxShadow, isNull);
     expect(overlayRect.left, CatchSpacing.screenPx);
     expect(overlayRect.right, 390 - CatchSpacing.screenPx);
   });
