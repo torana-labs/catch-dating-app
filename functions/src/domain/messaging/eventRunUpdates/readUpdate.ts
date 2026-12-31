@@ -32,12 +32,18 @@ export function hasPlace({status}: Pick<EventAttendeeDocument, "status">):
   return status === "registered" || status === "checkedIn";
 }
 
+/** Practice and demonstration events never write to anyone's inbox. */
+export function isPractice(event: object): boolean {
+  const data = event as FirebaseFirestore.DocumentData;
+  return data.synthetic === true || data.demoOps !== undefined ||
+    data.dataOrigin === "catchDemo";
+}
+
 /** The event while its guests may hear from it; demonstrations never do. */
 export function runningEvent(data: FirebaseFirestore.DocumentData | undefined):
   EventDocument | null {
   return data !== undefined && data.status !== "cancelled" &&
-    data.synthetic !== true && data.demoOps === undefined &&
-    data.dataOrigin !== "catchDemo" ? data as EventDocument : null;
+    !isPractice(data) ? data as EventDocument : null;
 }
 
 /** What to tell them now, or null when there is nothing left to say. */

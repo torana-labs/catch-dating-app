@@ -3,6 +3,18 @@
   "issue": "https://github.com/torana-labs/catch-dating-app/issues/1055",
   "sites": [
     {
+      "path": "functions/src/domain/messaging/eventNotices/people.ts",
+      "function": "peopleWithPlaces",
+      "collection": "eventAttendees",
+      "reason": "Tells everyone with a place at one event that it changed or was cancelled; missing any would leave them unheard."
+    },
+    {
+      "path": "functions/src/domain/messaging/eventNotices/people.ts",
+      "function": "peopleWithPlaces",
+      "collection": "eventBookings",
+      "reason": "The same people's app bookings, which may have no guest-list row."
+    },
+    {
       "path": "functions/src/domain/messaging/eventRunUpdates/tellGuests.ts",
       "function": "guestsOf",
       "collection": "eventAttendees",

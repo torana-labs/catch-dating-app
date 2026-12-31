@@ -84,6 +84,10 @@ test("disabled legacy Meta params remain visibly unconfigured", () => {
     'HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED="false"',
     'EVENT_RUN_UPDATES_ENABLED="false"',
     'EVENT_RUN_UPDATE_EMAIL_ENABLED="false"',
+    'EVENT_NOTICE_EMAIL_ENABLED="false"',
+    'EVENT_NOTICE_WHATSAPP_ENABLED="false"',
+    'EVENT_REMINDER_WHATSAPP_ENABLED="false"',
+    'CITY_OPENING_WHATSAPP_ENABLED="false"',
     'PAYMENT_REQUEST_EMAIL_ENABLED="false"',
     'PAYMENT_REQUEST_WHATSAPP_ENABLED="false"',
     'CUSTOM_DOMAINS_ENABLED="false"',
@@ -163,6 +167,10 @@ test("empty GitHub repository variables default Meta to disabled", () => {
     'HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED="false"',
     'EVENT_RUN_UPDATES_ENABLED="false"',
     'EVENT_RUN_UPDATE_EMAIL_ENABLED="false"',
+    'EVENT_NOTICE_EMAIL_ENABLED="false"',
+    'EVENT_NOTICE_WHATSAPP_ENABLED="false"',
+    'EVENT_REMINDER_WHATSAPP_ENABLED="false"',
+    'CITY_OPENING_WHATSAPP_ENABLED="false"',
     'PAYMENT_REQUEST_EMAIL_ENABLED="false"',
     'PAYMENT_REQUEST_WHATSAPP_ENABLED="false"',
     'CUSTOM_DOMAINS_ENABLED="false"',
@@ -971,6 +979,13 @@ test("bridge message lanes are switches; WhatsApp needs the platform replies", (
     "EVENT_RUN_UPDATE_EMAIL_ENABLED"]) {
     assert.match(materialize({[name]: "true"}),
       new RegExp(`^${name}="true"$`, "mu"));
+  }
+  assert.match(materialize({EVENT_NOTICE_EMAIL_ENABLED: "true"}),
+    /^EVENT_NOTICE_EMAIL_ENABLED="true"$/m);
+  for (const name of ["EVENT_NOTICE_WHATSAPP_ENABLED",
+    "EVENT_REMINDER_WHATSAPP_ENABLED", "CITY_OPENING_WHATSAPP_ENABLED"]) {
+    assert.throws(() => materialize({[name]: "true"}),
+      new RegExp(`${name} requires CATCH_WHATSAPP_REPLIES_ENABLED`, "u"));
   }
   assert.match(materialize({PAYMENT_REQUEST_EMAIL_ENABLED: "true"}),
     /^PAYMENT_REQUEST_EMAIL_ENABLED="true"$/m);

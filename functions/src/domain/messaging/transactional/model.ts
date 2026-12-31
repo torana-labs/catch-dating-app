@@ -123,7 +123,8 @@ export function parseMessage(value: unknown): Message {
   return value;
 }
 
-export function newMessage(intent: Intent, now: number): Message {
+export function newMessage(intent: Intent, now: number,
+  notBefore = now): Message {
   parseIntent(intent);
   if (now >= intent.expiresAt) throw invalid();
   return parseMessage({
@@ -136,7 +137,7 @@ export function newMessage(intent: Intent, now: number): Message {
     attempts: [],
     deliveryConflict: false,
     // Due at once: the sweep sends it if the wake is lost.
-    dueAtMillis: now,
+    dueAtMillis: Math.max(now, notBefore),
     createdAt: now,
     updatedAt: now,
   });

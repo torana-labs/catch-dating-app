@@ -98,6 +98,7 @@ impact graph; do not create a parallel dependency graph or tracked run history.
 | Marketing landing page research | `marketing_landing_page_research.md` | Reference-site research, production rewrite rationale, guardrails, and residual marketing-site product decisions after the old tracker was folded in. |
 | Organizer/event discovery and claimable listings | `operations_platform.md` | Current Supply Intake workflow and durable Operations ownership. |
 | Shadow organizer profiles | `shadow_profiles.md` | Phone-keyed index of unclaimed organizers, the "Is this you?" read for Catch Host sign-up, phone-match claim evidence, sources and switches (all off). |
+| WhatsApp templates waiting for Meta | `whatsapp_templates.md` | The templates our own number needs approved, word for word, and what switching on guest event messages, reminders and the city-opening message takes. |
 | Data contracts and Firestore/Functions ownership | `data_contracts.md` | Firestore document shape, repository query/index discipline, schema tooling, relationship documents, rules-test workflow, migration policy, and data-contract watch items. |
 | Clubs-to-organizers migration | `migrations/clubs_to_organizers.md` | Organizer subtype taxonomy, canonical/compatibility authority map, and the record of the completed July 2026 migration. |
 | Backend operation ownership | `backend_operation_catalog.md` | Human-readable catalog of direct client writes, callable-owned mutations, trigger-owned projections, server-only collections, and notification starting points. |

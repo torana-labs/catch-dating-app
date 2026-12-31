@@ -7285,6 +7285,36 @@ Everything is off until `EVENT_RUN_UPDATES_ENABLED` is on for the environment;
 emails also need `EVENT_RUN_UPDATE_EMAIL_ENABLED`. Catch Host shows the choices
 once `eventRunMessagesOffered` is on in the app.
 
+## Event Notices
+
+The same record says that one person was told news about their event: their web
+booking is confirmed (`booked`), the event changed (`changed`, with its
+`planChangeRevision`), it was cancelled (`cancelled`) or it starts soon
+(`reminder`). `functions/src/domain/messaging/eventNotices/` owns these kinds.
+`attendeeId` is null for an app booking without a guest-list row.
+
+They come from the write itself, not from the host's save: the `events`
+dispatcher sees a cancellation or a new plan revision, and the
+`eventAttendees` dispatcher sees a signed-in guest take a place. Everyone who
+holds or waits for a place is told, whether the guest list or a booking says
+so. That includes a guest without a profile, and one whose place a refund gave
+back because the event was cancelled. A guest the host imported from another
+platform hears from the host until they sign in to their place.
+
+Each person hears one way: the app when it rings, else WhatsApp, else email.
+When the phone turns out to be gone the next way is used; when the answer was
+lost nothing more is sent, so nobody hears twice. Turning event updates off in
+the app silences the phone, not the email, because these are things a guest
+must know. The words are read again when a message goes out: a change that a
+later one replaced, a place given up and an event that is over send nothing.
+
+Reminders follow the app's own reminder moment, so a host who paused or moved
+it decides for both, and go only to guests the app can't remind.
+
+The app notices always run. `EVENT_NOTICE_EMAIL_ENABLED`,
+`EVENT_NOTICE_WHATSAPP_ENABLED` and `EVENT_REMINDER_WHATSAPP_ENABLED` turn the
+rest on; `docs/whatsapp_templates.md` says what each needs.
+
 ## Payment Requests
 
 `sendEventOfferPaymentRequest` asks a guest to pay for an open event offer on
