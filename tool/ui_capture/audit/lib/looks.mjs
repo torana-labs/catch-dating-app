@@ -208,7 +208,7 @@ function controlSizes(d, rules, {chain}) {
       if (p.n !== control.piece || !shows(p) || named(chain(d, p.p), control.notInside)) continue;
       const painted = d.boxes.filter(b => b.o === p.i && b.k === "bg" && b.r[3] >= control.minHeight).map(b => b.r[3]);
       if (!painted.length) continue;
-      const kind = (control.by && p[control.by]) || "";
+      const kind = p[control.by] ?? "";
       if (!kinds.has(kind)) kinds.set(kind, new Map());
       const heights = kinds.get(kind);
       const h = Math.max(...painted);

@@ -174,12 +174,3 @@ test("one kind of button in two sizes is found; two kinds and a row's button are
   assert.equal(found(buttons([["primary", 48], ["quiet", 36]]), "controlSize").length, 0);
   assert.equal(found(buttons([["secondary", 48], ["secondary", 36, "CatchIndexRow"]]), "controlSize").length, 0);
 });
-
-test("switches of two sizes on one page are found", () => {
-  const p = page();
-  for (const [i, h] of [28, 26].entries()) {
-    const id = p.add("CatchToggleInput", -1, [300, 200 + i * 60, 46, 44]);
-    p.box(id, [300, 208 + i * 60, 46, h], {rad: 14});
-  }
-  assert.equal(found(p.m, "controlSize").length, 1);
-});

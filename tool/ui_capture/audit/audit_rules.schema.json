@@ -5,7 +5,7 @@
   "description": "Thresholds and piece lists the UI audit scores captures against. tool/ui_capture/audit/lib/rules.mjs validates audit_rules.json against this schema before every run.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["comment", "version", "pieces", "text", "corners", "heights", "outline", "shadow", "primary", "spotlight", "nesting", "header", "brandFont", "sections", "badgeSentence", "looseRow", "repeat", "textMix", "rowLook", "switchers", "styles", "boxEdge", "controlSize", "ranking"],
+  "required": ["comment", "version", "pieces", "text", "corners", "heights", "outline", "primary", "spotlight", "nesting", "header", "brandFont", "sections", "badgeSentence", "looseRow", "repeat", "textMix", "rowLook", "switchers", "styles", "boxEdge", "controlSize", "ranking"],
   "properties": {
     "$schema": {"type": "string"},
     "comment": {"type": "string", "minLength": 1},
@@ -60,12 +60,6 @@
         "minBorderWidth": {"type": "number", "minimum": 0},
         "ancestorDepth": {"type": "integer", "minimum": 1}
       }
-    },
-    "shadow": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["alsoAllowedOwners"],
-      "properties": {"alsoAllowedOwners": {"$ref": "#/$defs/names"}}
     },
     "primary": {
       "type": "object",
@@ -245,7 +239,7 @@
         "required": ["piece", "by", "minHeight", "notInside"],
         "properties": {
           "piece": {"type": "string", "minLength": 1},
-          "by": {"enum": ["variant", null]},
+          "by": {"enum": ["variant"]},
           "minHeight": {"type": "number", "minimum": 0},
           "notInside": {"$ref": "#/$defs/names"}
         }
