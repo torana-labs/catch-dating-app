@@ -804,7 +804,7 @@
           "disposition": "unify",
           "target": "CatchToggleInput",
           "preview": "not-applicable",
-          "rationale": "Remove the pure forwarding wrapper and mount CatchToggleInput.field directly from field trailing anatomy."
+          "rationale": "Remove the pure forwarding wrapper and mount CatchToggleInput directly from field trailing anatomy."
         }
       ]
     },
