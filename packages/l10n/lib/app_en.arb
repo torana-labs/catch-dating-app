@@ -9,9 +9,9 @@
   "@hostAnalyticsPrivacyAllow": {"description": "Grant optional Host analytics permission.", "x-audience": "host", "x-owner": "product", "x-surface": "safety.presentation.settings_screen"},
   "eventsEventViewerCheckingBooking": "Checking booking availability…",
   "@eventsEventViewerCheckingBooking": {"description": "Current event viewer booking facts status.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation.widgets.event_detail_cta"},
-  "eventsEventViewerRetryBooking": "Retry booking availability",
+  "eventsEventViewerRetryBooking": "Check again if you can book",
   "@eventsEventViewerRetryBooking": {"description": "Current event viewer booking facts status.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation.widgets.event_detail_cta"},
-  "eventsEventViewerBookingUnavailable": "Booking unavailable",
+  "eventsEventViewerBookingUnavailable": "You can’t book this right now",
   "@eventsEventViewerBookingUnavailable": {"description": "Current event viewer booking facts status.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation.widgets.event_detail_cta"},
   "phoneImportTitle": "From your phone",
   "@phoneImportTitle": {"description": "Title of the page where a host works through contacts picked for a wedding.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.audience.phone_import"},
@@ -2681,14 +2681,14 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_setup_body"
   },
-  "eventSuccessEventSuccessSetupBodyTitleMessageToAttendees": "Message to attendees",
+  "eventSuccessEventSuccessSetupBodyTitleMessageToAttendees": "Message to guests",
   "@eventSuccessEventSuccessSetupBodyTitleMessageToAttendees": {
     "description": "Product copy used by apps/host/lib/live/assistance/event_success_setup_body.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_setup_body"
   },
-  "eventSuccessEventSuccessSetupBodyTitleConversationCheckDefaults": "Conversation check defaults",
+  "eventSuccessEventSuccessSetupBodyTitleConversationCheckDefaults": "Who people talked to",
   "@eventSuccessEventSuccessSetupBodyTitleConversationCheckDefaults": {
     "description": "Host setting for the end-of-event conversation graph consent default.",
     "x-audience": "host",
@@ -2702,28 +2702,28 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_setup_body"
   },
-  "eventSuccessEventSuccessSetupBodyTextAssignedPeopleAppearFirstButNobodyIsSelected": "Assigned people appear first as suggestions, but nobody is selected.",
+  "eventSuccessEventSuccessSetupBodyTextAssignedPeopleAppearFirstButNobodyIsSelected": "People from their group come first, but nobody is picked.",
   "@eventSuccessEventSuccessSetupBodyTextAssignedPeopleAppearFirstButNobodyIsSelected": {
     "description": "Opt-in conversation graph mode explanation.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_setup_body"
   },
-  "eventSuccessEventSuccessSetupBodyLabelPreselectAssignedPeople": "Preselect assigned people",
+  "eventSuccessEventSuccessSetupBodyLabelPreselectAssignedPeople": "Pick people from their group",
   "@eventSuccessEventSuccessSetupBodyLabelPreselectAssignedPeople": {
     "description": "Opt-out conversation graph mode label.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_setup_body"
   },
-  "eventSuccessEventSuccessSetupBodyTextAssignedPeopleStartSelectedAndCanBeRemoved": "Assigned people start selected; attendees can remove anyone before saving.",
+  "eventSuccessEventSuccessSetupBodyTextAssignedPeopleStartSelectedAndCanBeRemoved": "People from their group are already picked. Guests can take anyone out before they save.",
   "@eventSuccessEventSuccessSetupBodyTextAssignedPeopleStartSelectedAndCanBeRemoved": {
     "description": "Opt-out conversation graph mode explanation.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_setup_body"
   },
-  "eventSuccessEventSuccessSetupBodyPlaceholderSomethingAttendeesSeeBeforeTheEventKicksOff": "Something attendees see before the event kicks off.",
+  "eventSuccessEventSuccessSetupBodyPlaceholderSomethingAttendeesSeeBeforeTheEventKicksOff": "Something guests see before the event starts.",
   "@eventSuccessEventSuccessSetupBodyPlaceholderSomethingAttendeesSeeBeforeTheEventKicksOff": {
     "description": "Product copy used by apps/host/lib/live/assistance/event_success_setup_body.dart (placeholder).",
     "x-audience": "consumer",
@@ -2941,28 +2941,28 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_structure_config_editor"
   },
-  "eventSuccessEventSuccessStructureConfigEditorSemanticDecreasePeoplePerUnit": "Decrease people per unit",
+  "eventSuccessEventSuccessStructureConfigEditorSemanticDecreasePeoplePerUnit": "Fewer people in each group",
   "@eventSuccessEventSuccessStructureConfigEditorSemanticDecreasePeoplePerUnit": {
     "description": "Accessible stepper label used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_structure_config_editor"
   },
-  "eventSuccessEventSuccessStructureConfigEditorSemanticIncreasePeoplePerUnit": "Increase people per unit",
+  "eventSuccessEventSuccessStructureConfigEditorSemanticIncreasePeoplePerUnit": "More people in each group",
   "@eventSuccessEventSuccessStructureConfigEditorSemanticIncreasePeoplePerUnit": {
     "description": "Accessible stepper label used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_structure_config_editor"
   },
-  "eventSuccessEventSuccessStructureConfigEditorSemanticDecreaseUnitCount": "Decrease unit count",
+  "eventSuccessEventSuccessStructureConfigEditorSemanticDecreaseUnitCount": "Fewer groups",
   "@eventSuccessEventSuccessStructureConfigEditorSemanticDecreaseUnitCount": {
     "description": "Accessible stepper label used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_structure_config_editor"
   },
-  "eventSuccessEventSuccessStructureConfigEditorSemanticIncreaseUnitCount": "Increase unit count",
+  "eventSuccessEventSuccessStructureConfigEditorSemanticIncreaseUnitCount": "More groups",
   "@eventSuccessEventSuccessStructureConfigEditorSemanticIncreaseUnitCount": {
     "description": "Accessible stepper label used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart.",
     "x-audience": "consumer",
@@ -2983,7 +2983,7 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_structure_config_editor"
   },
-  "eventSuccessEventSuccessStructureConfigEditorTextStructureIsLockedOnce": "Structure is locked once attendance or waitlist activity exists.",
+  "eventSuccessEventSuccessStructureConfigEditorTextStructureIsLockedOnce": "You can’t change this once people have booked, come or joined the waitlist.",
   "@eventSuccessEventSuccessStructureConfigEditorTextStructureIsLockedOnce": {
     "description": "Product copy used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart (Text).",
     "x-audience": "consumer",
@@ -2997,7 +2997,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.event_location_map_body_screen"
   },
-  "eventsEventLocationMapDirectionsOpenFailed": "Could not open directions. Please try again.",
+  "eventsEventLocationMapDirectionsOpenFailed": "Directions didn’t open. Try again.",
   "@eventsEventLocationMapDirectionsOpenFailed": {
     "description": "Failure feedback when the device cannot open walking directions.",
     "x-audience": "consumer",
@@ -4134,7 +4134,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_overview_section"
   },
-  "eventsEventDetailOverviewSectionTitleDemandPricing": "Demand pricing",
+  "eventsEventDetailOverviewSectionTitleDemandPricing": "The price changes with demand",
   "@eventsEventDetailOverviewSectionTitleDemandPricing": {
     "description": "Product copy used by packages/catch_pages/lib/event/widgets/event_detail_overview_section.dart (title).",
     "x-audience": "consumer",
@@ -4535,7 +4535,7 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.organizer_management.create.widgets.organizer_host_defaults_step"
   },
-  "hostsOrganizerHostDefaultsStepTitleDemandPricing": "Demand pricing",
+  "hostsOrganizerHostDefaultsStepTitleDemandPricing": "Price changes with demand",
   "@hostsOrganizerHostDefaultsStepTitleDemandPricing": {
     "description": "Product copy used by apps/host/lib/presentation/organizer_management/create/widgets/organizer_host_defaults_step.dart (title).",
     "x-audience": "host",
@@ -4577,7 +4577,7 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenHelpertextThisIsWhatAttendees": "This is what attendees see in event cards and details.",
+  "hostsEditHostedEventScreenHelpertextThisIsWhatAttendees": "Guests see this on the event’s card and page.",
   "@hostsEditHostedEventScreenHelpertextThisIsWhatAttendees": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (helperText).",
     "x-audience": "host",
@@ -4633,7 +4633,7 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenMessageCancelledEventsCannotBe": "Cancelled events cannot be edited. Create a new event if you need to host this again.",
+  "hostsEditHostedEventScreenMessageCancelledEventsCannotBe": "You can’t change a cancelled event. Make a new one to host it again.",
   "@hostsEditHostedEventScreenMessageCancelledEventsCannotBe": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (message).",
     "x-audience": "host",
@@ -4647,14 +4647,14 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenMessageYouCanEditThe": "You can edit the schedule, location, distance, and description. Capacity, pricing, admission policy, and invite setup are locked by existing event activity.",
+  "hostsEditHostedEventScreenMessageYouCanEditThe": "You can still change the date, place, distance and description. The number of places, the price, who can come and invites are fixed, because people have already booked or joined the waitlist.",
   "@hostsEditHostedEventScreenMessageYouCanEditThe": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (message).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenMessageYouCanEditSchedule": "You can edit schedule, location, event details, capacity, pricing, admission policy, and invite setup until the first booking or waitlist join.",
+  "hostsEditHostedEventScreenMessageYouCanEditSchedule": "You can change everything here until someone books or joins the waitlist.",
   "@hostsEditHostedEventScreenMessageYouCanEditSchedule": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (message).",
     "x-audience": "host",
@@ -4724,7 +4724,7 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenTitleDemandPricing": "Demand pricing",
+  "hostsEditHostedEventScreenTitleDemandPricing": "Price changes with demand",
   "@hostsEditHostedEventScreenTitleDemandPricing": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (title).",
     "x-audience": "host",
@@ -4738,21 +4738,21 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenTextPolicyLocked": "Policy locked",
+  "hostsEditHostedEventScreenTextPolicyLocked": "You can’t change this now",
   "@hostsEditHostedEventScreenTextPolicyLocked": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (Text).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenTextCapacityPricingAdmissionAnd": "Capacity, pricing, admission, and cancellation policy lock once the event starts or someone books or joins the waitlist.",
+  "hostsEditHostedEventScreenTextCapacityPricingAdmissionAnd": "The number of places, the price, who can come and the refund rules are fixed once the event starts or someone books or joins the waitlist.",
   "@hostsEditHostedEventScreenTextCapacityPricingAdmissionAnd": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (Text).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenLabelCapacity": "Capacity",
+  "hostsEditHostedEventScreenLabelCapacity": "Places",
   "@hostsEditHostedEventScreenLabelCapacity": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (label).",
     "x-audience": "host",
@@ -4766,7 +4766,7 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenLabelAdmission": "Admission",
+  "hostsEditHostedEventScreenLabelAdmission": "Who can come",
   "@hostsEditHostedEventScreenLabelAdmission": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (label).",
     "x-audience": "host",
@@ -4780,7 +4780,7 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenTextScheduleChangesAreBlocked": "Schedule changes are blocked here to avoid changing attendee commitments.",
+  "hostsEditHostedEventScreenTextScheduleChangesAreBlocked": "You can’t change the date or time here.",
   "@hostsEditHostedEventScreenTextScheduleChangesAreBlocked": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (Text).",
     "x-audience": "host",
@@ -4941,14 +4941,14 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.widgets.host_event_attendance_panel"
   },
-  "hostsHostEventAttendancePanelBodyCheckInQr": "Keep this live code on screen as attendees arrive. It refreshes automatically and cannot be printed for later check-in.",
+  "hostsHostEventAttendancePanelBodyCheckInQr": "Keep this code on screen as guests arrive. It changes all the time, so a printed copy won’t work.",
   "@hostsHostEventAttendancePanelBodyCheckInQr": {
     "description": "Supporting copy for the host attendee check-in QR disclosure.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.widgets.host_event_attendance_panel"
   },
-  "hostsHostEventAttendancePanelRuntimeShareLabel": "Share attendee link",
+  "hostsHostEventAttendancePanelRuntimeShareLabel": "Share the guest link",
   "@hostsHostEventAttendancePanelRuntimeShareLabel": {
     "description": "Button label for sharing the no-download attendee runtime link.",
     "x-audience": "host",
@@ -4972,7 +4972,7 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.widgets.host_event_attendance_panel"
   },
-  "hostsHostEventAttendancePanelRuntimeShareReady": "Attendee link ready to share",
+  "hostsHostEventAttendancePanelRuntimeShareReady": "The guest link is ready to share",
   "@hostsHostEventAttendancePanelRuntimeShareReady": {
     "description": "Confirmation after the native share sheet is opened for the attendee runtime link.",
     "x-audience": "host",
@@ -6294,7 +6294,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.saved_events_screen"
   },
-  "hostsOrganizerHostDefaultsStepLabelAdmissionFormat": "Admission format",
+  "hostsOrganizerHostDefaultsStepLabelAdmissionFormat": "Who can come",
   "@hostsOrganizerHostDefaultsStepLabelAdmissionFormat": {
     "description": "Product copy used by apps/host/lib/presentation/organizer_management/create/widgets/organizer_host_defaults_step.dart (label).",
     "x-audience": "host",
@@ -6308,77 +6308,77 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenLabelEventPolicy": "Event policy",
+  "hostsEditHostedEventScreenLabelEventPolicy": "Tickets and guests",
   "@hostsEditHostedEventScreenLabelEventPolicy": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (label).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenLabelAdmissionFormat": "Admission format",
+  "hostsEditHostedEventScreenLabelAdmissionFormat": "Who can come",
   "@hostsEditHostedEventScreenLabelAdmissionFormat": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (label).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenLabelCancellationPolicy": "Cancellation policy",
+  "hostsEditHostedEventScreenLabelCancellationPolicy": "Refunds when a guest cancels",
   "@hostsEditHostedEventScreenLabelCancellationPolicy": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (label).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsHostCreateEventScreenTitleEventSetupUnavailable": "Event setup unavailable",
+  "hostsHostCreateEventScreenTitleEventSetupUnavailable": "You can’t set up this event",
   "@hostsHostCreateEventScreenTitleEventSetupUnavailable": {
     "description": "Product copy used by apps/host/lib/presentation/event_management/host_create_event_screen.dart (title).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.host_create_event_screen"
   },
-  "hostsHostCreateEventScreenMessageThatOrganizerDoesNot": "That organizer does not match this event route.",
+  "hostsHostCreateEventScreenMessageThatOrganizerDoesNot": "This link belongs to another organizer.",
   "@hostsHostCreateEventScreenMessageThatOrganizerDoesNot": {
     "description": "Product copy used by apps/host/lib/presentation/event_management/host_create_event_screen.dart (message).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.host_create_event_screen"
   },
-  "hostsHostCreateEventScreenTitleRepeatUnavailable": "Repeat unavailable",
+  "hostsHostCreateEventScreenTitleRepeatUnavailable": "You can’t repeat this event",
   "@hostsHostCreateEventScreenTitleRepeatUnavailable": {
     "description": "Product copy used by apps/host/lib/presentation/event_management/host_create_event_screen.dart (title).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.host_create_event_screen"
   },
-  "hostsHostCreateEventScreenMessageThatEventBelongsTo": "That event belongs to a different organizer.",
+  "hostsHostCreateEventScreenMessageThatEventBelongsTo": "It belongs to another organizer.",
   "@hostsHostCreateEventScreenMessageThatEventBelongsTo": {
     "description": "Product copy used by apps/host/lib/presentation/event_management/host_create_event_screen.dart (message).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.host_create_event_screen"
   },
-  "hostsHostCreateEventScreenTitleOrganizerNotFound": "Organizer not found",
+  "hostsHostCreateEventScreenTitleOrganizerNotFound": "We can’t find this organizer",
   "@hostsHostCreateEventScreenTitleOrganizerNotFound": {
     "description": "Product copy used by apps/host/lib/presentation/event_management/host_create_event_screen.dart (title).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.host_create_event_screen"
   },
-  "hostsHostCreateEventScreenMessageThisOrganizerIsNo": "This organizer is no longer available.",
+  "hostsHostCreateEventScreenMessageThisOrganizerIsNo": "It may have been removed.",
   "@hostsHostCreateEventScreenMessageThisOrganizerIsNo": {
     "description": "Product copy used by apps/host/lib/presentation/event_management/host_create_event_screen.dart (message).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.host_create_event_screen"
   },
-  "hostsHostCreateEventScreenTitleHostAccessRequired": "Host access required",
+  "hostsHostCreateEventScreenTitleHostAccessRequired": "You can’t create events here",
   "@hostsHostCreateEventScreenTitleHostAccessRequired": {
     "description": "Product copy used by apps/host/lib/presentation/event_management/host_create_event_screen.dart (title).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.host_create_event_screen"
   },
-  "hostsHostCreateEventScreenMessageOnlyThisOrganizerS": "Only this organizer''s host team can create events for this organizer.",
+  "hostsHostCreateEventScreenMessageOnlyThisOrganizerS": "Only this organizer’s team can. Ask them to add you.",
   "@hostsHostCreateEventScreenMessageOnlyThisOrganizerS": {
     "description": "Product copy used by apps/host/lib/presentation/event_management/host_create_event_screen.dart (message).",
     "x-audience": "host",
@@ -6694,7 +6694,7 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_questionnaire_config_editor"
   },
-  "eventSuccessEventSuccessSetupBodyTextAttendeesWillSeeText": "Attendees will see: \"{text}\"",
+  "eventSuccessEventSuccessSetupBodyTextAttendeesWillSeeText": "Guests will see: “{text}”",
   "@eventSuccessEventSuccessSetupBodyTextAttendeesWillSeeText": {
     "description": "Product copy used by apps/host/lib/live/assistance/event_success_setup_body.dart (Text).",
     "placeholders": {
@@ -6714,7 +6714,7 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_structure_config_editor"
   },
-  "eventSuccessEventSuccessStructureConfigEditorTextAutoAboutEstimatedunitcountTolowercase": "Auto: about {estimatedUnitCount} {toLowerCase} from {targetAttendeeCount} target attendees.",
+  "eventSuccessEventSuccessStructureConfigEditorTextAutoAboutEstimatedunitcountTolowercase": "About {estimatedUnitCount} {toLowerCase} for {targetAttendeeCount} guests.",
   "@eventSuccessEventSuccessStructureConfigEditorTextAutoAboutEstimatedunitcountTolowercase": {
     "description": "Product copy used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart (Text).",
     "placeholders": {
@@ -8094,14 +8094,14 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
   },
-  "eventSuccessEventSuccessHostOverridesSubtitleHostOverride": "Host override",
+  "eventSuccessEventSuccessHostOverridesSubtitleHostOverride": "Set by you",
   "@eventSuccessEventSuccessHostOverridesSubtitleHostOverride": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_group_override_sheet.dart, apps/host/lib/live/assistance/assignments/event_success_rotation_override_sheet.dart (subtitle).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
   },
-  "eventSuccessEventSuccessHostOverridesLabelSaveOverrides": "Save overrides",
+  "eventSuccessEventSuccessHostOverridesLabelSaveOverrides": "Save your changes",
   "@eventSuccessEventSuccessHostOverridesLabelSaveOverrides": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (label).",
     "x-audience": "host",
@@ -8156,28 +8156,28 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
   },
-  "eventSuccessEventSuccessHostOverridesLabelAddAttendee": "Add attendee",
+  "eventSuccessEventSuccessHostOverridesLabelAddAttendee": "Add guest",
   "@eventSuccessEventSuccessHostOverridesLabelAddAttendee": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (label).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
   },
-  "eventSuccessEventSuccessHostOverridesTitleGroupAttendee": "Group attendee",
+  "eventSuccessEventSuccessHostOverridesTitleGroupAttendee": "Guest in this group",
   "@eventSuccessEventSuccessHostOverridesTitleGroupAttendee": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_group_override_sheet.dart (title).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
   },
-  "eventSuccessEventSuccessHostOverridesHinttextAttendee": "Attendee",
+  "eventSuccessEventSuccessHostOverridesHinttextAttendee": "Guest",
   "@eventSuccessEventSuccessHostOverridesHinttextAttendee": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_rotation_override_round_section.dart, apps/host/lib/live/assistance/assignments/event_success_group_override_round_section.dart (hintText).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
   },
-  "eventSuccessEventSuccessHostOverridesTooltipRemoveAttendee": "Remove attendee",
+  "eventSuccessEventSuccessHostOverridesTooltipRemoveAttendee": "Remove guest",
   "@eventSuccessEventSuccessHostOverridesTooltipRemoveAttendee": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_group_override_round_section.dart (tooltip).",
     "x-audience": "host",
@@ -8212,14 +8212,14 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
   },
-  "eventSuccessEventSuccessHostOverridesTitleFirstRotationAttendee": "First rotation attendee",
+  "eventSuccessEventSuccessHostOverridesTitleFirstRotationAttendee": "First guest",
   "@eventSuccessEventSuccessHostOverridesTitleFirstRotationAttendee": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_group_override_sheet.dart (title).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
   },
-  "eventSuccessEventSuccessHostOverridesTitleSecondRotationAttendee": "Second rotation attendee",
+  "eventSuccessEventSuccessHostOverridesTitleSecondRotationAttendee": "Second guest",
   "@eventSuccessEventSuccessHostOverridesTitleSecondRotationAttendee": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_group_override_sheet.dart (title).",
     "x-audience": "host",
@@ -8247,14 +8247,14 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_setup"
   },
-  "eventSuccessEventSuccessHostSetupTextTargetAttendees": "Target attendees",
+  "eventSuccessEventSuccessHostSetupTextTargetAttendees": "How many guests you expect",
   "@eventSuccessEventSuccessHostSetupTextTargetAttendees": {
     "description": "Product copy used by apps/host/lib/live/assistance/event_success_target_attendees_field.dart (Text).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_setup"
   },
-  "eventSuccessEventSuccessHostSetupTextRecommendedRangeRecommendedminRecommendedmax": "Recommended range: {recommendedMin}-{recommendedMax}",
+  "eventSuccessEventSuccessHostSetupTextRecommendedRangeRecommendedminRecommendedmax": "Works best with {recommendedMin} to {recommendedMax}",
   "@eventSuccessEventSuccessHostSetupTextRecommendedRangeRecommendedminRecommendedmax": {
     "description": "Product copy used by apps/host/lib/live/assistance/event_success_target_attendees_field.dart (Text).",
     "placeholders": {
@@ -8300,7 +8300,7 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_shared"
   },
-  "eventSuccessEventSuccessHostSharedTextSuggestedPairingsCanUse": "Suggested pairings can use shared answers as one light input after interest, safety, and attendee opt-out checks.",
+  "eventSuccessEventSuccessHostSharedTextSuggestedPairingsCanUse": "We suggest pairs after checking who guests want to meet, safety, and who has opted out. Their answers can add a little.",
   "@eventSuccessEventSuccessHostSharedTextSuggestedPairingsCanUse": {
     "description": "Product copy used by apps/host/lib/live/assistance/event_success_compatibility_section.dart (Text).",
     "x-audience": "host",
@@ -8501,28 +8501,28 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.live_reveal_parts.event_success_live_reveal_widgets"
   },
-  "hostsEditHostedEventRouteScreenTitleEventNotFound": "Event not found",
+  "hostsEditHostedEventRouteScreenTitleEventNotFound": "We can’t find this event",
   "@hostsEditHostedEventRouteScreenTitleEventNotFound": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_route_screen.dart (title).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_route_screen"
   },
-  "hostsEditHostedEventRouteScreenMessageThisHostedEventIs": "This hosted event is no longer available.",
+  "hostsEditHostedEventRouteScreenMessageThisHostedEventIs": "It may have been deleted.",
   "@hostsEditHostedEventRouteScreenMessageThisHostedEventIs": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_route_screen.dart (message).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_route_screen"
   },
-  "hostsEditHostedEventRouteScreenTitleActionUnavailable": "Action unavailable",
+  "hostsEditHostedEventRouteScreenTitleActionUnavailable": "You can’t edit this event",
   "@hostsEditHostedEventRouteScreenTitleActionUnavailable": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_route_screen.dart (title).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_route_screen"
   },
-  "hostsEditHostedEventRouteScreenMessageYouCanEditOnly": "You can edit only events that you host.",
+  "hostsEditHostedEventRouteScreenMessageYouCanEditOnly": "Only its hosts can.",
   "@hostsEditHostedEventRouteScreenMessageYouCanEditOnly": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_route_screen.dart (message).",
     "x-audience": "host",
@@ -8536,28 +8536,28 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.host_event_manage_route_screen"
   },
-  "hostsHostEventManageRouteScreenTitleEventNotFound": "Event not found",
+  "hostsHostEventManageRouteScreenTitleEventNotFound": "We can’t find this event",
   "@hostsHostEventManageRouteScreenTitleEventNotFound": {
     "description": "Product copy used by apps/host/lib/presentation/host_event_manage_route_screen.dart (title).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.host_event_manage_route_screen"
   },
-  "hostsHostEventManageRouteScreenMessageThisHostedEventIs": "This hosted event is no longer available.",
+  "hostsHostEventManageRouteScreenMessageThisHostedEventIs": "It may have been deleted.",
   "@hostsHostEventManageRouteScreenMessageThisHostedEventIs": {
     "description": "Product copy used by apps/host/lib/presentation/host_event_manage_route_screen.dart (message).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.host_event_manage_route_screen"
   },
-  "hostsHostEventManageRouteScreenTitleActionUnavailable": "Action unavailable",
+  "hostsHostEventManageRouteScreenTitleActionUnavailable": "You can’t manage this event",
   "@hostsHostEventManageRouteScreenTitleActionUnavailable": {
     "description": "Product copy used by apps/host/lib/presentation/host_event_manage_route_screen.dart (title).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.host_event_manage_route_screen"
   },
-  "hostsHostEventManageRouteScreenMessageYouCanManageOnly": "You can manage only events that you host.",
+  "hostsHostEventManageRouteScreenMessageYouCanManageOnly": "Only its hosts can.",
   "@hostsHostEventManageRouteScreenMessageYouCanManageOnly": {
     "description": "Product copy used by apps/host/lib/presentation/host_event_manage_route_screen.dart (message).",
     "x-audience": "host",
@@ -8704,7 +8704,7 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionLiveBody": "{eventName} is happening now. Keep guest operations moving.",
+  "hostTodayAttentionLiveBody": "{eventName} is on now.",
   "@hostTodayAttentionLiveBody": {
     "description": "Body for a live-event operations task on Host Today.",
     "placeholders": {"eventName": {}},
@@ -8712,7 +8712,7 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionOpenLive": "Open live controls",
+  "hostTodayAttentionOpenLive": "Open the live screen",
   "@hostTodayAttentionOpenLive": {
     "description": "Action for a live-event operations task on Host Today.",
     "x-audience": "host",
@@ -8727,7 +8727,7 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionDeliveryBody": "{count, plural, =1{One guest update needs delivery review for {eventName}.} other{{count} guest updates need delivery review for {eventName}.}}",
+  "hostTodayAttentionDeliveryBody": "{count, plural, =1{One message about {eventName} needs a look.} other{{count} messages about {eventName} need a look.}}",
   "@hostTodayAttentionDeliveryBody": {
     "description": "Body for the event-level aggregate of message deliveries that need a host decision on Host Today.",
     "placeholders": {"count": {"type": "int"}, "eventName": {}},
@@ -8802,14 +8802,14 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionProviderTitle": "Resolve guest sync",
+  "hostTodayAttentionProviderTitle": "Check the guest list",
   "@hostTodayAttentionProviderTitle": {
     "description": "Title for a provider sync task on Host Today.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionProviderBody": "{eventName} has a guest-list sync that needs reconciliation.",
+  "hostTodayAttentionProviderBody": "The guest list for {eventName} doesn’t match the one it comes from.",
   "@hostTodayAttentionProviderBody": {
     "description": "Body for a provider sync task on Host Today.",
     "placeholders": {"eventName": {}},
@@ -8824,7 +8824,7 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionAutomationBody": "{subjectLabel} stopped before every action completed.",
+  "hostTodayAttentionAutomationBody": "{subjectLabel} stopped before it was done.",
   "@hostTodayAttentionAutomationBody": {
     "description": "Body for a form automation task on Host Today.",
     "placeholders": {"subjectLabel": {}},
@@ -8839,14 +8839,14 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionPayoutTitle": "Finish payout setup",
+  "hostTodayAttentionPayoutTitle": "Finish getting paid",
   "@hostTodayAttentionPayoutTitle": {
     "description": "Title for a payout-readiness task on Host Today.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionPayoutBody": "{count} paid events need an active {provider} payout account.",
+  "hostTodayAttentionPayoutBody": "{count} paid events need a working {provider} account.",
   "@hostTodayAttentionPayoutBody": {
     "description": "Body for a payout-readiness task on Host Today.",
     "placeholders": {"count": {}, "provider": {}},
@@ -8854,21 +8854,21 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionSetUpPayouts": "Set up payouts",
+  "hostTodayAttentionSetUpPayouts": "Set up payments",
   "@hostTodayAttentionSetUpPayouts": {
     "description": "Action for a payout-readiness task on Host Today.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionAttendanceTitle": "Resolve attendance sync",
+  "hostTodayAttentionAttendanceTitle": "Check who came",
   "@hostTodayAttentionAttendanceTitle": {
     "description": "Title for a local attendance reconciliation task on Host Today.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionAttendanceBody": "{eventName} has an attendance change that needs review.",
+  "hostTodayAttentionAttendanceBody": "Something changed in who came to {eventName}.",
   "@hostTodayAttentionAttendanceBody": {
     "description": "Body for a local attendance reconciliation task on Host Today.",
     "placeholders": {"eventName": {}},
@@ -8897,14 +8897,14 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionGenericTitle": "Review task",
+  "hostTodayAttentionGenericTitle": "Something needs you",
   "@hostTodayAttentionGenericTitle": {
     "description": "Fallback title for a future Host Today task kind.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionGenericBody": "This item needs a host decision.",
+  "hostTodayAttentionGenericBody": "Open it to decide.",
   "@hostTodayAttentionGenericBody": {
     "description": "Fallback body for a future Host Today task kind.",
     "x-audience": "host",
@@ -9584,7 +9584,7 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
-  "eventsEventDetailScreenStateLabelPaidBookingUnavailable": "Paid booking unavailable",
+  "eventsEventDetailScreenStateLabelPaidBookingUnavailable": "You can’t pay for this right now",
   "@eventsEventDetailScreenStateLabelPaidBookingUnavailable": {
     "description": "Product copy used by packages/catch_pages/lib/event/event_detail_screen_state.dart (label).",
     "x-audience": "consumer",
@@ -9695,7 +9695,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_screen_state"
   },
-  "eventsEventDetailScreenStateLabelNotEligibleForThis": "Not eligible for this event",
+  "eventsEventDetailScreenStateLabelNotEligibleForThis": "You can’t book this event",
   "@eventsEventDetailScreenStateLabelNotEligibleForThis": {
     "description": "Product copy used by packages/catch_pages/lib/event/event_detail_screen_state.dart (label).",
     "x-audience": "consumer",
@@ -10238,14 +10238,14 @@
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_screen_state"
   },
-  "eventsEventDetailInformationStateBodyEligiblePeopleAreNotified": "Eligible people are notified together; the first completed booking gets the spot.",
+  "eventsEventDetailInformationStateBodyEligiblePeopleAreNotified": "Everyone who can take it is told at the same time. The first to finish booking gets the place.",
   "@eventsEventDetailInformationStateBodyEligiblePeopleAreNotified": {
     "description": "Product copy used by packages/catch_pages/lib/event/event_detail_information_state.dart (body).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_information_state"
   },
-  "eventsEventDetailInformationStateBodyTheHostReviewsWaitingRequests": "The host reviews waiting requests when capacity opens.",
+  "eventsEventDetailInformationStateBodyTheHostReviewsWaitingRequests": "The host goes through the requests when a place opens.",
   "@eventsEventDetailInformationStateBodyTheHostReviewsWaitingRequests": {
     "description": "Product copy used by packages/catch_pages/lib/event/event_detail_information_state.dart (body).",
     "x-audience": "consumer",
@@ -10259,7 +10259,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_information_state"
   },
-  "eventsEventDetailDesignPrimitivesDetailSpotsFreeUpIn": "Spots free up in order as capacity changes or people cancel.",
+  "eventsEventDetailDesignPrimitivesDetailSpotsFreeUpIn": "Places open in order when people cancel or the host adds more.",
   "@eventsEventDetailDesignPrimitivesDetailSpotsFreeUpIn": {
     "description": "Product copy used by packages/catch_pages/lib/event_map/widgets/event_detail_design_primitives.dart (detail).",
     "x-audience": "consumer",
@@ -10273,7 +10273,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_design_primitives"
   },
-  "hostsCreateEventPolicyStateTitleOpenCapacity": "Open capacity",
+  "hostsCreateEventPolicyStateTitleOpenCapacity": "Anyone can book",
   "@hostsCreateEventPolicyStateTitleOpenCapacity": {
     "description": "Product copy used by apps/host/lib/presentation/event_management/create/create_event_policy_state.dart (title).",
     "x-audience": "host",
@@ -10620,14 +10620,14 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.inbox.host_broadcast_composer_sheet"
   },
-  "eventsEventDetailOverviewSectionVisiblecopyPriceCanChangeBased": "Price can change based on live demand.",
+  "eventsEventDetailOverviewSectionVisiblecopyPriceCanChangeBased": "The price can change with demand.",
   "@eventsEventDetailOverviewSectionVisiblecopyPriceCanChangeBased": {
     "description": "Product copy used by packages/catch_pages/lib/event/widgets/event_detail_overview_section.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_overview_section"
   },
-  "eventsEventDetailOverviewSectionVisiblecopyPriceCanIncreaseBy": "Price can increase by {step} per demand step, capped at {max} above the base price.",
+  "eventsEventDetailOverviewSectionVisiblecopyPriceCanIncreaseBy": "The price can go up by {step} at a time with demand, and never more than {max} above the starting price.",
   "@eventsEventDetailOverviewSectionVisiblecopyPriceCanIncreaseBy": {
     "description": "Product copy used by packages/catch_pages/lib/event/widgets/event_detail_overview_section.dart (visibleCopy).",
     "placeholders": {
@@ -10708,7 +10708,7 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.organizer_management.create.widgets.organizer_host_defaults_step"
   },
-  "hostsCreateEventPolicyStateDescriptionAnyoneEligibleCanBook": "Anyone eligible can book until the event reaches capacity.",
+  "hostsCreateEventPolicyStateDescriptionAnyoneEligibleCanBook": "Anyone who fits your limits can book until it’s full.",
   "@hostsCreateEventPolicyStateDescriptionAnyoneEligibleCanBook": {
     "description": "Product copy used by apps/host/lib/presentation/event_management/create/create_event_policy_state.dart (description).",
     "x-audience": "host",
@@ -11691,21 +11691,21 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
   },
-  "eventSuccessEventSuccessHostOverridesVisiblecopyAddAtLeastOne64c0b6": "Add at least one attendee to every group.",
+  "eventSuccessEventSuccessHostOverridesVisiblecopyAddAtLeastOne64c0b6": "Add at least one guest to every group.",
   "@eventSuccessEventSuccessHostOverridesVisiblecopyAddAtLeastOne64c0b6": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (visibleCopy).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
   },
-  "eventSuccessEventSuccessHostOverridesVisiblecopyChooseEveryAttendeeSlot": "Choose every attendee slot.",
+  "eventSuccessEventSuccessHostOverridesVisiblecopyChooseEveryAttendeeSlot": "Choose a guest for every place.",
   "@eventSuccessEventSuccessHostOverridesVisiblecopyChooseEveryAttendeeSlot": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (visibleCopy).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
   },
-  "eventSuccessEventSuccessHostOverridesVisiblecopyEachAttendeeCanAppear": "Each attendee can appear once per round.",
+  "eventSuccessEventSuccessHostOverridesVisiblecopyEachAttendeeCanAppear": "Each guest can be in a round only once.",
   "@eventSuccessEventSuccessHostOverridesVisiblecopyEachAttendeeCanAppear": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (visibleCopy).",
     "x-audience": "host",
@@ -11719,14 +11719,14 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
   },
-  "eventSuccessEventSuccessHostOverridesVisiblecopyChooseBothAttendeesFor": "Choose both attendees for every pair.",
+  "eventSuccessEventSuccessHostOverridesVisiblecopyChooseBothAttendeesFor": "Choose both guests for every pair.",
   "@eventSuccessEventSuccessHostOverridesVisiblecopyChooseBothAttendeesFor": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (visibleCopy).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
   },
-  "eventSuccessEventSuccessHostOverridesVisiblecopyChooseTwoDifferentAttendees": "Choose two different attendees.",
+  "eventSuccessEventSuccessHostOverridesVisiblecopyChooseTwoDifferentAttendees": "Choose two different guests.",
   "@eventSuccessEventSuccessHostOverridesVisiblecopyChooseTwoDifferentAttendees": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (visibleCopy).",
     "x-audience": "host",
@@ -11743,28 +11743,28 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_setup"
   },
-  "eventSuccessEventSuccessHostSetupVisiblecopyDecreaseTargetAttendees": "Decrease target attendees",
+  "eventSuccessEventSuccessHostSetupVisiblecopyDecreaseTargetAttendees": "Fewer guests",
   "@eventSuccessEventSuccessHostSetupVisiblecopyDecreaseTargetAttendees": {
     "description": "Product copy used by apps/host/lib/live/assistance/event_success_target_attendees_field.dart (visibleCopy).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_setup"
   },
-  "eventSuccessEventSuccessHostSetupVisiblecopyIncreaseTargetAttendees": "Increase target attendees",
+  "eventSuccessEventSuccessHostSetupVisiblecopyIncreaseTargetAttendees": "More guests",
   "@eventSuccessEventSuccessHostSetupVisiblecopyIncreaseTargetAttendees": {
     "description": "Product copy used by apps/host/lib/live/assistance/event_success_target_attendees_field.dart (visibleCopy).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_setup"
   },
-  "eventSuccessEventSuccessHostSharedVisiblecopyThisAttendee": "this attendee",
+  "eventSuccessEventSuccessHostSharedVisiblecopyThisAttendee": "this guest",
   "@eventSuccessEventSuccessHostSharedVisiblecopyThisAttendee": {
     "description": "Product copy used by apps/host/lib/live/assistance/host_components/event_success_host_help_section.dart (visibleCopy).",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_shared"
   },
-  "eventSuccessEventSuccessHostSharedVisiblecopyAttendee": "Attendee",
+  "eventSuccessEventSuccessHostSharedVisiblecopyAttendee": "Guest",
   "@eventSuccessEventSuccessHostSharedVisiblecopyAttendee": {
     "description": "Product copy used by apps/host/lib/live/assistance/host_components/event_success_host_help_section.dart (visibleCopy).",
     "x-audience": "host",
@@ -11845,7 +11845,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_screen"
   },
-  "eventsEventDetailScreenVisiblecopyCouldNotOpenCalendar": "Could not open calendar.",
+  "eventsEventDetailScreenVisiblecopyCouldNotOpenCalendar": "Your calendar didn’t open.",
   "@eventsEventDetailScreenVisiblecopyCouldNotOpenCalendar": {
     "description": "Product copy used by packages/catch_pages/lib/event/event_detail_screen.dart (visibleCopy).",
     "x-audience": "consumer",
@@ -13409,14 +13409,14 @@
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_map_screen"
   },
-  "eventsEventLocationMapBodyScreenTitleLocationUnavailable": "Location unavailable",
+  "eventsEventLocationMapBodyScreenTitleLocationUnavailable": "No exact place yet",
   "@eventsEventLocationMapBodyScreenTitleLocationUnavailable": {
     "description": "Product copy used by packages/catch_pages/lib/event_map/event_location_map_body_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.event_location_map_body_screen"
   },
-  "eventsEventLocationMapBodyScreenMessageThisEventDoesNot": "This event does not have an exact pinned starting point yet.",
+  "eventsEventLocationMapBodyScreenMessageThisEventDoesNot": "The host hasn’t set the exact meeting point.",
   "@eventsEventLocationMapBodyScreenMessageThisEventDoesNot": {
     "description": "Product copy used by packages/catch_pages/lib/event_map/event_location_map_body_screen.dart (message).",
     "x-audience": "consumer",
@@ -13726,9 +13726,9 @@
   "@exploreRecommendationsTitleForYou": {"description": "Explore: heading over the rail of events picked for the viewer.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "eventsLocationPickerSelectedPlace": "selected place",
   "@eventsLocationPickerSelectedPlace": {"description": "Fallback label for a selected autocomplete result.", "x-audience": "shared", "x-owner": "product", "x-surface": "events.presentation.location_picker_screen"},
-  "eventsLocationPickerSearchFailure": "Could not search places. Try again.",
+  "eventsLocationPickerSearchFailure": "The search didn’t work. Try again.",
   "@eventsLocationPickerSearchFailure": {"description": "Fallback error when place autocomplete fails.", "x-audience": "shared", "x-owner": "product", "x-surface": "events.presentation.location_picker_screen"},
-  "eventsLocationPickerDetailsFailure": "Could not load that place. Try another result.",
+  "eventsLocationPickerDetailsFailure": "That place didn’t load. Try another one.",
   "@eventsLocationPickerDetailsFailure": {"description": "Fallback error when place details fail.", "x-audience": "shared", "x-owner": "product", "x-surface": "events.presentation.location_picker_screen"},
   "eventSuccessSocialMissionTitle": "Social mission",
   "@eventSuccessSocialMissionTitle": {"description": "Default title for Event Success prompt cards.", "x-audience": "shared", "x-owner": "product", "x-surface": "event_success.presentation.prompt_cards"},
@@ -14206,7 +14206,7 @@
   "@hostsHostAudienceCancel": {"description": "Cancel campaign CTA.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_audience"},
   "hostsHostAudienceNewCampaign": "New campaign",
   "@hostsHostAudienceNewCampaign": {"description": "Reset campaign composer CTA.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_audience"},
-  "eventsAttendeeShareLinkLabel": "Attendee share",
+  "eventsAttendeeShareLinkLabel": "Shared by a guest",
   "@eventsAttendeeShareLinkLabel": {"description": "Internal label for a stable attendee-created invite link.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.shared.event_share_card"},
   "hostsHostAudienceMessageFollowUp": "Post-event follow-up",
   "@hostsHostAudienceMessageFollowUp": {"description": "Campaign follow-up message class label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_audience"},
@@ -14270,7 +14270,7 @@
   "@hostsEventStaffRevokeTitle": {"description": "Revoke event staff dialog title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_event_staff_section"},
   "hostsEventStaffRevokeMessage": "{name} can’t see the guest list or check people in for this event any more, starting now.",
   "@hostsEventStaffRevokeMessage": {"description": "Revoke event staff dialog message.", "placeholders": {"name": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_event_staff_section"},
-  "hostsEventStaffLinkCopied": "Staff workspace link copied",
+  "hostsEventStaffLinkCopied": "Staff link copied",
   "@hostsEventStaffLinkCopied": {"description": "Staff workspace clipboard success.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_event_staff_section"},
   "hostsEventStaffGrantTitle": "Add event staff",
   "@hostsEventStaffGrantTitle": {"description": "Grant event staff sheet title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_event_staff_section"},
@@ -16202,7 +16202,7 @@
   "@hostsRoutePathBuilderSave": {"description": "Save route path action.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_path_builder_screen"},
   "hostsRouteEventPlanPathTitle": "Route path",
   "@hostsRouteEventPlanPathTitle": {"description": "Route path field title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
-  "hostsRouteEventPlanPathEmpty": "Draw the attendee-facing path on the map.",
+  "hostsRouteEventPlanPathEmpty": "Draw the path guests see on the map.",
   "@hostsRouteEventPlanPathEmpty": {"description": "Empty route path guidance.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
   "hostsRouteEventPlanPathSummary": "{count, plural, =1{1 mapped point} other{{count} mapped points}} · about {distance} km",
   "@hostsRouteEventPlanPathSummary": {"description": "Mapped route point count and the drawn route's length in kilometres, one decimal.", "placeholders": {"count": {"type": "int"}, "distance": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
@@ -16226,7 +16226,7 @@
   "@hostsRouteEventPlanTrackingDisabled": {"description": "Disabled route tracking choice.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
   "hostsRouteEventPlanTrackingHostOnly": "Host only",
   "@hostsRouteEventPlanTrackingHostOnly": {"description": "Host-only route tracking choice.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
-  "hostsRouteEventPlanTrackingOperators": "Host and authorized operators",
+  "hostsRouteEventPlanTrackingOperators": "The host and staff you choose",
   "@hostsRouteEventPlanTrackingOperators": {"description": "Authorized operator route tracking choice.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
   "hostsEventItineraryFieldOffset": "Minutes after start",
   "@hostsEventItineraryFieldOffset": {"description": "Itinerary offset field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.event_itinerary_editor"},
@@ -21942,7 +21942,7 @@
   "@hostsEventDefaultsPendingUpdateBody": {"description": "Explains frozen manager defaults update after uncertain response.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_organizer_spoke_screens"},
   "hostsEventDefaultsRetryUpdate": "Save it again",
   "@hostsEventDefaultsRetryUpdate": {"description": "Replays the same manager defaults update.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_organizer_spoke_screens"},
-  "hostsPrivateEventRetryDefaultsRead": "Retry organizer defaults read",
+  "hostsPrivateEventRetryDefaultsRead": "Load your defaults again",
   "@hostsPrivateEventRetryDefaultsRead": {"description": "Retries the manager-authorized defaults read before private event inheritance.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management"},
   "hostsEventPreferencePending": "We’re not sure your last change was saved",
   "@hostsEventPreferencePending": {"description": "Pending private event preferences save.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management"},
@@ -22344,7 +22344,7 @@
   "@hostsCreateEventPolicyStateTitleMembersSkipReview": {"description": "Admission preset title for member review exemption", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.create.create_event_policy_state"},
   "hostsCreateEventPolicyStateTitleMembersSkipReview": "Members skip review",
   "@hostsCreateEventPolicyStateDescriptionMembersSkipReview": {"description": "Explains that current approved members skip review but retain other booking requirements", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.create.create_event_policy_state"},
-  "hostsCreateEventPolicyStateDescriptionMembersSkipReview": "Approved community members can book directly. Other guests request approval. Capacity, eligibility and payment still apply.",
+  "hostsCreateEventPolicyStateDescriptionMembersSkipReview": "Members you’ve approved can book right away. Other guests ask first. Places, limits and payment still apply.",
   "hostsEventGuestDetailsTitle": "Guest information",
   "@hostsEventGuestDetailsTitle": {
     "description": "Section title for optional public event notes.",
@@ -23060,7 +23060,7 @@
   "@hostEventsRowMetaCameAll": {"description": "Events past row meta when more came than booked, or nobody booked.", "placeholders": {"time": {}, "came": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsDraftsTitle": "Drafts",
   "@hostEventsDraftsTitle": {"description": "Events section heading: events still being set up.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
-  "hostEventsDraftsFailed": "Drafts could not be loaded.",
+  "hostEventsDraftsFailed": "Your drafts didn’t load.",
   "@hostEventsDraftsFailed": {"description": "Events drafts section when its read failed.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostFormsNewTemplatesNote": "Questions already written for you",
   "@hostFormsNewTemplatesNote": {"description": "New form card note for the templates.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms"},
@@ -23176,7 +23176,7 @@
   "@hostEventsTitle": {"description": "Events tab title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsNew": "New event",
   "@hostEventsNew": {"description": "Events top bar button: create an event.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
-  "hostEventsErrorTitle": "Your events could not load",
+  "hostEventsErrorTitle": "Your events didn’t load",
   "@hostEventsErrorTitle": {"description": "Events error title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsErrorBody": "Check your connection and try again.",
   "@hostEventsErrorBody": {"description": "Events error body.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
@@ -23204,7 +23204,7 @@
   "@hostEventsLaterIn": {"description": "Events section: coming events in a later month.", "placeholders": {"month": {}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsStillLoading": "Still loading",
   "@hostEventsStillLoading": {"description": "Events section note while a list is read.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
-  "hostEventsHistoryFailed": "These events could not load.",
+  "hostEventsHistoryFailed": "These events didn’t load.",
   "@hostEventsHistoryFailed": {"description": "Drafts or Past empty copy after a failed read.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsPastEmpty": "No past events yet.",
   "@hostEventsPastEmpty": {"description": "Past empty copy.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
@@ -23228,7 +23228,7 @@
   "@hostEventsMissingTitle": {"description": "Event workspace when the event is gone.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsMissingBody": "It may have been deleted, or it belongs to another organizer.",
   "@hostEventsMissingBody": {"description": "Event workspace missing body.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
-  "hostEventsWorkspaceErrorTitle": "This event could not load",
+  "hostEventsWorkspaceErrorTitle": "This event didn’t load",
   "@hostEventsWorkspaceErrorTitle": {"description": "Event screens error title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsDeniedTitle": "Only the organizer''s hosts can manage this event",
   "@hostEventsDeniedTitle": {"description": "Event workspace when the account does not host the organizer.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
@@ -23504,7 +23504,7 @@
   "@hostEditPublish": {"description": "Edit event: puts the changes on the event.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create.edit"},
   "hostEditNotYet": "Not yet",
   "@hostEditNotYet": {"description": "Edit event: closes the review and keeps the changes.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create.edit"},
-  "hostEditGuestsHear": "Guests hear",
+  "hostEditGuestsHear": "Guests are told",
   "@hostEditGuestsHear": {"description": "Edit event: marks a change that guests are messaged about.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create.edit"},
   "hostEditChangeWas": "Was: {before}",
   "@hostEditChangeWas": {"description": "Edit event: what guests see now, under the new value.", "placeholders": {"before": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create.edit"},
@@ -23584,7 +23584,7 @@
   "@hostEventsGuestsDownload": {"description": "Guests button: export the guest list.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsGuestsDownloaded": "Guest list ready to share",
   "@hostEventsGuestsDownloaded": {"description": "Notice after exporting the list.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
-  "hostEventsPublishPendingTitle": "This event is still being prepared",
+  "hostEventsPublishPendingTitle": "We’re still getting this event ready",
   "@hostEventsPublishPendingTitle": {"description": "Publication screen before the setup view exists.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsPublishPendingBody": "Who can see it can be changed in a moment.",
   "@hostEventsPublishPendingBody": {"description": "Publication screen pending body.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
@@ -25982,7 +25982,7 @@
   "@hostCreateDraftDone": {"description": "Draft section title over the steps that need nothing more.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateDraftOptional": "If you like",
   "@hostCreateDraftOptional": {"description": "Draft section title over the plan while it is empty.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
-  "hostCreateDraftPlanNote": "Give the night a running order",
+  "hostCreateDraftPlanNote": "Give the event a running order",
   "@hostCreateDraftPlanNote": {"description": "Draft row note while the plan is empty.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateDraftPlanParts": "{count, plural, =1{1 part} other{{count} parts}}",
   "@hostCreateDraftPlanParts": {"description": "Draft row note: how many parts the plan has.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
@@ -27158,7 +27158,7 @@
   "@hostEventsGuestsBlockedNoName": {"description": "Guests: block list row for an account with no name.", "x-audience": "host", "x-owner": "safety", "x-surface": "hosts.events.series"},
   "hostEventsGuestsBlockedOn": "Blocked {date}",
   "@hostEventsGuestsBlockedOn": {"description": "Guests: block list row, when they were blocked.", "placeholders": {"date": {"type": "String"}}, "x-audience": "host", "x-owner": "safety", "x-surface": "hosts.events.series"},
-  "hostEventsGuestsBlockedErrorTitle": "The list could not load",
+  "hostEventsGuestsBlockedErrorTitle": "The list didn’t load",
   "@hostEventsGuestsBlockedErrorTitle": {"description": "Guests: the block list failed to load.", "x-audience": "host", "x-owner": "safety", "x-surface": "hosts.events.series"},
   "hostEventsGuestsLetBack": "Let them back",
   "@hostEventsGuestsLetBack": {"description": "Guests: block list row action that removes the block.", "x-audience": "host", "x-owner": "safety", "x-surface": "hosts.events.series"},
@@ -27702,7 +27702,7 @@
   "@hostTodayUnfinishedDates": {"description": "Today row value: how many dates of a weekly event are drafts.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostSeriesTitle": "Publish the next weeks",
   "@hostSeriesTitle": {"description": "Title of the sheet that publishes the drafts of a weekly event.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
-  "hostSeriesBody": "Each date copies the place, tickets and photos of the first. Anything you set on a date stays. Nobody is messaged.",
+  "hostSeriesBody": "Each date copies the place, tickets and photos of the first. Changes you’ve made to a date are kept. Nobody is messaged.",
   "@hostSeriesBody": {"description": "What publishing the dates of a weekly event does.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostSeriesPublish": "{count, plural, =0{Publish} =1{Publish 1 date} other{Publish {count} dates}}",
   "@hostSeriesPublish": {"description": "Publishes the chosen dates of a weekly event.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
@@ -28398,7 +28398,7 @@
   "@hostEventsMenuDefaultsNote": {"description": "Organizer tab and team: The Events tab's menu. Text: Events MenuDefaultsNote.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostEventsMenuGuide": "Live event guide",
   "@hostEventsMenuGuide": {"description": "Organizer tab and team: The Events tab's menu. Text: Events MenuGuide.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
-  "hostEventsMenuGuideNote": "The plan new events start with",
+  "hostEventsMenuGuideNote": "The plan each new event starts with",
   "@hostEventsMenuGuideNote": {"description": "Organizer tab and team: The Events tab's menu. Text: Events MenuGuideNote.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostEventsMenuRehearse": "Rehearse a night",
   "@hostEventsMenuRehearse": {"description": "Organizer tab and team: The Events tab's menu. Text: Events MenuRehearse.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},

@@ -60,7 +60,7 @@ void main() {
     );
 
     final admissionField = find.byWidgetPredicate(
-      (widget) => widget is CatchField && widget.title == 'Admission format',
+      (widget) => widget is CatchField && widget.title == 'Who can come',
     );
     await tester.tap(admissionField);
     await tester.pump(CatchFieldTokens.reveal);
@@ -160,10 +160,10 @@ void main() {
       ),
     );
 
-    final admissionField = tester.widget<CatchField>(field('Admission format'));
+    final admissionField = tester.widget<CatchField>(field('Who can come'));
     expect(admissionField.open, isNull);
     expect(admissionField.initiallyOpen, isFalse);
-    await tester.tap(field('Admission format'));
+    await tester.tap(field('Who can come'));
     await tester.pump(CatchFieldTokens.reveal);
     final balanced = choice('Balanced');
     tester.widget<CatchChoiceTile>(balanced).onTap!();
@@ -174,9 +174,9 @@ void main() {
       defaults.eventPolicy.admissionPreset,
       EventAdmissionDefaultPreset.balancedSingles,
     );
-    expect(field('Demand pricing'), findsOneWidget);
+    expect(field('Price changes with demand'), findsOneWidget);
 
-    final demandPricing = field('Demand pricing');
+    final demandPricing = field('Price changes with demand');
     await tester.ensureVisible(demandPricing);
     await tester.tap(demandPricing);
     await tester.pump(CatchFieldTokens.standard);

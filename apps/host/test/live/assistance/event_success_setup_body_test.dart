@@ -169,16 +169,16 @@ void main() {
     );
     expect(draftChanges, 2);
 
-    await _openField(tester, 'Conversation check defaults');
+    await _openField(tester, 'Who people talked to');
     expect(_choice('Ask everyone to choose', selected: true), findsOneWidget);
-    await _tapChoice(tester, 'Preselect assigned people');
+    await _tapChoice(tester, 'Pick people from their group');
     await tester.pump();
     expect(
       draft.conversationGraphConsentMode,
       EventSuccessConversationGraphConsentMode.optOut,
     );
     expect(
-      _choice('Preselect assigned people', selected: true),
+      _choice('Pick people from their group', selected: true),
       findsOneWidget,
     );
 

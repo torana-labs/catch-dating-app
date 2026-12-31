@@ -265,7 +265,7 @@ void main() {
           draftsFailed: true,
         ),
       );
-      expect(find.text('Drafts could not be loaded.'), findsOneWidget);
+      expect(find.text('Your drafts didn’t load.'), findsOneWidget);
       await tester.tap(find.text('Try again'));
       expect(calls, ['retry']);
     });
@@ -283,7 +283,7 @@ void main() {
         tester,
         const HostEventsState(status: HostEventsStatus.error),
       );
-      expect(find.text('Your events could not load'), findsOneWidget);
+      expect(find.text('Your events didn’t load'), findsOneWidget);
       await tester.tap(find.text('Try again'));
       expect(calls, ['retry']);
     });
@@ -426,7 +426,7 @@ void main() {
         tester,
         const HostEventWorkspaceState(status: HostEventWorkspaceStatus.error),
       );
-      expect(find.text('This event could not load'), findsOneWidget);
+      expect(find.text('This event didn’t load'), findsOneWidget);
     });
   });
 
@@ -643,7 +643,7 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.text('This event is still being prepared'), findsOneWidget);
+      expect(find.text('We’re still getting this event ready'), findsOneWidget);
     });
   });
 

@@ -329,7 +329,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('Could not search places. Try again.'), findsNothing);
+      expect(find.text('The search didn’t work. Try again.'), findsNothing);
     });
 
     testWidgets('uses shared offline copy when place details fail offline', (
@@ -377,7 +377,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.text('Could not load that place. Try another result.'),
+        find.text('That place didn’t load. Try another one.'),
         findsNothing,
       );
       expect(find.text('Bandra Fort'), findsWidgets);

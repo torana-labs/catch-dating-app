@@ -383,7 +383,7 @@ void main() {
       expect(find.text('Was: Old description'), findsOneWidget);
       expect(find.text('27 people, once'), findsOneWidget);
       // The description only shows on the page.
-      expect(find.text('Guests hear'), findsOneWidget);
+      expect(find.text('Guests are told'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('edit-event-not-yet')));
       await pumpFeatureUi(tester);

@@ -81,7 +81,7 @@ void main() {
       ],
     );
     await tester.pump();
-    expect(find.text('Retry booking availability'), findsOneWidget);
+    expect(find.text('Check again if you can book'), findsOneWidget);
     expect(find.text('Join event'), findsNothing);
   });
 

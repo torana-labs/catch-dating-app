@@ -21,7 +21,7 @@ void main() {
       showsWaitlist: false,
     );
 
-    expect(rows.single.title, 'Demand pricing');
+    expect(rows.single.title, 'Price changes with demand');
     // How the host balances a room is not the page's to say.
     expect(
       rows.map((row) => '${row.title} ${row.body}'.toLowerCase()).join(' '),

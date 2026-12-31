@@ -245,7 +245,7 @@ void main() {
         ],
       );
 
-      expect(find.text('Paid booking unavailable'), findsOneWidget);
+      expect(find.text('You can’t pay for this right now'), findsOneWidget);
       expect(
         tester.widget<CatchButton>(find.byType(CatchButton)).onPressed,
         isNull,
