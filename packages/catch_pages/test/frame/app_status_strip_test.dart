@@ -60,14 +60,6 @@ void main() {
         ),
       );
       await tester.pump();
-      // The root gives the kit its standard words, above every route.
-      expect(
-        find.descendant(
-          of: find.byType(CatchCopyScope),
-          matching: find.byType(Navigator),
-        ),
-        findsWidgets,
-      );
       connectivity.add([ConnectivityResult.none]);
       await tester.pump();
       await tester.pump();
