@@ -369,7 +369,7 @@ export function PublicPaidRegistrationView({event, eventHref, receipt = false, .
                 {admission && calendar ? <AddToCalendar event={calendar} /> : null}
                 {payment && !receipt ? <CatchButton fullWidth href={`/booking/${encodeURIComponent(payment.eventId)}/?payment=${payment.paymentId}`}
                   label={copy.bookingLink} onPressed={go} variant="secondary" /> : null}
-                {quote && c.status.tone === "is-error" ? (
+                {quote && c.status.tone === "is-error" && !c.requoted ? (
                   <CatchButton fullWidth label={copy.reviewCurrentTerms} onPressed={pending ? null : () => void c.load(true)}
                     variant="secondary" />
                 ) : null}

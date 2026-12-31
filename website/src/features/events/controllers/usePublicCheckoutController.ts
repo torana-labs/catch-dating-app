@@ -27,6 +27,7 @@ import { currentCheckoutAdContext } from "../../../shared/analytics/adContext";
 import { trackBookingConfirmed, trackCheckoutOpened } from "../../../shared/analytics/analytics";
 import {
   assertPublicCheckoutResponse,
+  quoteRefusedAsChanged,
   type PublicQuote,
   type PublicPayment,
   type PublicAdmission,
@@ -49,6 +50,7 @@ import {catchPhoneE164} from "@catch/web-ui/phone";
 import {activeMarket, activePhoneCountry} from "@content/markets";
 import {useGuardedRequest} from "../../../shared/pendingRequest";
 import {paymentCurrencyCode} from "../../../shared/payments/currency";
+import {formatMinorAmount} from "@content/markets/money";
 import {brand} from "../../../content/brand";
 
 type Attempt = Extract<Command, { action: "prepare" }>;
@@ -127,6 +129,8 @@ export function usePublicCheckoutController(
   const [guestNames, setGuestNames] = useState<string[]>([]);
   // The places left, once a notEnoughPlaces refusal has said so.
   const [placesLeft, setPlacesLeft] = useState<number | null>(null);
+  // The terms moved while the guest was booking, and the new ones are shown.
+  const [requoted, setRequoted] = useState(false);
   const [quote, setQuote] = useState<PublicQuote | null>(null);
   const [payment, setPayment] = useState<PublicPayment | null>(null);
   const [previousPayment, setPreviousPayment] = useState<PublicPayment | null>(
@@ -363,6 +367,7 @@ export function usePublicCheckoutController(
     let reserving = false;
     return run(async (epoch) => {
       if (!user || admission || (!quote && !canPay(payment))) return;
+      setRequoted(false);
       let result;
       if (payment)
         result = apply(
@@ -468,14 +473,31 @@ export function usePublicCheckoutController(
           const prepared = attempt.current;
           result = apply(await guarded(() => managePublicEventCheckout(prepared)), epoch);
         } catch (error) {
-          // Refused before any hold: too few places left, or the names. Nothing
-          // was reserved, so the guest may change the booking and try again.
+          // Refused before any hold: too few places left, the names, or a price
+          // or term that moved. Nothing was reserved, so the guest may change
+          // the booking and try again.
           const left = notEnoughPlacesLeft(error);
-          if (current(epoch) && (left !== null || guestNamesRefused(error))) {
+          const changed = quoteRefusedAsChanged(error);
+          if (current(epoch) && (left !== null || changed || guestNamesRefused(error))) {
             clearJournal(key);
             attempt.current = null;
             setNameLocked(false);
             if (left !== null) setPlacesLeft(left);
+          }
+          if (changed && current(epoch)) {
+            const seen = quote!.amountPaise;
+            const fresh = apply(
+              await managePublicEventCheckout(quoteCommand(eventId, quotedPlaces)),
+              epoch,
+            )?.quote;
+            if (!fresh) return;
+            setRequoted(true);
+            setStatus({
+              message: fresh.amountPaise === seen ? publicCheckoutCopy.eventChanged :
+                publicCheckoutCopy.priceChanged(formatMinorAmount(fresh.amountPaise, fresh.currency)),
+              tone: "is-error",
+            });
+            return;
           }
           throw error;
         }
@@ -713,6 +735,7 @@ export function usePublicCheckoutController(
     guestNames,
     setGuestName,
     quote,
+    requoted,
     payment,
     previousPayment,
     admission,

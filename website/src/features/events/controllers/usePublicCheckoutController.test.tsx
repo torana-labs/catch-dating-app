@@ -16,7 +16,7 @@ import {adBooking, adBookingCurrency, organizerPaymentsNotReady, usePublicChecko
 import {activeMarket} from "@content/markets";
 import {bookingEmailCopy} from "@content/bookingEmail";
 import {eventOfferCopy} from "../../../content/eventOffer";
-import {guestEventCopy} from "../../../content/events";
+import {guestEventCopy, publicCheckoutCopy} from "../../../content/events";
 import {PublicPaidEventRegistration} from "../ui/PublicPaidEventRegistration";
 import {assertPublicCheckoutResponse} from "../model/publicCheckoutModel";
 const quote = {eventId: "event1", eventName: "Morning run", registrationRevision: 1,
@@ -182,6 +182,50 @@ it("refuses a party larger than the places left and lets the guest choose fewer"
   expect(api.call).toHaveBeenLastCalledWith({action: "quote", eventId: "event1"});
   expect(result.current.places).toBe(1);
   expect(result.current.guestNames).toEqual([]);
+});
+const moved = Object.assign(new Error("Event terms changed. Review them before paying."), {details: {reason: "quoteChanged"}});
+it("shows a price that rose while the guest was booking, and charges nothing until they book again", async () => {
+  let price = 10000;
+  api.call.mockImplementation(async (input) => input.action === "find" ? response() :
+    input.action === "quote" ? {...response(), quote: input.placeCount ?
+      {...partyQuote(input.placeCount), amountPaise: price * input.placeCount, unitAmountPaise: price} : {...quote, amountPaise: price}} :
+      input.action === "prepare" && input.reviewedQuote.unitAmountPaise !== price ? Promise.reject(moved) :
+        input.action === "prepare" ? response(ready) : response(admitted, admission));
+  const {result} = renderHook(() => usePublicCheckoutController("event1", null), {wrapper});
+  await waitFor(() => expect(result.current.quote?.amountPaise).toBe(10000));
+  await act(async () => {await result.current.changePlaces(2);});
+  act(() => {result.current.setName("Maya"); result.current.setGuestName(0, "Riya");});
+  price = 12000;
+  await act(async () => {await result.current.pay();});
+  expect(result.current.status).toEqual({message: "The price is now ₹240. Check it and book again. You haven’t been charged.", tone: "is-error"});
+  expect(result.current).toMatchObject({requoted: true, places: 2, guestNames: ["Riya"], name: "Maya", nameLocked: false});
+  expect(result.current.quote?.amountPaise).toBe(24000);
+  expect(api.open).not.toHaveBeenCalled();
+  expect(window.sessionStorage.length).toBe(0);
+  await act(async () => {await result.current.pay();});
+  const attempts = api.call.mock.calls.filter(([input]) => input.action === "prepare").map(([input]) => input);
+  expect(attempts.map((input) => input.reviewedQuote.amountPaise)).toEqual([20000, 24000]);
+  expect(attempts[1].requestId).not.toBe(attempts[0].requestId);
+  expect(api.open).toHaveBeenCalledOnce();
+  expect(result.current.requoted).toBe(false);
+});
+it("says the event changed when its price did not, and keeps the refusal's words if the new terms can't be read", async () => {
+  let reads = 0;
+  api.call.mockImplementation(async (input) => input.action === "find" ? response() :
+    input.action === "prepare" ? Promise.reject(moved) :
+      ++reads < 3 ? {...response(), quote: {...quote, registrationRevision: reads}} : Promise.reject(new Error("offline")));
+  const {result} = renderHook(() => usePublicCheckoutController("event1", null), {wrapper});
+  await waitFor(() => expect(result.current.phase).toBe("ready"));
+  const readBefore = reads;
+  act(() => result.current.setName("Maya"));
+  reads = 1;
+  await act(async () => {await result.current.pay();});
+  expect(readBefore).toBeGreaterThan(0);
+  expect(result.current.status).toEqual({message: publicCheckoutCopy.eventChanged, tone: "is-error"});
+  await act(async () => {await result.current.pay();});
+  expect(result.current.requoted).toBe(false);
+  expect(result.current.status.tone).toBe("is-error");
+  expect(api.open).not.toHaveBeenCalled();
 });
 it("tells the guest why the server refused, until they reach the payment", async () => {
   const reason = "The host closed booking for this event.";

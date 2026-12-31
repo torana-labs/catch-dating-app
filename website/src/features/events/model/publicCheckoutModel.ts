@@ -44,6 +44,11 @@ function eventDetailsValid(value: unknown) {
     nameValid(value.organizerName, 200) && (value.locationName === null || nameValid(value.locationName, 240)) &&
     (value.endTimeMillis === null || integer(value.endTimeMillis));
 }
+/** The event's price or terms moved after this page read them; nothing was held. */
+export function quoteRefusedAsChanged(error: unknown): boolean {
+  const details = (error as {details?: unknown} | null)?.details;
+  return record(details) && details.reason === "quoteChanged";
+}
 export function assertPublicCheckoutResponse(
   value: unknown,
   eventId: string,

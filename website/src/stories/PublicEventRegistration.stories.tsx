@@ -6,6 +6,7 @@ import type {usePublicCheckoutController} from "../features/events/controllers/u
 import {EventBookingFrame} from "../shared/site/EventBookingFrame";
 import {demoEventId, demoEventName, eventTimesMillis, viewerGuest} from "./fixtures/demoWorld";
 import {pinClock} from "./fixtures/pinClock";
+import {publicCheckoutCopy} from "../content/events";
 const {startMillis} = eventTimesMillis(demoEventId);
 const refundDeadlineMillis = startMillis - 86_400_000;
 // A date names its year only outside the reader's own, so the stories are read two days before the event.
@@ -20,7 +21,7 @@ const amountPaise = 85000;
 const fixture: ReturnType<typeof usePublicCheckoutController> = {
   allowNewBookings: true, phase: "ready", phone: "+91 98765 43210", setPhone: empty, code: "", setCode: empty,
   nameLocked: false, name: guestName, setName: empty, email: "", emailKnown: false, setEmail: empty, user: null,
-  places: 1, placesLeft: null, changePlaces: async () => undefined, guestNames: [], setGuestName: empty,
+  places: 1, placesLeft: null, changePlaces: async () => undefined, guestNames: [], setGuestName: empty, requoted: false,
   quote: {eventId: demoEventId, eventName: demoEventName, registrationRevision: 1,
     cancellationPolicy: {refundDeadlineMillis, eventStartsAtMillis: startMillis},
     startTimeMillis: startMillis, amountPaise, currency: "INR"},
@@ -59,6 +60,9 @@ export const MultiPlace: Story = {render: function MultiPlacePreview() {
 export const NotEnoughPlaces: Story = {render: () => <Preview places={2} guestNames={["Arjun Mehta"]} placesLeft={1}
   quote={{...fixture.quote!, amountPaise: 2 * amountPaise, placeCount: 2, unitAmountPaise: amountPaise}}
   status={{message: "Only 1 place is left. Choose fewer places.", tone: "is-error"}} />};
+/** The price moved while the guest was booking: the new one is shown, and nothing was charged. */
+export const PriceChanged: Story = {render: () => <Preview quote={{...fixture.quote!, amountPaise: 95000}} requoted
+  status={{message: publicCheckoutCopy.priceChanged("₹950"), tone: "is-error"}} />};
 export const Phone: Story = {render: () => <Preview phase="phone" />};
 export const Otp: Story = {render: () => <Preview phase="otp" />};
 export const Pending: Story = {render: () => <Preview quote={null} payment={payment} />};

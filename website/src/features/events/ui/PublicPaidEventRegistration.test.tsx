@@ -6,6 +6,7 @@ vi.mock("../../eventMessaging/ui/EventRcsPreferencesPanel", () => ({EventRcsPref
 vi.mock("../../eventMessaging/ui/EventWhatsappPreferencesPanel", () => ({EventWhatsappPreferencesPanel: () => null}));
 import {PublicPaidRegistrationView} from "./PublicPaidEventRegistration";
 import type {usePublicCheckoutController} from "../controllers/usePublicCheckoutController";
+import {publicCheckoutCopy} from "../../../content/events";
 
 afterEach(cleanup);
 
@@ -14,7 +15,7 @@ const startMillis = Date.UTC(2026, 11, 5, 14, 0);
 const checkout: ReturnType<typeof usePublicCheckoutController> = {
   allowNewBookings: true, phase: "ready", phone: "+91 98765 43210", setPhone: empty, code: "", setCode: empty,
   nameLocked: false, name: "Fixture Guest", setName: empty, email: "", emailKnown: false, setEmail: empty, user: null,
-  places: 1, placesLeft: null, changePlaces: async () => undefined, guestNames: [], setGuestName: empty,
+  places: 1, placesLeft: null, changePlaces: async () => undefined, guestNames: [], setGuestName: empty, requoted: false,
   quote: {eventId: "event-1", eventName: "Fixture quiz night", registrationRevision: 1,
     cancellationPolicy: {refundDeadlineMillis: startMillis - 86_400_000, eventStartsAtMillis: startMillis},
     startTimeMillis: startMillis, amountPaise: 85000, currency: "INR"},
@@ -90,4 +91,12 @@ it("links a receipt to the event page while there is one, and never to itself", 
   expect(screen.queryByRole("link", {name: "Open your booking page"})).toBeNull();
   rerender(<PublicPaidRegistrationView {...booked} receipt />);
   expect(screen.queryByRole("link", {name: /Fixture quiz night/u})).toBeNull();
+});
+it("offers the current terms after a refusal, but not once the new price is already shown", () => {
+  const status = {message: publicCheckoutCopy.priceChanged("₹950"), tone: "is-error" as const};
+  const {rerender} = render(<PublicPaidRegistrationView {...checkout} status={status} />);
+  expect(screen.getByRole("button", {name: publicCheckoutCopy.reviewCurrentTerms})).toBeTruthy();
+  rerender(<PublicPaidRegistrationView {...checkout} requoted status={status} />);
+  expect(screen.getByRole("status").textContent).toBe("The price is now ₹950. Check it and book again. You haven’t been charged.");
+  expect(screen.queryByRole("button", {name: publicCheckoutCopy.reviewCurrentTerms})).toBeNull();
 });
