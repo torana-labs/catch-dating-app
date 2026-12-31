@@ -126,12 +126,14 @@ export async function adminGetOrganizerOverviewHandler(
         undefined),
     events.where("organizerId", "==", organizerId)
       .where("publicationState", "in", ["private", "published"])
+      .where("status", "==", "active")
       .where("startTime", ">=", at).orderBy("startTime", "asc")
       .limit(upcomingShown).get()
       .then((snap) => snap.docs.map((doc) => ({id: doc.id,
         event: doc.data() as Partial<EventDocument>}))),
     deps.count(events.where("organizerId", "==", organizerId)
       .where("publicationState", "in", ["private", "published"])
+      .where("status", "==", "active")
       .where("startTime", ">=", at)),
     // An organizer has few imported events; read them and keep the upcoming.
     db.collection("externalEvents")
@@ -182,10 +184,7 @@ export async function adminGetOrganizerOverviewHandler(
       startTime: timestampIso(event.startTime),
       status: catchEventStatus(event),
     }));
-  const cancelledCatch = upcomingFromCatch
-    .filter((event) => event.status === "cancelled").length;
   const upcomingEvents = [...upcomingFromCatch, ...upcomingImported]
-    .filter((event) => event.status !== "cancelled")
     .sort((a, b) => (a.startTime ?? "").localeCompare(b.startTime ?? ""))
     .slice(0, upcomingShown);
 
@@ -244,8 +243,7 @@ export async function adminGetOrganizerOverviewHandler(
       claimState === "unclaimed" ? "claim" :
         hasRun ? null : "firstEvent",
     upcomingEvents,
-    upcomingEventCount: upcomingCatchCount - cancelledCatch +
-      upcomingImported.length,
+    upcomingEventCount: upcomingCatchCount + upcomingImported.length,
   };
 }
 
