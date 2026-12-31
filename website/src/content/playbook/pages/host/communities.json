@@ -101,6 +101,9 @@
         {"title": "Know your regulars", "body": "And who’s stopped coming."},
         {"title": "Reviews with replies", "body": "Proof for people deciding."},
         {"title": "Your list is yours", "body": "Export it any time."}
+      ],
+      "actions": [
+        {"label": "Compare {{brand.name}} with the alternatives", "to": {"route": "pricing", "anchor": "compare"}, "emphasis": "secondary"}
       ]
     },
     {

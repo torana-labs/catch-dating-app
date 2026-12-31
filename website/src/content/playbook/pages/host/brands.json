@@ -11,7 +11,8 @@
   "header": {
     "variant": "host",
     "foundingPlaces": true,
-    "breadcrumbs": {"links": [{"label": "For hosts", "to": {"route": "host"}}], "current": "Brands"}
+    "breadcrumbs": {"links": [{"label": "For hosts", "to": {"route": "host"}}], "current": "Brands"},
+    "action": {"label": "Ask for a walkthrough", "to": {"route": "host_walkthrough"}}
   },
   "footer": {"variant": "host", "phoneBar": true},
   "sections": [
@@ -37,7 +38,8 @@
       "aside": {
         "label": "A host looking for a sponsor? Tell us about your nights",
         "to": {"kind": "whatsapp", "message": "Hi {{brand.name}}, I host events and I’m looking for a brand sponsor. Here’s what I run:"}
-      }
+      },
+      "media": {"kind": "capture", "slot": "host-post-event-report"}
     },
     {
       "type": "tiles",
@@ -69,7 +71,8 @@
       "kicker": "Attribution",
       "title": "Every partner, measured the same way.",
       "lead": "Give every host, creator, store and post its own link. {{brand.name}} follows each one from the first visit to a booking and to the door.",
-      "ticks": ["Visits, bookings and attendance for every link", "Repeat guests, not just first visits", "One report across cities and partners"]
+      "ticks": ["Visits, bookings and attendance for every link", "Repeat guests, not just first visits", "One report across cities and partners"],
+      "media": {"kind": "capture", "slot": "host-event-share-links"}
     },
     {
       "type": "checklist",

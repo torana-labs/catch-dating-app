@@ -57,6 +57,7 @@ const hostPageTopics: Readonly<Record<string, string>> = {
   "/product/guest-records/": `guest records on ${brand.name}`,
   "/product/reports-and-payouts/": `reports and payouts on ${brand.name}`,
   "/product/forms/": `forms on ${brand.name}`,
+  "/product/ai-assistants/": `AI assistants on ${brand.name}`,
   "/pricing/": `pricing for hosts on ${brand.name}`,
   "/claim/": `claiming my page on ${brand.name}`,
   "/refer/": `referring a host to ${brand.name}`,
@@ -80,6 +81,9 @@ export const whatsappChatCopy = {
   hostQuestionMessage: hostQuestionFor(`hosting on ${brand.name}`),
   generalMessage: `Hi ${brand.name}, I have a question.`,
   chat: "Chat on WhatsApp",
+  /** Beside a host page's questions: where to ask one that isn't there. */
+  elsewhere: "Something else?",
+  ask: "Ask us on WhatsApp",
 } as const;
 
 export const siteFooterLegalLinks = [

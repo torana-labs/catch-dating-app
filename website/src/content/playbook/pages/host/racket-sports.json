@@ -94,6 +94,9 @@
         {"title": "Paid booking, by UPI or card", "body": "No more WhatsApp polls."},
         {"title": "A waitlist that fills gaps", "body": "Offers go out when someone drops."},
         {"title": "Photos after the session", "body": "For the players who came."}
+      ],
+      "actions": [
+        {"label": "Compare {{brand.name}} with the alternatives", "to": {"route": "pricing", "anchor": "compare"}, "emphasis": "secondary"}
       ]
     },
     {

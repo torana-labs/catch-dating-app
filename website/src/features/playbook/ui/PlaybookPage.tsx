@@ -79,7 +79,7 @@ export function PlaybookPage({page: written, captures, leadForms: slots = playbo
         ))}
       </WebsitePageMain>
       <PublicSiteFooter columns={columns} footnotes={footnotes} variant={page.footer.variant} />
-      {page.footer.phoneBar ? <PlaybookPhoneBar pageId={page.id} /> : null}
+      {page.footer.phoneBar ? <PlaybookPhoneBar action={page.header.action ? controller.link(page.header.action) : undefined} pageId={page.id} /> : null}
     </CatchRoot>
   );
 }

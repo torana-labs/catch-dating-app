@@ -92,6 +92,9 @@
         {"title": "A seat swap at dessert", "body": "Everyone meets a few more people."},
         {"title": "Feedback after dinner", "body": "Totals for you, never who named whom."},
         {"title": "Early-bird pricing", "body": "The price can step up as seats fill."}
+      ],
+      "actions": [
+        {"label": "Compare {{brand.name}} with the alternatives", "to": {"route": "pricing", "anchor": "compare"}, "emphasis": "secondary"}
       ]
     },
     {

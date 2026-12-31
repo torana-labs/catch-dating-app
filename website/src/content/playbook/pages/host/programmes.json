@@ -21,10 +21,17 @@
         }
       ],
       "current": "Programs"
+    },
+    "action": {
+      "label": "Book a walkthrough",
+      "to": {
+        "route": "host_walkthrough"
+      }
     }
   },
   "footer": {
-    "variant": "host"
+    "variant": "host",
+    "phoneBar": true
   },
   "sections": [
     {

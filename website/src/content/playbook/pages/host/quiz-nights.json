@@ -93,7 +93,7 @@
             "See exactly who came through your venue’s link",
             "Run it yourself, or host a quizmaster who uses {{brand.name}}"
           ],
-          "link": {"to": {"route": "host_venues"}}
+          "link": {"label": "{{brand.name}} for venues", "to": {"route": "host_venues"}}
         }
       ]
     },
@@ -113,6 +113,9 @@
         {"title": "Paid tickets in rupees, by UPI", "body": "No cash at the door, no screenshots."},
         {"title": "One record per player", "body": "Across every venue and every week."},
         {"title": "A link for every venue and promoter", "body": "See who filled the room."}
+      ],
+      "actions": [
+        {"label": "Compare {{brand.name}} with the alternatives", "to": {"route": "pricing", "anchor": "compare"}, "emphasis": "secondary"}
       ]
     },
     {

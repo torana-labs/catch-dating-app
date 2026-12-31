@@ -81,6 +81,16 @@ describe("playbook phone bar", () => {
     expect(decodeURIComponent(chat.getAttribute("href")!)).toContain("I have a question about hosting run and walk clubs on");
   });
 
+  it("gives a page whose header asks for a walkthrough that step, and hides while the page's own button for it shows", async () => {
+    const programmes = (await loadPlaybookPage(resolvePlaybookPage("/programmes/")!))!;
+    render(<PlaybookPage captures={{}} page={programmes} />);
+    const [first] = within(bar()).getAllByRole("link");
+    expect([first.textContent, first.getAttribute("href")]).toEqual([programmes.header.action!.label, "/host/walkthrough/"]);
+    expect(within(bar()).queryByText(/Start free/u)).toBeNull();
+    expect(observed.length).toBeGreaterThan(0);
+    expect(observed.every((link) => link.getAttribute("href") === "/host/walkthrough/")).toBe(true);
+  });
+
   it("is on for the product, organizer-type and pricing pages, and off for the one-job trial page", async () => {
     for (const path of ["/pricing/", "/how-it-works/", "/product/guest-records/", "/host/supper-clubs/", "/host/venues/", "/host/brands/"]) {
       expect((await loadPlaybookPage(resolvePlaybookPage(path)!))!.footer.phoneBar, path).toBe(true);

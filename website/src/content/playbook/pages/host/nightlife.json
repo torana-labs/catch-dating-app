@@ -96,6 +96,9 @@
         {"title": "Paid booking and a waitlist", "body": "No guest list on a napkin."},
         {"title": "Early-bird pricing", "body": "The price steps up as it fills."},
         {"title": "A sweep at the end", "body": "Everyone accounted for before you close."}
+      ],
+      "actions": [
+        {"label": "Compare {{brand.name}} with the alternatives", "to": {"route": "pricing", "anchor": "compare"}, "emphasis": "secondary"}
       ]
     },
     {
