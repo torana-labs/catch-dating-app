@@ -1,5 +1,5 @@
 {
-  "about": "Words our apps don't say to people (docs/ui_rules.md, R12). 'left' is how many messages in app_en.arb still use the word. It can only go down: lower it when you remove one.",
+  "about": "Words our apps don't say to people (docs/ui_rules.md, R12). 'left' is how many messages in app_en.arb may still use the word. It only goes down: `--update` lowers it.",
   "words": [
     {"word": "provider", "match": "providers?", "say": "the service's name, or the payment or messaging service", "left": 31},
     {"word": "readiness", "match": "readiness", "say": "ready, or what is missing", "left": 2},

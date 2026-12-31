@@ -379,7 +379,7 @@ to fit a role.
   Make them plainer only if the promise stays the same.
 
 Check: `node tool/copy/check_plain_words.mjs`. It counts the messages that
-still use a word on the list, and the count can only go down; the rest by eye.
+still use a word on the list and fails when there are more; the rest by eye.
 
 ## R13. Motion
 

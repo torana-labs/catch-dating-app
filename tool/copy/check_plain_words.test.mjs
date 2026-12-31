@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import {findPlainWords, plainWordProblems, readableText} from "./check_plain_words.mjs";
+import {findPlainWords, plainWordProblems, plainWordsLowered, readableText} from "./check_plain_words.mjs";
 
 const roster = {word: "roster", match: "rosters?", say: "guest list"};
 const messages = {
@@ -24,11 +24,13 @@ test("finds a word in any case, and skips descriptions and placeholders", () => 
   assert.deepEqual(found.keys, ["title", "nested", "before"]);
 });
 
-test("fails when a word is added, and when a lower number is not recorded", () => {
-  const problems = (left) => plainWordProblems(findPlainWords({messages, words: [{...roster, left}]}));
-  assert.deepEqual(problems(3), []);
-  assert.match(problems(2)[0], /Say guest list/u);
-  assert.match(problems(4)[0], /--update/u);
+test("fails when a word is added, and only says so when one is gone", () => {
+  const found = (left) => findPlainWords({messages, words: [{...roster, left}]});
+  assert.deepEqual(plainWordProblems(found(3)), []);
+  assert.deepEqual(plainWordsLowered(found(3)), []);
+  assert.match(plainWordProblems(found(2))[0], /Say guest list/u);
+  assert.deepEqual(plainWordProblems(found(4)), []);
+  assert.match(plainWordsLowered(found(4))[0], /from 4 to 3/u);
 });
 
 test("the list names each word once, with something to say instead", () => {
