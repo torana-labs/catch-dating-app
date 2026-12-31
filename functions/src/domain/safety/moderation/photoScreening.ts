@@ -21,6 +21,19 @@ const CATEGORIES = ["adult", "violence", "racy", "medical"] as const;
 /** Someone waits while their photo is checked. Left alone, it tries for
  *  minutes. */
 const ANSWER_WITHIN_MILLIS = 10_000;
+/**
+ * The client only looks at the time once a pause between tries is over, and
+ * its pauses grow to a minute. With them kept short, the wait ends on time.
+ */
+const RETRIES = {
+  initialRetryDelayMillis: 100,
+  retryDelayMultiplier: 1.3,
+  maxRetryDelayMillis: 500,
+  initialRpcTimeoutMillis: ANSWER_WITHIN_MILLIS,
+  rpcTimeoutMultiplier: 1,
+  maxRpcTimeoutMillis: ANSWER_WITHIN_MILLIS,
+  totalTimeoutMillis: ANSWER_WITHIN_MILLIS,
+};
 let client: ImageAnnotatorClient | null = null;
 
 /** Throws when the check can't run; it never calls an unchecked photo safe. */
@@ -30,7 +43,8 @@ export const screenPhoto: ScreenPhoto = async (image) => {
   client ??= new vision.ImageAnnotatorClient();
   const [{responses}] = await client.batchAnnotateImages({requests: [{
     image: {content: image}, features: [{type: "SAFE_SEARCH_DETECTION"}],
-  }]}, {timeout: ANSWER_WITHIN_MILLIS});
+  }]}, {timeout: ANSWER_WITHIN_MILLIS,
+    retry: {backoffSettings: {...RETRIES}}});
   const found = responses?.[0]?.safeSearchAnnotation;
   if (!found) throw new Error("The photo check gave no answer.");
   const results = Object.fromEntries(CATEGORIES.map((name) =>
