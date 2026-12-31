@@ -213,16 +213,16 @@ void main() {
         ),
       );
 
-      await pumpUntilFound(tester, find.text('Connection issue'));
+      await pumpUntilFound(tester, find.text('We can’t connect'));
 
-      expect(find.text('Connection issue'), findsOneWidget);
+      expect(find.text('We can’t connect'), findsOneWidget);
       expect(
         find.text(
           'We are having trouble connecting. Please check your internet and try again.',
         ),
         findsOneWidget,
       );
-      expect(find.text('Dashboard unavailable'), findsNothing);
+      expect(find.text('This page didn’t load'), findsNothing);
       expect(find.text('Try again'), findsOneWidget);
     });
 
