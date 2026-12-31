@@ -25,7 +25,7 @@ import {
   nightPlanRunOfShow,
 } from "../model/nightPlanModel";
 import {useNightPlanController, type NightPlanController} from "../controllers/useNightPlanController";
-import {TryItFrame, TryItSummaryText, type TryItProblemWords} from "./TryItFrame";
+import {TryItComeBack, TryItFrame, TryItSummaryText, type TryItProblemWords} from "./TryItFrame";
 
 const noop = () => undefined;
 
@@ -130,8 +130,11 @@ function Save({state, controller}: {state: NightPlanFlowState; controller: Night
   if (!draft) return null;
   if (save.name === "saved") {
     return (
-      <TryItSummaryText summary={{headline: fill(copy.save.saved, {name: draft.name}),
-        lines: [fill(copy.save.savedLead, {phone: state.caller?.phoneNumber ?? ""})]}} />
+      <CatchStack gap={16}>
+        <TryItSummaryText summary={{headline: fill(copy.save.saved, {name: draft.name}),
+          lines: [fill(copy.save.savedLead, {phone: state.caller?.phoneNumber ?? ""})]}} />
+        <TryItComeBack caller={state.caller} />
+      </CatchStack>
     );
   }
   const lines = save.name === "refused" ? refusalLines(save.reasons, save.summary) : save.name === "problem" ? [problemText(save.problem)] : [];

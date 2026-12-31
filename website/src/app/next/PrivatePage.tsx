@@ -30,6 +30,7 @@ const AccountPage = recoverableLazy(async () => (await import("../../features/ac
 const HostBillingPage = recoverableLazy(async () => (await import("../../features/hostBilling/ui/HostBillingPage")).HostBillingPage);
 const AgentConnectPage = recoverableLazy(async () => (await import("../../features/agents/ui/AgentConnectPage")).AgentConnectPage);
 const ConnectedAgentsPage = recoverableLazy(async () => (await import("../../features/agents/ui/ConnectedAgentsPage")).ConnectedAgentsPage);
+const DraftsPage = recoverableLazy(async () => (await import("../../features/tryIt/ui/DraftsPage")).DraftsPage);
 const EventReviewPage = recoverableLazy(async () => (await import("../../features/eventReview/ui/EventReviewPage")).EventReviewPage);
 const WalkthroughManagePage = recoverableLazy(async () => (await import("../../features/walkthroughs/ui/WalkthroughManagePage")).WalkthroughManagePage);
 const EventAssistancePage = recoverableLazy(async () => (await import("../../features/eventAssistance/ui/EventAssistancePage")).EventAssistancePage);
@@ -56,6 +57,7 @@ const pages: Record<PrivatePageId, ReactElement> = {
   account: <AccountPage />,
   host_billing: <HostBillingPage />,
   host_agents: <ConnectedAgentsPage />,
+  host_drafts: <DraftsPage />,
   event_review: <EventReviewPage />,
   agent_connect: <AgentConnectPage />,
   walkthrough_manage: <WalkthroughManageRoute />,

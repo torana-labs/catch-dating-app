@@ -24,7 +24,7 @@ import {
   type TryItLinkToolKind,
 } from "../model/tryItModel";
 import {useTryItToolController, type TryItToolController} from "../controllers/useTryItToolController";
-import {TryItClaimInHost, TryItConfirm, TryItFrame, TryItSummaryText, type TryItProblemWords} from "./TryItFrame";
+import {TryItClaimInHost, TryItComeBack, TryItConfirm, TryItFrame, TryItSummaryText, type TryItProblemWords} from "./TryItFrame";
 
 /** Where the tool sits: a try-it band's second column (a card), or a closing band's capture row. */
 export type TryItPlacement = "split" | "cta";
@@ -282,6 +282,7 @@ function StageBody({controller, form, tool, placement, analyticsPlacement}: TryI
             </CatchStack>
           ) : null}
           <TryItClaimInHost lead={copy.nothingLive} phone={state.caller?.phoneNumber ?? null} placement={analyticsPlacement} recordStep={controller.recordStep} />
+          <TryItComeBack caller={state.caller} />
         </CatchStack>
       );
     case "listed": {

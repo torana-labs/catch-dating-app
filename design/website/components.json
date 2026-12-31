@@ -7332,7 +7332,8 @@
         "product_guests",
         "product_forms",
         "product_reports",
-        "tools_event_page_from_link"
+        "tools_event_page_from_link",
+        "host_drafts"
       ],
       "owner": "features/tryIt",
       "source": "website/src/features/tryIt/ui/TryItFrame.tsx",
@@ -7345,6 +7346,100 @@
         ]
       },
       "notes": "The end of a try-it tool: what claiming means, the number to sign in with and the Catch Host store badges, recorded as the tool's claimed step."
+    },
+    {
+      "id": "route_host_drafts",
+      "kind": "route",
+      "routeIds": [
+        "host_drafts"
+      ],
+      "owner": "features/tryIt",
+      "source": "website/src/features/tryIt/ui/DraftsPage.tsx",
+      "exportName": "DraftsPage",
+      "css": [
+        "packages/web-ui/src/components/CatchFlowLayout.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchEmptyState.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "signed-out",
+          "phone-needed",
+          "loading",
+          "drafts",
+          "kept",
+          "empty",
+          "failed"
+        ]
+      },
+      "notes": "/host/drafts/: the container: sign-in, the drafts and keeping them longer."
+    },
+    {
+      "id": "host_drafts_view",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host_drafts"
+      ],
+      "owner": "features/tryIt",
+      "source": "website/src/features/tryIt/ui/DraftsPage.tsx",
+      "exportName": "DraftsView",
+      "css": [
+        "packages/web-ui/src/components/CatchFlowLayout.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchEmptyState.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "signed-out",
+          "phone-needed",
+          "loading",
+          "drafts",
+          "kept",
+          "empty",
+          "failed"
+        ]
+      },
+      "notes": "/host/drafts/: the page drawn from the system, one state per phase."
+    },
+    {
+      "id": "try_it_come_back",
+      "kind": "supporting-component",
+      "routeIds": [
+        "product_bookings",
+        "product_your_page",
+        "product_messages",
+        "product_room",
+        "product_guests",
+        "product_forms",
+        "product_reports",
+        "tools_event_page_from_link"
+      ],
+      "owner": "features/tryIt",
+      "source": "website/src/features/tryIt/ui/TryItFrame.tsx",
+      "exportName": "TryItComeBack",
+      "css": [],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "self-send",
+          "sent",
+          "failed",
+          "kept"
+        ]
+      },
+      "notes": "The end of a try-it tool that keeps something: until when, Send me the link on WhatsApp, and the drafts page."
     }
   ]
 }

@@ -32,6 +32,7 @@ export type PageKey =
   | "account"
   | "host_billing"
   | "host_agents"
+  | "host_drafts"
   | "event_review"
   | "agent_connect"
   | "walkthrough_manage"

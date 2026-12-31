@@ -18,7 +18,7 @@ import type {PlaybookLeadForm} from "../../../content/playbook/playbookContract"
 import type {TryItProblemStage} from "../../tryIt/model/tryItFrame";
 import {tryItLocalDate} from "../../tryIt/model/tryItModel";
 import {columnMappingFields} from "../../tryIt/ui/ColumnMapping";
-import {TryItClaimInHost, TryItConfirm, TryItFrame, TryItSummaryText, type TryItProblemWords} from "../../tryIt/ui/TryItFrame";
+import {TryItClaimInHost, TryItComeBack, TryItConfirm, TryItFrame, TryItSummaryText, type TryItProblemWords} from "../../tryIt/ui/TryItFrame";
 import type {PastSalesFlowState, PastSalesStage} from "../model/pastSalesFlow";
 import {
   formatPastSalesCount as count,
@@ -225,6 +225,7 @@ function DoneStep({controller, stage, placement}: {controller: PastSalesToolCont
         lines: imported ? [fill(copy.done.guests, {count: count(imported.createdCount + imported.updatedCount)})] : []}} />
       <ReportView report={report} />
       <TryItClaimInHost lead={tryItCopy.nothingLive} phone={controller.state.caller?.phoneNumber ?? null} placement={placement} recordStep={controller.recordStep} />
+      <TryItComeBack caller={controller.state.caller} />
     </CatchStack>
   );
 }

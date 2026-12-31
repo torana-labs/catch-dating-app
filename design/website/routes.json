@@ -1538,6 +1538,47 @@
       }
     },
     {
+      "id": "host_drafts",
+      "kind": "static",
+      "path": "/host/drafts/",
+      "pageKey": "host_drafts",
+      "source": "website/src/features/tryIt/ui/DraftsPage.tsx",
+      "metaKey": "host_drafts",
+      "renderedBy": "private-page",
+      "indexing": "noindex-follow",
+      "sitemap": "excluded",
+      "notes": "What the try-it tools made for a phone number (no board; drawn from the system), on any device: the private organizer, its draft events and forms, until when they are kept (getTryItDrafts), keeping them longer (workspace.ensure), and claiming them in the Host app. Signed out it offers the phone-code sign-in sheet. Private: noindex, out of the sitemap, no analytics.",
+      "review": {
+        "priority": "p1",
+        "status": "ready",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "signed-out",
+          "phone-needed",
+          "loading",
+          "drafts",
+          "kept",
+          "empty",
+          "failed"
+        ],
+        "stateCoverage": {
+          "storybook": [
+            "signed-out",
+            "phone-needed",
+            "loading",
+            "drafts",
+            "kept",
+            "empty",
+            "failed"
+          ],
+          "manual": []
+        }
+      }
+    },
+    {
       "id": "event_review",
       "kind": "static",
       "path": "/host/events/review/",

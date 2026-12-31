@@ -15,9 +15,13 @@ import {tryItCopy as copy} from "@content/tryIt";
 import {useSignInSheetController} from "../../account/controllers/useSignInSheetController";
 import {SignInSheetView} from "../../account/ui/SignInSheet";
 import {useAppDownloadCtas} from "../../marketing/controllers/useAppDownloadCtas";
+import {tryItComeBackCopy} from "@content/tryItDrafts";
+import {useTryItComeBack} from "../controllers/useTryItDrafts";
 import type {RecordTryItStep} from "../controllers/useTryItSteps";
 import type {TryItFrameController} from "../controllers/useTryItFrame";
+import type {TryItCaller} from "../../../shared/firebase/firebase";
 import type {TryItFrameStage, TryItProblemStage, TryItSummary} from "../model/tryItFrame";
+import {draftsPath, keepDate, selfSendHref} from "../model/tryItDrafts";
 import {tryItCities} from "../model/tryItModel";
 
 /** A tool's own words around the shared steps. */
@@ -190,6 +194,41 @@ export function TryItClaimInHost({lead, phone, placement, recordStep}: {
             label={store.accessibleLabel} onClick={() => {recordStep("claimed"); store.onClick();}} size="m" store={store.store} />
         ))}
       </CatchStack>
+    </CatchStack>
+  );
+}
+
+/**
+ * How to come back to what a tool just made, on any device: until when it is
+ * kept, "Send me the link on WhatsApp", and the drafts page itself. Our own
+ * number sends the link once the owner switches that message on; until then,
+ * or when it could not be sent, the visitor sends it to themselves.
+ */
+export function TryItComeBack({caller}: {caller: TryItCaller | null}) {
+  const words = tryItComeBackCopy;
+  const {drafts, status, sending, send} = useTryItComeBack(caller?.uid ?? null);
+  const phone = caller?.phoneNumber;
+  if (!phone) return null;
+  const said = status === "sent" ? fill(words.sent, {phone}) : status === "already_sent" ? fill(words.alreadySent, {phone}) : status ? words.failed : null;
+  const sent = status === "sent" || status === "already_sent";
+  return (
+    <CatchStack gap={12}>
+      <CatchText as="h3" variant="display-xs">{words.title}</CatchText>
+      <CatchText as="p" tone="secondary" variant="body">{fill(words.lead, {phone})}</CatchText>
+      {drafts?.organizer ? (
+        <CatchText as="p" variant="body">{drafts.deletesAt ? fill(words.keptUntil, {date: keepDate(drafts.deletesAt)}) : words.kept}</CatchText>
+      ) : null}
+      <CatchStack align="start" direction="row" gap={8} wrap>
+        {send ? <CatchButton label={words.send} onPressed={sending || sent ? null : send} status={sending ? "loading" : "idle"} variant="secondary" /> : (
+          <CatchButton href={selfSendHref(phone)} label={words.send} variant="secondary" />
+        )}
+        <CatchButton href={draftsPath} label={words.open} variant="quiet" />
+      </CatchStack>
+      {send ? null : <CatchText as="p" tone="secondary" variant="body-small">{words.selfSend}</CatchText>}
+      <CatchStack role="status">
+        {said ? <CatchText as="p" tone={sent ? "secondary" : "danger"} variant="body-small">{said}</CatchText> : null}
+      </CatchStack>
+      {sent && drafts?.whatsapp.reminder && drafts.deletesAt ? <CatchText as="p" tone="secondary" variant="body-small">{words.reminder}</CatchText> : null}
     </CatchStack>
   );
 }

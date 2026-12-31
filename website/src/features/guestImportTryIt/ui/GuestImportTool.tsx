@@ -16,7 +16,7 @@ import {tryItCopy} from "@content/tryIt";
 import type {PlaybookLeadForm} from "../../../content/playbook/playbookContract";
 import type {TryItProblemStage} from "../../tryIt/model/tryItFrame";
 import {columnMappingFields} from "../../tryIt/ui/ColumnMapping";
-import {TryItClaimInHost, TryItConfirm, TryItFrame, TryItSummaryText, type TryItProblemWords} from "../../tryIt/ui/TryItFrame";
+import {TryItClaimInHost, TryItComeBack, TryItConfirm, TryItFrame, TryItSummaryText, type TryItProblemWords} from "../../tryIt/ui/TryItFrame";
 import type {GuestImportFieldProblem, GuestImportStage} from "../model/guestImportFlow";
 import {
   guestColumnsRead,
@@ -253,6 +253,7 @@ function DoneStep({controller, stage, placement}: {controller: GuestImportContro
         </CatchSection>
       ) : null}
       <TryItClaimInHost lead={copy.done.lead} phone={controller.state.caller?.phoneNumber ?? null} placement={placement} recordStep={controller.recordStep} />
+      <TryItComeBack caller={controller.state.caller} />
     </CatchStack>
   );
 }

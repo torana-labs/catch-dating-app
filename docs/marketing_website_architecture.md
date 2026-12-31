@@ -372,7 +372,12 @@ that uses a section or option no kit component draws yet
   (`promotion.create-kit`, a tracked `/invite/` link and QR code per place or
   person; it imports the event first, or uses the draft this tab made). Each
   result waits in the Host app for the same phone number, and nothing is
-  published or sent. A page's try band, hero button and closing tool form go
+  published or sent. A tool that keeps something ends with `TryItComeBack`:
+  until when it is kept (`getTryItDrafts`), "Send me the link on WhatsApp" and
+  `/host/drafts/`, the private page that opens the same drafts with the same
+  phone number on any device. The link goes from our own number only while
+  `CATCH_WHATSAPP_DRAFTS_LINK_ENABLED` is on; until then the button opens the
+  visitor's own WhatsApp with the link typed in. A page's try band, hero button and closing tool form go
   live together: its sections flip to `built`, its old closing band gives
   way to the tool's (renamed `start`), and `playbookPages.test.ts` lists it
   in `liveTryItPages`. The other product pages' try bands stay `tryIt`.
