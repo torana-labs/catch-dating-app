@@ -8,8 +8,8 @@ import {CatchText} from "./CatchText";
 const paragraph = "A sample paragraph of plain copy that runs long enough to wrap across several lines of the reading column.";
 const sections = [
   {id: "sample-first", title: "A first sample section", paragraphs: [paragraph, paragraph], list: ["A first ticked line", "A second ticked line"], tip: {label: "Tip:", text: "A sample tip."}},
-  {id: "sample-second", title: "A second sample section", paragraphs: [paragraph]},
-  {id: "sample-third", title: "A third sample section", paragraphs: [paragraph, paragraph]},
+  {id: "sample-second", title: "A second sample section", stage: {}, paragraphs: [paragraph]},
+  {id: "sample-third", title: "A third sample section", stage: {title: "A sample stage", lead: "A sample line about the stage."}, paragraphs: [paragraph, paragraph]},
 ];
 
 const aside = (
@@ -39,7 +39,7 @@ export const Contract: Story = {
   ),
 };
 
-/** The phone layout: the contents and aside follow the text. */
+/** The phone layout: the contents sit under the headline, closed until tapped, and the aside follows the text. */
 export const Compact: Story = {
   render: () => (
     <CatchRoot size="compact" theme="day">

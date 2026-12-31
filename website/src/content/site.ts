@@ -86,6 +86,9 @@ export const whatsappChatCopy = {
   ask: "Ask us on WhatsApp",
 } as const;
 
+/** The phone bar of a guest page (Safety, the not-found page): the plans, and a person on WhatsApp. */
+export const guestPhoneBarCopy = {label: "Quick actions", plans: "See plans", whatsapp: "Chat with us on WhatsApp"} as const;
+
 export const siteFooterLegalLinks = [
   {href: "/privacy/", label: "Privacy"},
   {href: "/terms/", label: "Terms"},

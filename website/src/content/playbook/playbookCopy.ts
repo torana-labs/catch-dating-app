@@ -14,6 +14,8 @@ export const playbookCopy = {
   /** A tab band's tab list and an article's contents: their accessible names. */
   tabsLabel: "Choose one",
   articleTocLabel: "On this page",
+  /** Before a guide section's tip. */
+  articleTipLabel: "Tip:",
   /** Under a host story's figure: what it counts and where it comes from (content/stories). */
   storyFigure: {
     line: "{label} · {source}",

@@ -4,6 +4,7 @@ import {CatchRoot} from "@catch/web-ui";
 import {applyBrand} from "@content/brand";
 import {foundingPlacesCopy} from "@content/foundingPlaces";
 import pricing from "@content/playbook/pages/product/pricing.json";
+import safety from "@content/playbook/pages/resources/safety.json";
 import runClubs from "@content/playbook/pages/host/run-clubs.json";
 import start from "@content/playbook/pages/host/start.json";
 import {validatedPlaybookPage} from "@content/playbook/playbookContract";
@@ -39,6 +40,7 @@ type Story = StoryObj<typeof meta>;
 
 const host = () => <HostPage captures={marketingCaptures} />;
 const startPage = applyBrand(validatedPlaybookPage(start));
+const safetyPage = applyBrand(validatedPlaybookPage(safety));
 const runClubsPage = applyBrand(validatedPlaybookPage(runClubs));
 const pricingPage = applyBrand(validatedPlaybookPage(pricing));
 
@@ -90,5 +92,20 @@ export const PhoneBar390: Story = {
     await expect(within(bar).getByRole("link", {name: "Start free for 90 days"})).toBeInTheDocument();
     canvasElement.querySelector("#start")!.scrollIntoView();
     await waitFor(() => expect(bar).not.toBeVisible());
+  },
+};
+
+/** A guest page's phone bar: See plans and WhatsApp, once the page's own button to the plans has scrolled away. */
+export const GuestPhoneBar390: Story = {
+  ...at390,
+  name: "Guest phone bar · 390",
+  parameters: {catchComponent: {id: "guest_phone_bar", routeIds: ["safety", "not_found"], states: ["guest"]}},
+  render: () => <PlaybookPage captures={marketingCaptures} page={safetyPage} />,
+  play: async ({canvasElement}) => {
+    const bar = canvasElement.querySelector<HTMLElement>("[role=group][aria-label='Quick actions']")!;
+    await expect(bar).not.toBeVisible();
+    canvasElement.querySelector("#conduct")!.scrollIntoView();
+    await waitFor(() => expect(bar).toBeVisible());
+    await expect(within(bar).getByRole("link", {name: "See plans"})).toHaveAttribute("href", "/explore/");
   },
 };

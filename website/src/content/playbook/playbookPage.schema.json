@@ -627,6 +627,32 @@
                 "minItems": 1,
                 "maxItems": 6
               },
+              "cards": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "title",
+                    "list"
+                  ],
+                  "properties": {
+                    "title": {
+                      "$ref": "#/$defs/copy"
+                    },
+                    "list": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/copy"
+                      },
+                      "minItems": 1,
+                      "maxItems": 8
+                    }
+                  }
+                },
+                "minItems": 1,
+                "maxItems": 3
+              },
               "callout": {
                 "type": "object",
                 "additionalProperties": false,
@@ -640,6 +666,10 @@
                   },
                   "text": {
                     "$ref": "#/$defs/copy"
+                  },
+                  "call": {
+                    "type": "string",
+                    "pattern": "^[0-9]{3,15}$"
                   }
                 }
               }
@@ -1772,12 +1802,24 @@
                   "type": "object",
                   "additionalProperties": false,
                   "required": [
-                    "heading",
-                    "paragraphs"
+                    "heading"
                   ],
                   "properties": {
                     "heading": {
                       "$ref": "#/$defs/copy"
+                    },
+                    "stage": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [],
+                      "properties": {
+                        "title": {
+                          "$ref": "#/$defs/copy"
+                        },
+                        "lead": {
+                          "$ref": "#/$defs/copy"
+                        }
+                      }
                     },
                     "paragraphs": {
                       "type": "array",
@@ -1862,8 +1904,13 @@
                   "body": {
                     "$ref": "#/$defs/copy"
                   },
-                  "action": {
-                    "$ref": "#/$defs/action"
+                  "actions": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/action"
+                    },
+                    "minItems": 1,
+                    "maxItems": 2
                   }
                 }
               }
@@ -2154,6 +2201,18 @@
               "$ref": "#/$defs/copy"
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "const": "newToCity"
+            }
+          }
         }
       ]
     },
@@ -2286,6 +2345,48 @@
             },
             "label": {
               "$ref": "#/$defs/copy"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "title",
+            "items"
+          ],
+          "properties": {
+            "kind": {
+              "const": "links"
+            },
+            "title": {
+              "$ref": "#/$defs/copy"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "title",
+                  "note",
+                  "to"
+                ],
+                "properties": {
+                  "title": {
+                    "$ref": "#/$defs/copy"
+                  },
+                  "note": {
+                    "$ref": "#/$defs/copy"
+                  },
+                  "to": {
+                    "$ref": "#/$defs/destination"
+                  }
+                }
+              },
+              "minItems": 1,
+              "maxItems": 8
             }
           }
         }

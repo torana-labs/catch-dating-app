@@ -288,6 +288,10 @@ that uses a section or option no kit component draws yet
   `Ground` names; actions go to a route id, a family page's content key, an
   anchor or a WhatsApp message; media is a capture slot, an illustrative
   screen card, a photo asset or a QR code; card grids name a read model.
+  A hero's photo or `links` card stands inside its panel beside the copy; a
+  capture hangs from the panel's foot. The `newToCity` destination goes to the
+  new-to-the-city page of the city the visitor chose (the featured city until
+  then), and its label may name it as `{city}`.
   Copy never holds `[placeholders]`, hex colours or the brand name (write
   `{{brand.name}}`), and every numeric proof cites a footnote.
 - **Show-when-live.** A section or an action may name its feature's product
@@ -379,7 +383,12 @@ that uses a section or option no kit component draws yet
   out), then saves it to their private profile with the same key and the
   preview's hash. The file goes only to that command. `/playbooks/` and the `playbook_guide` pages
   (`run-club`, `supper-club`, `quiz-night`, `racket-sports`) are `article`
-  pages with one pricing line linking `/pricing/` and no typed fee figures.
+  pages with one pricing line in the closing band, linking `/pricing/`, and no
+  typed fee figures. Each guide's topics are its article's sections; `stage`
+  names the part of the night a topic opens, and the card beside the text
+  offers the trial and the format's own page. `/safety/` quotes the terms'
+  "Your conduct and content" on white cards, held word for word by
+  `playbookPages.test.ts`.
   `/app/` is the `appLaunchNotice` custom section: the homepage's launch
   notice (`features/marketing/controllers/useAppNoticeController.ts`, joinWaitlist with
   `notice: appLaunch`, consent `app-launch-whatsapp-v1`) with a city picker.
@@ -724,6 +733,9 @@ The website is already split out of the old monolithic shell:
   pricing pages do. It names the founding days only while the visitor's own city
   has places, hides while the page's own start button is on screen, and, like
   every `CatchSiteDock`, gives way to the consent banner while that is open.
+- On a guest page the same flag draws `features/marketing/ui/GuestPhoneBar.tsx`
+  instead (See plans and WhatsApp), as the not-found page does; it hides while
+  the page's own button to the plans is on screen.
 - WhatsApp links in a host page's menu, footer and phone bar type the page's
   topic, from `hostQuestionMessageFor` in `website/src/content/site.ts`.
 - App-download CTAs and store buttons were retired in CAT-218 (Linear

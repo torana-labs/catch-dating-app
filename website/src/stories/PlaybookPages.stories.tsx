@@ -22,6 +22,7 @@ import about from "@content/playbook/pages/resources/about.json";
 import app from "@content/playbook/pages/resources/app.json";
 import playbookRunClub from "@content/playbook/pages/resources/playbook-run-club.json";
 import playbooks from "@content/playbook/pages/resources/playbooks.json";
+import safety from "@content/playbook/pages/resources/safety.json";
 import stories from "@content/playbook/pages/resources/stories.json";
 import noShowCalculator from "@content/playbook/pages/resources/tools-no-show-calculator.json";
 import eventPageFromLink from "@content/playbook/pages/resources/tools-event-page-from-link.json";
@@ -51,6 +52,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 // The page as the renderer gets it: validated, with its brand tokens resolved.
+const safetyPage = applyBrand(validatedPlaybookPage(safety));
 const runClubsPage = applyBrand(validatedPlaybookPage(runClubs));
 const pricingPage = applyBrand(validatedPlaybookPage(pricing));
 const aboutPage = applyBrand(validatedPlaybookPage(about));
@@ -447,7 +449,20 @@ export const EventPageFromLinkPage390: Story = {
   render: () => <PlaybookAt page={eventPageFromLinkPage} width={390} />,
 };
 
-/** The PlaybookPlaybooks board without its readership card and city band: the intro and one tile per guide. */
+/** The PlaybookSafety board without its guest review: the photo in the pink panel, the terms' own rules on white cards, and 112 in its box. */
+export const SafetyPage: Story = {
+  name: "/safety/ · 1280",
+  parameters: {catchComponent: {id: "route_playbook_page", routeIds: ["safety"], states: ["safety"]}},
+  render: () => <PlaybookAt page={safetyPage} width={1280} />,
+};
+/** The phone board, with the guest pages' phone bar at its foot. */
+export const SafetyPage390: Story = {
+  name: "/safety/ · 390",
+  parameters: {catchComponent: {id: "route_playbook_page", routeIds: ["safety"], states: ["safety"]}},
+  render: () => <PlaybookAt page={safetyPage} width={390} />,
+};
+
+/** The PlaybookPlaybooks board without its readership numbers and city band: the intro beside a card of the guides, and one tile per guide. */
 export const PlaybooksHub: Story = {
   name: "/playbooks/ · 1280",
   parameters: {catchComponent: {id: "route_playbook_page", routeIds: ["playbooks"], states: ["playbooks"]}},
@@ -459,7 +474,7 @@ export const PlaybooksHub390: Story = {
   render: () => <PlaybookAt page={playbooksPage} width={390} />,
 };
 
-/** The PlaybookGuide board, city-neutral: the article with its contents, the pricing aside, keep reading and the closing band. */
+/** The PlaybookGuide board, city-neutral: the article with its contents, the next step for the format, keep reading and the closing band. */
 export const RunClubGuide: Story = {
   name: "/playbooks/run-club/ · 1280",
   parameters: {catchComponent: {id: "route_playbook_page", routeIds: ["playbook_guide"], states: ["playbook-guide"]}},

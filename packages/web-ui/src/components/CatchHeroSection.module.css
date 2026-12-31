@@ -64,6 +64,15 @@
   --catch-screen-preview-device-width: var(--catch-website-hero-phone-width);
 }
 
+/* A photo or a card stands inside the band beside the copy. */
+.media[data-inset] {
+  align-items: center;
+  padding-top: 0;
+  padding-bottom: var(--catch-website-hero-text-pad-bottom);
+}
+
+.media[data-inset] > * { flex: 1 1 auto; min-width: 0; }
+
 /*
  * The phone and its cut-outs. The cut-out layer is the phone's own frame
  * (the hero's phone width, centered, with CatchDeviceFrame's geometry set
@@ -222,6 +231,8 @@
     align-items: flex-start;
     padding-top: 0;
   }
+
+  .media[data-inset] { padding-bottom: var(--catch-space-s10); }
 
   .media[data-floating] {
     max-height: var(--catch-website-hero-compact-media-max);
