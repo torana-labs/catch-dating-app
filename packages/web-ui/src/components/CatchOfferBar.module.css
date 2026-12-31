@@ -60,8 +60,7 @@
   inset: calc(-1 * var(--catch-space-s3)) calc(-1 * var(--catch-space-micro6));
 }
 
-/* The glyph carries 4px of its own air, which would widen the space after the word. */
-.chevron { display: inline-flex; align-self: center; margin-inline-end: calc(-1 * var(--catch-space-s1)); }
+.chevron { display: inline-flex; align-self: center; }
 
 .choice:active,
 .action:active { opacity: 0.7; }
