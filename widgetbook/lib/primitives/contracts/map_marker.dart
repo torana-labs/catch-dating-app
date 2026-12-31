@@ -21,6 +21,7 @@ Widget catchMapMarkerContractStates(BuildContext context) {
       'tappable',
       'night',
       'wide-label',
+      'label-before',
     ],
     children: [
       const WidgetbookContractStateCard(
@@ -88,6 +89,15 @@ Widget catchMapMarkerContractStates(BuildContext context) {
           format: CatchFormat.dinner,
           label: 'The amphitheatre steps beside the harbour',
           maxLabelWidth: CatchMapMarker.labelMaxWidth * 2,
+        ),
+      ),
+      const WidgetbookContractStateCard(
+        label: 'label-before',
+        description: 'Near a map’s right edge the label goes to the left.',
+        child: CatchMapMarker(
+          format: CatchFormat.nightsOut,
+          label: 'Copperleaf',
+          labelBefore: true,
         ),
       ),
     ],
