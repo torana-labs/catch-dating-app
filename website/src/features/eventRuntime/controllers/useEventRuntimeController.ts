@@ -116,7 +116,7 @@ export function useEventRuntimeController(
   const [wingmanTargetUid, setWingmanTargetUid] = useState("");
   const [welcomeRating, setWelcomeRating] = useState<number | null>(null);
   const [structureRating, setStructureRating] = useState<number | null>(null);
-  const [metNewPeopleCount, setMetNewPeopleCount] = useState(2);
+  const [metNewPeopleCount, setMetNewPeopleCount] = useState<number | null>(null);
   const [safetyConcern, setSafetyConcern] = useState(false);
   const [privateNote, setPrivateNote] = useState("");
   /** Skipping only puts the card away on this visit; nobody is told. */
@@ -255,7 +255,7 @@ export function useEventRuntimeController(
       setSaveAsCatchPrefill(false); setPreEventConsent(false);
       setPaceBand(null); setSkillBand(null); setDietaryAndSeatingNotes("");
       setTeamName(""); setPrivateNote(""); setSafetyConcern(false);
-      setWelcomeRating(null); setStructureRating(null); setFirstHelloSkipped(false); setMetNewPeopleCount(2);
+      setWelcomeRating(null); setStructureRating(null); setFirstHelloSkipped(false); setMetNewPeopleCount(null);
       attendeeLinkEventIdRef.current = null;
       resetAction(); resetLink();
       setStatus({message: "", tone: ""}); setStage("loading");

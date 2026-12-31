@@ -881,7 +881,7 @@ function feedbackStatus({message}: FormStatus) {
 function FeedbackTile({controller}: {controller: EventRuntimeController}) {
   return (
     <CatchSurface block="tile">
-      <CatchForm onSubmit={(submitEvent) => {
+      <CatchForm data-fields="boxed" onSubmit={(submitEvent) => {
         submitEvent.preventDefault();
         void controller.submitFeedback();
       }} pending={controller.pending}>
@@ -894,8 +894,8 @@ function FeedbackTile({controller}: {controller: EventRuntimeController}) {
           <RatingGroup label={copy.welcomeRating} onChange={controller.setWelcomeRating} value={controller.welcomeRating} />
           <RatingGroup label={copy.structureRating} onChange={controller.setStructureRating} value={controller.structureRating} />
           <CatchField id="event-runtime-people-met" keyboardType="number" max={100} min={0}
-            onChanged={(value) => controller.setMetNewPeopleCount(Math.max(0, Math.min(100, Number(value) || 0)))}
-            recipe="input" title={copy.peopleMet} value={String(controller.metNewPeopleCount)} />
+            onChanged={(value) => controller.setMetNewPeopleCount(value.trim() ? Math.max(0, Math.min(100, Math.floor(Number(value) || 0))) : null)}
+            recipe="input" title={copy.peopleMet} value={controller.metNewPeopleCount === null ? "" : String(controller.metNewPeopleCount)} />
           <CatchCheckboxInput label={copy.safetyConcern}
             onChanged={(checked) => controller.setSafetyConcern(checked)} value={controller.safetyConcern} />
           <CatchField id="event-runtime-private-note" maxLength={500} maxLines={3}

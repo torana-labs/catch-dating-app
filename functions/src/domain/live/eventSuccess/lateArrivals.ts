@@ -18,6 +18,7 @@ import {
 import {checkRateLimit as defaultCheckRateLimit} from "../../../platform/callables/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../../../platform/callables/validation";
 import {loadEventSuccessRosterParticipant} from "./eventSuccessRoster";
+import {changingReason} from "./assignmentReasons";
 import {ROTATIONS_KIND} from "./groupingInputs";
 import {groupingRecords} from "./groupingWrites";
 import {integerOr, nextRevision, nonNegativeInteger,
@@ -600,7 +601,7 @@ function lateGroupAssignment(params: {
       peerUids: params.peerUids,
       peerCount: params.peerUids.length,
       compatibility: "host_override",
-      whySummary: "Added to an available group for the next round.",
+      whySummary: "You join this group from the next round.",
       whyCodes: ["host_override", groupWhyCode(params.slot.unitKind)],
     }],
     sitOutSlots: [],
@@ -699,7 +700,7 @@ function extendGroupSlot(
       peerUids: [...new Set([...stringArray(slot.peerUids), lateUid])].sort(),
       peerCount: stringArray(slot.peerUids).length + 1,
       compatibility: "host_override",
-      whySummary: "A late arrival joined this prepared group.",
+      whySummary: "Someone who came late has joined your group.",
       whyCodes: ["host_override", groupWhyCode(slot.unitKind)],
     } : slot
   );
@@ -725,9 +726,8 @@ function refreshAssignmentSummary(
     peerUids.length === 1 ? "person" : "people"}${
     sitOutSlots.length === 0 ? "" : ` · ${sitOutSlots.length} break${
       sitOutSlots.length === 1 ? "" : "s"}`}`;
-  value.whySummary = `${assignedRoundCount} partner round${
-    assignedRoundCount === 1 ? "" : "s"} with ${peerUids.length} unique ${
-    peerUids.length === 1 ? "person" : "people"}.`;
+  value.whySummary = changingReason(assignedRoundCount,
+    groupSlots.length ? "wholeGroup" : "partners");
   value.whyCodes = [...new Set([
     ...rotationSlots.flatMap((slot) => stringArray(slot.whyCodes)),
     ...groupSlots.flatMap((slot) => stringArray(slot.whyCodes)),

@@ -76,55 +76,58 @@ class _CatchCountdownIndicatorState extends State<CatchCountdownIndicator>
     final t = CatchTokens.of(context);
     final format = CatchRootScope.maybeOf(context)?.format ?? CatchFormat.games;
     final label = widget.label;
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        final left = 1 - _controller.value;
-        final remaining = (widget.seconds * left).ceil();
-        final figures = widget.variant == CatchCountdownIndicatorVariant.ring
-            ? SizedBox.square(
-                dimension: _ringExtent,
-                child: CustomPaint(
-                  painter: _RingPainter(
-                    fraction: left,
-                    track: t.line2,
-                    fill: format.accent,
-                  ),
-                  child: Center(
-                    child: CatchText(
-                      '$remaining',
-                      variant: CatchTextVariant.displaySm,
-                      numeric: true,
+    // Its own layer: the ring moves at every frame.
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          final left = 1 - _controller.value;
+          final remaining = (widget.seconds * left).ceil();
+          final figures = widget.variant == CatchCountdownIndicatorVariant.ring
+              ? SizedBox.square(
+                  dimension: _ringExtent,
+                  child: CustomPaint(
+                    painter: _RingPainter(
+                      fraction: left,
+                      track: t.line2,
+                      fill: format.accent,
+                    ),
+                    child: Center(
+                      child: CatchText(
+                        '$remaining',
+                        variant: CatchTextVariant.displaySm,
+                        numeric: true,
+                      ),
                     ),
                   ),
-                ),
-              )
-            : CatchText(
-                '$remaining',
-                variant: CatchTextVariant.displayHero,
-                numeric: true,
-              );
-        return Semantics(
-          container: true,
-          label: label,
-          value: '$remaining',
-          excludeSemantics: true,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: CatchSpacing.s2,
-            children: [
-              figures,
-              if (label != null)
-                CatchText(
-                  label,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                  align: TextAlign.center,
-                ),
-            ],
-          ),
-        );
-      },
+                )
+              : CatchText(
+                  '$remaining',
+                  variant: CatchTextVariant.displayHero,
+                  numeric: true,
+                );
+          return Semantics(
+            container: true,
+            label: label,
+            value: '$remaining',
+            excludeSemantics: true,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: CatchSpacing.s2,
+              children: [
+                figures,
+                if (label != null)
+                  CatchText(
+                    label,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                    align: TextAlign.center,
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }

@@ -2,7 +2,7 @@ import {cleanup, fireEvent, render, screen, within} from "@testing-library/react
 import {afterEach, describe, expect, it} from "vitest";
 import {brand} from "@content/brand";
 import {weddingsApplyPath, weddingsCopy as copy} from "@content/weddings";
-import {siteHeaderCopy} from "@content/site";
+import {siteFooterCopy, siteHeaderCopy} from "@content/site";
 import type {CaptureSlots} from "../../../shared/media/captureSlot";
 import {WeddingsApplicationPage} from "./WeddingsApplicationPage";
 import {WeddingsPage} from "./WeddingsPage";
@@ -97,6 +97,9 @@ describe("Catch for weddings", {timeout: 20_000}, () => {
 describe("Catch for weddings application", {timeout: 20_000}, () => {
   it("asks for step 1 again when nothing was handed over, then moves to step 2 with the summary", () => {
     render(<WeddingsApplicationPage initialStepOne={null} start={async () => {}} />);
+    // The foot promises what the form does, not the site's "within an hour".
+    expect(screen.getByRole("heading", {level: 2, name: copy.application.helpTitle})).toBeTruthy();
+    expect(screen.queryByText(siteFooterCopy.helpBand.title)).toBeNull();
     expect(screen.getByRole("heading", {level: 1, name: one.title})).toBeTruthy();
     fillStepOne(within(screen.getByRole("region", {name: one.title})));
     fireEvent.click(screen.getByRole("button", {name: one.continue}));

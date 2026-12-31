@@ -40,6 +40,15 @@ test("buildEventSuccessScorecard computes event aggregates", () => {
         metNewPeopleCount: 1,
         safetyConcern: true,
       },
+      {
+        // Left "How many new people did you meet?" unanswered.
+        eventId: "event-1",
+        organizerId: "club-1",
+        uid: "user-3",
+        welcomeRating: 4,
+        structureRating: 3,
+        safetyConcern: false,
+      },
     ],
     matches: [
       match("match-1", "LAST_MESSAGE_AT" as never),
@@ -63,7 +72,7 @@ test("buildEventSuccessScorecard computes event aggregates", () => {
     organizerId: "club-1",
     bookedCount: 10,
     checkedInCount: 8,
-    feedbackCount: 2,
+    feedbackCount: 3,
     attendeesWhoMetTwoPlusPeople: 1,
     catchSentCount: 3,
     attendeesWhoCaughtSomeone: 2,

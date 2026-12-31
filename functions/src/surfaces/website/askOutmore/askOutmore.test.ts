@@ -56,12 +56,15 @@ function harness(options: {policy?: ReadyAiFallbackPolicy | null; output?: unkno
   return {db, sent, ask, saved};
 }
 
-test("it is off, with its own cap, until the owner's decision and the privacy line are named", async () => {
-  assert.equal(ASK_OUTMORE_POLICY.enabled, false);
+test("it is on with its own cap, and needs the owner's decision and the privacy line named", async () => {
+  assert.equal(ASK_OUTMORE_POLICY.enabled, true);
   assert.equal(ASK_OUTMORE_POLICY.monthlyCapMicros, 20_000_000);
   const db = new FakeFirestore() as unknown as FirebaseFirestore.Firestore;
-  assert.equal(await askOutmorePolicy(db), null);
-  assert.throws(() => readyAiFallbackPolicy({...ASK_OUTMORE_POLICY, enabled: true}), /not_ready/u);
+  assert.equal((await askOutmorePolicy(db))?.privacyNoticeRef, "website-legal-ask-outmore");
+  assert.equal(await askOutmorePolicy(db, {...ASK_OUTMORE_POLICY, enabled: false}), null);
+  for (const missing of [{decisionId: null}, {privacyNoticeRef: null}]) {
+    assert.throws(() => readyAiFallbackPolicy({...ASK_OUTMORE_POLICY, ...missing}), /not_ready/u);
+  }
   const {ask, sent, db: untouched} = harness({policy: null});
   assert.deepEqual(await ask(feeQuestion), {status: "off", answer: null, sources: [], reason: null});
   assert.equal(sent.length, 0);

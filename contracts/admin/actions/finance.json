@@ -212,7 +212,7 @@
             "cycleDays": 30,
             "cycleAnchor": "trialEnd",
             "base": "netOfRefunds",
-            "taxTreatment": "exclusive"
+            "taxTreatment": "inclusive"
           },
           "trial": {
             "days": 30,

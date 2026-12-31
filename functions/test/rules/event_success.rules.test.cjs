@@ -411,6 +411,13 @@ describe("firestore.rules", () => {
           },
         ),
       );
+      // "How many new people did you meet?" may stay unanswered.
+      const {metNewPeopleCount: _, ...unanswered} = eventSuccessFeedback();
+      const own = doc(authedDb("runner-1"), "eventSuccessFeedback", "event-1_runner-1");
+      await assertSucceeds(setDoc(own, unanswered));
+      for (const count of [-1, 101, "2", null]) {
+        await assertFails(setDoc(own, eventSuccessFeedback({metNewPeopleCount: count})));
+      }
       await assertFails(
         setDoc(
           doc(authedDb("runner-2"), "eventSuccessFeedback", "event-1_runner-2"),

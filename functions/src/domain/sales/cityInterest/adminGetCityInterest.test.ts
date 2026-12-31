@@ -27,7 +27,7 @@ test("catalog cities read by label and the rest as their country's Other",
     ], now);
     assert.deepEqual(result.cities.map((city) =>
       [city.cityKey, city.label, city.lifecycle]),
-    [["in-mh-pune", "Pune", "waitlist"], ["other-in", "Other (India)", null]]);
+    [["in-mh-pune", "Pune", "live"], ["other-in", "Other (India)", null]]);
     assert.deepEqual(result.totals, {total: 7, last7: 7, previous7: 0,
       last30: 7, previous30: 0});
     assert.equal(result.today, "2026-11-12");

@@ -93,14 +93,13 @@ is told. Train and bus tickets go to the planner.
 An unanswered question is forgotten after a week and is not chased. The guest
 still shows as having no flight in the travel list.
 
-**Before switching it on.** The published privacy line (`website-legal-ai-reading-2231`)
-covers only a host's imports and says names are never sent. A ticket has names
-on it, and with the setting on every photo a guest sends is read to find out
-whether it is a ticket, ID photos included. The policy needs its own line first.
-Proposed: "Tickets sent to a wedding's WhatsApp number. When a wedding planner
-turns this on, photos and PDFs that guests send to the wedding's number are read
-by Anthropic, our AI provider, to find flight details. The guest confirms the
-flight before we save it. We don't keep the file or the other details on it."
+**Switching it on.** The owner said yes on 31 Dec 2026. A ticket has names on
+it, and with the setting on every photo a guest sends is read to find out
+whether it is a ticket, ID photos included. The privacy policy says so under
+"Messages and tickets sent to a wedding's WhatsApp number"
+(`website/src/content/legal.json`), and must be live first. Then set
+`PROGRAM_TICKET_READING_ENABLED=true` in the release that switches on the
+assistant.
 
 ## What it reads
 
@@ -242,8 +241,8 @@ has connected a number yet.
    the app has live access to `whatsapp_business_messaging` and
    `whatsapp_business_management`.
 3. Set `PROGRAM_ASSISTANT_ENABLED=true` and release. No wedding is answered
-   until its own setting is on. Leave ticket reading off until its privacy line
-   is published.
+   until its own setting is on. Set `PROGRAM_TICKET_READING_ENABLED=true` with
+   it once the policy's wedding line is live.
 
 **The planner, about 15 minutes, then Meta's wait**
 

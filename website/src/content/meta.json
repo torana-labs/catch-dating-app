@@ -303,9 +303,9 @@
     },
     "cities": {
       "title": "Cities | Outmore",
-      "description": "Every city on Outmore: where it’s open now with plans this week, and where it opens next.",
+      "description": "Every city on Outmore, with its plans this week, and how to hear when yours has something new.",
       "canonicalPath": "/cities/",
-      "twitterDescription": "See where Outmore is open, and get notified when your city opens."
+      "twitterDescription": "See where Outmore is open, and get notified about new plans in your city."
     }
   },
   "listing": {

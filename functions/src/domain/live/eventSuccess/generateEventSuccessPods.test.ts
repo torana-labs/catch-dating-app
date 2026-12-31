@@ -428,7 +428,7 @@ test("uses unit kind labels for table assignments", async () => {
   assert.equal(runnerOne?.unitKind, "tables");
   assert.equal(runnerOne?.unitIndex, 0);
   assert.equal(runnerOne?.unitLabel, "Table A");
-  assert.match(String(runnerOne?.whySummary), /Table A/);
+  assert.match(String(runnerOne?.whySummary), /^(A mix of people|We mixed people)/);
   assert.ok((runnerOne?.whyCodes as string[]).includes("table_slot"));
 });
 

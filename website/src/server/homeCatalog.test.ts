@@ -43,9 +43,9 @@ describe("homepage catalog", () => {
     assemblePublicCatalog.mockResolvedValue({listings: [mumbaiListing], readAt});
     const catalog = await assembleHomeCatalog(reader({"cityPlans/indore": indore}), "indore", readAt);
     expect(catalog.cities.map((city) => [city.slug, city.status])).toEqual([
-      ["mumbai", "live"], ["indore", "live"], ["delhi-ncr", "launchingSoon"], ["bengaluru", "launchingSoon"],
-      ["hyderabad", "launchingSoon"], ["chennai", "launchingSoon"], ["kolkata", "launchingSoon"],
-      ["pune", "launchingSoon"], ["ahmedabad", "launchingSoon"], ["goa", "launchingSoon"],
+      ["mumbai", "live"], ["indore", "live"], ["delhi-ncr", "live"], ["bengaluru", "live"],
+      ["hyderabad", "live"], ["chennai", "live"], ["kolkata", "live"],
+      ["pune", "live"], ["ahmedabad", "live"], ["goa", "live"],
     ]);
     expect(catalog.selected.slug).toBe("indore");
     expect(catalog.plans.plans.map((plan) => plan.eventId)).toEqual(["indore-run-1", "indore-quiz-1", "indore-dinner-1", "indore-crawl-1"]);
@@ -63,7 +63,9 @@ describe("homepage catalog", () => {
 
   it("keeps a launched city live but unavailable when nothing can be read", async () => {
     assemblePublicCatalog.mockRejectedValue(new Error("unavailable"));
-    const catalog = await assembleHomeCatalog(reader({}, true), "mumbai", readAt, activeMarket.cities);
+    // Every listed city is open today, so one here stands for a city that is not.
+    const cities = activeMarket.cities.map((city) => city.slug === "pune" ? {...city, status: "waitlist" as const} : city);
+    const catalog = await assembleHomeCatalog(reader({}, true), "mumbai", readAt, cities);
     expect(catalog.phase).toBe("unavailable");
     expect(catalog.plans.status).toBe("live");
     expect(catalog.cities.find((city) => city.slug === "pune")?.status).toBe("launchingSoon");

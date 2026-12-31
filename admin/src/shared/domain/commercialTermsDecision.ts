@@ -9,8 +9,9 @@ import {homeCurrency} from "../config/money";
  * preview and saves it with a reason, so the server records who applied it.
  *
  * Catch is not merchant of record, so nothing is deducted at source for any
- * purpose; the commission is billed to the host afterwards. Catch holds no
- * GSTIN, so amounts are before GST and no GST is added for now.
+ * purpose; the commission is billed to the host afterwards. The owner decided
+ * on 31 Dec 2026 that GST sits inside the fee and the cap: Catch holds no
+ * GSTIN yet, and nothing is added on top once it does.
  *
  * The decision is in the home currency Catch bills hosts in (the market
  * catalog's default country's): the cap and the tools-only fee are amounts
@@ -25,7 +26,7 @@ export const ownerDecisionCommercialTerms: Readonly<CommercialTerms> = {
     cycleDays: 30,
     cycleAnchor: "trialEnd",
     base: "netOfRefunds",
-    taxTreatment: "exclusive",
+    taxTreatment: "inclusive",
   },
   trial: {days: 30, anchor: "firstEvent"},
   toolsOnly: {feeMinor: 500_000},

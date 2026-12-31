@@ -6,7 +6,7 @@
     "title": "Connect your AI assistant | {{brand.name}} for hosts",
     "description": "Let the AI assistant you already use list your events, plan a night, make promotion links and export form answers on {{brand.name}}. You choose what it can do, and nothing is published or sent to guests until you approve it.",
     "socialDescription": "Ask your AI assistant to plan the night. You approve it before anyone sees it.",
-    "noindex": true
+    "noindex": false
   },
   "header": {
     "variant": "host",

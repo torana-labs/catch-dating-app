@@ -106,7 +106,7 @@ export const generatedWebsiteCities = [
       "delhi"
     ],
     "timezone": "Asia/Kolkata",
-    "status": "waitlist",
+    "status": "live",
     "hostCreatable": true,
     "countryIsoCode": "IN",
     "latitude": 28.7041,
@@ -124,7 +124,7 @@ export const generatedWebsiteCities = [
       "bangalore"
     ],
     "timezone": "Asia/Kolkata",
-    "status": "waitlist",
+    "status": "live",
     "hostCreatable": true,
     "countryIsoCode": "IN",
     "latitude": 12.9716,
@@ -138,7 +138,7 @@ export const generatedWebsiteCities = [
     "aliases": [],
     "legacySlugs": [],
     "timezone": "Asia/Kolkata",
-    "status": "waitlist",
+    "status": "live",
     "hostCreatable": true,
     "countryIsoCode": "IN",
     "latitude": 17.385,
@@ -154,7 +154,7 @@ export const generatedWebsiteCities = [
     ],
     "legacySlugs": [],
     "timezone": "Asia/Kolkata",
-    "status": "waitlist",
+    "status": "live",
     "hostCreatable": true,
     "countryIsoCode": "IN",
     "latitude": 13.0827,
@@ -170,7 +170,7 @@ export const generatedWebsiteCities = [
     ],
     "legacySlugs": [],
     "timezone": "Asia/Kolkata",
-    "status": "waitlist",
+    "status": "live",
     "hostCreatable": true,
     "countryIsoCode": "IN",
     "latitude": 22.5726,
@@ -184,7 +184,7 @@ export const generatedWebsiteCities = [
     "aliases": [],
     "legacySlugs": [],
     "timezone": "Asia/Kolkata",
-    "status": "waitlist",
+    "status": "live",
     "hostCreatable": true,
     "countryIsoCode": "IN",
     "latitude": 18.5204,
@@ -198,7 +198,7 @@ export const generatedWebsiteCities = [
     "aliases": [],
     "legacySlugs": [],
     "timezone": "Asia/Kolkata",
-    "status": "waitlist",
+    "status": "live",
     "hostCreatable": true,
     "countryIsoCode": "IN",
     "latitude": 23.0225,
@@ -215,7 +215,7 @@ export const generatedWebsiteCities = [
     ],
     "legacySlugs": [],
     "timezone": "Asia/Kolkata",
-    "status": "waitlist",
+    "status": "live",
     "hostCreatable": true,
     "countryIsoCode": "IN",
     "latitude": 15.4909,
@@ -350,13 +350,6 @@ export const generatedHostCities = [
     "countryIsoCode": "IN",
     "latitude": 21.1938,
     "longitude": 81.3509
-  },
-  {
-    "id": "in-gj-gandhinagar",
-    "label": "Gandhinagar",
-    "countryIsoCode": "IN",
-    "latitude": 23.2156,
-    "longitude": 72.6369
   },
   {
     "id": "in-sk-gangtok",
@@ -553,13 +546,6 @@ export const generatedHostCities = [
     "countryIsoCode": "IN",
     "latitude": 12.9141,
     "longitude": 74.856
-  },
-  {
-    "id": "in-up-meerut",
-    "label": "Meerut",
-    "countryIsoCode": "IN",
-    "latitude": 28.9845,
-    "longitude": 77.7064
   },
   {
     "id": "in-mh-mumbai",

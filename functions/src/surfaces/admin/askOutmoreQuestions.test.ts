@@ -35,7 +35,7 @@ test("Admin reads the unanswered questions newest first, with the spend",
     assert.ok(first.questions.every((item) => item.outcome !== "answered"));
     assert.deepEqual(first.month,
       {key: "2026-12", spentMicros: 1234, capMicros: 20_000_000});
-    assert.equal(first.on, false);
+    assert.equal(first.on, true);
     const rest = await listAskOutmoreQuestions(deps,
       {show: "unanswered", cursor: first.nextCursor!});
     assert.equal(rest.questions.length, 2);

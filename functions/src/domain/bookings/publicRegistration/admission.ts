@@ -213,7 +213,8 @@ export async function finalizePublicPayment(input: {
         status: "registered",
         linkedUid: uid,
         phoneE164: p.phoneE164,
-        email: existing?.email ?? null,
+        // What the guest typed is newer than a host's import.
+        email: p.email ?? existing?.email ?? null,
         externalReference: existing?.externalReference ?? null,
         arrivalGroup: existing?.arrivalGroup ?? null,
         ticketType: existing?.ticketType ?? null,

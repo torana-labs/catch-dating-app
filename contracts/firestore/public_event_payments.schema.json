@@ -225,6 +225,12 @@
       "minLength": 1,
       "maxLength": 120
     },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "maxLength": 320,
+      "description": "Present only when the guest gave one at checkout: copied to their row on admission."
+    },
     "eventName": {
       "type": "string",
       "minLength": 1,

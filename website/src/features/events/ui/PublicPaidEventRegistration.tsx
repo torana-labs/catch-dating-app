@@ -39,6 +39,7 @@ import {formatMinorAmount} from "@content/markets/money";
 import {passHref} from "../../account/model/accountPageModel";
 import type {CalendarEvent} from "../model/eventCalendar";
 import {AddToCalendar} from "./AddToCalendar";
+import {BookingEmailField} from "./BookingEmailField";
 const noop = () => undefined;
 const money = formatMinorAmount;
 /** A booking's date with its day, and its year only when that is not this one; on the guest's own clock without a zone. */
@@ -309,6 +310,8 @@ export function PublicPaidRegistrationView({event, eventHref, receipt = false, .
                 value={c.name}
                 onChanged={(value) => c.setName(value)}
               />
+              {c.emailKnown ? null : <BookingEmailField enabled={!pending && !c.nameLocked} id={`${c.recaptchaId}-email`}
+                onChanged={c.setEmail} value={c.email} />}
               {guestNames.map((guest, index) => (
                 <CatchField
                   recipe="input"
@@ -366,7 +369,7 @@ export function PublicPaidRegistrationView({event, eventHref, receipt = false, .
                 {admission && calendar ? <AddToCalendar event={calendar} /> : null}
                 {payment && !receipt ? <CatchButton fullWidth href={`/booking/${encodeURIComponent(payment.eventId)}/?payment=${payment.paymentId}`}
                   label={copy.bookingLink} onPressed={go} variant="secondary" /> : null}
-                {quote && c.status.tone === "is-error" ? (
+                {quote && c.status.tone === "is-error" && !c.requoted ? (
                   <CatchButton fullWidth label={copy.reviewCurrentTerms} onPressed={pending ? null : () => void c.load(true)}
                     variant="secondary" />
                 ) : null}

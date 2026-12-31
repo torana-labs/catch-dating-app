@@ -261,6 +261,7 @@ export async function managePublicEventCheckoutHandler(
         uid,
         phoneE164: phone,
         displayName: data.displayName,
+        ...(data.email ? {email: data.email} : {}),
         guestNames: data.guestNames,
         requestId: data.requestId,
         reviewedQuote: data.reviewedQuote,

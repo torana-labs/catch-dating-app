@@ -27,6 +27,7 @@ import { currentCheckoutAdContext } from "../../../shared/analytics/adContext";
 import { trackBookingConfirmed, trackCheckoutOpened } from "../../../shared/analytics/analytics";
 import {
   assertPublicCheckoutResponse,
+  quoteRefusedAsChanged,
   type PublicQuote,
   type PublicPayment,
   type PublicAdmission,
@@ -40,6 +41,8 @@ import {
   notEnoughPlacesLeft,
   resizeGuestNames,
 } from "../model/checkoutPlaces";
+import {bookingEmail} from "../model/bookingEmail";
+import {bookingEmailCopy} from "@content/bookingEmail";
 import {useCatchResendCooldown} from "@catch/web-ui";
 import {phoneCodeProblem} from "@catch/web-data/errors";
 import {isPhoneCode, phoneCodeCopy, phoneCodeResendSeconds} from "@content/phoneField";
@@ -47,6 +50,7 @@ import {catchPhoneE164} from "@catch/web-ui/phone";
 import {activeMarket, activePhoneCountry} from "@content/markets";
 import {useGuardedRequest} from "../../../shared/pendingRequest";
 import {paymentCurrencyCode} from "../../../shared/payments/currency";
+import {formatMinorAmount} from "@content/markets/money";
 import {brand} from "../../../content/brand";
 
 type Attempt = Extract<Command, { action: "prepare" }>;
@@ -113,6 +117,9 @@ export function usePublicCheckoutController(
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [name, setName] = useState(initialDisplayName);
+  const [email, setEmail] = useState("");
+  // The account already has a proven address, so its emails have somewhere to go.
+  const emailKnown = Boolean(user?.emailVerified && user.email);
   const [nameLocked, setNameLocked] = useState(false);
   // Places on this booking (1 to 4) and a name for each guest after the booker.
   const [places, setPlacesState] = useState(() => clampPlaces(initialPlaces));
@@ -122,6 +129,8 @@ export function usePublicCheckoutController(
   const [guestNames, setGuestNames] = useState<string[]>([]);
   // The places left, once a notEnoughPlaces refusal has said so.
   const [placesLeft, setPlacesLeft] = useState<number | null>(null);
+  // The terms moved while the guest was booking, and the new ones are shown.
+  const [requoted, setRequoted] = useState(false);
   const [quote, setQuote] = useState<PublicQuote | null>(null);
   const [payment, setPayment] = useState<PublicPayment | null>(null);
   const [previousPayment, setPreviousPayment] = useState<PublicPayment | null>(
@@ -232,6 +241,7 @@ export function usePublicCheckoutController(
       setCancellationReview(null);
       setPreviousPayment(null);
       restoreName();
+      setEmail("");
       setNameLocked(false);
       setEventDetails(null);
       restorePlaces();
@@ -304,6 +314,7 @@ export function usePublicCheckoutController(
           if (parsed) {
             if (typeof parsed.displayName === "string")
               setName(parsed.displayName);
+            if (typeof parsed.email === "string") setEmail(parsed.email);
             setNameLocked(true);
           }
         }
@@ -356,6 +367,7 @@ export function usePublicCheckoutController(
     let reserving = false;
     return run(async (epoch) => {
       if (!user || admission || (!quote && !canPay(payment))) return;
+      setRequoted(false);
       let result;
       if (payment)
         result = apply(
@@ -373,6 +385,12 @@ export function usePublicCheckoutController(
             message: publicCheckoutCopy.nameError,
             tone: "is-error",
           });
+          return;
+        }
+        // An account with a proven address already has somewhere to send them.
+        const updatesTo = emailKnown ? undefined : bookingEmail(email);
+        if (updatesTo === null) {
+          setStatus({ message: bookingEmailCopy.invalid, tone: "is-error" });
           return;
         }
         const quotedPlaces = quote?.placeCount ?? 1;
@@ -412,6 +430,9 @@ export function usePublicCheckoutController(
               typeof parsed.displayName !== "string" ||
               !parsed.displayName.trim() ||
               parsed.displayName.length > 120 ||
+              (parsed.email !== undefined &&
+                (typeof parsed.email !== "string" ||
+                  bookingEmail(parsed.email) !== parsed.email)) ||
               (parsed.inviteToken !== null &&
                 typeof parsed.inviteToken !== "string") ||
               (parsed.guestNames !== undefined &&
@@ -424,6 +445,7 @@ export function usePublicCheckoutController(
             if (
               JSON.stringify(parsed.reviewedQuote) !== JSON.stringify(quote) ||
               parsed.displayName !== name.trim() ||
+              parsed.email !== updatesTo ||
               JSON.stringify(parsed.guestNames ?? []) !==
                 JSON.stringify(cleanGuestNames)
             ) {
@@ -436,6 +458,7 @@ export function usePublicCheckoutController(
               eventId,
               requestId: crypto.randomUUID(),
               displayName: name.trim(),
+              ...(updatesTo ? { email: updatesTo } : {}),
               // One place sends no names, keeping the original request hash.
               ...(cleanGuestNames.length > 0 ? { guestNames: cleanGuestNames } : {}),
               reviewedQuote: quote!,
@@ -450,14 +473,31 @@ export function usePublicCheckoutController(
           const prepared = attempt.current;
           result = apply(await guarded(() => managePublicEventCheckout(prepared)), epoch);
         } catch (error) {
-          // Refused before any hold: too few places left, or the names. Nothing
-          // was reserved, so the guest may change the booking and try again.
+          // Refused before any hold: too few places left, the names, or a price
+          // or term that moved. Nothing was reserved, so the guest may change
+          // the booking and try again.
           const left = notEnoughPlacesLeft(error);
-          if (current(epoch) && (left !== null || guestNamesRefused(error))) {
+          const changed = quoteRefusedAsChanged(error);
+          if (current(epoch) && (left !== null || changed || guestNamesRefused(error))) {
             clearJournal(key);
             attempt.current = null;
             setNameLocked(false);
             if (left !== null) setPlacesLeft(left);
+          }
+          if (changed && current(epoch)) {
+            const seen = quote!.amountPaise;
+            const fresh = apply(
+              await managePublicEventCheckout(quoteCommand(eventId, quotedPlaces)),
+              epoch,
+            )?.quote;
+            if (!fresh) return;
+            setRequoted(true);
+            setStatus({
+              message: fresh.amountPaise === seen ? publicCheckoutCopy.eventChanged :
+                publicCheckoutCopy.priceChanged(formatMinorAmount(fresh.amountPaise, fresh.currency)),
+              tone: "is-error",
+            });
+            return;
           }
           throw error;
         }
@@ -686,12 +726,16 @@ export function usePublicCheckoutController(
     name,
     nameLocked,
     setName,
+    email,
+    emailKnown,
+    setEmail,
     places,
     placesLeft,
     changePlaces,
     guestNames,
     setGuestName,
     quote,
+    requoted,
     payment,
     previousPayment,
     admission,

@@ -189,7 +189,8 @@ describe("organizer directory", () => {
     const catalog = await assembleDirectoryCatalog(reader, builtAt);
     expect(reads.map((read) => [read.collection, read.doc]).sort())
       .toEqual([...openCities].sort().map((slug) => ["organizerDirectory", slug]));
-    expect(openCities).toEqual(["mumbai", "indore"]);
+    expect(openCities).toEqual(["mumbai", "indore", "delhi-ncr", "bengaluru", "hyderabad", "chennai", "kolkata", "pune",
+      "ahmedabad", "goa"]);
     expect(catalog.listings).toEqual([]);
     expect(catalog.directory?.map((organizer) => [organizer.organizerId, organizer.claimStatus]))
       .toEqual([["next-proof", "open"], ["owned-proof", "owned"]]);

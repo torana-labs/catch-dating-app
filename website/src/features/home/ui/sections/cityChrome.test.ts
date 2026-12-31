@@ -3,7 +3,7 @@ import {twentyFiveCityCatalog, twoCityCatalog} from "../../../../stories/fixture
 import {footerCities} from "./cityChrome";
 
 describe("footer cities", () => {
-  it("lists open cities, then More cities", () => {
+  it("lists open cities, then All cities", () => {
     const links = footerCities(twoCityCatalog.cities);
     expect(links.map((link) => link.href)).toEqual(["/mumbai/", "/cities/"]);
     expect(links[0].note).toMatch(/^(New|1 plan this week|\d+ plans this week)$/u);
@@ -11,7 +11,7 @@ describe("footer cities", () => {
 
   it("says launching soon once for each country with no city open", () => {
     const labels = footerCities(twentyFiveCityCatalog.cities).map((link) => link.label);
-    expect(labels.slice(-3)).toEqual(["Launching soon in Nepal", "Launching soon in United States", "More cities →"]);
+    expect(labels.slice(-3)).toEqual(["Launching soon in Nepal", "Launching soon in United States", "All cities →"]);
     expect(labels.filter((label) => label.startsWith("Launching soon"))).toHaveLength(2);
   });
 });

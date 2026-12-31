@@ -55,6 +55,9 @@ export const publicCheckoutCopy = {
   admissionUnavailable: "Your payment was recorded, but we couldn’t confirm your current place. Contact your host before paying again.",
   reviewCurrentTerms: "Review current registration",
   quoteChanged: "Registration details may have changed. Refresh and review them before trying again.",
+  /** The price moved between showing it and paying, such as an early-bird price that rose; the new one is already shown. */
+  priceChanged: (amount: string) => `The price is now ${amount}. Check it and book again. You haven’t been charged.`,
+  eventChanged: "This event has changed. Check it and book again. You haven’t been charged.",
   signedIn: (phone: string) => `Phone verified: ${phone}`,
   pay: (amount: string) => `Reserve a seat and pay ${amount}`,
 } as const;

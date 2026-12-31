@@ -323,6 +323,7 @@ test("ready OTP links an imported external-ID guest at full capacity",
     const secondRequest = {auth: {uid: "user-2",
       token: {phone_number: secondPhone}},
     data: {eventId: "event-1", displayName: "New Guest",
+      email: " New@Example.test ",
       organizerUpdates: {whatsapp: true, sms: true,
         termsVersion: "organizer-updates-v1"}},
     rawRequest: {}} as CallableRequest<unknown>;
@@ -342,6 +343,9 @@ test("ready OTP links an imported external-ID guest at full capacity",
     const newResult = await registerPublicEventHandler(secondRequest,
       freshDeps);
     assert.equal(newResult.status, "registered");
+    // A typed address is saved for booking emails, on the guest's row alone.
+    assert.equal(fresh.get(`eventAttendees/${newResult.attendeeId}`)?.email,
+      "new@example.test");
     // The organiser-updates ticks write the contact permission in the
     // registration transaction, bound to the verified phone.
     const permission = fresh.get(

@@ -230,6 +230,10 @@ export const weddingsCopy = {
     hostingAction: "Start a free trial",
     hostingHref: "/host/#start",
   },
+  application: {
+    /** The foot's reply line on /weddings/apply/, the same promise as the form's. */
+    helpTitle: "We reply on WhatsApp within two working days.",
+  },
   stepOne: {
     title: "Apply for the pilot",
     step: "Step 1 of 2",

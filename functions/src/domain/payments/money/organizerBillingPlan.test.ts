@@ -107,7 +107,7 @@ test("the website reads ticketing with Catch's prices before any change",
     assert.deepEqual(result.prices, {toolsOnlyFeeMinor: 500_000,
       commissionRateBasisPoints: 500, commissionCapMinor: 1_000_000,
       cycleDays: 30, gstRegistered: false, gstRateBasisPoints: 1800,
-      taxTreatment: "exclusive"});
+      taxTreatment: "inclusive"});
   });
 
 test("with GST included, the website says so and tools-only costs no more",

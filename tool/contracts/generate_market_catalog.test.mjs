@@ -54,7 +54,8 @@ test("lifecycles map onto the launch status apps already read", () => {
   assert.deepEqual(
     records.filter((record) => record.launchStatus === "launched")
       .map((record) => record.marketId),
-    ["in-mh-mumbai", "in-mp-indore"]
+    ["in-mh-mumbai", "in-mp-indore", "in-dl-delhi-ncr", "in-ka-bengaluru", "in-tg-hyderabad",
+      "in-tn-chennai", "in-wb-kolkata", "in-mh-pune", "in-gj-ahmedabad", "in-ga-goa"]
   );
   for (const record of records) {
     const launched = record.launchStatus === "launched";
@@ -65,8 +66,11 @@ test("lifecycles map onto the launch status apps already read", () => {
 });
 
 test("hosts can set up in every Indian city, and in no other country yet", () => {
+  // Within 80 km of a live city, whose hosts and venues these are.
+  const underLiveNeighbour = new Set(["in-gj-gandhinagar", "in-up-meerut"]);
   for (const entry of catalog.cities) {
-    assert.equal(entry.surfaces.hostCreatable, entry.countryIsoCode === "IN", entry.marketId);
+    assert.equal(entry.surfaces.hostCreatable,
+      entry.countryIsoCode === "IN" && !underLiveNeighbour.has(entry.marketId), entry.marketId);
   }
   const host = hostCitiesFromCatalog(catalog);
   assert.ok(host.some((entry) => entry.id === "in-rj-jaipur"));
@@ -99,13 +103,13 @@ test("the schema rejects an unknown lifecycle and a missing surface", () => {
 test("cross-record rules catch collisions and lifecycle misuse", () => {
   const value = clone();
   city(value, "in-mh-pune").aliases.push("bombay");
-  city(value, "in-ka-bengaluru").surfaces.exploreVisible = true;
+  city(value, "in-rj-jaipur").surfaces.exploreVisible = true;
   city(value, "np-p3-kathmandu").surfaces.websiteListed = true;
   city(value, "in-tg-hyderabad").launchDate = "2026-12-01";
   value.countries[0].defaultMarketId = "np-p3-kathmandu";
   const errors = marketCatalogErrors(value).join("\n");
   assert.match(errors, /alias "bombay" of in-mh-pune already names in-mh-mumbai/);
-  assert.match(errors, /in-ka-bengaluru: exploreVisible needs lifecycle live/);
+  assert.match(errors, /in-rj-jaipur: exploreVisible needs lifecycle live/);
   assert.match(errors, /np-p3-kathmandu: a hidden city cannot be websiteListed/);
   assert.match(errors, /in-tg-hyderabad: launchDate is only for a launching city/);
   assert.match(errors, /IN: defaultMarketId np-p3-kathmandu is in another country/);
@@ -114,7 +118,7 @@ test("cross-record rules catch collisions and lifecycle misuse", () => {
 test("ad blocks need location IDs when on, live cities for guest ads, and no shared IDs", () => {
   const value = clone();
   city(value, "in-mp-indore").ads = {host: "on", guest: "off"};
-  city(value, "in-ka-bengaluru").ads.guest = "on";
+  Object.assign(city(value, "in-ka-bengaluru"), {lifecycle: "waitlist"}).ads.guest = "on";
   city(value, "np-p3-kathmandu").ads = {host: "on", guest: "off", metaCityKeys: ["1"], googleGeoTargetIds: [2]};
   city(value, "in-tg-hyderabad").ads = {host: "on", guest: "off", metaCityKeys: ["1035921"], googleGeoTargetIds: [3]};
   const errors = marketCatalogErrors(value).join("\n");
@@ -138,27 +142,27 @@ test("ad targeting is read per programme from the catalog", () => {
 
 test("a launching city may carry a real launch date", () => {
   const value = clone();
-  const pune = city(value, "in-mh-pune");
-  pune.lifecycle = "launching";
-  pune.launchDate = "2027-01-15";
+  const jaipur = city(value, "in-rj-jaipur");
+  jaipur.lifecycle = "launching";
+  jaipur.launchDate = "2027-01-15";
   assert.deepEqual(marketCatalogErrors(value), []);
-  pune.launchDate = "2027-02-30";
+  jaipur.launchDate = "2027-02-30";
   assert.match(marketCatalogErrors(value).join("\n"), /not a real date/);
 });
 
 test("rules keep the launch-market block in step with live cities", () => {
   const rules = fs.readFileSync(path.join(repoRoot, "firestore.rules"), "utf8");
   const value = clone();
-  const pune = city(value, "in-mh-pune");
-  pune.lifecycle = "live";
-  Object.assign(pune.surfaces, {
+  const jaipur = city(value, "in-rj-jaipur");
+  jaipur.lifecycle = "live";
+  Object.assign(jaipur.surfaces, {
     profileSelectable: true,
     hostCreatable: true,
     eventCreatable: true,
     exploreVisible: true,
   });
   const next = renderRules(value, rules);
-  assert.match(next, /'in-mp-indore',\n {8}'in-mh-pune'\n {6}\];/);
+  assert.match(next, /'in-ga-goa',\n {8}'in-rj-jaipur'\n {6}\];/);
   assert.equal(renderRules(catalog, next), rules);
   assert.throws(() => renderRules(catalog, "service cloud.firestore {}"),
     /markers/);
@@ -208,9 +212,13 @@ test("config/cities validates against its Firestore contract", () => {
   assert.deepEqual(doc.countries.map((country) => country.isoCode),
     ["IN", "NP", "AU", "US"]);
   const pune = doc.markets.find((market) => market.marketId === "in-mh-pune");
-  assert.equal(pune.lifecycle, "waitlist");
+  assert.equal(pune.lifecycle, "live");
   assert.equal(pune.websiteListed, true);
-  assert.equal(pune.launchStatus, "planned");
+  assert.equal(pune.launchStatus, "launched");
+  const jaipur = doc.markets.find((market) => market.marketId === "in-rj-jaipur");
+  assert.equal(jaipur.lifecycle, "hidden");
+  assert.equal(jaipur.websiteListed, false);
+  assert.equal(jaipur.launchStatus, "planned");
   for (const city of doc.cities) assert.equal(city.lifecycle, "live");
 });
 

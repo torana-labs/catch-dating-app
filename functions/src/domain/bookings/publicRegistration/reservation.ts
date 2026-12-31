@@ -111,6 +111,8 @@ export async function reservePublicPayment(input: {
   uid: string;
   phoneE164: string;
   displayName: string;
+  /** Where the guest wants booking emails; absent when they gave none. */
+  email?: string;
   /** One name per place after the booker's; absent for one place. */
   guestNames?: string[];
   requestId: string;
@@ -145,6 +147,7 @@ export async function reservePublicPayment(input: {
   } = input;
   const displayName = input.displayName.trim().replace(/\s+/gu, " ");
   if (!displayName || displayName.length > 120) registrationUnavailable();
+  const email = input.email?.trim().toLowerCase();
   // The reviewed quote names the places; absent (older clients) is one.
   const places = publicBookingPlaces(reviewedQuote.placeCount);
   const guestNames = publicGuestNames(input.guestNames, places);
@@ -156,6 +159,8 @@ export async function reservePublicPayment(input: {
         uid,
         phoneE164,
         displayName,
+        // Absent when none was given, so an older request replays.
+        ...(email ? {email} : {}),
         // Absent for one place, so an older single-place request replays.
         ...(guestNames.length > 0 ? {guestNames} : {}),
         requestId,
@@ -307,6 +312,7 @@ export async function reservePublicPayment(input: {
       recipientUid: uid,
       phoneE164,
       displayName,
+      ...(email ? {email} : {}),
       requestId,
       requestHash,
       inviteLinkId,

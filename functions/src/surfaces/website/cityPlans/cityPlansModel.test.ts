@@ -615,7 +615,8 @@ test("format pages hold counts only, keyed by known formats", () => {
 
 test("launched and planned markets have cities; retired ones do not", () => {
   assert.equal(cityMarket("mumbai")?.launchStatus, "launched");
-  assert.equal(cityMarket("pune")?.launchStatus, "planned");
+  assert.equal(cityMarket("pune")?.launchStatus, "launched");
+  assert.equal(cityMarket("jaipur")?.launchStatus, "planned");
   assert.equal(cityMarket("nowhere"), null);
   assert.ok(cityMarkets.every((market) =>
     ["launched", "planned"].includes(market.launchStatus)));

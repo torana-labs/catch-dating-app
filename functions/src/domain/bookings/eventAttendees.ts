@@ -1040,7 +1040,8 @@ export async function registerPublicEventHandler(
       status,
       linkedUid: uid,
       phoneE164: phone,
-      email: existing?.email ?? null,
+      // What the guest typed is newer than a host's import.
+      email: payload.email?.toLowerCase() ?? existing?.email ?? null,
       externalReference: existing?.externalReference ?? null,
       arrivalGroup: existing?.arrivalGroup ?? null,
       ticketType: existing?.ticketType ?? null,
@@ -1435,7 +1436,7 @@ function normalizePublicRegistrationPayload(data: unknown): unknown {
     return data;
   }
   const normalized = {...data} as Record<string, unknown>;
-  for (const field of ["eventId", "displayName", "inviteToken"]) {
+  for (const field of ["eventId", "displayName", "email", "inviteToken"]) {
     if (typeof normalized[field] === "string") {
       normalized[field] = normalized[field].trim().replace(/\s+/g, " ");
     }

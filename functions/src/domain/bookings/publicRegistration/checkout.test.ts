@@ -41,6 +41,23 @@ test("public hold replay neither renews nor admits", async () => {
   await assert.rejects(h.reserve({requestId: "another_request"}));
 });
 
+test("a typed email reaches the guest's row and none is stored when empty",
+  async () => {
+    for (const [email, saved] of [
+      [" Ada@Example.test ", "ada@example.test"],
+      [undefined, null],
+    ] as const) {
+      const h = await publicCapturedFixture(email ? {email} : {});
+      const payment = h.store.get(
+        `${PUBLIC_PAYMENT_COLLECTION}/${h.paymentId}`)!;
+      assert.equal(payment.email ?? null, saved);
+      assert.equal("email" in payment, saved !== null);
+      assert.equal(await h.finalize(), "admitted");
+      assert.equal(
+        h.store.get(`eventAttendees/${payment.attendeeId}`)?.email, saved);
+    }
+  });
+
 test("changed terms or unavailable identities block checkout", async () => {
   for (const kind of [
     "quote",

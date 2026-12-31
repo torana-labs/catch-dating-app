@@ -53,7 +53,7 @@
       "title": "A host who tried a tool gets the link to their drafts on WhatsApp",
       "for": "hosts",
       "state": "off",
-      "why": "Meta has not approved the host_drafts_link template. Until then the button opens WhatsApp with the link ready to send to yourself.",
+      "why": "The owner said yes on 31 Dec 2026. Meta has not approved the host_drafts_link template. Until then the button opens WhatsApp with the link ready to send to yourself.",
       "next": "Submit the template, then the owner turns it on.",
       "waitingOn": "owner",
       "review": "2027-01-31",
@@ -75,7 +75,7 @@
       "title": "A host is reminded on WhatsApp before their drafts are deleted",
       "for": "hosts",
       "state": "off",
-      "why": "The owner turns it on, after the drafts link. Meta has not approved the host_drafts_reminder template.",
+      "why": "The owner said yes on 31 Dec 2026, after the drafts link. Meta has not approved the host_drafts_reminder template. Until then the team messages from Admin's Stopped drafts by hand.",
       "next": "Submit the template, then the owner turns it on.",
       "waitingOn": "owner",
       "review": "2027-01-31",
@@ -179,11 +179,7 @@
       "id": "ask-outmore",
       "title": "Hosts ask the website a question and an AI answers from its pages",
       "for": "hosts",
-      "state": "off",
-      "why": "Built. The privacy policy does not mention it yet, and nobody has read real answers.",
-      "next": "Publish the privacy line, try it on dev, then switch on the Function and the button.",
-      "waitingOn": "owner",
-      "review": "2027-01-31",
+      "state": "on",
       "gates": [
         "constant:functions/src/domain/sales/askOutmore/policy.ts#enabled",
         "constant:website/src/content/askOutmore.ts#askOutmoreEnabled"
@@ -285,9 +281,9 @@
       "title": "A guest's ticket photo becomes a flight they confirm",
       "for": "planners",
       "state": "off",
-      "why": "Our privacy policy does not cover guests' tickets yet, and it needs the assistant on.",
-      "next": "The owner approves the privacy line; then switch on after the assistant.",
-      "waitingOn": "owner",
+      "why": "The owner said yes and the privacy line is written. It needs the assistant on, which needs an organizer with a connected number.",
+      "next": "Set it to true in the same change that switches on the assistant.",
+      "waitingOn": "organizer",
       "review": "2027-02-01",
       "gates": [
         "param:PROGRAM_TICKET_READING_ENABLED"

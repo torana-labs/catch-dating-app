@@ -11,6 +11,8 @@ import {isPhoneCode, phoneCodeResendSeconds} from "@content/phoneField";
 import {eventInviteToken} from "../../../shared/eventInviteAttribution";
 import {catchPhoneE164} from "@catch/web-ui/phone";
 import {activePhoneCountry} from "@content/markets";
+import {bookingEmailCopy} from "@content/bookingEmail";
+import {bookingEmail} from "../model/bookingEmail";
 
 export function useFreeEventRegistrationController(eventId: string, inviteTokenOverride?: string | null, initialDisplayName = "") {
   const reactId = useId();
@@ -19,6 +21,9 @@ export function useFreeEventRegistrationController(eventId: string, inviteTokenO
   const identity = useRef<{user: User | null; epoch: number; mounted: boolean}>({user: null, epoch: 0, mounted: false});
   const [verified, setVerified] = useState(false);
   const [displayName, setDisplayName] = useState(initialDisplayName);
+  const [email, setEmail] = useState("");
+  /** The account already has a proven address, so its emails have somewhere to go. */
+  const [emailKnown, setEmailKnown] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [code, setCode] = useState("");
   const [whatsappUpdates, setWhatsappUpdates] = useState(false);
@@ -43,6 +48,7 @@ export function useFreeEventRegistrationController(eventId: string, inviteTokenO
       identity.current.epoch++;
       setVerified(Boolean(user?.phoneNumber));
       setPhoneNumber(user?.phoneNumber ?? "");
+      setEmailKnown(Boolean(user?.emailVerified && user.email));
       setRegisteredScope(null);
       setStatus({message: "", tone: ""});
       setStage("details");
@@ -60,6 +66,7 @@ export function useFreeEventRegistrationController(eventId: string, inviteTokenO
         verificationRef.current?.clear();
         verificationRef.current = null;
         setDisplayName("");
+        setEmail("");
         setWhatsappUpdates(false);
         setSmsUpdates(false);
       }
@@ -98,6 +105,11 @@ export function useFreeEventRegistrationController(eventId: string, inviteTokenO
     }
     if (!phone) {
       setStatus({message: copy.invalidPhone, tone: "is-error"});
+      return;
+    }
+    const updatesTo = emailKnown ? undefined : bookingEmail(email);
+    if (updatesTo === null) {
+      setStatus({message: bookingEmailCopy.invalid, tone: "is-error"});
       return;
     }
     if (stage === "code" && !resend && !isPhoneCode(code)) {
@@ -145,6 +157,7 @@ export function useFreeEventRegistrationController(eventId: string, inviteTokenO
       const response = await registerPublicEvent({
         eventId,
         displayName: name,
+        ...(updatesTo ? {email: updatesTo} : {}),
         organizerUpdates: {
           whatsapp: whatsappUpdates,
           sms: smsUpdates,
@@ -179,7 +192,7 @@ export function useFreeEventRegistrationController(eventId: string, inviteTokenO
   }
 
   return {reactId, recaptchaContainerId, displayName, setDisplayName,
-    phoneNumber, setPhoneNumber, code, setCode, whatsappUpdates, setWhatsappUpdates,
+    email, setEmail, emailKnown, phoneNumber, setPhoneNumber, code, setCode, whatsappUpdates, setWhatsappUpdates,
     smsUpdates, setSmsUpdates, stage, registeredScope, pending, status,
     verified, handleSubmit, changePhone, resendCode, resendIn};
 }

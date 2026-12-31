@@ -51,6 +51,23 @@ describe("Settings → Payments", () => {
     expect(change(value.state!.settings).gstRegistered).toBe(true);
   });
 
+  it("says that bills include GST when the saved terms do, and add it when they don't", () => {
+    const registered = money();
+    registered.state!.settings.gstRegistered = true;
+    const withTerms = (taxTreatment: "inclusive" | "exclusive") => {
+      const saved = {...ownerDecisionCommercialTerms,
+        commission: {...ownerDecisionCommercialTerms.commission, taxTreatment}};
+      render(<>{renderPaymentsOverview({terms: {...terms, listing: {platform: {revision: 2, updatedAtMillis: 1, updatedByUid: "staff", reason: "Fixture",
+        terms: saved}, overrides: [], history: []}} as unknown as typeof terms, routing, money: registered, isExporting: false,
+        lastMonthLabel: "October", onEdit: vi.fn(), onExport: vi.fn()})}</>);
+    };
+    withTerms("inclusive");
+    expect(screen.getByText("On: bills include GST at 18%. Nothing is added on top.")).toBeTruthy();
+    cleanup();
+    withTerms("exclusive");
+    expect(screen.getByText("On: bills add GST at 18%.")).toBeTruthy();
+  });
+
   it("downloads the monthly export and opens the credit editor", () => {
     const onEdit = vi.fn();
     const onExport = vi.fn();

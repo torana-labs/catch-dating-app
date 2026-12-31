@@ -6,11 +6,11 @@ import {brand} from "./brand.ts";
 // are in ./askOutmorePanel.ts, which loads on the first press.
 
 /**
- * The website's switch. Turn it on only after the Function's own switch
- * (functions/src/domain/sales/askOutmore/policy.ts) is on in production;
- * until then no page shows the button.
+ * The website's switch, on by the owner's decision of 31 Dec 2026. Release the
+ * Function (functions/src/domain/sales/askOutmore/policy.ts) before the
+ * website; while this is false no page shows the button.
  */
-export const askOutmoreEnabled: boolean = false;
+export const askOutmoreEnabled: boolean = true;
 
 export const askOutmoreCopy = {
   band: {
