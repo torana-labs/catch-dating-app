@@ -26,6 +26,27 @@ How it works:
 - Open breaks are the audit's findings, not a list in this page. Work to do is
   a GitHub Issue.
 
+## A finished screen
+
+A screen is finished when all twelve are true. Go through them on its
+phone-size pictures before you open the pull request, and say there what you
+checked by eye.
+
+| | On a finished screen | Rule | Check |
+|---|---|---|---|
+| 1 | Every role has one look: one heading style, one row style per list, one switch size. | R4, R6, R7 | By eye |
+| 2 | One filled button is in view, and it is the next thing to do. | R7 | Audit `primary2` and `primaryScreen`; the right action by eye |
+| 3 | At most one switcher (tabs, a segmented control or pick-one chips) sits above the content. | R7 | By eye |
+| 4 | Sections are 28 apart. Everything starts on one of two left edges: 20 on the page, 36 inside a box. | R2 | Audit `gap` and `edge`; edges inside a box by eye |
+| 5 | Each heading lines up with the text of its rows. | R2 | The `catch_section_adds_no_side_margin` lint and the screen sweep |
+| 6 | The control fits the data. Dates, times, time zones and currencies are picked, never typed. On or off is a switch. | R7 | By eye |
+| 7 | What you can tap looks tappable. What you can only read does not. | R6, R7 | By eye |
+| 8 | Values are written for people: "1 day", not "1440 min". | R12 | By eye |
+| 9 | Nothing is cut off, and no tile or button is left alone on a line. | R10 | Audit fit pass; a lone tile by eye |
+| 10 | The first screenful uses six text styles or fewer. | R4 | By eye; the audit report counts them as `styles` |
+| 11 | The loading, empty, error and long-name versions exist and look as finished as the main one. | R11 | Capture coverage; the look by eye |
+| 12 | It looks like the same app as that app's best screens: Sales and Settings in Host, the event page in the guest app. | All | By eye |
+
 ## R1. Two registers
 
 | Register | Where | Display type |
