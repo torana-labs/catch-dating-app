@@ -61,6 +61,11 @@ bool isErrorStateWidget(Widget widget) =>
 /// behind them.
 typedef ShownErrorState = ({List<String> widgets, List<String> reads});
 
+/// What is wrong with a picture: the [error] it shows, and whether a dialog,
+/// sheet or page on top of the screen is [cutOff] from it because the capture
+/// does not set `includeOverlays`.
+typedef CaptureHealth = ({ShownErrorState? error, bool cutOff});
+
 /// The app error state on the screen of [tester], or null when there is none.
 ///
 /// It is one when an error widget is on screen, or when a screen has put a

@@ -8735,6 +8735,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['chatScreen'],
     device: CaptureDevice.iphone17Pro,
     providerOverrides: _matchChatProviderOverrides(),
+    includeOverlays: true,
     builder: (context) =>
         _MatchChatBlockDialogCapture(child: _matchChatCapture()),
   ),
@@ -8928,6 +8929,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['hostChatScreen'],
     device: CaptureDevice.iphone17Pro,
     providerOverrides: _hostChatProviderOverrides(),
+    includeOverlays: true,
     builder: (context) =>
         _HostChatBlockDialogCapture(child: _hostChatCapture()),
   ),
@@ -9068,6 +9070,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'public_profile_block_confirmation',
     routeIds: const <String>['publicProfileScreen'],
     device: CaptureDevice.reviewPhone,
+    includeOverlays: true,
     builder: (context) => const _PublicProfileBlockDialogCapture(),
   ),
   ScreenCaptureEntry(

@@ -32,16 +32,17 @@ test("a capture named for an error, or listed with its reason, may show one", ()
   assert.equal(unexpectedError("host_today_load_error", page({errorState: broken}), rules), null);
 });
 
-test("an unexpected error is a failure in the report, and its screen is not clean", () => {
+test("an unexpected error and a cut-off dialog are failures in the report", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ui-audit-errors-"));
-  const entries = ["host_demo", "host_demo_error", "host_fine"].map(id => ({id, kind: "phone", routeIds: [], variants: ["390"]}));
+  const entries = ["host_demo", "host_demo_error", "host_fine", "host_cut_off"].map(id => ({id, kind: "phone", routeIds: [], variants: ["390"]}));
   fs.writeFileSync(path.join(dir, "catalog.json"), JSON.stringify({textScale: 1, pixelRatio: 1, fullPage: true, maxHeight: 10000, wideMinWidth: 600, phones: [[390, 812]], entries}));
   for (const {id} of entries) {
     fs.mkdirSync(path.join(dir, "screens", id), {recursive: true});
-    fs.writeFileSync(path.join(dir, "screens", id, "390.json"), JSON.stringify(page(id === "host_fine" ? {} : {errorState: broken})));
+    fs.writeFileSync(path.join(dir, "screens", id, "390.json"), JSON.stringify(page({host_fine: {}, host_cut_off: {cutOff: true}}[id] ?? {errorState: broken})));
   }
   const r = buildReport({runDir: dir, rules, rulesInfo: {path: "", sha256, version: rules.version}, app: "host", runId: "t", options: {ids: null}, coverage: null});
   fs.rmSync(dir, {recursive: true, force: true});
-  assert.deepEqual(r.failures.map(f => f.id), ["host_demo"]);
+  assert.deepEqual(r.failures.map(f => f.id), ["host_demo", "host_cut_off"]);
+  assert.match(r.failures[1].reason, /its picture leaves out/u);
   assert.equal(r.totals.clean, 2);
 });
