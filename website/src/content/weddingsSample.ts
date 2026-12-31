@@ -20,7 +20,6 @@ export const weddingSampleCopy = {
   madeUp: "Made-up people and places. Nothing you do here is saved or sent.",
   overview: `${brand.name} for weddings`,
   rolesLabel: "Look at it as",
-  clockLabel: "Friday 11 December",
   clock: (time: string) => `Friday, ${time}`,
   startAgain: "Start again",
   /** The afternoon in four moments. `next` moves the clock for every view at once. */
