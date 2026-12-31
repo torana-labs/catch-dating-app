@@ -223,8 +223,12 @@ export {
   readTryItCaller,
   invokeTryItCommand,
   createTryItRehearsal,
+  readTryItDrafts,
+  sendTryItDraftsLink,
 } from "./tryIt";
 export type {
+  TryItDrafts,
+  TryItDraftsLinkStatus,
   TryItCommandCallables,
   TryItCaller,
   TryItRehearsalPayload,

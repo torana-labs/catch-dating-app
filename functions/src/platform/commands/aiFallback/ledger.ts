@@ -21,9 +21,20 @@ export class AiFallbackRefusal extends Error {
   }
 }
 
+/** A caller's own, smaller monthly limit, on top of the shared one. */
+export interface AiTaskLimit {
+  /** Names the reads it covers, e.g. guest-mapping. */
+  key: string;
+  monthlyCapMicros: number;
+  monthlyReads: number;
+  perReaderMonthlyReads: number;
+}
+
 export interface AiFallbackReservation {
   monthKey: string;
   worstMicros: number;
+  /** The caller's own month document, when it has its own limit. */
+  taskKey?: string;
 }
 
 export interface LedgerDeps {
@@ -45,6 +56,21 @@ export function readerDayDocId(uid: string, now: Date): string {
   return `reads-${now.toISOString().slice(0, 10)}-${reader}`;
 }
 
+/** A limit's month: task-YYYY-MM-<key>. */
+export function taskMonthDocId(limit: Pick<AiTaskLimit, "key">, now: Date):
+  string {
+  return `task-${monthKeyOf(now)}-${limit.key}`;
+}
+
+/** One visitor's month under a limit, no raw uid. */
+export function readerMonthDocId(limit: Pick<AiTaskLimit, "key">,
+  uid: string, now: Date): string {
+  const reader = createHash("sha256")
+    .update(`ai-fallback\u0000${limit.key}\u0000${uid}`)
+    .digest("hex").slice(0, 32);
+  return `reader-month-${monthKeyOf(now)}-${reader}`;
+}
+
 const count = (value: unknown) =>
   typeof value === "number" && Number.isSafeInteger(value) && value > 0 ?
     value : 0;
@@ -56,14 +82,21 @@ const count = (value: unknown) =>
 export async function reserveAiRead(deps: LedgerDeps, params: {
   uid: string; worstMicros: number; monthlyCapMicros: number;
   perUidDailyReads: number;
+  limit?: AiTaskLimit;
 }): Promise<AiFallbackReservation> {
   const now = deps.now();
   const monthKey = monthKeyOf(now);
   const usage = deps.db.collection(AI_FALLBACK_USAGE);
   const monthRef = usage.doc(monthKey);
   const dayRef = usage.doc(readerDayDocId(params.uid, now));
+  const {limit} = params;
+  const taskRef = limit ? usage.doc(taskMonthDocId(limit, now)) : null;
+  const readerRef = limit ?
+    usage.doc(readerMonthDocId(limit, params.uid, now)) : null;
   await deps.db.runTransaction(async (tx) => {
-    const [month, day] = await Promise.all([tx.get(monthRef), tx.get(dayRef)]);
+    const [month, day, task, reader] = await Promise.all([tx.get(monthRef),
+      tx.get(dayRef), taskRef ? tx.get(taskRef) : null,
+      readerRef ? tx.get(readerRef) : null]);
     const reads = count(day.data()?.reads);
     if (reads >= params.perUidDailyReads) {
       throw new AiFallbackRefusal("ai_daily_limit");
@@ -72,6 +105,28 @@ export async function reserveAiRead(deps: LedgerDeps, params: {
     const spent = count(month.data()?.spentMicros);
     if (reserved + spent + params.worstMicros > params.monthlyCapMicros) {
       throw new AiFallbackRefusal("ai_cap_reached");
+    }
+    if (limit && taskRef && readerRef) {
+      const own = task?.data() ?? {};
+      const readerReads = count(reader?.data()?.reads);
+      const ownReads = count(own.reads);
+      const ownReserved = count(own.reservedMicros);
+      const ownSpent = count(own.spentMicros);
+      if (readerReads >= limit.perReaderMonthlyReads) {
+        throw new AiFallbackRefusal("ai_daily_limit");
+      }
+      if (ownReads >= limit.monthlyReads || ownReserved + ownSpent +
+          params.worstMicros > limit.monthlyCapMicros) {
+        throw new AiFallbackRefusal("ai_cap_reached");
+      }
+      tx.set(taskRef, {schemaVersion: 1, kind: "task_month", key: taskRef.id,
+        reads: ownReads + 1, reservedMicros: ownReserved + params.worstMicros,
+        spentMicros: ownSpent, updatedAt: deps.serverTimestamp()});
+      tx.set(readerRef, {schemaVersion: 1, kind: "reader_month",
+        key: readerRef.id, reads: readerReads + 1,
+        updatedAt: deps.serverTimestamp(),
+        // The TTL policy removes it once its month is well over.
+        expiresAt: deps.timestampFromMillis(now.getTime() + 40 * DAY_MS)});
     }
     tx.set(monthRef, {schemaVersion: 1, kind: "month", key: monthKey,
       reservedMicros: reserved + params.worstMicros, spentMicros: spent,
@@ -82,7 +137,8 @@ export async function reserveAiRead(deps: LedgerDeps, params: {
       // A TTL policy on expiresAt removes day counters after a week.
       expiresAt: deps.timestampFromMillis(now.getTime() + 7 * DAY_MS)});
   });
-  return {monthKey, worstMicros: params.worstMicros};
+  return {monthKey, worstMicros: params.worstMicros,
+    ...(taskRef ? {taskKey: taskRef.id} : {})};
 }
 
 /**
@@ -99,8 +155,20 @@ export async function settleAiRead(deps: LedgerDeps,
   const charged = Math.min(Math.max(0, Math.ceil(outcome.actualMicros)),
     reservation.worstMicros);
   await deps.db.runTransaction(async (tx) => {
-    const month = await tx.get(monthRef);
+    const taskRef = reservation.taskKey ? deps.db.collection(AI_FALLBACK_USAGE)
+      .doc(reservation.taskKey) : null;
+    const [month, task] = await Promise.all([tx.get(monthRef),
+      taskRef ? tx.get(taskRef) : null]);
     const data = month.data() ?? {};
+    if (taskRef && task) {
+      const own = task.data() ?? {};
+      tx.set(taskRef, {schemaVersion: 1, kind: "task_month", key: taskRef.id,
+        reads: count(own.reads),
+        reservedMicros: Math.max(0,
+          count(own.reservedMicros) - reservation.worstMicros),
+        spentMicros: count(own.spentMicros) + charged,
+        updatedAt: deps.serverTimestamp()});
+    }
     tx.set(monthRef, {schemaVersion: 1, kind: "month",
       key: reservation.monthKey,
       reservedMicros: Math.max(0,

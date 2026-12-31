@@ -45,6 +45,8 @@ test("disabled legacy Meta params remain visibly unconfigured", () => {
     'CATCH_WHATSAPP_HOST_LEAD_WELCOME_ENABLED="false"',
     'CATCH_WHATSAPP_HOST_LEAD_WELCOME_META_ENABLED="false"',
     'CATCH_WHATSAPP_WALKTHROUGH_BOOKED_ENABLED="false"',
+    'CATCH_WHATSAPP_DRAFTS_LINK_ENABLED="false"',
+    'CATCH_WHATSAPP_DRAFTS_REMINDER_ENABLED="false"',
     'CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION=" "',
     'CATCH_WHATSAPP_REPLY_GRAPH_VERSION=" "',
     'CATCH_WHATSAPP_WABA_ID=" "',
@@ -125,6 +127,8 @@ test("empty GitHub repository variables default Meta to disabled", () => {
     'CATCH_WHATSAPP_HOST_LEAD_WELCOME_ENABLED="false"',
     'CATCH_WHATSAPP_HOST_LEAD_WELCOME_META_ENABLED="false"',
     'CATCH_WHATSAPP_WALKTHROUGH_BOOKED_ENABLED="false"',
+    'CATCH_WHATSAPP_DRAFTS_LINK_ENABLED="false"',
+    'CATCH_WHATSAPP_DRAFTS_REMINDER_ENABLED="false"',
     'CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION=" "',
     'CATCH_WHATSAPP_REPLY_GRAPH_VERSION=" "',
     'CATCH_WHATSAPP_WABA_ID=" "',
@@ -751,6 +755,13 @@ test("the automatic welcome and walkthrough messages stay off by default and nee
   rejectsCatchConfig({...catchSender, ...sender, CATCH_WHATSAPP_WALKTHROUGH_BOOKED_ENABLED: "true"});
   rejectsCatchConfig({...catchSender, ...sender, ...gates, CATCH_WHATSAPP_HOST_LEAD_WELCOME_META_ENABLED: "true"});
   rejectsCatchConfig({...catchSender, ...sender, ...gates, CATCH_WHATSAPP_WALKTHROUGH_BOOKED_ENABLED: "yes"});
+});
+
+test("the drafts reminder needs the drafts link, and the link needs replies", () => {
+  const on = {CATCH_WHATSAPP_DRAFTS_LINK_ENABLED: "true", CATCH_WHATSAPP_DRAFTS_REMINDER_ENABLED: "true"};
+  rejectsCatchConfig({...catchSender, CATCH_WHATSAPP_DRAFTS_LINK_ENABLED: "true"});
+  rejectsCatchConfig({...catchSender, CATCH_WHATSAPP_DRAFTS_REMINDER_ENABLED: "true"});
+  rejectsCatchConfig({...catchSender, ...on, CATCH_WHATSAPP_REPLIES_ENABLED: "false"});
 });
 
 test("malformed reply senders reject foreign credentials and versions", () => {

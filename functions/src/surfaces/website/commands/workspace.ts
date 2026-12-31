@@ -50,6 +50,11 @@ export interface StoredTryItWorkspace {
    * that command existed. Kept to MAX_TRY_IT_EVENTS like events.
    */
   tryItFormIds?: string[];
+  /**
+   * When our WhatsApp number last sent the owner their drafts link
+   * (tryItDraftsWhatsapp.ts). Absent until they ask for it.
+   */
+  linkSentAt?: string;
 }
 
 /** At most this many try-it draft events are tracked per workspace. */

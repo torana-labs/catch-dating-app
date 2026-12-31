@@ -95,6 +95,9 @@
         "host_agents": {
           "$ref": "#/$defs/staticMeta"
         },
+        "host_drafts": {
+          "$ref": "#/$defs/staticMeta"
+        },
         "event_review": {
           "$ref": "#/$defs/staticMeta"
         },

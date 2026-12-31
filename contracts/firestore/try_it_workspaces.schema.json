@@ -8,7 +8,7 @@
   "x-firestore-collection": "tryItWorkspaces",
   "x-firestore-path": "tryItWorkspaces/{uid}",
   "x-document-id-field": "uid",
-  "x-owner": "ensureTryItWorkspace and expireTryItWorkspaces",
+  "x-owner": "ensureTryItWorkspace, sendTryItDraftsLink and expireTryItWorkspaces",
   "required": ["schemaVersion", "uid", "organizerId", "generation", "state", "createdVia", "createdAt", "lastCommandAt", "expiresAt", "keptAt", "keptReason", "expiredAt"],
   "properties": {
     "schemaVersion": {"const": 1},
@@ -32,6 +32,8 @@
     "keptAt": {"type": ["string", "null"], "format": "date-time"},
     "keptReason": {"type": ["string", "null"], "enum": ["published", "has_events", "has_forms", "team_member", "owner_kept", "not_owner", "existing_organizer", null]},
     "expiredAt": {"type": ["string", "null"], "format": "date-time"},
+    "linkSentAt": {"type": "string", "format": "date-time",
+      "description": "When our WhatsApp number last sent the owner the Your drafts link they asked for (sendTryItDraftsLink). Only a workspace with one gets the reminder before its drafts are deleted. Absent until then."},
     "tryItEventIds": {"type": "array", "maxItems": 20, "uniqueItems": true,
       "description": "Private draft events try-it commands made in this workspace (event.import-from-link, or the guest list's placeholder from guests.import-list), newest last. Absent on records written before 19 Nov 2026.",
       "items": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"}},

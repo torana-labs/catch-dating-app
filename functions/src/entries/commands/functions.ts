@@ -12,6 +12,8 @@ export {sortTypedAnswers} from "../../surfaces/website/commands/sortTypedAnswers
 export {importFormFromLink} from "../../surfaces/website/commands/importFormFromLink";
 export {planNight} from "../../surfaces/website/commands/planNight";
 export {expireTryItWorkspaces} from "../../surfaces/website/commands/workspaceExpiry";
+export {getTryItDrafts, sendTryItDraftsLink} from "../../surfaces/website/commands/tryItDrafts";
+export {remindTryItDrafts} from "../../surfaces/website/commands/tryItDraftsWhatsapp";
 export {importGuestList} from "../../surfaces/website/commands/importGuestList";
 export {importPastSales} from "../../surfaces/website/commands/importPastSales";
 export {agentDoor} from "../../surfaces/website/commands/agentDoor/http";

@@ -458,6 +458,8 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `planEvent` | `src/surfaces/website/commands/planEvent.ts` | Command `event.plan`: a manager's connected agent, or the manager on the review page, creates or edits a private event, its run settings and its sign-up form from plain fields; it asks for what is missing and refuses a plan that doesn't fit the time. |
 | `approveEventPlan` | `src/surfaces/website/commands/approveEventPlan.ts` | Command `event.approve-plan`: a manager approves that plan once; its form opens, the event becomes public and booking opens. |
 | `ensureTryItWorkspace` | `src/surfaces/website/commands/ensureTryItWorkspace.ts` | Command `workspace.ensure`: gives a phone-verified caller their one private try-it organizer workspace. |
+| `getTryItDrafts` | `src/surfaces/website/commands/tryItDrafts.ts` | What the website's try-it tools made for the caller's phone number, and when it is deleted. Read only. |
+| `sendTryItDraftsLink` | `src/surfaces/website/commands/tryItDrafts.ts` | Sends the caller the link to those drafts on WhatsApp. Off until its switch is on. |
 | `exploreSearch` | `src/domain/discovery/search/exploreSearch.ts` | Searches organizers and upcoming events through Algolia and returns matching ids. |
 | `findClaimableOrganizers` | `src/domain/organizers/phoneLeads/find.ts` | Shadow profiles (off): the "Is this you?" read for Catch Host setup; unclaimed organizers matched to the caller's verified phone, with prefill and missing fields. |
 | `followOrganizerByPhone` | `src/domain/organizers/followOrganizerByPhone.ts` | Follows an organizer with only a verified phone number. WhatsApp updates are granted only by their own tick. |
@@ -649,6 +651,7 @@ never the sender or the text.
 | `refreshInstagramAccessToken` | `src/domain/organizers/instagramAccessTokenRefresh.ts` | Daily at 05:30 IST: with 30 days or less left, renews the Instagram Login token `instagramClaimWebhook` uses and records the new `CATCH_INSTAGRAM_ACCESS_TOKEN` version in `instagramAccessTokens`; does nothing where no Instagram account is set |
 | `cleanUpStagedHostPhotosDaily` | `src/domain/events/eventHostPhotoStagingCleanup.ts` | Daily: deletes staged host photo originals (still carrying EXIF) older than 24 hours. |
 | `expireEventWaitlistOffers` | `src/domain/bookings/waitlistOffers.ts` | Every 5 minutes: ends waitlist offers past their deadline and warns guests whose offer is about to end. |
+| `remindTryItDrafts` | `src/surfaces/website/commands/tryItDraftsWhatsapp.ts` | Daily: one WhatsApp reminder, one to three days before a host's try-it drafts are deleted, if they had asked for the link. Off until its switch is on. |
 | `expireTryItWorkspaces` | `src/surfaces/website/commands/workspaceExpiry.ts` | Daily: removes try-it workspaces unused for 30 days, unless kept, and export files a day old. |
 | `reconcileFoundingHostPlacesDaily` | `src/domain/payments/foundingHosts/foundingHostTriggers.ts` | Daily 04:25 India time: takes the founding places the trigger missed for organizers that gained an owner in the last three days, still one per owner per city. |
 | `rollupOrganizerInsightsDaily` | `src/domain/insights/organizerInsights/insightsRollup.ts` | Nightly organizerInsights roll-up per organiser-day from the host analytics marts and organizerFollows. |

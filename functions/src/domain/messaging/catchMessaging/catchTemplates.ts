@@ -12,7 +12,8 @@ import {BRAND} from "../../../platform/generated/brand";
 
 export type CatchTemplateName = "event_payment_request" |
   "guest_payment_receipt" |
-  "guest_refund_receipt" | "host_app_link" | "host_lead_follow_up" |
+  "guest_refund_receipt" | "host_app_link" | "host_drafts_link" |
+  "host_drafts_reminder" | "host_lead_follow_up" |
   "host_lead_welcome" | "host_membership_renewal_reminder" |
   "host_walkthrough_booked";
 
@@ -120,6 +121,31 @@ export const CATCH_TEMPLATES: Readonly<Record<CatchTemplateName,
       text: () => `Here's the ${hostApp} link you asked for. Tap below to ` +
         "download it, then reply here if you'd like help setting up your " +
         "first event. [Buttons: iPhone, Android]",
+    },
+    // The link to the drafts a host made with the website's try-it tools, and
+    // the one reminder before they are deleted (functions/src/surfaces/website/
+    // commands/tryItDraftsWhatsapp.ts). Off until Meta approves them and
+    // CATCH_WHATSAPP_DRAFTS_LINK_ENABLED and
+    // CATCH_WHATSAPP_DRAFTS_REMINDER_ENABLED are on.
+    host_drafts_link: {
+      name: "host_drafts_link",
+      snapshot: snapshot("host_drafts_link", "UTILITY", ["organizer_name"],
+        ["URL"], ["Open my drafts"]),
+      subject: "Drafts link",
+      text: (variables) => "Here's the link to your private drafts for " +
+        `${variables.organizer_name}. Open it on any phone or computer and ` +
+        "confirm this number with a code. Nobody else can see them until " +
+        "you publish. [Button: Open my drafts]",
+    },
+    host_drafts_reminder: {
+      name: "host_drafts_reminder",
+      snapshot: snapshot("host_drafts_reminder", "UTILITY",
+        ["organizer_name", "keep_until"], ["URL"], ["Open my drafts"]),
+      subject: "Drafts reminder",
+      text: (variables) => "We're keeping your private drafts for " +
+        `${variables.organizer_name} until ${variables.keep_until}, then ` +
+        "they're deleted. To keep them, open your drafts below, or sign in " +
+        `to ${hostApp} with this number. [Button: Open my drafts]`,
     },
     host_lead_follow_up: {
       name: "host_lead_follow_up",

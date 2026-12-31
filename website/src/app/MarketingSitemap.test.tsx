@@ -92,6 +92,7 @@ describe("consolidated public sitemap", () => {
   it("keeps the agent pages and the event review page out of search and away from the redirects", () => {
     expect(pageMeta.agent_connect.robots).toBe("noindex, follow");
     expect(pageMeta.host_agents.robots).toBe("noindex, follow");
+    expect(pageMeta.host_drafts.robots).toBe("noindex, follow");
     expect(pageMeta.event_review.robots).toBe("noindex, follow");
     expect(retiredMarketingDestination({pathname: "/host/events/review", search: "?eventId=synthetic-event", hash: ""})).toBeNull();
     expect(retiredMarketingDestination({pathname: "/agents/connect", search: "?connect=synthetic-request", hash: ""})).toBeNull();

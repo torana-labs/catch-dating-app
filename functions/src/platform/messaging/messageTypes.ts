@@ -106,6 +106,11 @@ const rules = {
   hostLeadReply: {purpose: "service", setting: null,
     legs: [["whatsapp"]], off: [], devices: "newest",
     whatsappBeforeAnswer: true},
+  // Once, a few days before the drafts they made on the website go, to a
+  // host who asked for the link to them on WhatsApp.
+  hostDraftsReminder: {purpose: "reminder", setting: null,
+    legs: [["whatsapp"]], off: [], devices: "newest",
+    whatsappBeforeAnswer: true},
   // To us.
   operatorAlert: {purpose: "service", setting: null,
     legs: [["email"]], off: [], devices: "newest"},
