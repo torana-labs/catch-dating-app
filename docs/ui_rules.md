@@ -233,6 +233,8 @@ start, its text, and exactly one end:
   also opens.
 - **Action**: one small button for something other than opening the row (check
   in, let in, collect). At most 12 characters, and no chevron.
+  A row has a button only for what the page is for. Undo, remove and revoke
+  come after a tap on the row, or in its menu.
 - **Control**: a switch, checkbox or stepper.
 
 In Flutter the end is `CatchIndexRow.end`. Text never loses room to the end: a
