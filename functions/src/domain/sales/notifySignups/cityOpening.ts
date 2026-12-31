@@ -91,12 +91,12 @@ export async function reviewOpening(db: FirebaseFirestore.Firestore,
  * their message made in one transaction, so running this again after a crash
  * tells only those it missed. At night it waits for their morning.
  * @param {FirebaseFirestore.Firestore} db Firestore.
- * @param {object} input The city, the people and who approved it.
+ * @param {object} input The city, the people and the time.
  * @return {Promise<number>} How many were newly queued.
  */
 export async function queueOpening(db: FirebaseFirestore.Firestore,
-  {cityId, recipients, approvedByUid, now}: {cityId: string;
-    recipients: readonly Signup[]; approvedByUid: string; now: number}):
+  {cityId, recipients, now}: {cityId: string;
+    recipients: readonly Signup[]; now: number}):
   Promise<number> {
   const queued = await inBatches(recipients, ({noticeId, phoneE164}) =>
     db.runTransaction(async (tx) => {
@@ -112,7 +112,7 @@ export async function queueOpening(db: FirebaseFirestore.Firestore,
         lanes: ["whatsapp"], createdAt: now, now,
         notBefore: quietUntil("cityOpening", {city: cityId, phoneE164}, now) ??
           now});
-      tx.update(ref, {opening: {subject, approvedByUid, queuedAtMillis: now}});
+      tx.update(ref, {opening: {subject, queuedAtMillis: now}});
       message.commit();
       return true;
     }));

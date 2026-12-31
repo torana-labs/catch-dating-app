@@ -61,6 +61,9 @@ export function bookingPlace(booking: Pick<Booking, "status">): Place {
     booking.status === "waitlisted" ? "waiting" : null;
 }
 
+/** The refund and the cancellation are timed by different clocks. */
+const CLOCKS_DIFFER_MILLIS = 60_000;
+
 /**
  * Whether the place went because the event was cancelled: refunding a
  * cancelled event gives its places back, often before anyone has been told.
@@ -69,7 +72,7 @@ function lostToCancellation(place: Row | Booking, event: EventDocument) {
   const at = place.cancelledAt?.toMillis();
   const cancelled = event.cancelledAt?.toMillis();
   return place.status === "cancelled" && event.status === "cancelled" &&
-    at !== undefined && cancelled !== undefined && at >= cancelled;
+    at !== undefined && cancelled !== undefined && at >= cancelled - CLOCKS_DIFFER_MILLIS;
 }
 
 /**

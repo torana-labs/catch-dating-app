@@ -216,13 +216,6 @@
       "reason": "Deleting an event disables every invite link it has."
     },
     {
-      "path": "functions/src/domain/events/mutateEvent.ts",
-      "function": "notifyEventParticipants",
-      "collection": "eventBookings",
-      "count": 2,
-      "reason": "Fans out to every signed-up or waitlisted guest of one event, bounded by its capacity."
-    },
-    {
       "path": "functions/src/domain/events/scheduleConflicts.ts",
       "function": "assertOrganizerScheduleFreeInTransaction",
       "collection": "events",

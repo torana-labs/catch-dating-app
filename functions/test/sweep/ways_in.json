@@ -94,6 +94,7 @@
 "adminManageListingProgram": {"person":"staff","reaches":"ok","payload":"required only","steps":[]},
 "adminManageMoneySettings": {"person":"staff","reaches":"ok","payload":"action=replace","steps":[{"make":"moneySettings/platform"},{"make":"moneyInvoiceCounters/2026-27"}]},
 "adminManageNominatorCredits": {"person":"staff","reaches":"ok","payload":"action=markPaid","steps":[]},
+"adminManageNotifySignups": {"person":"staff","reaches":"ok","payload":"required only","steps":[{"make":"launchWaitlist/waitlist0000000001"},{"record":"launchWaitlist/waitlist0000000001","set":{"channel":"whatsapp","phone":"+919800000001"}}]},
 "adminManageOrganizerBills": {"person":"staff","reaches":"ok","payload":"action=send","steps":[]},
 "adminManagePaymentIssues": {"person":"staff","reaches":"ok","payload":"required only","steps":[{"payload":{"issueId":null}}]},
 "adminManagePlatformCosts": {"person":"staff","reaches":"ok","payload":"action=set","steps":[]},

@@ -198,7 +198,7 @@ async function approveOpening(
       reviewHash: opening.reviewHash},
     serverTimestamp: deps.serverTimestamp});
   return {export: null, queued: await queueOpening(db, {cityId, recipients,
-    approvedByUid: actor.uid, now: deps.now()})};
+    now: deps.now()})};
 }
 
 /** The deployed paths, for tests. */

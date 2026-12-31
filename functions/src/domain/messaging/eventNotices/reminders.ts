@@ -7,6 +7,8 @@ import {eventParticipationId} from
 import {messageReachesApp} from "../../../platform/messaging/sendMessage";
 import {MOMENTS_COLLECTION, momentFromDocument} from
   "../moments/momentDocuments";
+import type {MomentRunnerDeps} from "../moments/momentRunner";
+import {runOrganizerMomentSweep} from "../moments/momentSchedule";
 import {eventStartReminder} from "../moments/momentTemplates";
 import {lanesFor} from "../transactional/config";
 import {peopleWithPlaces, type Person, rowPlace} from "./people";
@@ -82,4 +84,17 @@ async function missedByTheApp(db: FirebaseFirestore.Firestore,
       (!attendee || rowPlace(attendee) !== "held")) return false;
   return !booked || !await messageReachesApp(db,
     {type: "eventReminder", uid: uid!});
+}
+
+/**
+ * The five-minute sweep: the moments, which include the app's own reminders,
+ * and the reminders for guests they can't reach. Neither waits for the other.
+ */
+export async function sweepMomentsAndReminders(runner: MomentRunnerDeps):
+  Promise<void> {
+  const work = await Promise.allSettled([
+    runOrganizerMomentSweep(runner), remindGuestsWithoutTheApp()]);
+  for (const result of work) {
+    if (result.status === "rejected") throw result.reason;
+  }
 }
