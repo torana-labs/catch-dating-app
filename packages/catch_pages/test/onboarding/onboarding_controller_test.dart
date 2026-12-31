@@ -17,6 +17,8 @@ import 'package:catch_test_support/analytics_test_helpers.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/onboarding_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -238,6 +240,106 @@ void main() {
         );
       },
     );
+
+    group('a visit that stops halfway', () {
+      late FakeOnboardingDraftRepository drafts;
+      late FakeAuthRepository auth;
+
+      setUp(() {
+        drafts = FakeOnboardingDraftRepository();
+        auth = FakeAuthRepository()
+          ..currentUserValue = TestUser(
+            uid: 'runner-1',
+            phoneNumber: '+919876543210',
+          );
+        addTearDown(auth.dispose);
+      });
+
+      Future<ProviderContainer> open() async {
+        final container = createOnboardingTestContainer(
+          overrides: [
+            authRepositoryProvider.overrideWithValue(auth),
+            uidProvider.overrideWith((ref) => Stream.value('runner-1')),
+            watchUserProfileProvider.overrideWith((ref) => Stream.value(null)),
+            onboardingDraftRepositoryProvider.overrideWithValue(drafts),
+          ],
+        );
+        addTearDown(container.dispose);
+        container.listen(uidProvider, (_, _) {});
+        container.listen(onboardingControllerProvider, (_, _) {});
+        await primeOnboardingAsyncProviders(container);
+        await container.read(onboardingControllerProvider.notifier).initStep();
+        return container;
+      }
+
+      test('has its likes, city and messages back', () async {
+        final first = await open();
+        first.read(onboardingControllerProvider.notifier)
+          ..goToStep(OnboardingStep.likes)
+          ..keepLikes(
+            formats: [SetupFormat.suppers],
+            freeTimes: [SetupFreeTime.weekendNights],
+          );
+        expect(drafts.draft!.formats, ['suppers']);
+
+        final second = await open();
+        expect(
+          second.read(onboardingControllerProvider).step,
+          OnboardingStep.likes,
+        );
+        final controller = second.read(onboardingControllerProvider.notifier);
+        final likes = second.read(onboardingControllerProvider).profileDraft;
+        expect(likes.formats, [SetupFormat.suppers]);
+        expect(likes.freeTimes, [SetupFreeTime.weekendNights]);
+        controller
+          ..advanceToCity(formats: likes.formats, freeTimes: likes.freeTimes)
+          ..setCity('in-mh-mumbai')
+          ..setTicketReminders(false)
+          ..setFollowedOrganizerUpdates(true);
+
+        final third = await open();
+        final data = third.read(onboardingControllerProvider);
+        expect(data.step, OnboardingStep.city);
+        expect(data.profileDraft.city, 'in-mh-mumbai');
+        expect(data.profileDraft.ticketReminders, isFalse);
+        expect(data.profileDraft.followedOrganizerUpdates, isTrue);
+        expect(data.profileDraft.formats, [SetupFormat.suppers]);
+      });
+
+      test('has what was typed about you, once the typing pauses', () {
+        fakeAsync((async) {
+          late ProviderContainer container;
+          unawaited(open().then((opened) => container = opened));
+          async.flushTimers();
+          container.read(onboardingControllerProvider.notifier)
+            ..goToStep(OnboardingStep.about)
+            ..keepAbout(
+              gender: null,
+              interestedInGenders: [Gender.woman],
+              aboutYou: 'A long table',
+              instagramHandle: '',
+            );
+          expect(drafts.draft, isNull);
+          async.elapse(CatchMotion.searchDebounce);
+          expect(drafts.draft!.gender, isNull);
+          expect(drafts.draft!.interestedInGenders, [Gender.woman]);
+          expect(drafts.draft!.profilePrompts.single.answer, 'A long table');
+        });
+      });
+
+      test('leaves out a pick this app does not know', () async {
+        drafts.draft = const OnboardingDraft(
+          step: 3,
+          draftVersion: 3,
+          formats: ['suppers', 'picnics'],
+        );
+        final container = await open();
+        expect(
+          container.read(onboardingControllerProvider).profileDraft.formats,
+          [SetupFormat.suppers],
+        );
+      });
+    });
 
     test('starts at welcome for signed-in users without a phone', () async {
       final repository = FakeAuthRepository()
