@@ -128,7 +128,7 @@
         "Your team tries the guest controls on their own phones",
         "Fix the plan before the night, not during it"
       ],
-      "media": {"kind": "capture", "slot": "host-live-console"}
+      "media": {"kind": "capture", "slot": "host-rehearsal"}
     },
     {
       "type": "split",
@@ -147,6 +147,21 @@
         "kind": "capture",
         "slot": "host-door-in"
       }
+    },
+    {
+      "type": "split",
+      "id": "weak-signal",
+      "ground": "ink",
+      "status": "built",
+      "kicker": "Weak signal",
+      "title": "Basement bar? Check-ins still count.",
+      "lead": "Check-ins made without signal are saved on the phone, and sync when you’re back online.",
+      "ticks": [
+        "Keep checking people in, and the count at the door keeps up",
+        "Each one says “not synced yet” until it has gone through",
+        "They send by themselves once the phone reconnects"
+      ],
+      "media": {"kind": "capture", "slot": "host-door-offline"}
     },
     {
       "type": "split",
@@ -177,7 +192,7 @@
         "Door staff see one event’s list, until their access ends",
         "Take anyone’s access back at any time"
       ],
-      "media": {"kind": "capture", "slot": "host-team"}
+      "media": {"kind": "capture", "slot": "host-door-staff"}
     },
     {
       "type": "split",

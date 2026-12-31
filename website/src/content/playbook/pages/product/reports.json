@@ -148,7 +148,7 @@
         "Free events never appear on a bill",
         "Memberships and form fees count toward the same cap"
       ],
-      "media": {"kind": "capture", "slot": "host-payments"},
+      "media": {"kind": "capture", "slot": "host-web-bill"},
       "status": "built"
     },
     {

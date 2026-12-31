@@ -152,7 +152,8 @@
         "Undo any merge",
         "Where each record came from, always visible"
       ],
-      "status": "built"
+      "status": "built",
+      "media": {"kind": "capture", "slot": "host-duplicates"}
     },
     {
       "type": "checklist",

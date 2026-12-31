@@ -169,9 +169,11 @@ import '../support/people/people_captures.dart';
 import '../support/people/people_fixtures.dart';
 import '../support/programs/planner_captures.dart';
 import '../support/programs/staff_captures.dart';
+import 'entries/host_advocates_phone.dart';
 import 'entries/host_application_detail.dart';
 import 'entries/host_application_sort.dart';
 import 'entries/host_automations_phone.dart';
+import 'entries/host_campaign_phone.dart';
 import 'entries/host_chat_pages.dart';
 import 'entries/host_create_colleges.dart';
 import 'entries/host_create_communities.dart';
@@ -187,6 +189,9 @@ import 'entries/host_door_arriving.dart';
 import 'entries/host_door_arriving_new_guest_fragment.dart';
 import 'entries/host_door_arriving_regular_fragment.dart';
 import 'entries/host_door_in.dart';
+import 'entries/host_door_offline_phone.dart';
+import 'entries/host_door_staff_phone.dart';
+import 'entries/host_duplicates_phone.dart';
 import 'entries/host_event_edit_changes.dart';
 import 'entries/host_event_pages.dart';
 import 'entries/host_event_requests.dart';
@@ -241,6 +246,7 @@ import 'entries/host_people_offer_pages.dart';
 import 'entries/host_people_phone.dart';
 import 'entries/host_people_regular_fragment.dart';
 import 'entries/host_person_phone.dart';
+import 'entries/host_personal_message_phone.dart';
 import 'entries/host_post_event_report.dart';
 import 'entries/host_post_event_report_more.dart';
 import 'entries/host_programme_guests_desktop.dart';
@@ -249,13 +255,17 @@ import 'entries/host_programme_live_board_desktop.dart';
 import 'entries/host_programme_message_phone.dart';
 import 'entries/host_programme_reconcile_desktop.dart';
 import 'entries/host_programme_rooms_desktop.dart';
+import 'entries/host_rehearsal_phone.dart';
 import 'entries/host_response_phone.dart';
 import 'entries/host_responses_phone.dart';
+import 'entries/host_reviews_phone.dart';
 import 'entries/host_series_dates.dart';
 import 'entries/host_staff_arrivals_phone.dart';
 import 'entries/host_staff_departures_phone.dart';
 import 'entries/host_staff_door_phone.dart';
 import 'entries/host_state_pages.dart';
+import 'entries/host_today_needs_you_fragment.dart';
+import 'entries/host_waitlist_phone.dart';
 import 'entries/host_work_pages.dart';
 import 'shared/door_capture.dart';
 import 'shared/host_insights_capture.dart';
@@ -2331,6 +2341,7 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
   'host_staff_door_phone': () => hostStaffDoorPhoneCapture,
   'host_staff_departures_phone': () => hostStaffDeparturesPhoneCapture,
   'host_home_dashboard': () => hostHomeDashboardCapture,
+  'host_today_needs_you_fragment': () => hostTodayNeedsYouFragmentCapture,
   'host_door_arriving': () => hostDoorArrivingCapture,
   'host_door_arriving_new_guest_fragment': () =>
       hostDoorArrivingNewGuestFragmentCapture,
@@ -2409,6 +2420,15 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
   'host_response_phone': () => hostResponsePhoneCapture,
   'host_responses_phone': () => hostResponsesPhoneCapture,
   'host_form_responses_new_fragment': () => hostFormResponsesNewFragmentCapture,
+  'host_advocates_phone': () => hostAdvocatesPhoneCapture,
+  'host_campaign_phone': () => hostCampaignPhoneCapture,
+  'host_door_offline_phone': () => hostDoorOfflinePhoneCapture,
+  'host_door_staff_phone': () => hostDoorStaffPhoneCapture,
+  'host_duplicates_phone': () => hostDuplicatesPhoneCapture,
+  'host_personal_message_phone': () => hostPersonalMessagePhoneCapture,
+  'host_rehearsal_phone': () => hostRehearsalPhoneCapture,
+  'host_reviews_phone': () => hostReviewsPhoneCapture,
+  'host_waitlist_phone': () => hostWaitlistPhoneCapture,
   'host_create_first_event': () => hostCreateFirstEventCapture,
 };
 

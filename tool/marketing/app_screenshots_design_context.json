@@ -105,6 +105,54 @@
     },
     {
       "type": "marketing-app-capture",
+      "id": "host-today-needs-you",
+      "status": "active",
+      "audience": "host",
+      "surface": "Outmore Host Today, cut out",
+      "fixtureKey": "hostMarketingIndia.host.todayDashboard.needsYou",
+      "captureId": "host_today_needs_you_fragment",
+      "routeIds": [
+        "hostTodayScreen"
+      ],
+      "device": {
+        "id": "fragment-phone",
+        "cutFrom": "screen",
+        "logicalSize": {
+          "width": 402,
+          "height": 874
+        },
+        "outputScale": 2,
+        "safeArea": {
+          "top": 62,
+          "right": 0,
+          "bottom": 34,
+          "left": 0
+        },
+        "frame": {
+          "framedSize": {
+            "width": 804,
+            "height": 1748
+          },
+          "canvasMargin": 0,
+          "frameInset": 0,
+          "outerRadius": 0,
+          "screenRadius": 0,
+          "dynamicIsland": null
+        }
+      },
+      "assets": {
+        "sourcePath": "artifacts/marketing/app-screenshots/host-today-needs-you.png",
+        "websitePath": "website/public/assets/app-screenshots/host-today-needs-you.png",
+        "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-today-needs-you.png"
+      },
+      "copy": {
+        "alt": "What needs you today: review applications, 2 waiting, from Tara Menon and Ishaan Bose",
+        "caption": "What needs you today: review applications, 2 waiting, from Tara Menon and Ishaan Bose",
+        "walkthroughStep": "Today"
+      }
+    },
+    {
+      "type": "marketing-app-capture",
       "id": "host-live-tablet",
       "status": "active",
       "audience": "host",
@@ -803,8 +851,8 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-live-console.png"
       },
       "copy": {
-        "alt": "Outmore Host's live console during the night, with who's here and what's next",
-        "caption": "The live console: who's here and what's next.",
+        "alt": "Outmore Host's live console during the night: the step that's on now, 18 in the room, and one guest asking for help",
+        "caption": "The live console: who's here, what's next and who needs you.",
         "walkthroughStep": "Run the night"
       }
     },
@@ -850,8 +898,8 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-post-event-report.png"
       },
       "copy": {
-        "alt": "Outmore Host's report after the trivia social: 18 came, 12 of them new, rated 4.7 by three guests",
-        "caption": "After the night: who came, who was new and what they said.",
+        "alt": "Outmore Host's report after the trivia social: 18 of 24 came, 12 of them new, ₹11,976 in ticket sales, rated 4.7 by three guests",
+        "caption": "After the night: who came, who was new, what you sold and what they said.",
         "walkthroughStep": "Follow up"
       }
     },
@@ -2985,7 +3033,7 @@
         "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-form-responses.png"
       },
       "copy": {
-        "alt": "A form's responses in Outmore Host, sorted into new, in review, in, offered and waitlisted, with each person's pace and distance",
+        "alt": "A form's responses in Outmore Host: seven people marked new, reviewing, in or on the waitlist, with each person's pace and distance",
         "caption": "Every answer in one list, sorted by where each person is.",
         "walkthroughStep": "Review"
       }
@@ -4580,6 +4628,531 @@
         "alt": "The hotel's handover page on a desktop: arriving households, their rooms and IDs",
         "caption": "The hotel sees every car on its way, who is in it, and their rooms.",
         "walkthroughStep": "Travel"
+      }
+    },
+    {
+      "type": "marketing-app-capture",
+      "id": "host-rehearsal",
+      "status": "active",
+      "audience": "host",
+      "surface": "A dress rehearsal in Outmore Host",
+      "fixtureKey": "hostOperations.event.rehearsal",
+      "captureId": "host_rehearsal_phone",
+      "routeIds": [
+        "hostEventRehearsalScreen"
+      ],
+      "device": {
+        "id": "generic-phone",
+        "logicalSize": {
+          "width": 402,
+          "height": 874
+        },
+        "outputScale": 2,
+        "safeArea": {
+          "top": 62,
+          "right": 0,
+          "bottom": 34,
+          "left": 0
+        },
+        "frame": {
+          "framedSize": {
+            "width": 804,
+            "height": 1748
+          },
+          "canvasMargin": 0,
+          "frameInset": 0,
+          "outerRadius": 0,
+          "screenRadius": 0,
+          "dynamicIsland": null
+        }
+      },
+      "assets": {
+        "sourcePath": "artifacts/marketing/app-screenshots/host-rehearsal.png",
+        "websitePath": "website/public/assets/app-screenshots/host-rehearsal.png",
+        "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-rehearsal.png"
+      },
+      "copy": {
+        "alt": "A rehearsal of Tuesday Trivia Night in Outmore Host: check-in done, the quiz rounds on now, and a note that nothing is sent or charged",
+        "caption": "A practice run of show. Real guests never see it.",
+        "walkthroughStep": "Rehearse"
+      }
+    },
+    {
+      "type": "marketing-app-capture",
+      "id": "host-door-staff",
+      "status": "active",
+      "audience": "host",
+      "surface": "Door staff for one event in Outmore Host",
+      "fixtureKey": "hostOperations.event.doorStaff",
+      "captureId": "host_door_staff_phone",
+      "routeIds": [
+        "hostEventDoorAccessScreen"
+      ],
+      "device": {
+        "id": "generic-phone",
+        "logicalSize": {
+          "width": 402,
+          "height": 874
+        },
+        "outputScale": 2,
+        "safeArea": {
+          "top": 62,
+          "right": 0,
+          "bottom": 34,
+          "left": 0
+        },
+        "frame": {
+          "framedSize": {
+            "width": 804,
+            "height": 1748
+          },
+          "canvasMargin": 0,
+          "frameInset": 0,
+          "outerRadius": 0,
+          "screenRadius": 0,
+          "dynamicIsland": null
+        }
+      },
+      "assets": {
+        "sourcePath": "artifacts/marketing/app-screenshots/host-door-staff.png",
+        "websitePath": "website/public/assets/app-screenshots/host-door-staff.png",
+        "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-door-staff.png"
+      },
+      "copy": {
+        "alt": "Door staff for one night in Outmore Host: two people whose access expires at 11:30 PM, and one whose access was taken back",
+        "caption": "Give someone the door for one night, and take it back when you like.",
+        "walkthroughStep": "Team"
+      }
+    },
+    {
+      "type": "marketing-app-capture",
+      "id": "host-waitlist",
+      "status": "active",
+      "audience": "host",
+      "surface": "An event's waitlist in Outmore Host",
+      "fixtureKey": "hostOperations.event.waitlist",
+      "captureId": "host_waitlist_phone",
+      "routeIds": [
+        "hostAppEventManageScreen"
+      ],
+      "device": {
+        "id": "generic-phone",
+        "logicalSize": {
+          "width": 402,
+          "height": 874
+        },
+        "outputScale": 2,
+        "safeArea": {
+          "top": 62,
+          "right": 0,
+          "bottom": 34,
+          "left": 0
+        },
+        "frame": {
+          "framedSize": {
+            "width": 804,
+            "height": 1748
+          },
+          "canvasMargin": 0,
+          "frameInset": 0,
+          "outerRadius": 0,
+          "screenRadius": 0,
+          "dynamicIsland": null
+        }
+      },
+      "assets": {
+        "sourcePath": "artifacts/marketing/app-screenshots/host-waitlist.png",
+        "websitePath": "website/public/assets/app-screenshots/host-waitlist.png",
+        "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-waitlist.png"
+      },
+      "copy": {
+        "alt": "An event's waitlist in Outmore Host: five people waiting, the first two picked, and a button to offer them the two places left",
+        "caption": "Two places back, two people picked, one tap to offer.",
+        "walkthroughStep": "Fill it"
+      }
+    },
+    {
+      "type": "marketing-app-capture",
+      "id": "host-campaign",
+      "status": "active",
+      "audience": "host",
+      "surface": "A WhatsApp campaign report in Outmore Host",
+      "fixtureKey": "hostAudience.sends.campaignReport",
+      "captureId": "host_campaign_phone",
+      "routeIds": [
+        "hostInboxScreen"
+      ],
+      "device": {
+        "id": "generic-phone",
+        "logicalSize": {
+          "width": 402,
+          "height": 874
+        },
+        "outputScale": 2,
+        "safeArea": {
+          "top": 62,
+          "right": 0,
+          "bottom": 34,
+          "left": 0
+        },
+        "frame": {
+          "framedSize": {
+            "width": 804,
+            "height": 1748
+          },
+          "canvasMargin": 0,
+          "frameInset": 0,
+          "outerRadius": 0,
+          "screenRadius": 0,
+          "dynamicIsland": null
+        }
+      },
+      "assets": {
+        "sourcePath": "artifacts/marketing/app-screenshots/host-campaign.png",
+        "websitePath": "website/public/assets/app-screenshots/host-campaign.png",
+        "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-campaign.png"
+      },
+      "copy": {
+        "alt": "A WhatsApp campaign's report in Outmore Host: 212 sent, 204 delivered, 161 read and 8 failed",
+        "caption": "Sent, delivered, read and failed, for every campaign.",
+        "walkthroughStep": "Messages"
+      }
+    },
+    {
+      "type": "marketing-app-capture",
+      "id": "host-duplicates",
+      "status": "active",
+      "audience": "host",
+      "surface": "Possible duplicates in Outmore Host",
+      "fixtureKey": "hostAudience.people.duplicates",
+      "captureId": "host_duplicates_phone",
+      "routeIds": [
+        "hostPeopleDuplicatesScreen"
+      ],
+      "device": {
+        "id": "generic-phone",
+        "logicalSize": {
+          "width": 402,
+          "height": 874
+        },
+        "outputScale": 2,
+        "safeArea": {
+          "top": 62,
+          "right": 0,
+          "bottom": 34,
+          "left": 0
+        },
+        "frame": {
+          "framedSize": {
+            "width": 804,
+            "height": 1748
+          },
+          "canvasMargin": 0,
+          "frameInset": 0,
+          "outerRadius": 0,
+          "screenRadius": 0,
+          "dynamicIsland": null
+        }
+      },
+      "assets": {
+        "sourcePath": "artifacts/marketing/app-screenshots/host-duplicates.png",
+        "websitePath": "website/public/assets/app-screenshots/host-duplicates.png",
+        "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-duplicates.png"
+      },
+      "copy": {
+        "alt": "Possible duplicates in Outmore Host: two people who each booked and were also on a spreadsheet, matched by the same verified phone and the same email",
+        "caption": "See why two records match, then merge them or keep both.",
+        "walkthroughStep": "Guest records"
+      }
+    },
+    {
+      "type": "marketing-app-capture",
+      "id": "host-advocates",
+      "status": "active",
+      "audience": "host",
+      "surface": "The Advocates group in Outmore Host",
+      "fixtureKey": "hostAudience.people.advocates",
+      "captureId": "host_advocates_phone",
+      "routeIds": [
+        "hostAudienceScreen"
+      ],
+      "device": {
+        "id": "generic-phone",
+        "logicalSize": {
+          "width": 402,
+          "height": 874
+        },
+        "outputScale": 2,
+        "safeArea": {
+          "top": 62,
+          "right": 0,
+          "bottom": 34,
+          "left": 0
+        },
+        "frame": {
+          "framedSize": {
+            "width": 804,
+            "height": 1748
+          },
+          "canvasMargin": 0,
+          "frameInset": 0,
+          "outerRadius": 0,
+          "screenRadius": 0,
+          "dynamicIsland": null
+        }
+      },
+      "assets": {
+        "sourcePath": "artifacts/marketing/app-screenshots/host-advocates.png",
+        "websitePath": "website/public/assets/app-screenshots/host-advocates.png",
+        "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-advocates.png"
+      },
+      "copy": {
+        "alt": "The Advocates group in Outmore Host: six guests whose links brought someone, with how many nights each has come to",
+        "caption": "The guests who bring people, as a group in your records.",
+        "walkthroughStep": "Grow"
+      }
+    },
+    {
+      "type": "marketing-app-capture",
+      "id": "host-personal-message",
+      "status": "active",
+      "audience": "host",
+      "surface": "A personal WhatsApp message in Outmore Host",
+      "fixtureKey": "hostAudience.people.personalMessage",
+      "captureId": "host_personal_message_phone",
+      "routeIds": [
+        "hostCustomerDetailScreen"
+      ],
+      "device": {
+        "id": "generic-phone",
+        "logicalSize": {
+          "width": 402,
+          "height": 874
+        },
+        "outputScale": 2,
+        "safeArea": {
+          "top": 62,
+          "right": 0,
+          "bottom": 34,
+          "left": 0
+        },
+        "frame": {
+          "framedSize": {
+            "width": 804,
+            "height": 1748
+          },
+          "canvasMargin": 0,
+          "frameInset": 0,
+          "outerRadius": 0,
+          "screenRadius": 0,
+          "dynamicIsland": null
+        }
+      },
+      "assets": {
+        "sourcePath": "artifacts/marketing/app-screenshots/host-personal-message.png",
+        "websitePath": "website/public/assets/app-screenshots/host-personal-message.png",
+        "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-personal-message.png"
+      },
+      "copy": {
+        "alt": "A guest's record in Outmore Host with a WhatsApp message being written to her: a seat saved for trivia on Tuesday",
+        "caption": "Write it on their record. It opens in your WhatsApp, ready to send.",
+        "walkthroughStep": "Messages"
+      }
+    },
+    {
+      "type": "marketing-app-capture",
+      "id": "host-reviews",
+      "status": "active",
+      "audience": "host",
+      "surface": "Guest reviews in Outmore Host",
+      "fixtureKey": "hostOrganizer.reviews",
+      "captureId": "host_reviews_phone",
+      "routeIds": [
+        "hostOrganizerReviewsScreen"
+      ],
+      "device": {
+        "id": "generic-phone",
+        "logicalSize": {
+          "width": 402,
+          "height": 874
+        },
+        "outputScale": 2,
+        "safeArea": {
+          "top": 62,
+          "right": 0,
+          "bottom": 34,
+          "left": 0
+        },
+        "frame": {
+          "framedSize": {
+            "width": 804,
+            "height": 1748
+          },
+          "canvasMargin": 0,
+          "frameInset": 0,
+          "outerRadius": 0,
+          "screenRadius": 0,
+          "dynamicIsland": null
+        }
+      },
+      "assets": {
+        "sourcePath": "artifacts/marketing/app-screenshots/host-reviews.png",
+        "websitePath": "website/public/assets/app-screenshots/host-reviews.png",
+        "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-reviews.png"
+      },
+      "copy": {
+        "alt": "Reviews of a Sunday run in Outmore Host, each marked Booked on Outmore, with the host's reply under it",
+        "caption": "Reviews from people who booked, with your replies.",
+        "walkthroughStep": "Follow up"
+      }
+    },
+    {
+      "type": "marketing-app-capture",
+      "id": "host-door-offline",
+      "status": "active",
+      "audience": "host",
+      "surface": "The door without signal in Outmore Host",
+      "fixtureKey": "hostMarketingIndia.host.doorOffline",
+      "captureId": "host_door_offline_phone",
+      "routeIds": [
+        "hostEventRosterScreen"
+      ],
+      "device": {
+        "id": "generic-phone",
+        "logicalSize": {
+          "width": 402,
+          "height": 874
+        },
+        "outputScale": 2,
+        "safeArea": {
+          "top": 62,
+          "right": 0,
+          "bottom": 34,
+          "left": 0
+        },
+        "frame": {
+          "framedSize": {
+            "width": 804,
+            "height": 1748
+          },
+          "canvasMargin": 0,
+          "frameInset": 0,
+          "outerRadius": 0,
+          "screenRadius": 0,
+          "dynamicIsland": null
+        }
+      },
+      "assets": {
+        "sourcePath": "artifacts/marketing/app-screenshots/host-door-offline.png",
+        "websitePath": "website/public/assets/app-screenshots/host-door-offline.png",
+        "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-door-offline.png"
+      },
+      "copy": {
+        "alt": "The door in Outmore Host with no signal: 22 of 26 in, and three new check-ins marked not synced yet",
+        "caption": "No signal: check-ins wait on the phone, marked “not synced yet”.",
+        "walkthroughStep": "Run the night"
+      }
+    },
+    {
+      "type": "marketing-web-capture",
+      "id": "host-web-bill",
+      "status": "active",
+      "audience": "host",
+      "surface": "An organizer's bills in the browser",
+      "story": {
+        "file": "website/src/stories/WebCapturesHostBill.stories.tsx",
+        "id": "marketing-website-web-captures-host-bill--bills"
+      },
+      "address": "joinoutmore.com",
+      "captureId": "marketing-website-web-captures-host-bill--bills",
+      "routeIds": [
+        "host_billing"
+      ],
+      "device": {
+        "id": "generic-phone",
+        "logicalSize": {
+          "width": 402,
+          "height": 874
+        },
+        "outputScale": 2,
+        "safeArea": {
+          "top": 62,
+          "right": 0,
+          "bottom": 34,
+          "left": 0
+        },
+        "frame": {
+          "framedSize": {
+            "width": 804,
+            "height": 1748
+          },
+          "canvasMargin": 0,
+          "frameInset": 0,
+          "outerRadius": 0,
+          "screenRadius": 0,
+          "dynamicIsland": null
+        }
+      },
+      "assets": {
+        "sourcePath": "artifacts/marketing/app-screenshots/host-web-bill.png",
+        "websitePath": "website/public/assets/app-screenshots/host-web-bill.png",
+        "placeholderPath": "website/public/assets/app-screenshots/placeholders/host-web-bill.png"
+      },
+      "copy": {
+        "alt": "An organizer's bills open in Safari: ₹7,000 to pay on ₹1,40,000 of ticket sales after refunds, and a month with nothing to pay",
+        "caption": "Each bill shows what you sold after refunds, and what you owe.",
+        "walkthroughStep": "Payments"
+      }
+    },
+    {
+      "type": "marketing-web-capture",
+      "id": "organizer-web-page",
+      "status": "active",
+      "audience": "guest",
+      "surface": "An organizer's page in the browser",
+      "story": {
+        "file": "website/src/stories/WebCapturesOrganizerPage.stories.tsx",
+        "id": "marketing-website-web-captures-organizer-page--from-the-bio"
+      },
+      "address": "joinoutmore.com",
+      "captureId": "marketing-website-web-captures-organizer-page--from-the-bio",
+      "routeIds": [
+        "organizer_listing_canonical"
+      ],
+      "device": {
+        "id": "generic-phone",
+        "logicalSize": {
+          "width": 402,
+          "height": 874
+        },
+        "outputScale": 2,
+        "safeArea": {
+          "top": 62,
+          "right": 0,
+          "bottom": 34,
+          "left": 0
+        },
+        "frame": {
+          "framedSize": {
+            "width": 804,
+            "height": 1748
+          },
+          "canvasMargin": 0,
+          "frameInset": 0,
+          "outerRadius": 0,
+          "screenRadius": 0,
+          "dynamicIsland": null
+        }
+      },
+      "assets": {
+        "sourcePath": "artifacts/marketing/app-screenshots/organizer-web-page.png",
+        "websitePath": "website/public/assets/app-screenshots/organizer-web-page.png",
+        "placeholderPath": "website/public/assets/app-screenshots/placeholders/organizer-web-page.png"
+      },
+      "copy": {
+        "alt": "A run club's page open in Safari: a cover photo, Follow, the next run with a Book button, and links to its WhatsApp community and Strava club",
+        "caption": "Your page: the next event, a Book button and your links.",
+        "walkthroughStep": "Get found"
       }
     }
   ]
