@@ -41,12 +41,12 @@ interface DraftRow {
 
 const columns: CatchTableColumn<DraftRow>[] = [
   {key: "host", label: "Host", kind: "title"},
+  {key: "daysLeft", label: "Days left", align: "end"},
   {key: "tool", label: "Tool"},
   {key: "city", label: "City"},
   {key: "lastStep", label: "Last step", kind: "title"},
   {key: "claimed", label: "Claimed"},
   {key: "message", label: "May we message them?"},
-  {key: "daysLeft", label: "Days left", align: "end"},
 ];
 
 function tableRow(draft: StoppedDraft): DraftRow {
@@ -104,7 +104,7 @@ export function StoppedDraftsScreen({controller}: {controller: StoppedDraftsCont
           <CatchStack gap={28}>
             <CatchMetricSection label="Stopped drafts at a glance" metrics={[
               {label: "Not claimed", value: String(data.totals.unclaimed)},
-              {label: "We may message", value: String(data.totals.mayMessage), note: "told us we could help them finish"},
+              {label: "We may message", value: String(data.totals.mayMessage), note: "were told we may help them finish"},
               {label: "Deleted within 3 days", value: String(soon), noteTone: "warning"},
             ]} />
             <CatchSection dividers="none" note="deleted soonest first" title="Drafts">

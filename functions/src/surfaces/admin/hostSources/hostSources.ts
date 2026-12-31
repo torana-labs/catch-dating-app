@@ -34,8 +34,10 @@ export interface HostLead {
 const hostLeadKinds: ReadonlySet<string> = new Set(["guide", "walkthrough",
   "demo", "venue", "story", "org_contact", "app_link"]);
 
-function page(path: string): string {
-  return path === "/" || path.endsWith("/") ? path : `${path}/`;
+/** A stored page as the report names it, or null when it is not a path. */
+function page(path: string | null | undefined): string | null {
+  if (!path || path.length > 511 || !/^\/[^\s?#]*$/u.test(path)) return null;
+  return path.endsWith("/") ? path : `${path}/`;
 }
 
 /**
@@ -53,14 +55,15 @@ export function leadFromIntent(intent: SalesInboundIntentsDocument,
   const route = intent.entryRoute;
   // Host applications were stored as "/" whatever page they came from until
   // the page was kept, and no application form is on the homepage.
-  const known = Boolean(route) && (Boolean(intent.leadKind) || route !== "/");
+  const path = intent.source === "meta_lead_ad" ||
+    route === "/" && !intent.leadKind ? null : page(route);
   return {
     personKeys: [phone, intent.email?.toLowerCase()]
       .filter((key): key is string => Boolean(key)),
     at,
     kind: intent.source === "meta_lead_ad" ? "metaForm" :
-      known ? "page" : "unknown",
-    path: intent.source !== "meta_lead_ad" && known ? page(route!) : null,
+      path ? "page" : "unknown",
+    path,
     attribution: intent.acquisitionAttribution ?? null,
     organizerId: intent.organizerId ?? null, uid: null, phone,
   };
@@ -68,9 +71,9 @@ export function leadFromIntent(intent: SalesInboundIntentsDocument,
 
 export function leadFromBooking(booking: WalkthroughBookingDocument):
   HostLead {
+  const path = page(booking.sourcePage);
   return {personKeys: [booking.phone, booking.verifiedByUid],
-    at: Date.parse(booking.createdAt), kind: "page",
-    path: page(booking.sourcePage),
+    at: Date.parse(booking.createdAt), kind: path ? "page" : "unknown", path,
     attribution: booking.acquisitionAttribution ?? null, organizerId: null,
     uid: booking.verifiedByUid, phone: booking.phone};
 }
@@ -84,9 +87,9 @@ export function leadFromBooking(booking: WalkthroughBookingDocument):
 export function leadFromDraft(draft: TryItWorkspaceDocument):
   HostLead | null {
   if (draft.keptReason === "existing_organizer") return null;
-  const path = draft.source?.page;
+  const path = page(draft.source?.page);
   return {personKeys: [draft.uid], at: Date.parse(draft.createdAt),
-    kind: path ? "page" : "unknown", path: path ? page(path) : null,
+    kind: path ? "page" : "unknown", path,
     attribution: draft.source?.attribution ?? null,
     organizerId: draft.organizerId, uid: draft.uid, phone: null};
 }

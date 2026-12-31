@@ -99,7 +99,7 @@
 "adminManageOrganizerBills": {"person":"staff","reaches":"ok","payload":"action=send","steps":[]},
 "adminManagePaymentIssues": {"person":"staff","reaches":"ok","payload":"required only","steps":[{"payload":{"issueId":null}}]},
 "adminManagePlatformCosts": {"person":"staff","reaches":"ok","payload":"action=set","steps":[]},
-"adminMarkTestRecord": {"person":"staff","reaches":"ok","payload":"test=false","steps":[]},
+"adminMarkTestRecord": {"person":"staff","reaches":"ok","payload":"required only","steps":[{"payload":{"value":"organizer00000000001"}}]},
 "adminNominateOrganizer": {"person":"staff","reaches":"ok","payload":"everything","steps":[]},
 "adminPreviewSalesImport": {"person":"staff","reaches":"ok","payload":"form 1, required only","steps":[]},
 "adminPreviewSalesImportCompensation": {"person":"staff","reaches":"ok","payload":"required only","steps":[]},
