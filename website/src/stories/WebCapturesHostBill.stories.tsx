@@ -3,11 +3,11 @@ import {useEffect, type ReactNode} from "react";
 import {MemoryRouter} from "react-router";
 import {hostBillingCopy} from "../content/hostBilling";
 import {HostBillingView} from "../features/hostBilling/ui/HostBillingPage";
-import hostBilling from "./HostBilling.stories";
+import {hostBilling} from "./fixtures/hostBilling";
 
 // The owner's bills as the reports page shows them, in iPhone Safari
 // (tool/marketing/capture_manifest.json, host-web-bill). The page and its
-// synthetic bills are the Host Billing stories' own.
+// synthetic bills are the ones the Host Billing stories show.
 const meta = {
   title: "Marketing Website/Web captures/Host bill",
   parameters: {layout: "fullscreen"},
@@ -32,7 +32,7 @@ function ScrolledToBills({children}: {children: ReactNode}) {
 export const Bills: Story = {
   render: () => (
     <MemoryRouter initialEntries={["/host/billing/"]}>
-      <ScrolledToBills><HostBillingView {...hostBilling.args} /></ScrolledToBills>
+      <ScrolledToBills><HostBillingView {...hostBilling} /></ScrolledToBills>
     </MemoryRouter>
   ),
 };
