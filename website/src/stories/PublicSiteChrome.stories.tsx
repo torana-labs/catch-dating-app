@@ -141,17 +141,6 @@ export const HostHeaderBreadcrumbs390: Story = {
 export const MinimalHeader1280: Story = {...at1280, name: "Minimal header · 1280", render: () => <HeaderPage variant="minimal">Your booking</HeaderPage>};
 export const MinimalHeader390: Story = {...at390, name: "Minimal header · 390", render: () => <HeaderPage variant="minimal">Your booking</HeaderPage>};
 
-/** The offer strip the header can carry above the bar; no page passes one yet. */
-export const OfferStrip: Story = {
-  ...at1280,
-  name: "Offer strip · 1280",
-  render: () => (
-    <HeaderPage offer={{lead: "A sample offer lead.", body: "A sample line about the offer.", action: {href: "#offer", label: "A sample action"}}} variant="host">
-      Host page
-    </HeaderPage>
-  ),
-};
-
 /** A product page's header: its name, its sections and its action. */
 export const ProductPageHeaderStory: Story = {
   render: () => <CatchRoot theme="day">

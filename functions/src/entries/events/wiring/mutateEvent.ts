@@ -36,13 +36,12 @@ export const eventMutationSteps: EventMutationSteps = {
   announceNewEvent: (event) => announceNewEvent(event),
 };
 
-const eventMutationDeps:
-  Required<Omit<EventMutationDeps, "sendNotification">> = {
-    ...eventMutationPlatformDeps,
-    ...eventMutationSteps,
-    refreshOrganizerNextEvent,
-    prepareCancellationRefunds: stageCancelledEventRefunds,
-  };
+const eventMutationDeps: Required<EventMutationDeps> = {
+  ...eventMutationPlatformDeps,
+  ...eventMutationSteps,
+  refreshOrganizerNextEvent,
+  prepareCancellationRefunds: stageCancelledEventRefunds,
+};
 
 export const createEvent = callable({
   name: "createEvent",

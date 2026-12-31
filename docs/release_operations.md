@@ -2486,6 +2486,30 @@ event-scoped registration callable; verify its reCAPTCHA/App Check exchange and
 phone-provider state independently. Creating the Hosting site does not prove
 any of these console or DNS gates.
 
+#### Switch on the Host app in a browser
+
+Checked on 31 December 2026 from outside the consoles: `catchdates-host.web.app`
+serves the production build, which starts on a laptop and a phone width and
+keeps its screens after `#`; that address is on Firebase Auth's authorized
+domains and `hosts.joinoutmore.com` is not. Sign-in itself was not checked.
+What is left, in order:
+
+1. Firebase Hosting, site `catchdates-host`: add the custom domain
+   `hosts.joinoutmore.com`, create the DNS records it shows, and wait for the
+   certificate.
+2. Firebase Auth, Settings, Authorized domains: add `hosts.joinoutmore.com`.
+3. The production reCAPTCHA Enterprise key in
+   `tool/env/dart_defines/prod.json`: allow `hosts.joinoutmore.com` and
+   `catchdates-host.web.app`. App Check refuses every call without it.
+4. The production browser API key: if it is limited to websites, add
+   `https://hosts.joinoutmore.com/*`.
+5. On a laptop, open `https://hosts.joinoutmore.com/`, sign in with a phone
+   code, reload, and open a draft and Getting paid. Then open
+   `https://hosts.joinoutmore.com/#/host/organizers/payments` directly.
+6. Set `hostWebAppOrigin` in `website/src/content/hostWebApp.ts` to
+   `https://hosts.${brand.web.domain}` (importing `brand`) and release the website. Setting it back to
+   null hides every link again.
+
 `Deploy backend` never deploys Hosting or forwards Vite variables. The
 marketing, Host, and admin workflows own their production Hosting builds and the
 `prod-hosting` environment described above. The marketing build takes no tag
@@ -3485,6 +3509,35 @@ the evidence in the release ticket.
   `gstRegistered` stays **off** until Torana holds a GSTIN (#1088). Turning it
   on adds GST to new bills only; Razorpay Invoices then need tax lines before
   they are issued (a follow-up).
+
+#### GST inside the cap (waiting for the owner's approval)
+
+The owner decided that the ₹10,000 cap includes GST once Catch registers. The
+live terms (`commercialTerms/platform`, revision 1, read 31 Dec 2026) still say
+`exclusive`, which would bill a capped host ₹11,800. The website already says
+GST is never added on top, so make this change **before** turning on
+`gstRegistered`. While Catch is not registered it changes no bill.
+
+- [ ] Deploy the Functions and website that carry `prices.taxTreatment`.
+- [ ] Admin → Settings → Payments → commercial terms: change one field, **GST**,
+  from "Before GST" to "Including GST" (`commission.taxTreatment`: `exclusive`
+  → `inclusive`). The rate, cap, cycle, trial, tools-only fee and purposes stay
+  as they are. Reason: "Owner decision: GST is included in the fee and the
+  ₹10,000 cap once we register."
+- [ ] Check that no organizer's own terms set `commission.taxTreatment`; an
+  override wins over the platform's.
+- [ ] Update the copies of the decision with it: `testCommercialTerms()`,
+  `ownerDecisionCommercialTerms` in Admin, and the example in
+  `contracts/admin/actions/finance.json`.
+- [ ] Only when Catch holds a GSTIN: turn on GST registered. The GST switch's
+  words in Admin ("bills add GST") need changing first, and invoices need tax
+  lines.
+
+A bill uses the terms in force when it is made, so the change covers payments
+taken earlier in an open cycle. It also applies to the tools-only fee (₹5,000 in
+all) and to WhatsApp message charges, which stay at what WhatsApp charged; Catch
+then pays the GST on those out of its own pocket. A capped bill of ₹10,000 holds
+₹1,525.42 of GST, leaving Catch ₹8,474.58.
 
 ### 4. Catch's own Razorpay account (Catch is paid)
 
@@ -4625,10 +4678,10 @@ Airport coordination and manual arrival updates deploy without a flight-provider
 account. Credential storage is separate from rollout. Keep
 `FLIGHT_PROVIDER_CONFIG_VERSION` and `FLIGHT_PROVIDER_POLICY` blank while
 inactive. Even a populated numeric credential reference cannot enable enrichment
-without a valid policy. Deployment materialization forces the policy blank and
-rejects all nonblank overrides. The inactive scheduler returns before reading
-Firestore or calling a provider, manual provider refresh fails closed, and the
-webhook rejects requests. No placeholder API key or webhook secret is provisioned.
+without a valid policy: on its own it only lets the sweep delete alert
+subscriptions left on record, and the key is read only when there is one. Deployment materialization forces the policy blank and
+rejects all nonblank overrides. With a blank reference the scheduler returns before
+reading Firestore or calling a provider, and the webhook rejects requests. No placeholder API key or webhook secret is provisioned.
 
 The credential envelope remains a Secret Manager JSON object with exactly
 `schema: "catch.flight-provider/v1"`, `apiKey`, and `webhookSecret`; the webhook
@@ -4639,12 +4692,12 @@ references. Secret access and parsing failures fail closed without logging
 credential contents. `FLIGHT_WEBHOOK_BASE_URL` is only an explicit HTTPS override;
 otherwise the function derives its project-owned endpoint.
 
-Storing credentials authorizes no provider activity. A later reviewed source
-and rollout change must admit the bounded polling pilot only after plan-specific
-observation retention, subscription cleanup, and runtime-identity acceptance.
-Alerts and webhook ingestion remain disabled. See the
-[flight preparation guide](../functions/src/domain/programmes/transport/README.md) for secure
-user-only credential entry, exact controls, and activation blockers.
+Storing credentials authorizes no provider activity. The alerts mode is built
+and tested, and the release still refuses every policy. That refusal is lifted
+in a reviewed change once the owner has chosen the provider. See the
+[flight guide](../functions/src/domain/programmes/transport/README.md) for the
+steps in order, the provider comparison, secure credential entry and the one
+open retention question.
 
 ## Host App Icons
 

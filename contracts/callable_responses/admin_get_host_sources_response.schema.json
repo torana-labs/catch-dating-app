@@ -1,0 +1,153 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/admin_get_host_sources_response.schema.json",
+  "title": "AdminGetHostSourcesCallableResponse",
+  "description": "Host leads by the page their form was on and by campaign, with how many signed up and how many pay.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-owner": "Catch operators (Admin)",
+  "required": [
+    "range",
+    "generatedAtMillis",
+    "complete",
+    "totals",
+    "campaignKnown",
+    "testLeads",
+    "pages",
+    "campaigns"
+  ],
+  "definitions": {
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "leads",
+        "signedUp",
+        "paying"
+      ],
+      "properties": {
+        "leads": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Different people who got in touch from here, each counted once at their first contact in the range."
+        },
+        "signedUp": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Of those, the ones who now own an organizer (an unfinished try-it draft does not count)."
+        },
+        "paying": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Of those, the ones whose organizer has been sent or has paid a bill, the same rule as Growth."
+        }
+      }
+    }
+  },
+  "properties": {
+    "range": {
+      "enum": [
+        "30d",
+        "90d",
+        "all"
+      ]
+    },
+    "generatedAtMillis": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "complete": {
+      "type": "boolean",
+      "description": "False when there were more leads than one read covers."
+    },
+    "totals": {
+      "$ref": "#/definitions/counts"
+    },
+    "campaignKnown": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Leads whose visitor allowed analytics, so their campaign is known, even when the address carried no campaign."
+    },
+    "testLeads": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Leads left out because they are marked as tests."
+    },
+    "pages": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "path",
+          "counts"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "page",
+              "metaForm",
+              "unknown"
+            ],
+            "description": "page: a website page. metaForm: a Facebook or Instagram lead form. unknown: the lead was recorded without its page."
+          },
+          "path": {
+            "anyOf": [
+              {
+                "$ref": "../shared/lead_attribution.schema.json#/definitions/pagePath"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "counts": {
+            "$ref": "#/definitions/counts"
+          }
+        }
+      }
+    },
+    "campaigns": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "medium",
+          "campaign",
+          "counts"
+        ],
+        "properties": {
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64
+          },
+          "medium": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64
+          },
+          "campaign": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64
+          },
+          "counts": {
+            "$ref": "#/definitions/counts"
+          }
+        }
+      }
+    }
+  }
+}

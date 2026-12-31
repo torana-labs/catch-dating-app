@@ -12,6 +12,7 @@ import {
   CatchMeter,
   CatchPageBody,
   CatchPaneLayout,
+  CatchPhoneCodeStep,
   CatchRoot,
   CatchRouteTrace,
   CatchSection,
@@ -41,6 +42,7 @@ import {EventPhotos} from "../../eventPhotos/ui/EventPhotos";
 import {EventUpdateEmailPanel} from "./EventUpdateEmailPanel";
 import {useEventRuntimeController} from "../controllers/useEventRuntimeController";
 import {
+  eventRuntimeTimestampMillis,
   eventVenueSessionTokenFromFragment,
   normalizeEventRuntimeLayoutUnits,
   resolveEventRuntimeCeremony,
@@ -58,9 +60,8 @@ import {
   eventRuntimeVisualAssets,
   resolveEventRuntimeMarqueeFrame,
 } from "../model/eventRuntimeMotion";
-import {phoneFieldCopy} from "@content/phoneField";
+import {phoneCodeCopy, phoneStepField} from "@content/phoneField";
 import {catchPhoneDisplay} from "@catch/web-ui/phone";
-import {activePhoneCountry} from "@content/markets";
 
 export type EventRuntimeController = ReturnType<typeof useEventRuntimeController>;
 type RuntimeEvent = EventRuntimeBootstrap["event"];
@@ -149,42 +150,42 @@ function RuntimeStage({controller, format}: {controller: EventRuntimeController;
         </>
       );
     case "phone":
+    case "otp": {
+      const sent = controller.stage === "otp";
       return (
         <>
-          <JoinHead body={copy.joinLead} event={event} title={event ? copy.joinTitle(event.title) : copy.phoneTitle} />
-          <CatchForm onSubmit={controller.handlePhoneSubmit} pending={pending}>
-            <CatchStack gap={16}>
-              <CatchField copy={phoneFieldCopy} countryCode={activePhoneCountry} id="event-runtime-phone" inputHint={copy.phonePlaceholder}
-                onChanged={(value) => controller.setPhoneNumber(value)} recipe="phone"
-                title={copy.phoneLabel} value={controller.phoneNumber} />
-              <CatchStack id={controller.recaptchaContainerId} />
-              <CatchButton fill label={copy.sendCode} onPressed={noop} status={pending ? "loading" : "idle"} type="submit" />
-              <RuntimeStatus status={controller.status} />
-            </CatchStack>
-          </CatchForm>
-          <QrNote />
+          <JoinHead body={sent ? copy.otpBody : copy.joinLead} event={event}
+            title={event ? copy.joinTitle(event.title) : sent ? copy.otpTitle : copy.phoneTitle} />
+          <CatchPhoneCodeStep
+            {...phoneStepField}
+            boxed
+            code={controller.code}
+            copy={{...phoneCodeCopy, phone: copy.phoneLabel, phoneHint: copy.phonePlaceholder, send: copy.sendCode,
+              code: copy.otpLabel, verify: copy.confirmCode}}
+            error={controller.status.tone === "is-error" ? controller.status.message : null}
+            id="event-runtime"
+            message={controller.status.message}
+            onChangeNumber={controller.changePhone}
+            onCodeChanged={controller.setCode}
+            onPhoneChanged={controller.setPhoneNumber}
+            onResend={() => void controller.resendCode()}
+            onSend={(submitted) => void controller.handlePhoneSubmit(submitted)}
+            onVerify={(submitted) => void controller.handleCodeSubmit(submitted)}
+            pending={pending}
+            phone={controller.phoneNumber}
+            recaptchaId={controller.recaptchaContainerId}
+            resendIn={controller.resendIn}
+            step={sent ? "code" : "phone"}
+          />
+          {sent ? null : <QrNote />}
         </>
       );
-    case "otp":
-      return (
-        <>
-          <JoinHead body={copy.otpBody} event={event} title={event ? copy.joinTitle(event.title) : copy.otpTitle} />
-          <CatchForm onSubmit={controller.handleCodeSubmit} pending={pending}>
-            <CatchStack gap={16}>
-              <CatchField autoComplete="one-time-code" id="event-runtime-code"
-                keyboardType="number" maxLength={6} onChanged={(value) => controller.setCode(value.replace(/\D/gu, ""))}
-                recipe="input" title={copy.otpLabel} value={controller.code} />
-              <CatchButton fill label={copy.confirmCode} onPressed={noop} status={pending ? "loading" : "idle"} type="submit" />
-              <RuntimeStatus status={controller.status} />
-            </CatchStack>
-          </CatchForm>
-        </>
-      );
+    }
     case "profile":
       return (
         <>
           <JoinHead body={copy.joinLead} event={event} title={event ? copy.joinTitle(event.title) : copy.profileTitle} />
-          <CatchForm onSubmit={controller.handleProfileSubmit} pending={pending}>
+          <CatchForm data-fields="boxed" onSubmit={controller.handleProfileSubmit} pending={pending}>
             <CatchStack gap={16}>
               {controller.phoneNumber ? (
                 <CatchField id="event-runtime-phone-verified" inputMode="readOnly" keyboardType="phone" recipe="input"
@@ -394,6 +395,8 @@ function LiveRuntime({controller, format}: {controller: EventRuntimeController; 
   const assignments = controller.liveState.assignments;
   const profile = bootstrap.participant?.runtimeProfile ?? null;
   const yours = yourUnitLabels(controller);
+  // Past its scheduled end an event can still be running late; then the live screen stays, under the thanks.
+  const live = !controller.eventEnded || plan?.status === "live";
   const meta = copy.liveMeta([...new Set([
     profile?.displayName || controller.displayName,
     profile?.teamName ?? "",
@@ -414,33 +417,41 @@ function LiveRuntime({controller, format}: {controller: EventRuntimeController; 
         <>
           <RevealSpotlight format={format} round={standingRound} standings={standings} yours={yours} />
           <StandingsSection round={standingRound} standings={standings} title={copy.everyoneTitle} yours={yours} />
+          <AfterTheNight controller={controller} />
           <Photos controller={controller} />
+          <ConversationTile controller={controller} />
           <CatchStack gap={8}>
-            <CatchButton fill href={copy.getAppHref} label={copy.stayInTouch} />
+            <StayInTouchButton controller={controller} />
             <HelpButton />
           </CatchStack>
-          <AfterTheNight controller={controller} />
         </>
       ) : (
         <>
-          {controller.uid ? (
-            <GuestMatches eventId={event.eventId} format={format} note={plan?.attendeePrompt}
-              otherwise={<NowSpotlight controller={controller} format={format} />} uid={controller.uid} />
-          ) : <NowSpotlight controller={controller} format={format} />}
-          <Photos controller={controller} />
-          <LiveModules controller={controller} />
-          <ArrivalGuidance event={event} />
-          <ShareTile controller={controller} />
           <AfterTheNight controller={controller} />
+          {controller.uid ? (
+            <GuestMatches eventId={event.eventId} format={format} note={live ? plan?.attendeePrompt : null}
+              otherwise={live ? <NowSpotlight controller={controller} format={format} /> : null} uid={controller.uid} />
+          ) : live ? <NowSpotlight controller={controller} format={format} /> : null}
+          <Photos controller={controller} />
+          <ConversationTile controller={controller} />
+          {live ? (
+            <>
+              <LiveModules controller={controller} />
+              <ArrivalGuidance event={event} />
+              <ShareTile controller={controller} />
+            </>
+          ) : null}
           <CatchStack gap={8}>
+            {controller.eventEnded ? <StayInTouchButton controller={controller} /> : null}
             <AskHostButton controller={controller} />
             <SafetyButton />
           </CatchStack>
-          <CatchText align="center" tone="secondary" variant="body-small">{copy.noAppNote}</CatchText>
+          {controller.eventEnded ? null :
+            <CatchText align="center" tone="secondary" variant="body-small">{copy.noAppNote}</CatchText>}
         </>
       )}
 
-      <RuntimeStatus status={controller.status} />
+      {controller.eventEnded && feedbackStatus(controller.status) ? null : <RuntimeStatus status={controller.status} />}
       <MessagingPreferences controller={controller} />
       <CatchText tone="tertiary" variant="body-small">{copy.privacyNote}</CatchText>
     </>
@@ -454,6 +465,12 @@ function yourUnitLabels(controller: EventRuntimeController): ReadonlySet<string>
     controller.bootstrap?.participant?.runtimeProfile?.teamName ?? "",
     ...controller.liveState.assignments.flatMap((assignment) => [assignment.unitLabel ?? "", assignment.displayTitle]),
   ].filter(Boolean));
+}
+
+/** The app page; the feedback form, when the host asks for it, comes first. */
+function StayInTouchButton({controller}: {controller: EventRuntimeController}) {
+  const asksFeedback = controller.eventEnded && controller.bootstrap!.event.moduleIds.includes("decomposed_feedback");
+  return <CatchButton fill href={copy.getAppHref} label={copy.stayInTouch} variant={asksFeedback ? "secondary" : "primary"} />;
 }
 
 function HelpButton() {
@@ -486,6 +503,39 @@ function NowSpotlight({controller, format}: {controller: EventRuntimeController;
   const endsAt = current ? itemEndMillis(event, itinerary, currentIndex) : null;
   const timed = current !== null && endsAt !== null && endsAt > nowMillis;
   const note = plan?.attendeePrompt ?? current?.description ?? null;
+  const group = animation ? null : leadingGroup(controller, nowMillis);
+  if (group) {
+    const stop = current ?? itinerary[0] ?? null;
+    return (
+      <>
+        <CatchSurface block="spotlight" color={format ?? "ink"}>
+          <CatchStack gap={8}>
+            <CatchText variant="label-kicker">{copy.yourGroup}</CatchText>
+            <CatchText as="h2" variant="display-lg">{group.displayTitle}</CatchText>
+            <CatchText variant="title-bar">{copy.groupWhere(stop?.location?.name ?? event.locationName,
+              formatEventTime(stop ? itemStartMillis(event, stop) : event.startTimeMillis))}</CatchText>
+            {group.displaySubtitle ? <CatchText variant="body">{group.displaySubtitle}</CatchText> : null}
+          </CatchStack>
+        </CatchSurface>
+        {current || note ? (
+          <CatchSurface block="tile">
+            <CatchStack gap={4}>
+              <CatchStack direction="row" gap={12} justify="between">
+                <CatchText tone="secondary" variant="label-kicker">
+                  {current ? copy.nowStep(currentIndex + 1, itinerary.length) : copy.nowKicker}
+                </CatchText>
+                {timed ? <CatchText numeric tone="secondary" variant="label-kicker">
+                  {copy.minutesLeft(Math.ceil((endsAt - nowMillis) / 60_000))}
+                </CatchText> : null}
+              </CatchStack>
+              <CatchText as="h2" variant="title-bar">{current?.title ?? copy.runtimeEyebrow}</CatchText>
+              {note ? <CatchText tone="secondary" variant="body-small">{note}</CatchText> : null}
+            </CatchStack>
+          </CatchSurface>
+        ) : null}
+      </>
+    );
+  }
   return (
     <CatchSurface block="spotlight" color={format ?? "ink"} data-phase={frame.phase}>
       <CatchStack gap={8}>
@@ -511,6 +561,27 @@ function NowSpotlight({controller, format}: {controller: EventRuntimeController;
       </CatchStack>
     </CatchSurface>
   );
+}
+
+/** How long a new group keeps the top of the page. */
+const groupLeadMs = 20 * 60_000;
+
+/**
+ * The guest's own group while where to go and who with is the first
+ * question: until the second step begins, and for a while after the host
+ * gives it out or changes it. A plan of several rotations names no one
+ * group, and a group waiting for the reveal stays hidden.
+ */
+function leadingGroup(controller: EventRuntimeController, nowMillis: number) {
+  const event = controller.bootstrap!.event;
+  if (controller.liveState.standings ||
+      (event.moduleIds.includes("live_reveal") && controller.liveState.plan?.revealStatus !== "revealed")) return null;
+  const group = controller.liveState.assignments.find((assignment) =>
+    assignment.moduleId === "micro_pods" && !assignment.groupRotationSlots?.length);
+  if (!group) return null;
+  const givenOutAt = eventRuntimeTimestampMillis(group.updatedAt);
+  const fresh = givenOutAt !== null && nowMillis - givenOutAt < groupLeadMs;
+  return fresh || currentItineraryIndex(event, sortedItinerary(event), nowMillis) <= 0 ? group : null;
 }
 
 /** Ticks the reveal ceremony on the server's clock while it runs. */
@@ -554,35 +625,39 @@ function LiveModules({controller}: {controller: EventRuntimeController}) {
     lateArrival.targetRoundIndex > (plan?.publishedRotationRoundIndex ?? -1);
   const socialMission = modules.has("social_missions") ?
     resolveEventRuntimeSocialMission(event.interactionModel, plan?.activeStepIndex ?? 0) : null;
-  const assignments = controller.liveState.assignments;
+  // The group leading the page is listed again only for its place on the room map.
+  const lead = leadingGroup(controller, useClock(event.serverTimeMillis));
+  const assignments = controller.liveState.assignments.filter((assignment) =>
+    assignment !== lead || shouldRenderEventRuntimeRoomMap(event.layout, assignment));
   const yours = yourUnitLabels(controller);
 
   return (
     <>
-      {modules.has("first_hello_check_in") ? (
+      {modules.has("first_hello_check_in") && !controller.firstHelloSkipped && (mission || !controller.eventEnded) ? (
         <CatchSurface block="tile">
           <CatchStack gap={8}>
-            <CatchText tone="secondary" variant="label-kicker">
-              {mission ? copy.liveMeta([copy.helloKicker, mission.targetContext]) : copy.helloKicker}
-            </CatchText>
+            <CatchText tone="secondary" variant="label-kicker">{copy.helloKicker}</CatchText>
             {!mission ? (
               <>
                 <CatchText as="h2" variant="display-sm">{copy.firstHelloBody}</CatchText>
-                <CatchStack align="start">
+                <CatchStack align="start" direction="row" gap={8} wrap>
                   <CatchButton label={copy.firstHelloStart} onPressed={() => void controller.startFirstHello()}
                     size="sm" status={controller.pending ? "loading" : "idle"} />
+                  <CatchButton label={copy.firstHelloSkip} onPressed={controller.skipFirstHello} size="sm" variant="quiet" />
                 </CatchStack>
               </>
             ) : (
               <>
-                <CatchText as="h2" variant="display-sm">{mission.targetDisplayName}</CatchText>
-                <CatchText variant="body">{mission.question}</CatchText>
+                <CatchText as="h2" variant="display-sm">{firstHelloQuestion(mission)}</CatchText>
+                <CatchText tone="secondary" variant="body-small">{mission.targetContext}</CatchText>
                 <ChoiceGroup disabled={controller.pending || mission.status !== "active"}
-                  isSelected={(id) => mission.selectedAnswerId === id} label={mission.question}
+                  isSelected={(id) => mission.selectedAnswerId === id} label={copy.firstHelloAnswer}
                   onSelect={(id) => void controller.completeFirstHello(id)} options={mission.answerOptions} />
                 {mission.status === "active" ? (
-                  <CatchText tone="secondary" variant="body-small">{copy.firstHelloComplete}</CatchText>
-                ) : null}
+                  <CatchStack align="start">
+                    <CatchButton label={copy.firstHelloSkip} onPressed={controller.skipFirstHello} size="sm" variant="quiet" />
+                  </CatchStack>
+                ) : <CatchText tone="success" variant="body-small">{copy.firstHelloComplete}</CatchText>}
               </>
             )}
           </CatchStack>
@@ -617,7 +692,7 @@ function LiveModules({controller}: {controller: EventRuntimeController}) {
             <CatchText tone="secondary" variant="body-small">{copy.revealWaiting}</CatchText>
           </CatchSection>
         )
-      ) : (
+      ) : lead && !assignments.length ? null : (
         <CatchSection title={copy.assignmentTitle}>
           {revealBlocked ? (
             <CatchText tone="secondary" variant="body-small">{copy.revealWaiting}</CatchText>
@@ -699,6 +774,11 @@ function LiveModules({controller}: {controller: EventRuntimeController}) {
   );
 }
 
+/** The question with the person's name in it, whichever way the server worded it. */
+function firstHelloQuestion({question, targetDisplayName}: {question: string; targetDisplayName: string}) {
+  return question.includes(targetDisplayName) ? question : `${copy.firstHelloMeet(targetDisplayName)} ${question}`;
+}
+
 function ShareTile({controller}: {controller: EventRuntimeController}) {
   return (
     <CatchSurface block="tile">
@@ -720,79 +800,118 @@ function ShareTile({controller}: {controller: EventRuntimeController}) {
   );
 }
 
-/** Once the night is over: who you talked to, and a private read on the event. */
+/** Once the event is over: thanks, a quick rating, and what this host has next. */
 function AfterTheNight({controller}: {controller: EventRuntimeController}) {
-  const modules = new Set(controller.bootstrap!.event.moduleIds);
+  const {event, organizerNext, participant} = controller.bootstrap!;
+  if (!controller.eventEnded) return null;
+  return (
+    <>
+      <CatchText as="h2" variant="display-lg">
+        {copy.thanks(participant?.runtimeProfile?.displayName || controller.displayName || "")}
+      </CatchText>
+      {event.moduleIds.includes("decomposed_feedback") ? <FeedbackTile controller={controller} /> : null}
+      {organizerNext ? <OrganizerNext next={organizerNext} /> : null}
+    </>
+  );
+}
+
+/** The host's next event with its way in, or their page while nothing is planned. */
+function OrganizerNext({next}: {next: NonNullable<EventRuntimeBootstrap["organizerNext"]>}) {
+  const {event} = next;
+  return (
+    <CatchSection container="tile" title={copy.nextFrom(next.name)}
+      footer={event ? <CatchButton fill href={event.path} label={event.bookable ? copy.nextBook : copy.nextSee}
+        variant="secondary" /> : undefined}>
+      {event ? (
+        <CatchIndexRow density="regular"
+          meta={[event.priceLabel, event.placesLeft === null ? "" :
+            event.placesLeft > 0 ? copy.nextPlaces(event.placesLeft) : copy.nextFull].filter(Boolean).join(" · ")}
+          subtitle={[formatEventDay(event.startTimeMillis, event.timezone), event.locationName].filter(Boolean).join(" · ")}
+          title={event.title} wrap />
+      ) : <CatchIndexRow density="regular" href={next.path} subtitle={copy.nextNothing} title={next.name} wrap />}
+    </CatchSection>
+  );
+}
+
+/** Once the event is over: who the guest remembers talking to. */
+function ConversationTile({controller}: {controller: EventRuntimeController}) {
   if (!controller.eventEnded) return null;
   const graph = controller.conversationGraph;
   return (
-    <>
-      <CatchSurface block="tile">
-        <CatchStack gap={12}>
-          <CatchStack gap={4}>
-            <CatchText as="h2" variant="title-bar">{graph?.prompt ?? copy.conversationTitle}</CatchText>
-            <CatchText tone="secondary" variant="body-small">{copy.conversationBody}</CatchText>
-          </CatchStack>
-          {controller.conversationGraphLoading ? (
-            <CatchText tone="secondary" variant="body-small">{copy.conversationLoading}</CatchText>
-          ) : graph?.candidates.length ? (
-            <>
-              <CatchStack aria-label={graph.prompt} direction="row" gap={6} role="group" wrap>
-                {graph.candidates.map((candidate) => (
-                  <CatchChip key={candidate.uid} kind="filter"
-                    label={copy.conversationChip(candidate.displayName, candidate.assigned ? copy.conversationSuggested : null)}
-                    onPressed={() => controller.toggleConversationUid(candidate.uid)}
-                    selected={controller.selectedConversationUids.includes(candidate.uid)} />
-                ))}
-              </CatchStack>
-              <CatchStack direction="row" gap={8} wrap>
-                <CatchButton label={copy.conversationSave} onPressed={() => void controller.submitConversationGraph()}
-                  size="sm" status={controller.pending ? "loading" : "idle"} />
-                <CatchButton label={copy.conversationSkip}
-                  onPressed={controller.pending ? null : () => void controller.submitConversationGraph(true)}
-                  size="sm" variant="secondary" />
-              </CatchStack>
-            </>
-          ) : graph ? (
-            <CatchText tone="secondary" variant="body-small">{copy.conversationEmpty}</CatchText>
-          ) : null}
-          <CatchText tone="tertiary" variant="body-small">{copy.conversationPrivacy}</CatchText>
+    <CatchSurface block="tile">
+      <CatchStack gap={12}>
+        <CatchStack gap={4}>
+          <CatchText as="h2" variant="title-bar">{graph?.prompt ?? copy.conversationTitle}</CatchText>
+          <CatchText tone="secondary" variant="body-small">{copy.conversationBody}</CatchText>
         </CatchStack>
-      </CatchSurface>
-
-      {modules.has("decomposed_feedback") ? (
-        <CatchSurface block="tile">
-          <CatchForm onSubmit={(submitEvent) => {
-            submitEvent.preventDefault();
-            void controller.submitFeedback();
-          }} pending={controller.pending}>
-            <CatchStack gap={16}>
-              <CatchStack gap={4}>
-                <CatchText as="h2" variant="title-bar">{copy.feedbackTitle}</CatchText>
-                <CatchText tone="secondary" variant="body-small">{copy.feedbackBody}</CatchText>
-              </CatchStack>
-              <RatingGroup label={copy.welcomeRating} onChange={controller.setWelcomeRating} value={controller.welcomeRating} />
-              <RatingGroup label={copy.structureRating} onChange={controller.setStructureRating} value={controller.structureRating} />
-              <CatchField id="event-runtime-people-met" keyboardType="number" max={100} min={0}
-                onChanged={(value) => controller.setMetNewPeopleCount(Math.max(0, Math.min(100, Number(value) || 0)))}
-                recipe="input" title={copy.peopleMet} value={String(controller.metNewPeopleCount)} />
-              <CatchCheckboxInput label={copy.safetyConcern}
-                onChanged={(checked) => controller.setSafetyConcern(checked)} value={controller.safetyConcern} />
-              <CatchField id="event-runtime-private-note" maxLength={500} maxLines={3}
-                onChanged={(value) => controller.setPrivateNote(value)} recipe="input"
-                title={copy.privateNote} value={controller.privateNote} />
-              <CatchButton label={copy.feedbackSave} onPressed={noop} type="submit" />
+        {controller.conversationGraphLoading ? (
+          <CatchText tone="secondary" variant="body-small">{copy.conversationLoading}</CatchText>
+        ) : graph?.candidates.length ? (
+          <>
+            <CatchStack aria-label={graph.prompt} direction="row" gap={6} role="group" wrap>
+              {graph.candidates.map((candidate) => (
+                <CatchChip key={candidate.uid} kind="filter"
+                  label={copy.conversationChip(candidate.displayName, candidate.assigned ? copy.conversationSuggested : null)}
+                  onPressed={() => controller.toggleConversationUid(candidate.uid)}
+                  selected={controller.selectedConversationUids.includes(candidate.uid)} />
+              ))}
             </CatchStack>
-          </CatchForm>
-        </CatchSurface>
-      ) : null}
-    </>
+            <CatchStack direction="row" gap={8} wrap>
+              <CatchButton label={copy.conversationSave} onPressed={() => void controller.submitConversationGraph()}
+                size="sm" status={controller.pending ? "loading" : "idle"} />
+              <CatchButton label={copy.conversationSkip}
+                onPressed={controller.pending ? null : () => void controller.submitConversationGraph(true)}
+                size="sm" variant="secondary" />
+            </CatchStack>
+          </>
+        ) : graph ? (
+          <CatchText tone="secondary" variant="body-small">{copy.conversationEmpty}</CatchText>
+        ) : null}
+        <CatchText tone="tertiary" variant="body-small">{copy.conversationPrivacy}</CatchText>
+      </CatchStack>
+    </CatchSurface>
+  );
+}
+
+/** The feedback form answers beside its own button; every other message sits at the foot of the page. */
+function feedbackStatus({message}: FormStatus) {
+  return message === copy.feedbackMissing || message === copy.feedbackSaved;
+}
+
+function FeedbackTile({controller}: {controller: EventRuntimeController}) {
+  return (
+    <CatchSurface block="tile">
+      <CatchForm onSubmit={(submitEvent) => {
+        submitEvent.preventDefault();
+        void controller.submitFeedback();
+      }} pending={controller.pending}>
+        <CatchStack gap={16}>
+          <CatchStack gap={4}>
+            <CatchText tone="secondary" variant="label-kicker">{copy.feedbackTitle}</CatchText>
+            <CatchText as="h2" variant="title-bar">{copy.feedbackEvent(controller.bootstrap!.event.title)}</CatchText>
+            <CatchText tone="secondary" variant="body-small">{copy.feedbackBody}</CatchText>
+          </CatchStack>
+          <RatingGroup label={copy.welcomeRating} onChange={controller.setWelcomeRating} value={controller.welcomeRating} />
+          <RatingGroup label={copy.structureRating} onChange={controller.setStructureRating} value={controller.structureRating} />
+          <CatchField id="event-runtime-people-met" keyboardType="number" max={100} min={0}
+            onChanged={(value) => controller.setMetNewPeopleCount(Math.max(0, Math.min(100, Number(value) || 0)))}
+            recipe="input" title={copy.peopleMet} value={String(controller.metNewPeopleCount)} />
+          <CatchCheckboxInput label={copy.safetyConcern}
+            onChanged={(checked) => controller.setSafetyConcern(checked)} value={controller.safetyConcern} />
+          <CatchField id="event-runtime-private-note" maxLength={500} maxLines={3}
+            onChanged={(value) => controller.setPrivateNote(value)} recipe="input"
+            title={copy.privateNote} value={controller.privateNote} />
+          <CatchButton fill label={copy.feedbackSave} onPressed={noop} type="submit" />
+          {feedbackStatus(controller.status) ? <RuntimeStatus status={controller.status} /> : null}
+        </CatchStack>
+      </CatchForm>
+    </CatchSurface>
   );
 }
 
 const ratingOptions = [1, 2, 3, 4, 5].map((score) => ({id: String(score), label: String(score)}));
 
-function RatingGroup({label, onChange, value}: {label: string; onChange: (value: number) => void; value: number}) {
+function RatingGroup({label, onChange, value}: {label: string; onChange: (value: number) => void; value: number | null}) {
   return <ChoiceGroup isSelected={(id) => id === String(value)} label={label}
     onSelect={(id) => onChange(Number(id))} options={ratingOptions} />;
 }
@@ -860,6 +979,8 @@ function ArrivalGuidance({event}: {event: RuntimeEvent}) {
   const livePosition = [...(event.livePositions ?? [])].sort((left, right) =>
     right.recordedAtMillis - left.recordedAtMillis
   )[0] ?? null;
+  // Only an event that moves has a group to find.
+  const moves = routePlan !== null || livePosition !== null;
   const nextPublishedStop = itinerary.find((item) =>
     itemStartMillis(event, item) >= event.serverTimeMillis &&
     (item.kind === "stop" || item.kind === "finish" || Boolean(item.location))
@@ -899,7 +1020,7 @@ function ArrivalGuidance({event}: {event: RuntimeEvent}) {
         </CatchSection>
       ) : null}
 
-      {livePosition || nextPublishedStop ? (
+      {moves && (livePosition || nextPublishedStop) ? (
         <CatchSurface block="tile">
           <CatchStack gap={8}>
             <CatchText as="h2" variant="title-bar">{copy.movingGroupTitle}</CatchText>
@@ -957,6 +1078,12 @@ function currentItineraryIndex(event: RuntimeEvent, itinerary: readonly Itinerar
     if (itemStartMillis(event, item) <= nowMillis) current = index;
   });
   return current;
+}
+
+/** "Sun, 4 Jan, 6:30 AM", on the clock where the event is held. */
+function formatEventDay(millis: number, timeZone: string | null) {
+  return new Intl.DateTimeFormat("en-IN", {weekday: "short", day: "numeric", month: "short", hour: "numeric",
+    minute: "2-digit", ...(timeZone ? {timeZone} : {})}).format(new Date(millis));
 }
 
 function formatEventTime(millis: number) {

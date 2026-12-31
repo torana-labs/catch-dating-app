@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {expect, userEvent, within} from "storybook/test";
+import {expect, userEvent, waitFor, within} from "storybook/test";
 import {weddingsCopy as copy} from "@content/weddings";
 import {WeddingsApplicationPage} from "../features/weddings/ui/WeddingsApplicationPage";
 import {WeddingsPage} from "../features/weddings/ui/WeddingsPage";
@@ -56,12 +56,13 @@ export const Desktop: Story = {
     },
     catchComponent: {id: "route_weddings", routeIds: ["weddings"], states: ["default"]},
   },
-  render: () => <WeddingsPage captures={marketingCaptures} />,
+  render: () => <WeddingsPage captures={marketingCaptures} start={resolves} />,
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
     // The visual check also renders this story at a phone width, where the headline shortens.
     const headline = canvas.getByRole("heading", {level: 1});
-    await expect([copy.hero.title, copy.hero.titleShort]).toContain(headline.textContent);
+    // Both are drawn until the page has measured itself; the stylesheet shows one.
+    await waitFor(() => expect([copy.hero.title, copy.hero.titleShort]).toContain(headline.textContent));
     await expect(headline).toBeVisible();
     await expect(canvas.queryByRole("link", {name: one.continue})).toBeNull();
   },
@@ -72,7 +73,7 @@ export const Phone: Story = {
   name: "Landing · 390 (phone)",
   globals: phone,
   parameters: {a11y: {test: "error"}, catchComponent: {id: "route_weddings", routeIds: ["weddings"], states: ["phone"]}},
-  render: () => <WeddingsPage captures={marketingCaptures} />,
+  render: () => <WeddingsPage captures={marketingCaptures} start={resolves} />,
 };
 
 /** Step 1 on the application page, when the landing did not hand its answers over. */
@@ -88,7 +89,7 @@ export const ApplyStepOne: Story = {
     },
     catchComponent: {id: "route_weddings_apply", routeIds: ["weddings_apply"], states: ["step-one"]},
   },
-  render: () => <WeddingsApplicationPage initialStepOne={null} submit={resolves} />,
+  render: () => <WeddingsApplicationPage initialStepOne={null} start={resolves} submit={resolves} />,
 };
 
 /** Step 2, as RbWebWeddingsApply draws it. */
@@ -96,7 +97,7 @@ export const ApplyStepTwo: Story = {
   name: "Application · step 2",
   globals: phone,
   parameters: {catchComponent: {id: "route_weddings_apply", routeIds: ["weddings_apply"], states: ["step-two"]}},
-  render: () => <WeddingsApplicationPage initialStepOne={stepOne} submit={resolves} />,
+  render: () => <WeddingsApplicationPage initialStepOne={stepOne} start={resolves} submit={resolves} />,
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", {level: 1, name: two.heading})).toBeVisible();
@@ -109,13 +110,13 @@ export const ApplySent: Story = {
   name: "Application · sent",
   globals: phone,
   parameters: {catchComponent: {id: "route_weddings_apply", routeIds: ["weddings_apply"], states: ["sent"]}},
-  render: () => <WeddingsApplicationPage initialStepOne={stepOne} submit={resolves} />,
+  render: () => <WeddingsApplicationPage initialStepOne={stepOne} start={resolves} submit={resolves} />,
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("radio", {name: two.flying.options[2]}));
     await userEvent.click(canvas.getByRole("button", {name: two.wants.options[0]}));
     await userEvent.click(canvas.getByRole("radio", {name: two.heard.options[0]}));
     await userEvent.click(canvas.getByRole("button", {name: two.send}));
-    await expect(await canvas.findByRole("heading", {level: 1, name: copy.sent.heading})).toBeVisible();
+    await expect(await canvas.findByRole("heading", {level: 1, name: copy.sent.title.replace("{name}", "Meher")})).toBeVisible();
   },
 };

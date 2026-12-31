@@ -4,6 +4,7 @@ import type {GetWalkthroughSlotsCallablePayload} from "../../../../functions/src
 import type {GetWalkthroughSlotsCallableResponse} from "../../../../functions/src/platform/generated/getWalkthroughSlotsCallableResponse";
 import type {ManageWalkthroughBookingCallablePayload} from "../../../../functions/src/platform/generated/manageWalkthroughBookingCallablePayload";
 import type {ManageWalkthroughBookingCallableResponse} from "../../../../functions/src/platform/generated/manageWalkthroughBookingCallableResponse";
+import {leadAttribution} from "../analytics/analytics";
 import {claimFirebaseConfigured} from "./firebaseConfig";
 import {invokeWebsiteCallable} from "./runtime";
 import {readTryItCaller} from "./tryIt";
@@ -33,10 +34,11 @@ export async function getWalkthroughSlots(payload: GetWalkthroughSlotsCallablePa
     "getWalkthroughSlots", payload, claimFirebaseConfigured, capability, "public");
 }
 
-/** Books one open slot for the signed-in account's code-verified phone. A retry with the same request id and token finds the same booking. */
+/** Books one open slot for the signed-in account's code-verified phone. A retry with the same request id and token finds the same booking. The visit's campaign goes with it when the visitor allowed analytics. */
 export async function bookWalkthrough(payload: BookWalkthroughCallablePayload): Promise<BookWalkthroughCallableResponse> {
+  const attribution = leadAttribution();
   return invokeWebsiteCallable<BookWalkthroughCallablePayload, BookWalkthroughCallableResponse>(
-    "bookWalkthrough", payload, claimFirebaseConfigured, capability);
+    "bookWalkthrough", attribution ? {...payload, attribution} : payload, claimFirebaseConfigured, capability);
 }
 
 /** Reads, cancels or moves a booking, proven by its manage token or by signing in with the booking's verified phone. */

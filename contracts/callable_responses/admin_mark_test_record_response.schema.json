@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/admin_mark_test_record_response.schema.json",
+  "title": "AdminMarkTestRecordCallableResponse",
+  "description": "The mark after the change.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-owner": "Catch operators (Admin)",
+  "required": [
+    "recordId",
+    "kind",
+    "value",
+    "test",
+    "changed"
+  ],
+  "properties": {
+    "recordId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "kind": {
+      "enum": [
+        "organizer",
+        "phone",
+        "inboxItem"
+      ]
+    },
+    "value": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "test": {
+      "type": "boolean"
+    },
+    "changed": {
+      "type": "boolean"
+    }
+  }
+}

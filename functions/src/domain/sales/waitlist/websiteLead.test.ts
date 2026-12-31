@@ -276,6 +276,31 @@ test("each kind lands as a typed intent the Admin inbox picks up",
     assert.equal(store.records.size, LEAD_KINDS.length);
   });
 
+test("a lead keeps its campaign, and a retry with another one still replays",
+  async () => {
+    const {store, deps} = harness();
+    const touch = {capturedAt: "2026-11-15T09:00:00.000Z",
+      landingPath: "/run-clubs/", values: {utm_source: "meta"}};
+    const attribution = {consentedAt: "2026-11-15T09:00:02.000Z",
+      firstTouch: touch, lastTouch: touch};
+    const body = withLead(validLeads.guide, {attribution});
+    const first = await handleWebsiteLead(request(appCheck), body, deps);
+    assert.equal(first.status, 200);
+    const row = storedIntent(store, "guide")!;
+    assert.deepEqual(row.acquisitionAttribution, attribution);
+    assert.equal(validateIntent(serialized(row)), true,
+      JSON.stringify(validateIntent.errors));
+    // The visitor withdrew their choice between the two sends.
+    const again = await handleWebsiteLead(request(appCheck),
+      validLeads.guide, deps);
+    assert.equal(again.status, 200);
+    assert.equal((again.body as {lead: {isNew: boolean}}).lead.isNew, false);
+    const refused = await handleWebsiteLead(request(appCheck), withLead(
+      validLeads.demo, {attribution: {...attribution, lastTouch: {...touch,
+        values: {gclid: "synthetic-click"}}}}), deps);
+    assert.equal(refused.status, 400);
+  });
+
 test("city alerts record the standalone purpose, interests and city",
   async () => {
     const {store, deps} = harness();

@@ -60,6 +60,7 @@ export const playbookFixedRoutes = [
   {id: "product_guests", group: "product", path: "/product/guest-records/"},
   {id: "product_reports", group: "product", path: "/product/reports-and-payouts/"},
   {id: "product_forms", group: "product", path: "/product/forms/"},
+  {id: "product_ai_assistants", group: "product", path: "/product/ai-assistants/"},
 
   {id: "pricing", group: "product", path: "/pricing/"},
   {id: "safety", group: "resources", path: "/safety/"},
@@ -108,6 +109,7 @@ export const siteRouteHrefs = {
   weddings: "/weddings/",
   weddings_apply: "/weddings/apply/",
   claim: "/claim/",
+  host_agents: "/host/agents/",
   privacy: "/privacy/",
   terms: "/terms/",
   help: "/help/",

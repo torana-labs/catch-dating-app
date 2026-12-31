@@ -478,6 +478,90 @@ test("complete First Hello marks attendance", async () => {
   assert.equal(recordedSignals.length, 1);
 });
 
+const checkedInRunner = {
+  eventId: "event-1",
+  organizerId: "club-1",
+  uid: "runner-1",
+  status: "attended",
+  genderAtSignup: "man",
+  cohortAtSignup: "menInterestedInWomen",
+};
+
+test("a checked-in guest gets a person to meet, once, without a QR",
+  async () => {
+    const {firestore, deps, recordedSignals} = harness({
+      "eventBookings/event-1_runner-1": checkedInRunner,
+    });
+    // Long after the check-in window closed, while the event is still on.
+    const late = {...deps, nowMillis: () =>
+      Date.parse("2026-05-02T02:20:00.000Z")};
+    const start = () => startEventSuccessFirstHelloMissionHandler(
+      request("runner-1", {eventId: "event-1"}), late);
+
+    assert.deepEqual(await start(),
+      {missionId: "event-1_runner-1", attended: true});
+    const path = "eventSuccessArrivalMissions/event-1_runner-1";
+    const mission = firestore.get(path);
+    assert.equal(mission?.targetUid, "runner-2");
+    assert.equal(mission?.question,
+      "Ask Rhea: what made this event sound fun?");
+    assert.equal(mission?.status, "active");
+    assert.equal(mission !== undefined && "venueSessionId" in mission, false);
+
+    await assert.rejects(() => completeEventSuccessFirstHelloMissionHandler(
+      request("runner-1", {eventId: "event-1", answerId: "nope"}), late),
+    (error) => {
+      isHttpsError(error, "invalid-argument", "answer options");
+      return true;
+    });
+    assert.deepEqual(await completeEventSuccessFirstHelloMissionHandler(
+      request("runner-1", {eventId: "event-1", answerId: "people"}), late),
+    {attended: true});
+    assert.equal(firestore.get(path)?.status, "completed");
+    assert.equal(firestore.get(path)?.selectedAnswerId, "people");
+    assert.deepEqual(firestore.get("eventBookings/event-1_runner-1"),
+      checkedInRunner);
+    assert.deepEqual(recordedSignals, []);
+
+    await start();
+    assert.equal(firestore.get(path)?.status, "completed");
+  }
+);
+
+test("a checked-in guest is told when there is nobody to meet or it is over",
+  async () => {
+    const {firestore, deps} = harness({
+      "eventBookings/event-1_runner-1": checkedInRunner,
+      "blocks/one": {blockerUserId: "runner-2", blockedUserId: "runner-1"},
+    });
+    const start = (nowMillis = deps.nowMillis) =>
+      startEventSuccessFirstHelloMissionHandler(
+        request("runner-1", {eventId: "event-1"}), {...deps, nowMillis});
+    await assert.rejects(() => start(), (error) => {
+      isHttpsError(error, "failed-precondition", "Nobody else has checked in");
+      return true;
+    });
+    await assert.rejects(
+      () => start(() => Date.parse("2026-05-02T02:41:00.000Z")), (error) => {
+        isHttpsError(error, "failed-precondition", "has ended");
+        return true;
+      });
+    assert.equal(firestore.get("eventSuccessArrivalMissions/event-1_runner-1"),
+      undefined);
+  }
+);
+
+test("First Hello before check-in still needs the live QR", async () => {
+  const {firestore, deps} = harness();
+  await assert.rejects(() => startEventSuccessFirstHelloMissionHandler(
+    request("runner-1", {eventId: "event-1"}), deps), (error) => {
+    isHttpsError(error, "failed-precondition", "Scan the host’s QR");
+    return true;
+  });
+  assert.equal(firestore.get("eventSuccessArrivalMissions/event-1_runner-1"),
+    undefined);
+});
+
 test("complete First Hello rejects invalid answers", async () => {
   const {deps} = harness({
     "eventSuccessArrivalMissions/event-1_runner-1": {

@@ -13,11 +13,19 @@ export const eventAssistanceCopy = {
   stale: "These instructions need a refresh before you reply.",
   uncertain: "We couldn’t confirm your reply. Refresh to check, or try the same response again.",
   changed: "The update changed. Review the current instructions before replying.",
+  /** What happened, as the page's title; closed says the rest. */
+  closedTitle: {
+    expired: "This update has expired",
+    eventClosed: "These instructions have ended",
+    guestUnavailable: "This update isn’t for your booking",
+    noInstructions: "Nothing to do right now",
+    alreadyJoined: "You’re checked in",
+  },
   closed: {
-    expired: "This update has expired. Open the latest message for current instructions.",
+    expired: "Open the latest message for current instructions.",
     eventClosed: "These instructions no longer apply to this event.",
     guestUnavailable: "This update is no longer available for your booking.",
     noInstructions: "There are no current instructions for this update.",
-    alreadyJoined: "You’re checked in. You don’t need to reply to these joining instructions.",
+    alreadyJoined: "You don’t need to reply to these joining instructions.",
   },
 } as const;

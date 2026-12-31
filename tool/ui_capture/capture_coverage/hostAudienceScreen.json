@@ -14,7 +14,8 @@
     "host_people_loading",
     "host_people_error",
     "host_people_empty",
-    "host_people_locked"
+    "host_people_locked",
+    "host_advocates_phone"
   ],
   "reason": "The Audience destination has deterministic full-shell captures for People, Groups, Forms and Responses; large-text/theme captures use these same production entries. Its loading, error and empty states are captured on the route's own screen."
 }

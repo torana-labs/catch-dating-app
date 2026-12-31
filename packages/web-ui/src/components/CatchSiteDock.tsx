@@ -9,6 +9,8 @@ export interface CatchSiteDockAction {
 }
 
 export interface CatchSiteDockProps {
+  /** True while the page's own button is on screen: the bar steps aside and keeps its place, so the page does not jump. */
+  concealed?: boolean;
   /** The dock's accessible name, such as "Quick actions". */
   label: string;
   /** The filled button, in coral (the kit's default) or pink (the homepage). */
@@ -33,11 +35,12 @@ function ChatGlyph() {
  * stays 8px above the bottom of the screen with the page's main action, an
  * optional second action and an optional WhatsApp button. It shows only on a
  * phone-width page and sits last on the page, so it rides the screen's foot
- * while the page scrolls and comes to rest under the footer.
+ * while the page scrolls and comes to rest under the footer. While the
+ * consent banner is open it is gone: the banner has the screen's foot.
  */
-export function CatchSiteDock({label, primary, secondary, whatsapp}: CatchSiteDockProps) {
+export function CatchSiteDock({concealed = false, label, primary, secondary, whatsapp}: CatchSiteDockProps) {
   return (
-    <div aria-label={label} className={styles.dock} role="group">
+    <div aria-label={label} className={styles.dock} data-concealed={concealed || undefined} role="group">
       <a className={styles.action} data-accent={primary.accent ?? "coral"} data-kind="primary" href={primary.href} onClick={primary.onClick}>
         {primary.label}
       </a>

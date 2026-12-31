@@ -46,6 +46,34 @@ describe("useInboxController", () => {
       recommendation: {decision: "approve", byUid: "dev", at: "2026-10-31T12:00:00.000Z", note: "Checked."}});
   });
 
+  it("searches the whole view on the server, from the first page, and asks only for leads in Sales", async () => {
+    const {wrapper} = createQueryHarness();
+    const {result} = renderHook(() => useInboxController({onError: vi.fn(), onNotice: vi.fn(),
+      selectedItemId: null, onSelect: vi.fn(), leadsOnly: true}), {wrapper});
+    await waitFor(() => expect(repository.listInboxItems).toHaveBeenLastCalledWith({scope: "waiting", type: null, city: null, limit: 25,
+      cursor: null, leads: true}));
+    act(() => result.current.nextPage());
+    act(() => result.current.setSearch(" 98123 "));
+    await waitFor(() => expect(repository.listInboxItems).toHaveBeenLastCalledWith({scope: "waiting", type: null, city: null, limit: 25,
+      cursor: null, leads: true, search: "98123"}));
+    await waitFor(() => expect(result.current.isSearched).toBe(true));
+    act(() => result.current.setSearch("9"));
+    await waitFor(() => expect(result.current.isSearched).toBe(false));
+  });
+
+  it("names the lead when it starts its host's listing, and leaves the lead open", async () => {
+    const {wrapper} = createQueryHarness();
+    const onSelect = vi.fn();
+    const {result} = renderHook(() => useInboxController({onError: vi.fn(), onNotice: vi.fn(), selectedItemId: "moonmoth", onSelect}), {wrapper});
+    await waitFor(() => expect(result.current.items).toHaveLength(2));
+    repository.nominateOrganizer.mockResolvedValue(undefined);
+    await act(async () => { await result.current.createHostFromLead({name: "Quayside", market: "Mumbai", urls: [], notes: null, categories: [],
+      formats: ["supper"]}, "intent-1"); });
+    expect(repository.nominateOrganizer.mock.calls[0]![0]).toMatchObject({name: "Quayside", leadIntentId: "intent-1"});
+    expect(repository.updateInboxItem).not.toHaveBeenCalled();
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
   it("lists with real totals, pages by the server's cursor and resets paging on a filter change", async () => {
     const {wrapper} = createQueryHarness();
     const {result} = renderHook(() => useInboxController({onError: vi.fn(), onNotice: vi.fn(),

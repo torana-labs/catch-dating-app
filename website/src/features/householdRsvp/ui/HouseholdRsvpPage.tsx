@@ -35,6 +35,7 @@ import {
   type TravelKind,
 } from "../model/householdRsvpModel";
 import {useHouseholdRsvpController} from "../controllers/useHouseholdRsvpController";
+import {useLinkPageElement} from "../../../shared/site/embeddedLinkPage";
 import {programmeCredit, programmeFormat} from "../../../shared/domain/programmeBranding";
 
 export function HouseholdRsvpPage({credential}: {credential: Credential | null}) {
@@ -370,12 +371,13 @@ export function HouseholdRsvpView({
     () => credential ? programHouseholdItineraryIcsUrl(credential.token) : null,
     [credential],
   );
+  const element = useLinkPageElement();
   const branding = screen.kind === "ready" ? screen.view.branding : undefined;
   const credit = programmeCredit(branding);
   return (
     <CatchRoot format={programmeFormat(branding)} theme="day">
       <CatchTopBar title={screen.kind === "ready" ? screen.view.programTitle : copy.brand} variant="site" />
-      <CatchPageBody as="main" gutter={false} pb="s0" pt="s4">
+      <CatchPageBody as={element} gutter={false} pb="s0" pt="s4">
         <CatchPaneLayout
           main={
             <CatchStack aria-labelledby={titleId} as="section" gap="section">

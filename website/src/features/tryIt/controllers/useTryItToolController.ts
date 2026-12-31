@@ -1,7 +1,8 @@
-import {createContext, createElement, useContext, useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode} from "react";
+import {createContext, createElement, useContext, type ReactNode} from "react";
 import {createTryItCommandClient} from "../../../shared/api/tryItCommands";
-import {createTryItFlow, type TryItDraftEvent, type TryItFlow, type TryItFlowDeps, type TryItFlowState} from "../model/tryItFlow";
+import {createTryItFlow, type TryItDraftEvent, type TryItFlowDeps, type TryItFlowState} from "../model/tryItFlow";
 import type {TryItToolKind} from "../model/tryItModel";
+import {submitWith, useTryItFrame} from "./useTryItFrame";
 
 const rememberedKey = "catch.tryIt.draftEvent";
 
@@ -42,28 +43,16 @@ export function provideTryItDeps(deps: TryItToolDeps, children: ReactNode): Reac
   return createElement(tryItDepsContext.Provider, {value: deps}, children);
 }
 
-/**
- * Owns one try-it tool on a page: its flow (./tryItFlow), made once and
- * dropped with the component, and the form handlers the view binds.
- */
+/** Owns one link tool on a page: its flow (../model/tryItFlow) on the shared frame, and the form handlers the view binds. */
 export function useTryItToolController(tool: TryItToolKind) {
   const deps = useContext(tryItDepsContext);
-  const [flow] = useState<TryItFlow>(() => createTryItFlow(tool, {...deps, client: deps.client ?? createTryItCommandClient()}));
-  useEffect(() => {
-    flow.resume();
-    return () => flow.dispose();
-  }, [flow]);
-  const state: TryItFlowState = useSyncExternalStore(flow.subscribe, flow.getState, flow.getState);
-  const submitWith = (work: () => Promise<void>) => (event?: FormEvent) => {
-    event?.preventDefault();
-    void work();
-  };
-  return {
-    state,
-    flow,
-    submit: submitWith(() => flow.submit()),
-    continueAccount: submitWith(() => flow.continueAccount()),
-    makeLinks: submitWith(() => flow.makeLinks()),
-  };
+  const frame = useTryItFrame(tool, () => createTryItFlow(tool, {...deps, client: deps.client ?? createTryItCommandClient()}),
+    ({stage, link}: TryItFlowState) => ({
+      hasInput: link.trim() !== "",
+      // The kit's result is its links, not the event it brings over first.
+      resultShown: stage.name === "listed" || stage.name === "done" || (stage.name === "review" && stage.step === tool),
+    }));
+  const {flow} = frame;
+  return {...frame, submit: submitWith(() => flow.submit()), makeLinks: submitWith(() => flow.makeLinks())};
 }
 export type TryItToolController = ReturnType<typeof useTryItToolController>;

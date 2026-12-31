@@ -305,16 +305,21 @@ export async function processOrganizerMessagingWebhookEvent(params: {
   const eventRef = params.db.collection("organizerMessagingWebhookEvents")
     .doc(params.eventId);
   if (params.event.processingStatus !== "pending") return;
-  // The sender's number is only for placing the message.
-  const forgetNumber = params.event.senderPhoneE164 ?
-    {senderPhoneE164: null} : {};
+  // The sender's number and the file's id are only for placing the message: a
+  // wedding's own message keeps the id, an ordinary inbox does not.
+  const media = params.event.inboundMedia;
+  const forgetSource = {
+    ...(params.event.senderPhoneE164 ? {senderPhoneE164: null} : {}),
+    ...(media?.mediaId ?
+      {inboundMedia: {kind: media.kind, caption: media.caption}} : {}),
+  };
   try {
     if (!params.event.organizerId || !params.event.connectionId ||
         params.event.eventKind === "unmatched") {
       await eventRef.update({
         processingStatus: "unmatched",
         processedAt: now,
-        ...forgetNumber,
+        ...forgetSource,
         attemptCount: admin.firestore.FieldValue.increment(1),
       });
       return;
@@ -327,7 +332,7 @@ export async function processOrganizerMessagingWebhookEvent(params: {
     await eventRef.update({
       processingStatus: "processed",
       processedAt: now,
-      ...forgetNumber,
+      ...forgetSource,
       attemptCount: admin.firestore.FieldValue.increment(1),
     });
   } catch (error) {
@@ -336,7 +341,7 @@ export async function processOrganizerMessagingWebhookEvent(params: {
     await eventRef.update({
       processingStatus: "failed",
       attemptCount: admin.firestore.FieldValue.increment(1),
-      ...(retry ? {} : forgetNumber),
+      ...(retry ? {} : forgetSource),
     });
     if (retry) throw error;
     logger.error("Organizer WhatsApp webhook event dropped after its retry " +
@@ -632,7 +637,8 @@ function parseNativeReply(message: Record<string, unknown>):
 
 /**
  * What someone attached and the words under it. The file itself stays with
- * WhatsApp: it is never fetched or stored here.
+ * WhatsApp: it is never fetched or stored here. A photo or file carries
+ * WhatsApp's id until it is placed, so a wedding can read a guest's ticket.
  */
 function parseMedia(message: Record<string, unknown>): InboundMedia | null {
   const type = stringValue(message.type);
@@ -641,8 +647,15 @@ function parseMedia(message: Record<string, unknown>): InboundMedia | null {
     type === "video" ? "video" :
       type === "audio" && content.voice === true ? "voiceNote" :
         type === "audio" || type === "document" ? "file" : null;
-  return kind && {kind,
-    caption: stringValue(content.caption)?.trim().slice(0, 4000) || null};
+  if (!kind) return null;
+  const mediaId = providerIdentity(content.id);
+  const mimeType = stringValue(content.mime_type)?.split(";")[0].trim()
+    .toLowerCase();
+  return {kind,
+    caption: stringValue(content.caption)?.trim().slice(0, 4000) || null,
+    ...(mediaId && (type === "image" || type === "document") ? {mediaId} : {}),
+    ...(mimeType && /^[a-z0-9.+-]{1,64}\/[a-z0-9.+-]{1,96}$/.test(mimeType) ?
+      {mimeType} : {})};
 }
 
 const ATTACHMENTS: Record<InboundMedia["kind"], string> = {

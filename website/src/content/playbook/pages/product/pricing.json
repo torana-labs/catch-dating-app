@@ -10,6 +10,7 @@
   },
   "header": {
     "variant": "host",
+    "foundingPlaces": true,
     "breadcrumbs": {
       "links": [
         {
@@ -23,7 +24,8 @@
     }
   },
   "footer": {
-    "variant": "host"
+    "variant": "host",
+    "phoneBar": true
   },
   "sections": [
     {
@@ -143,6 +145,15 @@
       "component": "hostCompare"
     },
     {
+      "type": "custom",
+      "id": "founding-places",
+      "ground": "white",
+      "component": "foundingPlaces",
+      "kicker": "Founding hosts",
+      "title": "Founding places, city by city.",
+      "lead": "The first hosts in each city get longer with no {{brand.name}} fee, counted from their first event."
+    },
+    {
       "type": "cta",
       "id": "trial",
       "ground": "coral",
@@ -157,7 +168,17 @@
           },
           "emphasis": "primary"
         }
-      ]
+      ],
+      "card": {
+        "title": "What do no-shows cost you now?",
+        "body": "Put in your own numbers and see what empty places cost you each month.",
+        "link": {
+          "label": "Work it out",
+          "to": {
+            "route": "tools_no_show_calculator"
+          }
+        }
+      }
     },
     {
       "type": "custom",
@@ -196,6 +217,14 @@
         {
           "question": "How does the ₹10,000 cap work?",
           "answer": "The fee stops growing once it reaches ₹10,000 in a month. That happens at ₹2,00,000 of ticket sales; anything you sell after that in the same month carries no {{brand.name}} fee. The cap starts again each month."
+        },
+        {
+          "question": "When do I get paid?",
+          "answer": "Ticket money goes straight to your own Razorpay account when a guest pays. We never hold it. Razorpay then sends it to your bank, usually in about 2 working days. Your Razorpay dashboard shows the dates."
+        },
+        {
+          "question": "Is GST added to your fee?",
+          "answer": "No. The 5% and the ₹10,000 monthly cap are the whole fee. If GST applies to it, it is already inside those amounts, never added on top."
         },
         {
           "question": "Do venues and companies pay more?",

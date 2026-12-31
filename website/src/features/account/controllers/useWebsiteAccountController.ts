@@ -6,7 +6,10 @@ import {beginWebsiteAccountPhoneVerification, manageWebsiteAccount,
   watchWebsiteAccountAuthState, type PublicEventPhoneVerification, type User, type WebsiteAccount} from "../../../shared/firebase/firebase";
 import type {FormStatus} from "../../../shared/forms/types";
 import {catchPhoneE164} from "@catch/web-ui/phone";
+import {useCatchResendCooldown} from "@catch/web-ui";
+import {errorCode, phoneCodeProblem} from "@catch/web-data/errors";
 import {activePhoneCountry} from "@content/markets";
+import {isPhoneCode, phoneCodeCopy, phoneCodeResendSeconds} from "@content/phoneField";
 import {useOwnAccountRows, type OwnAccountSections} from "./useOwnAccountRows";
 
 /** An account page section: messages come from the account read, the rest from the guest's own rows. */
@@ -36,6 +39,7 @@ export function useWebsiteAccountController(scope: {organizerId?: string; eventI
   const [code, setCode] = useState("");
   const [stage, setStage] = useState<"details" | "code">("details");
   const [status, setStatus] = useState<FormStatus>({message: "", tone: ""});
+  const {resendIn, start: startCooldown, clear: clearCooldown} = useCatchResendCooldown(phoneCodeResendSeconds);
   const mutation = useMutation({retry: false, gcTime: 0,
     mutationFn: (action: () => Promise<void>) => action()});
   useEffect(() => {
@@ -77,12 +81,22 @@ export function useWebsiteAccountController(scope: {organizerId?: string; eventI
   });
   useEffect(() => {showSavedDetails();}, [account?.uid, account?.profileRevision]);
 
+  function dropChallenge() {challenge.current?.clear(); challenge.current = null;}
+  /** Back to the details to change the number; everything typed stays. */
   function restartVerification() {
-    challenge.current?.clear(); challenge.current = null;
-    setCode(""); setStage("details"); setStatus({message: "", tone: ""});
+    if (busy.current) return;
+    dropChallenge();
+    setCode(""); setStage("details"); setStatus({message: "", tone: ""}); clearCooldown();
   }
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    return submit(false);
+  }
+  /** Sends another code to the same number, once the wait is over. */
+  function resendCode() {
+    return resendIn > 0 ? Promise.resolve() : submit(true);
+  }
+  async function submit(resend: boolean) {
     if (busy.current) return;
     const name = displayName.trim();
     const phone = catchPhoneE164(phoneNumber, activePhoneCountry) ?? "";
@@ -94,8 +108,8 @@ export function useWebsiteAccountController(scope: {organizerId?: string; eventI
     if (account?.eventAge?.needsDateOfBirth && !dateOfBirth) {
       setStatus({message: accountCopy.requiredBirth, tone: "is-error"}); return;
     }
-    if (stage === "code" && !/^[0-9]{6}$/u.test(code)) {
-      setStatus({message: accountCopy.invalidCode, tone: "is-error"}); return;
+    if (stage === "code" && !resend && !isPhoneCode(code)) {
+      setStatus({message: phoneCodeCopy.malformedCode, tone: "is-error"}); return;
     }
     let epoch = live.current.epoch;
     const current = () => live.current.mounted && live.current.epoch === epoch;
@@ -103,20 +117,23 @@ export function useWebsiteAccountController(scope: {organizerId?: string; eventI
     setStatus({message: "", tone: ""});
     await mutation.mutateAsync(async () => {
       try {
-        if (!identity.user?.phoneNumber && stage === "details") {
-          challenge.current?.clear();
+        if (resend || !identity.user?.phoneNumber && stage === "details") {
+          // The code already sent keeps working until the next one is on its way.
           const next = await beginWebsiteAccountPhoneVerification(phone, recaptchaId);
           if (!current()) {next.clear(); return;}
-          challenge.current = next; setStage("code");
+          dropChallenge();
+          challenge.current = next; setStage("code"); setCode(""); startCooldown();
           setStatus({message: accountCopy.codeSent, tone: "is-success"}); return;
         }
         let accountUid = live.current.uid;
         if (stage === "code") {
-          if (!challenge.current) throw new Error(accountCopy.expired);
+          if (!challenge.current) {setStatus({message: phoneCodeCopy.verificationExpired, tone: "is-error"}); return;};
           const user = await challenge.current.confirm(code);
           if (!live.current.mounted || (live.current.uid && live.current.uid !== user.uid) || user.phoneNumber !== phone) return;
           accountUid = user.uid;
           epoch = live.current.epoch;
+          // The code is used up. If the account can't be read or saved now, Continue tries again without one.
+          dropChallenge(); setStage("details"); setCode(""); clearCooldown();
         }
         if (!accountUid || !current()) return;
         const requestScope = {...(organizerId ? {organizerId} : {}), ...(eventId ? {eventId} : {})};
@@ -126,12 +143,12 @@ export function useWebsiteAccountController(scope: {organizerId?: string; eventI
           displayName: latest.displayName || name, expectedUid: accountUid, expectedProfileRevision: latest.profileRevision,
           ...(!latest.dateOfBirth && dateOfBirth ? {dateOfBirth} : {})});
         if (!current()) return;
-        challenge.current?.clear(); challenge.current = null; setStage("details");
         await queryClient.invalidateQueries({queryKey: ["website-account", accountUid]});
       } catch (error) {
-        if (current() && typeof error === "object" && error !== null && "code" in error &&
-          ["auth/code-expired", "auth/session-expired"].includes(String(error.code))) restartVerification();
-        if (current()) setStatus({message: accountError(error), tone: "is-error"});
+        if (!current()) return;
+        // An expired code can't be tried again: Resend is offered at once.
+        if (phoneCodeProblem(error) === "verificationExpired") {dropChallenge(); setCode(""); clearCooldown();}
+        setStatus({message: accountError(error), tone: "is-error"});
       } finally {busy.current = false;}
     });
   }
@@ -143,13 +160,11 @@ export function useWebsiteAccountController(scope: {organizerId?: string; eventI
     code, setCode, stage, recaptchaId, verified: Boolean(identity.user?.phoneNumber),
     ageRequired: Boolean(account?.eventAge?.needsDateOfBirth),
     ageIneligible: Boolean(account?.eventAge && !account.eventAge.needsDateOfBirth && !account.eventAge.eligible),
-    handleSubmit, restartVerification, refresh: query.refetch};
+    handleSubmit, restartVerification, resendIn, resendCode, refresh: query.refetch};
 }
 export type WebsiteAccountController = ReturnType<typeof useWebsiteAccountController>;
 function accountError(error: unknown): string {
-  if (typeof error === "object" && error !== null && "code" in error) {
-    if (error.code === "auth/invalid-verification-code") return accountCopy.incorrectCode;
-    if (error.code === "functions/aborted") return accountCopy.accountChanged;
-  }
-  return accountCopy.failed;
+  const problem = phoneCodeProblem(error);
+  if (problem) return phoneCodeCopy[problem];
+  return errorCode(error) === "functions/aborted" ? accountCopy.accountChanged : accountCopy.failed;
 }

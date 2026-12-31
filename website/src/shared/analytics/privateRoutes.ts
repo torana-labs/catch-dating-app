@@ -6,8 +6,10 @@ export function isPrivateEventUpdatePath(path: string): boolean {
     ["/itinerary/", "/ids/", "/hotel/", "/trip/", "/runsheet/", "/hampers/", "/family/"].some((root) => path.startsWith(root)) ||
     path === "/offer" || path === "/offer/" ||
     path === "/account" || path === "/account/" ||
+    path === "/host/home" || path === "/host/home/" ||
     path === "/host/billing" || path === "/host/billing/" ||
     path === "/host/agents" || path === "/host/agents/" ||
+    path === "/host/drafts" || path === "/host/drafts/" ||
     // The review page's address names a private draft.
     path === "/host/events/review" || path === "/host/events/review/" ||
     // The consent page's address names a pending agent connection.

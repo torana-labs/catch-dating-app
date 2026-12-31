@@ -499,6 +499,47 @@ test("bootstrap returns bounded event and own state", async () => {
     completedAtMillis: null,
   });
   assert.equal((result.event as FakeData).organizerId, undefined);
+  assert.equal(result.organizerNext, null);
+});
+
+test("an ended event names its host and their next listed event", async () => {
+  const listed = (eventId: string, startTime: string, spotsLeft = 8) => ({
+    source: "catch", eventId, path: `/events/${eventId}/`,
+    event: {title: `Plan ${eventId}`, startTime, timezone: "Asia/Kolkata",
+      location: "The Courtyard", priceLabel: "₹300"},
+    booking: {kind: "catch", path: `/events/${eventId}/`,
+      registrationAccess: "open", spotsLeft},
+  });
+  const page = (upcomingEvents: unknown[]) => ({
+    path: "/organizers/courtyard/", identity: {name: "Courtyard Club"},
+    upcomingEvents,
+  });
+  // The fixture clock reads 10:00, a quarter hour past this event's end.
+  const ended = {startTime: timestamp("2026-08-11T08:00:00.000Z"),
+    endTime: timestamp("2026-08-11T09:45:00.000Z")};
+  const read = async (organizerPage?: FakeData) => {
+    const h = harness({
+      "events/event-1": event(ended),
+      ...(organizerPage ? {"organizerPublicPage/organizer-1":
+        organizerPage} : {}),
+    });
+    return (await getEventRuntimeBootstrapHandler(request(null,
+      {publicRuntimeId: "runtime_123456789012345678901234"}), h.deps))
+      .organizerNext;
+  };
+  assert.equal(await read(), null);
+  assert.deepEqual(await read(page([])), {name: "Courtyard Club",
+    path: "/organizers/courtyard/", event: null});
+  const next = await read(page([
+    listed("event-1", "2026-08-20T12:00:00.000Z"),
+    listed("started", "2026-08-01T12:00:00.000Z"),
+    listed("full", "2026-08-18T12:00:00.000Z", 0),
+    listed("later", "2026-08-25T12:00:00.000Z"),
+  ]));
+  assert.deepEqual(next?.event, {title: "Plan full", path: "/events/full/",
+    startTimeMillis: Date.parse("2026-08-18T12:00:00.000Z"),
+    timezone: "Asia/Kolkata", locationName: "The Courtyard",
+    priceLabel: "₹300", placesLeft: 0, bookable: false});
 });
 
 test("incomplete setup cannot open the runtime bootstrap", async () => {

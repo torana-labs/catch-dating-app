@@ -8,6 +8,11 @@ describe("Sales routes", () => {
     expect(route.params.salesTaskId).toBe("task-1");
   });
 
+  it("opens the website leads and one of them", () => {
+    expect(resolveAdminRoute("/sales/leads").nav).toBe("sales-leads");
+    expect(resolveAdminRoute("/sales/leads/enquiry-1")).toMatchObject({nav: "sales-leads", params: {salesLeadId: "enquiry-1"}});
+  });
+
   it("resolves a host and a nomination in their own areas", () => {
     expect(resolveAdminRoute("/sales/hosts/host-1")).toMatchObject({nav: "sales-hosts", params: {salesOrganizerId: "host-1"}});
     expect(resolveAdminRoute("/sales/nominations/supply-req-1")).toMatchObject({nav: "nominations", params: {nominationItemId: "supply-req-1"}});

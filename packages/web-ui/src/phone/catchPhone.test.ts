@@ -1,5 +1,8 @@
 // @vitest-environment node
-import {describe, expect, it} from "vitest";
+import {type CountryCode, getCountries, getCountryCallingCode} from "libphonenumber-js/core";
+import mobileMetadata from "libphonenumber-js/mobile/metadata";
+import {describe, expect, it, vi} from "vitest";
+import {catchPhoneDialCodes, catchPhoneMainCountry} from "./catchPhoneDialCodes";
 import {
   catchPhoneCheck,
   catchPhoneCountries,
@@ -58,5 +61,55 @@ describe("catchPhone helpers", () => {
     expect(countries.find((country) => country.countryCode === "IN")).toEqual({countryCode: "IN", name: "India", dialCode: "+91"});
     const names = countries.map((country) => country.name);
     expect(names).toEqual([...names].sort((left, right) => left.localeCompare(right, "en-IN")));
+  });
+});
+
+describe("catchPhone before its country data has loaded", () => {
+  const untouched = async () => {
+    vi.resetModules();
+    const phone = await import("./catchPhone");
+    expect(phone.catchPhoneReady()).toBe(false);
+    return phone;
+  };
+
+  it("knows the library's countries and dialling codes without it", () => {
+    const written = Object.fromEntries(catchPhoneDialCodes);
+    expect(written).toEqual(Object.fromEntries(getCountries(mobileMetadata).map((code) => [code, getCountryCallingCode(code, mobileMetadata)])));
+    for (const [dialCode, countries] of Object.entries(mobileMetadata.country_calling_codes as Record<string, CountryCode[]>)) {
+      expect(catchPhoneMainCountry(dialCode), dialCode).toBe(countries[0]);
+    }
+  });
+
+  it("reads Indian numbers as the full check does", async () => {
+    const phone = await untouched();
+    for (const typed of ["98765 43210", "098765-43210", "(987) 654 3210", "+91 98765 43210", "0091 9876543210", "919876543210",
+      "12345678", "  ", "98765", "98765432101234", "1234567890"]) {
+      expect(phone.catchPhoneCheck(typed, "IN"), typed).toEqual(catchPhoneCheck(typed, "IN"));
+    }
+    expect(phone.catchPhoneDisplay("+919876543210")).toBe("+91 98765 43210");
+  });
+
+  it("never refuses a mobile number the full check takes", async () => {
+    const phone = await untouched();
+    const {default: examples} = await import("libphonenumber-js/mobile/examples");
+    for (const [code, national] of Object.entries(examples) as [CountryCode, string][]) {
+      const international = `+${catchPhoneDialCodes.get(code)}${national}`;
+      const full = catchPhoneCheck(international, "IN");
+      if (full.status !== "valid") continue;
+      expect(phone.catchPhoneCheck(international, "IN"), code).toMatchObject({status: "valid", e164: full.e164});
+      expect(phone.catchPhoneCheck(national, code), code).toMatchObject({status: "valid", e164: full.e164});
+    }
+  });
+
+  it("uses the full check once loaded, tells whoever waits, and loads it once", async () => {
+    const phone = await untouched();
+    const told = vi.fn();
+    const stop = phone.onCatchPhoneReady(told);
+    // A landline: only the full check knows.
+    expect(phone.catchPhoneE164("+61 2 9374 4000", "IN")).not.toBeNull();
+    await Promise.all([phone.loadCatchPhone(), phone.loadCatchPhone()]);
+    expect(told).toHaveBeenCalledTimes(1);
+    expect(phone.catchPhoneE164("+61 2 9374 4000", "IN")).toBeNull();
+    stop();
   });
 });

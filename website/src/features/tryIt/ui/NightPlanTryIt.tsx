@@ -1,11 +1,8 @@
 import {
-  CatchBadge,
   CatchButton,
   CatchField,
   CatchForm,
-  CatchGroundCard,
   CatchIndexRow,
-  CatchLoadingIndicator,
   CatchQrCode,
   CatchSection,
   CatchStack,
@@ -17,10 +14,8 @@ import {nightPlanFormats, nightPlanTryItCopy as copy, type NightPlanFormat} from
 import {tryItCopy} from "@content/tryIt";
 import type {PlaybookLeadForm} from "../../../content/playbook/playbookContract";
 import type {TryItProblem} from "../../../shared/api/tryItCommands";
-import {SignInSheetView} from "../../account/ui/SignInSheet";
-import {useSignInSheetController} from "../../account/controllers/useSignInSheetController";
-import {tryItCities} from "../model/tryItModel";
-import type {NightFieldProblem, NightPlanFlowState, NightPlanShown, NightStage} from "../model/nightPlanFlow";
+import type {NightPlanFlowState, NightPlanShown} from "../model/nightPlanFlow";
+import type {TryItProblemStage} from "../model/tryItFrame";
 import {
   nightPlanCapacityLine,
   nightPlanGroupLines,
@@ -30,14 +25,9 @@ import {
   nightPlanRunOfShow,
 } from "../model/nightPlanModel";
 import {useNightPlanController, type NightPlanController} from "../controllers/useNightPlanController";
+import {TryItComeBack, TryItFrame, TryItSummaryText, type TryItProblemWords} from "./TryItFrame";
 
 const noop = () => undefined;
-
-function fieldText(problem: NightFieldProblem | undefined): string | null {
-  if (!problem) return null;
-  if (problem === "brandRequired" || problem === "cityRequired") return tryItCopy.account[problem];
-  return copy[problem];
-}
 
 /** A problem in the night tool's words where the shared list words it for a link. */
 function problemText(problem: TryItProblem): string {
@@ -49,12 +39,12 @@ function StartStep({controller, form}: {controller: NightPlanController; form: P
   const inputMode = state.busy ? "inactive" : "editable";
   return (
     <CatchStack gap={12}>
-      <CatchForm aria-label={copy.title} noValidate onSubmit={controller.submit} pending={state.busy !== null}>
+      <CatchForm aria-label={copy.title} noValidate onSubmit={controller.submit} pending={state.busy}>
         <CatchStack gap={12}>
-          <CatchField<NightPlanFormat> errorText={fieldText(state.fields.format)} hintText={copy.formatHint} inputMode={inputMode}
+          <CatchField<NightPlanFormat> errorText={state.fields.format ? copy[state.fields.format] : null} hintText={copy.formatHint} inputMode={inputMode}
             itemLabelBuilder={(format) => copy.formatLabels[format]} labelMode="visible" onChanged={flow.setFormat} recipe="select" required
             title={form.label} value={state.format} values={nightPlanFormats} />
-          <CatchField errorText={fieldText(state.fields.guests)} inputHint={copy.guestsHint} inputMode={inputMode} keyboardType="number"
+          <CatchField errorText={state.fields.guests ? copy[state.fields.guests] : null} inputHint={copy.guestsHint} inputMode={inputMode} keyboardType="number"
             labelMode="visible" onChanged={flow.setGuests} recipe="input" required title={copy.guests} value={state.guests} />
           <CatchStack align="start">
             <CatchButton label={form.submitLabel} onPressed={noop} status={state.busy ? "loading" : "idle"} type="submit" />
@@ -63,36 +53,6 @@ function StartStep({controller, form}: {controller: NightPlanController; form: P
       </CatchForm>
       <CatchText as="p" tone="secondary" variant="body-meta">{form.note ?? tryItCopy.private}</CatchText>
     </CatchStack>
-  );
-}
-
-function AccountStep({controller}: {controller: NightPlanController}) {
-  const {state, flow} = controller;
-  const sheet = useSignInSheetController({onSignedIn: () => void flow.signedIn()});
-  const account = tryItCopy.account;
-  const verified = Boolean(state.caller?.phoneNumber);
-  const cities = tryItCities();
-  const inputMode = state.busy ? "inactive" : "editable";
-  const button = (
-    <CatchButton label={verified ? account.continue : account.continueWithPhone} onPressed={noop} status={state.busy ? "loading" : "idle"} type="submit" />
-  );
-  return (
-    <CatchForm aria-label={account.title} noValidate onSubmit={controller.continueAccount} pending={state.busy !== null}>
-      <CatchStack gap={12}>
-        <CatchText as="h3" variant="display-xs">{account.title}</CatchText>
-        <CatchText as="p" tone="secondary" variant="body">{verified ? account.signedInLead : account.lead}</CatchText>
-        <CatchField autoComplete="organization" errorText={fieldText(state.fields.brand)} inputHint={account.brandHint} inputMode={inputMode}
-          labelMode="visible" onChanged={flow.setBrand} recipe="input" required title={account.brand} value={state.brand} />
-        <CatchField<string> errorText={fieldText(state.fields.city)} helperText={account.cityHelp} hintText={account.cityHint} inputMode={inputMode}
-          itemLabelBuilder={(id) => cities.find((city) => city.id === id)?.label ?? id} labelMode="visible" onChanged={flow.setCity}
-          recipe="select" required title={account.city} value={state.cityId} values={cities.map((city) => city.id)} />
-        {verified ? <CatchText as="p" tone="secondary" variant="body-small">{fill(account.signedInAs, {phone: state.caller?.phoneNumber ?? ""})}</CatchText> : null}
-        <CatchStack align="start">
-          {verified ? button : <SignInSheetView onClose={() => {sheet.reset(); flow.closeSignIn();}} open={state.signIn} sheet={sheet} trigger={button} />}
-        </CatchStack>
-        <CatchText as="p" tone="secondary" variant="body-meta">{tryItCopy.private}</CatchText>
-      </CatchStack>
-    </CatchForm>
   );
 }
 
@@ -106,10 +66,7 @@ function PlanDetails({shown}: {shown: NightPlanShown}) {
     [groups.labels.join(" · "), groups.moreLabels ? fill(copy.groups.more, {count: String(groups.moreLabels)}) : ""].filter(Boolean).join(" ") : undefined;
   return (
     <CatchStack gap={12}>
-      <CatchStack aria-live="polite" gap={4} role="status">
-        <CatchText as="h3" variant="display-xs">{nightPlanHeadline(plan)}</CatchText>
-        <CatchText as="p" tone="secondary" variant="body">{nightPlanCapacityLine(plan)}</CatchText>
-      </CatchStack>
+      <TryItSummaryText summary={{headline: nightPlanHeadline(plan), lines: [nightPlanCapacityLine(plan)]}} />
       <CatchSection container="tile" title={copy.groups.title}>
         <CatchIndexRow body={labels} density="compact" title={groups.title} wrap />
         {groups.notes.map((note) => <CatchIndexRow density="compact" key={note} title={note} wrap />)}
@@ -158,7 +115,7 @@ function Rehearsal({state, controller, shown}: {state: NightPlanFlowState; contr
     <CatchStack align="start" gap={8}>
       <CatchText as="p" variant="body">{copy.rehearsal.lead}</CatchText>
       <CatchButton label={copy.rehearsal.action} onPressed={state.busy ? null : () => void controller.flow.tryWithFriend()}
-        status={state.busy === "rehearsal" ? "loading" : "idle"} />
+        status={state.doing === "rehearsal" ? "loading" : "idle"} />
       {problem ? (
         <CatchText as="p" role="alert" tone="secondary" variant="body-small">
           {problem === "rate_limited" || problem === "not_allowed" ? copy.rehearsal.problems[problem] : problemText(problem)}
@@ -173,9 +130,10 @@ function Save({state, controller}: {state: NightPlanFlowState; controller: Night
   if (!draft) return null;
   if (save.name === "saved") {
     return (
-      <CatchStack aria-live="polite" gap={4} role="status">
-        <CatchText as="h3" variant="display-xs">{fill(copy.save.saved, {name: draft.name})}</CatchText>
-        <CatchText as="p" tone="secondary" variant="body">{fill(copy.save.savedLead, {phone: state.caller?.phoneNumber ?? ""})}</CatchText>
+      <CatchStack gap={16}>
+        <TryItSummaryText summary={{headline: fill(copy.save.saved, {name: draft.name}),
+          lines: [fill(copy.save.savedLead, {phone: state.caller?.phoneNumber ?? ""})]}} />
+        <TryItComeBack caller={state.caller} />
       </CatchStack>
     );
   }
@@ -184,7 +142,7 @@ function Save({state, controller}: {state: NightPlanFlowState; controller: Night
     <CatchStack align="start" gap={8}>
       <CatchText as="p" variant="body">{fill(copy.save.lead, {name: draft.name})}</CatchText>
       <CatchButton label={copy.save.action} onPressed={state.busy ? null : () => void controller.flow.save()}
-        status={state.busy === "save" ? "loading" : "idle"} variant="secondary" />
+        status={state.doing === "save" ? "loading" : "idle"} variant="secondary" />
       {lines.length ? (
         <CatchStack aria-live="assertive" gap={4} role="alert">
           {lines.map((line) => <CatchText as="p" key={line} tone="secondary" variant="body-small">{line}</CatchText>)}
@@ -209,74 +167,25 @@ function PlanStep({controller, shown}: {controller: NightPlanController; shown: 
   );
 }
 
-function ProblemStep({controller, stage}: {controller: NightPlanController; stage: Extract<NightStage, {name: "problem"}>}) {
-  const {state, flow} = controller;
-  const retriable = !["invalid", "refused", "market_not_open", "multiple_organizers", "not_configured", "not_allowed"].includes(stage.reason);
-  const [headline, ...lines] = stage.reason === "refused" ?
-    (stage.summary ? [stage.summary.headline, ...stage.summary.lines] : [tryItCopy.problems.failed]) : [problemText(stage.reason)];
-  return (
-    <CatchStack gap={12}>
-      <CatchStack aria-live="assertive" gap={4} role="alert">
-        <CatchText as="h3" variant="display-xs">{headline}</CatchText>
-        {lines.map((line) => <CatchText as="p" key={line} tone="secondary" variant="body">{line}</CatchText>)}
-      </CatchStack>
-      <CatchStack align="start" direction="row" gap={8} wrap>
-        {retriable ? <CatchButton label={tryItCopy.problem.retry} onPressed={state.busy ? null : () => void flow.retry()} status={state.busy ? "loading" : "idle"} /> : null}
-        <CatchButton label={retriable ? tryItCopy.problem.startOver : copy.startOver} onPressed={flow.startOver} variant={retriable ? "quiet" : "primary"} />
-      </CatchStack>
-    </CatchStack>
-  );
+const finalProblems = new Set(["invalid", "refused", "market_not_open", "multiple_organizers", "not_configured", "not_allowed"]);
+
+function problemWords({reason, summary}: TryItProblemStage): TryItProblemWords {
+  return {
+    lines: reason !== "refused" ? [problemText(reason as TryItProblem)] : summary ? [summary.headline, ...summary.lines] : [tryItCopy.problems.failed],
+    retriable: !finalProblems.has(reason),
+  };
 }
 
-function StageBody({controller, form}: {controller: NightPlanController; form: PlaybookLeadForm}) {
-  const {state, flow} = controller;
-  const {stage} = state;
-  switch (stage.name) {
-    case "start":
-      return <StartStep controller={controller} form={form} />;
-    case "account":
-      return <AccountStep controller={controller} />;
-    case "workspace":
-      return (
-        <CatchStack gap={12}>
-          <CatchStack aria-live="polite" gap={4} role="status">
-            <CatchText as="h3" variant="display-xs">{stage.summary.headline}</CatchText>
-            {stage.summary.lines.map((line) => <CatchText as="p" key={line} tone="secondary" variant="body">{line}</CatchText>)}
-          </CatchStack>
-          <CatchStack align="start" direction="row" gap={8} wrap>
-            <CatchButton label={tryItCopy.workspace.confirm} onPressed={state.busy ? null : () => void flow.confirmWorkspace()}
-              status={state.busy ? "loading" : "idle"} />
-            <CatchButton label={copy.startOver} onPressed={state.busy ? null : flow.startOver} variant="quiet" />
-          </CatchStack>
-        </CatchStack>
-      );
-    case "working":
-      return (
-        <CatchStack align="center" aria-live="polite" direction="row" gap={12} role="status">
-          <CatchLoadingIndicator label={tryItCopy.working.busy} />
-          <CatchText as="h3" variant="display-xs">{copy.working}</CatchText>
-        </CatchStack>
-      );
-    case "plan":
-      return <PlanStep controller={controller} shown={stage} />;
-    case "problem":
-      return <ProblemStep controller={controller} stage={stage} />;
-  }
-}
+const words = {title: copy.title, private: tryItCopy.private, back: copy.startOver, working: copy.working};
 
 /** The Room page's plan-a-night tool: a card running night.plan, the practice session and saving to the draft. */
 function NightPlanTryIt({form}: {form: PlaybookLeadForm}) {
   const controller = useNightPlanController();
+  const {stage} = controller.state;
   return (
-    <CatchGroundCard ground="white" outlined>
-      <CatchStack gap={16}>
-        <CatchStack align="start" gap={8}>
-          <CatchBadge label={tryItCopy.kicker} size="sm" tone="gold" />
-          <CatchText as="h3" variant="title-bar">{copy.title}</CatchText>
-        </CatchStack>
-        <StageBody controller={controller} form={form} />
-      </CatchStack>
-    </CatchGroundCard>
+    <TryItFrame controller={controller} problem={problemWords} words={words}>
+      {stage.name === "plan" ? <PlanStep controller={controller} shown={stage} /> : <StartStep controller={controller} form={form} />}
+    </TryItFrame>
   );
 }
 
