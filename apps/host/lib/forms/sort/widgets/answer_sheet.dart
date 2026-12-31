@@ -112,35 +112,30 @@ class _HostAnswerSheetState extends State<HostAnswerSheet> {
                 ),
               ])
                 if (people.isNotEmpty)
-                  CatchStack(
-                    gap: CatchStackGap.g8,
-                    children: [
-                      CatchIndexRow(
-                        title: title,
-                        body: body,
-                        onTap: null,
-                        end: CatchRowEnd.control(
-                          CatchToggleInput(
-                            key: ValueKey<String>('host-answer-${pile.name}'),
-                            value: !_held.contains(pile),
-                            semanticLabel: title,
-                            contractExemption:
-                                'Which piles this send covers; it is not saved.',
-                            onChanged: (on) => setState(
-                              () => on ? _held.remove(pile) : _held.add(pile),
-                            ),
-                          ),
+                  CatchIndexRow(
+                    title: title,
+                    body: body,
+                    onTap: null,
+                    footer: CatchAvatarRow(
+                      items: [
+                        for (final person in people.values)
+                          CatchPersonAvatarItem(name: person.name),
+                      ],
+                      limit: _faces,
+                      countLabelBuilder: (count) => '+$count',
+                    ),
+                    end: CatchRowEnd.control(
+                      CatchToggleInput(
+                        key: ValueKey<String>('host-answer-${pile.name}'),
+                        value: !_held.contains(pile),
+                        semanticLabel: title,
+                        contractExemption:
+                            'Which piles this send covers; it is not saved.',
+                        onChanged: (on) => setState(
+                          () => on ? _held.remove(pile) : _held.add(pile),
                         ),
                       ),
-                      CatchAvatarRow(
-                        items: [
-                          for (final person in people.values)
-                            CatchPersonAvatarItem(name: person.name),
-                        ],
-                        limit: _faces,
-                        countLabelBuilder: (count) => '+$count',
-                      ),
-                    ],
+                    ),
                   ),
             ],
           ),
