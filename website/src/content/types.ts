@@ -52,7 +52,7 @@ export interface EventMetaCopy {
 export interface WebsiteMetaCopy {
   readonly routes: Readonly<
     Record<
-      "sales_demo" | "app_memberships" | "membership_checkout" | "link_unavailable" | "home" | "visitor_discovery" | "cities" | "host" | "weddings" | "weddings_apply" | "event_runtime" | "event_rehearsal" | "event_judging" | "event_screen" | "event_assistance" | "event_offer" | "event_booking" | "event_invite" | "household_rsvp" | "programme_link" | "account" | "host_home" | "host_billing" | "host_agents" | "host_drafts" | "event_review" | "agent_connect" | "walkthrough_manage" | "public_form" | "organizers" | "claim" | "listing_requests" | "listing_policy" | "takedown_policy" | "privacy" | "terms" | "help" | "account_deletion" | "refunds" | "contact" | "not_found",
+      "sales_demo" | "app_memberships" | "membership_checkout" | "link_unavailable" | "home" | "visitor_discovery" | "cities" | "host" | "weddings" | "weddings_apply" | "weddings_guests" | "weddings_transport" | "weddings_on_the_day" | "weddings_privacy" | "weddings_sample" | "event_runtime" | "event_rehearsal" | "event_judging" | "event_screen" | "event_assistance" | "event_offer" | "event_booking" | "event_invite" | "household_rsvp" | "programme_link" | "account" | "host_home" | "host_billing" | "host_agents" | "host_drafts" | "event_review" | "agent_connect" | "walkthrough_manage" | "public_form" | "organizers" | "claim" | "listing_requests" | "listing_policy" | "takedown_policy" | "privacy" | "terms" | "help" | "account_deletion" | "refunds" | "contact" | "not_found",
       StaticPageMetaCopy
     >
   >;

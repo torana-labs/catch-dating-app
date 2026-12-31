@@ -43,6 +43,10 @@ describe("consolidated public sitemap", () => {
     expect(pageMetaForWeddingsPath("/weddings/apply")?.canonicalPath).toBe("/weddings/apply/");
     expect(pageMetaForWeddingsPath("/weddings/apply/")?.robots).toBe("noindex, follow");
     expect(pageMetaForWeddingsPath("/weddings/")).toBeNull();
+    for (const path of ["/weddings/guests/", "/weddings/hotels-and-transport/", "/weddings/on-the-day/", "/weddings/privacy/", "/weddings/sample/"]) {
+      expect(pageMetaForWeddingsPath(path)?.canonicalPath, path).toBe(path);
+      expect(pageMetaForWeddingsPath(path)?.robots, path).toBeUndefined();
+    }
   });
   it("matches every Hosting retirement redirect and preserves attribution and claim lookup", () => {
     for (const [slug, destination] of redirects) {

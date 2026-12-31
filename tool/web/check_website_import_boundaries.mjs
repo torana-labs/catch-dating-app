@@ -82,6 +82,8 @@ const allowedFeatureImports = new Map([
   // A try-it tool confirms the phone with the one shared sign-in sheet and
   // ends with Catch Host's store badges.
   ["tryIt", new Set(["account", "marketing"])],
+  // The sample wedding shows the real link pages over made-up data.
+  ["weddingSample", new Set(["householdRsvp", "programmes"])],
   // Booking a walkthrough confirms the WhatsApp number with the one shared
   // sign-in sheet, as the try-it tools do.
   ["walkthroughs", new Set(["account"])],

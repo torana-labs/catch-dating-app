@@ -229,6 +229,13 @@
       "additionalProperties": false,
       "description": "The weddings pilot application from /weddings/apply/. Every field is optional; the page sends what the planner answered.",
       "properties": {
+        "stage": {
+          "type": "string",
+          "enum": [
+            "started"
+          ],
+          "description": "started: the person pressed Continue on step one, so only its answers are here. Absent on a finished application. Finishing sends the same analytics.eventId and updates the same record."
+        },
         "applicantRole": {
           "type": "string",
           "maxLength": 80,
