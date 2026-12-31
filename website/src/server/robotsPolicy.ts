@@ -22,7 +22,7 @@ export const ALLOWED_CRAWLERS = Object.freeze([
 ]);
 
 // Paths no crawler reads: private flows, tokens and transactional pages.
-export const PRIVATE_PATHS = Object.freeze(["/api/", "/private-page/", "/site/", "/app/memberships", "/membership/", "/booking/", "/offer/", "/account/", "/host/billing/", "/host/agents/", "/host/events/", "/agents/",
+export const PRIVATE_PATHS = Object.freeze(["/api/", "/private-page/", "/site/", "/app/memberships", "/membership/", "/booking/", "/offer/", "/account/", "/host/home/", "/host/billing/", "/host/agents/", "/host/events/", "/agents/",
   "/join/",   "/event-update/", "/rehearse/", "/invite/", "/rsvp/", "/f/", "/demo/", "/claim/", "/listings/",
   "/itinerary/", "/ids/", "/hotel/", "/trip/", "/runsheet/", "/hampers/", "/family/"]);
 

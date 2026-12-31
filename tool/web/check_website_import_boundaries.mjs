@@ -49,6 +49,10 @@ const allowedFeatureImports = new Map([
   // The host billing portal signs owners in with the one shared sign-in sheet.
   ["hostBilling", new Set(["account"])],
   ["host", new Set(["marketing"])],
+  // Your organizer signs hosts in with the one shared sheet, says where the
+  // trial and the next bill stand as billing does, and drafts an event with
+  // the sign-up's form.
+  ["hostHome", new Set(["account", "hostBilling", "hostStart", "marketing", "tryIt"])],
   // The trial page's start leads with the founding places and offers Catch
   // Host with the shared store badges, QR code and link capture. Signing up
   // there uses the one phone-code step and the try-it tools' commands.

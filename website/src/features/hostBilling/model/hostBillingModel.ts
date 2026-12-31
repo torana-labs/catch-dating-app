@@ -1,3 +1,5 @@
+import {interpolateContent as fill} from "@content/interpolate";
+import {hostBillingCopy as copy} from "../../../content/hostBilling";
 import type {
   GetOrganizerBillingStatusCallableResponse,
   ListOrganizerBillsCallableResponse,
@@ -188,4 +190,19 @@ export function planActions(view: PlanView, nowMillis: number):
     canCancel: plan.plan === "toolsOnly" && (plan.status === "pendingPayment" ||
       activeToolsOnly && plan.endsAtMillis === null),
   };
+}
+
+/** Where the free trial stands, in words. */
+export function trialText(trial: TrialStatus): string {
+  const end = trial.endsAtMillis === null ? "" : dayLabel(trial.endsAtMillis);
+  switch (trial.state) {
+  case "notStarted": return copy.trial.notStarted;
+  case "scheduled": return fill(copy.trial.scheduled,
+    {date: trial.startsAtMillis === null ? "" : dayLabel(trial.startsAtMillis)});
+  case "active": return trial.daysLeft === 1 ? fill(copy.trial.activeOne, {date: end}) :
+    fill(copy.trial.active, {days: `${trial.daysLeft ?? 0} days`, date: end});
+  case "ended": return fill(copy.trial.ended, {date: end});
+  case "none": return copy.trial.none;
+  default: return copy.trial.unconfigured;
+  }
 }

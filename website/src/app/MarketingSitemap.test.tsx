@@ -85,7 +85,8 @@ describe("consolidated public sitemap", () => {
     expect(retiredMarketingDestination({pathname: "/account/", search: "", hash: "#following"})).toBeNull();
     expect(pageMeta.account.robots).toBe("noindex, follow");
   });
-  it("keeps the host billing portal out of search", () => {
+  it("keeps Your organizer and the host billing portal out of search", () => {
+    expect(pageMeta.host_home.robots).toBe("noindex, follow");
     expect(pageMeta.host_billing.robots).toBe("noindex, follow");
   });
   it("keeps the agent pages and the event review page out of search and away from the redirects", () => {

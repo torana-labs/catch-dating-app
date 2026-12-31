@@ -98,7 +98,7 @@ delaying the first paint or escalating an existing choice. Legacy Host redirects
 ### Private pages
 
 The pages a private link or a sign-in opens, such as `/join`, `/booking`,
-`/offer`, `/rsvp`, `/f`, `/account` and `/host/billing`, are marked
+`/offer`, `/rsvp`, `/f`, `/account`, `/host/home` and `/host/billing`, are marked
 `"renderedBy": "private-page"` in `design/website/routes.json`. Their addresses
 can carry a credential, so the server learns only which page an address opens:
 
@@ -153,7 +153,7 @@ picks one explicitly:
 | Variant | Bar | Routes |
 |---|---|---|
 | `guest` (default) | What's on, New to the city (on a page with a city), Safety and For hosts; Get the app (or Get notified) | home, Explore, city pages, `/cities/`, the discovery pages, organiser pages, event pages, account, legal and help pages, 404 |
-| `host` | What's on, the For hosts menu, Pricing and Help; a WhatsApp link; Start free trial | `/host/`, every playbook host page (the organiser types, product pages, ways in, About, Safety, `/programmes/`), `/host/billing/`, `/host/agents/`, `/weddings/`, `/claim/` and `/claim/:listing/`, the demo continuation |
+| `host` | What's on, the For hosts menu, Pricing and Help; a WhatsApp link; Start free trial | `/host/`, every playbook host page (the organiser types, product pages, ways in, About, Safety, `/programmes/`), `/host/home/`, `/host/billing/`, `/host/agents/`, `/weddings/`, `/claim/` and `/claim/:listing/`, the demo continuation |
 | `minimal` | the wordmark alone | one-job flows on the site chrome: `/agents/connect/`, `/host/events/review/`, `/booking/…`, `/invite/…`, `/offer/`, `/f/…` |
 
 The bar opens pages, never a section of the current one (navigation proposal,
@@ -1375,6 +1375,18 @@ commands here, and stories and tests replace it.
 `content/hostWebApp.ts` is the one setting for the Host app in a browser: while
 it is null, "Open in your browser", "Sign in" and every link into the Host app
 stay hidden ([switching it on](release_operations.md#switch-on-the-host-app-in-a-browser)).
+
+### Your organizer
+
+`/host/home/` (`features/hostHome`) is where a signed-in host starts on the
+web, after sign-up and from billing, agents and the owner view's settings. It
+creates an event with the sign-up's form and links to the page that does each
+other job: the organizer's page, a draft's review, billing, connected agents,
+Razorpay and the Host app. It is a start page, not a dashboard: it keeps no
+state or numbers of its own, and running an event stays in the Host app
+([host product](host_product.md)). It reads the rows the Host app reads
+(`watchHostedOrganizers`, `watchOrganizerDrafts`, `watchOrganizerComingEvents`),
+and billing only for the owner.
 
 ### City guess and "Use my location"
 

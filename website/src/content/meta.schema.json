@@ -86,6 +86,9 @@
         "account": {
           "$ref": "#/$defs/staticMeta"
         },
+        "host_home": {
+          "$ref": "#/$defs/staticMeta"
+        },
         "host_billing": {
           "$ref": "#/$defs/staticMeta"
         },

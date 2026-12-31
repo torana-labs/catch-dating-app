@@ -27,6 +27,7 @@ const EventRuntimePage = recoverableLazy(async () => (await import("../../featur
 const PublicBookingPage = recoverableLazy(async () => (await import("../../features/events/ui/PublicBookingPage")).PublicBookingPage);
 const EventOfferPage = recoverableLazy(async () => (await import("../../features/eventOffers/ui/EventOfferPage")).EventOfferPage);
 const AccountPage = recoverableLazy(async () => (await import("../../features/account/ui/AccountPage")).AccountPage);
+const HostHomePage = recoverableLazy(async () => (await import("../../features/hostHome/ui/HostHomePage")).HostHomePage);
 const HostBillingPage = recoverableLazy(async () => (await import("../../features/hostBilling/ui/HostBillingPage")).HostBillingPage);
 const AgentConnectPage = recoverableLazy(async () => (await import("../../features/agents/ui/AgentConnectPage")).AgentConnectPage);
 const ConnectedAgentsPage = recoverableLazy(async () => (await import("../../features/agents/ui/ConnectedAgentsPage")).ConnectedAgentsPage);
@@ -54,6 +55,7 @@ const pages: Record<PrivatePageId, ReactElement> = {
   event_booking: <PublicBookingPage />,
   event_offer: <EventOfferRoute />,
   account: <AccountPage />,
+  host_home: <HostHomePage />,
   host_billing: <HostBillingPage />,
   host_agents: <ConnectedAgentsPage />,
   event_review: <EventReviewPage />,

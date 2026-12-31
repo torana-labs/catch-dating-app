@@ -89,6 +89,7 @@
         "organizer_listing_legacy",
         "event_detail_canonical",
         "account",
+        "host_home",
         "host_billing",
         "host_agents",
         "event_review",
@@ -133,6 +134,7 @@
         "organizer_listing_legacy",
         "event_detail_canonical",
         "account",
+        "host_home",
         "host_billing",
         "host_agents",
         "event_review",
@@ -1638,6 +1640,7 @@
         "host_walkthrough",
         "host_start",
         "account",
+        "host_home",
         "host_billing",
         "host_agents",
         "event_review",
@@ -4759,6 +4762,7 @@
         "organizer_listing_canonical",
         "event_detail_canonical",
         "account",
+        "host_home",
         "host_billing",
         "host_agents",
         "event_review",
@@ -5147,6 +5151,7 @@
       "kind": "supporting-component",
       "routeIds": [
         "event_detail_canonical",
+        "host_home",
         "host_billing",
         "host_agents",
         "event_review"
@@ -5181,6 +5186,7 @@
       "kind": "supporting-component",
       "routeIds": [
         "host",
+        "host_home",
         "host_billing",
         "host_agents",
         "event_review",
@@ -5500,6 +5506,74 @@
         ]
       },
       "notes": "The account page's tabs (Plans with passes, Following, Reviews, Details, Messages, Privacy and data) drawn from the system; empty states per tab."
+    },
+    {
+      "id": "route_host_home",
+      "kind": "route",
+      "routeIds": [
+        "host_home"
+      ],
+      "owner": "features/hostHome",
+      "source": "website/src/features/hostHome/ui/HostHomePage.tsx",
+      "exportName": "HostHomePage",
+      "css": [
+        "packages/web-ui/src/components/CatchFlowLayout.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "signed-out",
+          "loading",
+          "ready",
+          "new-organizer",
+          "creating",
+          "created",
+          "browser-app",
+          "several",
+          "none",
+          "failed"
+        ]
+      },
+      "notes": "/host/home/: Your organizer, a signed-in host's start page. Private and noindex; signed out it offers the sign-in sheet."
+    },
+    {
+      "id": "host_home_view",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host_home"
+      ],
+      "owner": "features/hostHome",
+      "source": "website/src/features/hostHome/ui/HostHomePage.tsx",
+      "exportName": "HostHomeView",
+      "css": [
+        "packages/web-ui/src/components/CatchFlowLayout.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/HostHome.stories.tsx",
+        "exportName": "Ready1280",
+        "states": [
+          "signed-out",
+          "loading",
+          "ready",
+          "new-organizer",
+          "creating",
+          "created",
+          "browser-app",
+          "several",
+          "none",
+          "failed"
+        ]
+      },
+      "notes": "Create event with the sign-up's form, the drafts to finish and the events coming up, beside the organizer's page, Razorpay, billing, connected agents and the Host app. Links into the Host app's browser version follow content/hostWebApp.ts."
     },
     {
       "id": "route_host_billing",
@@ -6587,7 +6661,8 @@
       "id": "host_new_event_form",
       "kind": "supporting-component",
       "routeIds": [
-        "host_start"
+        "host_start",
+        "host_home"
       ],
       "owner": "features/hostStart",
       "source": "website/src/features/hostStart/ui/NewEventForm.tsx",
