@@ -41,6 +41,7 @@ class HostOfferRequestSection extends StatelessWidget {
             label: l10n.hostFormsOfferRequestSend,
             variant: CatchButtonVariant.secondary,
             size: CatchButtonSize.md,
+            fullWidth: true,
             status: view.sending
                 ? CatchButtonStatus.loading
                 : CatchButtonStatus.idle,

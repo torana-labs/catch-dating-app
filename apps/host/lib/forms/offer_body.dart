@@ -457,7 +457,6 @@ class _HostOfferSelected extends StatelessWidget {
                   actions: [
                     CatchButton(
                       label: l10n.hostFormsOfferOpenWhatsapp,
-                      leading: CatchIcon(CatchIcons.send),
                       size: CatchButtonSize.md,
                       fullWidth: true,
                       onPressed: busy || !selected.canOpenWhatsapp
@@ -466,7 +465,6 @@ class _HostOfferSelected extends StatelessWidget {
                     ),
                     CatchButton(
                       label: l10n.hostFormsOfferCopyMessage,
-                      leading: CatchIcon(CatchIcons.copy),
                       variant: CatchButtonVariant.secondary,
                       size: CatchButtonSize.md,
                       fullWidth: true,
