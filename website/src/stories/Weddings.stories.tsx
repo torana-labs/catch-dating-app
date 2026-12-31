@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {expect, userEvent, within} from "storybook/test";
+import {expect, userEvent, waitFor, within} from "storybook/test";
 import {weddingsCopy as copy} from "@content/weddings";
 import {WeddingsApplicationPage} from "../features/weddings/ui/WeddingsApplicationPage";
 import {WeddingsPage} from "../features/weddings/ui/WeddingsPage";
@@ -61,7 +61,8 @@ export const Desktop: Story = {
     const canvas = within(canvasElement);
     // The visual check also renders this story at a phone width, where the headline shortens.
     const headline = canvas.getByRole("heading", {level: 1});
-    await expect([copy.hero.title, copy.hero.titleShort]).toContain(headline.textContent);
+    // Both are drawn until the page has measured itself; the stylesheet shows one.
+    await waitFor(() => expect([copy.hero.title, copy.hero.titleShort]).toContain(headline.textContent));
     await expect(headline).toBeVisible();
     await expect(canvas.queryByRole("link", {name: one.continue})).toBeNull();
   },

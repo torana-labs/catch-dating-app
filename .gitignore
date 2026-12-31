@@ -172,4 +172,4 @@ apps/host/lib/catch_ui_lints_probe
 
 # Smaller copies of the website's pictures: tool/marketing/size_website_pictures.mjs
 # writes them before each website build.
-/website/public/assets/sized/
+/website/public/assets/sized
