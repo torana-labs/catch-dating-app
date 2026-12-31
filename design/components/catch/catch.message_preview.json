@@ -66,7 +66,7 @@
       },
       {
         "name": "actions",
-        "type": "widget-list",
+        "type": "list",
         "required": false,
         "dartType": "List<Widget>",
         "tsType": "ReactNode[]",
@@ -109,14 +109,14 @@
     ]
   },
   "governance": {
-    "role": "atom",
+    "role": "composition",
     "canonicalFamily": "catch.message_preview",
     "publicApi": true,
     "stateOwnership": "none",
     "asyncOwnership": "none",
     "layoutOwnership": "internal-only",
     "actionOwnership": "none",
-    "allowedDependencyLevel": "tokens-and-primitives",
+    "allowedDependencyLevel": "primitives-and-slots",
     "reviewPolicy": "contract-page-canonical",
     "conceptRole": "concept",
     "conceptId": "catch.message_preview"
