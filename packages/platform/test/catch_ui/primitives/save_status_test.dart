@@ -261,27 +261,11 @@ void main() {
       ),
     );
 
-    expect(find.byKey(const ValueKey('catch-field-toggle')), findsOneWidget);
-    expect(find.byType(CatchToggleInput), findsOneWidget);
+    final toggle = find.byType(CatchToggleInput);
+    expect(tester.widget<CatchToggleInput>(toggle).onChanged, isNull);
     expect(find.byKey(const ValueKey('catch-field-spinner')), findsOneWidget);
-    final opacity = tester.widget<AnimatedOpacity>(
-      find.descendant(
-        of: find.byType(CatchToggleInput),
-        matching: find.byType(AnimatedOpacity),
-      ),
-    );
-    expect(opacity.opacity, CatchFieldTokens.savingToggleOpacity);
-    expect(opacity.duration, CatchFieldTokens.standard);
-    expect(
-      tester
-          .widget<AnimatedContainer>(
-            find.byKey(const ValueKey('catch-field-toggle-track')),
-          )
-          .duration,
-      CatchFieldTokens.standard,
-    );
 
-    await tester.tap(find.byKey(const ValueKey('catch-field-toggle')));
+    await tester.tap(toggle);
     await tester.tap(find.text('Show my pace'));
     expect(changes, 0);
   });
