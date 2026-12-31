@@ -147,14 +147,18 @@ service firebase.storage {
     // by the same accessGrants/organizer__{organizerId}__{uid} document
     // Firestore rules and requireOrganizerManager read (#2474 step 3). Every
     // command that changes an organiser's owner, hosts or what they can do
-    // writes it in that change's transaction; a document without the list
-    // lets a host do nothing.
+    // writes it in that change's transaction, deleting the organiser included;
+    // a document without the list lets a host do nothing.
     function canWriteOrganizerMedia(organizerId, needs) {
       return isSignedIn()
         && firestore.exists(
           /databases/(default)/documents/organizers/$(organizerId)
         )
-        && firestore.exists(organizerAccessPath(organizerId))
+        && hasOrganizerAccess(organizerId, needs);
+    }
+
+    function hasOrganizerAccess(organizerId, needs) {
+      return firestore.exists(organizerAccessPath(organizerId))
         && organizerAccessAllows(
           firestore.get(organizerAccessPath(organizerId)).data, needs);
     }
@@ -172,10 +176,15 @@ service firebase.storage {
             && grant.reach.organizerPermissions.hasAny(needs)));
     }
 
+    // Storage rules may read two Firestore documents for one request, and
+    // production denies the request at the third; the emulator does not. An
+    // event's photos read the event and the caller's access document, which
+    // is gone once the organiser is, so the organiser is not read as well.
+    // functions/test/storageRulesDocumentReads.test.cjs counts them.
     function canWriteEventMedia(eventId) {
       return isSignedIn()
         && firestore.exists(/databases/(default)/documents/events/$(eventId))
-        && canWriteOrganizerMedia(
+        && hasOrganizerAccess(
           firestore.get(
             /databases/(default)/documents/events/$(eventId)
           ).data.organizerId,
@@ -190,6 +199,24 @@ service firebase.storage {
         && firestore.get(
           /databases/(default)/documents/events/$(eventId)
         ).data.startTime <= request.time;
+    }
+
+    // Checked in by booking, or let in to the event-day page.
+    function wasAtEvent(eventId, uid) {
+      return (
+          firestore.exists(
+            /databases/(default)/documents/eventBookings/$(eventId + '_' + uid))
+          && firestore.get(
+            /databases/(default)/documents/eventBookings/$(eventId + '_' + uid)
+          ).data.status == 'attended'
+        )
+        || (
+          firestore.exists(
+            /databases/(default)/documents/eventRuntimeParticipants/$(eventId + '_' + uid))
+          && firestore.get(
+            /databases/(default)/documents/eventRuntimeParticipants/$(eventId + '_' + uid)
+          ).data.accessStatus == 'ready'
+        );
     }
 
     function isHostPhotoUpload() {
@@ -312,6 +339,21 @@ service firebase.storage {
         && isStableMediaId(photoId)
         && isOriginalMediaFileName(fileName)
         && isHostPhotoUpload();
+      allow update, delete: if false;
+    }
+
+    // A guest stages one original under their own account. The rules check
+    // only that they were at the event, which already takes both document
+    // reads; addEventHostPhoto checks the rest, or the original is deleted
+    // unseen within two days.
+    match /events/{eventId}/guestPhotoUploads/{uid}/{photoId}/{fileName} {
+      allow read: if false;
+      allow create: if isSignedIn()
+        && request.auth.uid == uid
+        && isStableMediaId(photoId)
+        && isOriginalMediaFileName(fileName)
+        && isHostPhotoUpload()
+        && wasAtEvent(eventId, uid);
       allow update, delete: if false;
     }
 

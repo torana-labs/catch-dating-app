@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/event_contests_response.schema.json",
+  "title": "EventContestsCallableResponse",
+  "description": "What manageEventContests and reportEventContestResult saved. The matches themselves are read from eventContests/{eventId}.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "revision",
+    "minutesOver"
+  ],
+  "properties": {
+    "eventId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "minutesOver": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How far past the event's end the last one is planned to run."
+    },
+    "leftOut": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "After a draw: people who hold a place but are in no pair or team."
+    }
+  }
+}

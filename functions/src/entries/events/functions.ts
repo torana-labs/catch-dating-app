@@ -31,6 +31,7 @@ export {
 export {onOrganizerContactEventEdgeInviteAttributed} from
   "./wiring/inviteAttribution";
 export {decideEventJoinRequest} from "../../domain/bookings/decideEventJoinRequest";
+export {answerEventRequests, sortEventRequests} from "../../domain/bookings/eventRequestPiles";
 export {
   markEventAttendance,
   markEventAttendeeAttendance,
@@ -66,6 +67,7 @@ export {
   deleteEventHostPhoto,
   listEventHostPhotos,
 } from "../../domain/events/eventHostPhotos";
+export {showEventHostPhoto} from "../../domain/events/eventPhotoReview";
 export {
   cleanUpStagedHostPhotosDaily,
 } from "../../domain/events/eventHostPhotoStagingCleanup";

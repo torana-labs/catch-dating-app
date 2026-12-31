@@ -1,4 +1,5 @@
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_events/data/event_edit_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/create/edit_event_screen.dart';
@@ -39,12 +40,22 @@ class EditEventRouteScreen extends ConsumerWidget {
       ),
       initialEvent: initialEvent,
     );
-    if (state.status == EditEventRouteStatus.ready) {
-      return EditEventScreen(organizer: state.organizer!, event: state.event!);
+    // The form fills once, so it waits for what this phone kept. A failed
+    // read opens the event as it is.
+    final kept = catchAsyncStateFromAsyncValue(
+      ref.watch(organizerEventEditsProvider(organizerId: organizerId)),
+    );
+    if (state.status == EditEventRouteStatus.ready && !kept.isLoading) {
+      return EditEventScreen(
+        organizer: state.organizer!,
+        event: state.event!,
+        kept: kept.value?[eventId],
+      );
     }
     final l10n = context.l10n;
     final Widget body = switch (state.status) {
-      EditEventRouteStatus.loading => const CatchLoadingIndicator(),
+      EditEventRouteStatus.loading ||
+      EditEventRouteStatus.ready => const CatchLoadingIndicator(),
       EditEventRouteStatus.error => CatchLocalizedErrorState(
         state.error!,
         context: AppErrorContext.event,

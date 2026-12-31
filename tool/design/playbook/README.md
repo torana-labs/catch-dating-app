@@ -21,7 +21,7 @@ board (`oneoff/PlaybookHome.dc.html`) also draws sections only the homepage
 has (entry tiles, format cards, the hero's notify card and plan chip, the
 bento app band and the refer panel) in its own `<style>`; the importer reads
 those declarations too. A board lends declarations only: its one-off inks are
-not kit colours and need no colour row. A `box-shadow` reads as a DTCG
+not kit colors and need no color row. A `box-shadow` reads as a DTCG
 shadow token, layer by layer.
 
 To bring a canvas change into the code:
@@ -54,5 +54,5 @@ selector and value with its token is in the "Token mapping" section of
 [`design/source_packs/website-playbook/README.md`](../../../design/source_packs/website-playbook/README.md#token-mapping). Mode `own` means the kit owns the
 token and the importer writes it. Mode `match` means the token is a shared
 scale step (spacing, a type role the apps also use) that the importer only
-checks. Colour rows list the selectors that show the colour's role; every
+checks. Color rows list the selectors that show the color's role; every
 other use of the same hex resolves to the same token.

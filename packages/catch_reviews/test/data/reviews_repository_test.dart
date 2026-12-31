@@ -142,6 +142,40 @@ void main() {
       },
     );
 
+    test('an organizer reads their own published reviews, newest first, and '
+        'one review by its id', () async {
+      await _seedModeratedReviews(firestore);
+      final older = firestore.collection('reviews').doc('event-2~runner-9');
+      await older.set({
+        'organizerId': 'club-1',
+        'eventId': 'event-2',
+        'reviewerName': 'Guest',
+        'rating': 4,
+        'comment': 'Good fun.',
+        'moderationStatus': 'published',
+        'createdAt': DateTime.utc(2026, 4),
+      });
+      await firestore.collection('reviews').doc('other').set({
+        'organizerId': 'club-2',
+        'reviewerName': 'Guest',
+        'rating': 4,
+        'comment': 'Another organizer.',
+        'moderationStatus': 'published',
+        'createdAt': DateTime.utc(2026, 6),
+      });
+
+      final reviews = await repository.watchReviewsForOrganizer('club-1').first;
+      expect(reviews.map((review) => review.id), [
+        'event-1~runner-1',
+        'event-2~runner-9',
+      ]);
+      expect(
+        (await repository.watchReview('event-2~runner-9').first)?.comment,
+        'Good fun.',
+      );
+      expect(await repository.watchReview('missing').first, isNull);
+    });
+
     test('reviewer lists keep the author\'s pending reviews', () async {
       await _seedModeratedReviews(firestore);
 

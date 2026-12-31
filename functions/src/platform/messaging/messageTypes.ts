@@ -33,6 +33,9 @@ const rules = {
     legs: [["app"]], off: [], devices: "newest"},
   companionReady: {purpose: "update", setting: "eventStatusUpdates",
     legs: [["app"]], off: [], devices: "newest"},
+  // News of their own team, turn or result while the event runs.
+  eventRunUpdate: {purpose: "service", setting: "eventStatusUpdates",
+    legs: [["app", "email"]], off: [], devices: "newest"},
   // From an organizer the person follows.
   organizerNews: {purpose: "update", setting: "organizerUpdates",
     legs: [["app", "whatsapp"]], off: ["whatsapp"], devices: "newest",

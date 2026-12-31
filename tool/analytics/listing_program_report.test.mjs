@@ -9,7 +9,7 @@ import {
   renderListingProgramReport,
 } from "./listing_program_report.mjs";
 
-// Fictional organisers and cohorts only.
+// Fictional organizers and cohorts only.
 const now = Date.parse("2026-12-20T06:00:00.000Z");
 const day = 24 * 60 * 60 * 1000;
 const ago = (days) => now - days * day;
@@ -28,7 +28,7 @@ function sources(overrides = {}) {
     takedownRequests: [
       {organizerId: "lantern-lane-social-0", requestType: "correctFact", status: "actioned", createdAt: ago(3)},
       {organizerId: "lantern-lane-social-1", requestType: "claim", status: "received", createdAt: ago(1)},
-      // An organiser outside every cohort never counts.
+      // An organizer outside every cohort never counts.
       {organizerId: "not-in-a-cohort", requestType: "legalOrder", status: "received", createdAt: ago(1)},
     ],
     claimRequests: [
@@ -48,14 +48,14 @@ function sources(overrides = {}) {
   };
 }
 
-test("counts each cohort's organisers, claims, requests, corrections and pages", () => {
+test("counts each cohort's organizers, claims, requests, corrections and pages", () => {
   const report = buildListingProgramReport(sources(), {now});
   assert.deepEqual(report.cohorts.map((cohort) => cohort.cohortId), ["indore-pilot-1", "mumbai-wave-1"]);
   const pilot = report.cohorts[0];
   assert.deepEqual([pilot.organizers, pilot.live, pilot.suspended, pilot.removed], [12, 10, 1, 0]);
   assert.deepEqual(pilot.claimsByStatus, {pending: 1, approved: 1, rejected: 0, withdrawn: 0, superseded: 0});
   assert.equal(pilot.takedownRequestsByType.correctFact, 1);
-  assert.equal(pilot.takedownRequestsByType.legalOrder, 0, "the request for an organiser outside the cohort is not joined");
+  assert.equal(pilot.takedownRequestsByType.legalOrder, 0, "the request for an organizer outside the cohort is not joined");
   assert.deepEqual(pilot.corrections, {requested: 1, staff: 2});
   assert.deepEqual([pilot.cities, pilot.indexedFormatPagesInCities], [1, 2]);
   assert.equal(report.total.organizers, 13);
@@ -80,7 +80,7 @@ test("any legal notice or impersonation claim recommends a pause", () => {
 test("two removals in 7 days trip the pilot rule; more than 3% over 30 days trips the share rule", () => {
   const removal = (organizerId, days) =>
     ({organizerId, requestType: "removeAndDoNotList", status: "received", createdAt: ago(days)});
-  // One organiser asking twice is one removal.
+  // One organizer asking twice is one removal.
   let report = buildListingProgramReport(sources({takedownRequests: [
     removal("lantern-lane-social-4", 2), removal("lantern-lane-social-4", 1)]}), {now});
   assert.equal(report.cohorts[0].removals7d, 1);
@@ -109,7 +109,7 @@ test("the 3% share needs more than 3%, not exactly 3%", () => {
   assert.equal(evaluatePause({...base, organizers: 0, removals30d: 0}).pause, false);
 });
 
-test("the printed report holds counts, cohort labels and city slugs, never organiser ids", () => {
+test("the printed report holds counts, cohort labels and city slugs, never organizer ids", () => {
   const text = renderListingProgramReport(buildListingProgramReport(sources({takedownRequests: [
     {organizerId: "lantern-lane-social-0", requestType: "impersonation", status: "received", createdAt: ago(1)}]}), {now}));
   assert.doesNotMatch(text, /lantern-lane-social|quiet-quarter-quiz/u);
@@ -151,7 +151,7 @@ function fakeDb(collections) {
   return {db: {collection: (path) => query(path)}, queries};
 }
 
-test("the reader masks fields, joins in chunks of 30 and skips organisers outside a cohort", async () => {
+test("the reader masks fields, joins in chunks of 30 and skips organizers outside a cohort", async () => {
   const organizers = Array.from({length: 31}, (_, index) => ({id: `lantern-lane-social-${index}`,
     data: {name: "Lantern Lane Social", listingProgram: {cohortId: "indore-pilot-1", approvedAt: {toMillis: () => 1}},
       publicPage: {publishStatus: "published", citySlug: "indore"}}}));

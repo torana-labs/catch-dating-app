@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:catch_host_app/organizer/host_profile_controller.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
-import 'package:catch_host_app/organizer/profile_preview_sheet.dart';
+import 'package:catch_host_app/organizer/profile_edit_screen.dart';
+import 'package:catch_host_app/organizer/profile_preview_screen.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_switcher_sheet.dart';
 import 'package:catch_host_app/organizer/settings_body.dart';
@@ -17,11 +18,9 @@ import 'package:catch_pages/account/settings_controller.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -72,7 +71,6 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
         SettingsController.savePreferenceMutation,
         SettingsController.saveHostAnalyticsMutation,
         HostProfileController.ensureProfileMutation,
-        HostProfileController.saveProfileMutation,
       ],
       errorContext: AppErrorContext.profile,
     );
@@ -188,15 +186,13 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
   ) async {
     switch (action) {
       case OrganizerSettingsAction.editName:
-        await _editName(hostProfile);
+        await openHostProfileEditor(context, hostProfile: hostProfile);
       case OrganizerSettingsAction.previewProfile:
         if (hostProfile == null) return;
-        await showCatchBottomSheet<void>(
-          context: context,
-          builder: (_) => HostProfilePreviewSheet(
-            profile: hostProfile,
-            organizers: scope.organizers,
-          ),
+        await openHostProfilePreview(
+          context,
+          profile: hostProfile,
+          organizers: scope.organizers,
         );
       case OrganizerSettingsAction.switchOrganizer:
         final selected = scope.organizer;
@@ -224,24 +220,6 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
         await _deleteAccount();
       case OrganizerSettingsAction.signOut:
         await _signOut();
-    }
-  }
-
-  Future<void> _editName(HostProfile? hostProfile) async {
-    final draft = await showHostProfileSheet(
-      context: context,
-      hostProfile: hostProfile,
-    );
-    if (draft == null || !mounted) return;
-    try {
-      await HostProfileController.saveProfileMutation.run(
-        ref,
-        (tx) => tx
-            .get(hostProfileControllerProvider.notifier)
-            .saveDraft(draft, hasProfile: hostProfile != null),
-      );
-    } on Object {
-      // The mutation listener shows the error.
     }
   }
 
@@ -279,102 +257,5 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
       return;
     }
     if (mounted) context.go(Routes.startScreen.path);
-  }
-}
-
-/// Opens the sheet for the name, role and bio the team and guests see, and
-/// returns what the person saved, or null when they closed it. A person with
-/// no host profile starts from an empty name: it is never filled from their
-/// guest profile.
-Future<HostProfileDraft?> showHostProfileSheet({
-  required BuildContext context,
-  required HostProfile? hostProfile,
-}) => showCatchBottomSheet<HostProfileDraft>(
-  context: context,
-  builder: (_) => _HostProfileSheet(
-    initial: HostProfileDraft(
-      name: hostProfile?.displayName ?? '',
-      role: hostProfile?.roleTitle ?? '',
-      bio: hostProfile?.bio ?? '',
-    ),
-  ),
-);
-
-/// The name, role and bio guests see on the host's profile, with Save.
-class _HostProfileSheet extends StatefulWidget {
-  const _HostProfileSheet({required this.initial});
-
-  final HostProfileDraft initial;
-
-  @override
-  State<_HostProfileSheet> createState() => _HostProfileSheetState();
-}
-
-class _HostProfileSheetState extends State<_HostProfileSheet> {
-  late HostProfileDraft _draft = widget.initial;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
-    return CatchSheet.standard(
-      title: l10n.hostOrganizerProfileTitle,
-      footer: CatchButton.sheet(
-        key: const ValueKey<String>('settings-profile-save'),
-        label: l10n.hostOrganizerProfileSave,
-        role: CatchButtonEmphasis.commit,
-        onPressed: _draft.name.trim().isEmpty
-            ? null
-            : () => Navigator.of(context).pop(
-                HostProfileDraft(
-                  name: _draft.name.trim(),
-                  role: _draft.role.trim(),
-                  bio: _draft.bio.trim(),
-                ),
-              ),
-      ),
-      child: CatchSection(
-        dividers: CatchSectionPlacement.none,
-        children: [
-          CatchField.input(
-            copy: copy,
-            title: l10n.hostOrganizerProfileName,
-            contract: CatchContractConstraints.hostProfileDocumentDisplayName,
-            initialValue: _draft.name,
-            onChanged: (value) => setState(
-              () => _draft = HostProfileDraft(
-                name: value,
-                role: _draft.role,
-                bio: _draft.bio,
-              ),
-            ),
-          ),
-          CatchField.input(
-            copy: copy,
-            title: l10n.hostOrganizerProfileRole,
-            contract: CatchContractConstraints.hostProfileDocumentRoleTitle,
-            initialValue: _draft.role,
-            onChanged: (value) => _draft = HostProfileDraft(
-              name: _draft.name,
-              role: value,
-              bio: _draft.bio,
-            ),
-          ),
-          CatchField.input(
-            copy: copy,
-            title: l10n.hostOrganizerProfileBio,
-            contract: CatchContractConstraints.hostProfileDocumentBio,
-            initialValue: _draft.bio,
-            minLines: 3,
-            maxLines: 6,
-            onChanged: (value) => _draft = HostProfileDraft(
-              name: _draft.name,
-              role: _draft.role,
-              bio: value,
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }

@@ -7,6 +7,8 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/agent_connections_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/agent_approval.dart';
+import 'package:catch_payments/data/organizer_refunds_repository.dart';
+import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
@@ -54,6 +56,7 @@ void main() {
     testWidgets('Today asks the server once while it stays open'
         '${fails ? ', also when that fails' : ''}', (tester) async {
       final agents = _Agents(fails: fails);
+      final refunds = _Refunds(fails: fails);
       final container = ProviderContainer(
         retry: (_, _) => null,
         overrides: [
@@ -70,6 +73,7 @@ void main() {
                 const HostTodayState(status: HostTodayStatus.empty),
           ),
           agentConnectionsRepositoryProvider.overrideWithValue(agents),
+          organizerRefundsRepositoryProvider.overrideWithValue(refunds),
         ],
       );
       addTearDown(container.dispose);
@@ -92,6 +96,8 @@ void main() {
       }
 
       expect(agents.reads, 1);
+      expect(refunds.reads, 1);
+      expect(find.text('Make 1 refund'), fails ? findsNothing : findsOneWidget);
       expect(
         find.text(_request.headline),
         fails ? findsNothing : findsOneWidget,
@@ -113,5 +119,27 @@ class _Agents extends Fake implements AgentConnectionsRepository {
     reads++;
     if (fails) throw StateError('offline');
     return [_request];
+  }
+}
+
+class _Refunds extends Fake implements OrganizerRefundsRepository {
+  _Refunds({required this.fails});
+
+  final bool fails;
+  int reads = 0;
+
+  @override
+  Future<List<OrganizerRefund>> list({required String organizerId}) async {
+    reads++;
+    if (fails) throw StateError('offline');
+    return [
+      OrganizerRefund(
+        source: OrganizerRefundSource.publicEvent,
+        paymentId: 'pp_1',
+        amountMinor: 120000,
+        currency: 'INR',
+        dueSince: todayNow,
+      ),
+    ];
   }
 }

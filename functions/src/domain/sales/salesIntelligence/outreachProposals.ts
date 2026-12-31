@@ -545,6 +545,8 @@ export async function reviewOutreachProposal(deps: ProposalReviewDeps, principal
   const expected = text(input.expectedContentHash, 64);
   if (principal.clientId) return fail("permission-denied", "An employee decides.");
   await deps.authorize(principal, true);
+  const done = await decidedBefore(deps.db, principal, proposalId, expected, input);
+  if (done) return done;
   switch (input.decision) {
   case "reject":
     return decide(deps, principal, proposalId, expected, async (tx, proposal, now) => {
@@ -568,6 +570,19 @@ export async function reviewOutreachProposal(deps: ProposalReviewDeps, principal
   default:
     return fail("invalid-argument", "Approve, reject or edit.");
   }
+}
+
+/** The answer to a decision that was already saved, when it is sent again because its answer was lost. */
+async function decidedBefore(db: FirebaseFirestore.Firestore, principal: SalesPrincipal, proposalId: string,
+  expected: string, input: Record<string, unknown>): Promise<Record<string, unknown> | null> {
+  const proposal = (await db.collection(OUTREACH_PROPOSALS).doc(proposalId).get()).data() as OutreachProposal | undefined;
+  if (!proposal || proposal.classification !== "sales_private") return null;
+  const mine = proposal.reviewerUid === principal.uid && proposal.contentHash === expected;
+  const same = input.decision === "approve" ? mine && proposal.status === "approved" :
+    input.decision === "reject" ? mine && proposal.status === "rejected" && proposal.reviewReason === String(input.reason).trim() :
+      input.decision === "edit" && proposal.status === "pending" && proposal.contentHash !== expected &&
+        proposal.content.observation === input.observation;
+  return same ? {proposalId, status: proposal.status, contentHash: proposal.contentHash, draftId: proposal.draftId} : null;
 }
 
 /** An approval that stopped at its very last write left the message queued. */

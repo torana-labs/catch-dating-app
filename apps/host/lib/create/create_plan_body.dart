@@ -1,12 +1,15 @@
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/parts/event_plan_step_row.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
+import 'package:catch_host_app/create/widgets/create_needs_section.dart';
+import 'package:catch_host_app/create/widgets/create_photos_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Step four in board order: what the plan does, Start from the format's
+/// Step four: what publishing still needs, if anything, then the plan, which
+/// is optional: what it does, Start from the format's
 /// template or blank, the steps with their times, and Add a step. An edit
 /// adds the route plan of a moving event in [trailing].
 class CreatePlanBody extends StatelessWidget {
@@ -18,6 +21,8 @@ class CreatePlanBody extends StatelessWidget {
     required this.onEdit,
     required this.onAdd,
     this.onPlanVisible,
+    this.onNeed,
+    this.onRetryPhotos,
     this.showTitle = false,
     this.trailing = const <Widget>[],
   });
@@ -30,6 +35,13 @@ class CreatePlanBody extends StatelessWidget {
 
   /// Guests see the plan; null hides the switch.
   final ValueChanged<bool>? onPlanVisible;
+
+  /// Opens the field publishing still needs; null leaves the list out, for an
+  /// event that is already published.
+  final ValueChanged<CreateProblem>? onNeed;
+
+  /// Sends the photos that did not go through before the event publishes.
+  final VoidCallback? onRetryPhotos;
   final bool showTitle;
 
   /// Fields an edit adds under the steps.
@@ -49,6 +61,11 @@ class CreatePlanBody extends StatelessWidget {
             context.l10n.hostCreateStepTitle(step: CreateStep.plan.name),
             variant: CatchTextVariant.displaySection,
           ),
+        if (onNeed case final onNeed?) ...[
+          if (CreatePhotosRetryRow.isNeeded(state))
+            CreatePhotosRetryRow(state: state, onRetry: onRetryPhotos),
+          CreateNeedsSection(state: state, onNeed: onNeed),
+        ],
         CatchText(
           context.l10n.hostCreatePlanIntro,
           tone: CatchTextTone.secondary,

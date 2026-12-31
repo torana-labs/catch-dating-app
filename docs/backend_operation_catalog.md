@@ -119,8 +119,8 @@ workspace, never a separate demo path. Every command:
 Functions exports in step. The commands so far are `workspace.ensure`
 (`ensureTryItWorkspace`), `organizer.import-from-link`
 (`importOrganizerFromLink`), `guests.import-list` (`importGuestList`),
-`event.import-from-link` (`importEventFromLink`), `event.draft`
-(`draftEvent`), `message.event-update` (`prepareEventUpdate`),
+`event.import-from-link` (`importEventFromLink`), `event.plan`
+(`planEvent`), `event.approve-plan` (`approveEventPlan`), `message.event-update` (`prepareEventUpdate`),
 `groups.sort-answers` (`sortTypedAnswers`),
 `promotion.create-kit`
 (`createPromotionKit`), `form.import-from-link` (`importFormFromLink`),
@@ -820,8 +820,8 @@ server-owned; clients write nothing.
   with its frozen commercial terms. `hostCollected` charges deduct nothing
   and transfer nothing; `platformSplit` charges are split with a payment-level
   Route transfer under a lease, and `reconcileHostMembershipCharges` retries
-  with read-before-resend recovery. `listHostMembershipChargesForStatement`
-  is the commission statement's membership source.
+  with read-before-resend recovery. `billSources.ts` reads the charges for the
+  organizer's bill.
 - Prepaid billing (a provider whose payments catalog recurring ability is
   `prepaid`; Khalti today, eSewa refused until it is built) takes each period
   as one `guestPayments` payment with `purpose: membership` and an `mp_` id,
@@ -912,7 +912,7 @@ collections by owner decision (12 Nov 2026).
 | `publicFoundingHostOffers/{marketId}` | `adminManageFoundingHostOffers` and the founding place grant | Public read (get and list): cap, places left, status, trial days and deadline only, for the website's founding-host strip. No organizer, owner or staff identity. Direct client writes denied. `foundingHostOffers`, `foundingHostPlaces` and `foundingHostOwnerPlaces` are server-only. |
 | `organizerAttentionItems/{attentionId}` | Host Today read-through attention reconciliation | Server-only evaluated projection. The policy catalog owns predicates; the row stores bounded provenance, urgency, destination, and resolution state. Managers receive sanitized callable results, and unsupported kinds remain explicit coverage gaps rather than inferred tasks. |
 | `organizerForms`, `organizerFormDrafts`, `organizerFormVersions`, `organizerFormResponseDrafts`, `organizerFormResponses`, `organizerFormShareLinks` | Generic Host Forms lifecycle, respondent runtime, and share callables | Server-only. Managers receive bounded projections, drafts use optimistic revisions, public identities grant no Firestore access, published versions and responses are immutable snapshots, and source tokens grant attribution only. |
-| `organizerApplicationForms`, `organizerApplicationFormVersions`, `organizerApplications`, `organizerApplicationResponses`, `organizerApplicationImportReceipts` | Organizer application import, listing, detail and review callables | Server-only. These hold imported (CSV/XLSX or connector) applications: the import publishes its form version, writes immutable response snapshots and an idempotency receipt. Applications converted from Generic Forms keep only the `organizerApplications` review row; their answers are read from `organizerFormResponses` and its version, with no copy. Managers receive bounded callable projections; provider metadata never grants authority. |
+| `organizerApplicationForms`, `organizerApplicationFormVersions`, `organizerApplications`, `organizerApplicationResponses` | Organizer application listing, detail and review callables | Server-only. These hold applications a retired spreadsheet import could write, with immutable response snapshots. Applications converted from Generic Forms keep only the `organizerApplications` review row; their answers are read from `organizerFormResponses` and its version, with no copy. Managers receive bounded callable projections; provider metadata never grants authority. |
 | `participantIntakeProfiles` | Generic Forms response and profile-claim callables | Server-only. Portable prefill stays private and separate from `users`. The retired participant application flow (`participantOrganizerDataGrants`, `organizerApplicationAssets`, `organizerApplicationSourceMappings`) had no client and no data; it was removed on 12 Nov 2026. |
 | `eventStaffPresence/{eventId}_{uid}` | `heartbeatEventStaffPresence` | Managers and active `viewRoster` staff of the event may read (listener by `eventId`); every direct write is denied. Rows are current only while `expiresAt` is in the future. |
 | `eventStaffGrants/{eventId_uid}` | Event staff grant/revoke and authority guards | Direct client access denied. Staff receive only the event-scoped sanitized callable projection allowed by their unexpired, unrevoked permissions. |
@@ -924,7 +924,10 @@ collections by owner decision (12 Nov 2026).
 | `eventSuccessPresence/{eventId_uid}` | `heartbeatEventSuccessPresence` callable | Current organizer managers get or list an event's heartbeats; attendees cannot read them and every client write is denied. |
 | `eventSuccessLateArrivals/{eventId_uid}` | `resolveEventSuccessLateArrival` callable | Subject attendee and authorized Host may get the deterministic resolution. Lists and every direct client write are denied. |
 | `eventSuccessConversationGraphs/{eventId_uid}` | Event Success conversation graph callables | Only the subject attendee may get the deterministic document. Hosts, other attendees, collection queries, and every direct client write are denied; Hosts receive only the numeric scorecard projection. |
-| `eventEntries/{entryId}`, `eventContests/{contestId}`, `eventContestMarks/{markId}` | None yet; account deletion clears the account from them | Server-only; direct client reads and writes denied. |
+| `eventEntries/{entryId}` | `manageEventEntry`, and `manageEventContests` when the draw is made | Whoever may see the guest list may read names. Every direct client write is denied. |
+| `eventContests/{eventId}` | `manageEventContests`, `reportEventContestResult` | Hosts and judges may get it; participants may get it once shown. Lists and every direct client write are denied. |
+| `eventContestMarks/{markId}` | `saveEventContestMark` | The judge who gave the mark and the event's hosts. Every direct client write is denied. |
+| `eventScreenLinks/{eventId}` | `manageEventScreenLink` | Server-only. Every direct client read and write is denied; `getEventScreen` checks the secret in the link. |
 | `eventSuccessUnitOutcomes/{eventId}` | `recordEventSuccessUnitOutcomes` callable | Event Host get only. Lists, attendee reads, and every direct client write are denied. |
 | `eventSuccessStandings/{eventId}` | `recordEventSuccessUnitOutcomes` callable | Authorized Host, active participant, or ready external runtime identity may get the event projection. Lists and every direct client write are denied. |
 | `eventInviteLinkSecrets`, `eventInviteTouches`, `eventShareIntents`, `eventInviteAttributions` | Invite bearer-token, measurement and verified-fact attribution callables/triggers | Server-only. Touch and intent evidence use TTL; raw tokens and immutable attribution facts are never directly exposed. |
@@ -1069,7 +1072,7 @@ form scopes.
 Host automations, the form automation screen and the rule editor read rules
 and runs through listeners: `onHostFormAutomationRuleChanged` writes each rule's
 row (`hostFormAutomationRuleViews/{ruleId}`) exactly as
-`listOrganizerFormAutomationRuns` returns it, the webhook secret reduced to
+the retired `listOrganizerFormAutomationRuns` returned it, the webhook secret reduced to
 `webhookSecretConfigured`, and `onHostFormAutomationRunChanged` writes each run's
 row (`hostFormAutomationRunViews/{runId}`) with its rule's current name joined
 in; a rename or owner change reconciles that rule's run views in pages of 100.

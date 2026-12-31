@@ -47,6 +47,32 @@ export type {
   EventEntryView,
 } from "./eventEntries";
 export {
+  getEventScreen,
+  reportEventContestResult,
+  saveEventContestMark,
+  watchEventBoard,
+  watchEventProgressionKind,
+  watchOwnEventMarks,
+} from "./eventMatches";
+export type {
+  EventBoard,
+  EventBoardRecord,
+  EventContestMarkInput,
+  EventContestMarks,
+  EventContestReport,
+  EventScreen,
+} from "./eventMatches";
+export {
+  addEventPhoto,
+  listEventPhotos,
+  removeEventPhoto,
+  reportEventPhoto,
+} from "./eventPhotos";
+export type {
+  EventPhoto,
+  EventPhotoAlbum,
+} from "./eventPhotos";
+export {
   getPublicOrganizerForm,
   listParticipantFormActivity,
   beginOrganizerFormResponse,
@@ -236,9 +262,10 @@ export type {
   ListAgentActivityCallableResponse,
   ListAgentApprovalsCallableResponse,
 } from "./agents";
+export {approveEventPlan, previewEventPlan, previewPlanApproval, saveEventPlan} from "./eventPlan";
+export type {EventPlanInput, EventPlanProblem, EventRunPlan} from "./eventPlan";
 export {
   openEventBooking,
-  publishEvent,
   readPlace,
   saveEventDetails,
   saveOrganizerPage,

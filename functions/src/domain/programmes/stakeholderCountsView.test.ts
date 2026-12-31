@@ -142,6 +142,16 @@ test("hotel-scoped viewers only see occupancy for granted hotels", async () => {
   assert.equal(res.guestCount, 2);
 });
 
+test("the caterer's food needs count guests who are coming", async () => {
+  const data: Record<string, FakeData> = seed();
+  const guest = data["programGuests/guest-1"];
+  const db = new FakeFirestore({...data,
+    "programGuests/guest-1": {...guest, foodNeeds: ["jain"]}});
+  const res = await getProgramStakeholderCountsHandler(
+    request({programId: "program-1"}, "manager-1"), deps(db));
+  assert.deepEqual(res.foodNeeds, [{need: "jain", guestCount: 1}]);
+});
+
 test("managers bypass duties and get an unscoped view", async () => {
   const db = new FakeFirestore({...seed(),
     "programTravelLegs/leg-hotel2": {

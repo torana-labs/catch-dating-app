@@ -2,7 +2,7 @@
 
 // The night itself: doors, check-in, groups, chat and what guests are asked after.
 
-const {ORGANIZER, newId} = require("./common.cjs");
+const {ORGANIZER, newId, typeAnAnswer} = require("./common.cjs");
 const {PHONES} = require("../world.cjs");
 
 const MINUTE = 60000;
@@ -29,6 +29,14 @@ const hostCode = async ({step}, eventId) => (await step("createEventVenueSession
 async function placeOf({db}, eventId, uid) {
   const [place] = (await db.collection("eventAttendees").where("eventId", "==", eventId).where("linkedUid", "==", uid).get()).docs;
   return place;
+}
+
+/** Saves the event's setup as the host's setup screen does. */
+async function setUp({step, db}, eventId, structureConfig, settings) {
+  const {updatedAt, playbookId} = (await db.doc(`eventSuccessPlans/${eventId}`).get()).data();
+  await step("saveEventSuccessPlanSetup", "owner", {eventId, expectedUpdatedAtMicros: updatedAt.seconds * 1e6 + updatedAt.nanoseconds / 1000, setup: {playbookId, selectedModuleIds: ["micro_pods"],
+    targetAttendeeCount: 20, structureConfig, hostGoal: "Everyone plays.", wingmanRequestsEnabled: false, contextualOpenersEnabled: true, compatibilityAffectsRanking: false,
+    questionnaireConfig: {templateId: "social_mixer_basic"}, conversationGraphConsentMode: "optIn", attendeePrompt: null, ...settings}});
 }
 
 /** Moves the event so it ended some minutes ago; nobody can wait two hours. */
@@ -180,11 +188,7 @@ module.exports = {
     const {step, db, PEOPLE} = t;
     const structure = {unitKind: "pairs", unitSize: 2, unitCount: null, revealCountdownSeconds: 10};
     const eventId = await openEvent(t, {startsIn: 60, format: {activityKind: "openActivity", interactionModel: "teamRotations"}, modules: ["micro_pods"], structure});
-    const {updatedAt, playbookId} = (await db.doc(`eventSuccessPlans/${eventId}`).get()).data();
-    await step("saveEventSuccessPlanSetup", "owner", {eventId, expectedUpdatedAtMicros: updatedAt.seconds * 1e6 + updatedAt.nanoseconds / 1000, setup: {playbookId, selectedModuleIds: ["micro_pods"],
-      targetAttendeeCount: 20, structureConfig: structure, hostGoal: "Everyone plays.", wingmanRequestsEnabled: false, contextualOpenersEnabled: true, compatibilityAffectsRanking: false,
-      questionnaireConfig: {templateId: "social_mixer_basic"}, conversationGraphConsentMode: "optIn", attendeePrompt: null,
-      entry: {kind: "pair", minMembers: 2, maxMembers: 2, placeSolo: true}}});
+    await setUp(t, eventId, structure, {entry: {kind: "pair", minMembers: 2, maxMembers: 2, placeSolo: true}});
     for (const person of ["guest", "stranger"]) await step("signUpForFreeEvent", person, {eventId});
     const {mine: {entryId}} = await step("manageEventEntry", "guest", {eventId, action: "start", name: "Juniper"});
     await step("manageEventEntry", "stranger", {eventId, action: "view", entryId});
@@ -194,6 +198,42 @@ module.exports = {
     const {peerUids} = (await db.doc(`eventSuccessAssignments/${eventId}_micro_pods_${PEOPLE.guest}`).get()).data();
     if (peerUids.join() !== PEOPLE.stranger) throw new Error("The pair should be in one group.");
     await step("manageEventEntry", "stranger", {eventId, action: "leave"});
+  },
+  "two guests play a knockout and agree on the score": async (t) => {
+    const {step, db} = t;
+    const structure = {unitKind: "pods", unitSize: 4, unitCount: null, revealCountdownSeconds: 10, resourceCapacity: {concurrentUnits: 1, resourceLabelId: "court", seatsPerUnit: null}};
+    const eventId = await openEvent(t, {format: {activityKind: "openActivity", interactionModel: "teamRotations"}, modules: ["micro_pods"], structure});
+    await setUp(t, eventId, structure, {entry: {kind: "person", minMembers: 1, maxMembers: 1, placeSolo: true},
+      progression: {kind: "knockout", thirdPlace: false, matchMinutes: 20, changeoverMinutes: 5}, result: {kind: "match", allowDraw: false}});
+    for (const person of ["guest", "stranger"]) await step("signUpForFreeEvent", person, {eventId});
+    const contestId = "knockout-0-0";
+    for (const action of ["draw", "show"]) await step("manageEventContests", "owner", {eventId, action});
+    const {playing} = await step("manageEventEntry", "guest", {eventId, action: "view"});
+    if (playing.length !== 1) throw new Error("The guest should see who they play as.");
+    const {token} = await step("manageEventScreenLink", "owner", {eventId, action: "turnOn"});
+    const {board} = await step("getEventScreen", "nobody", {eventId, token});
+    if (board.contests.length !== 1) throw new Error("The big screen should show the match.");
+    const sideEntryIds = (await db.doc(`eventContests/${eventId}`).get()).data().contests[0].sides.map(({entryId}) => entryId);
+    await step("manageEventContests", "owner", {eventId, action: "call", contestId, sideEntryIds});
+    for (const person of ["guest", "stranger"]) await step("reportEventContestResult", person, {eventId, contestId, sideEntryIds, scores: [11, 7]});
+    const {contests, placings} = (await db.doc(`eventContests/${eventId}`).get()).data();
+    if (contests[0].status !== "final" || placings[0].place !== 1) throw new Error("The match should have a winner.");
+  },
+  "a judge marks a stage turn and the host reveals it": async (t) => {
+    const {step, db} = t;
+    const structure = {unitKind: "pods", unitSize: 4, unitCount: null, revealCountdownSeconds: 10};
+    const eventId = await openEvent(t, {format: {activityKind: "openActivity", interactionModel: "teamRotations"}, modules: ["micro_pods"], structure});
+    await setUp(t, eventId, structure, {entry: {kind: "person", minMembers: 1, maxMembers: 1, placeSolo: true},
+      progression: {kind: "turns", turnMinutes: 5, changeoverMinutes: 1}, result: {kind: "judged", minimumMark: 1, maximumMark: 10}});
+    await step("signUpForFreeEvent", "guest", {eventId});
+    await step("grantEventStaff", "owner", {eventId, phoneNumber: PHONES.staff, expiresAtMillis: Date.now() + 90 * MINUTE, role: "judge"});
+    for (const action of ["turnOn", "turnOff"]) await step("manageEventScreenLink", "owner", {eventId, action});
+    await step("manageEventContests", "owner", {eventId, action: "draw"});
+    const [{entryId}] = (await db.doc(`eventContests/${eventId}`).get()).data().entries;
+    await step("manageEventContests", "owner", {eventId, action: "call", contestId: "turn-0", sideEntryIds: [entryId]});
+    await step("saveEventContestMark", "staff", {eventId, entryId, mark: 8});
+    await step("manageEventContests", "owner", {eventId, action: "reveal"});
+    if ((await db.doc(`eventContests/${eventId}`).get()).data().contests[0].scores?.[0] !== 8) throw new Error("The revealed mark should be the judge's.");
   },
   "a crawl changes a stop and shares where it is": async (t) => {
     const {step, db} = t;
@@ -359,29 +399,10 @@ module.exports = {
   },
   "a guest types their own answer, the host sorts it, and the guest lets it help choose their group": async (t) => {
     const {step, check} = t;
-    const at = {organizerId: ORGANIZER};
     const eventId = await openEvent(t, {startsIn: 600, format: {activityKind: "singlesMixer", interactionModel: "freeFormMixer"}});
     await step("signUpForFreeEvent", "guest", {eventId});
-    const {form, definition} = await step("createOrganizerForm", "owner", {...at, templateId: "event-application", requestId: newId("form"), title: "Before the night", defaultTargetKind: "event", defaultTargetId: eventId});
-    const {formId, publicFormId} = form;
-    const [{questions}] = definition.sections;
-    const [name, phone, why] = questions;
-    const options = ["Books", "Music"].map((label, index) => ({optionId: `option_story${index}`, label, value: label.toLowerCase()}));
-    const taste = {...structuredClone(why), questionId: "question_storytaste", key: "taste", label: "What do you talk about?", kind: "singleChoice", required: false, options, allowsOther: true};
-    taste.validation.maxLength = null;
-    questions.push(taste);
-    const drafted = await step("updateOrganizerFormDraft", "owner", {...at, formId, expectedRevision: form.draftRevision, definition});
-    await step("publishOrganizerForm", "owner", {...at, formId, expectedRevision: drafted.form.draftRevision});
-    const {activeVersionId: versionId} = (await t.db.doc(`organizerForms/${formId}`).get()).data();
-    await step("configureEventAssignmentFeatures", "owner", {eventId, expectedRevision: 0, requestId: newId("rules"), rules: [{featureId: "taste", formId, versionId, questionId: taste.questionId, transformVersion: 1,
-      kind: "category", mode: "preferSimilar", weight: 10, optionIds: options.map(({optionId}) => optionId)}]});
-
-    const draft = await step("beginOrganizerFormResponse", "guest", {publicFormId, sourceToken: null, requestId: newId("begin-answers")});
-    const on = {draftId: draft.draftId, draftToken: draft.draftToken ?? null};
-    const saved = await step("saveOrganizerFormResponseDraft", "guest", {...on, expectedRevision: draft.revision, consentAccepted: true,
-      answers: {[name.questionId]: "Sample Guest", [phone.questionId]: PHONES.guest, [why.questionId]: "To meet people", [taste.questionId]: "Board games"}});
-    await step("submitOrganizerFormResponse", "guest", {...on, expectedRevision: saved.revision, requestId: newId("submit-answers")});
-    const sorting = {surface: "catch_host", idempotencyKey: newId("sort-answers"), input: {eventId, questions: [{featureId: "taste", groups: [{name: "Games", answers: ["Board games"]}]}]}};
+    const {featureId} = await typeAnAnswer(t, eventId);
+    const sorting = {surface: "catch_host", idempotencyKey: newId("sort-answers"), input: {eventId, questions: [{featureId, groups: [{name: "Games", answers: ["Board games"]}]}]}};
     const {previewHash} = await step("sortTypedAnswers", "owner", {...sorting, mode: "preview"});
     const {status} = await step("sortTypedAnswers", "owner", {...sorting, mode: "apply", confirm: {commandId: "groups.sort-answers", previewHash}});
     check(status === "applied", `the typed answer was not sorted: ${status}`);

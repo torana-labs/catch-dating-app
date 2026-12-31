@@ -82,8 +82,14 @@ test("disabled legacy Meta params remain visibly unconfigured", () => {
     'HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED="false"',
     'HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED="false"',
     'HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED="false"',
+    'EVENT_RUN_UPDATES_ENABLED="false"',
+    'EVENT_RUN_UPDATE_EMAIL_ENABLED="false"',
     'PAYMENT_REQUEST_EMAIL_ENABLED="false"',
     'PAYMENT_REQUEST_WHATSAPP_ENABLED="false"',
+    'CUSTOM_DOMAINS_ENABLED="false"',
+    'CUSTOM_DOMAINS_CNAME_TARGET=" "',
+    'CUSTOM_DOMAINS_ZONE_ID=" "',
+    'CUSTOM_DOMAINS_TOKEN_VERSION=" "',
     "",
   ].join("\n"));
   assert.equal(fs.statSync(result.outputPath).mode & 0o777, 0o600);
@@ -155,8 +161,14 @@ test("empty GitHub repository variables default Meta to disabled", () => {
     'HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED="false"',
     'HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED="false"',
     'HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED="false"',
+    'EVENT_RUN_UPDATES_ENABLED="false"',
+    'EVENT_RUN_UPDATE_EMAIL_ENABLED="false"',
     'PAYMENT_REQUEST_EMAIL_ENABLED="false"',
     'PAYMENT_REQUEST_WHATSAPP_ENABLED="false"',
+    'CUSTOM_DOMAINS_ENABLED="false"',
+    'CUSTOM_DOMAINS_CNAME_TARGET=" "',
+    'CUSTOM_DOMAINS_ZONE_ID=" "',
+    'CUSTOM_DOMAINS_TOKEN_VERSION=" "',
     "",
   ].join("\n"));
 });
@@ -955,8 +967,39 @@ test("bridge message lanes are switches; WhatsApp needs the platform replies", (
   assert.throws(() => materialize({
     HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED: "true"}),
   /HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED requires CATCH_WHATSAPP_REPLIES_ENABLED/);
+  for (const name of ["EVENT_RUN_UPDATES_ENABLED",
+    "EVENT_RUN_UPDATE_EMAIL_ENABLED"]) {
+    assert.match(materialize({[name]: "true"}),
+      new RegExp(`^${name}="true"$`, "mu"));
+  }
   assert.match(materialize({PAYMENT_REQUEST_EMAIL_ENABLED: "true"}),
     /^PAYMENT_REQUEST_EMAIL_ENABLED="true"$/m);
   assert.throws(() => materialize({PAYMENT_REQUEST_WHATSAPP_ENABLED: "true"}),
     /PAYMENT_REQUEST_WHATSAPP_ENABLED requires CATCH_WHATSAPP_REPLIES_ENABLED/);
+});
+
+test("organizers' web addresses need the zone, its host and a pinned token", () => {
+  const materialize = (config) => {
+    const functionsDir = fixture();
+    prepareFunctionsParamsForDeploy({functionsDir, projectId: "catchdates-dev",
+      environment: {...publicIds, ...config}});
+    return fs.readFileSync(path.join(functionsDir, ".env.catchdates-dev"), "utf8");
+  };
+  const ready = {
+    CUSTOM_DOMAINS_ENABLED: "true",
+    CUSTOM_DOMAINS_CNAME_TARGET: "addresses.neutral.example",
+    CUSTOM_DOMAINS_ZONE_ID: "0123456789abcdef0123456789abcdef",
+    CUSTOM_DOMAINS_TOKEN_VERSION:
+      "projects/catchdates-dev/secrets/CATCH_CUSTOM_DOMAINS_TOKEN/versions/1",
+  };
+  assert.match(materialize(ready), /^CUSTOM_DOMAINS_ENABLED="true"$/m);
+  for (const missing of Object.keys(ready).slice(1)) {
+    assert.throws(() => materialize({...ready, [missing]: ""}),
+      /CUSTOM_DOMAINS_ENABLED requires/);
+  }
+  assert.throws(() => materialize({...ready, CUSTOM_DOMAINS_TOKEN_VERSION:
+    "projects/other/secrets/CATCH_CUSTOM_DOMAINS_TOKEN/versions/1"}),
+  /must pin CATCH_CUSTOM_DOMAINS_TOKEN/);
+  assert.throws(() => materialize({CUSTOM_DOMAINS_CNAME_TARGET: "https://x"}),
+    /must be a lowercase hostname/);
 });

@@ -216,5 +216,37 @@ void main() {
       expect(price('NPR', 150000), '1500');
       expect(price('JPY', 1500), '1500');
     });
+
+    test('an event sold elsewhere reads back as one, with its page', () {
+      const page = 'https://example.com/night';
+      EventDraft saved(PrivateEventSettings settings) => createDraftFromSaved(
+        _draft,
+        PrivateEventBasicSummary(
+          eventId: 'event-1',
+          organizerId: 'club-1',
+          setupRevision: 1,
+          name: 'Lantern Lane Quiz',
+          city: const EventSetupCity(
+            cityId: 'in-mh-mumbai',
+            marketId: 'in-mh-mumbai',
+          ),
+          localDate: '2026-12-29',
+          localStartTime: '19:30',
+          timezone: 'Asia/Kolkata',
+          startTimeMillis: 1798552800000,
+          status: 'active',
+          setupDefaults: const <String, Object?>{},
+          detailsConfigured: true,
+          eventPreferences: null,
+          eventSettings: settings,
+        ),
+      );
+      final elsewhere = saved(
+        const PrivateEventSettings(externalBookingUrl: page),
+      );
+      expect(elsewhere.externalBookingMode, isTrue);
+      expect(elsewhere.externalEventUrl, page);
+      expect(saved(const PrivateEventSettings()).externalBookingMode, isFalse);
+    });
   });
 }

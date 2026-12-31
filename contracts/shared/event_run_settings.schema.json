@@ -131,7 +131,9 @@
           "additionalProperties": false,
           "required": [
             "kind",
-            "poolSize"
+            "poolSize",
+            "matchMinutes",
+            "changeoverMinutes"
           ],
           "properties": {
             "kind": {
@@ -142,6 +144,16 @@
               "type": "integer",
               "minimum": 3,
               "maximum": 12
+            },
+            "matchMinutes": {
+              "type": "integer",
+              "minimum": 3,
+              "maximum": 180
+            },
+            "changeoverMinutes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 30
             }
           }
         },
@@ -150,7 +162,9 @@
           "additionalProperties": false,
           "required": [
             "kind",
-            "thirdPlace"
+            "thirdPlace",
+            "matchMinutes",
+            "changeoverMinutes"
           ],
           "properties": {
             "kind": {
@@ -159,6 +173,16 @@
             },
             "thirdPlace": {
               "type": "boolean"
+            },
+            "matchMinutes": {
+              "type": "integer",
+              "minimum": 3,
+              "maximum": 180
+            },
+            "changeoverMinutes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 30
             }
           }
         },
@@ -169,7 +193,9 @@
             "kind",
             "poolSize",
             "advancePerPool",
-            "thirdPlace"
+            "thirdPlace",
+            "matchMinutes",
+            "changeoverMinutes"
           ],
           "properties": {
             "kind": {
@@ -188,6 +214,16 @@
             },
             "thirdPlace": {
               "type": "boolean"
+            },
+            "matchMinutes": {
+              "type": "integer",
+              "minimum": 3,
+              "maximum": 180
+            },
+            "changeoverMinutes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 30
             }
           }
         },
@@ -313,9 +349,33 @@
         },
         "result": {
           "$ref": "#/definitions/result"
+        },
+        "messages": {
+          "$ref": "#/definitions/messages"
+        },
+        "guestPhotos": {
+          "$ref": "#/definitions/guestPhotos"
         }
       },
       "description": "How one event runs. Kept beside structureConfig, not inside it: older Host apps rewrite structureConfig whole and would drop fields they do not know."
+    },
+    "messages": {
+      "type": "array",
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "start",
+          "upNext",
+          "results"
+        ]
+      },
+      "description": "What the event tells each guest by itself. start: who they are with, and when and where they begin. upNext: they are on now, or soon. results: the results are out. An empty list sends nothing."
+    },
+    "guestPhotos": {
+      "type": "boolean",
+      "description": "Whether guests who checked in can add photos. The host can always add them."
     }
   }
 }

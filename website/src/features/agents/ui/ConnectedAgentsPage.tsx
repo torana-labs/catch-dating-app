@@ -162,8 +162,10 @@ function Approvals({approvals, listFailed, decide, deciding, outcome}: AgentAppr
             <CatchText as="p" tone="secondary" variant="body-small">{fill(words.askedBy, {agent: agentName(approval.agentName),
               date: dayLabel(approval.requestedAt), deadline: momentLabel(approval.approveBy)})}</CatchText>
             <CatchStack direction="row" gap={8} wrap>
-              <CatchButton label={words.approve} onPressed={deciding ? null : () => decide(approval, "approve")} size="md"
-                status={now === "approve" ? "loading" : "idle"} variant="primary" />
+              {/* A whole event plan is read, changed and approved on its own page. */}
+              {approval.eventId ? <CatchButton href={`/host/events/review/?eventId=${encodeURIComponent(approval.eventId)}`} label={words.review} size="md"
+                variant="primary" /> : <CatchButton label={words.approve} onPressed={deciding ? null : () => decide(approval, "approve")} size="md"
+                status={now === "approve" ? "loading" : "idle"} variant="primary" />}
               {/* An answer already given can only be finished. */}
               {approval.status === "approving" ? null : <CatchButton label={words.decline}
                 onPressed={deciding ? null : () => decide(approval, "decline")} size="md"

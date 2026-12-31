@@ -2,7 +2,8 @@
  * Flutter CatchBarIndicator on the web. One bar: a 6px pill track on the
  * tile with an ink fill. Chart: equal columns 12px apart, each a 13px bold
  * tabular value over an ink bar with rounded top corners; a running period
- * is an outline on the tile; 13px ink2 labels sit under the plot.
+ * is an outline on the tile; 13px ink2 labels sit under the plot,
+ * wrapping between words where a bar is narrower than its label.
  */
 .track {
   display: block;
@@ -46,11 +47,8 @@
 .labels > span {
   flex: 1 1 0;
   min-width: 0;
-  overflow: hidden;
   color: var(--catch-theme-ink2);
   font-size: 13px;
   font-weight: 600;
   text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }

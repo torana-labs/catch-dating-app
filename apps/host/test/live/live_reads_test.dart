@@ -48,6 +48,9 @@ void main() {
         watchEventSuccessAssignmentsProvider(
           liveEvent.id,
         ).overrideWith((ref) => Stream.value(const [])),
+        watchEventSuccessGroupDraftsProvider(
+          liveEvent.id,
+        ).overrideWith((ref) => Stream.value(const [])),
         watchEventAttendeesProvider(
           liveEvent.id,
         ).overrideWith((ref) => Stream.value(const [])),

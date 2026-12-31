@@ -23,9 +23,9 @@ import {
 import {cleanBigQuery} from "./lib/organizer_takedown/bigquery.mjs";
 
 /**
- * Organiser takedown: preserve, then delete, then block (docs/release_operations.md,
- * "Organiser takedown"). The only inputs are an environment, a mode and an
- * opaque case id (TD-nnnn). Which organisers the case covers comes from the
+ * Organizer takedown: preserve, then delete, then block (docs/release_operations.md,
+ * "Organizer takedown"). The only inputs are an environment, a mode and an
+ * opaque case id (TD-nnnn). Which organizers the case covers comes from the
  * case file in the restricted preservation bucket,
  * gs://<project>-takedown-preservation/cases/<caseId>/case.json (or a later
  * correction, case-NN.json), never from the
@@ -60,7 +60,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     await main();
   } catch (error) {
     // Firestore and Storage errors can carry document paths, which can carry
-    // an organiser's slug, so only our own messages and error codes print.
+    // an organizer's slug, so only our own messages and error codes print.
     console.error(error instanceof TakedownError ? `Error: ${error.message}` :
       `Error: the run failed (${String(error?.code ?? error?.name ?? "unknown")}). Rerun locally with --debug for details.`);
     if (process.argv.includes("--debug")) console.error(error);
@@ -160,7 +160,7 @@ function print(lines) {
 
 function printPlanSummary(summary) {
   print([
-    `Organisers: ${summary.organizers}`,
+    `Organizers: ${summary.organizers}`,
     `Supply Intake requests: ${summary.supplyIntakeRequests}`,
     `External events: ${summary.externalEvents}`,
     `Documents: ${summary.documents} ${JSON.stringify(summary.byDisposition)}`,
@@ -168,7 +168,7 @@ function printPlanSummary(summary) {
     ...Object.entries(summary.byCollection).map(([collection, counts]) => `  ${collection}: ${JSON.stringify(counts)}`),
     `Peer recommendation rails to patch: ${summary.peerRecommendationRails}`,
     `Storage objects: ${summary.storageObjects}`,
-    `Organisers matching only by name (not included; add ids to the case file if they belong): ${summary.possibleNameOnlyOrganizers}`,
+    `Organizers matching only by name (not included; add ids to the case file if they belong): ${summary.possibleNameOnlyOrganizers}`,
     `Scan errors: ${summary.scanErrors}${summary.scanErrors ? ` (${summary.scanErrorStores.join(", ")})` : ""}`,
   ]);
 }
@@ -180,7 +180,7 @@ async function run({args, projectId, deps}) {
   const preserved = await readLatestPreserveManifest(store, args.caseId);
   const plan = async () => buildTakedownPlan({db, bucket: appBucket, caseFile, inventory,
     extraOrganizerIds: preserved?.value.organizerIds ?? []});
-  console.log(`Organiser takedown ${args.caseId}: ${args.mode} (${isFirebaseProductionTarget({env: args.env, projectId}) ? "prod" : projectId})`);
+  console.log(`Organizer takedown ${args.caseId}: ${args.mode} (${isFirebaseProductionTarget({env: args.env, projectId}) ? "prod" : projectId})`);
 
   if (args.mode === "plan" || args.mode === "preserve") {
     const current = await plan();
@@ -243,7 +243,7 @@ async function run({args, projectId, deps}) {
     print([
       `Outstanding: ${JSON.stringify(result.outstanding)}`,
       `Scan errors: ${result.scanErrors}`,
-      `City plans and directories naming a case organiser: ${result.cityDocumentsNaming}`,
+      `City plans and directories naming a case organizer: ${result.cityDocumentsNaming}`,
       `Suppression: present ${result.suppression.present}, active ${result.suppression.active}, ` +
         `missing keys ${result.suppression.missingKeys ?? "not checked (key unavailable)"}`,
       `Public paths: ${result.web.checked} checked, ${result.web.gone410} gone (410), ${result.web.gone404} not found (404), ` +
@@ -283,7 +283,7 @@ function printHelp() {
   console.log(`Usage: node tool/data/organizer_takedown.mjs (--env <name> | --project <id> | --emulator) \\
   --case-id TD-nnnn --mode <${MODES.join("|")}> [options]
 
-Preserve-then-delete takedown of one organiser case. The case file is read from
+Preserve-then-delete takedown of one organizer case. The case file is read from
 gs://<project>-takedown-preservation/cases/<caseId>/case.json. Output is counts only.
 
 Options:

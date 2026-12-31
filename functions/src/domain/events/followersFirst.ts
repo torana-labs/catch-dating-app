@@ -2,7 +2,7 @@ import {HttpsError} from "firebase-functions/v2/https";
 import {organizerRelationshipId} from "../../platform/access/relationshipDocuments";
 
 /**
- * Followers first: until `followersFirstUntilMs`, only the organiser's
+ * Followers first: until `followersFirstUntilMs`, only the organizer's
  * followers can book. Publishing with the followersFirst booking choice sets
  * it to the event's start less 24 hours; any other choice removes it. A
  * missing field (every event before the choice) is open to everyone.
@@ -38,7 +38,7 @@ export function followersFirstActive(event: object, nowMillis: number):
  */
 export function followersFirstRefusal(event: object): HttpsError {
   return new HttpsError("failed-precondition",
-    "This event opens to the organiser's followers first. Follow them to " +
+    "This event opens to the organizer's followers first. Follow them to " +
     "book now, or book once it opens to everyone.",
     {reason: "followersFirst", opensAtMs: followersFirstUntilMs(event)});
 }

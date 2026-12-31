@@ -119,15 +119,21 @@ enum CatchTextVariant {
   /// titles and numbers, 38 for the largest lines, with tabular figures from
   /// 28 up. Every other role is the same in both registers, except in lists on
   /// Android ([_androidListStyle]).
+  ///
+  /// [inList] is for the title of a list row. Android sets those lighter than
+  /// a title that stands alone, such as a ticket's or a notice's, which keeps
+  /// its weight in the guest app.
   TextStyle style(
     CatchWindowSize sizeClass, {
     CatchRegister register = CatchRegister.app,
+    bool inList = false,
   }) {
-    if (register == CatchRegister.quiet) {
+    final quiet = register == CatchRegister.quiet;
+    if (quiet || inList || this == bodySmall) {
       final android = _androidListStyle;
       if (android != null) return android;
-      if (isDisplay) return _quietStyle;
     }
+    if (quiet && isDisplay) return _quietStyle;
     final role = metrics(sizeClass);
     if (isDisplay) {
       return CatchFonts.voice(
@@ -145,7 +151,7 @@ enum CatchTextVariant {
     );
   }
 
-  /// Host on Android sets its lists as Android does: a 16 regular title over
+  /// Lists on Android are set as Android does: a 16 regular title over
   /// a 14 line, under a 14 medium heading. Null for every other role, and on
   /// Apple platforms.
   TextStyle? get _androidListStyle {

@@ -38,7 +38,7 @@ flowchart LR
     WE[workspace.ensure]
     OI[organizer.import-from-link]
     EI[event.import-from-link]
-    ED[event.draft]
+    ED[event.plan]
     FI[form.import-from-link]
     GI[guests.import-list]
     SI[sales.import-past]
@@ -87,15 +87,17 @@ flowchart LR
 ## Live callers by command
 
 The catalog lists `website`, `catch_host` and `cli` for every command except
-`event.draft`, `message.event-update` and `groups.sort-answers`, which only connected agents call; the table records who calls
-each one on main.
+three. Connected agents and the website call `event.plan`; only connected
+agents call `message.event-update` and `groups.sort-answers`. The table records
+who calls each one on main.
 
 | Command | Callable | Website try-it | Catch Host | `catch` CLI |
 |---|---|---|---|---|
 | `workspace.ensure` | `ensureTryItWorkspace` | yes | no (calls `createOrganizer`, which shares `stageOwnedOrganizerCreate`) | yes |
 | `organizer.import-from-link` | `importOrganizerFromLink` | yes | no | yes |
 | `event.import-from-link` | `importEventFromLink` | yes | no | yes |
-| `event.draft` | `draftEvent` | no; agents only, and a person finishes on `/host/events/review/` | no (calls `createPrivateEventSetup`, which shares `progressiveSetup`) | no |
+| `event.plan` | `planEvent` | yes; a person changes any part of the plan on `/host/events/review/` | no (calls `createPrivateEventSetup`, which shares `progressiveSetup`, and the plan and form services) | no |
+| `event.approve-plan` | `approveEventPlan` | yes; a person approves what `event.plan` saved | no (publishes through `setEventPublication`'s and `publishOrganizerForm`'s handlers) | no |
 | `message.event-update` | `prepareEventUpdate` | no; agents only preview it, and a person approves it on `/host/agents/` | no (sends through `sendEventBroadcast`, which Catch Host calls) | no |
 | `groups.sort-answers` | `sortTypedAnswers` | no; agents only preview it, and a person approves it on `/host/agents/` | no (saves through `configureEventAssignmentFeatures`, which Catch Host calls) | no |
 | `form.import-from-link` | `importFormFromLink` | owner preview only, until the staging check passes | no | yes |

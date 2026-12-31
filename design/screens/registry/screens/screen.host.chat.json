@@ -112,7 +112,7 @@
         "symbol": "ConversationRepository"
       }
     ],
-    "notes": "Host Chat uses the shared ChatScreen implementation from the host inbox route. ChatRouteState now performs the route-level uid, match, messages, host-inquiry club, public-profile, event, Suvbot action, mutation-pending, and share-controller provider watches before _ChatContent renders. HostChatScreenState centralizes host inquiry identity, typed top-bar action availability, top-bar action intents, safety target copy, message peer name, and composer disabled reason. ChatReadMarkerState owns read-marker decision policy, ChatReadMarkerController executes ConversationRepository.markRead side effects, CatchMessageList opens on the newest message and its controller brings the thread back to it after a send, ChatThreadActionController executes profile/share/report/block typed action intents through injected UI and safety runners, ChatRetryController executes typed provider retry invalidation, and ChatThreadLookupState owns profile/event/host lookup keys; the chat's CatchTopBar is router/provider-free; _ChatContent owns local text entry and UI primitives."
+    "notes": "Host Chat uses the shared ChatScreen implementation from the host inbox route. ChatRouteState now performs the route-level uid, match, messages, host-inquiry club, public-profile, event, Suvbot action, mutation-pending, and share-controller provider watches before ChatScreen renders. HostChatScreenState centralizes host inquiry identity, typed top-bar action availability, top-bar action intents, safety target copy, message peer name, and composer disabled reason. ChatReadMarkerState owns read-marker decision policy, ChatReadMarkerController executes ConversationRepository.markRead side effects, CatchMessageList opens on the newest message and its controller brings the thread back to it after a send, ChatThreadActionController executes profile/share/report/block typed action intents through injected UI and safety runners, ChatRetryController executes typed provider retry invalidation, and ChatThreadLookupState owns profile/event/host lookup keys; the chat's CatchTopBar is router/provider-free; ChatScreen owns local text entry and UI primitives."
   },
   "designRefs": [
     {
@@ -369,11 +369,11 @@
       "id": "messages_error",
       "kind": "error",
       "status": "captured",
-      "source": "ChatMessageList renders Messages unavailable / Unable to load messages with retry intent supplied through HostChatScreenState and invalidation dispatched by _ChatContent.",
+      "source": "ChatMessageList renders Messages unavailable / Unable to load messages with retry intent supplied through HostChatScreenState and invalidation dispatched by ChatScreen.",
       "tests": [
         "packages/catch_pages/test/chat/chat_screen_test.dart"
       ],
-      "nextAction": "Keep message retry typed while moving remaining retry dispatch side effects out of _ChatContent.",
+      "nextAction": "Keep message retry typed while moving remaining retry dispatch side effects out of ChatScreen.",
       "previewIds": [
         "ChatScreen/Host chat states"
       ],
@@ -529,7 +529,7 @@
       "kind": "mutation",
       "status": "captured",
       "source": "Report action is selected through typed ChatThreadAction.report, disables while ChatController.reportUserMutation is pending, runs the mutation through ChatController, shows Report submitted snackbar on success, and surfaces failures through the shared chat mutation listener. Focused widget coverage verifies success, pending disabled state, and failure feedback.",
-      "nextAction": "Move report side-effect execution from _ChatContent into an adapter/controller seam when Host Chat action handling is extracted.",
+      "nextAction": "Move report side-effect execution from ChatScreen into an adapter/controller seam when Host Chat action handling is extracted.",
       "previewIds": [
         "ChatScreen/Host chat states"
       ],
@@ -543,7 +543,7 @@
       "kind": "mutation",
       "status": "captured",
       "source": "Block action is selected through typed ChatThreadAction.block, disables while ChatController.blockUserMutation is pending, confirms with showBlockUserDialog, runs the mutation through ChatController, and pops the route on success. Focused widget coverage verifies confirmation, success, pending disabled state, and failure feedback.",
-      "nextAction": "Move block confirmation/pop side-effect execution from _ChatContent into an adapter/controller seam when Host Chat action handling is extracted.",
+      "nextAction": "Move block confirmation/pop side-effect execution from ChatScreen into an adapter/controller seam when Host Chat action handling is extracted.",
       "previewIds": [
         "ChatScreen/Host chat states"
       ],
@@ -632,7 +632,7 @@
     }
   ],
   "composition": {
-    "currentLayout": "ChatScreen delegates to _ChatContent, which now reads a single ChatRouteState provider seam for route provider waves and mutation-pending flags, then owns local text entry and UI primitives. ChatReadMarkerController executes read-marker side effects from ChatReadMarkerState decisions, CatchMessageList opens on the newest message and its controller brings the thread back to it after a send, ChatThreadActionController executes profile/share/report/block typed action intents through injected UI and safety runners, and ChatRetryController executes route/message/Suvbot retry invalidation. HostChatScreenState owns host inquiry identity, typed top-bar action availability, route/message/Suvbot retry intents, report/block pending action disabling, top-bar action intent policy, safety target copy, message peer name, and composer disabled reason. ChatThreadLookupState owns profile/event/host lookup keys.",
+    "currentLayout": "ChatScreen reads a single ChatRouteState provider seam for route provider waves and mutation-pending flags, then owns local text entry and UI primitives. ChatReadMarkerController executes read-marker side effects from ChatReadMarkerState decisions, CatchMessageList opens on the newest message and its controller brings the thread back to it after a send, ChatThreadActionController executes profile/share/report/block typed action intents through injected UI and safety runners, and ChatRetryController executes route/message/Suvbot retry invalidation. HostChatScreenState owns host inquiry identity, typed top-bar action availability, route/message/Suvbot retry intents, report/block pending action disabling, top-bar action intent policy, safety target copy, message peer name, and composer disabled reason. ChatThreadLookupState owns profile/event/host lookup keys.",
     "targetLayout": "Host Chat route/provider waves, lookup decisions, read markers, scroll behavior, top-bar action execution, and retry invalidation are adapter/controller-owned before composing provider-free top bar, event header, messages, composer, safety, and action surfaces. Continue only if future product-specific action policy needs another focused seam.",
     "sections": [
       {
@@ -648,7 +648,7 @@
           "file": "packages/catch_pages/lib/chat/chat_route_state.dart",
           "symbol": "ChatRouteState"
         },
-        "currentOwner": "ChatRouteState + HostChatScreenState + _ChatContent",
+        "currentOwner": "ChatRouteState + HostChatScreenState + ChatScreen",
         "targetOwner": "ChatRouteState + HostChatScreenState provider/controller adapter",
         "dependencies": [
           "catch.surface"
@@ -805,7 +805,7 @@
           "file": "packages/catch_pages/lib/chat/chat_screen.dart",
           "symbol": "ChatScreen"
         },
-        "currentOwner": "_ChatContent",
+        "currentOwner": "ChatScreen",
         "targetOwner": "ChatController plus provider-free safety action section/menu",
         "dependencies": [
           "catch.button",
@@ -837,7 +837,7 @@
           "file": "packages/catch_pages/lib/chat/chat_screen.dart",
           "symbol": "ChatScreen"
         },
-        "currentOwner": "_ChatMutationListeners",
+        "currentOwner": "ChatScreen",
         "targetOwner": "shared mutation-feedback boundary with host chat fixtures",
         "dependencies": [
           "catch.surface"
@@ -865,7 +865,7 @@
           "file": "packages/catch_pages/lib/chat/chat_screen.dart",
           "symbol": "ChatScreen"
         },
-        "currentOwner": "_ChatContent",
+        "currentOwner": "ChatScreen",
         "targetOwner": "provider-free host chat loading/error/access section variants",
         "dependencies": [
           "catch.surface"
@@ -894,7 +894,7 @@
     {
       "id": "DS-HOST-CHAT-002",
       "status": "closed",
-      "nextAction": "Closed. ChatRouteState performs the route-level uid, match, messages, host-inquiry club, public-profile, event, Suvbot action, mutation-pending, and share-controller provider watches before _ChatContent renders. HostChatScreenState owns host inquiry identity, typed top-bar action availability, route/message/Suvbot retry intents, report/block pending action disabling, top-bar action intent policy, safety target copy, message peer name, and composer disabled reason. ChatReadMarkerState owns read-marker decision policy for duplicate, forced, incoming-latest, and dispose marks; ChatReadMarkerController executes ConversationRepository.markRead side effects; CatchMessageList opens on the newest message and its controller brings the thread back to it after a send; ChatThreadActionController executes profile/share/report/block typed action intents through injected UI and safety runners; ChatRetryController executes typed retry invalidation; and ChatThreadLookupState owns other-participant, host-inquiry club, host profile, public-profile, event, and Suvbot lookup decisions before ChatRouteState performs the provider watches. the chat's CatchTopBar is router/provider-free and supports disabled menu actions. Reopen only for future product-specific action policies."
+      "nextAction": "Closed. ChatRouteState performs the route-level uid, match, messages, host-inquiry club, public-profile, event, Suvbot action, mutation-pending, and share-controller provider watches before ChatScreen renders. HostChatScreenState owns host inquiry identity, typed top-bar action availability, route/message/Suvbot retry intents, report/block pending action disabling, top-bar action intent policy, safety target copy, message peer name, and composer disabled reason. ChatReadMarkerState owns read-marker decision policy for duplicate, forced, incoming-latest, and dispose marks; ChatReadMarkerController executes ConversationRepository.markRead side effects; CatchMessageList opens on the newest message and its controller brings the thread back to it after a send; ChatThreadActionController executes profile/share/report/block typed action intents through injected UI and safety runners; ChatRetryController executes typed retry invalidation; and ChatThreadLookupState owns other-participant, host-inquiry club, host profile, public-profile, event, and Suvbot lookup decisions before ChatRouteState performs the provider watches. the chat's CatchTopBar is router/provider-free and supports disabled menu actions. Reopen only for future product-specific action policies."
     },
     {
       "id": "DS-HOST-CHAT-003",

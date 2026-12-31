@@ -222,17 +222,6 @@ export async function upsertOrganizerCampaignHandler(
         "Approved campaigns are immutable.",
       );
     }
-    if (
-      existing &&
-      data.expectedRevision !== null &&
-      data.expectedRevision !== undefined &&
-      existing.revision !== data.expectedRevision
-    ) {
-      throw new HttpsError(
-        "aborted",
-        "Campaign changed. Refresh before editing it.",
-      );
-    }
     const revision = (existing?.revision ?? 0) + 1;
     const scheduledAt =
       data.scheduledAtMillis === null || data.scheduledAtMillis === undefined ?
@@ -260,6 +249,22 @@ export async function upsertOrganizerCampaignHandler(
       inviteDestinationKind: data.inviteDestinationKind ?? null,
       scheduledAtMillis: scheduledAt?.toMillis() ?? null,
     };
+    const contentHash = hashCanonical(content);
+    // Sent again after its answer was lost: the draft already says this.
+    if (existing && existing.contentHash === contentHash &&
+        existing.name === data.name &&
+        existing.revision === (data.expectedRevision ?? 0) + 1) return;
+    if (
+      existing &&
+      data.expectedRevision !== null &&
+      data.expectedRevision !== undefined &&
+      existing.revision !== data.expectedRevision
+    ) {
+      throw new HttpsError(
+        "aborted",
+        "Campaign changed. Refresh before editing it.",
+      );
+    }
     const next: OrganizerCampaignDocument = {
       organizerId: data.organizerId,
       createdByUid: existing?.createdByUid ?? actorUid,
@@ -279,7 +284,7 @@ export async function upsertOrganizerCampaignHandler(
       inviteDestinationKind: data.inviteDestinationKind ?? null,
       scheduledAt,
       recipientSnapshotHash: null,
-      contentHash: hashCanonical(content),
+      contentHash,
       audienceCounts: emptyCampaignAudienceCounts(),
       deliveryCounts: emptyCampaignDeliveryCounts(),
       revision,

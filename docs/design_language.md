@@ -1052,19 +1052,20 @@ Width is independent of emphasis. Close and Start a fresh event are secondary;
 Save, Apply and Publish are commit actions. Filters apply immediately and Close
 only dismisses, so they must not suggest an additional commit.
 
-Create event owns saved drafts and new-event choices in one sheet. Its Continue
-section lists each draft directly, newest first, before Repeat last event. Selecting
-a draft carries that exact draft into the editor without another picker. Confirmed
-deletion removes only its row; deleting the last draft keeps Start new available.
-Direct editor entry uses the same composition when offering saved drafts.
+Create event keeps what the host types on their phone as they go, so leaving
+never asks whether to save. Finish later and Close both keep the draft and say
+where it is. A question comes up only when the phone could not keep something.
+The Events tab lists drafts under Drafts: the ones only on this phone first,
+then the ones saved for the team. Opening one on a phone starts with what is
+left: a row for each thing publishing still needs, each opening its field, then
+the steps that are done. Back from a step returns there. The expanded editor
+lists its steps and what is left beside the form, so it skips that screen.
+Only a draft that is on this phone alone can be deleted there, and it asks first.
 
-Draft rows use `CatchField.content(emphasis: CatchFieldEmphasis.title)`: draft
-identity is primary, saved time is supporting text, and the shared row centers
-leading and delete icons against the complete text block. Draft actions omit
-the disclosure chevron, matching the other Create event options. Do not
-correct alignment with feature-owned offsets. Secondary actions retain separate
-platform-sized hit targets. Blocking source policy and rendered geometry tests
-cover these rules in `catch_bottom_sheet_policy_test.dart`; shared sheet tests cover action roles and
-persistent dismissal at small viewports and 200% text.
+Draft rows are ordinary `CatchIndexRow`s: the name is the title, the date tile
+shows the day once there is one, and the line under it says what is left or that
+the draft is on this phone. Blocking source policy and rendered geometry tests
+for sheets are in `catch_bottom_sheet_policy_test.dart`; shared sheet tests cover
+action roles and persistent dismissal at small viewports and 200% text.
 
 Host operational modules are ordinary sections of rows. The feature owns data, permissions and callbacks. `design:component-contracts` rejects generic card/flat-section and local empty-state composition on migrated Program and Recap surfaces.

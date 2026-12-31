@@ -89,6 +89,8 @@ void main() {
               'targetAttendeeCount': edited.targetAttendeeCount,
               'structureConfig': edited.structureConfig.toJson(),
               'entry': edited.entry!.toJson(),
+              'messages': <String>[],
+              'guestPhotos': false,
               'hostGoal': edited.hostGoal,
               'wingmanRequestsEnabled': edited.wingmanRequestsEnabled,
               'contextualOpenersEnabled': edited.contextualOpenersEnabled,
@@ -628,6 +630,7 @@ void main() {
     test('calls group override callable with group payload', () async {
       await repository.overrideGroupAssignments(
         eventId: 'event-1',
+        expectedRevision: 6,
         rounds: const [
           EventSuccessGroupOverrideRound(
             roundIndex: 0,
@@ -647,6 +650,7 @@ void main() {
       expect(callable.calls, [
         {
           'eventId': 'event-1',
+          'expectedRevision': 6,
           'rounds': [
             {
               'roundIndex': 0,

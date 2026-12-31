@@ -210,6 +210,26 @@ test("the hotel sees accepted IDs only and each look is recorded",
     assert.deepEqual(doc.hotelViews, [{hotelId: "hotel-1",
       atMillis: now.toMillis()}]);
 
+    // A car on its way shows who is in it and their room.
+    assert.deepEqual(after.incomingCars, []);
+    assert.equal(after.timezone, "Asia/Kolkata");
+    ctx.db.setDoc("transportTrips/trip-1", {programId: "program-1",
+      organizerId: "org-1", kind: "guestTransfer", pickupPointId: "pp-t3",
+      destinationHotelId: "hotel-1", vehicleClassId: "sedan",
+      plateDisplay: "RJ 27 TA 4471", legIds: ["leg-1"], passengerCount: 2,
+      status: "enRoute", departedAt: now,
+      dispatchSnapshot: {recordedAt: now,
+        vehicleClass: {id: "sedan", label: "Sedan"},
+        manifest: [{legId: "leg-1", guestId: "guest-1",
+          guestDisplayName: "Rohan Sharma", partyId: null, passengers: 2,
+          luggageUnits: 1}]}});
+    const withCar = await getProgramHotelHandoverHandler(
+      request({token: link.token}, "anyone"), ctx.assetDeps);
+    assert.equal(validateHandover(withCar), true,
+      JSON.stringify(validateHandover.errors));
+    assert.deepEqual(withCar.incomingCars?.map((car) => car.passengers),
+      [[{displayName: "Rohan Sharma", people: 2, roomLabel: "214"}]]);
+
     // A porter link never opens the handover.
     const porter = mintWebLinkToken({kind: "hamperPorter",
       programId: "program-1", subjectId: "hotel-1",

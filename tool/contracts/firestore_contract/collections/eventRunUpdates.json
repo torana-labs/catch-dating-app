@@ -1,0 +1,24 @@
+{
+  "id": "eventRunUpdates",
+  "path": "eventRunUpdates/{updateId}",
+  "rulesMatch": "/eventRunUpdates/{updateId}",
+  "typescriptInterface": "EventRunUpdateDocument",
+  "rulesTestFile": "functions/test/rules/server_only_collections.rules.test.cjs",
+  "owner": "functions/src/domain/messaging/eventRunUpdates",
+  "writerContext": "messaging",
+  "read": "server only",
+  "write": "server only",
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "deliveryMessages records an email and its attempts, and a phone notification has no record at all. This says that a guest was told one thing by either way, so nobody is told twice.",
+    "readers": [
+      "functions/src/domain/messaging/eventRunUpdates/tellGuests.ts",
+      "functions/src/domain/messaging/eventRunUpdates/eventRunUpdateMessage.ts"
+    ]
+  },
+  "exportedFunctions": [
+    "onEventContestsRunUpdate",
+    "onEventGroupRunUpdate",
+    "onEventPlanRunUpdate",
+    "tellEventGuestsPhotosReady"
+  ]
+}

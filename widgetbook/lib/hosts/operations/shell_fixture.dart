@@ -12,6 +12,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/host_events_timeline_controller.dart';
 import 'package:catch_host_app/onboarding/host_landing.dart';
 import 'package:catch_host_app/organizer/edit/host_organizer_edit_controller.dart';
+import 'package:catch_host_app/organizer/organizer_refunds_controller.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
 import 'package:catch_host_app/today/host_today_controller.dart';
 import 'package:catch_insights/data/host_analytics_repository.dart';
@@ -25,6 +26,8 @@ import 'package:catch_organizers/domain/host_profile.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/update_organizer_patch.dart';
 import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
+import 'package:catch_payments/data/organizer_refunds_repository.dart';
+import 'package:catch_payments/domain/organizer_refund.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/cache/callable_read.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
@@ -182,7 +185,15 @@ class WidgetbookHostShellScope extends StatelessWidget {
               hostedOrganizersStream ??
               Stream<List<Organizer>>.value(effectiveHostedOrganizers),
         ),
-      // No agent waits for an answer.
+      // No agent waits for an answer and no guest for a refund.
+      organizerRefundsRepositoryProvider.overrideWithValue(const _NoRefunds()),
+      // The controller keeps its read for two minutes, a timer that would
+      // outlive a closed preview, so a settled one starts with the answer.
+      if (settledAt != null)
+        for (final organizer in effectiveOwnedOrganizers)
+          organizerRefundsControllerProvider(organizer.id).overrideWithBuild(
+            (ref, notifier) => const OrganizerRefundsState(refunds: []),
+          ),
       agentApprovalsProvider.overrideWith((ref, session) => const []),
       if (settledAt != null) ...[
         // The session follows the fixture's uid, the attendance outbox is
@@ -469,4 +480,18 @@ class _WidgetbookTrackingSettingsRepository
     canEdit: true,
     editBlockedReason: 'none',
   );
+}
+
+class _NoRefunds implements OrganizerRefundsRepository {
+  const _NoRefunds();
+
+  @override
+  Future<List<OrganizerRefund>> list({required String organizerId}) async =>
+      const [];
+
+  @override
+  Future<List<OrganizerRefund>> confirm({
+    required String organizerId,
+    required OrganizerRefund refund,
+  }) async => const [];
 }

@@ -338,6 +338,16 @@ class PrivateEventDetailsController extends _$PrivateEventDetailsController {
     });
   }
 
+  /// Puts photos the host picked before the event existed on it, as
+  /// [addPhotos] does with the ones it picks.
+  Future<void> addPicked(List<XFile> picked) async {
+    if (!_canEdit || picked.isEmpty) return;
+    await _photoWork(() {
+      _photos.add(picked);
+      return _uploadAndAttach();
+    });
+  }
+
   /// Sends what is still missing: a photo change that got no answer first,
   /// exactly as it was, then only the photos that are not on the event.
   Future<void> retryPhotos() async {

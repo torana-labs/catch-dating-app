@@ -8,23 +8,27 @@ import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/organizer_event_venue.dart';
 import 'package:catch_host_app/create/create_basics_screen.dart';
 import 'package:catch_host_app/create/create_controller.dart';
+import 'package:catch_host_app/create/create_draft_keeping.dart';
+import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_editor_screen.dart';
 import 'package:catch_host_app/create/create_event_prefill.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_handlers.dart';
 import 'package:catch_host_app/create/create_plan_body.dart';
 import 'package:catch_host_app/create/create_plan_screen.dart';
+import 'package:catch_host_app/create/create_requirements.dart';
 import 'package:catch_host_app/create/create_saved_places.dart';
 import 'package:catch_host_app/create/create_share_screen.dart';
 import 'package:catch_host_app/create/create_tickets_screen.dart';
+import 'package:catch_host_app/create/create_whats_left_screen.dart';
 import 'package:catch_host_app/create/create_when_screen.dart';
 import 'package:catch_host_app/create/private_event_draft_restore.dart';
 import 'package:catch_host_app/create/saved_venue_controller.dart';
 import 'package:catch_host_app/create/widgets/create_calendar_sheet.dart';
+import 'package:catch_host_app/create/widgets/create_leave_dialog.dart';
 import 'package:catch_host_app/create/widgets/create_plan_step_sheet.dart';
 import 'package:catch_host_app/create/widgets/create_saved_places_sheet.dart';
 import 'package:catch_host_app/create/widgets/event_photo_sheet.dart';
-import 'package:catch_host_app/create/widgets/host_draft_exit_dialog.dart';
 import 'package:catch_host_app/events/location_picker_screen.dart'
     show LocationPickerResult, LocationPickerScreen;
 import 'package:catch_kernel/city_catalog.dart';
@@ -96,11 +100,12 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     externalBookingMode: widget.externalBookingMode,
     now: widget.now,
   );
-  bool _calendarOpen = false;
+  CreateCalendar? _calendar;
   DateTime? _calendarPick;
   EventItineraryItem? _editing;
   bool _editingNew = false;
   bool _leaving = false;
+  bool _expanded = false;
 
   CreateController get _controller =>
       ref.read(createControllerProvider(_args).notifier);
@@ -116,6 +121,15 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
           context,
           error,
           errorContext: AppErrorContext.event,
+        );
+      }
+    });
+    ref.listen(provider.select((s) => s.publishRefused), (_, refused) {
+      if (refused && mounted) {
+        showCatchNotice(
+          context,
+          context.l10n.hostCreatePublishRefused,
+          tone: CatchNoticeTone.danger,
         );
       }
     });
@@ -136,15 +150,23 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     final today = _today;
     final handlers = _handlers(state);
     final Widget? overlay = switch (state.step) {
-      CreateStep.when when _calendarOpen => CreateCalendarSheet(
+      CreateStep.when when _calendar != null => CreateCalendarSheet(
+        picks: _calendar!,
+        draft: state.draft,
         today: today,
         value: _calendarPick,
         marked: _marked(today),
         onChanged: (day) => setState(() => _calendarPick = day),
         onUse: () {
-          final pick = _calendarPick;
-          if (pick != null) _controller.setDate(pick);
-          setState(() => _calendarOpen = false);
+          if (_calendarPick case final pick?) {
+            switch (_calendar!) {
+              case CreateCalendar.date:
+                _controller.setDate(pick);
+              case CreateCalendar.endDate:
+                _controller.setEndDate(pick);
+            }
+          }
+          setState(() => _calendar = null);
         },
       ),
       CreateStep.plan when _editing != null => CreatePlanStepSheet(
@@ -168,7 +190,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
         if (didPop) return;
         if (hasOverlay) {
           setState(() {
-            _calendarOpen = false;
+            _calendar = null;
             _editing = null;
           });
           return;
@@ -190,9 +212,11 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
                 link: _link(state),
               );
             }
-            final expanded =
+            // The editor lists every step and what is left beside the form,
+            // so there is nothing to go back to and Close closes.
+            _expanded =
                 CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
-            if (expanded) {
+            if (_expanded) {
               return CreateEditorScreen(
                 state: state,
                 handlers: handlers,
@@ -200,6 +224,9 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
                 stillToSet: _stillToSet(context, state),
                 overlay: overlay,
               );
+            }
+            if (state.showsWhatsLeft) {
+              return CreateWhatsLeftScreen(state: state, handlers: handlers);
             }
             return switch (state.step) {
               CreateStep.basics => CreateBasicsScreen(
@@ -263,7 +290,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     return CreateHandlers(
       onBack: () => unawaited(_back(state)),
       onNext: () => unawaited(controller.next()),
-      onSaveDraft: () => unawaited(_saveDraft()),
+      onFinishLater: () => unawaited(_leave(state)),
       onStep: controller.goTo,
       onName: (value) => controller.edit((d) => d.copyWith(name: value)),
       onFormat: controller.setFormat,
@@ -280,13 +307,20 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
       onAddPhoto: () => unawaited(controller.addPhotos()),
       onPhoto: (url) => unawaited(_photoOptions(state, url)),
       onRetryPhotos: () => unawaited(controller.retryPhotos()),
+      onNeed: controller.openNeed,
+      onDeleteDraft: () => unawaited(_deleteDraft()),
       onDate: controller.setDate,
       onPickDate: () => setState(() {
         _calendarPick = DateTime.tryParse(state.draft.eventLocalDate ?? '');
-        _calendarOpen = true;
+        _calendar = CreateCalendar.date;
       }),
       onStart: () => unawaited(_pickStart(state)),
       onEnd: () => unawaited(_pickEnd(state)),
+      onMultiDay: controller.setMultiDay,
+      onEndDate: () => setState(() {
+        _calendarPick = createEndDates(state.draft)?.now;
+        _calendar = CreateCalendar.endDate;
+      }),
       onPlace: () => unawaited(_pickPlace(state)),
       onSavedPlaces: () => unawaited(_chooseSavedPlace()),
       onSavePlace: () => unawaited(_savePlace(state)),
@@ -356,29 +390,9 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     ];
   }
 
-  List<String> _stillToSet(BuildContext context, CreateFlowState state) {
-    final l10n = context.l10n;
-    if (state.eventId != null && state.stillToSet.isNotEmpty) {
-      return [
-        for (final item in state.stillToSet)
-          switch (item) {
-            'futureActive' => l10n.hostsPublicationNeedsFuture,
-            'organizerVisibility' => l10n.hostsPublicationNeedsOrganizer,
-            'duration' => l10n.hostsEventDefaultsUsualDuration,
-            'venue' => l10n.hostsPrivateEventDetailPickLocation,
-            'format' => l10n.hostsPrivateEventDetailFormat,
-            'description' => l10n.hostsEventDetailsStepTitleDescription,
-            'admissionTerms' => l10n.hostsPrivateEventAdmissionTerms,
-            'distancePace' => l10n.hostsPublicationNeedsDistance,
-            _ => l10n.hostsPublicationNeedsReview,
-          },
-      ];
-    }
-    return [
-      for (final step in state.unsetSteps)
-        context.l10n.hostCreateRailTitle(step: step.name),
-    ];
-  }
+  List<String> _stillToSet(BuildContext context, CreateFlowState state) => [
+    for (final need in createNeeds(state)) createNeedLabel(context.l10n, need),
+  ];
 
   String _link(CreateFlowState state) {
     final eventId = state.eventId;
@@ -403,43 +417,50 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
   Future<void> _shareLink(CreateFlowState state) =>
       ref.read(externalShareControllerProvider).shareText(text: _link(state));
 
-  Future<void> _saveDraft() async {
-    await _controller.saveDraft();
-    if (!mounted || ref.read(createControllerProvider(_args)).error != null) {
-      return;
-    }
-    ref
-        .read(catchNoticeControllerProvider.notifier)
-        .show(
-          CatchNoticeData(
-            id: 'create-draft-saved',
-            title: context.l10n.hostCreateDraftSaved,
-            tone: CatchNoticeTone.success,
-          ),
-        );
-  }
+  /// Says where the draft is. It holds no pictures, so photos the event does
+  /// not have yet are named rather than lost without a word.
+  void _saidDraftKept({required bool photosLeft}) => ref
+      .read(catchNoticeControllerProvider.notifier)
+      .show(
+        CatchNoticeData(
+          id: 'create-draft-saved',
+          title: photosLeft
+              ? context.l10n.hostCreateDraftSavedNoPhotos
+              : context.l10n.hostCreateDraftSaved,
+          tone: photosLeft ? CatchNoticeTone.neutral : CatchNoticeTone.success,
+        ),
+      );
 
   Future<void> _back(CreateFlowState state) async {
-    if (_controller.back()) return;
-    final draft = state.draft;
-    final touched =
-        state.eventId == null &&
-        ((draft.name ?? '').trim().isNotEmpty ||
-            draft.eventLocalDate != null ||
-            draft.activityKind != null);
-    if (touched) {
-      final decision = await showHostDraftExitDialog(context);
-      if (!mounted) return;
-      switch (decision) {
-        case null || HostDraftExitDecision.keepEditing:
-          return;
-        case HostDraftExitDecision.discardAndExit:
-          break;
-        case HostDraftExitDecision.saveDraftAndExit:
-          await _controller.saveDraft();
-          if (!mounted) return;
-      }
+    if (!_expanded && _controller.back()) return;
+    await _leave(state);
+  }
+
+  /// Closes Create with the draft kept, asking only when something could not
+  /// be.
+  Future<void> _leave(CreateFlowState state) async {
+    if (_leaving || state.savingDraft) return;
+    final kept = await _controller.keepForLater();
+    if (!mounted) return;
+    final photosLeft = state.pickedPhotos.isNotEmpty;
+    switch (kept) {
+      case CreateLeaving.saved:
+        _saidDraftKept(photosLeft: photosLeft);
+      case CreateLeaving.nothing when !photosLeft:
+        break;
+      case CreateLeaving.nothing || CreateLeaving.failed:
+        if (!await confirmCreateLeave(context) || !mounted) return;
     }
+    _close();
+  }
+
+  Future<void> _deleteDraft() async {
+    if (!await confirmCreateDelete(context) || !mounted) return;
+    await _controller.dropDraft();
+    if (mounted) _close();
+  }
+
+  void _close() {
     if (_leaving) return;
     setState(() => _leaving = true);
     // Pop once the scope that allows it has rebuilt.
@@ -474,13 +495,17 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     if (time != null && mounted) _controller.setEnd(time.hour, time.minute);
   }
 
-  Future<void> _photoOptions(CreateFlowState state, String url) async {
+  Future<void> _photoOptions(CreateFlowState state, String id) async {
+    // A picked photo moves among the picked ones, the event's among its own.
+    final own = state.photoUrls.indexOf(id);
     final action = await showEventPhotoSheet(
       context,
-      index: state.photoUrls.indexOf(url),
-      count: state.photoUrls.length,
+      index: own != -1
+          ? own
+          : state.pickedPhotos.indexWhere((photo) => photo.id == id),
+      count: own != -1 ? state.photoUrls.length : state.pickedPhotos.length,
     );
-    if (action != null && mounted) await _controller.changePhoto(url, action);
+    if (action != null && mounted) await _controller.changePhoto(id, action);
   }
 
   /// Chooses from the saved places as they are now: a removed one leaves the

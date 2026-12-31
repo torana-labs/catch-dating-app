@@ -5,7 +5,6 @@ import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_host_app/organizer/locked_body.dart';
 import 'package:catch_host_app/organizer/messaging_body.dart';
 import 'package:catch_host_app/organizer/messaging_state.dart';
-import 'package:catch_host_app/organizer/messaging_test_sheet.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/people/host_audience_controller.dart';
@@ -54,6 +53,7 @@ class _OrganizerMessagingScreenState
 
   late final AppLifecycleListener _lifecycle;
   OrganizerMessagingAction? _running;
+  bool _sendingTest = false;
   Timer? _nextCheck;
   int _checksLeft = hostWhatsappTestChecks;
 
@@ -109,11 +109,13 @@ class _OrganizerMessagingScreenState
             !hostWhatsappEmbeddedSignupSupported &&
             AppConfig.hostWebAppUrl != null,
         running: _running,
+        sendingTest: _sendingTest,
       );
       if (state.stage == OrganizerMessagingStage.checking) _checkSoon();
       body = OrganizerMessagingBody(
         state: state,
         onAction: (action) => unawaited(_act(organizer.id, state, action)),
+        onSendTest: (phone) => unawaited(_sendTest(organizer.id, state, phone)),
       );
     }
     return CatchRoot(
@@ -210,31 +212,41 @@ class _OrganizerMessagingScreenState
             connectionId: connection.connectionId,
           ),
         );
-      case OrganizerMessagingAction.sendTest:
-        final template = state.testTemplate;
-        if (connection == null || template == null) return;
-        final phone = await showOrganizerMessagingTestSheet(context);
-        if (phone == null) return;
-        await _run(action, () async {
-          await commands.sendWhatsappTest(
-            organizerId: organizerId,
-            connectionId: connection.connectionId,
-            templateId: template.templateId,
-            toE164: phone,
-            templateVariables: organizerMessagingTestVariables(template),
-          );
-          _checksLeft = hostWhatsappTestChecks;
-          if (mounted) showCatchNotice(context, l10n.hostWhatsappTestSent);
-        });
     }
   }
 
+  Future<void> _sendTest(
+    String organizerId,
+    OrganizerMessagingState state,
+    String phone,
+  ) async {
+    final connection = state.connection;
+    final template = state.testTemplate;
+    if (connection == null || template == null) return;
+    final commands = ref.read(hostAudienceControllerProvider);
+    await _run(null, () async {
+      await commands.sendWhatsappTest(
+        organizerId: organizerId,
+        connectionId: connection.connectionId,
+        templateId: template.templateId,
+        toE164: phone,
+        templateVariables: organizerMessagingTestVariables(template),
+      );
+      _checksLeft = hostWhatsappTestChecks;
+      if (mounted) showCatchNotice(context, context.l10n.hostWhatsappTestSent);
+    });
+  }
+
+  /// Runs one command at a time; without an [action] it is the test.
   Future<void> _run(
-    OrganizerMessagingAction action,
+    OrganizerMessagingAction? action,
     Future<void> Function() command,
   ) async {
-    if (_running != null || !mounted) return;
-    setState(() => _running = action);
+    if (_running != null || _sendingTest || !mounted) return;
+    setState(() {
+      _running = action;
+      _sendingTest = action == null;
+    });
     try {
       // provider-graph: ownership-widget-async-callback:_OrganizerMessagingScreenState._run:await:command watch CAT156 -- Carried from the WhatsApp setup section: each action is a hostAudienceControllerProvider sender command that refreshes the setup read itself; _run only holds the local running flag and shows a failure notice.
       await command();
@@ -247,7 +259,12 @@ class _OrganizerMessagingScreenState
         );
       }
     } finally {
-      if (mounted) setState(() => _running = null);
+      if (mounted) {
+        setState(() {
+          _running = null;
+          _sendingTest = false;
+        });
+      }
     }
   }
 }

@@ -4,9 +4,9 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// One phone step: the step top bar (Close on the first step, Back after,
-/// "n of 4"), the body, and the bar dock with Next or Publish and Save
-/// draft. [overlay] is a contained sheet over the step.
+/// One phone step: the step top bar (Close on the first step of a new
+/// event, Back otherwise, "n of 4"), the body, and the bar dock with Next or
+/// Publish and Finish later. [overlay] is a contained sheet over the step.
 class CreateStepLayout extends StatelessWidget {
   const CreateStepLayout({
     super.key,
@@ -24,7 +24,7 @@ class CreateStepLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final step = state.step;
-    final first = step == CreateStep.basics;
+    final closes = step == CreateStep.basics && !state.resumed;
     final busy = state.working || state.savingDraft;
     return CatchScreen(
       key: ValueKey<String>('create-step-${step.name}'),
@@ -32,10 +32,10 @@ class CreateStepLayout extends StatelessWidget {
         variant: CatchTopBarVariant.step,
         title: context.l10n.hostCreateStepTitle(step: step.name),
         back: CatchTopBarBack(
-          label: first
+          label: closes
               ? context.l10n.hostCreateClose
               : context.l10n.hostCreateBack,
-          close: first,
+          close: closes,
           onPressed: state.working ? null : handlers.onBack,
         ),
         step: CatchTopBarStep(
@@ -55,9 +55,9 @@ class CreateStepLayout extends StatelessWidget {
           onPressed: busy ? null : handlers.onNext,
         ),
         secondary: CatchDockAction(
-          label: context.l10n.hostCreateSaveDraft,
+          label: context.l10n.hostCreateFinishLater,
           loading: state.savingDraft,
-          onPressed: busy ? null : handlers.onSaveDraft,
+          onPressed: busy ? null : handlers.onFinishLater,
         ),
       ),
       overlay: overlay,

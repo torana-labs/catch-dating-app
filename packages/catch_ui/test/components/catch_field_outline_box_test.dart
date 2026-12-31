@@ -262,7 +262,7 @@ void main() {
       findsNothing,
     );
     expect(find.byKey(CatchField.pressOverlayKey), findsNothing);
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('the box fill follows the ground it sits on', (tester) async {
     await tester.pumpWidget(

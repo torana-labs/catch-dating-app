@@ -11,6 +11,7 @@ import {
 import {platformEmailProvider} from "../../../platform/email/platformEmailProvider";
 import {formatMinorAmount, HOME_CURRENCY} from "../../../platform/locations/marketConfig";
 import {BRAND, brandWebUrl} from "../../../platform/generated/brand";
+import {authAccountOrNull} from "../../../platform/access/authAccount";
 import {organizerOwnerUserId} from "../../../platform/access/organizerHosts";
 import {notificationCopy} from "../../../platform/push/notificationCopy";
 import {openChannel} from "../../../platform/messaging/openChannel";
@@ -63,7 +64,7 @@ export const defaultNoticeDeps: NoticeDeps = {
   db: () => admin.firestore(),
   now: Date.now,
   verifiedEmail: async (uid) => {
-    const user = await admin.auth().getUser(uid).catch(() => null);
+    const user = await authAccountOrNull(uid);
     return user?.email && user.emailVerified ? user.email : null;
   },
   emailProvider: platformEmailProvider,
@@ -270,7 +271,17 @@ async function deliverEmail(deps: NoticeDeps, bill: Bill, notice: Notice,
     ...extra});
   const settings = await readSettings(deps.db());
   if (!settings?.email) return done("notConfigured");
-  const to = ownerUid ? await deps.verifiedEmail(ownerUid) : null;
+  let to: string | null;
+  try {
+    to = ownerUid ? await deps.verifiedEmail(ownerUid) : null;
+  } catch (error) {
+    // Not knowing the address yet is not having none: the sweep asks again.
+    logger.warn("A bill's address could not be read; it will be retried.",
+      {noticeId: notice.noticeId,
+        error: error instanceof Error ? error.message : String(error)});
+    return attempts >= maxEmailAttempts ? done("withheld") :
+      done("deferred", {nextAttemptAtMillis: now + 15 * 60_000});
+  }
   if (!to) return done("noAddress");
   const provider = await deps.emailProvider(settings.email).catch((error) => {
     logger.error("Billing email credential is unusable.",

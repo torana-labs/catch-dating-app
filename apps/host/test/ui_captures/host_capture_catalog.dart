@@ -37,6 +37,7 @@ import 'package:catch_forms/domain/forms/host_form_editor.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/domain/forms/host_form_summary.dart';
 import 'package:catch_host_app/create/create_basics_screen.dart';
+import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_editor_screen.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_handlers.dart';
@@ -46,6 +47,7 @@ import 'package:catch_host_app/create/create_policy_handlers.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
 import 'package:catch_host_app/create/create_share_screen.dart';
 import 'package:catch_host_app/create/create_tickets_screen.dart';
+import 'package:catch_host_app/create/create_whats_left_screen.dart';
 import 'package:catch_host_app/create/create_when_screen.dart';
 import 'package:catch_host_app/create/edit_event_route_screen.dart';
 import 'package:catch_host_app/create/edit_event_screen.dart';
@@ -73,12 +75,11 @@ import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_host_app/forms/host_form_payment_controller.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_host_app/host_platform_app.dart';
-import 'package:catch_host_app/insights/host_event_photos_controller.dart';
-import 'package:catch_host_app/insights/host_event_photos_state.dart';
 import 'package:catch_host_app/insights/host_event_report_screen.dart';
 import 'package:catch_host_app/insights/host_insights_controller.dart';
 import 'package:catch_host_app/insights/host_insights_screen.dart';
 import 'package:catch_host_app/insights/host_insights_state.dart';
+import 'package:catch_host_app/insights/host_photos_ready_controller.dart';
 import 'package:catch_host_app/live/live_body.dart';
 import 'package:catch_host_app/live/live_screen.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_entry_view_model.dart';
@@ -114,6 +115,8 @@ import 'package:catch_organizers/domain/host_profile.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_pages/account/auth_session_controller.dart';
+import 'package:catch_pages/event/photos/event_photos_controller.dart';
+import 'package:catch_pages/event/photos/event_photos_state.dart';
 import 'package:catch_pages/startup/splash_screen.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
@@ -167,6 +170,7 @@ import '../support/people/people_fixtures.dart';
 import '../support/programs/planner_captures.dart';
 import '../support/programs/staff_captures.dart';
 import 'entries/host_application_detail.dart';
+import 'entries/host_application_sort.dart';
 import 'entries/host_automations_phone.dart';
 import 'entries/host_chat_pages.dart';
 import 'entries/host_create_colleges.dart';
@@ -183,7 +187,9 @@ import 'entries/host_door_arriving.dart';
 import 'entries/host_door_arriving_new_guest_fragment.dart';
 import 'entries/host_door_arriving_regular_fragment.dart';
 import 'entries/host_door_in.dart';
+import 'entries/host_event_edit_changes.dart';
 import 'entries/host_event_pages.dart';
+import 'entries/host_event_requests.dart';
 import 'entries/host_event_share_links.dart';
 import 'entries/host_event_share_links_whatsapp_fragment.dart';
 import 'entries/host_form_responses_new_fragment.dart';
@@ -543,6 +549,13 @@ final _createDraft = EventDraft(
   itinerary: createPlanTemplate(AppLocalizationsEn(), CreateFormat.quiz, 150),
 );
 
+/// What a host starts from.
+final _emptyDraft = EventDraft(
+  id: 'capture-new',
+  organizerId: hostTodayOrganizer.id,
+  savedAt: _createToday,
+);
+
 CreateFlowState _createState(CreateStep step, {EventDraft? draft}) =>
     CreateFlowState(
       organizer: hostTodayOrganizer,
@@ -552,6 +565,14 @@ CreateFlowState _createState(CreateStep step, {EventDraft? draft}) =>
       published: step == CreateStep.share,
     );
 
+/// Tuesday evening to Wednesday evening.
+final _createMultiDayState = _createState(
+  CreateStep.when,
+  draft: _createDraft.copyWith(
+    durationMinutes: _createDraft.durationMinutes + Duration.minutesPerDay,
+  ),
+);
+
 void _ignore(Object? _) {}
 
 void _ignoreAges(int _, int _) {}
@@ -559,7 +580,7 @@ void _ignoreAges(int _, int _) {}
 final _createHandlers = CreateHandlers(
   onBack: () {},
   onNext: () {},
-  onSaveDraft: () {},
+  onFinishLater: () {},
   onStep: _ignore,
   onName: _ignore,
   onFormat: _ignore,
@@ -571,6 +592,8 @@ final _createHandlers = CreateHandlers(
   onPickDate: () {},
   onStart: () {},
   onEnd: () {},
+  onMultiDay: _ignore,
+  onEndDate: () {},
   onPlace: () {},
   onDirections: _ignore,
   onSellElsewhere: _ignore,
@@ -599,6 +622,10 @@ final _createHandlers = CreateHandlers(
   onShareStory: () {},
   onShareWhatsApp: () {},
   onDone: () {},
+  onPhoto: _ignore,
+  onRetryPhotos: () {},
+  onNeed: _ignore,
+  onDeleteDraft: () {},
 );
 
 Widget _createCapture(Widget screen) => CatchRoot(child: screen);
@@ -822,6 +849,10 @@ List<Object> _hostReportCaptureOverrides() => [
         ),
     ]),
   ),
+  isObviouslyOfflineProvider.overrideWithValue(false),
+  hostPhotosReadyControllerProvider.overrideWith2(
+    (_) => _HostReportPhotosReadyController(),
+  ),
   watchReviewsForEventProvider(
     _hostReportEvent.id,
   ).overrideWith((ref) => Stream.value(_hostReportReviews)),
@@ -842,6 +873,8 @@ final _hostReportPhotoAlbum = EventHostPhotoAlbum(
   organizerName: hostTodayOrganizer.name,
   access: EventHostPhotoAccess.host,
   maxPhotos: 100,
+  open: true,
+  guestPhotos: true,
   photos: [
     for (final (index, path) in _eventScenePhotoAssetPaths.take(3).indexed)
       EventHostPhoto(
@@ -852,34 +885,43 @@ final _hostReportPhotoAlbum = EventHostPhotoAlbum(
         height: _eventScenePhotoSizes[index].$2,
         uploadedByUid: HostOperationsFixtures.hostUid,
         createdAt: _hostReportNow.subtract(Duration(minutes: index)),
+        fromGuest: index < 2,
+        held: index == 0,
+        heldReason: index == 0 ? EventPhotoHeldReason.flagged : null,
       ),
   ],
   urlsExpireAt: _hostReportNow.add(const Duration(minutes: 15)),
 );
 
-/// The report's photos while one picked photo uploads and one failed.
-class _HostReportUploadingPhotosController extends HostEventPhotosController {
+/// A report whose guests can still be told the photos are ready.
+class _HostReportPhotosReadyController extends HostPhotosReadyController {
   @override
-  Future<HostEventPhotosState> build(String eventId) async =>
-      HostEventPhotosState(
-        album: _hostReportPhotoAlbum,
-        uploads: const [
-          HostEventPhotoUpload(
-            photoId: 'capture-upload-1',
-            stage: HostEventPhotoUploadStage.uploading,
-            progress: 0.64,
-          ),
-          HostEventPhotoUpload(
-            photoId: 'capture-upload-2',
-            stage: HostEventPhotoUploadStage.failed,
-          ),
-        ],
-      );
+  Future<EventPhotosReadyNotice> build(String eventId) async =>
+      const EventPhotosReadyNotice(available: true);
+}
+
+/// The report's photos while one picked photo uploads and one failed.
+class _HostReportUploadingPhotosController extends EventPhotosController {
+  @override
+  Future<EventPhotosState> build(String eventId) async => EventPhotosState(
+    album: _hostReportPhotoAlbum,
+    uploads: const [
+      EventPhotoUpload(
+        photoId: 'capture-upload-1',
+        stage: EventPhotoUploadStage.uploading,
+        progress: 0.64,
+      ),
+      EventPhotoUpload(
+        photoId: 'capture-upload-2',
+        stage: EventPhotoUploadStage.failed,
+      ),
+    ],
+  );
 }
 
 Future<void> _driveHostReportToPhotos(WidgetTester tester) async {
   await tester.scrollUntilVisible(
-    find.byKey(const ValueKey('host-event-photos')),
+    find.byKey(const ValueKey('event-photos')),
     320,
     scrollable: findVerticalScrollable(
       within: find.byKey(const ValueKey('host-event-report-scroll-view')),
@@ -1510,9 +1552,17 @@ Future<void> _verifyScheduleLockedCapture(WidgetTester tester) async {
   );
 }
 
-/// Taps Save changes so the edit shows what it cannot be saved without.
+/// Changes the event and reviews it, so the edit shows what it still needs.
 Future<void> _driveEditValidationCapture(WidgetTester tester) async {
-  await tester.tap(find.text('Save changes'));
+  await tester.enterText(
+    find.descendant(
+      of: find.byKey(const ValueKey('create-name')),
+      matching: find.byType(TextField),
+    ),
+    'Seafront miles',
+  );
+  await tester.pump();
+  await tester.tap(find.byKey(const ValueKey('edit-event-review')));
   await tester.pump();
 }
 
@@ -2362,6 +2412,9 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
 };
 
 final screenCaptureCatalog = <ScreenCaptureEntry>[
+  ...hostApplicationSortCaptures,
+  ...hostEventRequestCaptures,
+  ...hostEventEditChangeCaptures,
   ...hostChatPageCaptures,
   ...hostEventPageCaptures,
   ...hostOrganizerAgentCaptures,
@@ -2622,6 +2675,17 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
+    id: 'host_create_step_basics_new',
+    routeIds: const <String>['hostCreateEventScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (context) => _createCapture(
+      CreateBasicsScreen(
+        state: _createState(CreateStep.basics, draft: _emptyDraft),
+        handlers: _createHandlers,
+      ),
+    ),
+  ),
+  ScreenCaptureEntry(
     id: 'host_create_step_when',
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
@@ -2659,6 +2723,45 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
+    id: 'host_create_step_when_multi_day',
+    routeIds: const <String>['hostCreateEventScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (context) => _createCapture(
+      CreateWhenScreen(
+        state: _createMultiDayState,
+        handlers: _createHandlers,
+        today: _createToday,
+        enableNetworkTiles: false,
+      ),
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_create_step_when_end_date',
+    routeIds: const <String>['hostCreateEventScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (context) => _createCapture(
+      CreateWhenScreen(
+        state: _createMultiDayState,
+        handlers: _createHandlers,
+        today: _createToday,
+        enableNetworkTiles: false,
+        calendarSheet: CreateCalendarSheet(
+          picks: CreateCalendar.endDate,
+          draft: _createMultiDayState.draft,
+          today: _createToday,
+          value: createEndDates(_createMultiDayState.draft)!.now,
+          marked: [
+            DateTime(2026, 11),
+            DateTime(2026, 11, 4),
+            DateTime(2026, 11, 7),
+          ],
+          onChanged: _ignore,
+          onUse: () {},
+        ),
+      ),
+    ),
+  ),
+  ScreenCaptureEntry(
     id: 'host_create_step_tickets',
     routeIds: const <String>['hostCreateEventScreen'],
     device: CaptureDevice.claudePhone390,
@@ -2676,6 +2779,42 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => _createCapture(
       CreatePlanScreen(
         state: _createState(CreateStep.plan),
+        handlers: _createHandlers,
+      ),
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_create_step_plan_still_to_set',
+    routeIds: const <String>['hostCreateEventScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (context) => _createCapture(
+      CreatePlanScreen(
+        state: _createState(
+          CreateStep.plan,
+          draft: _createDraft.copyWith(
+            meetingPoint: null,
+            price: null,
+            itinerary: const [],
+          ),
+        ),
+        handlers: _createHandlers,
+      ),
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_create_whats_left',
+    routeIds: const <String>['hostCreateEventScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (context) => _createCapture(
+      CreateWhatsLeftScreen(
+        state: _createState(
+          CreateStep.when,
+          draft: _createDraft.copyWith(
+            meetingPoint: null,
+            price: null,
+            itinerary: const [],
+          ),
+        ).copyWith(resumed: true, showsWhatsLeft: true),
         handlers: _createHandlers,
       ),
     ),
@@ -2701,7 +2840,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         state: _createState(CreateStep.basics),
         handlers: _createHandlers,
         today: _createToday,
-        stillToSet: const ['Date and place', 'Tickets', 'The plan'],
+        stillToSet: const ['Pick where it is', 'Set a price, or 0 for free'],
       ),
     ),
   ),
@@ -2909,7 +3048,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     precache: _eventScenePhotoAssetImages,
     providerOverrides: [
       ..._hostReportCaptureOverrides(),
-      hostEventPhotosControllerProvider.overrideWith2(
+      eventPhotosControllerProvider.overrideWith2(
         (_) => _HostReportUploadingPhotosController(),
       ),
     ],
@@ -3277,6 +3416,17 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: [
       ...hostOperationsProviderOverrides(),
       ...organizerCaptureOverrides(),
+      hostInsightsAllTimeProvider('design-host-sea-face').overrideWithValue(
+        const HostInsightsAllTime(
+          followers: 1428,
+          rating: 4.8,
+          reviewCount: 48,
+          toAnswer: 3,
+          eventsHosted: 64,
+          showsCameBack: true,
+          cameBack: 117,
+        ),
+      ),
     ],
     builder: (context) => const AppRoleCapture(
       role: AppRole.host,

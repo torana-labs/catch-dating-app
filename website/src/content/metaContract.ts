@@ -14,6 +14,8 @@ export const staticMetaKeys = [
   "event_offer",
   "event_booking",
   "event_rehearsal",
+  "event_judging",
+  "event_screen",
   "event_invite",
   "household_rsvp",
   "programme_link",

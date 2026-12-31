@@ -356,7 +356,7 @@
       "id": "host_controls_missing",
       "kind": "populated",
       "status": "captured",
-      "source": "The current Host Club Detail contract is public-preview-only: HostOrganizerManagementPanel, Add event, Edit club, payouts, and team controls stay in Host Home and Host Clubs.",
+      "source": "The current Host Club Detail contract is public-preview-only: Add event, Edit club, payouts, and team controls stay in the Host tabs.",
       "nextAction": "Add a new host-control variant only if the design contract moves operations onto this route.",
       "previewIds": [
         "OrganizerDetailScreen/Public preview states"
@@ -383,7 +383,7 @@
       "id": "contact_links",
       "kind": "populated",
       "status": "captured",
-      "source": "OrganizerSocialsSection renders typed OrganizerContactAction values as icons; OrganizerDetailScreen owns the ExternalLinkController side effect.",
+      "source": "OrganizerDetailBody renders typed OrganizerContactAction values; OrganizerDetailScreen owns the ExternalLinkController side effect.",
       "nextAction": "Use this typed contact seam for any future contact-row visual parity variants.",
       "previewIds": [
         "OrganizerDetailScreen/Public preview states"

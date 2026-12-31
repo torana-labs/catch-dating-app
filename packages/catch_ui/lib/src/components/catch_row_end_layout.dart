@@ -97,8 +97,8 @@ class CatchRowEndLayout extends MultiChildRenderObjectWidget {
   /// The share of the row beside the lead an end may take before it drops.
   final double endShare;
 
-  /// Drops the end under the text rather than cut or wrap the text to keep it
-  /// beside: a title says more than the value after it.
+  /// Drops the end under the text rather than cut the text to keep it beside.
+  /// The text may wrap: a value belongs on the title's line.
   final bool keepsText;
 
   @override
@@ -200,15 +200,9 @@ class RenderCatchRowEndLayout extends RenderBox
       parentUsesSize: true,
     );
     layOutText();
-    if (_spec.keepsText && end != null && !_endIsBelow) {
-      final cut = _isCut(text);
-      final height = text.size.height;
+    if (_spec.keepsText && end != null && !_endIsBelow && _isCut(text)) {
       _endIsBelow = true;
       layOutText();
-      if (!cut && text.size.height >= height) {
-        _endIsBelow = false;
-        layOutText();
-      }
     }
     final beside = end != null && !_endIsBelow;
 

@@ -3,6 +3,12 @@
   "issue": "https://github.com/torana-labs/catch-dating-app/issues/1055",
   "sites": [
     {
+      "path": "functions/src/domain/messaging/eventRunUpdates/tellGuests.ts",
+      "function": "guestsOf",
+      "collection": "eventAttendees",
+      "reason": "Tells every guest with a place at one event; missing any would leave them unheard."
+    },
+    {
       "path": "functions/src/domain/insights/analytics/hostAnalytics.ts",
       "function": "loadOperationalAttendees",
       "collection": "eventAttendees",
@@ -33,18 +39,6 @@
       "function": "reserveCustomDomain",
       "collection": "customDomains",
       "reason": "Transaction reads one organizer's live domains to enforce its domain cap."
-    },
-    {
-      "path": "functions/src/domain/organizers/customDomains/legacyFormDomainMigration.ts",
-      "function": "applyLegacyFormDomainMigration",
-      "collection": "LEGACY_FORM_DOMAINS_COLLECTION",
-      "reason": "One-off migration applies over the whole legacy form-domain collection."
-    },
-    {
-      "path": "functions/src/domain/organizers/customDomains/legacyFormDomainMigration.ts",
-      "function": "planLegacyFormDomainMigration",
-      "collection": "LEGACY_FORM_DOMAINS_COLLECTION",
-      "reason": "One-off migration plans over the whole legacy form-domain collection."
     },
     {
       "path": "functions/src/surfaces/ops/demoOps/suvbotState.ts",
@@ -776,6 +770,12 @@
       "function": "deleteAccountEventParticipations",
       "collection": "eventSeatIdentityAliases",
       "reason": "Account deletion and safety retention must find every eventSeatIdentityAliases row tied to the account."
+    },
+    {
+      "path": "functions/src/domain/live/eventSuccess/contestNameErasure.ts",
+      "function": "removeNameFromContests",
+      "collection": "eventAttendees",
+      "reason": "Account deletion and safety retention must find every eventAttendees row tied to the account."
     },
     {
       "path": "functions/src/domain/safety/accountDeletionSupportRecords.ts",

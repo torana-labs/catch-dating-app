@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:catch_tokens/generated/catch_design_tokens.g.dart';
 import 'package:catch_tokens/src/components/catch_field_tokens.dart';
 import 'package:catch_tokens/src/primitives/catch_icon_size.dart';
 import 'package:catch_tokens/src/primitives/catch_spacing.dart';
@@ -61,6 +62,9 @@ abstract final class CatchLayout {
   static const double menuRowIconSize = 20.0;
   static const double menuRowCheckSize = 16.0;
   static const double menuViewportInset = CatchSpacing.s4;
+
+  /// Between a menu and the control it opened from, above or below.
+  static const double menuAnchorGap = CatchSpacing.s1;
   static const double controlCompactMinHeight =
       CatchSpacing.s12 + CatchSpacing.s1;
   static const double controlMdMinHeight = CatchSpacing.s12 + CatchSpacing.s2;
@@ -107,6 +111,11 @@ abstract final class CatchLayout {
   static double actionMenuAlignmentXFor(double menuWidth) =>
       -(menuWidth - iconButtonSize);
   static const double avatarStatusDotExtent = 9.0;
+
+  /// The pencil on an avatar that changes its picture, and how far it hangs
+  /// over the corner.
+  static const double avatarEditBadgeExtent = 24.0;
+  static const double avatarEditBadgeOverhang = CatchSpacing.s1;
   static const double eventHeroBackdropIconSize = 220.0;
   // JourneySteps (design-system components/events/JourneySteps) — numbered
   // node-rail sequence shared by the first-run dashboard and onboarding.
@@ -118,7 +127,8 @@ abstract final class CatchLayout {
   static const double eventSuccessVenueQrExtent = 168.0;
 
   /// The QR code on a guest's ticket, as `@catch/web-ui` draws it.
-  static const double guestTicketQrExtent = 104.0;
+  static const double guestTicketQrExtent =
+      GeneratedCatchLayoutTokens.guestTicketQrExtent;
   static const double errorIconExtent = CatchSpacing.s16;
   static const double errorIconSize = 30.0;
   static const double iconButtonSize = CatchSpacing.s11;

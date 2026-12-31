@@ -33,7 +33,8 @@
         "Order work by urgency, consequence, deadline, and stable identity without inferring mandatory tasks from missing optional data.",
         "Own typed handoffs to the door, messages, the live console, Events, Event Manage, Audience Responses, Inbox, Payouts, organizer insights and event creation.",
         "Keep incomplete attention sources visible so the screen cannot claim a false all-clear.",
-        "Offer a new host the setup steps the server says are not done (first person, a finished practice event, the public page for its owner), each opening the screen that does it, until they are done or hidden on this device."
+        "Offer a new host the setup steps the server says are not done (first person, a finished practice event, the public page for its owner), each opening the screen that does it, until they are done or hidden on this device.",
+        "List the event drafts this host left unfinished, on this phone and saved for the team, each opening where it stopped, except while an event is live."
       ],
       "doesNotOwn": [
         "The durable event inventory, history pagination, event creation internals, or event-management mutations.",
@@ -197,7 +198,6 @@
       ],
       "additionalDataContracts": [
         "contracts/callables/create_organizer_program_payload.schema.json",
-        "contracts/callables/list_organizer_programs_payload.schema.json",
         "contracts/firestore/organizers.schema.json",
         "contracts/firestore/events.schema.json",
         "contracts/firestore/organizer_team_memberships.schema.json",
@@ -807,16 +807,34 @@
           "role": "Actions: update_organizer, update_organizer_media."
         },
         {
+          "id": "page_notes",
+          "file": "apps/host/lib/organizer/page_notes_screen.dart",
+          "symbol": "OrganizerPageNotesScreen",
+          "role": "Actions: pin_page_note, remove_page_note."
+        },
+        {
           "id": "page_note",
           "file": "apps/host/lib/organizer/page_note_screen.dart",
           "symbol": "OrganizerPageNoteScreen",
           "role": "Actions: add_page_note."
         },
         {
+          "id": "web_address",
+          "file": "apps/host/lib/organizer/web_address_screen.dart",
+          "symbol": "OrganizerWebAddressScreen",
+          "role": "Actions: add_web_address, check_web_address, remove_web_address, open_web_address, copy_web_address_record."
+        },
+        {
           "id": "settings",
           "file": "apps/host/lib/organizer/settings_screen.dart",
           "symbol": "OrganizerSettingsScreen",
-          "role": "Actions: save_host_profile, open_legal_link, request_account_deletion, sign_out."
+          "role": "Actions: open_legal_link, request_account_deletion, sign_out."
+        },
+        {
+          "id": "profile_edit",
+          "file": "apps/host/lib/organizer/profile_edit_screen.dart",
+          "symbol": "HostProfileEditScreen",
+          "role": "Actions: save_host_profile."
         },
         {
           "id": "agents_screen",
@@ -970,7 +988,8 @@
         "apps/host/test/organizer/payments_body_test.dart",
         "apps/host/test/events/event_defaults_details_test.dart",
         "apps/host/test/events/event_defaults_retry_test.dart",
-        "apps/host/test/organizer/agents_screen_test.dart"
+        "apps/host/test/organizer/agents_screen_test.dart",
+        "apps/host/test/organizer/web_address_screen_test.dart"
       ]
     }
   ]

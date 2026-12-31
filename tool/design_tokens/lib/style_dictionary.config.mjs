@@ -103,7 +103,7 @@ function cssThemeRoles(tokens, document) {
   const roles = (mode, group) => tokens
     .filter(({path}) => path.length === 4 && path[0] === "theme" && path[1] === mode && path[2] === group)
     .map(({path}) => path[3]);
-  // Colours resolve to --catch-theme-<role>; themed shadows resolve to the same
+  // Colors resolve to --catch-theme-<role>; themed shadows resolve to the same
   // --catch-elevation-<role> name in both themes. Light is the default; a
   // subtree opts into dark with `data-catch-theme="dark"`.
   const groups = {color: "--catch-theme-", elevation: "--catch-elevation-"};
@@ -336,7 +336,7 @@ const dartWeight = (weight) => (weight % 100 === 0 ? `FontWeight.w${weight}` : `
 
 const trimNumber = (value) => Number(value.toFixed(4));
 
-/** The system's type roles as metrics; the library adds family and colour. */
+/** The system's type roles as metrics; the library adds family and color. */
 function dartTypeRoles(tokens, document) {
   const {roles, members} = dartRoleMembers(tokens, "role");
   const quiet = dartRoleMembers(tokens, "quiet");

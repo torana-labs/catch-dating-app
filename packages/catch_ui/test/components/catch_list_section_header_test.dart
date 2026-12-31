@@ -62,18 +62,19 @@ void main() {
         tester.getSize(find.byKey(const Key('with'))).height,
         tester.getSize(find.byKey(const Key('without'))).height,
       );
-      // Its 48 px target still answers above and below the title line.
+      // Its 48 px target still answers above and below the title line, down
+      // to the box under it.
       final button = tester.getRect(find.byType(CatchButton));
       expect(button.height, greaterThanOrEqualTo(48));
       await tester.tapAt(Offset(button.center.dx, button.top + 2));
-      await tester.tapAt(Offset(button.center.dx, button.bottom - 2));
+      await tester.tapAt(Offset(button.center.dx, withTitle.bottom + 6));
       expect(taps, 2);
-      // Its label ends at the section's edge, in line with the rows under
+      // Its label ends at the box's margin, in line with the rows under
       // it, and the target is still as wide as a small button's.
       final section = tester.getRect(find.byKey(const Key('with')));
       final label = tester.getRect(find.text('New'));
-      expect(label.right, section.right);
-      expect(button.right, section.right);
+      expect(label.right, section.right - CatchSpacing.s4);
+      expect(button.right, label.right);
       expect(
         button.width,
         greaterThanOrEqualTo(label.width + CatchButtonTokens.smallPaddingX * 2),

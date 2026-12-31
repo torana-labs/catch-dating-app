@@ -242,6 +242,12 @@
       "screenId": "screen.profile.public"
     },
     {
+      "routeId": "reviewReplyScreen",
+      "status": "excluded",
+      "priority": "P2",
+      "reason": "A review opens its reply by name with the review in the link. It reuses the event report's review row."
+    },
+    {
       "routeId": "settingsScreen",
       "status": "contracted",
       "priority": "P3",
@@ -782,10 +788,10 @@
       "screenId": "screen.host.clubs"
     },
     {
-      "routeId": "hostOrganizerAudienceScreen",
+      "routeId": "hostOrganizerReviewsScreen",
       "status": "excluded",
       "priority": "P2",
-      "reason": "The organizer page opens its all-time figures and audience by name with the organizer in the link. It reuses the page’s existing content owner."
+      "reason": "Insights opens every review by name with the organizer in the link. It reuses the event report's review rows."
     },
     {
       "routeId": "hostOrganizerMembershipsScreen",

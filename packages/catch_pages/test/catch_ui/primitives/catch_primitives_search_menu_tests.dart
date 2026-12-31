@@ -352,7 +352,7 @@ void _registerCatchPrimitivesSearchMenuTests() {
     },
   );
 
-  testWidgets('CatchMenu flips short menus flush above their trigger', (
+  testWidgets('CatchMenu flips short menus just above their trigger', (
     tester,
   ) async {
     tester.view.devicePixelRatio = 1;
@@ -406,7 +406,8 @@ void _registerCatchPrimitivesSearchMenuTests() {
         (widget) => widget is CatchMenu<int> && widget.builder == null,
       ),
     );
-    expect(menuRect.bottom, closeTo(triggerTop, 1));
+    // The gap is the same on either side of the trigger.
+    expect(menuRect.bottom, closeTo(triggerTop - CatchLayout.menuAnchorGap, 1));
     expect(menuRect.bottom, lessThanOrEqualTo(700));
   });
 

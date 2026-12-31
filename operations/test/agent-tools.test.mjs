@@ -32,7 +32,10 @@ test("the agent tool list holds exactly the catalog's agent commands, and never 
     }
     assert.equal(tool.inputSchema.additionalProperties, false);
   }
-  assert.equal(tools.find((tool) => tool.commandId === "event.draft")?.target, "organizer");
+  const plan = tools.find((tool) => tool.commandId === "event.plan");
+  assert.equal(plan?.target, "organizer");
+  assert.deepEqual(plan?.approval,
+    {commandId: "event.approve-plan", callable: "approveEventPlan", effect: "publishes"});
   assert.deepEqual(exported(source, "AGENT_READ_TOOLS").map((tool) => [tool.readId, tool.scope]),
     catalog.reads.filter((read) => read.surfaces.includes("agent")).map((read) => [read.readId, read.scope]));
   assert.deepEqual(exported(source, "AGENT_SCOPES").map((scope) => scope.id), Object.keys(catalog.scopes));

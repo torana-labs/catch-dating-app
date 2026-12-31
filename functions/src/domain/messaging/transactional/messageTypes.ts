@@ -4,6 +4,8 @@ import {guestPaymentReceiptMessage} from
   "../guestReceipts/guestReceiptMessage";
 import {paymentRequestMessage} from
   "../paymentRequests/paymentRequestMessage";
+import {eventRunUpdateMessage} from
+  "../eventRunUpdates/eventRunUpdateMessage";
 import type {MessageType} from "./model";
 import type {MessageTypeDefinition} from "./registry";
 
@@ -13,4 +15,5 @@ export const messageTypes: Readonly<Record<MessageType,
     guestPaymentReceipt: guestPaymentReceiptMessage,
     hostMembershipRenewalReminder: hostMembershipRenewalReminderMessage,
     paymentRequest: paymentRequestMessage,
+    eventRunUpdate: eventRunUpdateMessage,
   });

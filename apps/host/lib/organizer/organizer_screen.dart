@@ -71,6 +71,8 @@ class OrganizerScreen extends ConsumerWidget {
       switch (action) {
         case OrganizerAction.editPage:
           openPart(context, id, 'page');
+        case OrganizerAction.pageNotes:
+          openPart(context, id, 'notes');
         case OrganizerAction.copyLink:
           await copyLink(context, organizer);
         case OrganizerAction.journey:
@@ -101,6 +103,8 @@ class OrganizerScreen extends ConsumerWidget {
           );
         case OrganizerAction.agents:
           openPart(context, id, 'agents');
+        case OrganizerAction.webAddress:
+          openPart(context, id, 'webAddress');
         case OrganizerAction.settings:
           openPart(context, id, 'settings');
         case OrganizerAction.help:
@@ -173,7 +177,7 @@ class OrganizerScreen extends ConsumerWidget {
               if (state.pageLive && state.hasLink)
                 CatchIconAction.toolbar(
                   key: const ValueKey<String>('organizer-copy-link'),
-                  icon: CatchIcons.share,
+                  icon: CatchIcons.platformShare(),
                   tooltip: l10n.hostOrganizerTabCopyLink,
                   onPressed: () => unawaited(
                     act(context, organizer, OrganizerAction.copyLink),

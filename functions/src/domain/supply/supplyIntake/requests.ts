@@ -110,7 +110,7 @@ export async function createSupplyIntakeRequest(tx: Transaction, db: Firestore, 
   const existing = await tx.get(ref);
   if (existing.exists) {
     const stored = existing.data() as {request?: unknown; tryItImport?: Record<string, unknown> | null};
-    if (canonical(stored.request) !== canonical(request) ||
+    if (canonical(askedFor(stored.request)) !== canonical(askedFor(request)) ||
         canonical(importCapture(stored.tryItImport ?? null)) !== canonical(importCapture(tryItImport as object | null))) {
       throw new HttpsError("already-exists", "This intake request id already holds a different request.");
     }
@@ -122,6 +122,11 @@ export async function createSupplyIntakeRequest(tx: Transaction, db: Firestore, 
     ...(tryItImport ? {tryItImport} : {}),
     createdAt: at, updatedAt: at});
   return {requestId: request.requestId, created: true};
+}
+
+/** What a request asks for: sending it again a moment later asks for the same thing. */
+function askedFor(request: unknown): unknown {
+  return request && typeof request === "object" ? {...request, submittedAt: null} : request;
 }
 
 /** The fixed part of a try-it import: appliedAt may differ on a retry. */

@@ -58,8 +58,6 @@ import {
   validateUpdateOrganizerProgramCallablePayload,
 } from "../../platform/generated/validators/updateOrganizerProgramInput";
 import {
-} from "../../platform/generated/validators/listOrganizerProgramsInput";
-import {
   validateProgramIdCallablePayload,
 } from "../../platform/generated/validators/programIdInput";
 import {organizerManagers, programManagers, programTeam} from
@@ -247,7 +245,7 @@ export function programBrandingFor(
   };
 }
 
-/** A wedding's own number must be a WhatsApp sender of the same organiser.
+/** A wedding's own number must be a WhatsApp sender of the same organizer.
  *  Pending or degraded numbers may be bound; sends still require active. */
 async function requireProgramSenderConnection(
   db: FirebaseFirestore.Firestore,
@@ -262,7 +260,7 @@ async function requireProgramSenderConnection(
   if (!connection || connection.organizerId !== organizerId ||
       connection.channel !== "whatsapp") {
     throw new HttpsError("failed-precondition",
-      "Connect this WhatsApp number to the organiser first.");
+      "Connect this WhatsApp number to the organizer first.");
   }
 }
 

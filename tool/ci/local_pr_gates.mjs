@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Runs, locally and before a PR, the CI jobs that `verify_local
-// --preflight` does not cover: "Semantic checks" (.github/workflows/ci.yml),
+// Runs, locally and before a PR, `verify_local --preflight` and the CI jobs
+// it does not cover: "Semantic checks" (.github/workflows/ci.yml),
 // "Committed Flutter generated outputs are current"
 // (.github/workflows/flutter-ci.yml) and "Tool checks (affected)"
 // (.github/workflows/tools-ci.yml). It reads the first two jobs' steps from
@@ -9,18 +9,20 @@
 // origin/main, and the plan fails if the workflow stops calling
 // `affected-tools --check`. That job plans from commits: commit first.
 //
-//   node tool/ci/local_pr_gates.mjs              # all eight jobs
-//   node tool/ci/local_pr_gates.mjs --only semantic|generated|affected|operations|dart|kit|web|pictures
+//   node tool/ci/local_pr_gates.mjs              # all nine jobs
+//   node tool/ci/local_pr_gates.mjs --only preflight|semantic|generated|affected|operations|dart|kit|web|pictures
 //   node tool/ci/local_pr_gates.mjs --list       # print the plan, run nothing
 //
 // Each job runs its `run` steps in order with bash -eo pipefail from the repo
-// root; a failing step stops its job, and the other job still runs. Steps with
+// root; a failing step stops its job, and the other jobs still run. Steps with
 // an `if` (failure-only reports) are skipped. Setup actions the checkout
 // already has are skipped, the repo's generate-contracts action runs as the
 // commands it wraps, and an action this tool does not know fails
 // the plan so a workflow change is noticed. "dart" analyzes every Dart package
 // as "Flutter analysis and gates" does, when Dart changed: main can merge
-// cleanly and still not compile. "kit" runs the three checks that compare a
+// cleanly and still not compile. It then checks that new widgets are in the
+// gallery and that app words are managed copy, which the affected plan picks
+// only for some Dart files. "kit" runs the three checks that compare a
 // component's record with its Dart code, gallery page and web story, when one
 // of those changed: a change that sends "affected" to the full matrix would
 // leave them to CI. "operations" runs that platform's own checks when it, a
@@ -42,6 +44,7 @@ import {usePinnedToolchain} from "../env/pinned_toolchain.mjs";
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
 export const JOBS = {
+  preflight: {workflow: ".github/workflows/ci.yml", name: "Plan affected targets", local: preflightPlan},
   semantic: {workflow: ".github/workflows/ci.yml", name: "Semantic checks"},
   generated: {
     workflow: ".github/workflows/flutter-ci.yml",
@@ -114,21 +117,32 @@ export function affectedPlan(workflowText, jobName = JOBS.affected.name) {
   return AFFECTED_PLAN;
 }
 
+const PREFLIGHT = "node tool/harness/verify_local.mjs --preflight";
+
+/** The preflight "Plan affected targets" runs first. Here nothing may be deferred. */
+export function preflightPlan(workflowText, jobName = JOBS.preflight.name) {
+  requireRuns(workflowText, jobName, [PREFLIGHT]);
+  return [{label: "Preflight", command: `${PREFLIGHT} --base origin/main`}];
+}
+
+const DART_CHECKS = ["design:new-widget-inventory", "copy:mobile-ownership"];
 const DART_ANALYSIS = "node tool/ci/check_flutter_workspace_analysis.mjs";
 
-/** Every Dart package's analysis, one at a time, when Dart changed. */
+/** Every Dart package's analysis, one at a time, then the widget and copy checks, when Dart changed. */
 export function dartPlan(workflowText, jobName = JOBS.dart.name) {
   requireRuns(workflowText, jobName, [DART_ANALYSIS]);
-  return [{
-    label: "Every Dart package analyzes clean",
-    command: [
-      "if git diff --quiet origin/main -- '*.dart' '*.arb' '*pubspec.yaml' '*analysis_options.yaml'; then",
-      "  echo 'No Dart changed.'",
-      "else",
-      `  ${DART_ANALYSIS} --jobs 1`,
-      "fi",
-    ].join("\n"),
-  }];
+  const whenDartChanged = (command) => [
+    "if git diff --quiet origin/main -- '*.dart' '*.arb' '*pubspec.yaml' '*analysis_options.yaml'; then",
+    "  echo 'No Dart changed.'",
+    "else",
+    `  ${command}`,
+    "fi",
+  ].join("\n");
+  return [
+    {label: "Every Dart package analyzes clean", independent: true, command: whenDartChanged(`${DART_ANALYSIS} --jobs 1`)},
+    {label: "New widgets are in the gallery and app words are managed copy", independent: true,
+      command: whenDartChanged(`node tool/run.mjs check ${DART_CHECKS.join(" ")}`)},
+  ];
 }
 
 const KIT_PATHS = [

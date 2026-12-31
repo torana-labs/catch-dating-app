@@ -10,7 +10,7 @@ import {collectFunctionBindingIntent, collectSecretConsumers, discoverFunctionEx
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 // sendProgramWhatsappReply (#1627) sends a planner's reply on a programme
-// thread exactly as sendOrganizerWhatsappReply does on an organiser thread.
+// thread exactly as sendOrganizerWhatsappReply does on an organizer thread.
 // Every WhatsApp token consumer except the two connection writers runs as the
 // reader identity. The scheduled dispatcher and the inbound guest-message
 // trigger joined it on 14 Nov 2026: as the default identity they inherited the

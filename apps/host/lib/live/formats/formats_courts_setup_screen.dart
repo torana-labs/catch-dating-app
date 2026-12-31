@@ -14,6 +14,7 @@ import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,9 +46,10 @@ class _HostFormatsCourtsSetupScreenState
     final event = widget.event;
     final state = ref.watch(hostFormatsCourtsSetupControllerProvider(event));
     final saving = ref.watch(HostFormatsCommands.saveCourtsMutation).isPending;
-    final generating = ref
-        .watch(EventSuccessController.generateGuidedRotationsMutation)
-        .isPending;
+    final rotations = ref.watch(
+      EventSuccessController.generateGuidedRotationsMutation,
+    );
+    final generating = rotations.isPending;
     listenToCatchMutationErrors(
       context,
       ref,
@@ -74,6 +76,10 @@ class _HostFormatsCourtsSetupScreenState
         body: HostFormatsCourtsSetupBody(
           state: state,
           draft: draft,
+          ruleResults: switch (rotations) {
+            MutationSuccess(:final value) => value,
+            _ => const [],
+          },
           onDraft: (next) => setState(() => _draft = next),
           onRules: () => unawaited(
             Navigator.of(context).push(

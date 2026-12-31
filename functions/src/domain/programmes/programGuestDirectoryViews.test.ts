@@ -94,6 +94,23 @@ test("contacts come from the selected assertions, not the flattened copy",
     assert.equal((row.guest as FakeData).displayName, "Rohan Sharma");
   });
 
+test("a second number shows only beside a first that may be shown",
+  async () => {
+    const fake = store();
+    fake.updateDoc("programGuests/guest-1",
+      {backupPhoneE164: "+919999900002"});
+    const phones = async () => {
+      await reconcileProgramGuestDirectoryRow(dbOf(fake), "guest", "guest-1");
+      const row = fake.getDoc("programGuestDirectoryViews/guest__guest-1")!;
+      assert.ok(validateRow(row), JSON.stringify(validateRow.errors));
+      const guest = row.guest as FakeData;
+      return [guest.phoneE164, guest.backupPhoneE164];
+    };
+    assert.deepEqual(await phones(), ["+919999900001", "+919999900002"]);
+    fake.updateDoc("programGuests/guest-1", {phoneE164: "+910000000000"});
+    assert.deepEqual(await phones(), [null, undefined]);
+  });
+
 test("a guest whose name is not disclosable has no row", async () => {
   const fake = store();
   await reconcileProgramGuestDirectoryRow(dbOf(fake), "guest", "guest-1");

@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/save_event_guest_options_payload.schema.json",
+  "title": "SaveEventGuestOptionsCallablePayload",
+  "description": "saveEventGuestOptions: an organizer host picks what the event tells its guests by itself, and whether guests can add photos. Unlike the plan's setup, both can change after guests have booked and while the event runs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId", "messages", "guestPhotos"],
+  "properties": {
+    "eventId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+    "messages": {"$ref": "../shared/event_run_settings.schema.json#/definitions/messages"},
+    "guestPhotos": {"$ref": "../shared/event_run_settings.schema.json#/definitions/guestPhotos"}
+  }
+}

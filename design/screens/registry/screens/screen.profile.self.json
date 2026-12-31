@@ -107,7 +107,7 @@
         "symbol": "UserProfileRepository"
       }
     ],
-    "notes": "ProfileScreen is the You tab: it folds the profile, upcoming plans, saved events and payments listeners into YouState and renders YouBody (identity, place rows and the host spotlight). The Your activity row pushes YouActivityScreen, which reads getUserAnalytics through userAnalytics for one range and renders YouActivityBody (events, profile views and chats, events by period, one tip). Edit pushes ProfileEditScreen, which keeps the existing photo grid and inline editors over SelfProfileScreenState; SelfProfileEditTabState, SelfProfilePhotoActionController and SelfProfileInlineEditPatchFactory keep their roles there."
+    "notes": "ProfileScreen is the You tab: it folds the profile, upcoming plans, saved events and payments listeners into YouState and renders YouBody (identity, place rows and the host spotlight). The Your activity row pushes YouActivityScreen, which reads getUserAnalytics through userAnalytics for one range and renders YouActivityBody (events, profile views and chats, events by period, one tip). Edit pushes ProfileEditScreen, which keeps the existing photo grid and inline editors over SelfProfileScreenState; SelfProfileEditTabState and SelfProfileInlineEditPatchFactory keep their roles there."
   },
   "designRefs": [
     {
@@ -315,7 +315,7 @@
       "id": "inline_text_edit",
       "kind": "mutation",
       "status": "tested",
-      "source": "ProfileDirectTextEntryField keeps a native CatchField.input mounted, validates direct text edits, and saves them through ProfileEditController.saveFieldsMutation.",
+      "source": "ProfileEditor keeps a native CatchField.input mounted, validates direct text edits, and saves them through ProfileEditController.saveFieldsMutation.",
       "tests": [
         "apps/consumer/test/profile/profile_widgets_test.dart"
       ],
@@ -489,7 +489,7 @@
           "preview",
           "upload_error"
         ],
-        "migration": "SelfProfileScreenState owns provider wave handling, preview projection, upload/save mutation modes, and retry intent. SelfProfileEditTabState owns photo-grid state, prompt slots, and basics/about/running/lifestyle row descriptors. SelfProfilePhotoActionController owns photo editor/delete/reorder intents, and SelfProfileInlineEditPatchFactory owns inline edit patch creation.",
+        "migration": "SelfProfileScreenState owns provider wave handling, preview projection, upload/save mutation modes, and retry intent. SelfProfileEditTabState owns photo-grid state, prompt slots, and basics/about/running/lifestyle row descriptors. SelfProfileInlineEditPatchFactory owns inline edit patch creation.",
         "previewIds": [
           "ProfileScreen/Self route states"
         ]

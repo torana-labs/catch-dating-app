@@ -39,6 +39,26 @@ void main() {
     expect(conversationRepo.sentImageUrls, [imageRepo.lastUrl]);
   });
 
+  test(
+    'sendImage goes through when nobody listens while the host picks',
+    () async {
+      final imageRepo = _FakeImageUploadRepository(
+        picking: Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      final conversationRepo = _FakeConversationRepository(failSend: false);
+      final container = _container(imageRepo, conversationRepo);
+      addTearDown(container.dispose);
+
+      // The Host conversation reads the controller without watching it, so it is
+      // gone before the system picker answers.
+      await container
+          .read(chatControllerProvider.notifier)
+          .sendImage(matchId: 'match-1', senderId: 'sender-1');
+
+      expect(conversationRepo.sentImageUrls, [imageRepo.lastUrl]);
+    },
+  );
+
   test('sendImage is a no-op when the user cancels the picker', () async {
     final imageRepo = _FakeImageUploadRepository(pickReturnsNull: true);
     final conversationRepo = _FakeConversationRepository(failSend: false);
@@ -85,9 +105,16 @@ ProviderContainer _container(
 );
 
 class _FakeImageUploadRepository extends Fake implements ImageUploadRepository {
-  _FakeImageUploadRepository({this.pickReturnsNull = false, this.uploadError});
+  _FakeImageUploadRepository({
+    this.pickReturnsNull = false,
+    this.uploadError,
+    this.picking,
+  });
 
   final bool pickReturnsNull;
+
+  /// How long the system picker stays open.
+  final Future<void>? picking;
   final Object? uploadError;
   final deletedPaths = <String>[];
   String lastStoragePath = '';
@@ -97,7 +124,10 @@ class _FakeImageUploadRepository extends Fake implements ImageUploadRepository {
   Future<XFile?> pickImage({
     ImageUploadPurpose purpose = ImageUploadPurpose.profilePhoto,
     int? imageQuality,
-  }) async => pickReturnsNull ? null : XFile('picked.jpg');
+  }) async {
+    await picking;
+    return pickReturnsNull ? null : XFile('picked.jpg');
+  }
 
   @override
   Future<UploadedImage> uploadChatImageWithMetadata({

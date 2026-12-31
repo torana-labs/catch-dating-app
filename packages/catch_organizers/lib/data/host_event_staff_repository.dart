@@ -267,6 +267,10 @@ HostEventOperatorAccess resolveHostEventOperatorAccess({
 
 enum HostEventStaffStatus { active, revoked, expired }
 
+/// What a grant adds to what somebody can already do: door access, or giving
+/// marks and nothing else.
+enum HostEventStaffRole { checkInOperator, judge }
+
 enum HostEventStaffGrantWindow {
   fourHours(4),
   twelveHours(12),
@@ -288,6 +292,7 @@ class HostEventStaffMember {
     required this.status,
     required this.expiresAt,
     required this.revision,
+    this.isJudge = false,
   });
 
   factory HostEventStaffMember.fromMap(Map<Object?, Object?> map) =>
@@ -300,6 +305,7 @@ class HostEventStaffMember {
         ),
         expiresAt: _requiredDateTime(map, 'expiresAtMillis'),
         revision: _requiredInt(map, 'revision'),
+        isJudge: map['isJudge'] == true,
       );
 
   /// One `eventStaffGrants` document. A revoked grant stays revoked; an
@@ -325,6 +331,7 @@ class HostEventStaffMember {
           : HostEventStaffStatus.expired,
       expiresAt: expiry,
       revision: revision,
+      isJudge: _mayMark(grant['permissions']),
     );
   }
 
@@ -334,7 +341,13 @@ class HostEventStaffMember {
   final HostEventStaffStatus status;
   final DateTime expiresAt;
   final int revision;
+
+  /// Whether they can give marks, whatever else they can do.
+  final bool isJudge;
 }
+
+bool _mayMark(Object? permissions) =>
+    permissions is List && permissions.contains('scoreContests');
 
 class HostEventStaffList {
   const HostEventStaffList({required this.eventId, required this.members});
@@ -483,12 +496,14 @@ class HostEventStaffRepository {
     required String eventId,
     required String phoneNumber,
     required DateTime expiresAt,
+    HostEventStaffRole role = HostEventStaffRole.checkInOperator,
   }) => _call(
     name: 'grantEventStaff',
     payload: GrantEventStaffCallableRequest(
       eventId: eventId,
       phoneNumber: phoneNumber,
       expiresAtMillis: expiresAt.millisecondsSinceEpoch,
+      role: role.name,
     ).toJson(),
     action: 'grant event staff access',
     parse: HostEventStaffList.fromCallableData,

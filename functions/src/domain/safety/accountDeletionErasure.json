@@ -301,16 +301,16 @@
     },
     "eventContestMarks": {
       "handling": "deleted",
-      "how": "queueEventDataCleanup deletes the marks the account gave as a scorer. The contest keeps its combined result.",
+      "how": "queueEventDataCleanup deletes the marks the account gave as a scorer. A result already revealed keeps its combined mark.",
       "handledBy": [
         "functions/src/domain/safety/accountDeletionEventData.ts"
       ]
     },
     "eventContests": {
       "handling": "anonymised",
-      "how": "queueEventDataCleanup clears the account from who reported and who confirmed a result. Sides name entries, never a guest.",
+      "how": "removeNameFromContests replaces the name of an entry the account played alone. Pairs and teams carry their own name, and results name entries, never an account.",
       "handledBy": [
-        "functions/src/domain/safety/accountDeletionEventData.ts"
+        "functions/src/domain/live/eventSuccess/contestNameErasure.ts"
       ]
     },
     "eventCrossPathsConsents": {
@@ -319,7 +319,7 @@
     },
     "eventEntries": {
       "handling": "anonymised",
-      "how": "queueEventDataCleanup clears captainUid, and replaces the name when the entry is that one person.",
+      "how": "queueEventDataCleanup clears captainUid; the name is replaced when the entry is that one person, by removeNameFromContests too when no account was linked at the draw.",
       "handledBy": [
         "functions/src/domain/safety/accountDeletionEventData.ts"
       ]
@@ -333,8 +333,11 @@
       "how": "Deleted by queueParticipantPrivateStateCleanup: every document whose uid is the account (#2493)."
     },
     "eventHostPhotos": {
-      "handling": "kept",
-      "reason": "Names the host team member who authored, changed or ran an organiser's shared business record; kept as its authorship history. A deleted host's personal Host projections are removed by removeOrganizerHostIdentity."
+      "handling": "deleted",
+      "how": "queueOrganizerRecordCleanup deletes the photos the account added as a guest, with their files. One it added as part of the host team is the organiser's shared business record and stays, as its authorship history.",
+      "handledBy": [
+        "functions/src/domain/safety/accountDeletionOrganizerRecords.ts"
+      ]
     },
     "eventInviteAttributions": {
       "handling": "anonymised",
@@ -404,6 +407,13 @@
     "eventRosterHandoffs": {
       "handling": "kept",
       "reason": "Expiring capability that routes one forwarded roster to one Host identity; it lapses at its own expiry and holds no guest data."
+    },
+    "eventRunUpdates": {
+      "handling": "deleted",
+      "how": "queueParticipantPrivateStateCleanup deletes every record of what the account was told at an event. Records also delete themselves after 90 days.",
+      "handledBy": [
+        "functions/src/domain/safety/accountDeletion.ts"
+      ]
     },
     "eventRuntimeClaimRequests": {
       "handling": "deleted",
@@ -727,10 +737,6 @@
       "reason": "Names the host team member who authored, changed or ran an organiser's shared business record; kept as its authorship history. A deleted host's personal Host projections are removed by removeOrganizerHostIdentity."
     },
     "organizerApplicationForms": {
-      "handling": "kept",
-      "reason": "Names the host team member who authored, changed or ran an organiser's shared business record; kept as its authorship history. A deleted host's personal Host projections are removed by removeOrganizerHostIdentity."
-    },
-    "organizerApplicationImportReceipts": {
       "handling": "kept",
       "reason": "Names the host team member who authored, changed or ran an organiser's shared business record; kept as its authorship history. A deleted host's personal Host projections are removed by removeOrganizerHostIdentity."
     },

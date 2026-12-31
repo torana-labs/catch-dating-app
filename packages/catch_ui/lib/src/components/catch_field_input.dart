@@ -162,11 +162,13 @@ class CatchFieldInput extends StatelessWidget {
             CatchTextStyles.fieldRowValue(
               context,
               color: _enabled ? t.ink : t.ink3,
-            ).copyWith(
-              height: _outlined
+            ).apply(
+              // The box's line is a fixed height whatever the text's size.
+              heightFactor: _outlined
                   ? CatchFieldTokens.boxMultilineLineExtent /
-                        CatchFieldTokens.valueFontSize
-                  : CatchFieldTokens.multilineValueLineHeight,
+                        CatchFieldTokens.valueLineExtent
+                  : CatchFieldTokens.multilineValueLineHeight /
+                        CatchFieldTokens.valueLineHeight,
             );
         final inputStyle = valueEmphasis
             ? multiline
@@ -176,9 +178,10 @@ class CatchFieldInput extends StatelessWidget {
                       color: _enabled ? t.ink : t.ink3,
                     )
             : _textStyle(context, color: _enabled ? t.ink : t.ink3);
-        // Hints inherit every typography attribute from the value. Only their
-        // semantic color differs, including floating and phone configurations.
-        final hintStyle = inputStyle.copyWith(color: t.ink2);
+        // The hint, prefix and suffix read as one line with the value, so they
+        // inherit every typography attribute from it. Only the color differs,
+        // including floating and phone configurations.
+        final affixStyle = inputStyle.copyWith(color: t.ink2);
         final resolvedHintText = effectiveHintWidget == null
             ? effectiveInputHint ?? inputHintText
             : null;
@@ -264,17 +267,17 @@ class CatchFieldInput extends StatelessWidget {
                 ? ExcludeSemantics(child: effectiveHintWidget)
                 : visualOnlyHint
                 ? ExcludeSemantics(
-                    child: Text(resolvedHintText, style: hintStyle),
+                    child: Text(resolvedHintText, style: affixStyle),
                   )
                 : null,
             hintText: effectiveHintWidget != null || visualOnlyHint
                 ? null
                 : resolvedHintText,
-            hintStyle: hintStyle,
+            hintStyle: affixStyle,
             prefixText: configuration.prefixText,
-            prefixStyle: _textStyle(context, color: t.ink2),
+            prefixStyle: affixStyle,
             suffixText: configuration.suffixText,
-            suffixStyle: CatchTextStyles.bodyInput(context, color: t.ink2),
+            suffixStyle: affixStyle,
             prefixIconConstraints: _iconConstraints,
             prefixIcon: _usesRowPrefixIcon || configuration.leading == null
                 ? null

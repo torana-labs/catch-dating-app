@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/report_event_host_photo_payload.schema.json",
+  "title": "ReportEventHostPhotoCallablePayload",
+  "description": "reportEventHostPhoto: someone who can see an event photo reports it. It is hidden until the host looks at it, unless the host has already looked, and our safety team gets a report about whoever added it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "photoId",
+    "reasonCode"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "photoId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{16,64}$"
+    },
+    "reasonCode": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 1000
+    }
+  }
+}

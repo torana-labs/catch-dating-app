@@ -1,5 +1,4 @@
 import {createHash} from "node:crypto";
-import * as admin from "firebase-admin";
 import {Timestamp} from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
 import {HttpsError} from "firebase-functions/v2/https";
@@ -21,6 +20,7 @@ import {
   organizerManagerUserIds,
   organizerOwnerUserId,
 } from "../../../platform/access/organizerHosts";
+import {authAccountOrNull} from "../../../platform/access/authAccount";
 import type {CommercialTermsDocument} from
   "../../../platform/generated/commercialTermsDocument";
 import type {CommercialTermsRevisionDocument} from
@@ -84,13 +84,8 @@ export interface ReferralDeps {
   phoneOf: (uid: string) => Promise<string | null>;
 }
 
-export const defaultPhoneOf = async (uid: string): Promise<string | null> => {
-  try {
-    return (await admin.auth().getUser(uid)).phoneNumber ?? null;
-  } catch {
-    return null;
-  }
-};
+export const defaultPhoneOf = async (uid: string): Promise<string | null> =>
+  (await authAccountOrNull(uid))?.phoneNumber ?? null;
 
 export type ReferralSkipReason =
   "alreadyAttached" | "notOwned" | "synthetic" | "noReferral" |

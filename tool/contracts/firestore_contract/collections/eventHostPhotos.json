@@ -6,9 +6,9 @@
   "rulesTestFile": "functions/test/rules/event_host_photos.rules.test.cjs",
   "owner": "addEventHostPhoto and deleteEventHostPhoto callables",
   "writerContext": "events",
-  "read": "checked-in guests of the event and the organizer's owner and managers",
+  "read": "shown photos: checked-in guests of the event and the organizer's owner and managers; held ones: the organizer's team only",
   "write": "server only",
   "migrationNotes": [
-    "One photo the host team shared after the event started; the files live in private Storage under events/{eventId}/hostPhotos/{photoId}/ and leave the server only as short-lived signed URLs."
+    "One photo the host team or a checked-in guest shared after the event started; the files live in private Storage under events/{eventId}/hostPhotos/{photoId}/ and leave the server only as short-lived signed URLs."
   ]
 }

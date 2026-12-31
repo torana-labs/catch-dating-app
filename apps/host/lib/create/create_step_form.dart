@@ -79,6 +79,8 @@ class CreateStepForm extends StatelessWidget {
         onPickDate: handlers.onPickDate,
         onStart: handlers.onStart,
         onEnd: handlers.onEnd,
+        onMultiDay: handlers.onMultiDay,
+        onEndDate: handlers.onEndDate,
         onPlace: handlers.onPlace,
         onSavedPlaces: handlers.onSavedPlaces,
         onSavePlace: handlers.onSavePlace,
@@ -111,6 +113,8 @@ class CreateStepForm extends StatelessWidget {
         onEdit: handlers.onEditStep,
         onAdd: handlers.onAddStep,
         onPlanVisible: edit == null ? handlers.onPlanVisible : null,
+        onNeed: edit == null ? handlers.onNeed : null,
+        onRetryPhotos: handlers.onRetryPhotos,
         trailing: [
           if (edit != null && facts != null)
             // The route plan of a moving event (a run, walk, ride or

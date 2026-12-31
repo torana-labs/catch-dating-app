@@ -172,8 +172,9 @@ test("target and capability filtering selects only relevant prerequisites", () =
     22,
   );
   // The event-assistance guest keyring is read only by dormant Functions.
-  // The ad conversions Meta token is an optional pinned reference.
-  assert.equal(selected("dev", ["functions"]).length, 36);
+  // The ad conversions Meta token and the web address token are optional
+  // pinned references.
+  assert.equal(selected("dev", ["functions"]).length, 37);
   for (const environment of ["dev", "prod"]) {
     for (const [target, secrets] of [
       ["flightAlertWebhook", []],

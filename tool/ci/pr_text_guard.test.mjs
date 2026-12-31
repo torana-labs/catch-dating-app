@@ -9,7 +9,7 @@ const collaborators = new Set(["octo-maintainer"]);
 const isCollaborator = async (login) => (login === "unreachable" ? null : collaborators.has(login));
 const guard = (sections) => guardText({sections, owner: "torana-labs", isCollaborator, allowlist});
 
-// "kestrelpointrunners" stands in for a real organiser's account.
+// "kestrelpointrunners" stands in for a real organizer's account.
 test("a planted mention of an outside account and a real-looking social URL fail", async () => {
   const findings = await guard([
     {label: "title", text: "Approve the listing for @kestrelpointrunners"},
@@ -68,9 +68,9 @@ test("only the pull request's own commits are read, compared with the base branc
     token: "t", fetchJson: async () => ({ok: false, status: 404, json: async () => ({})})}), /HTTP 404/u);
 });
 
-test("teams outside the organisation fail", async () => {
+test("teams outside the organization fail", async () => {
   assert.deepEqual(await guard([{label: "body", text: "cc @other-org/team"}]),
-    ["body line 1: mentions a team outside this organisation"]);
+    ["body line 1: mentions a team outside this organization"]);
 });
 
 test("text is checked before it reaches GitHub, without the lines Git drops", async () => {

@@ -257,6 +257,25 @@ class FakeShellReviewsRepository implements ReviewsRepository {
   }
 
   @override
+  Stream<List<Review>> watchReviewsForOrganizer(String organizerId) {
+    return Stream.value(organizerReviews[organizerId] ?? const []);
+  }
+
+  @override
+  Stream<Review?> watchReview(String reviewId) {
+    for (final review in [
+      for (final reviews in [
+        ...organizerReviews.values,
+        ...eventReviews.values,
+      ])
+        ...reviews,
+    ]) {
+      if (review.id == reviewId) return Stream.value(review);
+    }
+    return Stream.value(null);
+  }
+
+  @override
   Stream<List<Review>> watchReviewsByUser(String reviewerUserId) {
     return Stream.value(reviewsByUser);
   }
@@ -311,6 +330,12 @@ class FakeShellPublicProfileRepository implements PublicProfileRepository {
 }
 
 class FakeShellEventDraftRepository implements EventDraftRepository {
+  @override
+  Stream<List<EventDraft>> watchDrafts({
+    required String organizerId,
+    required String userId,
+  }) => Stream.value(const []);
+
   @override
   Future<List<EventDraft>> loadDrafts({
     required String organizerId,

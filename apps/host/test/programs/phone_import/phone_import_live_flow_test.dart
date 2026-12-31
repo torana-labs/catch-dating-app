@@ -1,18 +1,15 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_host_app/programs/phone_import/phone_import_controller.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_review_screen.dart';
 import 'package:catch_host_app/programs/phone_import/phone_import_screen.dart';
-import 'package:catch_host_app/programs/phone_import/phone_import_submission_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/persistence/command_journal_provider.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
+import 'package:catch_platform/persistence/on_device_storage_provider.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_programmes/data/host_work_repository.dart';
-import 'package:catch_programmes/data/phone_contact_picker.dart';
-import 'package:catch_programmes/data/phone_import_adapter.dart';
+import 'package:catch_programmes/data/phone_import_pile_store.dart';
 import 'package:catch_programmes/data/phone_import_retry_store.dart';
 import 'package:catch_programmes/data/program_read_snapshots.dart';
 import 'package:catch_programmes/data/program_setup_repository.dart';
@@ -22,11 +19,7 @@ import 'package:catch_programmes/domain/phone_contact.dart';
 import 'package:catch_programmes/domain/phone_import_batch.dart';
 import 'package:catch_programmes/domain/phone_import_draft.dart';
 import 'package:catch_programmes/domain/program_models.dart';
-import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:catch_test_support/ui_captures/support/capture_device.dart';
-import 'package:catch_test_support/ui_captures/support/capture_pump.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
@@ -220,6 +213,8 @@ class _Fixture {
   final auth = _Auth();
   final assignments = _Assignments();
   final db = MemoryCommandJournalStorage();
+  final kept = MemoryCommandJournalStorage();
+  late final piles = PhoneImportPileStore(storage: () async => kept);
   late final snapshots = SharedPreferencesProgramReadSnapshotStore();
   late final work = ProgramWorkRepository(
     functions,
@@ -244,6 +239,7 @@ class _Fixture {
           programSetupRepositoryProvider.overrideWithValue(setup),
           hostWorkRepositoryProvider.overrideWithValue(assignments),
           commandJournalStorageProvider.overrideWithValue(() async => db),
+          onDeviceStorageProvider.overrideWithValue(() async => kept),
         ],
         child: MaterialApp(
           theme: AppTheme.light,
@@ -261,6 +257,37 @@ class _Fixture {
     await auth.events.close();
     await db.close();
   }
+}
+
+Iterable<Map<String, Object?>> _commits(_Fixture f) => [
+  for (final call in f.functions.calls)
+    if (call.payload['mode'] == 'commit') call.payload,
+];
+
+/// What the phone's own picker hands over: an id, a name and its numbers.
+void _contacts(List<(String, String, List<String>)> people) =>
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('catch/phone_contacts'),
+          (_) async => {
+            'status': 'selected',
+            'contacts': [
+              for (final (id, name, numbers) in people)
+                {
+                  'id': id,
+                  'name': name,
+                  'phones': [
+                    for (final number in numbers)
+                      {'value': number, 'label': 'Mobile'},
+                  ],
+                },
+            ],
+          },
+        );
+
+Future<void> _leave(WidgetTester tester) async {
+  await tester.pumpWidget(const SizedBox.shrink());
+  await pumpFeatureUi(tester);
 }
 
 Future<void> _tap(WidgetTester tester, String key) async {
@@ -319,159 +346,106 @@ void main() {
       );
     },
   );
-  testWidgets(
-    'client uses current program access; explicit preview then share',
-    (tester) async {
-      final f = _Fixture();
-      addTearDown(() => f.close(tester));
-      await f.mount(tester);
-      expect(
-        find.text('Phone import demo · sharing unavailable'),
-        findsNothing,
-      );
-      expect(
-        find.text('Visible to authorized program collaborators'),
-        findsOneWidget,
-      );
-      expect(
-        tester
-            .widget<CatchButton>(
-              find.byKey(const ValueKey('phone-import-share')),
-            )
-            .onPressed,
-        isNull,
-      );
-      await _tap(tester, 'phone-import-add-member');
-      final screen = tester.widget<PhoneImportReviewScreen>(
-        find.byType(PhoneImportReviewScreen),
-      );
-      final id = screen.controller.entries.single.id;
-      await _edit(tester, 'phone-import-name-$id', 'Synthetic child');
-      await _tap(tester, 'phone-import-sharing');
-      await _tap(tester, 'phone-import-preview');
-      expect(
-        f.functions.calls.where((c) => c.payload['mode'] == 'commit'),
-        isEmpty,
-      );
-      await _tap(tester, 'phone-import-share');
-      expect(find.text('Reviewed guests shared'), findsOneWidget);
-      final write = f.functions.calls.singleWhere(
-        (c) => c.payload['mode'] == 'commit',
-      );
-      expect((write.payload['rows']! as List).single, {
-        'displayName': 'Synthetic child',
-        'externalReference': 'phone-household:$id',
-      });
-      expect(await f.retryStore.load('client', 'wedding'), isNull);
-      expect(tester.takeException(), isNull);
-    },
-  );
-  testWidgets(
-    'native selection needs explicit international review and shares only chosen phone',
-    (tester) async {
-      final f = _Fixture();
-      addTearDown(() => f.close(tester));
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-            const MethodChannel('catch/phone_contacts'),
-            (_) async => {
-              'status': 'selected',
-              'contacts': [
-                {
-                  'id': 'synthetic-local',
-                  'name': 'Synthetic guest',
-                  'phones': [
-                    {'value': '202-555-0100', 'label': 'Mobile'},
-                    {'value': '+12025550101', 'label': 'Unused'},
-                  ],
-                },
-              ],
-            },
-          );
-      await f.mount(tester);
-      await _tap(tester, 'phone-import-pick');
-      final screen = tester.widget<PhoneImportReviewScreen>(
-        find.byType(PhoneImportReviewScreen),
-      );
-      final id = screen.controller.entries.single.id;
-      // Two numbers are not selected implicitly.
-      expect(screen.controller.entries.single.selectedPhone, isNull);
-      screen.controller.choosePhone(id, '202-555-0100');
-      await pumpFeatureUi(tester);
-      await _tap(tester, 'phone-import-sharing');
-      expect(
-        tester
-            .widget<CatchButton>(
-              find.byKey(const ValueKey('phone-import-preview')),
-            )
-            .onPressed,
-        isNull,
-      );
-      await _edit(tester, 'phone-import-international-$id', '+1 202 555 0100');
-      expect(screen.controller.sharingConfirmed, isFalse);
-      await _tap(tester, 'phone-import-sharing');
-      await _tap(tester, 'phone-import-preview');
-      await _tap(tester, 'phone-import-share');
-      final write = f.functions.calls.singleWhere(
-        (c) => c.payload['mode'] == 'commit',
-      );
-      expect((write.payload['rows']! as List).single, {
-        'displayName': 'Synthetic guest',
-        'externalReference': 'phone-picker:$id',
-        'phoneE164': '+12025550100',
-      });
-      expect(tester.takeException(), isNull);
-    },
-  );
-  testWidgets(
-    'reselecting the same contact in a new review retains the scoped upstream reference',
-    (tester) async {
-      final f = _Fixture();
-      addTearDown(() => f.close(tester));
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(
-            const MethodChannel('catch/phone_contacts'),
-            (_) async => {
-              'status': 'selected',
-              'contacts': [
-                {
-                  'id': 'synthetic-stable-native',
-                  'name': 'Synthetic guest',
-                  'phones': [
-                    {'value': '+12025550100', 'label': 'Mobile'},
-                  ],
-                },
-              ],
-            },
-          );
-      await f.mount(tester);
-      await _tap(tester, 'phone-import-pick');
-      var screen = tester.widget<PhoneImportReviewScreen>(
-        find.byType(PhoneImportReviewScreen),
-      );
-      final id = screen.controller.entries.single.id;
-      await _tap(tester, 'phone-import-sharing');
-      await _tap(tester, 'phone-import-preview');
-      await _tap(tester, 'phone-import-share');
-      final firstOperation = screen.submission!.batch!.operationId;
-      await tester.pumpWidget(const SizedBox.shrink());
-      await pumpFeatureUi(tester);
-      await f.mount(tester);
-      await _tap(tester, 'phone-import-pick');
-      screen = tester.widget<PhoneImportReviewScreen>(
-        find.byType(PhoneImportReviewScreen),
-      );
-      expect(screen.controller.entries.single.id, id);
-      await _tap(tester, 'phone-import-sharing');
-      await _tap(tester, 'phone-import-preview');
-      expect(screen.submission!.batch!.operationId, isNot(firstOperation));
-      expect(
-        screen.submission!.batch!.rows.single['externalReference'],
-        'phone-picker:$id',
-      );
-      expect(tester.takeException(), isNull);
-    },
-  );
+  testWidgets('someone typed by hand is added after one yes to who sees them', (
+    tester,
+  ) async {
+    final f = _Fixture();
+    addTearDown(() => f.close(tester));
+    await f.mount(tester);
+    expect(find.text('Synthetic wedding'), findsOneWidget);
+    expect(find.text('Nobody picked yet'), findsOneWidget);
+    await _tap(tester, 'phone-import-add-member');
+    await _edit(tester, 'phone-import-name', 'Synthetic child');
+    await _tap(tester, 'phone-import-person-add');
+    // Asked once for the wedding; saying no adds nobody.
+    expect(find.textContaining('Synthetic wedding?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await pumpFeatureUi(tester);
+    expect(_commits(f), isEmpty);
+    await _tap(tester, 'phone-import-add-ready');
+    await tester.tap(find.text('Add to guest list'));
+    await pumpFeatureUi(tester);
+    final row = (_commits(f).single['rows']! as List).single as Map;
+    expect(row, {
+      'displayName': 'Synthetic child',
+      'externalReference': row['externalReference'],
+    });
+    expect(row['externalReference'], startsWith('phone-household:'));
+    expect(find.text('Everyone is on the guest list'), findsOneWidget);
+    expect(await f.retryStore.load('client', 'wedding'), isNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a pile is there on the next visit, people leave it as they are '
+      'added, and only the chosen number goes', (tester) async {
+    final f = _Fixture();
+    addTearDown(() => f.close(tester));
+    _contacts([
+      ('synthetic-one', 'Asha', ['+1 (202) 555-0100']),
+      ('synthetic-many', 'Dad', ['202-555-0101', '+12025550102']),
+    ]);
+    await f.mount(tester);
+    await _tap(tester, 'phone-import-pick');
+    expect(find.text('2 left to check'), findsOneWidget);
+    expect(find.text('2 numbers'), findsOneWidget);
+    await _leave(tester);
+
+    await f.mount(tester);
+    expect(find.text('2 left to check'), findsOneWidget);
+    await _tap(tester, 'phone-import-add-ready');
+    await tester.tap(find.text('Add to guest list'));
+    await pumpFeatureUi(tester);
+    expect(find.text('1 left to check'), findsOneWidget);
+    expect(find.text('1 of 2 on the guest list'), findsOneWidget);
+    expect(find.text('Asha'), findsNothing);
+    await _leave(tester);
+
+    await f.mount(tester);
+    expect(find.text('1 of 2 on the guest list'), findsOneWidget);
+    await _tap(tester, 'phone-import-pick');
+    expect(find.text('Asha'), findsNothing);
+    final pile = tester
+        .widget<PhoneImportReviewScreen>(find.byType(PhoneImportReviewScreen))
+        .controller;
+    final dad = pile.entries.single;
+    pile.tickPhone(dad.id, '+12025550102');
+    await pumpFeatureUi(tester);
+    await _tap(tester, 'phone-import-add-${dad.id}');
+    // Agreed on the first visit, so nothing is asked again.
+    expect((_commits(f).last['rows']! as List).single, {
+      'displayName': 'Dad',
+      'externalReference': 'phone-picker:${dad.id}',
+      'phoneE164': '+12025550102',
+    });
+    expect(find.text('Everyone is on the guest list'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('losing the wedding drops what was picked for it', (
+    tester,
+  ) async {
+    final f = _Fixture();
+    addTearDown(() => f.close(tester));
+    _contacts([
+      ('synthetic-one', 'Asha', ['+12025550100']),
+    ]);
+    await f.mount(tester);
+    await _tap(tester, 'phone-import-pick');
+    await _leave(tester);
+    expect(
+      (await f.piles.loadAll('client')).single.weddingName,
+      'Synthetic wedding',
+    );
+    f.functions.respond = (_, _) async => throw FirebaseFunctionsException(
+      code: 'permission-denied',
+      message: 'Synthetic revoked access',
+    );
+    await f.mount(tester);
+    expect(find.byType(PhoneImportReviewScreen), findsNothing);
+    expect(await f.piles.loadAll('client'), isEmpty);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'cached access cannot open import when live read is unavailable',
     (tester) async {
@@ -540,8 +514,8 @@ void main() {
       response.complete(_result(sent!));
       await pending;
       await pumpFeatureUi(tester);
-      expect(find.text('Saved review needs confirmation'), findsOneWidget);
-      expect(find.text('Reviewed guests shared'), findsNothing);
+      expect(find.text('We didn’t hear back'), findsOneWidget);
+      expect(find.text('Everyone is on the guest list'), findsNothing);
       expect(await f.retryStore.load('client', 'wedding'), isNotNull);
       expect(tester.takeException(), isNull);
     },
@@ -575,100 +549,12 @@ void main() {
       await pending;
       f.auth.switchAccount('client');
       await pumpFeatureUi(tester);
-      expect(find.text('Saved review needs confirmation'), findsOneWidget);
-      expect(find.text('Reviewed guests shared'), findsNothing);
+      expect(find.text('We didn’t hear back'), findsOneWidget);
+      expect(find.text('Everyone is on the guest list'), findsNothing);
       expect(await f.retryStore.load('client', 'wedding'), isNotNull);
       expect(tester.takeException(), isNull);
     },
   );
-  const captureDirectory = String.fromEnvironment(
-    'PHONE_IMPORT_LIVE_CAPTURE_DIRECTORY',
-  );
-  if (captureDirectory.isNotEmpty) {
-    setUpAll(loadCatchTestFonts);
-    for (final scale in [1.0, 2.0]) {
-      for (final phase in ['ready', 'retry', 'completed']) {
-        testWidgets('capture live $phase at $scale', (tester) async {
-          final f = _Fixture();
-          addTearDown(() => f.close(tester));
-          final review = PhoneImportController(picker: _SyntheticPicker());
-          final submission = PhoneImportSubmissionController(
-            review: review,
-            adapter: PhoneImportAdapter(
-              workRepository: f.work,
-              setupRepository: f.setup,
-              currentAccountId: () => f.auth.account,
-              currentProgramId: () => 'wedding',
-            ),
-            retryStore: f.retryStore,
-            accountId: 'client',
-            programId: 'wedding',
-            organizerId: 'planner',
-            familySideLabels: _labels,
-          );
-          addTearDown(() {
-            submission.dispose();
-            review.dispose();
-          });
-          await submission.initialize();
-          await review.pickContacts();
-          review.assignHousehold(review.entries.single.id, 'Shah household');
-          review.assignFamilySide(
-            review.entries.single.id,
-            PhoneImportFamilySide.partnerOne,
-          );
-          review.confirmSharing(true);
-          await submission.preview();
-          if (phase == 'retry') {
-            f.functions.respond = (name, payload) async {
-              if (name == 'getProgramWorkAccess') return _liveAccess();
-              throw FirebaseFunctionsException(
-                code: 'unavailable',
-                message: 'Synthetic lost response',
-              );
-            };
-          }
-          if (phase != 'ready') await submission.share();
-          await captureCatchWidget(
-            tester,
-            id: 'phone-import-live-$phase-$scale',
-            device: CaptureDevice.iphone17Pro,
-            textScale: scale,
-            disableAnimations: true,
-            outputDirectory: Directory(captureDirectory),
-            builder: (_) => PhoneImportReviewScreen(
-              controller: review,
-              submission: submission,
-              weddingName: 'Asha & Ravi · sample wedding',
-            ),
-            drive: phase == 'ready'
-                ? (tester) async {
-                    await tester.ensureVisible(
-                      find.byKey(const ValueKey('phone-import-share')),
-                    );
-                    await pumpFeatureUi(tester);
-                  }
-                : null,
-          );
-          expect(tester.takeException(), isNull);
-        });
-      }
-    }
-  }
-}
-
-class _SyntheticPicker implements PhoneContactPicker {
-  @override
-  Future<PhoneContactPickerResult> pickContacts() async =>
-      PhoneContactPickerResult(PhoneContactPickerStatus.selected, [
-        PhoneContact(
-          localId: 'synthetic-asha',
-          displayName: 'Asha Shah',
-          numbers: const [
-            PhoneContactNumber(value: '+12025550100', label: 'Mobile'),
-          ],
-        ),
-      ]);
 }
 
 class _Functions extends Fake implements FirebaseFunctions {

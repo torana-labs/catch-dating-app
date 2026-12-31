@@ -98,7 +98,7 @@ export interface PublicOrganizerDetail {
 
 /**
  * One organizer page from its read model: one document holds the page the
- * organiser route renders, with the listing its routing and metadata read.
+ * organizer route renders, with the listing its routing and metadata read.
  * A page without a read model is withheld or unknown, and renders as not found.
  */
 export async function assembleOrganizerDetailCatalog(
@@ -108,7 +108,10 @@ export async function assembleOrganizerDetailCatalog(
     const read = await findOrganizerPage(db, pathname);
     if (!read) return null;
     const listings = organizerPageListings(read.page, readAt);
-    return {catalog: {listings, readAt, organizerPage: organizerPageRecord(read.page, readAt)},
+    // Search engines are sent to the organizer's own address while it is live.
+    const {customDomain} = read.page;
+    return {catalog: {listings, readAt, organizerPage: organizerPageRecord(read.page, readAt),
+      ...(customDomain ? {ownOrigin: customDomain.origin} : {})},
       route: {listing: listings[0], isLegacyPath: read.isLegacyPath}};
   })());
 }

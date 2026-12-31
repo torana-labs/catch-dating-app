@@ -23,10 +23,13 @@ import {
   requestAccountDeletionHandler,
   type AccountDeletionContextSteps,
 } from "../../../domain/safety/accountDeletion";
+import {removeNameFromContests} from
+  "../../../domain/live/eventSuccess/contestNameErasure";
 import {deleteAccountEventParticipations} from "../../../domain/bookings/accountDeletionSeats";
 
 export const accountDeletionContextSteps: AccountDeletionContextSteps = {
   deleteEventParticipations: deleteAccountEventParticipations,
+  removeNameFromContests,
   releasePairHold: releaseCrossPathsPairHold,
   endHostMemberships: (uid) => endAccountHostMemberships(uid),
   queueBookingPayments: queueDeletedAccountBookingPayments,

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:catch_events/data/private_event_details_repository.dart';
 import 'package:catch_events/data/private_event_setup_repository.dart';
 import 'package:catch_events/domain/event_draft.dart';
@@ -26,6 +28,7 @@ EventDraft createDraftFromSaved(
   final format = details.eventFormat;
   final terms = details.admissionTerms;
   final place = details.meetingLocation;
+  final bookingUrl = event.eventSettings.externalBookingUrl;
   final start = createMinutesOf(event.localStartTime);
   final end = details.endTimeMillis;
   return draft.copyWith(
@@ -33,6 +36,10 @@ EventDraft createDraftFromSaved(
     eventLocalDate: event.localDate,
     eventLocalStartTime: event.localStartTime,
     description: details.description ?? draft.description,
+    // Without these a resumed event reads as sold on Catch, and saving its
+    // tickets would clear the booking page.
+    externalBookingMode: bookingUrl != null || draft.externalBookingMode,
+    externalEventUrl: bookingUrl ?? draft.externalEventUrl,
     activityKind: format?.activityKind.name ?? draft.activityKind,
     interactionModel: format?.interactionModel.name ?? draft.interactionModel,
     customActivityLabel: format == null
@@ -67,6 +74,76 @@ EventDraft createDraftFromSaved(
         ? ((end - event.startTimeMillis) ~/ 60000)
         : draft.durationMinutes,
   );
+}
+
+/// The steps of [kept] that hold changes the event does not have yet.
+Set<CreateStep> createUnsentSteps(EventDraft kept) => {
+  for (final step in CreateStep.values)
+    if (kept.unsentSteps.contains(step.name)) step,
+};
+
+/// [saved], the draft refilled from the event, with the fields of [kept]'s
+/// unsent steps put back over it.
+EventDraft createDraftWithUnsent(EventDraft saved, EventDraft kept) {
+  final unsent = createUnsentSteps(kept);
+  var draft = saved.copyWith(id: kept.id);
+  if (unsent.contains(CreateStep.basics)) {
+    draft = draft.copyWith(
+      name: kept.name,
+      description: kept.description,
+      activityKind: kept.activityKind,
+      customActivityLabel: kept.customActivityLabel,
+      interactionModel: kept.interactionModel,
+      unitOutcome: kept.unitOutcome,
+      routePlan: kept.routePlan,
+      routePlanEnabled: kept.routePlanEnabled,
+      distance: kept.distance,
+      paceName: kept.paceName,
+      included: kept.included,
+      accessibility: kept.accessibility,
+    );
+  }
+  if (unsent.contains(CreateStep.when)) {
+    draft = draft.copyWith(
+      eventLocalDate: kept.eventLocalDate,
+      eventLocalStartTime: kept.eventLocalStartTime,
+      durationMinutes: kept.durationMinutes,
+      meetingPoint: kept.meetingPoint,
+      meetingLocationAddress: kept.meetingLocationAddress,
+      meetingLocationPlaceId: kept.meetingLocationPlaceId,
+      startingPointLat: kept.startingPointLat,
+      startingPointLng: kept.startingPointLng,
+      locationDetails: kept.locationDetails,
+    );
+  }
+  if (unsent.contains(CreateStep.tickets)) {
+    draft = draft.copyWith(
+      externalBookingMode: kept.externalBookingMode,
+      externalEventUrl: kept.externalEventUrl,
+      price: kept.price,
+      capacity: kept.capacity,
+    );
+    if (kept.policyEdited ?? false) {
+      draft = draft.copyWith(
+        admissionPreset: kept.admissionPreset,
+        minAge: kept.minAge,
+        maxAge: kept.maxAge,
+        maxMen: kept.maxMen,
+        maxWomen: kept.maxWomen,
+        inviteCode: kept.inviteCode,
+        dynamicPricingEnabled: kept.dynamicPricingEnabled,
+        dynamicPricingStep: kept.dynamicPricingStep,
+        dynamicPricingMax: kept.dynamicPricingMax,
+        cancellationPolicy: kept.cancellationPolicy,
+        crossPathsPairInventoryEnabled: kept.crossPathsPairInventoryEnabled,
+        crossPathsPairCapacity: kept.crossPathsPairCapacity,
+      );
+    }
+  }
+  if (unsent.contains(CreateStep.plan)) {
+    draft = draft.copyWith(itinerary: kept.itinerary);
+  }
+  return draft;
 }
 
 /// What the draft's event is saved as; null until a format is chosen. The
@@ -150,6 +227,26 @@ EventFormatSnapshot _ownKindOver(
       ...chosen.eventSuccessPrimitives,
     },
     activityDetails: saved.activityDetails,
+  );
+}
+
+/// Selling elsewhere saves the booking page on the event; selling on Catch
+/// again clears a saved one, [savedUrl]. The patch is empty when neither has
+/// anything to send.
+PrivateEventDetailsPatch createBookingPagePatch(
+  EventDraft draft, {
+  required String? savedUrl,
+}) {
+  if (!draft.externalBookingMode) {
+    return PrivateEventDetailsPatch(
+      externalBooking: savedUrl == null ? null : const EventSetupValue.clear(),
+    );
+  }
+  final booking = PrivateEventExternalBooking.forUrl(
+    (draft.externalEventUrl ?? '').trim(),
+  );
+  return PrivateEventDetailsPatch(
+    externalBooking: booking.isValid ? EventSetupValue.set(booking) : null,
   );
 }
 
@@ -243,19 +340,108 @@ String createLocalTime(int hour, int minute) =>
     '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
 
 /// The length that ends [draft]'s event at that time on the clock, or null
-/// before it has a start. An event under a day ends at the next such time
-/// after its start; a longer one keeps its days, ending at that time nearest
-/// to where it ends now.
-int? createDurationTo(EventDraft draft, int hour, int minute) {
+/// before it has a start. An event of one day ends at the next such time
+/// after its start; one over more days keeps the date it ends on, or a date
+/// before it when that would run too long.
+int? createDurationTo(
+  EventDraft draft,
+  int hour,
+  int minute, {
+  bool multiDay = false,
+}) {
   final start = createMinutesOf(draft.eventLocalStartTime);
   if (start == null) return null;
-  const day = Duration.minutesPerDay;
-  final clock = (hour * 60 + minute - start) % day;
-  final first = clock == 0 ? day : clock;
-  if (draft.durationMinutes < day) return first;
+  final clock = hour * 60 + minute;
+  return multiDay || draft.durationMinutes >= _day
+      ? _durationOver(_daysAfter(draft, start), start, clock)
+      : _durationWithinADay(start, clock);
+}
+
+/// The length of [draft]'s event when it starts at that time instead. An
+/// event over more days still ends when it did; one of a day moves along.
+int createDurationFrom(
+  EventDraft draft,
+  int hour,
+  int minute, {
+  required bool multiDay,
+}) {
+  final start = createMinutesOf(draft.eventLocalStartTime);
+  if (start == null || !multiDay) return draft.durationMinutes;
+  return _durationOver(
+    _daysAfter(draft, start),
+    hour * 60 + minute,
+    (start + draft.durationMinutes) % _day,
+  );
+}
+
+/// The length of [draft]'s event once it runs over more than one day, or no
+/// longer does: it ends at the same time, a day later or on its own night.
+int? createDurationOver(EventDraft draft, {required bool multiDay}) {
+  final start = createMinutesOf(draft.eventLocalStartTime);
+  if (start == null) return null;
+  final clock = (start + draft.durationMinutes) % _day;
+  if (multiDay) return _durationOver(_daysAfter(draft, start), start, clock);
+  final duration = _durationWithinADay(start, clock);
+  return duration < _day ? duration : BusinessRules.eventDefaultDurationMinutes;
+}
+
+/// The dates [draft]'s event can end on when it runs over more than one day,
+/// and the one it ends on now, or null before it has a date and a start. The
+/// first is the day after it starts; the last is as far as an event can run
+/// and still end at the time it ends now.
+({DateTime first, DateTime last, DateTime now})? createEndDates(
+  EventDraft draft,
+) {
+  final date = DateTime.tryParse(draft.eventLocalDate ?? '');
+  final start = createMinutesOf(draft.eventLocalStartTime);
+  if (date == null || start == null) return null;
+  final clock = (start + draft.durationMinutes) % _day;
+  DateTime after(int days) => DateTime(date.year, date.month, date.day + days);
+  return (
+    first: after(1),
+    last: after(
+      (BusinessRules.eventMaxDurationMinutes + start - clock) ~/ _day,
+    ),
+    now: after(_daysAfter(draft, start)),
+  );
+}
+
+/// The length that ends [draft]'s event on [endDate] at the time it ends now,
+/// or null for a date it cannot end on.
+int? createDurationToDate(EventDraft draft, DateTime endDate) {
+  final ends = createEndDates(draft);
+  final day = DateTime(endDate.year, endDate.month, endDate.day);
+  if (ends == null || day.isBefore(ends.first) || day.isAfter(ends.last)) {
+    return null;
+  }
+  // Whole days on the calendar, whatever the clocks do in between.
+  final days = DateTime.utc(day.year, day.month, day.day)
+      .difference(DateTime.utc(ends.now.year, ends.now.month, ends.now.day))
+      .inDays;
+  return draft.durationMinutes + days * _day;
+}
+
+const _day = Duration.minutesPerDay;
+
+/// How many dates after its own [draft]'s event ends, starting at [start].
+int _daysAfter(EventDraft draft, int start) =>
+    (start + draft.durationMinutes) ~/ _day;
+
+int _durationWithinADay(int start, int clock) {
+  final duration = (clock - start) % _day;
+  if (duration == 0) return _day;
+  return math.max(duration, BusinessRules.eventMinDurationMinutes);
+}
+
+/// From [start] to [clock], [days] dates on: at least one, and no more than
+/// an event can run.
+int _durationOver(int days, int start, int clock) {
   const longest = BusinessRules.eventMaxDurationMinutes;
-  final days = ((draft.durationMinutes - first) / day).round();
-  return first + days.clamp(0, (longest - first) ~/ day) * day;
+  final last = (longest + start - clock) ~/ _day;
+  return math.max(
+    days.clamp(1, last) * _day + clock - start,
+    BusinessRules.eventMinDurationMinutes,
+  );
 }
 
 int? createMinutesOf(String? localTime) {

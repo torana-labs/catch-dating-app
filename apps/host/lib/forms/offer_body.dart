@@ -211,7 +211,7 @@ class HostOfferBody extends StatelessWidget {
                   ),
                   keyboardType: TextInputType.url,
                   contractExemption:
-                      'An organiser-owned HTTPS link for this person; the '
+                      'An organizer-owned HTTPS link for this person; the '
                       'offer command validates it and no charge is started.',
                   onChanged: (value) => onPersonalLink(person.id, value),
                 ),

@@ -1785,6 +1785,17 @@ algorithms, is owned by the Event Success format resolver documented in
 `docs/event_success.md`; generated contract files must not encode a separate
 fallback.
 
+### Requests To Join
+
+`eventAttendees/{attendeeId}.requestPile` (`letIn`, `maybe` or `notNow`; absent
+or null means still to sort) is where the event's team has put someone who asked
+to join. It sits on the roster row, which only the team reads; the guest's own
+`eventBookings` row never carries it. `sortEventRequests` writes it for up to
+100 guests and notifies nobody. `answerEventRequests` answers up to 25 as they
+were sorted, one after another so that each approval sees the places left, and
+only while a guest still waits in the pile the manager saw. The roster row drops
+its pile once the request is answered or withdrawn.
+
 ### Event Success Accountability Boundary
 
 `eventAttendees/{attendeeId}` carries optional Host-owned accountability fields:
@@ -1977,8 +1988,10 @@ pair or team), the grouping rules, how the event moves on, and what is
 recorded. `eventRunSettingsFor` is its only reader, and works the same settings
 out of the older fields for a plan saved without them. Who enters is also its
 own setup field, `entry`, which Host sets; `runSettings.entry` wins when both
-are saved. Settings the engine cannot run yet are refused with the reason. The block sits beside
-`structureConfig` because older Host apps rewrite that block whole.
+are saved. `progression` and
+`result` are setup fields in the same way. Settings the engine cannot run are
+refused with the reason. The block sits beside `structureConfig` because older
+Host apps rewrite that block whole.
 
 Three collections, written only by the server, hold what those settings
 produce. `eventEntries/{entryId}` is one pair or team that signed up together.
@@ -1986,9 +1999,15 @@ produce. `eventEntries/{entryId}` is one pair or team that signed up together.
 `arrivalGroup` is the entry's id, and that is the only record of who is in it.
 The id is also the invite link, so it is random. Whoever may read the guest
 list may read the names, and Host shows the name in place of the id.
-`eventContests/{contestId}` (one match with two sides, or one entry's stage
-turn) and `eventContestMarks/{contestId_scorerUid}` (one judge's private mark)
-stay server-only, and nothing writes them yet.
+
+`eventContests/{eventId}` holds all of an event's matches or stage turns in one
+record, because each result replans the rest. `manageEventContests` and
+`reportEventContestResult` write it. It names entries, never accounts, so
+guests can read it once the host has shown it. `eventContestMarks` holds one
+record per judge per turn, written by `saveEventContestMark`; only that judge
+and the event's hosts can read it. `eventScreenLinks/{eventId}` holds the secret
+in an event's big-screen link. No client can read it; the host gets the link
+from `manageEventScreenLink`, and turning it off deletes the record.
 
 An event lasts at most three days (`tool/contracts/business_rules.json`).
 Overlaps are refused by a query inside the transaction that saves the event or
@@ -2091,9 +2110,7 @@ and reservation revisions), `eventSetupReceipts` (setup workflow state: seat
 reconciliation and details read discarded receipts), `hostRosterIntakeReceipts`
 (applied-roster review the Host reopens; holds the reviewed payload with guest
 contact data), `operationActionReceipts` (append-only audit of Operations
-actions; checkpoint verification and the takedown tool read it),
-`organizerApplicationImportReceipts` (import provenance applications point to;
-its replay result can exceed 4096 bytes) and
+actions; checkpoint verification and the takedown tool read it) and
 `eventAttendanceDispositionReceipts` (the only history of earlier no-show
 decisions and who made them; the disposition document is overwritten).
 Five more stay for these reasons: `salesActionReceipts` is a sales-review
@@ -2467,7 +2484,10 @@ Storage rules that call Firestore have a second, live dependency which the
 emulators cannot prove. Every environment's Firebase Storage service agent must
 hold `roles/firebaserules.firestoreServiceAgent`; the checked preflight and
 idempotent provisioner are documented in `docs/release_operations.md`. Keep
-each Storage evaluation within Firebase's Firestore document-access limit.
+each Storage evaluation within Firebase's Firestore document-access limit: two
+documents. Production refuses the third read and with it the upload; the
+emulator does not count, so `functions/test/storageRulesDocumentReads.test.cjs`
+does.
 Match chat images therefore authorize from the canonical match document, whose
 `status: blocked` projection is owned by the block callable/trigger. Their
 contract also requires immutable `uploaderUid` custom object metadata: only
@@ -4077,9 +4097,9 @@ linked accounts, imports, and explicit WhatsApp/SMS reachability) from
 projector maintains from contact views; `summary.truncated` marks coverage that
 is not yet `exact`. It never carries attendee identity or contact fields. The
 `getOrganizerCrmSummary` callable, with its legacy bounded attendee/preference
-fallback, is retired. `listOrganizerContacts` and
-`getOrganizerContactDetail` are separate manager-authorized, server-paginated
-boundaries. They return only organizer-owned endpoints plus explainable
+fallback, and `listOrganizerContacts` are retired; the list is
+`hostContactSummaries`. `getOrganizerContactDetail` is a separate
+manager-authorized boundary. Both return only organizer-owned endpoints plus explainable
 attendance/reachability facts; no Event Success private input is a CRM field. The
 Host detail UI of older builds requests `includeHistory: false`: attendance, revenue, memory,
 permission, and source provenance remain available, while campaign, broadcast,
@@ -4212,8 +4232,7 @@ change first in live pages of 50 and read a task past `expiresAt` as expired
 and inactive on the device, so stale work is hidden before asynchronous TTL
 deletion. The documents hold the endpoint and prefill snapshots managers
 already receive from prepare and open, plus hashes and idempotency fields that
-grant nothing (the task id binds the preparing account). `listOrganizerManualSendTasks`
-stays deployed for older Host builds.
+grant nothing (the task id binds the preparing account).
 
 The communication plan also resolves a personal-device email handoff when the
 contact record carries an email address. It is an external `mailto` launch with
@@ -4278,8 +4297,8 @@ the retired `listOrganizerWhatsappThreads` callable returned, without the clock-
 `serviceWindowOpen` (the client derives it from `lastInboundAtMillis`), plus
 `expiresAtMillis`; the client hides a view past it until the retention delete
 removes the thread and, through the trigger, the view.
-`onHostWhatsappThreadViewThreadChanged` and
-`onHostWhatsappThreadViewContactChanged` keep it current, and the
+`onHostWhatsappThreadViewThreadChanged` and the `organizerContacts` projection
+`hostWhatsappThreadViewContactChanged` keep it current, and the
 `host-whatsapp-thread-views` copy-forward migration creates views for threads
 retained before them. One thread's `organizerWhatsappMessages` are read
 directly (equality on `organizerId` and `threadId`, newest first, at most 200).
@@ -4732,13 +4751,13 @@ idempotent refund processing rather than creating an application.
 `hostFormPaymentViews/{paymentId}` holds one manager row per form fee
 (`purpose: form`): `organizerId`, `paymentId`, `formId`, `status`,
 `createdAtMillis`, `version` and `row`, exactly the ledger row
-`listOrganizerFormPayments` returns (status, mode, amounts, times, receipt,
+the retired `listOrganizerFormPayments` returned (status, mode, amounts, times, receipt,
 response id and provider reference ids). A trigger on `guestPayments` keeps it
 current and the `host-form-payment-views` copy-forward migration creates rows
 for fees recorded before it. Current managers list one form's rows, optionally
 by status, newest first under rules. Answers, the respondent's identity and
 contact, the connection, the account and hashes stay on the server-only ledger
-document; `listOrganizerFormPayments` stays for older Host builds.
+document.
 
 `hostSaleViews/{paymentId}` holds one owner row per captured sale into the
 organizer's own provider account, for Host Sales: a website ticket
@@ -5520,6 +5539,11 @@ program-guest write authority beyond walk-ins. The program work-access
 response carries scoped `functions` headers for door duties so the
 work shell can render door links without exposing the guest directory.
 
+`programGuests.backupPhoneE164` is an optional second number for people to
+try by hand. Nothing is sent to it and nothing is matched on it. It exists only
+beside a `phoneE164`, never repeats it, shows in the directory row only where
+the first number may be shown, and is cleared with it at retention.
+
 `programGuestGroups/{groupId}` is the organizer-defined grouping record:
 `programGuests.groupIds[]` is membership truth, and the group document keeps
 the queryable `label`, free-form `dimension` (conventional keys per program
@@ -5797,7 +5821,7 @@ naming `uid`.
 the Moments board, kept by triggers on `organizerMoments` and
 `organizerMomentRuns` and created for existing moments by the
 `organizer-moment-views` copy-forward migration: the moment exactly as
-`listOrganizerMoments` returns it, `scopeKind`, `scopeId`, `programId` or
+the retired `listOrganizerMoments` returned it, `scopeKind`, `scopeId`, `programId` or
 `eventId`, and `plan` (anchor, messages sent across dispatched runs, the
 earliest planned run while armed). The board state that compares moments is
 the reader's. Programme rows are read by the owner and the communications duty
@@ -5928,39 +5952,62 @@ archived programme.
 
 ### Event Host Photos
 
-`eventHostPhotos/{eventId}_{photoId}` holds one photo the event's host team
-shared with guests after the event started. Organizer owners and managers
+`eventHostPhotos/{eventId}_{photoId}` holds one photo shared after an event
+started, by its host team or, where the plan's `guestPhotos` is on, by a guest
+who checked in (`addedBy`). Organizer owners and managers
 (the organizer's host fields or an active owner/manager team edge) stage one
 original with the Firebase Storage SDK at
-`events/{eventId}/hostPhotoUploads/{photoId}/original.{jpg|jpeg|png}`. Storage
-rules allow only that create, once `events/{eventId}.startTime` has passed,
-for `image/jpeg` or `image/png` up to 8 MB, with `uploaderUid` metadata naming
-the uploader; reads, overwrites and deletes are denied. `addEventHostPhoto`
-checks the staged object's binding, decodes it with sharp (40 megapixel input
-cap), bakes in the EXIF orientation and writes a display JPEG (2048 px long
-edge) and a thumbnail JPEG (480 px) to `events/{eventId}/hostPhotos/{photoId}/`.
-sharp copies no EXIF, GPS, XMP, IPTC or ICC metadata, so location never leaves
-the upload. It deletes the staged original, records the photo and replays an
-existing one; an event holds at most 100 photos. Every direct read of the
-re-encoded files is denied. `listEventHostPhotos` signs fifteen-minute read
-URLs, without download tokens, for the host team and for guests who checked
-in: an `attended` booking, or a ready runtime participant whose linked roster
-row is `checkedIn`, matching `hasCheckedInEventSuccessAccess` in
-`firestore.rules`. Anyone else receives `access: none` and an empty list.
-Firestore rules give the same people read access to the documents; every
-client write is denied. `deleteEventHostPhoto` lets the host team remove a
-photo and its files.
+`events/{eventId}/hostPhotoUploads/{photoId}/original.{jpg|jpeg|png}`; a guest
+stages theirs at
+`events/{eventId}/guestPhotoUploads/{uid}/{photoId}/original.{jpg|jpeg|png}`.
+Storage rules allow only that create, once `events/{eventId}.startTime` has
+passed, for `image/jpeg` or `image/png` up to 8 MB, with `uploaderUid` metadata
+naming the uploader; reads, overwrites and deletes are denied.
+`addEventHostPhoto` checks the staged object's binding, decodes it with sharp
+(40 megapixel input cap), bakes in the EXIF orientation and writes a display
+JPEG (2048 px long edge) and a thumbnail JPEG (480 px) to
+`events/{eventId}/hostPhotos/{photoId}/`. sharp copies no EXIF, GPS, XMP, IPTC
+or ICC metadata, so location never leaves the upload. It deletes the staged
+original, records the photo and replays an existing one. An event holds at most
+100 photos from its host and 200 from its guests, 20 from any one guest, and
+guests can add until 14 days after it ends.
+
+**Checking a guest's photo.** `addEventHostPhoto` runs a guest's photo through
+SafeSearch before anyone sees it, by the same thresholds as profile photos
+(`functions/src/domain/safety/moderation/photoScreening.ts`). A bad photo is
+refused (`photo_refused`) and nothing is stored. A doubtful one, or one that
+couldn't be checked, is saved with `status: held` and waits for the host. Bad
+and doubtful photos also leave a `moderationFlags` row for staff. A host's own
+photos aren't screened.
+
+**Reports.** Anyone who can see a photo, except whoever added it, can report it
+with `reportEventHostPhoto`, which files a safety report (source `eventPhoto`)
+and holds the photo until the host looks. `showEventHostPhoto` shows a held
+photo again and sets `reviewedAtMillis`; after that, more reports reach staff
+but no longer hide it.
+
+Every direct read of the re-encoded files is denied. `listEventHostPhotos`
+signs fifteen-minute read URLs, without download tokens, for the host team and
+for guests who checked in: an `attended` booking, or a ready runtime
+participant whose linked roster row is `checkedIn`, matching
+`hasCheckedInEventSuccessAccess` in `firestore.rules`. Anyone else receives
+`access: none` and an empty list. A held photo is listed only for the host and
+whoever added it, and only when the caller sends `includeHeld`, which older
+apps don't. Firestore rules give the same people read access to the documents;
+every client write is denied. `deleteEventHostPhoto` lets the host team remove
+any photo and its files, and a guest remove their own. Deleting an account
+deletes the photos that guest added.
 
 Product defaults pending owner review: guests cannot download photos (the
 apps show no download action), and photos are kept for as long as the
 event's chat history is kept. There is no retention sweep yet, so photos last
-until the host team removes them. A staged original whose add never runs
+until someone removes them. A staged original whose add never runs
 (the app was killed mid-upload) still carries its EXIF and GPS data, so
 `cleanUpStagedHostPhotosDaily` deletes every object under
-`events/*/hostPhotoUploads/` created more than 24 hours earlier. The bucket is
-not managed by `infra/`, so this scheduled sweep stands in for a Storage
-lifecycle rule; a run handles at most 20 pages of 500 objects and the next run
-continues any backlog.
+`events/*/hostPhotoUploads/` and `events/*/guestPhotoUploads/` created more
+than 24 hours earlier. The bucket is not managed by `infra/`, so this scheduled
+sweep stands in for a Storage lifecycle rule; a run handles at most 20 pages of
+500 objects and the next run continues any backlog.
 
 ### Programme Guest IDs, Hampers, Photos And Vendor Bills
 
@@ -6151,7 +6198,23 @@ snapshot and per-question consent evidence. Canonical contact fields and
 organizer-only custom answers remain distinct even when they arrived in the
 same spreadsheet row. An application is not the Consumer launch-access
 `accessApplications/{uid}` document, a CRM contact, an event booking, or a
-public dating profile. The manager accept operation now atomically approves
+public dating profile. While an application waits for an answer its row may
+carry `pile` (`letIn`, `maybe` or `notNow`; absent or null means still to
+sort). `sortOrganizerApplications` writes it for up to 100 rows and reports an
+outcome for each. A pile is the team's own working state: it is shared by every
+manager, moves no `reviewStatus`, bumps no revision and notifies nobody. The
+last move wins; a reviewer note sent with a move still needs the revision it
+was read at. Answering the application clears its pile.
+`answerOrganizerApplications` answers a whole pile: `letIn` approves and
+`notNow` declines, each person in their own transaction and only while they
+still wait in the pile the manager saw.
+`organizerForms/{formId}.applicationBalance` is the team's choice of what to
+count applicants by: one single-choice question and an optional goal for each
+answer. `balanceOrganizerApplications` sets it and returns the people waiting
+or already in, each with that one answer, computed on request. The answer may
+be a sensitive one, so no summary or view keeps a copy, and nothing is counted
+until a manager picks the question.
+The manager accept operation now atomically approves
 and creates or links an organizer contact through the shared contact writer.
 It resolves a unique active contact by provenance or exact endpoint/linked-UID
 candidates; conflicts require duplicate review. An exact retry reuses the
@@ -6198,14 +6261,9 @@ permission-filtered detail projection and presents answers as a dated
 submission, without copying them into editable CRM fields. Approval still
 changes review state only; it does not implicitly create a customer.
 
-The provider-neutral import runtime accepts locally decoded CSV/XLSX tables, requires an
-explicit mapping for every source column, imports at most 200 rows atomically,
-and records a hash-bound idempotent receipt in
-`organizerApplicationImportReceipts/{receiptId}`. Known identity/profile
-headers map to canonical fields; all other columns remain organizer-only
-questions. Hosts list, search, sort, inspect, and review only through manager
+Hosts list, search, sort, inspect, and review only through manager
 callables. Direct client access to forms, versions, applications, responses,
-assets, source mappings, receipts, private intake profiles, and grants is
+assets, private intake profiles, and grants is
 denied. Authenticated native form load/submission/revocation now use these same
 contracts: suggestions are private and review-required, response snapshots are
 server-built from the published question version, and grant-aware Host reads
@@ -7187,6 +7245,36 @@ needs `CATCH_WHATSAPP_REPLIES_ENABLED`, the number's ids and Meta's approval
 of the `guest_payment_receipt` and `guest_refund_receipt` templates
 (`functions/src/domain/messaging/catchMessaging/catchTemplates.ts`).
 
+## Event Run Updates
+
+`eventRunUpdates/{id}` records that one guest was told one thing while an event
+runs: who they are with and when they start (`start`), that they are up next
+(`upNext`), the results (`results`) or that the photos are ready (`photos`).
+The id is a hash of the event, the guest and what happened, and it is written
+before anything is sent, so a repeated trigger tells nobody twice. Someone
+booked twice is one person. `functions/src/domain/messaging/eventRunUpdates/`
+owns it.
+
+The first three follow `messages` in the event's plan and go out by themselves
+from three triggers: `onEventContestsRunUpdate` (matches and stage turns),
+`onEventGroupRunUpdate` (groups and rounds) and `onEventPlanRunUpdate` (the host
+finished an event with a scoreboard). Photos go out only when the host presses
+the button (`tellEventGuestsPhotosReady`), and only to guests who checked in.
+
+A guest hears in the app when their phone can show it, else by email, through
+the messaging bridge (`eventRunUpdate`, subject the update's id). The email's
+words are read again when it is sent, so one that no longer holds isn't sent,
+and "up next" lapses after 15 minutes. A guest with neither hears nothing and
+still sees it on the event page; the web event page asks for an email when the
+event sends messages and the account has none confirmed. Cancelled, practice
+and demonstration events send nothing. Clients can't read or write the records,
+which expire after 90 days (TTL on `expireAt`); deleting an account deletes its
+own.
+
+Everything is off until `EVENT_RUN_UPDATES_ENABLED` is on for the environment;
+emails also need `EVENT_RUN_UPDATE_EMAIL_ENABLED`. Catch Host shows the choices
+once `eventRunMessagesOffered` is on in the app.
+
 ## Payment Requests
 
 `sendEventOfferPaymentRequest` asks a guest to pay for an open event offer on
@@ -7855,17 +7943,16 @@ path is removed — no legacy campaigns existed, and ordinary campaigns now flow
 only through their own scheduler/worker.
 Managers read them through two views. `hostFormAutomationRuleViews/{ruleId}`
 holds `organizerId`, `ruleId`, `formId`, `version` and `row`, exactly the rule
-row `listOrganizerFormAutomationRuns` returns, with the webhook secret reduced to
+row the retired `listOrganizerFormAutomationRuns` returned, with the webhook secret reduced to
 `webhookSecretConfigured`. `hostFormAutomationRunViews/{runId}` holds
 `organizerId`, `runId`, `ruleId`, `formId`, `createdAtMillis`, `ruleName`,
-`version` and `row`, the run row the callable returns plus the rule's current
+`version` and `row`, the run row that callable returned plus the rule's current
 name (null when the rule is gone or belongs to another organizer); leases,
 error codes and source occurrence times stay on the run. Triggers on rules and
 runs keep them current, a rule rename reconciles its runs' views, and the
 `host-form-automation-views` copy-forward migration creates views for earlier
 rules and runs. Current managers list them under rules by `organizerId` and
-optionally `formId`. `listOrganizerFormAutomationRuns` stays for older Host
-builds.
+optionally `formId`.
 The backend operation catalog owns execution, retry and signed-webhook semantics.
 
 ### Event Service WhatsApp Consent Contract
@@ -8815,8 +8902,8 @@ clicks by link and fixed traffic source, booking clicks and new followers.
 `organizerFollows`, only for organisers with an owner and some activity; a
 missing day reads as zero. `organizer_follower_message_quotas.schema.json` owns
 the monthly (Asia/Kolkata) Message followers allowance as at most two request
-ids per organiser-month. `getOrganizerOwnerView` and `manageOrganizerOwnerPage`
-validate generated payloads and responses; the role comes from the organiser's
+ids per organiser-month. `manageOrganizerOwnerPage` validates generated
+payloads and responses; the role comes from the organiser's
 own authority fields. Both collections deny all client access. Every field is
 new; no existing document or command changes shape.
 
@@ -8824,8 +8911,7 @@ new; no existing document or command changes shape.
 
 `custom_domains.schema.json` owns `customDomains/{hostname}`, the one registry
 of exact hostnames Catch serves for an organiser. `target` binds the host to the
-organiser page (`organizerPage`) or to one public form (`form`, the shape that
-replaces `organizerFormDomains`). The hostname is the document id, so a record
+organiser page (`organizerPage`) or to one public form (`form`). The hostname is the document id, so a record
 that is not `removed` or `expired` blocks every other organiser, and a new owner
 must pass a fresh `ownershipChallenge` in a new `generation`; a dangling CNAME
 never transfers a domain. Shared hostname, status, DNS-instruction and
@@ -8878,15 +8964,10 @@ activation only on fresh DNS proof plus fresh provider evidence for the exact
 after, and suspension that returns to the interrupted status. No provider is
 called there; callers pass trusted evidence.
 
-Organiser form domains now live here as `target.kind: "form"` records on the
+Organizer form domains live here as `target.kind: "form"` records on the
 `firebaseHosting` provider: `resolvePublicFormDomain` and
 `tool/firebase/form_domain_operator.mjs` read and write `customDomains`, and
-the operator's revoke is a `removed` transition. The `organizerFormDomains`
-schema, rules match and contract entry are retired; the path stays denied by
-default. `tool/data/migrate_form_domains_to_custom_domains.mjs` folds any
-remaining legacy documents (`pending` to `pendingDns`, `revoked` to `removed`)
-as described in `contracts/migrations/organizer_form_domains_to_custom_domains.json`.
-The owner callables are not exported yet.
+the operator's revoke is a `removed` transition.
 
 
 ## WhatsApp messages from our own number
