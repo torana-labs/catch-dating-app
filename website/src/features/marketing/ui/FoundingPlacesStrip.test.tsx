@@ -2,6 +2,7 @@ import {cleanup, fireEvent, render, screen, within} from "@testing-library/react
 import {afterEach, beforeAll, beforeEach, describe, expect, it, vi} from "vitest";
 import {brand} from "@content/brand";
 import {foundingPlacesCopy} from "@content/foundingPlaces";
+import {hostPricingFacts} from "@content/pricing";
 import {foundingPlacesFixture} from "../../../stories/fixtures/foundingPlaces";
 import {readCityChoice, rememberCityChoice} from "../model/cityChoice";
 import {FoundingPlacesProvider} from "../controllers/useFoundingPlaces";
@@ -26,10 +27,12 @@ const show = (places: FoundingPlaces | null, href?: string) => render(places ?
 const {strip} = foundingPlacesCopy;
 
 describe("FoundingPlacesStrip", () => {
-  it("names the live count, the free days and the way to a place", () => {
+  const text = () => screen.getByRole("complementary", {name: strip.label}).textContent?.replace(/\u00a0/gu, " ");
+
+  it("names the free days, the live count and the way to a place", () => {
     show(foundingPlacesFixture, "#start");
-    expect(screen.getByRole("complementary", {name: strip.label}).textContent)
-      .toContain(`38 founding places open in Mumbai. 90 days with no ${brand.name} fee.`);
+    expect(text()).toContain(`Founding hosts in Mumbai get 90 days without ${brand.name} fees instead of ${hostPricingFacts.trialDays}.`);
+    expect(text()).toContain("38 of 50 places left");
     const claim = screen.getByRole("link", {name: strip.action});
     expect(claim.getAttribute("href")).toBe("#start");
     fireEvent.click(claim);
@@ -38,18 +41,27 @@ describe("FoundingPlacesStrip", () => {
 
   it("shows another city's places, remembers it, and won't pick a full one", () => {
     show(foundingPlacesFixture, "#start");
-    fireEvent.click(screen.getByRole("button", {name: strip.change}));
+    fireEvent.click(screen.getByRole("button", {name: "Mumbai, change city"}));
     const list = within(screen.getByRole("listbox"));
     expect(list.getByRole("option", {name: /Goa.*All taken/u}).hasAttribute("disabled")).toBe(true);
     fireEvent.click(list.getByRole("option", {name: /Pune/u}));
-    expect(screen.getByText("1 founding place open in Pune.")).toBeTruthy();
+    expect(text()).toContain("Founding hosts in Pune");
+    expect(text()).toContain("1 of 25 places left");
     expect(readCityChoice()?.slug).toBe("pune");
   });
 
   it("opens on the city the visitor chose before", () => {
     rememberCityChoice("indore", "picked");
     show(foundingPlacesFixture, "#start");
-    expect(screen.getByText("7 founding places open in Indore.")).toBeTruthy();
+    expect(text()).toContain("Founding hosts in Indore");
+    expect(text()).toContain("7 of 10 places left");
+  });
+
+  it("compares with the usual trial only when the city gives more, and names one city without a picker", () => {
+    const [mumbai] = foundingPlacesFixture.cities;
+    show({guess: null, cities: [{...mumbai, trialDays: hostPricingFacts.trialDays}]}, "#start");
+    expect(text()).toContain(`Founding hosts in Mumbai get ${hostPricingFacts.trialDays} days without ${brand.name} fees.`);
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("draws nothing without counts or once every place is taken, and no claim link on the trial page itself", () => {

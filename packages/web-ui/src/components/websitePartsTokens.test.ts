@@ -19,8 +19,8 @@ const parts = [
   "CatchVideoEmbed", "CatchNoteCard",
   // The playbook section parts.
   "CatchBandHeader", "CatchFeatureTile",
-  // The site chrome parts: the offer strip's banner, the breadcrumb and the nav menu.
-  "CatchBanner", "CatchBreadcrumbRow", "CatchNavMenu",
+  // The site chrome parts: the offer bar, the status banner, the breadcrumb and the nav menu.
+  "CatchOfferBar", "CatchBanner", "CatchBreadcrumbRow", "CatchNavMenu",
   // The playbook section components.
   "CatchScreenPreview", "CatchHeroSection", "CatchSplitSection", "CatchCtaSection", "CatchFaqSection",
   "CatchStoryCard", "CatchCardGrid", "CatchFlowLayout", "CatchFormStepList",

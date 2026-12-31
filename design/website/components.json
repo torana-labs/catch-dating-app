@@ -1419,6 +1419,35 @@
       "notes": "Website T4 under D18: the kit's KitHero and KitPhotoHero. Consumers: the homepage (features/home/sections/homeSections.tsx) and the playbook renderer (features/playbook/PlaybookSections.tsx), the run-clubs page."
     },
     {
+      "id": "shared_offer_bar",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host",
+        "pricing"
+      ],
+      "owner": "packages/web-ui",
+      "source": "packages/web-ui/src/components/CatchOfferBar.tsx",
+      "exportName": "CatchOfferBar",
+      "aliases": [
+        "OfferStrip",
+        "AnnouncementBar"
+      ],
+      "css": [
+        "packages/web-ui/src/components/CatchOfferBar.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "packages/web-ui/src/components/CatchOfferBar.stories.tsx",
+        "exportName": "States",
+        "states": [
+          "with-link",
+          "without-link"
+        ]
+      },
+      "notes": "One offer in one centered line above a page's header, from the website playbook's drawings: flat ink from edge to edge, a yellow opening, a note and a plain link. CatchOfferBarChoice is a word in it the reader can change."
+    },
+    {
       "id": "shared_split_section",
       "kind": "supporting-component",
       "routeIds": [
@@ -6764,7 +6793,9 @@
       "source": "website/src/features/marketing/ui/FoundingPlacesStrip.tsx",
       "exportName": "FoundingPlacesStrip",
       "css": [
-        "packages/web-ui/src/components/CatchSurface.module.css"
+        "packages/web-ui/src/components/CatchOfferBar.module.css",
+        "packages/web-ui/src/components/CatchAdaptiveSheet.module.css",
+        "packages/web-ui/src/components/CatchMenu.module.css"
       ],
       "storybook": {
         "status": "ready",
@@ -6776,7 +6807,7 @@
           "city-menu"
         ]
       },
-      "notes": "The founding-host strip above a host page's header: the visitor's city, its places still open and the free days, from the public counters the server reads. Nothing while no city has a place."
+      "notes": "The founding-host strip above a host page's header, as the website playbook draws it: the free days a founding host gets in the visitor's city, the places left there and a plain link, from the public counters the server reads. The city's name opens the other cities. Nothing while no city has a place."
     },
     {
       "id": "founder_note",

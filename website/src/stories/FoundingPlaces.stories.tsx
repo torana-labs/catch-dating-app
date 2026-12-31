@@ -67,10 +67,10 @@ export const LastPlace: Story = {
   render: () => <CatchRoot theme="day"><FoundingPlacesStrip href="/host/start/" page="host" /></CatchRoot>,
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", {name: foundingPlacesCopy.strip.change}));
+    await userEvent.click(canvas.getByRole("button", {name: `Mumbai, ${foundingPlacesCopy.strip.change}`}));
     await expect(canvas.getByRole("option", {name: /Goa/u})).toBeDisabled();
     await userEvent.click(canvas.getByRole("option", {name: /Pune/u}));
-    await expect(canvas.getByText("1 founding place open in Pune.")).toBeVisible();
+    await expect(canvas.getByText("1 of 25 places left")).toBeVisible();
     window.localStorage.removeItem("catch_city_choice_v1");
   },
 };
