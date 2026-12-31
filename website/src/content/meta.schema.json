@@ -45,6 +45,11 @@
         "sales_demo",
         "weddings",
         "weddings_apply",
+        "weddings_guests",
+        "weddings_transport",
+        "weddings_on_the_day",
+        "weddings_privacy",
+        "weddings_sample",
         "visitor_discovery",
         "cities"
       ],
@@ -159,6 +164,21 @@
           "$ref": "#/$defs/staticMeta"
         },
         "weddings_apply": {
+          "$ref": "#/$defs/staticMeta"
+        },
+        "weddings_guests": {
+          "$ref": "#/$defs/staticMeta"
+        },
+        "weddings_transport": {
+          "$ref": "#/$defs/staticMeta"
+        },
+        "weddings_on_the_day": {
+          "$ref": "#/$defs/staticMeta"
+        },
+        "weddings_privacy": {
+          "$ref": "#/$defs/staticMeta"
+        },
+        "weddings_sample": {
           "$ref": "#/$defs/staticMeta"
         },
         "visitor_discovery": {

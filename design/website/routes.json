@@ -1823,6 +1823,155 @@
       }
     },
     {
+      "id": "weddings_guests",
+      "kind": "static",
+      "path": "/weddings/guests/",
+      "pageKey": "weddings",
+      "source": "website/src/features/weddings/ui/WeddingsDetailPage.tsx",
+      "metaKey": "weddings_guests",
+      "renderedBy": "public-page",
+      "indexing": "index",
+      "sitemap": "included",
+      "notes": "Guests and RSVPs: the list, replies per function, the household weekend and calendar, the planner branding and the family link. Each claim was checked against functions/src/domain/programmes. Ends at the sample wedding's guest view and Apply.",
+      "review": {
+        "priority": "p1",
+        "status": "ready",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "default"
+        ],
+        "stateCoverage": {
+          "storybook": [
+            "default"
+          ],
+          "manual": []
+        }
+      }
+    },
+    {
+      "id": "weddings_transport",
+      "kind": "static",
+      "path": "/weddings/hotels-and-transport/",
+      "pageKey": "weddings",
+      "source": "website/src/features/weddings/ui/WeddingsDetailPage.tsx",
+      "metaKey": "weddings_transport",
+      "renderedBy": "public-page",
+      "indexing": "index",
+      "sitemap": "included",
+      "notes": "Hotels and transport: arrivals, suggested cars, dispatch, the driver link, rooms, hotel desks, departures and car vendors. No live flight status, trains or bill amounts are claimed, because they do not run.",
+      "review": {
+        "priority": "p1",
+        "status": "ready",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "default"
+        ],
+        "stateCoverage": {
+          "storybook": [
+            "default"
+          ],
+          "manual": []
+        }
+      }
+    },
+    {
+      "id": "weddings_on_the_day",
+      "kind": "static",
+      "path": "/weddings/on-the-day/",
+      "pageKey": "weddings",
+      "source": "website/src/features/weddings/ui/WeddingsDetailPage.tsx",
+      "metaKey": "weddings_on_the_day",
+      "renderedBy": "public-page",
+      "indexing": "index",
+      "sitemap": "included",
+      "notes": "On the day: staff jobs, door check-in, the live board, messages, hampers, photo albums and attendance.",
+      "review": {
+        "priority": "p1",
+        "status": "ready",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "default"
+        ],
+        "stateCoverage": {
+          "storybook": [
+            "default"
+          ],
+          "manual": []
+        }
+      }
+    },
+    {
+      "id": "weddings_privacy",
+      "kind": "static",
+      "path": "/weddings/privacy/",
+      "pageKey": "weddings",
+      "source": "website/src/features/weddings/ui/WeddingsDetailPage.tsx",
+      "metaKey": "weddings_privacy",
+      "renderedBy": "public-page",
+      "indexing": "index",
+      "sitemap": "included",
+      "notes": "Privacy and guest IDs, led by \"IDs are deleted three days after checkout\" (functions/src/domain/programmes/guestIdDeletion.ts): who can open an ID, what each link shows and when it ends.",
+      "review": {
+        "priority": "p1",
+        "status": "ready",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "default"
+        ],
+        "stateCoverage": {
+          "storybook": [
+            "default"
+          ],
+          "manual": []
+        }
+      }
+    },
+    {
+      "id": "weddings_sample",
+      "kind": "static",
+      "path": "/weddings/sample/",
+      "pageKey": "weddings",
+      "source": "website/src/features/weddingSample/ui/WeddingSamplePage.tsx",
+      "metaKey": "weddings_sample",
+      "renderedBy": "public-page",
+      "indexing": "index",
+      "sitemap": "included",
+      "notes": "The open sample wedding: one fictional Friday switched between planner, guest, driver, hotel desk and family. It holds its state in the page and sends and saves nothing. The view is in the hash (#hotel).",
+      "review": {
+        "priority": "p1",
+        "status": "ready",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "planner",
+          "hotel",
+          "phone"
+        ],
+        "stateCoverage": {
+          "storybook": [
+            "planner",
+            "hotel",
+            "phone"
+          ],
+          "manual": []
+        }
+      }
+    },
+    {
       "id": "host_run_clubs",
       "kind": "contentFamily",
       "path": "/host/run-clubs/",

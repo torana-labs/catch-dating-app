@@ -15,6 +15,11 @@ export type MarketingRouteId =
   | "link_unavailable"
   | "weddings"
   | "weddings_apply"
+  | "weddings_guests"
+  | "weddings_transport"
+  | "weddings_on_the_day"
+  | "weddings_privacy"
+  | "weddings_sample"
   | "organizer_search"
   | "organizer_listing"
   | "event_detail"
@@ -70,6 +75,11 @@ export const marketingRouteDefinitions = [
   {id: "link_unavailable", path: "/link-unavailable/"},
   {id: "weddings", path: "/weddings/"},
   {id: "weddings_apply", path: "/weddings/apply/"},
+  {id: "weddings_guests", path: "/weddings/guests/"},
+  {id: "weddings_transport", path: "/weddings/hotels-and-transport/"},
+  {id: "weddings_on_the_day", path: "/weddings/on-the-day/"},
+  {id: "weddings_privacy", path: "/weddings/privacy/"},
+  {id: "weddings_sample", path: "/weddings/sample/"},
 
   {id: "organizer_search", path: "/organizers"},
   {id: "organizer_listing", path: "/organizers/*"},

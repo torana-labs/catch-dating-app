@@ -20,6 +20,9 @@ import {MarketingConsentBanner} from "../../features/marketing/ui/MarketingConse
 import {marketingCaptures} from "../marketingCaptures";
 import {claimRouteStateForLocation} from "../../features/claims/model/claimRouting";
 import {brand} from "@catch/brand";
+import {weddingsApplyPath} from "../../content/weddings";
+import {weddingSamplePath} from "../../content/weddingsSample";
+import {weddingsDetailPageFor} from "../../features/weddings/model/weddingsDetailModel";
 
 const Home = dynamic(() => import("../../features/home/ui/HomePage").then(m => m.HomePage));
 const Explore = dynamic(() => import("../../features/home/ui/ExplorePage").then(m => m.ExplorePage));
@@ -29,6 +32,8 @@ const NewToCity = dynamic(() => import("../../features/discovery/ui/NewToCityPag
 const Host = dynamic(() => import("../../features/host/ui/HostPage").then(m => m.HostPage));
 const Weddings = dynamic(() => import("../../features/weddings/ui/WeddingsPage").then(m => m.WeddingsPage));
 const WeddingsApply = dynamic(() => import("../../features/weddings/ui/WeddingsApplicationPage").then(m => m.WeddingsApplicationPage));
+const WeddingsDetail = dynamic(() => import("../../features/weddings/ui/WeddingsDetailPage").then(m => m.WeddingsDetailPage));
+const WeddingSample = dynamic(() => import("../../features/weddingSample/ui/WeddingSamplePage").then(m => m.WeddingSamplePage));
 const Listing = dynamic(() => import("../../features/organizers/ui/HostListingPage").then(m => m.HostListingPage));
 const Event = dynamic(() => import("../../features/events/ui/EventDetailPage").then(m => m.EventDetailPage));
 const Claim = dynamic(() => import("../../features/claims/ui/ClaimPage").then(m => m.ClaimPage));
@@ -67,8 +72,12 @@ export function PublicPage({page, readAt, contact, home, discovery}: {
   else if (page === "visitor_discovery") content = home ? <Explore captures={marketingCaptures} catalog={home} /> : <Missing />;
   else if (page === "cities") content = home ? <Cities catalog={home} /> : <Missing />;
   else if (page === "host") content = <Host captures={marketingCaptures} />;
-  else if (page === "weddings") content = location.pathname.replace(/\/$/, "") === "/weddings/apply"
-    ? <WeddingsApply /> : <Weddings captures={marketingCaptures} />;
+  else if (page === "weddings") {
+    const path = `${location.pathname.replace(/\/+$/, "")}/`;
+    const detail = weddingsDetailPageFor(path);
+    content = path === weddingsApplyPath ? <WeddingsApply /> : path === weddingSamplePath ? <WeddingSample /> :
+      detail ? <WeddingsDetail captures={marketingCaptures} page={detail} /> : <Weddings captures={marketingCaptures} />;
+  }
   else if (page === "listing") {
     const listing = getHostListingRouteForPath(location.pathname, listings)?.listing;
     if (listing) structured = {"@context": "https://schema.org", "@type": "Organization",

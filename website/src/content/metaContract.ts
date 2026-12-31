@@ -8,6 +8,11 @@ export const staticMetaKeys = [
   "host",
   "weddings",
   "weddings_apply",
+  "weddings_guests",
+  "weddings_transport",
+  "weddings_on_the_day",
+  "weddings_privacy",
+  "weddings_sample",
 
   "event_runtime",
   "event_assistance",
