@@ -438,6 +438,17 @@ class _HostOfferSelected extends StatelessWidget {
           CatchStack(
             gap: CatchStackGap.g6,
             children: [
+              if (message == null) ...[
+                CatchText(
+                  l10n.hostFormsOfferOnWhatsapp(name: name),
+                  variant: CatchTextVariant.titleRow,
+                ),
+                CatchText(
+                  l10n.hostEventOfferHandoffDisclosure,
+                  variant: CatchTextVariant.bodyMeta,
+                  tone: CatchTextTone.secondary,
+                ),
+              ],
               if (message != null) ...[
                 CatchMessagePreview(
                   title: l10n.hostFormsOfferOnWhatsapp(name: name),
