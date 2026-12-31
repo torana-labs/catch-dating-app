@@ -433,6 +433,8 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `updateAgentConnection` | `src/surfaces/website/commands/agentDoor/callables.ts` | Replaces what one connected agent may do, for the phone-verified member who connected it. Only the organizer's owner can allow sales, the plan and bills. |
 | `adminListAgentApps` / `adminSetAgentAppBlock` | `src/surfaces/admin/agentDoor/staffCallables.ts` | Admin Owner sees how many organizers use each agent app, as counts, and blocks one for every organizer with a reason, or unblocks it; audited |
 | `adminListAgentFeatureRequests` | `src/surfaces/admin/agentDoor/staffCallables.ts` | Admin Owner reads what organizers' agents reported their tools can't do, newest first, 25 at a time. |
+| `askOutmore` | `src/surfaces/website/askOutmore/askOutmore.ts` | Public, App Check. Answers a website visitor's question about hosting from the published pages, with links, or says a person should. Off in `policy.ts`; its own US$20 monthly cap. |
+| `adminListAskOutmoreQuestions` | `src/surfaces/admin/askOutmoreQuestions.ts` | Admins read what people asked Ask Outmore, newest first, and what it cost this month. |
 | `listAgentActivity` | `src/surfaces/website/commands/agentDoor/callables.ts` | What one connected agent did in the last 30 days, without contents, for the member who connected it or the owner. |
 | `listAgentApprovals` / `decideAgentApproval` | `src/surfaces/website/commands/agentDoor/callables.ts` | What a member's own agents ask them to approve, and their answer. Approving runs the command as them, only for the preview they saw. |
 | `acceptEventWaitlistOffer` | `src/domain/bookings/waitlistOffers.ts` | A guest takes the place they were offered before it expires. |

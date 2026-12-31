@@ -33,9 +33,12 @@ const allowedFeatureImports = new Map([
   ["eventRuntime", new Set(["eventMessaging", "eventMatches", "eventPhotos"])],
   // A judge signs in with the one shared sign-in sheet.
   ["eventMatches", new Set(["account"])],
+  // Ask Outmore fills in the city the visitor chose anywhere on the site.
+  ["askOutmore", new Set(["marketing"])],
+  // A demo night starts through the plan-a-night tool's flow and phone step.
+  ["demoNight", new Set(["account", "tryIt"])],
   // The guest list try-it tool shares the try-it tools' phone step (the one
   // sign-in sheet), cities, column choice and store badges.
-  ["demoNight", new Set(["account", "tryIt"])],
   ["guestImportTryIt", new Set(["account", "marketing", "tryIt"])],
   // The discovery pages (/<city>/<format>/, /new-to-<city>/) read the city
   // catalog and chrome the city pages own, and send city alerts through the
@@ -49,7 +52,7 @@ const allowedFeatureImports = new Map([
   ["eventReview", new Set(["account"])],
   // The host billing portal signs owners in with the one shared sign-in sheet.
   ["hostBilling", new Set(["account"])],
-  ["host", new Set(["marketing"])],
+  ["host", new Set(["askOutmore", "marketing"])],
   ["organizers", new Set(["account", "claims", "events", "marketing", "reviews"])],
   // The organizer page on the organizer's own address draws the same sections.
   ["ownDomain", new Set(["organizers"])],
@@ -62,7 +65,7 @@ const allowedFeatureImports = new Map([
   // uploads are their own features), and the /refer/ form carries the
   // referral sign-in above it.
   // The walkthrough page's form is the slot picker (features/walkthroughs).
-  ["playbook", new Set(["demoNight", "guestImportTryIt", "marketing", "pastSalesTryIt", "referral", "tryIt", "walkthroughs"])],
+  ["playbook", new Set(["askOutmore", "demoNight", "guestImportTryIt", "marketing", "pastSalesTryIt", "referral", "tryIt", "walkthroughs"])],
   // The /refer/ form signs the referrer in with the one shared sign-in sheet.
   ["referral", new Set(["account"])],
   ["reviews", new Set(["organizers"])],
@@ -72,6 +75,7 @@ const allowedFeatureImports = new Map([
   // Booking a walkthrough confirms the WhatsApp number with the one shared
   // sign-in sheet, as the try-it tools do.
   ["walkthroughs", new Set(["account"])],
+  ["weddings", new Set(["askOutmore"])],
 ]);
 
 /**

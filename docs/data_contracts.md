@@ -2235,6 +2235,18 @@ policy on `expiresAt`.
 The Sales door's `assistantOAuth*` collections are separate and stay
 `sales_private`, so neither door ever reads the other's tokens.
 
+### Ask Outmore
+
+`askOutmoreQuestions/{questionId}` holds one question a website visitor asked
+Ask Outmore and how it ended: answered, no page covers it, the wording failed
+its check, they wanted a person, off topic, or stopped by a limit. Phone
+numbers and emails are taken out before it is saved. It names no account,
+address or person: the conversation is a hash of an id the browser made. Its id
+is a hash of the conversation and the request, so a question sent twice is kept
+once. Firestore TTL deletes it after 90 days. Only `askOutmore` writes it, and
+only `adminListAskOutmoreQuestions` reads it. What its answers cost is counted
+in `aiFallbackUsage` under `ask-` keys, apart from the try-it tools' budget.
+
 ### Data Tool Run Records
 
 `dataToolRuns/{runId}` records each applied run of a backfill or migration

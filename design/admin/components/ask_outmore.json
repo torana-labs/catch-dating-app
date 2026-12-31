@@ -1,0 +1,39 @@
+{
+  "components": [
+    {
+      "id": "route_ask_outmore",
+      "kind": "route",
+      "owner": "features/askOutmore",
+      "source": "admin/src/features/askOutmore/ui/AskOutmoreScreen.tsx",
+      "exportName": "AskOutmoreScreen",
+      "css": [],
+      "preview": {
+        "status": "ready",
+        "story": "admin/src/stories/AdminRoutesAskOutmore.stories.tsx",
+        "exportName": "AskOutmoreRouteStory",
+        "states": [
+          "unanswered",
+          "all",
+          "load-error"
+        ]
+      },
+      "notes": "Ask Outmore: what people asked the website's assistant, from adminListAskOutmoreQuestions, opening on the questions no page answered, with how each ended, the page it was asked on, and what this month's answers cost against the cap. CatchWorkspaceHeader, CatchPageTabBar and CatchIndexRow on CatchPaneLayout feed. Backed by the sample in admin/src/features/askOutmore/api/askOutmoreRepository.ts."
+    },
+    {
+      "id": "route_ask_outmore_live_controller",
+      "kind": "route",
+      "owner": "features/askOutmore",
+      "source": "admin/src/features/askOutmore/ui/AskOutmoreRouteScreen.tsx",
+      "exportName": "AskOutmoreRouteScreen",
+      "css": [],
+      "preview": {
+        "status": "not-required",
+        "states": [
+          "live-query-wrapper",
+          "route-lazy-boundary"
+        ]
+      },
+      "notes": "Lazy live route wrapper owns the Ask Outmore controller; deterministic prop-driven visual coverage remains on route_ask_outmore."
+    }
+  ]
+}

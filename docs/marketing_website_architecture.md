@@ -305,6 +305,21 @@ that uses a section or option no kit component draws yet
   different sample guests by QR code, and the visitor moves the night along
   from the page through the Host app's own practice callables. The personal
   demo form stays below it, for bigger organizers.
+- **Ask Outmore.** `features/askOutmore` puts an Ask button after the
+  questions on `/host/`, every host and product page, `/pricing/` and
+  `/weddings/`. It is off (`askOutmoreEnabled` in `content/askOutmore.ts`),
+  and the conversation's code loads only on the first press. The Function
+  answers from `functions/src/platform/generated/askOutmorePassages.ts`, a
+  copy of these pages' text: after changing any page's words run
+  `node tool/marketing/generate_ask_outmore_passages.mjs`
+  (`content/askOutmorePassages.test.ts` fails until you do). Questions no
+  page answers are listed in Admin, Ask Outmore; add each one, with the page
+  that now answers it, to
+  `functions/src/surfaces/website/askOutmore/questions.ts`. To switch it on:
+  publish the privacy policy's line, set `enabled`, `decisionId` and
+  `privacyNoticeRef` in `functions/src/surfaces/website/askOutmore/policy.ts`,
+  deploy the Functions, the Firestore rules and the indexes, then set
+  `askOutmoreEnabled` and release the website.
 - **AI assistants.** `/product/ai-assistants/` tells hosts they can connect
   their own AI assistant: what it can do, what always waits for the person,
   what it never can, and the connector address. Its promises are held to the

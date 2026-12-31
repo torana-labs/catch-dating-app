@@ -233,6 +233,11 @@ to hear when each city opens, from the website's launch notice, with the last
 7 and 30 days against the days before. Cities the catalog does not have show
 as their country's Other.
 
+Ask Outmore reads `adminListAskOutmoreQuestions`: what people asked the
+website's assistant, opening on the questions no page answered, because they
+say what the pages should explain next. Phone numbers and emails are taken out
+before a question is saved, and it is deleted after 90 days.
+
 Finance reads `adminGetFinanceMonth` for one month line by line: sales, what
 Catch earned, what it cost and what isn't Catch's money. Costs other than ad
 spend are entered by hand through `adminManagePlatformCosts`, and the ledger

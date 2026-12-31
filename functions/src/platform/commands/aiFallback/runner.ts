@@ -59,6 +59,8 @@ export interface AiFallbackRequest {
   maxOutputTokens: number;
   /** The caller's own ceiling for one call; above it, the read refuses. */
   maxCostMicros: number;
+  /** A feature with a cap of its own spends under this prefix (ledger.ts). */
+  budget?: string;
 }
 
 export type AiFallbackResult =
@@ -286,7 +288,8 @@ export async function executeAiRead(request: AiFallbackRequest,
       held.reservation = await reserveAiRead(deps, {uid: request.uid,
         worstMicros,
         monthlyCapMicros: policy.monthlyCapMicros,
-        perUidDailyReads: policy.perUidDailyReads});
+        perUidDailyReads: policy.perUidDailyReads,
+        budget: request.budget});
     }});
   try {
     const {output, provenance} = await runner.run({task: request.task,

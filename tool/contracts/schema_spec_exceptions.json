@@ -158,6 +158,8 @@
       "AdminExportMoneyLedgerCallableResponse",
       "AdminGetFinanceMonthCallablePayload",
       "AdminGetFinanceMonthCallableResponse",
+      "AdminListAskOutmoreQuestionsCallablePayload",
+      "AdminListAskOutmoreQuestionsCallableResponse",
       "AdminGetCityInterestCallablePayload",
       "AdminGetCityInterestCallableResponse",
       "AdminGetGrowthCallablePayload",

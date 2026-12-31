@@ -1,10 +1,12 @@
 import {CatchButton, CatchRoot} from "@catch/web-ui";
-import {useMemo} from "react";
+import {Fragment, useMemo} from "react";
 import type {PlaybookPageDocument} from "../../../content/playbook/playbookContract";
 import type {CaptureSlots} from "../../../shared/media/captureSlot";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
+import {matchPlaybookRoute, playbookPathForContentKey} from "../model/playbookRoutes";
 import {playbookFormsPreviewToolSlot, playbookLeadForms} from "../model/playbookLeadForms";
 import {playbookSectionNode} from "./PlaybookSections";
+import {AskOutmoreBand} from "../../askOutmore/ui/AskOutmoreBand";
 import {FoundingPlacesStrip} from "../../marketing/ui/FoundingPlacesStrip";
 import {usePlaybookPageController, type PlaybookLeadFormSlots, type PlaybookPageController} from "../controllers/usePlaybookPageController";
 import {usePlaybookTryItReveal} from "../controllers/usePlaybookTryItReveal";
@@ -53,6 +55,11 @@ export function PlaybookPage({page: written, captures, leadForms: slots = playbo
   const leadForms = useMemo(() => preview ? {...slots, tool: playbookFormsPreviewToolSlot} : slots, [preview, slots]);
   const controller = usePlaybookPageController(page, leadForms);
   const context = {page, controller, captures};
+  // Host, pricing and product pages take questions after their own; a page with none, after its last band.
+  const askPath = playbookPathForContentKey(page.id);
+  const group = askPath ? matchPlaybookRoute(askPath)?.route.group : undefined;
+  const asks = askPath !== null && (group === "host" || group === "product");
+  const askAfter = asks ? page.sections.filter((section) => section.type === "faq").at(-1) ?? page.sections.at(-1) : undefined;
   const footnotes = page.footer.footnotes?.map((footnote, index) => `${index + 1}. ${footnote.text}`);
   const columns = page.footer.columns?.map((column) => ({
     title: column.title,
@@ -62,7 +69,12 @@ export function PlaybookPage({page: written, captures, leadForms: slots = playbo
     <CatchRoot theme="day">
       <PlaybookHeader controller={controller} page={page} />
       <WebsitePageMain>
-        {page.sections.map((section) => playbookSectionNode(section, context))}
+        {page.sections.map((section) => (
+          <Fragment key={section.id}>
+            {playbookSectionNode(section, context)}
+            {askPath && section === askAfter ? <AskOutmoreBand path={askPath} /> : null}
+          </Fragment>
+        ))}
       </WebsitePageMain>
       <PublicSiteFooter columns={columns} footnotes={footnotes} variant={page.footer.variant} />
     </CatchRoot>
