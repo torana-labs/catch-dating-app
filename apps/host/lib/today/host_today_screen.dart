@@ -4,6 +4,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
+import 'package:catch_host_app/events/series/review_series_dates.dart';
 import 'package:catch_host_app/onboarding/host_landing.dart';
 import 'package:catch_host_app/organizer/host_organizer_journey_section.dart';
 import 'package:catch_host_app/organizer/organizer_refunds_controller.dart';
@@ -486,6 +487,14 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
               'organizerId': organizer.id,
               'eventId': edit.eventId,
             },
+          ),
+        ),
+        HostTodayWeeklyDates(:final seriesId, :final dates) => unawaited(
+          reviewHostSeriesDates(
+            context,
+            organizerId: organizer.id,
+            seriesId: seriesId,
+            dates: dates,
           ),
         ),
         HostTodayEventDraft(:final item) => _openDraft(

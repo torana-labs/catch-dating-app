@@ -1,5 +1,6 @@
 import 'package:catch_events/data/private_event_setup_models.dart';
 import 'package:catch_events/data/read_models/host_event_summary_reads.dart';
+import 'package:catch_events/domain/event_series_publication.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
@@ -97,6 +98,34 @@ class PrivateEventSetupRepository {
       ),
     );
   }
+
+  /// The most dates of a series one call publishes.
+  static const seriesPublishLimit = 8;
+
+  /// Publishes drafts of a weekly series. Each takes what it lacks from the
+  /// series' published event; one that cannot be published never holds up
+  /// the rest. Sending the same dates again publishes only what is left.
+  Future<Map<String, EventSeriesDateOutcome>> publishSeries({
+    required String organizerId,
+    required String seriesId,
+    required List<String> eventIds,
+  }) => withBackendErrorContext(
+    () async {
+      final response = await _functions
+          .httpsCallable('publishEventSeries')
+          .call<Object?>({
+            'organizerId': organizerId,
+            'seriesId': seriesId,
+            'eventIds': eventIds,
+          });
+      return eventSeriesDateOutcomes(response.data);
+    },
+    context: const BackendErrorContext(
+      service: BackendService.functions,
+      action: 'publish event series',
+      resource: 'publishEventSeries',
+    ),
+  );
 
   Future<PrivateEventCreateReceipt> update(
     PrivateEventBasicsUpdateRequest request,

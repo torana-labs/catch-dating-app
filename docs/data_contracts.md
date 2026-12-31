@@ -2753,7 +2753,13 @@ reminder when `autoMessages` asks for them, each create-only.
 `createPrivateEventSetup`, one receipt per event under `requestId-index`,
 writing `seriesId` and `seriesIndex`; an optional `sourceEventId` tags that
 event as index 0 (setup revision untouched) and the new events count on from
-1. The setup view's trigger-owned `facts` state `ticketsSold`,
+1. `publishEventSeries` publishes up to 8 dates of a series, one after another,
+each with its own outcome. A date first takes what it lacks (place, end, format,
+tickets and their preferences, photos, plan, words and guest settings) from the
+series' first published event; what the host set on the date stays, and a ticket
+link elsewhere is never copied. `hostEventSummaries.seriesId` groups the drafts;
+it sits beside `row` because released Host builds refuse a row with an unknown
+field. The setup view's trigger-owned `facts` state `ticketsSold`,
 `grossMinor` and `arrivalMessage.ready` (the event-start reminder moment is
 armed).
 

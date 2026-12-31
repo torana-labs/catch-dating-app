@@ -40,21 +40,22 @@ EventDraft _draft(
   eventCreateReceiptEventId: eventId,
 );
 
-PrivateEventSetupInventoryItem _saved(String id, DateTime start) =>
-    PrivateEventSetupInventoryItem(
-      eventId: id,
-      name: 'Saved $id',
-      city: const EventSetupCity(
-        cityId: 'in-mh-mumbai',
-        marketId: 'in-mh-mumbai',
-      ),
-      localDate: '2026-11-20',
-      localStartTime: '19:30',
-      timezone: 'Asia/Kolkata',
-      startTimeMillis: start.millisecondsSinceEpoch,
-      setupRevision: 2,
-      detailsConfigured: true,
-    );
+PrivateEventSetupInventoryItem _saved(
+  String id,
+  DateTime start, {
+  String? seriesId,
+}) => PrivateEventSetupInventoryItem(
+  seriesId: seriesId,
+  eventId: id,
+  name: 'Saved $id',
+  city: const EventSetupCity(cityId: 'in-mh-mumbai', marketId: 'in-mh-mumbai'),
+  localDate: '2026-11-20',
+  localStartTime: '19:30',
+  timezone: 'Asia/Kolkata',
+  startTimeMillis: start.millisecondsSinceEpoch,
+  setupRevision: 2,
+  detailsConfigured: true,
+);
 
 PhoneImportPile _pile(
   String program, {
@@ -130,6 +131,32 @@ void main() {
       'phone-undated',
     ]);
   });
+
+  test(
+    'the dates of a weekly event are one row, at the first of them',
+    () async {
+      final items = await _read(
+        phone: Stream.value([_draft('between', date: '2026-11-20')]),
+        saved: Stream.value(
+          HostEventDraftWindow(
+            events: [
+              _saved('one', DateTime(2026, 11, 17, 19, 30), seriesId: 'weekly'),
+              _saved('alone', DateTime(2026, 11, 18, 19, 30)),
+              _saved('two', DateTime(2026, 11, 24, 19, 30), seriesId: 'weekly'),
+            ],
+            hasMore: false,
+          ),
+        ),
+      );
+      expect(items.map((item) => item.id), [
+        'series-weekly',
+        'event-alone',
+        'phone-between',
+      ]);
+      final weekly = items.first as HostTodayWeeklyDates;
+      expect(weekly.dates.map((date) => date.eventId), ['one', 'two']);
+    },
+  );
 
   test('unpublished changes show until the event is over', () async {
     EventEdit edit(String id, String date) {
