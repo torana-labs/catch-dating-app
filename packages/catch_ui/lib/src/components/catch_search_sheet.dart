@@ -91,7 +91,7 @@ class _CatchSearchSheetState<T> extends State<CatchSearchSheet<T>> {
     final byValue = {for (final item in widget.items) item.value: item};
     final first = <T>{
       ...widget.pinned,
-      if (widget.value case final value?) value,
+      ?widget.value,
     }.where(byValue.containsKey);
     final typed = _folded(_query.trim());
     final pinned = [for (final value in first) byValue[value]!];
