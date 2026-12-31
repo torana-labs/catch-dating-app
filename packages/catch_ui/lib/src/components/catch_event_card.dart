@@ -113,6 +113,10 @@ class CatchEventCard extends StatelessWidget {
   /// The button's label when [onTap] is set; null reads the card's text.
   final String? semanticLabel;
 
+  /// At large text nothing is cut: lines wrap and the card grows.
+  static bool _largeText(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(1) >= 1.4;
+
   /// The most faces the poster shows before the "+N".
   static const int peopleLimit = 4;
 
@@ -128,7 +132,7 @@ class CatchEventCard extends StatelessWidget {
         final place = this.place;
         final counts = this.counts;
         final people = this.people;
-        final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.4;
+        final largeText = _largeText(context);
         return CatchSurface(
           block: CatchSurfaceBlock.spotlight,
           color: _surfaceColor(format),
@@ -218,6 +222,7 @@ class CatchEventCard extends StatelessWidget {
 
       case CatchEventCardVariant.cover || CatchEventCardVariant.compact:
         final compact = variant == CatchEventCardVariant.compact;
+        final largeText = _largeText(context);
         final aspect = compact ? 1.0 : 4 / 3;
         final url = imageUrl?.trim() ?? '';
         final photo = url.isNotEmpty;
@@ -266,7 +271,7 @@ class CatchEventCard extends StatelessWidget {
                         variant: compact
                             ? CatchTextVariant.displayXs
                             : CatchTextVariant.displaySection,
-                        maxLines: 3,
+                        maxLines: largeText ? null : 3,
                       ),
                     ),
                   ],
@@ -310,7 +315,7 @@ class CatchEventCard extends StatelessWidget {
                     title,
                     variant: CatchTextVariant.titleBar,
                     tone: textTone,
-                    maxLines: 2,
+                    maxLines: largeText ? null : 2,
                   ),
                 ),
               if (place != null)
@@ -320,7 +325,8 @@ class CatchEventCard extends StatelessWidget {
                   tone: quiet
                       ? CatchTextTone.tertiary
                       : CatchTextTone.secondary,
-                  maxLines: 1,
+                  // Who, where and how far rarely fit on one line.
+                  maxLines: largeText ? null : 2,
                 ),
               if (price != null || people.isNotEmpty)
                 Padding(
