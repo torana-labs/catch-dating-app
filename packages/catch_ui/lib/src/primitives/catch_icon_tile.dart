@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
+import 'package:catch_ui/src/primitives/catch_box_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum CatchIconTileVariant { tile, plain, bubble, error }
@@ -78,7 +79,12 @@ class CatchIconTile extends StatelessWidget {
     final tiled = variant == CatchIconTileVariant.tile;
     final content = DecoratedBox(
       decoration: BoxDecoration(
-        color: backgroundColor ?? t.primarySoft,
+        color:
+            backgroundColor ??
+            // In a box a failure's circle takes the box's next step.
+            (variant == CatchIconTileVariant.error && CatchBoxScope.of(context)
+                ? t.nested
+                : t.primarySoft),
         shape: tiled ? BoxShape.rectangle : BoxShape.circle,
         borderRadius: tiled ? BorderRadius.circular(radius) : null,
       ),

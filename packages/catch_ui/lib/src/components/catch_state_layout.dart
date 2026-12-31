@@ -31,7 +31,6 @@ class CatchStateLayout extends StatelessWidget {
 
   /// The widest a sentence runs before it is hard to read centered.
   static const double _maxWidth = 420;
-  static const double _circle = 64;
   static const double _glyph = 28;
 
   /// An unhandled error can put a stack trace in the message.
@@ -50,16 +49,17 @@ class CatchStateLayout extends StatelessWidget {
         spacing: CatchSpacing.s5,
         children: [
           if (icon != null)
-            CatchIconTile(
-              icon: icon,
-              iconColor: failed ? t.danger : t.ink2,
-              // In a box the circle takes the box's next step.
-              backgroundColor: CatchBoxScope.of(context) ? t.nested : t.tile,
-              borderColor: Colors.transparent,
-              size: _circle,
-              iconSize: _glyph,
-              radius: CatchRadius.pill,
-            ),
+            if (failed)
+              CatchIconTile.error(icon: icon, iconSize: _glyph)
+            else
+              CatchIconTile(
+                icon: icon,
+                iconColor: t.ink2,
+                backgroundColor: CatchBoxScope.of(context) ? t.nested : t.tile,
+                size: CatchLayout.errorIconExtent,
+                iconSize: _glyph,
+                radius: CatchRadius.pill,
+              ),
           if (title.isNotEmpty || message.isNotEmpty)
             Column(
               mainAxisSize: MainAxisSize.min,
