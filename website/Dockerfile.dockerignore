@@ -21,6 +21,8 @@
 !tool/
 !tool/env/
 !tool/env/check_web_hosting_env.mjs
+!tool/marketing/
+!tool/marketing/size_website_pictures.mjs
 !tool/contracts/
 !tool/contracts/generated/
 !tool/contracts/generated/**

@@ -18,7 +18,7 @@ export function AppDownloadQr({app, value}: {
   return (
     <CatchStack align="center" direction="row" gap={16}>
       <CatchQrCode label={words.qrLabel} size="s" value={value} />
-      <CatchStack gap={4}>
+      <CatchStack align="start" gap={4}>
         <CatchText variant="label-action">{words.title}</CatchText>
         <CatchButton href={whatsappChatHref(words.whatsappMessage)} label={words.whatsappLink} newTab recipe="text" tone="neutral" />
       </CatchStack>

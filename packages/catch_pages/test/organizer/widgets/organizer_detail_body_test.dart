@@ -149,7 +149,7 @@ void main() {
     expect(find.text('Nothing on the calendar yet'), findsOneWidget);
   });
 
-  testWidgets('notes come before the later dates, with when they went up', (
+  testWidgets('notes come after the later dates, with when they went up', (
     tester,
   ) async {
     await _pump(
@@ -174,7 +174,7 @@ void main() {
     expect(find.textContaining('Pinned · '), findsOneWidget);
     expect(
       _top(tester, OrganizerNotesSection),
-      lessThan(_top(tester, OrganizerEventsSection)),
+      greaterThan(_top(tester, OrganizerEventsSection)),
     );
   });
 
@@ -213,6 +213,11 @@ void main() {
       ),
     );
     expect(find.text('Women-led'), findsOneWidget);
+    expect(
+      tester.getSize(find.widgetWithText(CatchBadge, 'Women-led')).width,
+      lessThan(150),
+      reason: 'the badge fits its words',
+    );
 
     final events = [
       for (final event in _events()) pageEventOf(event, womenLed: true),

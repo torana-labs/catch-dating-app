@@ -87,6 +87,23 @@ async function harness() {
   return {...h, deps, executions: () => executions, routes: () => routes};
 }
 
+test("a grant names its organizer and place only on request", async () => {
+  const h = await harness();
+  const claim = {action: "claim", token: h.invitation.token};
+  const plain = await manageEventOfferCheckoutHandler(request(claim), h.deps);
+  assert.equal(plain.grant?.organizerName, undefined);
+  assert.equal(plain.grant?.locationName, undefined);
+  Object.assign(h.store.get(`events/${eventId}`)!,
+    {meetingLocation: {name: "Garden Room", latitude: 12, longitude: 77}});
+  const {organizerId} = h.store.get(`events/${eventId}`)!;
+  h.store.get(`organizers/${organizerId}`)!.name = "Lantern Lane Social";
+  const named = await manageEventOfferCheckoutHandler(request({
+    action: "find", grantId: h.invitation.grantId,
+    includeEventDetails: true}), h.deps);
+  assert.equal(named.grant?.organizerName, "Lantern Lane Social");
+  assert.equal(named.grant?.locationName, "Garden Room");
+});
+
 test("recipient callable requires authenticated phone claims and strict input",
   async () => {
     const h = await harness();

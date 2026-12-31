@@ -66,6 +66,13 @@ describe("CatchHeroSection", () => {
     expect(container.querySelector("dl")).toBeNull();
   });
 
+  it("stands a photo or a card inside the band when asked, and hangs a screen from its bottom edge otherwise", () => {
+    const {rerender} = render(<CatchHeroSection ground="pink" media={<div data-testid="media" />} mediaInset title="Headline" />);
+    expect(screen.getByTestId("media").parentElement!.dataset.inset).toBe("");
+    rerender(<CatchHeroSection ground="pink" media={<div data-testid="media" />} title="Headline" />);
+    expect(screen.getByTestId("media").parentElement!.dataset.inset).toBeUndefined();
+  });
+
   it("lifts up to three cut-outs of the media's screen in place, each over the spot it was cut from", () => {
     const fragment = (name: string, x: number, y: number) => ({src: `/${name}.png`, width: 720, height: 120, rect: {x, y, width: 0.9, height: 0.07}});
     const {container} = render(
@@ -134,7 +141,7 @@ describe("CatchHeroSection", () => {
   it("draws a white notice card under the actions, holding the page's own form", () => {
     render(
       <CatchHeroSection actions={[{label: "See plans", href: "#plans"}]} ground="pink"
-        notice={{title: "The app is on its way", body: "One message when it launches.", children: <form aria-label="Notify" />}} title="Plans" />,
+        notice={{id: "notice", title: "The app is on its way", body: "One message when it launches.", children: <form aria-label="Notify" />}} title="Plans" />,
     );
     const action = screen.getByRole("link", {name: "See plans"});
     const title = screen.getByText("The app is on its way");
@@ -142,6 +149,8 @@ describe("CatchHeroSection", () => {
     expect(action.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(title.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByText("One message when it launches.")).toBeTruthy();
+    // A link elsewhere on the page can land on the card.
+    expect(document.getElementById("notice")?.contains(form)).toBe(true);
   });
 
   it("sets a leading picture beside the notice's words", () => {

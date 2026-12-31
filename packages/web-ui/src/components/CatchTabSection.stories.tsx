@@ -21,6 +21,11 @@ const steps: CatchTabSectionItem[] = [
   {id: "c", label: "A third step", time: "Week three", body: "A sample body about the third step."},
 ];
 
+const sides: CatchTabSectionItem[] = ["First tool", "Second tool"].map((label, index) => ({
+  id: label, label, accent: index ? "mint" : "coral", title: `Moving from the ${label.toLowerCase()}`,
+  list: ["Today", "After", "Guests"].map((time) => ({time, title: "A sample moment", body: "A sample line about it."})),
+}));
+
 const meta = {
   title: "Web UI/CatchTabSection",
   component: CatchTabSection,
@@ -30,26 +35,29 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Every state: centered tabs with dots, a run of show and media; tabs at the start on paper; and the steps layout on ink. */
+/** Every state: centered tabs with dots, a run of show and media on its accent; the columns layout; tabs at the start on paper; and the steps layout on ink. */
 export const Contract: Story = {
   render: () => (
     <CatchRoot size="expanded" theme="day">
       <CatchTabSection items={tabs} kicker="Sample kicker" lead="A sample lead." tabsLabel="Sample formats" title="A sample switcher" />
+      <CatchTabSection items={sides} layout="columns" tabsLabel="Sample tools" title="The columns layout" />
       <CatchTabSection align="start" defaultSelected="third" ground="paper" items={tabs} tabsLabel="Sample formats" title="Tabs at the start, on paper" />
       <CatchTabSection ground="ink" items={steps} layout="steps" tabsLabel="Sample steps" title="The steps layout on ink" />
     </CatchRoot>
   ),
 };
 
-/** The phone layout: the tab bar scrolls and the panel stacks; steps stack over the pane. */
+/** The phone layout: the tabs wrap and the panel stacks, columns too; steps stack over the pane. */
 export const Compact: Story = {
   render: () => (
     <CatchRoot size="compact" theme="day">
       <CatchTabSection items={tabs} tabsLabel="Sample formats" title="A sample switcher" />
+      <CatchTabSection items={sides} layout="columns" tabsLabel="Sample tools" title="Columns" />
       <CatchTabSection items={steps} layout="steps" tabsLabel="Sample steps" title="Steps" />
     </CatchRoot>
   ),
 };
 
 export const Tabs: Story = {};
+export const Columns: Story = {args: {items: sides, layout: "columns", tabsLabel: "Sample tools"}};
 export const Steps: Story = {args: {items: steps, layout: "steps", tabsLabel: "Sample steps"}};

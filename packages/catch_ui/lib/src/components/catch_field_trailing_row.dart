@@ -174,7 +174,7 @@ class CatchFieldTrailingRow extends StatelessWidget {
           status: status,
           includeTrailingGap: true,
         ),
-        CatchToggleInput.field(
+        CatchToggleInput(
           value: value,
           contract: contract,
           contractExemption: contractExemption,

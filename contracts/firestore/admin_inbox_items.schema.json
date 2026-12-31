@@ -113,6 +113,72 @@
       ],
       "x-catch-ownership": "server-only"
     },
+    "firstReply": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The first time staff answered someone who wrote to us.",
+          "required": [
+            "byUid",
+            "at",
+            "workingMinutes",
+            "stateBefore"
+          ],
+          "properties": {
+            "byUid": {
+              "type": "string"
+            },
+            "at": {
+              "type": "string"
+            },
+            "workingMinutes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "stateBefore": {
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "tone": {
+                  "enum": [
+                    "neutral",
+                    "info",
+                    "success",
+                    "warning",
+                    "danger"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "label",
+                "tone"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "x-catch-ownership": "server-only"
+    },
+    "followUpAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The day staff said they would come back to a lead; it shows in Sales Today.",
+      "x-catch-ownership": "server-only"
+    },
     "itemId": {
       "type": "string",
       "x-catch-ownership": "server-only"
@@ -185,9 +251,31 @@
       ],
       "x-catch-ownership": "server-only"
     },
+    "replyDueAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "When someone still waiting for a first reply should have had it.",
+      "x-catch-ownership": "server-only"
+    },
+    "salesLead": {
+      "type": "boolean",
+      "description": "A host lead or walkthrough, which Sales may see.",
+      "x-catch-ownership": "server-only"
+    },
     "schemaVersion": {
       "const": 1,
       "type": "number",
+      "x-catch-ownership": "server-only"
+    },
+    "searchTokens": {
+      "type": "array",
+      "maxItems": 300,
+      "items": {
+        "type": "string"
+      },
+      "description": "Word beginnings and phone digits of the title, subtitle and source, for search.",
       "x-catch-ownership": "server-only"
     },
     "snoozedUntil": {

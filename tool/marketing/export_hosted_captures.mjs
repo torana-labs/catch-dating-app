@@ -85,7 +85,7 @@ function requestFromEnvironment() {
 
 // The manifest decides how many captures there are. The bound keeps one bundle
 // well inside the importer's archive limits.
-export const MAX_CAPTURES = 100;
+export const MAX_CAPTURES = 160;
 
 export function canonicalInventory(manifest) {
   const count = manifest.captures?.length;

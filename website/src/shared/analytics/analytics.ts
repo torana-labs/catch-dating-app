@@ -418,6 +418,33 @@ export function trackWebsiteLeadFormEvent(stage: WebsiteLeadFormStage, form: Web
   return true;
 }
 
+/**
+ * The try-it tools' event names (features/tryIt/controllers/useTryItSteps.ts),
+ * one per step every tool shares: the visitor gave it something, it asked for
+ * a phone number, a code was sent, the result showed, and they claimed it.
+ */
+const tryItStepEvents = {
+  started: "try_it_started",
+  phone_asked: "try_it_phone_asked",
+  code_sent: "try_it_code_sent",
+  result_shown: "try_it_result_shown",
+  claimed: "try_it_claimed",
+} as const;
+export type TryItStep = keyof typeof tryItStepEvents;
+
+/**
+ * Records one step of a try-it tool after analytics consent, as a closed
+ * payload: the tool, the page path without its query and the city's slug
+ * once one is known. Links, files, brand names and numbers never enter it.
+ * Returns whether the event was recorded.
+ */
+export function trackTryItStep(step: TryItStep, tool: string, city: string | null): boolean {
+  if (isPrivateEventUpdate() || getMarketingConsent()?.analytics !== true) return false;
+  if (!Object.hasOwn(tryItStepEvents, step) || !slugOrNull(tool)) return false;
+  trackMarketingEvent(tryItStepEvents[step], {tool, page_path: window.location.pathname, ...(slugOrNull(city) ? {city} : {})});
+  return true;
+}
+
 export function trackMarketingEvent(
   eventName: string,
   parameters: Record<string, unknown> = {}
@@ -462,6 +489,7 @@ function forwardToGoogleAnalytics(eventName: string, parameters: Record<string, 
 const analyticsSlug = /^[a-z0-9][a-z0-9_-]{0,79}$/u;
 const formatValue = /^[A-Za-z]{2,20}$/u;
 const slugOrNull = (value: unknown) => typeof value === "string" && analyticsSlug.test(value) ? value : null;
+const tryItEventNames: ReadonlySet<string> = new Set(Object.values(tryItStepEvents));
 const leadFormEventNames: ReadonlySet<string> = new Set(Object.values(websiteLeadFormEvents));
 /** Outbound hosts a CTA class names, matched exactly: a look-alike host is "external". */
 const outboundHostClasses: Readonly<Record<string, string>> = {
@@ -499,6 +527,11 @@ function googleAnalyticsProjection(eventName: string, p: Record<string, unknown>
     if (!kind || !formId) return null;
     const problem = slugOrNull(p.problem);
     return {lead_kind: kind, form_id: formId, ...(problem ? {problem} : {})};
+  }
+  if (tryItEventNames.has(eventName)) {
+    const tool = slugOrNull(p.tool);
+    const city = slugOrNull(p.city);
+    return tool ? {tool, ...(city ? {city} : {})} : null;
   }
   switch (eventName) {
     case "cta_click": {
@@ -565,11 +598,38 @@ export function waitlistAnalyticsPayload(
       consent: submissionWireConsent(),
       eventId,
       formVariant,
-      pagePath: acquisitionRoute(window.location.pathname) ?? "/",
+      pagePath: leadPagePath(window.location.pathname),
       pageTitle: brand.name,
       submittedAt: new Date().toISOString(),
     },
   };
+}
+
+/**
+ * The page a lead came from. Public pages are named in full; any other page
+ * (an organizer's page, a private link, a token) only by its first segment,
+ * so an address that names a person or a booking never leaves the page.
+ */
+export function leadPagePath(path: string): string {
+  const page = publicAdPage(path);
+  if (page) return page;
+  const section = /^\/([a-z][a-z-]{0,40})(?:\/|$)/u.exec(path)?.[1];
+  return section ? `/${section}/` : "/";
+}
+
+export type LeadAttribution = NonNullable<NonNullable<JoinWaitlistHTTPRequest["lead"]>["attribution"]>;
+
+/**
+ * The campaign this visit came from, for a lead the visitor is sending now:
+ * the first and latest public landing pages with their reviewed campaign
+ * labels, and when they allowed analytics. Undefined without that choice.
+ */
+export function leadAttribution(): LeadAttribution | undefined {
+  const stored = readAttribution();
+  const consent = getMarketingConsent();
+  if (!stored || !consent) return undefined;
+  const touch = ({capturedAt, landingPath, values}: AttributionTouch) => ({capturedAt, landingPath, values});
+  return {consentedAt: consent.updatedAt, firstTouch: touch(stored.firstTouch), lastTouch: touch(stored.lastTouch)};
 }
 
 function submissionWireConsent(): WaitlistAnalyticsPayload["analytics"]["consent"] {

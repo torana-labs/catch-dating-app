@@ -32,7 +32,7 @@ const walkthroughPage = applyBrand(validatedPlaybookPage(hostWalkthrough));
 const walkthroughForm = walkthroughPage.sections.flatMap((section) => section.type === "split" && section.leadForm ? [section.leadForm] : [])[0];
 
 const referPage = applyBrand(validatedPlaybookPage(refer));
-const referralForm = referPage.sections.flatMap((section) => section.type === "cta" && section.leadForm ? [section.leadForm] : [])[0];
+const referralForm = referPage.sections.flatMap((section) => section.type === "split" && section.leadForm ? [section.leadForm] : [])[0];
 
 function PlaybookAt({width, page = runClubsPage}: {width: 390 | 1280; page?: typeof runClubsPage}) {
   return (

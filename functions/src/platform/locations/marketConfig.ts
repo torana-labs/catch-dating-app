@@ -42,6 +42,7 @@ const marketEntries: CanonicalMarket[] = canonicalMarketRecords.map(
 );
 
 export const canonicalMarkets = Object.freeze(marketEntries);
+
 const marketById = new Map(
   marketEntries.map((entry) => [entry.marketId, entry])
 );

@@ -21,7 +21,7 @@
         "salesStaff"
       ],
       "requestSchema": "contracts/callables/admin_get_inbox_item_payload.schema.json",
-      "summary": "Read one inbox item and every step it took; a sales associate may read only what they nominated.",
+      "summary": "Read one inbox item and every step it took; a sales associate may read host leads, walkthroughs and what they nominated.",
       "example": {
         "itemId": "supply-example-request"
       },
@@ -94,10 +94,11 @@
       "roles": [
         "admin",
         "adminOwner",
-        "support"
+        "support",
+        "salesStaff"
       ],
       "requestSchema": "contracts/callables/admin_list_inbox_items_payload.schema.json",
-      "summary": "List one page of the Admin inbox (listings, events, claims, enquiries, launch access and stuck intake), oldest first, with real totals per scope and type.",
+      "summary": "List one page of the Admin inbox (listings, events, claims, enquiries, launch access and stuck intake), oldest first, with real totals per scope and type. A sales associate sees only host leads and walkthroughs.",
       "example": {
         "scope": "waiting",
         "type": null,
@@ -125,12 +126,13 @@
       "roles": [
         "admin",
         "adminOwner",
-        "support"
+        "support",
+        "salesStaff"
       ],
       "confirmation": "action",
       "targetField": "itemId",
       "requestSchema": "contracts/callables/admin_update_inbox_item_payload.schema.json",
-      "summary": "Assign, unassign, snooze or wake one inbox item; audited and recorded in its journey.",
+      "summary": "Assign, unassign, snooze or wake one inbox item, record a first reply or set a lead's follow-up day; audited and recorded in its journey.",
       "example": {
         "itemId": "supply-example-request",
         "action": "assign",
@@ -219,6 +221,18 @@
             "may": [
               "note"
             ]
+          },
+          "reply": {
+            "rule": "people",
+            "why": "It records that a person wrote back, which only that person knows."
+          },
+          "undoReply": {
+            "rule": "people",
+            "why": "Only the person who opened the message knows it wasn't sent."
+          },
+          "followUp": {
+            "rule": "people",
+            "why": "A salesperson picks the day they will come back to a lead."
           }
         }
       }

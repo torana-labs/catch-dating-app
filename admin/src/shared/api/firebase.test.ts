@@ -42,6 +42,7 @@ import {
 
 describe("admin Firebase authentication", () => {
   beforeEach(() => {
+    document.body.innerHTML = '<div id="admin-phone-recaptcha"></div>';
     resetPhoneSignIn();
     mocks.confirmation.confirm.mockReset();
     mocks.recaptchaClear.mockReset();
@@ -57,7 +58,7 @@ describe("admin Firebase authentication", () => {
 
     expect(mocks.recaptchaVerifier).toHaveBeenCalledWith(
       auth,
-      "admin-phone-recaptcha",
+      expect.any(HTMLElement),
       {size: "invisible"}
     );
     expect(mocks.signInWithPhoneNumber).toHaveBeenCalledWith(
@@ -106,6 +107,17 @@ describe("admin Firebase authentication", () => {
     reject(new Error("old request failed")); await rejected;
     await confirmPhoneSignInCode("123456");
     expect(mocks.confirmation.confirm).toHaveBeenCalledWith("123456");
+  });
+
+  it("gives a second code its own reCAPTCHA element and leaves none behind", async () => {
+    mocks.signInWithPhoneNumber.mockResolvedValue(mocks.confirmation);
+    await requestPhoneSignInCode("+919000000000");
+    await requestPhoneSignInCode("+919000000000");
+    const [first, second] = mocks.recaptchaVerifier.mock.calls.map(([, element]) => element as HTMLElement);
+    expect(first).not.toBe(second);
+    expect(document.getElementById("admin-phone-recaptcha")!.childElementCount).toBe(1);
+    resetPhoneSignIn();
+    expect(document.getElementById("admin-phone-recaptcha")!.childElementCount).toBe(0);
   });
 
   it("clears pending phone verification before signing out", async () => {

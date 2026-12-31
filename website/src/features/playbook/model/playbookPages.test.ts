@@ -8,7 +8,8 @@ import {guestAppLive, siteFooterCopy, siteHeaderCopy} from "@content/site";
 import {shelvedResourcesPlaybookPages} from "@content/playbook/pages/resources/index";
 import {publishedHostStories} from "@content/stories/hostStories";
 import {fixtureHostStoryPage} from "../../../stories/fixtures/hostStories";
-import {websiteCities} from "@content/markets";
+import {publishedLegalContent} from "@content/legal";
+import {activeFeaturedCity, websiteCities} from "@content/markets";
 import {hostPricing, hostPricingFacts} from "@content/pricing";
 import {referralSignInCopy} from "@content/referral";
 import {
@@ -20,7 +21,7 @@ import {
   type PlaybookPageDocument,
 } from "@content/playbook/playbookContract";
 import {pendingPlaybookBindings} from "./playbookBindings";
-import {playbookRouteAliases} from "./playbookHrefs";
+import {playbookHref, playbookRouteAliases} from "./playbookHrefs";
 import {
   alwaysNoindexPlaybookRoutes,
   approvedPlaybookPaths,
@@ -152,6 +153,15 @@ describe("playbook page indexes", () => {
     }
   });
 
+  it("closes every organizer page that opens on a screen with a screen too", () => {
+    for (const {ref, raw} of loaded) {
+      if (!("path" in ref.match.route) || !ref.match.route.path.startsWith("/host/")) continue;
+      const media = (type: string) => raw.sections.filter((section) => section.type === type).map((section) => (section as {media?: {kind: string}}).media?.kind);
+      if (!media("hero").includes("capture")) continue;
+      expect(media("cta").at(-1), `${ref.match.contentKey}: the closing band has no app picture`).toBe("capture");
+    }
+  });
+
   it("keeps an alias only while its page has no content", () => {
     for (const routeId of Object.keys(playbookRouteAliases)) {
       expect(fixedWithContent.has(routeId), `${routeId} shipped; remove its alias`).toBe(false);
@@ -184,7 +194,7 @@ describe("playbook page indexes", () => {
     const ref = resolvePlaybookPage("/pricing/")!;
     expect(ref.match.contentKey).toBe("pricing");
     const page = (await loadPlaybookPage(ref))!;
-    expect(page.sections.flatMap((section) => section.type === "custom" ? [section.component] : [])).toEqual(["pricingCalculator", "pricingExamples", "pricingCap", "pricingIncluded", "hostCompare", "pricingOrganisations"]);
+    expect(page.sections.flatMap((section) => section.type === "custom" ? [section.component] : [])).toEqual(["pricingCalculator", "pricingExamples", "pricingCap", "pricingIncluded", "hostCompare", "foundingPlaces", "pricingOrganisations"]);
     expect(pendingPlaybookBindings(page)).toEqual([]);
     expect(page.meta.noindex).toBe(false);
   });
@@ -221,13 +231,14 @@ describe("playbook page indexes", () => {
 
   it("hides every try-it band and button unless its command's website tool is ready, on every product page", () => {
     expect(productV2.map(({ref}) => ref.match.contentKey).sort()).toEqual([
-      "how_it_works", "product_bookings", "product_event", "product_forms", "product_guests", "product_messages",
+      "how_it_works", "product_ai_assistants", "product_bookings", "product_event", "product_forms", "product_guests", "product_messages",
       "product_reports", "product_room", "product_your_page",
     ]);
     for (const {ref, raw} of productV2) {
       const key = ref.match.contentKey;
       // How it works has no tool of its own: its band lists the other pages'.
-      if (key === "how_it_works") continue;
+      // The AI assistants page has none either: a connected assistant is the tool.
+      if (key === "how_it_works" || key === "product_ai_assistants") continue;
       const ready = playbookTryItTool(key) !== null;
       const tryBand = raw.sections.find((section) => section.id === "try");
       const toolForms = raw.sections.flatMap((section) => "leadForm" in section && section.leadForm?.requestKind === "tool" ? [{section, form: section.leadForm}] : []);
@@ -300,21 +311,28 @@ describe("playbook page indexes", () => {
     expect(playbookTryItTools.product_forms).toBe("form");
   });
 
-  it("shows Reports' export upload in the try band, with the numbers-only report beside it (owner, #2062 C7)", () => {
+  it("shows Reports' export upload in the try band, with the numbers-only report as its second way (owner, #2062 C7)", () => {
     const {raw} = loaded.find(({ref}) => ref.match.contentKey === "product_reports")!;
     const live = livePlaybookPage(raw);
     const ids = live.sections.map((section) => section.id);
-    // sales.import-past is live: the upload band comes first, the numbers band stays right after it, and one closing band links back.
-    expect(ids.slice(ids.indexOf("try"), ids.indexOf("try") + 2)).toEqual(["try", "numbers"]);
     expect(ids.filter((id) => id === "start")).toHaveLength(1);
     expect(ids).not.toContain("start-try");
+    // One band, not two calculators in a row.
+    expect(ids).not.toContain("numbers");
     const tryBand = live.sections.find((section) => section.id === "try");
     expect(tryBand && "leadForm" in tryBand ? tryBand.leadForm : undefined).toMatchObject({requestKind: "tool", input: "file"});
-    const numbers = live.sections.find((section) => section.id === "numbers");
-    expect(numbers?.type === "custom" ? numbers.component : undefined).toBe("lastEventReport");
+    expect(tryBand?.type === "split" ? tryBand.alternative?.component : undefined).toBe("lastEventReport");
     // The hero and the closing band open the upload.
     expect(JSON.stringify(live.sections.find((section) => section.id === "top"))).toMatch(/"anchor":"try"/u);
     expect(JSON.stringify(live.sections.find((section) => section.id === "start"))).toMatch(/"anchor":"try"/u);
+  });
+
+  it("closes no page on a half-finished event form", () => {
+    for (const {ref, raw} of loaded) {
+      for (const section of raw.sections) {
+        if (section.type === "cta" && section.media?.kind === "capture") expect(section.media.slot, `${ref.match.contentKey} ${section.id}`).not.toMatch(/^host-create-/u);
+      }
+    }
   });
 
   it("maps every website-ready command to a product page tool, and the tools to the commands they run", () => {
@@ -381,7 +399,7 @@ describe("playbook page indexes", () => {
     // The old cash credit is gone: a month of fees, after the referred host's first paid bill.
     expect(text).not.toMatch(/\d+%|lapses|paid out\b/iu);
     expect(text).toMatch(/first \{\{brand\.name\}\} bill, your next month of \{\{brand\.name\}\} fees is free/u);
-    const form = raw.sections.flatMap((section) => section.type === "cta" && section.leadForm ? [section.leadForm] : [])[0];
+    const form = raw.sections.flatMap((section) => section.type === "split" && section.leadForm ? [section.leadForm] : [])[0];
     expect(form).toMatchObject({requestKind: "referral", id: "referral_host"});
     expect(form.fields?.map((field) => field.name)).toEqual(["name", "hostName", "hostLink", "relationship"]);
     // Sign-in is on the page (features/referral), not a trip to Host billing; its words name no trial length of their own.
@@ -453,6 +471,30 @@ describe("playbook route resolution", () => {
   });
 });
 
+describe("safety page", () => {
+  const safety = loaded.find(({ref}) => ref.match.contentKey === "safety")!.raw;
+
+  it("quotes the code of conduct from the terms word for word", () => {
+    const conduct = safety.sections.find((section) => section.id === "conduct");
+    const cards = conduct?.type === "split" ? conduct.cards! : [];
+    const terms = publishedLegalContent.pages.terms.sections.find((section) => section.heading === "Your conduct and content")!.paragraphs[0];
+    const sentences = terms.split(/(?<=\.)\s/u);
+    expect(cards.map((card) => card.title)).toEqual(["You must", "You may not"]);
+    for (const card of cards) {
+      const sentence = sentences.find((line) => line.startsWith(`${card.title} `))!;
+      const rules = sentence.slice(card.title.length + 1).replace(/\.$/u, "").split("; ");
+      for (const line of card.list) expect(rules, line).toContain(line);
+    }
+  });
+
+  it("links the new-to-the-city page of the city the visitor chose", () => {
+    for (const city of websiteCities) {
+      expect(playbookHref({kind: "newToCity"}, city.slug)).toBe(`/new-to-${city.slug}/`);
+    }
+    expect(playbookHref({kind: "newToCity"})).toBe(`/new-to-${activeFeaturedCity.slug}/`);
+  });
+});
+
 describe("shelved pages", () => {
   const shelved = Object.entries(shelvedResourcesPlaybookPages);
 
@@ -498,9 +540,32 @@ describe("tool, guide and guest app pages", () => {
 
   it("serves the guides as playbook_guide family pages, linked from the hub", async () => {
     const hub = (await loadPlaybookPage(resolvePlaybookPage("/playbooks/")!))!;
-    const linked = destinations(hub).flatMap((to) => "page" in to ? [to.page] : []);
+    // The hero's card and the tiles list the same guides.
+    const linked = [...new Set(destinations(hub).flatMap((to) => "page" in to ? [to.page] : []))];
     expect(linked).toEqual(["playbook_guide/run-club", "playbook_guide/supper-club", "playbook_guide/quiz-night", "playbook_guide/racket-sports"]);
     for (const key of linked) expect(refs.some((ref) => ref.match.contentKey === key && ref.match.route.id === "playbook_guide"), key).toBe(true);
+  });
+
+  it("lists every guide at the top of the hub with its own title and reading time", async () => {
+    const hub = (await loadPlaybookPage(resolvePlaybookPage("/playbooks/")!))!;
+    const hero = hub.sections[0];
+    const card = hero.type === "hero" && hero.media?.kind === "links" ? hero.media : undefined;
+    const guides = loaded.filter(({ref}) => ref.match.route.id === "playbook_guide");
+    expect(card!.items).toHaveLength(guides.length);
+    for (const item of card!.items) {
+      const guide = guides.find(({ref}) => "page" in item.to && ref.match.contentKey === item.to.page)!;
+      const article = guide.raw.sections.find((section) => section.type === "article")!;
+      expect([item.title, item.note]).toEqual([article.title, article.meta]);
+    }
+  });
+
+  it("gives each guide the trial and its own format's page beside the article", () => {
+    const pages = {"run-club": "host_run_clubs", "supper-club": "host_supper_clubs", "quiz-night": "host_quiz_nights", "racket-sports": "host_racket_sports"};
+    for (const [slug, route] of Object.entries(pages)) {
+      const article = loaded.find(({ref}) => ref.match.contentKey === `playbook_guide/${slug}`)!.raw.sections.find((section) => section.type === "article")!;
+      expect(article.aside!.actions!.map((action) => action.to), slug).toEqual([{route: "host_start"}, {route}]);
+      expect(article.sections.flatMap((part) => part.stage?.title ? [part.stage.title] : []), slug).toHaveLength(2);
+    }
   });
 
   it("types no fee figure in the guides: one pricing line links /pricing/", () => {

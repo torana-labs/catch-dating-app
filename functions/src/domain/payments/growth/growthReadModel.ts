@@ -92,7 +92,8 @@ const millis = (value: {toMillis(): number} | null | undefined) =>
 const sales = (bill: OrganizerBillDocument) =>
   Math.max(0, bill.sales.grossMinor - bill.sales.refundedMinor);
 // Message charges passed on at cost are not what an organizer pays Catch.
-const billed = (bill: OrganizerBillDocument) =>
+/** Whether a bill makes its organizer a paying one. */
+export const billed = (bill: OrganizerBillDocument) =>
   billOwnTotalMinor(bill) > 0 && (bill.status === "sent" || bill.status === "paid");
 
 /**

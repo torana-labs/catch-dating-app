@@ -57,3 +57,15 @@ export function useAppDownloadCtas({placement, app = "guest", urls}: {placement:
     {platform: "android", store: "googlePlay", ...homePageCopy.stores.googlePlay, badgeSrc: badgeSrc.googlePlay, href: hrefs.android},
   ] as const).map((store) => ({...store, onClick: () => click(store.platform, store.href)})), [click, hrefs]);
 }
+
+/** The same two stores as the badges a closing band draws (CatchCtaSection's stores). */
+export function useStoreBadges(placement: string, app: DownloadApp) {
+  return useAppDownloadCtas({placement, app}).map((store) => ({
+    badgeSrc: store.badgeSrc,
+    comingSoon: store.comingSoon,
+    href: store.href || undefined,
+    label: store.accessibleLabel,
+    onClick: store.onClick,
+    store: store.store,
+  }));
+}

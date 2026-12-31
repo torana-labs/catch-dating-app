@@ -3,7 +3,6 @@ import {useState} from "react";
 import {expect, userEvent, within} from "storybook/test";
 import {CatchToggleInput} from "./CatchToggleInput";
 import {CatchStack} from "./CatchStack";
-import {CatchText} from "./CatchText";
 import {CatchPageBody} from "./CatchPageBody";
 const noop = () => {};
 const meta = {title: "Web UI/CatchToggleInput", component: CatchToggleInput,
@@ -11,16 +10,11 @@ const meta = {title: "Web UI/CatchToggleInput", component: CatchToggleInput,
 export default meta;
 type Story = StoryObj<typeof CatchToggleInput>;
 function States() {
-  return <CatchPageBody constrainToContentWidth><CatchStack gap={16}>
-    {(["toggle", "field"] as const).map((recipe) => <CatchStack key={recipe} gap={8}>
-      <CatchText as="p" tone="primary" variant="body-small">{`${recipe} settings controls`}</CatchText>
-      <CatchStack direction="row" gap={8} wrap>
-        <CatchToggleInput recipe={recipe} value={false} onChanged={noop} semanticLabel={`${recipe} setting off`} />
-        <CatchToggleInput recipe={recipe} value onChanged={noop} semanticLabel={`${recipe} setting on`} />
-        <CatchToggleInput recipe={recipe} value={false} onChanged={null} semanticLabel={`${recipe} disabled off`} />
-        <CatchToggleInput recipe={recipe} value onChanged={null} semanticLabel={`${recipe} disabled on`} />
-      </CatchStack>
-    </CatchStack>)}
+  return <CatchPageBody constrainToContentWidth><CatchStack direction="row" gap={8} wrap>
+    <CatchToggleInput value={false} onChanged={noop} semanticLabel="Off" />
+    <CatchToggleInput value onChanged={noop} semanticLabel="On" />
+    <CatchToggleInput value={false} onChanged={null} semanticLabel="Disabled, off" />
+    <CatchToggleInput value onChanged={null} semanticLabel="Disabled, on" />
   </CatchStack></CatchPageBody>;
 }
 export const Contract: Story = {render: () => <><States /><div data-catch-theme="dark" style={{background: "var(--catch-theme-bg)"}}><States /></div></>};
@@ -28,7 +22,6 @@ export const Off: Story = {};
 export const On: Story = {args: {value: true}};
 export const DisabledOff: Story = {args: {onChanged: null}};
 export const DisabledOn: Story = {args: {value: true, onChanged: null}};
-export const Field: Story = {args: {recipe: "field"}};
 export const RightToLeft: Story = {render: () => <div dir="rtl"><States /></div>, play: async ({canvasElement}) => {
   for (const control of within(canvasElement).getAllByRole("switch")) {
     const track = control.firstElementChild!.getBoundingClientRect();

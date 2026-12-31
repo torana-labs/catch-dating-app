@@ -3248,6 +3248,27 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
+  "eventPageWelcomeTitleRunning": "You won’t be running alone.",
+  "@eventPageWelcomeTitleRunning": {
+    "description": "The same heading on a run.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventPageWelcomeTitlePlaying": "You won’t be playing alone.",
+  "@eventPageWelcomeTitlePlaying": {
+    "description": "The same heading on a racket sports event.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "eventPageWelcomeTitleOther": "You won’t be on your own.",
+  "@eventPageWelcomeTitleOther": {
+    "description": "The same heading on an event that is not a meal, a quiz, a run or a racket sport.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
   "eventPageWelcomeHelloTitle": "A first hello",
   "@eventPageWelcomeHelloTitle": {
     "description": "Event page: the host makes introductions.",

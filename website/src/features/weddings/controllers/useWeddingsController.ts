@@ -1,5 +1,5 @@
-import {useState} from "react";
-import {trackMarketingEvent} from "../../../shared/analytics/analytics";
+import {useRef, useState} from "react";
+import {createMarketingEventId, trackMarketingEvent} from "../../../shared/analytics/analytics";
 import {
   clearStepOne,
   initialStepOneDraft,
@@ -11,6 +11,7 @@ import {
   stepTwoErrors,
   toggleOption,
   type WeddingsErrors,
+  type WeddingsStart,
   type WeddingsStepOneDraft,
   type WeddingsStepTwoDraft,
   type WeddingsSubmit,
@@ -41,18 +42,29 @@ export function useWeddingsStepOne(initial: WeddingsStepOneDraft = initialStepOn
 
 export type WeddingsStepOne = ReturnType<typeof useWeddingsStepOne>;
 
+const newApplicationId = () => createMarketingEventId("weddings_lead");
+
+/** Saves step 1 with us as it is handed on. A failure never holds the person up: step 2 sends everything again. */
+function startApplication(start: WeddingsStart | undefined, draft: WeddingsStepOneDraft, applicationId: string) {
+  saveStepOne(draft, applicationId);
+  start?.(draft, applicationId).catch(() => undefined);
+}
+
 /**
- * The landing's state: the step-1 card, whose Continue hands its answers to
- * the application page in this tab once they are complete.
+ * The landing's state: the step-1 card, whose Continue sends its answers,
+ * marked started, and hands them to the application page in this tab once
+ * they are complete.
  */
-export function useWeddingsLandingController() {
+export function useWeddingsLandingController({start}: {start?: WeddingsStart} = {}) {
   const stepOne = useWeddingsStepOne();
+  const applicationId = useRef<string | null>(null);
   return {
     stepOne,
     /** Continue: shows what is missing, or hands the answers over as the link opens the application page. */
     continueToApply: () => {
       if (!stepOne.attempt()) return;
-      saveStepOne(stepOne.draft);
+      applicationId.current ??= readStepOne()?.applicationId ?? newApplicationId();
+      startApplication(start, stepOne.draft, applicationId.current);
       trackMarketingEvent("weddings_apply_step", {step: 1, surface: "landing"});
     },
   };
@@ -67,13 +79,18 @@ export type WeddingsApplicationStage = "stepOne" | "stepTwo" | "sent";
  * then step 2 (every answer starts empty and all but the note are required),
  * then the sent state, which can reopen the answers. `submit` is the intake
  * front door (the page passes the waitlist route's); without one the
- * application cannot be sent.
+ * application cannot be sent. `start` saves step 1 when it is given here.
  */
-export function useWeddingsApplicationController({submit, initialStepOne}: {
+export function useWeddingsApplicationController({submit, start, initialStepOne}: {
   submit?: WeddingsSubmit;
+  start?: WeddingsStart;
   initialStepOne?: WeddingsStepOneDraft | null;
 } = {}) {
-  const [handedOver] = useState(() => initialStepOne === undefined ? readStepOne() : initialStepOne);
+  const [saved] = useState(() => initialStepOne === undefined ? readStepOne() : null);
+  const handedOver = saved?.draft ?? initialStepOne ?? null;
+  const applicationId = useRef(saved?.applicationId ?? null);
+  /** Once finished, going back to step 1 edits the answers; it does not start another application. */
+  const finished = useRef(false);
   const stepOne = useWeddingsStepOne(handedOver ?? initialStepOneDraft);
   const [stage, setStage] = useState<WeddingsApplicationStage>(
     handedOver && stepOneIsComplete(handedOver) ? "stepTwo" : "stepOne");
@@ -90,7 +107,10 @@ export function useWeddingsApplicationController({submit, initialStepOne}: {
 
   function continueToStepTwo() {
     if (!stepOne.attempt()) return;
-    saveStepOne(stepOne.draft);
+    if (!finished.current) {
+      applicationId.current ??= newApplicationId();
+      startApplication(start, stepOne.draft, applicationId.current);
+    }
     trackMarketingEvent("weddings_apply_step", {step: 1, surface: "application"});
     setStage("stepTwo");
   }
@@ -101,8 +121,10 @@ export function useWeddingsApplicationController({submit, initialStepOne}: {
     setSending(true);
     setError(null);
     try {
-      await submit({...stepOne.draft, ...stepTwo});
+      await submit({...stepOne.draft, ...stepTwo}, applicationId.current ?? undefined);
       clearStepOne();
+      applicationId.current = null;
+      finished.current = true;
       trackMarketingEvent("weddings_apply_step", {step: 2, surface: "application"});
       setStage("sent");
     } catch (failure) {

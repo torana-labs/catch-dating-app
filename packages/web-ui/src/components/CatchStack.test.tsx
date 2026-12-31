@@ -1,4 +1,5 @@
 import {cleanup, render, screen} from "@testing-library/react";
+import {renderToString} from "react-dom/server";
 import {afterEach, describe, expect, it} from "vitest";
 import {CatchRoot} from "./CatchRoot";
 import {CatchStack} from "./CatchStack";
@@ -94,6 +95,19 @@ describe("CatchStack", () => {
     expect(screen.getByTestId("stack").dataset.direction).toBe("column");
   });
 
+  it("draws the whole row for the stylesheet to stack until the root has measured itself", () => {
+    const html = renderToString(
+      <CatchRoot><CatchStack align="center" collapseBelow="expanded" direction="row" equal railWidth="wide" /></CatchRoot>);
+    expect(html).toContain('data-collapse-below="expanded"');
+    expect(html).toContain('data-direction="row"');
+    expect(html).toContain('data-equal=""');
+    expect(html).toContain('data-rail="wide"');
+    // A known size needs no media query.
+    render(<CatchRoot size="expanded"><CatchStack collapseBelow="expanded" data-testid="known" direction="row" /></CatchRoot>);
+    expect(screen.getByTestId("known").hasAttribute("data-collapse-below")).toBe(false);
+    expect(renderToString(<CatchRoot><CatchStack collapseBelow="expanded" /></CatchRoot>)).not.toContain("data-collapse-below");
+  });
+
   it("never collapses a column", () => {
     render(<CatchRoot size="compact"><CatchStack align="stretch" collapseBelow="expanded" data-testid="stack" /></CatchRoot>);
     expect(screen.getByTestId("stack").dataset).toMatchObject({direction: "column", align: "stretch"});
@@ -136,5 +150,11 @@ describe("CatchStack", () => {
     for (const id of ["stacked", "column"]) {
       for (const attribute of ["data-rail", "data-rail-side", "data-sticky-rail"]) expect(screen.getByTestId(id).hasAttribute(attribute)).toBe(false);
     }
+  });
+
+  it("scrolls a wrapping row on a phone only when asked", () => {
+    render(<><CatchStack data-testid="scrolls" direction="row" scrollOnCompact wrap /><CatchStack data-testid="wraps" direction="row" wrap /></>);
+    expect(screen.getByTestId("scrolls").hasAttribute("data-scroll-on-compact")).toBe(true);
+    expect(screen.getByTestId("wraps").hasAttribute("data-scroll-on-compact")).toBe(false);
   });
 });

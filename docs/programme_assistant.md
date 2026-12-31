@@ -26,17 +26,19 @@ the assistant reads those, and still accepts a timestamp. In order:
    raised and nothing is sent, because the planner owns every message.
 3. **The 24-hour window is closed**: no free text is allowed, so the
    message is passed on without a reply.
-4. **Refused before the model**: media (tickets, ID photos), asking for a
+4. **A ticket**, or the yes or no to one, when the wedding reads tickets: see
+   below.
+5. **Refused before the model**: any other media, asking for a
    person, sounding distressed, gifts or money, or asking to change a
    booking.
-5. **Budget**: the run reserves its upper bound on the programme's daily
+6. **Budget**: the run reserves its upper bound on the programme's daily
    ledger. If it does not fit, the message is passed on.
-6. **The model** (`claude-sonnet-5-5`, low effort, at most 1,200 output
+7. **The model** (`claude-sonnet-5-5`, low effort, at most 1,200 output
    tokens) reads the fixed instructions, the household's fact pack and the
    last six thread messages. It returns an answer or a reason to pass the
    message on. An answer with a phone number, email or link that is not in
    the fact pack, or longer than 1,000 characters, is never sent.
-7. **Answer**: sent through `sendProgramServiceReply({programId,
+8. **Answer**: sent through `sendProgramServiceReply({programId,
    householdId, text, author: "assistant", runId})`. That is the same
    reserved, fail-closed reply path a planner uses.
 
@@ -56,6 +58,49 @@ Every step is idempotent per run. A retried trigger finds its run and does
 nothing twice. If an earlier attempt reserved budget and never settled, the
 message is passed on rather than sent to the model again, because the guest
 may already have an answer.
+
+The holding reply goes out before the thread is marked, because sending any
+reply marks a thread handled.
+
+## Reading a ticket
+
+Code: `assistant/tickets/`. The planner's "Read tickets into flights" setting
+(`attachmentReads: tickets`) and `PROGRAM_TICKET_READING_ENABLED` must both be
+on, as well as the assistant.
+
+1. The guest sends a photo or PDF. The message keeps WhatsApp's id for the
+   file, never the file.
+2. The file is fetched with the wedding's own number, held in memory, and read
+   once by the AI reader the try-it imports use: the same model, monthly cap
+   (US$50), off switch and spend log. A household gets 10 reads a day. The
+   file, the names on it and the booking reference are never stored, cached
+   or logged.
+3. The names are matched to the household, connections become one journey, and
+   the guest is asked: "Arriving: 6E2041, BOM → DEL, lands Sat 16 Jan, 11:10
+   am. For Neha Mehra. Is this right? Reply YES to save it, or NO if it's
+   wrong."
+4. Only a bare yes to that question saves the flight. It is saved as the
+   guest's own reply page saves it, so it shows there and updates a journey the
+   planner already entered. A guest with no hotel yet gets "Hotel to be
+   confirmed".
+
+A no goes to the planner. So does anything unclear: not a confirmed flight
+ticket, an unreadable time, a name on nobody's invitation or on two, a date far
+from the wedding, two ways to arrive, a journey that already left, or the
+spending cap. A name that is not on the invitation is left out, and the guest
+is told. Train and bus tickets go to the planner.
+
+An unanswered question is forgotten after a week and is not chased. The guest
+still shows as having no flight in the travel list.
+
+**Before switching it on.** The published privacy line (`website-legal-ai-reading-2231`)
+covers only a host's imports and says names are never sent. A ticket has names
+on it, and with the setting on every photo a guest sends is read to find out
+whether it is a ticket, ID photos included. The policy needs its own line first.
+Proposed: "Tickets sent to a wedding's WhatsApp number. When a wedding planner
+turns this on, photos and PDFs that guests send to the wedding's number are read
+by Anthropic, our AI provider, to find flight details. The guest confirms the
+flight before we save it. We don't keep the file or the other details on it."
 
 ## What it reads
 
@@ -139,6 +184,8 @@ access token.
 
 - `PROGRAM_ASSISTANT_ENABLED` (boolean, default false) is the kill switch
   for every programme.
+- `PROGRAM_TICKET_READING_ENABLED` (boolean, default false) lets weddings
+  read tickets. The release refuses it unless the assistant is on.
 - `PROGRAM_ASSISTANT_FEDERATION_RULE_ID` (string) is this project's
   Anthropic federation rule, `fdrl_` followed by letters and digits. It
   differs per environment.
@@ -179,6 +226,61 @@ access token.
 - Each programme also needs `enabled: true` in its assistant settings and a
   connected WhatsApp number.
 
+## Connecting the first number
+
+What it takes, in order. `META_WHATSAPP_ENABLED` is already on; no organizer
+has connected a number yet.
+
+**Us, once**
+
+1. In the Claude Console, make the federation rule for the production project
+   accept both identities above, then set
+   `PROGRAM_ASSISTANT_FEDERATION_RULE_ID` and `ANTHROPIC_ORGANIZATION_ID`.
+   The AI reading test in Admin proves only the default identity, so check the
+   reader identity with step 7.
+2. In the Meta app, check that the webhook is subscribed to `messages` and that
+   the app has live access to `whatsapp_business_messaging` and
+   `whatsapp_business_management`.
+3. Set `PROGRAM_ASSISTANT_ENABLED=true` and release. No wedding is answered
+   until its own setting is on. Leave ticket reading off until its privacy line
+   is published.
+
+**The planner, about 15 minutes, then Meta's wait**
+
+4. Have ready: a Meta business login that manages the WhatsApp Business account,
+   and the phone, to read a code. A new number, or one already in the WhatsApp
+   Business app; a number on ordinary WhatsApp has to leave it first. A
+   two-step PIN on a new number must be turned off. A payment method on the
+   WhatsApp account, or the test message fails with "payment needed".
+5. In the Host app's message settings: **Connect WhatsApp**, and finish in
+   Meta's window. The number shows as testing.
+6. Wait for Meta to approve one message template, then send the test message to
+   another phone. The number becomes active only when that message is
+   **delivered**. Nothing can be answered before then.
+
+**The wedding**
+
+7. Open the wedding's Assistant settings. It shows the number and the name
+   guests see. Choose languages, reply time and who gets passed messages, use
+   **Try it**, then turn the assistant on. A planner with more than one number
+   needs us to set which one the wedding uses: no screen does it yet
+   (`whatsappSenderConnectionId`).
+8. Check that each household has the phone number guests will write from. An
+   unknown number is never answered, and goes to the planner.
+9. From a phone on the guest list, send: a question the itinerary answers; "Can
+   I talk to a person?"; and a photo. Expect an answer, a holding reply and a
+   place in the planner's inbox, and the same again.
+10. Set `program-assistant` to `on` in `tool/firebase/feature_states.json`.
+
+**Tested without a number.** `assistant/firstNumber.test.ts` runs the live code
+from WhatsApp's signed webhook to the reply: a question, a PDF ticket and its
+yes, a request for a person, a stranger, a number still testing, a number that
+is not this wedding's, and a forged webhook.
+
+**Only a real number can prove** Meta's sign-in window and app access, template
+approval, delivery, the file download, and that the federation rule accepts the
+reader identity.
+
 ### The try-it AI fallback shares this federation
 
 The try-it import AI fallback (#2062, `functions/src/platform/commands/aiFallback/`)
@@ -188,7 +290,7 @@ no `serviceAccount`, so they run as the default Functions runtime identity,
 `<project-number>-compute@developer.gserviceaccount.com`. This is the same
 identity `previewProgramAssistantReply` uses. The federation rule's CEL
 condition must list that identity's numeric id and email. The visitor
-fallback stays off in code until the owner switches it on, whatever these
+fallback has its own policy in code (on since 25 Dec 2026), whatever these
 params say.
 
 ### Live test call

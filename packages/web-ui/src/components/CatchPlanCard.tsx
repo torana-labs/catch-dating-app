@@ -5,6 +5,7 @@ import {CatchDateTile, type CatchDateTileProps} from "./CatchDateTile";
 import {CatchText} from "./CatchText";
 import accents from "./accentText.module.css";
 import {formatAccents, type Format} from "./palette";
+import {useCatchPicture} from "./catchPictureContext";
 import styles from "./CatchPlanCard.module.css";
 
 export interface CatchPlanCardProps {
@@ -50,6 +51,7 @@ export interface CatchPlanCardProps {
  * A badge sits on the media's top corner. The whole card is one link.
  */
 export function CatchPlanCard({availability, badge, date, detail, format, href, label, onClick, photoUrl, posterLabel, price, title}: CatchPlanCardProps) {
+  const picture = useCatchPicture();
   const photo = photoUrl?.trim();
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const ground = format ? formatAccents[format] : "paper";
@@ -60,7 +62,8 @@ export function CatchPlanCard({availability, badge, date, detail, format, href, 
     return (
       <a className={styles.card} data-layout="kit" href={href} onClick={onClick}>
         {photo && failedUrl !== photo ? (
-          <img alt="" className={styles.media} decoding="async" loading="lazy" onError={() => setFailedUrl(photo)} src={photo} />
+          <img alt="" className={styles.media} decoding="async" loading="lazy" onError={() => setFailedUrl(photo)}
+            {...picture(photo, "(width < 600px) 70vw, 25vw")} src={photo} />
         ) : (
           <span aria-hidden="true" className={`${styles.media} ${styles.poster}`} data-ground={ground}>
             <CatchText maxLines={2} tone="primary" variant="display-sm">{posterLabel}</CatchText>
@@ -84,7 +87,8 @@ export function CatchPlanCard({availability, badge, date, detail, format, href, 
   return (
     <a className={styles.card} href={href} onClick={onClick}>
       {photo && failedUrl !== photo ? (
-        <img alt="" className={styles.media} decoding="async" loading="lazy" onError={() => setFailedUrl(photo)} src={photo} />
+        <img alt="" className={styles.media} decoding="async" loading="lazy" onError={() => setFailedUrl(photo)}
+          {...picture(photo, "(width < 600px) 70vw, 25vw")} src={photo} />
       ) : (
         <span aria-hidden="true" className={`${styles.media} ${styles.poster}`} data-ground={ground}>
           <CatchText maxLines={2} tone="primary" variant="display-sm">{posterLabel}</CatchText>

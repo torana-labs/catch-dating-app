@@ -1,6 +1,6 @@
 import {CatchFlowLayout, CatchGroundCard} from "@catch/web-ui";
 import type {ReactNode} from "react";
-import {PublicSiteFooter, PublicSiteHeader} from "./PublicSiteChrome";
+import {OneJobHelp, PublicSiteFooter, PublicSiteHeader} from "./PublicSiteChrome";
 import {WebsitePageMain} from "./PageShell";
 
 /**
@@ -11,7 +11,7 @@ import {WebsitePageMain} from "./PageShell";
  * kicker, headline and lead over the 640px column, and the booking card as
  * the column's block. It shows no event detail beyond what its steps show,
  * and the pages that use it stay private and unstored. A booking is a
- * one-job flow: the minimal header and no help band.
+ * one-job flow: the minimal header with one quiet Help link, and no help band.
  */
 export function EventBookingFrame({kicker, title, body, banner, card = true, footer = true, children}: {
   kicker?: string;
@@ -27,7 +27,7 @@ export function EventBookingFrame({kicker, title, body, banner, card = true, foo
 }) {
   return (
     <>
-      <PublicSiteHeader variant="minimal" />
+      <PublicSiteHeader actions={<OneJobHelp />} variant="minimal" />
       <WebsitePageMain>
         <CatchFlowLayout banner={banner} kicker={kicker} lead={body} title={title}>
           {card ? <CatchGroundCard ground="white" outlined>{children}</CatchGroundCard> : children}

@@ -38,7 +38,7 @@ export interface CatchSenderDeps {
 
 /** The kinds of message that go out from our own number. */
 export type CatchMessageType = "conversationReply" | "hostLeadReply" |
-  TransactionalType;
+  "hostDraftsReminder" | TransactionalType;
 
 interface Account {provider: MetaWhatsappProvider; accessToken: string}
 const accounts = new Map<string, Promise<Account>>();
