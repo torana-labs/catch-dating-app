@@ -110,7 +110,8 @@
       "context": "organizers",
       "agent": {
         "permission": "records.read",
-        "rule": "look"
+        "rule": "look",
+        "summary": "Read one organizer's overview: facts, Sales owner, terms, payments, journey from nomination to claim and upcoming events, drafts included."
       }
     },
     {
