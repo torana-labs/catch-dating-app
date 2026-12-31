@@ -140,6 +140,41 @@ Widget catchTimeFieldContractStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Contract states',
+  type: CatchDurationField,
+  path: '[Core primitives]/Inputs',
+)
+Widget catchDurationFieldContractStates(BuildContext context) {
+  CatchDurationField field(Duration? value) => CatchDurationField(
+    label: 'How long',
+    value: value,
+    steps: const [
+      Duration(minutes: 30),
+      Duration(minutes: 90),
+      Duration(hours: 2),
+      Duration(days: 1),
+    ],
+    onChanged: _ignore,
+  );
+  return WidgetbookContractFrame(
+    title: 'CatchDurationField',
+    contractId: 'catch.field.duration',
+    states: const ['empty', 'filled', 'off-step'],
+    children: [
+      WidgetbookContractStateCard(label: 'empty', child: field(null)),
+      WidgetbookContractStateCard(
+        label: 'filled',
+        child: field(const Duration(days: 1)),
+      ),
+      WidgetbookContractStateCard(
+        label: 'off-step',
+        child: field(const Duration(minutes: 75)),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Contract states',
   type: CatchChoiceField,
   path: '[Core primitives]/Inputs',
 )

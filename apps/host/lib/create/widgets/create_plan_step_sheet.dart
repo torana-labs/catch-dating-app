@@ -120,21 +120,13 @@ class _CreatePlanStepSheetState extends State<CreatePlanStepSheet> {
               ),
             ),
           ),
-          CatchFieldLanes.single(
-            child: CatchField.stepper(
-              copy: copy,
-              title: context.l10n.hostCreateMinutes,
-              contract: CatchContractConstraints
-                  .updatePrivateEventDetailsCallablePayloadDetailsItineraryItemsDurationMinutes,
-              value: _step.durationMinutes ?? 30,
-              min: 5,
-              max: 600,
-              step: 5,
-              decreaseSemanticLabel: context.l10n.hostCreateShorter,
-              increaseSemanticLabel: context.l10n.hostCreateLonger,
-              onChanged: (value) => setState(
-                () => _step = _step.copyWith(durationMinutes: value.toInt()),
-              ),
+          CatchDurationField(
+            key: const ValueKey<String>('create-plan-step-length'),
+            label: context.l10n.hostCreateStepLength,
+            value: Duration(minutes: _step.durationMinutes ?? 30),
+            steps: _lengths,
+            onChanged: (length) => setState(
+              () => _step = _step.copyWith(durationMinutes: length!.inMinutes),
             ),
           ),
           if (detailed) ...[
@@ -228,6 +220,24 @@ class _CreatePlanStepSheetState extends State<CreatePlanStepSheet> {
     );
   }
 }
+
+/// Five minutes at a time while a step is short, then coarser.
+const _lengths = [
+  Duration(minutes: 5),
+  Duration(minutes: 10),
+  Duration(minutes: 15),
+  Duration(minutes: 20),
+  Duration(minutes: 30),
+  Duration(minutes: 45),
+  Duration(hours: 1),
+  Duration(minutes: 90),
+  Duration(hours: 2),
+  Duration(hours: 3),
+  Duration(hours: 4),
+  Duration(hours: 6),
+  Duration(hours: 8),
+  Duration(hours: 10),
+];
 
 String _kindLabel(BuildContext context, EventItineraryKind kind) =>
     switch (kind) {

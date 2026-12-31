@@ -14,12 +14,15 @@ Map<String, String?> _words(CatchCopy copy) {
     :more,
     :noMatches,
     :date,
+    :duration,
   ) = copy;
   final validation = field.validation;
   return {
     'no matches': noMatches,
     for (var month = 1; month <= 12; month++)
       'day $month': date(DateTime(2027, month, month)),
+    for (final minutes in [0, 1, 45, 60, 90, 120, 1440, 1500, 2880])
+      '$minutes minutes': duration(Duration(minutes: minutes)),
     'fewer': fewer('Places'),
     'more': more('Places'),
     'optional': field.label.optionalLabel,

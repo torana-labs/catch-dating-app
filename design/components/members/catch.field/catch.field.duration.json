@@ -1,0 +1,28 @@
+{
+  "id": "catch.field.duration",
+  "symbol": "CatchDurationField",
+  "summary": "A length of time picked from sensible steps and said in the largest unit that fits it whole: \"1 day\", never \"1440 min\". A saved length that is not a step keeps its place in the list.",
+  "states": [
+    "empty",
+    "filled",
+    "off-step"
+  ],
+  "file": "packages/catch_ui/lib/src/components/catch_duration_field.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.field"
+  },
+  "level": "L3",
+  "roleNoun": "Field",
+  "naming": {
+    "useCase": "Duration",
+    "comparedWith": [
+      "catch.field.time",
+      "catch.field.choice"
+    ],
+    "reason": "TimeField is a moment on the clock. DurationField is how long something takes; it is a ChoiceField that owns the wording and order of its lengths, so no screen writes a unit."
+  }
+}

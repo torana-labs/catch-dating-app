@@ -27,6 +27,7 @@ final _french = CatchCopy(
   more: CatchCopy.english.more,
   noMatches: CatchCopy.english.noMatches,
   date: CatchCopy.english.date,
+  duration: CatchCopy.english.duration,
 );
 
 Widget _app(Widget child, {CatchCopy? copy}) => MaterialApp(

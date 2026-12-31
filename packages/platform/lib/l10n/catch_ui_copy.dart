@@ -14,6 +14,16 @@ CatchCopy catchCopy(AppLocalizations l10n) => CatchCopy(
   more: (label) => l10n.coreCatchStepperMore(label: label.toLowerCase()),
   noMatches: l10n.coreCatchSearchNoMatches,
   date: DateFormat('EEE d MMM y', l10n.localeName).format,
+  duration: (length) {
+    final minutes = length.inMinutes;
+    if (minutes > 0 && minutes % Duration.minutesPerDay == 0) {
+      return l10n.coreDurationDays(count: length.inDays);
+    }
+    if (minutes > 0 && minutes % Duration.minutesPerHour == 0) {
+      return l10n.coreDurationHours(count: length.inHours);
+    }
+    return l10n.coreDurationMinutes(count: minutes);
+  },
 );
 
 /// Resolves field grammar and actions at the app's localization boundary.

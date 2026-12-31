@@ -22,6 +22,7 @@ class CatchCopy {
     required this.more,
     required this.noMatches,
     required this.date,
+    required this.duration,
   });
 
   final CatchFieldCopy field;
@@ -38,6 +39,9 @@ class CatchCopy {
 
   /// A day as a field shows it, such as "Sat 2 Jan 2027".
   final String Function(DateTime day) date;
+
+  /// A length of time in the largest unit that fits it whole: "1 day".
+  final String Function(Duration length) duration;
 
   /// What the pieces say outside every scope, as in a test or a story. It
   /// matches the app's own English word for word.
@@ -85,11 +89,23 @@ class CatchCopy {
     more: _more,
     noMatches: 'No matches',
     date: _date,
+    duration: _duration,
   );
 }
 
 String _fewer(String label) => 'Fewer ${label.toLowerCase()}';
 String _more(String label) => 'More ${label.toLowerCase()}';
+String _duration(Duration length) {
+  final minutes = length.inMinutes;
+  if (minutes > 0 && minutes % Duration.minutesPerDay == 0) {
+    return length.inDays == 1 ? '1 day' : '${length.inDays} days';
+  }
+  if (minutes > 0 && minutes % Duration.minutesPerHour == 0) {
+    return length.inHours == 1 ? '1 hour' : '${length.inHours} hours';
+  }
+  return '$minutes min';
+}
+
 String _date(DateTime day) =>
     '${_weekdays[day.weekday - 1]} ${day.day} ${_months[day.month - 1]} '
     '${day.year}';

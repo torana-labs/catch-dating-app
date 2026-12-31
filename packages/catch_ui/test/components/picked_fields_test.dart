@@ -206,6 +206,42 @@ void main() {
     expect(picked, [37]);
   });
 
+  testWidgets('a length reads in its largest whole unit, an old one included', (
+    tester,
+  ) async {
+    _useWindow(tester, const Size(390, 812));
+    final picked = <Duration?>[];
+    await tester.pumpWidget(
+      _app(
+        CatchDurationField(
+          label: 'How long',
+          value: const Duration(minutes: 75),
+          steps: const [
+            Duration(minutes: 45),
+            Duration(hours: 2),
+            Duration(days: 1),
+          ],
+          onChanged: picked.add,
+        ),
+      ),
+    );
+    expect(find.text('75 min'), findsOneWidget);
+    await tester.tap(find.byType(CatchDurationField));
+    await pumpUi(tester);
+    expect(
+      [
+        for (final row in tester.widgetList<CatchMenuRow<Duration?>>(
+          find.byType(CatchMenuRow<Duration?>),
+        ))
+          row.item.label,
+      ],
+      ['45 min', '75 min', '2 hours', '1 day'],
+    );
+    await tester.tap(find.text('1 day'));
+    await pumpUi(tester);
+    expect(picked, [const Duration(days: 1)]);
+  });
+
   testWidgets('a screen reader hears one button with its value, and the '
       'keyboard opens it', (tester) async {
     final semantics = tester.ensureSemantics();
