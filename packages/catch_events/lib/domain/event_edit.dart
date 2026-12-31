@@ -29,6 +29,7 @@ enum EventEditField {
   plan(['itinerary'], guestsHear: true),
   included(['included'], guestsHear: true),
   accessibility(['accessibility'], guestsHear: true),
+  womenLed(['womenLed']),
   price([
     'price',
     'fillPricingEnabled',

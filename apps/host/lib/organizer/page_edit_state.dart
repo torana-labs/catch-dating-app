@@ -32,6 +32,7 @@ class PageEditDraft {
     required this.phone,
     required this.email,
     required this.formats,
+    required this.womenLed,
     required this.listed,
   });
 
@@ -46,6 +47,7 @@ class PageEditDraft {
     phone: organizer.phoneNumber ?? '',
     email: organizer.email ?? '',
     formats: pageEditFormatsOf(organizer),
+    womenLed: pageEditWomenLed(organizer),
     listed: pageEditListed(organizer),
   );
 
@@ -63,6 +65,9 @@ class PageEditDraft {
   final String email;
   final Set<CatchFormat> formats;
 
+  /// The organizer says women lead or host its events.
+  final bool womenLed;
+
   /// Shown in Catch and on the website.
   final bool listed;
 
@@ -76,6 +81,7 @@ class PageEditDraft {
     String? phone,
     String? email,
     Set<CatchFormat>? formats,
+    bool? womenLed,
     bool? listed,
   }) => PageEditDraft(
     name: name ?? this.name,
@@ -87,6 +93,7 @@ class PageEditDraft {
     phone: phone ?? this.phone,
     email: email ?? this.email,
     formats: formats ?? this.formats,
+    womenLed: womenLed ?? this.womenLed,
     listed: listed ?? this.listed,
   );
 
@@ -100,6 +107,7 @@ class PageEditDraft {
     'phone': phone,
     'email': email,
     'formats': [for (final format in formats) format.name]..sort(),
+    'womenLed': womenLed,
     'listed': listed,
   };
 
@@ -136,6 +144,7 @@ class PageEditDraft {
       phone: text('phone'),
       email: text('email'),
       formats: formats.isEmpty ? null : formats,
+      womenLed: kept['womenLed'] is bool ? kept['womenLed']! as bool : null,
       listed: kept['listed'] is bool ? kept['listed']! as bool : null,
     );
   }
@@ -190,6 +199,7 @@ class PageEditDraft {
       if (!identical(email, _unset)) 'email': email,
       if (!setEquals(formats, was.formats))
         'hostDefaults': pageEditDefaults(organizer, formats).toJson(),
+      if (womenLed != was.womenLed) 'womenLed': womenLed,
       if (isOwner && listed != was.listed) 'publicListingEnabled': listed,
     });
   }
@@ -213,6 +223,7 @@ class PageEditDraft {
       other.phone == phone &&
       other.email == email &&
       setEquals(other.formats, formats) &&
+      other.womenLed == womenLed &&
       other.listed == listed;
 
   @override
@@ -226,6 +237,7 @@ class PageEditDraft {
     phone,
     email,
     Object.hashAllUnordered(formats),
+    womenLed,
     listed,
   );
 }
@@ -237,6 +249,16 @@ Set<CatchFormat> pageEditFormatsOf(Organizer organizer) => {
   for (final kind in organizer.hostDefaults.effectiveSupportedActivityKinds)
     catchFormatForActivity(kind),
 };
+
+/// Whether the organizer says its events are women-led. An admin's lock turns
+/// the label off whatever was said before.
+bool pageEditWomenLed(Organizer organizer) =>
+    organizer.womenLed?.value == true && !pageEditWomenLedLocked(organizer);
+
+/// An admin turned the women-led label off, and only an admin can bring it
+/// back.
+bool pageEditWomenLedLocked(Organizer organizer) =>
+    organizer.womenLed?.lockedByAdmin ?? false;
 
 /// Whether the page shows in Catch and on the website, the pair the
 /// listing switch turns on and off together.
@@ -328,6 +350,11 @@ class OrganizerPageEditState {
   bool get canEditFormats =>
       isOwner || can.contains(OrganizerPermission.events);
 
+  /// Whether women lead the events: for the page's hosts and the events'.
+  bool get canEditWomenLed => canEditPage || canEditFormats;
+
+  bool get womenLedLocked => pageEditWomenLedLocked(organizer);
+
   /// Whether the page may be shown: turning it off always works.
   bool get canList => draft.listed || draft.readyToShow;
 
@@ -392,6 +419,7 @@ OrganizerPage pageEditPreview(
         : RegExp(r'^[a-z0-9._]{1,30}$').hasMatch(handle)
         ? handle
         : null,
+    womenLed: draft.womenLed == was.womenLed ? page.womenLed : draft.womenLed,
   );
 }
 

@@ -9,6 +9,7 @@ mixin EventRepositoryActions {
     required Event event,
     bool includePolicy = false,
     String? inviteCode,
+    bool includeWomenLed = false,
   }) => withBackendErrorContext(
     () => _functions
         .httpsCallable('updateEvent')
@@ -17,6 +18,7 @@ mixin EventRepositoryActions {
             event,
             includePolicy: includePolicy,
             inviteCode: inviteCode,
+            includeWomenLed: includeWomenLed,
           ).toJson(),
         ),
     context: const BackendErrorContext(

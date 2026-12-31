@@ -64,6 +64,7 @@ String editEventFieldLabel(AppLocalizations l10n, EventEditField field) =>
       EventEditField.plan => l10n.hostEditFieldPlan,
       EventEditField.included => l10n.hostEditFieldIncluded,
       EventEditField.accessibility => l10n.hostEditFieldAccessibility,
+      EventEditField.womenLed => l10n.hostWomenLedTitle,
       EventEditField.price => l10n.hostEditFieldPrice,
       EventEditField.capacity => l10n.hostEditFieldCapacity,
       EventEditField.admission => l10n.hostEditFieldAdmission,
@@ -119,6 +120,14 @@ String _text(
       return orNone(draft.included);
     case EventEditField.accessibility:
       return orNone(draft.accessibility);
+    case EventEditField.womenLed:
+      return l10n.hostWomenLedChoice(
+        choice: switch (draft.womenLed) {
+          null => 'same',
+          true => 'yes',
+          false => 'no',
+        },
+      );
     case EventEditField.price:
       final price = parseMajorCurrencyAmountToMinorUnits(
         draft.price ?? '',

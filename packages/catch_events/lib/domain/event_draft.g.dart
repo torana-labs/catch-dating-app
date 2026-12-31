@@ -78,6 +78,7 @@ _EventDraft _$EventDraftFromJson(Map<String, dynamic> json) => _EventDraft(
   fillPricingPlaces: json['fillPricingPlaces'] as String?,
   fillPricingMax: json['fillPricingMax'] as String?,
   cancellationPolicy: json['cancellationPolicy'] as String?,
+  womenLed: json['womenLed'] as bool?,
   crossPathsPairInventoryEnabled:
       json['crossPathsPairInventoryEnabled'] as bool? ?? false,
   crossPathsPairCapacity: json['crossPathsPairCapacity'] as String?,
@@ -164,6 +165,7 @@ Map<String, dynamic> _$EventDraftToJson(_EventDraft instance) =>
       'fillPricingPlaces': ?instance.fillPricingPlaces,
       'fillPricingMax': ?instance.fillPricingMax,
       'cancellationPolicy': instance.cancellationPolicy,
+      'womenLed': ?instance.womenLed,
       'crossPathsPairInventoryEnabled': instance.crossPathsPairInventoryEnabled,
       'crossPathsPairCapacity': instance.crossPathsPairCapacity,
       'eventSuccessDefaults': instance.eventSuccessDefaults.toJson(),

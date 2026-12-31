@@ -1,3 +1,4 @@
+import 'package:catch_events/domain/women_led.dart';
 import 'package:catch_host_app/organizer/page_edit_body.dart';
 import 'package:catch_host_app/organizer/page_edit_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
@@ -43,6 +44,33 @@ void main() {
         'publicListingEnabled': true,
       });
       expect(draft.patchFor(organizer, isOwner: false).isEmpty, isTrue);
+    });
+
+    test('women-led is sent when it changes, and an admin turning it off '
+        'reads as off', () {
+      final organizer = lanternLane();
+      final draft = PageEditDraft.of(organizer);
+      expect(draft.womenLed, isFalse);
+      final said = organizer.copyWith(womenLed: const WomenLed(value: true));
+      expect(
+        draft
+            .copyWith(womenLed: true)
+            .patchFor(organizer, isOwner: false)
+            .toFieldsJson(),
+        {'womenLed': true},
+      );
+      expect(PageEditDraft.of(said).womenLed, isTrue);
+      expect(
+        PageEditDraft.of(said)
+            .copyWith(womenLed: false)
+            .patchFor(said, isOwner: true)
+            .toFieldsJson(),
+        {'womenLed': false},
+      );
+      final locked = organizer.copyWith(
+        womenLed: const WomenLed(value: true, lockedByAdmin: true),
+      );
+      expect(PageEditDraft.of(locked).womenLed, isFalse);
     });
 
     test('kinds of night keep picked activities, add new ones and move '
@@ -130,6 +158,7 @@ void main() {
           onType: calls.add,
           onCity: calls.add,
           onFormat: calls.add,
+          onWomenLed: (womenLed) => calls.add('women-led-$womenLed'),
           onListed: calls.add,
           onLogo: () => calls.add('logo'),
           onAddPhotos: () => calls.add('photos'),
@@ -262,6 +291,55 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('page-edit-logo')));
       await tester.tap(find.byKey(const ValueKey('page-edit-add-photo')));
       expect(calls, isEmpty);
+    });
+
+    testWidgets('the women-led switch is for whoever edits the page or the '
+        'events, until an admin turns the label off', (tester) async {
+      final toggle = find.byKey(const ValueKey('page-edit-women-led'));
+      final note = find.text(
+        'Women lead or host your events. It never limits who can come.',
+      );
+      Future<List<Object>> show(
+        Organizer organizer,
+        Set<OrganizerPermission> can,
+      ) async {
+        final calls = await pump(
+          tester,
+          OrganizerPageEditState(
+            organizer: organizer,
+            draft: PageEditDraft.of(organizer),
+            revision: 1,
+            can: can,
+            ownerName: 'Meher',
+          ),
+        );
+        if (toggle.evaluate().isNotEmpty) await tester.tap(toggle);
+        return calls;
+      }
+
+      final organizer = lanternLane();
+      for (final can in const [
+        {OrganizerPermission.page},
+        {OrganizerPermission.events},
+      ]) {
+        expect(await show(organizer, can), ['women-led-true']);
+        expect(note, findsOneWidget);
+      }
+      expect(await show(organizer, const {OrganizerPermission.door}), isEmpty);
+
+      await show(
+        organizer.copyWith(womenLed: const WomenLed(lockedByAdmin: true)),
+        OrganizerPermission.beforePermissions,
+      );
+      expect(toggle, findsNothing);
+      expect(note, findsNothing);
+      expect(
+        find.text(
+          '${Brand.name} reviewed this label and turned it off. Contact '
+          'support to ask for it back.',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('the switch comes first and waits for the words it needs', (

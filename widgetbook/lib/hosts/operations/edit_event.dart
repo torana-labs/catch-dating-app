@@ -4,6 +4,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/event_private_access.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
+import 'package:catch_events/domain/women_led.dart';
 import 'package:catch_host_app/create/create_edit_handlers.dart';
 import 'package:catch_host_app/create/create_event_policy_state.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
@@ -17,6 +18,7 @@ import 'package:catch_host_app/create/edit_event_screen.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_host_app/create/widgets/create_route_plan_section.dart';
 import 'package:catch_host_app/create/widgets/edit_event_policy_section.dart';
+import 'package:catch_host_app/create/widgets/edit_women_led_section.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
@@ -353,6 +355,46 @@ Widget editEventScopeNoticeCatalogStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
+  name: 'Women-led states',
+  type: EditWomenLedSection,
+  path: '[P1 product surfaces]/Host edit event',
+)
+Widget editWomenLedSectionCatalogStates(BuildContext context) {
+  Widget card(String label, {WomenLed? page, WomenLed? event}) {
+    final state = _editState(widgetbookEditableEvent.copyWith(womenLed: event));
+    return WidgetbookPageStateCard(
+      label: label,
+      child: WidgetbookHostDeviceFrame(
+        child: EditWomenLedSection(
+          state: CreateFlowState(
+            organizer: widgetbookOrganizer.copyWith(womenLed: page),
+            draft: state.draft,
+            edit: state.edit,
+          ),
+          onChanged: _ignore,
+        ),
+      ),
+    );
+  }
+
+  return WidgetbookPageCatalogFrame(
+    title: 'EditWomenLedSection',
+    children: [
+      card('follows a page that says yes', page: const WomenLed(value: true)),
+      card(
+        'no for this event alone',
+        page: const WomenLed(value: true),
+        event: const WomenLed(value: false),
+      ),
+      card(
+        'turned off by an admin',
+        page: const WomenLed(value: false, lockedByAdmin: true),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
   name: 'Policy states',
   type: EditEventPolicySection,
   path: '[P1 product surfaces]/Host edit event',
@@ -656,6 +698,7 @@ const _editHandlers = CreateEditHandlers(
   onDiscard: _ignore,
   onPlaceName: _ignore,
   onRoutePlan: _ignore,
+  onWomenLed: _ignore,
 );
 
 const _policyHandlers = CreatePolicyHandlers(

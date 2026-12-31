@@ -79,9 +79,11 @@ class EditEventController extends _$EditEventController
     final kept = args.kept?.over(
       now: _before,
       photos: event.eventPhotos,
-      locked: (field) =>
-          field.locks &&
-          (field == EventEditField.when ? scheduleLocked : policyLocked),
+      locked: (field) => switch (field) {
+        EventEditField.womenLed => editWomenLedLocked(args.organizer, event),
+        EventEditField.when => scheduleLocked,
+        _ => field.locks && policyLocked,
+      },
     );
     final draft = kept?.after ?? _before;
     _photos = kept?.photosAfter;
@@ -99,8 +101,13 @@ class EditEventController extends _$EditEventController
         scheduleLocked: scheduleLocked,
         policyLocked: policyLocked,
         changed: kept?.changed ?? const <EventEditField>{},
+        // An admin turning the women-led label off says so where the choice
+        // was; bookings rule out the rest.
         dropped:
-            args.kept?.changed.difference(kept!.changed) ??
+            args.kept?.changed.difference({
+              ...kept!.changed,
+              EventEditField.womenLed,
+            }) ??
             const <EventEditField>{},
       ),
     );

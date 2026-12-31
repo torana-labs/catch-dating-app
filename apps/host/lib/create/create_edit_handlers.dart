@@ -11,6 +11,7 @@ class CreateEditHandlers {
     required this.onDiscard,
     required this.onPlaceName,
     required this.onRoutePlan,
+    required this.onWomenLed,
   });
 
   /// Check the changes and show them before they are published.
@@ -24,4 +25,7 @@ class CreateEditHandlers {
 
   /// The route plan of a moving event; null turns it off.
   final ValueChanged<RouteEventPlan?> onRoutePlan;
+
+  /// Whether women lead or host the event; null follows the organizer's page.
+  final ValueChanged<bool?> onWomenLed;
 }

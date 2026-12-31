@@ -9,6 +9,7 @@ import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/event_meeting_location.dart';
 import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_events/domain/event_types.dart';
+import 'package:catch_events/domain/women_led.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_kernel/labelled.dart';
@@ -132,6 +133,11 @@ abstract class Event with _$Event {
     @JsonKey(includeIfNull: false) EventExternalBooking? externalBooking,
     @Default(EventConstraints()) EventConstraints constraints,
     @JsonKey(includeIfNull: false) EventPolicyBundle? eventPolicy,
+
+    /// This event's own word on being women-led; without one it follows its
+    /// organizer. Only the server writes it.
+    @JsonKey(fromJson: WomenLed.fromField, includeToJson: false)
+    WomenLed? womenLed,
     @JsonKey(includeIfNull: false) EventOrigin? eventOrigin,
     @JsonKey(includeIfNull: false) EventRuntimeAccess? runtimeAccess,
     @Default({}) Map<String, int> genderCounts,

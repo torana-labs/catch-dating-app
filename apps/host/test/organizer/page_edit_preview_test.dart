@@ -166,6 +166,7 @@ void main() {
         area: page.area,
         category: 'Supper club',
         instagramHandle: page.instagramHandle,
+        womenLed: page.womenLed,
       );
       final typed = _typed(
         listed,
@@ -197,6 +198,14 @@ void main() {
           draft.copyWith(instagram: 'lantern'),
         ).instagramHandle,
         isNull,
+      );
+    });
+
+    test('the women-led label follows the switch', () {
+      expect(_typed(page, organizer, draft).womenLed, isFalse);
+      expect(
+        _typed(page, organizer, draft.copyWith(womenLed: true)).womenLed,
+        isTrue,
       );
     });
 

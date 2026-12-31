@@ -9,6 +9,7 @@ import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_events/domain/event_policy_defaults.dart';
 import 'package:catch_events/domain/event_public_details.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
+import 'package:catch_events/domain/women_led.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_event_policy_state.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
@@ -18,6 +19,7 @@ import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_kernel/location_coordinate.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart' show DateUtils;
@@ -161,8 +163,15 @@ EventDraft editDraftFromEvent(Event event, {required DateTime savedAt}) {
             currencyCode: event.currency,
           ),
     cancellationPolicy: policy.cancellationPolicy.id.name,
+    womenLed: event.womenLed?.value,
   );
 }
+
+/// An admin turned the women-led label off for this event or for everything
+/// its organizer runs, and only an admin can bring it back.
+bool editWomenLedLocked(Organizer organizer, Event event) =>
+    (organizer.womenLed?.lockedByAdmin ?? false) ||
+    (event.womenLed?.lockedByAdmin ?? false);
 
 /// The update an edited draft becomes: the next event, whether the policy
 /// is sent, and the invite code for an invite-only event.
@@ -172,11 +181,15 @@ class EditEventSaveRequest {
     required this.nextEvent,
     required this.includePolicy,
     required this.inviteCode,
+    this.womenLedChanged = false,
   });
 
   final Event nextEvent;
   final bool includePolicy;
   final String? inviteCode;
+
+  /// The host changed whether this event is women-led.
+  final bool womenLedChanged;
 
   /// The update from an edited draft. A locked schedule keeps the event's
   /// times; a locked policy keeps its capacity, price, limits and policy.
@@ -211,6 +224,7 @@ class EditEventSaveRequest {
         orElse: () => event.pace,
       ),
       description: draft.description ?? '',
+      womenLed: draft.womenLed,
       capacityText: draft.capacity ?? '${event.capacityLimit}',
       priceText: draft.price ?? '',
       admissionPreset: editAdmissionPreset(draft),
@@ -248,6 +262,7 @@ class EditEventSaveRequest {
     required String distanceText,
     required PaceLevel selectedPace,
     required String description,
+    bool? womenLed,
     required String capacityText,
     required String priceText,
     required EventAdmissionPreset admissionPreset,
@@ -313,6 +328,8 @@ class EditEventSaveRequest {
         ? _eventFormatWithRoutePlan(event.eventFormat, routePlan)
         : event.eventFormat;
 
+    final womenLedChanged = womenLed != event.womenLed?.value;
+
     return EditEventSaveRequest(
       nextEvent: event.copyWith(
         name: (name ?? event.name).trim(),
@@ -333,6 +350,7 @@ class EditEventSaveRequest {
             ? selectedPace
             : event.pace,
         description: description.trim(),
+        womenLed: womenLedChanged ? WomenLed(value: womenLed) : event.womenLed,
         capacityLimit: capacityLimit,
         priceInPaise: priceInPaise,
         constraints: terms?.constraints ?? event.constraints,
@@ -340,6 +358,7 @@ class EditEventSaveRequest {
       ),
       includePolicy: includePolicy,
       inviteCode: _trimToNull(inviteCodeText),
+      womenLedChanged: womenLedChanged,
     );
   }
 }

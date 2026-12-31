@@ -1,6 +1,7 @@
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_constraints.dart';
 import 'package:catch_events/domain/event_policy.dart';
+import 'package:catch_events/domain/women_led.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,6 +25,26 @@ void main() {
   });
 
   group('Event derived helpers', () {
+    test(
+      'women-led reads what was declared and whether an admin locked it',
+      () {
+        expect(WomenLed.fromField(null), isNull);
+        expect(
+          WomenLed.fromField({
+            'value': true,
+            'setByUid': 'host-1',
+            'setByRole': 'owner',
+            'lockedByAdmin': false,
+          }),
+          const WomenLed(value: true),
+        );
+        expect(
+          WomenLed.fromField({'value': null, 'lockedByAdmin': true}),
+          const WomenLed(lockedByAdmin: true),
+        );
+      },
+    );
+
     test('a limit counts every man, whoever he likes, and held places', () {
       Event event({
         Map<String, int> genderCounts = const {},

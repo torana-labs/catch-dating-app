@@ -48,6 +48,7 @@ void main() {
               onType: (_) {},
               onCity: (_) {},
               onFormat: (_) {},
+              onWomenLed: (_) {},
               onListed: (_) {},
               onLogo: () {},
               onAddPhotos: () {},

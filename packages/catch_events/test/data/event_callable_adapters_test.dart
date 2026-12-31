@@ -1,5 +1,6 @@
 import 'package:catch_events/data/event_callable_adapters.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/women_led.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
@@ -15,6 +16,25 @@ void main() {
     expect(
       updateEventCallableRequestFromEvent(buildEvent(id: 'legacy')).toJson(),
       isNot(contains('expectedSetupRevision')),
+    );
+  });
+
+  test('women-led goes out only when the host changed it', () {
+    Map<String, Object?> fields(WomenLed? womenLed, {bool changed = true}) =>
+        updateEventCallableRequestFromEvent(
+              buildEvent().copyWith(womenLed: womenLed),
+              includeWomenLed: changed,
+            ).toJson()['fields']!
+            as Map<String, Object?>;
+    expect(
+      fields(const WomenLed(value: true)),
+      containsPair('womenLed', isTrue),
+    );
+    // Null follows the organizer again.
+    expect(fields(const WomenLed()), containsPair('womenLed', null));
+    expect(
+      fields(const WomenLed(value: true), changed: false),
+      isNot(contains('womenLed')),
     );
   });
 

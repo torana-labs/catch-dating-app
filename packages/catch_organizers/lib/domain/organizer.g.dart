@@ -102,6 +102,7 @@ _Organizer _$OrganizerFromJson(Map<String, dynamic> json) => _Organizer(
       : OrganizerHostDefaults.fromJson(
           json['hostDefaults'] as Map<String, dynamic>,
         ),
+  womenLed: WomenLed.fromField(json['womenLed']),
 );
 
 Map<String, dynamic> _$OrganizerToJson(

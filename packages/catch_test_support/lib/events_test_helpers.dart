@@ -438,6 +438,7 @@ class FakeEventRepository extends Fake implements EventRepository {
   String? deletedEventId;
   Event? updatedEvent;
   bool? updatedEventIncludePolicy;
+  bool? updatedEventIncludeWomenLed;
   String? updatedEventInviteCode;
   String? joinedWaitlistEventId;
   String? joinedWaitlistInviteCode;
@@ -587,6 +588,7 @@ class FakeEventRepository extends Fake implements EventRepository {
     required Event event,
     bool includePolicy = false,
     String? inviteCode,
+    bool includeWomenLed = false,
   }) async {
     updateEventCallCount += 1;
     if (updateEventError != null) {
@@ -598,6 +600,7 @@ class FakeEventRepository extends Fake implements EventRepository {
     }
     updatedEvent = event;
     updatedEventIncludePolicy = includePolicy;
+    updatedEventIncludeWomenLed = includeWomenLed;
     updatedEventInviteCode = inviteCode;
   }
 

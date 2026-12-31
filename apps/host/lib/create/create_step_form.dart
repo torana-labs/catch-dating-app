@@ -9,6 +9,7 @@ import 'package:catch_host_app/create/create_when_body.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_host_app/create/hosted_event_membership_rules_section.dart';
 import 'package:catch_host_app/create/widgets/create_route_plan_section.dart';
+import 'package:catch_host_app/create/widgets/edit_women_led_section.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/location_coordinate.dart';
@@ -69,6 +70,10 @@ class CreateStepForm extends StatelessWidget {
         onResult: handlers.onResult,
         onIncluded: handlers.onIncluded,
         onAccessibility: handlers.onAccessibility,
+        trailing: [
+          if (edit != null)
+            EditWomenLedSection(state: state, onChanged: edit.onWomenLed),
+        ],
       ),
       CreateStep.when => CreateWhenBody(
         state: state,

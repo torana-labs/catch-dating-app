@@ -9,6 +9,7 @@ UpdateEventCallableRequest updateEventCallableRequestFromEvent(
   Event event, {
   bool includePolicy = false,
   String? inviteCode,
+  bool includeWomenLed = false,
 }) {
   final effectiveMeetingLocation = event.effectiveMeetingLocation;
   if (effectiveMeetingLocation == null) {
@@ -39,6 +40,9 @@ UpdateEventCallableRequest updateEventCallableRequestFromEvent(
     'pace': event.pace.name,
     'description': event.description,
     'eventFormat': event.eventFormat.toJson(),
+    // Sent only when it changed: an override an admin has since locked would
+    // refuse the whole edit. Null follows the organizer again.
+    if (includeWomenLed) 'womenLed': event.womenLed?.value,
   };
   if (includePolicy) {
     fields.addAll({

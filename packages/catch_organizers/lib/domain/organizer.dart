@@ -1,3 +1,4 @@
+import 'package:catch_events/events.dart';
 import 'package:catch_kernel/organizer_supply_capabilities.dart';
 import 'package:catch_organizers/domain/organizer_authority.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
@@ -77,6 +78,11 @@ abstract class Organizer with _$Organizer {
     OrganizerType organizerType,
     String? publicCategoryLabel,
     @Default(OrganizerHostDefaults()) OrganizerHostDefaults hostDefaults,
+
+    /// Whether the organizer says its events are women-led. Only the server
+    /// writes it.
+    @JsonKey(fromJson: WomenLed.fromField, includeToJson: false)
+    WomenLed? womenLed,
   }) = _Organizer;
 
   factory Organizer.fromJson(Map<String, dynamic> json) =>

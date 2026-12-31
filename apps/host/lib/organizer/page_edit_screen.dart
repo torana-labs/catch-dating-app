@@ -128,6 +128,10 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
         _revision += 1;
       }
       _page = PageEditDraft.of(organizer);
+      // A draft kept from before an admin turned the label off lets it go.
+      if (pageEditWomenLedLocked(organizer)) {
+        _draft = _draft!.copyWith(womenLed: false);
+      }
       watchDraft('organizer-page/${organizer.id}');
       final pageUri = organizerPageUri(organizer);
       state = OrganizerPageEditState(
@@ -161,6 +165,8 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
         onType: (type) => _change((draft) => draft.copyWith(type: type)),
         onCity: (city) => _change((draft) => draft.copyWith(city: city)),
         onFormat: (format) => _change((draft) => draft.toggle(format)),
+        onWomenLed: (womenLed) =>
+            _change((draft) => draft.copyWith(womenLed: womenLed)),
         onListed: (listed) =>
             _change((draft) => draft.copyWith(listed: listed)),
         onLogo: () => unawaited(_logoOptions(organizer)),

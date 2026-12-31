@@ -18,3 +18,4 @@ export 'domain/event_request_pile.dart';
 export 'domain/guest_event_card.dart';
 export 'domain/page_event.dart';
 export 'domain/route_event_plan.dart';
+export 'domain/women_led.dart';

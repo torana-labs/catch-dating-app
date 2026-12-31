@@ -188,6 +188,7 @@ class OrganizerPage {
     required String? area,
     required String? category,
     required String? instagramHandle,
+    required bool womenLed,
   }) => OrganizerPage(
     organizerId: organizerId,
     path: path,

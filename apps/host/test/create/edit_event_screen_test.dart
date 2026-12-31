@@ -9,6 +9,7 @@ import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_events/domain/event_private_access.dart';
 import 'package:catch_events/domain/event_public_details.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
+import 'package:catch_events/domain/women_led.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
 import 'package:catch_host_app/create/edit_event_screen.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
@@ -49,6 +50,7 @@ void main() {
     String? inviteCode,
     FakeEventImages? images,
     EventEdit? kept,
+    WomenLed? organizerWomenLed,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(430, 2400);
@@ -58,7 +60,9 @@ void main() {
     await pumpEventsTestApp(
       tester,
       EditEventScreen(
-        organizer: buildOrganizer(id: event.organizerId),
+        organizer: buildOrganizer(
+          id: event.organizerId,
+        ).copyWith(womenLed: organizerWomenLed),
         event: event,
         kept: kept,
         now: now,
@@ -306,6 +310,75 @@ void main() {
 
     expect(repository.updatedEvent!.meetingPoint, 'New gate');
     expect(repository.updatedEventIncludePolicy, isFalse);
+  });
+
+  testWidgets('an event says it is women-led, or not, or follows the page', (
+    tester,
+  ) async {
+    // Bookings lock who can come, never who hosts.
+    final repository = await pump(
+      tester,
+      event(bookedCount: 1).copyWith(womenLed: const WomenLed(value: false)),
+      organizerWomenLed: const WomenLed(value: true),
+    );
+    expect(find.text('Same as your page: yes'), findsOneWidget);
+    expect(
+      find.text(
+        'Whether women lead or host this event. It never limits who can come.',
+      ),
+      findsOneWidget,
+    );
+    Future<void> pick(String choice) async {
+      final chip = find.byKey(ValueKey('edit-women-led-$choice'));
+      await tester.ensureVisible(chip);
+      await tester.pump();
+      await tester.tap(chip);
+      await tester.pump();
+    }
+
+    await pick('true');
+    expect(find.text('Review 1 change'), findsOneWidget);
+    await pick('false');
+    expect(find.text('Nothing changed'), findsOneWidget);
+    await pick('same');
+    await save(tester);
+    expect(repository.updatedEventIncludeWomenLed, isTrue);
+    expect(repository.updatedEvent!.womenLed, const WomenLed());
+  });
+
+  testWidgets('other changes leave women-led alone', (tester) async {
+    final repository = await pump(tester, event());
+    await enter(tester, const ValueKey('create-name'), 'Monsoon miles');
+    await save(tester);
+    expect(repository.updatedEventIncludeWomenLed, isFalse);
+  });
+
+  testWidgets('once an admin turned women-led off the event says so and '
+      'offers no choice', (tester) async {
+    final before = editDraftFromEvent(event(), savedAt: now());
+    for (final (organizer, own) in const [
+      (WomenLed(value: false, lockedByAdmin: true), null),
+      (null, WomenLed(value: false, lockedByAdmin: true)),
+    ]) {
+      await pump(
+        tester,
+        event().copyWith(womenLed: own),
+        organizerWomenLed: organizer,
+        // A yes kept from before goes, and nothing says a booking did it.
+        kept: EventEdit(
+          eventId: 'hosted-event',
+          organizerId: event().organizerId,
+          savedAt: now(),
+          before: before,
+          after: before.copyWith(womenLed: true),
+        ),
+      );
+      expect(find.textContaining('reviewed this label'), findsOneWidget);
+      expect(find.byKey(const ValueKey('edit-women-led-true')), findsNothing);
+      expect(find.text('Nothing changed'), findsOneWidget);
+      expect(find.byKey(const ValueKey('edit-event-dropped')), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('a cancelled event cannot be changed or saved', (tester) async {

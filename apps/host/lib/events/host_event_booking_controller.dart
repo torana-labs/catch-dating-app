@@ -80,6 +80,7 @@ class HostEventBookingController extends _$HostEventBookingController {
     required Event event,
     bool includePolicy = false,
     String? inviteCode,
+    bool womenLedChanged = false,
   }) {
     final existingRequest = _updateHostedEventInFlight;
     if (existingRequest != null) return existingRequest;
@@ -90,6 +91,7 @@ class HostEventBookingController extends _$HostEventBookingController {
           event: event,
           includePolicy: includePolicy,
           inviteCode: inviteCode,
+          womenLedChanged: womenLedChanged,
         ).whenComplete(() {
           if (identical(_updateHostedEventInFlight, trackedRequest)) {
             _updateHostedEventInFlight = null;
@@ -103,6 +105,7 @@ class HostEventBookingController extends _$HostEventBookingController {
     required Event event,
     required bool includePolicy,
     required String? inviteCode,
+    required bool womenLedChanged,
   }) async {
     _requireSignedIn(action: 'edit a hosted event');
     await ref
@@ -111,6 +114,7 @@ class HostEventBookingController extends _$HostEventBookingController {
           event: event,
           includePolicy: includePolicy,
           inviteCode: inviteCode,
+          includeWomenLed: womenLedChanged,
         );
   }
 

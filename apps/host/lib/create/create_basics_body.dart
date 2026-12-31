@@ -72,7 +72,7 @@ class CreateBasicsBody extends StatelessWidget {
   /// The desktop editor names the step above the form.
   final bool showTitle;
 
-  /// Fields an edit adds under the description.
+  /// Fields an edit adds under the guest information.
   final List<Widget> trailing;
 
   static const _paces = ['easy', 'moderate', 'fast', 'competitive'];

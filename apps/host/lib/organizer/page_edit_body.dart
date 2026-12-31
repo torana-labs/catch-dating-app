@@ -26,6 +26,7 @@ class OrganizerPageEditBody extends StatelessWidget {
     required this.onType,
     required this.onCity,
     required this.onFormat,
+    required this.onWomenLed,
     required this.onListed,
     required this.onLogo,
     required this.onAddPhotos,
@@ -41,6 +42,7 @@ class OrganizerPageEditBody extends StatelessWidget {
   /// The city, as its market id.
   final ValueChanged<String> onCity;
   final ValueChanged<CatchFormat> onFormat;
+  final ValueChanged<bool> onWomenLed;
   final ValueChanged<bool> onListed;
 
   /// The logo was tapped, to change it or take it off.
@@ -357,6 +359,32 @@ class OrganizerPageEditBody extends StatelessWidget {
                         : () => onFormat(format),
                   ),
               ],
+            ),
+          ],
+        ),
+        CatchSection(
+          children: [
+            CatchIndexRow(
+              key: const ValueKey<String>('page-edit-women-led-row'),
+              title: l10n.hostWomenLedTitle,
+              subtitle: state.womenLedLocked
+                  ? l10n.hostWomenLedLocked
+                  : l10n.hostWomenLedPageNote,
+              end: state.womenLedLocked
+                  ? const CatchRowEnd.none()
+                  : CatchRowEnd.control(
+                      CatchToggleInput(
+                        key: const ValueKey<String>('page-edit-women-led'),
+                        value: draft.womenLed,
+                        semanticLabel: l10n.hostWomenLedTitle,
+                        contract: CatchContractConstraints
+                            .updateOrganizerCallablePayloadFieldsWomenLed,
+                        onChanged: busy || !state.canEditWomenLed
+                            ? null
+                            : onWomenLed,
+                      ),
+                    ),
+              onTap: null,
             ),
           ],
         ),

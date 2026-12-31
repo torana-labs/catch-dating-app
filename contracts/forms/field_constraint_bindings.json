@@ -419,7 +419,8 @@
       "fields.organizerPhotos",
       "fields.organizerType",
       "fields.phoneNumber",
-      "fields.publicListingEnabled"
+      "fields.publicListingEnabled",
+      "fields.womenLed"
     ],
     "updateOrganizerProgramCallablePayload": [
       "branding.creditLine"

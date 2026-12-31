@@ -114,6 +114,7 @@ _Event _$EventFromJson(Map<String, dynamic> json) => _Event(
   eventPolicy: json['eventPolicy'] == null
       ? null
       : EventPolicyBundle.fromJson(json['eventPolicy'] as Map<String, dynamic>),
+  womenLed: WomenLed.fromField(json['womenLed']),
   eventOrigin: json['eventOrigin'] == null
       ? null
       : EventOrigin.fromJson(json['eventOrigin'] as Map<String, dynamic>),

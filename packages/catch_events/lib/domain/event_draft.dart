@@ -84,6 +84,9 @@ abstract class EventDraft with _$EventDraft {
     @JsonKey(includeIfNull: false) String? fillPricingPlaces,
     @JsonKey(includeIfNull: false) String? fillPricingMax,
     String? cancellationPolicy,
+    // Only an event being edited: its own word on being women-led, or null to
+    // follow its organizer.
+    @JsonKey(includeIfNull: false) bool? womenLed,
     @Default(false) bool crossPathsPairInventoryEnabled,
     String? crossPathsPairCapacity,
     @Default(EventSuccessDefaults()) EventSuccessDefaults eventSuccessDefaults,

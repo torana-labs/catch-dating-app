@@ -316,6 +316,8 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
       onPlaceName: (value) =>
           controller.edit((d) => d.copyWith(meetingPoint: value)),
       onRoutePlan: controller.setRoutePlan,
+      onWomenLed: (value) =>
+          controller.edit((d) => d.copyWith(womenLed: value)),
     );
   }
 
@@ -390,6 +392,7 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
               event: request.nextEvent,
               includePolicy: request.includePolicy,
               inviteCode: request.inviteCode,
+              womenLedChanged: request.womenLedChanged,
             ),
       );
     } on Object {
