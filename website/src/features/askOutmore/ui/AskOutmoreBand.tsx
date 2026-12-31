@@ -19,7 +19,7 @@ export function AskOutmoreBand({path, enabled = askOutmoreEnabled}: {
 }) {
   const [open, setOpen] = useState(false);
   if (!enabled) return null;
-  const {band, panel} = askOutmoreCopy;
+  const {band} = askOutmoreCopy;
   const press = () => {
     trackSiteCtaClick(`ask_outmore_open_${slugForTracking(path)}`, path);
     setOpen(true);
@@ -29,8 +29,8 @@ export function AskOutmoreBand({path, enabled = askOutmoreEnabled}: {
       <CatchStack gap={24}>
         <CatchBandHeader align="center" kicker={band.kicker} kickerAccent="indigo" lead={band.lead} title={band.title} titleId="ask-outmore-title" />
         <CatchStack align="center"><CatchButton label={band.button} onPressed={press} size="lg" /></CatchStack>
-        <CatchAdaptiveSheet closeLabel={panel.close} onClose={() => setOpen(false)} open={open} title={panel.title} wide="dialog">
-          <Suspense fallback={<CatchLoadingIndicator label={panel.loading} />}><AskOutmorePanel path={path} /></Suspense>
+        <CatchAdaptiveSheet closeLabel={band.close} onClose={() => setOpen(false)} open={open} title={band.sheet} wide="dialog">
+          <Suspense fallback={<CatchLoadingIndicator label={band.loading} />}><AskOutmorePanel path={path} /></Suspense>
         </CatchAdaptiveSheet>
       </CatchStack>
     </CatchSurface>

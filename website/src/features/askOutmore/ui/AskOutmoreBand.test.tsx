@@ -1,7 +1,8 @@
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {cleanup, fireEvent, render as renderInto, screen, waitFor, within} from "@testing-library/react";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
-import {askOutmoreCopy as copy, askOutmoreEnabled, askOutmoreFormats} from "@content/askOutmore";
+import {askOutmoreCopy, askOutmoreEnabled} from "@content/askOutmore";
+import {askOutmoreFormats, askOutmorePanelCopy as copy} from "@content/askOutmorePanel";
 import {websiteCities} from "@content/markets";
 import {provideAskOutmoreClient, type AskOutmoreClient} from "../controllers/useAskOutmoreController";
 import {AskOutmoreBand} from "./AskOutmoreBand";
@@ -23,8 +24,8 @@ const handover = (reason: string) => ({status: "handover", answer: null, sources
 
 async function open(client: AskOutmoreClient, path = "/pricing/") {
   renderInto(<QueryClientProvider client={new QueryClient()}>{provideAskOutmoreClient(client, <AskOutmoreBand enabled path={path} />)}</QueryClientProvider>);
-  fireEvent.click(screen.getByRole("button", {name: copy.band.button}));
-  return screen.findByRole("form", {name: copy.panel.title});
+  fireEvent.click(screen.getByRole("button", {name: askOutmoreCopy.band.button}));
+  return screen.findByRole("form", {name: askOutmoreCopy.band.sheet});
 }
 const type = (text: string) => fireEvent.change(screen.getByRole("textbox", {name: new RegExp(copy.panel.field, "u")}), {target: {value: text}});
 const send = () => fireEvent.click(screen.getByRole("button", {name: copy.panel.send}));
@@ -96,7 +97,7 @@ describe("askOutmore", () => {
     send();
     await screen.findByText(answered.answer);
     fireEvent.keyDown(document.activeElement ?? document.body, {key: "Escape"});
-    fireEvent.click(screen.getByRole("button", {name: copy.band.button, hidden: true}));
+    fireEvent.click(screen.getByRole("button", {name: askOutmoreCopy.band.button, hidden: true}));
     expect(within(document.body).getByText(answered.answer)).toBeTruthy();
   });
 });

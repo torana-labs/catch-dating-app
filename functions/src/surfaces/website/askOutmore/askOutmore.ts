@@ -13,6 +13,8 @@ import type {AskOutmoreQuestionDocument} from
   "../../../platform/generated/firestoreAdminTypes";
 import {validateAskOutmoreCallablePayload} from
   "../../../platform/generated/validators/askOutmoreInput";
+import {validateAskOutmoreCallableResponse} from
+  "../../../platform/generated/validators/askOutmoreOutput";
 import {
   type CallableContext, callableWithLimits,
 } from "../../../platform/callables/callable";
@@ -96,9 +98,12 @@ const handover = (reason: Response["reason"]): Response =>
 
 /** What the visitor sees for a saved question, the first time and again. */
 function responseFor(saved: AskOutmoreQuestionDocument): Response {
-  return saved.outcome === "answered" ? {status: "answered",
-    answer: saved.answer, sources: saved.sources, reason: null} :
-    handover(REASONS[saved.outcome]);
+  if (saved.outcome !== "answered") return handover(REASONS[saved.outcome]);
+  const response: Response = {status: "answered", answer: saved.answer,
+    sources: saved.sources, reason: null};
+  // Only a whole answer is shown; anything else is a person's to give.
+  return validateAskOutmoreCallableResponse(response) ? response :
+    handover("unavailable");
 }
 
 /** Words an answer from the passages, or says why a person should. */

@@ -2,7 +2,8 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {CatchRoot} from "@catch/web-ui";
 import {expect, userEvent, within} from "storybook/test";
-import {askOutmoreCopy as copy} from "@content/askOutmore";
+import {askOutmoreCopy} from "@content/askOutmore";
+import {askOutmorePanelCopy as copy} from "@content/askOutmorePanel";
 import {provideAskOutmoreClient, type AskOutmoreClient} from "../features/askOutmore/controllers/useAskOutmoreController";
 import {AskOutmoreBand} from "../features/askOutmore/ui/AskOutmoreBand";
 
@@ -36,9 +37,9 @@ export const Band: Story = {
 };
 
 async function open(canvasElement: HTMLElement) {
-  await userEvent.click(within(canvasElement).getByRole("button", {name: copy.band.button}));
+  await userEvent.click(within(canvasElement).getByRole("button", {name: askOutmoreCopy.band.button}));
   const page = within(canvasElement.ownerDocument.body);
-  await page.findByRole("form", {name: copy.panel.title});
+  await page.findByRole("form", {name: askOutmoreCopy.band.sheet});
   return page;
 }
 

@@ -1,6 +1,6 @@
 import {useMutation} from "@tanstack/react-query";
 import {createContext, createElement, useContext, useState, type FormEvent, type ReactNode} from "react";
-import {askOutmoreCopy as copy, askOutmoreFormats, askOutmoreMaxQuestion} from "@content/askOutmore";
+import {askOutmorePanelCopy as copy, askOutmoreFormats, askOutmoreMaxQuestion} from "@content/askOutmorePanel";
 import {websiteCities} from "@content/markets";
 import type {AskOutmoreAnswer, AskOutmoreQuestion} from "../../../shared/firebase/firebase";
 import {randomHex} from "../../../shared/api/tryItCommands";

@@ -14,6 +14,8 @@ import type {AskOutmoreQuestionDocument} from
   "../../platform/generated/firestoreAdminTypes";
 import {validateAdminListAskOutmoreQuestionsCallablePayload} from
   "../../platform/generated/validators/adminListAskOutmoreQuestionsInput";
+import {validateAdminListAskOutmoreQuestionsCallableResponse} from
+  "../../platform/generated/validators/adminListAskOutmoreQuestionsOutput";
 import {
   ASK_OUTMORE_LEDGER, ASK_OUTMORE_POLICY, ASK_OUTMORE_QUESTIONS,
   askOutmorePolicy,
@@ -49,7 +51,7 @@ export async function listAskOutmoreQuestions(deps: {
     askOutmorePolicy(deps.db)]);
   const page = found.docs.slice(0, PAGE)
     .map((doc) => doc.data() as AskOutmoreQuestionDocument);
-  return {
+  const result: Result = {
     questions: page.map((item) => ({questionId: item.questionId,
       question: item.question, outcome: item.outcome, answer: item.answer,
       sources: item.sources, path: item.path, city: item.city,
@@ -62,6 +64,10 @@ export async function listAskOutmoreQuestions(deps: {
       spentMicros: Number(usage.data()?.spentMicros ?? 0),
       capMicros: policy?.monthlyCapMicros ??
         ASK_OUTMORE_POLICY.monthlyCapMicros}};
+  if (!validateAdminListAskOutmoreQuestionsCallableResponse(result)) {
+    throw new HttpsError("internal", "The questions could not be read.");
+  }
+  return result;
 }
 
 export const adminListAskOutmoreQuestions = callable<Payload, AdminContext,

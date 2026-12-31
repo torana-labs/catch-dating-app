@@ -1,4 +1,4 @@
-import {askOutmoreCopy as copy, askOutmoreFormats} from "@content/askOutmore";
+import {askOutmorePanelCopy as copy, askOutmoreFormats} from "@content/askOutmorePanel";
 import {interpolateContent as fill} from "@content/interpolate";
 import {whatsappChatHref} from "@content/site";
 import type {AskOutmoreAnswer} from "../../../shared/firebase/firebase";

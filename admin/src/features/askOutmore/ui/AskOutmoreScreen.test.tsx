@@ -2,7 +2,8 @@ import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {afterEach, beforeEach, expect, it, vi} from "vitest";
 import {sampleAskOutmorePage} from "../api/askOutmoreRepository";
-import {AskOutmoreRouteScreen} from "./AskOutmoreRouteScreen";
+import {useAskOutmoreController} from "../controllers/useAskOutmoreController";
+import {AskOutmoreScreen} from "./AskOutmoreScreen";
 
 const repository = vi.hoisted(() => ({listAskOutmoreQuestions: vi.fn()}));
 vi.mock("../api/askOutmoreRepository", async (original) => ({...await original<object>(), ...repository}));
@@ -10,8 +11,9 @@ vi.mock("../api/askOutmoreRepository", async (original) => ({...await original<o
 beforeEach(() => vi.clearAllMocks());
 afterEach(cleanup);
 
+const Harness = () => <AskOutmoreScreen controller={useAskOutmoreController()} />;
 const draw = () => render(
-  <QueryClientProvider client={new QueryClient({defaultOptions: {queries: {retry: false}}})}><AskOutmoreRouteScreen /></QueryClientProvider>);
+  <QueryClientProvider client={new QueryClient({defaultOptions: {queries: {retry: false}}})}><Harness /></QueryClientProvider>);
 
 it("opens on the questions no page answered, with the month's cost", async () => {
   repository.listAskOutmoreQuestions.mockImplementation(async (show) => sampleAskOutmorePage(show));

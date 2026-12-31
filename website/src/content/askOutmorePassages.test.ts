@@ -1,7 +1,7 @@
 import {execFileSync} from "node:child_process";
 import path from "node:path";
 import {expect, it} from "vitest";
-import {askOutmoreFormats} from "./askOutmore";
+import {askOutmoreFormats} from "./askOutmorePanel";
 
 /**
  * askOutmore answers from a copy of this site's text that the Functions

@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {FakeFirestore} from "../../platform/operations/testFirestore";
-import {
-  validateAdminListAskOutmoreQuestionsCallableResponse as valid,
-} from
-  "../../platform/generated/validators/adminListAskOutmoreQuestionsOutput";
+import {contractValidator} from
+  "../../platform/testing/contractTestValidators";
 import {listAskOutmoreQuestions} from "./askOutmoreQuestions";
 
+const valid =
+  contractValidator("AdminListAskOutmoreQuestionsCallableResponse");
 const at = (minute: number) => {
   const date = new Date(Date.UTC(2026, 11, 30, 10, minute));
   return {toDate: () => date, toMillis: () => date.getTime(),

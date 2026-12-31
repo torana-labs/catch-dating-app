@@ -9,13 +9,14 @@ import {
   CatchStack,
   CatchText,
 } from "@catch/web-ui";
-import {askOutmoreCopy, askOutmoreFormats, askOutmoreMaxQuestion} from "@content/askOutmore";
+import {askOutmoreCopy} from "@content/askOutmore";
+import {askOutmoreFormats, askOutmoreMaxQuestion, askOutmorePanelCopy} from "@content/askOutmorePanel";
 import {interpolateContent as fill} from "@content/interpolate";
 import {trackSiteCtaClick} from "../../../shared/site/siteTracking";
 import {useAskOutmoreController, type AskOutmoreController} from "../controllers/useAskOutmoreController";
 import {askOutmoreSuggestions, type AskOutmoreTurn} from "../model/askOutmoreModel";
 
-const copy = askOutmoreCopy.panel;
+const copy = askOutmorePanelCopy.panel;
 const noop = () => undefined;
 
 /** A question and how it was answered: words with the pages behind them, a person, or another try. */
@@ -33,7 +34,7 @@ function Turn({turn, controller}: {turn: AskOutmoreTurn; controller: AskOutmoreC
             </CatchStack>
           ) : null}
           {state.name === "answered" ? <CatchText as="p" variant="body">{state.answer}</CatchText> : null}
-          {state.name === "handover" ? <CatchText as="p" variant="body">{askOutmoreCopy.handover.reasons[state.reason]}</CatchText> : null}
+          {state.name === "handover" ? <CatchText as="p" variant="body">{askOutmorePanelCopy.handover.reasons[state.reason]}</CatchText> : null}
           {state.name === "failed" ? <CatchText as="p" tone="danger" variant="body">{copy.failed}</CatchText> : null}
         </CatchStack>
         {state.name === "failed" ? (
@@ -67,7 +68,7 @@ function Suggestions({path, controller}: {path: string; controller: AskOutmoreCo
 
 /** A person on WhatsApp, with the conversation, the city and the format already typed. */
 function Handover({controller}: {controller: AskOutmoreController}) {
-  const handover = askOutmoreCopy.handover;
+  const handover = askOutmorePanelCopy.handover;
   return (
     <CatchStack gap={12}>
       <CatchText as="h3" variant="title-bar">{handover.title}</CatchText>
@@ -101,7 +102,7 @@ export function AskOutmorePanel({path}: {path: string}) {
       <CatchConsentNote href="/privacy/" linkLabel={copy.privacy} text={copy.notice} />
       {turns.map((turn) => <Turn controller={controller} key={turn.id} turn={turn} />)}
       {needsPerson ? handover : null}
-      <CatchForm aria-label={copy.title} noValidate onSubmit={controller.submit} pending={busy}>
+      <CatchForm aria-label={askOutmoreCopy.band.sheet} noValidate onSubmit={controller.submit} pending={busy}>
         <CatchStack gap={12}>
           <CatchField errorText={controller.problem} inputHint={copy.hint} inputMode={busy ? "inactive" : "editable"} labelMode="visible"
             maxLength={askOutmoreMaxQuestion} maxLines={3} onChanged={controller.setQuestion} recipe="input" title={copy.field} value={controller.question} />
