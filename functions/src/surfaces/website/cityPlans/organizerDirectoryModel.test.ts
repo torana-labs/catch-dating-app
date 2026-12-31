@@ -10,7 +10,7 @@ import type {CityMarket} from "./cityPlansModel";
 import {storableDirectory} from "./rebuild";
 
 const indore: CityMarket = {slug: "indore", label: "Indore",
-  launchStatus: "launched"};
+  launchStatus: "launched", publishesPages: true};
 const builtAt = Timestamp.fromMillis(0);
 const base = contractFixture("organizer_public_page_doc") as DirectoryPage;
 

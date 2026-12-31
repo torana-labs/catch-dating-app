@@ -322,10 +322,13 @@ describe("homepage", {timeout: 20_000}, () => {
   });
 
   it("moves to another city from the picker", () => {
+    // jsdom has no modal dialog; the picker opens one once the site lists more than eight cities.
+    HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) { this.setAttribute("open", ""); };
+    HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) { this.removeAttribute("open"); };
     const navigate = vi.fn();
     render(<HomePage captures={captures} catalog={mumbaiLiveCatalog} navigate={navigate} />);
     fireEvent.click(screen.getByRole("button", {name: "Mumbai"}));
-    fireEvent.click(screen.getByRole("menuitemradio", {name: /Pune/}));
+    fireEvent.click(screen.getByRole("option", {name: /Pune/}));
     expect(navigate).toHaveBeenCalledWith("/?city=pune");
   });
 

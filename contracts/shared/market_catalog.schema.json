@@ -111,7 +111,7 @@
       }
     },
     "surfaces": {
-      "description": "Per-surface switches. App surfaces may be on only for live cities; websiteListed may not be on for hidden cities.",
+      "description": "Per-surface switches. Guest surfaces (profileSelectable, exploreVisible) may be on only for live cities; host surfaces (hostCreatable, eventCreatable) for waitlist, launching and live cities; websiteListed may not be on for hidden cities.",
       "type": "object",
       "additionalProperties": false,
       "required": [

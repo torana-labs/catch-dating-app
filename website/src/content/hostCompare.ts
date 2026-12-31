@@ -1,6 +1,5 @@
 import {brand} from "./brand.ts";
 import {interpolateContent as fill} from "./interpolate.ts";
-import {inMarket as activeMarket} from "./markets/in.ts";
 import {hostPricingFacts} from "./pricing.ts";
 
 /**
@@ -18,7 +17,6 @@ export interface HostCompareCell {
 }
 
 const facts = hostPricingFacts;
-const liveCities = new Intl.ListFormat(activeMarket.locale, {style: "long", type: "conjunction"}).format(activeMarket.cities.filter((city) => city.status === "live").map((city) => city.label));
 const yes: HostCompareCell = {text: "Yes", status: "yes"};
 const no: HostCompareCell = {text: "No", status: "no"};
 const notPublished: HostCompareCell = {text: "Not published", status: "unknown"};
@@ -44,7 +42,7 @@ export const hostCompareCopy = {
     {label: "Runs the night: pace groups, teams, seating, court rotations", cells: [{text: "Yes, for each format", status: "yes"}, no, no, no, no]},
     {label: "A first hello for every newcomer", cells: [yes, no, no, no, no]},
     {label: "Every guest remembered across events", cells: [yes, {text: "In your head", status: "no"}, {text: "Partly: calendar subscribers"}, {text: "The platform keeps them", status: "no"}, {text: "Group members"}]},
-    {label: "Helps people find you", cells: [{text: fill("Growing: {cities}", {cities: liveCities}), status: "yes"}, no, {text: "Small audience in India"}, {text: "A large going-out marketplace"}, {text: "Interest groups"}]},
+    {label: "Helps people find you", cells: [{text: "Growing across India", status: "yes"}, no, {text: "Small audience in India"}, {text: "A large going-out marketplace"}, {text: "Interest groups"}]},
   ] satisfies readonly {label: string; cells: readonly HostCompareCell[]}[],
   checked: "Checked on 15 Nov 2026",
   source: "From each company’s own pages. Meetup cells and District’s payout cell come from search results. “Not published” means we found no public statement, not that the feature is missing.",

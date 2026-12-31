@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import {describe, expect, it} from "vitest";
-import {websiteCities} from "@content/markets";
 import {tryItCopy} from "@content/tryIt";
 import {
   playbookTryItTool,
@@ -55,7 +54,8 @@ describe("try-it model", () => {
     const creatable = catalog.cities.filter((city) => city.surfaces.websiteListed && city.surfaces.hostCreatable).map((city) => city.marketId);
     expect(tryItCities().map((city) => city.id)).toEqual(creatable);
     expect(tryItCities().length).toBeGreaterThan(0);
-    expect(tryItCities().length).toBeLessThan(websiteCities.length);
+    // Hosts can start before a city opens to guests.
+    expect(tryItCities().some((city) => city.status !== "live")).toBe(true);
   });
 
   it("opens each product page's tool only while its command is website-ready", () => {

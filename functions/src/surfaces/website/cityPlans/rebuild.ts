@@ -1,6 +1,7 @@
 import {Timestamp} from "firebase-admin/firestore";
 import {logger} from "firebase-functions";
-import {canonicalMarkets} from "../../../platform/locations/marketConfig";
+import {canonicalMarkets, marketPublishesPages} from
+  "../../../platform/locations/marketConfig";
 import {validateCityPlansDocument} from
   "../../../platform/generated/validators/cityPlansDocument";
 import {validateOrganizerDirectoryDocument} from
@@ -37,7 +38,8 @@ export const organizerDirectoryCollection = "organizerDirectory";
 export const cityMarkets: readonly CityMarket[] = canonicalMarkets
   .flatMap((market) => market.launchStatus === "launched" ||
     market.launchStatus === "planned" ? [{slug: market.slug,
-      label: market.label, launchStatus: market.launchStatus}] : []);
+      label: market.label, launchStatus: market.launchStatus,
+      publishesPages: marketPublishesPages(market)}] : []);
 
 // Past these a city fails closed rather than show a partial page.
 const organizerPageReadBound = 500;
@@ -61,27 +63,33 @@ const pageFields = ["organizerId", "path", "identity", "upcomingEvents",
 type CityPage = CityOrganizerPage & DirectoryPage;
 type CitySources = CityPlanSources & {organizerPages: readonly CityPage[]};
 
+async function readCityPages(
+  db: Firestore, market: CityMarket
+): Promise<CityPage[]> {
+  const snapshot = await db.collection(publicPageCollections.organizerPages)
+    .where("identity.citySlug", "==", market.slug)
+    .limit(organizerPageReadBound + 1)
+    .select(...pageFields)
+    .get();
+  if (snapshot.size > organizerPageReadBound) {
+    throw new CityPlansReadBoundError("organizerPublicPage", market.slug);
+  }
+  return snapshot.docs.map((doc) => doc.data() as CityPage);
+}
+
 /**
- * Reads what one city shows: its organizer pages, or who is joining, and
- * Settings → Discovery. Every read starts after `now`, so a rebuild with a
+ * Reads what one city shows: its organizer pages, who is joining if it has
+ * not launched, and Settings → Discovery. Every read starts after `now`, so a rebuild with a
  * later `now` never read older settings than one with an earlier `now`.
  */
 export async function readCityPlanSources(
   db: Firestore, market: CityMarket, now: number
 ): Promise<CitySources> {
   const discovery = discoveryRulesOf(await readDiscoverySettings(db));
+  const organizerPages = market.publishesPages ?
+    await readCityPages(db, market) : [];
   if (market.launchStatus === "launched") {
-    const snapshot = await db.collection(publicPageCollections.organizerPages)
-      .where("identity.citySlug", "==", market.slug)
-      .limit(organizerPageReadBound + 1)
-      .select(...pageFields)
-      .get();
-    if (snapshot.size > organizerPageReadBound) {
-      throw new CityPlansReadBoundError("organizerPublicPage", market.slug);
-    }
-    return {market, now, joiningOrganizers: [], discovery,
-      organizerPages: snapshot.docs.map((doc) =>
-        doc.data() as CityPage)};
+    return {market, now, joiningOrganizers: [], discovery, organizerPages};
   }
   const snapshot = await db.collection("organizers")
     .where("publicPage.citySlug", "==", market.slug)
@@ -98,7 +106,7 @@ export async function readCityPlanSources(
     const listing = projectPublicOrganizer(doc.id, doc.data(), eligible);
     return listing ? [listing] : [];
   });
-  return {market, now, organizerPages: [], joiningOrganizers, discovery};
+  return {market, now, organizerPages, joiningOrganizers, discovery};
 }
 
 /** A city document that breaks its contract is never stored. */

@@ -115,7 +115,7 @@
       "longitude": 77.1025,
       "aliases": ["delhi", "new-delhi", "delhi-ncr", "ncr"],
       "lifecycle": "waitlist",
-      "surfaces": {"profileSelectable": false, "hostCreatable": false, "eventCreatable": false, "exploreVisible": false, "websiteListed": true},
+      "surfaces": {"profileSelectable": false, "hostCreatable": true, "eventCreatable": true, "exploreVisible": false, "websiteListed": true},
       "ads": {"host": "off", "guest": "off", "metaCityKeys": ["1023040", "1024627", "1025436", "1026297", "2678292"], "googleGeoTargetIds": [20456, 1007764, 1007765, 1007820, 1007826]},
       "legacyIds": ["in-delhi"]
     },
@@ -133,7 +133,7 @@
       "longitude": 77.5946,
       "aliases": ["bengaluru", "bangalore"],
       "lifecycle": "waitlist",
-      "surfaces": {"profileSelectable": false, "hostCreatable": false, "eventCreatable": false, "exploreVisible": false, "websiteListed": true},
+      "surfaces": {"profileSelectable": false, "hostCreatable": true, "eventCreatable": true, "exploreVisible": false, "websiteListed": true},
       "ads": {"host": "off", "guest": "off", "metaCityKeys": ["1017930"], "googleGeoTargetIds": [1007768]},
       "legacyIds": ["in-bangalore"]
     },
@@ -151,7 +151,7 @@
       "longitude": 78.4867,
       "aliases": ["hyderabad"],
       "lifecycle": "waitlist",
-      "surfaces": {"profileSelectable": false, "hostCreatable": false, "eventCreatable": false, "exploreVisible": false, "websiteListed": true},
+      "surfaces": {"profileSelectable": false, "hostCreatable": true, "eventCreatable": true, "exploreVisible": false, "websiteListed": true},
       "legacyIds": ["in-hyderabad"]
     },
     {
@@ -167,8 +167,8 @@
       "latitude": 13.0827,
       "longitude": 80.2707,
       "aliases": ["chennai", "madras"],
-      "lifecycle": "hidden",
-      "surfaces": {"profileSelectable": false, "hostCreatable": false, "eventCreatable": false, "exploreVisible": false, "websiteListed": false}
+      "lifecycle": "waitlist",
+      "surfaces": {"profileSelectable": false, "hostCreatable": true, "eventCreatable": true, "exploreVisible": false, "websiteListed": true}
     },
     {
       "marketId": "in-wb-kolkata",
@@ -183,8 +183,8 @@
       "latitude": 22.5726,
       "longitude": 88.3639,
       "aliases": ["kolkata", "calcutta"],
-      "lifecycle": "hidden",
-      "surfaces": {"profileSelectable": false, "hostCreatable": false, "eventCreatable": false, "exploreVisible": false, "websiteListed": false}
+      "lifecycle": "waitlist",
+      "surfaces": {"profileSelectable": false, "hostCreatable": true, "eventCreatable": true, "exploreVisible": false, "websiteListed": true}
     },
     {
       "marketId": "in-mh-pune",
@@ -200,7 +200,7 @@
       "longitude": 73.8567,
       "aliases": ["pune"],
       "lifecycle": "waitlist",
-      "surfaces": {"profileSelectable": false, "hostCreatable": false, "eventCreatable": false, "exploreVisible": false, "websiteListed": true},
+      "surfaces": {"profileSelectable": false, "hostCreatable": true, "eventCreatable": true, "exploreVisible": false, "websiteListed": true},
       "legacyIds": ["in-pune"]
     },
     {
@@ -216,8 +216,8 @@
       "latitude": 23.0225,
       "longitude": 72.5714,
       "aliases": ["ahmedabad"],
-      "lifecycle": "hidden",
-      "surfaces": {"profileSelectable": false, "hostCreatable": false, "eventCreatable": false, "exploreVisible": false, "websiteListed": false}
+      "lifecycle": "waitlist",
+      "surfaces": {"profileSelectable": false, "hostCreatable": true, "eventCreatable": true, "exploreVisible": false, "websiteListed": true}
     },
     {
       "marketId": "in-ga-goa",
@@ -232,8 +232,8 @@
       "latitude": 15.4909,
       "longitude": 73.8278,
       "aliases": ["goa", "panaji", "panjim"],
-      "lifecycle": "hidden",
-      "surfaces": {"profileSelectable": false, "hostCreatable": false, "eventCreatable": false, "exploreVisible": false, "websiteListed": false}
+      "lifecycle": "waitlist",
+      "surfaces": {"profileSelectable": false, "hostCreatable": true, "eventCreatable": true, "exploreVisible": false, "websiteListed": true}
     },
     {
       "marketId": "np-p3-kathmandu",

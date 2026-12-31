@@ -107,7 +107,7 @@ export const generatedWebsiteCities = [
     ],
     "timezone": "Asia/Kolkata",
     "status": "waitlist",
-    "hostCreatable": false,
+    "hostCreatable": true,
     "countryIsoCode": "IN",
     "latitude": 28.7041,
     "longitude": 77.1025
@@ -125,7 +125,7 @@ export const generatedWebsiteCities = [
     ],
     "timezone": "Asia/Kolkata",
     "status": "waitlist",
-    "hostCreatable": false,
+    "hostCreatable": true,
     "countryIsoCode": "IN",
     "latitude": 12.9716,
     "longitude": 77.5946
@@ -139,10 +139,42 @@ export const generatedWebsiteCities = [
     "legacySlugs": [],
     "timezone": "Asia/Kolkata",
     "status": "waitlist",
-    "hostCreatable": false,
+    "hostCreatable": true,
     "countryIsoCode": "IN",
     "latitude": 17.385,
     "longitude": 78.4867
+  },
+  {
+    "id": "in-tn-chennai",
+    "slug": "chennai",
+    "marketSlug": "chennai",
+    "label": "Chennai",
+    "aliases": [
+      "Madras"
+    ],
+    "legacySlugs": [],
+    "timezone": "Asia/Kolkata",
+    "status": "waitlist",
+    "hostCreatable": true,
+    "countryIsoCode": "IN",
+    "latitude": 13.0827,
+    "longitude": 80.2707
+  },
+  {
+    "id": "in-wb-kolkata",
+    "slug": "kolkata",
+    "marketSlug": "kolkata",
+    "label": "Kolkata",
+    "aliases": [
+      "Calcutta"
+    ],
+    "legacySlugs": [],
+    "timezone": "Asia/Kolkata",
+    "status": "waitlist",
+    "hostCreatable": true,
+    "countryIsoCode": "IN",
+    "latitude": 22.5726,
+    "longitude": 88.3639
   },
   {
     "id": "in-mh-pune",
@@ -153,10 +185,41 @@ export const generatedWebsiteCities = [
     "legacySlugs": [],
     "timezone": "Asia/Kolkata",
     "status": "waitlist",
-    "hostCreatable": false,
+    "hostCreatable": true,
     "countryIsoCode": "IN",
     "latitude": 18.5204,
     "longitude": 73.8567
+  },
+  {
+    "id": "in-gj-ahmedabad",
+    "slug": "ahmedabad",
+    "marketSlug": "ahmedabad",
+    "label": "Ahmedabad",
+    "aliases": [],
+    "legacySlugs": [],
+    "timezone": "Asia/Kolkata",
+    "status": "waitlist",
+    "hostCreatable": true,
+    "countryIsoCode": "IN",
+    "latitude": 23.0225,
+    "longitude": 72.5714
+  },
+  {
+    "id": "in-ga-goa",
+    "slug": "goa",
+    "marketSlug": "goa",
+    "label": "Goa",
+    "aliases": [
+      "Panaji",
+      "Panjim"
+    ],
+    "legacySlugs": [],
+    "timezone": "Asia/Kolkata",
+    "status": "waitlist",
+    "hostCreatable": true,
+    "countryIsoCode": "IN",
+    "latitude": 15.4909,
+    "longitude": 73.8278
   }
 ] as const;
 

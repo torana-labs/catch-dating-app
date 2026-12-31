@@ -1,4 +1,5 @@
 // @vitest-environment node
+import {websiteCities} from "@content/markets";
 import fs from "node:fs";
 import {afterEach, describe, expect, it, vi} from "vitest";
 vi.mock("server-only", () => ({}));
@@ -175,16 +176,20 @@ function directory(citySlug: string, patch: (organizer: Row) => void = () => und
   patch((city.organizers as Row[])[0]);
   return city;
 }
+/** The cities whose organizers have public pages: the live ones, and those open to hosts. */
+const openCities = websiteCities.filter((city) => city.status === "live" || city.hostCreatable).map((city) => city.marketSlug);
 /** Every open city's directory: Indore's as built, and an empty one for the others. */
 const directoryWorld = (): World => ({organizerDirectory: {
-  indore: directory("indore"), mumbai: {...directory("mumbai"), organizers: []}}});
+  ...Object.fromEntries(openCities.map((slug) => [slug, {...directory(slug), organizers: []}])),
+  indore: directory("indore")}});
 
 describe("organizer directory", () => {
   it("lists every public organizer from one document per open city", async () => {
     const {reader, reads} = fakeReader(directoryWorld());
     const catalog = await assembleDirectoryCatalog(reader, builtAt);
     expect(reads.map((read) => [read.collection, read.doc]).sort())
-      .toEqual([["organizerDirectory", "indore"], ["organizerDirectory", "mumbai"]]);
+      .toEqual([...openCities].sort().map((slug) => ["organizerDirectory", slug]));
+    expect(openCities).toEqual(expect.arrayContaining(["mumbai", "indore", "pune"]));
     expect(catalog.listings).toEqual([]);
     expect(catalog.directory?.map((organizer) => [organizer.organizerId, organizer.claimStatus]))
       .toEqual([["next-proof", "open"], ["owned-proof", "owned"]]);
@@ -198,7 +203,7 @@ describe("organizer directory", () => {
   });
 
   it("withholds a page or an event two organizers claim, across cities too", async () => {
-    const pages: World = {organizerDirectory: {indore: directory("indore"),
+    const pages: World = {organizerDirectory: {...directoryWorld().organizerDirectory,
       mumbai: directory("mumbai", (organizer) => Object.assign(organizer, {organizerId: "elsewhere",
         path: "/organizers/elsewhere/", indexed: true, eventPaths: ["/events/open-upcoming/", "/events/own/"]}))}};
     expect((await assembleOrganizerDirectory(fakeReader(pages).reader)).map((organizer) => [organizer.path, organizer.eventPaths]))

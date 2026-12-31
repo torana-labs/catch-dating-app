@@ -12,6 +12,7 @@ import {
 import {publicEventAuthorized} from "./publicReadPolicy";
 import {projectPublicReview} from "./publicReview";
 import {liveMarkets} from "./rebuild";
+import {canonicalMarkets} from "../../../platform/locations/marketConfig";
 import {contractFile} from "../../../platform/testing/contractFixtures";
 
 /**
@@ -29,8 +30,16 @@ function byId<T>(
     [doc.id, project(doc.id, doc.data) ?? null]));
 }
 
-test("the read models use the website's live event cities", () => {
-  assert.deepEqual([...liveMarkets].sort(), parityInputs().liveMarkets);
+test("the read models publish pages in live cities and in cities open to " +
+  "hosts, and nowhere else", () => {
+  assert.deepEqual([...liveMarkets].sort(), canonicalMarkets
+    .filter((market) => market.lifecycle === "live" || market.hostCreatable)
+    .map((market) => market.slug).sort());
+  for (const slug of parityInputs().liveMarkets) {
+    assert.ok(liveMarkets.has(slug), slug);
+  }
+  assert.ok(liveMarkets.has("pune"), "open to hosts, not yet to guests");
+  assert.ok(!liveMarkets.has("kathmandu"), "hidden");
 });
 
 test("the projections reproduce their golden output", () => {

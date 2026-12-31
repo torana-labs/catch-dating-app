@@ -94,7 +94,7 @@ export const canonicalMarketRecords: CanonicalMarket[] = ${JSON.stringify(record
 export function renderAdminModule(catalog) {
   const countries = new Map(catalog.countries.map((c) => [c.isoCode, c]));
   const launchMarkets = catalog.cities
-    .filter((city) => city.lifecycle === "live")
+    .filter((city) => city.lifecycle === "live" || city.surfaces.hostCreatable)
     .map((city) => ({
       id: city.marketId,
       label: `${city.label} · ${city.regionName}`,
@@ -118,7 +118,7 @@ export function renderAdminModule(catalog) {
   }));
   return `${tsHeader}
 
-/** Live cities: the markets admin may publish organizers and events into. */
+/** Live cities and cities open to hosts: the markets admin may publish organizers and events into. */
 export const generatedLaunchMarkets = ${JSON.stringify(launchMarkets, null, 2)} as const;
 
 /** Every catalog city in display order, with its lifecycle. */

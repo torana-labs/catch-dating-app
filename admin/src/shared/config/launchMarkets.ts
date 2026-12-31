@@ -4,7 +4,7 @@ import {
 } from "./generated/marketCatalog";
 
 /**
- * Live cities, generated from contracts/catalogs/markets.json. Edit the
+ * Live cities and cities open to hosts, generated from contracts/catalogs/markets.json. Edit the
  * catalog, then run node tool/contracts/generate_market_catalog.mjs.
  */
 export const launchMarkets = generatedLaunchMarkets;

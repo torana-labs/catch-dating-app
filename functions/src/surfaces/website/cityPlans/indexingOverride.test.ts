@@ -10,7 +10,7 @@ import {
 
 const now = Date.parse("2026-11-19T06:00:00.000Z");
 const indore: CityMarket = {slug: "indore", label: "Indore",
-  launchStatus: "launched"};
+  launchStatus: "launched", publishesPages: true};
 
 /** A city whose run club page has met the bar and studio page has not. */
 function plans() {

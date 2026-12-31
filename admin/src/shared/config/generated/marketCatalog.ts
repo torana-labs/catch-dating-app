@@ -2,7 +2,7 @@
 // Source: contracts/catalogs/markets.json
 // DO NOT EDIT DIRECTLY.
 
-/** Live cities: the markets admin may publish organizers and events into. */
+/** Live cities and cities open to hosts: the markets admin may publish organizers and events into. */
 export const generatedLaunchMarkets = [
   {
     "id": "in-mh-mumbai",
@@ -21,6 +21,78 @@ export const generatedLaunchMarkets = [
     "countryCode": "IN",
     "countryName": "India",
     "publicPageCitySlug": "indore"
+  },
+  {
+    "id": "in-dl-delhi-ncr",
+    "label": "Delhi NCR · Delhi",
+    "cityName": "Delhi NCR",
+    "regionName": "Delhi",
+    "countryCode": "IN",
+    "countryName": "India",
+    "publicPageCitySlug": "delhi-ncr"
+  },
+  {
+    "id": "in-ka-bengaluru",
+    "label": "Bengaluru · Karnataka",
+    "cityName": "Bengaluru",
+    "regionName": "Karnataka",
+    "countryCode": "IN",
+    "countryName": "India",
+    "publicPageCitySlug": "bengaluru"
+  },
+  {
+    "id": "in-tg-hyderabad",
+    "label": "Hyderabad · Telangana",
+    "cityName": "Hyderabad",
+    "regionName": "Telangana",
+    "countryCode": "IN",
+    "countryName": "India",
+    "publicPageCitySlug": "hyderabad"
+  },
+  {
+    "id": "in-tn-chennai",
+    "label": "Chennai · Tamil Nadu",
+    "cityName": "Chennai",
+    "regionName": "Tamil Nadu",
+    "countryCode": "IN",
+    "countryName": "India",
+    "publicPageCitySlug": "chennai"
+  },
+  {
+    "id": "in-wb-kolkata",
+    "label": "Kolkata · West Bengal",
+    "cityName": "Kolkata",
+    "regionName": "West Bengal",
+    "countryCode": "IN",
+    "countryName": "India",
+    "publicPageCitySlug": "kolkata"
+  },
+  {
+    "id": "in-mh-pune",
+    "label": "Pune · Maharashtra",
+    "cityName": "Pune",
+    "regionName": "Maharashtra",
+    "countryCode": "IN",
+    "countryName": "India",
+    "publicPageCitySlug": "pune"
+  },
+  {
+    "id": "in-gj-ahmedabad",
+    "label": "Ahmedabad · Gujarat",
+    "cityName": "Ahmedabad",
+    "regionName": "Gujarat",
+    "countryCode": "IN",
+    "countryName": "India",
+    "publicPageCitySlug": "ahmedabad"
+  },
+  {
+    "id": "in-ga-goa",
+    "label": "Goa · Goa",
+    "cityName": "Goa",
+    "regionName": "Goa",
+    "countryCode": "IN",
+    "countryName": "India",
+    "publicPageCitySlug": "goa"
   }
 ] as const;
 
@@ -118,8 +190,8 @@ export const generatedMarketCities = [
     "label": "Chennai",
     "regionName": "Tamil Nadu",
     "countryIsoCode": "IN",
-    "lifecycle": "hidden",
-    "websiteListed": false,
+    "lifecycle": "waitlist",
+    "websiteListed": true,
     "aliases": [
       "chennai",
       "madras"
@@ -133,8 +205,8 @@ export const generatedMarketCities = [
     "label": "Kolkata",
     "regionName": "West Bengal",
     "countryIsoCode": "IN",
-    "lifecycle": "hidden",
-    "websiteListed": false,
+    "lifecycle": "waitlist",
+    "websiteListed": true,
     "aliases": [
       "kolkata",
       "calcutta"
@@ -164,8 +236,8 @@ export const generatedMarketCities = [
     "label": "Ahmedabad",
     "regionName": "Gujarat",
     "countryIsoCode": "IN",
-    "lifecycle": "hidden",
-    "websiteListed": false,
+    "lifecycle": "waitlist",
+    "websiteListed": true,
     "aliases": [
       "ahmedabad"
     ],
@@ -178,8 +250,8 @@ export const generatedMarketCities = [
     "label": "Goa",
     "regionName": "Goa",
     "countryIsoCode": "IN",
-    "lifecycle": "hidden",
-    "websiteListed": false,
+    "lifecycle": "waitlist",
+    "websiteListed": true,
     "aliases": [
       "goa",
       "panaji",

@@ -61,8 +61,8 @@ export async function publicReader(): Promise<PublicReader> {
   return getFirestore(app);
 }
 
-/** The cities whose organizers have public pages; a planned city's stay withheld until it launches. */
-const openCitySlugs = websiteCities.filter((city) => city.status === "live").map((city) => city.marketSlug);
+/** The cities whose organizers have public pages: the live ones, and those open to hosts before they open to guests. */
+const openCitySlugs = websiteCities.filter((city) => city.status === "live" || city.hostCreatable).map((city) => city.marketSlug);
 
 /** Every public organizer in brief, one document per open city, for the sitemap and the claim search. */
 export const assembleOrganizerDirectory = (db: PublicReader, citySlugs: readonly string[] = openCitySlugs) =>

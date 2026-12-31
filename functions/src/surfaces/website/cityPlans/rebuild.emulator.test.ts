@@ -64,7 +64,7 @@ async () => {
   const h = await fixture();
   try {
     const market: CityMarket = {slug: h.slug, label: "Test City",
-      launchStatus: "launched"};
+      launchStatus: "launched", publishesPages: true};
     // Organiser c is not on Catch yet, so the default Settings → Discovery
     // (nothing stored) hides it, its plans and its counts.
     for (const [index, id] of ["a", "b", "c"].entries()) {
@@ -139,7 +139,7 @@ test("the owner's override keeps a format page that meets the bar noindex",
       .doc(discoveryIndexingConfig.document);
     try {
       const market: CityMarket = {slug: h.slug, label: "Bar City",
-        launchStatus: "launched"};
+        launchStatus: "launched", publishesPages: true};
       for (const id of ["a", "b", "c"]) {
         const organizerId = `org-${id}-${h.run}`;
         // Claimed, so Settings → Discovery's defaults count them in the totals.
@@ -181,7 +181,7 @@ test("a planned city lists published organisers without page links",
     const h = await fixture();
     try {
       const market: CityMarket = {slug: h.slug, label: "Soon City",
-        launchStatus: "planned"};
+        launchStatus: "planned", publishesPages: false};
       const organizerPage = organizer.publicPage as Row;
       const claimed = {...(organizer.claim as Row), state: "claimed"};
       const joining = `joining-${h.run}`;

@@ -62,16 +62,25 @@ export interface CityMarket {
   slug: string;
   label: string;
   launchStatus: CityPlans["marketStatus"];
+  /**
+   * Whether its organizers have public pages (marketPublishesPages): a city
+   * open to hosts has them before it launches.
+   */
+  publishesPages: boolean;
 }
 
 export interface CityPlanSources {
   market: CityMarket;
   now: number;
-  /** Organizer pages in the city; a city that has not launched has none. */
+  /**
+   * Organizer pages in the city. One open to hosts before it launches has
+   * them too; they feed its directory, never its plans.
+   */
   organizerPages: readonly CityOrganizerPage[];
   /**
-   * Published organizers in a city that has not launched. They have no
-   * public page until the city launches, so they carry no path.
+   * Published organizers in a city that has not launched. They carry a path
+   * only when the city is open to hosts, because otherwise they have no
+   * public page until it launches.
    */
   joiningOrganizers: readonly HostListing[];
   /**
@@ -164,7 +173,7 @@ export function buildCityPlans(sources: CityPlanSources): CityPlans {
       .map((page) => pageOrganizer(page, plans,
         month.organizerFormats.get(page.organizerId) ?? [])) :
     joining.filter((listing) => listed(listing.authority.claimState))
-      .map(joiningOrganizer);
+      .map((listing) => joiningOrganizer(listing, market.publishesPages));
 
   return {
     schemaVersion: 1,
@@ -359,11 +368,13 @@ function pageOrganizer(
   };
 }
 
-function joiningOrganizer(listing: HostListing): CityOrganizer {
+function joiningOrganizer(
+  listing: HostListing, hasPage: boolean
+): CityOrganizer {
   return {
     organizerId: listing.id,
     name: listing.name,
-    path: null,
+    path: hasPage ? listing.path : null,
     category: listing.category,
     logo: listing.logo,
     formats: organizerFormats([], [listing.category, ...listing.formats]),
@@ -373,8 +384,8 @@ function joiningOrganizer(listing: HostListing): CityOrganizer {
     nextPlan: null,
     discoveryFormats: discoveryFormatsForText(
       [listing.category, ...listing.formats]),
-    // A city that has not launched lists organisers without their page, so
-    // their women-led label is not shown until it launches.
+    // The women-led label comes from the organizer page read model, which
+    // this list does not read, so it is not shown until the city launches.
     womenLed: false,
   };
 }

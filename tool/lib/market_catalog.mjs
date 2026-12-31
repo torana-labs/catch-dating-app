@@ -24,11 +24,23 @@ export const cityLifecycles = Object.freeze([
 /** Ad programmes a city can be switched on for, in `ads`. */
 export const adProgrammes = Object.freeze(["host", "guest"]);
 
-export const appSurfaceFlags = Object.freeze([
+/** What guests see in the apps: on only in a live city. */
+export const guestSurfaceFlags = Object.freeze([
   "profileSelectable",
+  "exploreVisible",
+]);
+
+/** What hosts can do: on in any public city, before it opens to guests. */
+export const hostSurfaceFlags = Object.freeze([
   "hostCreatable",
   "eventCreatable",
-  "exploreVisible",
+]);
+
+/** Lifecycles in which a city may be open to hosts. */
+export const hostOpenLifecycles = Object.freeze([
+  "waitlist",
+  "launching",
+  "live",
 ]);
 
 export function readMarketCatalog(root = repoRoot) {
@@ -124,11 +136,14 @@ export function marketCatalogErrors(catalog) {
       errors.push(`${id}: unknown lifecycle ${city.lifecycle}.`);
     }
     const surfaces = city.surfaces ?? {};
-    if (city.lifecycle !== "live") {
-      for (const flag of appSurfaceFlags) {
-        if (surfaces[flag]) {
-          errors.push(`${id}: ${flag} needs lifecycle live, not ${city.lifecycle}.`);
-        }
+    for (const flag of guestSurfaceFlags) {
+      if (surfaces[flag] && city.lifecycle !== "live") {
+        errors.push(`${id}: ${flag} needs lifecycle live, not ${city.lifecycle}.`);
+      }
+    }
+    for (const flag of hostSurfaceFlags) {
+      if (surfaces[flag] && !hostOpenLifecycles.includes(city.lifecycle)) {
+        errors.push(`${id}: ${flag} needs lifecycle ${hostOpenLifecycles.join(", ")}, not ${city.lifecycle}.`);
       }
     }
     if (city.lifecycle === "hidden" && surfaces.websiteListed) {

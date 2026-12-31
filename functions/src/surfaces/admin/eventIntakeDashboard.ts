@@ -8,7 +8,8 @@ import {
   OperationRunRepository,
   OperationWorkItemRepository,
 } from "../../platform/operations/repositories";
-import {canonicalMarkets} from "../../platform/locations/marketConfig";
+import {canonicalMarkets, marketPublishesPages} from
+  "../../platform/locations/marketConfig";
 import {requireAdminRole} from "../../platform/access/adminAuth";
 import {adminRoles} from "../../platform/callables/policies";
 import {callable, noPayload} from "../../platform/callables/callable";
@@ -17,7 +18,7 @@ const eventIntakeRoles = ["admin", "adminOwner", "support"] as const;
 const supplyIntakeWorkflowId = "supply-intake";
 const launchMarketSlugs = new Set(
   canonicalMarkets
-    .filter((market) => market.launchStatus === "launched")
+    .filter(marketPublishesPages)
     .map((market) => market.slug)
 );
 

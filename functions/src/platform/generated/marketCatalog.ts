@@ -158,8 +158,8 @@ export const canonicalMarketRecords: CanonicalMarket[] = [
     ],
     "launchStatus": "planned",
     "profileSelectable": false,
-    "hostCreatable": false,
-    "eventCreatable": false,
+    "hostCreatable": true,
+    "eventCreatable": true,
     "exploreVisible": false,
     "lifecycle": "waitlist",
     "websiteListed": true
@@ -185,8 +185,8 @@ export const canonicalMarketRecords: CanonicalMarket[] = [
     ],
     "launchStatus": "planned",
     "profileSelectable": false,
-    "hostCreatable": false,
-    "eventCreatable": false,
+    "hostCreatable": true,
+    "eventCreatable": true,
     "exploreVisible": false,
     "lifecycle": "waitlist",
     "websiteListed": true
@@ -211,8 +211,8 @@ export const canonicalMarketRecords: CanonicalMarket[] = [
     ],
     "launchStatus": "planned",
     "profileSelectable": false,
-    "hostCreatable": false,
-    "eventCreatable": false,
+    "hostCreatable": true,
+    "eventCreatable": true,
     "exploreVisible": false,
     "lifecycle": "waitlist",
     "websiteListed": true
@@ -238,11 +238,11 @@ export const canonicalMarketRecords: CanonicalMarket[] = [
     ],
     "launchStatus": "planned",
     "profileSelectable": false,
-    "hostCreatable": false,
-    "eventCreatable": false,
+    "hostCreatable": true,
+    "eventCreatable": true,
     "exploreVisible": false,
-    "lifecycle": "hidden",
-    "websiteListed": false
+    "lifecycle": "waitlist",
+    "websiteListed": true
   },
   {
     "marketId": "in-wb-kolkata",
@@ -265,11 +265,11 @@ export const canonicalMarketRecords: CanonicalMarket[] = [
     ],
     "launchStatus": "planned",
     "profileSelectable": false,
-    "hostCreatable": false,
-    "eventCreatable": false,
+    "hostCreatable": true,
+    "eventCreatable": true,
     "exploreVisible": false,
-    "lifecycle": "hidden",
-    "websiteListed": false
+    "lifecycle": "waitlist",
+    "websiteListed": true
   },
   {
     "marketId": "in-mh-pune",
@@ -291,8 +291,8 @@ export const canonicalMarketRecords: CanonicalMarket[] = [
     ],
     "launchStatus": "planned",
     "profileSelectable": false,
-    "hostCreatable": false,
-    "eventCreatable": false,
+    "hostCreatable": true,
+    "eventCreatable": true,
     "exploreVisible": false,
     "lifecycle": "waitlist",
     "websiteListed": true
@@ -317,11 +317,11 @@ export const canonicalMarketRecords: CanonicalMarket[] = [
     ],
     "launchStatus": "planned",
     "profileSelectable": false,
-    "hostCreatable": false,
-    "eventCreatable": false,
+    "hostCreatable": true,
+    "eventCreatable": true,
     "exploreVisible": false,
-    "lifecycle": "hidden",
-    "websiteListed": false
+    "lifecycle": "waitlist",
+    "websiteListed": true
   },
   {
     "marketId": "in-ga-goa",
@@ -345,11 +345,11 @@ export const canonicalMarketRecords: CanonicalMarket[] = [
     ],
     "launchStatus": "planned",
     "profileSelectable": false,
-    "hostCreatable": false,
-    "eventCreatable": false,
+    "hostCreatable": true,
+    "eventCreatable": true,
     "exploreVisible": false,
-    "lifecycle": "hidden",
-    "websiteListed": false
+    "lifecycle": "waitlist",
+    "websiteListed": true
   },
   {
     "marketId": "np-p3-kathmandu",

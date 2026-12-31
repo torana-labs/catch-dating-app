@@ -85,6 +85,20 @@ test("cross-record rules catch collisions and lifecycle misuse", () => {
   assert.match(errors, /IN: defaultMarketId np-p3-kathmandu is in another country/);
 });
 
+test("a city may open to hosts before it opens to guests, but never while hidden or paused", () => {
+  const value = clone();
+  const pune = city(value, "in-mh-pune");
+  assert.deepEqual([pune.lifecycle, pune.surfaces.hostCreatable, pune.surfaces.eventCreatable], ["waitlist", true, true]);
+  assert.deepEqual(marketCatalogErrors(value), []);
+  pune.surfaces.profileSelectable = true;
+  city(value, "np-p3-kathmandu").surfaces.hostCreatable = true;
+  city(value, "in-ga-goa").lifecycle = "paused";
+  const errors = marketCatalogErrors(value).join("\n");
+  assert.match(errors, /in-mh-pune: profileSelectable needs lifecycle live, not waitlist/);
+  assert.match(errors, /np-p3-kathmandu: hostCreatable needs lifecycle waitlist, launching, live, not hidden/);
+  assert.match(errors, /in-ga-goa: eventCreatable needs lifecycle waitlist, launching, live, not paused/);
+});
+
 test("ad blocks need location IDs when on, live cities for guest ads, and no shared IDs", () => {
   const value = clone();
   city(value, "in-mp-indore").ads = {host: "on", guest: "off"};
