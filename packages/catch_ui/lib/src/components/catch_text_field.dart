@@ -1,3 +1,4 @@
+import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_field.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:catch_ui/src/components/catch_text_entry.dart';
@@ -10,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// as it fills. [value] is what the box holds, and [onChanged] hears every
 /// change. How long the text may be comes from the form (`CatchFormScope`),
 /// where [field] names it.
-class CatchTextField extends StatelessWidget {
+class CatchTextField extends StatelessWidget with CatchOutlinedField {
   const CatchTextField({
     super.key,
     required this.label,

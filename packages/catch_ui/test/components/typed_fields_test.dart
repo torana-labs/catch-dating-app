@@ -350,6 +350,30 @@ void main() {
     });
   });
 
+  testWidgets('a section draws no line and no box around fields', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        CatchSection(
+          title: 'Details',
+          children: [
+            CatchTextField(label: 'Name', value: '', onChanged: (_) {}),
+            CatchNumberField(label: 'Distance', value: 5, onChanged: (_) {}),
+            CatchMoneyField(
+              label: 'Price',
+              currency: _rupee,
+              amount: 0,
+              onChanged: (_) {},
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(find.byType(CatchDivider), findsNothing);
+    expect(find.byType(CatchSectionSurface), findsNothing);
+  });
+
   testWidgets('a stepper field takes its bounds and words from above', (
     tester,
   ) async {
