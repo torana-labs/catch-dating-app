@@ -208,14 +208,14 @@ describe("playbook page indexes", () => {
     expect(page.meta.noindex).toBe(false);
   });
 
-  it("indexes only the pages the owner approved for search (18 and 19 Nov 2026); the walkthrough request form stays out", async () => {
+  it("indexes only the pages the owner approved for search (18 and 19 Nov and 31 Dec 2026); the walkthrough request form stays out", async () => {
     expect((await approvedPlaybookPaths()).sort()).toEqual([
       "/about/", "/app/", "/host/brands/", "/host/colleges/", "/host/communities/", "/host/creators/", "/host/demo/",
       "/host/facilities/", "/host/first-event/", "/host/nightlife/", "/host/outdoors/", "/host/quiz-nights/",
       "/host/racket-sports/", "/host/run-clubs/", "/host/start/", "/host/studios/", "/host/supper-clubs/", "/host/switch/",
       "/host/teams/", "/host/venues/", "/host/workshops/", "/how-it-works/",
       "/playbooks/", "/playbooks/quiz-night/", "/playbooks/racket-sports/", "/playbooks/run-club/", "/playbooks/supper-club/",
-      "/pricing/", "/product/bookings-and-memberships/",
+      "/pricing/", "/product/ai-assistants/", "/product/bookings-and-memberships/",
       "/product/forms/", "/product/guest-records/", "/product/messages-and-growth/", "/product/reports-and-payouts/",
       "/product/running-the-event/", "/product/the-room/", "/product/your-page/", "/programmes/", "/refer/", "/safety/",
       "/tools/event-page-from-link/", "/tools/no-show-calculator/",
