@@ -51,11 +51,13 @@ function sectionParts(section) {
     case "timeline": return section.steps.map((step) => prose(step.time, step.title, step.body));
     case "table": return section.rows.map((row) => prose(`${row.label}: ${row.cells.map((cell, index) =>
       `${section.columns[index]}: ${[cell.status, cell.text].filter(Boolean).join(", ")}`).join("; ")}`));
-    case "article": return section.sections.map((part) => prose(part.heading, part.paragraphs, part.list, part.tip));
+    case "article": return section.sections.map((part) => prose(part.stage?.title, part.stage?.lead, part.heading, part.paragraphs, part.list, part.tip));
     case "custom": return section.component === "pricingIncluded" ?
       [prose(`Included for every host: ${(section.labels ?? []).filter((label) => label.key !== "label").map((label) => label.text).join(", ")}`)] : [];
     default: return [section.body, section.ticks, (section.steps ?? []).map((step) => prose(step.title, step.body)),
-      (section.groups ?? []).map((group) => prose(group.title, group.list)), section.note, section.foot,
+      (section.groups ?? []).map((group) => prose(group.title, group.list)),
+      // A card's lines finish its title: "You may not: expose private information; ...".
+      (section.cards ?? []).map((card) => prose(`${card.title}: ${card.list.join("; ")}`)), section.note, section.foot,
       section.price ? prose(section.price, section.cap, section.trial) : null];
   }
 }

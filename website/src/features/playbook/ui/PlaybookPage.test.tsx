@@ -1,4 +1,4 @@
-import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
+import {act, cleanup, fireEvent, render, screen, within} from "@testing-library/react";
 import {brand} from "@catch/brand";
 import {afterEach, beforeAll, describe, expect, it, vi} from "vitest";
 import {citiesPageCopy} from "@content/citiesPage";
@@ -18,6 +18,7 @@ import type {CaptureSlots} from "../../../shared/media/captureSlot";
 import {walkthroughBookingCopy} from "@content/walkthroughBooking";
 import {provideWalkthroughDeps} from "../../walkthroughs/model/walkthroughClientContext";
 import {FoundingPlacesProvider} from "../../marketing/controllers/useFoundingPlaces";
+import {rememberCityChoice} from "../../marketing/model/cityChoice";
 import {foundingPlacesFixture} from "../../../stories/fixtures/foundingPlaces";
 import {scriptedWalkthroughClient, walkthroughNoSlots} from "../../../stories/fixtures/walkthroughBooking";
 import {loadDynamicParts} from "../../../stories/fixtures/nextDynamic";
@@ -318,6 +319,18 @@ describe("playbook page", () => {
     const band = within(document.getElementById(questions.id)!);
     expect(band.getByRole("link", {name: "See every step"})).toBeTruthy();
     expect(band.queryByRole("link", {name: whatsappChatCopy.ask})).toBeNull();
+  });
+
+  it("draws Safety's photo inside its panel, 112 as a call, and the city the visitor chose", async () => {
+    localStorage.clear();
+    const safety = (await loadPlaybookPage(resolvePlaybookPage("/safety/")!))!;
+    render(<PlaybookPage captures={{}} page={safety} />);
+    expect(document.getElementById("top")!.dataset.layout).toBe("split");
+    expect(screen.getByRole("img", {name: /shared table/u})).toBeTruthy();
+    expect(screen.getByRole("link", {name: "112"}).getAttribute("href")).toBe("tel:112");
+    act(() => rememberCityChoice("indore", "picked"));
+    expect(screen.getByRole("link", {name: /New to Indore/u}).getAttribute("href")).toBe("/new-to-indore/");
+    localStorage.clear();
   });
 
   it("states its questions as FAQPage and its breadcrumb as BreadcrumbList", () => {

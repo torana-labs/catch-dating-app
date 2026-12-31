@@ -252,6 +252,33 @@ describe("playbook page contract", () => {
     expect(validatePlaybookPage(groupArrow).join("\n")).not.toMatch(/repeats/u);
   });
 
+  it("keeps a split's cards alone in the second column, and asks an article section for words", () => {
+    const cards = [{title: "You must", list: ["A rule"]}];
+    const split = {type: "split", id: "rules", ground: "paper", title: "Rules", cards};
+    const added = (section: Mutable) => validatePlaybookPage(fixture((page) => {page.sections.push(section);}));
+    expect(added(split)).toEqual([]);
+    expect(added({...split, steps: [{label: "1", title: "A", body: "B"}]}).join()).toContain("cards take the second column");
+    const article = {type: "article", id: "text", ground: "white", title: "Text"};
+    expect(added({...article, sections: [{heading: "One", list: ["A line"]}]})).toEqual([]);
+    expect(added({...article, sections: [{heading: "One", tip: "A tip"}]}).join()).toContain("needs paragraphs or a list");
+  });
+
+  it("checks where a hero's card of links goes, and hides an unbuilt action beside an article", () => {
+    const links = (to: Mutable) => fixture((page) => {
+      const hero = page.sections[0];
+      delete hero.fragments;
+      hero.media = {kind: "links", title: "Guides", items: [{title: "A guide", note: "2 minute read", to}]};
+    });
+    expect(validatePlaybookPage(links({route: "pricing"}), context)).toEqual([]);
+    expect(validatePlaybookPage(links({route: "nowhere"}), context).join()).toContain("links unknown route nowhere");
+    const page = fixture((value) => {
+      value.sections.push({type: "article", id: "text", ground: "white", title: "Text", sections: [{heading: "One", paragraphs: ["A line"]}],
+        aside: {ground: "coral", title: "Next", body: "A line", actions: [{label: "Shown", to: {route: "pricing"}}, {label: "Hidden", to: {route: "pricing"}, status: "new"}]}});
+    }) as unknown as PlaybookPageDocument;
+    const shown = livePlaybookPage(page).sections.at(-1)!;
+    expect(shown.type === "article" && shown.aside?.actions?.map((action) => action.label)).toEqual(["Shown"]);
+  });
+
   it("checks the footer's own columns like any other link", () => {
     const columns = fixture((page) => {
       (page.footer as Mutable).columns = [{title: "Product", links: [{label: "Pricing", to: {route: "pricing"}}]}, {title: "More", links: [{label: "Gone", to: {route: "host_mixers"}}]}];

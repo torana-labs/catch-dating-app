@@ -94,6 +94,26 @@ describe("CatchSplitSection", () => {
     expect(screen.getByText("Safety").dataset).toMatchObject({accent: "indigo", on: "day"});
   });
 
+  it("puts white cards in the second column, and leaves them out beside media", () => {
+    const cards = [{title: "You must", list: ["A rule"]}, {title: "You may not", list: ["Another rule", "A third rule"]}];
+    const {rerender} = render(
+      <CatchRoot size="expanded" theme="day"><CatchSplitSection cards={cards} ground="paper" title="Headline" /></CatchRoot>,
+    );
+    const second = within(columns(screen.getByRole("region")).children[1] as HTMLElement);
+    expect(second.getAllByRole("heading", {level: 3}).map((heading) => heading.textContent)).toEqual(["You must", "You may not"]);
+    expect(second.getAllByRole("listitem")).toHaveLength(3);
+    expect(second.getByText("You must").closest<HTMLElement>("[data-ground]")!.dataset.ground).toBe("white");
+    rerender(<CatchRoot size="expanded" theme="day"><CatchSplitSection cards={cards} media={<div />} title="Headline" /></CatchRoot>);
+    expect(screen.queryByText("You must")).toBeNull();
+  });
+
+  it("makes a metric's figure a link when it has somewhere to go, such as a number to ring", () => {
+    const {rerender} = render(<CatchSplitSection ground="ink" metric={{value: "000", href: "tel:000", label: "A line"}} title="Headline" />);
+    expect(screen.getByRole("link", {name: "000"}).getAttribute("href")).toBe("tel:000");
+    rerender(<CatchSplitSection metric={{value: "000", label: "A line"}} title="Headline" />);
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
   it("draws a checklist of white tiles", () => {
     render(<CatchSplitSection checks={[{title: "First check", body: "Why"}, {title: "Second check"}]} ground="paper" title="Headline" />);
     const tile = screen.getByText("First check").closest("li")!;

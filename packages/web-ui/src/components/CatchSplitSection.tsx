@@ -7,7 +7,6 @@ import {CatchBandHeader, type CatchKickerAccent} from "./CatchBandHeader";
 import {CatchButton} from "./CatchButton";
 import {CatchIcon} from "./CatchIcon";
 import {CatchMarker} from "./CatchMarker";
-import {CatchMetricTile} from "./CatchMetricTile";
 import {CatchStack} from "./CatchStack";
 import {CatchStepCards} from "./CatchStepCards";
 import {CatchStepList, type CatchStepRowData} from "./CatchStepList";
@@ -37,9 +36,17 @@ export interface CatchSplitSectionCheck {
   body?: string;
 }
 
-/** A figure with what it means (the kit's sos), drawn as an inline metric. */
+/** A white card of the second column: a title over its lines, such as rules quoted from the terms. */
+export interface CatchSplitSectionCard {
+  title: string;
+  list: readonly string[];
+}
+
+/** A figure with what it means (the kit's sos), drawn large in a tinted box, in coral on the ink ground. */
 export interface CatchSplitSectionMetric {
   value: string;
+  /** Makes the figure a link, such as `tel:112`. */
+  href?: string;
   label: string;
   note?: string;
 }
@@ -68,6 +75,8 @@ export interface CatchSplitSectionProps extends Omit<HTMLAttributes<HTMLElement>
   checks?: readonly CatchSplitSectionCheck[];
   /** Titled groups of lines under the lead. */
   groups?: readonly CatchSplitSectionGroup[];
+  /** White cards in the second column when there is no media, steps or checks. */
+  cards?: readonly CatchSplitSectionCard[];
   /** A figure with what it means, under the groups. */
   metric?: CatchSplitSectionMetric;
   /** A closing paragraph. */
@@ -87,7 +96,7 @@ export interface CatchSplitSectionProps extends Omit<HTMLAttributes<HTMLElement>
  * A two-column website band (the playbook kit's split, timeline and
  * checklist): a CatchBandHeader, ticked lines, groups, a metric, a closing
  * paragraph and D20 actions beside a media slot, or beside numbered steps or
- * a checklist when there is no media. A timeline is steps with time markers
+ * a checklist or white cards when there is no media. A timeline is steps with time markers
  * beside flush media on the ink ground; a checklist is checks on the paper
  * ground. The columns stack below 840px in source order. The band is a
  * section named by its headline; give it an id to make it an anchor.
@@ -103,6 +112,7 @@ export function CatchSplitSection({
   steps,
   checks,
   groups,
+  cards,
   metric,
   body,
   actions,
@@ -133,7 +143,21 @@ export function CatchSplitSection({
       ))}
     </ul>
   ) : null;
-  const end = media ?? (stepList || checkList ? <CatchStack gap={24}>{stepList}{checkList}</CatchStack> : null);
+  const cardList = cards && cards.length > 0 ? (
+    <CatchStack gap={16}>
+      {cards.map((card, index) => (
+        <div className={styles.card} data-catch-theme="light" data-ground="white" key={`${index}:${card.title}`}>
+          <CatchText as={level === 1 ? "h2" : "h3"} variant="title-bar">{card.title}</CatchText>
+          <ul className={styles.cardLines}>
+            {card.list.map((line, position) => (
+              <li key={`${position}:${line}`}><CatchText variant="body">{line}</CatchText></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </CatchStack>
+  ) : null;
+  const end = media ?? (stepList || checkList ? <CatchStack gap={24}>{stepList}{checkList}</CatchStack> : cardList);
   const isFlush = flush && media != null;
   const copy = (
     <CatchStack className={styles.copy} gap={24}>
@@ -170,7 +194,17 @@ export function CatchSplitSection({
           ))}
         </CatchStack>
       ) : null}
-      {metric ? <CatchMetricTile label={metric.label} layout="inline" note={metric.note} value={metric.value} /> : null}
+      {metric ? (
+        <div className={styles.metric} data-on={ground === "ink" ? "night" : undefined}>
+          <CatchText className={styles.metricValue} numeric variant="display-lg">
+            {metric.href ? <a className={styles.metricLink} href={metric.href}>{metric.value}</a> : metric.value}
+          </CatchText>
+          <span className={styles.metricCopy}>
+            <CatchText variant="body">{metric.label}</CatchText>
+            {metric.note ? <CatchText tone="secondary" variant="body-meta">{metric.note}</CatchText> : null}
+          </span>
+        </div>
+      ) : null}
       {media != null ? stepList : null}
       {media != null ? checkList : null}
       {body ? <CatchText as="p" tone="secondary" variant="body">{body}</CatchText> : null}

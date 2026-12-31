@@ -74,6 +74,7 @@ export type {
 export {CatchSplitSection} from "./components/CatchSplitSection";
 export type {
   CatchSplitSectionAlign,
+  CatchSplitSectionCard,
   CatchSplitSectionCheck,
   CatchSplitSectionGroup,
   CatchSplitSectionMetric,

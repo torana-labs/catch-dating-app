@@ -8,7 +8,8 @@ import {guestAppLive, siteFooterCopy, siteHeaderCopy} from "@content/site";
 import {shelvedResourcesPlaybookPages} from "@content/playbook/pages/resources/index";
 import {publishedHostStories} from "@content/stories/hostStories";
 import {fixtureHostStoryPage} from "../../../stories/fixtures/hostStories";
-import {websiteCities} from "@content/markets";
+import {publishedLegalContent} from "@content/legal";
+import {activeFeaturedCity, websiteCities} from "@content/markets";
 import {hostPricing, hostPricingFacts} from "@content/pricing";
 import {referralSignInCopy} from "@content/referral";
 import {
@@ -20,7 +21,8 @@ import {
   type PlaybookPageDocument,
 } from "@content/playbook/playbookContract";
 import {pendingPlaybookBindings} from "./playbookBindings";
-import {playbookRouteAliases} from "./playbookHrefs";
+import {newToCityPath} from "../../discovery/model/discoveryModel";
+import {playbookHref, playbookRouteAliases} from "./playbookHrefs";
 import {
   alwaysNoindexPlaybookRoutes,
   approvedPlaybookPaths,
@@ -454,6 +456,30 @@ describe("playbook route resolution", () => {
   });
 });
 
+describe("safety page", () => {
+  const safety = loaded.find(({ref}) => ref.match.contentKey === "safety")!.raw;
+
+  it("quotes the code of conduct from the terms word for word", () => {
+    const conduct = safety.sections.find((section) => section.id === "conduct");
+    const cards = conduct?.type === "split" ? conduct.cards! : [];
+    const terms = publishedLegalContent.pages.terms.sections.find((section) => section.heading === "Your conduct and content")!.paragraphs[0];
+    const sentences = terms.split(/(?<=\.)\s/u);
+    expect(cards.map((card) => card.title)).toEqual(["You must", "You may not"]);
+    for (const card of cards) {
+      const sentence = sentences.find((line) => line.startsWith(`${card.title} `))!;
+      const rules = sentence.slice(card.title.length + 1).replace(/\.$/u, "").split("; ");
+      for (const line of card.list) expect(rules, line).toContain(line);
+    }
+  });
+
+  it("links the new-to-the-city page of the city the visitor chose, which the discovery routes serve", () => {
+    for (const city of websiteCities) {
+      expect(playbookHref({kind: "newToCity"}, city.slug)).toBe(newToCityPath(city.slug));
+    }
+    expect(playbookHref({kind: "newToCity"})).toBe(newToCityPath(activeFeaturedCity.slug));
+  });
+});
+
 describe("shelved pages", () => {
   const shelved = Object.entries(shelvedResourcesPlaybookPages);
 
@@ -499,9 +525,32 @@ describe("tool, guide and guest app pages", () => {
 
   it("serves the guides as playbook_guide family pages, linked from the hub", async () => {
     const hub = (await loadPlaybookPage(resolvePlaybookPage("/playbooks/")!))!;
-    const linked = destinations(hub).flatMap((to) => "page" in to ? [to.page] : []);
+    // The hero's card and the tiles list the same guides.
+    const linked = [...new Set(destinations(hub).flatMap((to) => "page" in to ? [to.page] : []))];
     expect(linked).toEqual(["playbook_guide/run-club", "playbook_guide/supper-club", "playbook_guide/quiz-night", "playbook_guide/racket-sports"]);
     for (const key of linked) expect(refs.some((ref) => ref.match.contentKey === key && ref.match.route.id === "playbook_guide"), key).toBe(true);
+  });
+
+  it("lists every guide at the top of the hub with its own title and reading time", async () => {
+    const hub = (await loadPlaybookPage(resolvePlaybookPage("/playbooks/")!))!;
+    const hero = hub.sections[0];
+    const card = hero.type === "hero" && hero.media?.kind === "links" ? hero.media : undefined;
+    const guides = loaded.filter(({ref}) => ref.match.route.id === "playbook_guide");
+    expect(card!.items).toHaveLength(guides.length);
+    for (const item of card!.items) {
+      const guide = guides.find(({ref}) => "page" in item.to && ref.match.contentKey === item.to.page)!;
+      const article = guide.raw.sections.find((section) => section.type === "article")!;
+      expect([item.title, item.note]).toEqual([article.title, article.meta]);
+    }
+  });
+
+  it("gives each guide the trial and its own format's page beside the article", () => {
+    const pages = {"run-club": "host_run_clubs", "supper-club": "host_supper_clubs", "quiz-night": "host_quiz_nights", "racket-sports": "host_racket_sports"};
+    for (const [slug, route] of Object.entries(pages)) {
+      const article = loaded.find(({ref}) => ref.match.contentKey === `playbook_guide/${slug}`)!.raw.sections.find((section) => section.type === "article")!;
+      expect(article.aside!.actions!.map((action) => action.to), slug).toEqual([{route: "host_start"}, {route}]);
+      expect(article.sections.flatMap((part) => part.stage?.title ? [part.stage.title] : []), slug).toHaveLength(2);
+    }
   });
 
   it("types no fee figure in the guides: one pricing line links /pricing/", () => {
