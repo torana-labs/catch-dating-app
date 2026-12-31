@@ -1360,6 +1360,22 @@ is their free days, from the same counters as the strip. The store badges sit
 right under it on phones, and a QR code that opens the band on the phone takes
 their place from 840px. "Text me the link" follows, and the walkthrough is last.
 
+Beside them, or under them on a phone behind one button, a host signs up in the
+browser (`HostSignUp`): the phone code, then brand, city and format. It creates
+the private page with `workspace.ensure`, offers Razorpay first
+(`manageOrganizerFormPaymentConnection`, the Host app's own call), and saves a
+first private draft with `event.plan`, or from a public event page with
+`event.import-from-link`. `/host/events/review/` finishes and publishes the
+draft. An account that already runs an organizer keeps it. A page whose only
+event came from a link is still a try-it workspace, so it is removed 30 days
+after its last use unless the host publishes or signs in to the Host app; the
+last step says so. `model/hostStartClient.ts` is the only caller of these
+commands here, and stories and tests replace it.
+
+`content/hostWebApp.ts` is the one setting for the Host app in a browser: while
+it is null, "Open in your browser", "Sign in" and every link into the Host app
+stay hidden ([switching it on](release_operations.md#switch-on-the-host-app-in-a-browser)).
+
 ### City guess and "Use my location"
 
 The CDN keeps one homepage for everyone, so the HTML always shows the default

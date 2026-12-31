@@ -12,6 +12,7 @@ import {playbookStructuredData} from "../model/playbookStructuredData";
 import {playbookTryItTool} from "../../tryIt/model/tryItModel";
 import fs from "node:fs";
 import path from "node:path";
+import {WebsiteQueryProvider} from "../../../shared/query/queryClient";
 import type {CaptureSlots} from "../../../shared/media/captureSlot";
 import {walkthroughBookingCopy} from "@content/walkthroughBooking";
 import {provideWalkthroughDeps} from "../../walkthroughs/model/walkthroughClientContext";
@@ -189,7 +190,7 @@ describe("playbook page", () => {
 
   it("starts the trial on its own page: the store badges under the headline, then the link by text, and the walkthrough last", async () => {
     const start = (await loadPlaybookPage(resolvePlaybookPage("/host/start/")!))!;
-    render(<PlaybookPage captures={captures} page={start} />);
+    render(<WebsiteQueryProvider><PlaybookPage captures={captures} page={start} /></WebsiteQueryProvider>);
     const headline = screen.getByRole("heading", {level: 1});
     expect(headline.textContent).toBe("Start your free trial.");
     expect(screen.queryByRole("navigation", {name: /breadcrumb/iu})).toBeNull();
@@ -207,9 +208,15 @@ describe("playbook page", () => {
     expect(store.closest("[data-phone-only]")).not.toBeNull();
   });
 
+  it("says when free events and paid tickets can start", async () => {
+    const start = (await loadPlaybookPage(resolvePlaybookPage("/host/start/")!))!;
+    render(<WebsiteQueryProvider><PlaybookPage captures={captures} page={start} /></WebsiteQueryProvider>);
+    expect(screen.getByText(/^Free events can go live tonight\. Paid tickets start once Razorpay approves you, usually in 1 to 2 working days/u)).toBeTruthy();
+  });
+
   it("leads the trial page with the free days while founding places are open", async () => {
     const start = (await loadPlaybookPage(resolvePlaybookPage("/host/start/")!))!;
-    render(<FoundingPlacesProvider value={foundingPlacesFixture}><PlaybookPage captures={captures} page={start} /></FoundingPlacesProvider>);
+    render(<FoundingPlacesProvider value={foundingPlacesFixture}><WebsiteQueryProvider><PlaybookPage captures={captures} page={start} /></WebsiteQueryProvider></FoundingPlacesProvider>);
     expect(screen.getByRole("heading", {level: 1}).textContent).toBe("Start your 90 days free.");
     expect(within(document.getElementById("start")!).getByText("Founding hosts in Mumbai")).toBeTruthy();
   });
@@ -223,7 +230,7 @@ describe("playbook page", () => {
         {status: 200});
     }));
     window.history.replaceState(null, "", "/host/start/");
-    render(<PlaybookPage captures={captures} page={start} />);
+    render(<WebsiteQueryProvider><PlaybookPage captures={captures} page={start} /></WebsiteQueryProvider>);
     const band = within(document.getElementById("start")!);
     const form = within(band.getByRole("form", {name: "Text me the link"}));
     // The short line the other phone captures use, with the privacy policy linked, and nothing more.

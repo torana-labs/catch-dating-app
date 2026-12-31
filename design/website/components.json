@@ -6549,10 +6549,62 @@
         "exportName": "Start390",
         "states": [
           "founding",
-          "standard"
+          "standard",
+          "browser-app"
         ]
       },
-      "notes": "/host/start/'s first band (the hostTrialStart custom section): the free days founding hosts get while a city has places, then Catch Host's store badges (a QR code on wide pages) and Text me the link."
+      "notes": "/host/start/'s first band (the hostTrialStart custom section): the free days founding hosts get while a city has places, then Catch Host's store badges (a QR code on wide pages) and Text me the link. Signing up in the browser sits beside them (HostSignUp). Open in your browser and Sign in show once content/hostWebApp.ts names the Host app's address."
+    },
+    {
+      "id": "host_sign_up",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host_start"
+      ],
+      "owner": "features/hostStart",
+      "source": "website/src/features/hostStart/ui/HostSignUp.tsx",
+      "exportName": "HostSignUp",
+      "css": [
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchCodeInput.module.css",
+        "packages/web-ui/src/components/CatchField.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/HostStart.stories.tsx",
+        "exportName": "SignUpDone1280",
+        "states": [
+          "code",
+          "details",
+          "payments",
+          "event",
+          "done"
+        ]
+      },
+      "notes": "The free trial's sign-up in the browser: a phone code, brand, city and format (workspace.ensure), Razorpay first, then a first private draft event and the app for the night. On a phone it waits behind one button under the store badges."
+    },
+    {
+      "id": "host_new_event_form",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host_start"
+      ],
+      "owner": "features/hostStart",
+      "source": "website/src/features/hostStart/ui/NewEventForm.tsx",
+      "exportName": "NewEventForm",
+      "css": [
+        "packages/web-ui/src/components/CatchForm.module.css",
+        "packages/web-ui/src/components/CatchField.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/HostStart.stories.tsx",
+        "exportName": "SignUpLink1280",
+        "states": [
+          "link"
+        ]
+      },
+      "notes": "A new private event draft, typed in (event.plan) or read from a public event page (event.import-from-link). The trial's sign-up and Your organizer use it."
     },
     {
       "id": "founding_places_strip",

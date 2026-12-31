@@ -50,8 +50,9 @@ const allowedFeatureImports = new Map([
   ["hostBilling", new Set(["account"])],
   ["host", new Set(["marketing"])],
   // The trial page's start leads with the founding places and offers Catch
-  // Host with the shared store badges, QR code and link capture.
-  ["hostStart", new Set(["marketing"])],
+  // Host with the shared store badges, QR code and link capture. Signing up
+  // there uses the one phone-code step and the try-it tools' commands.
+  ["hostStart", new Set(["account", "marketing", "tryIt"])],
   ["organizers", new Set(["account", "claims", "events", "marketing", "reviews"])],
   // The organizer page on the organizer's own address draws the same sections.
   ["ownDomain", new Set(["organizers"])],

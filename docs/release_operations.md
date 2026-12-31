@@ -2486,6 +2486,30 @@ event-scoped registration callable; verify its reCAPTCHA/App Check exchange and
 phone-provider state independently. Creating the Hosting site does not prove
 any of these console or DNS gates.
 
+#### Switch on the Host app in a browser
+
+Checked on 31 December 2026 from outside the consoles: `catchdates-host.web.app`
+serves the production build, which starts on a laptop and a phone width and
+keeps its screens after `#`; that address is on Firebase Auth's authorized
+domains and `hosts.joinoutmore.com` is not. Sign-in itself was not checked.
+What is left, in order:
+
+1. Firebase Hosting, site `catchdates-host`: add the custom domain
+   `hosts.joinoutmore.com`, create the DNS records it shows, and wait for the
+   certificate.
+2. Firebase Auth, Settings, Authorized domains: add `hosts.joinoutmore.com`.
+3. The production reCAPTCHA Enterprise key in
+   `tool/env/dart_defines/prod.json`: allow `hosts.joinoutmore.com` and
+   `catchdates-host.web.app`. App Check refuses every call without it.
+4. The production browser API key: if it is limited to websites, add
+   `https://hosts.joinoutmore.com/*`.
+5. On a laptop, open `https://hosts.joinoutmore.com/`, sign in with a phone
+   code, reload, and open a draft and Getting paid. Then open
+   `https://hosts.joinoutmore.com/#/host/organizers/payments` directly.
+6. Set `hostWebAppOrigin` in `website/src/content/hostWebApp.ts` to
+   `https://hosts.joinoutmore.com` and release the website. Setting it back to
+   null hides every link again.
+
 `Deploy backend` never deploys Hosting or forwards Vite variables. The
 marketing, Host, and admin workflows own their production Hosting builds and the
 `prod-hosting` environment described above. The marketing build takes no tag
