@@ -139,6 +139,9 @@ export const ADMIN_AGENT_CALLABLES: AdminCallables = {
   ...from(() => import("../../../surfaces/admin/testRecords/callables.js"), [
     "adminListTestRecords",
   ]),
+  ...from(() => import("../../../surfaces/admin/askOutmoreQuestions.js"), [
+    "adminListAskOutmoreQuestions",
+  ]),
   ...from(() => import("../../../surfaces/admin/agentDoor/staffCallables.js"), [
     "adminListAgentApps", "adminListAgentFeatureRequests",
   ]),
