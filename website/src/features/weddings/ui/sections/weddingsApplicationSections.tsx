@@ -238,7 +238,7 @@ export function WeddingsApplicationView({application}: {application: WeddingsApp
           </CatchFlowLayout>
         ) : <StepTwoPage application={application} />}
       </WebsitePageMain>
-      <PublicSiteFooter tagline={weddingsCopy.foot.body} variant="host" wordmark={weddingsCopy.foot.title} />
+      <PublicSiteFooter helpTitle={weddingsCopy.application.helpTitle} tagline={weddingsCopy.foot.body} variant="host" wordmark={weddingsCopy.foot.title} />
     </CatchRoot>
   );
 }
