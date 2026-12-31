@@ -4,6 +4,7 @@ import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
+import 'package:catch_events/domain/event_edit.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/event_private_access.dart';
 import 'package:catch_events/domain/route_event_plan.dart';
@@ -11,6 +12,7 @@ import 'package:catch_host_app/create/create_event_policy_state.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_policy_fields.dart';
 import 'package:catch_host_app/create/create_schedule_fields.dart';
+import 'package:catch_host_app/create/edit/edit_event_keeping_controller.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_host_app/create/event_photos.dart';
 import 'package:catch_host_app/create/private_event_media_service.dart';
@@ -25,10 +27,18 @@ part 'edit_event_controller.g.dart';
 /// One edit session: the organizer and the event as it was opened. The
 /// screen keeps one instance, so the provider family keys on its identity.
 class EditEventArgs {
-  EditEventArgs({required this.organizer, required this.event, this.now});
+  EditEventArgs({
+    required this.organizer,
+    required this.event,
+    this.kept,
+    this.now,
+  });
 
   final Organizer organizer;
   final Event event;
+
+  /// Changes this phone kept from last time.
+  final EventEdit? kept;
 
   /// A fixed clock for previews and tests.
   final DateTime Function()? now;
@@ -39,13 +49,17 @@ class EditEventArgs {
 /// the draft and hands back the update the backend checks again.
 ///
 /// It reads the event's private access for an invite-only event's code. It
-/// uploads picked photos, which join the event with the rest on Save; it
-/// changes nothing on the event itself.
+/// uploads picked photos, which join the event with the rest on Publish; it
+/// changes nothing on the event itself. What differs from the event is kept
+/// on this phone until then.
 @riverpod
 class EditEventController extends _$EditEventController
-    with CreatePolicyFields, CreateScheduleFields {
+    with CreatePolicyFields, CreateScheduleFields, EditEventKeeping {
   ProviderSubscription<AsyncValue<EventPrivateAccess?>>? _invite;
   bool _inviteSeeded = false;
+
+  /// The event as the form first showed it, its invite code included.
+  late EventDraft _before;
 
   /// The photos as edited; null until the host changes one.
   List<UploadedPhoto>? _photos;
@@ -59,7 +73,18 @@ class EditEventController extends _$EditEventController
     final event = args.event;
     final now = _now;
     final scheduleLocked = editEventScheduleLocked(event, now);
-    final draft = editDraftFromEvent(event, savedAt: now);
+    final policyLocked = editEventPolicyLocked(event, now);
+    _before = editDraftFromEvent(event, savedAt: now);
+    startKeeping();
+    final kept = args.kept?.over(
+      now: _before,
+      photos: event.eventPhotos,
+      locked: (field) =>
+          field.locks &&
+          (field == EventEditField.when ? scheduleLocked : policyLocked),
+    );
+    final draft = kept?.after ?? _before;
+    _photos = kept?.photosAfter;
     if (editAdmissionPreset(draft) == EventAdmissionPreset.inviteOnly) {
       Future.microtask(_followInviteCode);
     }
@@ -67,14 +92,37 @@ class EditEventController extends _$EditEventController
       organizer: args.organizer,
       draft: draft,
       eventId: event.id,
-      photoUrls: [for (final photo in event.eventPhotos) photo.url],
+      photoUrls: [for (final photo in _eventPhotos) photo.url],
       canAddPhotos: !event.isCancelled,
       edit: CreateEditFacts(
         event: event,
         scheduleLocked: scheduleLocked,
-        policyLocked: editEventPolicyLocked(event, now),
+        policyLocked: policyLocked,
+        changed: kept?.changed ?? const <EventEditField>{},
+        dropped:
+            args.kept?.changed.difference(kept!.changed) ??
+            const <EventEditField>{},
       ),
     );
+  }
+
+  @override
+  EventEdit get editToKeep => EventEdit(
+    eventId: args.event.id,
+    organizerId: args.event.organizerId,
+    savedAt: _now,
+    before: _before,
+    after: state.draft,
+    photosBefore: args.event.eventPhotos,
+    photosAfter: _photos,
+  );
+
+  /// Counts what differs from the event, and keeps it on this phone.
+  void _changed() {
+    state = state.copyWith(
+      edit: state.edit?.copyWith(changed: editToKeep.changed),
+    );
+    keepSoon();
   }
 
   // ---- the form ----
@@ -87,6 +135,7 @@ class EditEventController extends _$EditEventController
       problems: const <CreateProblem>{},
       clearError: true,
     );
+    _changed();
   }
 
   void goTo(CreateStep step) {
@@ -163,6 +212,7 @@ class EditEventController extends _$EditEventController
   void _setPhotos(List<UploadedPhoto> photos) {
     _photos = photos;
     state = state.copyWith(photoUrls: [for (final photo in photos) photo.url]);
+    _changed();
   }
 
   Future<Object?> _upload(PrivateEventMediaService media, String userId) async {
@@ -273,6 +323,8 @@ class EditEventController extends _$EditEventController
     _inviteSeeded = true;
     final code = access.asData?.value?.inviteCode.trim() ?? '';
     final facts = state.edit;
+    // The code the event has is no change.
+    if (code.isNotEmpty) _before = _before.copyWith(inviteCode: code);
     final fill = code.isNotEmpty && (state.draft.inviteCode ?? '').isEmpty;
     state = state.copyWith(
       draft: fill ? state.draft.copyWith(inviteCode: code) : null,
@@ -280,6 +332,9 @@ class EditEventController extends _$EditEventController
         inviteCodeLoading: false,
         inviteCodeSeed: fill ? facts.inviteCodeSeed + 1 : null,
       ),
+    );
+    state = state.copyWith(
+      edit: state.edit?.copyWith(changed: editToKeep.changed),
     );
     // One read is enough; the field owns the code from here.
     Future.microtask(() {

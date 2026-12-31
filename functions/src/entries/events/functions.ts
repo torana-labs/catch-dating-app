@@ -78,7 +78,7 @@ export {
   updatePrivateEventPreferences,
   updatePrivateEventDetails,
 } from "../../domain/events/progressiveSetup/callables";
-export {setEventPublication} from "./wiring/publication";
+export {publishEventSeries, setEventPublication} from "./wiring/publication";
 export {configureEventRegistration} from "../../domain/bookings/publicRegistration/callables";
 export {managePublicEventCheckout} from "./wiring/publicCheckout";
 export {reconcilePublicEventPayments, onCancelledPublicEventPayments} from

@@ -187,6 +187,7 @@ import 'entries/host_door_arriving.dart';
 import 'entries/host_door_arriving_new_guest_fragment.dart';
 import 'entries/host_door_arriving_regular_fragment.dart';
 import 'entries/host_door_in.dart';
+import 'entries/host_event_edit_changes.dart';
 import 'entries/host_event_pages.dart';
 import 'entries/host_event_requests.dart';
 import 'entries/host_event_share_links.dart';
@@ -250,6 +251,7 @@ import 'entries/host_programme_reconcile_desktop.dart';
 import 'entries/host_programme_rooms_desktop.dart';
 import 'entries/host_response_phone.dart';
 import 'entries/host_responses_phone.dart';
+import 'entries/host_series_dates.dart';
 import 'entries/host_staff_arrivals_phone.dart';
 import 'entries/host_staff_departures_phone.dart';
 import 'entries/host_staff_door_phone.dart';
@@ -1551,9 +1553,17 @@ Future<void> _verifyScheduleLockedCapture(WidgetTester tester) async {
   );
 }
 
-/// Taps Save changes so the edit shows what it cannot be saved without.
+/// Changes the event and reviews it, so the edit shows what it still needs.
 Future<void> _driveEditValidationCapture(WidgetTester tester) async {
-  await tester.tap(find.text('Save changes'));
+  await tester.enterText(
+    find.descendant(
+      of: find.byKey(const ValueKey('create-name')),
+      matching: find.byType(TextField),
+    ),
+    'Seafront miles',
+  );
+  await tester.pump();
+  await tester.tap(find.byKey(const ValueKey('edit-event-review')));
   await tester.pump();
 }
 
@@ -2405,6 +2415,8 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
 final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...hostApplicationSortCaptures,
   ...hostEventRequestCaptures,
+  ...hostEventEditChangeCaptures,
+  ...hostSeriesDatesCaptures,
   ...hostChatPageCaptures,
   ...hostEventPageCaptures,
   ...hostOrganizerAgentCaptures,

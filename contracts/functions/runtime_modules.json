@@ -823,7 +823,8 @@
     "BalanceOrganizerApplicationsCallablePayload",
     "AnswerOrganizerApplicationsCallablePayload",
     "SortEventRequestsCallablePayload",
-    "AnswerEventRequestsCallablePayload"
+    "AnswerEventRequestsCallablePayload",
+    "PublishEventSeriesCallablePayload"
   ],
   "types": [
     "ActOnEventChatMessageCallableResponse",
@@ -1075,6 +1076,7 @@
     "BalanceOrganizerApplicationsCallableResponse",
     "AnswerOrganizerApplicationsCallableResponse",
     "SortEventRequestsCallableResponse",
-    "AnswerEventRequestsCallableResponse"
+    "AnswerEventRequestsCallableResponse",
+    "PublishEventSeriesCallableResponse"
   ]
 }

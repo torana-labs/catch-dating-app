@@ -2,6 +2,7 @@ import 'package:catch_host_app/create/create_edit_handlers.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_handlers.dart';
 import 'package:catch_host_app/create/create_step_form.dart';
+import 'package:catch_host_app/create/edit/edit_event_change.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
@@ -10,7 +11,7 @@ import 'package:flutter/widgets.dart';
 
 /// Editing a saved event on a phone: what can still change and the last
 /// save error, then the four steps' forms on one page under their titles,
-/// so one Save sends everything.
+/// so one review covers everything.
 class EditEventBody extends StatelessWidget {
   const EditEventBody({
     super.key,
@@ -91,6 +92,19 @@ class EditEventScopeNotice extends StatelessWidget {
               ? l10n.hostsEditHostedEventScreenMessageYouCanEditThe
               : l10n.hostsEditHostedEventScreenMessageYouCanEditSchedule,
         ),
+        if (facts.dropped.isNotEmpty)
+          CatchNotice.inline(
+            key: const ValueKey<String>('edit-event-dropped'),
+            tone: CatchNoticeTone.warning,
+            icon: CatchIcons.info,
+            title: l10n.hostEditDroppedTitle,
+            body: l10n.hostEditDroppedBody(
+              fields: [
+                for (final field in facts.dropped)
+                  editEventFieldLabel(l10n, field),
+              ].join(', '),
+            ),
+          ),
         if (error != null)
           CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
       ],

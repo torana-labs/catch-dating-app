@@ -44,7 +44,9 @@ class HostEventSummaryReads {
         (window) => HostEventDraftWindow(
           events: [
             for (final doc in window.documents)
-              PrivateEventSetupInventoryItem.fromResponse(doc['row']),
+              PrivateEventSetupInventoryItem.fromResponse(
+                doc['row'],
+              ).inSeries(doc['seriesId'] as String?),
           ],
           hasMore: window.hasMore,
         ),

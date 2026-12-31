@@ -69,14 +69,25 @@ class CreateEditorScreen extends StatelessWidget {
           ),
           button: CatchTopBarButton(
             key: const ValueKey<String>('edit-event-save'),
-            label: context.l10n.hostsEventEditSaveChanges,
+            label: context.l10n.hostEditReview(
+              count: state.edit!.changed.length,
+            ),
             status: state.working
                 ? CatchButtonStatus.loading
                 : CatchButtonStatus.idle,
-            onPressed: state.canChange && !state.uploadingPhotos
+            onPressed:
+                state.canChange &&
+                    !state.uploadingPhotos &&
+                    state.edit!.changed.isNotEmpty
                 ? edit.onSave
                 : null,
           ),
+          action: state.edit!.changed.isEmpty
+              ? null
+              : CatchTopBarAction(
+                  label: context.l10n.hostEditDiscard,
+                  onPressed: state.working ? null : edit.onDiscard,
+                ),
         ),
         body: CatchPageBody(
           child: CatchPaneLayout(
