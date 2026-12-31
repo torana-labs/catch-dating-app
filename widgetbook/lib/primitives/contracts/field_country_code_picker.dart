@@ -1,7 +1,7 @@
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:widgetbook_workspace/preview_layout_contracts.dart';
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 const _countries = [
@@ -61,7 +61,7 @@ Widget catchFieldCountryCodePickerContractStates(BuildContext context) {
 )
 Widget catchSearchSheetContractStates(BuildContext context) {
   Widget sheet(List<CatchSelectionMenuItem<String>> items) => SizedBox(
-    height: CatchSpacing.s16 * 8,
+    height: WidgetbookPreviewLayout.phoneSheetHeight,
     child: CatchSearchSheet<String>(
       title: 'Country code',
       searchHint: 'Search countries',

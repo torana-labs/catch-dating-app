@@ -74,7 +74,7 @@ void main() {
     final t = CatchTokens.of(tester.element(find.byKey(_field)));
     expect(tester.widget<Text>(find.text('+91')).style?.color, t.ink3);
     expect(tester.widget<Icon>(find.byIcon(CatchIcons.expand)).color, t.ink3);
-    await tester.tap(find.byKey(_field), warnIfMissed: false);
+    await tester.tap(find.byKey(_field));
     await pumpUi(tester);
     expect(find.byType(CatchSearchSheet<String>), findsNothing);
   });
