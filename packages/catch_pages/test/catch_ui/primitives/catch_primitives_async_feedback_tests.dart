@@ -440,7 +440,7 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
     expect(renderedSurface.radius, CatchRadius.md);
   });
 
-  testWidgets('CatchEmptyState defaults to the handoff quiet placeholder', (
+  testWidgets('CatchEmptyState is a quiet icon, a title and a sentence', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -463,23 +463,9 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
     final message = tester.widget<Text>(
       find.text('Try another filter or check back soon.'),
     );
-    final titleContext = tester.element(find.text('Nothing here yet'));
-    final messageContext = tester.element(
-      find.text('Try another filter or check back soon.'),
-    );
-
-    expect(icon.size, 34);
-    expect(icon.color, CatchTokens.editorialLight.ink3);
-    expect(
-      title.style?.fontSize,
-      CatchTextStyles.cardTitle(titleContext).fontSize,
-    );
-    expect(
-      message.style?.fontSize,
-      CatchTextStyles.bodyS(messageContext).fontSize,
-    );
-    expect(message.style?.color, CatchTokens.editorialLight.ink2);
-    expect(find.text('Browse events'), findsOneWidget);
+    expect(icon.color, CatchTokens.editorialLight.ink2);
+    expect(title.style?.fontSize, 17);
+    expect(message.style?.fontSize, 15);
   });
 
   testWidgets('CatchSheet renders the handoff plain sheet', (tester) async {

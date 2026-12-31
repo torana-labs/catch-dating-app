@@ -348,6 +348,9 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
 
 - Every screen that loads data has a loading, an empty and an error state.
   All three keep the same screen frame and top bar as the loaded screen.
+- An empty and a failed page look like siblings: an icon in a grey circle, a
+  `title-bar` title, a sentence in `body`, one 48 button. Only the failure's
+  icon is red. The title of a failure names what didn't load.
 - Empty is one sentence and one action. A missing value does not change what
   a block looks like.
 - A detail screen whose title loads late is handed the known name when it
