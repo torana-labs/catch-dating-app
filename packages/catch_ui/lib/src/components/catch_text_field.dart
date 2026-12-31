@@ -1,7 +1,7 @@
 import 'package:catch_ui/src/components/catch_field.dart';
 import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
-import 'package:catch_ui/src/components/catch_text_entry.dart';
+import 'package:catch_ui/src/components/catch_text_field_mode.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Text a person types: a label over a box, with help or an error under it.
@@ -21,7 +21,7 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
     this.error,
     this.optional = false,
     this.example,
-    this.entry = CatchTextEntry.sentence,
+    this.mode = CatchTextFieldMode.sentence,
     this.onDone,
   }) : lines = 1;
 
@@ -38,7 +38,7 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
     this.optional = false,
     this.example,
     this.lines = 3,
-  }) : entry = CatchTextEntry.sentence,
+  }) : mode = CatchTextFieldMode.sentence,
        onDone = null,
        assert(lines > 1, 'One line is a CatchTextField.');
 
@@ -60,7 +60,7 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
 
   /// An answer that shows the shape wanted, seen while the box is empty.
   final String? example;
-  final CatchTextEntry entry;
+  final CatchTextFieldMode mode;
   final int lines;
 
   /// The keyboard's done key, when it does something.
@@ -99,21 +99,21 @@ class CatchTextField extends StatelessWidget with CatchOutlinedField {
           ? null
           : 1,
       textInputAction: paragraph ? TextInputAction.newline : null,
-      prefixText: entry == CatchTextEntry.handle ? '@' : null,
-      keyboardType: switch (entry) {
-        CatchTextEntry.email => TextInputType.emailAddress,
-        CatchTextEntry.web => TextInputType.url,
-        CatchTextEntry.code => TextInputType.visiblePassword,
+      prefixText: mode == CatchTextFieldMode.handle ? '@' : null,
+      keyboardType: switch (mode) {
+        CatchTextFieldMode.email => TextInputType.emailAddress,
+        CatchTextFieldMode.web => TextInputType.url,
+        CatchTextFieldMode.code => TextInputType.visiblePassword,
         _ => paragraph ? TextInputType.multiline : TextInputType.text,
       },
-      textCapitalization: switch (entry) {
-        CatchTextEntry.sentence => TextCapitalization.sentences,
-        CatchTextEntry.name => TextCapitalization.words,
+      textCapitalization: switch (mode) {
+        CatchTextFieldMode.sentence => TextCapitalization.sentences,
+        CatchTextFieldMode.name => TextCapitalization.words,
         _ => TextCapitalization.none,
       },
-      autofillHints: switch (entry) {
-        CatchTextEntry.email => const [AutofillHints.email],
-        CatchTextEntry.web => const [AutofillHints.url],
+      autofillHints: switch (mode) {
+        CatchTextFieldMode.email => const [AutofillHints.email],
+        CatchTextFieldMode.web => const [AutofillHints.url],
         _ => null,
       },
     );
