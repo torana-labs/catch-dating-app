@@ -34,8 +34,7 @@
         "label": "Hosting dinners in a restaurant or for a company? Ask for a walkthrough",
         "to": {"route": "host_walkthrough"}
       },
-      "fragments": ["host-formats-rules-consent", "host-formats-rules-first-time"],
-      "media": {"kind": "capture", "slot": "host-formats-rules"}
+      "media": {"kind": "capture", "slot": "host-seating-supper"}
     },
     {
       "type": "tiles",
@@ -59,7 +58,7 @@
       "title": "Know who’s coming before you set the table.",
       "lead": "Ask what you want to know. Approve with a tap; approved guests pay to confirm. Keep the table balanced and the evening yours.",
       "ticks": ["Your questions, on your page", "Approve, decline or waitlist each person", "Paid at booking, by UPI or card"],
-      "media": {"kind": "capture", "slot": "host-application"}
+      "media": {"kind": "capture", "slot": "host-application-supper"}
     },
     {
       "type": "timeline",
@@ -74,7 +73,7 @@
         {"time": "9:10 PM", "title": "A new seat for dessert", "body": "{{brand.name}} can re-seat the room so everyone meets a few more people. A quiet table gets a conversation card."},
         {"time": "Next morning", "title": "Hear how it went", "body": "Guests on the {{brand.name}} app get a feedback prompt, and can say privately who they talked to. You see the totals, never who named whom."}
       ],
-      "media": {"kind": "capture", "slot": "host-live-tablet-supper-clubs"}
+      "media": {"kind": "capture", "slot": "host-live-phone-supper-clubs"}
     },
     {
       "type": "checklist",

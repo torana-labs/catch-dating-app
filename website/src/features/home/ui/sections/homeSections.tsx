@@ -375,7 +375,7 @@ function HomeHosts({captures, home, offerOpen}: {captures: CaptureSlots; home: H
 
 /** How a night works: three steps beside the checked-in screen. */
 function HomeNight({captures}: {captures: CaptureSlots}) {
-  const checkedIn = captureSlot(captures, "guest-checked-in");
+  const checkedIn = captureSlot(captures, "guest-checked-in-quiz");
   return (
     <CatchSplitSection
       flush={checkedIn != null}

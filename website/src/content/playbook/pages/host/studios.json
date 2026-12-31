@@ -79,7 +79,7 @@
         {"time": "Week three", "title": "You see who keeps coming", "body": "{{brand.name}} lists everyone who’s been four or more times in 60 days and isn’t a member yet, ready for an invitation."},
         {"time": "Every month", "title": "They renew without a reminder", "body": "UPI Autopay renews the membership. If they stop coming for 30 days, they show up in a list for you to check in with."}
       ],
-      "media": {"kind": "capture", "slot": "host-live-tablet-studios"}
+      "media": {"kind": "capture", "slot": "host-live-phone-studios"}
     },
     {
       "type": "checklist",

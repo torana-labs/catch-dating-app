@@ -228,10 +228,10 @@ export const hostNightFormats: readonly HostNightFormat[] = [
     event: "Sunday Social Run",
     moments: [
       {time: "Thursday", title: "Pace groups, set before Sunday", slot: "host-formats-pods", body: `Runners give their pace before the run. ${brand.name} builds pods at a similar pace, and you can move anyone before the run.`},
-      {time: "6:20 AM", title: "Check in, then pocket the phone", slot: "host-door-in", body: `Runners check in at the meeting point and see their pod once. While the run is on, ${brand.name} sends them nothing.`},
-      {time: "6:30 AM", title: "A first hello at the start line", slot: "host-formats-mix", body: "Each pod gets one question to answer together before they set off, so the first kilometer already has a conversation in it."},
-      {time: "7:15 AM", title: "Nobody left on the road", slot: "host-live-console", body: "At the finish, you or your sweep mark each runner back. Anyone not marked stays on your list until you close the run."},
-      {time: "Sunday evening", title: "The next run, already easier", slot: "host-post-event-report", body: `Finishers get the photos and, on the ${brand.name} app, a feedback prompt. Your report shows who came for the first time and who came back.`},
+      {time: "6:20 AM", title: "Check in, then pocket the phone", slot: "host-door-run", body: `Runners check in at the meeting point and see their pod once. While the run is on, ${brand.name} sends them nothing.`},
+      {time: "6:30 AM", title: "A first hello at the start line", slot: "guest-first-hello", body: "Each pod gets one question to answer together before they set off, so the first kilometer already has a conversation in it."},
+      {time: "7:15 AM", title: "Nobody left on the road", slot: "host-groups-back-run", body: "At the finish, you or your sweep mark each runner back. Anyone not marked stays on your list until you close the run."},
+      {time: "Sunday evening", title: "The next run, already easier", slot: "host-report-run", body: `Finishers get the photos and, on the ${brand.name} app, a feedback prompt. Your report shows who came for the first time and who came back.`},
     ],
   },
   {
@@ -240,10 +240,10 @@ export const hostNightFormats: readonly HostNightFormat[] = [
     event: "Pickleball Social",
     moments: [
       {time: "Friday", title: "Levels in, courts planned", slot: "host-formats-courts-setup", body: `Players give their level before the session. ${brand.name} plans the rounds on your courts so everyone gets about the same time on court.`},
-      {time: "4:45 PM", title: "Check in, then play", slot: "host-formats-rules", body: "Players check in at the door. Anyone arriving late joins the next round."},
+      {time: "4:45 PM", title: "Check in, then play", slot: "host-live-phone-facilities", body: "Players check in at the door. Anyone arriving late joins the next round."},
       {time: "5:00 PM", title: "A new partner every round", slot: "host-formats-courts", body: "Between games, phones show the next court and partner. Nobody plays with the same partner twice until the rotation runs out."},
-      {time: "5:40 PM", title: "Court time, counted", slot: "host-live-needs", body: "You see every player’s minutes on court and on the bench. Anyone sitting out is pointed to the common area to mix."},
-      {time: "That evening", title: "Standings, when you’re ready", slot: "host-post-event-report", body: "Record each round’s results, and reveal the final standings at the end."},
+      {time: "5:40 PM", title: "Court time, counted", slot: "host-formats-courts", body: "You see every player’s minutes on court and on the bench. Anyone sitting out is pointed to the common area to mix."},
+      {time: "That evening", title: "Standings, when you’re ready", slot: "host-report-courts", body: "Record each round’s results, and reveal the final standings at the end."},
     ],
   },
   {
@@ -251,11 +251,11 @@ export const hostNightFormats: readonly HostNightFormat[] = [
     page: "/host/supper-clubs/", pageLink: "For supper clubs",
     event: "Long Table Supper",
     moments: [
-      {time: "Tuesday", title: "Tables planned from who’s coming", slot: "host-formats-rules", body: `${brand.name} suggests tables from your guest list, keeping friends who booked together side by side, and you adjust with a tap.`},
-      {time: "8:00 PM", title: "One look at the phone, then dinner", slot: "host-door-in", body: "Guests check in and see their seat once. After that, nothing at dinner needs a phone."},
-      {time: "8:20 PM", title: "The whole room at a glance", slot: "host-live-console", body: "The seating map shows who’s where. Seat a late arrival or move someone with a tap, and table sizes and anyone you’ve kept apart still hold."},
-      {time: "9:10 PM", title: "A new seat for dessert", slot: "host-formats-mix", body: `Between courses, ${brand.name} can re-seat the room so everyone meets a few more people. Conversation cards are there if you want them.`},
-      {time: "Next morning", title: "Hear how it went", slot: "host-post-event-report", body: `Guests on the ${brand.name} app get a feedback prompt, and can say privately who they talked to. You see the totals, never who named whom.`},
+      {time: "Tuesday", title: "Tables planned from who’s coming", slot: "host-rules-supper", body: `${brand.name} suggests tables from your guest list, keeping friends who booked together side by side, and you adjust with a tap.`},
+      {time: "8:00 PM", title: "One look at the phone, then dinner", slot: "host-door-supper", body: "Guests check in and see their seat once. After that, nothing at dinner needs a phone."},
+      {time: "8:20 PM", title: "The whole room at a glance", slot: "host-seating-supper", body: "The seating map shows who’s where. Seat a late arrival or move someone with a tap, and table sizes and anyone you’ve kept apart still hold."},
+      {time: "9:10 PM", title: "A new seat for dessert", slot: "host-live-phone-supper-clubs", body: `Between courses, ${brand.name} can re-seat the room so everyone meets a few more people. Conversation cards are there if you want them.`},
+      {time: "Next morning", title: "Hear how it went", slot: "host-report-supper", body: `Guests on the ${brand.name} app get a feedback prompt, and can say privately who they talked to. You see the totals, never who named whom.`},
     ],
   },
   {
@@ -263,11 +263,11 @@ export const hostNightFormats: readonly HostNightFormat[] = [
     page: "/host/quiz-nights/", pageLink: "For quiz nights",
     event: "Tuesday Trivia Night",
     moments: [
-      {time: "7:00 PM", title: "Fair teams before the first question", slot: "host-formats-rules", body: `${brand.name} builds teams of five from who’s coming: friends who booked together stay together, and people on their own are spread across teams.`},
+      {time: "7:00 PM", title: "Fair teams before the first question", slot: "host-rules-quiz", body: `${brand.name} builds teams of five from who’s coming: friends who booked together stay together, and people on their own are spread across teams.`},
       {time: "7:30 PM", title: "A team for everyone at the door", slot: "host-door-arriving", body: "Guests check in and see their team and table on their phone."},
       {time: "8:40 PM", title: "Mix the teams between rounds", slot: "host-formats-mix", body: "If you want, people move to new tables between rounds so everyone meets someone new. Guests hear about it only at the change."},
       {time: "9:00 PM", title: "Scores in, standings hidden", slot: "host-live-scores", body: "You enter each round’s scores. The standings stay hidden until you reveal them, so the last round still matters."},
-      {time: "9:40 PM", title: "The reveal", slot: "host-live-needs", body: "Start a countdown, and the final standings appear on every guest’s phone at once."},
+      {time: "9:40 PM", title: "The reveal", slot: "host-live-scores", body: "Start a countdown, and the final standings appear on every guest’s phone at once."},
     ],
   },
   {
@@ -276,10 +276,10 @@ export const hostNightFormats: readonly HostNightFormat[] = [
     event: "Friday Bandra Pub Crawl",
     moments: [
       {time: "Thursday", title: "Plan the route", slot: "host-formats-crawl", body: "Set the stops, and give your helpers a lead or sweep role for the night."},
-      {time: "7:30 PM", title: "A first hello at the first bar", slot: "host-door-arriving", body: "Guests check in and get one icebreaker to do with someone in the group, so people are mixing before the first move."},
+      {time: "7:30 PM", title: "A first hello at the first bar", slot: "host-door-crawl", body: "Guests check in and get one icebreaker to do with someone in the group, so people are mixing before the first move."},
       {time: "8:42 PM", title: "Move between venues", slot: "host-formats-crawl-move", body: "When the group leaves a stop, your lead confirms who left and where you’re heading next."},
       {time: "10:30 PM", title: "Late arrivals find the group", slot: "host-formats-crawl-move", body: "Someone arriving late is pointed to the stop you’ve confirmed you’re at, not the first one."},
-      {time: "11:15 PM", title: "The end-of-night sweep", slot: "host-live-needs", body: "At the last stop, mark everyone accounted for. Anyone not marked stays on your list before you close the night."},
+      {time: "11:15 PM", title: "The end-of-night sweep", slot: "host-crawl-sweep", body: "At the last stop, mark everyone accounted for. Anyone not marked stays on your list before you close the night."},
     ],
   },
 ];

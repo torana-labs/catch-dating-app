@@ -141,7 +141,8 @@
           "to": {"kind": "whatsapp", "message": "Hi {{brand.name}}, I have a question about running brand events on {{brand.name}}."},
           "emphasis": "secondary"
         }
-      ]
+      ],
+      "media": {"kind": "capture", "slot": "host-create-brands"}
     }
   ]
 }

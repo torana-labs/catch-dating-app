@@ -142,7 +142,7 @@
         "Each trip shows when it’s on the way and when it’s arrived",
         "Departures planned the same way"
       ],
-      "media": {"kind": "capture", "slot": "host-staff-arrivals"}
+      "media": {"kind": "capture", "slot": "host-offsite-arrivals"}
     },
     {
       "type": "checklist",
@@ -251,7 +251,7 @@
       ],
       "media": {
         "kind": "capture",
-        "slot": "programme-itinerary"
+        "slot": "host-offsite-hotel-desk"
       }
     }
   ]
