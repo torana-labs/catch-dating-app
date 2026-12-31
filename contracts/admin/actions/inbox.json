@@ -221,6 +221,18 @@
             "may": [
               "note"
             ]
+          },
+          "reply": {
+            "rule": "people",
+            "why": "It records that a person wrote back, which only that person knows."
+          },
+          "undoReply": {
+            "rule": "people",
+            "why": "Only the person who opened the message knows it wasn't sent."
+          },
+          "followUp": {
+            "rule": "people",
+            "why": "A salesperson picks the day they will come back to a lead."
           }
         }
       }

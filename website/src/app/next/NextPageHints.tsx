@@ -12,7 +12,7 @@ export const nextPageRules = {
     where: {and: [
       {href_matches: ["/host/*", "/product/*", "/pricing/"]},
       // A sign-in or a private link opens these; they are never fetched ahead.
-      {not: {href_matches: ["/host/billing/*", "/host/agents/*", "/host/events/*"]}},
+      {not: {href_matches: ["/host/home/*", "/host/drafts/*", "/host/billing/*", "/host/agents/*", "/host/events/*"]}},
     ]},
     eagerness: "moderate",
   }],
