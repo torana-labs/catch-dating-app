@@ -19,6 +19,7 @@ void main() {
     const boundary = ValueKey('boundary');
     await tester.pumpWidget(
       MaterialApp(
+        theme: CatchTheme.light,
         home: Directionality(
           textDirection: direction,
           child: RepaintBoundary(
