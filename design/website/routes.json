@@ -244,7 +244,9 @@
           "instructions",
           "responded",
           "stale",
-          "unavailable"
+          "unavailable",
+          "checked-in",
+          "expired"
         ],
         "stateCoverage": {
           "storybook": [
@@ -252,6 +254,8 @@
             "responded",
             "stale",
             "unavailable",
+            "checked-in",
+            "expired",
             "loading"
           ],
           "manual": []
@@ -1415,6 +1419,7 @@
           "signed-out",
           "loading",
           "ticketing",
+          "overdue",
           "trial-active",
           "tools-only-pending",
           "tools-only-active",
@@ -1430,6 +1435,7 @@
             "signed-out",
             "loading",
             "ticketing",
+            "overdue",
             "trial-active",
             "tools-only-pending",
             "tools-only-active",
