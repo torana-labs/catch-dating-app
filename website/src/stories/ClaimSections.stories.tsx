@@ -362,7 +362,7 @@ function mockAccount(overrides: Record<string, unknown> = {}): InstantClaimContr
     loading: false, pending: false, status: {message: "", tone: "is-idle"}, displayName: "Rhea Kapoor", setDisplayName: noop,
     phoneNumber: "+91 90000 00015", setPhoneNumber: noop, dateOfBirth: "", setDateOfBirth: noop, code: "", setCode: noop,
     stage: "phone", recaptchaId: "claim-recaptcha", verified: false, ageRequired: false, ageIneligible: false,
-    handleSubmit: noop, restartVerification: noop, refresh: noop,
+    handleSubmit: noop, restartVerification: noop, resendIn: 28, resendCode: noop, refresh: noop,
     ...overrides,
   } as unknown as InstantClaimController["account"];
 }

@@ -180,6 +180,8 @@ const generatedCityOptions = [
     timeZone: 'Asia/Kolkata',
     hostCreatable: true,
     eventCreatable: true,
+    lifecycle: 'waitlist',
+    websiteListed: true,
     aliases: ['chennai', 'madras'],
   ),
   CityOption(
@@ -196,6 +198,8 @@ const generatedCityOptions = [
     timeZone: 'Asia/Kolkata',
     hostCreatable: true,
     eventCreatable: true,
+    lifecycle: 'waitlist',
+    websiteListed: true,
     aliases: ['kolkata', 'calcutta'],
   ),
   CityOption(
@@ -230,6 +234,8 @@ const generatedCityOptions = [
     timeZone: 'Asia/Kolkata',
     hostCreatable: true,
     eventCreatable: true,
+    lifecycle: 'waitlist',
+    websiteListed: true,
     aliases: ['ahmedabad'],
   ),
   CityOption(
@@ -246,6 +252,8 @@ const generatedCityOptions = [
     timeZone: 'Asia/Kolkata',
     hostCreatable: true,
     eventCreatable: true,
+    lifecycle: 'waitlist',
+    websiteListed: true,
     aliases: ['goa', 'panaji', 'panjim'],
   ),
   CityOption(

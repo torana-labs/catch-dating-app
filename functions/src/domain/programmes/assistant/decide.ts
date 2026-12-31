@@ -9,7 +9,8 @@
 // Order: the planner has taken the thread -> skip. The assistant is off
 // (PROGRAM_ASSISTANT_ENABLED, the federation params or the programme's setting)
 // -> the thread needs the planner. The 24-hour window is closed -> pass
-// on (no free text is allowed). Media, a person, distress, money or a
+// on (no free text is allowed). A ticket, or the yes or no to one, when the
+// wedding reads tickets -> tickets/ticketFlow.ts. Any other media, a person, distress, money or a
 // change -> pass on. The daily budget is spent -> pass on. Otherwise the
 // model answers from the household's fact pack, and the answer goes out
 // through W1's sendProgramServiceReply, or the message is passed on.
@@ -43,6 +44,7 @@ import {
 import {defaultAssistantRuntime, type AssistantRuntime} from "./provider";
 import {completeRun, recordRun, reserveRun} from "./budget";
 import {assistantRunId, budgetDay, type ProgramAssistantRun, type RunMode} from "./runs";
+import {defaultTicketDeps, handleTicket, type TicketDeps} from "./tickets/ticketFlow";
 import {annotateProgramWhatsappThread} from "../programWhatsapp/threads";
 import {raiseEscalationAlert} from "./escalation";
 import {
@@ -76,13 +78,15 @@ export interface ProgramAssistantDeps {
   loadFacts?: (db: FirebaseFirestore.Firestore, programId: string,
     householdId: string | null) => Promise<FactPackInput>;
   annotateThread?: typeof annotateProgramWhatsappThread;
+  /** Reading tickets; absent keeps it off. */
+  tickets?: TicketDeps;
 }
 
 /** Deployed deps; W1's trigger supplies its sendProgramServiceReply. */
 export function defaultProgramAssistantDeps(
   sendServiceReply: ProgramAssistantDeps["sendServiceReply"]): ProgramAssistantDeps {
   return {firestore: () => admin.firestore(), nowMillis: () => Date.now(),
-    runtime: defaultAssistantRuntime, sendServiceReply};
+    runtime: defaultAssistantRuntime, sendServiceReply, tickets: defaultTicketDeps()};
 }
 
 /** The created message document event, as onDocumentCreated delivers it. */
@@ -226,9 +230,7 @@ async function annotateThread(ctx: LiveContext,
 /** Thread needsYou, staff attention + programAlerts, and the holding reply. */
 async function passToPlanner(ctx: LiveContext, reason: EscalationReason,
   options: {alert: boolean; holding: boolean}): Promise<void> {
-  const steps: Array<[string, () => Promise<unknown>]> = [
-    ["thread", () => annotateThread(ctx, reason)],
-  ];
+  const steps: Array<[string, () => Promise<unknown>]> = [];
   if (options.alert) {
     const staffUids = ctx.settings.escalationStaffUids.length ?
       ctx.settings.escalationStaffUids :
@@ -245,6 +247,8 @@ async function passToPlanner(ctx: LiveContext, reason: EscalationReason,
       text: holdingReply(ctx.language, ctx.settings.replyWithin, reason),
       author: "assistant", runId: ctx.runId})]);
   }
+  // Last: sending any reply marks the thread handled, the holding reply too.
+  steps.push(["thread", () => annotateThread(ctx, reason)]);
   // Each step is independent: one failing never blocks the others, and a
   // retried trigger finds the settled run and does nothing twice.
   for (const [name, step] of steps) {
@@ -325,6 +329,25 @@ export async function handleProgramWhatsappInbound(event: InboundMessageEvent,
     if (!await settle("escalated", "assistantOff")) return {status: "duplicate", runId: base.runId};
     await passToPlanner(ctx, "assistantOff", {alert: false, holding: false});
     return {status: "escalated", runId: base.runId, reason: "assistantOff"};
+  }
+  if (ctx.windowOpen && settings.readsTickets && deps.tickets?.enabled()) {
+    // "YES" has no language of its own: keep the one the guest writes in.
+    const spoken = settings.languages.find((code) => code === thread.language) ?? language;
+    const ticket = await handleTicket({db, message, thread, program,
+      base: {...base, language: spoken}, language: spoken,
+      loadFacts: () => (deps.loadFacts ?? loadFactPackInput)(db, thread.programId,
+        thread.householdId),
+      reply: async (text) => {
+        await deps.sendServiceReply({programId: thread.programId,
+          householdId: thread.householdId, text, author: "assistant", runId: base.runId});
+      }, nowMillis: deps.nowMillis}, deps.tickets);
+    if (ticket?.kind === "duplicate") return {status: "duplicate", runId: base.runId};
+    if (ticket?.kind === "answered") return {status: "answered", runId: base.runId};
+    if (ticket) {
+      await passToPlanner({...ctx, language: spoken}, ticket.reason,
+        {alert: true, holding: ticket.holding});
+      return {status: "escalated", runId: base.runId, reason: ticket.reason};
+    }
   }
   const early: EscalationReason | null = !ctx.windowOpen ? "outsideWindow" :
     preCheck({kind: message.kind, text: message.text});

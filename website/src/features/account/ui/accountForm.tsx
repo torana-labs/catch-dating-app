@@ -1,13 +1,10 @@
-import {CatchButton, CatchField, CatchForm, CatchStack, CatchText} from "@catch/web-ui";
+import {CatchField, CatchPhoneCodeStep, CatchText} from "@catch/web-ui";
 import {TermsLine} from "./TermsLine";
 import {optionalAccountFields} from "../../../shared/contracts/generated/profileRequirements";
 import {accountCopy} from "../../../content/account";
 import type {WebsiteAccountController} from "../controllers/useWebsiteAccountController";
 import {SignInButton} from "./SignInSheet";
-import {phoneFieldCopy} from "@content/phoneField";
-import {activePhoneCountry} from "@content/markets";
-
-const noop = () => undefined;
+import {phoneCodeCopy, phoneStepField} from "@content/phoneField";
 
 /**
  * Inline account step shared by follow, event and claim actions: the phone
@@ -18,59 +15,49 @@ const noop = () => undefined;
 export function renderAccountForm(account: WebsiteAccountController, {askBirthDate = true, sendCodeLabel = accountCopy.sendCode}: {askBirthDate?: boolean; sendCodeLabel?: string} = {}) {
   if (account.loading) return <CatchText as="p" tone="secondary" role="status" variant="body-meta">{accountCopy.loading}</CatchText>;
   if (account.ageIneligible) return <CatchText as="p" role="status" variant="body-small">{accountCopy.ageIneligible}</CatchText>;
-  return <CatchForm noValidate onSubmit={account.handleSubmit} pending={account.pending}>
-    <CatchStack gap={12}>
-      <CatchField
-        recipe="input"
-        id={`${account.id}-name`}
-        autoComplete="name"
-        title={accountCopy.name}
-        maxLength={80}
-        value={account.displayName}
-        onChanged={(value) => account.setDisplayName(value)}
-        inputMode={account.pending || account.stage === "code" ? "inactive" : "editable"}
-      />
-      <CatchField
-        recipe="phone"
-        id={`${account.id}-phone`}
-        copy={phoneFieldCopy}
-        countryCode={activePhoneCountry}
-        title={accountCopy.phone}
-        value={account.phoneNumber}
-        onChanged={(value) => account.setPhoneNumber(value)}
-        inputMode={account.verified || account.pending || account.stage === "code" ? "inactive" : "editable"}
-      />
-      {!account.account?.dateOfBirth && (account.ageRequired ||
-        (askBirthDate && optionalAccountFields.includes("dateOfBirth"))) ? <CatchField
-        recipe="input"
-        id={`${account.id}-birth`}
-        title={account.ageRequired ? accountCopy.requiredBirth : accountCopy.optionalBirth}
-        value={account.dateOfBirth}
-        onChanged={(value) => account.setDateOfBirth(value)}
-        inputMode={account.pending || account.stage === "code" ? "inactive" : "editable"}
-        keyboardType="date"
-      /> : null}
-      {account.stage === "code" ? <CatchField
-        recipe="input"
-        id={`${account.id}-code`}
-        autoComplete="one-time-code"
-        title={accountCopy.code}
-        maxLength={6}
-        value={account.code}
-        onChanged={(value) => account.setCode(value.replace(/\D/gu, ""))}
-        inputMode={account.pending ? "inactive" : "editable"}
-        keyboardType="number"
-      /> : null}
-      <CatchStack id={account.recaptchaId} />
-      <CatchButton fullWidth onPressed={noop} status={account.pending ? "loading" : "idle"} type="submit"
-        label={account.stage === "code" ? accountCopy.verify : account.verified ? accountCopy.continue : sendCodeLabel} />
-      {account.stage === "code" ? <CatchButton fullWidth label={accountCopy.restartVerification}
-        onPressed={account.pending ? null : account.restartVerification} variant="quiet" /> : null}
-      {!account.uid && account.stage === "details" ? <SignInButton label={accountCopy.otherWays} size="md" /> : null}
-      <CatchText as="p" tone={account.status.tone === "is-error" ? "danger" : "secondary"} role="status" variant="body-meta">
-        {account.status.message}
-      </CatchText>
-      <TermsLine />
-    </CatchStack>
-  </CatchForm>;
+  const editable = account.pending ? "inactive" : "editable";
+  return <CatchPhoneCodeStep
+    {...phoneStepField}
+    code={account.code}
+    copy={{...phoneCodeCopy, phone: accountCopy.phone, send: account.verified ? accountCopy.continue : sendCodeLabel,
+      code: accountCopy.code, verify: accountCopy.verify}}
+    error={account.status.tone === "is-error" ? account.status.message : null}
+    footer={<TermsLine />}
+    id={account.id}
+    leading={<CatchField
+      recipe="input"
+      id={`${account.id}-name`}
+      autoComplete="name"
+      title={accountCopy.name}
+      maxLength={80}
+      value={account.displayName}
+      onChanged={(value) => account.setDisplayName(value)}
+      inputMode={editable}
+    />}
+    message={account.status.message}
+    onChangeNumber={account.restartVerification}
+    onCodeChanged={account.setCode}
+    onPhoneChanged={account.setPhoneNumber}
+    onResend={() => void account.resendCode()}
+    onSend={(event) => void account.handleSubmit(event)}
+    onVerify={(event) => void account.handleSubmit(event)}
+    otherWays={account.uid ? null : <SignInButton label={accountCopy.otherWays} size="md" />}
+    pending={account.pending}
+    phone={account.phoneNumber}
+    phoneVerified={account.verified}
+    recaptchaId={account.recaptchaId}
+    resendIn={account.resendIn}
+    step={account.stage === "code" ? "code" : "phone"}
+  >
+    {!account.account?.dateOfBirth && (account.ageRequired ||
+      (askBirthDate && optionalAccountFields.includes("dateOfBirth"))) ? <CatchField
+      recipe="input"
+      id={`${account.id}-birth`}
+      title={account.ageRequired ? accountCopy.requiredBirth : accountCopy.optionalBirth}
+      value={account.dateOfBirth}
+      onChanged={(value) => account.setDateOfBirth(value)}
+      inputMode={editable}
+      keyboardType="date"
+    /> : null}
+  </CatchPhoneCodeStep>;
 }

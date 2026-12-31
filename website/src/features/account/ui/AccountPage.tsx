@@ -18,6 +18,7 @@ import {
   CatchText,
 } from "@catch/web-ui";
 import type {ReactNode} from "react";
+import {catchPhoneDisplay} from "@catch/web-ui/phone";
 import {interpolateContent as fill} from "@content/interpolate";
 import {accountPageCopy as copy, signInCopy} from "../../../content/account";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
@@ -69,7 +70,7 @@ export function AccountPageView(props: AccountPageViewProps) {
             tone={props.notice.tone === "is-error" ? "danger" : "secondary"} variant="body-small">{props.notice.message}</CatchText> : undefined}
           kicker={signedOut ? copy.signedOut.kicker : account?.displayName || undefined}
           kickerTone="secondary"
-          lead={signedOut ? copy.signedOut.message : account?.phoneNumber || undefined}
+          lead={signedOut ? copy.signedOut.message : account?.phoneNumber ? catchPhoneDisplay(account.phoneNumber) : undefined}
           navigation={ready ? (
             <CatchPageTabBar label={copy.tabsLabel} onChanged={setTab} selected={tab} size="sm"
               options={accountTabs.map((value) => ({value, label: copy.tabs[value], count: countFor(props, value)}))} />
@@ -84,6 +85,7 @@ export function AccountPageView(props: AccountPageViewProps) {
                 <CatchText as="p" tone="secondary" variant="body-small">{signInCopy.subtitle}</CatchText>
               </CatchStack>
               <CatchStack align="start"><SignInButton label={copy.signedOut.action} size="md" variant="primary" /></CatchStack>
+              <CatchText as="p" tone="secondary" variant="body-small">{copy.signedOut.note}</CatchText>
             </CatchStack>
           </Block> : null}
           {phase === "failed" ? <CatchEmptyState
@@ -140,13 +142,19 @@ function PlansTab({account, openPass}: AccountPageViewProps) {
   );
 }
 
+/**
+ * One plan. The row opens its booking: /booking/ sends the guest on to the
+ * event page and its booking card, or keeps the steps when the page is gone.
+ */
 function PlanRow({plan, openPass}: {plan: AccountPlan; openPass: AccountPageViewProps["openPass"]}) {
   const status = copy.plans.status[plan.status];
   return (
     <CatchIndexRow
       action={plan.passAvailable ? {label: copy.plans.pass, onPressed: () => void openPass(plan)} : undefined}
+      chevron
       date={dateTile(plan.startsAt)}
       density="regular"
+      href={`/booking/${encodeURIComponent(plan.eventId)}/`}
       meta={whenLabel(plan.startsAt)}
       status={status}
       statusTone={plan.status === "cancelled" ? "danger" : plan.status === "waitlisted" ? "warning" : "secondary"}
@@ -190,11 +198,13 @@ function FollowingTab({account, unfollow, busy}: AccountPageViewProps) {
       {follows.map((follow) => (
         <CatchIndexRow
           action={{label: copy.following.unfollow, onPressed: busy ? undefined : () => void unfollow(follow.organizerId)}}
+          chevron={Boolean(follow.path)}
           density="regular"
+          href={follow.path ?? undefined}
           key={follow.organizerId}
           subtitle={follow.followedAt ? fill(copy.following.followed, {date: shortDateLabel(follow.followedAt)}) : undefined}
           title={follow.organizerName}
-          trailing={follow.path ? <CatchButton href={follow.path} label={copy.following.open} size="sm" variant="quiet" /> : undefined}
+          wrap
         />
       ))}
     </CatchSection></Block>
@@ -203,12 +213,15 @@ function FollowingTab({account, unfollow, busy}: AccountPageViewProps) {
 
 function ReviewsTab({account}: AccountPageViewProps) {
   const reviews = account?.reviews ?? [];
+  const eventNames = new Map((account?.plans ?? []).map((plan) => [plan.eventId, plan.eventName]));
   return (
     <Block><CatchStack gap={12}>
       <CatchSection count={reviews.length} dividers="between" title={copy.reviews.title}
         empty={<CatchEmptyState message={copy.reviews.emptyMessage} title={copy.reviews.emptyTitle} />}>
-        {reviews.map((review) => (
-          <CatchIndexRow
+        {reviews.map((review) => {
+          // A review of an event the guest's plans name leads with the event.
+          const eventName = review.eventId ? eventNames.get(review.eventId) : undefined;
+          return <CatchIndexRow
             body={review.comment}
             density="regular"
             footer={<CatchRating label={fill(copy.reviews.rating, {rating: review.rating})} value={review.rating} />}
@@ -218,10 +231,11 @@ function ReviewsTab({account}: AccountPageViewProps) {
               review.moderationStatus === "rejected" ? copy.reviews.rejected :
                 review.verified ? copy.reviews.verified : copy.reviews.unverified}
             statusTone={review.moderationStatus === "rejected" ? "danger" : review.verified ? "success" : "secondary"}
-            title={review.organizerName}
+            subtitle={eventName ? review.organizerName : undefined}
+            title={eventName || review.organizerName}
             wrap
-          />
-        ))}
+          />;
+        })}
       </CatchSection>
       {reviews.length ? <CatchText as="p" tone="secondary" variant="body-small">{copy.reviews.verifiedNote}</CatchText> : null}
     </CatchStack></Block>
@@ -245,9 +259,9 @@ function DetailsTab({details, phoneStep, signOut}: AccountPageViewProps) {
           <CatchField autoComplete="name" maxLength={80} onChanged={details.setName} recipe="input" title={copy.details.name} value={details.name} />
           <CatchSection container="tile">
             <CatchIndexRow density="compact" status={copy.details.phoneVerified} statusTone="success" title={copy.details.phone}
-              value={details.phone ?? ""} />
+              value={details.phone ? catchPhoneDisplay(details.phone) : ""} />
           </CatchSection>
-          <CatchField inputHint={copy.details.birthHint} keyboardType="datetime" onChanged={details.setBirth} recipe="input"
+          <CatchField helperText={copy.details.birthHint} keyboardType="date" onChanged={details.setBirth} recipe="input"
             title={copy.details.birth} value={details.birth} />
           <CatchStack align="start">
             <CatchButton label={copy.details.save} onPressed={noop} size="md" type="submit" />

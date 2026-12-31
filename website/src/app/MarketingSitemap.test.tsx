@@ -25,9 +25,9 @@ describe("consolidated public sitemap", () => {
   it("provides every replacement section and sends hosts to the self-serve start band", () => {
     const {container} = renderPage(<HostPage captures={marketingCaptures} />);
     for (const id of ["features", "how-it-works", "use-cases", "existing-tools", "pricing", "apply", "start"]) expect(container.querySelector(`#${id}`)).toBeTruthy();
-    // The retired pilot application stays gone: the page's one form is "Text me the link" in the start band.
+    // The retired pilot application stays gone: the page's forms are the hero's Instagram field, the no-show sum and "Text me the link" in the start band.
     expect([...container.querySelectorAll("form")].map((form) => [form.closest("#start") !== null, form.getAttribute("aria-label")]))
-      .toEqual([[true, appLinkCopy.submit]]);
+      .toEqual([[false, hostLandingCopy.hero.tryIt.submit], [false, hostLandingCopy.noShow.title], [true, appLinkCopy.submit]]);
     const starts = screen.getAllByRole("link", {name: hostLandingCopy.sections.start});
     expect(starts.length).toBeGreaterThan(0);
     // The page's own buttons stay on the page; the host footer's link opens the start page.
@@ -43,6 +43,10 @@ describe("consolidated public sitemap", () => {
     expect(pageMetaForWeddingsPath("/weddings/apply")?.canonicalPath).toBe("/weddings/apply/");
     expect(pageMetaForWeddingsPath("/weddings/apply/")?.robots).toBe("noindex, follow");
     expect(pageMetaForWeddingsPath("/weddings/")).toBeNull();
+    for (const path of ["/weddings/guests/", "/weddings/hotels-and-transport/", "/weddings/on-the-day/", "/weddings/privacy/", "/weddings/sample/"]) {
+      expect(pageMetaForWeddingsPath(path)?.canonicalPath, path).toBe(path);
+      expect(pageMetaForWeddingsPath(path)?.robots, path).toBeUndefined();
+    }
   });
   it("matches every Hosting retirement redirect and preserves attribution and claim lookup", () => {
     for (const [slug, destination] of redirects) {
@@ -85,12 +89,14 @@ describe("consolidated public sitemap", () => {
     expect(retiredMarketingDestination({pathname: "/account/", search: "", hash: "#following"})).toBeNull();
     expect(pageMeta.account.robots).toBe("noindex, follow");
   });
-  it("keeps the host billing portal out of search", () => {
+  it("keeps Your organizer and the host billing portal out of search", () => {
+    expect(pageMeta.host_home.robots).toBe("noindex, follow");
     expect(pageMeta.host_billing.robots).toBe("noindex, follow");
   });
   it("keeps the agent pages and the event review page out of search and away from the redirects", () => {
     expect(pageMeta.agent_connect.robots).toBe("noindex, follow");
     expect(pageMeta.host_agents.robots).toBe("noindex, follow");
+    expect(pageMeta.host_drafts.robots).toBe("noindex, follow");
     expect(pageMeta.event_review.robots).toBe("noindex, follow");
     expect(retiredMarketingDestination({pathname: "/host/events/review", search: "?eventId=synthetic-event", hash: ""})).toBeNull();
     expect(retiredMarketingDestination({pathname: "/agents/connect", search: "?connect=synthetic-request", hash: ""})).toBeNull();

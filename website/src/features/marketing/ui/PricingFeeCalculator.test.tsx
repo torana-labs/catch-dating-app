@@ -31,6 +31,9 @@ describe("PricingFeeCalculator", () => {
     expect(screen.queryByText(copy.capped)).toBeNull();
     expect(screen.getByText(copy.trial)).toBeTruthy();
     expect(screen.getByText(copy.gateway)).toBeTruthy();
+    expect(screen.getByText(copy.keep)).toBeTruthy();
+    expect(screen.getByText("₹1,11,168")).toBeTruthy();
+    expect(screen.getByText(copy.typicalGateway)).toBeTruthy();
     fireEvent.change(screen.getByRole("slider", {name: copy.sales}), {target: {value: "300000"}});
     expect(screen.getByText("₹10,000")).toBeTruthy();
     expect(screen.getByText("3.3%")).toBeTruthy();

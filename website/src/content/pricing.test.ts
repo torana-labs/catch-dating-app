@@ -11,12 +11,14 @@ import {
   hostFeeExample,
   hostFeeQuote,
   hostFeeSalesRange,
+  hostKeeps,
   hostLandingFeeExamples,
   hostPricing,
   hostPricingFacts,
   hostPricingLines,
   pricingPageCycleExamples,
   pricingPageFeeExamples,
+  typicalGatewayFee,
 } from "./pricing";
 
 /** Every string in a value, however deep. */
@@ -46,6 +48,16 @@ describe("the host fee model", () => {
   it("works out the effective rate, which falls once the cap is reached", () => {
     expect([0, 100_000, 300_000, 400_000, 500_000].map(hostEffectiveRate).map(formatPricingRate)).toEqual(["5%", "5%", "3.3%", "2.5%", "2%"]);
     expect([hostFeeQuote(199_999).capped, hostFeeQuote(200_000).capped]).toEqual([false, true]);
+  });
+
+  it("works out what the host keeps after our fee and a typical gateway fee: 2% plus 18% GST on it", () => {
+    // ₹1,20,000: our ₹6,000 and the gateway's ₹2,400 + ₹432 GST.
+    expect([0, 120_000, 500_000].map(typicalGatewayFee)).toEqual([0, 2_832, 11_800]);
+    expect([0, -5, 120_000, 500_000].map(hostKeeps)).toEqual([0, 0, 111_168, 478_200]);
+    // Labelled as typical, and as Razorpay's rate rather than ours.
+    expect(hostFeeCalculatorCopy.keepNote).toContain("typical payment gateway fee");
+    expect(hostFeeCalculatorCopy.typicalGateway).toBe(
+      "“You keep” uses a typical gateway fee: 2% of each payment plus 18% GST on that fee, Razorpay’s published standard rate. Yours may differ.");
   });
 
   it("formats money in the market's currency, in whole rupees", () => {
@@ -97,6 +109,14 @@ describe("pricing copy", () => {
     expect(text).not.toMatch(/day before/iu);
     expect(text).toContain("15 minutes before the start");
     expect(text).toContain("connect your own WhatsApp sender");
+  });
+
+  it("promises an event tonight only when it is free, and says how long paid tickets take", () => {
+    const tonight = strings(hostLandingCopy).filter((text) => /tonight/iu.test(text));
+    expect(tonight).toHaveLength(2);
+    for (const text of tonight) {
+      expect(text).toContain("Free events can go live tonight. Paid tickets start once Razorpay approves you, usually in 1 to 2 working days, so start that first.");
+    }
   });
 
   it("names no place count for founding hosts", () => {

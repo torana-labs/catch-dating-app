@@ -8,11 +8,15 @@ import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_host_photos.dart';
 import 'package:catch_host_app/insights/host_photos_ready_controller.dart';
+import 'package:catch_insights/data/host_analytics_repository.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_reviews/domain/review.dart';
+import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
 import 'package:catch_test_support/ui_captures/shared/capture_fixtures.dart';
 import 'package:catch_test_support/ui_captures/shared/marketing_host_report_event.dart';
+
+import 'host_insights_capture.dart';
 
 /// The guests who came, by name, in the order they checked in.
 final _cameNames = [
@@ -20,6 +24,17 @@ final _cameNames = [
     if (guest.checkedInAt != null)
       captureFixtures.publicProfile(guest.personaId).name,
 ];
+
+/// The report's night with tickets sold: the story's other pictures show it
+/// as a free event, but a host reads a report for what it made too.
+final marketingHostPaidEvent = marketingHostReportEvent.copyWith(
+  priceInPaise: _ticketPriceInPaise,
+);
+
+final int _booked = hostMarketingIndiaScenario.guestsAt('live').length;
+
+/// ₹499 for each of the guests who booked, one payment per booking.
+const _ticketPriceInPaise = 49900;
 
 /// What guests said the morning after the trivia social: the report shows
 /// the newest two and the average of all three.
@@ -49,7 +64,7 @@ final marketingHostReportReviews = <Review>[
 ];
 
 /// Next Saturday's social, so the report can offer to bring this crowd back.
-final marketingHostNextEvent = marketingHostReportEvent.copyWith(
+final marketingHostNextEvent = marketingHostPaidEvent.copyWith(
   id: 'host-marketing-india-next-social',
   startTime: marketingHostReportEvent.startTime.add(const Duration(days: 7)),
   endTime: marketingHostReportEvent.endTime.add(const Duration(days: 7)),
@@ -85,14 +100,32 @@ HostEventRosterInsights marketingHostReportInsights(Event event) =>
       computedAt: hostMarketingIndiaScenario.clock('followUp'),
     );
 
-/// The report's reads beyond the manage overrides: who was new, what's next,
-/// and an album nobody has added a photo to yet.
+/// The report's reads beyond the manage overrides: who was new, what it sold,
+/// what's next, and an album nobody has added a photo to yet.
 List<Object> marketingHostReportOverrides(Event event) => [
   hostEventRosterInsightsProvider(
     event.id,
   ).overrideWith((ref) => Stream.value(marketingHostReportInsights(event))),
   watchActiveEventsForOrganizerProvider.overrideWith(
     (ref, query) => Stream.value([marketingHostNextEvent]),
+  ),
+  hostAnalyticsRepositoryProvider.overrideWithValue(
+    HostFixtureAnalyticsRepository(
+      report: hostInsightsReport(
+        topEvents: [
+          hostInsightsNight(
+            event.id,
+            event.title,
+            event.startTime,
+            booked: _booked,
+            fillRate: _booked * 100 / event.capacityLimit,
+            rating: 4.7,
+            revenue: _booked * _ticketPriceInPaise,
+            payments: _booked,
+          ),
+        ],
+      ),
+    ),
   ),
   isObviouslyOfflineProvider.overrideWithValue(false),
   eventHostPhotoAlbumProvider(event.id).overrideWith(

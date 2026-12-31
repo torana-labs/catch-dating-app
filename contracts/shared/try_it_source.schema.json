@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/shared/try_it_source.schema.json",
+  "title": "Try-it source",
+  "description": "Where a try-it draft was started on the website.",
+  "definitions": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "page"
+      ],
+      "properties": {
+        "page": {
+          "$ref": "../shared/lead_attribution.schema.json#/definitions/pagePath",
+          "description": "The public page the tool is on."
+        },
+        "helpNotice": {
+          "type": "string",
+          "enum": [
+            "try-it-help-v1"
+          ],
+          "description": "Set when the phone step told the visitor that we may message their number to help them finish. A draft without it must never be messaged."
+        },
+        "attribution": {
+          "$ref": "../shared/lead_attribution.schema.json#/definitions/attribution"
+        }
+      }
+    }
+  }
+}

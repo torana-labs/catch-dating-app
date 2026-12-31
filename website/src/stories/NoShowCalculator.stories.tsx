@@ -4,6 +4,8 @@ import {CatchRoot} from "@catch/web-ui";
 import {applyBrand} from "@content/brand";
 import page from "@content/playbook/pages/resources/tools-no-show-calculator.json";
 import {validatedPlaybookPage} from "@content/playbook/playbookContract";
+import {hostLandingCopy} from "@content/hostLanding";
+import {NoShowBand} from "../features/marketing/ui/NoShowBand";
 import {NoShowCalculator} from "../features/marketing/ui/NoShowCalculator";
 
 const meta = {
@@ -31,7 +33,7 @@ const storyRoutes = ["tools_no_show_calculator"];
 function Calculator() {
   return (
     <CatchRoot theme="day">
-      <NoShowCalculator ground="white" id="calculator" kicker={custom?.kicker} labels={labels} lead={custom?.lead} title={custom?.title} />
+      <NoShowCalculator ground={custom?.ground as "ink"} id="calculator" kicker={custom?.kicker} labels={labels} lead={custom?.lead} pageTitle={custom?.pageTitle} title={custom?.title} />
     </CatchRoot>
   );
 }
@@ -43,7 +45,7 @@ export const PaidEvent: Story = {
   render: () => <Calculator />,
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("status")).toHaveTextContent("At 20%, no-shows cost you ₹16,000 a month.");
+    await expect(canvas.getByRole("status")).toHaveTextContent("At 20%, no-shows cost you ₹16,000 a month. That’s ₹1,92,000 a year.");
     fireEvent.change(canvas.getByRole("slider", {name: labels.target}), {target: {value: "5"}});
     await expect(canvas.getByText("If your no-show rate fell to 5%")).toBeInTheDocument();
   },
@@ -58,6 +60,21 @@ export const FreeEvent: Story = {
     const canvas = within(canvasElement);
     fireEvent.change(canvas.getByRole("textbox", {name: labels.price}), {target: {value: "0"}});
     fireEvent.change(canvas.getByRole("textbox", {name: labels.costPerHead}), {target: {value: "300"}});
-    await expect(canvas.getByRole("status")).toHaveTextContent("At 20%, no-shows cost you ₹9,600 a month.");
+    await expect(canvas.getByRole("status")).toHaveTextContent("At 20%, no-shows cost you ₹9,600 a month. That’s ₹1,15,200 a year.");
+  },
+};
+
+/** The host page's short version: four fields and what empty places come to in a year. */
+export const HostBand: Story = {
+  name: "No-show band · on the host page",
+  parameters: {layout: "fullscreen", catchComponent: {id: "no_show_band", routeIds: ["host"], states: ["paid", "free"]}},
+  render: () => <CatchRoot theme="day"><NoShowBand id="no-shows" /></CatchRoot>,
+  play: async ({canvasElement}) => {
+    const canvas = within(canvasElement);
+    const words = hostLandingCopy.noShow;
+    await expect(canvas.getByRole("status")).toHaveTextContent("₹1,92,000");
+    fireEvent.change(canvas.getByRole("textbox", {name: words.fields.price}), {target: {value: "0"}});
+    await expect(canvas.getByRole("status")).toHaveTextContent(words.free);
+    fireEvent.change(canvas.getByRole("textbox", {name: words.fields.price}), {target: {value: "500"}});
   },
 };

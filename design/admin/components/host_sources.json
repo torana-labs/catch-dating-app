@@ -1,0 +1,38 @@
+{
+  "components": [
+    {
+      "id": "route_host_sources",
+      "kind": "route",
+      "owner": "features/hostSources",
+      "source": "admin/src/features/hostSources/ui/HostSourcesScreen.tsx",
+      "exportName": "HostSourcesScreen",
+      "css": [],
+      "preview": {
+        "status": "ready",
+        "story": "admin/src/stories/AdminRoutesHostSources.stories.tsx",
+        "exportName": "HostSourcesRouteStory",
+        "states": [
+          "by-page",
+          "by-campaign"
+        ]
+      },
+      "notes": "Where hosts come from: different people who filled in a host form, booked a walkthrough, filled in a Meta lead form or started a try-it draft, by the page of their first contact and by campaign, with who signed up and who pays, from adminGetHostSources. Only visitors who allowed analytics have a campaign. Backed by the sample in admin/src/features/hostSources/api/hostSourcesRepository.ts."
+    },
+    {
+      "id": "route_host_sources_live_controller",
+      "kind": "route",
+      "owner": "features/hostSources",
+      "source": "admin/src/features/hostSources/ui/HostSourcesRouteScreen.tsx",
+      "exportName": "HostSourcesRouteScreen",
+      "css": [],
+      "preview": {
+        "status": "not-required",
+        "states": [
+          "live-query-wrapper",
+          "route-lazy-boundary"
+        ]
+      },
+      "notes": "Lazy live route wrapper owns the Where hosts come from controller; deterministic prop-driven visual coverage remains on route_host_sources."
+    }
+  ]
+}

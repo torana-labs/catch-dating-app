@@ -1,0 +1,111 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/admin_list_test_records_response.schema.json",
+  "title": "AdminListTestRecordsCallableResponse",
+  "description": "Records marked as tests, and suggestions nobody has marked yet.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-owner": "Catch operators (Admin)",
+  "required": [
+    "generatedAt",
+    "marked",
+    "suggested"
+  ],
+  "properties": {
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "marked": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "recordId",
+          "kind",
+          "value",
+          "label",
+          "note",
+          "markedAt"
+        ],
+        "properties": {
+          "recordId": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "kind": {
+            "enum": [
+              "organizer",
+              "phone",
+              "inboxItem"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300
+          },
+          "markedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "suggested": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "value",
+          "label",
+          "reason"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "organizer",
+              "phone",
+              "inboxItem"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "reason": {
+            "enum": [
+              "named_as_test",
+              "test_address",
+              "test_event"
+            ],
+            "description": "named_as_test: its name or id says it is a test. test_address: its email or link uses an address reserved for tests. test_event: an organizer with an event named as a test."
+          }
+        }
+      }
+    }
+  }
+}

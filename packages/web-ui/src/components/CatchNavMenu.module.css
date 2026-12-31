@@ -7,7 +7,8 @@
  * 240px wide; each link is a row of at least 48px with a row title and an
  * optional small secondary line. A sectioned panel (the "For hosts" menu)
  * sets its titled columns side by side, as many as fit at 176px or more and
- * no wider than 216px each, inside the window's 16px gutters. Below 600px
+ * no wider than 216px each, inside the window's 16px gutters; a longer label
+ * takes a second line in its own column. Below 600px
  * the menu is not drawn: the header's phone menu carries the links.
  */
 .menu {
@@ -101,6 +102,7 @@
   min-height: 36px;
   padding: var(--catch-space-s1) var(--catch-space-s2);
   border-radius: var(--catch-radius-sm);
+  white-space: normal;
 }
 
 .menu[data-align="start"] > .panel { inset-inline-start: 0; }
@@ -146,6 +148,9 @@
 }
 
 .link[aria-current="page"] { box-shadow: inset var(--catch-stroke-focus-ring) 0 0 var(--catch-theme-ink); }
+
+/* A rounded row in a column takes a fill: the bar would bend round its corners. */
+.section .link[aria-current="page"] { background: var(--catch-theme-bg); box-shadow: none; }
 
 @media (max-width: 599px) {
   .menu { display: none; }

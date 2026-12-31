@@ -37,6 +37,8 @@ import {
 import {adminRoles} from "../../platform/callables/policies";
 import type {AdminContext} from "../../platform/access/adminAuth";
 import {withoutProgramEvents} from "../../platform/records/programEvents";
+import {loadTestRecords, NO_TEST_RECORDS} from
+  "../../platform/records/testRecords";
 
 /** The most events of one source a directory read covers. */
 export const eventDirectoryScanLimit = 3000;
@@ -116,9 +118,14 @@ async function adminListEventDirectoryWork(
   const events = db.collection("events");
   const imported = db.collection("externalEvents");
 
-  const [views, catchSnap, importedSnap] = await Promise.all([
+  // An organizer's own page shows its events whether or not it is a test.
+  const tests = data.includeTest || data.organizerId ? NO_TEST_RECORDS :
+    await loadTestRecords(db);
+
+  const [allViews, testViews, catchSnap, importedSnap] = await Promise.all([
     viewCounts(deps.count, [events.where("publicationState", "in",
       ["private", "published"]), imported], now),
+    testEventViews(db, [...tests.organizerIds], now),
     viewQuery(events, view, now).select(...catchEventFields)
       .limit(eventDirectoryScanLimit + 1).get(),
     viewQuery(imported, view, now).select(...importedEventFields)
@@ -134,7 +141,11 @@ async function adminListEventDirectoryWork(
       doc.data() as Partial<EventDocument>)),
     ...importedDocs.map((doc) => importedCandidate(doc.id,
       doc.data() as Partial<ExternalEventDocument>)),
-  ].filter((c) => inView(c, view, now.getTime()));
+  ].filter((c) => inView(c, view, now.getTime()) &&
+    !(c.row.organizerId && tests.organizerIds.has(c.row.organizerId)));
+  const views = {upcoming: allViews.upcoming - testViews.upcoming,
+    past: allViews.past - testViews.past,
+    cancelled: allViews.cancelled - testViews.cancelled};
 
   const queryText = normalizeQueryText(data.query);
   // Searching matches organizer names too, so a search reads every name once.
@@ -248,6 +259,45 @@ async function viewCounts(
   const sum = (index: number) =>
     totals.reduce((total, counts) => total + counts[index], 0);
   return {upcoming: sum(0), past: sum(1), cancelled: sum(2)};
+}
+
+/**
+ * How many of each view's events belong to organizers marked as tests,
+ * counted the way viewCounts counts them.
+ * @param {FirebaseFirestore.Firestore} db Firestore.
+ * @param {string[]} organizerIds Marked organizers.
+ * @param {Date} now Clock.
+ * @return {Promise<AdminListEventDirectoryCallableResponse["views"]>} Totals.
+ */
+async function testEventViews(
+  db: FirebaseFirestore.Firestore,
+  organizerIds: string[],
+  now: Date
+): Promise<AdminListEventDirectoryCallableResponse["views"]> {
+  const views = {upcoming: 0, past: 0, cancelled: 0};
+  for (let index = 0; index < organizerIds.length; index += 30) {
+    const ids = organizerIds.slice(index, index + 30);
+    const [own, imported] = await Promise.all([
+      db.collection("events").where("organizerId", "in", ids)
+        .select("status", "publicationState", "startTime")
+        .limit(eventDirectoryScanLimit).get(),
+      db.collection("externalEvents").where("canonicalHostId", "in", ids)
+        .select("status", "startTime").limit(eventDirectoryScanLimit).get(),
+    ]);
+    const counted = [...own.docs.map((doc) => doc.data()).filter((event) =>
+      event.publicationState === "private" ||
+      event.publicationState === "published"),
+    ...imported.docs.map((doc) => doc.data())];
+    for (const event of counted) {
+      if (event.status === "cancelled") {
+        views.cancelled += 1;
+      } else if (event.status === "active") {
+        views[(timestampMillis(event.startTime) ?? 0) >= now.getTime() ?
+          "upcoming" : "past"] += 1;
+      }
+    }
+  }
+  return views;
 }
 
 function catchCandidate(

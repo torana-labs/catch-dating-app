@@ -10,9 +10,10 @@
   },
   "header": {
     "variant": "host",
+    "foundingPlaces": true,
     "breadcrumbs": {"links": [{"label": "For hosts", "to": {"route": "host"}}], "current": "Teams and companies"}
   },
-  "footer": {"variant": "host"},
+  "footer": {"variant": "host", "phoneBar": true},
   "sections": [
     {
       "type": "hero",
@@ -33,8 +34,7 @@
         "label": "Planning a multi-day offsite with travel and rooms? Ask for a walkthrough",
         "to": {"route": "host_walkthrough"}
       },
-      "fragments": ["host-event-share-links-whatsapp"],
-      "media": {"kind": "capture", "slot": "host-event-share-links"}
+      "media": {"kind": "capture", "slot": "host-mix-teams"}
     },
     {
       "type": "tiles",
@@ -63,7 +63,7 @@
         "Rounds as long as you want them",
         "Afterwards, people say who they met"
       ],
-      "media": {"kind": "capture", "slot": "host-formats-mix"}
+      "media": {"kind": "capture", "slot": "host-rules-teams"}
     },
     {
       "type": "timeline",
@@ -78,7 +78,7 @@
         {"time": "On the evening", "title": "Check in, then mix", "body": "Colleagues scan in and see their first group. A few rounds later, everyone’s met people outside their team."},
         {"time": "Next morning", "title": "A report for leadership", "body": "Who came, how many new people each person met, and what they thought, in a few lines."}
       ],
-      "media": {"kind": "capture", "slot": "host-live-tablet-teams"}
+      "media": {"kind": "capture", "slot": "host-live-phone-teams"}
     },
     {
       "type": "checklist",
@@ -96,6 +96,9 @@
         {"title": "Feedback afterwards", "body": "Ratings and who they met."},
         {"title": "A short report", "body": "For whoever asks if it worked."},
         {"title": "Free when nobody pays", "body": "No fee on free events."}
+      ],
+      "actions": [
+        {"label": "Compare {{brand.name}} with the alternatives", "to": {"route": "pricing", "anchor": "compare"}, "emphasis": "secondary"}
       ]
     },
     {
@@ -142,7 +145,7 @@
         {"label": "Set up a free social", "to": {"route": "host_start"}, "emphasis": "primary"}
       ],
       "leadForm": {"id": "team_social_setup_guide", "requestKind": "guide", "format": "teams", "label": "Your WhatsApp number", "submitLabel": "Message me"},
-      "media": {"kind": "capture", "slot": "host-create-teams"}
+      "media": {"kind": "capture", "slot": "host-today"}
     }
   ]
 }
