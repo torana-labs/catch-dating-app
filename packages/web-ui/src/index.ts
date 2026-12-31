@@ -406,6 +406,7 @@ export type {CatchPictureSources} from "./components/catchPictureContext";
 export {CatchRoot} from "./components/CatchRoot";
 export type {CatchRootProps} from "./components/CatchRoot";
 export type {CatchGroundProviderProps} from "./components/CatchGroundProvider";
+export {useCatch} from "./components/catchRootContext";
 export type {CatchContextValue} from "./components/catchRootContext";
 export {catchBandColor} from "./components/catchBandParts";
 export {CatchSurface} from "./components/CatchSurface";
