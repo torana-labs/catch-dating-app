@@ -12,10 +12,10 @@ class CatchAsyncBody<T> extends StatelessWidget {
     super.key,
     required this.value,
     required this.sample,
-    required this.sections,
+    required this.sectionsBuilder,
     required this.failed,
     required this.onRetry,
-    this.empty,
+    this.emptyBuilder,
     this.lane = CatchPageBodySize.full,
     this.errorContext = AppErrorContext.generic,
   });
@@ -24,15 +24,15 @@ class CatchAsyncBody<T> extends StatelessWidget {
 
   /// See [CatchDataBody.sample].
   final T sample;
-  final List<Widget> Function(T value) sections;
+  final List<Widget> Function(T value) sectionsBuilder;
 
   /// What didn't load, by its name: "Your payments didn't load". It heads the
   /// error, and the app's words for the cause follow.
   final String failed;
   final VoidCallback onRetry;
 
-  /// What to say when there is nothing in the value; null shows [sections].
-  final CatchEmptyState? Function(T value)? empty;
+  /// What to say when there is nothing in the value; null shows [sectionsBuilder].
+  final CatchEmptyState? Function(T value)? emptyBuilder;
   final CatchPageBodySize lane;
   final AppErrorContext errorContext;
 
@@ -44,7 +44,7 @@ class CatchAsyncBody<T> extends StatelessWidget {
       data: const CatchData.loading(),
       sample: sample,
       lane: lane,
-      sections: sections,
+      sectionsBuilder: sectionsBuilder,
     ),
     errorBuilder: (context, error, _, onRetry) => CatchDataBody<T>(
       data: catchDataFailed(
@@ -56,16 +56,16 @@ class CatchAsyncBody<T> extends StatelessWidget {
       ),
       sample: sample,
       lane: lane,
-      sections: sections,
+      sectionsBuilder: sectionsBuilder,
     ),
     builder: (_, value) => CatchDataBody<T>(
-      data: switch (empty?.call(value)) {
+      data: switch (emptyBuilder?.call(value)) {
         null => CatchData.ready(value),
         final state => CatchData.empty(state),
       },
       sample: sample,
       lane: lane,
-      sections: sections,
+      sectionsBuilder: sectionsBuilder,
     ),
   );
 }

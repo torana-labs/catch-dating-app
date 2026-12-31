@@ -67,7 +67,7 @@ Widget catchDataBodyContractStates(BuildContext context) =>
                       ],
                     )
                   : null,
-              sections: (guests) => [
+              sectionsBuilder: (guests) => [
                 CatchSection(
                   title: 'Guests',
                   children: [
@@ -115,10 +115,10 @@ Widget catchAsyncBodyContractStates(BuildContext context) =>
               sample: const [CatchSkeleton.samplePersonName],
               failed: 'The guests didn’t load',
               onRetry: widgetbookNoop,
-              empty: (guests) => guests.isEmpty
+              emptyBuilder: (guests) => guests.isEmpty
                   ? const CatchEmptyState(title: 'No guests yet')
                   : null,
-              sections: (guests) => [
+              sectionsBuilder: (guests) => [
                 CatchSection(
                   title: 'Guests',
                   children: [

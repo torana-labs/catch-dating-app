@@ -31,7 +31,7 @@ class PaymentHistoryBody extends StatelessWidget {
     return CatchDataBody<PaymentHistoryViewModel>(
       data: _data(context),
       sample: PaymentHistoryViewModel.sample,
-      sections: (history) => [
+      sectionsBuilder: (history) => [
         if (_refundsCopy(l10n, history.refundsOnTheirWay) case final refunds?)
           CatchNotice.inline(
             key: const ValueKey<String>('payment-history-refunds'),

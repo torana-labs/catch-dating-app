@@ -5,12 +5,12 @@ import 'package:catch_ui/src/patterns/catch_skeleton.dart';
 import 'package:flutter/widgets.dart';
 
 /// A page body for data that has to be read: loading, empty, failed or the
-/// page's [sections], whichever [data] says.
+/// page's [sectionsBuilder], whichever [data] says.
 ///
 /// Only the first load is loading: a refresh hands over the value it still has
 /// and stays [CatchData.ready].
 ///
-/// Loading draws the same [sections] from [sample] as grey shapes, so nobody
+/// Loading draws the same [sectionsBuilder] from [sample] as grey shapes, so nobody
 /// draws a loading layout and it can't drift from the page. Nothing in it can
 /// be tapped or is read aloud.
 ///
@@ -21,8 +21,8 @@ class CatchDataBody<T> extends StatelessWidget {
     super.key,
     required this.data,
     required this.sample,
-    required this.sections,
-    this.aside,
+    required this.sectionsBuilder,
+    this.asideBuilder,
     this.header,
     this.lane = CatchPageBodySize.full,
   });
@@ -33,10 +33,10 @@ class CatchDataBody<T> extends StatelessWidget {
   /// (`CatchSkeleton.sampleRecordTitle` and its like). Never shown as text.
   final T sample;
 
-  final List<Widget> Function(T value) sections;
+  final List<Widget> Function(T value) sectionsBuilder;
 
   /// The second column of a wide page.
-  final List<Widget> Function(T value)? aside;
+  final List<Widget> Function(T value)? asideBuilder;
 
   /// What stays and works in every state, above the sections: the period of a
   /// report, or a heading that is known before the rest.
@@ -51,20 +51,21 @@ class CatchDataBody<T> extends StatelessWidget {
     switch (data) {
       case CatchDataReady<T>(:final value):
         return CatchPageBody.sections(
-          [?header, ...sections(value)],
+          [?header, ...sectionsBuilder(value)],
           lane: lane,
-          aside: aside?.call(value) ?? const [],
+          aside: asideBuilder?.call(value) ?? const [],
         );
       case CatchDataLoading<T>():
         return CatchPageBody.sections(
           [
             ?header,
-            for (final section in sections(sample))
+            for (final section in sectionsBuilder(sample))
               CatchSkeleton.content(child: section),
           ],
           lane: lane,
           aside: [
-            for (final section in aside?.call(sample) ?? const <Widget>[])
+            for (final section
+                in asideBuilder?.call(sample) ?? const <Widget>[])
               CatchSkeleton.content(child: section),
           ],
         );

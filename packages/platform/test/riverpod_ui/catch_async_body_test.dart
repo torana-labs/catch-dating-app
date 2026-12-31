@@ -27,10 +27,10 @@ void main() {
                   sample: const ['Sample'],
                   failed: 'The guests didn’t load',
                   onRetry: () => retries += 1,
-                  empty: (guests) => guests.isEmpty
+                  emptyBuilder: (guests) => guests.isEmpty
                       ? const CatchEmptyState(title: 'No guests yet')
                       : null,
-                  sections: (guests) => [
+                  sectionsBuilder: (guests) => [
                     CatchSection(
                       children: [for (final guest in guests) CatchText(guest)],
                     ),

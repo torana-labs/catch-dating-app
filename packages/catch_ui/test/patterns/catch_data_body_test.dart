@@ -43,8 +43,8 @@ void main() {
                       onPressed: () => taps.add('header'),
                     )
                   : null,
-              sections: (rows) => [section('Guests', rows)],
-              aside: (rows) => [section('Later', rows)],
+              sectionsBuilder: (rows) => [section('Guests', rows)],
+              asideBuilder: (rows) => [section('Later', rows)],
             ),
           ),
         ),
@@ -141,7 +141,7 @@ void main() {
                 data: data,
                 sample: 'Name',
                 lane: CatchPageBodySize.reading,
-                sections: (name) => [
+                sectionsBuilder: (name) => [
                   section('Guests', [name]),
                 ],
               ),

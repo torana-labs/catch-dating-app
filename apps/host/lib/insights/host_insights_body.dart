@@ -82,13 +82,13 @@ class HostInsightsBody extends StatelessWidget {
           : CatchData.ready(state),
       sample: HostInsightsState.sample,
       header: period,
-      sections: (state) => [
+      sectionsBuilder: (state) => [
         ?refreshFailed,
         if (state.stats.isNotEmpty)
           HostInsightsStatsSection(stats: state.stats),
         HostInsightsBookingsSection(state: state),
       ],
-      aside: (state) => [
+      asideBuilder: (state) => [
         HostInsightsSourcesSection(state: state),
         HostInsightsNightsSection(
           nights: state.nights,

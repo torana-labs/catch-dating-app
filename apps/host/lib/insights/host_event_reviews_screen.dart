@@ -82,7 +82,7 @@ class HostEventReviewsBody extends StatelessWidget {
       failed: l10n.hostEventReviewsFailed,
       errorContext: AppErrorContext.event,
       onRetry: onRetry,
-      sections: (reviews) => [
+      sectionsBuilder: (reviews) => [
         CatchSection(
           kicker: l10n.hostEventReviewsReplyNote,
           empty: l10n.hostEventReportReviewsEmpty,
