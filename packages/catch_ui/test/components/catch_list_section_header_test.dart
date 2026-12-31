@@ -99,4 +99,68 @@ void main() {
     expect(label.top, greaterThan(title.bottom));
     expect(label.left, title.left);
   });
+
+  testWidgets('links are ink and facts are grey, all in one size', (
+    tester,
+  ) async {
+    const opens = 'All 14';
+    const acts = 'New';
+    const fact = '3 before doors';
+    await _pump(
+      tester,
+      Column(
+        children: [
+          for (final action in [
+            CatchSectionAction.opens(label: opens, onPressed: () {}),
+            CatchSectionAction(label: acts, onPressed: () {}),
+            const CatchSectionAction.fact(fact),
+          ])
+            CatchSection(
+              title: 'Plans',
+              action: action,
+              children: const [SizedBox(height: 20)],
+            ),
+        ],
+      ),
+    );
+    TextStyle style(String label) => tester
+        .widget<RichText>(
+          find.descendant(
+            of: find.text(label),
+            matching: find.byType(RichText),
+          ),
+        )
+        .text
+        .style!;
+    final tokens = CatchTokens.of(tester.element(find.text(fact)));
+    expect(style(opens).color, tokens.ink);
+    expect(style(acts).color, tokens.ink);
+    expect(style(fact).color, tokens.ink2);
+    expect({
+      for (final label in [opens, acts, fact])
+        (style(label).fontSize, style(label).fontWeight),
+    }, hasLength(1));
+    // Only the first opens something, and the fact takes no tap.
+    expect(find.byType(CatchDisclosureIcon), findsOneWidget);
+    expect(find.byType(CatchButton), findsNWidgets(2));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('a note is a fact', (tester) async {
+    const note = CatchSection(
+      title: 'Plans',
+      note: '3 before doors',
+      children: [SizedBox(height: 20)],
+    );
+    await _pump(tester, note);
+    final asNote = tester.getRect(find.text('3 before doors'));
+    await _pump(
+      tester,
+      const CatchSection(
+        title: 'Plans',
+        action: CatchSectionAction.fact('3 before doors'),
+        children: [SizedBox(height: 20)],
+      ),
+    );
+    expect(tester.getRect(find.text('3 before doors')), asNote);
+  });
 }

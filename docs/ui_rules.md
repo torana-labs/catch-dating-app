@@ -181,6 +181,9 @@ headings. A guest app heading keeps the brand font at `display-section`:
 | Section heading (Host) | 17 / 600, quieter ink | 14 / 500, quieter ink |
 | Link beside a heading | 17 / 400 | 14 / 500 |
 
+- One thing stands beside a heading, in one size: a link that opens a screen,
+  a link that acts here, or a fact. What can be tapped is ink, what can only be
+  read is grey, and the chevron alone says that it opens (iPhone).
 - In the guest app a title that stands alone, such as a ticket's or a notice's,
   stays 600 on Android. Only a list's rows go lighter.
 - Weights are 400, 600, 700 and 760 only. 500 is for `label-code` and, on
