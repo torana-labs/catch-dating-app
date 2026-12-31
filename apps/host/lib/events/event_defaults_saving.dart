@@ -26,6 +26,7 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
   ManagerEventSetupDefaultsJournal get defaultsJournal;
 
   ManagerEventSetupDefaultsUpdateRequest? _unresolved;
+  bool _sending = false;
 
   /// Sends the unconfirmed save again; null while there is none.
   void Function()? get retryDefaultsSave {
@@ -59,9 +60,11 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
   /// Keeps [request] on the phone, sends it, and lets it go once the server
   /// has it. A failure leaves it for Retry.
   Future<void> _send(ManagerEventSetupDefaultsUpdateRequest request) async {
-    final uid = await _uid();
-    if (uid == null || !mounted) return;
+    if (_sending) return;
+    _sending = true;
     try {
+      final uid = await _uid();
+      if (uid == null || !mounted) return;
       await HostEventCommands.defaultsMutation.run(ref, (tx) async {
         await defaultsJournal.save(userId: uid, request: request);
         if (mounted) setState(() => _unresolved = request);
@@ -73,29 +76,33 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
       if (mounted) setState(() => _unresolved = null);
     } on Object {
       // The mutation listener shows the error; the request stays for Retry.
+    } finally {
+      _sending = false;
     }
   }
 
-  /// Every save is fenced on the defaults view as last read.
-  void _save(
+  /// Every save is fenced on the defaults view as last read, so a second one
+  /// waits for the first: false when nothing was sent.
+  bool _save(
     ManagerEventSetupDefaultsUpdateRequest Function(
       ManagerEventSetupDefaultsView view,
       ManagerEventSetupDefaults current,
     )
     build,
   ) {
-    if (_unresolved != null) return;
+    if (_sending || _unresolved != null) return false;
     final view = catchAsyncStateFromAsyncValue(
       ref.read(managerEventSetupDefaultsViewProvider(defaultsOrganizerId)),
     ).value;
     final current = view?.defaults;
-    if (view == null || current == null) return;
+    if (view == null || current == null) return false;
     final request = build(view, current);
-    if (request.changes.isEmpty) return;
+    if (request.changes.isEmpty) return false;
     unawaited(_send(request));
+    return true;
   }
 
-  void saveDefaults(ManagerEventSetupPreferences next) => _save(
+  bool saveDefaults(ManagerEventSetupPreferences next) => _save(
     (_, current) => ManagerEventSetupDefaultsUpdateRequest.forChange(
       current: current,
       requestId: hostEventRequestId(),
@@ -105,7 +112,7 @@ mixin HostEventDefaultsSaving<W extends ConsumerStatefulWidget>
 
   /// The collection methods are saved together, the unchanged ones as the
   /// defaults view last read them.
-  void saveCollectionMethods(OrganizerCollectionMethods next) => _save(
+  bool saveCollectionMethods(OrganizerCollectionMethods next) => _save(
     (view, current) =>
         ManagerEventSetupDefaultsUpdateRequest.forCollectionMethods(
           current: current,

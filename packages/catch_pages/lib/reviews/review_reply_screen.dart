@@ -6,6 +6,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/reviews/host_event_review_row.dart';
 import 'package:catch_pages/reviews/review_keys.dart';
 import 'package:catch_pages/reviews/write_review_controller.dart';
+import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -38,10 +39,25 @@ class ReviewReplyScreen extends ConsumerStatefulWidget {
   ConsumerState<ReviewReplyScreen> createState() => _ReviewReplyScreenState();
 }
 
-class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen> {
+class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen>
+    with FormDraftKeeping {
   /// Created with the reply already given, once the review is read.
   TextEditingController? _reply;
+
+  /// The reply already given, which is not worth keeping.
+  String _given = '';
   bool _didReset = false;
+
+  @override
+  Map<String, Object?>? get draftValues => switch (_reply?.text) {
+    final String text when text != _given => {'text': text},
+    _ => null,
+  };
+
+  @override
+  void restoreDraft(Map<String, Object?> values) => setState(() {
+    if (values['text'] case final String text) _reply?.text = text;
+  });
 
   @override
   void didChangeDependencies() {
@@ -58,6 +74,7 @@ class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen> {
   }
 
   Future<void> _post(String message) async {
+    final drop = dropDraft;
     try {
       await WriteReviewController.responseMutation.run(
         ref,
@@ -65,6 +82,7 @@ class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen> {
             .get(writeReviewControllerProvider.notifier)
             .setOwnerResponse(reviewId: widget.reviewId, message: message),
       );
+      await drop();
     } on Object {
       // The banner says it did not post.
     }
@@ -92,8 +110,9 @@ class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen> {
     final reply = review == null
         ? null
         : _reply ??= TextEditingController(
-            text: review.ownerResponse?.message ?? '',
+            text: _given = review.ownerResponse?.message ?? '',
           );
+    watchDraft(reply == null ? null : 'review-reply/${widget.reviewId}');
     final message = reply?.text.trim() ?? '';
     final answered = review?.ownerResponse != null;
     // Leaving while the reply is on its way would hide whether it posted.
@@ -157,7 +176,10 @@ class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen> {
                           minLines: 4,
                           maxLines: 10,
                           states: {if (posting.isPending) WidgetState.disabled},
-                          onChanged: (_) => setState(() {}),
+                          onChanged: (_) {
+                            setState(() {});
+                            keepDraft();
+                          },
                         ),
                       ),
                     ],
