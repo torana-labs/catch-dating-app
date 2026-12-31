@@ -1340,6 +1340,52 @@
       "notes": "Every redesign page (design/website/routes.json contentFamily routes), drawn from its content file under website/src/content/playbook/pages/ by the playbook renderer: the site header in the page's variant, each section through its kit component (features/playbook/PlaybookSections.tsx) and the site footer. A route without a page, or whose page uses a section no kit component draws yet, is a 404. Sections and actions whose product brief status is not built stay in the content file, hidden (show-when-live, livePlaybookPage). The route stories render /host/run-clubs/, /pricing/, /about/, /host/start/, /host/first-event/, /host/switch/, /programmes/ and the nine product pages v2 at 1280 and at 390."
     },
     {
+      "id": "playbook_phone_bar",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host_run_clubs",
+        "host_racket_sports",
+        "host_supper_clubs",
+        "host_quiz_nights",
+        "host_venues",
+        "host_studios",
+        "host_nightlife",
+        "host_workshops",
+        "host_communities",
+        "host_creators",
+        "host_teams",
+        "host_outdoors",
+        "host_facilities",
+        "host_colleges",
+        "host_brands",
+        "how_it_works",
+        "product_your_page",
+        "product_bookings",
+        "product_messages",
+        "product_room",
+        "product_event",
+        "product_guests",
+        "product_reports",
+        "product_forms",
+        "pricing"
+      ],
+      "owner": "features/playbook",
+      "source": "website/src/features/playbook/ui/PlaybookPhoneBar.tsx",
+      "exportName": "PlaybookPhoneBar",
+      "css": [
+        "packages/web-ui/src/components/CatchSiteDock.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/FoundingPlaces.stories.tsx",
+        "exportName": "PhoneBar390",
+        "states": [
+          "founding-days"
+        ]
+      },
+      "notes": "The phone action bar of the pages whose content sets footer.phoneBar: CatchSiteDock with Start free, naming the founding days only while the visitor's own city has places, and WhatsApp with the page's topic typed. Hidden while the page's own start button is on screen or the consent banner is open."
+    },
+    {
       "id": "shared_hero_section",
       "kind": "supporting-component",
       "routeIds": [
@@ -5051,7 +5097,33 @@
         "home",
         "visitor_discovery",
         "city_format",
-        "new_to_city"
+        "new_to_city",
+        "host",
+        "host_run_clubs",
+        "host_racket_sports",
+        "host_supper_clubs",
+        "host_quiz_nights",
+        "host_venues",
+        "host_studios",
+        "host_nightlife",
+        "host_workshops",
+        "host_communities",
+        "host_creators",
+        "host_teams",
+        "host_outdoors",
+        "host_facilities",
+        "host_colleges",
+        "host_brands",
+        "how_it_works",
+        "product_your_page",
+        "product_bookings",
+        "product_messages",
+        "product_room",
+        "product_event",
+        "product_guests",
+        "product_reports",
+        "product_forms",
+        "pricing"
       ],
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchSiteDock.tsx",
@@ -7170,7 +7242,7 @@
           "phone-sheet"
         ]
       },
-      "notes": "The analytics consent banner: a corner card on wide pages and a bottom sheet on phones that pads the page so nothing hides behind it. MarketingConsentBanner supplies the copy and choices."
+      "notes": "The analytics consent banner: a corner card on wide pages and a bottom sheet on phones that pads the page so nothing hides behind it. On a phone the first layer is one short line over Allow, Reject and Customize in a row, with the full statement under Customize. MarketingConsentBanner supplies the copy and choices."
     },
     {
       "id": "own_domain_shell",
