@@ -64,7 +64,7 @@ function AccountStep({controller}: {controller: DemoNightController}) {
     <CatchButton label={verified ? account.continue : account.continueWithPhone} onPressed={noop} status={state.busy ? "loading" : "idle"} type="submit" />
   );
   return (
-    <CatchForm aria-label={account.title} noValidate onSubmit={controller.continueAccount} pending={state.busy !== null}>
+    <CatchForm aria-label={account.title} noValidate onSubmit={controller.continueAccount} pending={state.busy}>
       <CatchStack gap={12}>
         <CatchText as="h3" variant="display-xs">{account.title}</CatchText>
         <CatchText as="p" tone="secondary" variant="body">{verified ? account.signedInLead : account.lead}</CatchText>

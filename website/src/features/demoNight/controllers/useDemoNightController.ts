@@ -57,7 +57,7 @@ export function useDemoNightController() {
     return () => flow.dispose();
   }, [flow]);
   const state = useSyncExternalStore(flow.subscribe, flow.getState, flow.getState);
-  const planned = state.stage.name === "plan" && state.busy === null && state.rehearsal.name === "idle";
+  const planned = state.stage.name === "plan" && !state.busy && state.rehearsal.name === "idle";
   useEffect(() => {
     if (planned) void flow.tryWithFriend();
   }, [flow, planned]);
