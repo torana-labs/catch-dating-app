@@ -83,11 +83,6 @@ abstract final class CatchFieldTokens {
   static const double stepperValueSlack = CatchSpacing.s1;
   static const double stepperGlyphExtent = 15;
 
-  static const double toggleTrackWidth = CatchSpacing.s11;
-  static const double toggleTrackHeight = 26;
-  static const double toggleTrackInset = CatchSpacing.micro3;
-  static const double toggleKnobExtent = 20;
-
   static const double tileRadius = CatchRadius.interactiveTile;
 
   static double get valueFontSize =>
@@ -128,7 +123,6 @@ abstract final class CatchFieldTokens {
       GeneratedCatchFieldTokens.disabledOpacity;
   static const double boundedStepperOpacity = 0.32;
   static const double savingCancelOpacity = 0.45;
-  static const double savingToggleOpacity = 0.55;
   static const double stepperPressedScale = 0.92;
   static const Duration fast = Duration(milliseconds: 150);
   static const Duration standard = Duration(milliseconds: 200);

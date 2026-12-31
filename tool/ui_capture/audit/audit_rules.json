@@ -34,7 +34,6 @@
     "ancestorDepth": 3,
     "drawn": ["CatchMarker", "CatchAvatar", "CatchMapMarker", "CatchCountBadge", "CatchTimelineList", "CatchBarIndicator", "CatchDistanceOverlay"]
   },
-  "shadow": {"alsoAllowedOwners": ["CatchToggleInput"]},
   "primary": {
     "piece": "CatchButton",
     "variant": "primary",

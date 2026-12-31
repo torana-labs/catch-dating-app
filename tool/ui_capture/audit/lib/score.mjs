@@ -195,7 +195,7 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
     if (!b.sh) continue;
     const up = realChain(d, b.o, rules);
     const ns = up.map(p => p.n);
-    if (up.some(p => floats(p, rules)) || (ns.length && rules.shadow.alsoAllowedOwners.includes(ns[0]))) continue;
+    if (up.some(p => floats(p, rules))) continue;
     out.shadow.push(f("shadow", {piece: ns[0] ?? "(none)", r: b.r}));
   }
 
