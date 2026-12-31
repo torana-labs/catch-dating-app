@@ -4,6 +4,8 @@ import path from "node:path";
 import {test} from "node:test";
 import Ajv from "ajv";
 import {Timestamp} from "firebase-admin/firestore";
+import {encodeContactCursor} from
+  "../../../../domain/audience/organizerContacts";
 import {FakeFirestore, FakeQuery} from "../../../../platform/testing/fakeFirestore";
 import {CONTACT_DETAILS_SCOPE, type AgentReadContext, type Data} from
   "./readKit";
@@ -164,7 +166,7 @@ test("search returns phones and emails with the contact scope, without internals
   assert.doesNotMatch(JSON.stringify(output), /secret|987654|identity/u);
 });
 
-test("pages in every order reach everyone once, and their cursors carry no phone or email", async () => {
+test("pages in every order reach everyone once, and their cursors carry no phone, email or contact id", async () => {
   for (const contacts of [false, true]) {
     for (const sort of ["last_seen", "most_attended", "name"]) {
       const {context} = run(fixture(), {contacts});
@@ -175,9 +177,10 @@ test("pages in every order reach everyone once, and their cursors carry no phone
           ...(cursor ? {cursor} : {})});
         seen.push(...ids(output));
         cursor = output.nextCursor;
-        if (cursor && !contacts) {
+        if (cursor) {
           assert.doesNotMatch(Buffer.from(String(cursor), "base64url")
-            .toString("utf8"), /98000|guests/u);
+            .toString("utf8"),
+          /98000|guests|asha|nameless|mailed|zoya|org-one/u);
         }
       } while (cursor);
       assert.equal(seen.length, 4, sort);
@@ -198,10 +201,13 @@ test("without the contact scope a search can't confirm a phone or email", async 
       {query})).length, 1, query);
   }
   // A cursor in the app's own format could name a phone number to start at.
-  const own = await search(run(db, {contacts: true}).context,
-    {sort: "name", limit: 1});
-  await assert.rejects(searchPeople(run(db).context,
-    {sort: "name", limit: 1, cursor: own.nextCursor}), AgentDoorRefusal);
+  const cursor = encodeContactCursor({version: 2, organizerId: "org-one",
+    plan: "people", sort: "name", search: null, value: "+91 98000",
+    contactId: "asha", segmentId: null, manualTagId: null});
+  for (const contacts of [false, true]) {
+    await assert.rejects(searchPeople(run(db, {contacts}).context,
+      {sort: "name", limit: 1, cursor}), AgentDoorRefusal);
+  }
 });
 
 test("search filters by tag and refuses input it doesn't know", async () => {
