@@ -1,7 +1,6 @@
 // The model fallback for guest-list columns no converter recognised (owner
-// decision, 18 Nov 2026): built and budgeted, switched off until the owner
-// approves it. While it is off the command answers "map the columns
-// yourself". Reads go through the shared try-it AI fallback
+// decision, 18 Nov 2026), on since the owner's yes of 31 Dec 2026. Switched
+// off, the command answers "map the columns yourself". Reads go through the shared try-it AI fallback
 // (commands/aiFallback, #2062): its GuardedModelRunner, durable monthly cap
 // and per-visitor daily limit, result cache and audit. Both this policy and
 // the shared one must be on before a model sees anything.
@@ -42,14 +41,14 @@ export interface GuestMappingModelPolicy {
   };
 }
 
-/** Switching on is this and the decision below, in one change. */
-export const GUEST_MAPPING_AI_ENABLED = false;
-/** The owner's decision record, e.g. "issue-2061-comment-…". */
-const GUEST_MAPPING_DECISION_ID: string | null = null;
+/** On by the decision below. Set it to false to switch the read off. */
+export const GUEST_MAPPING_AI_ENABLED = true;
+/** The owner marked idea 52 of the website review "Do it" on 31 Dec 2026. */
+const GUEST_MAPPING_DECISION_ID: string | null =
+  "website-review-idea-52-2026-12-31";
 
 /**
- * Prepared, waiting for the owner's yes (idea 52 of the website review). The
- * monthly limits are this read's own, under the shared fallback's: US$2 and
+ * The monthly limits are this read's own, under the shared fallback's: US$2 and
  * 500 files a month, 10 a month for one person. A read costs well under a
  * tenth of a cent; the per-call ceiling is what is set aside while it runs.
  */

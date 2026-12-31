@@ -6229,7 +6229,7 @@ shapes for files, never a guest's details.
   caller's own smaller monthly limit, checked in the same transaction. The
   guest-list and past-sales column read (`mappingFallback.ts`) has one, US$2
   and 500 files a month, 10 for one person, and its own switch,
-  `GUEST_MAPPING_AI_ENABLED`, which is off. It never sends a first row that
+  `GUEST_MAPPING_AI_ENABLED`, on since 31 December 2026. It never sends a first row that
   could be a guest instead of column names (`headersAreNames`).
 - `aiFallbackResults/{cacheKey}` caches the validated read for 30 days, so a
   preview and its apply share one paid call.

@@ -70,7 +70,8 @@ function harness(options: {authorize?: () => Promise<void>;
       FirebaseFirestore.Timestamp,
     checkRateLimit: (async () => undefined) as never,
     intake: () => intake,
-    mappingProvider: options.mappingProvider ?? (() => guestMappingProposalProvider()),
+    // Off unless a test gives one: these tests are about the host's own mapping.
+    mappingProvider: options.mappingProvider ?? (() => null),
   };
   return {db, deps, imports};
 }
@@ -308,12 +309,20 @@ test("city, revenue and statuses read as Catch Host's import sheet reads them", 
   assert.equal(zoya.fields.revenueAmountMinor.origin, "hostCorrection");
 });
 
-test("the model fallback is off: unknown columns go to the host", async () => {
-  assert.equal(GUEST_MAPPING_MODEL_POLICY.provider.enabled, false);
-  assert.equal(guestMappingProposalProvider(), null);
+test("the model fallback is on, by the owner's decision", () => {
+  const runner: GuestMappingModelRunner = {run: async () => ({output: {}})};
+  assert.equal(GUEST_MAPPING_MODEL_POLICY.provider.enabled, true);
+  assert.ok(GUEST_MAPPING_MODEL_POLICY.provider.decisionId);
+  assert.ok(guestMappingProposalProvider({runner}));
 });
 
-test("switching on needs the owner's decision, and only that: the rest is ready", () => {
+test("switched off, unknown columns go to the host", () => {
+  const off = {...GUEST_MAPPING_MODEL_POLICY,
+    provider: {...GUEST_MAPPING_MODEL_POLICY.provider, enabled: false}};
+  assert.equal(guestMappingProposalProvider({policy: off}), null);
+});
+
+test("it never runs without the owner's decision, and has a small monthly limit", () => {
   const runner: GuestMappingModelRunner = {run: async () => ({output: {}})};
   const on = (decisionId: string | null) => ({...GUEST_MAPPING_MODEL_POLICY,
     provider: {...GUEST_MAPPING_MODEL_POLICY.provider, enabled: true, decisionId}});
