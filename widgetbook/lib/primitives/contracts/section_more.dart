@@ -5,7 +5,6 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/components/catch_section_more_row.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
-import 'package:widgetbook_workspace/primitives/contracts/shell_preview.dart';
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 @widgetbook.UseCase(

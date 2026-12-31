@@ -1,4 +1,3 @@
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -61,7 +60,14 @@ void main() {
     await tester.tapAt(Offset(box.right - CatchSpacing.s5, label.center.dy));
     expect(taps, 1);
     expect(
-      tester.getSize(find.byType(CatchRowPressSurface).last).height,
+      tester
+          .getSize(
+            find.ancestor(
+              of: find.text('Show 12 more'),
+              matching: find.byType(CatchRowPressSurface),
+            ),
+          )
+          .height,
       greaterThanOrEqualTo(44),
     );
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
@@ -86,7 +92,7 @@ void main() {
     expect(find.byType(CatchLoadingIndicator), findsOneWidget);
     // The list keeps its height while it waits.
     expect(tester.getSize(find.byType(CatchSection)), before);
-    await tester.tap(find.text('Show more'), warnIfMissed: false);
+    await tester.tapAt(tester.getCenter(find.text('Show more')));
     expect(taps, 0);
   });
 
