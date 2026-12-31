@@ -12,6 +12,7 @@ import {captureCatalogs, capturePackageDir} from "../lib/capture_catalog_sources
 import {diffReports} from "./lib/baseline.mjs";
 import {APPS, appCoverage} from "./lib/coverage.mjs";
 import {renderHtml} from "./lib/html.mjs";
+import {comparePictures} from "./lib/pictures.mjs";
 import {buildReport} from "./lib/report.mjs";
 import {defaultRulesPath, loadRules} from "./lib/rules.mjs";
 
@@ -204,6 +205,10 @@ export function printSummary(report, runDir) {
   if (report.baseline) {
     const b = report.baseline;
     lines.push("", `Since ${b.baseRunId}: points ${b.points.before} -> ${b.points.after}; improved ${b.screens.improved.length}, regressed ${b.screens.regressed.length}, new ${b.screens.new.length}, removed ${b.screens.removed.length}${b.limited ? ` (only the ${b.comparedScreens} shared screens compared)` : ""}`);
+    if (b.pictures) {
+      const {same, changed} = b.pictures;
+      lines.push(`  pictures the same ${same}, changed ${changed.length}${changed.length ? `: ${changed.slice(0, 20).join(", ")}${changed.length > 20 ? `, and ${changed.length - 20} more` : ""}` : ""}`);
+    }
     for (const c of b.checks.slice(0, 15)) lines.push(`  ${c.status.padEnd(9)} ${c.variant.padEnd(5)} ${c.check.padEnd(14)} ${c.before ? c.before.breaks : 0} -> ${c.after ? c.after.breaks : 0}`);
   }
   if (report.failures.length) {
@@ -272,6 +277,7 @@ export async function main(argv = process.argv.slice(2)) {
       report.baseline = diffReports(base, report);
       report.baseline.baseDir = path.relative(runDir, baseArg).split(path.sep).join("/");
       images = baselineImages(base, baseArg, runDir);
+      report.baseline.pictures = comparePictures(base, baseArg, report, runDir);
     }
   }
   fs.writeFileSync(path.join(runDir, "report.json"), `${JSON.stringify(report)}\n`);

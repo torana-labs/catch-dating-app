@@ -994,7 +994,8 @@ a guest app screen; it leaves out the app's own wording by reading `app_en.arb`.
 goes to the ignored `build/ui_audit/<app>/<run-id>/`: per screen and width the
 measurement JSON, the fit findings and a PNG, plus `report.json` and an
 `index.html` that opens from disk. `--ids`, `--text-scale 1.3`,
-`--baseline <run-dir|previous>` (what improved, regressed or is new),
+`--baseline <run-dir|previous>` (what improved, regressed or is new, and which
+pictures changed),
 `--rescore <run-dir>` (new rules, no Flutter) and `--strict` (exit 1 on any
 problem) are the main options; `--help` lists the rest. It is report only and
 never a CI gate; its tests cover the scoring, ranking, baseline diff,
