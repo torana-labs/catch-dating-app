@@ -28,7 +28,7 @@ const tournament: EventRunSettings = {version: 1,
   progression: {kind: "poolsThenKnockout", poolSize: 4, advancePerPool: 2,
     thirdPlace: false,
     matchMinutes: 20, changeoverMinutes: 5},
-  result: {kind: "match", allowDraw: false}};
+  result: {kind: "match", allowDraw: false}, messages: [], guestPhotos: false};
 const hackathon: EventRunSettings = {version: 1,
   entry: {kind: "team", minMembers: 1, maxMembers: 4, placeSolo: true},
   rules: [
@@ -37,7 +37,8 @@ const hackathon: EventRunSettings = {version: 1,
     {fact: {source: "form", key: "role"}, mode: "oneOfEach",
       strength: "strong"}],
   progression: {kind: "turns", turnMinutes: 5, changeoverMinutes: 1},
-  result: {kind: "judged", minimumMark: 0, maximumMark: 10}};
+  result: {kind: "judged", minimumMark: 0, maximumMark: 10},
+  messages: [], guestPhotos: false};
 
 test("an event from before run settings reads as what it already does", () => {
   const expected = {
@@ -54,7 +55,8 @@ test("an event from before run settings reads as what it already does", () => {
     const settings = eventRunSettingsFor({structureConfig},
       format(model as EventFormatSnapshot["interactionModel"]));
     assert.deepEqual(settings, {version: 1, entry: person, rules: [],
-      progression: {kind: progression}, result: {kind: result}}, model);
+      progression: {kind: progression}, result: {kind: result},
+      messages: [], guestPhotos: false}, model);
     assert.deepEqual(eventRunSettingsProblems(settings), [], model);
   }
 });
@@ -81,8 +83,12 @@ test("the three attribute lists and form rules read as one rule list", () => {
 });
 
 test("saved run settings win over older fields", () => {
-  assert.equal(eventRunSettingsFor({structureConfig,
+  assert.deepEqual(eventRunSettingsFor({structureConfig,
     runSettings: tournament}, format("pairedRotations")), tournament);
+  // Settings saved before these choices existed read as nothing chosen.
+  const {messages, guestPhotos, ...older} = tournament;
+  assert.deepEqual(eventRunSettingsFor({structureConfig, runSettings: older},
+    format("pairedRotations")), {...older, messages, guestPhotos});
 });
 
 test("a tournament and a hackathon are both settings of one shape", () => {
@@ -112,6 +118,10 @@ test("settings that cannot run are refused with a reason", () => {
   refused({rules: [...tournament.rules, ...tournament.rules]}, /same fact/u);
   refused({}, /No form question is mapped for college/u, hackathon);
   refused({progression: {kind: "rounds"}}, /give entries turns/u, hackathon);
+  refused({...eventRunSettingsFor({structureConfig}, format("openFormat")),
+    messages: ["upNext"]}, /next/u);
+  refused({...eventRunSettingsFor({structureConfig}, format("openFormat")),
+    messages: ["results"]}, /result/u);
   refused({result: {kind: "judged", minimumMark: 10, maximumMark: 10}},
     /lowest mark/u, hackathon);
 });

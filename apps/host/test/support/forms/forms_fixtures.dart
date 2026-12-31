@@ -82,6 +82,7 @@ HostFormInboxEntry formEntry({
   List<String> answers = const ['Steady pace', '5 km', 'Instagram'],
   HostApplicationReviewStatus? review = HostApplicationReviewStatus.submitted,
   Duration age = const Duration(days: 2),
+  HostApplicationPile? pile,
 }) {
   final submittedAt = formsNow.subtract(age);
   final response = HostFormResponseSummary(
@@ -130,6 +131,7 @@ HostFormInboxEntry formEntry({
             providerId: null,
             submittedAt: submittedAt,
             revision: 2,
+            pile: pile,
           ),
   );
 }

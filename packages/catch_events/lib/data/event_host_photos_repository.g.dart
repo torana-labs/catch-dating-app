@@ -61,12 +61,12 @@ final class EventHostPhotosRepositoryProvider
 String _$eventHostPhotosRepositoryHash() =>
     r'e7d2aa04e3a45db727a92fdf61a72a4469ee8ac7';
 
-/// The event's shared host photos for the signed-in viewer.
+/// The event's shared photos for the signed-in viewer.
 
 @ProviderFor(eventHostPhotoAlbum)
 final eventHostPhotoAlbumProvider = EventHostPhotoAlbumFamily._();
 
-/// The event's shared host photos for the signed-in viewer.
+/// The event's shared photos for the signed-in viewer.
 
 final class EventHostPhotoAlbumProvider
     extends
@@ -78,7 +78,7 @@ final class EventHostPhotoAlbumProvider
     with
         $FutureModifier<EventHostPhotoAlbum>,
         $FutureProvider<EventHostPhotoAlbum> {
-  /// The event's shared host photos for the signed-in viewer.
+  /// The event's shared photos for the signed-in viewer.
   EventHostPhotoAlbumProvider._({
     required EventHostPhotoAlbumFamily super.from,
     required String super.argument,
@@ -126,7 +126,7 @@ final class EventHostPhotoAlbumProvider
 String _$eventHostPhotoAlbumHash() =>
     r'7ec62c9fdaa21c46112c10b58cd0803e0150d4a9';
 
-/// The event's shared host photos for the signed-in viewer.
+/// The event's shared photos for the signed-in viewer.
 
 final class EventHostPhotoAlbumFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<EventHostPhotoAlbum>, String> {
@@ -139,7 +139,7 @@ final class EventHostPhotoAlbumFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The event's shared host photos for the signed-in viewer.
+  /// The event's shared photos for the signed-in viewer.
 
   EventHostPhotoAlbumProvider call(String eventId) =>
       EventHostPhotoAlbumProvider._(argument: eventId, from: this);

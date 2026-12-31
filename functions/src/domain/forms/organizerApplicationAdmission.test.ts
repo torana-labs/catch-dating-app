@@ -263,3 +263,12 @@ test("approval occurrence survives note edits and changes on reapproval",
     assert.deepEqual(h.store.docs[appPath].approvalNotificationBasis,
       {revision: 5, approvedAtMillis: now.toMillis()});
   });
+
+test("an answer takes the person out of the team's piles", async () => {
+  const h = harness();
+  h.store.docs[appPath].pile = "letIn";
+  assert.equal((await h.detail()).pile, "letIn");
+  await h.approve();
+  assert.equal(h.store.docs[appPath].pile, null);
+  assert.equal((await h.detail()).pile, undefined);
+});

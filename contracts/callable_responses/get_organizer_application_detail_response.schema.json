@@ -15,6 +15,7 @@
     "targetId": {"type": ["string", "null"], "minLength": 1, "maxLength": 180},
     "applicantDisplayName": {"type": "string", "minLength": 1, "maxLength": 160},
     "reviewStatus": {"type": "string", "enum": ["submitted", "inReview", "approved", "waitlisted", "declined", "withdrawn"]},
+    "pile": {"description": "The team pile a waiting application sits in: planned, not answered, and never shown to the applicant. Absent when it is still to sort or already answered.", "type": "string", "enum": ["letIn", "maybe", "notNow"]},
     "dataAccessState": {"type": "string", "enum": ["organizerImported", "activeParticipantGrant", "revokedParticipantGrant", "submittedFormResponse"]},
     "answers": {"type": "array", "maxItems": 100, "items": {"$ref": "../shared/organizer_application_common.schema.json#/definitions/answerSnapshot"}},
     "outreach": {"$ref": "#/definitions/outreach"},

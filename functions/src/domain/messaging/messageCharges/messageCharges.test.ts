@@ -24,7 +24,8 @@ const phone = "+919000000001";
 const off = {email: false, whatsapp: false};
 const config: BridgeConfig = {catchWhatsapp: scope, lanes: {
   guestPaymentReceipt: {email: false, whatsapp: true},
-  hostMembershipRenewalReminder: off, paymentRequest: off}};
+  hostMembershipRenewalReminder: off, paymentRequest: off,
+  eventRunUpdate: off}};
 const chargePath = "organizerMessageCharges/" +
   messageChargeId(scope.phoneNumberId, "wamid.one");
 const paid = {purpose: "publicEvent", organizerId: "org", eventId: "ev1",

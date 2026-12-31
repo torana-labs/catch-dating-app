@@ -83,6 +83,11 @@ abstract final class CatchMotion {
   /// and shows its empty state instead.
   static const Duration hostLandingReadCap = Duration(seconds: 4);
 
+  /// How long a person moved between piles on Host's Sort waits for the live
+  /// list to show it. After that the list is right: a teammate has moved them
+  /// again.
+  static const Duration hostSortSettle = Duration(seconds: 20);
+
   static Duration eventSuccessCountdown(int seconds) =>
       Duration(seconds: seconds);
 

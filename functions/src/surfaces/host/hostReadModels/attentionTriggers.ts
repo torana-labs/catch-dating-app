@@ -105,8 +105,11 @@ const routes: Record<FieldRoutedSource, AttentionRoute> = {
   },
   organizerApplications: {
     organizerIds: organizerIdsAt("organizerId"),
-    skipUpdate: neither((data) =>
-      openApplicationStatuses.has(data?.reviewStatus)),
+    // Sorting people into piles changes nothing that needs an answer.
+    skipUpdate: (before, after) =>
+      neither((data) => openApplicationStatuses.has(data?.reviewStatus))(
+        before, after) ||
+      isDeepStrictEqual({...before, pile: null}, {...after, pile: null}),
   },
   providerSyncRuns: {organizerIds: organizerIdsAt("organizerId")},
   organizerFormAutomationRules: {organizerIds: organizerIdsAt("organizerId")},

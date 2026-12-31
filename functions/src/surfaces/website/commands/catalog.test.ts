@@ -15,7 +15,7 @@ const catalog = read("contracts/commands/catalog.json") as {
   effectClasses: Record<string, string>;
   commands: Array<{commandId: string; callable: string; payloadSchema: string;
     responseSchema: string; effect: string; caller: string;
-    surfaces: string[]; linkAllowance: string | null}>;
+    surfaces: string[]; linkAllowance: string | null; approvedBy?: string}>;
 };
 // The one reader of the Functions entry point's export list.
 const exported = new Set<string>((createRequire(__filename)(
@@ -62,5 +62,19 @@ test("every command's callable is exported and its schemas share the envelope", 
     assert.ok(["commandId", "status", "previewHash", "summary", "effects",
       "result", "next", "receiptId"].every((field) =>
       response.required.includes(field)), command.commandId);
+  }
+});
+
+test("an agent can't publish or move money, only ask a person to", () => {
+  for (const command of catalog.commands) {
+    if (["publishes", "moves-money"].includes(command.effect)) {
+      assert.ok(!command.surfaces.includes("agent"), command.commandId);
+    }
+    if (command.approvedBy === undefined) continue;
+    const approval = catalog.commands.find(({commandId}) =>
+      commandId === command.approvedBy);
+    assert.ok(approval && !approval.surfaces.includes("agent"),
+      command.commandId);
+    assert.equal(command.effect, "draft", command.commandId);
   }
 });

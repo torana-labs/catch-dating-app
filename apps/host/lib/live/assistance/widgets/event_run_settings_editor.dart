@@ -23,8 +23,9 @@ enum EventRunStyle {
   final EventProgressionKind? kind;
 }
 
-/// Setting up matches or stage turns: which kind, then the numbers that kind
-/// uses. The server refuses a setup it can't run and says why.
+/// Setting up matches or stage turns: values to start from, which kind, then
+/// the numbers that kind uses, and whether friends sign up as one group. The
+/// server refuses a setup it can't run and says why.
 class EventRunSettingsEditor extends StatelessWidget {
   const EventRunSettingsEditor({
     super.key,
@@ -48,9 +49,30 @@ class EventRunSettingsEditor extends StatelessWidget {
     final progression = draft.progression;
     final result = draft.result;
     final kind = progression?.kind;
+    final structure = draft.structureConfig;
     return CatchStack(
       gap: CatchStackGap.g20,
       children: [
+        if (enabled)
+          CatchSection(
+            title: l10n.hostRunStartFrom,
+            children: [
+              for (final preset in EventRunPreset.all)
+                CatchIndexRow(
+                  title: preset.label,
+                  subtitle: preset.summary,
+                  onTap: null,
+                  end: CatchRowEnd.action(
+                    key: ValueKey<String>('event-run-preset-${preset.id}'),
+                    label: l10n.hostRunStartUse,
+                    semanticLabel: l10n.hostRunStartUseLabel(
+                      name: preset.label,
+                    ),
+                    onPressed: () => onChanged(preset.fill),
+                  ),
+                ),
+            ],
+          ),
         CatchSection(
           title: l10n.hostRunTitle,
           children: [
@@ -82,6 +104,33 @@ class EventRunSettingsEditor extends StatelessWidget {
         if (progression != null && kind != null && kind.hasContests)
           CatchSection(
             children: [
+              if (kind.hasMatches)
+                EventRunNumberRow(
+                  title: l10n.hostMatchesCourts,
+                  value: structure.resourceCapacity?.concurrentUnits ?? 1,
+                  min: 1,
+                  max: 50,
+                  onChanged: enabled
+                      ? (courts) =>
+                            onChanged((draft) => draft.withCourts(courts))
+                      : null,
+                ),
+              if (structure.unitKind == EventSuccessUnitKind.teams)
+                EventRunNumberRow(
+                  title: l10n.hostRunTeamSize,
+                  value: structure.unitSize,
+                  min: 2,
+                  max: 20,
+                  onChanged: enabled
+                      ? (size) => onChanged(
+                          (draft) => draft.copyWith(
+                            structureConfig: draft.structureConfig.copyWith(
+                              unitSize: size,
+                            ),
+                          ),
+                        )
+                      : null,
+                ),
               if (kind.hasPools)
                 EventRunNumberRow(
                   title: l10n.hostRunPoolSize,
@@ -186,6 +235,24 @@ class EventRunSettingsEditor extends StatelessWidget {
               ],
             ],
           ),
+        if (draft.canSignUpTogether)
+          CatchSection(
+            children: [
+              EventRunSwitchRow(
+                key: const ValueKey<String>('event-sign-up-together'),
+                title: l10n.hostEventSignUpTogetherTitle,
+                subtitle: l10n.hostEventSignUpTogetherBody(
+                  people: draft.structureConfig.unitSize,
+                ),
+                value: draft.signUpTogether,
+                onChanged: enabled
+                    ? (on) => onChanged(
+                        (draft) => draft.copyWith(signUpTogether: on),
+                      )
+                    : null,
+              ),
+            ],
+          ),
       ],
     );
   }
@@ -271,9 +338,11 @@ class EventRunSwitchRow extends StatelessWidget {
     required this.title,
     required this.value,
     required this.onChanged,
+    this.subtitle,
   });
 
   final String title;
+  final String? subtitle;
   final bool value;
   final ValueChanged<bool>? onChanged;
 
@@ -281,6 +350,7 @@ class EventRunSwitchRow extends StatelessWidget {
   Widget build(BuildContext context) => CatchIndexRow(
     title: title,
     titleMaxLines: 3,
+    subtitle: subtitle,
     onTap: null,
     end: CatchRowEnd.control(
       CatchToggleInput(

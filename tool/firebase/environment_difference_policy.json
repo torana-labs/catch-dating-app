@@ -69,6 +69,8 @@
     "META_WHATSAPP_EMBEDDED_SIGNUP_CONFIG_ID": {"class": "identity"},
     "META_WHATSAPP_ENABLED": {"class": "feature-gate"},
     "META_WHATSAPP_GRAPH_VERSION": {"class": "feature-gate"},
+    "EVENT_RUN_UPDATES_ENABLED": {"class": "feature-gate"},
+    "EVENT_RUN_UPDATE_EMAIL_ENABLED": {"class": "feature-gate"},
     "PAYMENT_REQUEST_EMAIL_ENABLED": {"class": "feature-gate"},
     "PAYMENT_REQUEST_WHATSAPP_ENABLED": {"class": "feature-gate"},
     "PROGRAM_ASSISTANT_ENABLED": {"class": "feature-gate"},

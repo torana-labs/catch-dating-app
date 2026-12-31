@@ -5,7 +5,10 @@ import 'package:catch_forms/data/read_models/host_response_status_counts.dart';
 import 'package:catch_forms/domain/forms/host_form_analytics.dart';
 import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
+import 'package:catch_forms/domain/host_application_balance.dart';
+import 'package:catch_forms/domain/host_application_summary.dart';
 import 'package:catch_forms/parts/host_form_labels.dart';
+import 'package:catch_forms/parts/host_form_response_row.dart';
 import 'package:catch_host_app/forms/applications_screen.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
@@ -13,11 +16,20 @@ import 'package:catch_host_app/forms/responses_body.dart';
 import 'package:catch_host_app/forms/responses_filter_sheet.dart';
 import 'package:catch_host_app/forms/responses_query_workspace.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
+import 'package:catch_host_app/forms/sort/application_balance_controller.dart';
+import 'package:catch_host_app/forms/sort/application_balance_state.dart';
+import 'package:catch_host_app/forms/sort/application_sort_body.dart';
+import 'package:catch_host_app/forms/sort/application_sort_controller.dart';
+import 'package:catch_host_app/forms/sort/application_sort_feedback.dart';
+import 'package:catch_host_app/forms/sort/application_sort_state.dart';
+import 'package:catch_host_app/forms/sort/widgets/balance_sheet.dart';
+import 'package:catch_host_app/forms/sort/widgets/pile_choice_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -37,8 +49,8 @@ import 'package:go_router/go_router.dart';
 /// per-question counts. Opening an answer carries the filtered queue so the
 /// answer page can step through it.
 ///
-/// One form's answers are one [CatchViewScreen]: Responses and Results
-/// switch in place, the view named by the link's `section` query
+/// One form's answers are one [CatchViewScreen]: Sort (an application form's
+/// opening view), Responses and Results switch in place, the view named by the link's `section` query
 /// ([hostResponsesRouteView]); Edit questions, in the header, opens the form
 /// builder.
 class HostResponsesScreen extends ConsumerStatefulWidget {
@@ -46,16 +58,17 @@ class HostResponsesScreen extends ConsumerStatefulWidget {
     super.key,
     required this.organizerId,
     this.formId,
-    this.initialView = HostResponsesView.responses,
+    this.initialView,
     this.now,
   });
 
   final String organizerId;
   final String? formId;
 
-  /// The view when the link names none: the answers, or (on the results
-  /// link) each question's answers counted.
-  final HostResponsesView initialView;
+  /// The view when the link names none: each question's answers counted on
+  /// the results link. Null opens an application form on Sort and any other
+  /// on its answers.
+  final HostResponsesView? initialView;
 
   /// A fixed clock for previews and tests; null reads the device clock.
   final DateTime? now;
@@ -76,6 +89,11 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
   /// offstage.
   bool _resultsShown = false;
   bool _oldestFirst = false;
+
+  HostPileFilter _sortTab = HostPileFilter.toSort;
+
+  /// The applications picked to move together; null while not picking.
+  Set<String>? _picked;
 
   /// Filter by answers is open in place of the list.
   bool _queryOpen = false;
@@ -105,10 +123,16 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
   /// The form whose answers these are; with none, [build] shows Applications.
   String get _formId => widget.formId!;
 
-  HostResponsesView _view(BuildContext context) =>
-      routeViewOf(context, hostResponsesRouteView) ??
-      _localView ??
-      widget.initialView;
+  HostResponsesView _view(BuildContext context, {required bool sorts}) {
+    final view =
+        routeViewOf(context, hostResponsesRouteView) ??
+        _localView ??
+        widget.initialView ??
+        HostResponsesView.sort;
+    return view == HostResponsesView.sort && !sorts
+        ? HostResponsesView.responses
+        : view;
+  }
 
   void _select(HostResponsesView view) {
     if (!switchRouteView(context, hostResponsesRouteView, view)) {
@@ -125,8 +149,6 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
       );
     }
     final l10n = context.l10n;
-    final view = _view(context);
-    if (view == HostResponsesView.results) _resultsShown = true;
     final actor = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
     final uid = actor.isSettledData ? actor.value : null;
     final formId = _formId;
@@ -137,6 +159,8 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
     final form = editor?.editor.form;
     final reviewed = form?.purpose == HostFormPurpose.application;
     final waitingForForm = form == null;
+    final view = _view(context, sorts: reviewed);
+    if (view == HostResponsesView.results) _resultsShown = true;
     // An application form opens on what waits for review; any other on all.
     final filter =
         _filterChoice ??
@@ -301,6 +325,10 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
         },
       );
     }
+    final sortRequest = uid == null || !reviewed ? null : _sortRequest(uid);
+    final sort = sortRequest == null
+        ? null
+        : ref.watch(hostApplicationSortControllerProvider(sortRequest));
     return CatchRoot(
       child: CatchViewScreen<HostResponsesView>(
         topBar: topBar,
@@ -308,6 +336,8 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
         selected: view,
         onSelected: _select,
         views: [
+          if (sortRequest != null && sort != null)
+            _sortView(l10n, sortRequest, sort, filters: state),
           CatchScreenView(
             value: HostResponsesView.responses,
             label: l10n.hostFormsResponsesViewResponses,
@@ -322,6 +352,135 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
       ),
     );
   }
+
+  CatchScreenView<HostResponsesView> _sortView(
+    AppLocalizations l10n,
+    HostFormResponseListRequest request,
+    HostApplicationSortState sort, {
+    required HostResponsesState filters,
+  }) {
+    final shown = {
+      for (final entry in sort.inTab(_sortTab))
+        entry.application!.applicationId,
+    };
+    final picked = _picked?.intersection(shown);
+    final sorter = ref.read(
+      hostApplicationSortControllerProvider(request).notifier,
+    );
+    final counting = catchAsyncStateFromAsyncValue(ref.watch(_balance));
+    final count = counting.value;
+    // Who waits decides who is counted, unless a filter hides some of them.
+    if (_filterCount == 0) {
+      ref.listen(hostApplicationSortControllerProvider(request), (_, sort) {
+        if (sort.loading) return;
+        ref.read(_balance.notifier).follow({
+          for (final entry in sort.entries) entry.application!.applicationId,
+        });
+      });
+    }
+    return CatchScreenView(
+      value: HostResponsesView.sort,
+      label: l10n.hostSortView,
+      dock: picked == null
+          ? null
+          : CatchDock.custom(
+              header: CatchText(
+                picked.isEmpty
+                    ? l10n.hostSortPickPrompt
+                    : l10n.hostSortMovePicked(count: picked.length),
+                tone: CatchTextTone.secondary,
+              ),
+              child: HostPileChoiceRow(
+                pile: _sortTab.pile,
+                onMove: picked.isEmpty
+                    ? null
+                    : (pile) {
+                        setState(() => _picked = null);
+                        unawaited(
+                          _move(request, {for (final id in picked) id: pile}),
+                        );
+                      },
+              ),
+            ),
+      body: HostApplicationSortBody(
+        state: sort,
+        tab: _sortTab,
+        now: widget.now ?? DateTime.now(),
+        onTab: (tab) => setState(() {
+          _sortTab = tab;
+          _picked = null;
+        }),
+        onOpen: (entry) => _open(
+          entry,
+          request,
+          sort.inTab(_sortTab).indexOf(entry),
+          sortTab: _sortTab,
+        ),
+        onMove: (entry, pile) => unawaited(
+          _move(request, {
+            entry.application!.applicationId: pile,
+          }, name: hostFormEntryName(entry)),
+        ),
+        picked: picked,
+        onPicking: () =>
+            setState(() => _picked = _picked == null ? const {} : null),
+        onPick: (id) => setState(
+          () => _picked = picked!.contains(id)
+              ? picked.difference({id})
+              : {...picked, id},
+        ),
+        onPickAll: () => setState(() => _picked = shown),
+        onFilters: filters.canFilter ? _openFilters : null,
+        filterCount: _filterCount,
+        filterSummary: _summary(l10n),
+        onClearFilters: _filterCount == 0 ? null : _clearFilters,
+        tally: count == null ? null : HostApplicationTally.of(count, sort),
+        onBalance: count == null || count.questions.isEmpty
+            ? null
+            : () => unawaited(_chooseBalance(count)),
+        onRetryTally: count == null && counting.error != null
+            ? () => ref.read(_balance.notifier).retry()
+            : null,
+        onLoadMore: sorter.loadMore,
+        onRetry: sorter.retry,
+      ),
+    );
+  }
+
+  HostApplicationBalanceControllerProvider get _balance =>
+      hostApplicationBalanceControllerProvider(
+        organizerId: widget.organizerId,
+        formId: _formId,
+      );
+
+  /// Picks the question the team counts people by.
+  Future<void> _chooseBalance(HostApplicationBalanceRead count) async {
+    final choice = await showCatchBottomSheet<HostBalanceChoice>(
+      context: context,
+      builder: (_) =>
+          HostBalanceSheet(questions: count.questions, balance: count.balance),
+    );
+    if (choice == null || !mounted) return;
+    try {
+      await ref.read(_balance.notifier).choose(choice.balance);
+    } on Object catch (error) {
+      if (mounted) {
+        showCatchNoticeError(
+          context,
+          error,
+          errorContext: AppErrorContext.applications,
+        );
+      }
+    }
+  }
+
+  /// Moves people between piles and offers to put them back.
+  Future<void> _move(
+    HostFormResponseListRequest request,
+    Map<String, HostApplicationPile?> piles, {
+    String? name,
+  }) =>
+      moveHostApplications(context, request: request, piles: piles, name: name);
 
   CatchAsyncState<HostFormResponsesState>? _responses(
     HostFormResponseListRequest? request,
@@ -358,6 +517,19 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
     answerFilters: Map.unmodifiable(_answers),
     oldestFirst: _oldestFirst,
   );
+
+  /// Sort holds everyone waiting, whichever version they answered, until the
+  /// host narrows it.
+  HostFormResponseListRequest _sortRequest(String uid) =>
+      HostFormResponseListRequest(
+        organizerId: widget.organizerId,
+        accountUid: uid,
+        formId: _formId,
+        includeApplications: true,
+        versionId: _filterCount == 0 ? null : _versionId,
+        answerFilters: Map.unmodifiable(_answers),
+        oldestFirst: _oldestFirst,
+      );
 
   /// Keeps the version scope and answer filter options the last page
   /// reported, and lists the live version once it is first known.
@@ -472,14 +644,16 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
   void _open(
     HostFormInboxEntry entry,
     HostFormResponseListRequest? request,
-    int index,
-  ) {
+    int index, {
+    HostPileFilter? sortTab,
+  }) {
     final queue = request == null
         ? null
         : HostResponsesQueue(
             request: request,
             entryId: entry.entryId,
             index: index,
+            sortTab: sortTab,
           );
     if (entry.application case final application?) {
       context.pushNamed(

@@ -1,6 +1,8 @@
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
+import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_event_prefill.dart';
 import 'package:catch_host_app/create/create_saved_places.dart';
 import 'package:catch_host_app/create/event_photos.dart';
@@ -167,7 +169,7 @@ class CreateEditFacts {
 
 /// Everything the four steps and the share screen show, as plain values.
 ///
-/// [draft] is the form: it is what Save draft stores and what a restored
+/// [draft] is the form: it is what this phone keeps and what a restored
 /// draft fills in. [eventId] is set once the create command has a receipt;
 /// from then on every step's changes are sent with the setup commands.
 @immutable
@@ -196,7 +198,11 @@ class CreateFlowState {
     this.approveEach = false,
     this.planVisible = true,
     this.repeatWeekly = false,
+    this.multiDayChoice,
     this.seriesEventIds = const <String>[],
+    this.resumed = false,
+    this.showsWhatsLeft = false,
+    this.changedSince = false,
     this.edit,
     this.error,
     this.trial,
@@ -258,8 +264,21 @@ class CreateFlowState {
   /// Every week on the event's weekday: Publish sets up the next eight.
   final bool repeatWeekly;
 
+  /// The host's answer to More than one day; null until they give one.
+  final bool? multiDayChoice;
+
   /// The series' events after Publish, the first one included.
   final List<String> seriesEventIds;
+
+  /// The host came back to a draft, so Back leads to what is left of it.
+  final bool resumed;
+
+  /// What is left of a resumed draft shows, before one of its steps.
+  final bool showsWhatsLeft;
+
+  /// The event changed on the server after the host's unsent changes were
+  /// kept, so both need a look before it is published.
+  final bool changedSince;
 
   /// Set when the editor changes a saved event instead of creating one.
   final CreateEditFacts? edit;
@@ -269,6 +288,19 @@ class CreateFlowState {
   /// it is read, when it cannot be read and for a host who is not the owner:
   /// the note then says nothing about free days.
   final HostTrialStatus? trial;
+
+  /// The event ends on a later date than it starts. Without an answer from
+  /// the host, an event past its own night does.
+  bool get multiDay {
+    if (draft.durationMinutes >= Duration.minutesPerDay) return true;
+    final start = createMinutesOf(draft.eventLocalStartTime);
+    return multiDayChoice ??
+        (start != null &&
+            EventFormatters.endsAnotherDay(
+              DateTime(2000, 1, 1, 0, start),
+              DateTime(2000, 1, 1, 0, start + draft.durationMinutes),
+            ));
+  }
 
   /// Fields can change: false while saving and on a cancelled event.
   bool get canChange => !working && !(edit?.cancelled ?? false);
@@ -299,7 +331,11 @@ class CreateFlowState {
     bool? approveEach,
     bool? planVisible,
     bool? repeatWeekly,
+    bool? multiDayChoice,
     List<String>? seriesEventIds,
+    bool? resumed,
+    bool? showsWhatsLeft,
+    bool? changedSince,
     CreateEditFacts? edit,
     Object? error,
     bool clearError = false,
@@ -328,7 +364,11 @@ class CreateFlowState {
     approveEach: approveEach ?? this.approveEach,
     planVisible: planVisible ?? this.planVisible,
     repeatWeekly: repeatWeekly ?? this.repeatWeekly,
+    multiDayChoice: multiDayChoice ?? this.multiDayChoice,
     seriesEventIds: seriesEventIds ?? this.seriesEventIds,
+    resumed: resumed ?? this.resumed,
+    showsWhatsLeft: showsWhatsLeft ?? this.showsWhatsLeft,
+    changedSince: changedSince ?? this.changedSince,
     edit: edit ?? this.edit,
     error: clearError ? null : error ?? this.error,
     trial: trial ?? this.trial,

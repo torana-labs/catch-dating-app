@@ -3700,6 +3700,37 @@ older formats record. Nothing reads the event type to decide either.
 - Rounds can't run beside matches. Double elimination and best of
   three are not built.
 
+**Messages and guest photos.** The plan's `messages` lists what guests hear by
+itself: `start` (their team and first time), `upNext` (their match, court or
+stage turn) and `results`. `guestPhotos` lets guests who checked in add photos.
+Nothing reads the event type to decide either.
+
+- `guestMessageProblems` (`functions/src/domain/formats/eventRunSettings.ts`)
+  refuses a message the event can't give, with the reason. An event that
+  reveals its groups on screen can't also send them.
+- Neither changes how an event runs, so `saveEventGuestOptions` saves both after
+  guests have booked, while the rest of the setup is frozen.
+- [Data contracts](data_contracts.md) owns how messages go out (Event Run
+  Updates) and how photos are checked, reported and removed (Event Host Photos).
+
+**One plan, one approval.** `event.plan`
+(`functions/src/surfaces/website/commands/planEvent.ts`) drafts a whole event
+from flat fields: its basics, who signs up together, the grouping rules, the
+progression and result, messages, photos and the sign-up form.
+
+- `startFrom` fills in saved values for a tournament or a hackathon
+  (`contracts/catalogs/event_plan_presets.json`). The Host app's Start from
+  uses the same catalog (`EventRunPreset`). They are values only: nothing
+  keeps or reads which one it was.
+- Settings that can't run together, or matches that don't fit the time, are
+  refused with the reason and, where one exists, changes that would work.
+- A person reads, changes and approves the plan at `/host/events/review/`.
+  Each change goes through `event.plan`. `event.approve-plan` publishes the
+  event and opens its sign-up form or booking, and only a person can run it.
+  The approval names the exact plan they read, so a later change needs
+  another look. It never sends a message, moves money or changes a published
+  event.
+
 The event-detail matching sheet lets a verified respondent review only their
 own eligible answer and separately allow or withdraw its use for this event.
 Its current and historical grants remain withdrawable after a mapping or
@@ -3779,7 +3810,7 @@ rather than embedded in event-type logic.
 
 | Collection | Owner and visibility |
 |---|---|
-| `eventSuccessPlans/{eventId}` | Host-owned setup plus backend-owned live state. Catch Host saves setup fields through `saveEventSuccessPlanSetup`, which shares one write with `night.plan` (`functions/src/domain/live/eventSuccess/planSetup.ts`). `liveControlRevision`, draft revision, and published rotation/reveal indexes are callable-owned. Setup fields freeze once participant activity/start/live status begins; active participants can read through event-success rules. |
+| `eventSuccessPlans/{eventId}` | Host-owned setup plus backend-owned live state. Catch Host saves setup fields through `saveEventSuccessPlanSetup`, which shares one write with `night.plan` (`functions/src/domain/live/eventSuccess/planSetup.ts`), and `messages` and `guestPhotos` through `saveEventGuestOptions` at any time. `liveControlRevision`, draft revision, and published rotation/reveal indexes are callable-owned. Setup fields freeze once participant activity/start/live status begins; active participants can read through event-success rules. |
 | `eventSuccessFeedback/{eventId_uid}` | Attendee-owned decomposed post-event feedback. Raw notes and safety details are private to attendee/backend. |
 | `eventSuccessConversationGraphs/{eventId_uid}` | Server-written post-event conversation edges. Only the subject attendee may get the deterministic document; Hosts, other attendees, lists, and every direct client write are denied. |
 | `eventSafetyReports/{feedbackId}` | Backend-owned Catch-private safety mirror for concerning feedback. |

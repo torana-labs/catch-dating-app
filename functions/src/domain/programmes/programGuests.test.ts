@@ -123,6 +123,25 @@ test("a contact's new number reaches their household in the same save",
     assertHouseholdContracts(db);
   });
 
+test("a second number stays, moves off and never repeats the first",
+  async () => {
+    const db = new FakeFirestore(seed());
+    const saved = () => db.getDoc("programGuests/guest-1")!;
+    const edit = (patch: object) =>
+      guestEdit(db, {expectedRevision: undefined, ...patch});
+    await edit({phoneE164: "+919911111111"});
+    assert.equal("backupPhoneE164" in saved(), false);
+    await edit({backupPhoneE164: "+919922222222"});
+    await edit({displayName: "Renamed"});
+    assert.equal(saved().backupPhoneE164, "+919922222222");
+    // Making it the first number leaves no second.
+    await edit({phoneE164: "+919922222222"});
+    assert.equal(saved().backupPhoneE164, null);
+    await edit({backupPhoneE164: "+919911111111"});
+    await edit({phoneE164: null});
+    assert.equal(saved().backupPhoneE164, null);
+  });
+
 test("an edit keeps what it leaves out, whatever changed meanwhile",
   async () => {
     const db = new FakeFirestore(seed());

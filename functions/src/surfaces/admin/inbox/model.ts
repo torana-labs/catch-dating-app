@@ -281,7 +281,7 @@ function projectSupplyIntakeRequest(sourceId: string, data: Data): InboxProjecti
     sourceKind: "supplyIntakeRequest",
     sourceId,
     sourcePath: `${sourceCollections.supplyIntakeRequest}/${sourceId}`,
-    title: text(seed?.name) ?? hostOf(urls[0] ?? null) ?? "Unnamed organizer",
+    title: text(seed?.name) ?? pageOf(urls[0] ?? null) ?? "Unnamed organizer",
     subtitle: type === "stuck" ? text(failure?.message) : urls[0] ?? null,
     cameFrom,
     nominatorUid: text(submittedBy?.uid),
@@ -822,6 +822,12 @@ function cityOf(value: string | null | undefined): string | null {
 function eventDateLabel(value: string): string {
   return new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short", hour: "numeric", minute: "2-digit",
     timeZone: "Asia/Kolkata"}).format(new Date(value));
+}
+
+/** A link as a name: many organizers share one site, so its path counts. */
+function pageOf(url: string | null): string | null {
+  const host = hostOf(url);
+  return host && url ? `${host}${new URL(url).pathname.replace(/\/+$/u, "")}`.slice(0, 120) : null;
 }
 
 function hostOf(url: string | null): string | null {

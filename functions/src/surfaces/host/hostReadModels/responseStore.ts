@@ -6,6 +6,7 @@ import {genericFormApplicationId, organizerApplicationAccess,
 import type {HostResponseSummaryDocument, OrganizerApplicationDocument,
   OrganizerFormResponseDocument, OrganizerFormDocument,
   OrganizerFormVersionDocument} from "../../../platform/generated/firestoreAdminTypes";
+import {applicationPileField} from "../../../domain/forms/applicationPile";
 import {responseSummaryId} from "../../../domain/forms/responseSummaryIds";
 import {emptyDirectory} from "./contactStore";
 import {stageWithReducedCopies} from "./reducedCopies";
@@ -55,6 +56,7 @@ async function applicationRow(db: FirebaseFirestore.Firestore,
     applicantDisplayName: revoked ? "Withdrawn applicant" :
       application.applicantDisplayName,
     reviewStatus: revoked ? "withdrawn" : application.reviewStatus,
+    ...(revoked ? {} : applicationPileField(application)),
     dataAccessState: access.accessState, sourceKind: application.source.kind,
     providerId: application.source.providerId,
     submittedAtMillis: application.submittedAt.toMillis(),

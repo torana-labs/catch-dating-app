@@ -75,6 +75,21 @@ class HostFormResponseListRequest {
   /// response summaries; it needs [includeApplications] and no review filter.
   final bool offeredOnly;
 
+  /// The same form, version, answers and order, for those whose application
+  /// has [status], as many at a time as a page holds.
+  HostFormResponseListRequest waitingAs(HostApplicationReviewStatus status) =>
+      HostFormResponseListRequest(
+        organizerId: organizerId,
+        accountUid: accountUid,
+        formId: formId,
+        includeApplications: true,
+        reviewStatus: status,
+        versionId: versionId,
+        limit: 100,
+        answerFilters: answerFilters,
+        oldestFirst: oldestFirst,
+      );
+
   HostFormResponseListRequest copyWith({String? cursor}) =>
       HostFormResponseListRequest(
         organizerId: organizerId,

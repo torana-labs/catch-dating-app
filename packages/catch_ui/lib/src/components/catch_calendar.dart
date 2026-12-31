@@ -11,8 +11,8 @@ import 'package:material_ui/material_ui.dart';
 /// system Calendar.
 ///
 /// It opens on [month] and steps a month at a time with its two arrows.
-/// [value] is the caller's chosen day, filled in ink; days before [min] are
-/// muted and cannot be picked; [marked] days (something already on) carry a
+/// [value] is the caller's chosen day, filled in ink; days before [min] or
+/// after [max] are muted and cannot be picked; [marked] days (something already on) carry a
 /// small dot under the number, and [repeats] (the next weekly dates) a ring.
 /// With [markedLabel] or [repeatsLabel] it closes with a legend of the dot
 /// and the ring. Month names, weekday initials and spoken dates come from the
@@ -25,6 +25,7 @@ class CatchCalendar extends StatefulWidget {
     this.value,
     this.onChanged,
     this.min,
+    this.max,
     this.marked = const <DateTime>[],
     this.repeats = const <DateTime>[],
     this.markedLabel,
@@ -43,6 +44,9 @@ class CatchCalendar extends StatefulWidget {
 
   /// Days before this cannot be picked.
   final DateTime? min;
+
+  /// Days after this cannot be picked.
+  final DateTime? max;
   final List<DateTime> marked;
   final List<DateTime> repeats;
 
@@ -99,6 +103,7 @@ class _CatchCalendarState extends State<CatchCalendar> {
         : t.tile;
     final value = widget.value == null ? null : _day(widget.value!);
     final min = widget.min == null ? null : _day(widget.min!);
+    final max = widget.max == null ? null : _day(widget.max!);
     final marked = {for (final day in widget.marked) _day(day)};
     final repeats = {for (final day in widget.repeats) _day(day)};
     // DateTime.weekday runs Monday 1 to Sunday 7; narrowWeekdays starts on
@@ -144,7 +149,9 @@ class _CatchCalendarState extends State<CatchCalendar> {
 
     Widget cell(DateTime? date) {
       if (date == null) return const SizedBox.shrink();
-      final off = min != null && date.isBefore(min);
+      final off =
+          (min != null && date.isBefore(min)) ||
+          (max != null && date.isAfter(max));
       final picked = date == value;
       final repeat = repeats.contains(date) && !picked;
       final onChanged = widget.onChanged;

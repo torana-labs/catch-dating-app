@@ -11,3 +11,8 @@ export {sendEventOfferPaymentRequest} from
   "../../domain/messaging/paymentRequests/sendPaymentRequest";
 export {adminGetMessagingStops, adminUpdateMessagingStops} from
   "../../domain/messaging/messagingStops";
+export {onEventContestsRunUpdate, onEventGroupRunUpdate,
+  onEventPlanRunUpdate} from
+  "../../domain/messaging/eventRunUpdates/triggers";
+export {tellEventGuestsPhotosReady} from
+  "../../domain/messaging/eventRunUpdates/photosReady";

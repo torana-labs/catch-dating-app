@@ -10,7 +10,7 @@ const OPEN_CAMPAIGN_RECIPIENT_STATES = new Set(["pending"]);
 /**
  * Erases the guest's own records that organisers hold (#2468, group 2):
  * waitlist offers, form drafts and uploads, invite touches and share
- * intents are deleted; submitted form responses, applications and their
+ * intents and the photos they added to events are deleted; submitted form responses, applications and their
  * answers, offer invitations, campaign receipts and invite attributions
  * stay with the organiser without the account's uid. Invitation links have
  * their own step. Paid admission receipts are kept for payments.
@@ -33,7 +33,7 @@ export async function queueOrganizerRecordCleanup(params: {
     db.collection(collection).where(field, "==", uid).get();
   const [offers, recipientGrants, responses, drafts, assets,
     applicationResponses, applications, campaignRecipients, attributions,
-    touches, shareIntents] = await Promise.all([
+    touches, shareIntents, photos] = await Promise.all([
     byField("eventWaitlistOffers", "uid"),
     byField("organizerEventOfferRecipients", "recipientUid"),
     byField("organizerFormResponses", "respondentUid"),
@@ -45,6 +45,7 @@ export async function queueOrganizerRecordCleanup(params: {
     byField("eventInviteAttributions", "subjectUid"),
     byField("eventInviteTouches", "actorUid"),
     byField("eventShareIntents", "actorUid"),
+    byField("eventHostPhotos", "uploadedByUid"),
   ]);
   const now = admin.firestore.FieldValue.serverTimestamp();
 
@@ -88,6 +89,14 @@ export async function queueOrganizerRecordCleanup(params: {
     if (typeof path === "string" && path.startsWith("organizerForms/")) {
       await bucket.file(path).delete({ignoreNotFound: true});
     }
+    writer.delete(doc.ref);
+  }));
+  // A photo the account added as part of the host team is the organiser's.
+  await Promise.all(photos.docs.map(async (doc) => {
+    const {addedBy, displayStoragePath, thumbnailStoragePath} = doc.data();
+    if (addedBy !== "guest") return;
+    await Promise.all([displayStoragePath, thumbnailStoragePath].map((path) =>
+      bucket.file(path as string).delete({ignoreNotFound: true})));
     writer.delete(doc.ref);
   }));
   // Clearing followerRecipient sends the row down the contact path, which

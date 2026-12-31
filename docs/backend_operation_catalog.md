@@ -119,8 +119,8 @@ workspace, never a separate demo path. Every command:
 Functions exports in step. The commands so far are `workspace.ensure`
 (`ensureTryItWorkspace`), `organizer.import-from-link`
 (`importOrganizerFromLink`), `guests.import-list` (`importGuestList`),
-`event.import-from-link` (`importEventFromLink`), `event.draft`
-(`draftEvent`), `message.event-update` (`prepareEventUpdate`),
+`event.import-from-link` (`importEventFromLink`), `event.plan`
+(`planEvent`), `event.approve-plan` (`approveEventPlan`), `message.event-update` (`prepareEventUpdate`),
 `groups.sort-answers` (`sortTypedAnswers`),
 `promotion.create-kit`
 (`createPromotionKit`), `form.import-from-link` (`importFormFromLink`),

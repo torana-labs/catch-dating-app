@@ -17,6 +17,7 @@ class HostProgramGuestDraft {
     this.householdId,
     this.groupIds = const <String>[],
     this.phoneE164,
+    this.backupPhoneE164,
     this.email,
   });
 
@@ -24,18 +25,20 @@ class HostProgramGuestDraft {
   final String? householdId;
   final List<String> groupIds;
   final String? phoneE164;
+  final String? backupPhoneE164;
   final String? email;
 
   /// Whether anything here differs from [guest].
   bool changes(ProgramGuestRow guest) =>
       displayName != guest.displayName ||
       phoneE164 != guest.phoneE164 ||
+      backupPhoneE164 != guest.backupPhoneE164 ||
       email != guest.email ||
       householdId != guest.householdId ||
       !setEquals(groupIds.toSet(), guest.groupIds.toSet());
 }
 
-/// Changing a guest: their name, phone and email, then the household and
+/// Changing a guest: their name, phone, a backup phone and email, then the household and
 /// groups they belong to. Only the name is needed. Save returns a
 /// [HostProgramGuestDraft]; nothing is written here.
 class HostProgramGuestSheet extends StatefulWidget {
@@ -57,6 +60,7 @@ class HostProgramGuestSheet extends StatefulWidget {
 class _HostProgramGuestSheetState extends State<HostProgramGuestSheet> {
   late final _name = TextEditingController(text: widget.guest.displayName);
   late String _phone = widget.guest.phoneE164 ?? '';
+  late String _backup = widget.guest.backupPhoneE164 ?? '';
   late final _email = TextEditingController(text: widget.guest.email);
   late String? _householdId = widget.guest.householdId;
   late final Set<String> _groupIds = {...widget.guest.groupIds};
@@ -70,7 +74,10 @@ class _HostProgramGuestSheetState extends State<HostProgramGuestSheet> {
 
   // A number saved before this check never blocks changing the rest.
   bool get _phoneReady =>
-      _phone == (widget.guest.phoneE164 ?? '') || programPhoneReady(_phone);
+      (_phone == (widget.guest.phoneE164 ?? '') || programPhoneReady(_phone)) &&
+      (_phone.isEmpty ||
+          _backup == (widget.guest.backupPhoneE164 ?? '') ||
+          programPhoneReady(_backup));
 
   void _save() {
     final email = _email.text.trim();
@@ -80,6 +87,10 @@ class _HostProgramGuestSheetState extends State<HostProgramGuestSheet> {
         householdId: _householdId,
         groupIds: _groupIds.toList()..sort(),
         phoneE164: _phone.isEmpty ? null : _phone,
+        // Kept only beside a first number, and never the same one twice.
+        backupPhoneE164: _phone.isEmpty || _backup.isEmpty || _backup == _phone
+            ? null
+            : _backup,
         email: email.isEmpty ? null : email,
       ),
     );
@@ -119,6 +130,15 @@ class _HostProgramGuestSheetState extends State<HostProgramGuestSheet> {
                 initialPhone: widget.guest.phoneE164,
                 onChanged: (value) => setState(() => _phone = value),
               ),
+              if (_phone.isNotEmpty)
+                ProgramPhoneField(
+                  inputKey: const ValueKey<String>(
+                    'host-programme-guest-backup-phone',
+                  ),
+                  title: l10n.hostProgramSetupBackupPhone,
+                  initialPhone: widget.guest.backupPhoneE164,
+                  onChanged: (value) => setState(() => _backup = value),
+                ),
               CatchField.input(
                 key: const ValueKey<String>('host-programme-guest-email'),
                 copy: copy,

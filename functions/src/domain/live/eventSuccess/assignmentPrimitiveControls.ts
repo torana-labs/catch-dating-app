@@ -81,6 +81,7 @@ export interface StructureConfigRosterEntry {
 export function engineInputsForPlan(
   plan: EventRunSettingsPlan & {
     structureConfig?: AssignmentPrimitiveStructureConfig;
+    selectedModuleIds?: unknown;
   },
   eventFormat?: EventFormatSnapshot
 ): StructureConfigEngineInputs {
@@ -91,9 +92,11 @@ export function engineInputsForPlan(
   const alone = (plan.entry?.kind ?? "person") === "person";
   const matches = contestProgressionFor(settings) !== null;
   const chosen = plan.runSettings !== undefined || !alone || matches ||
-    plan.progression !== undefined || plan.result !== undefined;
+    plan.progression !== undefined || plan.result !== undefined ||
+    settings.messages.length > 0;
   const problems = !chosen ? [] : [
-    ...eventRunSettingsProblems(settings, formRuleIds),
+    ...eventRunSettingsProblems(settings, formRuleIds,
+      Array.isArray(plan.selectedModuleIds) ? plan.selectedModuleIds : []),
     ...eventRunSettingsNotBuilt(settings),
     ...entryProblems(settings.entry, plan.structureConfig),
     ...matches ? matchProblems(plan.structureConfig) :

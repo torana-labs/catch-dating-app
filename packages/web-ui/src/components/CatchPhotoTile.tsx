@@ -16,6 +16,10 @@ export interface CatchPhotoTileProps {
   ground?: Ground;
   /** An empty slot a photo will fill, outlined on white, such as before a page is claimed. */
   placeholder?: boolean;
+  /** Opens the photo. The tile is then a square button, so photos sit evenly in a rail. */
+  onPress?: () => void;
+  /** Names the button, as "Photo 2 of 5". */
+  semanticLabel?: string;
 }
 
 /**
@@ -24,16 +28,26 @@ export interface CatchPhotoTileProps {
  * caption at its foot. A photo without words shows on its own. A placeholder
  * marks where a photo will go.
  */
-export function CatchPhotoTile({title, caption, figure, imageUrl, imageAlt, ground = "paper", placeholder = false}: CatchPhotoTileProps) {
+export function CatchPhotoTile({title, caption, figure, imageUrl, imageAlt, ground = "paper", placeholder = false, onPress, semanticLabel}: CatchPhotoTileProps) {
   const photo = !placeholder && Boolean(imageUrl?.trim());
   const words = Boolean(title || caption || figure);
+  const attributes = {
+    className: styles.tile,
+    "data-ground": photo ? undefined : placeholder ? "white" : ground,
+    "data-photo": photo || undefined,
+    "data-placeholder": placeholder || undefined,
+  };
+  if (onPress) {
+    return (
+      <button {...attributes} aria-label={semanticLabel} data-square onClick={onPress} type="button">
+        {photo ? <span className={styles.media}><CatchHeroImage imageUrl={imageUrl} lazy showScrim={words} /></span> : null}
+        {title ? <CatchText tone="primary" variant="label-action">{title}</CatchText> : null}
+        {caption ? <span className={styles.copy}><CatchText tone="primary" variant="body-small">{caption}</CatchText></span> : null}
+      </button>
+    );
+  }
   return (
-    <figure
-      className={styles.tile}
-      data-ground={photo ? undefined : placeholder ? "white" : ground}
-      data-photo={photo || undefined}
-      data-placeholder={placeholder || undefined}
-    >
+    <figure {...attributes}>
       {photo ? <span className={styles.media}><CatchHeroImage imageUrl={imageUrl} lazy semanticLabel={imageAlt} showScrim={words} /></span> : null}
       {words ? (
         <figcaption className={styles.copy}>

@@ -10,6 +10,9 @@
     "host_form_phone",
     "host_form_builder_phone",
     "host_responses_phone",
+    "host_application_sort",
+    "host_application_sort_picking",
+    "host_application_balance_sheet",
     "host_form_responses_new_fragment",
     "host_form_loading",
     "host_form_error"

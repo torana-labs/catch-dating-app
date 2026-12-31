@@ -7,6 +7,7 @@ import {planImportedMembership} from
 import {nextRevision} from "../../platform/access/programAuthority";
 import {planHouseholdMembership, type HouseholdMembershipChange} from
   "./programHouseholdMembership";
+import {programGuestBackupPhone} from "./programGuestBackupPhone";
 import {nextFlightRefreshAt} from "./transport/flightRefreshPolicy";
 import {reconcileTravelLegState} from
   "./transport/travelLegState";
@@ -80,6 +81,8 @@ export function buildManifestWrites(
       contactId: existing?.contactId ?? null,
       phoneE164: fields.values.phoneE164,
       email: fields.values.email,
+      ...programGuestBackupPhone(fields.values.phoneE164,
+        row.backupPhoneE164, existing ?? undefined),
       fieldSelections: fields.fieldSelections,
       fieldConflicts: fields.fieldConflicts,
       externalReference: row.externalReference ||
