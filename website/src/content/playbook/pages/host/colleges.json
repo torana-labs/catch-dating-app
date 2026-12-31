@@ -34,8 +34,7 @@
         "label": "Running an alumni network across cities? Ask for a walkthrough",
         "to": {"route": "host_walkthrough"}
       },
-      "fragments": ["host-form-responses-new"],
-      "media": {"kind": "capture", "slot": "host-form-responses"}
+      "media": {"kind": "capture", "slot": "host-responses-committee"}
     },
     {
       "type": "tiles",
@@ -68,7 +67,7 @@
         "Charts of how everyone answered, and an export",
         "Bring in last year’s Google Forms responses"
       ],
-      "media": {"kind": "capture", "slot": "host-form-response"}
+      "media": {"kind": "capture", "slot": "host-response-committee"}
     },
     {
       "type": "timeline",
@@ -83,7 +82,7 @@
         {"time": "7:00 PM", "title": "Three hundred in, no queue", "body": "Everyone scans in on their own phone. Volunteers check off anyone without one."},
         {"time": "Next morning", "title": "Who came, for next time", "body": "First years, regulars and followers, in your records for the next event and the next committee."}
       ],
-      "media": {"kind": "capture", "slot": "host-live-tablet-colleges"}
+      "media": {"kind": "capture", "slot": "host-live-phone-colleges"}
     },
     {
       "type": "checklist",

@@ -75,8 +75,8 @@ test("the manifest sets the capture count; the inventory rejects duplicates and 
     sourcePath: `artifacts/marketing/app-screenshots/capture-${index}.png`,
     websitePath: `website/public/assets/app-screenshots/capture-${index}.png`}))});
   for (const count of [1, 11, 13, MAX_CAPTURES]) assert.equal(canonicalInventory(sized(count)).length, count);
-  for (const count of [0, MAX_CAPTURES + 1]) assert.throws(() => canonicalInventory(sized(count)), /Expected 1 to 150/);
-  assert.throws(() => canonicalInventory({...f.manifest, captures: undefined}), /Expected 1 to 150/);
+  for (const count of [0, MAX_CAPTURES + 1]) assert.throws(() => canonicalInventory(sized(count)), /Expected 1 to 160/);
+  assert.throws(() => canonicalInventory({...f.manifest, captures: undefined}), /Expected 1 to 160/);
   for (const change of [{id: f.manifest.captures[1].id}, {fixtureKey: f.manifest.captures[1].fixtureKey},
     {sourcePath: "../../outside.png"}, {websitePath: "/tmp/outside.png"}, {status: "paused"}]) {
     const manifest = structuredClone(f.manifest);

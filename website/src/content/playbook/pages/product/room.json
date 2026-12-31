@@ -53,7 +53,7 @@
       ],
       "media": {
         "kind": "capture",
-        "slot": "guest-checked-in"
+        "slot": "guest-checked-in-quiz"
       }
     },
     {
@@ -193,7 +193,7 @@
               "body": "Guests on the {{brand.name}} app get a feedback prompt, and can say privately who they talked to. You see the totals, never who named whom."
             }
           ],
-          "media": {"kind": "capture", "slot": "host-formats-rules"}
+          "media": {"kind": "capture", "slot": "host-seating-supper"}
         },
         {
           "label": "Games and quizzes",

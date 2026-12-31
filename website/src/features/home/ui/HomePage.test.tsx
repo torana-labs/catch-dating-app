@@ -29,7 +29,7 @@ const leadBody = (call: number) => JSON.parse(String(leadPost.mock.calls[call][1
 
 // The home page's capture slots, as the website manifest records them (their page bindings are
 // checked against capture_manifest.json in marketingCaptures.test.tsx).
-const captures: CaptureSlots = Object.fromEntries(["guest-explore", "guest-checked-in", "guest-after-event", "host-live-tablet"].map((id) => [id, {
+const captures: CaptureSlots = Object.fromEntries(["guest-explore", "guest-checked-in-quiz", "guest-after-event", "host-live-tablet"].map((id) => [id, {
   id, device: "generic-phone", webPath: `/captures/${id}.png`, width: 804, height: 1748, alt: `Screen ${id}`, caption: `Caption ${id}`, walkthroughStep: "Find a plan", pages: ["/"],
 }]));
 
@@ -459,6 +459,6 @@ describe("homepage", {timeout: 20_000}, () => {
     const story = within(screen.getByRole("region", {name: "Come on your own. Leave knowing a few more people."}));
     expect(story.getByText("Find a plan")).toBeTruthy();
     expect(story.getByText("Stay in touch")).toBeTruthy();
-    expect(story.getByRole("img", {name: "Screen guest-checked-in"})).toBeTruthy();
+    expect(story.getByRole("img", {name: "Screen guest-checked-in-quiz"})).toBeTruthy();
   });
 });

@@ -143,7 +143,7 @@ describe("host landing", {timeout: 20_000}, () => {
     expect(night.getByRole("img", {name: marketingCaptures["host-formats-pods"].alt})).toBeTruthy();
     fireEvent.click(night.getByRole("button", {name: /Nobody left on the road/u}));
     expect(night.getByRole("button", {name: /Nobody left on the road/u}).getAttribute("aria-current")).toBe("step");
-    expect(night.getByRole("img", {name: marketingCaptures["host-live-console"].alt})).toBeTruthy();
+    expect(night.getByRole("img", {name: marketingCaptures["host-groups-back-run"].alt})).toBeTruthy();
     fireEvent.click(night.getByRole("radio", {name: "Dinners"}));
     const dinner = within(screen.getByRole("list", {name: "Long Table Supper, moment by moment"}));
     expect(dinner.getByRole("button", {name: /Tables planned/u}).getAttribute("aria-current")).toBe("step");

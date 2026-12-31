@@ -34,8 +34,7 @@
         "label": "Planning a multi-day offsite with travel and rooms? Ask for a walkthrough",
         "to": {"route": "host_walkthrough"}
       },
-      "fragments": ["host-event-share-links-whatsapp"],
-      "media": {"kind": "capture", "slot": "host-event-share-links"}
+      "media": {"kind": "capture", "slot": "host-mix-teams"}
     },
     {
       "type": "tiles",
@@ -64,7 +63,7 @@
         "Rounds as long as you want them",
         "Afterwards, people say who they met"
       ],
-      "media": {"kind": "capture", "slot": "host-formats-mix"}
+      "media": {"kind": "capture", "slot": "host-rules-teams"}
     },
     {
       "type": "timeline",
@@ -79,7 +78,7 @@
         {"time": "On the evening", "title": "Check in, then mix", "body": "Colleagues scan in and see their first group. A few rounds later, everyone’s met people outside their team."},
         {"time": "Next morning", "title": "A report for leadership", "body": "Who came, how many new people each person met, and what they thought, in a few lines."}
       ],
-      "media": {"kind": "capture", "slot": "host-live-tablet-teams"}
+      "media": {"kind": "capture", "slot": "host-live-phone-teams"}
     },
     {
       "type": "checklist",

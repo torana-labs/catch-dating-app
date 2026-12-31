@@ -71,7 +71,7 @@
         {"time": "On the day", "title": "A door that’s quick", "body": "Everyone scans in. You see who’s new and who’s been to everything."},
         {"time": "Next morning", "title": "Turn guests into regulars", "body": "Photos, reviews on your page and the next meetup. Your report shows who keeps coming back, so you know who to ask to join."}
       ],
-      "media": {"kind": "capture", "slot": "host-live-tablet-creators"}
+      "media": {"kind": "capture", "slot": "host-live-phone-creators"}
     },
     {
       "type": "checklist",
@@ -137,7 +137,8 @@
       "actions": [
         {"label": "Start free trial", "to": {"route": "host_start"}, "emphasis": "primary"}
       ],
-      "leadForm": {"id": "creator_setup_guide", "requestKind": "guide", "format": "creators", "label": "Your WhatsApp number", "submitLabel": "Message me"}
+      "leadForm": {"id": "creator_setup_guide", "requestKind": "guide", "format": "creators", "label": "Your WhatsApp number", "submitLabel": "Message me"},
+      "media": {"kind": "capture", "slot": "host-create-creators"}
     }
   ]
 }

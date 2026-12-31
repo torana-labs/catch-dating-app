@@ -17,7 +17,7 @@ import {
 const validateSchema = new Ajv2020({allErrors: true}).compile(schema);
 const context: PlaybookValidationContext = {
   routeIds: new Set(["host", "host_run_clubs", "host_start", "host_walkthrough", "pricing"]),
-  captureSlots: new Set(["host-formats-pods", "host-live-tablet-run-clubs", "host-create-run-clubs", "host-today",
+  captureSlots: new Set(["host-formats-pods", "host-live-phone-run-clubs", "host-create-run-clubs", "host-today",
     "host-formats-pods-chatty", "host-formats-pods-needs-pod"]),
   captureFragments: new Map([["host-formats-pods-chatty", "host-formats-pods"], ["host-formats-pods-needs-pod", "host-formats-pods"]]),
 };
@@ -134,7 +134,7 @@ describe("playbook page contract", () => {
     expect(validateSchema(drawn)).toBe(false);
     const other = fixture((page) => {section(page, "hero").media = {kind: "capture", slot: "host-create-run-clubs"};});
     expect(validatePlaybookPage(other, context).join("\n")).toMatch(/host-formats-pods-chatty is not a fragment cut from the hero's capture host-create-run-clubs/u);
-    const notFragment = fixture((page) => {section(page, "hero").fragments = ["host-live-tablet-run-clubs"];});
+    const notFragment = fixture((page) => {section(page, "hero").fragments = ["host-live-phone-run-clubs"];});
     expect(validatePlaybookPage(notFragment, context).join("\n")).toMatch(/is not a fragment cut from/u);
     const noScreen = fixture((page) => {delete section(page, "hero").media;});
     expect(validatePlaybookPage(noScreen).join("\n")).toMatch(/fragments are cut from the hero's capture/u);

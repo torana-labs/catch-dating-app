@@ -561,7 +561,7 @@ lowercase 40-character source commit SHA from this repository. Applying
 label event's exact PR head SHA. The source is checked out separately from
 the immutable exporter/controller commit. Source and exporter
 toolchain pins must match; dependency resolution enforces the source lockfile.
-A clean source checkout and an active manifest of 1 to 150 canonical slots are
+A clean source checkout and an active manifest of 1 to 160 canonical slots are
 required; the manifest alone sets the count.
 
 Execution prerequisite: integrate the workflow and request validator through
