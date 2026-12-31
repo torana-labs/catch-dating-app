@@ -140,5 +140,15 @@
       "catch.organizer_poster"
     ],
     "reason": "Draws a code from a value. The compared pieces load, tint or frame a photograph that someone else made."
-  }
+  },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_qr_code",
+      "reason": "The website's own code: the same ink on white with a quiet zone, at website sizes, with a choice of error correction and a floor of 3px a module for long links. Its API differs and no app size exists there, so it stays a website part until the two are joined."
+    },
+    {
+      "entry": "website:shared_event_backdrop_image",
+      "reason": "Draws an event's activity artwork. catch.qr_image draws a code to scan from a value."
+    }
+  ]
 }
