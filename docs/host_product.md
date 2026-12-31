@@ -119,7 +119,7 @@ independent layers:
 | External event + roster | **Implemented** | CSV/XLSX/manual import and provider-specific normalization work without Catch checkout; provider export samples still determine adapter confidence |
 | No-download Event Success | **Implemented** | Guests use phone OTP at `/join/:publicRuntimeId`; First Hello, wingman, questionnaires, groups, pairs, rotations, assignment delivery, self check-in and feedback do not require the Consumer app |
 | Host CRM/Audience | **Implemented** | Person directory, timeline, fixed categories, server-backed sorting, search, detail, evidence-bearing merge review and receipt-specific unmerge, export, privacy requests and suppression work from any roster source; migration coverage is shown rather than hidden |
-| Personal WhatsApp handoff | **Implemented** | From an individual Customer, Catch opens the device WhatsApp app with editable prefilled copy. The Host remains the sender and must press Send; Catch has no delivery, reply, or forward evidence for this route |
+| Personal WhatsApp handoff | **Implemented** | From a person's page, one tap opens their chat in the device WhatsApp app, ready to type in; WhatsApp by hand in the menu opens it with editable prefilled copy and keeps the message in Sends. The Host remains the sender and must press Send; Catch has no delivery, reply, or forward evidence for this route |
 | WhatsApp Business campaigns and Inbox | **Implemented; provider-gated** | Catch supports Meta account authorization, WABA/number selection, sender verification, template sync/test, preview/approval/schedule/dispatch/report, status webhooks, STOP, 12-month inbound thread retention and service-window replies; production use requires Meta assets, credentials, webhook configuration, approved templates where required and exact recipient consent |
 | Catch chat, event announcements and follower updates | **Implemented** | Linked Catch accounts support direct Host chat; event announcements create Activity plus preference-gated push; organizer follower posts appear on Home and Activity. Each route remains visibly distinct and keeps its own eligibility and reply semantics |
 | Catch-owned WhatsApp | **Specified; provider- and policy-gated** | The route is reserved separately from organizer WhatsApp, but it cannot activate until Catch chooses a narrow purpose, owns and verifies a sender, defines Catch-scoped consent/suppression/support, configures Meta assets and proves webhook/test-message health |
@@ -1108,6 +1108,11 @@ A person's page is an organizer-scoped record on one scrolling page, or the
 pane beside the People list on a wide window. Empty, loading and populated
 sections keep the same geometry.
 
+- WhatsApp stands beside Message when the host may see the person's number and
+  message people. It opens the chat in the host's own WhatsApp with nothing
+  typed, and keeps no record: only the host knows what they wrote. It is not
+  there without a usable number, after the person said no to WhatsApp, or while
+  the team has stopped messages to them. No answer on record is not a no.
 - The page opens from listeners: who they are, Message, nights, spend and
   missed nights, then the team's tags and notes, the calls it logged and the
   nights themselves. The newest note shows first and Show older notes opens

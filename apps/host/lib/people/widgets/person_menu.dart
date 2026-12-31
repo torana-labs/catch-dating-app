@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_host_app/people/person_actions.dart';
+import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,8 +59,7 @@ class HostPersonMenu extends StatelessWidget {
           icon: CatchIcons.phone,
           enabled: ready,
         ),
-        if (detail == null ||
-            (detail.phoneE164 != null && !detail.whatsappAdminSuppressed))
+        if (detail == null || hostPersonWhatsappNumber(detail) != null)
           CatchMenuItem(
             value: HostPersonMenuAction.whatsappByHand,
             label: context.l10n.hostPeopleWhatsappByHand,

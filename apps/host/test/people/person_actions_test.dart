@@ -10,13 +10,16 @@ import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_audience/domain/crm/host_manual_send_task.dart';
 import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/people/people_screen.dart';
 import 'package:catch_host_app/people/person_controller.dart';
 import 'package:catch_host_app/people/person_screen.dart';
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_host_app/people/widgets/person_menu.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -26,6 +29,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../support/people/people_captures.dart';
 import '../support/people/people_fixtures.dart';
@@ -33,6 +37,30 @@ import 'people_test_pump.dart';
 
 const _org = 'organizer-1';
 const _narrow = Size(320, 2400);
+
+/// Rhea with what decides whether a host may write to them on WhatsApp.
+HostAudienceContact _whatsappContact({
+  String? phoneE164 = '+919800000001',
+  HostAudiencePermissionStatus status = HostAudiencePermissionStatus.unknown,
+  bool paused = false,
+}) => HostAudienceContact(
+  contactId: 'rk',
+  displayName: 'Rhea Kapoor',
+  phoneE164: phoneE164,
+  email: null,
+  identityState: HostAudienceIdentityState.unlinked,
+  identityConfidence: 'none',
+  ambiguousCandidateCount: 0,
+  attendedEventCount: 0,
+  expectedEventCount: 0,
+  lastAttendedAt: null,
+  segments: const {},
+  whatsappStatus: status,
+  whatsappAdminSuppressed: paused,
+  smsStatus: HostAudiencePermissionStatus.unknown,
+  sourceCoverage: HostAudienceSourceCoverage.exact,
+  revision: 3,
+);
 
 /// The contact actions a person's page runs, recorded; each waits on [gate]
 /// and fails with [failure] when they are set.
@@ -127,26 +155,6 @@ const _addedByHand = HostAudienceContact(
   contactId: 'rk',
   displayName: 'Rhea Kapoor',
   phoneE164: '+919800000001',
-  email: null,
-  identityState: HostAudienceIdentityState.unlinked,
-  identityConfidence: 'none',
-  ambiguousCandidateCount: 0,
-  attendedEventCount: 0,
-  expectedEventCount: 0,
-  lastAttendedAt: null,
-  segments: {},
-  whatsappStatus: HostAudiencePermissionStatus.unknown,
-  whatsappAdminSuppressed: false,
-  smsStatus: HostAudiencePermissionStatus.unknown,
-  sourceCoverage: HostAudienceSourceCoverage.exact,
-  revision: 4,
-);
-
-/// The same person, added without a phone number.
-const _addedByHandWithoutPhone = HostAudienceContact(
-  contactId: 'rk',
-  displayName: 'Rhea Kapoor',
-  phoneE164: null,
   email: null,
   identityState: HostAudienceIdentityState.unlinked,
   identityConfidence: 'none',
@@ -402,6 +410,95 @@ void main() {
     });
   });
 
+  group('WhatsApp in one tap', () {
+    /// Opens the page of [contact] and records what the phone is asked to
+    /// open; it opens nothing when [opens] is false.
+    Future<List<Uri>> openWith(
+      WidgetTester tester,
+      HostAudienceContact contact, {
+      bool opens = true,
+      bool messages = true,
+    }) async {
+      final launched = <Uri>[];
+      await _openPerson(
+        tester,
+        contact: contact,
+        more: [
+          externalUrlLauncherProvider.overrideWithValue((
+            uri, {
+            mode = LaunchMode.platformDefault,
+          }) async {
+            launched.add(uri);
+            return opens;
+          }),
+          hostCanProvider(
+            _org,
+            OrganizerPermission.messages,
+          ).overrideWithValue(messages),
+        ],
+      );
+      return launched;
+    }
+
+    testWidgets('opens their chat, ready to type in', (tester) async {
+      final launched = await openWith(tester, _addedByHand);
+      await tester.tap(
+        find.bySemanticsLabel(RegExp('Open WhatsApp with Rhea Kapoor')),
+      );
+      await tester.pump();
+
+      expect(launched.map((uri) => '$uri'), [
+        'whatsapp://send?phone=919800000001',
+      ]);
+      expect(find.byType(CatchSheet), findsNothing);
+    });
+
+    testWidgets('says so when the phone cannot open it', (tester) async {
+      await openWith(tester, _addedByHand, opens: false);
+      await tester.tap(_key('host-person-whatsapp'));
+      await pumpFeatureUi(tester);
+      expect(
+        find.text('Could not open WhatsApp on this device.'),
+        findsOneWidget,
+      );
+    });
+
+    for (final (reason, contact) in [
+      ('has no number', _whatsappContact(phoneE164: null)),
+      ('has a number WhatsApp cannot use', _whatsappContact(phoneE164: '+123')),
+      (
+        'said no to WhatsApp',
+        _whatsappContact(status: HostAudiencePermissionStatus.optedOut),
+      ),
+      ('is paused by the team', _whatsappContact(paused: true)),
+    ]) {
+      testWidgets('is not there for a person who $reason', (tester) async {
+        await openWith(tester, contact);
+        expect(find.text('Message'), findsOneWidget);
+        expect(_key('host-person-whatsapp'), findsNothing);
+        await tester.tap(find.bySemanticsLabel('More actions'));
+        await pumpFeatureUi(tester);
+        expect(find.text('Log a call'), findsOneWidget);
+        expect(find.text('WhatsApp by hand'), findsNothing);
+      });
+    }
+
+    testWidgets('is not there for a host who may not message people', (
+      tester,
+    ) async {
+      await openWith(tester, _addedByHand, messages: false);
+      expect(_key('host-person-whatsapp'), findsNothing);
+    });
+
+    testWidgets('stacks under Message at large text', (tester) async {
+      await _openPerson(tester, size: _narrow, textScale: 2);
+      final message = tester.getRect(find.text('Message'));
+      final whatsapp = tester.getRect(find.text('WhatsApp'));
+      expect(whatsapp.top, greaterThan(message.bottom));
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   group('WhatsApp by hand', () {
     Future<void> write(WidgetTester tester, String text) async {
       await tester.enterText(
@@ -445,14 +542,6 @@ void main() {
           },
       ]);
       expect(find.text('Open WhatsApp'), findsOneWidget);
-    });
-
-    testWidgets('someone with no number is not offered it', (tester) async {
-      await _openPerson(tester, contact: _addedByHandWithoutPhone);
-      await tester.tap(find.bySemanticsLabel('More actions'));
-      await pumpFeatureUi(tester);
-      expect(find.text('Log a call'), findsOneWidget);
-      expect(find.text('WhatsApp by hand'), findsNothing);
     });
   });
 

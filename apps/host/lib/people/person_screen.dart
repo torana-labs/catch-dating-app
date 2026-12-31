@@ -78,6 +78,9 @@ class HostPersonScreen extends ConsumerWidget {
         ref.watch(
           hostCanProvider(detail.organizerId, OrganizerPermission.contacts),
         );
+    final writes = ref.watch(
+      hostCanProvider(organizerId, OrganizerPermission.messages),
+    );
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('host-person-screen'),
@@ -129,6 +132,12 @@ class HostPersonScreen extends ConsumerWidget {
                 contactId: contactId,
               ),
             ),
+            onWhatsapp:
+                detail == null ||
+                    !writes ||
+                    hostPersonWhatsappNumber(detail) == null
+                ? null
+                : () => unawaited(openHostPersonWhatsapp(context, detail)),
             onAddTag: () {
               if (detail == null) return;
               unawaited(addHostPersonTag(context, detail));

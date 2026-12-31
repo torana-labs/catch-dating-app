@@ -66,17 +66,32 @@ class ExternalLinkController {
   Future<bool> openWhatsappHandoff({
     required String phoneE164,
     required String message,
-  }) async {
-    final digits = phoneE164.replaceAll(RegExp(r'[^0-9]'), '');
+  }) {
     final body = message.trim();
-    if (digits.length < 8 || digits.length > 15 || body.isEmpty) {
-      return Future.value(false);
-    }
-    final parameters = <String, String>{'phone': digits, 'text': body};
+    if (body.isEmpty) return Future.value(false);
+    return _openWhatsapp(phoneE164, text: body);
+  }
+
+  /// Opens WhatsApp on the chat with [phoneE164], with nothing typed yet.
+  Future<bool> openWhatsappChat({required String phoneE164}) =>
+      _openWhatsapp(phoneE164);
+
+  /// Whether [phoneE164] has the digits WhatsApp can open a chat with.
+  static bool canOpenWhatsapp(String phoneE164) =>
+      _whatsappDigits(phoneE164) != null;
+
+  static String? _whatsappDigits(String phoneE164) {
+    final digits = phoneE164.replaceAll(RegExp(r'[^0-9]'), '');
+    return digits.length < 8 || digits.length > 15 ? null : digits;
+  }
+
+  Future<bool> _openWhatsapp(String phoneE164, {String? text}) async {
+    final digits = _whatsappDigits(phoneE164);
+    if (digits == null) return false;
     final appUri = Uri(
       scheme: 'whatsapp',
       host: 'send',
-      queryParameters: parameters,
+      queryParameters: <String, String>{'phone': digits, 'text': ?text},
     );
     try {
       if (await openExternal(appUri)) return true;
@@ -85,7 +100,11 @@ class ExternalLinkController {
       // custom scheme. The universal handoff remains a safe fallback.
     }
     return openExternal(
-      Uri.https('wa.me', '/$digits', <String, String>{'text': body}),
+      Uri.https(
+        'wa.me',
+        '/$digits',
+        text == null ? null : <String, String>{'text': text},
+      ),
     );
   }
 

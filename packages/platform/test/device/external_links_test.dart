@@ -190,6 +190,30 @@ void main() {
     },
   );
 
+  test('openWhatsappChat opens the chat with nothing typed', () async {
+    final launchedUris = <Uri>[];
+    final controller = ExternalLinkController((
+      uri, {
+      mode = LaunchMode.platformDefault,
+    }) async {
+      launchedUris.add(uri);
+      return launchedUris.length > 1;
+    });
+
+    expect(
+      await controller.openWhatsappChat(phoneE164: '+91 98765 43210'),
+      isTrue,
+    );
+    expect(launchedUris.map((uri) => '$uri'), [
+      'whatsapp://send?phone=919876543210',
+      'https://wa.me/919876543210',
+    ]);
+
+    launchedUris.clear();
+    expect(await controller.openWhatsappChat(phoneE164: '12345'), isFalse);
+    expect(launchedUris, isEmpty);
+  });
+
   test(
     'openWhatsappHandoff rejects invalid destinations and empty copy',
     () async {

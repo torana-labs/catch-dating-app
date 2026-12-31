@@ -33,6 +33,7 @@ class HostPeopleDesktopBody extends StatelessWidget {
     required this.onRetryPerson,
     required this.onRetryPersonHistory,
     this.messaging = false,
+    this.onWhatsappPerson,
     this.undoing = false,
     this.personMenu,
     this.onEditNote,
@@ -52,6 +53,10 @@ class HostPeopleDesktopBody extends StatelessWidget {
   final VoidCallback onFilters;
   final ValueChanged<HostAudienceContact> onSelectPerson;
   final VoidCallback onMessagePerson;
+
+  /// Opens the selected person's chat in the host's own WhatsApp; null hides
+  /// it.
+  final VoidCallback? onWhatsappPerson;
   final VoidCallback onAddTag;
   final VoidCallback onLoadMore;
   final VoidCallback onRetry;
@@ -139,6 +144,7 @@ class HostPeopleDesktopBody extends StatelessWidget {
                 onEditNote: onEditNote,
                 onUndoMerge: onUndoMerge,
                 onMessage: onMessagePerson,
+                onWhatsapp: onWhatsappPerson,
                 onAddTag: onAddTag,
                 onRetry: onRetryPerson,
                 onRetryHistory: onRetryPersonHistory,

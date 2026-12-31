@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:catch_audience/domain/crm/host_contact_merge.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_host_app/people/parts/people_call_row.dart';
@@ -14,10 +16,10 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 /// One person, in board order. On a phone, stacked: the avatar, their name
-/// and line, Message, their stats, Notes and tags, their messages, the calls
+/// and line, Message and WhatsApp, their stats, Notes and tags, their messages, the calls
 /// logged with them, what they answered about WhatsApp, where they came from
 /// and their nights. As the detail pane beside the People list: the pane
-/// header with Message, the avatar beside the name, the stats in one row,
+/// header with the same two, the avatar beside the name, the stats in one row,
 /// then their nights and the rest in the phone's order. Records merged into
 /// the person follow, each with Undo merge.
 class HostPersonBody extends StatelessWidget {
@@ -30,6 +32,7 @@ class HostPersonBody extends StatelessWidget {
     required this.onRetryHistory,
     this.pane = false,
     this.messaging = false,
+    this.onWhatsapp,
     this.menu,
     this.onEditNote,
     this.onUndoMerge,
@@ -38,6 +41,10 @@ class HostPersonBody extends StatelessWidget {
 
   final HostPersonState state;
   final VoidCallback onMessage;
+
+  /// Opens their chat in the host's own WhatsApp; null hides it, when there
+  /// is no number the host may write to.
+  final VoidCallback? onWhatsapp;
   final VoidCallback onAddTag;
   final VoidCallback onRetry;
 
@@ -89,6 +96,18 @@ class HostPersonBody extends StatelessWidget {
       status: messaging ? CatchButtonStatus.loading : CatchButtonStatus.idle,
       onPressed: messaging ? null : onMessage,
     );
+    final openWhatsapp = onWhatsapp;
+    final whatsappChat = openWhatsapp == null
+        ? null
+        : CatchButton(
+            key: const ValueKey<String>('host-person-whatsapp'),
+            label: l10n.hostPeopleWhatsappOpen,
+            semanticsLabel: l10n.hostPeopleWhatsappOpenWith(name: state.name),
+            variant: CatchButtonVariant.secondary,
+            size: pane ? CatchButtonSize.sm : CatchButtonSize.md,
+            fullWidth: !pane,
+            onPressed: openWhatsapp,
+          );
     final stats = _HostPersonStats(state: state, pane: pane);
     final nights = CatchSection(
       title: l10n.hostPeopleNightsTitle,
@@ -166,13 +185,13 @@ class HostPersonBody extends StatelessWidget {
           CatchPaneHeader(
             title: state.name,
             kicker: l10n.hostPeopleTitle,
-            trailing: menu == null
+            trailing: menu == null && whatsappChat == null
                 ? message
                 : CatchStack(
                     direction: CatchStackDirection.row,
-                    gap: CatchStackGap.g4,
+                    gap: CatchStackGap.g8,
                     align: CatchStackAlign.center,
-                    children: [message, menu!],
+                    children: [message, ?whatsappChat, ?menu],
                   ),
           ),
           CatchStack(
@@ -236,7 +255,25 @@ class HostPersonBody extends StatelessWidget {
             ),
           ],
         ),
-        message,
+        if (whatsappChat == null)
+          message
+        else
+          // Side by side while both labels fit; large text stacks them.
+          CatchStack(
+            direction: CatchStackDirection.row,
+            gap: CatchStackGap.g8,
+            equal: true,
+            minShare: math.max(
+              CatchButton.minimumLabelWidth(context, l10n.hostPeopleMessage) +
+                  CatchIconSize.md +
+                  CatchSpacing.micro6,
+              CatchButton.minimumLabelWidth(
+                context,
+                l10n.hostPeopleWhatsappOpen,
+              ),
+            ),
+            children: [message, whatsappChat],
+          ),
         stats,
         notes,
         messages,

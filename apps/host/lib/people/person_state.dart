@@ -1,9 +1,11 @@
+import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_audience/domain/crm/host_contact_merge.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_audience/domain/crm/host_customer_revenue.dart';
 import 'package:catch_audience/domain/crm/host_customer_timeline.dart';
 import 'package:catch_kernel/country_markets.dart';
+import 'package:catch_platform/device/external_links.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where a person's page is: still reading, showing them, or unable to read
@@ -62,6 +64,21 @@ class HostPersonHistory {
 
   /// Part of the messages could not be read, or there are more on record.
   final bool messagesPartial;
+}
+
+/// The number a host may write to from their own WhatsApp, by the server's
+/// rule for a message by hand: null with no number they may see, once the
+/// person said no to WhatsApp or while the team has stopped messages to
+/// them. No answer on record is not a no: the host is the sender here, so it
+/// only holds back what Outmore sends.
+String? hostPersonWhatsappNumber(HostAudienceContactDetail detail) {
+  final number = detail.phoneE164;
+  if (number == null || !ExternalLinkController.canOpenWhatsapp(number)) {
+    return null;
+  }
+  if (detail.whatsappAdminSuppressed) return null;
+  final said = detail.whatsappPermission.status;
+  return said == HostAudiencePermissionStatus.optedOut ? null : number;
 }
 
 /// One person as the People pages show them: their facts, what they spent,

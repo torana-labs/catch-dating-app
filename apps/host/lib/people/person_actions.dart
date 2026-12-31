@@ -7,6 +7,7 @@ import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_host_app/people/host_audience_controller.dart';
 import 'package:catch_host_app/people/host_customers_controller.dart';
 import 'package:catch_host_app/people/person_controller.dart';
+import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_host_app/people/sends/manual_send_handoff.dart';
 import 'package:catch_host_app/people/widgets/people_text_sheet.dart';
 import 'package:catch_host_app/people/widgets/person_call_sheet.dart';
@@ -14,6 +15,7 @@ import 'package:catch_host_app/people/widgets/person_details_sheet.dart';
 import 'package:catch_host_app/people/widgets/removed_people_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_links.dart';
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -119,6 +121,32 @@ Future<void> logHostPersonCall(
     context,
     context.l10n.hostPeopleCallLogged,
     tone: CatchNoticeTone.success,
+  );
+}
+
+/// Opens the person's chat in the host's own WhatsApp, ready to type in.
+/// Nothing is kept about it: only the host knows what they wrote.
+Future<void> openHostPersonWhatsapp(
+  BuildContext context,
+  HostAudienceContactDetail detail,
+) async {
+  final number = hostPersonWhatsappNumber(detail);
+  if (number == null) return;
+  final links = ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(externalLinkControllerProvider);
+  var opened = false;
+  try {
+    opened = await links.openWhatsappChat(phoneE164: number);
+  } on AppException {
+    // Said below, like a phone that has no way to open it.
+  }
+  if (opened || !context.mounted) return;
+  showCatchNotice(
+    context,
+    context.l10n.hostCustomersWhatsappOpenFailed,
+    tone: CatchNoticeTone.danger,
   );
 }
 

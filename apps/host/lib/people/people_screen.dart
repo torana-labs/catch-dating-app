@@ -22,6 +22,7 @@ import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_host_app/people/person_actions.dart';
 import 'package:catch_host_app/people/person_controller.dart';
 import 'package:catch_host_app/people/person_screen.dart';
+import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_host_app/people/saved_group_controller.dart';
 import 'package:catch_host_app/people/widgets/people_scope_body.dart';
 import 'package:catch_host_app/people/widgets/people_text_sheet.dart';
@@ -547,6 +548,9 @@ class HostPeopleListBody extends ConsumerWidget {
         ? null
         : ref.watch(hostPersonControllerProvider(organizerId, selectedId));
     final detail = person?.detail;
+    final writes = ref.watch(
+      hostCanProvider(organizerId, OrganizerPermission.messages),
+    );
     return HostPeopleDesktopBody(
       state: state,
       selectedContactId: selectedId,
@@ -587,6 +591,10 @@ class HostPeopleListBody extends ConsumerWidget {
           ),
         );
       },
+      onWhatsappPerson:
+          detail == null || !writes || hostPersonWhatsappNumber(detail) == null
+          ? null
+          : () => unawaited(openHostPersonWhatsapp(context, detail)),
       onAddTag: () {
         final person = selectedId == null
             ? null
