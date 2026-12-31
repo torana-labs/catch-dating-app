@@ -180,6 +180,20 @@
       ]
     },
     {
+      "id": "ask-outmore",
+      "title": "Hosts ask the website a question and an AI answers from its pages",
+      "for": "hosts",
+      "state": "off",
+      "why": "Built. The privacy policy does not mention it yet, and nobody has read real answers.",
+      "next": "Publish the privacy line, try it on dev, then switch on the Function and the button.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [
+        "constant:functions/src/domain/sales/askOutmore/policy.ts#enabled",
+        "constant:website/src/content/askOutmore.ts#askOutmoreEnabled"
+      ]
+    },
+    {
       "id": "practice-event-cleanup",
       "title": "Practice events are deleted after 24 hours",
       "for": "hosts",

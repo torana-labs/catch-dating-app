@@ -157,6 +157,7 @@ const productPageLinks = {
   guests: {href: "/product/guest-records/", label: "Guest records"},
   reports: {href: "/product/reports-and-payouts/", label: "Reports and payouts"},
   forms: {href: "/product/forms/", label: "Forms"},
+  aiAssistants: {href: "/product/ai-assistants/", label: "AI assistants"},
 } as const satisfies Record<string, SiteLinkCopy>;
 
 /** The organizer type pages under /host/<type>/, by their path segment. */

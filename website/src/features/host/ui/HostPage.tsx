@@ -31,6 +31,7 @@ import {AppDownloadQr} from "../../marketing/ui/AppDownloadQr";
 import {AppLinkCapture} from "../../marketing/ui/AppLinkCapture";
 import {useAppDownloadCtas} from "../../marketing/controllers/useAppDownloadCtas";
 import {linkedParts} from "../../../shared/text/linkedParts";
+import {AskOutmoreBand} from "../../askOutmore/ui/AskOutmoreBand";
 import {FoundingPlacesStrip} from "../../marketing/ui/FoundingPlacesStrip";
 import {FounderNote} from "../../marketing/ui/FounderNote";
 import {PricingFeeBand} from "../../marketing/ui/PricingBands";
@@ -356,6 +357,7 @@ function HostLandingBands({captures, host}: {captures: CaptureSlots; host: Host}
       <FounderNote id="founder" />
       <Talk captures={captures} />
       <Faq />
+      <AskOutmoreBand path="/host/" />
       <Start captures={captures} />
     </>
   );

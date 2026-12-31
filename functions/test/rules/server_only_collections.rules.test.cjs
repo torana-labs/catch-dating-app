@@ -122,6 +122,7 @@ const SERVER_ONLY = [
   "walkthroughAvailability",
   "walkthroughBookings",
   "walkthroughSlotHolds",
+  "askOutmoreQuestions",
   "whatsappDispatches",
 ];
 

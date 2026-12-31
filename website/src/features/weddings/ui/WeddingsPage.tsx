@@ -2,6 +2,7 @@ import {CatchButton, CatchRoot, CatchSectionTopBar, CatchStack, CatchSurface, Ca
 import {weddingsCopy as copy} from "@content/weddings";
 import type {CaptureSlots} from "../../../shared/media/captureSlot";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
+import {AskOutmoreBand} from "../../askOutmore/ui/AskOutmoreBand";
 import {WeddingsBands} from "./sections/weddingsBands";
 import {useWeddingsLandingController} from "../controllers/useWeddingsController";
 
@@ -25,6 +26,7 @@ export function WeddingsPage({captures}: {captures: CaptureSlots}) {
       <CatchSectionTopBar action={<CatchButton href="#apply" label={copy.sections.apply} size="sm" />} label={copy.sections.label} sections={copy.sections.items} />
       <WebsitePageMain id="top">
         <WeddingsBands captures={captures} landing={landing} />
+        <AskOutmoreBand path="/weddings/" />
       </WebsitePageMain>
       <Foot />
     </CatchRoot>

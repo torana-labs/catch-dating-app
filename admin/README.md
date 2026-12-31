@@ -241,6 +241,11 @@ the owner sees the message its people would get and how many, then approves it;
 each person gets it once. It can't be sent until WhatsApp approves the wording
 (`docs/whatsapp_templates.md`).
 
+Website questions reads `adminListAskOutmoreQuestions`: what people asked the
+website's assistant, opening on the questions no page answered, because they
+say what the pages should explain next. Phone numbers and emails are taken out
+before a question is saved, and it is deleted after 90 days.
+
 Finance reads `adminGetFinanceMonth` for one month line by line: sales, what
 Catch earned, what it cost and what isn't Catch's money. Costs other than ad
 spend are entered by hand through `adminManagePlatformCosts`, and the ledger
