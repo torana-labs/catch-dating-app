@@ -149,12 +149,13 @@ async function comeTogether(t, eventId, [first, ...rest], name) {
 const together = (teams, uids) => [...teams.values()].some((members) => uids.every((uid) => members.includes(uid)));
 
 async function drawAndShow(t, eventId) {
-  await t.call("generateEventSuccessPods", t.cast.host, {eventId});
+  const {ruleResults = []} = await t.call("generateEventSuccessPods", t.cast.host, {eventId});
   await t.call("manageEventContests", t.cast.host, {eventId, action: "draw"});
   await t.call("manageEventContests", t.cast.host, {eventId, action: "show"});
   const {token} = await t.call("manageEventScreenLink", t.cast.host, {eventId, action: "turnOn"});
   const {board} = await t.call("getEventScreen", t.cast.host, {eventId, token});
   check(board.contests.length > 0, "the big screen shows nothing");
+  return ruleResults.map(({summary}) => summary);
 }
 
 /** Plays every match: the host sends it on, and both sides enter the score. */
@@ -261,7 +262,9 @@ async function apply(t, eventId, publicFormId, guest, answersByKey) {
     return [[question.questionId, option?.value ?? value]];
   }));
   const on = {draftId: draft.draftId, draftToken: draft.draftToken ?? null};
-  const saved = await t.call("saveOrganizerFormResponseDraft", guest, {...on, expectedRevision: draft.revision, consentAccepted: true, answers});
+  // The page says which answers make the groups; sending it on is the guest's yes.
+  const grouping = questions.some(({usedForGrouping}) => usedForGrouping) ? {groupingChoices: {optedOut: false, allowedQuestionIds: []}} : {};
+  const saved = await t.call("saveOrganizerFormResponseDraft", guest, {...on, expectedRevision: draft.revision, consentAccepted: true, answers, ...grouping});
   return (await t.call("submitOrganizerFormResponse", guest, {...on, expectedRevision: saved.revision, requestId: newId("submit")})).responseId;
 }
 
@@ -352,8 +355,9 @@ export async function runHackathon(t, {organizerId, ask, step}) {
     await startNow(t, eventId);
     return checkIn(t, eventId);
   }, (count) => `${count} guests`);
+  let said = [];
   const teams = await step("Teams and stage turns are made and shown", async () => {
-    await drawAndShow(t, eventId);
+    said = await drawAndShow(t, eventId);
     const made = await teamsOf(t, eventId);
     check(made.size === 15 && [...made.values()].every((members) => members.length === 4), `it made teams of ${[...made.values()].map((members) => members.length).join(", ")}`);
     check(together(made, friends), "the friends were split up");
@@ -365,7 +369,11 @@ export async function runHackathon(t, {organizerId, ask, step}) {
     check(!without, `${without} teams have no designer`);
     const oneCollege = all.filter((members) => new Set(members.map((uid) => collegeOf.get(uid))).size === 1).length;
     check(!oneCollege, `${oneCollege} teams are all from one college`);
-  });
+    // Teams can look right by luck, so the host has to be told both rules ran.
+    check(said.length === 2, `the host was told about ${said.length} rules, not 2`);
+    check(!said.some((text) => /answer/iu.test(text)), `answers were missing: ${said.join(" ")}`);
+    return said.join(" ");
+  }, (text) => text);
   await step("Every team takes the stage, and two judges mark it", async () => {
     await each(t.cast.judges, (judge) => t.call("grantEventStaff", t.cast.host,
       {eventId, phoneNumber: judge.phone, expiresAtMillis: Date.now() + 180 * MINUTE, role: "judge"}), 1);
