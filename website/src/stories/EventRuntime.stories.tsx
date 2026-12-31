@@ -5,6 +5,7 @@ import {EventRehearsalPreview} from "../features/eventRehearsal/ui/EventRehearsa
 import {EventRuntimeView, type EventRuntimeController} from "../features/eventRuntime/ui/EventRuntimePage";
 import type {EventRehearsalGuestBootstrap} from "../shared/firebase/firebase";
 import {demoEventId, demoEventName, eventTimesMillis, viewerGuest, world} from "./fixtures/demoWorld";
+import {pinClock} from "./fixtures/pinClock";
 
 // The guest's night in the browser (P4.6) at the boards' phone width: the
 // RbWebLiveJoin join frame, the RbWebLive round, the RbWebLiveReveal scores
@@ -28,14 +29,9 @@ const {startMillis} = eventTimesMillis(demoEventId);
 const venue = world.venues.find((candidate) => candidate.id === world.events[0].venueId)!.name;
 const guest = viewerGuest(demoEventId);
 const minute = 60_000;
-// The round sits 92 minutes into the night: round two, Mumbai food.
+// The round sits 92 minutes into the night: round two, Mumbai food. The runtime
+// clock never runs behind the wall clock, so each story pins it: the demo night is a fixed date.
 const roundNow = startMillis + 92 * minute;
-// The runtime clock never runs behind the wall clock, so pin it: the demo night is a fixed date.
-const pinClock = (now: number) => () => {
-  const realNow = Date.now;
-  Date.now = () => now;
-  return () => { Date.now = realNow; };
-};
 
 const plan = [
   {id: "doors", kind: "gather", offsetMinutes: 0, durationMinutes: 30, title: "Doors and teams"},

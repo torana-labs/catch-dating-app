@@ -33,6 +33,7 @@ import {
   organizerPageReadAt,
   organizerStoryListing,
 } from "./fixtures/organizerPages";
+import {pinClock} from "./fixtures/pinClock";
 import {brand} from "@catch/brand";
 
 const meta = {
@@ -198,6 +199,8 @@ export const FollowByPhone: Story = {
     <SectionStory backends={previewBackends} column="hero" pages={[claimedOrganizerPage]}
       render={(controller) => <IdentityWithPanels controller={controller} />} />
   ),
+  // The wait for another code counts down while the picture is taken.
+  beforeEach: pinClock(organizerPageReadAt),
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", {name: "Follow"}));
@@ -206,6 +209,9 @@ export const FollowByPhone: Story = {
     await userEvent.type(canvas.getByLabelText(/Mobile number/u), "98765 43210");
     await userEvent.click(canvas.getByRole("button", {name: "Send code"}));
     await expect(canvas.getByText("Sent to +91 98765 43210.")).toBeInTheDocument();
+    // Past the countdown's own one-second tick, so a clock that runs shows here.
+    await new Promise((resolve) => window.setTimeout(resolve, 1200));
+    await expect(canvas.getByText(/Resend in 1:00/u)).toBeInTheDocument();
   },
 };
 
