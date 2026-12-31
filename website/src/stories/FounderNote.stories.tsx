@@ -20,7 +20,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Supplied: Story = {
-  parameters: {catchComponent: {id: "founder_note", routeIds: ["host", "about"]}},
+  parameters: {catchComponent: {id: "founder_note", routeIds: ["host", "about"], states: ["supplied"]}},
   render: () => <CatchRoot theme="day"><FounderNote id="founder" profile={sample} /></CatchRoot>,
   play: async ({canvasElement}) => {
     await expect(within(canvasElement).getByRole("heading", {name: founderNoteCopy.title})).toBeVisible();

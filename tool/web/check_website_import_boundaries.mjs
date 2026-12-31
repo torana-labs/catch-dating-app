@@ -48,7 +48,8 @@ const allowedFeatureImports = new Map([
   ["eventReview", new Set(["account"])],
   // The host billing portal signs owners in with the one shared sign-in sheet.
   ["hostBilling", new Set(["account"])],
-  ["host", new Set(["marketing"])],
+  // The host landing's hero hands a pasted Instagram to the page-from-link tool.
+  ["host", new Set(["marketing", "tryIt"])],
   ["organizers", new Set(["account", "claims", "events", "marketing", "reviews"])],
   // The organizer page on the organizer's own address draws the same sections.
   ["ownDomain", new Set(["organizers"])],
