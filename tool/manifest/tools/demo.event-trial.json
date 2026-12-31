@@ -1,0 +1,18 @@
+{
+  "id": "demo:event-trial",
+  "category": "demo",
+  "path": "tool/demo/event_trial.mjs",
+  "command": "node --test tool/demo/event_trial.test.mjs",
+  "surface": "local-read",
+  "status": "internal",
+  "description": "Checks the dev event trial, which runs a tournament and a hackathon from one message to photos with made-up people.",
+  "impactPaths": [
+    "tool/demo/event_trial.mjs",
+    "tool/demo/event_trial.test.mjs",
+    "tool/demo/event_trial/**"
+  ],
+  "checks": [
+    "node --check tool/demo/event_trial.mjs",
+    "node --test tool/demo/event_trial.test.mjs"
+  ]
+}
