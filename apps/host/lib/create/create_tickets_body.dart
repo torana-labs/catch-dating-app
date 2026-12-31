@@ -12,6 +12,7 @@ import 'package:catch_host_app/create/widgets/edit_event_policy_section.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
+import 'package:catch_platform/forms/field_currency.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -80,18 +81,14 @@ class CreateTicketsBody extends StatelessWidget {
     final frozen = edit != null && !state.canChange;
     // A saved event keeps its currency; a new one is priced in the
     // organizer's.
-    final currency = currencyDefinitionForCode(createCurrencyOf(state));
+    final currency = fieldCurrency(createCurrencyOf(state));
     final price = CatchMoneyField(
       key: edit == null
           ? const ValueKey<String>('create-price')
           : CreateEventFormKeys.price,
       field: CreateField.price,
       label: context.l10n.hostCreatePricePerPlace,
-      currency: CatchCurrency(
-        code: currency.code,
-        symbol: currency.symbol,
-        decimals: currency.minorUnitExponent,
-      ),
+      currency: currency,
       amount: createPriceMinor(draft.price, currencyCode: currency.code),
       onChanged: frozen
           ? null
