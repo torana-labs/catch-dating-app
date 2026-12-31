@@ -1,7 +1,7 @@
 // The model fallback for guest-list columns no converter recognised (owner
-// decision, 18 Nov 2026): built now, switched off until go-live. The policy
-// below is disabled with every budget at zero, so the command answers "map
-// the columns yourself". Reads go through the shared try-it AI fallback
+// decision, 18 Nov 2026): built and budgeted, switched off until the owner
+// approves it. While it is off the command answers "map the columns
+// yourself". Reads go through the shared try-it AI fallback
 // (commands/aiFallback, #2062): its GuardedModelRunner, durable monthly cap
 // and per-visitor daily limit, result cache and audit. Both this policy and
 // the shared one must be on before a model sees anything.
@@ -14,9 +14,11 @@
 
 import {proposeHostRosterMapping, type HostRosterMappingProposalProvider} from
   "../hostRosterIntakeCore";
-import type {ColumnShape} from "./columnShapes";
+import {columnShapes, type ColumnShape} from "./columnShapes";
 import {runAiFallback, type AiFallbackDeps} from
   "../../../platform/commands/aiFallback/runner";
+import {AI_FALLBACK_MODEL_ID} from
+  "../../../platform/commands/aiFallback/policy";
 import {BRAND} from "../../../platform/generated/brand";
 
 export interface GuestMappingModelPolicy {
@@ -40,25 +42,35 @@ export interface GuestMappingModelPolicy {
   };
 }
 
-/** Off until go-live: no model, no decision, zero budgets. */
+/** Switching on is this and the decision below, in one change. */
+export const GUEST_MAPPING_AI_ENABLED = false;
+/** The owner's decision record, e.g. "issue-2061-comment-…". */
+const GUEST_MAPPING_DECISION_ID: string | null = null;
+
+/**
+ * Prepared, waiting for the owner's yes (idea 52 of the website review). The
+ * monthly limits are this read's own, under the shared fallback's: US$2 and
+ * 500 files a month, 10 a month for one person. A read costs well under a
+ * tenth of a cent; the per-call ceiling is what is set aside while it runs.
+ */
 export const GUEST_MAPPING_MODEL_POLICY: GuestMappingModelPolicy =
   Object.freeze({
     schemaVersion: 1,
-    policyVersion: "guest-mapping-disabled-v1",
+    policyVersion: "guest-mapping-v1",
     provider: Object.freeze({
-      enabled: false,
-      modelId: null,
+      enabled: GUEST_MAPPING_AI_ENABLED,
+      modelId: AI_FALLBACK_MODEL_ID,
       promptVersion: "guest-column-mapping-v1",
       policyGapId: "guest_import_mapping_fallback_policy",
-      decisionId: null,
+      decisionId: GUEST_MAPPING_DECISION_ID,
     }),
     budgets: Object.freeze({
-      maxModelCallsPerProfilePerMonth: 0,
-      maxModelCallsPerMonth: 0,
-      maxInputTokensPerCall: 0,
-      maxOutputTokensPerCall: 0,
-      maxCostMicrosPerCall: 0,
-      maxCostMicrosPerMonth: 0,
+      maxModelCallsPerProfilePerMonth: 10,
+      maxModelCallsPerMonth: 500,
+      maxInputTokensPerCall: 12_000,
+      maxOutputTokensPerCall: 300,
+      maxCostMicrosPerCall: 200_000,
+      maxCostMicrosPerMonth: 2_000_000,
     }),
   }) as GuestMappingModelPolicy;
 
@@ -147,7 +159,9 @@ export function guestMappingProposalProvider(params: {
       policy.budgets.maxModelCallsPerMonth < 1 ||
       policy.budgets.maxModelCallsPerProfilePerMonth < 1 ||
       policy.budgets.maxOutputTokensPerCall < 1 ||
-      policy.budgets.maxCostMicrosPerCall < 1 || !params.runner) {
+      policy.budgets.maxCostMicrosPerCall < 1 ||
+      policy.budgets.maxCostMicrosPerMonth <
+        policy.budgets.maxCostMicrosPerCall || !params.runner) {
     throw new Error("guest_mapping_policy_not_ready");
   }
   const runner = params.runner;
@@ -240,7 +254,9 @@ export function guestMappingTestRequest(): {task: string;
  * @return {GuestMappingModelRunner} The runner.
  */
 export function aiFallbackGuestMappingRunner(params: {uid: string;
-  commandId: string; deps?: () => AiFallbackDeps}): GuestMappingModelRunner {
+  commandId: string; deps?: () => AiFallbackDeps;
+  policy?: GuestMappingModelPolicy}): GuestMappingModelRunner {
+  const {budgets} = params.policy ?? GUEST_MAPPING_MODEL_POLICY;
   return {
     async run(request) {
       const result = await runAiFallback({uid: params.uid,
@@ -251,12 +267,39 @@ export function aiFallbackGuestMappingRunner(params: {uid: string;
         inputSchema: GUEST_MAPPING_INPUT_SCHEMA,
         outputSchema: request.outputSchema,
         maxOutputTokens: request.maxOutputTokens,
-        maxCostMicros: request.maxCostMicros}, params.deps?.());
+        maxCostMicros: request.maxCostMicros,
+        // One limit for both variants: guest lists and past sales.
+        limit: {key: "guest-mapping",
+          monthlyCapMicros: budgets.maxCostMicrosPerMonth,
+          monthlyReads: budgets.maxModelCallsPerMonth,
+          perReaderMonthlyReads: budgets.maxModelCallsPerProfilePerMonth},
+      }, params.deps?.());
       if (result.status === "read") return {output: result.output};
       throw new Error(result.status === "off" ? "ai_fallback_off" :
         result.reason);
     },
   };
+}
+
+/** What table.ts calls a column with no header. */
+const UNNAMED = /^(?:column\s*\d+)?$/iu;
+
+/**
+ * Whether a file's first row is surely column names, so sending it sends no
+ * guest's details (the published privacy line). A list kept with no header
+ * row has its first guest there instead. It is surely names when no cell in
+ * it is itself a phone number, an email, a date or a number, and at least one
+ * named column holds those below it: in a list with no header row, that
+ * column would start with one. A file of plain text only can't be told apart,
+ * so it stays with the host.
+ * @return {boolean} True when the headers may go to the model.
+ */
+export function headersAreNames(headers: readonly string[],
+  shapes: readonly string[]): boolean {
+  const plain = (shape: string) => shape === "text" || shape === "empty";
+  return columnShapes([...headers], [[...headers]]).every(plain) &&
+    headers.some((header, column) => !UNNAMED.test(header.trim()) &&
+      !plain(shapes[column] ?? "empty"));
 }
 
 /**
@@ -274,7 +317,10 @@ export async function modelColumnMapping(params: {
   fields: readonly MappingField[];
 }): Promise<{mapping: Partial<Record<MappingField, number>>;
   confidence: number} | null> {
-  if (params.headers.length > 40) return null;
+  if (params.headers.length > 40 ||
+      !headersAreNames(params.headers, params.shapes)) {
+    return null;
+  }
   const proposal = await proposeHostRosterMapping({
     headers: params.headers.map((header) => header.slice(0, 120)),
     sampleRows: [params.shapes.slice(0, params.headers.length)],

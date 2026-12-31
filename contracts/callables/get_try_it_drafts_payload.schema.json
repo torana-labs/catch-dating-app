@@ -1,0 +1,9 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/get_try_it_drafts_payload.schema.json",
+  "title": "GetTryItDraftsCallablePayload",
+  "description": "Callable payload accepted by getTryItDrafts: nothing. It reads the phone-verified caller's own try-it workspace.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {}
+}

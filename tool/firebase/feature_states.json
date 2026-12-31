@@ -49,6 +49,45 @@
       ]
     },
     {
+      "id": "try-it-drafts-link",
+      "title": "A host who tried a tool gets the link to their drafts on WhatsApp",
+      "for": "hosts",
+      "state": "off",
+      "why": "Meta has not approved the host_drafts_link template. Until then the button opens WhatsApp with the link ready to send to yourself.",
+      "next": "Submit the template, then the owner turns it on.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [
+        "param:CATCH_WHATSAPP_DRAFTS_LINK_ENABLED"
+      ]
+    },
+    {
+      "id": "guest-list-ai-columns",
+      "title": "AI works out unknown columns in a guest list or sales export",
+      "for": "hosts",
+      "state": "off",
+      "why": "Built and budgeted at US$2 a month. It waits for the owner's yes; the shared AI reader is already on.",
+      "next": "Record the owner's decision as GUEST_MAPPING_DECISION_ID and set GUEST_MAPPING_AI_ENABLED to true in the same file.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [
+        "constant:functions/src/domain/bookings/guestImport/mappingFallback.ts#GUEST_MAPPING_AI_ENABLED"
+      ]
+    },
+    {
+      "id": "try-it-drafts-reminder",
+      "title": "A host is reminded on WhatsApp before their drafts are deleted",
+      "for": "hosts",
+      "state": "off",
+      "why": "The owner turns it on, after the drafts link. Meta has not approved the host_drafts_reminder template.",
+      "next": "Submit the template, then the owner turns it on.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [
+        "param:CATCH_WHATSAPP_DRAFTS_REMINDER_ENABLED"
+      ]
+    },
+    {
       "id": "nominations-by-message",
       "title": "People suggest an organizer by message",
       "for": "guests",

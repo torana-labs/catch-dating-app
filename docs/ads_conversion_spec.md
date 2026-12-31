@@ -159,7 +159,7 @@ update and consent change; it is not injected into the host-only controller.
     when marketing is first chosen (never earlier pages).
   - GA4 only, under analytics: the site events `analytics.ts` projects to a
     closed parameter set (`cta_click`, `store_cta_click`,
-    `store_cta_pending`, `lead_form_*`, `city_alerts_submitted`,
+    `store_cta_pending`, `lead_form_*`, `try_it_*`, `city_alerts_submitted`,
     `weddings_apply_step`, `explore_filters_applied`, `scroll_depth`,
     `section_read`), through `adTags.analyticsEvent`.
   - Member and referral leads (`adTags.siteLead`): GA4 `generate_lead` with

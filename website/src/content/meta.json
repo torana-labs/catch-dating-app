@@ -203,6 +203,13 @@
       "twitterDescription": "Connected agents for organizers on Outmore.",
       "robots": "noindex, follow"
     },
+    "host_drafts": {
+      "title": "Your drafts | Outmore",
+      "description": "Open what you made with our free host tools, on any device, with the same phone number.",
+      "canonicalPath": "/host/drafts/",
+      "twitterDescription": "Your private drafts on Outmore.",
+      "robots": "noindex, follow"
+    },
     "event_review": {
       "title": "Review your event | Outmore",
       "description": "Check a private event draft on Outmore, pick its place and publish it.",

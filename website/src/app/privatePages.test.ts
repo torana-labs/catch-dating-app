@@ -20,7 +20,7 @@ it("learns only which page a private link opens", () => {
 
 it("takes a page at one address without the addresses around it", () => {
   for (const [path, page] of Object.entries({
-    "/offer": "event_offer", "/account": "account", "/host/home": "host_home", "/host/billing": "host_billing", "/host/agents": "host_agents",
+    "/offer": "event_offer", "/account": "account", "/host/home": "host_home", "/host/billing": "host_billing", "/host/agents": "host_agents", "/host/drafts": "host_drafts",
     "/host/events/review": "event_review", "/agents/connect": "agent_connect", "/start/walkthrough/manage": "walkthrough_manage",
   })) {
     expect(privatePageForPath(path)).toBe(page);

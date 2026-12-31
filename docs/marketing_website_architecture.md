@@ -375,7 +375,12 @@ that uses a section or option no kit component draws yet
 - **Try-it tools.** A `tool` lead form (`requestKind: "tool"`, `input: "url"`)
   draws its page's try-it tool (`features/tryIt`): `playbookTryItTools` in
   `tryItModel.ts` names the tool for each page content key, and the tool
-  draws only while its command is in `websiteReadyTryItCommands`. Every tool
+  draws only while its command is in `websiteReadyTryItCommands`. The steps
+  every tool shares (the account step, the private profile, the wait, the
+  problem, claiming in the Host app, and the five measured steps) are one
+  frame: `tryIt/model/tryItFrame.ts`, `tryIt/controllers/useTryItFrame.ts` and
+  `tryIt/ui/TryItFrame.tsx`; a tool adds only its input, its own questions and
+  its result. Every tool
   runs the command layer's order: the link; a phone-verified Firebase user
   with App Check (surface `website`), asked for a brand name and a city only
   when they have no private profile yet; `workspace.ensure`; then the tool's
@@ -390,7 +395,12 @@ that uses a section or option no kit component draws yet
   (`promotion.create-kit`, a tracked `/invite/` link and QR code per place or
   person; it imports the event first, or uses the draft this tab made). Each
   result waits in the Host app for the same phone number, and nothing is
-  published or sent. A page's try band, hero button and closing tool form go
+  published or sent. A tool that keeps something ends with `TryItComeBack`:
+  until when it is kept (`getTryItDrafts`), "Send me the link on WhatsApp" and
+  `/host/drafts/`, the private page that opens the same drafts with the same
+  phone number on any device. The link goes from our own number only while
+  `CATCH_WHATSAPP_DRAFTS_LINK_ENABLED` is on; until then the button opens the
+  visitor's own WhatsApp with the link typed in. A page's try band, hero button and closing tool form go
   live together: its sections flip to `built`, its old closing band gives
   way to the tool's (renamed `start`), and `playbookPages.test.ts` lists it
   in `liveTryItPages`. The other product pages' try bands stay `tryIt`.
