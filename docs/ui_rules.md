@@ -41,7 +41,7 @@ checked by eye.
 | 5 | Each heading lines up with the text of its rows. | R2 | The `catch_section_adds_no_side_margin` lint and the screen sweep |
 | 6 | The control fits the data. Dates, times, time zones and currencies are picked, never typed. On or off is a switch. | R7 | By eye |
 | 7 | What you can tap looks tappable. What you can only read does not. | R6, R7 | By eye |
-| 8 | Values are written for people: "1 day", not "1440 min". | R12 | By eye |
+| 8 | Values and words are written for people: "1 day", not "1440 min"; "Which event?", not "Scope". | R12 | `copy:plain-words`; the rest by eye |
 | 9 | Nothing is cut off, and no tile or button is left alone on a line. | R10 | Audit fit pass; a lone tile by eye |
 | 10 | The first screenful uses six text styles or fewer. | R4 | By eye; the audit report counts them as `styles` |
 | 11 | The loading, empty, error and long-name versions exist and look as finished as the main one. | R11 | Capture coverage; the look by eye |
@@ -360,6 +360,24 @@ Check: capture coverage under `tool/ui_capture/capture_coverage`.
 American English. Sentence case. No dating language. Fictional names in
 samples and tests. Text a person typed keeps its own case; never uppercase it
 to fit a role.
+
+- **Say it the way a host or guest would.** None of our own words, such as
+  provider, roster, scope or eligible. The full list, with what to say
+  instead, is `tool/copy/plain_words.json`.
+- **One sentence before the action.** The rest goes behind a link, or goes.
+- **A heading says what is in its box**, and each thing is said once.
+- **An error names what failed and what to do**: "Your changes weren't saved.
+  Try again." Only something that is really gone is called unavailable. An
+  empty page says what will be here and offers the one thing that starts it.
+- **A button says what will happen**, and the same act has the same words
+  everywhere.
+- **Values read as a person says them**: ₹12,499, 1 day, 10 to 15 Dec. Never a
+  code, an ID or a list of raw tags.
+- Words about consent, privacy, refunds, payments and IDs can carry a promise.
+  Make them plainer only if the promise stays the same.
+
+Check: `node tool/copy/check_plain_words.mjs`. It counts the messages that
+still use a word on the list, and the count can only go down; the rest by eye.
 
 ## R13. Motion
 
