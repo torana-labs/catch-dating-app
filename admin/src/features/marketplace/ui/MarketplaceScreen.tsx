@@ -1,4 +1,5 @@
 import {
+  CatchAdminLoadBoundary,
   CatchBarIndicator,
   CatchButton,
   CatchEmptyState,
@@ -116,9 +117,7 @@ export function MarketplaceScreen({
       <>
         {header}
         <CatchPaneLayout
-          main={controller.loadState === "error" ? <CatchEmptyState title="The marketplace could not be loaded" message={controller.loadError ?? undefined}
-            actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retry} />} /> :
-            <CatchText as="p" tone="secondary" variant="body-small">Loading the marketplace</CatchText>}
+          main={<CatchAdminLoadBoundary error={controller.loadError} onRetry={controller.retry} state={controller.loadState} what="the marketplace">{null}</CatchAdminLoadBoundary>}
           pattern="feed"
         />
       </>

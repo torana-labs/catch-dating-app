@@ -319,7 +319,7 @@ describe("an inbox that did not load", () => {
   it("says an item did not open, in the server's words when it has some, without guessing why", () => {
     const inbox = {...model(), detail: null, detailError: true, detailErrorText: null, retryDetail: vi.fn()} as unknown as InboxScreenModel;
     const {rerender} = draw(inbox, false);
-    expect(screen.getByText("This item could not be opened")).toBeTruthy();
+    expect(screen.getByText("This item could not be loaded")).toBeTruthy();
     expect(screen.queryByText(/already/u)).toBeNull();
     fireEvent.click(screen.getByRole("button", {name: "Try again"}));
     expect(inbox.retryDetail).toHaveBeenCalled();

@@ -146,6 +146,8 @@ export function useInboxController({onError, onNotice, selectedItemId, onSelect}
     setCity: (next: string | null) => { setCityState(next); resetPaging(); },
     page,
     listState: page.data ? "ready" as const : page.isError ? "error" as const : "loading" as const,
+    /** The server's own reason, when it gave one. */
+    listError: page.error ? errorText(page.error, "") || null : null,
     retryList: () => void page.refetch(),
     items,
     totals: page.data?.totals ?? null,

@@ -1,5 +1,6 @@
 import {brand} from "@catch/brand";
 import {
+  CatchAdminLoadBoundary,
   CatchBadge,
   CatchButton,
   CatchCheckboxInput,
@@ -118,10 +119,10 @@ function InboxQueue({controller, selectedItemId, onSelect}: {
           {controller.hasNextPage ? <CatchButton label="Older" variant="secondary" size="sm" onPressed={controller.nextPage} /> : null}
         </>}
       />
-      {controller.listState === "error" ? (
-        <CatchEmptyState title="The inbox could not be loaded"
-          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retryList} />} />
-      ) : controller.listState === "loading" ? <CatchText as="p" tone="secondary" variant="body-small">Loading the inbox</CatchText> : (
+      <CatchAdminLoadBoundary error={controller.listError} onRetry={controller.retryList} state={controller.listState} what="the inbox"
+        empty={rows.length ? null : search.trim() ? <CatchEmptyState title="Nothing matches" message="Try another name, number or link." /> :
+          <CatchEmptyState kind={controller.scope === "waiting" && !controller.type ? "done" : "empty"} title="Nothing here"
+            message={controller.scope === "waiting" && !controller.type ? "Nothing is waiting on a person." : "No item is in this view."} />}>
         <CatchTable
           columns={columns}
           rows={rows}
@@ -131,7 +132,7 @@ function InboxQueue({controller, selectedItemId, onSelect}: {
           onRowPressed={(row) => onSelect(row.key)}
           density="compact"
         />
-      )}
+      </CatchAdminLoadBoundary>
     </>
   );
 }
@@ -717,10 +718,8 @@ export function InboxScreen({model, selectedItemId, onSelect, uid, canFillIn, ca
         detail && detail.item.itemId === selectedItemId ?
         <InboxInspector controller={model} detail={detail} uid={uid} onClose={() => onSelect(null)} canFillIn={canFillIn}
           canSettleWalkthroughs={canSettleWalkthroughs} /> :
-        model.detailError ?
-          <CatchEmptyState title="This item could not be opened" message={model.detailErrorText ?? undefined}
-            actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryDetail} />} /> :
-          null}
+        <CatchAdminLoadBoundary error={model.detailErrorText} onRetry={model.retryDetail} state={model.detailError ? "error" : "loading"}
+          rows={4} what="this item">{null}</CatchAdminLoadBoundary>}
     />
   );
 }

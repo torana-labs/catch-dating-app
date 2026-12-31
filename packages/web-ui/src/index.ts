@@ -3,6 +3,7 @@ export type {CatchAccordionEntry, CatchAccordionItem, CatchAccordionProps, Catch
 // Admin T4 components (D18), registered in design/admin/components.json.
 export {CatchAdminEntryLayout} from "./components/CatchAdminEntryLayout";
 export type {CatchAdminEntryLayoutProps} from "./components/CatchAdminEntryLayout";
+export {CatchAdminLoadBoundary, type CatchAdminLoadState} from "./components/CatchAdminLoadBoundary";
 export {CatchAppCaptureImage} from "./components/CatchAppCaptureImage";
 export type {CatchAppCaptureImageDevice, CatchAppCaptureImageProps} from "./components/CatchAppCaptureImage";
 export {CatchAccountButton} from "./components/CatchAccountButton";

@@ -33,7 +33,7 @@ function model(selectedItemId: string | null, canDecideClaim = false, eventSheet
   const item = index >= 0 ? items[index] : null;
   return {
     scope: "waiting", type: null, setScope: noop, setType: noop,
-    items, listState: "ready", retryList: noop, hostSearchFailed: false, retryHostSearch: noop,
+    items, listState: "ready", listError: null, retryList: noop, hostSearchFailed: false, retryHostSearch: noop,
     totals: {scopes: {waiting: items.length, mine: 1, snoozed: 0, working: 2},
       types: {all: items.length, listing: 3, event: 1, claim: 1, enquiry: 1, lead: 1, access: 0, stuck: 1, takedown: 0}},
     oldestWaitingSince: items[0]?.waitingSince ?? null,

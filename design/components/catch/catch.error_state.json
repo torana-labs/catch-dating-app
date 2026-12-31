@@ -265,5 +265,11 @@
         "required": false
       }
     ]
-  }
+  },
+  "surfaceComparisons": [
+    {
+      "entry": "admin:shared_admin_load_boundary",
+      "reason": "Admin's choice between loading, failed, empty and loaded. It composes catch.error_state for its failed state and draws nothing itself."
+    }
+  ]
 }

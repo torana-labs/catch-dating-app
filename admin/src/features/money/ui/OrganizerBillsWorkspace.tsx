@@ -1,8 +1,8 @@
 import {brand} from "@catch/brand";
 import {
+  CatchAdminLoadBoundary,
   CatchBarIndicator,
   CatchButton,
-  CatchEmptyState,
   CatchStack,
   CatchIndexRow,
   CatchMetaRow,
@@ -50,12 +50,8 @@ export function OrganizerBillsWorkspace({
   nowMillis: number;
   onOpenBill: (billId: string) => void;
 }) {
-  if (controller.loadState === "loading") {
-    return <CatchText as="p" tone="secondary" variant="body-small">Loading bills</CatchText>;
-  }
-  if (controller.loadState === "error") {
-    return <CatchEmptyState title="Bills could not be loaded" message={controller.loadError ?? undefined}
-      actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retry} />} />;
+  if (controller.loadState !== "ready") {
+    return <CatchAdminLoadBoundary error={controller.loadError} onRetry={controller.retry} rows={3} state={controller.loadState} what="bills">{null}</CatchAdminLoadBoundary>;
   }
   const trial = trialLabel(controller.trial);
   const plan = billingPlanLabel(controller.billingPlan, nowMillis);
