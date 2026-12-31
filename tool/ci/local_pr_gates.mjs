@@ -17,23 +17,23 @@
 // root; a failing step stops its job, and the other jobs still run. Steps with
 // an `if` (failure-only reports) are skipped. Setup actions the checkout
 // already has are skipped, the repo's generate-contracts action runs as the
-// commands it wraps, and an action this tool does not know fails
-// the plan so a workflow change is noticed. "dart" analyzes every Dart package
-// as "Flutter analysis and gates" does, when Dart changed: main can merge
-// cleanly and still not compile. It then checks that new widgets are in the
-// gallery and that app words are managed copy, which the affected plan picks
-// only for some Dart files. "kit" runs the three checks that compare a
-// component's record with its Dart code, gallery page and web story, when one
-// of those changed: a change that sends "affected" to the full matrix would
-// leave them to CI. "operations" runs that platform's own checks when it, a
-// contract or a list generated from one changed: the affected plan leaves them
-// to its CI job. "web" runs the unit tests and types of each web surface
-// whose code changed. The last job, "pictures", compares the kit's, the design
-// sheet's, the apps' and the gallery's pictures with the committed ones, and
-// opens every gallery preview, when what they draw changed: CI compares
-// pictures only after the merge. Lock files the pub
-// gets rewrite are put back afterwards: CI runs those steps too but never
-// checks them.
+// commands it wraps, and an action this tool does not know fails the plan so a
+// workflow change is noticed. "dart" analyzes every Dart package as "Flutter
+// analysis and gates" does, when Dart changed: main can merge cleanly and
+// still not compile. It then checks that new widgets are in the gallery and
+// that app words are managed copy, which the affected plan picks only for some
+// Dart files. "kit" runs the four checks that compare a component's record
+// with its Dart code, gallery page and web story, when one of those changed: a
+// change that sends "affected" to the full matrix would leave them to CI. When
+// app or package code changed it also finds code no app uses, such as a kit
+// piece no screen draws yet. "operations" runs that platform's own checks when
+// it, a contract or a list generated from one changed: the affected plan
+// leaves them to its CI job. "web" runs the unit tests and types of each web
+// surface whose code changed. The last job, "pictures", compares the kit's,
+// the design sheet's, the apps' and the gallery's pictures with the committed
+// ones, and opens every gallery preview, when what they draw changed: CI
+// compares pictures only after the merge. Lock files the pub gets rewrite are
+// put back afterwards: CI runs those steps too but never checks them.
 import {spawnSync} from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -149,21 +149,35 @@ const KIT_PATHS = [
   "design/components", "packages/catch_ui/lib", "packages/web-ui/src", "widgetbook/lib",
 ];
 const KIT_CHECKS = [
-  "design:component-contracts", "design:widgetbook-contract-refs", "web:shared-ui-adoption",
+  "design:component-contracts", "design:component-lexicon", "design:widgetbook-contract-refs", "web:shared-ui-adoption",
 ];
+// A kit piece goes unused when the kit adds it or when an app stops drawing it.
+const APP_CODE_PATHS = ["':(glob)apps/*/lib/**/*.dart'", "':(glob)packages/*/lib/**/*.dart'"];
+const UNUSED_CHECK = "audit:unused-dart";
 
-/** The component-record checks, when a record or what it describes changed. */
+/** The component-record checks, when a record or what it describes changed, then the unused-code check. */
 export function kitPlan(workflowText) {
   if (!workflowText.includes("npm run web:shared-ui-adoption:check")) {
     throw new Error("React surface validation no longer runs web:shared-ui-adoption. Update tool/ci/local_pr_gates.mjs.");
   }
   return [{
     label: "Every component record matches its Dart code, gallery page and web story",
+    independent: true,
     command: [
       `if git diff --quiet origin/main -- ${KIT_PATHS.join(" ")}; then`,
       "  echo 'No component changed.'",
       "else",
       `  node tool/run.mjs check ${KIT_CHECKS.join(" ")}`,
+      "fi",
+    ].join("\n"),
+  }, {
+    label: "Every piece of Dart code is used by an app",
+    independent: true,
+    command: [
+      `if git diff --quiet origin/main -- ${APP_CODE_PATHS.join(" ")}; then`,
+      "  echo 'No app or package code changed.'",
+      "else",
+      `  node tool/run.mjs check ${UNUSED_CHECK}`,
       "fi",
     ].join("\n"),
   }];

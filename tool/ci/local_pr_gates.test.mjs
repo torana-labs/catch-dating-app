@@ -169,10 +169,12 @@ test("the pictures job compares every picture suite the macOS goldens job runs",
 });
 
 test("a changed component runs every check of its record, while CI still runs the web one", () => {
-  const [step, ...rest] = kitPlan(fs.readFileSync(path.join(repoRoot, JOBS.kit.workflow), "utf8"));
+  const [step, unused, ...rest] = kitPlan(fs.readFileSync(path.join(repoRoot, JOBS.kit.workflow), "utf8"));
   assert.deepEqual(rest, []);
   assert.match(step.command, /git diff --quiet origin\/main -- design\/components .*widgetbook\/lib/u);
   assert.match(step.command,
-    /run\.mjs check design:component-contracts design:widgetbook-contract-refs web:shared-ui-adoption/u);
+    /run\.mjs check design:component-contracts design:component-lexicon design:widgetbook-contract-refs web:shared-ui-adoption/u);
+  assert.match(unused.command, /git diff --quiet origin\/main -- .*apps\/\*\/lib.*packages\/\*\/lib/u);
+  assert.match(unused.command, /run\.mjs check audit:unused-dart/u);
   assert.throws(() => kitPlan("jobs: {}\n"), /no longer runs/u);
 });
