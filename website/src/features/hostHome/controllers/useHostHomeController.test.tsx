@@ -7,7 +7,8 @@ import {hostedRunners, hostedSupper, scriptedHostStart} from "../../../stories/f
 import {WebsiteQueryProvider} from "../../../shared/query/queryClient";
 import {provideHostStartClient} from "../../hostStart/model/hostStartClientContext";
 import {homeDrafts, homeEvents, linkedOrganizerId, publicPageHref} from "../model/hostHomeModel";
-import {HostHomePage, HostHomeView} from "./HostHomePage";
+import {HostHomeView} from "../ui/HostHomePage";
+import {useHostHomeController} from "./useHostHomeController";
 
 type Emit = (value: unknown) => void;
 const live = vi.hoisted(() => ({uid: "uidDriftwood" as string | null, reads: new Map<string, {emit: Emit; fail: (error: Error) => void}>()}));
@@ -26,6 +27,8 @@ vi.mock("../../../shared/firebase/firebaseReadModels", () => {
   return {watchHostedOrganizers: watch("organizers"), watchOrganizerDrafts: watch("drafts"), watchOrganizerComingEvents: watch("events"),
     watchPublicOrganizer: watch("page"), watchOrganizerBills: watch("bills"), watchOrganizerBillingView: watch("billing")};
 });
+
+const HostHomePage = () => <HostHomeView {...useHostHomeController()} />;
 
 beforeEach(() => {
   live.uid = "uidDriftwood";
