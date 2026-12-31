@@ -565,11 +565,38 @@ export function waitlistAnalyticsPayload(
       consent: submissionWireConsent(),
       eventId,
       formVariant,
-      pagePath: acquisitionRoute(window.location.pathname) ?? "/",
+      pagePath: leadPagePath(window.location.pathname),
       pageTitle: brand.name,
       submittedAt: new Date().toISOString(),
     },
   };
+}
+
+/**
+ * The page a lead came from. Public pages are named in full; any other page
+ * (an organizer's page, a private link, a token) only by its first segment,
+ * so an address that names a person or a booking never leaves the page.
+ */
+export function leadPagePath(path: string): string {
+  const page = publicAdPage(path);
+  if (page) return page;
+  const section = /^\/([a-z][a-z-]{0,40})(?:\/|$)/u.exec(path)?.[1];
+  return section ? `/${section}/` : "/";
+}
+
+export type LeadAttribution = NonNullable<NonNullable<JoinWaitlistHTTPRequest["lead"]>["attribution"]>;
+
+/**
+ * The campaign this visit came from, for a lead the visitor is sending now:
+ * the first and latest public landing pages with their reviewed campaign
+ * labels, and when they allowed analytics. Undefined without that choice.
+ */
+export function leadAttribution(): LeadAttribution | undefined {
+  const stored = readAttribution();
+  const consent = getMarketingConsent();
+  if (!stored || !consent) return undefined;
+  const touch = ({capturedAt, landingPath, values}: AttributionTouch) => ({capturedAt, landingPath, values});
+  return {consentedAt: consent.updatedAt, firstTouch: touch(stored.firstTouch), lastTouch: touch(stored.lastTouch)};
 }
 
 function submissionWireConsent(): WaitlistAnalyticsPayload["analytics"]["consent"] {
