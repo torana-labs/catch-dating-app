@@ -28,6 +28,8 @@ export const materializedNonSecretParams = [
   "CATCH_WHATSAPP_HOST_LEAD_WELCOME_ENABLED",
   "CATCH_WHATSAPP_HOST_LEAD_WELCOME_META_ENABLED",
   "CATCH_WHATSAPP_WALKTHROUGH_BOOKED_ENABLED",
+  "CATCH_WHATSAPP_DRAFTS_LINK_ENABLED",
+  "CATCH_WHATSAPP_DRAFTS_REMINDER_ENABLED",
   "CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION",
   "CATCH_WHATSAPP_REPLY_GRAPH_VERSION",
   "CATCH_WHATSAPP_WABA_ID",
@@ -138,6 +140,13 @@ function normalizedProviderParams(environment = process.env, projectId) {
     environment, "CATCH_WHATSAPP_HOST_LEAD_WELCOME_META_ENABLED");
   const catchWalkthroughBookedEnabled = normalizedBooleanParam(
     environment, "CATCH_WHATSAPP_WALKTHROUGH_BOOKED_ENABLED");
+  // host_drafts_link when a host asks for the link to their try-it drafts,
+  // and host_drafts_reminder before those drafts are deleted, which goes only
+  // to hosts who were sent the link. Both off by default.
+  const catchDraftsLinkEnabled = normalizedBooleanParam(
+    environment, "CATCH_WHATSAPP_DRAFTS_LINK_ENABLED");
+  const catchDraftsReminderEnabled = normalizedBooleanParam(
+    environment, "CATCH_WHATSAPP_DRAFTS_REMINDER_ENABLED");
   // Staff replies need a pinned sender credential and its Graph version. The
   // runtime still checks STOP, the 24-hour window and one send per request.
   const catchReplySender = Object.fromEntries([
@@ -188,10 +197,15 @@ function normalizedProviderParams(environment = process.env, projectId) {
     ["CATCH_WHATSAPP_HOST_APP_LINK_ENABLED", catchHostAppLinkEnabled],
     ["CATCH_WHATSAPP_HOST_LEAD_WELCOME_ENABLED", catchHostLeadWelcomeEnabled],
     ["CATCH_WHATSAPP_WALKTHROUGH_BOOKED_ENABLED", catchWalkthroughBookedEnabled],
+    ["CATCH_WHATSAPP_DRAFTS_LINK_ENABLED", catchDraftsLinkEnabled],
   ]) {
     if (value === "true") {
       assert(catchRepliesEnabled === "true", `${name} requires CATCH_WHATSAPP_REPLIES_ENABLED`);
     }
+  }
+  if (catchDraftsReminderEnabled === "true") {
+    assert(catchDraftsLinkEnabled === "true",
+      "CATCH_WHATSAPP_DRAFTS_REMINDER_ENABLED requires CATCH_WHATSAPP_DRAFTS_LINK_ENABLED");
   }
   if (catchHostLeadWelcomeMetaEnabled === "true") {
     assert(catchHostLeadWelcomeEnabled === "true",
@@ -431,6 +445,8 @@ function normalizedProviderParams(environment = process.env, projectId) {
     CATCH_WHATSAPP_HOST_LEAD_WELCOME_ENABLED: catchHostLeadWelcomeEnabled,
     CATCH_WHATSAPP_HOST_LEAD_WELCOME_META_ENABLED: catchHostLeadWelcomeMetaEnabled,
     CATCH_WHATSAPP_WALKTHROUGH_BOOKED_ENABLED: catchWalkthroughBookedEnabled,
+    CATCH_WHATSAPP_DRAFTS_LINK_ENABLED: catchDraftsLinkEnabled,
+    CATCH_WHATSAPP_DRAFTS_REMINDER_ENABLED: catchDraftsReminderEnabled,
     CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION:
       catchReplySender.CATCH_WHATSAPP_REPLY_CREDENTIAL_VERSION || " ",
     CATCH_WHATSAPP_REPLY_GRAPH_VERSION:

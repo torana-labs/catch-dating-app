@@ -4,7 +4,7 @@
   "rulesMatch": "/tryItWorkspaces/{privateDocument=**}",
   "typescriptInterface": "TryItWorkspaceDocument",
   "rulesTestFile": "functions/test/rules/server_only_collections.rules.test.cjs",
-  "owner": "ensureTryItWorkspace and expireTryItWorkspaces",
+  "owner": "ensureTryItWorkspace, sendTryItDraftsLink and expireTryItWorkspaces",
   "writerContext": "website",
   "read": "server only",
   "write": "server only"

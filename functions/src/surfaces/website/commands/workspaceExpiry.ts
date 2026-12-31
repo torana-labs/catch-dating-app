@@ -215,6 +215,28 @@ async function disposeGuestData(deps: WorkspaceExpiryDeps,
 }
 
 /**
+ * When a workspace's drafts go if nothing changes before then, or null when
+ * they would be kept: the rules the sweep applies, read ahead of time for the
+ * Your drafts page and the reminder.
+ * @return {Promise<string|null>} The expiry, or null.
+ */
+export async function workspaceDeletesAt(db: FirebaseFirestore.Firestore,
+  pointer: StoredTryItWorkspace): Promise<string | null> {
+  if (pointer.state !== "active" || !pointer.expiresAt) return null;
+  const [organizerSnap, installations, events, forms] = await Promise.all([
+    db.collection("organizers").doc(pointer.organizerId).get(),
+    pushInstallationsQuery(db, pointer.uid).get(),
+    readWorkspaceEvents((query) => query.get(), db, pointer),
+    readWorkspaceForms((query) => query.get(), db, pointer),
+  ]);
+  const organizer = organizerSnap.data();
+  const kept = !organizer || forms.kind === "host_forms" ||
+    reasonToKeep(organizer, pointer.uid, events.kind === "host_events",
+      usesHostApp(installations)) !== null;
+  return kept ? null : pointer.expiresAt;
+}
+
+/**
  * Why a due workspace's organizer must stay, or null when it is still the
  * untouched private profile the try-it tools made.
  * @return {WorkspaceKeptReason|null} The reason, or null.

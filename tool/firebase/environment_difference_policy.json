@@ -28,6 +28,8 @@
     "CATCH_PRIVACY_POLICY_URL": {"class": "feature-gate"},
     "CATCH_TERMS_URL": {"class": "feature-gate"},
     "CATCH_WHATSAPP_AUTOREPLY_CREDENTIAL_VERSION": {"class": "identity"},
+    "CATCH_WHATSAPP_DRAFTS_LINK_ENABLED": {"class": "feature-gate"},
+    "CATCH_WHATSAPP_DRAFTS_REMINDER_ENABLED": {"class": "feature-gate"},
     "CATCH_WHATSAPP_HOST_APP_LINK_ENABLED": {"class": "feature-gate"},
     "CATCH_WHATSAPP_HOST_LEAD_WELCOME_ENABLED": {"class": "feature-gate"},
     "CATCH_WHATSAPP_HOST_LEAD_WELCOME_META_ENABLED": {"class": "feature-gate"},
