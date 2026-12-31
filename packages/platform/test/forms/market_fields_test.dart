@@ -99,4 +99,13 @@ void main() {
     await pumpFeatureUi(tester);
     expect(picked, 'NPR');
   });
+
+  testWidgets('a saved currency the app does not offer still shows', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(CurrencyField(label: 'Currency', value: 'CHF', onChanged: (_) {})),
+    );
+    expect(find.text('CHF'), findsOneWidget);
+  });
 }

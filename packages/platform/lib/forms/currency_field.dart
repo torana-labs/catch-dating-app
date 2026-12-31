@@ -40,6 +40,9 @@ class CurrencyField extends StatelessWidget {
             label: names[currency.code] ?? currency.code,
             sublabel: '${currency.code} · ${currency.symbol.trim()}',
           ),
+        // One saved before the app dropped it still shows.
+        if (value case final code? when !names.containsKey(code))
+          CatchSelectionMenuItem(value: code, label: code),
       ],
       onChanged: onChanged == null ? null : (code) => onChanged(code!),
       help: help,
