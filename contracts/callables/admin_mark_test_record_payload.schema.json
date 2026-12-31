@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/admin_mark_test_record_payload.schema.json",
+  "title": "AdminMarkTestRecordCallablePayload",
+  "description": "Owner marks or unmarks one organizer, phone number or inbox item as a test. Repeating it changes nothing.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-owner": "Catch operators (Admin)",
+  "required": [
+    "kind",
+    "value",
+    "test"
+  ],
+  "properties": {
+    "kind": {
+      "enum": [
+        "organizer",
+        "phone",
+        "inboxItem"
+      ]
+    },
+    "value": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "test": {
+      "type": "boolean",
+      "description": "True marks it, false takes the mark off."
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    }
+  }
+}

@@ -1,14 +1,25 @@
-import {createElement} from "react";
-import {guestImportToolNode} from "../../guestImportTryIt/ui/GuestImportTool";
-import {pastSalesToolNode} from "../../pastSalesTryIt/ui/PastSalesTool";
-import {nightPlanTryItNode} from "../../tryIt/ui/NightPlanTryIt";
+import dynamic from "next/dynamic";
+import {createElement, type ReactNode} from "react";
 import {playbookTryItTool, websiteReadyTryItCommands} from "../../tryIt/model/tryItModel";
-import {referralSignInNode} from "../../referral/ui/ReferralSignIn";
 import {AppLinkCapture} from "../../marketing/ui/AppLinkCapture";
-import {tryItToolNode} from "../../tryIt/ui/TryItTool";
-import {walkthroughBookingNode} from "../../walkthroughs/ui/WalkthroughBooking";
 import {playbookLeadFormNode} from "../ui/PlaybookLeadForm";
 import type {PlaybookLeadFormProps, PlaybookLeadFormSlots} from "../controllers/usePlaybookPageController";
+
+/**
+ * A feature's `...Node` function as a component. Each tool below loads only
+ * with a page that draws it; Next sends its code and styles with that page's
+ * HTML, so the server draws it like any other section.
+ */
+const drawnBy = <P extends object>(node: (props: P) => ReactNode) => (props: P) => node(props);
+const GuestImportPart = dynamic(() => import("../../guestImportTryIt/ui/GuestImportTool").then((m) => drawnBy(m.guestImportToolNode)));
+const PastSalesPart = dynamic(() => import("../../pastSalesTryIt/ui/PastSalesTool").then((m) => drawnBy(m.pastSalesToolNode)));
+const NightPlanPart = dynamic(() => import("../../tryIt/ui/NightPlanTryIt").then((m) => drawnBy(m.nightPlanTryItNode)));
+const TryItPart = dynamic(() => import("../../tryIt/ui/TryItTool").then((m) => drawnBy(m.tryItToolNode)));
+const WalkthroughPart = dynamic(() => import("../../walkthroughs/ui/WalkthroughBooking").then((m) => drawnBy(m.walkthroughBookingNode)));
+const ReferralSignInPart = dynamic(() => import("../../referral/ui/ReferralSignIn").then((m) => drawnBy(m.referralSignInNode)));
+
+/** A form starts empty on every page: its part is keyed by page, band and form. */
+const formKey = ({form, pageId, sectionId}: Pick<PlaybookLeadFormProps, "form" | "pageId" | "sectionId">) => `${pageId}-${sectionId}-${form.id}`;
 
 /**
  * A tool form's slot: the page's try-it tool (features/tryIt), running its
@@ -20,12 +31,13 @@ import type {PlaybookLeadFormProps, PlaybookLeadFormSlots} from "../controllers/
  * draws its own format and head count fields. Never a number. `ready` is
  * the website-ready commands (websiteReadyTryItCommands).
  */
-const toolFormSlot = (ready: readonly string[]) => ({form, pageId, sectionId, placement}: PlaybookLeadFormProps) => {
+const toolFormSlot = (ready: readonly string[]) => ({form, pageId, sectionId, placement, titleLevel}: PlaybookLeadFormProps) => {
   const tool = (form.input ?? "tel") === "tel" ? null : playbookTryItTool(pageId, ready);
-  if (tool === "guests") return form.input === "file" ? guestImportToolNode({form, pageId, sectionId}) : null;
-  if (tool === "report") return form.input === "file" ? pastSalesToolNode({form, placement, pageId, sectionId}) : null;
-  if (tool === "night") return form.input === "text" ? nightPlanTryItNode({form, pageId, sectionId}) : null;
-  return tool && form.input !== "file" ? tryItToolNode({form, tool, placement, pageId, sectionId}) : null;
+  const key = formKey({form, pageId, sectionId});
+  if (tool === "guests") return form.input === "file" ? createElement(GuestImportPart, {key, form, pageId, sectionId}) : null;
+  if (tool === "report") return form.input === "file" ? createElement(PastSalesPart, {key, form, placement, pageId, sectionId}) : null;
+  if (tool === "night") return form.input === "text" ? createElement(NightPlanPart, {key, form, pageId, sectionId}) : null;
+  return tool && form.input !== "file" ? createElement(TryItPart, {key, form, tool, placement, pageId, sectionId, titleLevel}) : null;
 };
 const playbookToolFormNode = toolFormSlot(websiteReadyTryItCommands);
 
@@ -39,7 +51,7 @@ export const playbookFormsPreviewToolSlot = toolFormSlot([...websiteReadyTryItCo
 
 /** The /refer/ form: the referral lead form with its sign-in (features/referral) above it. */
 function playbookReferralFormNode(props: PlaybookLeadFormProps) {
-  return playbookLeadFormNode(props, referralSignInNode());
+  return playbookLeadFormNode(props, createElement(ReferralSignInPart));
 }
 
 /**
@@ -48,7 +60,7 @@ function playbookReferralFormNode(props: PlaybookLeadFormProps) {
  * page's form id as its entry. Keyed by page, band and form.
  */
 function playbookAppLinkFormNode({form, pageId, sectionId}: PlaybookLeadFormProps) {
-  return createElement(AppLinkCapture, {formId: form.id, key: `${pageId}-${sectionId}-${form.id}`});
+  return createElement(AppLinkCapture, {formId: form.id, key: formKey({form, pageId, sectionId})});
 }
 
 /**
@@ -58,7 +70,7 @@ function playbookAppLinkFormNode({form, pageId, sectionId}: PlaybookLeadFormProp
  * read) the page's request form stands below it.
  */
 function playbookWalkthroughFormNode(props: PlaybookLeadFormProps) {
-  return walkthroughBookingNode({...props, fallback: playbookLeadFormNode(props)});
+  return createElement(WalkthroughPart, {...props, key: formKey(props), fallback: playbookLeadFormNode(props)});
 }
 
 /**

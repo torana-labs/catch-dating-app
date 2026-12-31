@@ -31,6 +31,21 @@
       ]
     },
     {
+      "id": "host-today-needs-you",
+      "audience": "host",
+      "surface": "Outmore Host Today, cut out",
+      "device": "fragment-phone",
+      "webPath": "/assets/app-screenshots/host-today-needs-you.png",
+      "width": 716,
+      "height": 144,
+      "fragmentOf": "host-today",
+      "screenRect": null,
+      "alt": "What needs you today: review applications, 2 waiting, from Tara Menon and Ishaan Bose",
+      "caption": "What needs you today: review applications, 2 waiting, from Tara Menon and Ishaan Bose",
+      "walkthroughStep": "Today",
+      "pages": []
+    },
+    {
       "id": "host-live-tablet",
       "audience": "host",
       "surface": "Outmore Host live console on a tablet",
@@ -45,162 +60,6 @@
         "/",
         "/host/"
       ]
-    },
-    {
-      "id": "host-live-tablet-colleges",
-      "audience": "host",
-      "surface": "Outmore Host live console on a tablet during a college film screening",
-      "device": "generic-tablet",
-      "webPath": "/assets/app-screenshots/host-live-tablet-colleges.png",
-      "width": 2388,
-      "height": 1668,
-      "alt": "Outmore Host on a tablet during a college film screening, the run of show beside the room. Freshers' Film Screening: 271 in of 300 places",
-      "caption": "The live console on a tablet, with the run of show and the room side by side.",
-      "walkthroughStep": "Run the night",
-      "pages": []
-    },
-    {
-      "id": "host-live-tablet-communities",
-      "audience": "host",
-      "surface": "Outmore Host live console on a tablet during a book club meetup",
-      "device": "generic-tablet",
-      "webPath": "/assets/app-screenshots/host-live-tablet-communities.png",
-      "width": 2388,
-      "height": 1668,
-      "alt": "Outmore Host on a tablet during a book club meetup, the run of show beside the room. Monthly Book Club: 19 in at four tables",
-      "caption": "The live console on a tablet, with the run of show and the room side by side.",
-      "walkthroughStep": "Run the night",
-      "pages": []
-    },
-    {
-      "id": "host-live-tablet-creators",
-      "audience": "host",
-      "surface": "Outmore Host live console on a tablet during a creator's meetup",
-      "device": "generic-tablet",
-      "webPath": "/assets/app-screenshots/host-live-tablet-creators.png",
-      "width": 2388,
-      "height": 1668,
-      "alt": "Outmore Host on a tablet during a creator's meetup, the run of show beside the room. Sketch and Coffee Meetup: 36 in of 40",
-      "caption": "The live console on a tablet, with the run of show and the room side by side.",
-      "walkthroughStep": "Run the night",
-      "pages": []
-    },
-    {
-      "id": "host-live-tablet-facilities",
-      "audience": "host",
-      "surface": "Outmore Host live console on a tablet during a pickleball social",
-      "device": "generic-tablet",
-      "webPath": "/assets/app-screenshots/host-live-tablet-facilities.png",
-      "width": 2388,
-      "height": 1668,
-      "alt": "Outmore Host on a tablet during a pickleball social, the run of show beside the room. Thursday Pickleball Social: 29 in across eight courts",
-      "caption": "The live console on a tablet, with the run of show and the room side by side.",
-      "walkthroughStep": "Run the night",
-      "pages": []
-    },
-    {
-      "id": "host-live-tablet-outdoors",
-      "audience": "host",
-      "surface": "Outmore Host live console on a tablet during a sunrise trek",
-      "device": "generic-tablet",
-      "webPath": "/assets/app-screenshots/host-live-tablet-outdoors.png",
-      "width": 2388,
-      "height": 1668,
-      "alt": "Outmore Host on a tablet during a sunrise trek, the run of show beside the room. Sunday Sunrise Trek: 26 walkers in three pace groups",
-      "caption": "The live console on a tablet, with the run of show and the room side by side.",
-      "walkthroughStep": "Run the night",
-      "pages": []
-    },
-    {
-      "id": "host-live-tablet-racket-sports",
-      "audience": "host",
-      "surface": "Outmore Host live console on a tablet during a padel mixer",
-      "device": "generic-tablet",
-      "webPath": "/assets/app-screenshots/host-live-tablet-racket-sports.png",
-      "width": 2388,
-      "height": 1668,
-      "alt": "Outmore Host on a tablet during a padel mixer, the run of show beside the room. Friday Padel Mixer: 16 players on four courts",
-      "caption": "The live console on a tablet, with the run of show and the room side by side.",
-      "walkthroughStep": "Run the night",
-      "pages": []
-    },
-    {
-      "id": "host-live-tablet-run-clubs",
-      "audience": "host",
-      "surface": "Outmore Host live console on a tablet during a Sunday social run",
-      "device": "generic-tablet",
-      "webPath": "/assets/app-screenshots/host-live-tablet-run-clubs.png",
-      "width": 2388,
-      "height": 1668,
-      "alt": "Outmore Host on a tablet during a Sunday social run, the run of show beside the room. Sunday 6 AM Social Run: 48 runners in three pace groups",
-      "caption": "The live console on a tablet, with the run of show and the room side by side.",
-      "walkthroughStep": "Run the night",
-      "pages": []
-    },
-    {
-      "id": "host-live-tablet-studios",
-      "audience": "host",
-      "surface": "Outmore Host live console on a tablet during a sunrise yoga class",
-      "device": "generic-tablet",
-      "webPath": "/assets/app-screenshots/host-live-tablet-studios.png",
-      "width": 2388,
-      "height": 1668,
-      "alt": "Outmore Host on a tablet during a sunrise yoga class, the run of show beside the room. Saturday Sunrise Yoga: 18 in of 20 mats",
-      "caption": "The live console on a tablet, with the run of show and the room side by side.",
-      "walkthroughStep": "Run the night",
-      "pages": []
-    },
-    {
-      "id": "host-live-tablet-supper-clubs",
-      "audience": "host",
-      "surface": "Outmore Host live console on a tablet during a supper club dinner",
-      "device": "generic-tablet",
-      "webPath": "/assets/app-screenshots/host-live-tablet-supper-clubs.png",
-      "width": 2388,
-      "height": 1668,
-      "alt": "Outmore Host on a tablet during a supper club dinner, the run of show beside the room. Supper for Twelve: everyone seated at two tables",
-      "caption": "The live console on a tablet, with the run of show and the room side by side.",
-      "walkthroughStep": "Run the night",
-      "pages": []
-    },
-    {
-      "id": "host-live-tablet-teams",
-      "audience": "host",
-      "surface": "Outmore Host live console on a tablet during a team social",
-      "device": "generic-tablet",
-      "webPath": "/assets/app-screenshots/host-live-tablet-teams.png",
-      "width": 2388,
-      "height": 1668,
-      "alt": "Outmore Host on a tablet during a team social, the run of show beside the room. Friday Team Social: 64 colleagues in mixed groups",
-      "caption": "The live console on a tablet, with the run of show and the room side by side.",
-      "walkthroughStep": "Run the night",
-      "pages": []
-    },
-    {
-      "id": "host-live-tablet-venues",
-      "audience": "host",
-      "surface": "Outmore Host live console on a tablet during an open mic night",
-      "device": "generic-tablet",
-      "webPath": "/assets/app-screenshots/host-live-tablet-venues.png",
-      "width": 2388,
-      "height": 1668,
-      "alt": "Outmore Host on a tablet during an open mic night, the run of show beside the room. Thursday Open Mic: 51 in of 60",
-      "caption": "The live console on a tablet, with the run of show and the room side by side.",
-      "walkthroughStep": "Run the night",
-      "pages": []
-    },
-    {
-      "id": "host-live-tablet-workshops",
-      "audience": "host",
-      "surface": "Outmore Host live console on a tablet during a pottery workshop",
-      "device": "generic-tablet",
-      "webPath": "/assets/app-screenshots/host-live-tablet-workshops.png",
-      "width": 2388,
-      "height": 1668,
-      "alt": "Outmore Host on a tablet during a pottery workshop, the run of show beside the room. Pottery Basics Workshop: 11 at six wheels",
-      "caption": "The live console on a tablet, with the run of show and the room side by side.",
-      "walkthroughStep": "Run the night",
-      "pages": []
     },
     {
       "id": "guest-explore",
@@ -225,12 +84,10 @@
       "webPath": "/assets/app-screenshots/host-live-console.png",
       "width": 804,
       "height": 1748,
-      "alt": "Outmore Host's live console during the night, with who's here and what's next",
-      "caption": "The live console: who's here and what's next.",
+      "alt": "Outmore Host's live console during the night: the step that's on now, 18 in the room, and one guest asking for help",
+      "caption": "The live console: who's here, what's next and who needs you.",
       "walkthroughStep": "Run the night",
-      "pages": [
-        "/host/"
-      ]
+      "pages": []
     },
     {
       "id": "host-post-event-report",
@@ -240,12 +97,10 @@
       "webPath": "/assets/app-screenshots/host-post-event-report.png",
       "width": 804,
       "height": 1748,
-      "alt": "Outmore Host's report after the trivia social: 18 came, 12 of them new, rated 4.7 by three guests",
-      "caption": "After the night: who came, who was new and what they said.",
+      "alt": "Outmore Host's report after the trivia social: 18 of 24 came, 12 of them new, ₹11,976 in ticket sales, rated 4.7 by three guests",
+      "caption": "After the night: who came, who was new, what you sold and what they said.",
       "walkthroughStep": "Follow up",
-      "pages": [
-        "/host/"
-      ]
+      "pages": []
     },
     {
       "id": "host-post-event-report-more",
@@ -323,12 +178,10 @@
       "webPath": "/assets/app-screenshots/host-door-in.png",
       "width": 804,
       "height": 1748,
-      "alt": "Outmore Host's door screen with a guest checked in and their group shown",
-      "caption": "Guests check in at the door and see their group once.",
+      "alt": "Outmore Host's door screen listing the guests who are in, each with the time they arrived",
+      "caption": "Everyone who's in, with the time they arrived.",
       "walkthroughStep": "Check in",
-      "pages": [
-        "/host/"
-      ]
+      "pages": []
     },
     {
       "id": "host-door-arriving",
@@ -396,9 +249,7 @@
       "alt": "Outmore Host's live console showing who needs attention right now",
       "caption": "What needs you right now, in one list.",
       "walkthroughStep": "Run the night",
-      "pages": [
-        "/host/"
-      ]
+      "pages": []
     },
     {
       "id": "host-formats-rules",
@@ -411,9 +262,7 @@
       "alt": "Outmore Host's rules for a format: table sizes, levels and who to keep apart",
       "caption": "Set the rules once; Outmore plans around them.",
       "walkthroughStep": "Plan",
-      "pages": [
-        "/host/"
-      ]
+      "pages": []
     },
     {
       "id": "host-formats-rules-consent",
@@ -553,8 +402,8 @@
       "webPath": "/assets/app-screenshots/host-formats-courts-setup.png",
       "width": 804,
       "height": 1748,
-      "alt": "Outmore Host planning rounds on three courts from each player's level",
-      "caption": "Rounds planned so every match is close.",
+      "alt": "Outmore Host planning rounds on four courts from each player's level",
+      "caption": "Rounds planned so everyone gets on court.",
       "walkthroughStep": "Plan",
       "pages": [
         "/host/"
@@ -697,7 +546,6 @@
       "caption": "Checked in: the small group you’ll meet first.",
       "walkthroughStep": "Show up",
       "pages": [
-        "/",
         "/mumbai/run-clubs/"
       ]
     },
@@ -756,7 +604,7 @@
     {
       "id": "guest-follow-host",
       "audience": "guest",
-      "surface": "An organizer's page in the Outmore app",
+      "surface": "An organiser's page in the Outmore app",
       "device": "generic-phone",
       "webPath": "/assets/app-screenshots/guest-follow-host.png",
       "width": 804,
@@ -769,7 +617,7 @@
     {
       "id": "guest-follow-host-followers",
       "audience": "guest",
-      "surface": "An organizer's page in the Outmore app, cut out",
+      "surface": "An organiser's page in the Outmore app, cut out",
       "device": "fragment-phone",
       "webPath": "/assets/app-screenshots/guest-follow-host-followers.png",
       "width": 398,
@@ -789,7 +637,7 @@
     {
       "id": "guest-follow-host-follow",
       "audience": "guest",
-      "surface": "An organizer's page in the Outmore app, cut out",
+      "surface": "An organiser's page in the Outmore app, cut out",
       "device": "fragment-phone",
       "webPath": "/assets/app-screenshots/guest-follow-host-follow.png",
       "width": 664,
@@ -829,8 +677,8 @@
       "webPath": "/assets/app-screenshots/host-create-colleges.png",
       "width": 804,
       "height": 1748,
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Freshers' Film Screening as a film screening",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Freshers’ Film Screening, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -842,8 +690,8 @@
       "webPath": "/assets/app-screenshots/host-create-communities.png",
       "width": 804,
       "height": 1748,
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Monthly Book Club as a book club meetup",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Monthly Book Club, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -855,8 +703,8 @@
       "webPath": "/assets/app-screenshots/host-create-nightlife.png",
       "width": 804,
       "height": 1748,
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Friday Bandra Pub Crawl as a bar crawl",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Friday Bandra Pub Crawl, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -868,8 +716,8 @@
       "webPath": "/assets/app-screenshots/host-create-racket-sports.png",
       "width": 804,
       "height": 1748,
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Friday Pickleball Mixer as pickleball",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Friday Pickleball Mixer, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -881,8 +729,8 @@
       "webPath": "/assets/app-screenshots/host-create-run-clubs.png",
       "width": 804,
       "height": 1748,
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Sunday 6 AM Social Run as a social run",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Sunday 6 AM Social Run, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -894,8 +742,8 @@
       "webPath": "/assets/app-screenshots/host-create-studios.png",
       "width": 804,
       "height": 1748,
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Saturday Sunrise Yoga as yoga",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Saturday Sunrise Yoga, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -907,8 +755,8 @@
       "webPath": "/assets/app-screenshots/host-create-supper-clubs.png",
       "width": 804,
       "height": 1748,
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Supper for Twelve as a supper",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Supper for Twelve, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -920,8 +768,8 @@
       "webPath": "/assets/app-screenshots/host-create-teams.png",
       "width": 804,
       "height": 1748,
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Friday Team Social as a team social",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Friday Team Social, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -933,8 +781,8 @@
       "webPath": "/assets/app-screenshots/host-create-venues.png",
       "width": 804,
       "height": 1748,
-      "alt": "Creating an event in Outmore Host, step 1 of 4: Thursday Open Mic as an open mic",
-      "caption": "Your first event in Outmore Host, one step at a time.",
+      "alt": "An event draft in Outmore Host: Thursday Open Mic, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
       "walkthroughStep": "Create",
       "pages": []
     },
@@ -959,7 +807,7 @@
       "webPath": "/assets/app-screenshots/host-form-responses.png",
       "width": 804,
       "height": 1748,
-      "alt": "A form's responses in Outmore Host, sorted into new, in review, in, offered and waitlisted, with each person's pace and distance",
+      "alt": "A form's responses in Outmore Host: seven people marked new, reviewing, in or on the waitlist, with each person's pace and distance",
       "caption": "Every answer in one list, sorted by where each person is.",
       "walkthroughStep": "Review",
       "pages": []
@@ -1013,7 +861,7 @@
     {
       "id": "host-people",
       "audience": "host",
-      "surface": "The organizer's people in Outmore Host",
+      "surface": "The organiser's people in Outmore Host",
       "device": "generic-phone",
       "webPath": "/assets/app-screenshots/host-people.png",
       "width": 804,
@@ -1026,7 +874,7 @@
     {
       "id": "host-people-regular",
       "audience": "host",
-      "surface": "The organizer's people in Outmore Host, cut out",
+      "surface": "The organiser's people in Outmore Host, cut out",
       "device": "fragment-phone",
       "webPath": "/assets/app-screenshots/host-people-regular.png",
       "width": 780,
@@ -1046,7 +894,7 @@
     {
       "id": "host-people-drifting",
       "audience": "host",
-      "surface": "The organizer's people in Outmore Host, cut out",
+      "surface": "The organiser's people in Outmore Host, cut out",
       "device": "fragment-phone",
       "webPath": "/assets/app-screenshots/host-people-drifting.png",
       "width": 780,
@@ -1138,7 +986,7 @@
     {
       "id": "host-team",
       "audience": "host",
-      "surface": "The organizer's team in Outmore Host",
+      "surface": "The organiser's team in Outmore Host",
       "device": "generic-phone",
       "webPath": "/assets/app-screenshots/host-team.png",
       "width": 804,
@@ -1166,7 +1014,7 @@
     {
       "id": "host-insights",
       "audience": "host",
-      "surface": "Insights for an organizer in Outmore Host",
+      "surface": "Insights for an organiser in Outmore Host",
       "device": "generic-phone",
       "webPath": "/assets/app-screenshots/host-insights.png",
       "width": 804,
@@ -1187,7 +1035,9 @@
       "alt": "A guest's event companion in the Outmore app: a first-arrival mission to find one person, with a question to ask them",
       "caption": "A first hello, with a mission.",
       "walkthroughStep": "First hello",
-      "pages": []
+      "pages": [
+        "/host/"
+      ]
     },
     {
       "id": "host-staff-arrivals",
@@ -1453,6 +1303,697 @@
       "walkthroughStep": "Travel",
       "pages": [
         "/weddings/"
+      ]
+    },
+    {
+      "id": "host-rehearsal",
+      "audience": "host",
+      "surface": "A dress rehearsal in Outmore Host",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-rehearsal.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "A rehearsal of Tuesday Trivia Night in Outmore Host: check-in done, the quiz rounds on now, and a note that nothing is sent or charged",
+      "caption": "A practice run of show. Real guests never see it.",
+      "walkthroughStep": "Rehearse",
+      "pages": []
+    },
+    {
+      "id": "host-door-staff",
+      "audience": "host",
+      "surface": "Door staff for one event in Outmore Host",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-door-staff.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Door staff for one night in Outmore Host: two people whose access expires at 11:30 PM, and one whose access was taken back",
+      "caption": "Give someone the door for one night, and take it back when you like.",
+      "walkthroughStep": "Team",
+      "pages": []
+    },
+    {
+      "id": "host-waitlist",
+      "audience": "host",
+      "surface": "An event's waitlist in Outmore Host",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-waitlist.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "An event's waitlist in Outmore Host: five people waiting, the first two picked, and a button to offer them the two places left",
+      "caption": "Two places back, two people picked, one tap to offer.",
+      "walkthroughStep": "Fill it",
+      "pages": []
+    },
+    {
+      "id": "host-campaign",
+      "audience": "host",
+      "surface": "A WhatsApp campaign report in Outmore Host",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-campaign.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "A WhatsApp campaign's report in Outmore Host: 212 sent, 204 delivered, 161 read and 8 failed",
+      "caption": "Sent, delivered, read and failed, for every campaign.",
+      "walkthroughStep": "Messages",
+      "pages": []
+    },
+    {
+      "id": "host-duplicates",
+      "audience": "host",
+      "surface": "Possible duplicates in Outmore Host",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-duplicates.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Possible duplicates in Outmore Host: two people who each booked and were also on a spreadsheet, matched by the same verified phone and the same email",
+      "caption": "See why two records match, then merge them or keep both.",
+      "walkthroughStep": "Guest records",
+      "pages": []
+    },
+    {
+      "id": "host-advocates",
+      "audience": "host",
+      "surface": "The Advocates group in Outmore Host",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-advocates.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "The Advocates group in Outmore Host: six guests whose links brought someone, with how many nights each has come to",
+      "caption": "The guests who bring people, as a group in your records.",
+      "walkthroughStep": "Grow",
+      "pages": []
+    },
+    {
+      "id": "host-personal-message",
+      "audience": "host",
+      "surface": "A personal WhatsApp message in Outmore Host",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-personal-message.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "A guest's record in Outmore Host with a WhatsApp message being written to her: a seat saved for trivia on Tuesday",
+      "caption": "Write it on their record. It opens in your WhatsApp, ready to send.",
+      "walkthroughStep": "Messages",
+      "pages": []
+    },
+    {
+      "id": "host-reviews",
+      "audience": "host",
+      "surface": "Guest reviews in Outmore Host",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-reviews.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Reviews of a Sunday run in Outmore Host, each marked Booked on Outmore, with the host's reply under it",
+      "caption": "Reviews from people who booked, with your replies.",
+      "walkthroughStep": "Follow up",
+      "pages": []
+    },
+    {
+      "id": "host-door-offline",
+      "audience": "host",
+      "surface": "The door without signal in Outmore Host",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-door-offline.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "The door in Outmore Host with no signal: 22 of 26 in, and three new check-ins marked not synced yet",
+      "caption": "No signal: check-ins wait on the phone, marked “not synced yet”.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-web-bill",
+      "audience": "host",
+      "surface": "An organizer's bills in the browser",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-web-bill.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "An organizer's bills open in Safari: ₹7,000 to pay on ₹1,40,000 of ticket sales after refunds, and a month with nothing to pay",
+      "caption": "Each bill shows what you sold after refunds, and what you owe.",
+      "walkthroughStep": "Payments",
+      "pages": []
+    },
+    {
+      "id": "organizer-web-page",
+      "audience": "guest",
+      "surface": "An organizer's page in the browser",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/organizer-web-page.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "A run club's page open in Safari: a cover photo, Follow, the next run with a Book button, and links to its WhatsApp community and Strava club",
+      "caption": "Your page: the next event, a Book button and your links.",
+      "walkthroughStep": "Get found",
+      "pages": []
+    },
+    {
+      "id": "host-live-phone-colleges",
+      "audience": "host",
+      "surface": "Outmore Host live console on a phone during a society film screening",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-live-phone-colleges.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Outmore Host mid-screening. Freshers’ Film Screening: the film is on, 271 people are in the room of 300 places, and one guest asked for help",
+      "caption": "Mid-film: how many are in, who needs you and what comes next.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-live-phone-communities",
+      "audience": "host",
+      "surface": "Outmore Host live console on a phone during a book club",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-live-phone-communities.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Outmore Host during Monthly Book Club: table talk is on, 19 people at 4 tables, and Naina, who arrived late, needs a place",
+      "caption": "Table talk: how long is left, who came late and what comes next.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-live-phone-creators",
+      "audience": "host",
+      "surface": "Outmore Host live console on a phone during a creator’s meetup",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-live-phone-creators.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Outmore Host during Sketch and Coffee Meetup: the sketch session is on, with 36 people in the room of 40 places",
+      "caption": "The sketch session: how long is left, who needs you and what comes next.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-live-phone-facilities",
+      "audience": "host",
+      "surface": "Outmore Host live console on a phone during a pickleball social",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-live-phone-facilities.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Outmore Host during Pickleball Social: partner rounds are on, 29 players on 8 courts, and Arjun, who arrived late, needs a place",
+      "caption": "Partner rounds: who’s here, who came late and what comes next.",
+      "walkthroughStep": "Run the night",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "host-live-phone-outdoors",
+      "audience": "host",
+      "surface": "Outmore Host live console on a phone during a sunrise trek",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-live-phone-outdoors.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Outmore Host during Sunrise Trek: the climb to the ridge is on, 26 people in 3 groups, and Meera asked for help",
+      "caption": "On the climb: how long to the top, who needs you and what comes next.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-live-phone-racket-sports",
+      "audience": "host",
+      "surface": "Outmore Host live console on a phone during a padel mixer",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-live-phone-racket-sports.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Outmore Host during Padel Mixer: partner rounds are on, 16 of 16 players on 4 courts, and Kunal asked for help",
+      "caption": "Partner rounds: who’s here, who needs you and what comes next.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-live-phone-run-clubs",
+      "audience": "host",
+      "surface": "Outmore Host live console on a phone during a Sunday run",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-live-phone-run-clubs.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Outmore Host during a 6 AM social run: runners are out in pace pods, 48 people in 3 pods, and Sameer, who arrived late, needs a pod",
+      "caption": "Out in pace pods: who’s here, who came late and what comes next.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-live-phone-studios",
+      "audience": "host",
+      "surface": "Outmore Host live console on a phone during a yoga class",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-live-phone-studios.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Outmore Host during Saturday Sunrise Yoga: slow flow is on, with 18 of 20 people in the room",
+      "caption": "Slow flow: how long is left, who’s here and what comes next.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-live-phone-supper-clubs",
+      "audience": "host",
+      "surface": "Outmore Host live console on a phone during a supper club dinner",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-live-phone-supper-clubs.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Outmore Host during Supper for Twelve: mains are on, all 12 guests are in, and the next step is Swap seats for dessert",
+      "caption": "Mains are on, and the next step is a new seat for dessert.",
+      "walkthroughStep": "Run the night",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "host-live-phone-teams",
+      "audience": "host",
+      "surface": "Outmore Host live console on a phone during a team social",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-live-phone-teams.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Outmore Host during Team Social: team games are on, 64 colleagues in 11 groups, and the next step is new groups for round two",
+      "caption": "Team games are on, and new groups come next.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-live-phone-workshops",
+      "audience": "host",
+      "surface": "Outmore Host live console on a phone during a pottery workshop",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-live-phone-workshops.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Outmore Host during Pottery Basics Workshop: Throw your first pot is on, 11 of 12 people at 6 wheels, and Ishita asked for help",
+      "caption": "At the wheel: how long is left, who needs a hand and what comes next.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-live-phone-quiz",
+      "audience": "host",
+      "surface": "Outmore Host live console on a phone during a quiz night",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-live-phone-quiz.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Outmore Host during Tuesday Trivia Night: quiz rounds are on, 26 people in the room, and Aanya asked for help",
+      "caption": "Quiz rounds: how long is left, who needs you and what comes next.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-seating-supper",
+      "audience": "host",
+      "surface": "Outmore Host room view during a supper club dinner",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-seating-supper.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "The room at Supper for Twelve in Outmore Host: 12 seated at two tables of six, with who sits where",
+      "caption": "Who’s seated, at which table, and a tap to move someone.",
+      "walkthroughStep": "Run the night",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "host-groups-back-trek",
+      "audience": "host",
+      "surface": "Outmore Host groups on the way back from a trek",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-groups-back-trek.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Sunday Sunrise Trek in Outmore Host: 24 of 26 back, two groups all back, and two people of the Summit group still out",
+      "caption": "Each group counted back, and a list of who’s still out.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-groups-back-run",
+      "audience": "host",
+      "surface": "Outmore Host pace pods on the way back from a run",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-groups-back-run.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "A social run in Outmore Host: 29 of 32 runners back, each pace pod counted, and three runners still out",
+      "caption": "Each pod counted back, and a list of who’s still out.",
+      "walkthroughStep": "Run the night",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "host-crawl-sweep",
+      "audience": "host",
+      "surface": "Outmore Host end-of-night sweep for a pub crawl",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-crawl-sweep.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "The return sweep for Friday Bandra Pub Crawl in Outmore Host: 8 of 10 home, two still out",
+      "caption": "Mark everyone home before you close the night.",
+      "walkthroughStep": "Run the night",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "host-mix-teams",
+      "audience": "host",
+      "surface": "Outmore Host mixing groups at a team social",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-mix-teams.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Friday Team Social in Outmore Host, about to mix: 24 colleagues in four new groups of six",
+      "caption": "New groups, ready to show on everyone’s phone.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-rules-supper",
+      "audience": "host",
+      "surface": "Outmore Host grouping answers for a supper",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-rules-supper.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Grouping for Long Table Supper in Outmore Host: first-timers spread evenly and people with different interests seated together",
+      "caption": "The booking answers that shape the tables.",
+      "walkthroughStep": "Plan",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "host-rules-quiz",
+      "audience": "host",
+      "surface": "Outmore Host grouping answers for a quiz",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-rules-quiz.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Grouping for Tuesday Trivia Night in Outmore Host: each round’s experts and the first-timers spread evenly across teams",
+      "caption": "The booking answers that shape the teams.",
+      "walkthroughStep": "Plan",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "host-rules-teams",
+      "audience": "host",
+      "surface": "Outmore Host grouping answers for a team social",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-rules-teams.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Grouping for Friday Team Social in Outmore Host: people from the same team are mixed apart, and new joiners are spread evenly",
+      "caption": "Two answers, and the groups mix teams and new joiners.",
+      "walkthroughStep": "Plan",
+      "pages": []
+    },
+    {
+      "id": "host-door-workshop",
+      "audience": "host",
+      "surface": "Outmore Host door, a full workshop",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-door-workshop.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "The door of Pottery Basics Workshop in Outmore Host: 7 of 12 in, 4 on the waitlist, and first-timers marked New",
+      "caption": "Twelve booked, four waiting, and who’s new.",
+      "walkthroughStep": "Check in",
+      "pages": []
+    },
+    {
+      "id": "host-door-run",
+      "audience": "host",
+      "surface": "Outmore Host door, a Sunday run",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-door-run.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "The door of Sunday Social Run in Outmore Host: 24 of 32 runners in, with the time each arrived",
+      "caption": "Every runner who’s in, with the time they arrived.",
+      "walkthroughStep": "Check in",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "host-door-supper",
+      "audience": "host",
+      "surface": "Outmore Host door, a supper club dinner",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-door-supper.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "The door of Long Table Supper in Outmore Host: 9 of 14 guests in, 5 still to come, and first-timers marked New",
+      "caption": "Who’s in, who’s still to come and who’s new.",
+      "walkthroughStep": "Check in",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "host-door-crawl",
+      "audience": "host",
+      "surface": "Outmore Host door, a pub crawl",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-door-crawl.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "The door of Friday Bandra Pub Crawl in Outmore Host: 18 of 24 in at the first bar, and first-timers marked New",
+      "caption": "Who’s at the first bar, and who’s still to come.",
+      "walkthroughStep": "Check in",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "host-response-workshop",
+      "audience": "host",
+      "surface": "One person’s form answers in Outmore Host, a workshop",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-response-workshop.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Ishita Rao’s answers for a pottery workshop in Outmore Host: whether they have thrown on a wheel, which hand they use, what they want to make, and allergies",
+      "caption": "Your questions, answered before they arrive.",
+      "walkthroughStep": "Approve",
+      "pages": []
+    },
+    {
+      "id": "host-response-trek",
+      "audience": "host",
+      "surface": "One person’s form answers in Outmore Host, a trek",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-response-trek.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Kabir Rao’s answers for a sunrise trek in Outmore Host: fitness, experience, medical needs and a signed waiver",
+      "caption": "Fitness, medical needs and the signed waiver, together.",
+      "walkthroughStep": "Approve",
+      "pages": []
+    },
+    {
+      "id": "host-response-committee",
+      "audience": "host",
+      "surface": "One person’s form answers in Outmore Host, a society",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-response-committee.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Diya Bose’s application for a society’s core team in Outmore Host: the team, the year, something they organized and hours a week",
+      "caption": "Read the answers, add a note for your core team, and decide.",
+      "walkthroughStep": "Approve",
+      "pages": []
+    },
+    {
+      "id": "host-responses-committee",
+      "audience": "host",
+      "surface": "A society’s recruitment form responses in Outmore Host",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-responses-committee.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Core team recruitment in Outmore Host: 186 responses, the newest applicants with the team they want and their year",
+      "caption": "Every application in one list, sorted by where each person is.",
+      "walkthroughStep": "Approve",
+      "pages": []
+    },
+    {
+      "id": "host-application-supper",
+      "audience": "host",
+      "surface": "A supper club application in Outmore Host",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-application-supper.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Anika Rao’s application for Supper for Twelve in Outmore Host: what they eat, who they’re coming with, a team-only note and Offer a place",
+      "caption": "Read what each guest told you, then offer a place.",
+      "walkthroughStep": "Approve",
+      "pages": []
+    },
+    {
+      "id": "host-create-outdoors",
+      "audience": "host",
+      "surface": "Creating a first event in Outmore Host for a trekking group",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-create-outdoors.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "An event draft in Outmore Host: Sunday Sunrise Trek, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
+      "walkthroughStep": "Create",
+      "pages": []
+    },
+    {
+      "id": "host-create-workshops",
+      "audience": "host",
+      "surface": "Creating a first event in Outmore Host for a workshop",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-create-workshops.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "An event draft in Outmore Host: Pottery Basics Workshop, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
+      "walkthroughStep": "Create",
+      "pages": []
+    },
+    {
+      "id": "host-create-creators",
+      "audience": "host",
+      "surface": "Creating a first event in Outmore Host for a creator",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-create-creators.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "An event draft in Outmore Host: Sketch and Coffee Meetup, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
+      "walkthroughStep": "Create",
+      "pages": []
+    },
+    {
+      "id": "host-create-brands",
+      "audience": "host",
+      "surface": "Creating a first event in Outmore Host for a brand",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-create-brands.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "An event draft in Outmore Host: Sunday Sneaker Run, with the basics, the time and place, and the tickets done",
+      "caption": "Your first event in Outmore Host, ready to check and publish.",
+      "walkthroughStep": "Create",
+      "pages": []
+    },
+    {
+      "id": "host-offsite-arrivals",
+      "audience": "host",
+      "surface": "Outmore Host arrivals list for a company offsite",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-offsite-arrivals.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Arrivals at Goa airport in Outmore Host during a company offsite: 11 people at the curb and the next teams landing, with their flights",
+      "caption": "Which team has landed, and who’s next.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-offsite-hotel-desk",
+      "audience": "host",
+      "surface": "Outmore Host hotel desk for a company offsite",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-offsite-hotel-desk.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "The hotel desk during a company offsite in Outmore Host: two cars on the way, who is in each and their rooms",
+      "caption": "Every car on its way, who’s in it, and their rooms.",
+      "walkthroughStep": "Run the night",
+      "pages": []
+    },
+    {
+      "id": "host-events-community",
+      "audience": "host",
+      "surface": "A book club’s coming events in Outmore Host",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-events-community.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Events in Outmore Host for a book club: three coming meetups, with the places filled on each",
+      "caption": "Your coming meetups, and how full each one is.",
+      "walkthroughStep": "Plan",
+      "pages": []
+    },
+    {
+      "id": "host-report-run",
+      "audience": "host",
+      "surface": "Outmore Host report after Sunday Social Run",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-report-run.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "The report after Sunday Social Run in Outmore Host: 18 of 24 came, 12 for the first time, with the rating and what guests said",
+      "caption": "After the night: who came, who was new and what they said.",
+      "walkthroughStep": "Follow up",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "host-report-courts",
+      "audience": "host",
+      "surface": "Outmore Host report after Pickleball Social",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-report-courts.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "The report after Pickleball Social in Outmore Host: 18 of 24 came, 12 for the first time, with the rating and what guests said",
+      "caption": "After the night: who came, who was new and what they said.",
+      "walkthroughStep": "Follow up",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "host-report-supper",
+      "audience": "host",
+      "surface": "Outmore Host report after Long Table Supper",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/host-report-supper.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "The report after Long Table Supper in Outmore Host: 18 of 24 came, 12 for the first time, with the rating and what guests said",
+      "caption": "After the night: who came, who was new and what they said.",
+      "walkthroughStep": "Follow up",
+      "pages": [
+        "/host/"
+      ]
+    },
+    {
+      "id": "guest-checked-in-quiz",
+      "audience": "guest",
+      "surface": "Guest companion after check-in at a quiz",
+      "device": "generic-phone",
+      "webPath": "/assets/app-screenshots/guest-checked-in-quiz.png",
+      "width": 804,
+      "height": 1748,
+      "alt": "Tuesday Trivia Night in the Outmore app after check-in: Table 4, Harbour Lights, and the four other people on the team",
+      "caption": "Checked in: your table, your team and who’s on it.",
+      "walkthroughStep": "Check in",
+      "pages": [
+        "/"
       ]
     }
   ]

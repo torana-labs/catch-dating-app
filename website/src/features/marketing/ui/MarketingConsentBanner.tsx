@@ -25,7 +25,9 @@ const choiceFor = (ticks: readonly string[]): Choice =>
  * through `marketingConsentOpenEvent`, so no control floats over the page.
  *
  * Allow is the one filled button and Reject sits under it at the same size,
- * outlined: one tap either way, on the first layer. This replaces the earlier
+ * outlined: one tap either way, on the first layer. On a phone the two sit
+ * side by side with Customize, under one short line, and Details moves under
+ * Customize; both forms record the same choices. This replaces the earlier
  * owner decision (#1709) that drew every choice with the same weight; the
  * owner reversed it on 22 Dec 2026. Customize ticks analytics and marketing
  * one at a time. Marketing measurement includes site analytics, because the
@@ -64,7 +66,7 @@ export function MarketingConsentBanner({serverRendered = false}: {serverRendered
   const current = shouldShowMarketingConsentBanner(consent) ? undefined : consent?.choice;
   return (
     <CatchConsentBanner
-      allow={{label: copy.allowMarketing, onPressed: () => choose("accepted")}}
+      allow={{label: copy.allowMarketing, shortLabel: copy.allowMarketingShort, onPressed: () => choose("accepted")}}
       customize={{
         label: copy.customize,
         title: copy.customizeTitle,
@@ -82,6 +84,7 @@ export function MarketingConsentBanner({serverRendered = false}: {serverRendered
       detailsLabel={copy.details}
       label={websiteCopy["marketingconsentbanner_0328"]}
       reject={{label: copy.reject, onPressed: () => choose("essential")}}
+      shortSummary={copy.shortSummary}
       status={current ? copy.current[current] : undefined}
       summary={copy.summary}
       takeFocus={reopened}

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/event_run_updates.schema.json",
   "title": "EventRunUpdateDocument",
-  "description": "One thing a running event told one guest, stored at eventRunUpdates/{updateId}. The id is worked out from the event, the guest and what was told, so each guest is told each thing once. It holds no name and no wording: the message is written when it is sent.",
+  "description": "One thing an event told one guest, stored at eventRunUpdates/{updateId}: that their place is booked, that the event changed, was cancelled or starts soon, or news while it runs. The id is worked out from the event, the guest and what was told, so each guest is told each thing once. It holds no name and no wording: the message is written when it is sent.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "eventRunUpdates",
@@ -35,9 +35,13 @@
         "start",
         "upNext",
         "results",
-        "photos"
+        "photos",
+        "booked",
+        "changed",
+        "cancelled",
+        "reminder"
       ],
-      "description": "start: who they are with, and when and where they begin. upNext: they are on now, or soon. results: the results are out. photos: the host shared the photos.",
+      "description": "booked: their place is confirmed. changed: the host changed the event's name, place, schedule or format. cancelled: the host cancelled it. reminder: it starts soon. start: who they are with, and when and where they begin. upNext: they are on now, or soon. results: the results are out. photos: the host shared the photos.",
       "x-catch-ownership": "callable-owned"
     },
     "uid": {
@@ -53,7 +57,15 @@
       "x-catch-ownership": "callable-owned"
     },
     "attendeeId": {
-      "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+      "anyOf": [
+        {
+          "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Their guest-list row, or null for a booking that has none.",
       "x-catch-ownership": "callable-owned"
     },
     "entryId": {
@@ -91,13 +103,24 @@
       "description": "The round they are on for, in an event played in rounds.",
       "x-catch-ownership": "callable-owned"
     },
+    "planChangeRevision": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 2147483647,
+      "description": "For changed: the event plan revision it is about. A later revision replaces one that has not gone out.",
+      "x-catch-ownership": "callable-owned"
+    },
     "route": {
       "type": "string",
       "enum": [
         "app",
-        "email"
+        "email",
+        "whatsapp"
       ],
-      "description": "How it went out: a phone notification when the guest's app can show one, else an email.",
+      "description": "How it went out: a phone notification when the guest's app can show one, else a WhatsApp message or an email.",
       "x-catch-ownership": "callable-owned"
     },
     "createdAtMillis": {
@@ -113,5 +136,5 @@
     }
   },
   "x-document-id-field": "id",
-  "x-owner": "functions/src/domain/messaging/eventRunUpdates"
+  "x-owner": "functions/src/domain/messaging/eventRunUpdates and eventNotices"
 }

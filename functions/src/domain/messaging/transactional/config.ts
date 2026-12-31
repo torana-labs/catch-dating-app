@@ -13,7 +13,9 @@ import type {Lane, MessageType} from "./model";
  * replies switched on and the type's templates approved by Meta.
  */
 export interface BridgeConfig {
-  lanes: Readonly<Record<MessageType, Readonly<Record<Lane, boolean>>>>;
+  /** A type or lane that is left out is off. */
+  lanes: Readonly<Partial<Record<MessageType,
+    Readonly<Partial<Record<Lane, boolean>>>>>>;
   /** The platform's own number, or null while its sends are off. */
   catchWhatsapp: {wabaId: string; phoneNumberId: string} | null;
 }
@@ -26,9 +28,8 @@ export interface BridgeConfig {
  * @return {Lane[]} Lanes, often none.
  */
 export function lanesFor(config: BridgeConfig, type: MessageType): Lane[] {
-  const lanes = config.lanes[type];
   return messageTypes[type].lanes.filter((lane) =>
-    lanes[lane] && (lane !== "whatsapp" || config.catchWhatsapp !== null));
+    config.lanes[type]?.[lane] === true && (lane !== "whatsapp" || config.catchWhatsapp !== null));
 }
 
 const receiptEmail = defineBoolean("GUEST_RECEIPT_EMAIL_ENABLED",
@@ -52,6 +53,18 @@ const paymentRequestWhatsapp = defineBoolean(
 // (eventRunUpdates/tellGuests.ts).
 const eventRunUpdateEmail = defineBoolean("EVENT_RUN_UPDATE_EMAIL_ENABLED",
   {default: false});
+// That a guest's place is booked, and that their event changed or was
+// cancelled, for guests the app can't reach (eventNotices/tellPeople.ts).
+const eventNoticeEmail = defineBoolean("EVENT_NOTICE_EMAIL_ENABLED",
+  {default: false});
+const eventNoticeWhatsapp = defineBoolean("EVENT_NOTICE_WHATSAPP_ENABLED",
+  {default: false});
+const eventReminderWhatsapp = defineBoolean(
+  "EVENT_REMINDER_WHATSAPP_ENABLED", {default: false});
+// "We're open in your city", to people who asked for it
+// (sales/cityOpenings).
+const cityOpeningWhatsapp = defineBoolean("CITY_OPENING_WHATSAPP_ENABLED",
+  {default: false});
 const repliesEnabled = defineBoolean("CATCH_WHATSAPP_REPLIES_ENABLED",
   {default: false});
 const wabaId = defineString("CATCH_WHATSAPP_WABA_ID", {default: ""});
@@ -60,6 +73,11 @@ const phoneNumberId = defineString("CATCH_WHATSAPP_PHONE_NUMBER_ID",
 
 const on = (type: MessageType, lane: Lane, param: {value(): boolean}) =>
   usesChannel(type, lane) && param.value();
+
+const eventNotice = (type: MessageType) => ({
+  email: on(type, "email", eventNoticeEmail),
+  whatsapp: on(type, "whatsapp", eventNoticeWhatsapp),
+});
 
 export function bridgeConfig(): BridgeConfig {
   const waba = wabaId.value().trim();
@@ -83,6 +101,17 @@ export function bridgeConfig(): BridgeConfig {
       eventRunUpdate: {
         email: on("eventRunUpdate", "email", eventRunUpdateEmail),
         whatsapp: false,
+      },
+      bookingConfirmed: eventNotice("bookingConfirmed"),
+      eventChanged: eventNotice("eventChanged"),
+      eventCancelled: eventNotice("eventCancelled"),
+      eventReminder: {
+        email: false,
+        whatsapp: on("eventReminder", "whatsapp", eventReminderWhatsapp),
+      },
+      cityOpening: {
+        email: false,
+        whatsapp: on("cityOpening", "whatsapp", cityOpeningWhatsapp),
       },
     },
     catchWhatsapp: whatsappReady ?

@@ -30,6 +30,8 @@ import {
   runCallable,
 } from "../../../platform/callables/callable";
 import {adminRoles} from "../../../platform/callables/policies";
+import {loadTestRecords, NO_TEST_RECORDS} from
+  "../../../platform/records/testRecords";
 import type {AdminContext} from "../../../platform/access/adminAuth";
 
 // Pre-launch volumes; a bounded read keeps one callable within its budget.
@@ -115,7 +117,8 @@ async function adminGetGrowthWork(
   const db = admin.firestore();
   await checkRateLimit(db, actor.uid, "adminGetGrowth",
     {maxRequests: 30, windowMs: 60 * 1000});
-  const [factsSnap, billsSnap, creditsSnap, costsSnap, nominatorsSnap] =
+  const [factsSnap, billsSnap, creditsSnap, costsSnap, nominatorsSnap,
+    tests] =
     await Promise.all([
       db.collection(growthFactsCollection).limit(readLimit).get(),
       db.collection(organizerBillsCollection).limit(readLimit).get(),
@@ -123,11 +126,14 @@ async function adminGetGrowthWork(
       db.collection(platformCostsCollection)
         .where("category", "in", ["ads_meta", "ads_google"]).limit(500).get(),
       db.collection("supplyNominators").limit(1000).get(),
+      data.includeTest ? NO_TEST_RECORDS : loadTestRecords(db),
     ]);
+  const counted = (entry: {organizerId: string}) =>
+    !tests.organizerIds.has(entry.organizerId);
   const facts = factsSnap.docs.map((doc) =>
-    doc.data() as OrganizerGrowthFactsDocument);
+    doc.data() as OrganizerGrowthFactsDocument).filter(counted);
   const bills = billsSnap.docs.map((doc) =>
-    doc.data() as OrganizerBillDocument);
+    doc.data() as OrganizerBillDocument).filter(counted);
   const personNames = new Map<string, string>();
   for (const doc of nominatorsSnap.docs) {
     const {uid, displayName} = doc.data();
@@ -151,7 +157,7 @@ async function adminGetGrowthWork(
   for (const [uid, name] of users) personNames.set(uid, name);
   const result = buildGrowth({range: data.range, nowMillis: Date.now(), facts,
     bills, credits: creditsSnap.docs.map((doc) =>
-      doc.data() as NominatorCreditDocument),
+      doc.data() as NominatorCreditDocument).filter(counted),
     costs: costsSnap.docs.map((doc) => doc.data() as PlatformCostDocument),
     organizerNames, personNames, signupSources});
   if (!validateAdminGetGrowthCallableResponse(result)) {

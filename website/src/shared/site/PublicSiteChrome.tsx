@@ -1,5 +1,4 @@
 import {
-  CatchBanner,
   CatchBreadcrumbRow,
   CatchButton,
   CatchNavMenu,
@@ -16,6 +15,7 @@ import {
 import {createContext, useContext, useSyncExternalStore, type ReactNode} from "react";
 import {openMarketingConsentPreferences} from "../analytics/analytics";
 import {
+  hostQuestionMessageFor,
   publicSiteCopy,
   siteFooterCopy,
   siteFooterDefaultCities,
@@ -25,6 +25,7 @@ import {
   type SiteLinkCopy,
   type SiteNavGroupCopy,
 } from "../../content/site";
+import {usePendingRequestNavigationBlocked} from "../pendingRequest";
 import {slugForTracking, trackSiteCtaClick} from "./siteTracking";
 
 /**
@@ -74,16 +75,6 @@ export type SiteHeaderVariant = "guest" | "host" | "minimal";
 /** guest and host: the full footer. minimal: the same footer for a one-job page, with no help band and two short columns. */
 export type SiteFooterVariant = "guest" | "host" | "minimal";
 
-/**
- * A strip above the bar, such as a running offer: a lead in bold, its body
- * and an optional action. It is persistent (catch.banner) and has no dismiss.
- */
-export interface SiteOffer {
-  lead: string;
-  body: string;
-  action?: SiteNavItem;
-}
-
 /** The row under the bar: the pages above this one, outermost first, then this page's name. */
 export interface SiteBreadcrumbs {
   links: readonly SiteNavItem[];
@@ -118,6 +109,10 @@ const subscribeToPath = (onChange: () => void) => {
 };
 const currentPath = () => window.location.pathname;
 const pathOnServer = () => null;
+/** The page's path; null on the server and while hydrating, so both draw the same chrome. */
+const usePagePath = () => useSyncExternalStore(subscribeToPath, currentPath, pathOnServer);
+/** A WhatsApp chat with the host question typed, naming the topic of the page the visitor is on. */
+export const useHostQuestionHref = () => whatsappChatHref(hostQuestionMessageFor(usePagePath()));
 /** Whether a header link is the page the visitor is on; a link into part of a page is not. */
 const isCurrent = (href: string, path: string | null) => path !== null && !/[?#]/u.test(href) &&
   href.replace(/\/+$/u, "") === path.replace(/\/+$/u, "");
@@ -155,6 +150,7 @@ export function PublicSiteHeader({
   actions,
   breadcrumbs,
   links,
+  menuLinks: phoneLinks = [],
   newToCity,
   offer,
   showWhatsOn = true,
@@ -168,13 +164,16 @@ export function PublicSiteHeader({
   breadcrumbs?: SiteBreadcrumbs;
   /** A product page's own sections in place of the variant's links. */
   links?: readonly SiteNavItem[];
+  /** Links only the phone menu adds, for an action the phone bar has no room for (wideActions). */
+  menuLinks?: readonly SiteNavItem[];
   /** A guest page's city's new-to-the-city page, after What's on (the canvas's "New to Mumbai"). */
   newToCity?: SiteNavItem;
-  /** The strip above the bar. No page shows one yet. */
-  offer?: SiteOffer;
+  /** A strip above the bar, such as the founding-host places on host pages. It is persistent and has no dismiss. */
+  offer?: ReactNode;
   /**
-   * What's on leads guest and host pages. A city with no events in the
-   * coming month will hide it; until that read exists it always shows.
+   * What's on leads guest and host pages. The homepage and a city's pages
+   * hide it while the city has nothing to list; a page that reads no city
+   * always shows it.
    */
   showWhatsOn?: boolean;
   title?: string;
@@ -185,7 +184,8 @@ export function PublicSiteHeader({
   wideActions?: ReactNode;
 }) {
   const account = useContext(SiteAccountActionContext);
-  const path = useSyncExternalStore(subscribeToPath, currentPath, pathOnServer);
+  const path = usePagePath();
+  const hostQuestion = useHostQuestionHref();
   const {brand, subBrand} = wordmarkParts(title);
   const minimal = variant === "minimal";
   const whatsOn = showWhatsOn ? [{...publicSiteCopy.whatsOn, href: whatsOnHref ?? publicSiteCopy.whatsOn.href}] : [];
@@ -194,22 +194,22 @@ export function PublicSiteHeader({
     : navPlan([...whatsOn, ...(variant === "guest" && newToCity ? [newToCity] : []), ...siteHeaderCopy[variant].nav]);
   // Below 600px the dropdowns draw nothing, so the phone menu lists their pages after the links.
   const menuLinks = plan.menus.flatMap((menu) => menu.links);
-  const menuActions = plan.menus.flatMap(phoneMenuLinks);
+  const menuActions = [...phoneLinks.map(withNavTracking), ...plan.menus.flatMap(phoneMenuLinks)];
   const plainLinks = plan.items.filter((item): item is SiteNavItem => !isGroup(item));
   const primary = actions ?? (minimal ? null : <PrimaryAction link={siteHeaderCopy[variant].action} />);
   return (
     <>
-      {offer ? <SiteOfferStrip offer={offer} /> : null}
+      {offer}
       <CatchTopBar
         account={minimal ? undefined : account?.bar}
         actions={primary}
-        contact={variant === "host" ? hostWhatsAppContact() : undefined}
+        contact={variant === "host" ? hostWhatsAppContact(hostQuestion) : undefined}
         homeHref="/"
         links={plan.items.map((item) => navAction(item, path))}
         linksLabel={publicSiteCopy.menu.navLabel}
         menuExtras={minimal ? undefined : [...menuActions, ...(account ? [{...account.menu, startsSection: menuActions.length > 0}] : [])]}
         menuLabel={publicSiteCopy.menu.openLabel}
-        siteMenu={minimal ? undefined : account?.phoneMenu?.([...plainLinks, ...menuLinks], publicSiteCopy.menu.openLabel)}
+        siteMenu={minimal ? undefined : account?.phoneMenu?.([...plainLinks, ...phoneLinks, ...menuLinks], publicSiteCopy.menu.openLabel)}
         subBrand={subBrand}
         title={brand}
         variant="site"
@@ -229,25 +229,28 @@ export function PublicSiteHeader({
   );
 }
 
+const noop = () => undefined;
+
+/**
+ * The one link a one-job page's plain header carries: Help, so someone stuck
+ * while paying or outside the venue need not hunt for it under the form. It
+ * holds, like the page's other links, while a booking or payment request is
+ * in flight.
+ */
+export function OneJobHelp() {
+  const blocked = usePendingRequestNavigationBlocked();
+  const {href, label} = siteFooterCopy.helpBand.guestHelp;
+  return <CatchButton href={href} label={label} onPressed={blocked ? null : noop} size="sm" variant="quiet" />;
+}
+
 function PrimaryAction({link}: {link: SiteNavItem}) {
   return <CatchButton href={link.href} label={link.label} size="sm" />;
 }
 
 /** The host bar's WhatsApp link: the mark and "Talk to us", in green, before Sign in and the free trial. */
-function hostWhatsAppContact() {
-  const {label, message, shortLabel} = siteHeaderCopy.host.whatsapp;
-  return {accessibleLabel: label, href: whatsappChatHref(message), label: shortLabel};
-}
-
-/** The offer strip above the bar (catch.banner): persistent, never dismissed. */
-function SiteOfferStrip({offer}: {offer: SiteOffer}) {
-  return (
-    <CatchBanner
-      actions={offer.action ? <CatchButton href={offer.action.href} label={offer.action.label} size="sm" variant="secondary" /> : undefined}
-      message={offer.body}
-      title={offer.lead}
-    />
-  );
+export function hostWhatsAppContact(href: string) {
+  const {label, shortLabel} = siteHeaderCopy.host.whatsapp;
+  return {accessibleLabel: label, href, label: shortLabel};
 }
 
 /** "Privacy choices" as the last item of the site footer's last link column. */
@@ -277,8 +280,9 @@ function siteLinks(hrefs: readonly string[]): SiteNavItem[] {
  * hours.
  */
 function FooterHelpActions({variant}: {variant: Exclude<SiteFooterVariant, "minimal">}) {
+  const hostQuestion = useHostQuestionHref();
   const band = siteFooterCopy.helpBand;
-  const whatsapp = {href: whatsappChatHref(variant === "host" ? band.hostMessage : band.guestMessage), label: band.whatsapp};
+  const whatsapp = {href: variant === "host" ? hostQuestion : whatsappChatHref(band.guestMessage), label: band.whatsapp};
   const second = variant === "host" ? band.walkthrough : band.guestHelp;
   return (
     <>
@@ -310,6 +314,7 @@ export function PublicSiteFooter({
   helpBand = true,
   helpTitle = siteFooterCopy.helpBand.title,
   navLabel = siteFooterCopy.nav,
+  showWhatsOn = true,
   tagline = siteFooterCopy.tagline,
   variant = "guest",
   wordmark = publicSiteCopy.wordmark,
@@ -339,6 +344,8 @@ export function PublicSiteFooter({
   helpTitle?: string;
   /** The footer nav's name; only a page showing several footers needs another. */
   navLabel?: string;
+  /** False on a guest page whose city has nothing to list, as in the header. */
+  showWhatsOn?: boolean;
   tagline?: string;
   variant?: SiteFooterVariant;
   wordmark?: string;
@@ -347,7 +354,7 @@ export function PublicSiteFooter({
   const minimal = variant === "minimal";
   const groups = columns ? columnFooterGroups(columns) :
     minimal ? minimalFooterGroups(exploreHref) :
-    variant === "host" ? hostFooterGroups(exploreHref) : guestFooterGroups({appHref, cities: cities ?? siteFooterDefaultCities, cityFormats, exploreHref});
+    variant === "host" ? hostFooterGroups(exploreHref) : guestFooterGroups({appHref, cities: cities ?? siteFooterDefaultCities, cityFormats, exploreHref, showWhatsOn});
   return (
     <CatchSiteFooter
       brandHref="/"
@@ -377,10 +384,12 @@ function minimalFooterGroups(exploreHref?: string): CatchSiteFooterGroup[] {
   ];
 }
 
-function guestFooterGroups({appHref, cities, cityFormats, exploreHref}: {appHref?: string; cities?: readonly SiteFooterCity[]; cityFormats?: SiteFooterCityPages; exploreHref?: string}): CatchSiteFooterGroup[] {
+function guestFooterGroups({appHref, cities, cityFormats, exploreHref, showWhatsOn}: {
+  appHref?: string; cities?: readonly SiteFooterCity[]; cityFormats?: SiteFooterCityPages; exploreHref?: string; showWhatsOn: boolean;
+}): CatchSiteFooterGroup[] {
   const [whatsOn, app] = siteFooterCopy.explore;
   const explore = [
-    {...whatsOn, href: exploreHref ?? whatsOn.href},
+    ...(showWhatsOn ? [{...whatsOn, href: exploreHref ?? whatsOn.href}] : []),
     ...(cityFormats?.newToCity ? [cityFormats.newToCity] : []),
     siteFooterCopy.safety,
     {...app, href: appHref ?? app.href},
@@ -400,6 +409,14 @@ export interface SiteFooterCityPages {
   /** The column's title, such as "Things to do in Mumbai". */
   title: string;
   formats: readonly SiteNavItem[];
+}
+
+/** The pages of one city that exist, for a page about something in it: an event or an organizer. */
+export interface SiteCityLinks {
+  /** The city's own What's on, while it has something to list. */
+  whatsOnHref?: string;
+  newToCity?: SiteNavItem;
+  cityFormats?: SiteFooterCityPages;
 }
 
 /** A page's own footer column: its title and links. */

@@ -88,8 +88,9 @@ interface FirstHelloMissionDocument {
   answerOptions: FirstHelloAnswerOption[];
   status: "active" | "completed" | "skipped";
   selectedAnswerId?: string;
-  venueSessionId: string;
-  venueSessionRedemptionId: string;
+  /** The scan that proved presence; absent when check-in came first. */
+  venueSessionId?: string;
+  venueSessionRedemptionId?: string;
   createdAt?: unknown;
   updatedAt?: unknown;
   completedAt?: unknown;
@@ -114,10 +115,12 @@ const firstHelloAnswerOptions: FirstHelloAnswerOption[] = [
 ];
 
 /**
- * Starts a server-owned First Hello arrival mission for the caller.
+ * Starts a server-owned First Hello mission for the caller: before check-in
+ * it is the arrival ritual and needs the live venue QR; a guest who is
+ * already checked in has proved they are there and gets a person to meet.
  * @param {CallableRequest<unknown>} request Callable request.
  * @param {FirstHelloDeps} deps Injectable dependencies for tests.
- * @return {Promise<object>} Mission id and optional attended flag.
+ * @return {Promise<object>} Mission id, and whether the caller had arrived.
  */
 export async function startEventSuccessFirstHelloMissionHandler(
   request: CallableRequest<unknown>,
@@ -170,6 +173,15 @@ export async function startEventSuccessFirstHelloMissionHandler(
     );
   }
   if (viewer.status === "attended") {
+    await startCheckedInMission({
+      db,
+      deps,
+      eventId: data.eventId,
+      event,
+      observerUid,
+      viewer,
+      missionRef,
+    });
     return {missionId: missionRef.id, attended: true};
   }
   requireCheckInWindow(event, deps.nowMillis());
@@ -189,6 +201,12 @@ export async function startEventSuccessFirstHelloMissionHandler(
   }
 
   const nowMillis = deps.nowMillis();
+  if (!data.venueSessionToken) {
+    throw new HttpsError(
+      "failed-precondition",
+      "Scan the host’s QR at the venue to check in first."
+    );
+  }
   const claims = (deps.verifyVenueSessionToken ??
     verifyEventVenueSessionToken)({
     token: data.venueSessionToken,
@@ -261,7 +279,50 @@ export async function startEventSuccessFirstHelloMissionHandler(
 }
 
 /**
- * Completes the caller's First Hello mission and marks attendance.
+ * Gives a checked-in guest one person to meet. The guest keeps the first
+ * mission they were given, finished or not, so asking again changes nothing.
+ */
+async function startCheckedInMission(params: {
+  db: FirebaseFirestore.Firestore;
+  deps: FirstHelloDeps;
+  eventId: string;
+  event: EventDocument;
+  observerUid: string;
+  viewer: EventSuccessRosterParticipant;
+  missionRef: FirebaseFirestore.DocumentReference;
+}): Promise<void> {
+  const {db, deps, eventId, event, observerUid, viewer, missionRef} = params;
+  if ((await missionRef.get()).exists) return;
+  if (event.endTime && deps.nowMillis() > event.endTime.toMillis()) {
+    throw new HttpsError("failed-precondition", "This event has ended.");
+  }
+  const target = await chooseFirstHelloTarget({
+    db,
+    eventId,
+    observerUid,
+    viewer,
+    nobodyReady: "Nobody else has checked in yet. Try again in a few minutes.",
+  });
+  const mission = buildFirstHelloMission({
+    eventId,
+    organizerId: event.organizerId,
+    observerUid,
+    target,
+    now: deps.serverTimestamp(),
+  });
+  await db.runTransaction(async (tx) => {
+    if ((await tx.get(missionRef)).exists) return;
+    tx.set(missionRef, mission);
+  });
+  logger.info(
+    "[event-success] First Hello mission started after check-in",
+    {eventId, observerUid, targetUid: target.uid}
+  );
+}
+
+/**
+ * Completes the caller's First Hello mission and marks attendance. A guest
+ * who was already checked in only has their own answer recorded.
  * @param {CallableRequest<unknown>} request Callable request.
  * @param {FirstHelloDeps} deps Injectable dependencies for tests.
  * @return {Promise<{attended: boolean}>} Result.
@@ -343,6 +404,26 @@ export async function completeEventSuccessFirstHelloMissionHandler(
     if (participation?.status === "attended" ||
         runtimeAttendee?.status === "checkedIn") {
       wasMarkedAttended = false;
+      const started = missionSnap.exists ?
+        requireDoc<FirstHelloMissionDocument>(
+          missionSnap,
+          "EventSuccessArrivalMissionDocument"
+        ) : null;
+      if (started?.status !== "active") return;
+      requireOwnedActiveMission(
+        started,
+        data.eventId,
+        observerUid,
+        data.answerId
+      );
+      const answeredAt = deps.serverTimestamp();
+      tx.set(missionRef, {
+        ...started,
+        status: "completed",
+        selectedAnswerId: data.answerId,
+        completedAt: answeredAt,
+        updatedAt: answeredAt,
+      });
       return;
     }
 
@@ -364,8 +445,15 @@ export async function completeEventSuccessFirstHelloMissionHandler(
       observerUid,
       data.answerId
     );
+    const venueRedemptionId = mission.venueSessionRedemptionId;
+    if (!venueRedemptionId) {
+      throw new HttpsError(
+        "failed-precondition",
+        "Scan the host’s QR at the venue to check in first."
+      );
+    }
     const redemptionRef = db.collection("eventVenueSessionRedemptions")
-      .doc(mission.venueSessionRedemptionId);
+      .doc(venueRedemptionId);
     const redemptionSnap = await tx.get(redemptionRef);
     requireFirstHelloVenueRedemption(
       redemptionSnap,
@@ -442,8 +530,7 @@ export async function completeEventSuccessFirstHelloMissionHandler(
       completedAt: now,
       updatedAt: now,
     });
-    consumeVenueSessionRedemption(db, tx, mission.venueSessionRedemptionId,
-      now);
+    consumeVenueSessionRedemption(db, tx, venueRedemptionId, now);
     wasMarkedAttended = true;
   });
 
@@ -472,6 +559,7 @@ export async function completeEventSuccessFirstHelloMissionHandler(
  * @param {string} params.eventId Event id.
  * @param {string} params.observerUid Caller user id.
  * @param {EventSuccessRosterParticipant} params.viewer Caller profile.
+ * @param {string=} params.nobodyReady What to say when nobody can be met.
  * @return {Promise<FirstHelloCandidate>} Selected target.
  */
 async function chooseFirstHelloTarget(params: {
@@ -479,6 +567,7 @@ async function chooseFirstHelloTarget(params: {
   eventId: string;
   observerUid: string;
   viewer: EventSuccessRosterParticipant;
+  nobodyReady?: string;
 }): Promise<FirstHelloCandidate> {
   const {db, eventId, observerUid, viewer} = params;
   const roster = await loadEventSuccessRoster(db, eventId);
@@ -502,7 +591,8 @@ async function chooseFirstHelloTarget(params: {
 
   throw new HttpsError(
     "failed-precondition",
-    "No First Hello partner is ready yet. Use normal check-in or ask the host."
+    params.nobodyReady ??
+      "No First Hello partner is ready yet. Use normal check-in or ask the host."
   );
 }
 
@@ -584,20 +674,23 @@ function buildFirstHelloMission(params: {
   organizerId: string;
   observerUid: string;
   target: FirstHelloCandidate;
-  venueSessionId: string;
-  venueSessionRedemptionId: string;
+  venueSessionId?: string;
+  venueSessionRedemptionId?: string;
   now: FirebaseFirestore.FieldValue;
 }): FirstHelloMissionDocument {
   return {
     eventId: params.eventId,
     organizerId: params.organizerId,
     observerUid: params.observerUid,
-    venueSessionId: params.venueSessionId,
-    venueSessionRedemptionId: params.venueSessionRedemptionId,
+    ...(params.venueSessionId && params.venueSessionRedemptionId ? {
+      venueSessionId: params.venueSessionId,
+      venueSessionRedemptionId: params.venueSessionRedemptionId,
+    } : {}),
     targetUid: params.target.uid,
     targetDisplayName: params.target.displayName,
     targetContext: "They are checked in and ready for the same room.",
-    question: "Ask them: what made this event sound fun?",
+    question: `Ask ${params.target.displayName}: what made this event ` +
+      "sound fun?",
     answerOptions: firstHelloAnswerOptions,
     status: "active",
     createdAt: params.now,

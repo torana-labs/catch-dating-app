@@ -118,8 +118,8 @@ export const generatedMarketCities = [
     "label": "Chennai",
     "regionName": "Tamil Nadu",
     "countryIsoCode": "IN",
-    "lifecycle": "hidden",
-    "websiteListed": false,
+    "lifecycle": "waitlist",
+    "websiteListed": true,
     "aliases": [
       "chennai",
       "madras"
@@ -133,8 +133,8 @@ export const generatedMarketCities = [
     "label": "Kolkata",
     "regionName": "West Bengal",
     "countryIsoCode": "IN",
-    "lifecycle": "hidden",
-    "websiteListed": false,
+    "lifecycle": "waitlist",
+    "websiteListed": true,
     "aliases": [
       "kolkata",
       "calcutta"
@@ -164,8 +164,8 @@ export const generatedMarketCities = [
     "label": "Ahmedabad",
     "regionName": "Gujarat",
     "countryIsoCode": "IN",
-    "lifecycle": "hidden",
-    "websiteListed": false,
+    "lifecycle": "waitlist",
+    "websiteListed": true,
     "aliases": [
       "ahmedabad"
     ],
@@ -178,8 +178,8 @@ export const generatedMarketCities = [
     "label": "Goa",
     "regionName": "Goa",
     "countryIsoCode": "IN",
-    "lifecycle": "hidden",
-    "websiteListed": false,
+    "lifecycle": "waitlist",
+    "websiteListed": true,
     "aliases": [
       "goa",
       "panaji",
@@ -1247,70 +1247,6 @@ export const generatedMarketCountries = [
       "US"
     ],
     "defaultMarketId": "us-ny-new-york"
-  }
-] as const;
-
-/** Every currency Catch prices or formats in, with its decimal places. */
-export const generatedCurrencies = [
-  {
-    "code": "INR",
-    "symbol": "₹",
-    "minorUnitExponent": 2
-  },
-  {
-    "code": "NPR",
-    "symbol": "Rs ",
-    "minorUnitExponent": 2
-  },
-  {
-    "code": "AUD",
-    "symbol": "A$",
-    "minorUnitExponent": 2
-  },
-  {
-    "code": "USD",
-    "symbol": "$",
-    "minorUnitExponent": 2
-  },
-  {
-    "code": "CAD",
-    "symbol": "C$",
-    "minorUnitExponent": 2
-  },
-  {
-    "code": "NZD",
-    "symbol": "NZ$",
-    "minorUnitExponent": 2
-  },
-  {
-    "code": "SGD",
-    "symbol": "S$",
-    "minorUnitExponent": 2
-  },
-  {
-    "code": "GBP",
-    "symbol": "£",
-    "minorUnitExponent": 2
-  },
-  {
-    "code": "EUR",
-    "symbol": "€",
-    "minorUnitExponent": 2
-  },
-  {
-    "code": "AED",
-    "symbol": "د.إ ",
-    "minorUnitExponent": 2
-  },
-  {
-    "code": "JPY",
-    "symbol": "¥",
-    "minorUnitExponent": 0
-  },
-  {
-    "code": "KRW",
-    "symbol": "₩",
-    "minorUnitExponent": 0
   }
 ] as const;
 

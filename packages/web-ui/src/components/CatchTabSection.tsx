@@ -4,6 +4,7 @@ import {useId, useState, type HTMLAttributes, type ReactNode} from "react";
 import {catchBandColor, catchBandKickerAccent} from "./catchBandParts";
 import type {CatchTextTone} from "./catchCoreVocabulary";
 import {CatchBandHeader, type CatchKickerAccent} from "./CatchBandHeader";
+import {CatchFeatureTile} from "./CatchFeatureTile";
 import {CatchIndexRow} from "./CatchIndexRow";
 import {CatchMarker} from "./CatchMarker";
 import {CatchPageTabBar} from "./CatchPageTabBar";
@@ -14,8 +15,13 @@ import {CatchText} from "./CatchText";
 import type {Ground, PaletteAccent} from "./palette";
 import styles from "./CatchTabSection.module.css";
 
-/** tabs: a tab bar over the chosen item's panel. steps: a numbered list beside the chosen step's pane. */
-export type CatchTabSectionLayout = "tabs" | "steps";
+/**
+ * tabs: a tab bar over the chosen item's panel. columns: the same bar over
+ * the item's moments side by side as tiles, for a comparison such as before,
+ * after and what guests see. steps: a numbered list beside the chosen step's
+ * pane.
+ */
+export type CatchTabSectionLayout = "tabs" | "columns" | "steps";
 
 /** One moment of an item's run of show: when, what, and a line about it. */
 export interface CatchTabSectionMoment {
@@ -30,7 +36,7 @@ export interface CatchTabSectionItem {
   id: string;
   /** The tab's or step's name. */
   label: string;
-  /** tabs: a dot in a palette accent before the label. */
+  /** tabs and columns: a dot in a palette accent before the label; in tabs it is also the ground behind the media. */
   accent?: PaletteAccent;
   /** steps: when the step happens, beside its name and over its pane. */
   time?: string;
@@ -38,7 +44,7 @@ export interface CatchTabSectionItem {
   title?: string;
   subtitle?: string;
   body?: string;
-  /** tabs: the run of show, as a step list with the times as markers. */
+  /** tabs: the run of show, as a step list with the times as markers. columns: one tile per moment, its time as the kicker. */
   list?: readonly CatchTabSectionMoment[];
   /** steps: ticked tips under the body. */
   tips?: readonly string[];
@@ -77,7 +83,10 @@ export interface CatchTabSectionProps extends Omit<HTMLAttributes<HTMLElement>, 
  * switcher): a CatchBandHeader over a CatchPageTabBar and the chosen item's
  * panel (its heading, a line, a body and its run of show as a CatchStepList
  * with the times as markers, beside a media slot), or, as steps, a numbered
- * list of CatchIndexRows beside the chosen step's pane, announced politely.
+ * list of CatchIndexRows beside the chosen step's pane, announced politely,
+ * or, as columns, the item's moments side by side as CatchFeatureTiles that
+ * stack below 840px. An item's media sits on a panel in its accent. On a
+ * phone the tabs wrap, so every choice shows.
  * The choice is the section's own unless the page passes selected. The
  * band is a section named by its headline.
  */
@@ -153,6 +162,7 @@ export function CatchTabSection({
     );
   }
 
+  const columns = layout === "columns";
   return band(
     <>
       <div className={styles.bar} data-align={align}>
@@ -164,10 +174,21 @@ export function CatchTabSection({
             label: <>{item.accent ? <span aria-hidden="true" className={styles.dot} data-accent={item.accent} /> : null}{item.label}</>,
           }))}
           selected={chosen.id}
+          wrap
         />
       </div>
       <div aria-label={chosen.label} className={styles.panel} role="tabpanel">
-        <CatchStack align="start" collapseBelow="expanded" direction="row" equal gap={40}>
+        {columns ? (
+          <CatchStack gap={24}>
+            {chosen.title ? <CatchText as={heading} className={align === "center" ? styles.centred : undefined} variant="display-sm">{chosen.title}</CatchText> : null}
+            {chosen.body ? <CatchText as="p" variant="body-lead">{chosen.body}</CatchText> : null}
+            <CatchStack collapseBelow="expanded" direction="row" equal gap={16}>
+              {(chosen.list ?? []).map((moment, index) => (
+                <CatchFeatureTile body={moment.body} key={`${index}:${moment.title}`} kicker={moment.time} title={moment.title} />
+              ))}
+            </CatchStack>
+          </CatchStack>
+        ) : <CatchStack align="start" collapseBelow="expanded" direction="row" equal gap={40}>
           <CatchStack className={styles.copy} gap={16}>
             {chosen.title ? <CatchText as={heading} variant="display-sm">{chosen.title}</CatchText> : null}
             {chosen.subtitle ? <CatchText as="p" tone="secondary" variant="body">{chosen.subtitle}</CatchText> : null}
@@ -176,8 +197,10 @@ export function CatchTabSection({
               <CatchStepList steps={chosen.list.map((moment) => ({marker: moment.time, title: moment.title, body: moment.body}))} />
             ) : null}
           </CatchStack>
-          {chosen.media != null ? <div className={styles.media}>{chosen.media}</div> : null}
-        </CatchStack>
+          {chosen.media != null ? (
+            <div className={chosen.accent ? `${styles.media} ${styles.mediaPanel}` : styles.media} data-catch-theme={chosen.accent ? "light" : undefined} data-ground={chosen.accent}>{chosen.media}</div>
+          ) : null}
+        </CatchStack>}
       </div>
     </>,
   );

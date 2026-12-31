@@ -1,0 +1,132 @@
+{
+  "$schema": "../../playbookPage.schema.json",
+  "id": "product_ai_assistants",
+  "route": "product_ai_assistants",
+  "meta": {
+    "title": "Connect your AI assistant | {{brand.name}} for hosts",
+    "description": "Let the AI assistant you already use list your events, plan a night, make promotion links and export form answers on {{brand.name}}. You choose what it can do, and nothing is published or sent to guests until you approve it.",
+    "socialDescription": "Ask your AI assistant to plan the night. You approve it before anyone sees it.",
+    "noindex": true
+  },
+  "header": {
+    "variant": "host",
+    "breadcrumbs": {
+      "links": [{"label": "How {{brand.name}} works", "to": {"route": "how_it_works"}}],
+      "current": "AI assistants"
+    }
+  },
+  "footer": {"variant": "host"},
+  "sections": [
+    {
+      "type": "hero",
+      "id": "top",
+      "ground": "indigo",
+      "kicker": "Product · AI assistants",
+      "title": "Ask your AI assistant to plan the night.",
+      "lead": "If you already use an AI assistant, you can connect it to your organizer on {{brand.name}}. It works on your events as you, with only the access you give it, and nothing reaches the public or your guests until you approve it.",
+      "actions": [
+        {"label": "How to connect", "to": {"anchor": "connect"}, "emphasis": "primary"},
+        {"label": "See your connected agents", "to": {"route": "host_agents"}, "emphasis": "secondary"}
+      ]
+    },
+    {
+      "type": "tiles",
+      "id": "what-it-can-do",
+      "ground": "white",
+      "kicker": "What it can do",
+      "title": "Ask in your own words.",
+      "lead": "These are things a host can ask a connected assistant to do today.",
+      "columns": 3,
+      "items": [
+        {"title": "List your events", "body": "“What’s coming up, and how many people have booked?” It can look up upcoming, past, canceled and draft events.", "ground": "coral"},
+        {"title": "Plan a night", "body": "“Plan a quiz for 40 next Friday.” It asks for what’s missing and saves a private draft, with the teams, the timing and the sign-up questions.", "ground": "yellow"},
+        {"title": "Make promotion links", "body": "“Give me one link for Instagram and one for each promoter.” Each link shows you what it brought in.", "ground": "mint"},
+        {"title": "Export form answers", "body": "“Send me everyone’s answers as a spreadsheet.” It gives you a CSV or Excel file to download.", "ground": "pink"},
+        {"title": "See who came", "body": "“Who booked last Sunday and didn’t turn up?” It reads the guest list and check-ins for one event.", "ground": "magenta"},
+        {"title": "Write to your guests", "body": "“Tell everyone we start 30 minutes later.” It writes the message. You read it and send it.", "ground": "sky"}
+      ]
+    },
+    {
+      "type": "checklist",
+      "id": "approval",
+      "ground": "ink",
+      "kicker": "What needs you",
+      "title": "It can ask. Only you can say yes.",
+      "lead": "When your assistant wants to do one of these, it gives you a link. You see exactly what will happen, then approve or decline. A request waits 24 hours, then it expires.",
+      "items": [
+        {"title": "Making an event public", "body": "You read the whole plan, change anything you like, pick the exact place and publish it yourself."},
+        {"title": "Sending a message to guests", "body": "You see the exact words and how many people will get them before anything is sent."},
+        {"title": "Sorting guests’ typed answers into groups", "body": "Your assistant can suggest the groups. Nothing changes until you approve them."}
+      ]
+    },
+    {
+      "type": "checklist",
+      "id": "never",
+      "ground": "paper",
+      "kicker": "What it can’t do",
+      "title": "Your organizer stays yours.",
+      "items": [
+        {"title": "It can’t move money", "body": "It can’t charge, refund, pay out or pay your bill. If you let it, it can read your sales and your plan."},
+        {"title": "It can’t do more than you", "body": "It acts as the person who connected it. If a host on your team can’t do something, neither can their assistant."},
+        {"title": "It sees only what you tick", "body": "Phone numbers, form answers and sales start switched off. You switch on each one yourself."},
+        {"title": "It works for one organizer", "body": "Each connection is for the organizer you choose, and no other."}
+      ]
+    },
+    {
+      "type": "split",
+      "id": "connect",
+      "ground": "white",
+      "kicker": "How to connect",
+      "title": "Connected in a few minutes.",
+      "lead": "It works with assistants that let you add a custom connector, sometimes called a remote MCP server.",
+      "steps": [
+        {"label": "1", "title": "Add {{brand.name}} to your assistant", "body": "In your assistant’s settings, add a custom connector with this address: {{brand.web.origin}}/mcp"},
+        {"label": "2", "title": "Sign in with your phone", "body": "Your assistant opens {{brand.name}} in your browser. Confirm the phone number you manage your organizer with."},
+        {"label": "3", "title": "Choose what it can do", "body": "Pick your organizer, tick what you want to allow and choose Allow. New here? You can set up your organizer on the same page."},
+        {"label": "4", "title": "Ask for something", "body": "Go back to your assistant and try “list my upcoming events on {{brand.name}}”."}
+      ]
+    },
+    {
+      "type": "split",
+      "id": "disconnect",
+      "ground": "mint",
+      "kicker": "Stay in control",
+      "title": "See what it did. End it any time.",
+      "lead": "Your connected agents are listed on one page, and in the settings of {{brand.stores.hostAppName}}.",
+      "ticks": [
+        "See what each assistant did in the last 30 days",
+        "Change what it can do without connecting it again",
+        "Disconnect it, and it loses access right away",
+        "Owners see every assistant their team connected"
+      ],
+      "actions": [{"label": "See your connected agents", "to": {"route": "host_agents"}, "emphasis": "primary"}]
+    },
+    {
+      "type": "faq",
+      "id": "questions",
+      "ground": "white",
+      "kicker": "Questions",
+      "title": "About AI assistants.",
+      "items": [
+        {"question": "Do I need an AI assistant to use {{brand.name}}?", "answer": "No. Everything here can be done in {{brand.stores.hostAppName}}. This is for hosts who already use an assistant and would rather ask it."},
+        {"question": "Can it publish an event without me?", "answer": "No. It saves a private draft and asks you. The event becomes public only when you approve it on {{brand.name}}."},
+        {"question": "Can it see my guests’ phone numbers?", "answer": "Only if you allow it. Phone numbers and emails are off when you connect. If you switch them on, the assistant receives them and can keep them."},
+        {"question": "What happens to what it reads?", "answer": "It is stored and used under your assistant’s own terms, not ours. Check its data settings before you connect it."},
+        {"question": "Can everyone on my team connect one?", "answer": "Any host who manages your organizer can connect their own, limited to what they are allowed to do. The owner can limit or switch off a host’s assistants."},
+        {"question": "What if it can’t do what I ask?", "answer": "It can send us your request, with phone numbers and emails removed. You can also ask us on WhatsApp."}
+      ]
+    },
+    {
+      "type": "cta",
+      "id": "start",
+      "ground": "indigo",
+      "kicker": "New to {{brand.name}}?",
+      "title": "Start the free trial, then connect.",
+      "lead": "Free for 30 days from your first event, or 90 for founding hosts.",
+      "actions": [
+        {"label": "Start free trial", "to": {"route": "host_start"}, "emphasis": "primary"},
+        {"label": "Talk to us on WhatsApp", "to": {"kind": "whatsapp", "message": "Hi {{brand.name}}, I’d like to connect my AI assistant."}, "emphasis": "secondary"}
+      ]
+    }
+  ]
+}

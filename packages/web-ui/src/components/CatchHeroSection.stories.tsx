@@ -61,6 +61,7 @@ export const Contract: Story = {
       />
       <CatchHeroSection {...sample} level={2} title="The copy alone on the plain band" />
       <CatchHeroSection {...sample} actions={[{label: "Light action", href: "#", variant: "light"}]} ground="ink" level={2} media={media} title="On the ink ground" />
+      <CatchHeroSection {...sample} ground="mint" level={2} media={<CatchScreenPreview kind="photo" semanticsLabel="A sample photo" />} mediaInset title="A photo inside the band" />
       <CatchHeroSection {...sample} labels={["First tag", "Second tag"]} layout="photo" level={2} title="The photo layout" />
     </CatchRoot>
   ),

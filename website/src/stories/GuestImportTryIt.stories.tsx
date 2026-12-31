@@ -9,7 +9,9 @@ import {marketingCaptures} from "../app/marketingCaptures";
 import {provideGuestImportDeps, type GuestImportToolDeps} from "../features/guestImportTryIt/controllers/useGuestImportController";
 import {PlaybookPage} from "../features/playbook/ui/PlaybookPage";
 import {PageShell} from "../shared/site";
+import {provideTryItDraftsClient} from "../features/tryIt/controllers/useTryItDrafts";
 import {guestImportFixtures as fixtures, guestSampleCsv, scriptedGuestClient} from "./fixtures/guestImportTryIt";
+import {scriptedDraftsClient} from "./fixtures/tryItDrafts";
 
 const meta = {
   title: "Marketing Website/Try-it tools/Guest list",
@@ -26,7 +28,7 @@ function ToolAt({width, deps}: {width: 390 | 1280; deps: GuestImportToolDeps}) {
   return (
     <div style={{container: "catch-site / inline-size", margin: "0 auto", width}}>
       <PageShell>
-        {provideGuestImportDeps(deps, <PlaybookPage captures={marketingCaptures} page={page} />)}
+        {provideTryItDraftsClient(scriptedDraftsClient(), provideGuestImportDeps(deps, <PlaybookPage captures={marketingCaptures} page={page} />))}
       </PageShell>
     </div>
   );

@@ -71,6 +71,11 @@ export function layoutErrors(layout, strings) {
         errors.push(`${pageId}: ${fact} is said in ${home}, which is not a section.`);
       }
     }
+    for (const fact of page.alsoInBooking ?? []) {
+      if (!page.facts[fact] || outsideSections.has(page.facts[fact])) {
+        errors.push(`${pageId}: ${fact} is repeated in booking but has no section of its own.`);
+      }
+    }
     for (const [id, section] of Object.entries(page.sections)) {
       if (!placed.has(id)) errors.push(`${pageId}: ${id} is in no layout.`);
       if (!surfacesOf(section).includes("app")) continue;

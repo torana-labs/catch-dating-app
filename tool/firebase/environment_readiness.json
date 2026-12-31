@@ -717,6 +717,7 @@
       "credentialClass": "provider-envelope",
       "consumers": [
         "refreshProgramFlightStatuses",
+        "flightAlertWebhook",
         "anonymizeDueProgramsSweep"
       ],
       "binding": {
@@ -1227,6 +1228,9 @@
         "retryOrganizerBillNoticesHourly",
         "alertOperatorOnSupportMessage",
         "alertOperatorOnSalesLead",
+        "alertOperatorOnWalkthroughBooking",
+        "alertOperatorOnOrganizerClaim",
+        "alertOperatorOnListingRequest",
         "summariseOperatorAlertOverflow",
         "deliverGuestReceipt",
         "retryTransactionalMessages",

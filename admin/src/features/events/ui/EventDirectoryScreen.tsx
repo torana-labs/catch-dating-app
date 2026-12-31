@@ -144,6 +144,7 @@ export function EventDirectoryScreen({
       onPressed: () => controller.toggleCity(city.value)})),
     {label: "This week", count: facets.thisWeek, selected: filters.thisWeek,
       onPressed: controller.toggleThisWeek},
+    {label: "Show tests", selected: filters.includeTest, onPressed: controller.toggleTests},
   ] : [];
   return (
     <>

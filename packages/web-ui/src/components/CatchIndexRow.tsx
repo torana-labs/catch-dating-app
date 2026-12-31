@@ -56,6 +56,8 @@ export interface CatchIndexRowProps {
   trailing?: ReactNode;
   /** A value on the right ("Meher", "₹7,400", "42"). */
   value?: ReactNode;
+  /** Web only: a small mark right after the title, before the badge, such as a review's stars. */
+  titleMark?: ReactNode;
   /** A short fixed state after the title ("Women-led"), as Flutter's badge. */
   badge?: {label: string; tone?: CatchBadgeTone};
   /** Status text at the end of the title line ("Tonight", "Full"). */
@@ -63,7 +65,10 @@ export interface CatchIndexRowProps {
   statusTone?: CatchIndexRowStatusTone;
   /** A meter under the copy. */
   progress?: {value: number; max?: number; label: string};
-  /** A small button on the right; only on a passive row. */
+  /**
+   * A small button on the right, on a passive row or a link row. On a link
+   * row the title is the link and covers the row, and the button sits over it.
+   */
   action?: CatchIndexRowAction;
   /** A chevron on the right; on by default for a system-density link row with nothing else trailing. */
   chevron?: boolean;
@@ -109,6 +114,7 @@ export function CatchIndexRow({
   time,
   trailing,
   value,
+  titleMark,
   badge,
   status,
   statusTone = "secondary",
@@ -137,21 +143,27 @@ export function CatchIndexRow({
   const timeText = time ? <CatchText className={styles.time} numeric tone="secondary" variant="body-meta">{time}</CatchText> : null;
   const leadKind = time ? "time" : leading != null ? "custom" : date ? "date" : icon ? "icon" : marker ? "marker" : rank != null ? "rank" : undefined;
   const interactive = href !== undefined || onTap != null;
+  const linkedAction = href !== undefined && action != null;
+  const showAction = action != null && (!interactive || linkedAction);
   const showChevron = chevron ?? (system && href !== undefined && trailing == null && action == null && !date);
   // Every row title reads at the system row size, as Flutter's does; a
   // caller's titleVariant still wins.
+  const titleText = linkedAction
+    ? <a aria-label={semanticLabel} className={styles.link} href={href} onClick={onTap ?? undefined}>{title}</a>
+    : title;
   const titleNode = system || titleVariant === undefined
-    ? <span className={styles.title}>{title}</span>
-    : <CatchText tone="primary" maxLines={titleMaxLines} variant={titleVariant}>{title}</CatchText>;
+    ? <span className={styles.title}>{titleText}</span>
+    : <CatchText tone="primary" maxLines={titleMaxLines} variant={titleVariant}>{titleText}</CatchText>;
   const content = (
     <>
       {timeText || main != null ? (
         <span className={styles.leading}>{timeText}{main}</span>
       ) : null}
       <span className={styles.copy}>
-        {status != null || badge ? (
+        {status != null || badge || titleMark != null ? (
           <span className={styles.line}>
             {titleNode}
+            {titleMark}
             {badge ? <CatchBadge label={badge.label} size="sm" tone={badge.tone ?? "neutral"} /> : null}
             {status != null ? <span className={styles.status} data-tone={statusTone}>{status}</span> : null}
           </span>
@@ -164,11 +176,11 @@ export function CatchIndexRow({
         {progress ? <CatchMeter label={progress.label} max={progress.max ?? 100} thickness={6} value={progress.value} /> : null}
         {footer != null ? <span className={styles.footer}>{footer}</span> : null}
       </span>
-      {value != null || trailing != null || (action && !interactive) || showChevron ? (
+      {value != null || trailing != null || showAction || showChevron ? (
         <span className={styles.trailing}>
           {value != null ? <span className={styles.value}>{value}</span> : null}
           {trailing}
-          {action && !interactive ? <CatchButton label={action.label} onPressed={action.onPressed ?? null} size="sm" variant={action.variant ?? "secondary"} /> : null}
+          {action && showAction ? <CatchButton label={action.label} onPressed={action.onPressed ?? null} size="sm" variant={action.variant ?? "secondary"} /> : null}
           {showChevron ? <span className={styles.chevron}><CatchIcon name="disclosure" size={16} /></span> : null}
         </span>
       ) : null}
@@ -185,6 +197,9 @@ export function CatchIndexRow({
     "data-stacked": stacked || undefined,
     "data-wrap": wrap ? "" : undefined,
   };
+  if (linkedAction) {
+    return <div {...shared} aria-label={undefined} data-linked="">{content}</div>;
+  }
   if (href !== undefined) {
     return <a {...shared} href={href} onClick={onTap ?? undefined}>{content}</a>;
   }

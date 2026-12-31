@@ -4,11 +4,12 @@
   "route": "host_start",
   "meta": {
     "title": "Start your free trial | {{brand.stores.hostAppName}}",
-    "description": "Download {{brand.stores.hostAppName}}, set up your first event, and run it tonight if you like. Free for 30 days from your first event, or 90 for founding hosts.",
+    "description": "Start hosting in your browser or with {{brand.stores.hostAppName}}: set up your page and first event, and run it tonight if you like. Free for 30 days from your first event, or 90 for founding hosts.",
     "noindex": false
   },
   "header": {
     "variant": "minimal",
+    "foundingPlaces": true,
     "action": {
       "label": "WhatsApp us",
       "to": {
@@ -22,41 +23,49 @@
   },
   "sections": [
     {
-      "type": "split",
+      "type": "custom",
       "id": "start",
       "ground": "coral",
+      "component": "hostTrialStart",
       "pageTitle": true,
       "kicker": "Free for 30 days · founding hosts get 90",
       "title": "Start your free trial.",
-      "lead": "Download {{brand.stores.hostAppName}}, set up your first event, and run it tonight if you like. No call, no application.",
+      "lead": "Set up your page and first event here or in {{brand.stores.hostAppName}}, and run it tonight if you like. No call, no application.",
+      "labels": [
+        {
+          "key": "foundingKicker",
+          "text": "Founding hosts in {city}"
+        },
+        {
+          "key": "foundingTitle",
+          "text": "Start your {days} days free."
+        },
+        {
+          "key": "termsFee",
+          "text": "Then {rate} of ticket sales, never more than {cap} a month"
+        },
+        {
+          "key": "termsFree",
+          "text": "Free events stay free"
+        },
+        {
+          "key": "termsGuests",
+          "text": "Guests book in their browser"
+        }
+      ]
+    },
+    {
+      "type": "split",
+      "id": "how",
+      "ground": "paper",
+      "kicker": "How the trial works",
+      "title": "Three steps to your first event.",
+      "lead": "Free for 30 days from your first event, or 90 for founding hosts. Then 5% of ticket sales, never more than ₹10,000 a month. Free events stay free.",
       "ticks": [
-        "Download {{brand.stores.hostAppName}}, on iPhone, Android or iPad",
+        "Start here in your browser, or download {{brand.stores.hostAppName}} on iPhone, Android or iPad",
         "Set up your page and your first event: pick a format, set the price, publish when you’re ready",
         "Your free days start when doors open: no {{brand.name}} fee until then"
       ],
-      "body": "On a laptop? Scan the code with your phone, or get the link on WhatsApp.",
-      "media": {
-        "kind": "qr",
-        "to": {
-          "route": "host_start"
-        },
-        "label": "Scan to get {{brand.stores.hostAppName}} on your phone"
-      }
-    },
-    {
-      "type": "cta",
-      "id": "get-app",
-      "ground": "paper",
-      "kicker": "Get {{brand.stores.hostAppName}}",
-      "title": "Download it, or get the link on WhatsApp.",
-      "lead": "Free for 30 days from your first event, or 90 for founding hosts. Then 5% of ticket sales, never more than ₹10,000 a month. Free events stay free.",
-      "storeBadges": "host",
-      "leadForm": {
-        "id": "host_app_link",
-        "requestKind": "app_link",
-        "label": "Your WhatsApp number",
-        "submitLabel": "Text me the link"
-      },
       "actions": [
         {
           "label": "Book a 15-minute walkthrough",
@@ -65,7 +74,8 @@
           },
           "emphasis": "secondary"
         }
-      ]
+      ],
+      "body": "Free events can go live tonight. Paid tickets start once Razorpay approves you, usually in 1 to 2 working days, so start that first."
     }
   ]
 }
