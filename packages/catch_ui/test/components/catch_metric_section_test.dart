@@ -11,12 +11,14 @@ Future<void> _pump(
   List<Widget> tiles, {
   double width = _phone,
   double textScale = 1,
+  CatchRegister register = CatchRegister.app,
 }) => tester.pumpWidget(
   MaterialApp(
     theme: CatchTheme.light,
     home: MediaQuery(
       data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
       child: CatchRoot(
+        register: register,
         size: width == _phone
             ? CatchWindowSize.compact
             : CatchWindowSize.expanded,
@@ -119,6 +121,26 @@ void main() {
         tester.getTopLeft(find.textContaining('Guests who picked')).dy,
         0.01,
       ),
+    );
+  });
+
+  testWidgets('in the Host app a line is no taller than its tiles need', (
+    tester,
+  ) async {
+    double height() => tester.getSize(find.byType(CatchMetricSection)).height;
+    final tiles = [
+      CatchMetricTile.stat(label: 'Came', value: '26', onPress: () {}),
+      const CatchMetricTile.stat(label: 'No-shows', value: '2'),
+    ];
+    await _pump(tester, tiles);
+    expect(height(), CatchMetricTile.statMinHeight);
+    await _pump(tester, tiles, register: CatchRegister.quiet);
+    final value = tester.getRect(find.text('26'));
+    final line = tester.getRect(find.byType(CatchMetricSection));
+    expect(line.bottom - value.bottom, CatchSurfacePadding.md.extent);
+    expect(
+      tester.getTopLeft(find.text('Came')).dy,
+      tester.getTopLeft(find.text('No-shows')).dy,
     );
   });
 
