@@ -17,17 +17,17 @@ const at = (show: AskOutmoreShow, more: object = {}) => {
 };
 
 export const AskOutmoreRouteStory: Story = {
-  name: "Ask Outmore",
+  name: "Website questions",
   parameters: {catchComponent: {id: "route_ask_outmore", states: ["unanswered", "all", "load-error"]}},
   render: () => <AskOutmoreScreen controller={at("unanswered", {more: () => {}})} />,
 };
 
 export const AskOutmoreAllStory: Story = {
-  name: "Ask Outmore · all questions",
+  name: "Website questions · all questions",
   render: () => <AskOutmoreScreen controller={at("all")} />,
 };
 
 export const AskOutmoreErrorStory: Story = {
-  name: "Ask Outmore · could not load",
+  name: "Website questions · could not load",
   render: () => <AskOutmoreScreen controller={at("unanswered", {questions: [], status: null, loadState: "error"})} />,
 };

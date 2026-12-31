@@ -7,7 +7,7 @@ import {slugForTracking, trackSiteCtaClick} from "../../../shared/site/siteTrack
 const AskOutmorePanel = lazy(() => import("./AskOutmorePanel").then((module) => ({default: module.AskOutmorePanel})));
 
 /**
- * The Ask Outmore band on host, pricing, product and weddings pages, after
+ * The askOutmore band on host, pricing, product and weddings pages, after
  * their questions. It draws nothing while the feature is off
  * (content/askOutmore.ts). The conversation stays while the page is open,
  * so closing the sheet loses nothing.

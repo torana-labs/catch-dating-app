@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/ai_fallback_policies.schema.json",
   "title": "AiFallbackPolicyDocument",
-  "description": "The no-deploy override for the try-it AI fallback (#2062) at aiFallbackPolicies/current: it can switch the fallback off and change the monthly cap and per-visitor daily reads within code bounds, never switch it on. Switching on is a code change in functions/src/platform/commands/aiFallback/policy.ts that names the owner's decision and the published privacy-policy line. aiFallbackPolicies/ask-outmore does the same for Ask Outmore (functions/src/surfaces/website/askOutmore/policy.ts). Written by staff through the Admin SDK only.",
+  "description": "The no-deploy override for the try-it AI fallback (#2062) at aiFallbackPolicies/current: it can switch the fallback off and change the monthly cap and per-visitor daily reads within code bounds, never switch it on. Switching on is a code change in functions/src/platform/commands/aiFallback/policy.ts that names the owner's decision and the published privacy-policy line. aiFallbackPolicies/ask-outmore does the same for askOutmore (functions/src/domain/sales/askOutmore/policy.ts). Written by staff through the Admin SDK only.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "aiFallbackPolicies",

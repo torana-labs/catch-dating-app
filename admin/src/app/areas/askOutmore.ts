@@ -7,7 +7,7 @@ declare module "../adminAreaKit" {
 export default defineArea({
   id: "askOutmore",
   path: "/ask-outmore",
-  title: "Ask Outmore",
+  title: "Website questions",
   icon: "chat",
   roles: owner,
   navigation: {

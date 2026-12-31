@@ -1,9 +1,23 @@
+import {BRAND} from "../../../platform/generated/brand";
 import {askOutmorePassages, type AskOutmorePassage} from
   "../../../platform/generated/askOutmorePassages";
 
 // Finds the published passages a question is about, without a model: plain
 // word matching (BM25) over the website's own text. What it returns is all
 // the model sees, and all an answer may cite.
+
+/** Fills a passage's {{brand.*}} tokens, which the website's text uses too. */
+function branded(text: string): string {
+  return text.replace(/\{\{brand\.([A-Za-z.]+)\}\}/gu, (_token, path) =>
+    String((path as string).split(".").reduce<unknown>((value, key) =>
+      (value as Record<string, unknown>)[key], BRAND)));
+}
+
+/** Every published passage, as a visitor reads it. */
+export const publishedPassages: readonly AskOutmorePassage[] =
+  askOutmorePassages.map((passage) => ({...passage,
+    page: branded(passage.page), heading: branded(passage.heading),
+    text: branded(passage.text)}));
 
 const K1 = 1.2;
 const B = 0.6;
@@ -126,7 +140,7 @@ export function findPassages(question: string, options: {
   earlier?: readonly string[]; path?: string;
   passages?: readonly AskOutmorePassage[]} = {}): AskOutmorePassage[] {
   const index = options.passages ? buildIndex(options.passages) :
-    published ??= buildIndex(askOutmorePassages);
+    published ??= buildIndex(publishedPassages);
   const weights = new Map<string, number>();
   for (const word of new Set(searchWords((options.earlier ?? []).join(" ")))) {
     weights.set(word, 0.5);

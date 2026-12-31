@@ -57,7 +57,7 @@ function Questions({controller}: {controller: AskOutmoreController}) {
 }
 
 /**
- * Ask Outmore: what people asked the website's assistant. The questions no
+ * Website questions: what people asked the website's assistant. The questions no
  * page answered come first, because they say what the pages should explain.
  * Every line is a stranger's words, shown and never acted on.
  */
@@ -65,7 +65,7 @@ export function AskOutmoreScreen({controller}: {controller: AskOutmoreController
   const {status} = controller;
   return (
     <>
-      <CatchWorkspaceHeader note="what people asked on the website" title="Ask Outmore" />
+      <CatchWorkspaceHeader note="what people asked on the website" title="Website questions" />
       <CatchPaneLayout
         main={(
           <CatchStack gap={20}>

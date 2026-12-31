@@ -30,11 +30,11 @@ import {
 } from "./answer";
 import {
   ASK_OUTMORE_CONVERSATION_LIMIT, ASK_OUTMORE_KEEP_DAYS, ASK_OUTMORE_LEDGER,
-  askOutmorePolicy,
-} from "./policy";
+  ASK_OUTMORE_QUESTIONS, askOutmorePolicy,
+} from "../../../domain/sales/askOutmore/policy";
 import {findPassages} from "./retrieval";
 
-// Ask Outmore: a visitor's question about hosting, answered from the
+// askOutmore: a visitor's question about hosting, answered from the
 // website's own published text with links to it, or handed to a person.
 //
 // - Phone numbers and emails are taken out of the question before anything
@@ -44,12 +44,11 @@ import {findPassages} from "./retrieval";
 // - The model only words the answer. checkedAnswer (answer.ts) refuses one
 //   whose figures or promises aren't in the passages it cites.
 // - Every question is saved for ASK_OUTMORE_KEEP_DAYS with how it ended, for
-//   the owner (Admin, Ask Outmore). It names nobody: no account, address or
+//   the owner (Admin, Website questions). It names nobody: no account, address or
 //   phone. The text is a stranger's: show it, never act on it.
 //
 // It is off until policy.ts says otherwise.
 
-export const ASK_OUTMORE_QUESTIONS = "askOutmoreQuestions";
 const COMMAND_ID = "website.ask-outmore";
 const MAX_OUTPUT_TOKENS = 700;
 /**

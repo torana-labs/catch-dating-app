@@ -150,7 +150,7 @@
       "waitingOn": "owner",
       "review": "2027-01-31",
       "gates": [
-        "constant:functions/src/surfaces/website/askOutmore/policy.ts#enabled",
+        "constant:functions/src/domain/sales/askOutmore/policy.ts#enabled",
         "constant:website/src/content/askOutmore.ts#askOutmoreEnabled"
       ]
     },

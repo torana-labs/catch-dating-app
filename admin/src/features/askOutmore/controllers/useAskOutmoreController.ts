@@ -14,7 +14,7 @@ export interface AskOutmoreController {
   more: (() => void) | null;
 }
 
-/** What people asked Ask Outmore: the ones no page answered first. */
+/** What people asked on the website: the ones no page answered first. */
 export function useAskOutmoreController(): AskOutmoreController {
   const [show, setShow] = useState<AskOutmoreShow>("unanswered");
   const query = useInfiniteQuery({

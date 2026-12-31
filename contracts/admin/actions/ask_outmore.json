@@ -1,7 +1,7 @@
 {
   "workflow": {
     "workflowId": "askOutmore",
-    "label": "Ask Outmore",
+    "label": "Website questions",
     "guiPath": "/ask-outmore"
   },
   "actions": [

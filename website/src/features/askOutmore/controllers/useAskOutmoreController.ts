@@ -13,7 +13,7 @@ const siteClient: AskOutmoreClient = async (payload) => (await import("../../../
 const clientContext = createContext<AskOutmoreClient>(siteClient);
 
 /**
- * Gives Ask Outmore inside `children` this client.
+ * Gives askOutmore inside `children` this client.
  *
  * @internal stories and tests answer the questions themselves
  */
@@ -24,7 +24,7 @@ export function provideAskOutmoreClient(client: AskOutmoreClient, children: Reac
 const cities = websiteCities.filter((city) => city.status !== "paused");
 
 /**
- * One conversation with Ask Outmore, for as long as the page is open: its
+ * One conversation with askOutmore, for as long as the page is open: its
  * questions and answers, and the city and format that go with them to a
  * person on WhatsApp. Nothing is kept in the browser.
  */

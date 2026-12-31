@@ -313,11 +313,11 @@ that uses a section or option no kit component draws yet
   copy of these pages' text: after changing any page's words run
   `node tool/marketing/generate_ask_outmore_passages.mjs`
   (`content/askOutmorePassages.test.ts` fails until you do). Questions no
-  page answers are listed in Admin, Ask Outmore; add each one, with the page
+  page answers are listed in Admin, Website questions; add each one, with the page
   that now answers it, to
   `functions/src/surfaces/website/askOutmore/questions.ts`. To switch it on:
   publish the privacy policy's line, set `enabled`, `decisionId` and
-  `privacyNoticeRef` in `functions/src/surfaces/website/askOutmore/policy.ts`,
+  `privacyNoticeRef` in `functions/src/domain/sales/askOutmore/policy.ts`,
   deploy the Functions, the Firestore rules and the indexes, then set
   `askOutmoreEnabled` and release the website.
 - **AI assistants.** `/product/ai-assistants/` tells hosts they can connect

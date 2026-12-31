@@ -17,7 +17,7 @@
           "load-error"
         ]
       },
-      "notes": "Ask Outmore: what people asked the website's assistant, from adminListAskOutmoreQuestions, opening on the questions no page answered, with how each ended, the page it was asked on, and what this month's answers cost against the cap. CatchWorkspaceHeader, CatchPageTabBar and CatchIndexRow on CatchPaneLayout feed. Backed by the sample in admin/src/features/askOutmore/api/askOutmoreRepository.ts."
+      "notes": "Website questions: what people asked the website's assistant, from adminListAskOutmoreQuestions, opening on the questions no page answered, with how each ended, the page it was asked on, and what this month's answers cost against the cap. CatchWorkspaceHeader, CatchPageTabBar and CatchIndexRow on CatchPaneLayout feed. Backed by the sample in admin/src/features/askOutmore/api/askOutmoreRepository.ts."
     },
     {
       "id": "route_ask_outmore_live_controller",
@@ -33,7 +33,7 @@
           "route-lazy-boundary"
         ]
       },
-      "notes": "Lazy live route wrapper owns the Ask Outmore controller; deterministic prop-driven visual coverage remains on route_ask_outmore."
+      "notes": "Lazy live route wrapper owns the Website questions controller; deterministic prop-driven visual coverage remains on route_ask_outmore."
     }
   ]
 }

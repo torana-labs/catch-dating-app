@@ -30,7 +30,7 @@ const type = (text: string) => fireEvent.change(screen.getByRole("textbox", {nam
 const send = () => fireEvent.click(screen.getByRole("button", {name: copy.panel.send}));
 const whatsapp = () => new URL(screen.getByRole("link", {name: new RegExp(copy.handover.action, "u")}).getAttribute("href")!).searchParams.get("text");
 
-describe("Ask Outmore", () => {
+describe("askOutmore", () => {
   it("is off: no page shows it until the owner switches it on", () => {
     expect(askOutmoreEnabled).toBe(false);
     const {container} = renderInto(<AskOutmoreBand path="/host/" />);

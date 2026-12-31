@@ -3,7 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
 
-// Writes what Ask Outmore may answer from: the published pricing, product,
+// Writes what askOutmore may answer from: the published pricing, product,
 // host, weddings and help text, cut into passages that each name the page and
 // band they come from. Functions can't read the website's content at run
 // time, so askOutmore (functions/src/domain/sales/askOutmore) answers from
@@ -61,7 +61,7 @@ function sectionParts(section) {
 }
 
 export async function askOutmorePassages() {
-  const {applyBrand} = await load("content/brand.ts");
+  const {applyBrand, brand} = await load("content/brand.ts");
   const {livePlaybookPage} = await load("content/playbook/playbookContract.ts");
   const {playbookPathForContentKey} = await load("features/playbook/model/playbookRoutes.ts");
   const {hostPricingLines, hostFeeCalculatorCopy, hostFeeExample, pricingPageFeeExamples, hostPricing} = await load("content/pricing.ts");
@@ -130,13 +130,18 @@ export async function askOutmorePassages() {
     }
   }
 
+  // The copy names the brand by its tokens, as the pages do; the reader fills them in.
+  const tokens = [["support.email", brand.support.email], ["web.origin", brand.web.origin], ["web.domain", brand.web.domain],
+    ["stores.hostAppName", brand.stores.hostAppName], ["name", brand.name]];
+  const unbranded = (text) => tokens.reduce((out, [token, value]) => out.replaceAll(value, `{{brand.${token}}}`), text);
+
   // Bands share an anchor when each question in one is its own passage, so ids are numbered to stay unique.
   const seen = new Map();
   return passages.map((passage) => {
     const count = (seen.get(passage.id) ?? 0) + 1;
     seen.set(passage.id, count);
     // The help pages have no bands to jump to.
-    return {...passage, id: count > 1 ? `${passage.id}-${count}` : passage.id, path: passage.path.replace(/#top$/u, "")};
+    return {...passage, page: unbranded(passage.page), heading: unbranded(passage.heading), text: unbranded(passage.text), id: count > 1 ? `${passage.id}-${count}` : passage.id, path: passage.path.replace(/#top$/u, "")};
   });
 }
 
@@ -146,7 +151,7 @@ export async function askOutmorePassagesSource() {
 // GENERATED CODE - DO NOT MODIFY BY HAND.
 // Regenerate with: node ${GENERATOR}
 
-/** One published passage Ask Outmore may answer from, and the page and band it is on. */
+/** One published passage askOutmore may answer from, and the page and band it is on. */
 export interface AskOutmorePassage {
   id: string;
   path: string;

@@ -14,7 +14,7 @@ const client: AskOutmoreClient = async ({question}) => /cost/u.test(question) ? 
 } : {status: "handover", answer: null, sources: [], reason: "not_in_pages"};
 
 const meta = {
-  title: "Marketing Website/Ask Outmore",
+  title: "Marketing Website/Ask",
   parameters: {
     layout: "fullscreen",
     catchComponentRegistry: {path: "design/website/components.json"},
@@ -28,12 +28,11 @@ const meta = {
 } satisfies Meta;
 export default meta;
 type Story = StoryObj<typeof meta>;
-const routeIds = ["host", "pricing", "weddings"];
 
 /** The band after a page's questions. */
 export const Band: Story = {
-  name: "Ask Outmore · band",
-  parameters: {catchComponent: {id: "ask_outmore_band", routeIds, states: ["band"]}},
+  name: "Ask · band",
+  parameters: {catchComponent: {id: "ask_outmore_band", routeIds: ["host", "pricing", "weddings"], states: ["band"]}},
 };
 
 async function open(canvasElement: HTMLElement) {
@@ -45,8 +44,8 @@ async function open(canvasElement: HTMLElement) {
 
 /** Before the first question: what it is, how long questions are kept, and what people ask. */
 export const Opened: Story = {
-  name: "Ask Outmore · opened",
-  parameters: {catchComponent: {id: "ask_outmore_band", routeIds, states: ["opened"]}},
+  name: "Ask · opened",
+  parameters: {catchComponent: {id: "ask_outmore_band", routeIds: ["host", "pricing", "weddings"], states: ["opened"]}},
   play: async ({canvasElement}) => {
     await open(canvasElement);
   },
@@ -54,8 +53,8 @@ export const Opened: Story = {
 
 /** An answer with its pages, then a question no page answers. */
 export const Conversation: Story = {
-  name: "Ask Outmore · conversation",
-  parameters: {catchComponent: {id: "ask_outmore_band", routeIds, states: ["answered", "handover"]}},
+  name: "Ask · conversation",
+  parameters: {catchComponent: {id: "ask_outmore_band", routeIds: ["host", "pricing", "weddings"], states: ["answered", "handover"]}},
   play: async ({canvasElement}) => {
     const page = await open(canvasElement);
     await userEvent.click(page.getByRole("button", {name: copy.suggestions.pricing[0]}));

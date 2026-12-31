@@ -6923,7 +6923,32 @@
           "handover"
         ]
       },
-      "notes": "Ask Outmore on the host landing, every host and product playbook page, /pricing/ and /weddings/, after the page's own questions. Off until askOutmoreEnabled in website/src/content/askOutmore.ts is true, and then it draws nothing but a band with one button; the conversation (AskOutmorePanel) loads on the first press. It says it is an AI and how long questions are kept, links the pages each answer came from, and hands over to WhatsApp with the conversation, the city and the format typed. Answers come from the askOutmore Function."
+      "notes": "askOutmore on the host landing, every host and product playbook page, /pricing/ and /weddings/, after the page's own questions. Off until askOutmoreEnabled in website/src/content/askOutmore.ts is true, and then it draws nothing but a band with one button; the conversation (AskOutmorePanel) loads on the first press. It says it is an AI and how long questions are kept, links the pages each answer came from, and hands over to WhatsApp with the conversation, the city and the format typed. Answers come from the askOutmore Function."
+    },
+    {
+      "id": "ask_outmore_panel",
+      "kind": "supporting-component",
+      "routeIds": [
+        "host",
+        "pricing",
+        "weddings"
+      ],
+      "owner": "features/askOutmore",
+      "source": "website/src/features/askOutmore/ui/AskOutmorePanel.tsx",
+      "exportName": "AskOutmorePanel",
+      "css": [
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchGroundCard.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "opened",
+          "answered",
+          "handover"
+        ]
+      },
+      "notes": "The conversation inside ask_outmore_band's sheet, in its own chunk so a page never loads it before the first press. Its states are drawn by that band's stories."
     },
     {
       "id": "demo_night_band",

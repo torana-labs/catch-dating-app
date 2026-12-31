@@ -3,7 +3,7 @@ import {
   type ReadyAiFallbackPolicy, readyAiFallbackPolicy,
 } from "../../../platform/commands/aiFallback/policy";
 
-// Ask Outmore's own switch and limits (idea 3 of the owner's website
+// askOutmore's own switch and limits (idea 3 of the owner's website
 // review). It is OFF: askOutmore answers "off" and spends nothing. Switching
 // on is a code change that sets enabled, names the owner's decision and the
 // published privacy-policy line, and turns the website's button on
@@ -15,6 +15,8 @@ import {
 // (platform/commands/aiFallback) and nothing of their budget: its months and
 // days are counted under their own keys (ASK_OUTMORE_LEDGER).
 
+/** What people asked, and how it ended (askOutmore writes it, Admin reads). */
+export const ASK_OUTMORE_QUESTIONS = "askOutmoreQuestions";
 /** Prefixes this feature's months and days in aiFallbackUsage. */
 export const ASK_OUTMORE_LEDGER = "ask";
 export const ASK_OUTMORE_POLICY_DOC = "ask-outmore";

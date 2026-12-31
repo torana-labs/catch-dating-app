@@ -33,7 +33,7 @@ const allowedFeatureImports = new Map([
   ["eventRuntime", new Set(["eventMessaging", "eventMatches", "eventPhotos"])],
   // A judge signs in with the one shared sign-in sheet.
   ["eventMatches", new Set(["account"])],
-  // Ask Outmore fills in the city the visitor chose anywhere on the site.
+  // askOutmore fills in the city the visitor chose anywhere on the site.
   ["askOutmore", new Set(["marketing"])],
   // A demo night starts through the plan-a-night tool's flow and phone step.
   ["demoNight", new Set(["account", "tryIt"])],

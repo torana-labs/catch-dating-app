@@ -1,13 +1,13 @@
 import {brand} from "./brand.ts";
 import {siteHeaderCopy} from "./site.ts";
 
-// Ask Outmore: the assistant on the host, pricing, product and weddings pages
+// askOutmore: the assistant on the host, pricing, product and weddings pages
 // (features/askOutmore). It answers from the site's own text and hands over
 // to a person on WhatsApp.
 
 /**
  * The website's switch. Turn it on only after the Function's own switch
- * (functions/src/surfaces/website/askOutmore/policy.ts) is on in production;
+ * (functions/src/domain/sales/askOutmore/policy.ts) is on in production;
  * until then no page shows the button.
  */
 export const askOutmoreEnabled: boolean = false;

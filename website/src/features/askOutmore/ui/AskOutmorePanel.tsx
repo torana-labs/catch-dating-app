@@ -86,7 +86,7 @@ function Handover({controller}: {controller: AskOutmoreController}) {
 }
 
 /**
- * Ask Outmore's conversation: what it is and how long questions are kept,
+ * askOutmore's conversation: what it is and how long questions are kept,
  * the questions and answers, the next question, and a person. It loads only
  * when someone presses Ask (./AskOutmoreBand).
  */

@@ -4,11 +4,11 @@ import {expect, it} from "vitest";
 import {askOutmoreFormats} from "./askOutmore";
 
 /**
- * Ask Outmore answers from a copy of this site's text that the Functions
+ * askOutmore answers from a copy of this site's text that the Functions
  * hold. Changing a page's words changes that copy: run
  * `node tool/marketing/generate_ask_outmore_passages.mjs` and commit it.
  */
-it("Ask Outmore answers from the text the pages show now", () => {
+it("askOutmore answers from the text the pages show now", () => {
   const root = path.resolve(__dirname, "../../..");
   const run = () => execFileSync(process.execPath,
     ["--experimental-strip-types", "tool/marketing/generate_ask_outmore_passages.mjs", "--check"], {cwd: root, stdio: "pipe"}).toString();

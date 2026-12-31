@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/ask_outmore_questions.schema.json",
   "title": "AskOutmoreQuestionDocument",
-  "description": "One question a website visitor asked Ask Outmore, and how it ended. Phone numbers and emails are taken out before it is saved. It names no account, address or person, and the conversation is a hash of an id the browser made. Deleted after 90 days by Firestore TTL.",
+  "description": "One question a website visitor asked askOutmore, and how it ended. Phone numbers and emails are taken out before it is saved. It names no account, address or person, and the conversation is a hash of an id the browser made. Deleted after 90 days by Firestore TTL.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "askOutmoreQuestions",

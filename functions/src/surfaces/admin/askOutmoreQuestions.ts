@@ -14,11 +14,12 @@ import type {AskOutmoreQuestionDocument} from
   "../../platform/generated/firestoreAdminTypes";
 import {validateAdminListAskOutmoreQuestionsCallablePayload} from
   "../../platform/generated/validators/adminListAskOutmoreQuestionsInput";
-import {ASK_OUTMORE_QUESTIONS} from "../website/askOutmore/askOutmore";
-import {ASK_OUTMORE_LEDGER, ASK_OUTMORE_POLICY, askOutmorePolicy} from
-  "../website/askOutmore/policy";
+import {
+  ASK_OUTMORE_LEDGER, ASK_OUTMORE_POLICY, ASK_OUTMORE_QUESTIONS,
+  askOutmorePolicy,
+} from "../../domain/sales/askOutmore/policy";
 
-// What people asked Ask Outmore on the website, for the owner: the questions
+// What people asked askOutmore on the website, for the owner: the questions
 // the pages don't answer say what to write next. The text comes from
 // strangers: show it only.
 

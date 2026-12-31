@@ -6,7 +6,7 @@ import {invokeWebsiteCallable} from "./runtime";
 export type AskOutmoreQuestion = AskOutmoreCallablePayload;
 export type AskOutmoreAnswer = AskOutmoreCallableResponse;
 
-/** One question for Ask Outmore. Public: App Check, no sign-in, so it uses the runtime without Auth. */
+/** One question for askOutmore. Public: App Check, no sign-in, so it uses the runtime without Auth. */
 export async function askOutmoreQuestion(payload: AskOutmoreQuestion): Promise<AskOutmoreAnswer> {
   return invokeWebsiteCallable<AskOutmoreQuestion, AskOutmoreAnswer>(
     "askOutmore", payload, claimFirebaseConfigured, "Questions", "public");

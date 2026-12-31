@@ -5,14 +5,13 @@ import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {FakeFirestore} from "../../../platform/operations/testFirestore";
 import {packagedModelModules} from "../../../platform/commands/aiFallback/runner";
 import {readyAiFallbackPolicy, type ReadyAiFallbackPolicy} from "../../../platform/commands/aiFallback/policy";
-import {askOutmorePassages} from "../../../platform/generated/askOutmorePassages";
 import {validateAskOutmoreCallablePayload} from "../../../platform/generated/validators/askOutmoreInput";
 import {contractValidator} from "../../../platform/testing/contractTestValidators";
-import {ASK_OUTMORE_QUESTIONS, askOutmoreWork, type AskOutmoreDeps} from "./askOutmore";
+import {askOutmoreWork, type AskOutmoreDeps} from "./askOutmore";
 import {checkedAnswer, figures} from "./answer";
-import {ASK_OUTMORE_POLICY, askOutmorePolicy} from "./policy";
+import {ASK_OUTMORE_POLICY, ASK_OUTMORE_QUESTIONS, askOutmorePolicy} from "../../../domain/sales/askOutmore/policy";
 import {askOutmoreQuestions} from "./questions";
-import {findPassages} from "./retrieval";
+import {findPassages, publishedPassages} from "./retrieval";
 
 // No real provider is called. Every visitor, number and address is fictional.
 
@@ -23,7 +22,7 @@ const stamp = (millis: number) => ({_seconds: Math.floor(millis / 1000), _nanose
 const validQuestion = contractValidator("AskOutmoreQuestionDocument");
 const validUsage = contractValidator("AiFallbackUsageDocument");
 const feeQuestion = "How does the monthly cap on the fee work?";
-const capPassage = askOutmorePassages.find(({id}) => id === "pricing.cap")!;
+const capPassage = publishedPassages.find(({id}) => id === "pricing.cap")!;
 
 function harness(options: {policy?: ReadyAiFallbackPolicy | null; output?: unknown; status?: number; limited?: string} = {}) {
   const db = new FakeFirestore();
@@ -192,7 +191,7 @@ test("real-sounding questions find the page that answers them", () => {
   }).map(({ask}) => ask);
   assert.deepEqual(missed, []);
   // Every expected page is one the assistant can link.
-  const pages = new Set(askOutmorePassages.flatMap(({path}) => [path, path.split("#")[0]]));
+  const pages = new Set(publishedPassages.flatMap(({path}) => [path, path.split("#")[0]]));
   for (const page of askOutmoreQuestions.flatMap(({expect}) => expect)) assert.ok(pages.has(page), page);
 });
 
@@ -200,6 +199,6 @@ test("the passages fit the reader's limit, and hold no contact details", () => {
   for (const {ask} of askOutmoreQuestions) {
     assert.ok(Buffer.byteLength(JSON.stringify(findPassages(ask))) < 16_000, ask);
   }
-  for (const {id, text} of askOutmorePassages) assert.doesNotMatch(text, /\+91|\{\{|grievance officer:/iu, id);
-  assert.equal(new Set(askOutmorePassages.map(({id}) => id)).size, askOutmorePassages.length);
+  for (const {id, text} of publishedPassages) assert.doesNotMatch(text, /\+91|\{\{|grievance officer:/iu, id);
+  assert.equal(new Set(publishedPassages.map(({id}) => id)).size, publishedPassages.length);
 });

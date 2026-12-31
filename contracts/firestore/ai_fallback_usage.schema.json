@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/ai_fallback_usage.schema.json",
   "title": "AiFallbackUsageDocument",
-  "description": "Durable spend for the try-it AI fallback (#2062). kind month at {YYYY-MM}: worst-case reservations in flight and settled spend in micro-dollars, enforced against the monthly cap in a transaction before any paid call. kind reader_day at reads-{YYYY-MM-DD}-{hash}: one visitor's paid reads that UTC day, keyed by a hash of the uid, never the uid; expiresAt drives a TTL policy. A feature with its own cap counts under its own prefix: ask-{YYYY-MM} and ask-reads-... are Ask Outmore's.",
+  "description": "Durable spend for the try-it AI fallback (#2062). kind month at {YYYY-MM}: worst-case reservations in flight and settled spend in micro-dollars, enforced against the monthly cap in a transaction before any paid call. kind reader_day at reads-{YYYY-MM-DD}-{hash}: one visitor's paid reads that UTC day, keyed by a hash of the uid, never the uid; expiresAt drives a TTL policy. A feature with its own cap counts under its own prefix: ask-{YYYY-MM} and ask-reads-... are askOutmore's.",
   "type": "object",
   "additionalProperties": false,
   "x-firestore-collection": "aiFallbackUsage",
