@@ -72,6 +72,11 @@ void main() {
     var taps = 0;
     await pump(
       tester,
+      more: CatchSectionMore(label: 'Show more', onPressed: () {}),
+    );
+    final before = tester.getSize(find.byType(CatchSection));
+    await pump(
+      tester,
       more: CatchSectionMore(
         label: 'Show more',
         status: CatchButtonStatus.loading,
@@ -79,6 +84,8 @@ void main() {
       ),
     );
     expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    // The list keeps its height while it waits.
+    expect(tester.getSize(find.byType(CatchSection)), before);
     await tester.tap(find.text('Show more'), warnIfMissed: false);
     expect(taps, 0);
   });

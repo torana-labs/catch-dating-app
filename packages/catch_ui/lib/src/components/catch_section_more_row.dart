@@ -38,7 +38,13 @@ class CatchSectionMoreRow extends StatelessWidget {
             onTap: onTap,
             bandBuilder: (context, width) =>
                 catchIndexRowBand(context, width, tileBleed: CatchSpacing.s3),
-            child: Padding(
+            // The press surface keeps a target's height only while it takes a
+            // tap; the row keeps it while it loads too.
+            child: Container(
+              alignment: AlignmentDirectional.centerStart,
+              constraints: BoxConstraints(
+                minHeight: CatchPlatformTokens.minimumInteractiveExtent,
+              ),
               padding: const EdgeInsets.symmetric(vertical: CatchSpacing.s3),
               child: CatchRowTextLayout(
                 child: Row(
@@ -62,7 +68,10 @@ class CatchSectionMoreRow extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (loading) const CatchLoadingIndicator(),
+                    if (loading)
+                      CatchLoadingIndicator.inline(
+                        color: CatchTokens.of(context).ink2,
+                      ),
                   ],
                 ),
               ),
