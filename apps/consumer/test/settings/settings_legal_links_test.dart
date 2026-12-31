@@ -129,7 +129,7 @@ void main() {
 
     expect(
       tester
-          .widget<CatchIndexRow>(find.byKey(SettingsKeys.privacyPolicyRow))
+          .widget<CatchLinkRow>(find.byKey(SettingsKeys.privacyPolicyRow))
           .onTap,
       isNotNull,
     );

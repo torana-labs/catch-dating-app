@@ -365,26 +365,23 @@ class SettingsAccountSection extends StatelessWidget {
             onRetry: onRetryProfile,
           )
         else if (profile.isMissing)
-          CatchIndexRow(
+          CatchLinkRow(
             title: l10n.safetySettingsScreenTitleAccountUnavailable,
-            body: l10n.safetySettingsScreenMessageSignOutAndSign,
+            support: l10n.safetySettingsScreenMessageSignOutAndSign,
             onTap: onReviewForms,
-            end: const CatchRowEnd.opens(),
           ),
-        CatchIndexRow(
+        CatchFactRow(
           key: SettingsKeys.phoneRow,
-          title: l10n.safetySettingsScreenTitlePhoneNumber,
-          onTap: null,
-          end: CatchRowEnd.value(profile.phoneNumber),
+          label: l10n.safetySettingsScreenTitlePhoneNumber,
+          value: profile.phoneNumber,
         ),
-        CatchIndexRow(
+        CatchLinkRow(
           key: SettingsKeys.launchAccessRow,
           title:
               l10n.launchAccessLaunchAccessApplicationScreenTextJoinTheNextCity,
-          meta:
+          support:
               l10n.launchAccessLaunchAccessApplicationScreenTextTellUsWhereYou,
           onTap: onLaunchAccess,
-          end: const CatchRowEnd.opens(),
         ),
       ],
     );
@@ -428,32 +425,31 @@ class SettingsHelpSection extends StatelessWidget {
       title: l10n.settingsHelpTitle,
       children: [
         if (showHelp)
-          CatchIndexRow(
+          CatchLinkRow(
             key: SettingsKeys.helpSupportRow,
             title: l10n.safetySettingsScreenTitleHelpSupport,
-            end: CatchRowEnd.opens(busy: helpPending),
+            busy: helpPending,
             onTap: onHelp,
           ),
         if (showTerms)
-          CatchIndexRow(
+          CatchLinkRow(
             key: SettingsKeys.termsRow,
             title: l10n.safetySettingsScreenTitleTerms,
-            end: CatchRowEnd.opens(busy: termsPending),
+            busy: termsPending,
             onTap: onTerms,
           ),
         if (showPrivacyPolicy)
-          CatchIndexRow(
+          CatchLinkRow(
             key: SettingsKeys.privacyPolicyRow,
             title: l10n.safetySettingsScreenTitlePrivacyPolicy,
-            end: CatchRowEnd.opens(busy: privacyPolicyPending),
+            busy: privacyPolicyPending,
             onTap: onPrivacyPolicy,
           ),
-        CatchIndexRow(
+        CatchLinkRow(
           key: SettingsKeys.deleteAccountRow,
-          icon: CatchIcons.delete,
-          iconTone: CatchIndexRowTone.danger,
           title: l10n.safetySettingsScreenTitleDeleteAccount658588,
-          end: CatchRowEnd.opens(busy: deletingAccount),
+          destructive: true,
+          busy: deletingAccount,
           onTap: onDeleteAccount,
         ),
       ],

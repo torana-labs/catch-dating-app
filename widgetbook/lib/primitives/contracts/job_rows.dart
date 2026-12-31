@@ -1,0 +1,130 @@
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:widgetbook_workspace/support/contract_preview.dart';
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchLinkRow,
+  path: '[Core primitives]/Rows',
+)
+Widget catchLinkRowContractStates(BuildContext context) =>
+    const WidgetbookContractFrame(
+      title: 'A row that opens something',
+      contractId: 'catch.index_row.link',
+      states: [
+        'default',
+        'value',
+        'busy',
+        'destructive',
+        'selected',
+        'unavailable',
+      ],
+      children: [
+        CatchSection(
+          title: 'Account',
+          children: [
+            CatchLinkRow(
+              title: 'Messages',
+              support: 'Choose which messages reach you',
+              onTap: widgetbookNoop,
+            ),
+            CatchLinkRow(
+              title: 'Refund policy',
+              value: '24 hours',
+              onTap: widgetbookNoop,
+            ),
+            CatchLinkRow(title: 'Help', busy: true, onTap: null),
+            CatchLinkRow(title: 'Terms', onTap: null),
+            CatchLinkRow(
+              title: 'Delete account',
+              destructive: true,
+              onTap: widgetbookNoop,
+            ),
+          ],
+        ),
+        CatchSection(
+          title: 'With icons',
+          children: [
+            CatchLinkRow(
+              title: 'Every regular',
+              icon: CatchIcons.people,
+              value: '42',
+              selected: true,
+              onTap: widgetbookNoop,
+            ),
+            CatchLinkRow(
+              title: 'Export people',
+              icon: CatchIcons.document,
+              onTap: widgetbookNoop,
+            ),
+          ],
+        ),
+      ],
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchSettingRow,
+  path: '[Core primitives]/Rows',
+)
+Widget catchSettingRowContractStates(BuildContext context) =>
+    const WidgetbookContractFrame(
+      title: 'One thing that is on or off',
+      contractId: 'catch.index_row.setting',
+      states: ['on', 'off', 'locked'],
+      children: [
+        CatchSection(
+          title: 'Notifications',
+          children: [
+            CatchSettingRow(
+              title: 'Event reminders',
+              support: 'The day before and two hours before',
+              value: true,
+              onChanged: _ignore,
+              contractExemption: 'Story.',
+            ),
+            CatchSettingRow(
+              title: 'Weekly roundup',
+              value: false,
+              onChanged: _ignore,
+              contractExemption: 'Story.',
+            ),
+            CatchSettingRow(
+              title: 'Messages',
+              support: 'Being saved',
+              value: true,
+              onChanged: null,
+              contractExemption: 'Story.',
+            ),
+          ],
+        ),
+      ],
+    );
+
+void _ignore(bool _) {}
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchFactRow,
+  path: '[Core primitives]/Rows',
+)
+Widget catchFactRowContractStates(BuildContext context) =>
+    const WidgetbookContractFrame(
+      title: 'A label and its value',
+      contractId: 'catch.index_row.fact',
+      states: ['short', 'long', 'unknown'],
+      children: [
+        CatchSection(
+          title: 'Receipt',
+          children: [
+            CatchFactRow(label: 'Paid', value: '₹500'),
+            CatchFactRow(
+              label: 'Where',
+              value: '14 Lantern Lane, Old Mill Quarter, Riverside, 400050',
+            ),
+            CatchFactRow(label: 'Paid on', value: null),
+          ],
+        ),
+      ],
+    );

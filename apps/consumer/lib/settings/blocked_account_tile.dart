@@ -34,12 +34,12 @@ class SettingsPrivacySection extends StatelessWidget {
       container: CatchSectionVariant.menu,
       title: l10n.safetySettingsScreenTitlePrivacySafety,
       children: [
-        SettingsSwitchRow(
-          switchKey: SettingsKeys.showInCrossPathsSwitch,
+        CatchSettingRow(
+          key: SettingsKeys.showInCrossPathsSwitch,
           contract: CatchContractConstraints
               .updateUserProfilePatchPrefsShowInCrossPaths,
           title: l10n.safetySettingsScreenTitleShowInCrossPaths,
-          note: l10n.safetySettingsScreenBodyShowInCrossPaths,
+          support: l10n.safetySettingsScreenBodyShowInCrossPaths,
           value: state.preferences.showInCrossPaths,
           onChanged: preferenceChangesBlocked
               ? null
@@ -48,22 +48,20 @@ class SettingsPrivacySection extends StatelessWidget {
                   value: value,
                 ),
         ),
-        CatchIndexRow(
+        CatchLinkRow(
           key: SettingsKeys.filtersRow,
           title: l10n.settingsFiltersTitle,
-          subtitle: l10n.settingsFiltersSubtitle,
+          support: l10n.settingsFiltersSubtitle,
           onTap: enabled ? onOpenFilters : null,
-          end: const CatchRowEnd.opens(),
         ),
-        CatchIndexRow(
+        CatchFactRow(
           key: SettingsKeys.blockedRow,
-          title: l10n.safetySettingsScreenTitleBlockedUsers,
-          onTap: null,
-          end: CatchRowEnd.value(switch (count) {
+          label: l10n.safetySettingsScreenTitleBlockedUsers,
+          value: switch (count) {
             null => null,
             0 => l10n.settingsBlockedNone,
             final count => '$count',
-          }),
+          },
         ),
         ...switch (blocked.status) {
           SettingsBlockedAccountsStatus.loading => const [
