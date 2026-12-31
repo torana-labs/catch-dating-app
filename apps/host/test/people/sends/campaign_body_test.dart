@@ -87,12 +87,12 @@ Future<void> _pumpCampaign(
             HostMessagingSetup(
               organizerId: organizerId,
               providerConfigured: true,
-              embeddedSignup: HostWhatsappEmbeddedSignupConfig(
+              embeddedSignup: const HostWhatsappEmbeddedSignupConfig(
                 appId: 'app-id',
                 configId: 'config-id',
                 graphVersion: 'v24.0',
               ),
-              connection: HostWhatsappConnection(
+              connection: const HostWhatsappConnection(
                 connectionId: 'connection-1',
                 status: 'active',
                 displayPhoneNumber: '+91 98765 43210',

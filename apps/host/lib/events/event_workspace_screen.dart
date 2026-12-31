@@ -93,8 +93,8 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
       ],
       errorContext: AppErrorContext.event,
     );
-    final edits = ref.watch(
-      organizerEventEditsProvider(organizerId: organizerId),
+    final edits = catchAsyncStateFromAsyncValue(
+      ref.watch(organizerEventEditsProvider(organizerId: organizerId)),
     );
     final picksProvider = hostEventGuestPicksControllerProvider(eventId);
     final picks = ref.watch(picksProvider);
