@@ -228,7 +228,8 @@ describe("homepage", {timeout: 20_000}, () => {
 
   it("turns an open city with nothing ahead into the WhatsApp sign-up, with the host band moved up and no empty list", () => {
     const {container} = render(<HomePage captures={captures} catalog={homeCatalogFixture("indore")} />);
-    expect(screen.getByText("New in Indore · plans for the next two weeks")).toBeTruthy();
+    expect(screen.getByText("New in Indore · be first to hear about plans")).toBeTruthy();
+    expect(screen.queryByText(/plans for the next two weeks/u)).toBeNull();
     expect(screen.getByRole("link", {name: "Get new plans on WhatsApp"}).getAttribute("href")).toBe("#whats-on");
     const plans = within(screen.getByRole("region", {name: "Be first to hear when Indore’s next plans go up."}));
     expect(plans.getByText("New in Indore")).toBeTruthy();
@@ -250,6 +251,33 @@ describe("homepage", {timeout: 20_000}, () => {
     // The sign-up is the band: its lead says what it sends, the form sits under it.
     expect(plans.getByText("Hosts are getting set up. We’ll let you know on WhatsApp when new plans open in Indore.")).toBeTruthy();
     expect(plans.getByRole("form", {name: "Want to hear first?"})).toBeTruthy();
+  });
+
+  it("offers no way to an empty list anywhere on an empty city's page, and all of them again with its first plan", () => {
+    const {unmount} = render(<HomePage captures={captures} catalog={homeCatalogFixture("indore")} loadCatalog={keepCatalog} />);
+    expect(screen.queryByRole("link", {name: "What’s on"})).toBeNull();
+    expect(screen.queryByRole("region", {name: "Start with what you feel like doing."})).toBeNull();
+    // Nothing links to the city's list, filtered or not; the entry tiles go to the sign-up.
+    expect(screen.queryAllByRole("link").filter((link) => /^\/indore\/(?:\?|$)/u.test(link.getAttribute("href") ?? ""))
+      .filter((link) => !screen.getByRole("contentinfo").contains(link))).toEqual([]);
+    expect(screen.getByRole("link", {name: /Find your level/}).getAttribute("href")).toBe("#whats-on");
+    const dock = within(screen.getByRole("group", {name: "Quick actions"}));
+    expect(dock.queryByRole("link", {name: "See plans"})).toBeNull();
+    expect(dock.getByRole("link", {name: "Get notified"}).getAttribute("href")).toBe("#whats-on");
+    unmount();
+    const indore = homeCatalogFixture("indore");
+    render(<HomePage captures={captures} loadCatalog={keepCatalog}
+      catalog={{...indore, plans: {...indore.plans, plans: mumbaiLiveCatalog.plans.plans.slice(0, 1)}}} />);
+    expect(screen.getAllByRole("link", {name: "What’s on"})).not.toHaveLength(0);
+    expect(screen.getByRole("region", {name: "Start with what you feel like doing."})).toBeTruthy();
+    expect(screen.getByText("New in Indore · plans for the next two weeks")).toBeTruthy();
+    expect(within(screen.getByRole("group", {name: "Quick actions"})).getByRole("link", {name: "See plans"})).toBeTruthy();
+  });
+
+  it("sends a launching city's visitors only to a city that has plans", () => {
+    render(<HomePage captures={captures} catalog={{...puneLaunchingSoonCatalog, liveCity: null}} loadCatalog={keepCatalog} />);
+    expect(screen.queryByRole("link", {name: /^See what’s on in/u})).toBeNull();
+    expect(screen.queryByRole("region", {name: "Start with what you feel like doing."})).toBeNull();
   });
 
   it("sends a thin week's notify bar as a city alerts lead for the city, and confirms it", async () => {

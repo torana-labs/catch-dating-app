@@ -49,21 +49,21 @@ function CityFormatPlans({page}: {page: Page}) {
   const {plans} = page;
   return (
     <CatchCardGrid
-      actions={[{label: plans.seeAll.label, href: plans.seeAll.href, variant: "secondary"}]}
+      actions={plans.seeAll ? [{label: plans.seeAll.label, href: plans.seeAll.href, variant: "secondary"}] : undefined}
       columns={3}
       empty={{
         title: plans.empty.title,
         message: plans.empty.message,
         actions: plans.empty.clear ? <CatchButton label={plans.clearLabel} onPressed={() => plans.setFilter("all")} variant="secondary" /> : undefined,
       }}
-      filters={(
+      filters={plans.filterable ? (
         <CatchStack aria-label={plans.filtersLabel} direction="row" gap={8} role="radiogroup" wrap>
           {cityFormatFilters.map((value) => (
             <CatchChip colourWhenSelected key={value} kind="choice" label={plans.filterLabel(value)} onPressed={() => plans.setFilter(value)}
               selected={plans.filter === value} />
           ))}
         </CatchStack>
-      )}
+      ) : undefined}
       id={cityFormatPlansAnchor}
       items={planGridItems(plans.cards)}
       kicker={plans.kicker}

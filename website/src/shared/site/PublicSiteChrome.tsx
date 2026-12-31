@@ -162,8 +162,9 @@ export function PublicSiteHeader({
   /** A strip above the bar, such as the founding-host places on host pages. It is persistent and has no dismiss. */
   offer?: ReactNode;
   /**
-   * What's on leads guest and host pages. A city with no events in the
-   * coming month will hide it; until that read exists it always shows.
+   * What's on leads guest and host pages. The homepage and a city's pages
+   * hide it while the city has nothing to list; a page that reads no city
+   * always shows it.
    */
   showWhatsOn?: boolean;
   title?: string;
@@ -288,6 +289,7 @@ export function PublicSiteFooter({
   helpBand = true,
   helpTitle = siteFooterCopy.helpBand.title,
   navLabel = siteFooterCopy.nav,
+  showWhatsOn = true,
   tagline = siteFooterCopy.tagline,
   variant = "guest",
   wordmark = publicSiteCopy.wordmark,
@@ -317,6 +319,8 @@ export function PublicSiteFooter({
   helpTitle?: string;
   /** The footer nav's name; only a page showing several footers needs another. */
   navLabel?: string;
+  /** False on a guest page whose city has nothing to list, as in the header. */
+  showWhatsOn?: boolean;
   tagline?: string;
   variant?: SiteFooterVariant;
   wordmark?: string;
@@ -325,7 +329,7 @@ export function PublicSiteFooter({
   const minimal = variant === "minimal";
   const groups = columns ? columnFooterGroups(columns) :
     minimal ? minimalFooterGroups(exploreHref) :
-    variant === "host" ? hostFooterGroups(exploreHref) : guestFooterGroups({appHref, cities: cities ?? siteFooterDefaultCities, cityFormats, exploreHref});
+    variant === "host" ? hostFooterGroups(exploreHref) : guestFooterGroups({appHref, cities: cities ?? siteFooterDefaultCities, cityFormats, exploreHref, showWhatsOn});
   return (
     <CatchSiteFooter
       brandHref="/"
@@ -355,10 +359,12 @@ function minimalFooterGroups(exploreHref?: string): CatchSiteFooterGroup[] {
   ];
 }
 
-function guestFooterGroups({appHref, cities, cityFormats, exploreHref}: {appHref?: string; cities?: readonly SiteFooterCity[]; cityFormats?: SiteFooterCityPages; exploreHref?: string}): CatchSiteFooterGroup[] {
+function guestFooterGroups({appHref, cities, cityFormats, exploreHref, showWhatsOn}: {
+  appHref?: string; cities?: readonly SiteFooterCity[]; cityFormats?: SiteFooterCityPages; exploreHref?: string; showWhatsOn: boolean;
+}): CatchSiteFooterGroup[] {
   const [whatsOn, app] = siteFooterCopy.explore;
   const explore = [
-    {...whatsOn, href: exploreHref ?? whatsOn.href},
+    ...(showWhatsOn ? [{...whatsOn, href: exploreHref ?? whatsOn.href}] : []),
     ...(cityFormats?.newToCity ? [cityFormats.newToCity] : []),
     siteFooterCopy.safety,
     {...app, href: appHref ?? app.href},

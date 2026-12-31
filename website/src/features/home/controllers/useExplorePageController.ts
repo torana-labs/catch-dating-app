@@ -5,7 +5,7 @@ import {trackMarketingEvent} from "../../../shared/analytics/analytics";
 import {cityAlertsCopy} from "@content/discovery/cityAlerts";
 import {exploreAlertInterests} from "../../discovery/model/cityAlertsModel";
 import {discoveryOrganizerCard, discoveryPlanCard} from "../../discovery/model/discoveryCards";
-import {cityDiscoveryLinks, showWhatsOnFor} from "../../discovery/model/discoveryModel";
+import {cityDiscoveryLinks, cityHasNoPlans, showWhatsOnFor} from "../../discovery/model/discoveryModel";
 import {cityOrganizers} from "../model/homeDiscovery";
 import {weekPlans} from "../model/homeModel";
 import type {HomeCatalog} from "../model/homeTypes";
@@ -26,7 +26,7 @@ const count = (n: number, one: string, many: string) => n === 1 ? one : fill(man
  * What the page leads with (the PlaybookExplore board's states):
  * - `full`: plans this week, listed with the rest of the next two weeks;
  * - `quiet`: nothing this week, so the next two weeks (the owner's 14-day rule), never "0 plans";
- * - `empty`: nothing in the next two weeks, so the hosts to follow and the WhatsApp capture;
+ * - `empty`: nothing in the next two weeks, whatever filter the address carries, so the hosts to follow and the WhatsApp capture;
  * - `soon`: a city not open yet, with who is joining;
  * - `filtered`: a search or filter the visitor set, with its count;
  * - `unavailable`: nothing could be read.
@@ -79,7 +79,10 @@ export function useExplorePageController(catalog: HomeCatalog, location: {pathna
   }, [filtered, filters.view, matchedOrganizers, matchedPlans, city.slug, search]);
   const live = plans.status === "live";
   const unavailable = catalog.phase === "unavailable";
-  const state: ExploreState = unavailable ? "unavailable" : !live ? "soon" : filtered ? "filtered" :
+  const noPlans = cityHasNoPlans(catalog);
+  const plansView = filters.view === "plans";
+  // No filter is why a city without plans shows none, so its plans view stays "empty" under any filter.
+  const state: ExploreState = unavailable ? "unavailable" : !live ? "soon" : noPlans && plansView ? "empty" : filtered ? "filtered" :
     thisWeek.length ? "full" : matchedPlans.length ? "quiet" : "empty";
   const viewHref = (view: ExploreView) => `${location.pathname}${exploreSearchFor({...filters, view}, location.search)}`;
   const organizerCards = matchedOrganizers.map((organizer) => discoveryOrganizerCard(organizer, city));
@@ -90,7 +93,11 @@ export function useExplorePageController(catalog: HomeCatalog, location: {pathna
     live,
     unavailable,
     state,
-    showWhatsOn: showWhatsOnFor(plans),
+    /** Nothing in the next two weeks, so the plan filters and links to the plans would open empty lists. */
+    noPlans,
+    /** The WhatsApp band: whenever the city's week is quiet or empty, it is not open, or a filter found no plans. */
+    capture: !unavailable && (noPlans || state === "quiet" || state === "soon" || (plansView && matchedPlans.length === 0)),
+    showWhatsOn: showWhatsOnFor(catalog),
     filters,
     filtered,
     // Beyond today, plans carry their date, so the next two weeks read in order.

@@ -1,6 +1,6 @@
 import {discoveryFormatCopy} from "@content/discovery/discoveryFormats";
 import {websiteCities} from "@content/markets";
-import type {HomeCatalog, HomeCityPlans, HomePlan} from "../../home/model/homeTypes";
+import type {HomeCatalog, HomePlan} from "../../home/model/homeTypes";
 import {cityOrganizers} from "../../home/model/homeDiscovery";
 import {upcomingPlans, weekPlans} from "../../home/model/homeModel";
 import {
@@ -60,12 +60,23 @@ export function matchDiscoveryRoute(pathname: string): DiscoveryRoute | null {
 export const discoveryPlansOf = (catalog: HomeCatalog): DiscoveryCityPlans => catalog.plans;
 
 /**
- * Whether the header shows What's on: hidden only when the read model says
- * the city has no plan in the next 30 days. Unknown (no 30-day field) shows
- * it, as before the field existed.
+ * Whether the selected city has nothing a guest page could list: no plan in
+ * the next two weeks, the window every guest page shows. Its pages then ask
+ * for a WhatsApp number instead of linking to empty lists, and go back to
+ * plans by themselves with the first one. A city that could not be read is
+ * unknown, never empty.
  */
-export function showWhatsOnFor(plans: HomeCityPlans): boolean {
-  return (plans as DiscoveryCityPlans).hasUpcomingMonth !== false;
+export function cityHasNoPlans(catalog: HomeCatalog): boolean {
+  return catalog.phase !== "unavailable" && upcomingPlans(catalog.plans.plans, catalog.readAt).length === 0;
+}
+
+/**
+ * Whether the header and footer show What's on: hidden while the city has
+ * nothing to list, or the read model says nothing is on in the next 30 days.
+ * Unknown shows it.
+ */
+export function showWhatsOnFor(catalog: HomeCatalog): boolean {
+  return discoveryPlansOf(catalog).hasUpcomingMonth !== false && !cityHasNoPlans(catalog);
 }
 
 const inFormat = (format: DiscoveryFormatKey) => (item: {discoveryFormats?: readonly DiscoveryFormatKey[]}) =>
@@ -133,7 +144,7 @@ export function cityFormatModel(catalog: HomeCatalog, format: DiscoveryFormatKey
     organizers,
     links,
     popular,
-    showWhatsOn: showWhatsOnFor(plans),
+    showWhatsOn: showWhatsOnFor(catalog),
   };
 }
 

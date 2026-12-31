@@ -89,18 +89,26 @@ function ChipRow<T extends string>({label, values, selected, name, dot, onChange
   );
 }
 
-/** The Plans and Organizers tabs, the format pills and, for plans, the date pills; then search and the honest count. */
+/**
+ * The Plans and Organizers tabs, the format pills and, for plans, the date
+ * pills; then search and the honest count. The plans of an open city with
+ * none keep only the tabs: every pill would list nothing.
+ */
 function ExploreFilterBar({explore}: {explore: Explore}) {
   const {filters} = explore;
+  const tabs = (
+    <CatchPageTabBar
+      label={copy.view.label}
+      onChanged={(view) => explore.update({view: view as ExploreView})}
+      options={explore.tabs}
+      selected={filters.view}
+    />
+  );
+  if (explore.state === "empty" && filters.view === "plans") return tabs;
   const leading = explore.state === "full" || explore.state === "filtered";
   return (
     <CatchStack gap={12}>
-      <CatchPageTabBar
-        label={copy.view.label}
-        onChanged={(view) => explore.update({view: view as ExploreView})}
-        options={explore.tabs}
-        selected={filters.view}
-      />
+      {tabs}
       <ChipRow dot={(value) => value} label={copy.formats.label} name={formatLabel} onChanged={(format) => explore.update({format})}
         selected={filters.format} values={formats} />
       {filters.view === "plans" ? (
@@ -133,7 +141,7 @@ function exploreEmpty(explore: Explore): CatchCardGridEmpty | undefined {
       {title: fill(copy.soonNoOrganizers, {city}), message: copy.soonNoOrganizersBody,
         actions: explore.firstHosts ? <CatchButton href="/host/start/" label={fill(copy.firstHostsAction, {city})} variant="secondary" /> : undefined};
   }
-  if (explore.filtered) return {title: copy.noPlans, message: copy.noPlansBody, actions: clear};
+  if (explore.filtered && explore.state !== "empty") return {title: copy.noPlans, message: copy.noPlansBody, actions: clear};
   if (explore.state === "soon") return {title: fill(copy.soonNoPlans, {city}), message: copy.soonNoPlansBody};
   return undefined;
 }
@@ -176,22 +184,23 @@ function ExploreHosts({explore}: {explore: Explore}) {
  * Explore and the city pages (the PlaybookExplore board): a city's plans and
  * organizers from its cityPlans read model, with Plans and Organizers as
  * tabs, filtered by format, date and search; the hosts under the plans on
- * the tint panel; and, when the week is quiet, the window is empty or the
- * city is not open yet, the WhatsApp band for new plans beside this page
+ * the tint panel; and, when the week is quiet, the window is empty, a filter
+ * finds no plans or the city is not open yet, the WhatsApp band for new plans beside this page
  * open in Safari.
  * Then the footer and the phone action bar. It arranges library parts and
  * binds the controller's view of the city to them (D18).
  */
 export function ExplorePageSections({captures = {}, explore}: {captures?: CaptureSlots; explore: Explore}) {
-  const capture = explore.state === "quiet" || explore.state === "empty" || explore.state === "soon";
+  // Without plans the phone bar's main action is the sign-up, never a list with nothing in it.
+  const dock = explore.noPlans ? {href: `#${cityAlertsAnchor}`, label: copy.getNotified} : {href: `#${resultsAnchor}`, label: discoveryPagesCopy.dock.explore};
   const screen = captureSlot(captures, "guest-web-whats-on");
   return (
     <CitySiteChrome cities={explore.cities} city={explore.city} discovery={explore.discovery}
-      dock={<DiscoveryDock href={`#${resultsAnchor}`} label={discoveryPagesCopy.dock.explore} message={explore.notifyMessage} />}
+      dock={<DiscoveryDock {...dock} message={explore.notifyMessage} />}
       exploreHref={explore.exploreHref} onChooseCity={explore.chooseCity} showWhatsOn={explore.showWhatsOn}>
       <ExploreResults explore={explore} />
       <ExploreHosts explore={explore} />
-      {capture ? (
+      {explore.capture ? (
         <CityAlertsCapture interests={explore.notify.interests} place={explore.notify.place}
           media={screen ? <CatchAppCaptureImage {...screen} caption={undefined} size="md" /> : undefined} />
       ) : null}

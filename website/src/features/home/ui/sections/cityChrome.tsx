@@ -67,8 +67,8 @@ export function CitySiteChrome({appHref = guestAppHref, children, cities, city, 
   exploreHref: string;
   onChooseCity: (slug: string) => void;
   /**
-   * The header's What's on link. A city with no plan in the next 30 days
-   * hides it (the read model's hasUpcomingMonth); shown when unknown.
+   * The header's and footer's What's on link. A city with nothing to list
+   * hides it (showWhatsOnFor); shown when unknown.
    */
   showWhatsOn?: boolean;
 }) {
@@ -84,7 +84,7 @@ export function CitySiteChrome({appHref = guestAppHref, children, cities, city, 
       whatsOnHref={exploreHref}
     />
     <WebsitePageMain id="top">{children}</WebsitePageMain>
-    <PublicSiteFooter appHref={appHref} cities={footerCities(cities)} cityFormats={links.cityFormats} exploreHref={exploreHref} />
+    <PublicSiteFooter appHref={appHref} cities={footerCities(cities)} cityFormats={links.cityFormats} exploreHref={exploreHref} showWhatsOn={showWhatsOn} />
     {dock}
   </>;
 }
