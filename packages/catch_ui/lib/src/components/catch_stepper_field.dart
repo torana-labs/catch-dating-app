@@ -1,8 +1,8 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/components/catch_field.dart';
 import 'package:catch_ui/src/components/catch_field_copy.dart';
+import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:catch_ui/src/components/catch_stepper_repeat_button.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
@@ -159,7 +159,7 @@ class _CatchStepperFieldState extends State<CatchStepperField> {
     // size, so a step never changes the field's width.
     final digits = TextPainter(
       text: TextSpan(
-        text: '0' * '${_max}'.length,
+        text: '0' * '$_max'.length,
         style: CatchTextStyles.fieldRowValue(
           context,
           color: CatchTokens.of(context).ink,
@@ -193,7 +193,7 @@ class _CatchStepperFieldState extends State<CatchStepperField> {
         textAlign: TextAlign.center,
         inputFormatters: [
           FilteringTextInputFormatter.digitsOnly,
-          LengthLimitingTextInputFormatter('${_max}'.length),
+          LengthLimitingTextInputFormatter('$_max'.length),
         ],
         states: {if (!enabled) WidgetState.disabled},
         onChanged: _typed,
