@@ -142,7 +142,7 @@
           "emphasis": "secondary"
         }
       ],
-      "media": {"kind": "capture", "slot": "host-create-brands"}
+      "media": {"kind": "capture", "slot": "host-today"}
     }
   ]
 }

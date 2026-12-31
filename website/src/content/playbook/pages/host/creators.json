@@ -138,7 +138,7 @@
         {"label": "Start free trial", "to": {"route": "host_start"}, "emphasis": "primary"}
       ],
       "leadForm": {"id": "creator_setup_guide", "requestKind": "guide", "format": "creators", "label": "Your WhatsApp number", "submitLabel": "Message me"},
-      "media": {"kind": "capture", "slot": "host-create-creators"}
+      "media": {"kind": "capture", "slot": "host-today"}
     }
   ]
 }
