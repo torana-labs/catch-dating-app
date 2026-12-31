@@ -6,7 +6,7 @@ import {scriptedHostStart} from "../../../stories/fixtures/hostStart";
 import {scriptedTryItClient, workspaceFixtures} from "../../../stories/fixtures/tryItCommands";
 import {WebsiteQueryProvider} from "../../../shared/query/queryClient";
 import {signedInHintKey} from "../../account/model/signInModel";
-import {createHostStartClient, HostStartError} from "../model/hostStartClient";
+import {createHostStartClient, HostStartError} from "../api/hostStartClient";
 import {provideHostStartClient} from "../model/hostStartClientContext";
 import {hostStartProblemLines, useHostSignUpController} from "./useHostSignUpController";
 

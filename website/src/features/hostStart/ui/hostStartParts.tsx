@@ -3,7 +3,7 @@ import type {ReactNode} from "react";
 import {hostStartCopy as copy, hostStartFormatLabel, hostStartFormats, type HostStartFormat} from "@content/hostStart";
 import {CatchField} from "@catch/web-ui";
 import {hostStartProblemLines} from "../controllers/useHostSignUpController";
-import type {HostStartError} from "../model/hostStartClient";
+import type {HostStartError} from "../api/hostStartClient";
 
 /** A step's heading and its line, read out when the step changes. */
 export function stepHead(title: string, lead?: string): ReactNode {

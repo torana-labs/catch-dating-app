@@ -1,6 +1,6 @@
 import type {HostHomeController} from "../../features/hostHome/controllers/useHostHomeController";
 import type {HomeEvent} from "../../features/hostHome/model/hostHomeModel";
-import type {HostPaymentsState} from "../../features/hostStart/model/hostStartClient";
+import type {HostPaymentsState} from "../../features/hostStart/api/hostStartClient";
 import {hostedRunners} from "./hostStart";
 
 const noop = () => undefined;

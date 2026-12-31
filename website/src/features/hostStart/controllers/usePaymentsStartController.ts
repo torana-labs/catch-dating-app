@@ -1,6 +1,6 @@
 import {useMutation, useQuery} from "@tanstack/react-query";
 import {useState} from "react";
-import type {HostPaymentsState} from "../model/hostStartClient";
+import type {HostPaymentsState} from "../api/hostStartClient";
 import {useHostStartClient} from "../model/hostStartClientContext";
 
 /**

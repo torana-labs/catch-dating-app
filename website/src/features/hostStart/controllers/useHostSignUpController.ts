@@ -5,7 +5,7 @@ import type {HostedOrganizerRow} from "../../../shared/firebase/firebaseReadMode
 import {readLocal, signedInHintKey} from "../../account/model/signInModel";
 import {useSignInSheetController} from "../../account/controllers/useSignInSheetController";
 import {trackSiteCtaClick} from "../../../shared/site/siteTracking";
-import {HostStartError} from "../model/hostStartClient";
+import {HostStartError} from "../api/hostStartClient";
 import {useHostStartClient} from "../model/hostStartClientContext";
 import type {SavedDraft} from "../model/newEvent";
 

@@ -2,7 +2,7 @@ import {useMutation} from "@tanstack/react-query";
 import {useEffect, useState, useSyncExternalStore, type FormEvent} from "react";
 import type {HostStartFormat} from "../../../content/hostStart";
 import {createTryItFlow} from "../../tryIt/model/tryItFlow";
-import {HostStartError, type HostStartClient} from "../model/hostStartClient";
+import {HostStartError, type HostStartClient} from "../api/hostStartClient";
 import {useHostStartClient} from "../model/hostStartClientContext";
 import {emptyNewEvent, newEventProblems, type NewEventFields, type NewEventProblems, type SavedDraft} from "../model/newEvent";
 

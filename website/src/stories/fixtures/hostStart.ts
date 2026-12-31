@@ -1,7 +1,7 @@
 import type {HostedOrganizerRow} from "../../shared/firebase/firebaseReadModels";
 import type {TryItCaller} from "../../shared/firebase/firebase";
 import type {SignInClient} from "../../features/account/model/signInClientContext";
-import {createHostStartClient, type HostPaymentsState, type HostStartClient} from "../../features/hostStart/model/hostStartClient";
+import {createHostStartClient, type HostPaymentsState, type HostStartClient} from "../../features/hostStart/api/hostStartClient";
 import {eventFixtures, fixtureEventId, fixtureOrganizerId, scriptedTryItClient, workspaceFixtures} from "./tryItCommands";
 
 /** Signing up in the browser, answered without Firebase: fictional organizers only. */

@@ -3,7 +3,7 @@ import type {ReactNode} from "react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {scriptedHostStart} from "../../../stories/fixtures/hostStart";
 import {WebsiteQueryProvider} from "../../../shared/query/queryClient";
-import {paymentsState, type HostStartClient} from "../model/hostStartClient";
+import {paymentsState, type HostStartClient} from "../api/hostStartClient";
 import {provideHostStartClient} from "../model/hostStartClientContext";
 import {usePaymentsStartController} from "./usePaymentsStartController";
 
