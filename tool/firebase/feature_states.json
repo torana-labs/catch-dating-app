@@ -313,6 +313,46 @@
       ]
     },
     {
+      "id": "event-notices-email",
+      "title": "A guest who books on the web gets emails about their booking, changes and cancellations",
+      "for": "guests",
+      "state": "off",
+      "why": "Built, and the owner has said to turn it on. It waits for the owner's approval of the switch.",
+      "next": "Try one event on dev, then switch it on in production.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [
+        "param:EVENT_NOTICE_EMAIL_ENABLED"
+      ]
+    },
+    {
+      "id": "event-notices-whatsapp",
+      "title": "The same event news goes out on WhatsApp",
+      "for": "guests",
+      "state": "off",
+      "why": "Meta has not approved the templates.",
+      "next": "Submit the four event templates in docs/whatsapp_templates.md, then take whatsapp out of the off lists in messageTypes.ts.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [
+        "param:EVENT_NOTICE_WHATSAPP_ENABLED",
+        "param:EVENT_REMINDER_WHATSAPP_ENABLED"
+      ]
+    },
+    {
+      "id": "city-opening-message",
+      "title": "People who asked are told on WhatsApp when we open in their city",
+      "for": "guests",
+      "state": "off",
+      "why": "Meta has not approved the template.",
+      "next": "Submit city_open from docs/whatsapp_templates.md, then take whatsapp out of cityOpening's off list in messageTypes.ts.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [
+        "param:CITY_OPENING_WHATSAPP_ENABLED"
+      ]
+    },
+    {
       "id": "payment-requests",
       "title": "A host asks a guest to pay for an offer",
       "for": "hosts",

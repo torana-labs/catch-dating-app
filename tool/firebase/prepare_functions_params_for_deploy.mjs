@@ -70,6 +70,10 @@ export const materializedNonSecretParams = [
   "HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED",
   "EVENT_RUN_UPDATES_ENABLED",
   "EVENT_RUN_UPDATE_EMAIL_ENABLED",
+  "EVENT_NOTICE_EMAIL_ENABLED",
+  "EVENT_NOTICE_WHATSAPP_ENABLED",
+  "EVENT_REMINDER_WHATSAPP_ENABLED",
+  "CITY_OPENING_WHATSAPP_ENABLED",
   "PAYMENT_REQUEST_EMAIL_ENABLED",
   "PAYMENT_REQUEST_WHATSAPP_ENABLED",
   "CUSTOM_DOMAINS_ENABLED",
@@ -346,6 +350,18 @@ function normalizedProviderParams(environment = process.env, projectId) {
     environment, "EVENT_RUN_UPDATES_ENABLED");
   const eventRunUpdateEmailEnabled = normalizedBooleanParam(
     environment, "EVENT_RUN_UPDATE_EMAIL_ENABLED");
+  // That a guest's place is booked, and that their event changed, was
+  // cancelled or starts soon, and that we are open in a city someone asked
+  // about, through the same bridge.
+  const eventNoticeEmailEnabled = normalizedBooleanParam(
+    environment, "EVENT_NOTICE_EMAIL_ENABLED");
+  const noticesByWhatsapp = Object.fromEntries(["EVENT_NOTICE_WHATSAPP_ENABLED",
+    "EVENT_REMINDER_WHATSAPP_ENABLED", "CITY_OPENING_WHATSAPP_ENABLED"].map((name) => {
+    const enabled = normalizedBooleanParam(environment, name);
+    assert(enabled === "false" || catchRepliesEnabled === "true",
+      `${name} requires CATCH_WHATSAPP_REPLIES_ENABLED`);
+    return [name, enabled];
+  }));
   // Requests to pay an event offer off-checkout, through the same bridge.
   const paymentRequestEmailEnabled = normalizedBooleanParam(
     environment, "PAYMENT_REQUEST_EMAIL_ENABLED");
@@ -496,6 +512,8 @@ function normalizedProviderParams(environment = process.env, projectId) {
     HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED: prepaidExpiryEnabled,
     EVENT_RUN_UPDATES_ENABLED: eventRunUpdatesEnabled,
     EVENT_RUN_UPDATE_EMAIL_ENABLED: eventRunUpdateEmailEnabled,
+    EVENT_NOTICE_EMAIL_ENABLED: eventNoticeEmailEnabled,
+    ...noticesByWhatsapp,
     PAYMENT_REQUEST_EMAIL_ENABLED: paymentRequestEmailEnabled,
     PAYMENT_REQUEST_WHATSAPP_ENABLED: paymentRequestWhatsappEnabled,
     CUSTOM_DOMAINS_ENABLED: customDomainsEnabled,

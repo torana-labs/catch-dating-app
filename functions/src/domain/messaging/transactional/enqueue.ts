@@ -26,10 +26,13 @@ export async function prepareTransactionalMessages(
   db: Firestore,
   tx: Transaction,
   input: {context: Context; lanes: readonly Lane[]; createdAt: number;
-    now: number},
+    now: number;
+    /** Hold it until then, such as the morning. */
+    notBefore?: number},
 ): Promise<{messageIds: string[]; commit: () => void}> {
   const proposed: Message[] = input.lanes.map((lane) =>
-    newMessage(newIntent(input.context, lane, input.createdAt), input.now));
+    newMessage(newIntent(input.context, lane, input.createdAt), input.now,
+      input.notBefore));
   const snapshots = await Promise.all(proposed.map((message) =>
     tx.get(db.collection(messages).doc(message.messageId))));
   const fresh = proposed.filter((message, index) => {

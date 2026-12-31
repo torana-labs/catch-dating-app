@@ -7,6 +7,8 @@ import {guestEventStatusAttendeeProjections} from
   "../../../domain/discovery/guestEvents/triggers";
 import {eventChatDirectoryAttendeeProjections} from
   "../../../domain/messaging/chats/eventChatDirectory";
+import {eventNoticeAttendeeProjections} from
+  "../../../domain/messaging/eventNotices/triggers";
 import {hostAttendanceReportAttendeeProjections} from
   "../../../surfaces/host/hostReadModels/attendanceReportViewTriggers";
 import {hostEventCaseViewAttendeeProjections} from
@@ -30,6 +32,7 @@ export const dispatchEventAttendees = dispatchTrigger(
   [
     guestEventStatusAttendeeProjections,
     eventChatDirectoryAttendeeProjections,
+    eventNoticeAttendeeProjections,
     hostAttendanceReportAttendeeProjections,
     hostEventCaseViewAttendeeProjections,
     hostEventDeliveryViewAttendeeProjections,
