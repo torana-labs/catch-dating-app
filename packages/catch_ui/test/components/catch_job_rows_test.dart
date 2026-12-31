@@ -1,0 +1,266 @@
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+Future<void> _pump(
+  WidgetTester tester,
+  Widget row, {
+  double width = 390,
+  double textScale = 1,
+}) => tester.pumpWidget(
+  MaterialApp(
+    theme: CatchTheme.light,
+    home: MediaQuery(
+      data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+      child: Scaffold(
+        body: CatchRoot(
+          theme: CatchThemeMode.day,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: width,
+              child: CatchSection(children: [row]),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+);
+
+final _chevron = find.byIcon(CatchIcons.disclosure);
+final _iOS = TargetPlatformVariant.only(TargetPlatform.iOS);
+
+bool _isCut(WidgetTester tester, String text) =>
+    tester.renderObject<RenderParagraph>(find.text(text)).didExceedMaxLines;
+
+void main() {
+  group('CatchLinkRow', () {
+    testWidgets('opens on tap and ends in its value and a chevron', (
+      tester,
+    ) async {
+      var opened = 0;
+      await _pump(
+        tester,
+        CatchLinkRow(
+          title: 'Refund policy',
+          value: '24 hours',
+          onTap: () => opened++,
+        ),
+      );
+      await tester.tap(find.byType(CatchLinkRow));
+      expect(opened, 1);
+      expect(_chevron, findsOneWidget);
+      expect(
+        tester.getCenter(find.text('24 hours')).dx,
+        lessThan(tester.getCenter(_chevron).dx),
+      );
+    }, variant: _iOS);
+
+    testWidgets('keeps its chevron while it cannot open', (tester) async {
+      await _pump(tester, const CatchLinkRow(title: 'Terms', onTap: null));
+      expect(_chevron, findsOneWidget);
+    }, variant: _iOS);
+
+    testWidgets('a value stays where it is while the row cannot open', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      Future<Offset> valueAt(VoidCallback? onTap) async {
+        await _pump(
+          tester,
+          CatchLinkRow(title: 'Refund policy', value: '24 hours', onTap: onTap),
+        );
+        expect(_chevron, findsOneWidget);
+        return tester.getTopLeft(find.text('24 hours'));
+      }
+
+      final open = await valueAt(() {});
+      expect(await valueAt(null), open);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Refund policy, 24 hours')),
+        isSemantics(
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: false,
+          hasTapAction: false,
+          isFocusable: false,
+        ),
+      );
+      handle.dispose();
+    }, variant: _iOS);
+
+    testWidgets('shows a spinner in place of value and chevron while busy', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const CatchLinkRow(
+          title: 'Terms',
+          value: 'New',
+          busy: true,
+          onTap: null,
+        ),
+      );
+      expect(_chevron, findsNothing);
+      expect(find.text('New'), findsNothing);
+      expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    }, variant: _iOS);
+
+    testWidgets('only a destructive title is in the danger ink', (
+      tester,
+    ) async {
+      Color? ink() => tester
+          .renderObject<RenderParagraph>(find.text('Delete account'))
+          .text
+          .style
+          ?.color;
+      await _pump(tester, CatchLinkRow(title: 'Delete account', onTap: () {}));
+      final plain = ink();
+      await _pump(
+        tester,
+        CatchLinkRow(title: 'Delete account', destructive: true, onTap: () {}),
+      );
+      final danger = CatchTokens.of(
+        tester.element(find.text('Delete account')),
+      ).danger;
+      expect(plain, isNot(danger));
+      expect(ink(), danger);
+    }, variant: _iOS);
+
+    testWidgets('never cuts its support text', (tester) async {
+      const support =
+          'Choose which messages reach you, who may send them, how often '
+          'they come, and what happens to the ones you have already had.';
+      await _pump(
+        tester,
+        CatchLinkRow(title: 'Messages', support: support, onTap: () {}),
+        width: 280,
+        textScale: 1.3,
+      );
+      expect(_isCut(tester, support), isFalse);
+    });
+  });
+
+  group('CatchSettingRow', () {
+    testWidgets('flips from the switch or anywhere on the row', (tester) async {
+      final changes = <bool>[];
+      await _pump(
+        tester,
+        CatchSettingRow(
+          title: 'Event reminders',
+          value: false,
+          onChanged: changes.add,
+        ),
+      );
+      await tester.tap(find.text('Event reminders'));
+      await tester.tap(find.byType(CatchToggleInput));
+      expect(changes, [true, true]);
+      expect(_chevron, findsNothing);
+    }, variant: _iOS);
+
+    testWidgets('does nothing while it is locked', (tester) async {
+      await _pump(
+        tester,
+        const CatchSettingRow(
+          title: 'Event reminders',
+          value: true,
+          onChanged: null,
+        ),
+      );
+      await tester.tap(find.text('Event reminders'));
+      final toggle = tester.widget<CatchToggleInput>(
+        find.byType(CatchToggleInput),
+      );
+      expect(toggle.onChanged, isNull);
+      expect(toggle.value, isTrue);
+    });
+  });
+
+  group('CatchFactRow', () {
+    const address = '14 Lantern Lane, Old Mill Quarter, Riverside, 400050';
+
+    testWidgets('puts a short value at the end of the label\'s line', (
+      tester,
+    ) async {
+      await _pump(tester, const CatchFactRow(label: 'Paid', value: '₹500'));
+      expect(
+        tester.getCenter(find.text('₹500')).dy,
+        moreOrLessEquals(tester.getCenter(find.text('Paid')).dy, epsilon: 1),
+      );
+      expect(
+        tester.getTopLeft(find.text('₹500')).dx,
+        greaterThan(tester.getTopRight(find.text('Paid')).dx),
+      );
+      expect(_chevron, findsNothing);
+    }, variant: TargetPlatformVariant.mobile());
+
+    testWidgets('puts a long value under the label and never cuts it', (
+      tester,
+    ) async {
+      for (final (width, scale) in [(390.0, 1.0), (280.0, 1.3), (320.0, 2.0)]) {
+        await _pump(
+          tester,
+          const CatchFactRow(label: 'Address', value: address),
+          width: width,
+          textScale: scale,
+        );
+        expect(
+          tester.getTopLeft(find.text(address)).dy,
+          greaterThanOrEqualTo(tester.getBottomLeft(find.text('Address')).dy),
+        );
+        expect(
+          tester.getTopLeft(find.text(address)).dx,
+          tester.getTopLeft(find.text('Address')).dx,
+        );
+        expect(_isCut(tester, address), isFalse, reason: '$width at $scale');
+      }
+    }, variant: TargetPlatformVariant.mobile());
+
+    testWidgets('reads as one label and value, and is not a button', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      for (final value in ['₹500', address]) {
+        await _pump(tester, CatchFactRow(label: 'Fact', value: value));
+        expect(
+          tester.getSemantics(find.bySemanticsLabel('Fact, $value')),
+          isNot(isSemantics(isButton: true)),
+        );
+      }
+      handle.dispose();
+    });
+
+    testWidgets('one action acts in place, beside a value that is not cut', (
+      tester,
+    ) async {
+      var copied = 0;
+      await _pump(
+        tester,
+        CatchFactRow(
+          label: 'Address',
+          value: address,
+          action: CatchRowEndAction(label: 'Copy', onPressed: () => copied++),
+        ),
+      );
+      await tester.tap(find.text(address));
+      expect(copied, 0);
+      await tester.tap(find.text('Copy'));
+      expect(copied, 1);
+      expect(_isCut(tester, address), isFalse);
+      expect(
+        tester.getTopLeft(find.text('Copy')).dx,
+        greaterThan(tester.getTopRight(find.text(address)).dx),
+      );
+    }, variant: _iOS);
+
+    testWidgets('shows the label alone while the value is not known', (
+      tester,
+    ) async {
+      await _pump(tester, const CatchFactRow(label: 'Paid', value: null));
+      expect(find.text('Paid'), findsOneWidget);
+    });
+  });
+}

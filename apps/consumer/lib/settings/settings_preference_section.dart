@@ -6,48 +6,6 @@ typedef SettingsSavePreference =
       required bool value,
     });
 
-/// One saved preference as a row and its switch. The whole row flips the
-/// switch; a null save locks it while a change is on its way.
-class SettingsSwitchRow extends StatelessWidget {
-  const SettingsSwitchRow({
-    super.key,
-    required this.switchKey,
-    required this.contract,
-    required this.title,
-    required this.value,
-    required this.onChanged,
-    this.note,
-  });
-
-  final Key switchKey;
-  final CatchContractFieldConstraints contract;
-  final String title;
-
-  /// What the switch does, under the title; it wraps.
-  final String? note;
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final onChanged = this.onChanged;
-    return CatchIndexRow(
-      title: title,
-      meta: note,
-      end: CatchRowEnd.control(
-        CatchToggleInput(
-          key: switchKey,
-          value: value,
-          onChanged: onChanged,
-          semanticLabel: title,
-          contract: contract,
-        ),
-      ),
-      onTap: onChanged == null ? null : () => onChanged(!value),
-    );
-  }
-}
-
 /// WhatsApp permissions and the notification switches. Writes go through the
 /// screen's save.
 class SettingsNotificationsSection extends StatelessWidget {
@@ -119,16 +77,15 @@ class SettingsNotificationsSection extends StatelessWidget {
       container: CatchSectionVariant.menu,
       title: l10n.settingsNotificationsTitle,
       children: [
-        CatchIndexRow(
+        CatchLinkRow(
           key: SettingsKeys.whatsAppRow,
           title: l10n.messagingPermissionsTitle,
-          meta: l10n.messagingPermissionsSettingsHelp,
+          support: l10n.messagingPermissionsSettingsHelp,
           onTap: onOpenWhatsApp,
-          end: const CatchRowEnd.opens(),
         ),
         for (final (key, contract, title, preference) in switches)
-          SettingsSwitchRow(
-            switchKey: key,
+          CatchSettingRow(
+            key: key,
             contract: contract,
             title: title,
             value: state.preferences.valueFor(preference),
