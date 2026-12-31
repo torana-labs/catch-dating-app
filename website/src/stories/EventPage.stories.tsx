@@ -75,7 +75,7 @@ export const OptionalFields: Story = {
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", {level: 1, name: "Half-marathon training: 15K"})).toBeVisible();
-    for (const name of ["You won’t be sitting alone.", "The plan for the morning", "Getting there", "Good to know",
+    for (const name of ["You won’t be running alone.", "The plan for the morning", "Getting there", "Good to know",
       "27 going", "What people say", "More from this organizer"]) {
       await expect(canvas.getByRole("heading", {name})).toBeVisible();
     }
@@ -88,7 +88,7 @@ export const NoOptionalFields: Story = {
   render: () => <EventPageStory page={bareEventPage} />,
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
-    for (const name of ["You won’t be sitting alone.", "Good to know", "What people say"]) {
+    for (const name of ["You won’t be running alone.", "Good to know", "What people say"]) {
       await expect(canvas.queryByRole("heading", {name})).toBeNull();
     }
     await expect(canvas.getByRole("link", {name: /Open in Google Maps/})).toHaveAttribute("target", "_blank");
