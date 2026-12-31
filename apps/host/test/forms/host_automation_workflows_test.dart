@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:catch_audience/data/crm/host_campaign_repository.dart';
 import 'package:catch_audience/data/crm/host_saved_audience_repository.dart';
@@ -14,6 +15,7 @@ import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_kernel/read_model_family.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_platform/firebase/scoped_read_models.dart';
+import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -22,6 +24,8 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../support/kept_drafts.dart';
 
 void main() {
   test(
@@ -195,6 +199,66 @@ void main() {
     },
   );
 
+  testWidgets('a rule comes back without its signing secret, and goes once '
+      'saved', (tester) async {
+    final phone = MemoryCommandJournalStorage();
+    final forms = _Forms();
+    Future<void> open() => _pump(
+      tester,
+      forms,
+      _Crm(),
+      HostFormAutomationEditor(
+        organizerId: 'org',
+        onSaved: () {},
+        onCancel: () {},
+      ),
+      phone: phone,
+    );
+    Future<void> close() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await pumpFeatureUi(tester);
+    }
+
+    await open();
+    await tester.enterText(_input('automation-name'), 'Tell the caterer');
+    await _choose(tester, 'Action', 'Send signed webhook');
+    await tester.ensureVisible(_namedInput('Webhook URL'));
+    await tester.enterText(
+      _namedInput('Webhook URL'),
+      'https://example.com/caterer',
+    );
+    await tester.ensureVisible(_namedInput('Signing secret'));
+    await tester.enterText(_namedInput('Signing secret'), 'k' * 32);
+    await close();
+    final kept = await phone.transact(
+      'form_drafts',
+      (state) => jsonEncode(state),
+    );
+    expect(kept, contains('caterer'));
+    expect(kept, isNot(contains('k' * 32)));
+
+    await open();
+    expect(find.text('Tell the caterer'), findsOneWidget);
+    expect(find.text('https://example.com/caterer'), findsOneWidget);
+    await tester.ensureVisible(_namedInput('Signing secret'));
+    expect(
+      tester
+          .widget<EditableText>(_namedInput('Signing secret'))
+          .controller
+          .text,
+      isEmpty,
+    );
+    await tester.enterText(_namedInput('Signing secret'), 'n' * 32);
+    await tester.tap(find.text('Save automation'));
+    await pumpFeatureUi(tester);
+    expect(forms.actions!.single['webhookSecret'], 'n' * 32);
+    await close();
+
+    await open();
+    expect(find.text('Tell the caterer'), findsNothing);
+    await close();
+  });
+
   test(
     'rules and run history are live views; a switch shows before its view',
     () async {
@@ -307,14 +371,16 @@ Future<void> _pump(
   WidgetTester tester,
   _Forms forms,
   _Crm crm,
-  Widget child,
-) async {
+  Widget child, {
+  MemoryCommandJournalStorage? phone,
+}) async {
   await tester.binding.setSurfaceSize(const Size(430, 900));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
     ProviderScope(
       retry: (_, _) => null,
       overrides: [
+        if (phone != null) ...keptDraftOverrides(phone),
         hostFormsRepositoryProvider.overrideWithValue(forms),
         hostFormAutomationReadsProvider.overrideWithValue(
           HostFormAutomationReads(_reader()),

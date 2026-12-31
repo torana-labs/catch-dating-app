@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:catch_platform/drafts/form_draft_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -46,4 +48,18 @@ mixin FormDraftKeeping<W extends ConsumerStatefulWidget> on ConsumerState<W> {
     final controller = _controller;
     return () async => controller?.drop();
   }
+}
+
+/// What [now] has that [saved] does not, for a form that edits something
+/// already saved: only what was changed is kept, so the rest still follows
+/// what is saved by then. Null when nothing was changed.
+Map<String, Object?>? draftChanges(
+  Map<String, Object?> saved,
+  Map<String, Object?> now,
+) {
+  final changes = {
+    for (final MapEntry(:key, :value) in now.entries)
+      if (jsonEncode(value) != jsonEncode(saved[key])) key: value,
+  };
+  return changes.isEmpty ? null : changes;
 }

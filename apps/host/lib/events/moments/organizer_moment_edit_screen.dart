@@ -23,7 +23,8 @@ class OrganizerMomentEditScreen extends ConsumerStatefulWidget {
 }
 
 class _OrganizerMomentEditScreenState
-    extends ConsumerState<OrganizerMomentEditScreen> {
+    extends ConsumerState<OrganizerMomentEditScreen>
+    with FormDraftKeeping {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _anchorId;
@@ -125,6 +126,117 @@ class _OrganizerMomentEditScreenState
     _titleTemplate = TextEditingController(
       text: moment?.action.titleTemplate ?? '',
     );
+    _saved = _values;
+    for (final controller in _texts.values) {
+      controller.addListener(keepDraft);
+    }
+  }
+
+  /// Every text of the message, by the name its draft has.
+  late final _texts = {
+    'name': _name,
+    'anchorId': _anchorId,
+    'offset': _offset,
+    'triggerFunctionId': _triggerFunctionId,
+    'audienceFunctionId': _audienceFunctionId,
+    'audienceScopeIds': _audienceScopeIds,
+    'connectionId': _connectionId,
+    'templateId': _templateId,
+    'variables': _variables,
+    'notificationType': _notificationType,
+    'preferenceKey': _preferenceKey,
+    'titleTemplate': _titleTemplate,
+  };
+  late final Map<String, Object?> _saved;
+
+  Map<String, Object?> get _values => {
+    for (final MapEntry(:key, :value) in _texts.entries) key: value.text,
+    'initiationKind': _initiationKind.name,
+    'scheduledAt': _scheduledAt?.millisecondsSinceEpoch,
+    'anchorKind': _anchorKind.name,
+    'triggerKind': _triggerKind.name,
+    'sense': _sense.name,
+    'audienceKind': _audienceKind.name,
+    'participantsSignedUp': _participantsSignedUp,
+    'audienceRsvp': [for (final state in _audienceRsvp) state.name],
+    'householdDedupe': _householdDedupe,
+    'travelTimeLead': _travelTimeLead,
+    'rsvpPendingOnly': _rsvpPendingOnly,
+    'audienceDuty': _audienceDuty,
+    'actionKind': _actionKind.name,
+    'actionDuty': _actionDuty,
+    'severity': _severity.name,
+  };
+
+  @override
+  Map<String, Object?>? get draftValues => draftChanges(_saved, _values);
+
+  @override
+  void restoreDraft(Map<String, Object?> values) {
+    T kept<T extends Enum>(String key, List<T> all, T now) =>
+        all.asNameMap()[values[key]] ?? now;
+    bool on(String key, bool now) => values[key] as bool? ?? now;
+    setState(() {
+      for (final MapEntry(:key, value: controller) in _texts.entries) {
+        if (values[key] case final String text) controller.text = text;
+      }
+      _initiationKind = kept(
+        'initiationKind',
+        OrganizerMomentInitiationKind.values,
+        _initiationKind,
+      );
+      if (values['scheduledAt'] case final int at) {
+        _scheduledAt = DateTime.fromMillisecondsSinceEpoch(at);
+      }
+      _anchorKind = kept(
+        'anchorKind',
+        OrganizerMomentAnchorKind.values,
+        _anchorKind,
+      );
+      _triggerKind = kept(
+        'triggerKind',
+        OrganizerMomentTriggerKind.values,
+        _triggerKind,
+      );
+      _sense = kept('sense', OrganizerMomentSense.values, _sense);
+      _audienceKind = kept(
+        'audienceKind',
+        OrganizerMomentAudienceKind.values,
+        _audienceKind,
+      );
+      _participantsSignedUp = on('participantsSignedUp', _participantsSignedUp);
+      if (values['audienceRsvp'] case final List<Object?> names) {
+        _audienceRsvp = {
+          for (final name in names)
+            ?OrganizerMomentRsvpState.values.asNameMap()[name],
+        };
+      }
+      _householdDedupe = on('householdDedupe', _householdDedupe);
+      _travelTimeLead = on('travelTimeLead', _travelTimeLead);
+      _rsvpPendingOnly = on('rsvpPendingOnly', _rsvpPendingOnly);
+      if (values['audienceDuty'] case final String duty) {
+        _audienceDuty = _duties.known(duty);
+      }
+      _actionKind = kept(
+        'actionKind',
+        OrganizerMomentActionKind.values,
+        _actionKind,
+      );
+      if (values['actionDuty'] case final String duty) {
+        _actionDuty = _duties.known(duty);
+      }
+      _severity = kept(
+        'severity',
+        OrganizerMomentAttentionSeverity.values,
+        _severity,
+      );
+    });
+    showCatchNotice(context, context.l10n.hostDraftBack);
+  }
+
+  void _edit(VoidCallback change) {
+    setState(change);
+    keepDraft();
   }
 
   @override
@@ -151,6 +263,10 @@ class _OrganizerMomentEditScreenState
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    watchDraft(
+      'automatic-message/${widget.scope.scopeId}/'
+      '${widget.initialMoment?.momentId ?? 'new'}',
+    );
     return PopScope(
       canPop: !_busy,
       child: CatchRoot(
@@ -219,7 +335,7 @@ class _OrganizerMomentEditScreenState
                         states: <WidgetState>{if (_busy) WidgetState.disabled},
                         onChanged: (kind) {
                           if (kind != null) {
-                            setState(() => _initiationKind = kind);
+                            _edit(() => _initiationKind = kind);
                           }
                         },
                       ),
@@ -250,7 +366,7 @@ class _OrganizerMomentEditScreenState
                           },
                           onChanged: (anchor) {
                             if (anchor != null) {
-                              setState(() => _anchorKind = anchor);
+                              _edit(() => _anchorKind = anchor);
                             }
                           },
                         ),
@@ -295,7 +411,7 @@ class _OrganizerMomentEditScreenState
                           },
                           onChanged: (trigger) {
                             if (trigger != null) {
-                              setState(() => _triggerKind = trigger);
+                              _edit(() => _triggerKind = trigger);
                             }
                           },
                         ),
@@ -332,7 +448,7 @@ class _OrganizerMomentEditScreenState
                         value: _sense,
                         states: <WidgetState>{if (_busy) WidgetState.disabled},
                         onChanged: (sense) {
-                          if (sense != null) setState(() => _sense = sense);
+                          if (sense != null) _edit(() => _sense = sense);
                         },
                       ),
                       CatchField<OrganizerMomentAudienceKind>.select(
@@ -347,7 +463,7 @@ class _OrganizerMomentEditScreenState
                         states: <WidgetState>{if (_busy) WidgetState.disabled},
                         onChanged: (kind) {
                           if (kind != null) {
-                            setState(() => _audienceKind = kind);
+                            _edit(() => _audienceKind = kind);
                           }
                         },
                       ),
@@ -361,8 +477,7 @@ class _OrganizerMomentEditScreenState
                           value: _participantsSignedUp,
                           onChanged: _busy
                               ? null
-                              : (v) =>
-                                    setState(() => _participantsSignedUp = v),
+                              : (v) => _edit(() => _participantsSignedUp = v),
                         ),
                       if (_audienceKind ==
                           OrganizerMomentAudienceKind.functionGuests) ...[
@@ -397,7 +512,7 @@ class _OrganizerMomentEditScreenState
                             if (_busy) WidgetState.disabled,
                           },
                           onSelectionChanged: (selection) =>
-                              setState(() => _audienceRsvp = selection),
+                              _edit(() => _audienceRsvp = selection),
                         ),
                         CatchField.toggle(
                           copy: catchFieldCopy(l),
@@ -407,7 +522,7 @@ class _OrganizerMomentEditScreenState
                           value: _householdDedupe,
                           onChanged: _busy
                               ? null
-                              : (v) => setState(() => _householdDedupe = v),
+                              : (v) => _edit(() => _householdDedupe = v),
                         ),
                         CatchField.toggle(
                           copy: catchFieldCopy(l),
@@ -418,7 +533,7 @@ class _OrganizerMomentEditScreenState
                           value: _travelTimeLead,
                           onChanged: _busy
                               ? null
-                              : (v) => setState(() => _travelTimeLead = v),
+                              : (v) => _edit(() => _travelTimeLead = v),
                         ),
                       ],
                       if (_audienceKind ==
@@ -431,7 +546,7 @@ class _OrganizerMomentEditScreenState
                           value: _rsvpPendingOnly,
                           onChanged: _busy
                               ? null
-                              : (v) => setState(() => _rsvpPendingOnly = v),
+                              : (v) => _edit(() => _rsvpPendingOnly = v),
                         ),
                       if (_audienceKind ==
                           OrganizerMomentAudienceKind.staffDuty) ...[
@@ -449,7 +564,7 @@ class _OrganizerMomentEditScreenState
                             if (_busy) WidgetState.disabled,
                           },
                           onChanged: (duty) =>
-                              setState(() => _audienceDuty = duty),
+                              _edit(() => _audienceDuty = duty),
                         ),
                         // Event staff hold a role for the whole event, so
                         // places narrow only a program's duties.
@@ -482,7 +597,7 @@ class _OrganizerMomentEditScreenState
                         value: _actionKind,
                         states: <WidgetState>{if (_busy) WidgetState.disabled},
                         onChanged: (kind) {
-                          if (kind != null) setState(() => _actionKind = kind);
+                          if (kind != null) _edit(() => _actionKind = kind);
                         },
                       ),
                       if (_actionKind ==
@@ -561,8 +676,7 @@ class _OrganizerMomentEditScreenState
                           states: <WidgetState>{
                             if (_busy) WidgetState.disabled,
                           },
-                          onChanged: (duty) =>
-                              setState(() => _actionDuty = duty),
+                          onChanged: (duty) => _edit(() => _actionDuty = duty),
                         ),
                         CatchField<OrganizerMomentAttentionSeverity>.select(
                           copy: catchFieldCopy(l),
@@ -585,7 +699,7 @@ class _OrganizerMomentEditScreenState
                           },
                           onChanged: (severity) {
                             if (severity != null) {
-                              setState(() => _severity = severity);
+                              _edit(() => _severity = severity);
                             }
                           },
                         ),
@@ -628,7 +742,7 @@ class _OrganizerMomentEditScreenState
       initialTime: TimeOfDay.fromDateTime(_scheduledAt ?? now),
     );
     if (!mounted || time == null) return;
-    setState(
+    _edit(
       () => _scheduledAt = DateTime(
         date.year,
         date.month,
@@ -759,6 +873,7 @@ class _OrganizerMomentEditScreenState
       _error = null;
       _validation = null;
     });
+    final drop = dropDraft;
     try {
       // provider-graph: ownership-widget-async:_OrganizerMomentEditScreenState._save:await:organizerMomentsControllerProvider.save watch CAT156 -- Existing bounded review signal at _OrganizerMomentEditScreenState._save (await:organizerMomentsControllerProvider.save). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
       await ref
@@ -771,6 +886,7 @@ class _OrganizerMomentEditScreenState
             audience: _buildAudience(),
             action: _buildAction(),
           );
+      await drop();
       if (mounted) widget.onSaved();
     } on Object catch (error) {
       if (mounted) {
