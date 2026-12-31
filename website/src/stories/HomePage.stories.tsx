@@ -117,7 +117,8 @@ export const FormatFilterAndCityPicker: Story = {
     await userEvent.click(canvas.getByRole("radio", {name: "Games and quizzes"}));
     await expect(canvas.getByText("Showing 3 of 3 this week · Games and quizzes")).toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", {name: "Mumbai"}));
-    await expect(within(canvasElement.ownerDocument.body).getByRole("option", {name: /Pune/})).toBeInTheDocument();
+    // Ten cities open a dropdown, which shows once it is measured under the button.
+    await expect(await within(canvasElement.ownerDocument.body).findByRole("option", {name: /Pune/})).toBeVisible();
   },
 };
 
