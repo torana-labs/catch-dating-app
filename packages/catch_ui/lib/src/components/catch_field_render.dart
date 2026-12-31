@@ -710,14 +710,18 @@ extension _CatchFieldRendering on _CatchFieldState {
           onNotification: _handleChoicePicked,
           child: field,
         );
-    if (widget.enabled) return listeningField;
-    return ExcludeFocus(
-      child: IgnorePointer(
-        child: Opacity(
-          opacity: CatchFieldTokens.disabledOpacity,
-          child: listeningField,
-        ),
-      ),
+    // Its own layer, so a press or a moving switch paints this field alone.
+    return RepaintBoundary(
+      child: widget.enabled
+          ? listeningField
+          : ExcludeFocus(
+              child: IgnorePointer(
+                child: Opacity(
+                  opacity: CatchFieldTokens.disabledOpacity,
+                  child: listeningField,
+                ),
+              ),
+            ),
     );
   }
 }

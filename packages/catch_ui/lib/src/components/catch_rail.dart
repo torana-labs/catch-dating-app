@@ -46,10 +46,12 @@ class CatchRail extends StatelessWidget {
             ? Wrap(spacing: spacing, runSpacing: spacing, children: items)
             : SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: spacing,
-                  children: items,
+                child: RepaintBoundary(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: spacing,
+                    children: items,
+                  ),
                 ),
               ),
       );

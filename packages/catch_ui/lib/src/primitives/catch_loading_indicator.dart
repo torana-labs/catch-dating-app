@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 enum CatchLoadingIndicatorVariant { circular, dots, inline }
 
 /// Indeterminate activity feedback with circular, dots and inline recipes.
+///
+/// It turns in its own layer, so a page waiting on something stays still.
 class CatchLoadingIndicator extends StatefulWidget {
   const CatchLoadingIndicator({
     super.key,
@@ -73,10 +75,16 @@ class _CatchLoadingIndicatorState extends State<CatchLoadingIndicator>
   @override
   Widget build(BuildContext context) {
     if (widget.variant == CatchLoadingIndicatorVariant.inline) {
-      return RotationTransition(
-        key: const ValueKey('catch-field-spinner'),
-        turns: _rotation!,
-        child: Icon(CatchIcons.loading, size: widget.size, color: widget.color),
+      return RepaintBoundary(
+        child: RotationTransition(
+          key: const ValueKey('catch-field-spinner'),
+          turns: _rotation!,
+          child: Icon(
+            CatchIcons.loading,
+            size: widget.size,
+            color: widget.color,
+          ),
+        ),
       );
     }
     if (widget.variant == CatchLoadingIndicatorVariant.dots) {
@@ -101,9 +109,11 @@ class _CatchLoadingIndicatorState extends State<CatchLoadingIndicator>
       );
     }
     return Center(
-      child: CircularProgressIndicator(
-        strokeWidth: widget.strokeWidth,
-        color: widget.color,
+      child: RepaintBoundary(
+        child: CircularProgressIndicator(
+          strokeWidth: widget.strokeWidth,
+          color: widget.color,
+        ),
       ),
     );
   }
