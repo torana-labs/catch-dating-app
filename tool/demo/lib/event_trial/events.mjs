@@ -268,9 +268,12 @@ async function apply(t, eventId, publicFormId, guest, answersByKey) {
   return (await t.call("submitOrganizerFormResponse", guest, {...on, expectedRevision: saved.revision, requestId: newId("submit")})).responseId;
 }
 
-/** Asks [read] until it has an answer; background work fills these in. */
-async function eventually(what, read) {
-  for (let attempt = 0; attempt < 60; attempt++) {
+/**
+ * Asks [read] until it has an answer; background work fills these in. The
+ * emulators do that work one piece at a time, so there it can take minutes.
+ */
+async function eventually(t, what, read) {
+  for (let attempt = 0; attempt < (t.emulator ? 900 : 60); attempt++) {
     const value = await read();
     if (value !== undefined) return value;
     await sleep(1000);
@@ -280,7 +283,7 @@ async function eventually(what, read) {
 
 /** Before offering places, the host confirms that this event is free. */
 async function confirmFree(t, {organizerId, eventId}) {
-  const reviewedDefaultsHash = await eventually("The organizer's usual settings", async () =>
+  const reviewedDefaultsHash = await eventually(t, "The organizer's usual settings", async () =>
     (await t.db.doc(`hostEventSetupDefaultViews/${organizerId}`).get()).data()?.view?.preferencesHash);
   const {setupRevision} = (await t.db.doc(`events/${eventId}`).get()).data();
   const usual = Object.fromEntries(["usualDurationMinutes", "preferredVenueId", "offerMessageTemplate", "paymentInstructions", "paymentLink",
@@ -290,19 +293,38 @@ async function confirmFree(t, {organizerId, eventId}) {
       offerValidityMinutes: {mode: "set", value: 1440}, expectedAmountMinor: {mode: "set", value: 0}}});
 }
 
+/** Each person is answered on their own; the host presses again for any that failed. */
+async function letIn(t, organizerId, applications) {
+  let left = applications;
+  for (let press = 0; press < 8 && left.length; press++) {
+    if (press) t.retried.push("answerOrganizerApplications");
+    const {applications: answered} = await t.call("answerOrganizerApplications", t.cast.host, {organizerId, applications: left});
+    const stuck = answered.filter(({outcome}) => !["sent", "answered", "failed"].includes(outcome));
+    check(!stuck.length, `${stuck.length} people couldn't be let in: ${stuck[0]?.outcome}`);
+    const failed = new Set(answered.filter(({outcome}) => outcome === "failed").map(({applicationId}) => applicationId));
+    left = left.filter(({applicationId}) => failed.has(applicationId));
+  }
+  check(!left.length, `${left.length} people still couldn't be let in after 8 tries`);
+}
+
 /** The host lets each applicant in, offers a free place, and adds them. */
 async function admit(t, {organizerId, eventId, responses}) {
   const {host} = t.cast;
-  const applicants = await each(responses, async (responseId) => ({responseId,
-    contactId: (await t.call("convertOrganizerFormResponse", host, {organizerId, responseId, kind: "crmContact", eventId: null, overrides: {},
-      requestId: newId("convert")})).resultId,
-    applicationId: await eventually("An application", async () =>
-      (await t.db.collection("organizerApplications").where("latestResponseId", "==", responseId).limit(1).get()).docs[0]?.id)}), t.atOnce);
+  const applicants = [];
+  for (const responseId of responses) {
+    applicants.push({responseId, applicationId: await eventually(t, "An application", async () =>
+      (await t.db.collection("organizerApplications").where("latestResponseId", "==", responseId).limit(1).get()).docs[0]?.id)});
+  }
   for (let from = 0; from < applicants.length; from += 25) {
     const batch = applicants.slice(from, from + 25);
     const applications = batch.map(({applicationId}) => ({applicationId, pile: "letIn"}));
     await t.call("sortOrganizerApplications", host, {organizerId, applications});
-    await t.call("answerOrganizerApplications", host, {organizerId, applications});
+    await letIn(t, organizerId, applications);
+    // Letting someone in finds them in People, or adds them.
+    const people = await t.db.getAll(...batch.map(({applicationId}) => t.db.doc(`organizerApplications/${applicationId}`)));
+    batch.forEach((applicant, index) => {
+      applicant.contactId = people[index].data().contactId;
+    });
     const offers = {organizerId, eventId, mode: "offer", rows: batch.map(({contactId, applicationId}) => ({organizerId, eventId, contactId, applicationId,
       sourceKind: "application", expiresAtMillis: Date.now() + 24 * 60 * MINUTE, organizerPaymentLink: null}))};
     const {planDigest} = await t.call("previewEventOffers", host, offers);

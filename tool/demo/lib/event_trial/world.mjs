@@ -59,8 +59,9 @@ export function openAdmin(target) {
   // A person's own login has to say which project its calls count against.
   if (!target.emulator) process.env.GOOGLE_CLOUD_QUOTA_PROJECT = target.projectId;
   const admin = createFunctionsRequire()("firebase-admin");
+  const signer = [target.projectId, "appspot.gserviceaccount.com"].join("@");
   admin.initializeApp({projectId: target.projectId, storageBucket: target.bucket,
-    ...(target.emulator ? {} : {credential: admin.credential.applicationDefault(), serviceAccountId: `${target.projectId}@appspot.gserviceaccount.com`})});
+    ...(target.emulator ? {} : {credential: admin.credential.applicationDefault(), serviceAccountId: signer})});
   return {admin, db: admin.firestore(), auth: admin.auth(), bucket: admin.storage().bucket()};
 }
 
