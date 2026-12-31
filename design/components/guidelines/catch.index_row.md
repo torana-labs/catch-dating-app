@@ -23,7 +23,7 @@ R6 in `docs/ui_rules.md` names six rows. Reach for the one that says what the ro
 
 | Row | For | Give it |
 |---|---|---|
-| `CatchLinkRow` | Something that opens: a page, a sheet, a picker | `title`, `onTap`; `support`, `icon`, `value`, `busy`, `selected`, `destructive` |
+| `CatchLinkRow` | Something that opens: a page, a sheet, a picker | `title`, `onTap`; `support`, `icon`, `value`, `busy`, `destructive` |
 | `CatchSettingRow` | One thing that is on or off | `title`, `value`, `onChanged`; `support` |
 | `CatchFactRow` | A label and its value, only to read | `label`, `value` |
 

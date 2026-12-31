@@ -12,14 +12,7 @@ Widget catchLinkRowContractStates(BuildContext context) =>
     const WidgetbookContractFrame(
       title: 'A row that opens something',
       contractId: 'catch.index_row.link',
-      states: [
-        'default',
-        'value',
-        'busy',
-        'destructive',
-        'selected',
-        'unavailable',
-      ],
+      states: ['default', 'value', 'busy', 'destructive', 'unavailable'],
       children: [
         CatchSection(
           title: 'Account',
@@ -50,7 +43,6 @@ Widget catchLinkRowContractStates(BuildContext context) =>
               title: 'Every regular',
               icon: CatchIcons.people,
               value: '42',
-              selected: true,
               onTap: widgetbookNoop,
             ),
             CatchLinkRow(

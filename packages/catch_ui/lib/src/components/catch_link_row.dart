@@ -23,7 +23,6 @@ class CatchLinkRow extends StatelessWidget {
     this.icon,
     this.value,
     this.busy = false,
-    this.selected = false,
     this.destructive = false,
   });
 
@@ -45,9 +44,6 @@ class CatchLinkRow extends StatelessWidget {
   /// It is opening: a spinner takes the chevron's place.
   final bool busy;
 
-  /// The row is open in the pane beside the list.
-  final bool selected;
-
   /// What opens deletes something, so the title is in the danger ink.
   final bool destructive;
 
@@ -68,7 +64,6 @@ class CatchLinkRow extends StatelessWidget {
     iconTone: destructive
         ? CatchIndexRowTone.danger
         : CatchIndexRowTone.neutral,
-    selected: selected,
     onTap: onTap,
     end: busy || value == null
         ? CatchRowEnd.opens(busy: busy)
