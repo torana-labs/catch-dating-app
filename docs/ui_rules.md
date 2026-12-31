@@ -324,6 +324,8 @@ Filter go, by eye.
   Social: new.
 - Solid is for the strongest badge in a block, or a badge on a photo. A dashed
   edge with no fill means still waiting, such as no reply yet.
+- A badge marks the exception. The normal case has none, and a row has at most
+  one: five green "Yes" pills say less than one "No".
 - Three words at most. Dates, times and sentences are plain text beside the
   title, not a badge.
 
