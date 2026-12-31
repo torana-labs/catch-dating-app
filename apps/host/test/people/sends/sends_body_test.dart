@@ -80,7 +80,10 @@ void main() {
     );
     await pumpFeatureUi(tester);
     expect(find.text('Tuesday Trivia Night'), findsOneWidget);
-    expect(find.text('Some deliveries need attention'), findsOneWidget);
+    expect(
+      find.textContaining('\nSome deliveries need attention'),
+      findsOneWidget,
+    );
     expect(find.text('Rhea Kapoor'), findsOneWidget);
     expect(find.text('Load more'), findsOneWidget);
     // Unknown setup keeps WhatsApp settings on offer.
@@ -140,12 +143,12 @@ void main() {
     );
     await pumpFeatureUi(tester);
     expect(tester.takeException(), isNull);
-    final status = tester.getTopLeft(find.text('WhatsApp opened'));
+    final status = tester.getTopLeft(find.textContaining('\nWhatsApp opened'));
     final title = tester.getTopLeft(find.text('Ishaan Mehta'));
     expect(status.dy, greaterThan(title.dy));
     expect(status.dx, title.dx);
     final partial = tester.getTopLeft(
-      find.text('Some deliveries need attention'),
+      find.textContaining('\nSome deliveries need attention'),
     );
     expect(partial.dx, tester.getTopLeft(find.text('Tuesday Trivia Night')).dx);
   });

@@ -248,7 +248,7 @@ question, not a new mix.
 | Person | Avatar | Name and one badge, support | Chevron or one action |
 | Event | Date tile | Title, support, an optional meter as wide as the text | Status word, chevron |
 | Setting | None | Title, support | Switch, stepper or small chips |
-| Task | Status dot | Title, support | Chevron or one action |
+| Task | Optional status dot | Title, support | Chevron or one action |
 | Fact | None | Label | Value; no tap |
 
 - The title is `title-row` and the support line `body-meta`; Host has its own
@@ -258,6 +258,9 @@ question, not a new mix.
 - A fact about a row goes in its support text ("26 booked · 4 waiting"). The end
   holds one short status or count.
 - Several tasks of one kind are one row with a count that opens the list.
+- The dot of a task row says where it stands: neutral a plain fact, success
+  done, warning needs a look, danger failed or stopped, info on its way. In one
+  list every row has a dot or none has.
 - One list, one row kind and one density. A list does not mix a tall,
   featured form of a row with a compact one.
 - The last row of a list may act on the list itself: bring more of it, or add to

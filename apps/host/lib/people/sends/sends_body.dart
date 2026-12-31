@@ -67,15 +67,14 @@ class HostSendsBody extends StatelessWidget {
             title: l10n.hostMessagingWorkspaceSends,
             children: [
               for (final send in history!.items)
-                CatchIndexRow(
+                CatchTaskRow(
                   key: ValueKey<String>('host-send-${hostSendKey(send)}'),
                   title: hostSendTitle(l10n, send),
-                  subtitle: hostSendMetadata(l10n, send),
-                  // Stacked under the details, never beside them.
-                  meta: hostSendStatus(l10n, send),
-                  metaTone: hostSendStatusTone(send),
-                  icon: CatchIcons.send,
-                  end: const CatchRowEnd.opens(),
+                  // The status has a line of its own under the details.
+                  support:
+                      '${hostSendMetadata(l10n, send)}\n'
+                      '${hostSendStatus(l10n, send)}',
+                  tone: hostSendStatusTone(send),
                   onTap: busy ? null : () => onOpen(send),
                 ),
             ],
@@ -207,13 +206,12 @@ class HostSendsQueueSection extends StatelessWidget {
           ),
           children: [
             for (final task in tasks)
-              CatchIndexRow(
+              CatchTaskRow(
                 key: ValueKey<String>('host-manual-send-${task.taskId}'),
                 title: task.displayName,
-                subtitle: hostManualTaskBody(l10n, task),
-                // Stacked under the details, never beside them.
-                meta: hostManualTaskStatus(l10n, task),
-                end: const CatchRowEnd.opens(),
+                support:
+                    '${hostManualTaskBody(l10n, task)}\n'
+                    '${hostManualTaskStatus(l10n, task)}',
                 onTap: () => onOpenTask(task),
               ),
           ],
