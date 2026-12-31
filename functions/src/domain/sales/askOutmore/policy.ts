@@ -4,12 +4,13 @@ import {
 } from "../../../platform/commands/aiFallback/policy";
 
 // askOutmore's own switch and limits (idea 3 of the owner's website
-// review). It is OFF: askOutmore answers "off" and spends nothing. Switching
-// on is a code change that sets enabled, names the owner's decision and the
-// published privacy-policy line, and turns the website's button on
-// (askOutmoreEnabled in website/src/content/askOutmore.ts) after the Function
-// is live. aiFallbackPolicies/ask-outmore can then lower or raise the numbers,
-// or switch it off, without a deploy.
+// review). It is ON by the owner's decision of 31 Dec 2026, which set the
+// US$20 cap, the 90 days and a privacy-policy line, and asked for real answers
+// to be read on dev first. aiFallbackPolicies/ask-outmore can lower or raise
+// the numbers, or switch it off, without a deploy; switched off in code, it
+// answers "off" and spends nothing. The website's button is
+// askOutmoreEnabled in website/src/content/askOutmore.ts: release the
+// Function first.
 //
 // It shares the try-it tools' model path and price book
 // (platform/commands/aiFallback) and nothing of their budget: its months and
@@ -27,14 +28,15 @@ export const ASK_OUTMORE_CONVERSATION_LIMIT = 12;
 
 export const ASK_OUTMORE_POLICY: AiFallbackPolicy = Object.freeze({
   schemaVersion: 1,
-  enabled: false,
+  enabled: true,
   modelId: AI_FALLBACK_MODEL_ID,
   // US$20 a month, apart from the try-it tools' US$50.
   monthlyCapMicros: 20_000_000,
   // Per network address: a phone network puts many hosts behind one.
   perUidDailyReads: 60,
-  decisionId: null,
-  privacyNoticeRef: null,
+  decisionId: "owner-go-live-list-2026-12-31-ask",
+  // The policy's "Questions you ask on our website" line (content/legal.json).
+  privacyNoticeRef: "website-legal-ask-outmore",
 });
 
 /** The policy in force, or null while off. Half switched on, it throws. */

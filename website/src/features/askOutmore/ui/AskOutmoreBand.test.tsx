@@ -2,6 +2,7 @@ import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {cleanup, fireEvent, render as renderInto, screen, waitFor, within} from "@testing-library/react";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {askOutmoreCopy, askOutmoreEnabled} from "@content/askOutmore";
+import {publishedLegalContent} from "@content/legal";
 import {askOutmoreFormats, askOutmorePanelCopy as copy} from "@content/askOutmorePanel";
 import {websiteCities} from "@content/markets";
 import {provideAskOutmoreClient, type AskOutmoreClient} from "../controllers/useAskOutmoreController";
@@ -32,10 +33,18 @@ const send = () => fireEvent.click(screen.getByRole("button", {name: copy.panel.
 const whatsapp = () => new URL(screen.getByRole("link", {name: new RegExp(copy.handover.action, "u")}).getAttribute("href")!).searchParams.get("text");
 
 describe("askOutmore", () => {
-  it("is off: no page shows it until the owner switches it on", () => {
-    expect(askOutmoreEnabled).toBe(false);
-    const {container} = renderInto(<AskOutmoreBand path="/host/" />);
+  it("is on by the owner's decision, and switched off no page shows it", () => {
+    expect(askOutmoreEnabled).toBe(true);
+    const {container} = renderInto(<AskOutmoreBand enabled={false} path="/host/" />);
     expect(container.innerHTML).toBe("");
+  });
+
+  it("is named in the privacy policy, with what is taken out, who reads it and how long it is kept", () => {
+    const policy = JSON.stringify(publishedLegalContent.pages.privacy);
+    const line = /Questions you ask on our website\.[^"]*/u.exec(policy)![0];
+    expect(line).toMatch(/take out phone numbers and email addresses/u);
+    expect(line).toMatch(/Anthropic, our AI provider/u);
+    expect(line).toMatch(/for 90 days/u);
   });
 
   it("says it is an AI and how long questions are kept before anyone types", async () => {

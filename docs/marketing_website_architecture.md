@@ -337,7 +337,7 @@ that uses a section or option no kit component draws yet
   demo form stays below it, for bigger organizers.
 - **Ask Outmore.** `features/askOutmore` puts an Ask button after the
   questions on `/host/`, every host and product page, `/pricing/` and
-  `/weddings/`. It is off (`askOutmoreEnabled` in `content/askOutmore.ts`),
+  `/weddings/`. Its switch is `askOutmoreEnabled` in `content/askOutmore.ts`,
   and the conversation's code loads only on the first press. The Function
   answers from `functions/src/platform/generated/askOutmorePassages.ts`, a
   copy of these pages' text: after changing any page's words run
@@ -354,8 +354,8 @@ that uses a section or option no kit component draws yet
   their own AI assistant: what it can do, what always waits for the person,
   what it never can, and the connector address. Its promises are held to the
   command catalog by `features/agents/model/aiAssistantsPage.test.ts`. It
-  links the signed-in `/host/agents/` page and stays noindex until the owner
-  approves it.
+  links the signed-in `/host/agents/` page. The owner approved listing it in
+  search on 31 Dec 2026.
 - **Rendering.** `features/playbook/ui/PlaybookPage.tsx` draws the site header in
   the page's variant (with its breadcrumbs, its own action and the
   founding-host offer strip while that market's public counter is open), each
