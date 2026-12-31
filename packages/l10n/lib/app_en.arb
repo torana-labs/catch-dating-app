@@ -22738,7 +22738,7 @@
   "@hostMembershipsProgramTestMode": {"description": "Program badge in Razorpay test mode.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.memberships"},
   "hostMembershipsProgramLive": "Live",
   "@hostMembershipsProgramLive": {"description": "Program badge in live mode.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.memberships"},
-  "hostMembershipsIntroBody": "Members renew by themselves. Outmore takes care of member prices, early access and members-only events; any other perks are yours to give. Each renewal goes to your {providerLabel} account, minus Outmore’s fee.",
+  "hostMembershipsIntroBody": "Memberships renew automatically. Outmore takes care of member prices, early access and members-only events; any other perks are yours to give. Each renewal goes to your {providerLabel} account, minus Outmore’s fee.",
   "@hostMembershipsIntroBody": {"description": "Host memberships intro body.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.memberships", "placeholders": {"providerLabel": {"type": "String", "example": "Khalti"}}},
   "hostMembershipsPayoutTitle": "Payouts",
   "@hostMembershipsPayoutTitle": {"description": "Route payout account readiness row.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.memberships"},
