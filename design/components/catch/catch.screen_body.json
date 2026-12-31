@@ -184,7 +184,7 @@
         "required": true,
         "dartType": "List<Widget>",
         "tsType": "ReactNode",
-        "notes": "CatchPageBody.sections takes the page's sections and spaces them itself: 28 apart on compact, 40 wider, with no option to change it; a section that draws nothing leaves no gap. CatchPageBody.screen takes them in place of child, spaced by gap."
+        "notes": "CatchPageBody.sections takes the page's sections as its first argument and spaces them itself: 28 apart on compact, 40 wider, with no option to change it; a section that draws nothing leaves no gap. CatchPageBody.screen takes them in place of child, spaced by gap."
       },
       {
         "name": "aside",

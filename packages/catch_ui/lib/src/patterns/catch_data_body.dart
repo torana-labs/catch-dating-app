@@ -42,27 +42,25 @@ class CatchDataBody<T> extends StatelessWidget {
     final header = this.header;
     switch (data) {
       case CatchDataReady<T>(:final value):
-        return CatchPageBody.sections(
-          aside: aside?.call(value) ?? const [],
-          children: [?header, ...sections(value)],
-        );
+        return CatchPageBody.sections([
+          ?header,
+          ...sections(value),
+        ], aside: aside?.call(value) ?? const []);
       case CatchDataLoading<T>():
         return CatchPageBody.sections(
-          aside: [
-            for (final section in aside?.call(sample) ?? const <Widget>[])
-              CatchSkeleton.content(child: section),
-          ],
-          children: [
+          [
             ?header,
             for (final section in sections(sample))
+              CatchSkeleton.content(child: section),
+          ],
+          aside: [
+            for (final section in aside?.call(sample) ?? const <Widget>[])
               CatchSkeleton.content(child: section),
           ],
         );
       case CatchDataEmpty<T>(:final Widget state) ||
           CatchDataFailed<T>(:final Widget state):
-        return header == null
-            ? state
-            : CatchPageBody.sections(children: [header, state]);
+        return header == null ? state : CatchPageBody.sections([header, state]);
     }
   }
 }

@@ -1,4 +1,3 @@
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,7 +31,7 @@ void main() {
   testWidgets('sections are 28 apart on a phone and 40 on a wider window', (
     tester,
   ) async {
-    final body = CatchPageBody.sections(children: [box(0), box(1), box(2)]);
+    final body = CatchPageBody.sections([box(0), box(1), box(2)]);
     await pump(tester, body);
     expect(gap(tester, 0, 1), 28);
     expect(gap(tester, 1, 2), 28);
@@ -49,16 +48,14 @@ void main() {
   ) async {
     await pump(
       tester,
-      CatchPageBody.sections(
-        children: [
-          const SizedBox.shrink(),
-          box(0),
-          box(9, height: 0),
-          const SizedBox.shrink(),
-          box(1),
-          const SizedBox.shrink(),
-        ],
-      ),
+      CatchPageBody.sections([
+        const SizedBox.shrink(),
+        box(0),
+        box(9, height: 0),
+        const SizedBox.shrink(),
+        box(1),
+        const SizedBox.shrink(),
+      ]),
     );
     expect(gap(tester, 0, 1), 28);
     final body = tester.getRect(find.byType(CatchPageBody));
@@ -75,13 +72,8 @@ void main() {
   testWidgets('a section can fill in later and takes its gap then', (
     tester,
   ) async {
-    CatchPageBody body({required double height}) => CatchPageBody.sections(
-      children: [
-        box(0),
-        box(1, height: height),
-        box(2),
-      ],
-    );
+    CatchPageBody body({required double height}) =>
+        CatchPageBody.sections([box(0), box(1, height: height), box(2)]);
     await pump(tester, body(height: 0));
     expect(gap(tester, 0, 2), 28);
     await pump(tester, body(height: 60));
@@ -93,7 +85,7 @@ void main() {
     tester,
   ) async {
     final body = CatchPageBody.sections(
-      children: [box(0), box(1)],
+      [box(0), box(1)],
       aside: [box(2), box(3)],
     );
     await pump(tester, body);
@@ -115,10 +107,7 @@ void main() {
   testWidgets('a reading page keeps its lane on a wide window', (tester) async {
     await pump(
       tester,
-      CatchPageBody.sections(
-        lane: CatchPageBodySize.reading,
-        children: [box(0)],
-      ),
+      CatchPageBody.sections([box(0)], lane: CatchPageBodySize.reading),
       width: 1280,
     );
     expect(tester.getSize(find.byKey(section(0))).width, 600);
