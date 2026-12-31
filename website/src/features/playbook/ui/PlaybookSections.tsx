@@ -25,6 +25,7 @@ import {
   CatchTabSection,
   CatchText,
 } from "@catch/web-ui";
+import dynamic from "next/dynamic";
 import type {ComponentType, ReactNode} from "react";
 import {playbookCopy} from "../../../content/playbook/playbookCopy";
 import {
@@ -39,7 +40,6 @@ import {captureFragment, captureSlot, type CaptureSlots} from "../../../shared/m
 import {useAppDownloadCtas} from "../../marketing/controllers/useAppDownloadCtas";
 import type {BoundPlaybookSectionType} from "../model/playbookBindings";
 import {AppDownloadQr} from "../../marketing/ui/AppDownloadQr";
-import {lazyPart} from "../../../shared/lazyPart";
 import type {PlaybookCustomSectionProps} from "./custom/customSections";
 import {brand} from "../../../content/brand";
 import {citiesPageCopy} from "../../../content/citiesPage";
@@ -454,16 +454,12 @@ const CardsBinding: Binding<"cards"> = ({section, context}) => (
  * code loads only on a page with a custom section. The page is checked for a
  * missing component before it renders.
  */
-const CustomPart = lazyPart(async () => {
-  const {playbookCustomSections} = await import("./custom/customSections");
-  return function CustomPart({component, ...props}: PlaybookCustomSectionProps & {component: string}) {
+export const CustomPart = dynamic(() => import("./custom/customSections").then(({playbookCustomSections}) =>
+  function CustomPart({component, ...props}: PlaybookCustomSectionProps & {component: string}) {
     const Component = (playbookCustomSections as Partial<Record<string, ComponentType<PlaybookCustomSectionProps>>>)[component];
     if (!Component) throw new Error(`Playbook custom section ${component} has no component yet.`);
     return <Component {...props} />;
-  };
-});
-/** Loads the custom sections, for a test that draws a page and reads it at once. */
-export const preloadPlaybookSections = CustomPart.preload;
+  }));
 
 function CustomSlot({component, section, context}: {component: string; section: PlaybookCustomSectionProps["section"]; context: PlaybookSectionContext}) {
   const labels = Object.fromEntries((section.type === "custom" ? section.labels ?? [] : []).map((label) => [label.key, label.text]));

@@ -1,10 +1,13 @@
 import {beforeAll} from "vitest";
-import {preloadPlaybookTools} from "../../features/playbook/model/playbookLeadForms";
-import {preloadPlaybookSections} from "../../features/playbook/ui/PlaybookSections";
+import {playbookToolParts} from "../../features/playbook/model/playbookLeadForms";
+import {CustomPart} from "../../features/playbook/ui/PlaybookSections";
 
 /*
- * A playbook page's try-it tools and custom sections load once the page has
- * drawn (shared/lazyPart). Import this file in a test that draws a page and
- * reads a tool at once; shared/lazyPart.test.tsx covers the wait.
+ * A playbook page's try-it tools and custom sections are next/dynamic parts,
+ * which Next draws on the server; under Vitest they load once drawn. Import
+ * this file in a test that draws a page and reads a tool at once.
  */
-beforeAll(async () => {await Promise.all([preloadPlaybookTools(), preloadPlaybookSections()]);});
+type Preloadable = {render: {preload(): Promise<unknown>}};
+beforeAll(async () => {
+  await Promise.all([...playbookToolParts, CustomPart].map((part) => (part as unknown as Preloadable).render.preload()));
+});

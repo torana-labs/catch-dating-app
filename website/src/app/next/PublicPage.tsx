@@ -3,13 +3,11 @@ import type {DiscoveryRoute} from "../../features/discovery/model/discoveryModel
 import type {HomeCatalog} from "../../features/home/model/homeTypes";
 import {publicJsonLd} from "../../shared/next/publicJsonLd";
 import dynamic from "next/dynamic";
-import {useEffect, type ComponentType} from "react";
-import type {CaptureSlots} from "../../shared/media/captureSlot";
+import {useEffect} from "react";
 import {retiredMarketingDestination} from "../retiredMarketingRoutes";
 import {useLocation, useNavigate} from "react-router";
 import {PageShell} from "../../shared/site";
 import {isLegalPageKey, type PageKey} from "../pageMeta";
-import type {PublishedLegalPageKey} from "../../content/types";
 import {useHashScroll, useMarketingAnalytics} from "../usePageLifecycle";
 import {usePublicHostListings} from "../../features/organizers/controllers/usePublicHostListings";
 import {getHostListingRouteForPath} from "../../features/organizers/model/routing";
@@ -18,14 +16,9 @@ import {useEventPage} from "../../features/events/model/eventPageContext";
 import {eventBreadcrumbJsonLd, eventBreadcrumbs} from "../../features/events/model/eventBreadcrumbs";
 import type {PublicContact} from "../../content/publicContact";
 import {MarketingConsentBanner} from "../../features/marketing/ui/MarketingConsentBanner";
+import {withCaptures} from "./withCaptures";
 import {claimRouteStateForLocation} from "../../features/claims/model/claimRouting";
 import {brand} from "@catch/brand";
-
-/** A page that shows app captures, given their manifest: only these pages load it. */
-async function withCaptures<P extends {captures?: CaptureSlots}>(load: Promise<ComponentType<P>>) {
-  const [Page, {marketingCaptures}] = await Promise.all([load, import("../marketingCaptures")]);
-  return function PageWithCaptures(props: Omit<P, "captures">) {return <Page {...props as P} captures={marketingCaptures} />;};
-}
 
 const Home = dynamic(() => withCaptures(import("../../features/home/ui/HomePage").then(m => m.HomePage)));
 const Explore = dynamic(() => withCaptures(import("../../features/home/ui/ExplorePage").then(m => m.ExplorePage)));
@@ -40,12 +33,7 @@ const Event = dynamic(() => import("../../features/events/ui/EventDetailPage").t
 const Claim = dynamic(() => import("../../features/claims/ui/ClaimPage").then(m => m.ClaimPage));
 const ListingRequest = dynamic(() => import("../../features/listingRequests/ui/ListingRequestPage").then(m => m.ListingRequestPage));
 const ListingPolicy = dynamic(() => import("../../features/listingRequests/ui/ListingPolicyPage").then(m => m.ListingPolicyPage));
-const Legal = dynamic(async () => {
-  const [{LegalPage}, {publishedLegalContent}] = await Promise.all([import("../../features/legal/ui/LegalPage"), import("../../content/legal")]);
-  return function PublishedLegalPage({page, contact}: {page: PublishedLegalPageKey; contact?: PublicContact}) {
-    return <LegalPage page={publishedLegalContent.pages[page]} effectiveDate={publishedLegalContent.effectiveDate} contact={contact} />;
-  };
-});
+const Legal = dynamic(() => import("./LegalDocumentPage").then(m => m.LegalDocumentPage));
 const AppMemberships = dynamic(() => import("../../features/appMemberships/ui/AppMembershipsPage").then(m => m.AppMembershipsPage));
 const MembershipCheckout = dynamic(() => import("../../features/appMemberships/ui/AppMembershipsPage").then(m => m.MembershipCheckoutPage));
 const LinkUnavailable = dynamic(() => import("../../features/linkUnavailable/ui/LinkUnavailablePage").then(m => m.LinkUnavailablePage));

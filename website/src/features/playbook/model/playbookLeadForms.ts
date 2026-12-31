@@ -1,27 +1,25 @@
+import dynamic from "next/dynamic";
 import {createElement, type ReactNode} from "react";
-import {lazyPart, type LazyPart} from "../../../shared/lazyPart";
 import {playbookTryItTool, websiteReadyTryItCommands} from "../../tryIt/model/tryItModel";
 import {AppLinkCapture} from "../../marketing/ui/AppLinkCapture";
 import {playbookLeadFormNode} from "../ui/PlaybookLeadForm";
 import type {PlaybookLeadFormProps, PlaybookLeadFormSlots} from "../controllers/usePlaybookPageController";
 
-/** A feature's `...Node` function as a part whose code loads only on the page that draws it. */
-const toolPart = <P extends object>(load: () => Promise<(props: P) => ReactNode>): LazyPart<P> =>
-  lazyPart(async () => {
-    const node = await load();
-    return (props: P) => node(props);
-  });
-const GuestImportPart = toolPart(async () => (await import("../../guestImportTryIt/ui/GuestImportTool")).guestImportToolNode);
-const PastSalesPart = toolPart(async () => (await import("../../pastSalesTryIt/ui/PastSalesTool")).pastSalesToolNode);
-const NightPlanPart = toolPart(async () => (await import("../../tryIt/ui/NightPlanTryIt")).nightPlanTryItNode);
-const TryItPart = toolPart(async () => (await import("../../tryIt/ui/TryItTool")).tryItToolNode);
-const WalkthroughPart = toolPart(async () => (await import("../../walkthroughs/ui/WalkthroughBooking")).walkthroughBookingNode);
-const ReferralSignInPart = toolPart(async () => (await import("../../referral/ui/ReferralSignIn")).referralSignInNode);
+/**
+ * A feature's `...Node` function as a component. Each tool below loads only
+ * with a page that draws it; Next sends its code and styles with that page's
+ * HTML, so the server draws it like any other section.
+ */
+const drawnBy = <P extends object>(node: (props: P) => ReactNode) => (props: P) => node(props);
+const GuestImportPart = dynamic(() => import("../../guestImportTryIt/ui/GuestImportTool").then((m) => drawnBy(m.guestImportToolNode)));
+const PastSalesPart = dynamic(() => import("../../pastSalesTryIt/ui/PastSalesTool").then((m) => drawnBy(m.pastSalesToolNode)));
+const NightPlanPart = dynamic(() => import("../../tryIt/ui/NightPlanTryIt").then((m) => drawnBy(m.nightPlanTryItNode)));
+const TryItPart = dynamic(() => import("../../tryIt/ui/TryItTool").then((m) => drawnBy(m.tryItToolNode)));
+const WalkthroughPart = dynamic(() => import("../../walkthroughs/ui/WalkthroughBooking").then((m) => drawnBy(m.walkthroughBookingNode)));
+const ReferralSignInPart = dynamic(() => import("../../referral/ui/ReferralSignIn").then((m) => drawnBy(m.referralSignInNode)));
 
-/** Loads every tool, for a test that draws a page and reads it at once. */
-export async function preloadPlaybookTools(): Promise<void> {
-  await Promise.all([GuestImportPart, PastSalesPart, NightPlanPart, TryItPart, WalkthroughPart, ReferralSignInPart].map((part) => part.preload()));
-}
+/** The tools above, for a test that draws a page and reads a tool at once. */
+export const playbookToolParts = [GuestImportPart, PastSalesPart, NightPlanPart, TryItPart, WalkthroughPart, ReferralSignInPart];
 
 /** A form starts empty on every page: its part is keyed by page, band and form. */
 const formKey = ({form, pageId, sectionId}: Pick<PlaybookLeadFormProps, "form" | "pageId" | "sectionId">) => `${pageId}-${sectionId}-${form.id}`;

@@ -6,14 +6,11 @@ import {MarketingConsentBanner} from "../../features/marketing/ui/MarketingConse
 import {publicJsonLd} from "../../shared/next/publicJsonLd";
 import {PageShell} from "../../shared/site";
 import {useLocation} from "react-router";
+import {withCaptures} from "./withCaptures";
 import {useHashScroll, useMarketingAnalytics} from "../usePageLifecycle";
 
 // Its sections and their captures load only on a playbook page: this file is in every public page's code.
-const PlaybookPage = dynamic(async () => {
-  const [{PlaybookPage: Page}, {marketingCaptures}] = await Promise.all([
-    import("../../features/playbook/ui/PlaybookPage"), import("../marketingCaptures")]);
-  return function PlaybookPageWithCaptures(props: {page: PlaybookPageDocument}) {return <Page captures={marketingCaptures} {...props} />;};
-});
+const PlaybookPage = dynamic(() => withCaptures(import("../../features/playbook/ui/PlaybookPage").then(m => m.PlaybookPage)));
 
 /**
  * A redesign page on the Next render: the copy is in the server HTML, with

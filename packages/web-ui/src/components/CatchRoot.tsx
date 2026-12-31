@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode} from "react";
+import {startTransition, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode} from "react";
 import {
   catchSizeClassForWidth,
   type CatchFormat,
@@ -53,7 +53,13 @@ export function CatchRoot({theme: themeProp = "auto", size = "auto", format, reg
   useEffect(() => {
     const element = ref.current;
     if (size !== "auto" || !element) return;
-    const update = () => setMeasured(catchSizeClassForWidth(element.getBoundingClientRect().width));
+    // Not urgent: the stylesheet already draws this size. An urgent update to
+    // the context would make React drop the server's HTML of any part below
+    // whose code is still loading.
+    const update = () => {
+      const width = element.getBoundingClientRect().width;
+      startTransition(() => setMeasured(catchSizeClassForWidth(width)));
+    };
     update();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(update);
@@ -66,7 +72,7 @@ export function CatchRoot({theme: themeProp = "auto", size = "auto", format, reg
     return followMediaQuery("(prefers-color-scheme: dark)", (dark) => setPreferred(dark ? "night" : "day"));
   }, [themeProp]);
 
-  useEffect(() => followMediaQuery("(prefers-reduced-motion: reduce)", setReducedMotion), []);
+  useEffect(() => followMediaQuery("(prefers-reduced-motion: reduce)", (reduced) => startTransition(() => setReducedMotion(reduced))), []);
 
   const theme = themeProp === "auto" ? preferred : themeProp;
   const known = size === "auto" ? measured : size;

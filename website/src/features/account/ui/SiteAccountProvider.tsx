@@ -1,8 +1,8 @@
 import {CatchButton, useCatchAdaptiveSheetAnchor} from "@catch/web-ui";
-import {useEffect, useMemo, useState, type ReactNode} from "react";
+import dynamic from "next/dynamic";
+import {startTransition, useEffect, useMemo, useState, type ReactNode} from "react";
 import {signInCopy as copy} from "../../../content/account";
 import {claimFirebaseConfigured} from "../../../shared/firebase/firebaseConfig";
-import {lazyPart} from "../../../shared/lazyPart";
 import {SiteAccountActionProvider, type SiteAccountEntry} from "../../../shared/site";
 import {useSiteAccountMenuController} from "../controllers/useSiteAccountMenuController";
 import {readLocal, signedInHintKey, writeLocal} from "../model/signInModel";
@@ -10,7 +10,7 @@ import type {SignInSheet} from "./SignInSheet";
 
 // Every page has the header, so its account parts load when they are used:
 // the menu for a signed-in reader, the sheet when Sign in is pressed.
-const SiteAccountMenu = lazyPart(async () => (await import("./SiteAccountMenu")).SiteAccountMenu);
+const SiteAccountMenu = dynamic(() => import("./SiteAccountMenu").then((m) => m.SiteAccountMenu));
 type SheetComponent = typeof SignInSheet;
 
 /** The sign-in sheet, loaded at the first press and kept from then on; `opening` until it has arrived. */
@@ -57,7 +57,10 @@ export function SiteAccountProvider({children}: {children: ReactNode}) {
   const [close] = useState(() => () => setOpen(false));
   const {Sheet, opening} = usePressedSheet(open, close);
   useEffect(() => {
-    if (readLocal(signedInHintKey) === "1") setWatch(true); else setState("signedOut");
+    // Transitions: an urgent update would make React drop the server's HTML of a part still loading, such as a phone field.
+    startTransition(() => {
+      if (readLocal(signedInHintKey) === "1") setWatch(true); else setState("signedOut");
+    });
   }, []);
   useEffect(() => {
     if (!watch) return;
@@ -66,7 +69,7 @@ export function SiteAccountProvider({children}: {children: ReactNode}) {
     void import("../../../shared/firebase/firebase").then(({watchWebsiteAccountAuthState}) => {
       if (cancelled) return;
       stop = watchWebsiteAccountAuthState((user) => {
-        setState(user ? "signedIn" : "signedOut");
+        startTransition(() => setState(user ? "signedIn" : "signedOut"));
         writeLocal(signedInHintKey, user ? "1" : null);
       });
     }).catch(() => setState("signedOut"));
