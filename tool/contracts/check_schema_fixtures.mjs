@@ -181,6 +181,7 @@ export const fixtureSchemaCases = Object.freeze([
   ["valid/city_interest_doc.json", "cityInterestDocumentSchema"],
   ["valid/join_waitlist_request_whatsapp_city_other.json", "joinWaitlistHTTPRequestSchema"],
   ["valid/join_waitlist_request_weddings.json", "joinWaitlistHTTPRequestSchema"],
+  ["valid/join_waitlist_request_weddings_started.json", "joinWaitlistHTTPRequestSchema"],
   ["valid/join_waitlist_request_host_phone_only.json", "joinWaitlistHTTPRequestSchema"],
   ["valid/join_waitlist_request_lead_app_link.json", "joinWaitlistHTTPRequestSchema"],
   ["invalid/join_waitlist_request_lead_app_link_guest.json", "joinWaitlistHTTPRequestSchema"],

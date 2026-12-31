@@ -21,6 +21,7 @@ export interface OrganizerDirectoryFilters {
   kind: string | null;
   claimState: OrganizerClaimFilter | null;
   mine: boolean;
+  includeTest: boolean;
 }
 
 export interface OrganizerDirectoryController {
@@ -41,6 +42,7 @@ export interface OrganizerDirectoryController {
   toggleKind: (kind: string) => void;
   toggleClaimState: (claimState: OrganizerClaimFilter) => void;
   toggleMine: () => void;
+  toggleTests: () => void;
   loadMore: () => void;
   refresh: () => void;
 }
@@ -48,7 +50,7 @@ export interface OrganizerDirectoryController {
 const pageSize = 50;
 export const initialOrganizerDirectoryFilters: OrganizerDirectoryFilters = {
   view: "all", query: "", citySlug: null, kind: null, claimState: null,
-  mine: false,
+  mine: false, includeTest: false,
 };
 
 /** The Organizers directory: one view, its chips, and pages of rows. */
@@ -71,6 +73,7 @@ export function useOrganizerDirectoryController(
     kind: filters.kind,
     claimState: filters.claimState,
     mine: filters.mine,
+    ...(filters.includeTest ? {includeTest: true} : {}),
     limit: pageSize,
   }), [filters, searchedText]);
   const query = useInfiniteQuery({
@@ -109,6 +112,8 @@ export function useOrganizerDirectoryController(
     toggleClaimState: (claimState) => toggle("claimState", claimState),
     toggleMine: () => setFilters((current) => ({...current,
       mine: !current.mine})),
+    toggleTests: () => setFilters((current) => ({...current,
+      includeTest: !current.includeTest})),
     loadMore: () => {
       if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
     },

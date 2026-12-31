@@ -199,6 +199,7 @@ import 'entries/event_success_companion_first_hello_assigned.dart';
 import 'entries/event_success_companion_micro_pod_assignment.dart';
 import 'entries/guest_after_event.dart';
 import 'entries/guest_book_sheet.dart';
+import 'entries/guest_checked_in_quiz.dart';
 import 'entries/guest_follow_host.dart';
 import 'entries/guest_follow_host_follow_fragment.dart';
 import 'entries/guest_follow_host_followers_fragment.dart';
@@ -5100,6 +5101,7 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
       guestFollowHostFollowFragmentCapture,
   'guest_group_chat': () => guestGroupChatCapture,
   'guest_reminder': () => guestReminderCapture,
+  'guest_checked_in_quiz': () => guestCheckedInQuizCapture,
   'event_success_companion_micro_pod_assignment': () =>
       eventSuccessCompanionMicroPodAssignmentCapture,
   'match_chat_context': () => matchChatContextCapture,
@@ -8104,6 +8106,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   eventSuccessCompanionMicroPodAssignmentCapture,
+  guestCheckedInQuizCapture,
   ScreenCaptureEntry(
     id: 'event_success_companion_micro_pod_loading_peers',
     routeIds: const <String>['eventSuccessCompanionScreen'],

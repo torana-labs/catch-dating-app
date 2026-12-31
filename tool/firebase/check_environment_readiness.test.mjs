@@ -177,7 +177,7 @@ test("target and capability filtering selects only relevant prerequisites", () =
   assert.equal(selected("dev", ["functions"]).length, 37);
   for (const environment of ["dev", "prod"]) {
     for (const [target, secrets] of [
-      ["flightAlertWebhook", []],
+      ["flightAlertWebhook", ["FLIGHT_PROVIDER_CONFIG_VERSION"]],
       ["refreshProgramFlightStatuses", ["FLIGHT_PROVIDER_CONFIG_VERSION"]],
       ["startSalesDemo", ["SALES_DEMO_GRANT_KEY"]],
       ["getSalesDemoSession", ["SALES_DEMO_GRANT_KEY"]],
@@ -1533,13 +1533,18 @@ function validateFlightConsumerWitnesses(facts, manifest) {
   const reader = manifest.directReaders.find(r => r.id === 'functions.reference.flight');
   if (!reader) throw new Error('Flight reader contract missing');
   const refresh = 'functions/src/domain/programmes/transport/programFlightRefresh.ts';
+  const alerts = 'functions/src/domain/programmes/transport/flightAlerts.ts';
   const retention = 'functions/src/domain/programmes/programRetention.ts';
   const witnesses = [
     ['refreshProgramFlightStatuses', refresh, [
-      ['refreshProgramFlightStatuses', 'loadFlightProviderConfig'],
+      ['refreshProgramFlightStatuses', 'sweepFlightStatuses'],
+      ['sweepFlightStatuses', 'loadFlightProviderConfig'],
+    ]],
+    ['flightAlertWebhook', alerts, [
+      ['webhookSecret', 'loadFlightProviderConfig'],
     ]],
     ['anonymizeDueProgramsSweep', retention, [
-      ['defaultRetentionDeps.loadFlightApiKey', 'loadFlightProviderConfig'],
+      ['defaultRetentionDeps.loadFlightApiKey', 'loadFlightCleanupConfig'],
       ['anonymizeProgram', 'deps.loadFlightApiKey'],
       ['anonymizeDuePrograms', 'anonymizeProgram', ['deps']],
       ['anonymizeDueProgramsSweep', 'anonymizeDuePrograms', ['defaultRetentionDeps']],
@@ -1577,7 +1582,7 @@ test("authored source witnesses catch omitted flight retention and unrelated dir
   validateConsumerExclusions(facts, manifest);
   validateFlightConsumerWitnesses(facts, manifest);
   const webhook = structuredClone(manifest);
-  webhook.directReaders.find((reader) => reader.id === "functions.reference.flight").consumers.push("flightAlertWebhook");
+  webhook.directReaders.find((reader) => reader.id === "functions.reference.flight").consumers.push("exploreSearch");
   assert.throws(() => validateConsumerExclusions(facts, webhook), /Unrelated direct-reader/u);
   assert.ok(facts.exports.has("flightAlertWebhook"), "disabled webhook still participates in deployment provenance");
   const removed = structuredClone(manifest);

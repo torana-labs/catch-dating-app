@@ -66,4 +66,30 @@ describe("CatchTabSection", () => {
     expect(screen.queryByRole("tablist")).toBeNull();
     expect(screen.getByRole("heading", {name: "Empty"})).toBeTruthy();
   });
+
+  it("draws the columns layout: the chosen item's moments side by side as tiles, each time over its title", () => {
+    const sides = [
+      {id: "a", label: "First tool", title: "From the first tool", list: [{time: "Today", title: "By hand", body: "A sample line."}, {time: "After", title: "On its own"}]},
+      {id: "b", label: "Second tool", title: "From the second tool", list: [{time: "Today", title: "By phone"}]},
+    ];
+    render(<CatchTabSection items={sides} layout="columns" tabsLabel="Sample tools" title="What changes" />);
+    const panel = screen.getByRole("tabpanel", {name: "First tool"});
+    expect([...panel.querySelectorAll("h3")].map((heading) => heading.textContent)).toEqual(["From the first tool", "By hand", "On its own"]);
+    expect(screen.getByRole("heading", {name: "By hand"}).previousElementSibling?.textContent).toBe("Today");
+    fireEvent.click(screen.getByRole("tab", {name: "Second tool"}));
+    expect(screen.getByRole("heading", {name: "By phone"})).toBeTruthy();
+    expect(screen.queryByRole("heading", {name: "By hand"})).toBeNull();
+  });
+
+  it("sets an item's media on a panel in its accent, and leaves it bare without one", () => {
+    const {rerender} = render(<CatchTabSection items={items} tabsLabel="Tabs" title="Switcher" />);
+    expect(screen.getByTestId("media-one").parentElement?.getAttribute("data-ground")).toBe("coral");
+    rerender(<CatchTabSection items={[{...items[0], accent: undefined}]} tabsLabel="Tabs" title="Switcher" />);
+    expect(screen.getByTestId("media-one").parentElement?.hasAttribute("data-ground")).toBe(false);
+  });
+
+  it("lets its tabs wrap on a phone, so every choice shows", () => {
+    render(<CatchTabSection items={items} tabsLabel="Tabs" title="Switcher" />);
+    expect(screen.getByRole("tablist", {name: "Tabs"}).hasAttribute("data-wrap")).toBe(true);
+  });
 });

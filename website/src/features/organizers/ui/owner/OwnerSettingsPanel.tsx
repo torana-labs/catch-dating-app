@@ -1,11 +1,14 @@
 import {CatchButton, CatchField, CatchIndexRow, CatchSection, CatchStack, CatchText} from "@catch/web-ui";
 import {ownerViewCopy} from "../../../../content/ownerView";
+import {hostHomeCopy} from "../../../../content/hostHome";
+import {hostHomeHref} from "../../../../content/hostStart";
+import {hostWebAppHref} from "../../../../content/hostWebApp";
 import type {OrganizerEventView} from "../../model/organizerPageView";
 import {renderOwnerNotice} from "./OwnerInsightsPanel";
 import type {OwnerViewController} from "../../controllers/useOwnerViewController";
 
 const copy = ownerViewCopy;
-/** The Catch Host page, with the store links, until Host takes event deep links. */
+/** The Catch Host page, with the store links, until the Host app opens in a browser (content/hostWebApp.ts). */
 export const ownerHostHref = "/host/";
 
 /**
@@ -19,10 +22,14 @@ export function OwnerSettingsPanel({controller, displayUrl, events}: {
   events: readonly OrganizerEventView[];
 }) {
   const {tracking, can} = controller;
+  const organizerId = controller.data?.organizerId ?? "";
   // Imported events are sold elsewhere; only Catch events open in Host.
   const hostEvents = events.filter((event) => event.source !== "external").slice(0, 6);
   return (
     <CatchStack gap={24}>
+      <CatchSection dividers="none">
+        <CatchIndexRow density="regular" href={hostHomeHref(organizerId)} subtitle={hostHomeCopy.lead} title={hostHomeCopy.title} wrap />
+      </CatchSection>
       {can("settings") ? (
         <>
           <CatchSection dividers="between" title={copy.settings.addressTitle}>
@@ -54,7 +61,7 @@ export function OwnerSettingsPanel({controller, displayUrl, events}: {
           title={copy.host.title}>
           {hostEvents.length ? hostEvents.map((event) => (
             <CatchIndexRow action={{label: copy.host.open}} date={{day: event.date.weekday, date: event.date.day, format: event.format}}
-              href={ownerHostHref} key={event.key}
+              href={hostWebAppHref(`/host/organizers/${encodeURIComponent(organizerId)}/events/${encodeURIComponent(event.eventId)}/manage`) ?? ownerHostHref} key={event.key}
               subtitle={event.detail} title={event.title} wrap />
           )) : <CatchText as="p" tone="secondary" variant="body-small">{copy.host.empty}</CatchText>}
         </CatchSection>

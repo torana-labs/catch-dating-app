@@ -5,6 +5,8 @@ import type {CallableRequest} from "firebase-functions/v2/https";
 import {
   commercialTermsRecords,
   organizerTermsDocument,
+  platformTermsDocument,
+  testCommercialTerms,
 } from "../commercialTerms/testFixture";
 import {organizerCommercialTermsId} from "../commercialTerms/terms";
 import type {
@@ -13,6 +15,7 @@ import type {
 } from "../../../platform/generated/firestoreAdminTypes";
 import {FakeFirestore, type FakeData} from "../../../platform/testing/programFirestore";
 import type {BillPaymentLinkClient} from "./billPaymentLinks";
+import {defaultMoneySettings} from "./billComputation";
 import {dayMillis} from "./hostTrial";
 import {
   manageOrganizerBillingPlanHandler,
@@ -103,7 +106,24 @@ test("the website reads ticketing with Catch's prices before any change",
     assert.equal(result.revision, 0);
     assert.deepEqual(result.prices, {toolsOnlyFeeMinor: 500_000,
       commissionRateBasisPoints: 500, commissionCapMinor: 1_000_000,
-      cycleDays: 30, gstRegistered: false, gstRateBasisPoints: 1800});
+      cycleDays: 30, gstRegistered: false, gstRateBasisPoints: 1800,
+      taxTreatment: "exclusive"});
+  });
+
+test("with GST included, the website says so and tools-only costs no more",
+  async () => {
+    const terms = testCommercialTerms();
+    const {call} = setup({
+      ...commercialTermsRecords({platform: platformTermsDocument({...terms,
+        commission: {...terms.commission, taxTreatment: "inclusive"}}, 2)}),
+      "moneySettings/platform": {schemaVersion: 1, settingsId: "platform",
+        revision: 1, settings: {...defaultMoneySettings, gstRegistered: true},
+        updatedAtMillis: 1, updatedByUid: "staff"},
+    });
+    const read = await call("read", null);
+    assert.equal(read.prices?.gstRegistered, true);
+    assert.equal(read.prices?.taxTreatment, "inclusive");
+    assert.equal((await call("buyToolsOnly", 0)).amountDueMinor, 500_000);
   });
 
 test("buying in the trial starts tools-only with the first cycle and waits " +

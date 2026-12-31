@@ -36,6 +36,9 @@
   background: var(--catch-theme-ink);
 }
 
+.bar[data-accent="coral"] { background: var(--catch-palette-coral); }
+.bar[data-accent="mint"] { background: var(--catch-palette-mint); }
+
 .bar[data-partial] {
   box-sizing: border-box;
   border: 1.5px solid var(--catch-theme-line2);
@@ -52,3 +55,17 @@
   font-weight: 600;
   text-align: center;
 }
+
+/* rows: the label, the bar and its count on one grid, so the bars line up. */
+.rows {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: var(--catch-space-s2) var(--catch-space-s3);
+}
+
+.row { display: contents; }
+.rowLabel { color: var(--catch-theme-ink2); font-size: 13px; font-weight: 600; }
+.rowValue { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: end; }
+/* The rows often sit on a tile, where the plain track would vanish. */
+.row .track { background: var(--catch-theme-line); }

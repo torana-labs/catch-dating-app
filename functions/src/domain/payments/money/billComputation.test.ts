@@ -8,6 +8,7 @@ import type {
 } from "../../../platform/generated/firestoreAdminTypes";
 import {
   billPaidBeforeGst,
+  billWithMessages,
   computeBill,
   defaultMoneySettings,
   dueAtMillis,
@@ -220,6 +221,44 @@ test("payment link references stay within 40 characters per project", () => {
   assert.ok(billLinkReference("2026-27/123456789012345678901234567890",
     "p").length <= 40);
 });
+
+test("GST included: the cap is the most a host pays, registered or not",
+  () => {
+    const included = {...terms, commission: {...terms.commission,
+      taxTreatment: "inclusive" as const}};
+    const big = [payment({amountMinor: 30_000_000})];
+    // Not registered: the same ₹10,000 under either treatment, no GST.
+    for (const before of [terms, included]) {
+      const figures = bill(big, {terms: before});
+      assert.equal(figures.totalMinor, 1_000_000);
+      assert.equal(figures.gst.amountMinor, 0);
+    }
+    // Registered: GST comes out of the ₹10,000, never on top of it.
+    const capped = bill(big, {terms: included, gstRegistered: true});
+    assert.equal(capped.totalMinor, 1_000_000);
+    assert.equal(capped.gst.amountMinor, 152_542);
+    assert.equal(capped.commission.capped, true);
+    // The terms before this decision would have billed ₹11,800.
+    assert.equal(bill(big, {gstRegistered: true}).totalMinor, 1_180_000);
+    // Tools-only and a refund credit keep the same rule.
+    const tools = bill([], {terms: included, gstRegistered: true,
+      plan: {kind: "toolsOnly", feeMinor: 500_000}});
+    assert.equal(tools.totalMinor, 500_000);
+    assert.equal(tools.gst.amountMinor, 76_271);
+    const credited = bill(big, {terms: included, gstRegistered: true,
+      credit: [{billId: "org_c1", cycleNumber: 1, invoiceNumber: null,
+        refundedMinor: 2_360_000, creditMinor: 118_000}]});
+    assert.equal(credited.totalMinor, 882_000);
+    assert.equal(credited.gst.amountMinor, 134_542);
+    // Message charges are never marked up: GST inside, not added.
+    const messages = billWithMessages(capped, {fromMillis: 0, toMillis: 1,
+      count: 100, amountMinor: 11_800, byCategory: {} as never}, included);
+    assert.equal(messages.totalMinor, 1_011_800);
+    assert.equal(messages.gst.amountMinor, 154_342);
+    // What nominator credit is worked out from is the part before GST.
+    assert.equal(billPaidBeforeGst({...capped, status: "paid",
+      paidMinor: 1_000_000} as never), 847_458);
+  });
 
 test("a cycle cap replaces the terms' cap for that cycle", () => {
   const figures = bill([payment({amountMinor: 30_000_000})],

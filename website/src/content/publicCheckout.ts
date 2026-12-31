@@ -20,6 +20,15 @@ export const publicCheckoutFlowCopy = {
     label: "Your booking",
     total: "Total",
     when: "When",
+    refundNow: "Refund if you cancel now",
+    noRefundNow: "No refund",
+  },
+  /** What a guest who holds a place does next. */
+  next: {
+    label: "Before you go",
+    pass: "Show your pass at the door",
+    passDetail: "Open it from your account, under Plans.",
+    cannotCome: "If you can’t come",
   },
   places: {
     label: "Places",

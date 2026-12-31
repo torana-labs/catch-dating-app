@@ -108,11 +108,12 @@ export function readyAiFallbackPolicy(
  * @return {Promise<AiFallbackPolicyOverride|null>} The override.
  */
 export async function readAiFallbackOverride(
-  db: FirebaseFirestore.Firestore
+  db: FirebaseFirestore.Firestore,
+  policyDoc: string = AI_FALLBACK_POLICY_DOC
 ): Promise<AiFallbackPolicyOverride | null> {
   try {
     const snap = await db.collection(AI_FALLBACK_POLICIES)
-      .doc(AI_FALLBACK_POLICY_DOC).get();
+      .doc(policyDoc).get();
     if (!snap.exists) return null;
     const data = snap.data() ?? {};
     return {disabled: data.disabled === true,

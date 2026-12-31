@@ -322,4 +322,25 @@ describe("organizerPageView", () => {
     // The report is beside a generated page's tag, once.
     expect(view(generatedOrganizerPage).credits).toEqual({line: `Built by ${brand.name} from public Luma and Instagram pages.`, actions: []});
   });
+
+  it("draws only the first pinned link as a tile, in the page's own color", () => {
+    const pinned = (page: typeof claimedOrganizerPage) => view(page).links.filter((link) => link.pinned).map((link) => [link.key, link.pinned]);
+    expect(pinned(claimedOrganizerPage)).toEqual([["night", "run"]]);
+    expect(pinned({...claimedOrganizerPage, links: claimedOrganizerPage.links.map((link) => ({...link, pinned: true}))})).toHaveLength(1);
+    expect(pinned({...claimedOrganizerPage, links: claimedOrganizerPage.links.map((link) => ({...link, pinned: false}))})).toEqual([]);
+  });
+
+  it("shows the star bars once there are enough reviews, and explains the score only when it counts fewer", () => {
+    const stars = (summary: Partial<typeof claimedOrganizerPage.reviewSummary>) =>
+      view({...claimedOrganizerPage, reviewSummary: {...claimedOrganizerPage.reviewSummary, ...summary}}).reviews.stars;
+    expect(stars({})?.rows.map((row) => [row.label, row.value])).toEqual([["5 stars", 142], ["4 stars", 32], ["3 stars", 8], ["2 stars", 3], ["1 star", 1]]);
+    expect(stars({verifiedCount: 186})?.note).toBe("All 186 published reviews.");
+    expect(stars({count: 4})).toBeNull();
+    expect(stars({readState: "disabled"})).toBeNull();
+  });
+
+  it("says the places left and what to do on each date", () => {
+    expect(view(claimedOrganizerPage).moreDates.map((row) => [row.places, row.action])).toEqual([
+      ["18 places left", "Book"], [null, "Get tickets"], ["18 places left", "Book"], [null, "Details"]]);
+  });
 });

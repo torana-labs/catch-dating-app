@@ -90,4 +90,13 @@ describe("CatchScreenPreview", () => {
     const card = container.querySelector<HTMLElement>("[data-ground='yellow']")!;
     expect(card.dataset).toMatchObject({tilt: "right", flat: ""});
   });
+
+  it("draws a poster where a card has no cover, and never both", () => {
+    const poster = {label: "Quiz night", ground: "yellow"} as const;
+    const {container, rerender} = render(<CatchScreenPreview poster={poster} semanticsLabel="Card" title="Pub quiz" />);
+    expect(screen.getByText("Quiz night").closest("[data-ground='yellow']")).not.toBeNull();
+    rerender(<CatchScreenPreview cover="/photo.jpg" poster={poster} semanticsLabel="Card" title="Pub quiz" />);
+    expect(container.querySelector("img")).not.toBeNull();
+    expect(screen.queryByText("Quiz night")).toBeNull();
+  });
 });

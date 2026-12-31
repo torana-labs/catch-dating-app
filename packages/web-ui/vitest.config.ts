@@ -39,7 +39,7 @@ export default defineConfig({
     mockReset: true,
     restoreMocks: true,
     // Any form drawn inside another fails its test (src/testing/nestedForms.ts).
-    setupFiles: ["./src/testing/noNestedForms.setup.ts"],
+    setupFiles: ["./src/testing/noNestedForms.setup.ts", "./src/testing/phoneLibrary.setup.ts"],
     projects: [{extends: true, test: {name: "react19"}}, ...(react18 ? [react18] : [])],
   },
 });

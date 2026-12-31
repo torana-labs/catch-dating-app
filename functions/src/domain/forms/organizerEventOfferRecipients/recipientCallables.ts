@@ -36,6 +36,7 @@ import {offerCancellationPolicy} from
   "../offerPayments/offerCancellationPolicy";
 import {cancelPaidOfferForCancelledEvent} from
   "../offerPayments/offerPaymentCancellation";
+import {eventLocationName} from "../../events/eventPublicationAccess";
 import {readTransferDetails} from "./transferDetails";
 import {recordOwner} from "../../../platform/callables/policies";
 import {callableWithSecrets} from "../../../platform/callables/callable";
@@ -81,14 +82,16 @@ export async function manageEventOfferCheckoutHandler(
     if (result.payment) return respond();
     const claimed = await deps.claim({db, uid, token: data.token,
       authTokenPhoneNumber: phone, nowMillis: deps.now});
-    result.grant = await currentGrant(db, uid, claimed.grantId, deps);
+    result.grant = await currentGrant(db, uid, claimed.grantId, deps,
+      data.includeEventDetails === true);
   } else if (data.action === "find") {
     result.admission = await findRecipientAdmission(db, uid, data.grantId);
     if (result.admission) return respond();
     delete result.admission;
     result.payment = await findOwnedPayment(db, uid, data.grantId, deps);
     if (!result.payment) {
-      result.grant = await currentGrant(db, uid, data.grantId, deps);
+      result.grant = await currentGrant(db, uid, data.grantId, deps,
+        data.includeEventDetails === true);
     }
   } else if (data.action === "acceptFree") {
     const {grant} = await db.runTransaction((tx) => deps.readRecipient({
@@ -191,7 +194,8 @@ async function findOwnedPayment(db: FirebaseFirestore.Firestore, uid: string,
 }
 
 async function currentGrant(db: FirebaseFirestore.Firestore, uid: string,
-  grantId: string, deps: Deps): Promise<NonNullable<Response["grant"]>> {
+  grantId: string, deps: Deps, includeEventDetails: boolean):
+  Promise<NonNullable<Response["grant"]>> {
   const {grant, source} = await db.runTransaction((tx) => deps.readRecipient({
     db, tx, grantId: grantId, uid, nowMillis: deps.now()}));
   const terms = source.offer.paymentSnapshot;
@@ -217,7 +221,11 @@ async function currentGrant(db: FirebaseFirestore.Firestore, uid: string,
       amountMinor: terms.expectedAmountMinor!, currency,
       instructions: terms.paymentInstructions});
   if (!free && method === "localTransfer" && !transfer) unavailable();
+  const organizerName = source.organizer.name?.trim().slice(0, 200);
+  const locationName = eventLocationName(source.event);
   return {grantId: grantId, eventId: source.offer.eventId, eventName,
+    ...(includeEventDetails && organizerName ? {organizerName} : {}),
+    ...(includeEventDetails && locationName ? {locationName} : {}),
     startTimeMillis: source.event.startTime.toMillis(),
     amountPaise: terms.expectedAmountMinor!,
     currency,

@@ -41,12 +41,28 @@ renders. Pages receive the records as their `captures` prop. Every capture is
 the screen alone, so the website draws the only frame: `captureSlot` passes
 the record's device (`phone` for `generic-phone`, `tablet` for
 `generic-tablet`) and `CatchAppCaptureImage` draws the screen in
-`CatchDeviceFrame`. Playbook pages draw captures through `CatchScreenPreview`,
-which uses the same frame. A page never shows a frame inside a frame. A
+`CatchDeviceFrame`. Playbook pages draw captures the same way: the hero's
+screen loads with the page and every other one as the reader scrolls near it.
+A page never shows a frame inside a frame. A
 playbook section's media is a capture slot, a photo or a QR code: the
 playbook contract has no kind for a drawn app screen, so an app screen on a
 playbook page is always a capture (the drawn `excerpt` cards were retired on
 20 Nov 2026).
+
+### Smaller copies
+
+Pages never send the full PNG to a browser that can take less. `npm run
+build:next` first runs `tool/marketing/size_website_pictures.mjs`, which saves
+WebP copies of every capture, and of the photos under `assets/marketing/` and
+`assets/events/`, in `website/public/assets/sized/`. The widths come from
+`website/src/shared/media/pictureSizes.ts`, the one rule the tool and the pages
+share. The copies are build output, never committed: they are made after the
+release has imported its verified captures, so they always match them.
+
+`SitePictures` offers the copies to the image widgets of `@catch/web-ui`
+(`CatchPictureProvider`), and each widget tells the browser how wide it draws
+the picture. Storybook, unit tests and `next dev` without a build have no
+copies and load the PNG or JPG itself, which stays every image's `src`.
 
 ### Generic devices
 
@@ -443,6 +459,9 @@ Room, free INR 0 registration with open capacity 30, and one event id across
 setup, Today, live, and recap. Planning is 0 booked/0 checked in; Today is 24/0;
 live and follow-up are 24/18, with no waitlist. Recap has no fabricated scorecard
 or reviews. The existing Host Today catalog entry has its own canonical slot.
+The two report slots are the exception to the free night: they show the same
+event with tickets at ₹499 (`marketing_host_report_data.dart`), so Ticket sales
+is the 24 bookings' ₹11,976 rather than a dash.
 
 The scenario explicitly records 17 October 2026, 18:30–20:30 Asia/Kolkata and
 civil phase clocks: planning 16 October 12:00, Today 17 October 16:00,
@@ -512,6 +531,23 @@ They are not six wizard steps. Location scrolls to `WhereStep`; Guide opens the
 production customization disclosure. Catalog ids and website slot ids remain
 stable so existing consumers keep their coverage.
 
+### No error states
+
+A capture whose fixture misses a provider override still renders: the screen
+catches the failed read and draws the app's error state. That reached the live
+site in December 2026, so every marketing capture is now refused when its
+screen shows one. `capture_health.dart` looks for the error widgets and for any
+failed read a screen has put into words, and the failure names the providers
+to answer. It runs twice: in the render itself, so an export with such a
+picture stops before anything is published, and in
+`marketing_captures_health_test.dart` in both apps, which draws every
+marketing capture on the pull request that broke it. Review-only captures may
+still show error states on purpose.
+
+On Linux, `node tool/ui_capture/run_captures.mjs --ids <id> --platform ios
+--device generic-phone` draws a marketing capture for a look. The font differs
+and stars draw as boxes, so it is never the published picture.
+
 ## Hosted Export (CAT159 Enabling Slice)
 
 `.github/workflows/marketing-captures.yml` plans on `ubuntu-24.04` (the only job
@@ -525,7 +561,7 @@ lowercase 40-character source commit SHA from this repository. Applying
 label event's exact PR head SHA. The source is checked out separately from
 the immutable exporter/controller commit. Source and exporter
 toolchain pins must match; dependency resolution enforces the source lockfile.
-A clean source checkout and an active manifest of 1 to 100 canonical slots are
+A clean source checkout and an active manifest of 1 to 160 canonical slots are
 required; the manifest alone sets the count.
 
 Execution prerequisite: integrate the workflow and request validator through

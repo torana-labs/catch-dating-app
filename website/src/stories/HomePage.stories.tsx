@@ -78,6 +78,13 @@ export const ThinCity: Story = {
   render: () => page(homeCatalogFixture("indore"), 1280),
 };
 
+/** An open city with no plans on a phone: no What's on, no format band, and every way in ends at the sign-up. */
+export const NoPlans390: Story = {
+  name: "Indore, no plans · 390",
+  parameters: {catchComponent: {id: "home_page_sections", routeIds: ["home"], states: ["phone-live"]}},
+  render: () => page(homeCatalogFixture("indore"), 390),
+};
+
 /** Mumbai with three plans in two weeks, as the board's "live but thin" state: the plans dated, nearest first, and the host band moved up. */
 export const MumbaiThin1280: Story = {
   name: "Mumbai thin · 1280",
@@ -110,7 +117,8 @@ export const FormatFilterAndCityPicker: Story = {
     await userEvent.click(canvas.getByRole("radio", {name: "Games and quizzes"}));
     await expect(canvas.getByText("Showing 3 of 3 this week · Games and quizzes")).toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", {name: "Mumbai"}));
-    await expect(within(canvasElement.ownerDocument.body).getByRole("menuitemradio", {name: /Pune/})).toBeInTheDocument();
+    // Ten cities open a dropdown, which shows once it is measured under the button.
+    await expect(await within(canvasElement.ownerDocument.body).findByRole("option", {name: /Pune/})).toBeVisible();
   },
 };
 

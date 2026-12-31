@@ -2,8 +2,11 @@ import {CatchButton, CatchRoot, CatchSectionTopBar, CatchStack, CatchSurface, Ca
 import {weddingsCopy as copy} from "@content/weddings";
 import type {CaptureSlots} from "../../../shared/media/captureSlot";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
+import {AskOutmoreBand} from "../../askOutmore/ui/AskOutmoreBand";
 import {WeddingsBands} from "./sections/weddingsBands";
 import {useWeddingsLandingController} from "../controllers/useWeddingsController";
+import {startWeddingsApplication} from "../api/weddingsSubmit";
+import type {WeddingsStart} from "../model/weddingsModel";
 
 /** The host footer, named for weddings, with the product's line. */
 function Foot() {
@@ -17,14 +20,15 @@ function Foot() {
  * screens are capture slots (`captures`, src/app/marketingCaptures.ts); every
  * example is fictional.
  */
-export function WeddingsPage({captures}: {captures: CaptureSlots}) {
-  const landing = useWeddingsLandingController();
+export function WeddingsPage({captures, start = startWeddingsApplication}: {captures: CaptureSlots; start?: WeddingsStart}) {
+  const landing = useWeddingsLandingController({start});
   return (
     <CatchRoot format="nightsOut" theme="day">
       <PublicSiteHeader variant="host" />
       <CatchSectionTopBar action={<CatchButton href="#apply" label={copy.sections.apply} size="sm" />} label={copy.sections.label} sections={copy.sections.items} />
       <WebsitePageMain id="top">
         <WeddingsBands captures={captures} landing={landing} />
+        <AskOutmoreBand path="/weddings/" />
       </WebsitePageMain>
       <Foot />
     </CatchRoot>

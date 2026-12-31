@@ -25,7 +25,7 @@ export const resolvePublicRoute = cache(async (pathname: string) => {
   const listingRoute = getHostListingRouteForPath(pathname, catalog.listings);
   const event = getEventDetailForPath(pathname, buildPublicEventDetailRecords(catalog.listings, catalog.readAt));
   const routes: Record<string, PageKey> = {"/": "home", "/explore": "visitor_discovery", "/cities": "cities", "/host": "host",
-    "/weddings": "weddings", "/weddings/apply": "weddings", "/organizers": "organizers", "/privacy": "privacy", "/terms": "terms", "/help": "help",
+    "/weddings": "weddings", "/weddings/apply": "weddings", "/weddings/guests": "weddings", "/weddings/hotels-and-transport": "weddings", "/weddings/on-the-day": "weddings", "/weddings/privacy": "weddings", "/weddings/sample": "weddings", "/organizers": "organizers", "/privacy": "privacy", "/terms": "terms", "/help": "help",
     "/delete-account": "account_deletion", "/app/memberships": "app_memberships", "/membership/checkout": "membership_checkout", "/link-unavailable": "link_unavailable", "/refunds": "refunds", "/contact": "contact", "/claim": "claim",
     "/listings/request": "listing_requests", "/listings/policy": "listing_requests", "/listings/notice-and-takedown": "listing_requests"};
   const city = cityForPath(key);

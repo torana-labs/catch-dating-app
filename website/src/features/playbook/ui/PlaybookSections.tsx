@@ -1,4 +1,5 @@
 import {
+  CatchAppCaptureImage,
   CatchArticleBody,
   type CatchBandAction,
   catchBandColor,
@@ -13,7 +14,9 @@ import {
   CatchFeatureTile,
   CatchFlowLayout,
   CatchFormStepList,
+  CatchGroundCard,
   CatchHeroSection,
+  CatchIndexRow,
   CatchPageTabBar,
   CatchPricingSection,
   CatchScreenPreview,
@@ -24,10 +27,12 @@ import {
   CatchTabSection,
   CatchText,
 } from "@catch/web-ui";
+import dynamic from "next/dynamic";
 import type {ComponentType, ReactNode} from "react";
 import {playbookCopy} from "../../../content/playbook/playbookCopy";
 import {
   playbookGrounds,
+  playbookOpensWhatsApp,
   type PlaybookAction,
   type PlaybookGround,
   type PlaybookMedia,
@@ -35,17 +40,21 @@ import {
   type PlaybookSectionOf,
 } from "../../../content/playbook/playbookContract";
 import {captureFragment, captureSlot, type CaptureSlots} from "../../../shared/media/captureSlot";
-import {useAppDownloadCtas} from "../../marketing/controllers/useAppDownloadCtas";
+import {useStoreBadges} from "../../marketing/controllers/useAppDownloadCtas";
 import type {BoundPlaybookSectionType} from "../model/playbookBindings";
 import {AppDownloadQr} from "../../marketing/ui/AppDownloadQr";
-import {playbookCustomSections, type PlaybookCustomSectionProps} from "./custom/customSections";
+import type {PlaybookCustomSectionProps} from "./custom/customSections";
+import {LeadAlternative} from "./LeadAlternative";
 import {brand} from "../../../content/brand";
 import {citiesPageCopy} from "../../../content/citiesPage";
+import {whatsappChatCopy} from "../../../content/site";
 import {websiteCities} from "../../../content/markets";
 import {publishedHostStories} from "../../../content/stories/hostStories";
 import {hostStoryCards} from "../../marketing/model/hostStoryCards";
 import {playbookHref} from "../model/playbookHrefs";
-import type {PlaybookPageController} from "../controllers/usePlaybookPageController";
+import {playbookCtaLabel, type PlaybookPageController} from "../controllers/usePlaybookPageController";
+import {useHostQuestionHref} from "../../../shared/site";
+import {trackSiteCtaClick} from "../../../shared/site/siteTracking";
 
 // The contract's grounds are exactly the kit's: a ground added to either
 // side fails here until the other has it too.
@@ -70,21 +79,39 @@ function footnoteMark(page: PlaybookPageDocument, id: string | undefined) {
   return {label: String(index + 1)};
 }
 
+/** A white card of links, one row each: the guides on the playbooks page, with their reading times. */
+function LinksCard({card}: {card: Extract<PlaybookMedia, {kind: "links"}>}) {
+  return (
+    <CatchGroundCard ground="white">
+      <CatchStack gap={8}>
+        <CatchText as="h2" variant="title-bar">{card.title}</CatchText>
+        <CatchStack gap={0}>
+          {card.items.map((item) => (
+            <CatchIndexRow density="roomy" href={playbookHref(item.to)} key={item.title} subtitle={item.note} title={item.title} wrap />
+          ))}
+        </CatchStack>
+      </CatchStack>
+    </CatchGroundCard>
+  );
+}
+
 /**
  * One media item as the kit draws it: a capture of the real app in its device
- * frame, a photo or a QR code. App screens are never drawn: they come only from
+ * frame, a photo, a card of links or a QR code. App screens are never drawn: they come only from
  * the capture pipeline (docs/marketing_app_media_pipeline.md). A capture
  * carries its caption, except in a hero, which never captions its screen
- * (the lead already says it).
+ * (the lead already says it). A hero's screen loads with the page; every
+ * other one loads as the reader scrolls near it. A closing band's phone
+ * bleeds: it runs off the band's bottom edge and draws no caption.
  */
-function PlaybookMediaView({media, captures, captioned = true}: {media: PlaybookMedia; captures: CaptureSlots; captioned?: boolean}) {
+function PlaybookMediaView({media, captures, hero = false, bleed = false}: {media: PlaybookMedia; captures: CaptureSlots; hero?: boolean; bleed?: boolean}) {
   if (media.kind === "capture") {
-    const capture = captureSlot(captures, media.slot);
+    const capture = captureSlot(captures, media.slot, hero ? "eager" : "lazy");
     if (!capture) return null;
-    const tablet = (capture.width ?? 0) > (capture.height ?? 0);
+    const tablet = capture.width > capture.height;
     return (
-      <CatchScreenPreview caption={captioned && typeof capture.caption === "string" ? capture.caption : undefined} image={capture.src}
-        kind={tablet ? "tablet" : "phone"} semanticsLabel={media.alt ?? capture.alt} />
+      <CatchAppCaptureImage {...capture} alt={media.alt ?? capture.alt} bleed={bleed} caption={hero || bleed ? undefined : capture.caption}
+        device={capture.device ?? (tablet ? "tablet" : "phone")} size={tablet ? "fill" : hero ? "hero" : "md"} />
     );
   }
   if (media.kind === "qr") {
@@ -92,6 +119,7 @@ function PlaybookMediaView({media, captures, captioned = true}: {media: Playbook
     const url = href.startsWith("/") ? `${brand.web.origin}${href}` : href;
     return <CatchScreenPreview flat kind="card" qr={url} semanticsLabel={media.label} title={media.label} />;
   }
+  if (media.kind === "links") return <LinksCard card={media} />;
   return <CatchScreenPreview image={media.asset} kind="photo" semanticsLabel={media.alt} tag={media.note} />;
 }
 
@@ -103,14 +131,14 @@ function media(section: {media?: PlaybookMedia}, captures: CaptureSlots): ReactN
  * Tiles in 2, 3 or 4 grid columns, or six across (a row of equal tiles that
  * stacks below the expanded width), as the How it works step grid is.
  */
-function TileGrid({columns, children}: {columns: number | undefined; children: ReactNode}) {
+function TileGrid({columns, compactColumns, children}: {columns: number | undefined; compactColumns?: 1 | 2; children: ReactNode}) {
   if (columns === 6) return <CatchStack collapseBelow="expanded" direction="row" equal gap={16}>{children}</CatchStack>;
-  return <CatchStack columns={columns === 2 || columns === 4 ? columns : 3}>{children}</CatchStack>;
+  return <CatchStack columns={columns === 2 || columns === 4 ? columns : 3} compactColumns={compactColumns}>{children}</CatchStack>;
 }
 
 /** True when any of the actions opens a WhatsApp chat: the reply line goes beside it. */
 function opensWhatsApp(items: readonly (PlaybookAction | undefined)[] | undefined): boolean {
-  return Boolean(items?.some((item) => item && "kind" in item.to));
+  return Boolean(items?.some((item) => item && playbookOpensWhatsApp(item.to)));
 }
 
 /** "We reply on WhatsApp, usually within an hour." beside WhatsApp actions; the line is the renderer's, never page copy. */
@@ -140,7 +168,8 @@ function ActionRow({actions, whatsapp = false}: {actions: readonly CatchBandActi
 
 const HeroBinding: Binding<"hero"> = ({section, context}) => {
   const {controller, captures, page} = context;
-  const photo = section.media?.kind === "photo" ? section.media : undefined;
+  // A photo or a card of links stands inside the band, on its ground; a screen hangs from the band's foot.
+  const inset = section.media?.kind === "photo" || section.media?.kind === "links";
   const screen = section.media?.kind === "capture" ? section.media.slot : undefined;
   const fragments = screen
     ? (section.fragments ?? []).flatMap((slot) => captureFragment(captures, slot, screen) ?? [])
@@ -153,14 +182,13 @@ const HeroBinding: Binding<"hero"> = ({section, context}) => {
       id={section.id}
       kicker={section.kicker}
       labels={section.tags}
-      layout={photo ? "photo" : "split"}
       lead={section.lead}
       link={section.aside ? controller.link(section.aside) : undefined}
-      media={photo || !section.media ? undefined : <PlaybookMediaView captioned={false} captures={captures} media={section.media} />}
+      media={section.media ? <PlaybookMediaView hero captures={captures} media={section.media} /> : undefined}
+      mediaInset={inset}
       note={withWhatsAppReply(section.note, [...section.actions, section.aside])}
       proof={section.proof?.map((line) => ({text: line.text, footnote: footnoteMark(page, line.footnote)}))}
       title={section.title}
-      {...(photo ? {image: photo.asset, imageAlt: photo.alt} : {})}
     />
   );
 };
@@ -172,10 +200,11 @@ const TilesBinding: Binding<"tiles"> = ({section, context}) => {
       <CatchStack gap={24}>
         <CatchBandHeader align={section.align} ground={section.ground} kicker={section.kicker} lead={section.lead}
           level={section.pageTitle ? 1 : 2} title={section.title} titleId={titleId} />
-        <TileGrid columns={section.columns}>
+        {/* A page that opens on four tiles across keeps them two in a row on a phone, so its button stays near the first screen. */}
+        <TileGrid columns={section.columns} compactColumns={section.pageTitle && section.columns === 4 ? 2 : undefined}>
           {section.items.map((item) => (
             <CatchFeatureTile body={item.body} figure={item.figure} figureNote={item.figureNote} fix={item.fix} ground={item.ground}
-              key={item.title} level={section.pageTitle ? 2 : 3} link={item.link ? {href: context.controller.href(item.link.to), label: item.link.label} : undefined}
+              key={item.title} kicker={item.kicker} level={section.pageTitle ? 2 : 3} link={item.link ? {href: context.controller.href(item.link.to), label: item.link.label && context.controller.label({label: item.link.label, to: item.link.to})} : undefined}
               list={item.list} then={item.then} title={item.title} />
           ))}
         </TileGrid>
@@ -186,9 +215,16 @@ const TilesBinding: Binding<"tiles"> = ({section, context}) => {
   );
 };
 
+/** A split's second column when it holds a form: the form, behind a switch when the band names a second way to do the same thing. */
+function splitForm(section: PlaybookSectionOf<"split">, leadForm: NonNullable<PlaybookSectionOf<"split">["leadForm"]>, context: PlaybookSectionContext): ReactNode {
+  const form = context.controller.leadForm(leadForm, section.id, "split", section.pageTitle ? 2 : undefined) ?? undefined;
+  return section.alternative ? <LeadAlternative alternative={section.alternative} form={form} /> : form;
+}
+
 const SplitBinding: Binding<"split"> = ({section, context}) => (
   <CatchSplitSection
     actions={context.controller.actions(section.actions, section.id)}
+    cards={section.cards}
     body={withWhatsAppReply(section.body, section.actions)}
     ground={section.ground}
     groups={section.groups?.map((group) => ({
@@ -203,8 +239,10 @@ const SplitBinding: Binding<"split"> = ({section, context}) => (
     kicker={section.kicker}
     lead={section.lead}
     level={section.pageTitle ? 1 : 2}
-    media={section.leadForm ? context.controller.leadForm(section.leadForm, section.id, "split") ?? undefined : media(section, context.captures)}
-    metric={section.callout ? {value: section.callout.figure, label: section.callout.text} : undefined}
+    media={section.leadForm ? splitForm(section, section.leadForm, context) : media(section, context.captures)}
+    // A tool's own page: on a phone its form comes before the details.
+    mediaAfterLead={section.pageTitle && section.leadForm?.requestKind === "tool"}
+    metric={section.callout ? {value: section.callout.figure, label: section.callout.text, href: section.callout.call && `tel:${section.callout.call}`} : undefined}
     steps={section.steps?.map((step) => ({marker: step.label, title: step.title, body: step.body}))}
     ticks={section.ticks}
     title={section.title}
@@ -225,6 +263,8 @@ const TimelineBinding: Binding<"timeline"> = ({section, context}) => (
 
 const ChecklistBinding: Binding<"checklist"> = ({section, context}) => (
   <CatchSplitSection
+    // Beside a long list the headline starts level with the first point.
+    align={section.items.length >= 6 ? "start" : undefined}
     actions={context.controller.actions(section.actions, section.id)}
     checks={section.items}
     ground={section.ground}
@@ -235,9 +275,28 @@ const ChecklistBinding: Binding<"checklist"> = ({section, context}) => (
   />
 );
 
+/** "Something else? Ask us on WhatsApp": where a host asks what the page's questions leave out, with the page's topic typed. */
+function AskElsewhere({pageId, sectionId}: {pageId: string; sectionId: string}) {
+  const href = useHostQuestionHref();
+  return (
+    <CatchStack align="center" direction="row" gap={8} wrap>
+      <CatchText variant="body">{whatsappChatCopy.elsewhere}</CatchText>
+      <CatchButton href={href} label={whatsappChatCopy.ask} newTab
+        onPressed={() => trackSiteCtaClick(playbookCtaLabel(pageId, sectionId, whatsappChatCopy.ask), href)} size="sm" trailingIcon="forward" variant="quiet" />
+    </CatchStack>
+  );
+}
+
+/** The questions band's foot: the page's own action, or on a host page's last questions a person to ask. */
+function faqFooter(section: PlaybookSectionOf<"faq">, context: PlaybookSectionContext): ReactNode {
+  if (section.action) return <ActionRow actions={[context.controller.action(section.action, section.id)]} whatsapp={opensWhatsApp([section.action])} />;
+  const last = context.page.sections.filter((other) => other.type === "faq").at(-1);
+  return context.page.header.variant === "host" && last === section ? <AskElsewhere pageId={context.page.id} sectionId={section.id} /> : undefined;
+}
+
 const FaqBinding: Binding<"faq"> = ({section, context}) => (
   <CatchFaqSection
-    footer={section.action ? <ActionRow actions={[context.controller.action(section.action, section.id)]} whatsapp={opensWhatsApp([section.action])} /> : undefined}
+    footer={faqFooter(section, context)}
     ground={section.ground}
     id={section.id}
     items={section.items.map((item, index) => ({id: `${section.id}-${index + 1}`, question: item.question, answer: item.answer}))}
@@ -246,19 +305,6 @@ const FaqBinding: Binding<"faq"> = ({section, context}) => (
   />
 );
 
-/** The closing band's store badges: the guest app's or Catch Host's, as the page names. */
-function useStoreBadges(placement: string, app: "guest" | "host" | undefined) {
-  const stores = useAppDownloadCtas({placement, app: app ?? "guest"});
-  return app ? stores.map((store) => ({
-    badgeSrc: store.badgeSrc,
-    comingSoon: store.comingSoon,
-    href: store.href || undefined,
-    label: store.accessibleLabel,
-    onClick: store.onClick,
-    store: store.store,
-  })) : undefined;
-}
-
 /** The closing band's capture: the lead form while its slot is filled, and the WhatsApp reply line beside a WhatsApp action. */
 function CtaCapture({form, whatsapp}: {form: ReactNode; whatsapp: boolean}) {
   if (!form && !whatsapp) return null;
@@ -266,17 +312,23 @@ function CtaCapture({form, whatsapp}: {form: ReactNode; whatsapp: boolean}) {
 }
 
 const CtaBinding: Binding<"cta"> = ({section, context}) => {
-  const stores = useStoreBadges(`playbook_${context.page.id}_${section.id}`, section.storeBadges);
+  // The guest app's badges or Catch Host's, as the page names; none when it names neither.
+  const badges = useStoreBadges(`playbook_${context.page.id}_${section.id}`, section.storeBadges ?? "guest");
   return (
     <CatchCtaSection
       actions={context.controller.actions(section.actions, section.id)}
       capture={<CtaCapture form={context.controller.leadForm(section.leadForm, section.id, "cta")} whatsapp={opensWhatsApp(section.actions)} />}
+      form={section.card ? (
+        <CatchFeatureTile body={section.card.body} ground="white" link={{href: context.controller.href(section.card.link.to), label: section.card.link.label}}
+          title={section.card.title} />
+      ) : undefined}
       ground={section.ground}
       id={section.id}
       kicker={section.kicker}
       lead={section.lead}
-      media={media(section, context.captures)}
-      stores={stores}
+      flush={section.media?.kind === "capture"}
+      media={section.media ? <PlaybookMediaView bleed captures={context.captures} media={section.media} /> : undefined}
+      stores={section.storeBadges ? badges : undefined}
       // Wide pages offer the app as the QR code that opens this band on the phone, as every app band does.
       storesWide={section.storeBadges ? (
         <AppDownloadQr app={section.storeBadges} value={`${brand.web.origin}${context.controller.href({route: context.page.route, anchor: section.id})}`} />
@@ -384,8 +436,13 @@ const TableBinding: Binding<"table"> = ({section}) => (
 const ArticleBinding: Binding<"article"> = ({section, context}) => (
   <CatchArticleBody
     aside={section.aside ? (
-      <CatchFeatureTile body={section.aside.body} ground={section.aside.ground}
-        link={section.aside.action ? context.controller.link(section.aside.action) : undefined} title={section.aside.title} />
+      <CatchGroundCard as="aside" ground={section.aside.ground}>
+        <CatchStack gap={12}>
+          <CatchText as={section.pageTitle ? "h2" : "h3"} variant="title-bar">{section.aside.title}</CatchText>
+          <CatchText as="p" variant="body">{section.aside.body}</CatchText>
+          <ActionRow actions={context.controller.actions(section.aside.actions, section.id)} whatsapp={opensWhatsApp(section.aside.actions)} />
+        </CatchStack>
+      </CatchGroundCard>
     ) : undefined}
     id={section.id}
     kicker={section.kicker}
@@ -395,9 +452,10 @@ const ArticleBinding: Binding<"article"> = ({section, context}) => (
     sections={section.sections.map((part, index) => ({
       id: `${section.id}-${index + 1}`,
       title: part.heading,
+      stage: part.stage,
       paragraphs: part.paragraphs,
       list: part.list,
-      tip: part.tip ? {text: part.tip} : undefined,
+      tip: part.tip ? {label: playbookCopy.articleTipLabel, text: part.tip} : undefined,
     }))}
     title={section.title}
     tocLabel={playbookCopy.articleTocLabel}
@@ -433,6 +491,8 @@ const CardsBinding: Binding<"cards"> = ({section, context}) => (
   <CatchCardGrid
     actions={context.controller.actions(section.actions, section.id)}
     columns={section.columns === 4 ? 4 : 3}
+    // Every city of the market is a long list of small cards: two in a row on a phone.
+    compactColumns={section.source.kind === "cities" ? 2 : 1}
     empty={section.empty ? {title: section.empty.title, message: section.empty.body} : undefined}
     ground={section.ground}
     id={section.id}
@@ -446,12 +506,21 @@ const CardsBinding: Binding<"cards"> = ({section, context}) => (
   />
 );
 
-/** One component from the closed custom registry; the page is checked for a missing component before it renders. */
+/**
+ * The closed custom registry (calculators, comparisons and the rest), whose
+ * code loads only on a page with a custom section. The page is checked for a
+ * missing component before it renders.
+ */
+const CustomPart = dynamic(() => import("./custom/customSections").then(({playbookCustomSections}) =>
+  function CustomPart({component, ...props}: PlaybookCustomSectionProps & {component: string}) {
+    const Component = (playbookCustomSections as Partial<Record<string, ComponentType<PlaybookCustomSectionProps>>>)[component];
+    if (!Component) throw new Error(`Playbook custom section ${component} has no component yet.`);
+    return <Component {...props} />;
+  }));
+
 function CustomSlot({component, section, context}: {component: string; section: PlaybookCustomSectionProps["section"]; context: PlaybookSectionContext}) {
-  const Component = (playbookCustomSections as Partial<Record<string, ComponentType<PlaybookCustomSectionProps>>>)[component];
-  if (!Component) throw new Error(`Playbook custom section ${component} has no component yet.`);
   const labels = Object.fromEntries((section.type === "custom" ? section.labels ?? [] : []).map((label) => [label.key, label.text]));
-  return <Component captures={context.captures} controller={context.controller} labels={labels} section={section} />;
+  return <CustomPart captures={context.captures} component={component} controller={context.controller} labels={labels} section={section} />;
 }
 
 /** A custom section through the closed registry. */
