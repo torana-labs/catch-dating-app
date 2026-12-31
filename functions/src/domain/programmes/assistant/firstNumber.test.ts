@@ -130,6 +130,10 @@ test("a ticket sent as a PDF is asked about, then saved on a yes", async () => {
   const f = rehearsal();
   assert.equal((await f.guestSends(ticket))?.status, "answered");
   assert.match(f.replies[0].body, /6E2041, BOM → DEL/u);
+  // Only the wedding's own message can still find the file.
+  const holders = [...f.db.docs].filter(([, row]) =>
+    JSON.stringify(row).includes("4455")).map(([path]) => path.split("/")[0]);
+  assert.deepEqual(holders, ["programWhatsappMessages"]);
   const leg = () => f.db.getDoc(
     "programTravelLegs/rsvp_household-1_guest-1_inbound");
   assert.equal(leg(), undefined);

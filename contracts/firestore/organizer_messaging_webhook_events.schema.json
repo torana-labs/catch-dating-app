@@ -64,7 +64,7 @@
     "hasReply": {"type": "boolean"},
     "inboundBody": {"type": ["string", "null"], "minLength": 1, "maxLength": 4096},
     "inboundMedia": {
-      "description": "What the sender attached, and the words under it. The file is never kept. A photo or file carries WhatsApp's own id for it, so a wedding's assistant can read a ticket. Null without an attachment; absent on events queued before it was recorded.",
+      "description": "What the sender attached, and the words under it. The file is never kept. A photo or file carries WhatsApp's own id until the message is placed, so a wedding's assistant can read a ticket. Null without an attachment; absent on events queued before it was recorded.",
       "oneOf": [
         {"type": "null"},
         {
