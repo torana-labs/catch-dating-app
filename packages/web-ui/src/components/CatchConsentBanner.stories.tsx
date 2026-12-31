@@ -75,6 +75,11 @@ async function expectOneRow(banner: HTMLElement) {
   await expect(Math.abs(allow.width - reject.width)).toBeLessThan(1);
   await expect(allow.height).toBe(reject.height);
   await expect(banner.offsetHeight).toBeLessThanOrEqual(120);
+  // The row has room to spare: it holds while a wider fallback font shows.
+  const buttons = ["Allow", "Reject", "Customize"].map((name) => within(banner).getByRole("button", {name}));
+  for (const button of buttons) button.style.letterSpacing = "1px";
+  await expect(new Set(buttons.map((button) => button.getBoundingClientRect().top)).size).toBe(1);
+  for (const button of buttons) button.style.letterSpacing = "";
 }
 
 /** When the text above the buttons scrolls, it says so: its lower edge fades and a hairline sits over the buttons. */

@@ -138,9 +138,15 @@
   /*
    * One row, a third each. None is narrower than its label, so a very narrow
    * or zoomed screen puts a choice on the next row rather than cut it off.
+   * Their sides are slimmer here, so the row still holds at 320px while the
+   * page shows a wider fallback font.
    */
   .choices {
     flex-flow: row wrap;
+  }
+
+  .choices button {
+    padding-inline: var(--catch-space-s3);
   }
 
   .choices > * {
