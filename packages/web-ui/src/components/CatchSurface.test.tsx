@@ -54,6 +54,27 @@ describe("CatchSurface", () => {
     });
   }
 
+  for (const theme of ["day", "night"] as const) {
+    it(`keeps a tile's corners and padding small inside any box, by ${theme}`, () => {
+      const tile = (id: string) => <CatchSurface><Probe id={id} /></CatchSurface>;
+      render(
+        <CatchRoot theme={theme}>
+          {tile("page")}
+          <CatchSurface>{tile("tile")}</CatchSurface>
+          <CatchSurface block="spotlight">{tile("ink")}</CatchSurface>
+          <CatchSurface block="spotlight" color="run">{tile("colour")}</CatchSurface>
+          <CatchSurface block="floating">{tile("floating")}<CatchSurface>{tile("in-floating")}</CatchSurface></CatchSurface>
+          <CatchSurface><CatchSurface block="floating">{tile("popover")}</CatchSurface></CatchSurface>
+        </CatchRoot>,
+      );
+      for (const id of ["page", "floating", "popover"]) {
+        expect(surfaceOf(id).hasAttribute("data-inside"), id).toBe(false);
+        expect(surfaceOf(id).dataset.pad, id).toBe("md");
+      }
+      for (const id of ["tile", "ink", "colour", "in-floating"]) expect(surfaceOf(id).dataset, id).toMatchObject({inside: "", pad: "sm"});
+    });
+  }
+
   it("draws an ink spotlight, the default, in the night theme", () => {
     render(<><CatchSurface block="spotlight"><Probe id="none" /></CatchSurface><CatchSurface block="spotlight" color="ink"><Probe id="ink" /></CatchSurface></>);
     for (const id of ["none", "ink"]) {

@@ -52,8 +52,9 @@ enum CatchSurfacePadding {
 ///
 /// A surface tells everything inside it what it sits on, through a
 /// [CatchRootScope] with its children's ground: a tile inside a tile
-/// becomes the nested block (16 corners), inside a coloured spotlight it goes
-/// translucent white, and an ink spotlight turns night. [padding] null takes
+/// becomes the nested block, inside a coloured spotlight it goes translucent
+/// white, and an ink spotlight turns night. A tile in any box has 16 corners, a
+/// tile straight on a floating block 20, by day and at night. [padding] null takes
 /// the block's default: none for plain, 20 for spotlight, floating and a
 /// band's top and bottom, 12 for a nested tile, otherwise 16. [onPress] makes
 /// the whole block a button with the shared press feedback; [aspect] holds a
@@ -97,6 +98,7 @@ class CatchSurface extends StatelessWidget {
       block: block,
       color: color,
       ground: ground,
+      inside: _insideBox(context),
       tokens: tokens,
       brightness: Theme.of(context).brightness,
     );
@@ -207,16 +209,21 @@ class CatchSurface extends StatelessWidget {
   /// box and in Android's lists.
   static BorderRadius tileCornersOf(BuildContext context) =>
       BorderRadius.circular(
-        usesAndroidLists(context) ||
-                switch (CatchRootScope.groundOf(context)) {
-                  CatchGround.tile ||
-                  CatchGround.colour ||
-                  CatchGround.nightTile => true,
-                  _ => false,
-                }
+        usesAndroidLists(context) || _insideBox(context)
             ? CatchRadius.md
             : CatchRadius.lg,
       );
+
+  /// Whether a tile here is a small box in a box. The ground alone cannot say:
+  /// an ink block has the ground of a night page, and a night sheet that of a
+  /// night tile. It does say so for a coloured band or sheet, which is no box
+  /// but still frames its tiles.
+  static bool _insideBox(BuildContext context) =>
+      CatchBoxScope.of(context) ||
+      switch (CatchRootScope.groundOf(context)) {
+        CatchGround.tile || CatchGround.colour => true,
+        _ => false,
+      };
 
   static double _gutter(CatchWindowSize sizeClass) => switch (sizeClass) {
     CatchWindowSize.compact => GeneratedCatchLayoutTokens.gutterCompact,
@@ -243,6 +250,7 @@ class _SurfaceLook {
     required CatchSurfaceBlock block,
     required CatchSurfaceColor? color,
     required CatchGround ground,
+    required bool inside,
     required CatchTokens tokens,
     required Brightness brightness,
   }) {
@@ -256,31 +264,37 @@ class _SurfaceLook {
           padding: CatchSurfacePadding.none,
         );
       case CatchSurfaceBlock.tile:
-        final nested =
+        final radius = BorderRadius.circular(
+          inside ? CatchRadius.md : CatchRadius.lg,
+        );
+        final padding = inside
+            ? CatchSurfacePadding.sm
+            : CatchSurfacePadding.md;
+        final onTile =
             ground == CatchGround.tile ||
             ground == CatchGround.colour ||
             ground == CatchGround.nightTile;
-        if (nested) {
+        if (onTile) {
           return _SurfaceLook(
             fill: ground == CatchGround.colour
                 ? CatchTokens.editorialWhite.withValues(
                     alpha: GeneratedCatchOpacityTokens.onColour,
                   )
                 : tokens.nested,
-            radius: BorderRadius.circular(CatchRadius.md),
+            radius: radius,
             childGround: ground.isNight
                 ? CatchGround.night
                 : CatchGround.nested,
-            padding: CatchSurfacePadding.sm,
+            padding: padding,
           );
         }
         return _SurfaceLook(
           fill: tokens.tile,
-          radius: BorderRadius.circular(CatchRadius.lg),
+          radius: radius,
           childGround: ground.isNight
               ? CatchGround.nightTile
               : CatchGround.tile,
-          padding: CatchSurfacePadding.md,
+          padding: padding,
         );
       case CatchSurfaceBlock.spotlight:
         final format = color?.format;

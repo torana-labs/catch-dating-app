@@ -198,7 +198,7 @@ Check: audit `size`, `weight`, `bar20`; the raw text style lints.
 |---|---|---|
 | Plain | No box | A page's opening text |
 | Tile | Grey fill, 20 corners (16 on Android), no outline, no shadow | A group of related facts or one task |
-| Nested | A tile inside a tile: 16 corners | One level only |
+| Nested | A tile inside a tile or a spotlight: 16 corners. Straight on a floating block a tile keeps its 20 | One level only |
 | Spotlight | A format color or ink, 24 corners | The one thing that matters most; one per screen |
 | Floating | White with a shadow, 24 corners | Sheet, tab bar, menu, the dock's card on a wide window |
 
