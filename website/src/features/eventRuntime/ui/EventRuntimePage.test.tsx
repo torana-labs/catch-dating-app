@@ -187,6 +187,7 @@ describe("EventRuntimePage conversation graph", () => {
   it("renders authored movement, pace groups, and a private route schematic", () => {
     const now = Date.now();
     runtimeController.value = controller();
+    runtimeController.value.eventEnded = false;
     runtimeController.value.bootstrap.event.startTimeMillis = now - 3_600_000;
     runtimeController.value.bootstrap.event.serverTimeMillis = now;
     runtimeController.value.bootstrap.event.itinerary = [{
@@ -328,5 +329,117 @@ describe("EventRuntimePage conversation graph", () => {
     expect(screen.getByText(eventRuntimeSocialMissionCopy.prompts[
       "shared.personal"
     ])).toBeTruthy();
+  });
+
+  const show = () => render(<EventRuntimePage />);
+  const firstHello = {
+    targetDisplayName: "Rhea", targetContext: "They are checked in.", status: "active",
+    question: "Ask Rhea: what made this event sound fun?",
+    answerOptions: [{id: "people", label: "The people"}, {id: "venue", label: "The venue"}],
+  };
+
+  it("leads the first hello with the question that names the person, and lets a guest skip it", () => {
+    runtimeController.value.eventEnded = false;
+    runtimeController.value.firstHelloSkipped = false;
+    for (const action of ["startFirstHello", "completeFirstHello", "skipFirstHello"]) runtimeController.value[action] = vi.fn();
+    runtimeController.value.bootstrap.event.moduleIds = ["first_hello_check_in"];
+    const start = show();
+    fireEvent.click(screen.getByRole("button", {name: eventRuntimeCopy.firstHelloStart}));
+    expect(runtimeController.value.startFirstHello).toHaveBeenCalledOnce();
+    start.unmount();
+
+    runtimeController.value.liveState.mission = firstHello;
+    const named = show();
+    expect(screen.getByRole("heading", {name: firstHello.question})).toBeTruthy();
+    fireEvent.click(screen.getByRole("radio", {name: "The venue"}));
+    expect(runtimeController.value.completeFirstHello).toHaveBeenCalledWith("venue");
+    fireEvent.click(screen.getByRole("button", {name: eventRuntimeCopy.firstHelloSkip}));
+    expect(runtimeController.value.skipFirstHello).toHaveBeenCalledOnce();
+    named.unmount();
+
+    // Before the server put names in the question.
+    runtimeController.value.liveState.mission = {...firstHello, question: "Ask them: what brought you?"};
+    const older = show();
+    expect(screen.getByRole("heading", {name: "Meet Rhea. Ask them: what brought you?"})).toBeTruthy();
+    older.unmount();
+
+    runtimeController.value.firstHelloSkipped = true;
+    show();
+    expect(screen.queryByText(eventRuntimeCopy.helloKicker)).toBeNull();
+  });
+
+  it("leads with the guest's group while it is new, and keeps a group behind the reveal hidden", () => {
+    const now = Date.now();
+    const event = runtimeController.value.bootstrap.event;
+    runtimeController.value.eventEnded = false;
+    event.endTimeMillis = now + 3_600_000;
+    event.itinerary = [
+      {id: "doors", kind: "gather", offsetMinutes: 0, title: "Doors"},
+      {id: "main", kind: "activity", offsetMinutes: 30, title: "Main course", location: {name: "Long room"}},
+    ];
+    const group = (minutesAgo: number) => [{moduleId: "micro_pods", label: "Table 4", displayTitle: "Table 4",
+      displaySubtitle: "6 people at this table", updatedAt: {seconds: (now - minutesAgo * 60_000) / 1000, nanoseconds: 0}}];
+    const lead = () => {
+      const view = show();
+      const title = screen.getAllByRole("heading", {level: 2})[0]!.textContent;
+      const text = view.container.textContent;
+      view.unmount();
+      return {title, text};
+    };
+
+    runtimeController.value.liveState.assignments = group(5);
+    expect(lead().title).toBe("Table 4");
+    expect(lead().text).toContain("Long room · ");
+    expect(lead().text).toContain("Main course");
+    runtimeController.value.liveState.assignments = group(45);
+    expect(lead().title).toBe("Main course");
+    // Still at the door: where to go is the question, however long ago the table was set.
+    event.startTimeMillis = now - 60_000;
+    expect(lead().title).toBe("Table 4");
+    event.moduleIds = ["live_reveal"];
+    expect(lead().title).toBe("Doors");
+    event.moduleIds = [];
+    // A plan of several rotations names no one group.
+    runtimeController.value.liveState.assignments = [{...group(5)[0], groupRotationSlots: [{roundIndex: 0}]}];
+    expect(lead().title).toBe("Doors");
+  });
+
+  it("shows the moving group only for an event that moves", () => {
+    runtimeController.value.eventEnded = false;
+    runtimeController.value.bootstrap.event.itinerary = [
+      {id: "scores", kind: "finish", offsetMinutes: 90, title: "Scores and goodbyes"}];
+    show();
+    expect(screen.getByText("Scores and goodbyes")).toBeTruthy();
+    expect(screen.queryByText(eventRuntimeCopy.movingGroupTitle)).toBeNull();
+  });
+
+  it("thanks the guest, asks for a rating first, and offers the host's next event", () => {
+    runtimeController.value.bootstrap.event.moduleIds = ["decomposed_feedback", "first_hello_check_in"];
+    runtimeController.value.bootstrap.participant.runtimeProfile = {displayName: "Asha"};
+    runtimeController.value.welcomeRating = null;
+    runtimeController.value.structureRating = null;
+    runtimeController.value.metNewPeopleCount = 2;
+    runtimeController.value.privateNote = "";
+    const next = {title: "Steady 5K", path: "/events/steady/", startTimeMillis: Date.parse("2027-01-03T01:00:00Z"),
+      timezone: "Asia/Kolkata", locationName: "The jetty", priceLabel: "₹300", placesLeft: 8, bookable: true};
+    runtimeController.value.bootstrap.organizerNext = {name: "Lantern Lane", path: "/organizers/lantern/", event: next};
+    const view = show();
+    const headings = screen.getAllByRole("heading", {level: 2}).map((heading) => heading.textContent);
+    expect(headings).toEqual([eventRuntimeCopy.thanks("Asha"), eventRuntimeCopy.feedbackEvent("Courtyard Social"),
+      eventRuntimeCopy.nextFrom("Lantern Lane"), "Who were your tablemates?"]);
+    expect(screen.queryByRole("radio", {checked: true})).toBeNull();
+    expect(screen.getByText(/Sun, 3 Jan, 6:30\s?am · The jetty/iu)).toBeTruthy();
+    expect(screen.getByText("₹300 · 8 places left")).toBeTruthy();
+    expect(screen.getByRole("link", {name: eventRuntimeCopy.nextBook}).getAttribute("href")).toBe("/events/steady/");
+    expect(screen.getByRole("link", {name: eventRuntimeCopy.stayInTouch}).getAttribute("href")).toBe("/app/");
+    view.unmount();
+
+    runtimeController.value.bootstrap.organizerNext.event = {...next, placesLeft: 0, bookable: false};
+    const full = show();
+    expect(screen.getByRole("link", {name: eventRuntimeCopy.nextSee})).toBeTruthy();
+    full.unmount();
+    runtimeController.value.bootstrap.organizerNext.event = null;
+    show();
+    expect(screen.getByRole("link", {name: /Lantern Lane/u}).getAttribute("href")).toBe("/organizers/lantern/");
   });
 });

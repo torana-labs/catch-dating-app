@@ -230,7 +230,7 @@ function PrimaryAction({link}: {link: SiteNavItem}) {
 }
 
 /** The host bar's WhatsApp link: the mark and "Talk to us", in green, before Sign in and the free trial. */
-function hostWhatsAppContact(href: string) {
+export function hostWhatsAppContact(href: string) {
   const {label, shortLabel} = siteHeaderCopy.host.whatsapp;
   return {accessibleLabel: label, href, label: shortLabel};
 }

@@ -21,6 +21,8 @@ const watchEventRuntimeAuthState = vi.hoisted(() => vi.fn(
 ));
 const watchEventRuntimeLiveState = vi.hoisted(() => vi.fn(async () => vi.fn()));
 
+const saveEventRuntimeFeedback = vi.hoisted(() => vi.fn());
+const startEventRuntimeFirstHello = vi.hoisted(() => vi.fn());
 const beginPhone = vi.hoisted(() => vi.fn());
 vi.mock("../../../shared/firebase/firebase", () => ({
   beginPublicEventPhoneVerification: beginPhone,
@@ -36,8 +38,8 @@ vi.mock("../../../shared/firebase/firebase", () => ({
   recordEventRuntimeShareIntent,
   requestEventRuntimeHostHelp,
   saveEventRuntimeCompatibilityAnswers: vi.fn(),
-  saveEventRuntimeFeedback: vi.fn(),
-  startEventRuntimeFirstHello: vi.fn(),
+  saveEventRuntimeFeedback,
+  startEventRuntimeFirstHello,
   submitEventRuntimeProfile: vi.fn(),
   submitEventSuccessConversationGraph,
   submitEventRuntimeWingmanRequest: vi.fn(),
@@ -46,6 +48,7 @@ vi.mock("../../../shared/firebase/firebase", () => ({
   withdrawEventRuntimeWingmanRequest: vi.fn(),
 }));
 
+import {eventRuntimeCopy} from "../../../content/eventRuntime";
 import {useEventRuntimeController} from "./useEventRuntimeController";
 
 function wrapper() {
@@ -426,6 +429,34 @@ describe("useEventRuntimeController", () => {
 
     await waitFor(() => expect(result.current.conversationGraph).not.toBeNull());
     expect(result.current.selectedConversationUids).toEqual(["guest-2"]);
+  });
+
+  it("starts a first hello without a QR, and sends a rating only once both are picked", async () => {
+    runtime.user = {uid: "guest-1"};
+    getEventRuntimeBootstrap.mockResolvedValue(bootstrap({
+      accessStatus: "ready", attendanceStatus: "checkedIn", eventId: "event-1", organizerId: "club-1",
+      requiredFieldIds: [], completedFieldIds: [], runtimeProfile: null,
+    }));
+    const {result} = renderHook(
+      () => useEventRuntimeController("runtime_123456789012345678901234"),
+      {wrapper: wrapper()}
+    );
+    await waitFor(() => expect(result.current.stage).toBe("runtime"));
+
+    await act(() => result.current.startFirstHello());
+    expect(startEventRuntimeFirstHello).toHaveBeenCalledExactlyOnceWith({eventId: "event-1"});
+    expect(result.current.status.message).toBe("");
+    act(() => result.current.skipFirstHello());
+    expect(result.current.firstHelloSkipped).toBe(true);
+
+    expect(result.current.welcomeRating).toBeNull();
+    act(() => result.current.setWelcomeRating(5));
+    await act(() => result.current.submitFeedback());
+    expect(saveEventRuntimeFeedback).not.toHaveBeenCalled();
+    expect(result.current.status.message).toBe(eventRuntimeCopy.feedbackMissing);
+    act(() => result.current.setStructureRating(3));
+    await act(() => result.current.submitFeedback());
+    expect(saveEventRuntimeFeedback.mock.calls[0]![1]).toMatchObject({welcomeRating: 5, structureRating: 3});
   });
 });
 

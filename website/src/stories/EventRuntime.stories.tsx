@@ -95,7 +95,7 @@ const controller = {
   skillBand: null, dietaryAndSeatingNotes: "", questionnaire: {title: "", questions: []}, questionAnswers: {},
   attendeeInviteLink: null, attendeeInviteLinkLoading: false, wingmanCandidates: [], wingmanCandidatesFailed: false, wingmanTargetUid: "",
   eventEnded: false, conversationGraph: null, conversationGraphLoading: false, selectedConversationUids: [],
-  welcomeRating: 4, structureRating: 4, metNewPeopleCount: 2, safetyConcern: false, privateNote: "",
+  firstHelloSkipped: false, skipFirstHello: empty, welcomeRating: null, structureRating: null, metNewPeopleCount: 2, safetyConcern: false, privateNote: "",
   publicRuntimeId: "preview-runtime",
   handlePhoneSubmit: (event: {preventDefault: () => void}) => event.preventDefault(),
   handleCodeSubmit: (event: {preventDefault: () => void}) => event.preventDefault(),
@@ -149,6 +149,76 @@ export const Round: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", {name: "Mumbai food"})).toBeVisible();
     await expect(canvas.getByRole("heading", {name: eventRuntimeCopy.runOfShowTitle})).toBeVisible();
+  },
+};
+
+const mission = {
+  observerUid: "guest", targetUid: "rhea", targetDisplayName: "Rhea",
+  targetContext: "They are checked in and ready for the same room.",
+  question: "Ask Rhea: what made this event sound fun?", status: "active",
+  answerOptions: [{id: "people", label: "The people"}, {id: "activity", label: "The activity"},
+    {id: "venue", label: "The venue"}, {id: "friend", label: "A friend"}],
+} as const;
+
+/** The first hello once the guest asked for one: the question names the person. */
+export const FirstHello: Story = {
+  parameters: {catchComponent: {id: "event_runtime_view", routeIds: ["event_runtime"], states: ["first-hello"]}},
+  beforeEach: pinClock(roundNow),
+  render: () => <EventRuntimeView controller={{...controller, liveState: {...liveState,
+    mission: {...mission, answerOptions: [...mission.answerOptions]}}}} />,
+  play: async ({canvasElement}) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", {name: mission.question})).toBeVisible();
+    await expect(canvas.getByRole("button", {name: eventRuntimeCopy.firstHelloSkip})).toBeVisible();
+  },
+};
+
+const arrivalNow = startMillis + 12 * minute;
+const table = {
+  eventId: demoEventId, organizerId: world.organizer.id, uid: "guest", moduleId: "micro_pods", label: "Table 4",
+  displayTitle: "Table 4", displaySubtitle: "6 people at this table", peerUids: [], unitKind: "tables",
+  source: "server_v1", createdAt: {_seconds: arrivalNow / 1000, _nanoseconds: 0},
+  updatedAt: {_seconds: arrivalNow / 1000, _nanoseconds: 0},
+} as EventRuntimeController["liveState"]["assignments"][number];
+
+/** Just arrived, with a table: where to go and who with leads, and the step sits under it. */
+export const YourGroup: Story = {
+  parameters: {catchComponent: {id: "event_runtime_view", routeIds: ["event_runtime"], states: ["your-group"]}},
+  beforeEach: pinClock(arrivalNow),
+  render: () => {
+    const base = bootstrap(arrivalNow);
+    return <EventRuntimeView controller={{...controller, liveState: {...liveState, assignments: [table]},
+      bootstrap: {...base, event: {...base.event, moduleIds: ["first_hello_check_in"]}}}} />;
+  },
+  play: async ({canvasElement}) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByRole("heading", {level: 2})[0]).toHaveTextContent("Table 4");
+  },
+};
+
+const afterNow = startMillis + 170 * minute;
+
+/** The event is over: thanks, the two ratings with nothing picked for them, and what this host has next. */
+export const AfterTheEvent: Story = {
+  parameters: {catchComponent: {id: "event_runtime_view", routeIds: ["event_runtime"], states: ["after"]}},
+  beforeEach: pinClock(afterNow),
+  render: () => {
+    const base = bootstrap(afterNow);
+    return <EventRuntimeView controller={{...controller, eventEnded: true,
+      liveState: {...liveState, plan: {...liveState.plan!, status: "complete"}},
+      conversationGraph: {eventId: demoEventId, consentMode: "optIn", prompt: eventRuntimeCopy.conversationTitle,
+        candidates: [{uid: "rhea", displayName: "Rhea", assigned: true}, {uid: "dev", displayName: "Dev", assigned: false}],
+        selectedUids: [], submissionStatus: "unsubmitted"},
+      bootstrap: {...base, event: {...base.event, moduleIds: ["decomposed_feedback"]},
+        organizerNext: {name: world.organizer.name, path: "/organizers/preview/", event: {title: "Sunday long run",
+          path: "/events/preview/", startTimeMillis: startMillis + 8 * 24 * 60 * minute, timezone: "Asia/Kolkata",
+          locationName: "The jetty", priceLabel: "₹300", placesLeft: 8, bookable: true}}}}} />;
+  },
+  play: async ({canvasElement}) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", {name: eventRuntimeCopy.thanks(guest.firstName)})).toBeVisible();
+    await expect(canvas.queryByRole("radio", {checked: true})).toBeNull();
+    await expect(canvas.getByRole("link", {name: eventRuntimeCopy.nextBook})).toBeVisible();
   },
 };
 

@@ -51,12 +51,13 @@ export function EventAssistanceView({screen, submit, refresh, refreshing, textPr
           screen.reason === "invalid" ? copy.unavailableBody : copy.closed[screen.reason]}
         card={false}
         kicker={copy.kicker}
-        title={screen.reason === "network" ? copy.networkTitle : copy.unavailableTitle}
+        title={screen.reason === "network" ? copy.networkTitle :
+          screen.reason === "invalid" ? copy.unavailableTitle : copy.closedTitle[screen.reason]}
       >
         {textPreferences}
         <CatchStack align="start">
           <CatchButton label={copy.refresh} onPressed={refresh} size="md"
-            status={refreshing ? "loading" : "idle"} variant="primary" />
+            status={refreshing ? "loading" : "idle"} variant={screen.reason === "alreadyJoined" ? "secondary" : "primary"} />
         </CatchStack>
       </EventBookingFrame>
     );

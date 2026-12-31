@@ -284,8 +284,6 @@ export const weddingsCopy = {
   },
   sent: {
     kicker: "Application sent",
-    heading: "We’ll be in touch.",
-    badge: "Application sent",
     title: "Thanks, {name}.",
     body: "We’ll message you on WhatsApp within two working days. If the wedding is a fit, we book a 30-minute walkthrough: bring the spreadsheet you use today.",
     summaryTitle: "What you sent",
