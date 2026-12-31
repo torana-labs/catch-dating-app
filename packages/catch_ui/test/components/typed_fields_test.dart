@@ -98,6 +98,26 @@ void main() {
       );
     });
 
+    testWidgets('it can\'t say it is optional and ask for an answer', (
+      tester,
+    ) async {
+      CatchTextField field({String value = '', String? error, Object? name}) =>
+          CatchTextField(
+            field: name,
+            label: 'First name',
+            value: value,
+            optional: true,
+            error: error,
+            onChanged: (_) {},
+          );
+      await tester.pumpWidget(_app(field(value: 'x', error: 'Too short')));
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(_app(field(error: 'Add your first name')));
+      expect(tester.takeException(), isAssertionError);
+      await tester.pumpWidget(_app(field(name: _Field.name)));
+      expect(tester.takeException(), isAssertionError);
+    });
+
     testWidgets('its job sets the keyboard, the capitals and the sign', (
       tester,
     ) async {

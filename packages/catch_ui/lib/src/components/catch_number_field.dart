@@ -1,5 +1,4 @@
 import 'package:catch_ui/src/components/catch_field.dart';
-import 'package:catch_ui/src/components/catch_field_label_text_mode.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -104,9 +103,13 @@ class _CatchNumberFieldState extends State<CatchNumberField> {
               final number = _numberIn(text);
               if (number != widget.value) onChanged(number);
             },
-      labelMode: widget.optional
-          ? CatchFieldLabelTextMode.optional
-          : CatchFieldLabelTextMode.visible,
+      labelMode: CatchFormScope.labelModeOf(
+        context,
+        field: widget.field,
+        optional: widget.optional,
+        empty: widget.value == null,
+        error: widget.error,
+      ),
       helperText: widget.help,
       errorText: widget.error,
       prefixText: widget.prefix,
