@@ -5660,7 +5660,7 @@ function Footer({
     onClick: () => go('notes')
   }, "Design notes")), /*#__PURE__*/React.createElement("div", {
     className: "fm"
-  }, window.SITE_CITY.name, " \xB7 catchdates.com")));
+  }, window.SITE_CITY.name, " \xB7 joinoutmore.com")));
 }
 
 /* Profile strength / diagnostics — conversion instrument on listing pages */

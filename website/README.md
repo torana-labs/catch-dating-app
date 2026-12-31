@@ -4,7 +4,7 @@ status: active
 
 # Catch Marketing Website
 
-React marketing surface for `catchdates.com`. Production serves the Next.js
+React marketing surface for `joinoutmore.com`. Production serves the Next.js
 render on Cloud Run.
 
 ## Build and run

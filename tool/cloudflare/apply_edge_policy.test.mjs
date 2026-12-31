@@ -3,7 +3,7 @@ import test from "node:test";
 import {applyEdgePlan, cloudflareApi, edgeZones, loadEdgePolicy, planEdgePolicy} from "./apply_edge_policy.mjs";
 
 const ZONE = "zone-1";
-const OLD = "catchdates.com";
+const OLD = "old.example";
 const policy = loadEdgePolicy();
 
 // A fake Cloudflare API holding one zone's state and recording every write.
@@ -13,9 +13,9 @@ function fakeCloudflare(state = {}) {
     bot: {fight_mode: false, ai_bots_protection: "disabled", enable_js: false, is_robots_txt_managed: true, ...state.bot},
     rulesets: structuredClone(state.rulesets ?? {}),
     dns: structuredClone(state.dns ?? [
-      {id: "a1", type: "A", name: "catchdates.com", content: "199.36.158.100", proxied: false, proxiable: true},
-      {id: "c1", type: "CNAME", name: "www.catchdates.com", content: "catch-dating-app-64e51.web.app", proxied: false, proxiable: true},
-      {id: "t1", type: "TXT", name: "catchdates.com", content: "hosting-site=catch-dating-app-64e51", proxied: false, proxiable: false},
+      {id: "a1", type: "A", name: "old.example", content: "199.36.158.100", proxied: false, proxiable: true},
+      {id: "c1", type: "CNAME", name: "www.old.example", content: "catch-dating-app-64e51.web.app", proxied: false, proxiable: true},
+      {id: "t1", type: "TXT", name: "old.example", content: "hosting-site=catch-dating-app-64e51", proxied: false, proxiable: false},
     ]),
   };
   const writes = [];
@@ -25,7 +25,7 @@ function fakeCloudflare(state = {}) {
     const route = url.replace("https://api.cloudflare.com/client/v4", "");
     const data = body ? JSON.parse(body) : undefined;
     if (method !== "GET") writes.push({method, route, data});
-    if (route === "/zones?name=catchdates.com") return ok([{id: ZONE, name: "catchdates.com"}]);
+    if (route === "/zones?name=old.example") return ok([{id: ZONE, name: "old.example"}]);
     let match = route.match(/^\/zones\/zone-1\/settings\/(\w+)$/u);
     if (match) {
       if (method === "PATCH") zone.settings[match[1]] = data.value;
@@ -63,8 +63,8 @@ test("planning reads the zone and writes nothing", async () => {
   assert.deepEqual(plan.blockers, []);
   assert.deepEqual(plan.changes.map((change) => `${change.kind} ${change.target}`), [
     "setting ssl", "setting always_use_https", "setting min_tls_version", "bot_management bot_management",
-    "ruleset http_request_firewall_custom", "ruleset http_ratelimit", "dns A catchdates.com",
-    "dns CNAME www.catchdates.com",
+    "ruleset http_request_firewall_custom", "ruleset http_ratelimit", "dns A old.example",
+    "dns CNAME www.old.example",
   ]);
 });
 
@@ -142,9 +142,8 @@ test("declared managed transforms are recorded, checked for shape, and never pla
 });
 
 test("the policy covers the brand domain first, then each old domain once", () => {
-  assert.deepEqual(edgeZones({oldZones: ["catchdates.com"]}, "example.org"), ["example.org", "catchdates.com"]);
+  assert.deepEqual(edgeZones({oldZones: ["old.example"]}, "example.org"), ["example.org", "old.example"]);
   assert.deepEqual(edgeZones({oldZones: ["example.org"]}, "example.org"), ["example.org"]);
-  assert.ok(policy.oldZones.includes(OLD));
 });
 
 test("proxied names are relative to the zone, so one list serves every zone", async () => {

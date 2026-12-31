@@ -126,6 +126,25 @@ describe("useOrganizerPageController", () => {
     expect(accountApi.follow).not.toHaveBeenCalled();
   });
 
+  it("opens the follow step for a signed-out visitor who arrives to follow, and never follows by itself", async () => {
+    const backends: OrganizerPageBackends = {followByPhone: {sendCode: vi.fn(), follow: vi.fn()}, submitReview: null};
+    window.location.hash = "#follow";
+    try {
+      const signedIn = renderController(claimedOrganizerPage, backends);
+      await waitFor(() => expect(signedIn.result.current.follow.byPhone).toBe(false));
+      expect(signedIn.result.current.follow.phone).toBeNull();
+      signedIn.unmount();
+      accountApi.watch.mockImplementation((callback) => {callback(null); return vi.fn();});
+      const {result} = renderController(claimedOrganizerPage, backends);
+      await waitFor(() => expect(result.current.follow.phone).toMatchObject({step: "phone", whatsapp: false}));
+      // Closed by the visitor, it stays closed.
+      act(() => result.current.follow.press());
+      expect(result.current.follow.phone).toBeNull();
+    } finally {window.location.hash = "";}
+    expect(backends.followByPhone!.follow).not.toHaveBeenCalled();
+    expect(accountApi.follow).not.toHaveBeenCalled();
+  });
+
   it("opens the share card and copies the page link", async () => {
     const writeText = vi.fn(async () => undefined);
     Object.defineProperty(navigator, "clipboard", {configurable: true, value: {writeText}});

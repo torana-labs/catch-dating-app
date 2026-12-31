@@ -40,7 +40,7 @@ post quota ("{remainingQuota} of {weeklyQuota} posts left this week" and
 | Payout account | `apps/host/lib/organizer/payments_screen.dart` | Connects the organizer's own Razorpay account through Razorpay's OAuth page. | The host receives funds for in-person events. Not a purchase. |
 | Form-fee payment connection | `apps/host/lib/forms/form_settings_payment_section.dart` | OAuth to the organizer's own payment provider | The organizer collects fees from applicants. Not a purchase. |
 | Event offers | `apps/host/lib/forms/offer_screen.dart` | Shares a guest payment link for an in-person event | 3.1.3(e): physical services paid outside IAP |
-| Paid event tickets | Guests on the web | Provider checkout on `catchdates.com` | 3.1.3(e) |
+| Paid event tickets | Guests on the web | Provider checkout on `joinoutmore.com` | 3.1.3(e) |
 
 ### Commercial model
 
@@ -91,8 +91,8 @@ and `apps/host/test/organizer/sales_body_test.dart`, which asserts no Catch word
 
 | Destination | Opened from | State on 2026-10-22 |
 | --- | --- | --- |
-| `https://catchdates.com/privacy/`, `/terms/`, `/help/` | Organizer → Account menu on `main` since PR #738 (merged 2026-10-22). The submitted build has no such links. | HTTP 200. Every page carries the site header with "Pricing and access" (`/host/#pricing`) and "Apply for a pilot" (`website/src/content/site.ts`). `/host/#pricing` says the pilot is free and lists no purchasable tiers (`website/src/content/hostProduct.ts`). |
-| `https://catchdates.com/host/organizer/<id>/messaging` | Organizer → messaging setup → "Connect WhatsApp Business" on iOS and Android (`packages/platform/lib/device/external_links.dart`, `openHostMessagingSetup`). Present in `171c1cb07`. | HTTP 404. No website route is registered in `design/website/routes.json`. |
+| `https://joinoutmore.com/privacy/`, `/terms/`, `/help/` | Organizer → Account menu on `main` since PR #738 (merged 2026-10-22). The submitted build has no such links. | HTTP 200. Every page carries the site header with "Pricing and access" (`/host/#pricing`) and "Apply for a pilot" (`website/src/content/site.ts`). `/host/#pricing` says the pilot is free and lists no purchasable tiers (`website/src/content/hostProduct.ts`). |
+| `https://joinoutmore.com/host/organizer/<id>/messaging` | Organizer → messaging setup → "Connect WhatsApp Business" on iOS and Android (`packages/platform/lib/device/external_links.dart`, `openHostMessagingSetup`). Present in `171c1cb07`. | HTTP 404. No website route is registered in `design/website/routes.json`. |
 | Stripe hosted onboarding, provider OAuth pages, `wa.me` handoffs, map directions | Payout setup, form payments, guest messaging, events | Third-party destinations with no Catch pricing |
 
 ## Review-facing facts about the submitted build

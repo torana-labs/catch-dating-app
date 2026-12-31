@@ -161,6 +161,9 @@ export function organizerPageKind(record: OrganizerPageRecord): OrganizerPageKin
   return owned ? "claimed" : "generated";
 }
 
+/** Ends a link that arrives to follow: the Follow button on an organizer's own web address uses it. */
+export const followHash = "#follow";
+
 /** Everything the organizer page shows, worked out once from its record at the read time. */
 export function organizerPageView(record: OrganizerPageRecord, readAt: number): OrganizerPageView {
   const kind = organizerPageKind(record);

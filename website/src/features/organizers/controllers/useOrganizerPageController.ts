@@ -11,7 +11,7 @@ import {useWebsiteAccountController} from "../../account/controllers/useWebsiteA
 import {observeOrganizerPageView, trackOrganizerAnalytics, trackOrganizerLinkClick} from "../model/analytics";
 import {observeOrganizerProviders} from "../model/observeOrganizerProviders";
 import type {OrganizerPageRecord} from "../model/organizerPage";
-import {organizerPageView, type OrganizerEventView, type OrganizerLinkView} from "../model/organizerPageView";
+import {followHash, organizerPageView, type OrganizerEventView, type OrganizerLinkView} from "../model/organizerPageView";
 import type {HostListing} from "../model/types";
 import {catchPhoneDisplay, catchPhoneE164} from "@catch/web-ui/phone";
 import {activePhoneCountry} from "@content/markets";
@@ -179,6 +179,16 @@ export function useOrganizerPageController({backends = organizerPageBackends, li
     if (account.ready) void changeAccountFollow(!accountFollowing);
     else setAccountFollowRequested((requested) => !requested);
   }
+
+  // Someone who pressed Follow on the organizer's own address lands here with
+  // the step open. It only opens: a link must never follow by itself.
+  const arrivedToFollow = useRef(false);
+  const signedOut = !account.loading && account.uid === null;
+  useEffect(() => {
+    if (!signedOut || !backends.followByPhone || arrivedToFollow.current || window.location.hash !== followHash) return;
+    arrivedToFollow.current = true;
+    setFollowStep((step) => step ?? "phone");
+  }, [signedOut, backends.followByPhone]);
 
   async function sendCode() {
     const e164 = catchPhoneE164(phone, activePhoneCountry);
