@@ -57,13 +57,17 @@ export const Steps: Story = {
         <InCard><GuestEventEntryView controller={{...controller, phone: "+91 98765 43210"}} eventId={demoEventId} /></InCard>
         <InCard><GuestEventEntryView controller={{...controller, codeSent: true, phone: "+91 98765 43210", code: "1234"}}
           eventId={demoEventId} /></InCard>
-        <InCard><PublicPaidRegistrationView {...checkout} /></InCard>
+        <InCard><PublicPaidRegistrationView {...checkout} event={view.calendar ?? undefined} /></InCard>
       </CatchStack>
     </CatchSurface>
   ),
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("button", {name: "Book 1 · ₹299"})).toBeVisible();
+    const book = canvas.getByRole("button", {name: "Book 1 · ₹299"});
+    await expect(book).toBeVisible();
+    // The card is as narrow here as on a 320px phone, and the places row still ends where the button does.
+    await expect(canvas.getByRole("button", {name: "One more place"}).getBoundingClientRect().right)
+      .toBeLessThanOrEqual(book.getBoundingClientRect().right + 0.5);
     await expect(canvas.getByRole("button", {name: "Verify phone"})).toBeVisible();
     await expect(canvas.getByRole("button", {name: publicCheckoutCopy.pay(formatMinorAmount(quote.amountPaise, quote.currency))})).toBeVisible();
     await expect(canvas.getByText("Secure payment by Razorpay.")).toBeVisible();

@@ -124,7 +124,7 @@ export function CatchStepper({
   }
   const number = valueLabelBuilder?.(value) ?? String(value);
   return (
-    <div aria-labelledby={labelledBy} className={styles.stepper} role={labelledBy ? "group" : undefined}>
+    <div aria-labelledby={labelledBy} className={styles.stepper} data-catch-stepper="" role={labelledBy ? "group" : undefined}>
       <RepeatButton direction="decrease" label={decreaseSemanticLabel} onStep={decrease} />
       <span aria-live="polite" className={styles.value}>{unit ? `${number} ${unit}` : number}</span>
       <RepeatButton direction="increase" label={increaseSemanticLabel} onStep={increase} />

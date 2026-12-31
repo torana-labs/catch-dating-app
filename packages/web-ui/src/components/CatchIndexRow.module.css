@@ -113,6 +113,9 @@
   margin-inline-start: var(--catch-space-s3);
 }
 
+/* A stepper can't wrap: it keeps its width and the copy gives way, so its plus stays inside a 320px phone's card. */
+.trailing:has([data-catch-stepper]) { min-width: min-content; }
+
 /*
  * The system ListRow (a density is set), from the system's .c-row: 10, 12 or
  * 14px above and below, 12px between the parts, no line of its own (the
