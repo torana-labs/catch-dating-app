@@ -8,13 +8,13 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// It says each length in the largest unit that fits it whole: "1 day", never
 /// "1440 min", and "90 min", never "1.5 hours". So the [label] names the thing,
-/// such as "How long", and never a unit. A [value] saved before that is not one
-/// of the steps keeps its place among them.
+/// such as "How long", and never a unit. [minutes] saved before that are not one
+/// of the steps keep their place among them.
 class CatchDurationField extends StatelessWidget with CatchOutlinedField {
   const CatchDurationField({
     super.key,
     required this.label,
-    required this.value,
+    required this.minutes,
     required this.steps,
     required this.onChanged,
     this.help,
@@ -23,12 +23,14 @@ class CatchDurationField extends StatelessWidget with CatchOutlinedField {
   });
 
   final String label;
-  final Duration? value;
-  final List<Duration> steps;
+  final int? minutes;
+
+  /// The lengths to pick from, in minutes.
+  final List<int> steps;
 
   /// Null locks the field. It hears null only when an [optional] length is
   /// taken out.
-  final ValueChanged<Duration?>? onChanged;
+  final ValueChanged<int?>? onChanged;
   final String? help;
   final String? error;
   final bool optional;
@@ -36,13 +38,16 @@ class CatchDurationField extends StatelessWidget with CatchOutlinedField {
   @override
   Widget build(BuildContext context) {
     final say = CatchCopyScope.of(context).duration;
-    final lengths = {...steps, ?value}.toList()..sort();
-    return CatchChoiceField<Duration>(
+    final lengths = {...steps, ?minutes}.toList()..sort();
+    return CatchChoiceField<int>(
       label: label,
-      value: value,
+      value: minutes,
       options: [
         for (final length in lengths)
-          CatchSelectionMenuItem(value: length, label: say(length)),
+          CatchSelectionMenuItem(
+            value: length,
+            label: say(Duration(minutes: length)),
+          ),
       ],
       onChanged: onChanged,
       help: help,
