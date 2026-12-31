@@ -15,6 +15,7 @@ import 'dart:math' as math;
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
+import 'package:catch_test_support/ui_captures/support/capture_health.dart';
 import 'package:catch_test_support/ui_captures/support/capture_pump.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -208,6 +209,7 @@ Future<void> _auditOne(
   };
 
   var row = <String, Object?>{};
+  ShownErrorState? errorState;
   var fit = <String, Object?>{};
   final passes = <Map<String, Object?>>[];
   var height = fold;
@@ -246,6 +248,7 @@ Future<void> _auditOne(
         precache: entry.precache,
         providerOverrides: entry.providerOverrides,
         themes: const [CaptureTheme.light],
+        onErrorState: (shown) => errorState = shown,
       );
       // What each pass measured, so a run shows what the taller render added.
       passes.add({
@@ -296,6 +299,9 @@ Future<void> _auditOne(
   row['textScale'] = textScale;
   row['passes'] = passes;
   if (stop != null) row['fullPageStop'] = stop;
+  if (errorState case (:final widgets, :final reads)) {
+    row['errorState'] = {'widgets': widgets, 'reads': reads};
+  }
   File('${dir.path}/${variant.label}.json').writeAsStringSync(jsonEncode(row));
 
   final seen = <String>{};

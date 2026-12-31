@@ -59,7 +59,8 @@ enum CaptureOutputLayout {
 }
 
 /// Draws one capture and writes its PNGs. With [refuseErrorStates], a screen
-/// that shows one of the app's error states fails instead of being written.
+/// that shows one of the app's error states fails instead of being written;
+/// [onErrorState] hears of it, or of its absence, and lets the PNG be written.
 Future<List<CaptureArtifact>> captureCatchWidget(
   WidgetTester tester, {
   required String id,
@@ -78,6 +79,7 @@ Future<List<CaptureArtifact>> captureCatchWidget(
   List<ImageProvider<Object>> precache = const <ImageProvider<Object>>[],
   Iterable providerOverrides = const [],
   bool refuseErrorStates = false,
+  void Function(ShownErrorState? shown)? onErrorState,
 }) async {
   tester.view.devicePixelRatio = device.devicePixelRatio;
   tester.view.physicalSize = device.size;
@@ -136,6 +138,7 @@ Future<List<CaptureArtifact>> captureCatchWidget(
     if (refuseErrorStates) {
       expectNoErrorState(tester, id: id, observer: failures);
     }
+    onErrorState?.call(shownErrorState(tester, failures));
 
     final crop = fragment == null
         ? null

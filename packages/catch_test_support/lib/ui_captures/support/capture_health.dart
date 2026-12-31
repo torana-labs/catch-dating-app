@@ -57,36 +57,53 @@ bool isErrorStateWidget(Widget widget) =>
     widget is CatchFrameworkErrorState ||
     widget is CatchLocalizedErrorBanner;
 
+/// The failure a picture shows: the error widgets on screen and the reads
+/// behind them.
+typedef ShownErrorState = ({List<String> widgets, List<String> reads});
+
+/// The app error state on the screen of [tester], or null when there is none.
+///
+/// It is one when an error widget is on screen, or when a screen has put a
+/// failed read into words (`isExplained`), whichever widget it used.
+ShownErrorState? shownErrorState(
+  WidgetTester tester,
+  CaptureFailureObserver observer,
+) {
+  final widgets = {
+    for (final element in find.byWidgetPredicate(isErrorStateWidget).evaluate())
+      '${element.widget.runtimeType}',
+  };
+  final explained = [
+    for (final failure in observer.failures)
+      if (isExplained(failure.error) || isExplained(failure.cause)) failure,
+  ];
+  if (widgets.isEmpty && explained.isEmpty) return null;
+  final reads = {
+    for (final (:provider, error: _, :cause)
+        in explained.isEmpty ? observer.failures : explained)
+      '$provider: ${'$cause'.split('\n').first}',
+  };
+  return (widgets: [...widgets], reads: [...reads]);
+}
+
 /// Fails when the screen on [tester] shows one of the app's error states.
 ///
 /// A marketing picture goes on the public website, and a capture whose fixture
 /// misses a provider override still renders: the screen catches the failure
-/// and draws "Something went wrong". So the picture is refused when an error
-/// widget is on screen, or when a screen has put a failed read into words
-/// (`isExplained`), whichever widget it used.
+/// and draws "Something went wrong". So the picture is refused when it shows
+/// an error state ([shownErrorState]).
 void expectNoErrorState(
   WidgetTester tester, {
   required String id,
   required CaptureFailureObserver observer,
 }) {
-  final shown = <String>[
-    for (final element in find.byWidgetPredicate(isErrorStateWidget).evaluate())
-      '${element.widget.runtimeType}',
-  ];
-  final explained = [
-    for (final failure in observer.failures)
-      if (isExplained(failure.error) || isExplained(failure.cause)) failure,
-  ];
-  if (shown.isEmpty && explained.isEmpty) return;
-  final failures = {
-    for (final (:provider, error: _, :cause)
-        in explained.isEmpty ? observer.failures : explained)
-      '  $provider: ${'$cause'.split('\n').first}',
-  };
+  final shown = shownErrorState(tester, observer);
+  if (shown == null) return;
+  final (:widgets, :reads) = shown;
   fail(
     'The marketing capture $id shows an app error state'
-    '${shown.isEmpty ? '' : ' (${shown.toSet().join(', ')})'}.\n'
+    '${widgets.isEmpty ? '' : ' (${widgets.join(', ')})'}.\n'
     'Answer the failed reads in its providerOverrides:\n'
-    '${failures.isEmpty ? '  no provider failed; the fixture state holds the error' : failures.join('\n')}',
+    '${reads.isEmpty ? '  no provider failed; the fixture state holds the error' : [for (final read in reads) '  $read'].join('\n')}',
   );
 }
