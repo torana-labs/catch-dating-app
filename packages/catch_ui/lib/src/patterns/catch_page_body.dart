@@ -142,7 +142,8 @@ class CatchPageBody extends StatelessWidget {
             ? CatchSectionsLayout(children: sections.children)
             : LayoutBuilder(
                 builder: (context, constraints) {
-                  final width = constraints.maxWidth;
+                  // The page's own width, its side margins included.
+                  final width = constraints.maxWidth + padding.horizontal;
                   if (width < CatchPaneLayout.splitWidthOf(_twoColumns)) {
                     return CatchSectionsLayout(
                       children: [...sections.children, ...sections.aside],

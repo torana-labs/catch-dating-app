@@ -100,7 +100,10 @@ void main() {
     expect(gap(tester, 1, 2), 28);
     expect(gap(tester, 2, 3), 28);
 
-    await pump(tester, body, width: 1280);
+    // The page's width decides, whatever its margins leave.
+    await pump(tester, body, width: 959);
+    expect(gap(tester, 1, 2), 40);
+    await pump(tester, body, width: 960);
     final first = tester.getRect(find.byKey(section(0)));
     final beside = tester.getRect(find.byKey(section(2)));
     expect(beside.top, first.top);
