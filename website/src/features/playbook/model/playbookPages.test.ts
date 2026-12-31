@@ -152,6 +152,15 @@ describe("playbook page indexes", () => {
     }
   });
 
+  it("closes every organizer page that opens on a screen with a screen too", () => {
+    for (const {ref, raw} of loaded) {
+      if (!("path" in ref.match.route) || !ref.match.route.path.startsWith("/host/")) continue;
+      const media = (type: string) => raw.sections.filter((section) => section.type === type).map((section) => (section as {media?: {kind: string}}).media?.kind);
+      if (!media("hero").includes("capture")) continue;
+      expect(media("cta").at(-1), `${ref.match.contentKey}: the closing band has no app picture`).toBe("capture");
+    }
+  });
+
   it("keeps an alias only while its page has no content", () => {
     for (const routeId of Object.keys(playbookRouteAliases)) {
       expect(fixedWithContent.has(routeId), `${routeId} shipped; remove its alias`).toBe(false);

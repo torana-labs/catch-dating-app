@@ -14,7 +14,6 @@ import 'package:catch_programmes/data/program_room_views_repository.dart';
 import 'package:catch_programmes/data/program_transport_views_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
-import 'package:catch_programmes/domain/program_operations.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
