@@ -165,6 +165,8 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
   const rows = termsSummaryRows(platform?.terms ?? null, null, "platform");
   const value = (id: string) => rows.find((row) => row.id === id)?.value ?? "Not set";
   const settings = money.state?.settings ?? null;
+  // GST inside the fee and the cap, or added to them.
+  const gstIncluded = platform?.terms.commission.taxTreatment === "inclusive";
   const credit = settings?.nominatorCredit ?? null;
   const canEditTerms = terms.canManage && terms.loadState === "ready";
   const termsMissing = !listing && terms.loadState !== "ready";
@@ -243,7 +245,8 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
         <CatchSection container="tile" title="Tax and invoices">
           <Row
             action={<CatchCheckboxInput label="Registered" onChanged={money.isSaving ? null : (next) => setConfirmingGst(next)} semanticLabel="GST registered" value={settings.gstRegistered} />}
-            subtitle={settings.gstRegistered ? `On: bills add GST at ${percentOf(settings.gstRateBasisPoints)}.` :
+            subtitle={settings.gstRegistered ? (gstIncluded ? `On: bills include GST at ${percentOf(settings.gstRateBasisPoints)}. Nothing is added on top.` :
+              `On: bills add GST at ${percentOf(settings.gstRateBasisPoints)}.`) :
               `Off: bills carry no GST. Turn on only when the accountant says ${brand.name} must register.`}
             title="GST registered"
           />
@@ -302,7 +305,7 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
           },
         }}
         message={confirmingGst ?
-          `Bills made from now on add GST. Bills already made keep what they say. Turn this on only when the accountant confirms ${brand.name} is registered.` :
+          `Bills made from now on ${gstIncluded ? "show the GST inside their total; hosts pay no more" : "add GST"}. Bills already made keep what they say. Turn this on only when the accountant confirms ${brand.name} is registered.` :
           "Bills made from now on carry no GST. Bills already made keep what they say."}
         onClose={() => setConfirmingGst(null)}
         open={confirmingGst !== null}

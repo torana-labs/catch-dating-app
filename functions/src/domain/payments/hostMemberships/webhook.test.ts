@@ -115,7 +115,7 @@ test("hostCollected charges stay with the host and freeze the terms",
     assert.equal(terms.purpose, "hostMembership");
     assert.deepEqual(terms.commission, {rateBasisPoints: 500,
       capMinor: 1_000_000, cycleDays: 30, cycleAnchor: "trialEnd",
-      base: "netOfRefunds", taxTreatment: "exclusive"});
+      base: "netOfRefunds", taxTreatment: "inclusive"});
     assert.equal(provider.calls.some((call) =>
       call.method === "splitCharge"), false);
     // A later terms edit never rewrites the recorded charge.

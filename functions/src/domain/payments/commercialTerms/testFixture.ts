@@ -6,7 +6,8 @@ import {
   type CommercialTermsOverride,
 } from "./terms";
 
-/** The owner's 30 Oct decision, as test data (production reads Firestore). */
+/** The owner's 30 Oct decision with GST inside the fee and the cap (31 Dec
+ * 2026), as test data (production reads Firestore). */
 export function testCommercialTerms(atSource: Partial<Record<
   keyof CommercialTerms["purposes"], number>> = {}): CommercialTerms {
   const purpose = (key: keyof CommercialTerms["purposes"]) => ({
@@ -16,7 +17,7 @@ export function testCommercialTerms(atSource: Partial<Record<
     currency: "INR",
     commission: {rateBasisPoints: 500, capMinor: 1_000_000, cycleDays: 30,
       cycleAnchor: "trialEnd", base: "netOfRefunds",
-      taxTreatment: "exclusive"},
+      taxTreatment: "inclusive"},
     trial: {days: 30, anchor: "firstEvent"},
     toolsOnly: {feeMinor: 500_000},
     gatewayFeeBearer: "host",

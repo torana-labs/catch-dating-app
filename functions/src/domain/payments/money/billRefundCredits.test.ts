@@ -98,16 +98,16 @@ const terms = testCommercialTerms();
 const credit = (creditMinor: number, billId = "a") => ({billId,
   cycleNumber: 1, invoiceNumber: null, refundedMinor: 1, creditMinor});
 
-test("a tools-only bill stays a flat fee, less the credit, with GST on the " +
-  "rest", () => {
+test("a tools-only bill stays a flat fee, less the credit, with GST inside " +
+  "the rest", () => {
   const figures = computeBill({payments: [], terms, trialEndsAtMillis: null,
     gstRegistered: true, gstRateBasisPoints: 1800,
     plan: {kind: "toolsOnly", feeMinor: 500_000}, credit: [credit(2_500)]});
   assert.equal(figures.commission.amountMinor, 0);
   assert.equal(figures.plan.kind, "toolsOnly");
   assert.equal(figures.refundCredit?.appliedMinor, 2_500);
-  assert.equal(figures.gst.amountMinor, Math.round(497_500 * 0.18));
-  assert.equal(figures.totalMinor, 497_500 + Math.round(497_500 * 0.18));
+  assert.equal(figures.gst.amountMinor, 497_500 - Math.round(497_500 / 1.18));
+  assert.equal(figures.totalMinor, 497_500);
 });
 
 function sentBill(extra: Partial<OrganizerBillDocument>):

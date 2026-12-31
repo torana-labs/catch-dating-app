@@ -17,11 +17,11 @@ import {
 const owner = ownerDecisionCommercialTerms as CommercialTerms;
 
 describe("commercial terms form", () => {
-  it("encodes the owner's 30 Oct decision exactly", () => {
+  it("encodes the owner's 30 Oct decision exactly, with GST inside it", () => {
     expect(owner).toEqual({
       currency: "INR",
       commission: {rateBasisPoints: 500, capMinor: 1_000_000, cycleDays: 30,
-        cycleAnchor: "trialEnd", base: "netOfRefunds", taxTreatment: "exclusive"},
+        cycleAnchor: "trialEnd", base: "netOfRefunds", taxTreatment: "inclusive"},
       trial: {days: 30, anchor: "firstEvent"},
       toolsOnly: {feeMinor: 500_000},
       gatewayFeeBearer: "host",

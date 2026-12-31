@@ -3510,12 +3510,12 @@ the evidence in the release ticket.
   on adds GST to new bills only; Razorpay Invoices then need tax lines before
   they are issued (a follow-up).
 
-#### GST inside the cap (waiting for the owner's approval)
+#### GST inside the cap (approved by the owner, 31 Dec 2026)
 
-The owner decided that the ₹10,000 cap includes GST once Catch registers. The
-live terms (`commercialTerms/platform`, revision 1, read 31 Dec 2026) still say
-`exclusive`, which would bill a capped host ₹11,800. The website already says
-GST is never added on top, so make this change **before** turning on
+The owner decided that every fee and the ₹10,000 cap include GST once Catch
+registers. The live terms (`commercialTerms/platform`, revision 1, read 31 Dec
+2026) still say `exclusive`, which would bill a capped host ₹11,800. The website
+already says GST is never added on top, so make this change **before** turning on
 `gstRegistered`. While Catch is not registered it changes no bill.
 
 - [ ] Deploy the Functions and website that carry `prices.taxTreatment`.
@@ -3526,12 +3526,12 @@ GST is never added on top, so make this change **before** turning on
   ₹10,000 cap once we register."
 - [ ] Check that no organizer's own terms set `commission.taxTreatment`; an
   override wins over the platform's.
-- [ ] Update the copies of the decision with it: `testCommercialTerms()`,
+- [x] The copies of the decision say it too: `testCommercialTerms()`,
   `ownerDecisionCommercialTerms` in Admin, and the example in
-  `contracts/admin/actions/finance.json`.
-- [ ] Only when Catch holds a GSTIN: turn on GST registered. The GST switch's
-  words in Admin ("bills add GST") need changing first, and invoices need tax
-  lines.
+  `contracts/admin/actions/finance.json`. The GST switch in Admin says that bills
+  include GST when the saved terms do.
+- [ ] Only when Catch holds a GSTIN: turn on GST registered. Invoices need tax
+  lines first.
 
 A bill uses the terms in force when it is made, so the change covers payments
 taken earlier in an open cycle. It also applies to the tools-only fee (₹5,000 in
