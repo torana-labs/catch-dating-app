@@ -362,14 +362,15 @@ that uses a section or option no kit component draws yet
   the host's own places, events a month, ticket price (or a free event's
   cost per head) and no-show rate, with a what-if rate they slide. It states
   no rate, benchmark or result of its own; its fee line is
-  `content/pricing.ts`'s. Reports and payouts' numbers band is the
-  `lastEventReport` custom section (`features/marketing/ui/LastEventReport.tsx`),
+  `content/pricing.ts`'s. Reports and payouts' "Enter three numbers" is
+  `lastEventReport` (`features/marketing/ui/LastEventReport.tsx`),
   the numbers-only path of its try-it tool (owner, #2062 C7 option c): the
   host's tickets sold, ticket price and how many came, and the fee they say
   their current tool charges (a percentage and/or an amount per ticket),
   worked out in the page into ticket sales, show-up rate, the fee from
-  `hostFeeQuote` and the difference, with no sign-in, request or storage. Its
-  `try` band above it holds the export upload, a `file` tool form whose slot
+  `hostFeeQuote` and the difference, with no sign-in, request or storage. It is the
+  second way (`alternative`) through the page's `try` split, behind a switch
+  (`features/playbook/ui/LeadAlternative.tsx`) over the export upload, a `file` tool form whose slot
   draws `features/pastSalesTryIt`: after the try-it phone step the visitor's
   export goes to `sales.import-past`, which previews the night's report and
   fee comparison (asking for the columns when it cannot tell them apart, and
@@ -381,6 +382,8 @@ that uses a section or option no kit component draws yet
   `/app/` is the `appLaunchNotice` custom section: the homepage's launch
   notice (`features/marketing/controllers/useAppNoticeController.ts`, joinWaitlist with
   `notice: appLaunch`, consent `app-launch-whatsapp-v1`) with a city picker.
+  Ticking new plans asks what they would go to; chips picked follow as a
+  `city_alerts` lead, the one request that takes interests.
   All are indexed (owner, 19 Nov 2026). A page may be on a family route
   (`familyRouteIds` in the validation context); actions still name a family
   page by its content key.

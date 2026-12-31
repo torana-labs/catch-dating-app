@@ -1,9 +1,10 @@
 import {expect, fireEvent, within} from "storybook/test";
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {CatchRoot} from "@catch/web-ui";
+import {CatchGroundCard, CatchRoot} from "@catch/web-ui";
 import {applyBrand, brand} from "@content/brand";
 import page from "@content/playbook/pages/product/reports.json";
 import {validatedPlaybookPage} from "@content/playbook/playbookContract";
+import {LeadAlternative} from "../features/playbook/ui/LeadAlternative";
 import {LastEventReport} from "../features/marketing/ui/LastEventReport";
 
 const meta = {
@@ -35,6 +36,22 @@ function Report() {
     </CatchRoot>
   );
 }
+
+/** Behind the switch in the try band, beside the page's own form; the form here is a stand-in. */
+export const SecondWay: Story = {
+  name: "Last event report · second way in the band",
+  parameters: {layout: "fullscreen", catchComponent: {id: "lead_alternative", routeIds: storyRoutes, states: ["form", "alternative"]}},
+  render: () => (
+    <CatchRoot theme="day">
+      {alternative ? <LeadAlternative alternative={alternative} form={<CatchGroundCard ground="white" outlined>{alternative.formLabel}</CatchGroundCard>} /> : null}
+    </CatchRoot>
+  ),
+  play: async ({canvasElement}) => {
+    const canvas = within(canvasElement);
+    fireEvent.click(await canvas.findByRole("tab", {name: alternative?.label}));
+    await expect(await canvas.findByRole("textbox", {name: labels.sold})).toBeVisible();
+  },
+};
 
 /** Before the host types anything: empty fields with the try card's hints, and no figure. */
 export const Empty: Story = {

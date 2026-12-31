@@ -1,8 +1,14 @@
-import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
+import {cleanup, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {homePageCopy} from "@content/homePage";
 import {websiteCities} from "@content/markets";
-import {AppLaunchNotice} from "./AppLaunchNotice";
+import app from "@content/playbook/pages/resources/app.json";
+import {isJoinWaitlistHttpRequest} from "../../../shared/api/joinWaitlistContract";
+import {AppLaunchNotice, appLaunchNoticeLabelKeys} from "./AppLaunchNotice";
+
+vi.mock("../../../shared/firebase/firebase", () => ({getWebsiteAppCheckToken: vi.fn(async () => "site-token")}));
+
+const labels = Object.fromEntries(app.sections.flatMap((section) => section.labels ?? []).map((label) => [label.key, label.text]));
 
 afterEach(() => {
   cleanup();
@@ -18,6 +24,10 @@ function stubWaitlist() {
 }
 
 describe("AppLaunchNotice", () => {
+  it("has every word it shows in the page's labels", () => {
+    expect(Object.keys(labels).sort()).toEqual([...appLaunchNoticeLabelKeys].sort());
+  });
+
   it("sends the homepage's app-launch notice: one message on launch, the same consent version, new plans off unless ticked", async () => {
     const fetch = stubWaitlist();
     render(<AppLaunchNotice ground="paper" id="notify" labels={{city: "Your city"}} title="One message, the day it launches." />);
@@ -59,5 +69,33 @@ describe("AppLaunchNotice", () => {
     fireEvent.click(screen.getByRole("button", {name: notify.action}));
     expect(screen.getByText(notify.invalidPhone)).toBeTruthy();
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("asks what they would go to once new plans is ticked, and sends the chips as a city_alerts lead after the notice", async () => {
+    const fetch = stubWaitlist();
+    render(<AppLaunchNotice ground="paper" id="notify" labels={labels} />);
+    expect(screen.queryByRole("group", {name: labels.interests})).toBeNull();
+    fireEvent.click(screen.getByRole("checkbox"));
+    expect(within(screen.getByRole("group", {name: labels.interests})).getAllByRole("button")).toHaveLength(8);
+    for (const name of [labels.nightsOut, labels.runs, labels.books, labels.books]) fireEvent.click(screen.getByRole("button", {name}));
+    fireEvent.change(screen.getByRole("textbox", {name: notify.phone}), {target: {value: "9876543210"}});
+    fireEvent.click(screen.getByRole("button", {name: notify.action}));
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+    const body = JSON.parse(String(fetch.mock.calls[1][1].body));
+    expect(body).toMatchObject({requestKind: "city_alerts", lead: {phone: "+919876543210", sourcePage: "/app/", entry: "app_notify_interests",
+      consent: {purpose: "cityNewPlans", version: notify.consentVersion}, cityAlerts: {interests: ["runs", "nights_out"]}}});
+    expect(isJoinWaitlistHttpRequest(body)).toBe(true);
+  });
+
+  it("sends nothing about plans to someone who unticks the box again", async () => {
+    const fetch = stubWaitlist();
+    render(<AppLaunchNotice ground="paper" id="notify" labels={labels} />);
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", {name: labels.runs}));
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.change(screen.getByRole("textbox", {name: notify.phone}), {target: {value: "9876543210"}});
+    fireEvent.click(screen.getByRole("button", {name: notify.action}));
+    await waitFor(() => expect(screen.getByRole("status").textContent).toBe(notify.joined));
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 });

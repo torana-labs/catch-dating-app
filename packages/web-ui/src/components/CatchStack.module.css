@@ -12,6 +12,9 @@
   gap: var(--catch-space-s3);
 }
 
+/* A hidden stack, such as a tab's panel that is not chosen, takes no room. */
+.stack[hidden] { display: none; }
+
 .stack[data-direction="row"] { flex-direction: row; }
 
 /* An equal row is a grid, so padding inside a child never widens its share. */

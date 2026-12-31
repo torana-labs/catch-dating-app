@@ -32,4 +32,12 @@ describe("CatchPageTabBar", () => {
     expect(onChanged).toHaveBeenCalledWith("events");
     expect(container.querySelector("[aria-hidden='true']")).not.toBeNull();
   });
+
+  it("wraps on a phone only when asked", () => {
+    const options = [{value: "a", label: "A"}, {value: "b", label: "B"}];
+    const {rerender} = render(<CatchPageTabBar label="Views" options={options} selected="a" />);
+    expect(screen.getByRole("tablist").hasAttribute("data-wrap")).toBe(false);
+    rerender(<CatchPageTabBar label="Views" options={options} selected="a" wrap />);
+    expect(screen.getByRole("tablist").hasAttribute("data-wrap")).toBe(true);
+  });
 });

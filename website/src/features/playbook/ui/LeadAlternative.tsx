@@ -24,8 +24,8 @@ export function LeadAlternative({alternative, form}: {alternative: PlaybookAlter
     <CatchStack gap={16}>
       <CatchPageTabBar fill label={playbookCopy.tabsLabel} onChanged={(value) => setShown(value === "alternative" ? "alternative" : "form")}
         options={[{value: "form", label: alternative.formLabel}, {value: "alternative", label: alternative.label}]} selected={shown} />
-      <div aria-label={alternative.formLabel} hidden={shown !== "form"} role="tabpanel">{form}</div>
-      <div aria-label={alternative.label} hidden={shown !== "alternative"} role="tabpanel">{second}</div>
+      <CatchStack aria-label={alternative.formLabel} hidden={shown !== "form"} role="tabpanel">{form}</CatchStack>
+      <CatchStack aria-label={alternative.label} hidden={shown !== "alternative"} role="tabpanel">{second}</CatchStack>
     </CatchStack>
   );
 }

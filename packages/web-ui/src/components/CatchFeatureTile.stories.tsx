@@ -24,6 +24,7 @@ const body = "A sentence or two about what this sample feature does.";
 /** One tile of each anatomy: a problem and its fix, a figure, ticked lines, a link with words, and a link that ends in an arrow alone. */
 const anatomies: (CatchFeatureTileProps & {key: string})[] = [
   {key: "fix", title: "A sample problem", body, fix: "A sample line about what is done about it."},
+  {key: "kicker", kicker: "Today", title: "A sample moment", body},
   {key: "figure", title: "A sample figure", figure: "00", figureNote: "Sample unit", body, then: "A sample line about what happens afterwards."},
   {key: "list", title: "A sample checklist", list: ["The first sample line", "The second sample line", "A third sample line that runs long enough to wrap"]},
   {key: "link", title: "A sample link", body, link: {label: "Sample link", href: "#sample"}},

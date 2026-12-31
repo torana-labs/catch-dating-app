@@ -37,7 +37,7 @@ type Story = StoryObj<typeof meta>;
 /**
  * Every state on an expanded page: ticks and actions beside media; steps in
  * the second column; the timeline (time-marked steps beside flush media on
- * ink); the checklist on paper; groups with a metric on ink, aligned to the
+ * ink); the checklist on paper, and on white with paper tiles; groups with a metric on ink, aligned to the
  * top; and the copy alone.
  */
 export const Contract: Story = {
@@ -72,6 +72,7 @@ export const Contract: Story = {
         kickerTone="success"
         title="The checklist"
       />
+      <CatchSplitSection {...sample} align="start" checks={["First", "Second", "Third", "Fourth", "Fifth", "Sixth"].map((name) => ({title: `${name} check`, body: "A sample line."}))} ground="white" title="The checklist on white" />
       <CatchSplitSection
         {...sample}
         align="start"
@@ -103,4 +104,6 @@ export const Compact: Story = {
 
 export const Split: Story = {args: {media, ticks: ["A ticked line", "Another ticked line"]}};
 export const Timeline: Story = {args: {flush: true, ground: "ink", media, steps}};
+/** On a white band the tiles take the paper color, so they keep their edges. */
+export const ChecklistOnWhite: Story = {args: {align: "start", ground: "white", checks: ["First", "Second", "Third", "Fourth", "Fifth", "Sixth"].map((name) => ({title: `${name} check`, body: "A line"}))}};
 export const Checklist: Story = {args: {ground: "paper", checks: [{title: "First check", body: "A line"}, {title: "Second check"}]}};

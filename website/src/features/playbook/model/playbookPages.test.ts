@@ -301,21 +301,28 @@ describe("playbook page indexes", () => {
     expect(playbookTryItTools.product_forms).toBe("form");
   });
 
-  it("shows Reports' export upload in the try band, with the numbers-only report beside it (owner, #2062 C7)", () => {
+  it("shows Reports' export upload in the try band, with the numbers-only report as its second way (owner, #2062 C7)", () => {
     const {raw} = loaded.find(({ref}) => ref.match.contentKey === "product_reports")!;
     const live = livePlaybookPage(raw);
     const ids = live.sections.map((section) => section.id);
-    // sales.import-past is live: the upload band comes first, the numbers band stays right after it, and one closing band links back.
-    expect(ids.slice(ids.indexOf("try"), ids.indexOf("try") + 2)).toEqual(["try", "numbers"]);
     expect(ids.filter((id) => id === "start")).toHaveLength(1);
     expect(ids).not.toContain("start-try");
+    // One band, not two calculators in a row.
+    expect(ids).not.toContain("numbers");
     const tryBand = live.sections.find((section) => section.id === "try");
     expect(tryBand && "leadForm" in tryBand ? tryBand.leadForm : undefined).toMatchObject({requestKind: "tool", input: "file"});
-    const numbers = live.sections.find((section) => section.id === "numbers");
-    expect(numbers?.type === "custom" ? numbers.component : undefined).toBe("lastEventReport");
+    expect(tryBand?.type === "split" ? tryBand.alternative?.component : undefined).toBe("lastEventReport");
     // The hero and the closing band open the upload.
     expect(JSON.stringify(live.sections.find((section) => section.id === "top"))).toMatch(/"anchor":"try"/u);
     expect(JSON.stringify(live.sections.find((section) => section.id === "start"))).toMatch(/"anchor":"try"/u);
+  });
+
+  it("closes no page on a half-finished event form", () => {
+    for (const {ref, raw} of loaded) {
+      for (const section of raw.sections) {
+        if (section.type === "cta" && section.media?.kind === "capture") expect(section.media.slot, `${ref.match.contentKey} ${section.id}`).not.toMatch(/^host-create-/u);
+      }
+    }
   });
 
   it("maps every website-ready command to a product page tool, and the tools to the commands they run", () => {
@@ -382,7 +389,7 @@ describe("playbook page indexes", () => {
     // The old cash credit is gone: a month of fees, after the referred host's first paid bill.
     expect(text).not.toMatch(/\d+%|lapses|paid out\b/iu);
     expect(text).toMatch(/first \{\{brand\.name\}\} bill, your next month of \{\{brand\.name\}\} fees is free/u);
-    const form = raw.sections.flatMap((section) => section.type === "cta" && section.leadForm ? [section.leadForm] : [])[0];
+    const form = raw.sections.flatMap((section) => section.type === "split" && section.leadForm ? [section.leadForm] : [])[0];
     expect(form).toMatchObject({requestKind: "referral", id: "referral_host"});
     expect(form.fields?.map((field) => field.name)).toEqual(["name", "hostName", "hostLink", "relationship"]);
     // Sign-in is on the page (features/referral), not a trip to Host billing; its words name no trial length of their own.
