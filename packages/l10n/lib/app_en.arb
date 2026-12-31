@@ -15455,6 +15455,8 @@
   "@hostSendsRecipients": {"description": "Recipient count in a Sends row.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostSendsPartial": "Some deliveries need attention",
   "@hostSendsPartial": {"description": "Announcement partial failure status.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
+  "hostSendsCampaignStatus": "{status, select, draft{Draft} previewed{Draft} approved{Approved} scheduled{Scheduled} resolving{Sending} sending{Sending} completed{Sent} partiallyFailed{Some deliveries need attention} cancelled{Canceled} blocked{Not finished} other{Status unavailable}}",
+  "@hostSendsCampaignStatus": {"description": "Where a WhatsApp campaign stands, in a Sends row and on its report. Blocked: some messages have not gone out yet and sending it again finishes them.", "placeholders": {"status": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostSendsFollowerDeliveryStatus": "{status, select, pending{Delivering in Outmore} completed{Available in Outmore} partial{Some deliveries need attention} unknown{Delivery was not tracked} other{Delivery status unavailable}}",
   "@hostSendsFollowerDeliveryStatus": {"description": "User-facing delivery state for an organizer follower update.", "placeholders": {"status": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostInboxAnnouncementDisclosure": "Recipients see a durable Activity update and may receive a push notification. This does not create a chat thread.",

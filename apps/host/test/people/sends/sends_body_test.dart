@@ -1,3 +1,4 @@
+import 'package:catch_audience/domain/crm/host_campaign.dart';
 import 'package:catch_audience/domain/crm/host_manual_send_task.dart';
 import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_audience/domain/crm/host_send_summary.dart';
@@ -81,7 +82,9 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.text('Tuesday Trivia Night'), findsOneWidget);
     expect(
-      find.textContaining('\nSome deliveries need attention'),
+      find.text(
+        'Some deliveries need attention · Booked · 24 people · Tue, 27 Oct',
+      ),
       findsOneWidget,
     );
     expect(find.text('Rhea Kapoor'), findsOneWidget);
@@ -148,9 +151,75 @@ void main() {
     expect(status.dy, greaterThan(title.dy));
     expect(status.dx, title.dx);
     final partial = tester.getTopLeft(
-      find.textContaining('\nSome deliveries need attention'),
+      find.text(
+        'Some deliveries need attention · Booked · 24 people · Tue, 27 Oct',
+      ),
     );
     expect(partial.dx, tester.getTopLeft(find.text('Tuesday Trivia Night')).dx);
+  });
+
+  testWidgets('a send says who got it, and its status only when it matters', (
+    tester,
+  ) async {
+    final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+    HostCampaignSendSummary campaign(String status, {String? template}) =>
+        HostCampaignSendSummary(
+          campaignId: 'campaign-1',
+          name: 'November invite',
+          status: status,
+          savedAudienceName: 'Trivia regulars',
+          segments: const {},
+          templateId: 'template_8f2',
+          templateName: template,
+          audienceCounts: const HostCampaignCounts({'reachable': 40}),
+          deliveryCounts: const HostCampaignCounts({}),
+          scheduledAt: null,
+          dispatchedAt: null,
+          activityAt: DateTime(2026, 10, 24),
+        );
+    String said(HostSendSummary send) => hostSendSupport(l10n, send);
+    const sent = 'Trivia regulars · 40 people · Sat, 24 Oct';
+
+    expect(said(campaign('completed')), sent);
+    expect(said(campaign('scheduled')), 'Scheduled · $sent');
+    expect(
+      said(campaign('partiallyFailed')),
+      'Some deliveries need attention · $sent',
+    );
+    expect(
+      said(campaign('completed', template: 'Weekly invite')),
+      'Trivia regulars · 40 people · Weekly invite · Sat, 24 Oct',
+    );
+    for (final status in [
+      'draft', 'previewed', 'approved', 'scheduled', 'resolving', //
+      'sending', 'cancelled', 'blocked',
+    ]) {
+      expect(
+        hostSendTrouble(l10n, campaign(status)),
+        allOf(isNot(status), isNot('Status unavailable')),
+      );
+    }
+    for (final (audience, words) in [
+      ('booked', 'Booked'),
+      ('prospective', 'Waitlist'),
+      ('everyone', 'Booked and waitlist'),
+    ]) {
+      expect(
+        said(
+          HostAnnouncementSendSummary(
+            broadcastId: 'b',
+            eventId: 'e',
+            eventName: 'Tuesday Trivia Night',
+            audience: audience,
+            recipientCount: 24,
+            sentAt: DateTime(2026, 10, 27),
+            partialFailure: false,
+            activityAt: DateTime(2026, 10, 27),
+          ),
+        ),
+        '$words · 24 people · Tue, 27 Oct',
+      );
+    }
   });
 
   testWidgets('choosing what to send shows what can start now', (tester) async {

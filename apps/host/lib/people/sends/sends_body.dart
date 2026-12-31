@@ -67,14 +67,10 @@ class HostSendsBody extends StatelessWidget {
             title: l10n.hostMessagingWorkspaceSends,
             children: [
               for (final send in history!.items)
-                CatchTaskRow(
+                CatchLinkRow(
                   key: ValueKey<String>('host-send-${hostSendKey(send)}'),
                   title: hostSendTitle(l10n, send),
-                  // The status has a line of its own under the details.
-                  support:
-                      '${hostSendMetadata(l10n, send)}\n'
-                      '${hostSendStatus(l10n, send)}',
-                  tone: hostSendStatusTone(send),
+                  support: hostSendSupport(l10n, send),
                   onTap: busy ? null : () => onOpen(send),
                 ),
             ],
@@ -252,48 +248,50 @@ String hostSendTitle(AppLocalizations l10n, HostSendSummary send) =>
       HostFollowerUpdateSendSummary() => l10n.hostSendsFollowerUpdateChannel,
     };
 
-/// The channel, the audience or template, and the date.
-String hostSendMetadata(AppLocalizations l10n, HostSendSummary send) =>
-    switch (send) {
-      HostCampaignSendSummary campaign => [
-        l10n.hostSendsWhatsappBusinessChannel,
-        campaign.templateName ?? campaign.templateId,
-        AppTimeFormatters.shortDate(campaign.activityAt),
-      ].join(' · '),
-      HostAnnouncementSendSummary announcement => [
-        l10n.hostSendsCatchAnnouncementChannel,
-        l10n.hostSendsRecipients(count: announcement.recipientCount),
-        AppTimeFormatters.shortDate(announcement.sentAt),
-      ].join(' · '),
-      HostFollowerUpdateSendSummary update => [
-        l10n.hostSendsFollowersAudience,
-        if (update.hasTrackedDelivery)
-          l10n.hostSendsRecipients(count: update.activityAvailableCount),
-        AppTimeFormatters.shortDate(update.createdAt),
-      ].join(' · '),
-    };
+/// Where it stands when the host should know, then who it went to and when.
+/// A send that simply arrived says nothing about its status.
+String hostSendSupport(AppLocalizations l10n, HostSendSummary send) => [
+  ?hostSendTrouble(l10n, send),
+  ...switch (send) {
+    HostCampaignSendSummary campaign => [
+      ?campaign.savedAudienceName,
+      if (campaign.audienceCounts['reachable'] case final count when count > 0)
+        l10n.hostSendsRecipients(count: count),
+      ?campaign.templateName,
+      AppTimeFormatters.shortDate(campaign.activityAt),
+    ],
+    HostAnnouncementSendSummary announcement => [
+      switch (announcement.audience) {
+        'prospective' => l10n.hostPeopleComposeWaitlist,
+        'everyone' => l10n.hostPeopleComposeEveryone,
+        _ => l10n.hostPeopleComposeBooked,
+      },
+      l10n.hostSendsRecipients(count: announcement.recipientCount),
+      AppTimeFormatters.shortDate(announcement.sentAt),
+    ],
+    HostFollowerUpdateSendSummary update => [
+      l10n.hostSendsFollowersAudience,
+      if (update.hasTrackedDelivery)
+        l10n.hostSendsRecipients(count: update.activityAvailableCount),
+      AppTimeFormatters.shortDate(update.createdAt),
+    ],
+  },
+].join(' · ');
 
-/// A send's status tone: a warning when delivery needs attention.
-CatchIndexRowTone hostSendStatusTone(HostSendSummary send) => switch (send) {
-  HostAnnouncementSendSummary(:final partialFailure) when partialFailure =>
-    CatchIndexRowTone.warning,
-  HostFollowerUpdateSendSummary update
-      when update.hasTrackedDelivery && !update.deliveryCompleted =>
-    CatchIndexRowTone.warning,
-  _ => CatchIndexRowTone.neutral,
-};
-
-/// The campaign's status, the announcement's audience or partial
-/// delivery, or the follower update's delivery.
-String hostSendStatus(AppLocalizations l10n, HostSendSummary send) =>
+/// What is wrong with a send, or what a campaign still waits for. Null when it
+/// went out as it should.
+String? hostSendTrouble(AppLocalizations l10n, HostSendSummary send) =>
     switch (send) {
-      HostCampaignSendSummary campaign => campaign.status,
-      HostAnnouncementSendSummary announcement =>
-        announcement.partialFailure
-            ? l10n.hostSendsPartial
-            : announcement.audience,
-      HostFollowerUpdateSendSummary update =>
-        l10n.hostSendsFollowerDeliveryStatus(status: update.deliveryStatus),
+      HostCampaignSendSummary(status: 'completed') => null,
+      HostCampaignSendSummary(status: 'partiallyFailed') =>
+        l10n.hostSendsPartial,
+      HostCampaignSendSummary(:final status) => l10n.hostSendsCampaignStatus(
+        status: status,
+      ),
+      HostAnnouncementSendSummary(:final partialFailure) =>
+        partialFailure ? l10n.hostSendsPartial : null,
+      HostFollowerUpdateSendSummary(:final deliveryStatus) =>
+        deliveryStatus == 'partial' ? l10n.hostSendsPartial : null,
     };
 
 /// Where a handoff is: queued, or opened in WhatsApp.
