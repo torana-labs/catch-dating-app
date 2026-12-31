@@ -203,8 +203,7 @@ module.exports = {
     await adult(t, "guest");
     const eventId = await openEvent(t, {ahead: 8});
     // The team lets people in by hand.
-    const made = t.db.doc(`events/${eventId}`), event = (await made.get()).data();
-    await t.put(made.path, {...event, eventPolicy: {...event.eventPolicy, admission: {...event.eventPolicy.admission, manualApprovalRequired: true}}});
+    await step("setEventPublication", "owner", {...at, eventId, requestId: newId("askfirst"), expectedSetupRevision: 1, publicationState: "published", bookingMode: "askFirst"});
     await step("joinEventWaitlist", "guest", {eventId});
     await step("sortEventRequests", "owner", {eventId, guests: [{userId: PEOPLE.guest, pile: "letIn"}]});
     const {guests: [answered]} = await step("answerEventRequests", "owner", {eventId, guests: [{userId: PEOPLE.guest, pile: "letIn"}]});
