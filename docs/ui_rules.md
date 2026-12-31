@@ -34,16 +34,16 @@ checked by eye.
 
 | | On a finished screen | Rule | Check |
 |---|---|---|---|
-| 1 | Every role has one look: one heading style, one row style per list, one switch size. | R4, R6, R7 | By eye |
+| 1 | Every role has one look: one heading style, one row style per list, one switch size. | R4, R6, R7 | Audit `rowLook` and `controlSize`; headings by eye |
 | 2 | One filled button is in view, and it is the next thing to do. | R7 | Audit `primary2` and `primaryScreen`; the right action by eye |
-| 3 | At most one switcher (tabs, a segmented control or pick-one chips) sits above the content. | R7 | By eye |
-| 4 | Sections are 28 apart. Everything starts on one of two left edges: 20 on the page, 36 inside a box. | R2 | Audit `gap` and `edge`; edges inside a box by eye |
+| 3 | At most one switcher (tabs, a segmented control or pick-one chips) sits above the content. | R7 | Audit `switchers` |
+| 4 | Sections are 28 apart. Everything starts on one of two left edges: 20 on the page, 36 inside a box. | R2 | Audit `gap`, `edge` and `boxEdge` |
 | 5 | Each heading lines up with the text of its rows. | R2 | The `catch_section_adds_no_side_margin` lint and the screen sweep |
 | 6 | The control fits the data. Dates, times, time zones and currencies are picked, never typed. On or off is a switch. | R7 | By eye |
 | 7 | What you can tap looks tappable. What you can only read does not. | R6, R7 | By eye |
 | 8 | Values are written for people: "1 day", not "1440 min". | R12 | By eye |
 | 9 | Nothing is cut off, and no tile or button is left alone on a line. | R10 | Audit fit pass; a lone tile by eye |
-| 10 | The first screenful uses six text styles or fewer. | R4 | By eye; the audit report counts them as `styles` |
+| 10 | The first screenful uses six text styles or fewer. | R4 | Audit `styles` |
 | 11 | The loading, empty, error and long-name versions exist and look as finished as the main one. | R11 | Capture coverage; the look by eye |
 | 12 | It looks like the same app as that app's best screens: Sales and Settings in Host, the event page in the guest app. | All | By eye |
 
@@ -80,7 +80,7 @@ Check: audit `brandFont`.
   boards may repeat a value on every row.
 
 Check: the screen sweep (a section off its page edge); the
-`catch_section_adds_no_side_margin` lint; audit `edge`, `gap` and `repeat`; the
+`catch_section_adds_no_side_margin` lint; audit `edge`, `gap`, `boxEdge` and `repeat`; the
 scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart`.
 
 ## R3. Top bar
@@ -188,7 +188,7 @@ headings. A guest app heading keeps the brand font at `display-section`:
 - Nothing is set below 12.
 - A chosen chip or tab does not change weight; the fill shows the choice.
 
-Check: audit `size`, `weight`, `bar20`; the raw text style lints.
+Check: audit `size`, `weight`, `bar20`, `styles`; the raw text style lints.
 
 ## R5. Blocks
 
@@ -262,7 +262,7 @@ question, not a new mix.
   featured form of a row with a compact one.
 
 Check: `CatchIndexRow` requires `end:`, so a row without one does not compile;
-audit fit findings on row second lines; the row kinds by eye.
+audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 
 ## R7. Controls
 
@@ -310,7 +310,8 @@ audit fit findings on row second lines; the row kinds by eye.
 - Painted size and tap area are different things: a 36 chip still has a 44
   tap area.
 
-Check: audit `btnH`, `chipH`, `corner`, `primary2`, `primaryScreen`; the
+Check: audit `btnH`, `chipH`, `corner`, `primary2`, `primaryScreen`,
+`switchers` and `controlSize`; the
 hand-built control lints; the type of the frame's `floatingAction` slot; peer
 views by `packages/catch_ui/test/patterns/catch_view_screen_test.dart`; where search and
 Filter go, by eye.
