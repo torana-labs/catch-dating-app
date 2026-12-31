@@ -1996,6 +1996,8 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_banner"
   },
+  "coreCatchSearchNoMatches": "No matches",
+  "@coreCatchSearchNoMatches": {"description": "Shown in a list being searched when nothing matches.", "x-audience": "shared", "x-owner": "product", "x-surface": "core.search_sheet"},
   "coreCatchStepperFewer": "Fewer {label}",
   "@coreCatchStepperFewer": {"description": "Screen reader label of a stepper's minus button; label is what it counts, such as places.", "placeholders": {"label": {"type": "String"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "core.stepper"},
   "coreCatchStepperMore": "More {label}",

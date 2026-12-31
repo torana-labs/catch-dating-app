@@ -1,6 +1,7 @@
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:intl/intl.dart';
 
 /// The kit's standard words in [l10n]'s language. The app's root gives them to
 /// every screen through one [CatchCopyScope].
@@ -11,6 +12,8 @@ CatchCopy catchCopy(AppLocalizations l10n) => CatchCopy(
   timePicker: catchTimePickerCopy(l10n),
   fewer: (label) => l10n.coreCatchStepperFewer(label: label.toLowerCase()),
   more: (label) => l10n.coreCatchStepperMore(label: label.toLowerCase()),
+  noMatches: l10n.coreCatchSearchNoMatches,
+  date: DateFormat('EEE d MMM y', l10n.localeName).format,
 );
 
 /// Resolves field grammar and actions at the app's localization boundary.

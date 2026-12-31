@@ -1,0 +1,31 @@
+{
+  "id": "catch.field.choice",
+  "symbol": "CatchChoiceField",
+  "summary": "One choice from a list. The box shows the chosen one; a phone opens a sheet, a wide window a menu, and more than 15 options a search. Wording wraps in both, and an optional choice can be taken out.",
+  "states": [
+    "empty",
+    "filled",
+    "long-words",
+    "long-list",
+    "locked"
+  ],
+  "file": "packages/catch_ui/lib/src/components/catch_choice_field.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.field"
+  },
+  "level": "L3",
+  "roleNoun": "Field",
+  "naming": {
+    "useCase": "Choice",
+    "comparedWith": [
+      "catch.field.picker",
+      "catch.menu.selection_sheet",
+      "catch.menu.search_sheet"
+    ],
+    "reason": "The two sheets are the lists alone. ChoiceField is the box in a form that picks which list to open and shows the answer. Its options are values with words, so a screen never handles an index or a label."
+  }
+}

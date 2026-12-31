@@ -5,10 +5,21 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Every word in [copy], with its sentences filled in.
 Map<String, String?> _words(CatchCopy copy) {
-  final CatchCopy(:field, :search, :datePicker, :timePicker, :fewer, :more) =
-      copy;
+  final CatchCopy(
+    :field,
+    :search,
+    :datePicker,
+    :timePicker,
+    :fewer,
+    :more,
+    :noMatches,
+    :date,
+  ) = copy;
   final validation = field.validation;
   return {
+    'no matches': noMatches,
+    for (var month = 1; month <= 12; month++)
+      'day $month': date(DateTime(2027, month, month)),
     'fewer': fewer('Places'),
     'more': more('Places'),
     'optional': field.label.optionalLabel,

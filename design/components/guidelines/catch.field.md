@@ -12,6 +12,10 @@ In Flutter each kind of value has its own field, with `label`, `help`, `error` a
 - `CatchNumberField` for a number, with its `unit`.
 - `CatchMoneyField` for an amount, in the currency's smallest coin.
 - `CatchStepperField` for a small count people step through.
+- `CatchDateField` and `CatchTimeField` for a day and a time. They open the phone's own picker, so neither can be typed.
+- `CatchChoiceField` for one of 3 or more choices in a list. A list over 15 opens with a search.
+- `CatchPickerField` for a value with a picker of its own, such as a place on a map.
+- `TimeZoneField` and `CurrencyField`, in `catch_platform/forms`, bring their own lists.
 
 A form puts one `CatchFormScope` around its fields with the limits of each, and a field finds its own by `field:`. In the apps the limits come from the data contract through `.limits` (`catch_platform/forms/contract_limits.dart`). The standard words (Cancel, Saving…) come from the app's root, so a field takes no `copy`.
 
