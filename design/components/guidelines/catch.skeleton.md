@@ -9,7 +9,7 @@ Prefer a skeleton shaped like the real row over a spinner. Use the spinner only 
 Skeleton: `shape` (line, block, circle), `width`, `height`. Spinner: `size`, `label`.
 
 ## How it adapts
-White on a tile, night on dark.
+White on a tile, night on dark. In the apps, `CatchSkeleton.content` keeps the boxes of the page it stands for, all in the grey of a box, with its shapes a step darker on them.
 
 ## States and motion
 Shimmer every 1.2 s; still with reduced motion.
