@@ -113,6 +113,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     if (uid != reviewedUid) {
       return;
     }
+    _forgetRefusedSchedule();
     final text = _draft.text.trim();
     final reply = _replyId;
     final reviewed = ref
@@ -140,16 +141,21 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     unawaited(_scroll.showNewest());
   }
 
+  /// Whatever is done next takes down what was said about the last schedule.
+  void _forgetRefusedSchedule() {
+    if (_scheduleRefused) setState(() => _scheduleRefused = false);
+  }
+
   Future<void> _handleAccessAction(
     EventChatAction action,
     String reviewedUid,
   ) async {
+    _forgetRefusedSchedule();
     if (action != EventChatAction.schedule &&
         action != EventChatAction.archive) {
       await _controller.updateAccess(action, reviewedUid: reviewedUid);
       return;
     }
-    setState(() => _scheduleRefused = false);
     final provider = eventChatControllerProvider(widget.eventId);
     final reviewed = ref.read(provider).asData?.value;
     if (reviewed == null ||
@@ -355,6 +361,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
           _replyId = null;
           _reactionId = null;
           _announcement = false;
+          _scheduleRefused = false;
         });
       }
     });

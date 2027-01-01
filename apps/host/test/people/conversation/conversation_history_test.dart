@@ -6,6 +6,7 @@ import 'package:catch_host_app/people/conversation/conversation_history_controll
 import 'package:catch_messaging/data/chat_repository.dart';
 import 'package:catch_messaging/data/conversation_repository.dart';
 import 'package:catch_messaging/domain/chat_message.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -61,7 +62,7 @@ void main() {
       }
       final storage = FirestoreConversationRepository(
         chatRepository: ChatRepository(firestore),
-        matchRepository: MatchRepository(firestore),
+        matchRepository: MatchRepository(firestore, const AppClock()),
       );
       final first = await storage.fetchMessagesPage(
         conversationId: 'conversation',

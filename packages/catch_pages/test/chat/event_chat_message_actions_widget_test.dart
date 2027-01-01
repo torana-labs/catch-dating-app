@@ -174,6 +174,16 @@ void main() {
     expect(findByTooltip('React'), findsNothing);
     await tester.tap(findByTooltip('Message actions'));
     await pumpFeatureUi(tester);
+    for (final label in [
+      'React',
+      'Reply',
+      'View event profile',
+      'Report message',
+      'Block this person',
+      'Remove message',
+    ]) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
     await tester.tap(find.text('React'));
     await pumpFeatureUi(tester);
     expect(find.byType(EventChatReactionSection), findsOneWidget);
