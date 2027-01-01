@@ -76,7 +76,8 @@ class _CatchSelectionSheetState<T> extends State<CatchSelectionSheet<T>> {
                           variant == CatchMenuItemVariant.choice &&
                           item.value == value;
                       if (chosen ||
-                          item.value == opensOn &&
+                          variant == CatchMenuItemVariant.choice &&
+                              item.value == opensOn &&
                               !items.any((item) => item.value == value)) {
                         _show(row);
                       }

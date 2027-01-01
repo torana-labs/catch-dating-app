@@ -20,7 +20,6 @@ export const facadeUseWhen = Object.freeze({
   toggle: "Edit one boolean value with a row-owned toggle control.",
   input: "Edit text directly in a field with validation, helper copy, and optional adornments.",
   control: "Reveal a caller-supplied inline control while the field owns disclosure and commit chrome.",
-  choices: "Choose terse single- or multi-select labels in a field-owned disclosure control.",
   optionCards: "Choose one explanatory option when each choice needs a title and supporting description.",
   inputActions: "Edit text in a controlled disclosure row with explicit cancel and submit actions.",
   add: "Offer a compact field-shaped action for adding a missing value or item.",

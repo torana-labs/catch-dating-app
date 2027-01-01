@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// On a phone the list is a sheet, and on a wide window a menu under the box. A
 /// list longer than [searchFrom] opens with a search instead, with [pinned]
-/// over the rest. Wording wraps, in the box and in the list. An [optional]
+/// over the rest, unless it is [ordered]. Wording wraps, in the box and in the list. An [optional]
 /// choice can be taken out again.
 ///
 /// Two or three short choices read better in view, as chips or a segmented
