@@ -4842,8 +4842,8 @@ Reference files:
 - `widgetbook/lib/catches/catalog/profile_media.dart`
 
 Entity material is a presentation contract, not feature-local decoration:
-events use the event card and ticket, and person identity uses
-`CatchPolaroid`.
+events use the event card and ticket. A profile's photos use
+`ProfilePhotoCard`, and a person in Explore uses `CatchPolaroid`.
 Feature widgets provide typed display copy, media, overlays, and callbacks;
 the canonical material owns shape, layout variants, treatment, and spacing.
 Do not duplicate a poster or polaroid canvas inside a screen.
@@ -4853,39 +4853,20 @@ The organizer page follows the page the website shares instead of a poster.
 `packages/catch_pages/lib/organizer/widgets/organizer_detail_body.dart` draws
 them.
 
-The shared Profile reference composition is:
+On a profile the photo fills its card and the words stand under it:
 
 ```dart
-child: CatchPolaroid(
-  media: ProfilePhoto(
-    image: data.heroPhoto,
-    activity: data.kickerActivity,
-  ),
-  mediaOverlay: onReact != null && reaction != null
-      ? Stack(
-          children: [
-            Positioned(
-              top: CatchSpacing.s3,
-              right: CatchSpacing.s3,
-              child: ProfileReactionAction(
-                target: reaction,
-                onReact: onReact!,
-                style: ProfileReactionActionVariant.overlay,
-                enabled: reactionsEnabled,
-                isPending: reactionsPending,
-              ),
-            ),
-          ],
-        )
-      : null,
-  kicker: data.kicker,
-  accentColor: accent,
-  name: context.l10n.swipesCatchProfileViewTextNameAge(
-    name: data.name,
-    age: data.age,
-  ),
-  meta: data.metaLine,
-),
+CatchStack(
+  gap: CatchStackGap.g12,
+  children: [
+    ProfilePhotoCard(
+      url: data.heroPhotoUrl,
+      reaction: data.heroReaction,
+      onReact: onReact,
+    ),
+    CatchText(nameAndAge, variant: CatchTextVariant.displaySection),
+  ],
+)
 ```
 
 Context such as organizer authority, reactions, or eventual event overlap is

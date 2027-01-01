@@ -438,12 +438,12 @@ tiers within one list.
 - **Poster → organizers: canonical.** Organizers announce a recurring scene; The organizer page follows the page the
   website shares, and `CatchPosterImage` frames a picture on event pages and
   share cards. The four-layout poster card had no screen left and was removed.
-- **Polaroid → people: canonical.** `CatchPolaroid` reserves the instant
-  photograph for a person: portrait media, quiet identity caption, and optional
-  context overlay. The shared Profile hero is the reference adopter. A future
-  Cross Paths rail may attach the relevant event-ticket stub, but it must not
-  expose identifiable attendees until its relationship and consent source is
-  approved.
+- **A person: two parts of the app, two looks.** On a profile every photo fills
+  its card to the round corners, and the name and facts stand under the first
+  one (`ProfilePhotoCard`). In Explore a person is one composed piece, photo,
+  name and plan, so people read apart from events and organizers. Until that
+  piece is chosen, Explore and the invitation keep `CatchPolaroid`. It shows
+  nobody without an approved relationship and consent source.
 
 ---
 
@@ -710,7 +710,7 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   drawn over its fill or photo. `CatchTheme` gives the SDK's own controls the
   same 4% hover and 8% press. A raw `InkWell` belongs only to those owners.
 - Titles, field headings and labels are sentence case. Small capitals appear
-  only on the organizer share card and the photo card (`CatchPolaroid`).
+  only on the organizer share card and the Explore photo card (`CatchPolaroid`).
 - `CatchField` owns row interaction, states, navigation disclosure and semantics.
   `CatchFieldSecondaryAction` is one quiet icon command with its own target,
   such as copying a reference. `CatchFieldLanes` remains for headerless
