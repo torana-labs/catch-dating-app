@@ -520,7 +520,10 @@ class _HostFormAutomationEditorState
 
   Future<void> _save() async {
     if (!_complete) {
-      setState(() => _tried = true);
+      setState(() {
+        _tried = true;
+        _error = null;
+      });
       return;
     }
     FocusManager.instance.primaryFocus?.unfocus();
