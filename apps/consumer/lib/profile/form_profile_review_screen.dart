@@ -181,6 +181,8 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
         _draft.missing(now: DateTime.now()).isEmpty;
     setState(() => _showErrors = !valid);
     if (!valid) return;
+    // An open keyboard would go on writing into what is already on its way.
+    FocusManager.instance.primaryFocus?.unfocus();
     // Retain the key on retry. Any edit starts a new payload-bound request.
     _requestId ??= base64Url.encode(
       List.generate(24, (_) => Random.secure().nextInt(256)),
