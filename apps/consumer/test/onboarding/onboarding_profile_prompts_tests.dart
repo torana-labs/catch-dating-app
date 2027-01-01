@@ -21,7 +21,7 @@ void _registerProfilePromptsPageTests() {
         expect(complete.canSubmit, isFalse);
         expect(
           complete.progressLabel,
-          '$maxProfilePromptAnswers / $maxProfilePromptAnswers prompts answered',
+          'All $maxProfilePromptAnswers answered',
         );
         expect(complete.hasCompleteError, isTrue);
         expect(
@@ -103,7 +103,7 @@ void _registerProfilePromptsPageTests() {
 
       expect(
         find.text(
-          '$maxProfilePromptAnswers / $maxProfilePromptAnswers prompts answered',
+          'All $maxProfilePromptAnswers answered',
         ),
         findsOneWidget,
       );

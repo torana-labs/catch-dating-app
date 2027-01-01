@@ -34,7 +34,7 @@ import 'package:riverpod/misc.dart' show Override;
 
 final _l10n = AppLocalizationsEn();
 
-const _error = 'Something went wrong. Please try again.';
+const _error = 'Something went wrong. Try again.';
 
 OrganizerDetailViewModel _viewModel({
   Organizer? organizer,

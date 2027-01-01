@@ -82,7 +82,7 @@ void _registerProfileShellLayoutTests() {
 
     expect(
       find.text(
-        'We are having trouble connecting. Please check your internet and try again.',
+        'Check your internet and try again.',
       ),
       findsOneWidget,
     );

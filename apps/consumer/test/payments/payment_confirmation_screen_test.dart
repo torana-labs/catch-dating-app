@@ -143,7 +143,7 @@ void main() {
 
       expect(find.byKey(EventTicketScreenKeys.referral), findsOneWidget);
       expect(
-        find.text('Bring someone you actually want there'),
+        find.text('Bring a friend'),
         findsOneWidget,
       );
       expect(
@@ -179,7 +179,7 @@ void main() {
       );
 
       expect(find.byType(CatchScreen), findsOneWidget);
-      expect(find.text('Checkout is waiting'), findsOneWidget);
+      expect(find.text('Your payment isn’t finished'), findsOneWidget);
       expect(find.textContaining('Finish payment in Stripe'), findsOneWidget);
       expect(find.text('Pending'), findsOneWidget);
       expect(find.text('Open Stripe checkout'), findsOneWidget);
@@ -324,8 +324,8 @@ void main() {
       await tester.pump();
 
       expect(find.byType(CatchScreen), findsOneWidget);
-      expect(find.text('Event not found'), findsOneWidget);
-      expect(find.text('This event is no longer available.'), findsOneWidget);
+      expect(find.text('We can’t find this event'), findsOneWidget);
+      expect(find.text('It may have been taken down.'), findsOneWidget);
     });
   });
 }

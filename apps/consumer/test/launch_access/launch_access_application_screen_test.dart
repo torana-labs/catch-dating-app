@@ -32,7 +32,7 @@ void main() {
     expect(find.byType(CatchScreen), findsOneWidget);
     expect(findByTooltip('Back'), findsOneWidget);
     expect(find.byType(CatchSkeleton), findsWidgets);
-    expect(find.text('Join the next city drop'), findsNothing);
+    expect(find.text('Apply to join Outmore in your city'), findsNothing);
   });
 
   testWidgets('launch access form uses CatchField toggle for host interest', (
@@ -60,7 +60,7 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('Join the next city drop'), findsOneWidget);
+    expect(find.text('Apply to join Outmore in your city'), findsOneWidget);
     expect(_fieldToggle('I might host'), findsOneWidget);
     expect(container.read(launchAccessControllerProvider).wantsToHost, isFalse);
 

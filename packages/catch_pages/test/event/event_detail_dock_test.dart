@@ -215,7 +215,7 @@ void main() {
       await tester.pump();
 
       expect(
-        find.text('Something went wrong. Please try again.'),
+        find.text('Something went wrong. Try again.'),
         findsOneWidget,
       );
     });

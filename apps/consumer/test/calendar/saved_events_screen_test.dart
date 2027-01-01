@@ -98,7 +98,7 @@ void main() {
         child: const SavedEventsScreen(),
       );
 
-      expect(find.text('Sign in problem'), findsOneWidget);
+      expect(find.text('We couldn’t check your sign-in'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
       expect(find.text('No saved events yet'), findsNothing);
     });
@@ -114,7 +114,7 @@ void main() {
 
       expect(find.text('No saved events yet'), findsOneWidget);
       expect(
-        find.text('Save events you want to revisit before booking.'),
+        find.text('Save an event to find it here later.'),
         findsOneWidget,
       );
     });

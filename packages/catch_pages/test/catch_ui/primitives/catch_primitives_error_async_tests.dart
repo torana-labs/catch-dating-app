@@ -17,7 +17,7 @@ void _registerCatchPrimitivesErrorAsyncTests() {
 
     expect(find.text('Something went wrong'), findsOneWidget);
     expect(
-      find.text('Something went wrong. Please try again.'),
+      find.text('Something went wrong. Try again.'),
       findsOneWidget,
     );
     expect(find.byType(CatchErrorState), findsOneWidget);
@@ -61,7 +61,7 @@ void _registerCatchPrimitivesErrorAsyncTests() {
     await tester.pumpWidget(
       _wrap(
         CatchLocalizedErrorState(
-          const ValidationException('Please enter a valid phone number.'),
+          const ValidationException('Enter a valid phone number.'),
           onRetry: () => retryCount += 1,
         ),
       ),
@@ -159,7 +159,7 @@ void _registerCatchPrimitivesErrorAsyncTests() {
 
     expect(find.bySubtype<CatchErrorState>(), findsOneWidget);
     expect(
-      find.text('Something went wrong. Please try again.'),
+      find.text('Something went wrong. Try again.'),
       findsOneWidget,
     );
   });
@@ -264,7 +264,7 @@ void _registerCatchPrimitivesErrorAsyncTests() {
       initialLoadTimeout + const Duration(milliseconds: 1),
     );
     expect(
-      find.text('The request timed out. Please try again.'),
+      find.text('That took too long. Try again.'),
       findsOneWidget,
     );
     expect(find.text('Try again'), findsOneWidget);
@@ -358,7 +358,7 @@ void _registerCatchPrimitivesErrorAsyncTests() {
     await pumpFeatureUi(tester);
 
     expect(
-      find.text('Something went wrong. Please try again.'),
+      find.text('Something went wrong. Try again.'),
       findsOneWidget,
     );
   });
@@ -402,7 +402,7 @@ void _registerCatchPrimitivesErrorAsyncTests() {
                 context,
                 const NetworkException(
                   'timeout',
-                  'The request timed out. Please try again.',
+                  'That took too long. Try again.',
                 ),
                 onRetry: () => retryCount++,
               ),
@@ -445,7 +445,7 @@ void _registerCatchPrimitivesErrorAsyncTests() {
                             await mutation.run(ref, (_) async {
                               throw const NetworkException(
                                 'timeout',
-                                'The request timed out. Please try again.',
+                                'That took too long. Try again.',
                               );
                             });
                           } catch (_) {}
@@ -541,7 +541,7 @@ void _registerCatchPrimitivesErrorAsyncTests() {
 
     expect(find.text('Something went wrong'), findsOneWidget);
     expect(
-      find.text('Something went wrong. Please try again.'),
+      find.text('Something went wrong. Try again.'),
       findsOneWidget,
     );
     expect(find.byType(CatchNotice), findsOneWidget);

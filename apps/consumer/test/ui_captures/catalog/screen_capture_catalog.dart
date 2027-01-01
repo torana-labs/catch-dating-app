@@ -4035,7 +4035,7 @@ class _ActivityDeepLinkErrorCaptureState
       _shown = true;
       showCatchNoticeError(
         context,
-        const ExternalActionException('Could not open this activity update.'),
+        const ExternalActionException('That didn’t open. Try again.'),
       );
     });
   }
@@ -4912,7 +4912,7 @@ class _AuthCaptureSeederState extends ConsumerState<_AuthCaptureSeeder> {
         _runError(
           AuthController.verifyOtpMutation,
           const ValidationException(
-            'That code is invalid. Please try again.',
+            'That code didn’t match. Check it and try again.',
             code: 'invalid-verification-code',
             context: BackendErrorContext(
               service: BackendService.auth,
@@ -7542,7 +7542,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       uidProvider.overrideWithValue(const AsyncData(captureViewerUid)),
       watchActivityNotificationsProvider(captureViewerUid).overrideWithValue(
         AsyncError<List<ActivityNotification>>(
-          StateError('Activity unavailable'),
+          StateError('Your notifications didn’t load'),
           StackTrace.empty,
         ),
       ),

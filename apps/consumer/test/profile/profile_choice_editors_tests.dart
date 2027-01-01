@@ -206,7 +206,7 @@ void _registerProfileChoiceEditorsTests() {
     expect(_inlinePromptEditableText(), findsOneWidget);
     expect(tester.widget<CatchField>(_promptAnswerField(0)).error, isNotNull);
     expect(
-      find.text('Something went wrong. Please try again.'),
+      find.text('Something went wrong. Try again.'),
       findsOneWidget,
     );
   });
@@ -663,7 +663,7 @@ void _registerProfileChoiceEditorsTests() {
         'education': EducationLevel.values.first.name,
       });
       expect(
-        find.text('Something went wrong. Please try again.'),
+        find.text('Something went wrong. Try again.'),
         findsOneWidget,
       );
       expect(find.byType(CircularProgressIndicator), findsNothing);

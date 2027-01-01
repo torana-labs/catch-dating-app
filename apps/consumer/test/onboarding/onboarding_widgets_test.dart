@@ -158,11 +158,11 @@ void main() {
       expect(pending.canContinue, isFalse);
       expect(
         pending.continueHint(_l10n),
-        'Finish uploading your photos to continue.',
+        'Wait for your photos to upload, then go on.',
       );
       expect(
         pending.supportingCopy(_l10n),
-        'Photos are only needed to stay in touch after events. Booking stays available.',
+        'You only need photos to stay in touch after events.',
       );
 
       final ready = OnboardingPhotosState.from(
@@ -291,7 +291,7 @@ void main() {
 
       expect(
         find.text(
-          'Photos are only needed to stay in touch after events. Booking stays available.',
+          'You only need photos to stay in touch after events.',
         ),
         findsOneWidget,
       );
@@ -324,7 +324,7 @@ void main() {
       await pumpOnboardingUi(tester);
       await pumpOnboardingUi(tester);
 
-      expect(find.text('Upload failed. Please try again.'), findsOneWidget);
+      expect(find.text('Your photo didn’t upload. Try again.'), findsOneWidget);
       expect(
         container
             .read(photoUploadControllerProvider)

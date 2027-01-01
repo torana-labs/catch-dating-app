@@ -849,7 +849,7 @@ void _registerEventSuccessCompanionFlowTests() {
 
     await tester.pump();
 
-    expect(find.text('Sign in problem'), findsOneWidget);
+    expect(find.text('We couldn’t check your sign-in'), findsOneWidget);
     expect(find.text('Sign in to see this'), findsNothing);
   });
 }

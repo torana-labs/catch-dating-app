@@ -250,7 +250,7 @@
     "x-surface": "shared.error",
     "x-max-chars": 72
   },
-  "sharedForceUpdateCheckErrorTitle": "Could not verify app version",
+  "sharedForceUpdateCheckErrorTitle": "We couldn’t check for an update",
   "@sharedForceUpdateCheckErrorTitle": {
     "description": "Blocking startup error title when the app cannot verify the minimum supported version.",
     "x-audience": "shared",
@@ -1170,9 +1170,9 @@
   "@eventPhotosHostEmpty": {"description": "Event photos, before the host has any.", "x-audience": "host", "x-owner": "product", "x-surface": "events.photos"},
   "eventPhotosGuestEmpty": "No photos yet. Add the first one.",
   "@eventPhotosGuestEmpty": {"description": "Event photos a guest can add to, before there are any.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.photos"},
-  "eventPhotosHostNote": "Only guests who checked in see these. Location data is removed from every photo.",
+  "eventPhotosHostNote": "Only guests who checked in see these. We remove the location from every photo.",
   "@eventPhotosHostNote": {"description": "Host note under the event's photos.", "x-audience": "host", "x-owner": "product", "x-surface": "events.photos"},
-  "eventPhotosGuestNote": "Everyone who came can see these. Location data is removed from every photo.",
+  "eventPhotosGuestNote": "Everyone who came can see these. We remove the location from every photo.",
   "@eventPhotosGuestNote": {"description": "Guest note under the event's photos when guests can add them.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.photos"},
   "eventPhotosFromHostNote": "Shared with everyone who came.",
   "@eventPhotosFromHostNote": {"description": "Guest note under photos only the host can add.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.photos"},
@@ -1596,7 +1596,7 @@
     "x-surface": "auth.phone",
     "x-max-chars": 24
   },
-  "authSearchCountryHint": "Search country",
+  "authSearchCountryHint": "Search countries",
   "@authSearchCountryHint": {
     "description": "Search hint in the country-code picker.",
     "x-audience": "shared",
@@ -1612,7 +1612,7 @@
     "x-surface": "auth.phone",
     "x-max-chars": 20
   },
-  "authInvalidPhoneNumber": "That number doesn''t look right.",
+  "authInvalidPhoneNumber": "Enter your full mobile number.",
   "@authInvalidPhoneNumber": {
     "description": "Validation message for an invalid sign-in phone number.",
     "x-audience": "shared",
@@ -1812,7 +1812,7 @@
     "x-owner": "product",
     "x-surface": "chats.presentation.widgets.chat_message_list"
   },
-  "chatsChatMessageListMessageUnableToLoadMessages": "Unable to load messages.",
+  "chatsChatMessageListMessageUnableToLoadMessages": "Try again in a moment.",
   "@chatsChatMessageListMessageUnableToLoadMessages": {
     "description": "Product copy used by packages/catch_pages/lib/chat/widgets/chat_message_list.dart (message).",
     "x-audience": "consumer",
@@ -2196,7 +2196,7 @@
     "x-owner": "product",
     "x-surface": "core.widgets.ordered_photo_picker"
   },
-  "dashboardActivityScreenTitleActivity": "Activity",
+  "dashboardActivityScreenTitleActivity": "Notifications",
   "@dashboardActivityScreenTitleActivity": {
     "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (title).",
     "x-audience": "consumer",
@@ -2221,7 +2221,7 @@
     "x-owner": "product",
     "x-surface": "dashboard.presentation.home"
   },
-  "dashboardHomeActivityUnread": "{count, plural, =1{Activity, 1 new} other{Activity, {count} new}}",
+  "dashboardHomeActivityUnread": "{count, plural, =1{Notifications, 1 new} other{Notifications, {count} new}}",
   "@dashboardHomeActivityUnread": {
     "description": "Tooltip and screen-reader label of the Activity bell with unread items.",
     "placeholders": {
@@ -2520,49 +2520,49 @@
     "x-owner": "safety",
     "x-surface": "dashboard.presentation.activity_screen"
   },
-  "dashboardActivityAppealClosed": "This decision can only be appealed once, or is no longer in force.",
+  "dashboardActivityAppealClosed": "You’ve already appealed this decision, or it no longer applies.",
   "@dashboardActivityAppealClosed": {
     "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (notice when the decision cannot be appealed).",
     "x-audience": "consumer",
     "x-owner": "safety",
     "x-surface": "dashboard.presentation.activity_screen"
   },
-  "dashboardActivitySectionTitleNoActivityYet": "No activity yet",
+  "dashboardActivitySectionTitleNoActivityYet": "No notifications yet",
   "@dashboardActivitySectionTitleNoActivityYet": {
     "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.widgets.activity_section"
   },
-  "dashboardActivitySectionMessageSignInAndBook": "Sign in and book an event to start seeing updates here.",
+  "dashboardActivitySectionMessageSignInAndBook": "Sign in to see your bookings and reminders here.",
   "@dashboardActivitySectionMessageSignInAndBook": {
     "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.widgets.activity_section"
   },
-  "dashboardActivitySectionTitleActivityUnavailable": "Activity unavailable",
+  "dashboardActivitySectionTitleActivityUnavailable": "Your notifications didn’t load",
   "@dashboardActivitySectionTitleActivityUnavailable": {
     "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.widgets.activity_section"
   },
-  "dashboardActivitySectionMessageCouldNotLoadActivity": "Could not load activity.",
+  "dashboardActivitySectionMessageCouldNotLoadActivity": "Try again in a moment.",
   "@dashboardActivitySectionMessageCouldNotLoadActivity": {
     "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.widgets.activity_section"
   },
-  "dashboardActivitySectionTitleNoNewActivity": "No new activity",
+  "dashboardActivitySectionTitleNoNewActivity": "Nothing new",
   "@dashboardActivitySectionTitleNoNewActivity": {
     "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "dashboard.presentation.widgets.activity_section"
   },
-  "dashboardActivitySectionMessageNewCatchesBookingsAnd": "New connections, bookings and event reminders will collect here.",
+  "dashboardActivitySectionMessageNewCatchesBookingsAnd": "Bookings, reminders and new connections show up here.",
   "@dashboardActivitySectionMessageNewCatchesBookingsAnd": {
     "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (message).",
     "x-audience": "consumer",
@@ -3081,7 +3081,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.saved_events_screen"
   },
-  "eventsSavedEventsScreenMessageSaveEventsYouWant": "Save events you want to revisit before booking.",
+  "eventsSavedEventsScreenMessageSaveEventsYouWant": "Save an event to find it here later.",
   "@eventsSavedEventsScreenMessageSaveEventsYouWant": {
     "description": "Product copy used by apps/consumer/lib/calendar/saved_events_screen.dart (message).",
     "x-audience": "consumer",
@@ -5056,49 +5056,49 @@
     "x-owner": "product",
     "x-surface": "image_uploads.shared.profile_photo_editor_screen"
   },
-  "imageUploadsProfilePhotoEditorScreenCatchbuttonDeletePhotoUnavailable": "Delete photo unavailable",
+  "imageUploadsProfilePhotoEditorScreenCatchbuttonDeletePhotoUnavailable": "You can’t delete this photo",
   "@imageUploadsProfilePhotoEditorScreenCatchbuttonDeletePhotoUnavailable": {
     "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (CatchButton).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "image_uploads.shared.profile_photo_editor_screen"
   },
-  "launchAccessLaunchAccessApplicationScreenTitleVerifyYourPhone": "Verify your phone",
+  "launchAccessLaunchAccessApplicationScreenTitleVerifyYourPhone": "Confirm your phone number",
   "@launchAccessLaunchAccessApplicationScreenTitleVerifyYourPhone": {
     "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
-  "launchAccessLaunchAccessApplicationScreenMessagePhoneVerificationIsRequired": "Phone verification is required before applying for access.",
+  "launchAccessLaunchAccessApplicationScreenMessagePhoneVerificationIsRequired": "Confirm your phone number, then apply.",
   "@launchAccessLaunchAccessApplicationScreenMessagePhoneVerificationIsRequired": {
     "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
-  "launchAccessLaunchAccessApplicationScreenMessageAccessIsApprovedProfile": "Access approved. You''re ready for the next Outmore city drop.",
+  "launchAccessLaunchAccessApplicationScreenMessageAccessIsApprovedProfile": "You’re in. You can join when Outmore opens in your city.",
   "@launchAccessLaunchAccessApplicationScreenMessageAccessIsApprovedProfile": {
     "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
-  "launchAccessLaunchAccessApplicationScreenMessageYourApplicationIsSaved": "Your application is saved for the next launch cohort.",
+  "launchAccessLaunchAccessApplicationScreenMessageYourApplicationIsSaved": "Your application is saved for the next opening.",
   "@launchAccessLaunchAccessApplicationScreenMessageYourApplicationIsSaved": {
     "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
-  "launchAccessLaunchAccessApplicationScreenTextJoinTheNextCity": "Join the next city drop",
+  "launchAccessLaunchAccessApplicationScreenTextJoinTheNextCity": "Apply to join Outmore in your city",
   "@launchAccessLaunchAccessApplicationScreenTextJoinTheNextCity": {
     "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
-  "launchAccessLaunchAccessApplicationScreenTextTellUsWhereYou": "Tell us where you fit so we can open access around real events.",
+  "launchAccessLaunchAccessApplicationScreenTextTellUsWhereYou": "Tell us a little about you, so we open with events people want.",
   "@launchAccessLaunchAccessApplicationScreenTextTellUsWhereYou": {
     "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (Text).",
     "x-audience": "consumer",
@@ -5126,7 +5126,7 @@
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
-  "launchAccessLaunchAccessApplicationScreenLabelEventsYouWouldShow": "Events you would show up for",
+  "launchAccessLaunchAccessApplicationScreenLabelEventsYouWouldShow": "Events you’d go to",
   "@launchAccessLaunchAccessApplicationScreenLabelEventsYouWouldShow": {
     "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (label).",
     "x-audience": "consumer",
@@ -5147,7 +5147,7 @@
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
-  "launchAccessLaunchAccessApplicationScreenBodyUsefulIfYouAlready": "Useful if you already run a club, venue, or social format.",
+  "launchAccessLaunchAccessApplicationScreenBodyUsefulIfYouAlready": "Say so if you already run a club, a venue or regular events.",
   "@launchAccessLaunchAccessApplicationScreenBodyUsefulIfYouAlready": {
     "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (body).",
     "x-audience": "consumer",
@@ -5217,7 +5217,7 @@
     "x-owner": "product",
     "x-surface": "matches.shared.match_celebration_dialog"
   },
-  "matchesMatchCelebrationDialogNoteStartWithSomethingSpecific": "Start with something specific from their profile or event history.",
+  "matchesMatchCelebrationDialogNoteStartWithSomethingSpecific": "Mention something from the event or their profile.",
   "@matchesMatchCelebrationDialogNoteStartWithSomethingSpecific": {
     "description": "Product copy used by packages/catch_pages/lib/inbox/match_celebration_dialog.dart (note).",
     "x-audience": "consumer",
@@ -5273,7 +5273,7 @@
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
-  "paymentsPaymentConfirmationScreenTitleCheckoutIsWaiting": "Checkout is waiting",
+  "paymentsPaymentConfirmationScreenTitleCheckoutIsWaiting": "Your payment isn’t finished",
   "@paymentsPaymentConfirmationScreenTitleCheckoutIsWaiting": {
     "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (title).",
     "x-audience": "consumer",
@@ -5336,28 +5336,28 @@
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
-  "paymentsPaymentConfirmationScreenTextBringSomeoneYouActually": "Bring someone you actually want there",
+  "paymentsPaymentConfirmationScreenTextBringSomeoneYouActually": "Bring a friend",
   "@paymentsPaymentConfirmationScreenTextBringSomeoneYouActually": {
     "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
-  "paymentsPaymentConfirmationScreenTextTheBestInvitesHappen": "The best invites happen while the plan still feels fresh.",
+  "paymentsPaymentConfirmationScreenTextTheBestInvitesHappen": "Send them the event and they can book their own place.",
   "@paymentsPaymentConfirmationScreenTextTheBestInvitesHappen": {
     "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
-  "paymentsPaymentHistoryScreenTitleSignInRequired": "Sign in required",
+  "paymentsPaymentHistoryScreenTitleSignInRequired": "Sign in to see your payments",
   "@paymentsPaymentHistoryScreenTitleSignInRequired": {
     "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
-  "paymentsPaymentHistoryScreenMessageSignInAgainTo": "Sign in again to view payment history.",
+  "paymentsPaymentHistoryScreenMessageSignInAgainTo": "Your bookings and refunds are tied to your account.",
   "@paymentsPaymentHistoryScreenMessageSignInAgainTo": {
     "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (message).",
     "x-audience": "consumer",
@@ -5371,7 +5371,7 @@
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
-  "paymentsPaymentHistoryScreenMessageEventBookingsAndRefunds": "Event bookings and refunds will appear here.",
+  "paymentsPaymentHistoryScreenMessageEventBookingsAndRefunds": "What you pay for bookings, and any refunds, show up here.",
   "@paymentsPaymentHistoryScreenMessageEventBookingsAndRefunds": {
     "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (message).",
     "x-audience": "consumer",
@@ -5420,14 +5420,14 @@
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
-  "publicProfilePublicProfileScreenTitleProfileUnavailable": "Profile unavailable",
+  "publicProfilePublicProfileScreenTitleProfileUnavailable": "This profile isn’t here",
   "@publicProfilePublicProfileScreenTitleProfileUnavailable": {
     "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
-  "publicProfilePublicProfileScreenMessageThisProfileIsNo": "This profile is no longer available on Outmore.",
+  "publicProfilePublicProfileScreenMessageThisProfileIsNo": "It’s no longer on Outmore.",
   "@publicProfilePublicProfileScreenMessageThisProfileIsNo": {
     "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (message).",
     "x-audience": "consumer",
@@ -5455,7 +5455,7 @@
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
-  "publicProfilePublicProfileScreenLabelOtherSafetyConcern": "Other safety concern",
+  "publicProfilePublicProfileScreenLabelOtherSafetyConcern": "Something else that worries me",
   "@publicProfilePublicProfileScreenLabelOtherSafetyConcern": {
     "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (label).",
     "x-audience": "consumer",
@@ -5567,7 +5567,7 @@
     "x-owner": "product",
     "x-surface": "reviews.shared.write_review_sheet"
   },
-  "reviewsWriteReviewSheetPlaceholderShareYourExperience": "Share your experience",
+  "reviewsWriteReviewSheetPlaceholderShareYourExperience": "How was it?",
   "@reviewsWriteReviewSheetPlaceholderShareYourExperience": {
     "description": "Product copy used by packages/catch_pages/lib/reviews/write_review_sheet.dart (placeholder).",
     "x-audience": "consumer",
@@ -5637,7 +5637,7 @@
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
-  "safetySettingsScreenTitleCrossPathsInvitations": "Cross Paths invitations",
+  "safetySettingsScreenTitleCrossPathsInvitations": "Invitations from other guests (Cross Paths)",
   "@safetySettingsScreenTitleCrossPathsInvitations": {
     "description": "Notification setting for event-scoped Cross Paths invitations.",
     "x-audience": "consumer",
@@ -5651,7 +5651,7 @@
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
-  "safetySettingsScreenTitleBlockedUsers": "Blocked users",
+  "safetySettingsScreenTitleBlockedUsers": "Blocked people",
   "@safetySettingsScreenTitleBlockedUsers": {
     "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
@@ -5665,7 +5665,7 @@
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
-  "safetySettingsScreenBodyShowInCrossPaths": "Allow Outmore to suggest your profile to compatible members at events you separately opt into.",
+  "safetySettingsScreenBodyShowInCrossPaths": "Cross Paths suggests you to members you might get on with, only at events where you also turn it on.",
   "@safetySettingsScreenBodyShowInCrossPaths": {
     "description": "Explains that global Cross Paths consent does not opt the member into every event.",
     "x-audience": "consumer",
@@ -5976,7 +5976,7 @@
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
-  "safetySettingsScreenExternalLinkOpenFailed": "Could not open that link. Please try again.",
+  "safetySettingsScreenExternalLinkOpenFailed": "That link didn’t open. Try again.",
   "@safetySettingsScreenExternalLinkOpenFailed": {
     "description": "Failure feedback when a Settings external link cannot be opened.",
     "x-audience": "consumer",
@@ -6028,6 +6028,20 @@
   "settingsBlockedNone": "None",
   "@settingsBlockedNone": {
     "description": "Settings blocked accounts row value when nobody is blocked.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "safety.presentation.settings_screen"
+  },
+  "settingsBlockedFromChat": "Blocked from a chat",
+  "@settingsBlockedFromChat": {
+    "description": "Under a blocked person: they were blocked from a chat.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "safety.presentation.settings_screen"
+  },
+  "settingsBlockedFromProfile": "Blocked from their profile",
+  "@settingsBlockedFromProfile": {
+    "description": "Under a blocked person: they were blocked from their profile.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
@@ -6126,14 +6140,14 @@
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
   },
-  "userProfileProfileScreenTitleProfileNotAvailable": "Profile not available",
+  "userProfileProfileScreenTitleProfileNotAvailable": "Your profile isn’t set up yet",
   "@userProfileProfileScreenTitleProfileNotAvailable": {
     "description": "Product copy used by apps/consumer/lib/profile/profile_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.profile_screen"
   },
-  "userProfileProfileScreenMessageFinishOnboardingOrSign": "You can review submitted details in Forms & cards before setting up the rest of your profile.",
+  "userProfileProfileScreenMessageFinishOnboardingOrSign": "You can check the details you’ve sent in Your forms first.",
   "@userProfileProfileScreenMessageFinishOnboardingOrSign": {
     "description": "Product copy used by apps/consumer/lib/profile/profile_screen.dart (message).",
     "x-audience": "consumer",
@@ -6971,7 +6985,7 @@
     "x-owner": "product",
     "x-surface": "image_uploads.shared.photo_slot"
   },
-  "imageUploadsPhotoSlotLabelPhotoSlotValue1Unavailable": "Photo slot {value1} unavailable",
+  "imageUploadsPhotoSlotLabelPhotoSlotValue1Unavailable": "You can’t add photo {value1} yet",
   "@imageUploadsPhotoSlotLabelPhotoSlotValue1Unavailable": {
     "description": "Product copy used by apps/consumer/lib/profile/shared/photo_slot.dart (label).",
     "placeholders": {
@@ -7021,7 +7035,7 @@
     "x-owner": "product",
     "x-surface": "image_uploads.shared.profile_photo_editor_screen"
   },
-  "launchAccessLaunchAccessApplicationScreenTitleApplyForAccess": "Apply for access",
+  "launchAccessLaunchAccessApplicationScreenTitleApplyForAccess": "Apply to join",
   "@launchAccessLaunchAccessApplicationScreenTitleApplyForAccess": {
     "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (title).",
     "x-audience": "consumer",
@@ -7049,14 +7063,14 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.profile_prompts_page"
   },
-  "paymentsPaymentConfirmationScreenTitleEventNotFound": "Event not found",
+  "paymentsPaymentConfirmationScreenTitleEventNotFound": "We can’t find this event",
   "@paymentsPaymentConfirmationScreenTitleEventNotFound": {
     "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
-  "paymentsPaymentConfirmationScreenMessageThisEventIsNo": "This event is no longer available.",
+  "paymentsPaymentConfirmationScreenMessageThisEventIsNo": "It may have been taken down.",
   "@paymentsPaymentConfirmationScreenMessageThisEventIsNo": {
     "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (message).",
     "x-audience": "consumer",
@@ -7103,21 +7117,21 @@
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
-  "reviewsReviewsHistoryScreenTitleSignInToSee": "Sign in to see reviews",
+  "reviewsReviewsHistoryScreenTitleSignInToSee": "Sign in to see your reviews",
   "@reviewsReviewsHistoryScreenTitleSignInToSee": {
     "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "reviews.presentation.reviews_history_screen"
   },
-  "reviewsReviewsHistoryScreenMessageYourPastEventReviews": "Your past event reviews will appear here.",
+  "reviewsReviewsHistoryScreenMessageYourPastEventReviews": "Reviews you write show up here.",
   "@reviewsReviewsHistoryScreenMessageYourPastEventReviews": {
     "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "reviews.presentation.reviews_history_screen"
   },
-  "reviewsReviewsHistoryScreenTitleReviewHistory": "Review history",
+  "reviewsReviewsHistoryScreenTitleReviewHistory": "Your reviews",
   "@reviewsReviewsHistoryScreenTitleReviewHistory": {
     "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_screen.dart (title).",
     "x-audience": "consumer",
@@ -7153,14 +7167,14 @@
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
-  "safetySettingsScreenTitleAccountUnavailable": "Review your form details",
+  "safetySettingsScreenTitleAccountUnavailable": "Set up your profile",
   "@safetySettingsScreenTitleAccountUnavailable": {
     "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
-  "safetySettingsScreenMessageSignOutAndSign": "Your Outmore profile is not set up yet. Review your submitted details in Forms & cards. Profile preferences become available after setup.",
+  "safetySettingsScreenMessageSignOutAndSign": "Check the details you’ve sent in Your forms. You can change your profile settings once your profile is set up.",
   "@safetySettingsScreenMessageSignOutAndSign": {
     "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (message).",
     "x-audience": "consumer",
@@ -8925,7 +8939,7 @@
     "x-owner": "product",
     "x-surface": "core.widgets.block_user_dialog"
   },
-  "coreCatchFrameworkErrorViewTextThisScreenHitA": "This screen hit a temporary app error. Please go back or try again in a moment.",
+  "coreCatchFrameworkErrorViewTextThisScreenHitA": "This screen stopped working. Go back, or try again in a moment.",
   "@coreCatchFrameworkErrorViewTextThisScreenHitA": {
     "description": "Product copy supplied by packages/platform/lib/l10n/catch_ui_copy.dart (Text).",
     "x-audience": "shared",
@@ -8957,7 +8971,7 @@
     "x-owner": "product",
     "x-surface": "force_update.presentation.update_required_screen"
   },
-  "paymentsPaymentConfirmationScreenMessageProviderlabelDidNotComplete": "{providerLabel} did not complete this booking. If money moved, it stays visible in payment history while support resolves it.",
+  "paymentsPaymentConfirmationScreenMessageProviderlabelDidNotComplete": "{providerLabel} didn’t finish this booking. If you were charged, you’ll see it in your payment history while support sorts it out.",
   "@paymentsPaymentConfirmationScreenMessageProviderlabelDidNotComplete": {
     "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (message).",
     "placeholders": {
@@ -8967,7 +8981,7 @@
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
-  "paymentsPaymentConfirmationScreenMessageFinishPaymentInProviderlabel": "Finish payment in {providerLabel}. Your spot is reserved only after {providerLabel2} confirms the payment and Outmore writes the booking.",
+  "paymentsPaymentConfirmationScreenMessageFinishPaymentInProviderlabel": "Finish paying in {providerLabel}. Your place is booked only once {providerLabel2} confirms the payment and we save your booking.",
   "@paymentsPaymentConfirmationScreenMessageFinishPaymentInProviderlabel": {
     "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (message).",
     "placeholders": {
@@ -9145,7 +9159,7 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.setup.setup_about_step"
   },
-  "onboardingSetupAboutLabelInterest": "Who you''d like at your events",
+  "onboardingSetupAboutLabelInterest": "Who would you like to meet at events?",
   "@onboardingSetupAboutLabelInterest": {
     "description": "Label of the private group that balances events planned around who comes.",
     "x-audience": "consumer",
@@ -9194,7 +9208,7 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.setup.setup_about_step"
   },
-  "onboardingSetupAboutActionPickInterest": "Pick who you''d like at your events to go on",
+  "onboardingSetupAboutActionPickInterest": "Pick who you’d like to meet to go on",
   "@onboardingSetupAboutActionPickInterest": {
     "description": "Disabled next action while who they would like to meet is missing.",
     "x-audience": "consumer",
@@ -9396,7 +9410,7 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.onboarding_step"
   },
-  "onboardingOnboardingStepSubtitleCatchesNeedPhotosSo": "People you met see your photos when you pick them. You can still book events with your current details.",
+  "onboardingOnboardingStepSubtitleCatchesNeedPhotosSo": "People you met see your photos when you pick them. You can book events without them.",
   "@onboardingOnboardingStepSubtitleCatchesNeedPhotosSo": {
     "description": "Product copy used by packages/catch_pages/lib/onboarding/onboarding_step.dart (subtitle).",
     "x-audience": "consumer",
@@ -9410,35 +9424,35 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.onboarding_step"
   },
-  "onboardingOnboardingStepSubtitleAddAtLeast2": "Add at least 2 photos so others can find you.",
+  "onboardingOnboardingStepSubtitleAddAtLeast2": "Add at least 2 photos so people can recognize you.",
   "@onboardingOnboardingStepSubtitleAddAtLeast2": {
     "description": "Product copy used by packages/catch_pages/lib/onboarding/onboarding_step.dart (subtitle).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.onboarding_step"
   },
-  "onboardingOnboardingStepTitleAddPromptsToStart": "Add prompts so people know you",
+  "onboardingOnboardingStepTitleAddPromptsToStart": "Say a little about yourself",
   "@onboardingOnboardingStepTitleAddPromptsToStart": {
     "description": "Product copy used by packages/catch_pages/lib/onboarding/onboarding_step.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.onboarding_step"
   },
-  "onboardingOnboardingStepSubtitlePromptsGivePeopleSomething": "Prompts give people something real to talk about.",
+  "onboardingOnboardingStepSubtitlePromptsGivePeopleSomething": "Your answers give people something to talk about.",
   "@onboardingOnboardingStepSubtitlePromptsGivePeopleSomething": {
     "description": "Product copy used by packages/catch_pages/lib/onboarding/onboarding_step.dart (subtitle).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.onboarding_step"
   },
-  "onboardingOnboardingStepTitleShowYourPersonality": "Show your personality",
+  "onboardingOnboardingStepTitleShowYourPersonality": "Say a little about yourself",
   "@onboardingOnboardingStepTitleShowYourPersonality": {
     "description": "Product copy used by packages/catch_pages/lib/onboarding/onboarding_step.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.onboarding_step"
   },
-  "onboardingOnboardingStepSubtitleAnswer3PromptsTo": "Answer 3 prompts to complete your profile.",
+  "onboardingOnboardingStepSubtitleAnswer3PromptsTo": "Answer 3 prompts to finish your profile.",
   "@onboardingOnboardingStepSubtitleAnswer3PromptsTo": {
     "description": "Product copy used by packages/catch_pages/lib/onboarding/onboarding_step.dart (subtitle).",
     "x-audience": "consumer",
@@ -10010,7 +10024,7 @@
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
-  "paymentsPaymentHistoryScreenDetailBookingFailedButYour": "Booking failed, but your payment was refunded.",
+  "paymentsPaymentHistoryScreenDetailBookingFailedButYour": "Your booking didn’t go through. Your payment was refunded.",
   "@paymentsPaymentHistoryScreenDetailBookingFailedButYour": {
     "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (detail).",
     "x-audience": "consumer",
@@ -10024,7 +10038,7 @@
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
-  "paymentsPaymentHistoryScreenDetailNoSpotWasReserved": "No spot was reserved and the refund needs attention. Please contact support.",
+  "paymentsPaymentHistoryScreenDetailNoSpotWasReserved": "You don’t have a place, and your refund needs our help. Contact support.",
   "@paymentsPaymentHistoryScreenDetailNoSpotWasReserved": {
     "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (detail).",
     "x-audience": "consumer",
@@ -10038,7 +10052,7 @@
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
-  "paymentsPaymentHistoryScreenDetailNoSpotWasReservedd0a580": "No spot was reserved. Refund may still be pending.",
+  "paymentsPaymentHistoryScreenDetailNoSpotWasReservedd0a580": "You don’t have a place. Your refund may still be on its way.",
   "@paymentsPaymentHistoryScreenDetailNoSpotWasReservedd0a580": {
     "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (detail).",
     "x-audience": "consumer",
@@ -10059,7 +10073,7 @@
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
-  "paymentsPaymentHistoryScreenDetailYourRefundNeedsAttention": "Your refund needs attention. Please contact support.",
+  "paymentsPaymentHistoryScreenDetailYourRefundNeedsAttention": "Your refund needs our help. Contact support.",
   "@paymentsPaymentHistoryScreenDetailYourRefundNeedsAttention": {
     "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (detail).",
     "x-audience": "consumer",
@@ -10150,35 +10164,35 @@
     "x-owner": "product",
     "x-surface": "swipes.presentation.swipe_empty_content"
   },
-  "reviewsReviewsHistoryViewModelTitleSignInToSee": "Sign in to see reviews",
+  "reviewsReviewsHistoryViewModelTitleSignInToSee": "Sign in to see your reviews",
   "@reviewsReviewsHistoryViewModelTitleSignInToSee": {
     "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_view_model.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "reviews.presentation.reviews_history_view_model"
   },
-  "reviewsReviewsHistoryViewModelMessageYourPastEventReviews": "Your past event reviews will appear here.",
+  "reviewsReviewsHistoryViewModelMessageYourPastEventReviews": "Reviews you write show up here.",
   "@reviewsReviewsHistoryViewModelMessageYourPastEventReviews": {
     "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_view_model.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "reviews.presentation.reviews_history_view_model"
   },
-  "reviewsReviewsHistoryViewModelTitleReviewsUnavailable": "Reviews unavailable",
+  "reviewsReviewsHistoryViewModelTitleReviewsUnavailable": "Your reviews didn’t load",
   "@reviewsReviewsHistoryViewModelTitleReviewsUnavailable": {
     "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_view_model.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "reviews.presentation.reviews_history_view_model"
   },
-  "reviewsReviewsHistoryViewModelMessageCouldNotLoadYour": "Could not load your profile.",
+  "reviewsReviewsHistoryViewModelMessageCouldNotLoadYour": "Try again in a moment.",
   "@reviewsReviewsHistoryViewModelMessageCouldNotLoadYour": {
     "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_view_model.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "reviews.presentation.reviews_history_view_model"
   },
-  "reviewsReviewsHistoryViewModelMessageCouldNotLoadYourb38403": "Could not load your reviews.",
+  "reviewsReviewsHistoryViewModelMessageCouldNotLoadYourb38403": "Try again in a moment.",
   "@reviewsReviewsHistoryViewModelMessageCouldNotLoadYourb38403": {
     "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_view_model.dart (message).",
     "x-audience": "consumer",
@@ -10196,7 +10210,7 @@
   "@reviewsHistoryContextEvent": {"description": "Review history row subtitle when the reviewed event could not be loaded.", "x-audience": "consumer", "x-owner": "product", "x-surface": "reviews.presentation.reviews_history_screen"},
   "reviewsHistoryContextOrganizer": "Organizer review",
   "@reviewsHistoryContextOrganizer": {"description": "Review history row subtitle for an older review of an organizer rather than of one event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "reviews.presentation.reviews_history_screen"},
-  "reviewsReviewsHistoryViewModelMessageAfterYouReviewA": "After you review a completed event, it will appear here.",
+  "reviewsReviewsHistoryViewModelMessageAfterYouReviewA": "After you review an event, it shows up here.",
   "@reviewsReviewsHistoryViewModelMessageAfterYouReviewA": {
     "description": "Product copy used by apps/consumer/lib/reviews/reviews_history_view_model.dart (message).",
     "x-audience": "consumer",
@@ -10477,7 +10491,7 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.name_dob_page_state"
   },
-  "swipesProfileViewMapperTitleProfileSignals": "Profile signals",
+  "swipesProfileViewMapperTitleProfileSignals": "Good to know",
   "@swipesProfileViewMapperTitleProfileSignals": {
     "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (title).",
     "x-audience": "consumer",
@@ -11084,7 +11098,7 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_search_field"
   },
-  "coreCatchShareCardSheetVisiblecopyUnableToShareThis": "Unable to share this card.",
+  "coreCatchShareCardSheetVisiblecopyUnableToShareThis": "This card didn’t share. Try again.",
   "@coreCatchShareCardSheetVisiblecopyUnableToShareThis": {
     "description": "Product copy used by lib/core/widgets/catch_share_card_sheet.dart (visibleCopy).",
     "x-audience": "shared",
@@ -11105,7 +11119,7 @@
     "x-owner": "product",
     "x-surface": "dashboard.presentation.activity_screen"
   },
-  "dashboardNotificationRouteUtilVisiblecopyCouldNotOpenThis": "Could not open this activity update.",
+  "dashboardNotificationRouteUtilVisiblecopyCouldNotOpenThis": "That didn’t open. Try again.",
   "@dashboardNotificationRouteUtilVisiblecopyCouldNotOpenThis": {
     "description": "Product copy used by apps/consumer/lib/home/notification_route_util.dart (visibleCopy).",
     "x-audience": "consumer",
@@ -11988,7 +12002,7 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.host_operations.host_organizer_profile"
   },
-  "hostsHostInboxScreenVisiblecopySomePushAttemptsFailed": "Some people didn’t get a notification. They can still see it in Activity.",
+  "hostsHostInboxScreenVisiblecopySomePushAttemptsFailed": "Some phones didn’t get an alert. People can still see it under Notifications.",
   "@hostsHostInboxScreenVisiblecopySomePushAttemptsFailed": {
     "description": "Product copy used by apps/host/lib/presentation/inbox/host_inbox_screen.dart (visibleCopy).",
     "x-audience": "host",
@@ -12037,14 +12051,14 @@
     "x-owner": "product",
     "x-surface": "image_uploads.shared.profile_photo_editor_screen"
   },
-  "onboardingPhotosPageVisiblecopyUploadFailedPleaseTry": "Upload failed. Please try again.",
+  "onboardingPhotosPageVisiblecopyUploadFailedPleaseTry": "Your photo didn’t upload. Try again.",
   "@onboardingPhotosPageVisiblecopyUploadFailedPleaseTry": {
     "description": "Product copy used by apps/consumer/lib/onboarding/pages/photos_page.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.photos_page"
   },
-  "publicProfilePublicProfileScreenVisiblecopyNameHasBeenBlocked": "{name} has been blocked.",
+  "publicProfilePublicProfileScreenVisiblecopyNameHasBeenBlocked": "You blocked {name}.",
   "@publicProfilePublicProfileScreenVisiblecopyNameHasBeenBlocked": {
     "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
     "placeholders": {
@@ -12054,7 +12068,7 @@
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
-  "publicProfilePublicProfileScreenVisiblecopyReportSubmitted": "Report submitted.",
+  "publicProfilePublicProfileScreenVisiblecopyReportSubmitted": "Report sent to Outmore.",
   "@publicProfilePublicProfileScreenVisiblecopyReportSubmitted": {
     "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
     "x-audience": "consumer",
@@ -12338,14 +12352,14 @@
     "x-owner": "marketing",
     "x-surface": "public_profile.quality"
   },
-  "profileQualityPhotoPromptsTitle": "Add photo prompts",
+  "profileQualityPhotoPromptsTitle": "Add a line to your photos",
   "@profileQualityPhotoPromptsTitle": {
     "description": "Profile quality suggestion title for adding prompts to photos.",
     "x-audience": "consumer",
     "x-owner": "marketing",
     "x-surface": "public_profile.quality"
   },
-  "profileQualityPhotoPromptsDetail": "A short prompt says more about a photo than a caption.",
+  "profileQualityPhotoPromptsDetail": "A few words tell people more about a photo.",
   "@profileQualityPhotoPromptsDetail": {
     "description": "Profile quality guidance for adding prompts to photos.",
     "x-audience": "consumer",
@@ -12359,7 +12373,7 @@
     "x-owner": "marketing",
     "x-surface": "public_profile.quality"
   },
-  "profileQualityRelationshipGoalDetail": "Intent helps people decide whether starting a conversation makes sense.",
+  "profileQualityRelationshipGoalDetail": "It helps people decide whether to write to you.",
   "@profileQualityRelationshipGoalDetail": {
     "description": "Profile quality guidance for selecting relationship intent.",
     "x-audience": "consumer",
@@ -12387,7 +12401,7 @@
     "x-owner": "marketing",
     "x-surface": "public_profile.quality"
   },
-  "profileQualityLifestyleDetail": "Small details make a profile feel less generic.",
+  "profileQualityLifestyleDetail": "Small details give people something to ask about.",
   "@profileQualityLifestyleDetail": {
     "description": "Profile quality guidance for adding a lifestyle fact.",
     "x-audience": "consumer",
@@ -12489,7 +12503,7 @@
     "x-owner": "product",
     "x-surface": "dashboard.presentation.dashboard_full_view_model"
   },
-  "coreAppErrorMessageVisiblecopyExploreIsStillGetting": "Explore is still getting set up. Please try again in a moment.",
+  "coreAppErrorMessageVisiblecopyExploreIsStillGetting": "Explore is still being set up. Try again in a moment.",
   "@coreAppErrorMessageVisiblecopyExploreIsStillGetting": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
@@ -12510,7 +12524,7 @@
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyActionUnavailable": "Action unavailable",
+  "coreAppErrorMessageVisiblecopyActionUnavailable": "You can’t do that right now",
   "@coreAppErrorMessageVisiblecopyActionUnavailable": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
@@ -12531,7 +12545,7 @@
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyPaymentVerificationFailed": "Payment verification failed",
+  "coreAppErrorMessageVisiblecopyPaymentVerificationFailed": "We couldn’t check your payment",
   "@coreAppErrorMessageVisiblecopyPaymentVerificationFailed": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
@@ -12545,14 +12559,14 @@
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyPaymentUnavailable": "Payment unavailable",
+  "coreAppErrorMessageVisiblecopyPaymentUnavailable": "You can’t pay right now",
   "@coreAppErrorMessageVisiblecopyPaymentUnavailable": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyEventSignupUnavailable": "Event signup unavailable",
+  "coreAppErrorMessageVisiblecopyEventSignupUnavailable": "You can’t book this right now",
   "@coreAppErrorMessageVisiblecopyEventSignupUnavailable": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
@@ -12566,35 +12580,35 @@
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyActionFailed": "Action failed",
+  "coreAppErrorMessageVisiblecopyActionFailed": "That didn’t work",
   "@coreAppErrorMessageVisiblecopyActionFailed": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopySessionVerificationFailed": "Session verification failed",
+  "coreAppErrorMessageVisiblecopySessionVerificationFailed": "We couldn’t check this app",
   "@coreAppErrorMessageVisiblecopySessionVerificationFailed": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyNotificationsUnavailable": "Notifications unavailable",
+  "coreAppErrorMessageVisiblecopyNotificationsUnavailable": "Notifications aren’t working right now",
   "@coreAppErrorMessageVisiblecopyNotificationsUnavailable": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyUpdateCheckUnavailable": "Update check unavailable",
+  "coreAppErrorMessageVisiblecopyUpdateCheckUnavailable": "We couldn’t check for an update",
   "@coreAppErrorMessageVisiblecopyUpdateCheckUnavailable": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopySignInProblem": "Sign in problem",
+  "coreAppErrorMessageVisiblecopySignInProblem": "We couldn’t check your sign-in",
   "@coreAppErrorMessageVisiblecopySignInProblem": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
@@ -12622,7 +12636,7 @@
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyEventUnavailable": "Event unavailable",
+  "coreAppErrorMessageVisiblecopyEventUnavailable": "Event name missing",
   "@coreAppErrorMessageVisiblecopyEventUnavailable": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
@@ -12692,14 +12706,14 @@
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyExploreItemNotFound": "Explore item not found",
+  "coreAppErrorMessageVisiblecopyExploreItemNotFound": "We can’t find this",
   "@coreAppErrorMessageVisiblecopyExploreItemNotFound": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyEventNotFound": "Event not found",
+  "coreAppErrorMessageVisiblecopyEventNotFound": "We can’t find this event",
   "@coreAppErrorMessageVisiblecopyEventNotFound": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
@@ -12776,7 +12790,7 @@
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_card_content"
   },
-  "onboardingPhotosPageStateVisiblecopyFinishUploadingYourPhotos": "Finish uploading your photos to continue.",
+  "onboardingPhotosPageStateVisiblecopyFinishUploadingYourPhotos": "Wait for your photos to upload, then go on.",
   "@onboardingPhotosPageStateVisiblecopyFinishUploadingYourPhotos": {
     "description": "Product copy used by apps/consumer/lib/onboarding/pages/photos_page_state.dart (visibleCopy).",
     "x-audience": "consumer",
@@ -12810,7 +12824,7 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.photos_page_state"
   },
-  "onboardingPhotosPageStateVisiblecopyThisOnlyGatesCatches": "Photos are only needed to stay in touch after events. Booking stays available.",
+  "onboardingPhotosPageStateVisiblecopyThisOnlyGatesCatches": "You only need photos to stay in touch after events.",
   "@onboardingPhotosPageStateVisiblecopyThisOnlyGatesCatches": {
     "description": "Product copy used by apps/consumer/lib/onboarding/pages/photos_page_state.dart (visibleCopy).",
     "x-audience": "consumer",
@@ -12824,7 +12838,7 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.photos_page_state"
   },
-  "coreAppErrorMessageVisiblecopySomethingWentWrongPlease": "Something went wrong. Please try again.",
+  "coreAppErrorMessageVisiblecopySomethingWentWrongPlease": "Something went wrong. Try again.",
   "@coreAppErrorMessageVisiblecopySomethingWentWrongPlease": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
@@ -12838,21 +12852,21 @@
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyUnableToVerifyThis": "Unable to verify this app session. Please try again.",
+  "coreAppErrorMessageVisiblecopyUnableToVerifyThis": "Close the app, open it and try again.",
   "@coreAppErrorMessageVisiblecopyUnableToVerifyThis": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyUnableToUpdateNotification": "Unable to update notification settings right now.",
+  "coreAppErrorMessageVisiblecopyUnableToUpdateNotification": "Your notification settings didn’t change. Try again.",
   "@coreAppErrorMessageVisiblecopyUnableToUpdateNotification": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyPleaseSignInTo": "Please sign in to continue.",
+  "coreAppErrorMessageVisiblecopyPleaseSignInTo": "Sign in to go on.",
   "@coreAppErrorMessageVisiblecopyPleaseSignInTo": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
@@ -12915,98 +12929,98 @@
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyPaymentFailedPleaseTry": "Payment failed. Please try again.",
+  "coreAppErrorMessageVisiblecopyPaymentFailedPleaseTry": "Your payment didn’t go through. Try again.",
   "@coreAppErrorMessageVisiblecopyPaymentFailedPleaseTry": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyPaymentCouldNotBe": "Payment could not be verified. Please contact support.",
+  "coreAppErrorMessageVisiblecopyPaymentCouldNotBe": "We couldn’t confirm your payment. Contact support.",
   "@coreAppErrorMessageVisiblecopyPaymentCouldNotBe": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyPaidBookingsAreOnly": "Paid bookings are only available on Android and iOS.",
+  "coreAppErrorMessageVisiblecopyPaidBookingsAreOnly": "You can only book paid events in the Android and iPhone apps.",
   "@coreAppErrorMessageVisiblecopyPaidBookingsAreOnly": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyOrganizerPaymentsNotReady": "Paid booking is unavailable until the organizer connects their payment account. You have not been charged.",
+  "coreAppErrorMessageVisiblecopyOrganizerPaymentsNotReady": "You can’t book this until the organizer connects their payment account. You haven’t been charged.",
   "@coreAppErrorMessageVisiblecopyOrganizerPaymentsNotReady": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy): paid booking refused because the organizer's own payment account is not ready.",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyPaidBookingNotInApp": "This event isn’t taking paid bookings in the app yet. You have not been charged.",
+  "coreAppErrorMessageVisiblecopyPaidBookingNotInApp": "This event isn’t taking paid bookings in the app yet. You haven’t been charged.",
   "@coreAppErrorMessageVisiblecopyPaidBookingNotInApp": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy): the event's paid seats are not sold through the organizer's checkout in the app.",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyWeCouldNotFind": "We could not find what you requested.",
+  "coreAppErrorMessageVisiblecopyWeCouldNotFind": "We can’t find that.",
   "@coreAppErrorMessageVisiblecopyWeCouldNotFind": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyThatImageIsToo": "That image is too large. Please choose a smaller image.",
+  "coreAppErrorMessageVisiblecopyThatImageIsToo": "That photo is too large. Choose a smaller one.",
   "@coreAppErrorMessageVisiblecopyThatImageIsToo": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyPleaseChooseAnImage": "Please choose an image file.",
+  "coreAppErrorMessageVisiblecopyPleaseChooseAnImage": "Choose a photo or image file.",
   "@coreAppErrorMessageVisiblecopyPleaseChooseAnImage": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyThatImageCouldNot": "That image could not be uploaded. Please choose another image.",
+  "coreAppErrorMessageVisiblecopyThatImageCouldNot": "That photo didn’t upload. Choose another one.",
   "@coreAppErrorMessageVisiblecopyThatImageCouldNot": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyPleaseEnterAValid": "Please enter a valid phone number.",
+  "coreAppErrorMessageVisiblecopyPleaseEnterAValid": "Enter a valid phone number.",
   "@coreAppErrorMessageVisiblecopyPleaseEnterAValid": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyThatCodeIsInvalid": "That code is invalid. Please try again.",
+  "coreAppErrorMessageVisiblecopyThatCodeIsInvalid": "That code didn’t match. Check it and try again.",
   "@coreAppErrorMessageVisiblecopyThatCodeIsInvalid": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyThatCodeExpiredPlease": "That code expired. Please request a new one.",
+  "coreAppErrorMessageVisiblecopyThatCodeExpiredPlease": "That code has expired. Ask for a new one.",
   "@coreAppErrorMessageVisiblecopyThatCodeExpiredPlease": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyWeAreHavingTrouble": "We are having trouble connecting. Please check your internet and try again.",
+  "coreAppErrorMessageVisiblecopyWeAreHavingTrouble": "Check your internet and try again.",
   "@coreAppErrorMessageVisiblecopyWeAreHavingTrouble": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyTheRequestTimedOut": "The request timed out. Please try again.",
+  "coreAppErrorMessageVisiblecopyTheRequestTimedOut": "That took too long. Try again.",
   "@coreAppErrorMessageVisiblecopyTheRequestTimedOut": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
@@ -13027,14 +13041,14 @@
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyTooManyAttemptsPlease": "Too many attempts. Please wait a bit and try again.",
+  "coreAppErrorMessageVisiblecopyTooManyAttemptsPlease": "Too many tries. Wait a bit, then try again.",
   "@coreAppErrorMessageVisiblecopyTooManyAttemptsPlease": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyYouDoNotHave": "You do not have permission to do that.",
+  "coreAppErrorMessageVisiblecopyYouDoNotHave": "You don’t have permission to do that.",
   "@coreAppErrorMessageVisiblecopyYouDoNotHave": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
@@ -13048,7 +13062,7 @@
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyTheOperationCouldNot": "The operation could not be completed. Please try again.",
+  "coreAppErrorMessageVisiblecopyTheOperationCouldNot": "That didn’t work. Try again.",
   "@coreAppErrorMessageVisiblecopyTheOperationCouldNot": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
@@ -13062,91 +13076,91 @@
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyThisDataIsStill": "This data is still getting set up. Please try again in a moment.",
+  "coreAppErrorMessageVisiblecopyThisDataIsStill": "This is still being set up. Try again in a moment.",
   "@coreAppErrorMessageVisiblecopyThisDataIsStill": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyThisSignInMethod": "This sign-in method is not enabled.",
+  "coreAppErrorMessageVisiblecopyThisSignInMethod": "You can’t sign in this way.",
   "@coreAppErrorMessageVisiblecopyThisSignInMethod": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyThisAccountHasBeen": "This account has been disabled.",
+  "coreAppErrorMessageVisiblecopyThisAccountHasBeen": "This account has been turned off.",
   "@coreAppErrorMessageVisiblecopyThisAccountHasBeen": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyUnableToFinishSign": "Unable to finish sign-in on this device. Please restart the app and request a new code.",
+  "coreAppErrorMessageVisiblecopyUnableToFinishSign": "We couldn’t finish signing you in on this device. Restart the app and ask for a new code.",
   "@coreAppErrorMessageVisiblecopyUnableToFinishSign": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyVerificationWasCancelledPlease": "Verification was canceled. Please try again when ready.",
+  "coreAppErrorMessageVisiblecopyVerificationWasCancelledPlease": "The check was closed before it finished. Try again when you’re ready.",
   "@coreAppErrorMessageVisiblecopyVerificationWasCancelledPlease": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyUnableToCompleteThe": "Unable to complete the verification check. Please close the verification window and try again.",
+  "coreAppErrorMessageVisiblecopyUnableToCompleteThe": "The check didn’t finish. Close that window and try again.",
   "@coreAppErrorMessageVisiblecopyUnableToCompleteThe": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyPleaseCompleteYourBasic": "Please complete your basic profile details before continuing.",
+  "coreAppErrorMessageVisiblecopyPleaseCompleteYourBasic": "Finish your basic profile details first.",
   "@coreAppErrorMessageVisiblecopyPleaseCompleteYourBasic": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyPleaseChooseYourDating": "Please choose who you’d like at your events before continuing.",
+  "coreAppErrorMessageVisiblecopyPleaseChooseYourDating": "Pick who you’d like to meet at events first.",
   "@coreAppErrorMessageVisiblecopyPleaseChooseYourDating": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyPleaseChooseWhoYou": "Please choose who you want to see before continuing.",
+  "coreAppErrorMessageVisiblecopyPleaseChooseWhoYou": "Choose who you want to see first.",
   "@coreAppErrorMessageVisiblecopyPleaseChooseWhoYou": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyPleaseAddAValid": "Please add a valid phone number before continuing.",
+  "coreAppErrorMessageVisiblecopyPleaseAddAValid": "Add a valid phone number first.",
   "@coreAppErrorMessageVisiblecopyPleaseAddAValid": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyPleaseVerifyYourPhone": "Please verify your phone number before continuing.",
+  "coreAppErrorMessageVisiblecopyPleaseVerifyYourPhone": "Confirm your phone number first.",
   "@coreAppErrorMessageVisiblecopyPleaseVerifyYourPhone": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyPleaseCompleteYourAccess": "Please complete your access application.",
+  "coreAppErrorMessageVisiblecopyPleaseCompleteYourAccess": "Finish your application first.",
   "@coreAppErrorMessageVisiblecopyPleaseCompleteYourAccess": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyThisAccessApplicationIs": "This access application is already locked for review.",
+  "coreAppErrorMessageVisiblecopyThisAccessApplicationIs": "We’re looking at your application, so you can’t change it now.",
   "@coreAppErrorMessageVisiblecopyThisAccessApplicationIs": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
@@ -13181,14 +13195,14 @@
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyProfilesAreTakingToo": "Profiles are taking too long to load. Please check your connection and try again.",
+  "coreAppErrorMessageVisiblecopyProfilesAreTakingToo": "These people are taking too long to load. Check your connection and try again.",
   "@coreAppErrorMessageVisiblecopyProfilesAreTakingToo": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
-  "coreAppErrorMessageVisiblecopyProfileChangedWhileSaving": "Profile changed while saving. Please try again.",
+  "coreAppErrorMessageVisiblecopyProfileChangedWhileSaving": "Your profile changed while we were saving it. Try again.",
   "@coreAppErrorMessageVisiblecopyProfileChangedWhileSaving": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
@@ -13437,11 +13451,11 @@
   "@sharedValidationInviteCodeMaximum": {"description": "Maximum-length validation message for invite codes.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.validators"},
   "chatsEmptyStateNoCatchesTitle": "No messages yet",
   "@chatsEmptyStateNoCatchesTitle": {"description": "Consumer inbox empty-state title before a mutual Outmore.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox.widgets.chats_empty_state"},
-  "chatsEmptyStateNoCatchesMessage": "When you and someone you met both pick each other after an event, your conversation opens here with that event as context.",
+  "chatsEmptyStateNoCatchesMessage": "A chat opens here when you and someone you met pick each other.",
   "@chatsEmptyStateNoCatchesMessage": {"description": "Consumer inbox empty-state guidance before a mutual Outmore.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox.widgets.chats_empty_state"},
   "chatsEmptyStateNoSearchResultsTitle": "No chats match your search",
   "@chatsEmptyStateNoSearchResultsTitle": {"description": "Consumer chat-search empty-state title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox.widgets.chats_empty_state"},
-  "chatsEmptyStateNoSearchResultsMessage": "Try another name or clear the search field.",
+  "chatsEmptyStateNoSearchResultsMessage": "Try another name or clear the search.",
   "@chatsEmptyStateNoSearchResultsMessage": {"description": "Consumer chat-search empty-state recovery guidance.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox.widgets.chats_empty_state"},
   "chatsEmptyStateNoHostSearchResultsTitle": "No attendee queries match your search",
   "@chatsEmptyStateNoHostSearchResultsTitle": {"description": "Host inbox search empty-state title.", "x-audience": "host", "x-owner": "product", "x-surface": "chats.presentation.inbox.widgets.chats_empty_state"},
@@ -13744,7 +13758,7 @@
   "@hostsEventEditUpdated": {"description": "Success message after Host event edits are saved.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_event_edit_screen_state"},
   "hostsEventEditInvalidSchedule": "Event start must be in the future.",
   "@hostsEventEditInvalidSchedule": {"description": "Validation message for an invalid Host event schedule.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_event_edit_screen_state"},
-  "launchAccessValidationChooseCity": "Please choose your city",
+  "launchAccessValidationChooseCity": "Choose your city",
   "@launchAccessValidationChooseCity": {"description": "Launch-access city validation message.", "x-audience": "consumer", "x-owner": "product", "x-surface": "launch_access.presentation.launch_access_application_screen"},
   "launchAccessValidationChooseEventType": "Choose at least one event type",
   "@launchAccessValidationChooseEventType": {"description": "Launch-access event-type validation message.", "x-audience": "consumer", "x-owner": "product", "x-surface": "launch_access.presentation.launch_access_application_screen"},
@@ -13754,7 +13768,7 @@
   "@launchAccessValidationTellUsMore": {"description": "Launch-access motivation validation message.", "x-audience": "consumer", "x-owner": "product", "x-surface": "launch_access.presentation.launch_access_application_screen"},
   "matchesCelebrationLikedBack": "{name} picked you too.",
   "@matchesCelebrationLikedBack": {"description": "Match celebration detail after a mutual like.", "placeholders": {"name": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "matches.shared.match_celebration_dialog"},
-  "paymentsHistorySupportMessage": "Contact Outmore support and include the payment and order IDs shown on this receipt.",
+  "paymentsHistorySupportMessage": "Contact Outmore support and give them the payment ID and order ID on this receipt.",
   "@paymentsHistorySupportMessage": {"description": "Actionable guidance when a payment-history booking needs support.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
   "paymentsHistoryTitle": "Payments and refunds",
   "@paymentsHistoryTitle": {"description": "Payments and refunds top bar title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
@@ -13786,7 +13800,7 @@
   "@reviewsHistoryRating": {"description": "Review history row line: the stars the guest gave.", "placeholders": {"rating": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "reviews.presentation.reviews_history_screen"},
   "reviewsHistoryHostReplied": "{hostName} replied: {message}",
   "@reviewsHistoryHostReplied": {"description": "Review history row line quoting the host's reply to the review.", "placeholders": {"hostName": {"type": "String"}, "message": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "reviews.presentation.reviews_history_screen"},
-  "safetyAccountUnblockedMessage": "Account unblocked.",
+  "safetyAccountUnblockedMessage": "Unblocked.",
   "@safetyAccountUnblockedMessage": {"description": "Confirmation after removing an account block.", "x-audience": "consumer", "x-owner": "product", "x-surface": "safety.presentation.settings_screen"},
   "eventsEventPriceCopyFree": "Free",
   "@eventsEventPriceCopyFree": {
@@ -15316,7 +15330,7 @@
   "@hostSendsWhatsappBusinessChannel": {"description": "Channel and sender label for organizer-owned WhatsApp Business.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostSendsFollowerUpdateChannel": "Follower update · Organizer",
   "@hostSendsFollowerUpdateChannel": {"description": "Channel and sender label for organizer follower posts.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
-  "hostSendsFollowerUpdateDescription": "Followers see it on Home and in Activity. Those who chose alerts get one.",
+  "hostSendsFollowerUpdateDescription": "Followers see it on Home and under Notifications. Those who chose alerts get one.",
   "@hostSendsFollowerUpdateDescription": {"description": "Delivery semantics for organizer follower posts.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostSendsFollowersAudience": "Followers in Outmore",
   "@hostSendsFollowersAudience": {"description": "Audience label for an organizer follower update in Sends history.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
@@ -15394,7 +15408,7 @@
   "@hostSendsPartial": {"description": "Announcement partial failure status.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostSendsFollowerDeliveryStatus": "{status, select, pending{Sending in Outmore} completed{Sent in Outmore} partial{Some messages didn’t arrive} unknown{We didn’t track this one} other{We can’t tell yet}}",
   "@hostSendsFollowerDeliveryStatus": {"description": "User-facing delivery state for an organizer follower update.", "placeholders": {"status": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
-  "hostInboxAnnouncementDisclosure": "Guests see this in Activity in Outmore and may get a notification. It doesn’t start a chat.",
+  "hostInboxAnnouncementDisclosure": "Guests see this under Notifications in Outmore and may get an alert. It doesn’t start a chat.",
   "@hostInboxAnnouncementDisclosure": {"description": "Delivery disclosure in the event announcement composer.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostSendsDeliveryTime": "Delivery",
   "@hostSendsDeliveryTime": {"description": "Campaign scheduling field label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
@@ -18862,14 +18876,14 @@
       }
     }
   },
-  "eventMessagesEarlierSender": "This sender is no longer selected for this event. You can turn off an existing permission.",
+  "eventMessagesEarlierSender": "This event doesn’t use this sender anymore. You can still turn off messages you allowed before.",
   "@eventMessagesEarlierSender": {
     "description": "Consumer event message permission review and recovery.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation"
   },
-  "eventMessagesVerifyPhone": "A matching verified phone is required to allow messages. You can still turn off an existing permission.",
+  "eventMessagesVerifyPhone": "To allow messages, confirm the phone number they’d go to. You can still turn off messages you allowed before.",
   "@eventMessagesVerifyPhone": {
     "description": "Consumer event message permission review and recovery.",
     "x-audience": "consumer",
@@ -18883,21 +18897,21 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation"
   },
-  "eventMessagesEventClosed": "This event is closed for new message permissions.",
+  "eventMessagesEventClosed": "You can’t allow new messages for this event anymore.",
   "@eventMessagesEventClosed": {
     "description": "Consumer event message permission review and recovery.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation"
   },
-  "eventMessagesSenderUnavailable": "This sender is not available for new permissions right now.",
+  "eventMessagesSenderUnavailable": "You can’t allow messages from this sender right now.",
   "@eventMessagesSenderUnavailable": {
     "description": "Consumer event message permission review and recovery.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation"
   },
-  "eventMessagesSubscriptionUnavailable": "This RCS sender cannot accept a new permission right now.",
+  "eventMessagesSubscriptionUnavailable": "You can’t allow RCS messages from this sender right now.",
   "@eventMessagesSubscriptionUnavailable": {
     "description": "Consumer event message permission review and recovery.",
     "x-audience": "consumer",
@@ -18911,14 +18925,14 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation"
   },
-  "eventMessagesUncertain": "We could not confirm your choice. Retry to check the same request.",
+  "eventMessagesUncertain": "We couldn’t confirm your choice. Check it again below.",
   "@eventMessagesUncertain": {
     "description": "Consumer event message permission review and recovery.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation"
   },
-  "eventMessagesReviewChanged": "Reload the current permission before making another change.",
+  "eventMessagesReviewChanged": "Reload to see your current choice before you change it.",
   "@eventMessagesReviewChanged": {
     "description": "Consumer event message permission review and recovery.",
     "x-audience": "consumer",
@@ -18932,7 +18946,7 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation"
   },
-  "eventMessagesChanged": "Your permission changed elsewhere. The current choice is shown.",
+  "eventMessagesChanged": "Your choice was changed somewhere else. This is the current one.",
   "@eventMessagesChanged": {
     "description": "Consumer event message permission review and recovery.",
     "x-audience": "consumer",
@@ -18977,21 +18991,21 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation"
   },
-  "eventMessagesLoading": "Checking availability…",
+  "eventMessagesLoading": "Checking what you can choose…",
   "@eventMessagesLoading": {
     "description": "Consumer event message permission review and recovery.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation"
   },
-  "eventMessagesUnavailable": "No message option is available for this event.",
+  "eventMessagesUnavailable": "There are no messages to choose for this event.",
   "@eventMessagesUnavailable": {
     "description": "Consumer event message permission review and recovery.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation"
   },
-  "eventMessagesLoadFailed": "Could not load your permission",
+  "eventMessagesLoadFailed": "Your choice didn’t load",
   "@eventMessagesLoadFailed": {
     "description": "Consumer event message permission review and recovery.",
     "x-audience": "consumer",
@@ -19005,14 +19019,14 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation"
   },
-  "eventMessagesCurrentSender": "View current event sender",
+  "eventMessagesCurrentSender": "See who sends messages for this event",
   "@eventMessagesCurrentSender": {
     "description": "Consumer event message permission review and recovery.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation"
   },
-  "eventMessagesOtherSenders": "Review other senders",
+  "eventMessagesOtherSenders": "See other senders",
   "@eventMessagesOtherSenders": {
     "description": "Consumer event message permission review and recovery.",
     "x-audience": "consumer",
@@ -19040,14 +19054,14 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation"
   },
-  "eventMessagesUnlinked": "Your account is not linked to a guest record for this event yet. Ask the host for help, then reload.",
+  "eventMessagesUnlinked": "Your account isn’t linked to this event’s guest list yet. Ask the host for help, then reload.",
   "@eventMessagesUnlinked": {
     "description": "Consumer event message permission review and recovery.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation"
   },
-  "eventMessagesAmbiguous": "More than one guest record is linked to your account. Ask the host to resolve the duplicate, then reload.",
+  "eventMessagesAmbiguous": "You’re on the guest list more than once. Ask the host to fix it, then reload.",
   "@eventMessagesAmbiguous": {
     "description": "Consumer event message permission review and recovery.",
     "x-audience": "consumer",
@@ -20574,9 +20588,9 @@
   "@eventProfileFirstName": {"description": "Participant event-local first name field.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.event_profile"},
   "eventProfileIntroduction": "Introduction for this event",
   "@eventProfileIntroduction": {"description": "Participant event-local introduction field.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.event_profile"},
-  "eventProfileQuestionAudience": "Share this answer with event members",
+  "eventProfileQuestionAudience": "Share this answer with people in this event chat",
   "@eventProfileQuestionAudience": {"description": "Participant per-answer event member sharing choice.", "x-audience": "consumer", "x-owner": "legal", "x-surface": "chats.event_profile"},
-  "eventProfilePreview": "Preview what event members can see",
+  "eventProfilePreview": "See what people in this chat see",
   "@eventProfilePreview": {"description": "Exact event member profile preview action.", "x-audience": "consumer", "x-owner": "legal", "x-surface": "chats.event_profile"},
   "youTitle": "You",
   "@youTitle": {"description": "The You tab's title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
@@ -20588,7 +20602,7 @@
   "@youMetaNoCity": {"description": "You tab line under the name when no city is set: age and gender.", "placeholders": {"age": {"type": "int"}, "gender": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youPrivacyNote": "Your age, gender and Instagram show only to people you stay in touch with, and to hosts.",
   "@youPrivacyNote": {"description": "You tab note on who sees the guest's age, gender and Instagram.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
-  "youPrivacyNoteInstagram": "Instagram @{handle} · your age, gender and Instagram show only to people you stay in touch with, and to hosts.",
+  "youPrivacyNoteInstagram": "@{handle} on Instagram. Your age, gender and Instagram show only to people you stay in touch with, and to hosts.",
   "@youPrivacyNoteInstagram": {"description": "You tab note naming the guest's Instagram and who sees it.", "placeholders": {"handle": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youPlansTitle": "Your plans",
   "@youPlansTitle": {"description": "You tab row to the guest's booked plans.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
@@ -20622,7 +20636,7 @@
   "@youActivityViews": {"description": "Your activity stat tile: times people opened the guest's profile after an event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
   "youActivityViewsFrom": "{count, plural, =1{From 1 person} other{From {count} people}}",
   "@youActivityViewsFrom": {"description": "Your activity note under profile views: how many different people viewed.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
-  "youActivityViewsComing": "Still coming in",
+  "youActivityViewsComing": "After your next event",
   "@youActivityViewsComing": {"description": "Your activity note under profile views while they are still being collected.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
   "youActivityChats": "Chats started",
   "@youActivityChats": {"description": "Your activity stat tile: conversations the guest or someone else opened.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
@@ -20632,9 +20646,9 @@
   "@youActivityByWeek": {"description": "Your activity section title over the events chart, split by week.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
   "youActivityByMonth": "By month",
   "@youActivityByMonth": {"description": "Your activity section title over the events chart, split by month.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
-  "youActivityChartLabel": "Nights out in each period",
+  "youActivityChartLabel": "Nights out over time",
   "@youActivityChartLabel": {"description": "Spoken description of the Your activity events chart.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
-  "youActivityEmptyTitle": "No nights out in this range",
+  "youActivityEmptyTitle": "No nights out to show",
   "@youActivityEmptyTitle": {"description": "Your activity empty state title when the guest went to no events in the range.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
   "youActivityEmptyMessage": "Go to an event and your numbers show up here.",
   "@youActivityEmptyMessage": {"description": "Your activity empty state message.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
@@ -20697,14 +20711,14 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.form_profiles"
   },
-  "formProfilesEmptyBody": "Forms with Outmore profile fields or private card fields appear here after you submit with your verified phone number.",
+  "formProfilesEmptyBody": "Forms you send to organizers with your confirmed phone number show up here.",
   "@formProfilesEmptyBody": {
     "description": "Participant form profile review copy.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.form_profiles"
   },
-  "formProfilesLoadMore": "Load more",
+  "formProfilesLoadMore": "Show more forms",
   "@formProfilesLoadMore": {
     "description": "Participant form profile review copy.",
     "x-audience": "consumer",
@@ -20725,7 +20739,7 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.form_profiles"
   },
-  "formProfileReviewDescription": "Choose which form details to use. Saving does not change your original submission, admit you to an event, or share your profile with other guests.",
+  "formProfileReviewDescription": "Choose which details to use. Saving doesn’t change the form you sent, get you into an event, or share your profile with other guests.",
   "@formProfileReviewDescription": {
     "description": "Participant form profile review copy.",
     "x-audience": "consumer",
@@ -20746,7 +20760,7 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.form_profiles"
   },
-  "formProfileCardDescription": "This card is private to you. Other organizers cannot see it. You can separately choose answers to share in an eligible event chat. The original organizer still has your form response; removing an answer here only removes it from your card.",
+  "formProfileCardDescription": "Only you see this card. Other organizers can’t see it. You can choose answers from it to share in an event chat. The organizer you sent the form to still has your answers. Removing one here only removes it from your card.",
   "@formProfileCardDescription": {
     "description": "Participant form profile review copy.",
     "x-audience": "consumer",
@@ -20767,14 +20781,14 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.form_profiles"
   },
-  "formProfileBasicsTitle": "Review your identity",
+  "formProfileBasicsTitle": "Check your details",
   "@formProfileBasicsTitle": {
     "description": "Participant form profile review copy.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.form_profiles"
   },
-  "formProfileBasicsDescription": "Your verified sign-in phone identifies your account. Review your name, date of birth and gender before saving.",
+  "formProfileBasicsDescription": "The phone number you sign in with identifies your account. Check your name, date of birth and gender before you save.",
   "@formProfileBasicsDescription": {
     "description": "Participant form profile review copy.",
     "x-audience": "consumer",
@@ -20823,7 +20837,7 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.form_profiles"
   },
-  "formProfileSave": "Save reviewed details",
+  "formProfileSave": "Save these details",
   "@formProfileSave": {
     "description": "Participant form profile review copy.",
     "x-audience": "consumer",
@@ -20915,7 +20929,7 @@
     "x-surface": "user_profile.presentation.form_profiles"
   },
   "eventChatTitle": "Event chat",
-  "eventChatEntryBody": "Meet the people attending this event.",
+  "eventChatEntryBody": "Talk to the other guests.",
   "eventChatOpen": "Open event chat",
   "eventChatClose": "Close event chat",
   "eventChatSchedule": "Schedule room hours",
@@ -20924,8 +20938,8 @@
   "eventChatResume": "Resume posting",
   "eventChatArchive": "Archive room",
   "eventChatArchiveDisclosure": "Archiving permanently closes this room. Members will no longer read or post messages, and you cannot reopen it.",
-  "eventChatMute": "Mute room notifications",
-  "eventChatUnmute": "Unmute room notifications",
+  "eventChatMute": "Mute this chat",
+  "eventChatUnmute": "Unmute this chat",
   "eventChatAnnouncement": "Announcement",
   "eventChatInvalidSchedule": "Choose a future opening and a later closing time.",
   "eventChatReadOnly": "Posting is paused. You can still read messages.",
@@ -20943,14 +20957,14 @@
   "eventChatLeave": "Leave chat",
   "eventChatJoin": "Join event chat",
   "eventChatNotOpen": "The chat is not open yet",
-  "eventChatHostSetup": "Open a shared conversation for people admitted to this event. Each person chooses whether to join.",
-  "eventChatGuestWaiting": "Your host can open a shared conversation for people attending this event.",
-  "eventChatJoinTitle": "Meet your fellow attendees",
+  "eventChatHostSetup": "Open a group chat for everyone with a place at this event. Each person chooses whether to join.",
+  "eventChatGuestWaiting": "Your host can open a group chat for everyone coming.",
+  "eventChatJoinTitle": "Meet the other guests",
   "eventChatJoinDisclosure": "Joining shares your name and messages with the people in this event chat. Your form answers and private organizer cards stay private unless you choose to share them. Joining does not share your Outmore profile with other guests.",
-  "eventChatProfileRequired": "Review your Outmore profile before joining",
-  "eventChatProfileHelp": "Choose the name you want other attendees to see. Your submitted form details stay private until you review them.",
-  "eventChatReviewProfile": "Review my profile",
-  "eventChatProfileHostHelp": "Review your Outmore profile in the consumer app, then return here to join. You can open or close this room as a host.",
+  "eventChatProfileRequired": "Check your Outmore profile before you join",
+  "eventChatProfileHelp": "Choose the name other guests see. The details on your forms stay private until you check them.",
+  "eventChatReviewProfile": "Check my profile",
+  "eventChatProfileHostHelp": "Check your profile in the Outmore app, then come back here to join. You can open or close this chat as a host.",
   "eventChatEmptyTitle": "Start the conversation",
   "eventChatEmptyBody": "Say hello, ask a question or make a plan for the event.",
   "eventChatEarlier": "Earlier messages",
@@ -20958,7 +20972,7 @@
   "eventChatReply": "Reply",
   "eventChatReact": "React",
   "eventChatClearReply": "Cancel reply",
-  "eventChatUnavailable": "Message unavailable",
+  "eventChatUnavailable": "This message can’t be shown",
   "eventChatReactionLike": "Like",
   "eventChatReactionLove": "Love",
   "eventChatReactionLaugh": "Laugh",
@@ -21233,14 +21247,14 @@
     "x-owner": "product",
     "x-surface": "chats.presentation.event_chat"
   },
-  "eventChatsReviewProfile": "Review your profile to join",
+  "eventChatsReviewProfile": "Check your profile to join",
   "@eventChatsReviewProfile": {
     "description": "Consumer event conversation directory copy.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "chats.presentation.event_chat"
   },
-  "eventChatsJoined": "You joined this conversation",
+  "eventChatsJoined": "You’re in this chat",
   "@eventChatsJoined": {
     "description": "Consumer event conversation directory copy.",
     "x-audience": "consumer",
@@ -21275,7 +21289,7 @@
     "x-surface": "chats.presentation.event_profile",
     "x-audience": "shared"
   },
-  "eventProfileCardDisclosure": "Choose answers you kept in this organizer’s private card. Your other organizer cards and private host notes are never included.",
+  "eventProfileCardDisclosure": "Choose from the answers on your private card for this organizer. Your other cards and the host’s private notes are never included.",
   "@eventProfileCardDisclosure": {
     "description": "Participant-controlled event profile sharing.",
     "x-owner": "product",
@@ -21331,7 +21345,7 @@
     "x-surface": "chats.presentation.event_profile",
     "x-audience": "shared"
   },
-  "eventProfileMoreCards": "Load more cards",
+  "eventProfileMoreCards": "Show more cards",
   "@eventProfileMoreCards": {
     "description": "Participant-controlled event profile sharing.",
     "x-owner": "product",
@@ -21359,7 +21373,7 @@
     "x-surface": "chats.presentation.event_profile",
     "x-audience": "shared"
   },
-  "eventProfileCannotShare": "To share extra details, you need to review and claim your profile, be admitted to this event, and join its chat. You can still remove an earlier sharing choice.",
+  "eventProfileCannotShare": "To share more about yourself, set up your profile, have a place at this event and join its chat. You can still stop sharing something from earlier.",
   "@eventProfileCannotShare": {
     "description": "Participant-controlled event profile sharing.",
     "x-owner": "product",
@@ -21387,14 +21401,14 @@
     "x-surface": "chats.presentation.event_profile",
     "x-audience": "shared"
   },
-  "eventProfileSelectedAnswers": "Selected organizer answers",
+  "eventProfileSelectedAnswers": "Answers shared from a form",
   "@eventProfileSelectedAnswers": {
     "description": "Participant-controlled event profile sharing.",
     "x-owner": "product",
     "x-surface": "chats.presentation.event_profile",
     "x-audience": "shared"
   },
-  "eventProfileReviewAgain": "Changed profile details or answers need to be selected again before sharing.",
+  "eventProfileReviewAgain": "If your profile or answers changed, choose them again before you share them.",
   "@eventProfileReviewAgain": {
     "description": "Participant-controlled event profile sharing.",
     "x-owner": "product",
@@ -21496,7 +21510,7 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.profile_tab"
   },
-  "eventChatParticipantsTitle": "Participants",
+  "eventChatParticipantsTitle": "People here",
   "@eventChatParticipantsTitle": {
     "description": "Event room participant directory copy.",
     "x-audience": "shared",
@@ -21504,7 +21518,7 @@
     "x-domain": "chats",
     "x-surface": "chats.presentation.event_chat_participants"
   },
-  "eventChatParticipantsDescription": "People who have joined this event chat. Open a profile to see the details they chose to share here.",
+  "eventChatParticipantsDescription": "People who joined this chat. Open a profile to see what they chose to share here.",
   "@eventChatParticipantsDescription": {
     "description": "Event room participant directory copy.",
     "x-audience": "shared",
@@ -21520,7 +21534,7 @@
     "x-domain": "chats",
     "x-surface": "chats.presentation.event_chat_participants"
   },
-  "eventChatParticipantsContinue": "No visible participants in this part of the list. Continue to check the remaining participants.",
+  "eventChatParticipantsContinue": "Nobody to show in this part of the list. Keep going to see the rest.",
   "@eventChatParticipantsContinue": {
     "description": "Event room participant directory copy.",
     "x-audience": "shared",
@@ -21528,7 +21542,7 @@
     "x-domain": "chats",
     "x-surface": "chats.presentation.event_chat_participants"
   },
-  "eventChatParticipantsMore": "Show more participants",
+  "eventChatParticipantsMore": "Show more people",
   "@eventChatParticipantsMore": {
     "description": "Event room participant directory copy.",
     "x-audience": "shared",
@@ -21544,7 +21558,7 @@
     "x-domain": "chats",
     "x-surface": "chats.presentation.event_chat_participants"
   },
-  "eventChatParticipantAttendee": "Attendee",
+  "eventChatParticipantAttendee": "Guest",
   "@eventChatParticipantAttendee": {
     "description": "Event room participant directory copy.",
     "x-audience": "shared",
@@ -21560,7 +21574,7 @@
     "x-domain": "chats",
     "x-surface": "chats.presentation.event_chat"
   },
-  "eventChatBlock": "Block sender",
+  "eventChatBlock": "Block this person",
   "@eventChatBlock": {
     "description": "Event room message safety action copy.",
     "x-audience": "shared",
@@ -21616,7 +21630,7 @@
     "x-domain": "chats",
     "x-surface": "chats.presentation.event_chat"
   },
-  "eventChatBlockDisclosure": "You and this person will stop seeing each other’s messages and event profiles. They stay in the event, and other participants can still see them. You can unblock them in Settings.",
+  "eventChatBlockDisclosure": "You and this person will stop seeing each other’s messages and event profiles. They stay in the event, and other people can still see them. You can unblock them in Settings.",
   "@eventChatBlockDisclosure": {
     "description": "Event room message safety action copy.",
     "x-audience": "shared",
@@ -21624,7 +21638,7 @@
     "x-domain": "chats",
     "x-surface": "chats.presentation.event_chat"
   },
-  "eventChatRemoveDisclosure": "This message and its reply previews will be hidden from everyone in the room. You cannot undo this. Outmore may retain a private record for safety review.",
+  "eventChatRemoveDisclosure": "This message and its reply previews will be hidden from everyone in the chat. You can’t undo this. Outmore may keep a private record for safety review.",
   "@eventChatRemoveDisclosure": {
     "description": "Event room message safety action copy.",
     "x-audience": "shared",
@@ -21640,7 +21654,7 @@
     "x-domain": "chats",
     "x-surface": "chats.presentation.event_chat"
   },
-  "eventChatBlocked": "Sender blocked.",
+  "eventChatBlocked": "Blocked.",
   "@eventChatBlocked": {
     "description": "Event room message safety action copy.",
     "x-audience": "shared",
@@ -21648,7 +21662,7 @@
     "x-domain": "chats",
     "x-surface": "chats.presentation.event_chat"
   },
-  "eventChatMembershipRemoved": "Your room membership is unavailable. Contact the host if you need help.",
+  "eventChatMembershipRemoved": "You can’t use this chat right now. Contact the host if you need help.",
   "@eventChatMembershipRemoved": {"description": "Removed or banned room access state.", "x-audience": "shared", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},
   "programsGuestDeskAccessTitle": "Guest desk access required",
   "@programsGuestDeskAccessTitle": {"description": "Locked guest desk heading when the actor lacks an active desk duty.", "x-audience": "host", "x-owner": "product", "x-surface": "programs.presentation.program_guest_desk_screen"},
@@ -21762,9 +21776,9 @@
   "@programsRoomsStatusCancelled": {"description": "Program operations copy: programsRoomsStatusCancelled.", "x-audience": "host", "x-owner": "product", "x-surface": "programs.presentation.program_hotel_rooms_screen"},
   "hostResponseFilterSelectionLimit": "Choose up to {count, plural, =1{1 option} other{{count} options}} per question.",
   "@hostResponseFilterSelectionLimit": {"description": "Shown only when a response filter selection exceeds the API limit.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation"},
-  "eventMatchingTitle": "Use form answers for event matching",
+  "eventMatchingTitle": "Use your answers to help decide who you meet",
   "@eventMatchingTitle": {"description": "Participant choice heading for separate event-local answer use.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventMatchingDisclosure": "Choose whether Outmore may use each reviewed answer as a soft matching preference for this event. This does not change admission or safety rules.",
+  "eventMatchingDisclosure": "Choose whether Outmore may use each answer to help decide who you’re put with at this event. This doesn’t change who gets in or the safety rules.",
   "@eventMatchingDisclosure": {"description": "Participant matching consent boundary.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventMatchingAnswerLabel": "Answer to use",
   "@eventMatchingAnswerLabel": {"description": "Participant-reviewed answer choice label.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
@@ -21772,13 +21786,13 @@
   "@eventMatchingAllow": {"description": "Participant grants one answer's use for matching.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventMatchingWithdraw": "Stop using this answer",
   "@eventMatchingWithdraw": {"description": "Participant withdraws matching answer use.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventMatchingUnavailable": "This answer is no longer available for event matching.",
+  "eventMatchingUnavailable": "This answer can’t be used for this event anymore.",
   "@eventMatchingUnavailable": {"description": "Matching answer source or permission is unavailable.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventMatchingNoChoices": "The Host has not chosen any form questions for this event.",
+  "eventMatchingNoChoices": "The host hasn’t chosen any form questions for this event.",
   "@eventMatchingNoChoices": {"description": "Empty participant matching choice state.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventMatchingSaved": "Your choice is saved for this event.",
   "@eventMatchingSaved": {"description": "Participant matching permission save confirmation.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventMatchingCoverageNote": "Only answers you allow for this event can be used. You can withdraw permission later.",
+  "eventMatchingCoverageNote": "Only answers you allow for this event can be used. You can stop this later.",
   "@eventMatchingCoverageNote": {"description": "Participant reminder about event-local answer permission.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
   "hostsOperationalRosterFieldCity": "City",
   "@hostsOperationalRosterFieldCity": {"description": "Optional Host roster import city mapping field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_roster_import"},
@@ -27030,7 +27044,7 @@
   "@afterEventPersonCityAge": {"description": "Person row subtitle: city and age.", "placeholders": {"city": {"type": "String"}, "age": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventPersonAge": "{age}",
   "@afterEventPersonAge": {"description": "Person row subtitle: age only.", "placeholders": {"age": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
-  "afterEventPersonCameToo": "Came to this event",
+  "afterEventPersonCameToo": "Came too",
   "@afterEventPersonCameToo": {"description": "Person row subtitle when their profile hasn't loaded.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventNextKicker": "Next · {date}",
   "@afterEventNextKicker": {"description": "Kicker on the organizer's next event.", "placeholders": {"date": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},

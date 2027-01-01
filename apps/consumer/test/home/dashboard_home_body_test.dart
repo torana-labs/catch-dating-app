@@ -192,7 +192,7 @@ void main() {
       );
 
       expect(
-        find.text('Something went wrong. Please try again.'),
+        find.text('Something went wrong. Try again.'),
         findsWidgets,
       );
       await tester.tap(find.text('Try again'));

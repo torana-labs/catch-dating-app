@@ -160,7 +160,7 @@ void main() {
       scroll,
     );
     expect(find.text('Open event chat'), findsOneWidget);
-    expect(find.text('Review my profile'), findsOneWidget);
+    expect(find.text('Check my profile'), findsOneWidget);
     expect(find.text('Join event chat'), findsNothing);
     await capture(tester, 'host-open-profile-review');
   });

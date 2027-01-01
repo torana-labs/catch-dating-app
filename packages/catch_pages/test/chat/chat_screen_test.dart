@@ -1425,7 +1425,7 @@ void main() {
         );
         expect(find.byIcon(CatchIcons.send), findsOneWidget);
         expect(
-          find.text('Something went wrong. Please try again.'),
+          find.text('Something went wrong. Try again.'),
           findsOneWidget,
         );
       },
@@ -1493,7 +1493,7 @@ void main() {
         (targetUserId: 'runner-2', contextId: 'match-1'),
       ]);
       expect(
-        find.text('Something went wrong. Please try again.'),
+        find.text('Something went wrong. Try again.'),
         findsOneWidget,
       );
       expect(find.text('Report submitted for Taylor.'), findsNothing);
@@ -1608,7 +1608,7 @@ void main() {
 
       await pumpFeatureUi(tester);
 
-      expect(find.text('Unable to load messages.'), findsOneWidget);
+      expect(find.text('Try again in a moment.'), findsOneWidget);
       final buildsBeforeRetry = messageProviderBuilds;
 
       await tester.tap(find.widgetWithText(CatchButton, 'Try again'));
@@ -1918,7 +1918,7 @@ void main() {
         (targetUserId: 'guest-1', contextId: 'host-inquiry-1'),
       ]);
       expect(
-        find.text('Something went wrong. Please try again.'),
+        find.text('Something went wrong. Try again.'),
         findsOneWidget,
       );
     });
@@ -1985,7 +1985,7 @@ void main() {
 
       expect(safetyRepository.blockCalls, ['guest-1']);
       expect(
-        find.text('Something went wrong. Please try again.'),
+        find.text('Something went wrong. Try again.'),
         findsOneWidget,
       );
     });

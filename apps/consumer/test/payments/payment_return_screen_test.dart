@@ -163,7 +163,7 @@ void main() {
     );
     expect(find.text("You're in."), findsOneWidget);
     expect(find.text(_paymentId), findsOneWidget);
-    expect(find.text('Checkout is waiting'), findsNothing);
+    expect(find.text('Your payment isn’t finished'), findsNothing);
   });
 
   for (final (provider, name) in [
@@ -187,7 +187,7 @@ void main() {
       tester,
       payment: () async => _data(PaymentStatus.pending),
     );
-    expect(find.text('Checkout is waiting'), findsOneWidget);
+    expect(find.text('Your payment isn’t finished'), findsOneWidget);
     expect(find.textContaining('Finish payment in Khalti'), findsOneWidget);
     expect(find.text('Pending'), findsOneWidget);
     expect(find.text("You're in."), findsNothing);

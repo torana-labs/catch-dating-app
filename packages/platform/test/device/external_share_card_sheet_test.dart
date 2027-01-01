@@ -86,7 +86,7 @@ void main() {
       isFalse,
     );
     expect(
-      find.text('Something went wrong. Please try again.'),
+      find.text('Something went wrong. Try again.'),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
