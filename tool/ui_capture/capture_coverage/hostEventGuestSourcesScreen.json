@@ -4,7 +4,9 @@
   "priority": "P2",
   "captureIds": [
     "host_event_guest_sources",
-    "host_event_guest_sources_loading"
+    "host_event_guest_sources_loading",
+    "host_event_guest_sources_check_in_qr",
+    "host_event_guest_sources_door_poster"
   ],
   "reason": "The route's own screen has deterministic captures with full data and in its loading state. No error capture: the page keeps its spinner when the event cannot be read. No empty state: the page shows one record or one set of settings."
 }
