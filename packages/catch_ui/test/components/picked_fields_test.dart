@@ -418,6 +418,45 @@ void main() {
     expect(find.text('Room 3, Room 27'), findsOneWidget);
   });
 
+  for (final count in [5, 40]) {
+    testWidgets('no more than the most are taken of $count', (tester) async {
+      _useWindow(tester, const Size(390, 812));
+      var values = {1, 2, 3};
+      await tester.pumpWidget(
+        _app(
+          StatefulBuilder(
+            builder: (context, setState) => CatchMultiChoiceField<int>(
+              label: 'Rooms',
+              values: values,
+              max: 2,
+              options: [
+                for (var room = 1; room <= count; room++)
+                  CatchSelectionMenuItem(value: room, label: 'Room $room'),
+              ],
+              onChanged: (next) => setState(() => values = next),
+            ),
+          ),
+        ),
+      );
+      if (count == 40) {
+        await tester.tap(find.text('Room 1, Room 2, Room 3'));
+        await pumpUi(tester);
+      }
+      // One more than the most, from an older answer, can still come out.
+      await tester.tap(find.text('Room 3'));
+      await pumpUi(tester);
+      expect(values, {1, 2});
+      await tester.tap(find.text('Room 4'));
+      await pumpUi(tester);
+      expect(values, {1, 2});
+      expect(find.text('Pick up to 2.'), findsOneWidget);
+      await tester.tap(find.text('Room 1'));
+      await pumpUi(tester);
+      expect(values, {2});
+      expect(find.text('Pick up to 2.'), findsNothing);
+    });
+  }
+
   testWidgets('each of several choices shows the color of its format', (
     tester,
   ) async {

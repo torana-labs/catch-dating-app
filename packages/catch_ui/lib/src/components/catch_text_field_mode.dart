@@ -29,6 +29,9 @@ enum CatchTextFieldMode {
   /// typed, and nothing is corrected.
   capitals,
 
-  /// A code or a password, exactly as typed.
+  /// A code, exactly as typed.
   code,
+
+  /// A password or an access key: as typed, and hidden behind dots.
+  secret,
 }

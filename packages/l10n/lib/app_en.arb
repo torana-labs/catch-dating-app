@@ -2116,6 +2116,14 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_field"
   },
+  "coreCatchFieldPickUpTo": "Pick up to {max}.",
+  "@coreCatchFieldPickUpTo": {
+    "description": "Under a field that takes a few values, after a tap on one more than it takes.",
+    "placeholders": {"max": {"type": "int", "example": "3"}},
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
   "coreCatchFieldBetween": "Enter between {min} and {max}",
   "@coreCatchFieldBetween": {
     "description": "Under a number field left with a number outside its limits.",

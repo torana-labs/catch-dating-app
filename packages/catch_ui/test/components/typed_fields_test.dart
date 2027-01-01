@@ -360,6 +360,21 @@ void main() {
       expect(_box(tester).autocorrect, isFalse);
     });
 
+    testWidgets('a secret is hidden and never corrected', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          CatchTextField(
+            label: 'Access key',
+            value: 'key-123',
+            mode: CatchTextFieldMode.secret,
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      expect(_box(tester).obscureText, isTrue);
+      expect(_box(tester).autocorrect, isFalse);
+    });
+
     testWidgets('its job sets the keyboard, the capitals and the sign', (
       tester,
     ) async {

@@ -118,8 +118,10 @@ class CatchTextInput extends StatelessWidget {
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       textCapitalization: textCapitalization,
-      // What is typed in capitals is a code, never a word to correct.
-      autocorrect: textCapitalization != TextCapitalization.characters,
+      // What is typed in capitals or hidden is a code, never a word to correct.
+      autocorrect:
+          variant == CatchTextInputVariant.plain &&
+          textCapitalization != TextCapitalization.characters,
       // A field asked only for its least height grows as it is written in.
       maxLines: (maxLines ?? 0) < (minLines ?? 0) ? null : maxLines,
       minLines: minLines,
