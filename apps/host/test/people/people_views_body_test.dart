@@ -310,7 +310,7 @@ void main() {
       top('Thanks the morning after'),
       lessThan(top('Welcome when you let someone in')),
     );
-    expect(find.text('Keeping people coming'), findsOneWidget);
+    expect(find.text('After someone answers a form'), findsOneWidget);
     expect(find.text('Connected'), findsOneWidget);
     expect(
       find.text('1,204 sent this month by messages you added'),

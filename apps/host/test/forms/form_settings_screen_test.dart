@@ -56,10 +56,7 @@ void main() {
       expect(find.text(title), findsWidgets);
     }
     expect(
-      find.textContaining(
-        'Identity checks and contact creation do not grant messaging '
-        'permission.',
-      ),
+      find.textContaining('doesn’t give you permission to message them.'),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);

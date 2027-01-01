@@ -72,12 +72,11 @@ class _HostFormAutomationsScreenState
       ref.watch(hostSavedAudienceFilterOptionsProvider(widget.organizerId)),
     ).value;
     final scopeTitle = widget.formId == null
-        ? l10n.hostAudienceAllAutomations
+        ? null
         : sources?.forms
-                  .where((form) => form.id == widget.formId)
-                  .firstOrNull
-                  ?.title ??
-              l10n.hostAudienceThisForm;
+              .where((form) => form.id == widget.formId)
+              .firstOrNull
+              ?.title;
     final state = value.value;
     final Widget body;
     if (state == null && value.hasError) {
