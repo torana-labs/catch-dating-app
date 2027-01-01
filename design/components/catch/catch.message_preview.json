@@ -126,8 +126,7 @@
   "naming": {
     "useCase": "Message",
     "comparedWith": [
-      "catch.map_preview",
-      "catch.chat_bubble"
+      "catch.map_preview"
     ],
     "reason": "Shows a message that has not gone out, with who gets it and how. MapPreview shows a place, and ChatBubble one message of a conversation."
   },
