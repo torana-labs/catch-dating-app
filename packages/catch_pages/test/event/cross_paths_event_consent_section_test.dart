@@ -86,6 +86,49 @@ void main() {
     );
   });
 
+  testWidgets('the switch keeps what was asked until that is saved or fails', (
+    tester,
+  ) async {
+    Future<void> show({
+      bool enabled = false,
+      bool pending = false,
+      Object? error,
+    }) => pumpEventsTestApp(
+      tester,
+      CrossPathsEventConsentSection(
+        state: CrossPathsEventConsentSectionState(
+          visible: true,
+          enabled: enabled,
+          loaded: true,
+          pending: pending,
+          unavailable: false,
+        ),
+        error: error,
+        onChanged: (_) {},
+      ),
+    );
+    final toggle = find.byKey(
+      const ValueKey('cross_paths.event_consent.toggle'),
+    );
+    bool on() => tester.widget<CatchSettingRow>(toggle).value;
+
+    await show();
+    await tester.tap(toggle);
+    await show(pending: true);
+    expect(on(), isTrue);
+    // Saved, and the choice itself is still on its way.
+    await show();
+    expect(on(), isTrue);
+    await show(enabled: true);
+    expect(on(), isTrue);
+    await show();
+    expect(on(), isFalse);
+
+    await tester.tap(toggle);
+    await show(error: StateError('offline'));
+    expect(on(), isFalse);
+  });
+
   testWidgets('renders the route-resolved event consent state', (tester) async {
     await pumpEventsTestApp(
       tester,

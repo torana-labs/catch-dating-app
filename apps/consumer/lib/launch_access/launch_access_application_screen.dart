@@ -171,6 +171,7 @@ class _LaunchAccessApplicationFormState
     extends ConsumerState<LaunchAccessApplicationForm> {
   final _formKey = GlobalKey<FormState>();
   bool _seededFromApplication = false;
+  bool _submitted = false;
 
   /// The first page asks what the city needs to know, the second the rest.
   bool _second = false;
@@ -195,7 +196,8 @@ class _LaunchAccessApplicationFormState
 
   void _seedFromApplication() {
     final application = widget.application;
-    if (_seededFromApplication || application == null) return;
+    // What was submitted here comes back; the draft may have gone on since.
+    if (_seededFromApplication || _submitted || application == null) return;
     // A provider may not change while the screen is being built.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -206,12 +208,17 @@ class _LaunchAccessApplicationFormState
     _seededFromApplication = true;
   }
 
-  /// Changes the draft and takes away why the last submit failed. What is
-  /// being submitted is fixed.
-  void _edit(void Function(LaunchAccessController draft) change) {
+  /// Changes the draft and takes away why the last submit failed. While one is
+  /// on its way a pick stays as it was sent; what is [typed] is always kept,
+  /// or the box would show words the draft does not have.
+  void _edit(
+    void Function(LaunchAccessController draft) change, {
+    bool typed = false,
+  }) {
     final submit = LaunchAccessController.submitMutation;
-    if (ref.read(submit).isPending) return;
-    submit.reset(ref);
+    final submitting = ref.read(submit).isPending;
+    if (submitting && !typed) return;
+    if (!submitting) submit.reset(ref);
     change(ref.read(launchAccessControllerProvider.notifier));
   }
 
@@ -237,6 +244,7 @@ class _LaunchAccessApplicationFormState
     if (!_check(picked: _saysWhy(draft.whyCatch))) {
       return;
     }
+    _submitted = true;
     try {
       await LaunchAccessController.submitMutation.run(ref, (tx) async {
         await tx.get(launchAccessControllerProvider.notifier).submit();
@@ -267,6 +275,9 @@ class _LaunchAccessApplicationFormState
       },
       child: Form(
         key: _formKey,
+        autovalidateMode: _checked
+            ? AutovalidateMode.onUserInteraction
+            : AutovalidateMode.disabled,
         child: CatchFormScope(
           limits: _launchLimits,
           child: SetupStepScreen(
@@ -333,8 +344,10 @@ class _LaunchAccessApplicationFormState
                           mode: CatchTextFieldMode.handle,
                           optional: true,
                           value: draft.instagramHandle,
-                          onChanged: (handle) =>
-                              _edit((form) => form.setInstagramHandle(handle)),
+                          onChanged: (handle) => _edit(
+                            (form) => form.setInstagramHandle(handle),
+                            typed: true,
+                          ),
                         ),
                         CatchTextField(
                           field: _LaunchField.referral,
@@ -343,8 +356,10 @@ class _LaunchAccessApplicationFormState
                           mode: CatchTextFieldMode.name,
                           optional: true,
                           value: draft.referralSource,
-                          onChanged: (source) =>
-                              _edit((form) => form.setReferralSource(source)),
+                          onChanged: (source) => _edit(
+                            (form) => form.setReferralSource(source),
+                            typed: true,
+                          ),
                         ),
                         CatchTextField.paragraph(
                           field: _LaunchField.why,
@@ -354,8 +369,10 @@ class _LaunchAccessApplicationFormState
                               ? l10n.launchAccessValidationTellUsMore
                               : null,
                           value: draft.whyCatch,
-                          onChanged: (why) =>
-                              _edit((form) => form.setWhyCatch(why)),
+                          onChanged: (why) => _edit(
+                            (form) => form.setWhyCatch(why),
+                            typed: true,
+                          ),
                         ),
                       ],
                     ),
@@ -392,11 +409,13 @@ class _LaunchAccessApplicationFormState
                           field: _LaunchField.inviteCode,
                           label: l10n
                               .launchAccessLaunchAccessApplicationScreenTitleInviteCode,
-                          mode: CatchTextFieldMode.capitals,
+                          mode: CatchTextFieldMode.code,
                           optional: true,
                           value: draft.inviteCode,
-                          onChanged: (code) =>
-                              _edit((form) => form.setInviteCode(code)),
+                          onChanged: (code) => _edit(
+                            (form) => form.setInviteCode(code),
+                            typed: true,
+                          ),
                         ),
                       ],
                     ),
@@ -444,12 +463,10 @@ class _LaunchAccessApplicationFormState
 /// Twelve characters is the least that says anything.
 bool _saysWhy(String why) => why.trim().length >= 12;
 
-enum _LaunchField { city, inviteCode, instagram, referral, why }
+enum _LaunchField { inviteCode, instagram, referral, why }
 
 /// The form needs these answers; the stored document may hold none.
 final _launchLimits = <_LaunchField, CatchFieldLimits>{
-  _LaunchField.city:
-      CatchContractConstraints.accessApplicationDocumentCity.limits.needed,
   _LaunchField.inviteCode:
       CatchContractConstraints.accessApplicationDocumentInviteCode.limits,
   _LaunchField.instagram:

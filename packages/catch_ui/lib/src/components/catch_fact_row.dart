@@ -53,6 +53,8 @@ class CatchFactRow extends StatelessWidget implements CatchSettingsEntry {
                   width);
       return CatchIndexRow(
         title: label,
+        // A form question runs to 240 letters, and it is read whole.
+        titleMaxLines: 12,
         meta: beside ? null : value,
         onTap: null,
         end:

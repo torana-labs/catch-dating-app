@@ -167,8 +167,6 @@ class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen>
                           lines: 4,
                           value: reply,
                           onChanged: (text) {
-                            // The page closes once the reply is posted.
-                            if (posting.isPending) return;
                             setState(() => _reply = text);
                             keepDraft();
                           },

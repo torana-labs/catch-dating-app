@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_events/data/event_host_photos_repository.dart';
 import 'package:catch_events/domain/event_host_photos.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -38,6 +40,7 @@ class _Photos extends Fake implements EventHostPhotosRepository {
   final List<EventHostPhoto> photos;
   Object? failure;
   Object? refusal;
+  Completer<void>? removing;
   bool hidesReported = false;
   final calls = <String>[];
 
@@ -59,7 +62,10 @@ class _Photos extends Fake implements EventHostPhotosRepository {
   Future<void> deletePhoto({
     required String eventId,
     required String photoId,
-  }) async => calls.add('remove $photoId');
+  }) async {
+    calls.add('remove $photoId');
+    await removing?.future;
+  }
 
   @override
   Future<EventHostPhoto> showPhoto({
@@ -163,6 +169,30 @@ void main() {
     expect(photos.calls, ['show photo-0', 'remove photo-0']);
     // Nothing is left to look at.
     expect(find.byKey(_viewer), findsNothing);
+  });
+
+  testWidgets('only the button of the change on its way spins', (tester) async {
+    final photos = _Photos(EventHostPhotoAccess.guest, [
+      _photo(
+        0,
+        mine: true,
+        fromGuest: true,
+        held: EventPhotoHeldReason.flagged,
+      ),
+    ])..removing = Completer<void>();
+    await _pump(tester, photos);
+    await _open(tester, 0);
+    await tester.tap(find.byKey(_remove));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Remove').hitTestable().last);
+    await pumpFeatureUi(tester);
+    expect(photos.calls, ['remove photo-0']);
+    expect(
+      tester.widget<CatchButton>(find.byKey(_remove)).status,
+      CatchButtonStatus.loading,
+    );
+    photos.removing!.complete();
+    await pumpFeatureUi(tester);
   });
 
   testWidgets('a guest removes their own photo and reports others', (
