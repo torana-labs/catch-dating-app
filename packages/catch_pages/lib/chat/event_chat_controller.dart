@@ -277,14 +277,9 @@ class EventChatController extends _$EventChatController {
     );
   }
 
+  /// Reads everything again, also while a change is on its way: the chat stays
+  /// on the page, marked busy, until the new one is here.
   Future<void> refresh() async {
-    if (state.asData?.value.busy == true) return;
-    await _reload();
-  }
-
-  /// Reads everything again, also over a change that just went through: the
-  /// chat stays on the page until the new one is here.
-  Future<void> _reload() async {
     if (!ref.mounted || !_foreground) return;
     final uid = ref.read(uidProvider).asData?.value;
     if (uid == null) return;
@@ -424,8 +419,6 @@ class EventChatController extends _$EventChatController {
     final uid = ref.read(uidProvider).asData?.value;
     if (uid == null || uid != current.uid) return false;
     final generation = _generation;
-    _readEpoch++;
-    _timer?.cancel();
     _writing = (sending: sending);
     _failure = null;
     state = AsyncData(_marked(current));
@@ -435,7 +428,7 @@ class EventChatController extends _$EventChatController {
       if (!_current(uid, generation)) return false;
       _requests.remove(requestKey);
       _writing = null;
-      await _reload();
+      await refresh();
       return true;
     } on Object catch (error) {
       if (!_current(uid, generation)) return false;
@@ -444,13 +437,10 @@ class EventChatController extends _$EventChatController {
       // Leaving the page took the messages away; coming back reads them.
       if (!_foreground) return false;
       final shown = state.asData?.value;
-      if (shown != null) {
-        _scheduleRoomBoundary(shown);
-        state = AsyncData(_marked(shown));
-      }
+      if (shown != null) state = AsyncData(_marked(shown));
       // A refusal can mean the chat changed meanwhile. Without a connection
       // there is nothing to read, and the chat stays as it is.
-      if (shown == null || error is! NetworkException) unawaited(_reload());
+      if (shown == null || error is! NetworkException) unawaited(refresh());
       return false;
     }
   }

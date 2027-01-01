@@ -58,6 +58,10 @@ class SafetyFixture extends RoomFixtureController {
     );
   }
 
+  final foreground = <bool>[];
+  @override
+  void setForeground(bool value) => foreground.add(value);
+
   @override
   Future<bool> actOnMessage(
     EventChatMessage message,
@@ -163,6 +167,8 @@ void main() {
           (EventChatSafetyAction.report, EventChatReportReason.spam, 'maya'),
         ]);
         expect(find.text('Report sent to ${Brand.name}.'), findsOneWidget);
+        // In the background the chat is not there to report from.
+        expect(fixture.foreground, [true]);
         await tester.pumpWidget(const SizedBox.shrink());
       });
     }
@@ -210,6 +216,7 @@ void main() {
     await tester.tap(find.widgetWithText(CatchButton, 'Remove message'));
     await pumpFeatureUi(tester);
     expect(fixture.calls, [(EventChatSafetyAction.remove, null, 'maya')]);
+    expect(fixture.foreground, [true]);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

@@ -268,6 +268,24 @@ void main() {
     expect(back.messages, isNotEmpty);
   });
 
+  test('what changes while a message is on its way is read', () async {
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    final sent = controller.send('Hello', reviewedUid: 'person');
+    // Taken out of the chat meanwhile, and then the connection is lost.
+    repository.available = roomAccess(admitted: false);
+    await controller.refresh();
+    expect(container.read(provider).requireValue.messages, isEmpty);
+    expect(container.read(provider).requireValue.sending, true);
+    repository.sends.last.$4.completeError(
+      const NetworkException('offline', 'No connection.'),
+    );
+    expect(await sent, false);
+    final left = container.read(provider).requireValue;
+    expect(left.messages, isEmpty);
+    expect(left.busy, false);
+  });
+
   test('a look at another page keeps the message on its way', () async {
     await container.read(provider.future);
     final controller = container.read(provider.notifier);

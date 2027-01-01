@@ -290,6 +290,22 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('words added while a message is sent are all that is left', (
+    tester,
+  ) async {
+    final room = await _pump(tester);
+    room.sending = Completer<void>();
+    await _write(tester, 'See you soon');
+    await tester.enterText(
+      find.byType(CatchTextInput),
+      'See you soon Bring a friend',
+    );
+    room.sending!.complete();
+    await pumpFeatureUi(tester);
+    expect(find.text('Bring a friend'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('a room for announcements only says what a host writes', (
     tester,
   ) async {
