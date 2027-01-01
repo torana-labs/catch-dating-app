@@ -189,7 +189,11 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
               ],
             ),
             if (state.saveErrorMessage case final message?)
-              CatchNotice.inline(tone: CatchNoticeTone.danger, body: message),
+              CatchNotice.inline(
+                tone: CatchNoticeTone.danger,
+                title: l10n.onboardingNotSaved,
+                body: message,
+              ),
           ],
         ),
       ),

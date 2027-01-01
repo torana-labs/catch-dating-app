@@ -183,6 +183,7 @@ class DashboardHomeBody extends StatelessWidget {
           if (checkInError != null)
             CatchLocalizedErrorBanner(
               checkInError,
+              title: l10n.dashboardCheckInFailed,
               context: AppErrorContext.dashboard,
             ),
         ],

@@ -51,6 +51,9 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
         ? widget.existingRequest
         : null;
     final requestedTargetUid = _optimisticTargetUid ?? activeRequest?.targetUid;
+    final requested = widget.candidates
+        .where((profile) => profile.uid == requestedTargetUid)
+        .firstOrNull;
     final l10n = context.l10n;
     final error = widget.actionState.error;
     final section = CatchSection(
@@ -69,13 +72,14 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
             tone: CatchTextTone.secondary,
           )
         else ...[
-          // The card above names them, so the row only takes it back.
           if (requestedTargetUid != null) ...[
             if (error != null && _pressedUid == requestedTargetUid)
               CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
-            CatchIndexRow(
-              title: l10n.companionRequestedRow,
-              end: CatchRowEnd.action(
+            CatchPersonRow(
+              name: requested?.name ?? l10n.companionRequestedRow,
+              imageUrl: requested?.primaryPhotoThumbnailUrl,
+              support: requested == null ? null : l10n.companionRequestedRow,
+              action: CatchRowEndAction(
                 label: l10n.companionRequestCancel,
                 semanticLabel:
                     l10n.eventSuccessEventSuccessCompanionWingmanLabelWithdraw,
@@ -83,7 +87,6 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
                     ? null
                     : () => _withdrawRequest(requestedTargetUid),
               ),
-              onTap: null,
             ),
           ],
           for (final candidate in widget.candidates.where(

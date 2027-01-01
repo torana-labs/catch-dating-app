@@ -361,6 +361,7 @@ Widget _formsScreen(
   body: FormProfilesBody(
     forms: forms,
     onOpen: onOpen ?? (_) {},
+    onFindEvents: () {},
     onLoadMore: onLoadMore ?? () {},
     onRetry: () {},
   ),

@@ -32,6 +32,7 @@ class FormProfilesScreen extends ConsumerWidget {
           forms: catchAsyncStateFromAsyncValue(
             ref.watch(formProfilesControllerProvider),
           ),
+          onFindEvents: () => context.go(Routes.exploreScreen.path),
           onOpen: (id) => context.pushNamed(
             Routes.formProfileReviewScreen.name,
             pathParameters: {'responseId': id},
@@ -53,12 +54,14 @@ class FormProfilesBody extends StatelessWidget {
     super.key,
     required this.forms,
     required this.onOpen,
+    required this.onFindEvents,
     required this.onLoadMore,
     required this.onRetry,
   });
 
   final CatchAsyncState<FormProfilesState> forms;
   final ValueChanged<String> onOpen;
+  final VoidCallback onFindEvents;
   final VoidCallback onLoadMore;
   final VoidCallback onRetry;
 
@@ -87,6 +90,12 @@ class FormProfilesBody extends StatelessWidget {
         icon: CatchIcons.forms,
         title: l10n.formProfilesEmptyTitle,
         message: l10n.formProfilesEmptyBody,
+        actions: [
+          CatchButton(
+            label: l10n.sharedActionFindEvents,
+            onPressed: onFindEvents,
+          ),
+        ],
       );
     }
     final rows = [...page.items]

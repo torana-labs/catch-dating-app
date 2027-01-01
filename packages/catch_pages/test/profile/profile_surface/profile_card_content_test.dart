@@ -99,11 +99,11 @@ void main() {
       ]);
       expect(content.relationshipGoal, isNull);
       expect(content.lifestyle.map((fact) => fact.text), [
-        'Socially',
-        'Never',
-        'Often',
-        'Vegetarian',
-        'Want someday',
+        'Drinking: Socially',
+        'Smoking: Never',
+        'Workout: Often',
+        'Diet: Vegetarian',
+        'Children: Want someday',
       ]);
       expect(content.insights.quality.score, greaterThan(0));
     });

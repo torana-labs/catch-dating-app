@@ -61,15 +61,45 @@ class ProfileCardContent {
 
     final lifestyle = <ProfileCardFact>[
       if (profile.drinking != null)
-        (icon: CatchIcons.drinks, text: profile.drinking!.label),
+        (
+          icon: CatchIcons.drinks,
+          text: l10n.profileLifestyleFact(
+            topic: l10n.safetySettingsScreenTitleProfileAnswerDrinking,
+            answer: profile.drinking!.label,
+          ),
+        ),
       if (profile.smoking != null)
-        (icon: CatchIcons.smokeFree, text: profile.smoking!.label),
+        (
+          icon: CatchIcons.smokeFree,
+          text: l10n.profileLifestyleFact(
+            topic: l10n.safetySettingsScreenTitleProfileAnswerSmoking,
+            answer: profile.smoking!.label,
+          ),
+        ),
       if (profile.workout != null)
-        (icon: CatchIcons.fitness, text: profile.workout!.label),
+        (
+          icon: CatchIcons.fitness,
+          text: l10n.profileLifestyleFact(
+            topic: l10n.userProfileSelfProfileEditTabStateLabelWorkout,
+            answer: profile.workout!.label,
+          ),
+        ),
       if (profile.diet != null)
-        (icon: CatchIcons.sustainability, text: profile.diet!.label),
+        (
+          icon: CatchIcons.sustainability,
+          text: l10n.profileLifestyleFact(
+            topic: l10n.userProfileSelfProfileEditTabStateLabelDiet,
+            answer: profile.diet!.label,
+          ),
+        ),
       if (profile.children != null)
-        (icon: CatchIcons.kids, text: profile.children!.label),
+        (
+          icon: CatchIcons.kids,
+          text: l10n.profileLifestyleFact(
+            topic: l10n.safetySettingsScreenTitleProfileAnswerChildren,
+            answer: profile.children!.label,
+          ),
+        ),
     ];
 
     final additionalPhotos = photos.indexed

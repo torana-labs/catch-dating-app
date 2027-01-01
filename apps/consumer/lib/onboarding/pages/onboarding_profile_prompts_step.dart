@@ -174,6 +174,7 @@ class OnboardingProfilePromptsStep extends StatelessWidget {
         if (state.hasCompleteError)
           CatchNotice.inline(
             tone: CatchNoticeTone.danger,
+            title: context.l10n.onboardingNotSaved,
             body: state.completeErrorMessage!,
           ),
       ],

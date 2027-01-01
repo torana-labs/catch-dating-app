@@ -147,25 +147,45 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
                   label: context.l10n.publicProfileOwnEdit,
                   onPressed: widget.onEditOwn,
                 )
-              : screenState.showSafetyActions
+              : block.isPending && screenState.showSafetyActions
+              // Pressed in the menu, which has closed by then.
               ? CatchTopBarAction(
                   label:
-                      context.l10n.publicProfilePublicProfileScreenLabelReport,
-                  onPressed: safety ? () => report(profile) : null,
+                      context.l10n.publicProfilePublicProfileScreenLabelBlock,
+                  status: CatchButtonStatus.loading,
+                  onPressed: () {},
                 )
               : null,
           actions: [
-            if (screenState.showSafetyActions)
-              CatchIconAction.toolbar(
-                key: const ValueKey<String>('public-profile-block'),
-                tooltip:
-                    context.l10n.publicProfilePublicProfileScreenLabelBlock,
-                icon: CatchIcons.block,
-                onPressed: safety ? () => confirmBlock(profile) : null,
+            if (screenState.showSafetyActions && !block.isPending)
+              CatchActionMenu<VoidCallback>(
+                key: const ValueKey<String>('public-profile-menu'),
+                tooltip: context.l10n.publicProfileActions,
+                onSelected: (run) => run(),
+                items: [
+                  CatchActionMenuItem(
+                    value: () {
+                      if (safety) unawaited(report(profile));
+                    },
+                    label: context
+                        .l10n
+                        .publicProfilePublicProfileScreenLabelReport,
+                    icon: CatchIcons.flag,
+                  ),
+                  CatchActionMenuItem(
+                    value: () {
+                      if (safety) unawaited(confirmBlock(profile));
+                    },
+                    label:
+                        context.l10n.publicProfilePublicProfileScreenLabelBlock,
+                    icon: CatchIcons.block,
+                    isDestructive: true,
+                  ),
+                ],
               ),
           ],
         ),
-        // Block is an icon in the bar, with nothing over it, so what failed
+        // Block is in the menu, which has closed by then, so what failed
         // stands at the bottom, in view wherever the profile is scrolled to.
         dock: block.hasError
             ? CatchDock.custom(
