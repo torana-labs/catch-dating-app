@@ -276,7 +276,7 @@ class YourPlansBody extends StatelessWidget {
       ),
     ];
 
-    // "14 nights out since July", with the formats the guest went to most and
+    // "14 events since July", with the formats the guest went to most and
     // what is still to come. It opens nothing, so it carries no picture.
     final nightsOut = state.nightsOut;
     final Widget? insight = nightsOut == null
