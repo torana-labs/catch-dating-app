@@ -180,10 +180,7 @@ void main() {
           onCancel: () {},
         ),
       );
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('automation-delay')),
-      );
-      await tester.enterText(_input('automation-delay'), '90');
+      await _choose(tester, 'Delay', '90 min');
       await tester.ensureVisible(find.text('Load more message drafts'));
       await tester.tap(find.text('Load more message drafts'));
       await pumpFeatureUi(tester);
@@ -401,12 +398,12 @@ Finder _input(String key) => find.descendant(
   matching: find.byType(EditableText),
 );
 Future<void> _choose(WidgetTester tester, String field, String value) async {
-  final anchor = find.byWidgetPredicate(
-    (widget) => widget is CatchField && widget.title == field,
-  );
   // Typing scrolls its caret into view on the next frame, and a menu closes
   // when its page scrolls.
   await pumpFeatureUi(tester);
+  final anchor = find.byWidgetPredicate(
+    (widget) => widget is CatchPickerField && widget.label == field,
+  );
   await ensureCentered(tester, anchor);
   await tester.tap(anchor);
   await pumpFeatureUi(tester);

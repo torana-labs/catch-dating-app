@@ -5,11 +5,25 @@ import 'package:catch_host_app/forms/form_automation_labels.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
+
+enum HostFormAutomationField { name, webhookUrl }
+
+typedef _Limits = CatchContractConstraints;
+
+final hostFormAutomationLimits = <Object, CatchFieldLimits>{
+  HostFormAutomationField.name:
+      _Limits.createOrganizerFormAutomationCallablePayloadName.limits,
+  HostFormAutomationField.webhookUrl: _Limits
+      .createOrganizerFormAutomationCallablePayloadActionsItemsWebhookUrl
+      .limits
+      .needed,
+};
 
 /// One step of a rule being edited: its kind and the setting that kind
 /// needs (a tag, an event, a webhook, or a draft message to hand off to).
@@ -22,7 +36,7 @@ class HostFormAutomationActionDraft {
     ..kind = action.kind
     ..tagId = action.tagId
     ..eventId = action.eventId
-    ..url.text = action.webhookUrl ?? ''
+    ..url = action.webhookUrl ?? ''
     ..originalUrl = action.webhookUrl
     ..keepSecret = action.webhookSecretConfigured
     ..campaignId = action.campaignId
@@ -40,7 +54,7 @@ class HostFormAutomationActionDraft {
         ..kind = HostFormAutomationActionKind.values.byName(kind)
         ..tagId = values['tagId'] as String?
         ..eventId = values['eventId'] as String?
-        ..url.text = keptUrl is String ? keptUrl : ''
+        ..url = keptUrl is String ? keptUrl : ''
         ..originalUrl = values['originalUrl'] as String?
         ..keepSecret = values['keepSecret'] == true
         ..campaignId = values['campaignId'] as String?
@@ -54,6 +68,8 @@ class HostFormAutomationActionDraft {
   String? tagId;
   String? eventId;
   String? campaignId;
+  String url = '';
+  String secret = '';
 
   /// The webhook URL the rule was saved with; a blank secret keeps the
   /// saved one only while the URL is unchanged.
@@ -61,8 +77,15 @@ class HostFormAutomationActionDraft {
   int? campaignRevision;
   bool keepSecret = false;
   bool loadingMessage = false;
-  final url = TextEditingController();
-  final secret = TextEditingController();
+
+  /// Why the chosen message draft could not be read.
+  Object? messageError;
+
+  bool get urlFits => isHostAutomationWebhookUrl(url);
+
+  bool get secretFits => secret.isEmpty
+      ? keepSecret && url.trim() == originalUrl
+      : secret.length >= 32 && secret.length <= 256;
 
   /// The step has every setting its kind needs.
   bool get complete => switch (kind) {
@@ -70,6 +93,7 @@ class HostFormAutomationActionDraft {
     HostFormAutomationActionKind.proposeEventAttendee => eventId != null,
     HostFormAutomationActionKind.campaignHandoff =>
       campaignId != null && campaignRevision != null && !loadingMessage,
+    HostFormAutomationActionKind.signedWebhook => urlFits && secretFits,
     _ => true,
   };
 
@@ -80,8 +104,9 @@ class HostFormAutomationActionDraft {
     eventId = null;
     campaignId = null;
     campaignRevision = null;
-    url.clear();
-    secret.clear();
+    messageError = null;
+    url = '';
+    secret = '';
     originalUrl = null;
     keepSecret = false;
   }
@@ -92,9 +117,9 @@ class HostFormAutomationActionDraft {
     'tagId': tagId,
     'eventId': eventId,
     'webhookUrl': kind == HostFormAutomationActionKind.signedWebhook
-        ? url.text.trim()
+        ? url.trim()
         : null,
-    'webhookSecret': secret.text.isEmpty ? null : secret.text,
+    'webhookSecret': secret.isEmpty ? null : secret,
     'channel': kind == HostFormAutomationActionKind.campaignHandoff
         ? 'whatsapp'
         : null,
@@ -108,21 +133,15 @@ class HostFormAutomationActionDraft {
     'kind': kind.name,
     'tagId': tagId,
     'eventId': eventId,
-    'url': url.text,
+    'url': url,
     'originalUrl': originalUrl,
     'keepSecret': keepSecret,
     'campaignId': campaignId,
     'campaignRevision': campaignRevision,
   };
-
-  void dispose() {
-    url.dispose();
-    secret.dispose();
-  }
 }
 
-/// One Then section: the step's kind and its setting, and Remove step
-/// when the rule has more than one.
+/// One Then section: the step's kind and the setting it needs.
 class HostFormAutomationActionSection extends StatelessWidget {
   const HostFormAutomationActionSection({
     super.key,
@@ -130,12 +149,9 @@ class HostFormAutomationActionSection extends StatelessWidget {
     required this.trigger,
     required this.source,
     required this.messages,
-    required this.busy,
-    required this.canRemove,
+    required this.showErrors,
     required this.onChanged,
-    required this.onKind,
     required this.onMessage,
-    required this.onRemove,
     required this.onMoreMessages,
   });
 
@@ -145,191 +161,155 @@ class HostFormAutomationActionSection extends StatelessWidget {
 
   /// Draft messages to hand off to; null until a step needs them.
   final HostAutomationMessagesState? messages;
-  final bool busy;
-  final bool canRemove;
 
-  /// The step changed in place; redraw.
-  final VoidCallback onChanged;
-  final ValueChanged<HostFormAutomationActionKind> onKind;
+  /// A save was tried, so what is missing says so.
+  final bool showErrors;
+
+  /// Changes the step in place.
+  final ValueChanged<VoidCallback> onChanged;
   final ValueChanged<String> onMessage;
-  final VoidCallback onRemove;
   final VoidCallback onMoreMessages;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
-    final disabled = <WidgetState>{if (busy) WidgetState.disabled};
-    final page = messages;
+    final messages = this.messages;
+    String? missing(Object? value) =>
+        showErrors && value == null ? l10n.sharedValidationRequired : null;
     return CatchSection(
       title: l10n.hostAudienceAutomationThen,
       dividers: CatchSectionPlacement.none,
       children: [
-        CatchField<HostFormAutomationActionKind>.select(
-          copy: copy,
-          title: l10n.hostAutomationAction,
-          contract: CatchContractConstraints
-              .createOrganizerFormAutomationCallablePayloadActionsItemsKind,
-          contractValueBuilder: (value) => value.name,
-          values: hostFormAutomationAllowedActions(trigger),
-          itemLabelBuilder: (value) =>
-              hostFormAutomationActionText(l10n, value),
+        CatchChoiceField<HostFormAutomationActionKind>(
+          key: ValueKey('automation-action-${action.id}'),
+          label: l10n.hostAutomationAction,
           value: action.kind,
-          states: disabled,
-          onChanged: (value) {
-            if (value != null) onKind(value);
-          },
+          options: [
+            for (final kind in hostFormAutomationAllowedActions(trigger))
+              CatchSelectionMenuItem(
+                value: kind,
+                label: hostFormAutomationActionText(l10n, kind),
+              ),
+          ],
+          onChanged: (kind) => onChanged(() => action.changeKind(kind!)),
         ),
-        if (action.kind == HostFormAutomationActionKind.addOrganizerTag)
-          CatchField<String>.select(
-            copy: copy,
-            title: l10n.hostAutomationTag,
-            contract: CatchContractConstraints
-                .createOrganizerFormAutomationCallablePayloadActionsItemsTagId,
-            values: [for (final tag in source.tags) tag.tagId],
-            itemLabelBuilder: (value) =>
-                source.tags.firstWhere((tag) => tag.tagId == value).label,
-            value: source.tags.any((tag) => tag.tagId == action.tagId)
-                ? action.tagId
-                : null,
-            states: disabled,
-            onChanged: (value) {
-              action.tagId = value;
-              onChanged();
-            },
-          ),
-        if (action.kind == HostFormAutomationActionKind.proposeEventAttendee)
-          CatchField<String>.select(
-            copy: copy,
-            title: l10n.hostAutomationEvent,
-            contract: CatchContractConstraints
-                .createOrganizerFormAutomationCallablePayloadActionsItemsEventId,
-            values: [for (final event in source.events) event.id],
-            itemLabelBuilder: (value) =>
-                source.events.firstWhere((event) => event.id == value).title,
-            value: source.events.any((event) => event.id == action.eventId)
-                ? action.eventId
-                : null,
-            states: disabled,
-            onChanged: (value) {
-              action.eventId = value;
-              onChanged();
-            },
-          ),
-        if (action.kind == HostFormAutomationActionKind.signedWebhook) ...[
-          CatchText(
-            l10n.hostAutomationWebhookHelp,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-          CatchField.input(
-            key: ValueKey('automation-url-${action.id}'),
-            copy: copy,
-            title: l10n.hostAutomationWebhookUrl,
-            contract: CatchContractConstraints
-                .createOrganizerFormAutomationCallablePayloadActionsItemsWebhookUrl,
-            controller: action.url,
-            keyboardType: TextInputType.url,
-            states: disabled,
-            onValidate: (text) => isHostAutomationWebhookUrl(text)
-                ? null
-                : l10n.hostAutomationUrlInvalid,
-          ),
-          CatchField.input(
-            key: ValueKey('automation-secret-${action.id}'),
-            copy: copy,
-            title: l10n.hostAutomationWebhookSecret,
-            contractExemption:
-                'Blank preserves an existing secret only for the same URL; '
-                'otherwise 32 through 256 characters are required by the '
-                'callable.',
-            controller: action.secret,
-            inputVariant: CatchTextInputVariant.obscured,
-            states: disabled,
-            helperText: l10n.hostAutomationSecretHelp,
-            onValidate: (text) {
-              final value = text ?? '';
-              if (value.isEmpty &&
-                  action.keepSecret &&
-                  action.url.text.trim() == action.originalUrl) {
-                return null;
-              }
-              return value.length < 32 || value.length > 256
-                  ? l10n.hostAutomationSecretInvalid
-                  : null;
-            },
-          ),
-        ],
-        if (action.kind == HostFormAutomationActionKind.campaignHandoff) ...[
-          CatchText(
-            l10n.hostAutomationDraftHelp,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-          if (page == null)
-            const CatchLoadingIndicator()
-          else ...[
-            CatchField<HostCampaignSendSummary>.select(
-              copy: copy,
-              title: l10n.hostAutomationDraft,
-              contract: CatchContractConstraints
-                  .createOrganizerFormAutomationCallablePayloadActionsItemsCampaignId,
-              contractValueBuilder: (message) => message.campaignId,
-              values: page.messages,
-              itemLabelBuilder: (message) =>
-                  '${message.name} · ${message.templateName ?? message.name} · '
-                  '${message.savedAudienceName ?? l10n.hostSavedAudiencesManage}',
-              value: page.messages
-                  .where((message) => message.campaignId == action.campaignId)
-                  .firstOrNull,
-              states: {if (busy || action.loadingMessage) WidgetState.disabled},
-              onChanged: (message) {
-                if (message != null) onMessage(message.campaignId);
-              },
+        ...switch (action.kind) {
+          HostFormAutomationActionKind.addOrganizerTag => [
+            CatchChoiceField<String>(
+              label: l10n.hostAutomationTag,
+              value: source.tags.any((tag) => tag.tagId == action.tagId)
+                  ? action.tagId
+                  : null,
+              error: missing(action.tagId),
+              options: [
+                for (final tag in source.tags)
+                  CatchSelectionMenuItem(value: tag.tagId, label: tag.label),
+              ],
+              onChanged: (id) => onChanged(() => action.tagId = id),
             ),
-            if (page.messages.isEmpty)
-              CatchText(
-                l10n.hostAutomationDraftsEmpty,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-            if (action.campaignId != null)
-              CatchIndexRow(
-                title: l10n.hostAutomationCurrentDraft,
-                end: CatchRowEnd.value(
-                  action.loadingMessage
-                      ? l10n.hostFormAutomationRunning
-                      : '${l10n.hostAutomationConfigured} · '
-                            'v${action.campaignRevision ?? 0}',
-                ),
-                onTap: null,
-              ),
-            if (page.error case final error?)
-              CatchLocalizedErrorState(
+          ],
+          HostFormAutomationActionKind.proposeEventAttendee => [
+            CatchChoiceField<String>(
+              label: l10n.hostAutomationEvent,
+              value: source.events.any((event) => event.id == action.eventId)
+                  ? action.eventId
+                  : null,
+              error: missing(action.eventId),
+              options: [
+                for (final event in source.events)
+                  CatchSelectionMenuItem(value: event.id, label: event.title),
+              ],
+              onChanged: (id) => onChanged(() => action.eventId = id),
+            ),
+          ],
+          HostFormAutomationActionKind.signedWebhook => [
+            CatchTextField(
+              key: ValueKey('automation-url-${action.id}'),
+              field: HostFormAutomationField.webhookUrl,
+              label: l10n.hostAutomationWebhookUrl,
+              help: l10n.hostAutomationWebhookHelp,
+              error: showErrors && !action.urlFits
+                  ? l10n.hostAutomationUrlInvalid
+                  : null,
+              mode: CatchTextFieldMode.web,
+              value: action.url,
+              onChanged: (url) => onChanged(() => action.url = url),
+            ),
+            // The kit's text field has no way to hide what is typed yet.
+            CatchField.input(
+              key: ValueKey('automation-secret-${action.id}'),
+              copy: catchFieldCopy(l10n),
+              title: l10n.hostAutomationWebhookSecret,
+              contractExemption:
+                  'Blank preserves an existing secret only for the same URL; '
+                  'otherwise 32 through 256 characters are required by the '
+                  'callable.',
+              initialValue: action.secret,
+              inputVariant: CatchTextInputVariant.obscured,
+              helperText: l10n.hostAutomationSecretHelp,
+              errorText: showErrors && !action.secretFits
+                  ? l10n.hostAutomationSecretInvalid
+                  : null,
+              onChanged: (secret) => onChanged(() => action.secret = secret),
+            ),
+          ],
+          HostFormAutomationActionKind.campaignHandoff => [
+            if (action.messageError case final error?)
+              CatchLocalizedErrorBanner(
                 error,
                 context: AppErrorContext.forms,
-                mode: CatchErrorStateMode.compact,
+                onRetry: () => onMessage(action.campaignId!),
+              ),
+            CatchChoiceField<String>(
+              label: l10n.hostAutomationDraft,
+              help: l10n.hostAutomationDraftHelp,
+              value: action.campaignId,
+              placeholder: messages == null
+                  ? l10n.hostAutomationDraftsLoading
+                  : messages.messages.isEmpty && !messages.hasMore
+                  ? l10n.hostAutomationDraftsEmpty
+                  : null,
+              error: missing(action.campaignId),
+              options: [
+                for (final message
+                    in messages?.messages ?? const <HostCampaignSendSummary>[])
+                  CatchSelectionMenuItem(
+                    value: message.campaignId,
+                    label:
+                        '${message.name} · '
+                        '${message.templateName ?? message.name} · '
+                        '${message.savedAudienceName ?? l10n.hostSavedAudiencesManage}',
+                  ),
+                // The one chosen before may be older than the ones read.
+                if (action.campaignId case final id?
+                    when !(messages?.messages.any((m) => m.campaignId == id) ??
+                        false))
+                  CatchSelectionMenuItem(
+                    value: id,
+                    label: l10n.hostAutomationCurrentDraft,
+                  ),
+              ],
+              onChanged: messages == null ? null : (id) => onMessage(id!),
+            ),
+            if (messages?.error case final error?)
+              CatchLocalizedErrorBanner(
+                error,
+                context: AppErrorContext.forms,
                 onRetry: onMoreMessages,
               )
-            else if (page.hasMore)
+            else if (messages != null && messages.hasMore)
               CatchButton(
                 label: l10n.hostAutomationDraftsMore,
                 variant: CatchButtonVariant.secondary,
                 fullWidth: true,
-                status: page.loadingMore
+                status: messages.loadingMore
                     ? CatchButtonStatus.loading
                     : CatchButtonStatus.idle,
-                onPressed: page.loadingMore ? null : onMoreMessages,
+                onPressed: onMoreMessages,
               ),
           ],
-        ],
-        if (canRemove)
-          CatchButton(
-            label: l10n.hostAutomationRemoveAction,
-            variant: CatchButtonVariant.quiet,
-            fullWidth: true,
-            onPressed: busy ? null : onRemove,
-          ),
+          _ => const <Widget>[],
+        },
       ],
     );
   }

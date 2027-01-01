@@ -414,9 +414,8 @@ Widget hostFormAutomationsBodyPreview(BuildContext context) =>
             ),
             sources: null,
             onEdit: (_) {},
-            onPreset: (_, _) {},
+            onPreset: (_) {},
             onLoadMore: () {},
-            onRetry: () {},
           ),
         ),
       ),
@@ -428,23 +427,18 @@ Widget hostFormAutomationsBodyPreview(BuildContext context) =>
   path: _path,
 )
 Widget hostFormAutomationActionSectionPreview(BuildContext context) => _frame(
-  HostFormAutomationActionSection(
-    action: HostFormAutomationActionDraft('preview-step')
-      ..kind = HostFormAutomationActionKind.signedWebhook,
-    trigger: HostFormAutomationTrigger.responseSubmitted,
-    source: const HostSavedAudienceFilterOptions(
-      forms: [],
-      questions: [],
-      events: [],
-      tags: [],
+  CatchFormScope(
+    limits: hostFormAutomationLimits,
+    child: HostFormAutomationActionSection(
+      action: HostFormAutomationActionDraft('preview-step')
+        ..kind = HostFormAutomationActionKind.signedWebhook,
+      trigger: HostFormAutomationTrigger.responseSubmitted,
+      source: const HostSavedAudienceFilterOptions.empty(),
+      messages: null,
+      showErrors: false,
+      onChanged: (_) {},
+      onMessage: (_) {},
+      onMoreMessages: () {},
     ),
-    messages: null,
-    busy: false,
-    canRemove: true,
-    onChanged: () {},
-    onKind: (_) {},
-    onMessage: (_) {},
-    onRemove: () {},
-    onMoreMessages: () {},
   ),
 );

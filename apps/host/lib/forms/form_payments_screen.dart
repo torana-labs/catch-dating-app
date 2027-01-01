@@ -1,14 +1,13 @@
 import 'package:catch_forms/domain/forms/host_form_payment_record.dart';
 import 'package:catch_host_app/forms/form_payment_sheet.dart';
 import 'package:catch_host_app/forms/form_payments_body.dart';
-import 'package:catch_host_app/forms/form_payments_state.dart';
 import 'package:catch_host_app/forms/host_form_payments_controller.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -56,29 +55,6 @@ class _HostFormPaymentsScreenState
         hostFormEditorControllerProvider(widget.organizerId, widget.formId),
       ),
     ).value?.editor.definition.title;
-    final page = value.value;
-    final state = HostFormPaymentsViewState(
-      filter: _filter,
-      items: page?.items ?? const [],
-      loading: page == null,
-      refreshing: value.isRefreshing,
-      hasMore: page?.hasMore ?? false,
-      loadingMore: page?.loadingMore ?? false,
-      loadMoreError: page?.loadMoreError,
-    );
-    final body = value.hasError && page == null
-        ? CatchLocalizedErrorState(
-            value.error!,
-            title: l10n.hostFormPaymentsLoadFailed,
-            context: AppErrorContext.forms,
-            onRetry: () => ref.invalidate(provider),
-          )
-        : HostFormPaymentsBody(
-            state: state,
-            onFilter: (filter) => setState(() => _filter = filter),
-            onOpen: _open,
-            onLoadMore: () => ref.read(provider.notifier).loadMore(),
-          );
     return CatchRoot(
       child: CatchScreen(
         topBar: CatchTopBar(
@@ -95,7 +71,23 @@ class _HostFormPaymentsScreenState
             ),
           ],
         ),
-        body: body,
+        body: HostFormPaymentsBody(
+          data: switch (value.value) {
+            final page? => CatchData.ready(page),
+            null when value.hasError => catchDataFailed(
+              context,
+              value.error!,
+              failed: l10n.hostFormPaymentsLoadFailed,
+              errorContext: AppErrorContext.forms,
+              onRetry: () => ref.invalidate(provider),
+            ),
+            null => const CatchData.loading(),
+          },
+          filter: _filter,
+          onFilter: (filter) => setState(() => _filter = filter),
+          onOpen: _open,
+          onLoadMore: () => ref.read(provider.notifier).loadMore(),
+        ),
       ),
     );
   }

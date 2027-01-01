@@ -4,7 +4,7 @@ import 'package:catch_forms/domain/forms/host_form_payment_record.dart';
 import 'package:catch_host_app/forms/form_payment_sheet.dart';
 import 'package:catch_host_app/forms/form_payments_body.dart';
 import 'package:catch_host_app/forms/form_payments_screen.dart';
-import 'package:catch_host_app/forms/form_payments_state.dart';
+import 'package:catch_host_app/forms/host_form_payments_controller.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -80,10 +80,10 @@ Widget hostFormPaymentsBodyPreview(BuildContext context) =>
       child: CatchRoot(
         child: CatchScreen(
           body: HostFormPaymentsBody(
-            state: HostFormPaymentsViewState(
-              filter: HostFormPaymentFilter.all,
-              items: _payments,
+            data: CatchData.ready(
+              HostFormPaymentsState(items: _payments, hasMore: false),
             ),
+            filter: HostFormPaymentFilter.all,
             onFilter: (_) {},
             onOpen: (_) {},
             onLoadMore: () {},

@@ -12,9 +12,6 @@ import '../support/forms/forms_fixtures.dart';
 /// Every page here loads as its own shapes, drawn from a made-up record. A
 /// record the page can't draw would show an error instead of the page.
 void main() {
-  final note = TextEditingController();
-  tearDownAll(note.dispose);
-
   final pages = <String, Widget>{
     'form preview': const HostFormPreviewBody(definition: null),
     'form automations': HostFormAutomationsBody(
@@ -22,14 +19,14 @@ void main() {
       state: null,
       sources: null,
       onEdit: (_) {},
-      onPreset: (_, _) {},
+      onPreset: (_) {},
       onLoadMore: () {},
-      onRetry: () {},
     ),
     'offer payments': const HostOfferSettingsLoadingBody(),
     'answer': HostResponseBody(
       state: const HostResponseState.loading(),
-      note: note,
+      note: '',
+      onNote: (_) {},
       onOpenFile: (_) {},
     ),
   };

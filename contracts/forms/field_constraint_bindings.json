@@ -82,7 +82,6 @@
       "actions.items.kind",
       "actions.items.tagId",
       "actions.items.webhookUrl",
-      "delayMinutes",
       "enabled",
       "name",
       "trigger"
@@ -328,6 +327,9 @@
     ],
     "resolveEventAssistanceCaseCallablePayload": [
       "command.payload.owner"
+    ],
+    "reviewOrganizerApplicationCallablePayload": [
+      "reviewNote"
     ],
     "sendEventBroadcastCallablePayload": [
       "body"

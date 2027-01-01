@@ -1,12 +1,15 @@
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_definition.dart';
+import 'package:catch_forms/domain/forms/host_form_payment.dart';
+import 'package:catch_forms/domain/forms/host_form_payment_record.dart';
 import 'package:catch_forms/domain/forms/host_form_question.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/domain/forms/host_form_summary.dart';
 import 'package:catch_forms/domain/host_application_summary.dart';
 import 'package:catch_host_app/forms/form_state.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
+import 'package:catch_host_app/forms/host_form_payments_controller.dart';
 import 'package:catch_host_app/forms/offer_state.dart';
 import 'package:catch_host_app/forms/response_state.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -119,6 +122,23 @@ final _formSample = HostFormSummary(
   updatedAt: DateTime(2026),
   publishedAt: null,
   lastResponseAt: null,
+);
+
+final hostFormPaymentsSample = HostFormPaymentsState(
+  items: [
+    for (var payment = 0; payment < 3; payment += 1)
+      HostFormPaymentRecord(
+        paymentId: 'sample-$payment',
+        status: HostFormPaymentStatus.submitted,
+        mode: HostFormPaymentMode.live,
+        amountPaise: 49900,
+        refundedAmountPaise: 0,
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+        receipt: 'sample',
+      ),
+  ],
+  hasMore: false,
 );
 
 final hostFormsSample = [for (var form = 0; form < 3; form += 1) _formSample];

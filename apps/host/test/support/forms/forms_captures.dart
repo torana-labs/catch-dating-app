@@ -223,7 +223,7 @@ Widget hostApplicationsCapture() => _frame(
     back: CatchTopBarBack(label: l10n.hostFormsBack, onPressed: () {}),
   ),
   body: HostApplicationsBody(
-    state: HostApplicationsState.of(formEntries),
+    data: CatchData.ready(HostApplicationsState.of(formEntries)),
     now: formsNow,
     onOpen: (_) {},
     onLoadMore: () {},
@@ -358,7 +358,8 @@ Widget hostResponseCapture([HostResponseStory story = hostRunResponseStory]) =>
           canDecline: true,
           canMessage: true,
         ),
-        note: TextEditingController(),
+        note: '',
+        onNote: (_) {},
         onOpenFile: (_) {},
       ),
       dock: (l10n) => CatchDock(

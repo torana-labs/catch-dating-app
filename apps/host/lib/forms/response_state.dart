@@ -70,8 +70,9 @@ class HostResponseState {
     this.primary,
     this.canDecline = false,
     this.canMessage = false,
-    this.busy = false,
-    this.failed = false,
+    this.membershipBusy = false,
+    this.membershipError,
+    this.fileFailure,
   });
 
   const HostResponseState.loading() : this(status: HostResponseStatus.loading);
@@ -104,9 +105,10 @@ class HostResponseState {
   /// The person left a phone or email to message.
   final bool canMessage;
 
-  /// A review, conversion or membership decision is running.
-  final bool busy;
+  /// A membership decision is being saved, or why the last one was not.
+  final bool membershipBusy;
+  final Object? membershipError;
 
-  /// The last review, conversion or membership decision failed.
-  final bool failed;
+  /// The file that did not open at the last try.
+  final String? fileFailure;
 }
