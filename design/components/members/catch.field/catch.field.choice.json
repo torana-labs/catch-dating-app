@@ -22,10 +22,8 @@
   "naming": {
     "useCase": "Choice",
     "comparedWith": [
-      "catch.field.picker",
-      "catch.menu.selection_sheet",
-      "catch.menu.search_sheet"
+      "catch.field.picker"
     ],
-    "reason": "The two sheets are the lists alone. ChoiceField is the box in a form that picks which list to open and shows the answer. Its options are values with words, so a screen never handles an index or a label."
+    "reason": "PickerField opens whatever its caller likes. ChoiceField is the box in a form that picks which list to open and shows the answer. Its options are values with words, so a screen never handles an index or a label."
   }
 }
