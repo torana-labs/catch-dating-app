@@ -10871,6 +10871,8 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
   },
+  "companionPrintedCode": "That’s a printed code. Scan the one on the host’s screen.",
+  "@companionPrintedCode": {"description": "Shown when a guest scans a printed join code to check in.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success"},
   "eventSuccessEventSuccessCompanionLiveCardsVisiblecopyThisQrBelongsTo": "This code is for another event.",
   "@eventSuccessEventSuccessCompanionLiveCardsVisiblecopyThisQrBelongsTo": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (visibleCopy).",

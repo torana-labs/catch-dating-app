@@ -149,6 +149,7 @@ import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_reviews/domain/review.dart';
+import 'package:catch_safety/data/safety_notice_repository.dart';
 import 'package:catch_safety/data/safety_repository.dart';
 import 'package:catch_safety/parts/block_user_dialog.dart';
 import 'package:catch_test_support/design_fixtures/event_success_companion_fixtures.dart';
@@ -7587,6 +7588,41 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
     ],
     builder: (context) => const ActivityScreen(),
+  ),
+  ScreenCaptureEntry(
+    id: 'notifications_appeal_sheet',
+    routeIds: const <String>['notificationsScreen'],
+    device: CaptureDevice.reviewPhone,
+    includeOverlays: true,
+    providerOverrides: [
+      uidProvider.overrideWithValue(const AsyncData(captureViewerUid)),
+      watchActivityNotificationsProvider(
+        captureViewerUid,
+      ).overrideWithValue(const AsyncData([])),
+      watchSignedUpEventCardsProvider(
+        captureViewerUid,
+      ).overrideWithValue(const AsyncData([])),
+      watchSafetyNoticesProvider.overrideWith(
+        (ref, uid) => Stream.value([
+          SafetyNotice(
+            id: 'restricted',
+            kind: SafetyNoticeKind.restriction,
+            title: 'You can’t book for 7 days',
+            body: 'A host reported two missed events.',
+            actionId: 'action-1',
+            appealable: true,
+            createdAt: _captureNow,
+            readAt: null,
+          ),
+        ]),
+      ),
+    ],
+    builder: (context) => const ActivityScreen(),
+    drive: (tester) async {
+      await tester.tap(find.text('Appeal'));
+      await pumpFeatureUiFor(tester, const Duration(milliseconds: 50));
+      await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    },
   ),
   ScreenCaptureEntry(
     id: 'notifications_mark_all_read_pending',
