@@ -403,15 +403,18 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       overPhoto = true;
       isSaved = vm.isSaved;
       savePending = saveMutation.isPending;
-      onToggleSaved = () => _toggleSavedEvent(
-        context,
-        event: event,
-        organizerId: widget.organizerId,
-        userProfile: vm.userProfile,
-        isAuthenticated: vm.isAuthenticated,
-        isSaved: vm.isSaved,
-        now: now,
-      );
+      // Nobody saves an event that is over, but one saved before can go.
+      onToggleSaved = state.isOver && !vm.isSaved
+          ? null
+          : () => _toggleSavedEvent(
+              context,
+              event: event,
+              organizerId: widget.organizerId,
+              userProfile: vm.userProfile,
+              isAuthenticated: vm.isAuthenticated,
+              isSaved: vm.isSaved,
+              now: now,
+            );
       onShare = shareEvent;
       calendarInStatus = status != null;
       onAddToCalendar =
