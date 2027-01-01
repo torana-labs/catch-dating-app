@@ -544,51 +544,49 @@ class CatchTopBar extends StatelessWidget {
 
     // Every way with the title, then every way without it.
     final rows = [
-      for (final (items, titled) in [
-        for (final titled in const [true, false])
-          for (final items in trailingRows) (items, titled),
-      ])
-        ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: wide
-                ? CatchTopBarTokens.wideRowHeight
-                : CatchTopBarTokens.controlExtent,
-          ),
-          child: Row(
-            children: [
-              if (leading != null) ...[
-                leading,
-                const SizedBox(width: CatchTopBarTokens.controlGap),
-              ],
-              // On their own line the actions take a second where they must.
-              Expanded(
-                child: titled
-                    ? AnimatedOpacity(
-                        opacity: titleWaits ? 0 : 1,
-                        duration: CatchMotion.quick,
-                        child: ExcludeSemantics(
-                          excluding: titleWaits,
-                          child: titles,
+      for (final titled in const [true, false])
+        for (final items in trailingRows)
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: wide
+                  ? CatchTopBarTokens.wideRowHeight
+                  : CatchTopBarTokens.controlExtent,
+            ),
+            child: Row(
+              children: [
+                if (leading != null) ...[
+                  leading,
+                  const SizedBox(width: CatchTopBarTokens.controlGap),
+                ],
+                // On their own line the actions take a second where they must.
+                Expanded(
+                  child: titled
+                      ? AnimatedOpacity(
+                          opacity: titleWaits ? 0 : 1,
+                          duration: CatchMotion.quick,
+                          child: ExcludeSemantics(
+                            excluding: titleWaits,
+                            child: titles,
+                          ),
+                        )
+                      : Wrap(
+                          alignment: WrapAlignment.end,
+                          spacing: CatchTopBarTokens.controlGap,
+                          runSpacing: CatchTopBarTokens.controlGap,
+                          children: items,
                         ),
-                      )
-                    : Wrap(
-                        alignment: WrapAlignment.end,
-                        spacing: CatchTopBarTokens.controlGap,
-                        runSpacing: CatchTopBarTokens.controlGap,
-                        children: items,
-                      ),
-              ),
-              if (titled && items.isNotEmpty) ...[
-                const SizedBox(width: CatchTopBarTokens.controlGap),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: CatchTopBarTokens.controlGap,
-                  children: items,
                 ),
+                if (titled && items.isNotEmpty) ...[
+                  const SizedBox(width: CatchTopBarTokens.controlGap),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: CatchTopBarTokens.controlGap,
+                    children: items,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
     ];
     // The first way that leaves the title whole, else the narrowest.
     final row = title == null
@@ -632,9 +630,7 @@ class CatchTopBar extends StatelessWidget {
                 return rows[fitting];
               }
               if (folded >= 0) return rows[folded];
-              // A title that would take more than two lines beside the actions
-              // has lines of its own under them, and they show as wide as they
-              // can.
+              // Else the title stands under the actions, which have the room.
               final own = trailing.fits.indexWhere((fit) => besideOf(fit) >= 0);
               if (leading == null && trailingRows.last.isEmpty ||
                   // A title in a capsule stays between its neighbours.
@@ -646,8 +642,7 @@ class CatchTopBar extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  rows[trailingRows.length +
-                      (own < 0 ? trailingRows.length - 1 : own)],
+                  rows[own < 0 ? rows.length - 1 : trailingRows.length + own],
                   titles,
                 ],
               );
