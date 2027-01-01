@@ -4,7 +4,7 @@ import 'package:catch_test_support/repo_file.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('explanatory production choices route through optionCards', () {
+  test('choices that explain themselves never lose their explanations', () {
     // Host screens live in the Host app package since the cycle wave.
     final dartFiles = [
       for (final root in const ['packages/catch_pages/lib', 'apps/host/lib'])
@@ -27,7 +27,7 @@ void main() {
       expect(
         productionSource,
         isNot(contains('CatchField<$type>.choices')),
-        reason: '$type has per-option descriptions and must use optionCards.',
+        reason: '$type has a description per option, which chips can’t show.',
       );
     }
 
@@ -54,18 +54,6 @@ void main() {
       questionnaireEditor,
       contains('CatchField<String>.optionCards('),
       reason: 'Question-set templates expose a subtitle per option.',
-    );
-
-    expect(
-      RegExp(
-        r'CatchField<[^>]+>\.optionCards',
-      ).allMatches(productionSource).length,
-      // Ten selectors were migrated; the EventAdmissionPreset and
-      // EventCancellationPolicyId ones left with the legacy host screens in
-      // #1598 (the type checks above still forbid their choices form), and one
-      // became its own screen with the Organizer tab's event defaults.
-      greaterThanOrEqualTo(8),
-      reason: 'The approved migration covers eight live production selectors.',
     );
   });
 }

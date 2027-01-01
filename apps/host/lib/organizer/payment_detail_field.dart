@@ -18,7 +18,8 @@ class HostPaymentDetailField extends StatefulWidget with CatchOutlinedField {
     this.example,
   });
 
-  final Object field;
+  /// What the form calls it; null without limits.
+  final Object? field;
   final String label;
 
   /// What is saved now.

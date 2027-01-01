@@ -7,6 +7,7 @@ import 'package:catch_host_app/events/event_defaults_body.dart';
 import 'package:catch_host_app/events/event_defaults_pending_notice.dart';
 import 'package:catch_host_app/events/event_defaults_price_field.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
+import 'package:catch_host_app/organizer/payment_detail_field.dart';
 import 'package:catch_host_app/organizer/payment_details_section.dart';
 import 'package:catch_platform/forms/currency_field.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
@@ -123,6 +124,21 @@ Widget hostEventDefaultPriceField(BuildContext context) => CatchPageBody.screen(
     label: 'Starting price',
     amount: 49900,
     currency: 'INR',
+    onSave: (_) {},
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'Clear it to see its Save',
+  type: HostPaymentDetailField,
+  path: _path,
+)
+Widget hostPaymentDetailField(BuildContext context) => CatchPageBody.screen(
+  child: HostPaymentDetailField(
+    field: null,
+    label: 'UPI ID',
+    mode: CatchTextFieldMode.email,
+    value: 'lantern@example',
     onSave: (_) {},
   ),
 );
