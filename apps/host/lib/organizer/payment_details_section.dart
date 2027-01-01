@@ -308,28 +308,22 @@ class OrganizerPaymentDetailsSectionList extends StatelessWidget {
             ),
           ],
         ),
-        CatchStack(
-          gap: CatchStackGap.g8,
+        CatchSection(
+          title: l10n.hostEventsDefaultsHowGuestsPay,
+          footer: CatchText(
+            l10n.hostEventsDefaultsHowGuestsPayBody,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
           children: [
-            CatchText(
-              l10n.hostEventsDefaultsHowGuestsPay,
-              variant: CatchTextVariant.sectionTitle,
-            ),
-            CatchText(
-              l10n.hostEventsDefaultsHowGuestsPayBody,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
             for (final option in EventCollectionPreference.values)
-              CatchChoiceTile(
+              CatchChoiceRow(
                 key: ValueKey<String>('host-event-defaults-${option.name}'),
-                variant: CatchChoiceTileVariant.row,
                 title: _collectionTitle(l10n, option),
-                subtitle: _collectionBody(l10n, option),
+                support: _collectionBody(l10n, option),
                 selected: preferences.collectionPreference == option,
                 contractExemption:
                     'An organizer default committed by its own command.',
-                // The chosen one stays bright; only a locked list dims.
                 onTap: change == null
                     ? null
                     : () {

@@ -92,16 +92,13 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
         Semantics(
           label: l10n.onboardingSetupCityTitle,
           container: true,
-          child: CatchStack(
+          child: CatchSection(
             key: OnboardingFormKeys.city,
-            gap: CatchStackGap.g8,
-            align: CatchStackAlign.stretch,
             children: [
               for (final option in state.options)
-                CatchChoiceTile(
-                  variant: CatchChoiceTileVariant.row,
+                CatchChoiceRow(
                   title: option.label,
-                  subtitle: option.live
+                  support: option.live
                       ? null
                       : l10n.onboardingSetupCityLaunchingSoon,
                   contract: CatchContractConstraints.updateUserProfilePatchCity,
@@ -109,10 +106,9 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
                   selected: state.selected == option,
                   onTap: enabled ? () => _pick(option.marketId) : null,
                 ),
-              CatchChoiceTile(
-                variant: CatchChoiceTileVariant.row,
+              CatchChoiceRow(
                 title: l10n.onboardingSetupCitySomewhereElse,
-                subtitle: l10n.onboardingSetupCitySomewhereElseNote,
+                support: l10n.onboardingSetupCitySomewhereElseNote,
                 contractExemption: 'Somewhere else clears the city field.',
                 selected: state.somewhereElse,
                 onTap: enabled ? () => _pick(null) : null,

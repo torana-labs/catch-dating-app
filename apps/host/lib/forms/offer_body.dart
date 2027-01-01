@@ -98,44 +98,43 @@ class HostOfferBody extends StatelessWidget {
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
-        CatchStack(
-          gap: CatchStackGap.g8,
+        CatchSection(
+          title: l10n.hostFormsOfferWhichEvent,
+          action: state.canChangeEvent && event != null && onChangeEvent != null
+              ? CatchSectionAction(
+                  label: l10n.hostEventOfferChangeEvent,
+                  onPressed: state.busy ? null : onChangeEvent,
+                )
+              : null,
+          empty: state.failed ? null : l10n.hostFormsOfferNoEvents,
+          more: state.canLoadMoreEvents
+              ? CatchSectionMore(
+                  label: l10n.hostFormsOfferMoreEvents,
+                  onPressed: onLoadMoreEvents,
+                  status: state.progress == HostOfferProgress.events
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                )
+              : null,
           children: [
-            CatchText(
-              l10n.hostFormsOfferWhichEvent,
-              variant: CatchTextVariant.labelAction,
-            ),
-            if (state.canChangeEvent && event != null && onChangeEvent != null)
-              CatchButton(
-                key: const ValueKey<String>('host-offer-change-event'),
-                label: l10n.hostEventOfferChangeEvent,
-                variant: CatchButtonVariant.quiet,
-                size: CatchButtonSize.sm,
-                onPressed: state.busy ? null : onChangeEvent,
-              ),
             if (state.events.isEmpty && state.stage == HostOfferStage.loading)
               CatchSkeleton.content(
-                child: CatchChoiceTile(
+                child: CatchChoiceRow(
                   title: l10n.hostFormsOfferWhichEvent,
-                  subtitle: l10n.hostFormsOfferLoading,
-                  variant: CatchChoiceTileVariant.row,
+                  support: l10n.hostFormsOfferLoading,
+                  selected: false,
                   contractExemption:
                       'A loading skeleton: it has no tap and writes no field.',
+                  onTap: null,
                 ),
-              )
-            else if (state.events.isEmpty && !state.failed)
-              CatchText(
-                l10n.hostFormsOfferNoEvents,
-                tone: CatchTextTone.secondary,
               ),
             for (final option in state.events)
-              CatchChoiceTile(
+              CatchChoiceRow(
                 key: ValueKey<String>('host-offer-event-${option.id}'),
-                variant: CatchChoiceTileVariant.row,
                 title: option.name?.trim().isNotEmpty == true
                     ? option.name!.trim()
                     : l10n.hostFormsOfferUntitledEvent,
-                subtitle: hostOfferTime(option.startsAt),
+                support: hostOfferTime(option.startsAt),
                 contract: CatchContractConstraints
                     .commitEventOffersCallablePayloadEventId,
                 selected: option.id == event?.id,
@@ -145,29 +144,20 @@ class HostOfferBody extends StatelessWidget {
                         if (option.id != event?.id) onChoose(option);
                       },
               ),
-            if (state.canLoadMoreEvents)
-              CatchButton(
-                label: l10n.hostFormsOfferMoreEvents,
-                variant: CatchButtonVariant.quiet,
-                size: CatchButtonSize.sm,
-                onPressed: state.busy ? null : onLoadMoreEvents,
-              ),
-            if (onCreateEvent != null && event == null)
-              CatchButton(
-                key: const ValueKey<String>('host-offer-create-event'),
-                label: l10n.hostsHostEventsListLabelNewEvent,
-                variant: CatchButtonVariant.secondary,
-                size: CatchButtonSize.sm,
-                leading: CatchIcon(CatchIcons.add),
-                status: state.creatingEvent
-                    ? CatchButtonStatus.loading
-                    : CatchButtonStatus.idle,
-                onPressed: state.busy || state.creatingEvent
-                    ? null
-                    : onCreateEvent,
-              ),
           ],
         ),
+        if (onCreateEvent != null && event == null)
+          CatchButton(
+            key: const ValueKey<String>('host-offer-create-event'),
+            label: l10n.hostsHostEventsListLabelNewEvent,
+            variant: CatchButtonVariant.secondary,
+            size: CatchButtonSize.sm,
+            leading: CatchIcon(CatchIcons.add),
+            status: state.creatingEvent
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            onPressed: state.busy || state.creatingEvent ? null : onCreateEvent,
+          ),
         if (state.stage == HostOfferStage.needsContact)
           CatchSection(
             title: l10n.hostFormsOfferNeedsContactTitle,

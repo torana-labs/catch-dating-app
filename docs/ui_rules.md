@@ -256,7 +256,7 @@ In Flutter the end is `CatchIndexRow.end`. Text never loses room to the end: a
 title wraps to a second line before it is cut, and an end that would take more
 than half the width drops under the text.
 
-Six kinds of row use those parts. A row that fits none of them is a design
+Seven kinds of row use those parts. A row that fits none of them is a design
 question, not a new mix.
 
 | Row | Start | Text | End |
@@ -264,7 +264,8 @@ question, not a new mix.
 | Link | Optional icon | Title, support | Optional value, chevron |
 | Person | Avatar | Name and one badge, support | Chevron, after one short value (a time or an amount) if there is one; or one action |
 | Event | Date tile | Title, support, an optional meter as wide as the text | Status word, chevron |
-| Setting | None | Title, support | Switch, stepper or small chips |
+| Setting | None | Title, support | Switch or stepper |
+| Choice | Optional icon | Title, support | A ring, filled on the answer that holds |
 | Task | Optional status dot | Title, support | Chevron or one action |
 | Fact | None | Label | Value; no tap. With one action (copy, export, open file), the value goes under the label |
 
@@ -274,8 +275,12 @@ question, not a new mix.
 - Lines appear only between the rows of one list.
 - A row that deletes has its title in the danger ink and no icon, and it is the
   last row of its group.
-- A settings page is titled groups of link, setting and fact rows, and nothing
-  else: a choice with chips or a text box opens from a link row. Leaving (Sign
+- A question with one answer is a section: its heading is the question, and each
+  answer is a choice row in the one box. What is chosen never fades. When the
+  answer cannot change, one line under the box says why. Cards are for things
+  compared side by side: a format, a day, a room.
+- A settings page is titled groups of link, setting, choice and fact rows, and
+  nothing else: a long list of answers or a text box opens from a link row. Leaving (Sign
   out, Disconnect) is the one button under the groups. In Flutter that is
   `CatchSettingsBody`.
 - A fact about a row goes in its support text ("26 booked · 4 waiting"). The end

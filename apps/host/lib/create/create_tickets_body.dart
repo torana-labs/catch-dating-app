@@ -213,22 +213,17 @@ class CreateTicketsBody extends StatelessWidget {
           // Selling elsewhere keeps the two simple choices, saved as the
           // event's admission preference.
           if (elsewhere)
-            CatchStack(
-              gap: CatchStackGap.g8,
+            CatchSection(
+              title: context.l10n.hostCreateWhoCanCome,
               children: [
-                CatchText(
-                  context.l10n.hostCreateWhoCanCome,
-                  variant: CatchTextVariant.labelAction,
-                ),
                 for (final MapEntry(key: preset, value: admission)
                     in _elsewhereAdmissions.entries)
-                  CatchChoiceTile(
+                  CatchChoiceRow(
                     key: ValueKey<String>('create-admission-$admission'),
-                    variant: CatchChoiceTileVariant.row,
                     title: context.l10n.hostCreateAdmissionTitle(
                       admission: admission,
                     ),
-                    subtitle: context.l10n.hostCreateAdmissionNote(
+                    support: context.l10n.hostCreateAdmissionNote(
                       admission: admission,
                     ),
                     contract: CatchContractConstraints

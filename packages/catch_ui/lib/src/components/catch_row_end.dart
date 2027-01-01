@@ -5,9 +5,10 @@ import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_index_row_parts.dart';
 import 'package:catch_ui/src/components/catch_stepper.dart';
 import 'package:catch_ui/src/components/catch_toggle_input.dart';
+import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/widgets.dart';
 
-/// The one thing at the end of a [CatchIndexRow], from a closed list of five.
+/// The one thing at the end of a [CatchIndexRow], from a closed list of six.
 ///
 /// The caller says what the row ends in; the row draws it and decides the
 /// chevron. A row that needs something else at its end gives that thing its
@@ -53,6 +54,11 @@ sealed class CatchRowEnd {
   /// not. They sit beside the text, or together on the line under it.
   const factory CatchRowEnd.choice(List<CatchChip> chips) =
       CatchRowEndControl.chips;
+
+  /// The ring of one answer to a question, which `CatchChoiceRow` ends in.
+  /// Product code builds that row.
+  @internal
+  const factory CatchRowEnd.ring({required bool chosen}) = CatchRowEndRing;
 }
 
 final class CatchRowEndNone extends CatchRowEnd {
@@ -112,6 +118,12 @@ final class CatchRowEndAction extends CatchRowEnd {
 
   /// The button's full words for a screen reader; null reads [label].
   final String? semanticLabel;
+}
+
+final class CatchRowEndRing extends CatchRowEnd {
+  const CatchRowEndRing({required this.chosen});
+
+  final bool chosen;
 }
 
 final class CatchRowEndControl extends CatchRowEnd {

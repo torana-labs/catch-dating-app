@@ -19,7 +19,7 @@ A row has named parts in fixed places: an optional leading part, the text, and e
 A button that does what tapping the row does is not an action: the row `opens`. The end never squeezes the text; it drops under it when it would take more than half the width, or when a value would wrap the title. A second line is one size smaller; color, not size, says what matters most. The line between two rows starts where their text starts. A `progress` meter runs the full width of the text under both, so the meters of a list line up. A row that signs someone out opens nothing: use a button.
 
 ## Rows named by job (Flutter)
-R6 in `docs/ui_rules.md` names six rows. Reach for the one that says what the row is for; it brings the right start and end, so a mix outside the table cannot be written. `CatchIndexRow` stays for the jobs that have no row yet.
+R6 in `docs/ui_rules.md` names seven rows. Reach for the one that says what the row is for; it brings the right start and end, so a mix outside the table cannot be written. `CatchIndexRow` stays for the jobs that have no row yet.
 
 | Row | For | Give it |
 |---|---|---|
@@ -27,10 +27,12 @@ R6 in `docs/ui_rules.md` names six rows. Reach for the one that says what the ro
 | `CatchPersonRow` | One person in a list | `name`; `imageUrl`, `support`, `badge`, `onTap`, `value`, `action`, `selected` |
 | `CatchEventRow` | One event in a list | `title`, `date`, `onTap`; `support`, `meter`, `status`, `selected` |
 | `CatchSettingRow` | One thing that is on or off | `title`, `value`, `onChanged`; `support` |
+| `CatchChoiceRow` | One answer to a question that takes one answer, under the others | `title`, `selected`, `onTap`; `support`, `icon` |
 | `CatchTaskRow` | One thing that waits for someone | `title`, `onTap`; `support`, `tone`. `CatchTaskRow.action` takes one button in place of the tap |
 | `CatchFactRow` | A label and its value, only to read | `label`, `value`; `action` for Copy, Export or Open file |
 
-- A setting with more than two answers is a link row whose `value` is the chosen one.
+- A question of its own on a page is a section: its title is the question and each answer a `CatchChoiceRow`. In a list of settings it is a link row whose `value` is the chosen answer.
+- A question that cannot change keeps its chosen answer at full strength and says why in the section's `footer`, in one line.
 - In one list give every link row an icon or none, so the titles line up.
 - `onTap: null` or `onChanged: null` means "not now". The row keeps its shape while a save is on its way. A person or an event without a tap is only to read, so it shows no chevron.
 - A paragraph is text in the section, not a row.

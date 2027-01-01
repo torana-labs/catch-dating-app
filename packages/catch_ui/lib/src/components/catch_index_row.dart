@@ -13,6 +13,7 @@ import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_box_scope.dart';
+import 'package:catch_ui/src/primitives/catch_choice_ring.dart';
 import 'package:catch_ui/src/primitives/catch_disclosure_icon.dart';
 import 'package:catch_ui/src/primitives/catch_loading_indicator.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
@@ -469,6 +470,8 @@ class CatchIndexRow extends StatelessWidget {
               ),
             },
           );
+        } else if (end is CatchRowEndRing) {
+          side = CatchChoiceRing(chosen: end.chosen);
         } else {
           side = android ? titleEnd : null;
         }
@@ -627,15 +630,28 @@ class CatchIndexRow extends StatelessWidget {
           selectedColor: selected ? t.nested : null,
           child: row,
         );
+        final ring = end is CatchRowEndRing ? end : null;
         final result = separateEnd
             ? surface
             : Semantics(
                 button: onTap != null,
                 enabled: onTap != null,
-                selected: selected,
+                selected: ring == null ? selected : null,
+                checked: ring?.chosen,
+                inMutuallyExclusiveGroup: ring == null ? null : true,
                 label: label,
                 onTap: onTap,
-                child: ExcludeSemantics(child: surface),
+                child: ExcludeSemantics(
+                  child: Opacity(
+                    // Fading means "you cannot have this". What is chosen is
+                    // what holds, also when it cannot change, so it never
+                    // fades.
+                    opacity: ring != null && !ring.chosen && onTap == null
+                        ? CatchOpacity.disabledControl
+                        : CatchOpacity.visible,
+                    child: surface,
+                  ),
+                ),
               );
         if (joinsNext != true) return result;
         // The marker's top within the row's padding, centred on the title line;

@@ -5,7 +5,6 @@ import 'package:catch_organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,7 +37,7 @@ void main() {
       ),
       findsWidgets,
     );
-    expect(find.byType(CatchPaintSurface, skipOffstage: false), findsWidgets);
+    expect(find.byType(CatchChoiceRow, skipOffstage: false), findsWidgets);
     final activityField = tester.widget<CatchField>(
       find.byWidgetPredicate(
         (widget) => widget is CatchField && widget.title == 'Default activity',
@@ -66,10 +65,10 @@ void main() {
     await tester.pump(CatchFieldTokens.reveal);
 
     final balanced = find.byWidgetPredicate(
-      (widget) => widget is CatchChoiceTile && widget.title == 'Balanced',
+      (widget) => widget is CatchChoiceRow && widget.title == 'Balanced',
     );
     await tester.ensureVisible(balanced);
-    tester.widget<CatchChoiceTile>(balanced).onTap!();
+    tester.widget<CatchChoiceRow>(balanced).onTap!();
     await tester.pump(CatchFieldTokens.singleChoiceCloseDelay);
     await tester.pump(CatchFieldTokens.reveal);
 
@@ -85,7 +84,7 @@ void main() {
     );
     Finder choice(String label, {bool? selected}) => find.byWidgetPredicate(
       (widget) =>
-          widget is CatchChoiceTile &&
+          widget is CatchChoiceRow &&
           widget.title == label &&
           (selected == null || widget.selected == selected),
       skipOffstage: false,
@@ -138,7 +137,7 @@ void main() {
     );
     Finder choice(String label, {bool? selected}) => find.byWidgetPredicate(
       (widget) =>
-          widget is CatchChoiceTile &&
+          widget is CatchChoiceRow &&
           widget.title == label &&
           (selected == null || widget.selected == selected),
       skipOffstage: false,
@@ -168,7 +167,7 @@ void main() {
     await tester.tap(field('How people get in'));
     await tester.pump(CatchFieldTokens.reveal);
     final balanced = choice('Balanced');
-    tester.widget<CatchChoiceTile>(balanced).onTap!();
+    tester.widget<CatchChoiceRow>(balanced).onTap!();
     await tester.pump(CatchFieldTokens.singleChoiceCloseDelay);
     await tester.pump(CatchFieldTokens.reveal);
 

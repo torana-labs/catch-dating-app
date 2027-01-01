@@ -811,7 +811,7 @@ selection rule above.
 Mutually exclusive options with per-option guidance use
 `CatchField.optionCards`: the selected title owns the collapsed value, and
 each expanded title plus description stays inside one clickable
-`CatchChoiceTile`. Standalone groups use `CatchChoiceInput.described` so they
+`CatchChoiceRow`. Standalone groups use `CatchChoiceInput.described` so they
 share selection and spacing with the field recipe. Do not put only the selected description in the field body;
 that detaches the explanation from the options it describes.
 

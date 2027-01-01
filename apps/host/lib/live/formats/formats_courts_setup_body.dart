@@ -152,18 +152,16 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
           ),
         CatchSection(
           title: l10n.hostFormatsAimTitle,
-          dividers: CatchSectionPlacement.spaced,
           children: [
             for (final aim in HostFormatsCourtsAim.values)
-              CatchChoiceTile(
+              CatchChoiceRow(
                 key: ValueKey<String>('formats-setup-aim-${aim.name}'),
-                variant: CatchChoiceTileVariant.row,
                 title: switch (aim) {
                   HostFormatsCourtsAim.meetMany => l10n.hostFormatsAimMeetMany,
                   HostFormatsCourtsAim.closeGames =>
                     l10n.hostFormatsAimCloseGames,
                 },
-                subtitle: switch (aim) {
+                support: switch (aim) {
                   HostFormatsCourtsAim.meetMany =>
                     l10n.hostFormatsAimMeetManyNote,
                   HostFormatsCourtsAim.closeGames =>

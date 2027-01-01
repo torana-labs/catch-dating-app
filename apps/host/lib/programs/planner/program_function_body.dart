@@ -95,40 +95,32 @@ class HostProgramFunctionBody extends StatelessWidget {
         CatchSection(
           title: l10n.hostProgramFunctionInvitedTitle,
           note: l10n.hostProgramFunctionInvitedNote,
-          dividers: CatchSectionPlacement.none,
           children: [
-            // Separate cards stand apart.
-            CatchStack(
-              gap: CatchStackGap.g8,
-              children: [
-                for (final option in HostProgramInvitation.values)
-                  CatchChoiceTile(
-                    key: ValueKey<String>(
-                      'host-programme-invitation-${option.name}',
-                    ),
-                    variant: CatchChoiceTileVariant.row,
-                    contractExemption: 'Function invitation mode.',
-                    title: switch (option) {
-                      HostProgramInvitation.everyone =>
-                        l10n.hostProgramFunctionEveryone,
-                      HostProgramInvitation.handPicked =>
-                        l10n.hostProgramFunctionHandPicked,
-                    },
-                    subtitle: switch (option) {
-                      HostProgramInvitation.everyone =>
-                        l10n.hostProgramFunctionEveryoneBody,
-                      HostProgramInvitation.handPicked =>
-                        l10n.hostProgramFunctionHandPickedBody,
-                    },
-                    selected: invitation == option,
-                    onTap: busy || cancelled
-                        ? null
-                        : () {
-                            if (invitation != option) onInvitation(option);
-                          },
-                  ),
-              ],
-            ),
+            for (final option in HostProgramInvitation.values)
+              CatchChoiceRow(
+                key: ValueKey<String>(
+                  'host-programme-invitation-${option.name}',
+                ),
+                contractExemption: 'Function invitation mode.',
+                title: switch (option) {
+                  HostProgramInvitation.everyone =>
+                    l10n.hostProgramFunctionEveryone,
+                  HostProgramInvitation.handPicked =>
+                    l10n.hostProgramFunctionHandPicked,
+                },
+                support: switch (option) {
+                  HostProgramInvitation.everyone =>
+                    l10n.hostProgramFunctionEveryoneBody,
+                  HostProgramInvitation.handPicked =>
+                    l10n.hostProgramFunctionHandPickedBody,
+                },
+                selected: invitation == option,
+                onTap: busy || cancelled
+                    ? null
+                    : () {
+                        if (invitation != option) onInvitation(option);
+                      },
+              ),
           ],
         ),
         if (dressCode != null && dressCode.isNotEmpty)

@@ -206,7 +206,7 @@ void main() {
       'they choose here', (tester) async {
     final saved = <ManagerEventSetupPreferences>[];
     await _pump(tester, onChange: saved.add, fallbackRefund: 'strict');
-    CatchChoiceTile tile(String choice) => tester.widget<CatchChoiceTile>(
+    CatchChoiceRow tile(String choice) => tester.widget<CatchChoiceRow>(
       find.byKey(ValueKey<String>('host-event-defaults-refund-$choice')),
     );
     expect(tile('strict').selected, isTrue);

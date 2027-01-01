@@ -98,6 +98,68 @@ void _ignore(bool _) {}
 
 @widgetbook.UseCase(
   name: 'Contract states',
+  type: CatchChoiceRow,
+  path: '[Core primitives]/Rows',
+)
+Widget catchChoiceRowContractStates(BuildContext context) =>
+    const WidgetbookContractFrame(
+      title: 'One answer to a question',
+      contractId: 'catch.index_row.choice',
+      states: [
+        'default',
+        'selected',
+        'disabled-by-null-action',
+        'locked-selected',
+      ],
+      children: [
+        CatchSection(
+          title: 'Who can book',
+          children: [
+            CatchChoiceRow(
+              title: 'Anyone',
+              support: 'First come, first served',
+              selected: true,
+              onTap: widgetbookNoop,
+              contractExemption: 'Story.',
+            ),
+            CatchChoiceRow(
+              title: 'Ask first',
+              support: 'You approve each guest',
+              selected: false,
+              onTap: widgetbookNoop,
+              contractExemption: 'Story.',
+            ),
+          ],
+        ),
+        CatchSection(
+          title: 'Who can find it',
+          footer: CatchText(
+            'This event has already started, so it can’t be published.',
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
+          children: [
+            CatchChoiceRow(
+              title: 'Everyone',
+              support: 'On your page and in Explore',
+              selected: false,
+              onTap: null,
+              contractExemption: 'Story.',
+            ),
+            CatchChoiceRow(
+              title: 'Only your team',
+              support: 'Nobody else can find or book it',
+              selected: true,
+              onTap: null,
+              contractExemption: 'Story.',
+            ),
+          ],
+        ),
+      ],
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
   type: CatchFactRow,
   path: '[Core primitives]/Rows',
 )
