@@ -24,17 +24,19 @@ class HostEventsFunctionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final start = function.startsAt;
-    return CatchIndexRow(
+    return CatchEventRow(
       title: function.name,
-      subtitle: program.title,
-      meta: '${AppTimeFormatters.time(start)} · ${function.venueName}',
+      support: [
+        AppTimeFormatters.time(start),
+        function.venueName,
+        program.title,
+      ].join(' · '),
       date: CatchIndexRowDate(
         day: AppTimeFormatters.shortWeekday(start),
         date: '${start.day}',
         format: programBrandFormat(program.brandColor),
       ),
       onTap: onTap,
-      end: const CatchRowEnd.opens(),
     );
   }
 }

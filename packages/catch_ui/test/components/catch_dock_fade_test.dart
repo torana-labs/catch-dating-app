@@ -46,7 +46,7 @@ Future<void> _pump(
         child: CatchScreen(
           topBar: const CatchTopBar(
             variant: CatchTopBarVariant.tool,
-            title: 'Plan the night',
+            title: 'Plan the event',
           ),
           dock: dock,
           body:

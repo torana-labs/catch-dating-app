@@ -1,4 +1,5 @@
 import 'package:catch_host_app/programs/planner/parts/program_reply_badge.dart';
+import 'package:catch_host_app/programs/planner/parts/program_reply_text.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -11,10 +12,14 @@ class ProgramHouseholdReplyRow extends StatelessWidget {
     super.key,
     required this.household,
     required this.onTap,
+    this.names,
   });
 
   final HostProgramHousehold household;
   final VoidCallback? onTap;
+
+  /// The functions, where the grid has no room: the answers are then in words.
+  final List<String>? names;
 
   @override
   Widget build(BuildContext context) {
@@ -27,6 +32,8 @@ class ProgramHouseholdReplyRow extends StatelessWidget {
       ),
       footer: household.cells.isEmpty
           ? null
+          : names != null
+          ? ProgramHouseholdReplyText(names: names!, cells: household.cells)
           : CatchStack.gridLine(
               gap: CatchStackGap.g4,
               children: [

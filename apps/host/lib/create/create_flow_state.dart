@@ -224,6 +224,7 @@ class CreateFlowState {
     this.edit,
     this.error,
     this.trial,
+    this.flatFee = false,
   });
 
   final Organizer organizer;
@@ -307,6 +308,9 @@ class CreateFlowState {
   /// the note then says nothing about free days.
   final HostTrialStatus? trial;
 
+  /// The organizer pays a flat fee, so no share of what it sells.
+  final bool flatFee;
+
   /// The event ends on a later date than it starts. Without an answer from
   /// the host, an event past its own night does.
   bool get multiDay {
@@ -358,6 +362,7 @@ class CreateFlowState {
     Object? error,
     bool clearError = false,
     HostTrialStatus? trial,
+    bool? flatFee,
   }) => CreateFlowState(
     organizer: organizer,
     draft: draft ?? this.draft,
@@ -390,6 +395,7 @@ class CreateFlowState {
     edit: edit ?? this.edit,
     error: clearError ? null : error ?? this.error,
     trial: trial ?? this.trial,
+    flatFee: flatFee ?? this.flatFee,
   );
 }
 

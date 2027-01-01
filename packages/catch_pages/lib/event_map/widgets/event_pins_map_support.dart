@@ -5,26 +5,22 @@ class _EventMapPinIconKey {
     required this.activityKindName,
     required this.selected,
     required this.label,
-    required this.maxLabelWidth,
   });
 
   final String activityKindName;
   final bool selected;
   final String? label;
-  final double maxLabelWidth;
 
   @override
   bool operator ==(Object other) {
     return other is _EventMapPinIconKey &&
         other.activityKindName == activityKindName &&
         other.selected == selected &&
-        other.label == label &&
-        other.maxLabelWidth == maxLabelWidth;
+        other.label == label;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(activityKindName, selected, label, maxLabelWidth);
+  int get hashCode => Object.hash(activityKindName, selected, label);
 }
 
 class _MapMarkerGroup {
@@ -224,20 +220,6 @@ double _clusterCellDegrees(double zoom) {
   final clampedZoom = zoom.clamp(10.0, 14.0);
   final t = (clampedZoom - 10.0) / 4.0;
   return 0.045 - (0.033 * t);
-}
-
-@visibleForTesting
-LocationCoordinate eventMapCoordinateNorthOf(
-  LocationCoordinate center, {
-  required double distanceMeters,
-}) {
-  const earthRadiusMeters = 6371008.8;
-  final latitudeDeltaDegrees =
-      (distanceMeters / earthRadiusMeters) * (180 / math.pi);
-  return LocationCoordinate(
-    (center.latitude + latitudeDeltaDegrees).clamp(-90.0, 90.0),
-    center.longitude,
-  );
 }
 
 @visibleForTesting

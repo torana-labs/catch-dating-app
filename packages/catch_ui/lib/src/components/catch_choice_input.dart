@@ -1,8 +1,9 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_chip.dart';
 import 'package:catch_ui/src/components/catch_chip_mode.dart';
-import 'package:catch_ui/src/components/catch_choice_tile.dart';
+import 'package:catch_ui/src/components/catch_choice_row.dart';
 import 'package:catch_ui/src/components/catch_field_choice_picked_notification.dart';
+import 'package:catch_ui/src/components/catch_section.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Checked choices with caller-owned values and shared selection policy.
@@ -87,10 +88,10 @@ class CatchChoiceInput<T> extends StatelessWidget {
                   colourWhenSelected: itemFormatBuilder != null,
                   onPressed: action,
                 )
-              : CatchChoiceTile(
+              : CatchChoiceRow(
                   key: key,
                   title: label,
-                  subtitle: _itemSubtitleBuilder(value),
+                  support: _itemSubtitleBuilder(value),
                   selected: selected.contains(value),
                   onTap: action,
                 ),
@@ -98,15 +99,7 @@ class CatchChoiceInput<T> extends StatelessWidget {
       );
     }
     if (_itemSubtitleBuilder != null) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var index = 0; index < items.length; index++) ...[
-            if (index > 0) const SizedBox(height: CatchSpacing.s2),
-            items[index],
-          ],
-        ],
-      );
+      return CatchSection(children: items);
     }
     return SizedBox(
       width: double.infinity,

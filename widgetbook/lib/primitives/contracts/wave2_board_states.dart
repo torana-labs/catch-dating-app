@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -181,14 +179,12 @@ Widget catchButtonWave2States(BuildContext context) {
             label: 'Open Razorpay',
             onPressed: widgetbookNoop,
             variant: CatchButtonVariant.quiet,
-            size: CatchButtonSize.sm,
             trailing: Icon(CatchIcons.openExternal),
           ),
           CatchButton(
             label: 'Connect Razorpay',
             onPressed: widgetbookNoop,
             variant: CatchButtonVariant.secondary,
-            size: CatchButtonSize.md,
             trailing: Icon(CatchIcons.openExternal),
           ),
         ]),

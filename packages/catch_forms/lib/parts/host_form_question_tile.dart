@@ -136,7 +136,6 @@ class HostFormQuestionTile extends StatelessWidget {
                 CatchButton(
                   label: l10n.hostFormsQuestionRemove,
                   variant: CatchButtonVariant.quiet,
-                  size: CatchButtonSize.sm,
                   onPressed: onRemove,
                 ),
               ],

@@ -167,7 +167,10 @@ void main() {
       expect(find.text('Later in December'), findsOneWidget);
       expect(find.byType(HostEventsFunctionRow), findsNWidgets(3));
       expect(find.text('Brunch'), findsNothing);
-      expect(find.text('4:00 PM · Lakeview Haveli'), findsOneWidget);
+      expect(
+        find.textContaining('4:00 PM · Lakeview Haveli · '),
+        findsOneWidget,
+      );
       await tester.tap(find.text('Sangeet'));
       final entry = calls.single as HostEventsFunctionEntry;
       expect(entry.program.programId, 'wedding');
@@ -456,14 +459,17 @@ void main() {
       return calls;
     }
 
-    testWidgets('booked shows the numbers, the lists with counts and the '
-        'guests with their history', (tester) async {
+    testWidgets('booked shows how many are on each list, the places left and '
+        'the guests with their history', (tester) async {
       final calls = await pumpGuests(
         tester,
         guestsReady(),
         HostEventGuestList.booked,
       );
-      expect(find.text('places left'), findsOneWidget);
+      expect(
+        find.textContaining(RegExp(r'^Booked · \d+ left$')),
+        findsOneWidget,
+      );
       expect(find.text('Aanya Sharma'), findsOneWidget);
       expect(find.text('10 events with you'), findsOneWidget);
       // New says it; the line under the name does not count to nothing.
@@ -566,23 +572,6 @@ void main() {
     ) async {
       final modes = <HostEventBookingMode>[];
       final switches = <bool>[];
-      // Without canChangeBooking (a cancelled event) the choice is inert.
-      await _pump(
-        tester,
-        HostEventPublishBody(
-          state: publishReady,
-          onVisibility: (_) {},
-          onBookingMode: modes.add,
-          onShowGuestList: switches.add,
-          onRetry: () {},
-        ),
-      );
-      await tester.tap(find.text('Ask first'));
-      expect(modes, isEmpty);
-      await tester.tap(
-        find.byKey(const ValueKey<String>('host-event-publish-guest-list')),
-      );
-      expect(switches, [false]);
 
       for (final published in [true, false]) {
         modes.clear();
@@ -592,12 +581,11 @@ void main() {
             state: HostEventPublishState(
               status: HostEventPublishStatus.ready,
               published: published,
-              canPublish: true,
               setupRevision: 2,
-              canChangeBooking: true,
             ),
             onVisibility: (_) {},
             onBookingMode: modes.add,
+            onShowGuestList: switches.add,
             onRetry: () {},
           ),
         );
@@ -607,6 +595,11 @@ void main() {
           HostEventBookingMode.askFirst,
           HostEventBookingMode.followersFirst,
         ]);
+        switches.clear();
+        await tester.tap(
+          find.byKey(const ValueKey<String>('host-event-publish-guest-list')),
+        );
+        expect(switches, [false]);
       }
     });
 

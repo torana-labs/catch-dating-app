@@ -598,17 +598,11 @@ void main() {
     );
 
     var editable = tester.widget<EditableText>(find.byType(EditableText));
-    var field = tester.widget<TextField>(find.byType(TextField));
     expect(editable.style.fontSize, CatchFieldTokens.valueFontSize);
     expect(editable.style.fontWeight, FontWeight.w400);
     const boxLineHeight = CatchFieldTokens.boxMultilineLineExtent;
     expect(
       editable.style.height,
-      boxLineHeight / CatchFieldTokens.valueFontSize,
-    );
-    expect(field.decoration?.hintStyle?.fontWeight, FontWeight.w400);
-    expect(
-      field.decoration?.hintStyle?.height,
       boxLineHeight / CatchFieldTokens.valueFontSize,
     );
 
@@ -626,14 +620,8 @@ void main() {
     );
 
     editable = tester.widget<EditableText>(find.byType(EditableText));
-    field = tester.widget<TextField>(find.byType(TextField));
     expect(editable.style.fontWeight, FontWeight.w400);
     expect(editable.style.height, CatchFieldTokens.valueLineHeight);
-    expect(field.decoration?.hintStyle?.fontWeight, FontWeight.w400);
-    expect(
-      field.decoration?.hintStyle?.height,
-      CatchFieldTokens.valueLineHeight,
-    );
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('CatchField text entry reports focus changes', (tester) async {

@@ -99,25 +99,13 @@ void main() {
       );
 
       expect(find.text('Event location'), findsNothing);
-      // Only the address row draws the location role; the pin is a dot that
-      // says where to meet, as the row does.
-      expect(find.byIcon(CatchIcons.location), findsOneWidget);
-      expect(
-        find.widgetWithText(CatchMapMarker, 'Race Course Road main gate'),
-        findsOneWidget,
-      );
-      expect(find.text('Race Course Road main gate'), findsNWidgets(2));
+      // The card names the place once; its pin is a bare dot.
+      expect(find.byType(CatchMapMarker), findsOneWidget);
+      expect(find.text('Race Course Road main gate'), findsOneWidget);
       // The same card Explore's map floats over its pins.
       expect(
         tester.widget<CatchSheet>(find.byType(CatchSheet)).overMap,
         isTrue,
-      );
-      // The one pin's label may run on to the page margin.
-      expect(
-        tester
-            .widget<CatchMapMarker>(find.byType(CatchMapMarker))
-            .maxLabelWidth,
-        greaterThan(CatchMapMarker.labelMaxWidth),
       );
       expect(
         find.text('Look for the Catch demo pacer near the entrance.'),
@@ -150,7 +138,8 @@ void main() {
         expect(find.byType(CatchSkeleton), findsWidgets);
         expect(find.byType(CircularProgressIndicator), findsNothing);
         expect(findByTooltip('Back'), findsOneWidget);
-        expect(find.text('Get directions'), findsNothing);
+        // The card keeps its shape, and says nothing until it is read.
+        expect(find.bySemanticsLabel('Get directions'), findsNothing);
       },
     );
 

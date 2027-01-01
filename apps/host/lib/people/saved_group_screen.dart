@@ -6,7 +6,8 @@ import 'package:catch_host_app/people/saved_group_state.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,24 +40,12 @@ class HostSavedGroupScreen extends ConsumerStatefulWidget {
 }
 
 class _HostSavedGroupScreenState extends ConsumerState<HostSavedGroupScreen> {
-  final _name = TextEditingController();
+  String _name = '';
   int? _atLeast;
   String? _createRequestId;
 
-  /// Pages of a hand-picked group's people listed so far.
+  /// Pages of the group's people listed so far.
   int _memberPages = 1;
-
-  @override
-  void initState() {
-    super.initState();
-    _name.addListener(() => setState(() {}));
-  }
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,24 +57,21 @@ class _HostSavedGroupScreenState extends ConsumerState<HostSavedGroupScreen> {
         memberPages: _memberPages,
       ),
     );
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        HostSavedGroupCommands.saveMutation,
-        HostSavedGroupCommands.deleteMutation,
-      ],
-      errorContext: AppErrorContext.organizer,
-    );
-    final saving = ref.watch(HostSavedGroupCommands.saveMutation).isPending;
-    final deleting = ref.watch(HostSavedGroupCommands.deleteMutation).isPending;
-    final busy = saving || deleting;
+    final mutations = [
+      HostSavedGroupCommands.saveMutation,
+      HostSavedGroupCommands.deleteMutation,
+    ];
+    keepNewestMutationFailure(ref, mutations);
+    final [save, delete] = [
+      for (final mutation in mutations) ref.watch(mutation),
+    ];
+    final busy = save.isPending || delete.isPending;
     final audience = state.audience;
     final creating = widget.audienceId == null;
     final atLeast =
         _atLeast ?? state.atLeast ?? (creating ? HostSavedGroupBody.fewest : 0);
     final changed = creating
-        ? _name.text.trim().isNotEmpty
+        ? _name.trim().isNotEmpty
         : atLeast != (state.atLeast ?? 0);
     final ready =
         state.status == HostSavedGroupStatus.ready && !state.handPicked;
@@ -97,8 +83,12 @@ class _HostSavedGroupScreenState extends ConsumerState<HostSavedGroupScreen> {
           key: const ValueKey<String>('host-saved-group-screen'),
           topBar: CatchTopBar(
             variant: CatchTopBarVariant.tool,
-            title: audience?.name ?? l10n.hostPeopleGroupNew,
-            kicker: l10n.hostPeopleGroupKicker,
+            title:
+                audience?.name ??
+                (creating
+                    ? l10n.hostPeopleGroupNew
+                    : l10n.hostPeopleGroupKicker),
+            kicker: audience == null ? null : l10n.hostPeopleGroupKicker,
             back: CatchTopBarBack(label: l10n.hostPeopleBackToPeople),
             action: audience == null
                 ? null
@@ -115,37 +105,49 @@ class _HostSavedGroupScreenState extends ConsumerState<HostSavedGroupScreen> {
                     ),
                   ),
           ),
-          body: HostSavedGroupBody(
-            state: state,
-            atLeast: atLeast,
-            name: creating ? _name : null,
-            busy: busy,
-            onAtLeast: (value) => setState(() => _atLeast = value),
-            onMoreMembers: () => setState(() => _memberPages++),
-            onOpenPerson: (person) => context.pushNamed(
-              Routes.hostCustomerDetailScreen.name,
-              pathParameters: {'contactId': person.contactId},
-              queryParameters: {
-                'organizerId': widget.organizerId,
-                if (audience != null) '_parentAudienceId': audience.audienceId,
+          body: AbsorbPointer(
+            absorbing: busy,
+            child: HostSavedGroupBody(
+              state: state,
+              atLeast: atLeast,
+              name: creating ? _name : null,
+              onName: (name) => setState(() => _name = name),
+              onAtLeast: (value) => setState(() => _atLeast = value),
+              onMorePeople: () => setState(() => _memberPages++),
+              onOpenPerson: (person) => context.pushNamed(
+                Routes.hostCustomerDetailScreen.name,
+                pathParameters: {'contactId': person.contactId},
+                queryParameters: {
+                  'organizerId': widget.organizerId,
+                  if (audience != null)
+                    '_parentAudienceId': audience.audienceId,
+                },
+                extra: person.displayName,
+              ),
+              onRetry: () {
+                final id = widget.audienceId;
+                if (id != null) {
+                  ref
+                      .read(hostSavedGroupReadActionsProvider)
+                      .refreshHostSavedGroup(widget.organizerId, id);
+                }
               },
-              extra: person.displayName,
             ),
-            onRetry: () {
-              final id = widget.audienceId;
-              if (id != null) {
-                ref
-                    .read(hostSavedGroupReadActionsProvider)
-                    .refreshHostSavedGroup(widget.organizerId, id);
-              }
-            },
           ),
           dock: ready
               ? CatchDock(
+                  header: switch (failedMutationError(save) ??
+                      failedMutationError(delete)) {
+                    final error? => CatchLocalizedErrorBanner(
+                      error,
+                      context: AppErrorContext.organizer,
+                    ),
+                    null => null,
+                  },
                   primary: CatchDockAction(
                     label: l10n.hostPeopleGroupSave,
-                    loading: saving,
-                    onPressed: changed && !busy
+                    loading: save.isPending,
+                    onPressed: changed
                         ? () => unawaited(_save(state, atLeast))
                         : null,
                   ),
@@ -153,10 +155,9 @@ class _HostSavedGroupScreenState extends ConsumerState<HostSavedGroupScreen> {
                       ? null
                       : CatchDockAction(
                           label: l10n.hostPeopleGroupDelete,
-                          loading: deleting,
-                          onPressed: busy
-                              ? null
-                              : () => unawaited(_delete(state)),
+                          loading: delete.isPending,
+                          destructive: true,
+                          onPressed: () => unawaited(_delete(state)),
                         ),
                 )
               : null,
@@ -165,7 +166,14 @@ class _HostSavedGroupScreenState extends ConsumerState<HostSavedGroupScreen> {
     );
   }
 
+  /// The wide dock doesn't hold its buttons itself.
+  bool get _busy =>
+      ref.read(HostSavedGroupCommands.saveMutation).isPending ||
+      ref.read(HostSavedGroupCommands.deleteMutation).isPending;
+
   Future<void> _save(HostSavedGroupState state, int atLeast) async {
+    if (_busy) return;
+    FocusManager.instance.primaryFocus?.unfocus();
     final audience = state.audience;
     final requestId = audience == null
         ? _createRequestId ??= newHostSavedGroupRequestId()
@@ -178,7 +186,7 @@ class _HostSavedGroupScreenState extends ConsumerState<HostSavedGroupScreen> {
             .save(
               organizerId: widget.organizerId,
               requestId: requestId,
-              name: audience?.name ?? _name.text.trim(),
+              name: audience?.name ?? _name.trim(),
               atLeast: atLeast,
               audience: audience,
             ),
@@ -195,13 +203,13 @@ class _HostSavedGroupScreenState extends ConsumerState<HostSavedGroupScreen> {
         setState(() => _atLeast = null);
       }
     } on Object {
-      // The mutation is watched for errors, which the screen shows.
+      // The dock says why, from the mutation.
     }
   }
 
   Future<void> _delete(HostSavedGroupState state) async {
     final audience = state.audience;
-    if (audience == null) return;
+    if (audience == null || _busy) return;
     try {
       await HostSavedGroupCommands.deleteMutation.run(
         ref,
@@ -212,7 +220,7 @@ class _HostSavedGroupScreenState extends ConsumerState<HostSavedGroupScreen> {
       if (!mounted) return;
       hostWorkspaceDone(context);
     } on Object {
-      // The mutation is watched for errors, which the screen shows.
+      // The dock says why, from the mutation.
     }
   }
 }

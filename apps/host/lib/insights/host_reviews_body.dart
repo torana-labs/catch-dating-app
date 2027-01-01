@@ -86,7 +86,7 @@ class HostReviewsBody extends StatelessWidget {
       child: CatchSectionList(
         emptyStateOmitted: true,
         children: [
-          CatchPageTabBar<HostReviewsFilter>.segmented(
+          CatchMetricPicker<HostReviewsFilter>(
             key: const ValueKey<String>('host-reviews-view'),
             selected: filter,
             label: l10n.hostReviewsTitle,
@@ -94,11 +94,13 @@ class HostReviewsBody extends StatelessWidget {
             options: [
               CatchOption(
                 value: HostReviewsFilter.toAnswer,
-                label: l10n.hostReviewsToAnswer(count: state.toAnswer),
+                label: l10n.hostReviewsUnanswered,
+                count: state.toAnswer,
               ),
               CatchOption(
                 value: HostReviewsFilter.all,
                 label: l10n.hostReviewsAll,
+                count: state.count,
               ),
             ],
           ),

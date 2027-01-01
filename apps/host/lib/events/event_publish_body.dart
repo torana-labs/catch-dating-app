@@ -27,7 +27,7 @@ class HostEventPublishBody extends StatelessWidget {
   final ValueChanged<bool>? onHidePrice;
   final VoidCallback onRetry;
 
-  /// The publication command is on its way.
+  /// A choice is being saved, so the next one waits.
   final bool saving;
 
   @override
@@ -56,161 +56,157 @@ class HostEventPublishBody extends StatelessWidget {
       case HostEventPublishStatus.ready:
         break;
     }
-    final canChoose = !saving && state.setupRevision != null;
     final visibility = state.visibility;
-    final canReach = state.published || state.canPublish;
-    VoidCallback? pick(HostEventVisibility choice) {
-      if (!canChoose || visibility == choice) return null;
-      if (choice != HostEventVisibility.team && !canReach) return null;
-      return () => onVisibility(choice);
-    }
-
-    final canBook = canChoose && state.canChangeBooking;
-    VoidCallback? book(HostEventBookingMode mode) =>
-        canBook && state.bookingMode != mode && onBookingMode != null
-        ? () => onBookingMode!(mode)
-        : null;
-    return CatchPageBody.screen(
-      child: CatchStack(
-        gap: CatchStackGap.g24,
+    final lock = state.publishLock;
+    final booking = state.bookingMode ?? HostEventBookingMode.anyone;
+    final bookingLock = state.bookingLock;
+    final bookingError = state.bookingError;
+    final onBookingMode = this.onBookingMode;
+    final onShowGuestList = this.onShowGuestList;
+    final onHidePrice = this.onHidePrice;
+    return CatchPageBody.sections([
+      CatchSection(
+        title: l10n.hostEventsPublishWhoCanFind,
+        footer: lock == null
+            ? null
+            : CatchText(
+                switch (lock) {
+                  HostEventPublishLock.canceled =>
+                    l10n.hostEventsPublishLockCanceled,
+                  HostEventPublishLock.started =>
+                    l10n.hostEventsPublishLockStarted,
+                  HostEventPublishLock.organizerPage =>
+                    l10n.hostEventsPublishLockPage,
+                  HostEventPublishLock.details =>
+                    l10n.hostEventsPublishNotReady,
+                },
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
         children: [
-          CatchStack(
-            gap: CatchStackGap.g8,
-            children: [
-              CatchText(
-                l10n.hostEventsPublishWhoCanFind,
-                variant: CatchTextVariant.labelAction,
+          for (final (choice, title, support) in [
+            (
+              HostEventVisibility.everyone,
+              l10n.hostEventsPublishEveryone,
+              l10n.hostEventsPublishEveryoneBody,
+            ),
+            (
+              HostEventVisibility.link,
+              l10n.hostEventSettingsLinkTitle,
+              l10n.hostEventSettingsLinkBody,
+            ),
+            (
+              HostEventVisibility.team,
+              l10n.hostEventsPublishTeam,
+              l10n.hostEventsPublishTeamBody,
+            ),
+          ])
+            CatchChoiceRow(
+              key: ValueKey<String>('host-event-publish-${choice.name}'),
+              title: title,
+              support: support,
+              selected: visibility == choice,
+              contractExemption:
+                  'A publication choice committed by its own command.',
+              onTap: lock == null && visibility != choice
+                  ? () => _pick(() => onVisibility(choice))
+                  : null,
+            ),
+        ],
+      ),
+      CatchSection(
+        title: l10n.hostEventSettingsWhoCanBook,
+        footer: bookingLock != null
+            ? CatchText(
+                switch (bookingLock) {
+                  HostEventBookingLock.canceled =>
+                    l10n.hostEventsPublishBookingCanceled,
+                  HostEventBookingLock.over =>
+                    l10n.hostEventsPublishBookingOver,
+                  HostEventBookingLock.soldElsewhere =>
+                    l10n.hostEventsPublishBookingElsewhere,
+                },
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              )
+            : bookingError == null
+            ? null
+            : CatchLocalizedErrorBanner(
+                bookingError,
+                key: const ValueKey<String>('host-event-publish-booking-error'),
+                context: AppErrorContext.event,
+                onRetry: onRetry,
               ),
-              CatchChoiceTile(
-                key: const ValueKey<String>('host-event-publish-everyone'),
-                variant: CatchChoiceTileVariant.row,
-                title: l10n.hostEventsPublishEveryone,
-                subtitle: canReach
-                    ? l10n.hostEventsPublishEveryoneBody
-                    : l10n.hostEventsPublishNotReady,
-                selected: visibility == HostEventVisibility.everyone,
-                contractExemption:
-                    'A publication choice committed by its own command.',
-                onTap: pick(HostEventVisibility.everyone),
-              ),
-              CatchChoiceTile(
-                key: const ValueKey<String>('host-event-publish-link'),
-                variant: CatchChoiceTileVariant.row,
-                title: context.l10n.hostEventSettingsLinkTitle,
-                subtitle: canReach
-                    ? context.l10n.hostEventSettingsLinkBody
-                    // Everyone, just above, says what is missing.
-                    : null,
-                selected: visibility == HostEventVisibility.link,
-                contractExemption:
-                    'A publication choice committed by its own command.',
-                onTap: pick(HostEventVisibility.link),
-              ),
-              CatchChoiceTile(
-                key: const ValueKey<String>('host-event-publish-team'),
-                variant: CatchChoiceTileVariant.row,
-                title: l10n.hostEventsPublishTeam,
-                subtitle: l10n.hostEventsPublishTeamBody,
-                selected: visibility == HostEventVisibility.team,
-                contractExemption:
-                    'A publication choice committed by its own command.',
-                onTap: pick(HostEventVisibility.team),
-              ),
-            ],
+        children: [
+          for (final (key, mode, title, support) in [
+            (
+              'anyone',
+              HostEventBookingMode.anyone,
+              l10n.hostEventSettingsAnyone,
+              l10n.hostEventSettingsAnyoneBody,
+            ),
+            (
+              'followers',
+              HostEventBookingMode.followersFirst,
+              l10n.hostEventSettingsFollowersFirst,
+              l10n.hostEventSettingsFollowersFirstBody,
+            ),
+            (
+              'ask',
+              HostEventBookingMode.askFirst,
+              l10n.hostEventSettingsAskFirst,
+              l10n.hostEventSettingsAskFirstBody,
+            ),
+          ])
+            CatchChoiceRow(
+              key: ValueKey<String>('host-event-publish-book-$key'),
+              title: title,
+              support: support,
+              selected: booking == mode,
+              contractExemption:
+                  'A booking choice committed by its own command.',
+              onTap:
+                  bookingLock == null &&
+                      bookingError == null &&
+                      booking != mode &&
+                      onBookingMode != null
+                  ? () => _pick(() => onBookingMode(mode))
+                  : null,
+            ),
+        ],
+      ),
+      CatchSection(
+        title: l10n.hostEventsPublishGuestsSee,
+        children: [
+          CatchSettingRow(
+            key: const ValueKey<String>('host-event-publish-guest-list'),
+            title: l10n.hostEventSettingsShowGuestList,
+            support: l10n.hostEventSettingsShowGuestListBody,
+            value: state.showGuestList,
+            contractExemption:
+                'An event setting committed by the publication command.',
+            onChanged: onShowGuestList == null
+                ? null
+                : (on) => _pick(() => onShowGuestList(on)),
           ),
-          CatchStack(
-            gap: CatchStackGap.g8,
-            children: [
-              CatchText(
-                context.l10n.hostEventSettingsWhoCanBook,
-                variant: CatchTextVariant.labelAction,
-              ),
-              if (state.bookingError case final error?)
-                CatchLocalizedErrorBanner(
-                  error,
-                  key: const ValueKey<String>(
-                    'host-event-publish-booking-error',
-                  ),
-                  context: AppErrorContext.event,
-                  onRetry: onRetry,
-                ),
-              CatchChoiceTile(
-                key: const ValueKey<String>('host-event-publish-book-anyone'),
-                variant: CatchChoiceTileVariant.row,
-                title: context.l10n.hostEventSettingsAnyone,
-                subtitle: context.l10n.hostEventSettingsAnyoneBody,
-                selected:
-                    state.bookingMode == null ||
-                    state.bookingMode == HostEventBookingMode.anyone,
-                contractExemption:
-                    'A booking choice committed by its own command.',
-                onTap: book(HostEventBookingMode.anyone),
-              ),
-              CatchChoiceTile(
-                key: const ValueKey<String>(
-                  'host-event-publish-book-followers',
-                ),
-                variant: CatchChoiceTileVariant.row,
-                title: context.l10n.hostEventSettingsFollowersFirst,
-                subtitle: context.l10n.hostEventSettingsFollowersFirstBody,
-                selected:
-                    state.bookingMode == HostEventBookingMode.followersFirst,
-                contractExemption:
-                    'A booking choice committed by its own command.',
-                onTap: book(HostEventBookingMode.followersFirst),
-              ),
-              CatchChoiceTile(
-                key: const ValueKey<String>('host-event-publish-book-ask'),
-                variant: CatchChoiceTileVariant.row,
-                title: context.l10n.hostEventSettingsAskFirst,
-                subtitle: context.l10n.hostEventSettingsAskFirstBody,
-                selected: state.bookingMode == HostEventBookingMode.askFirst,
-                contractExemption:
-                    'A booking choice committed by its own command.',
-                onTap: book(HostEventBookingMode.askFirst),
-              ),
-            ],
-          ),
-          CatchStack(
-            gap: CatchStackGap.none,
-            children: [
-              CatchIndexRow(
-                title: context.l10n.hostEventSettingsShowGuestList,
-                subtitle: context.l10n.hostEventSettingsShowGuestListBody,
-                onTap: null,
-                end: CatchRowEnd.control(
-                  CatchToggleInput(
-                    key: const ValueKey<String>(
-                      'host-event-publish-guest-list',
-                    ),
-                    value: state.showGuestList,
-                    semanticLabel: context.l10n.hostEventSettingsShowGuestList,
-                    contractExemption:
-                        'An event setting committed by the publication command.',
-                    onChanged: canChoose ? onShowGuestList : null,
-                  ),
-                ),
-              ),
-              CatchIndexRow(
-                title: context.l10n.hostEventSettingsHidePrice,
-                onTap: null,
-                end: CatchRowEnd.control(
-                  CatchToggleInput(
-                    key: const ValueKey<String>(
-                      'host-event-publish-hide-price',
-                    ),
-                    value: state.priceHiddenUntilBookingOpens,
-                    semanticLabel: context.l10n.hostEventSettingsHidePrice,
-                    contractExemption:
-                        'An event setting committed by the publication command.',
-                    onChanged: canChoose ? onHidePrice : null,
-                  ),
-                ),
-              ),
-            ],
+          CatchSettingRow(
+            key: const ValueKey<String>('host-event-publish-hide-price'),
+            title: l10n.hostEventSettingsHidePrice,
+            value: state.priceHiddenUntilBookingOpens,
+            contractExemption:
+                'An event setting committed by the publication command.',
+            onChanged: onHidePrice == null
+                ? null
+                : (on) => _pick(() => onHidePrice(on)),
           ),
         ],
       ),
-    );
+    ]);
+  }
+
+  /// One choice saves at a time. The others keep their looks while it does,
+  /// so nothing on the page fades and comes back.
+  void _pick(VoidCallback save) {
+    if (!saving) save();
   }
 }

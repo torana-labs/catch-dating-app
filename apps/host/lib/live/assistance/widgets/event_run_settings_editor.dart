@@ -76,27 +76,29 @@ class EventRunSettingsEditor extends StatelessWidget {
         CatchSection(
           title: l10n.hostRunTitle,
           children: [
-            CatchChoiceInput<EventRunStyle>.described(
-              values: EventRunStyle.values,
-              itemKeyBuilder: (style) =>
-                  ValueKey<String>('event-run-style-${style.name}'),
-              itemLabelBuilder: (style) => switch (style) {
-                EventRunStyle.usual => l10n.hostRunUsual,
-                EventRunStyle.pools => l10n.hostRunPools,
-                EventRunStyle.knockout => l10n.hostRunKnockout,
-                EventRunStyle.poolsThenKnockout => l10n.hostRunBoth,
-                EventRunStyle.turns => l10n.hostRunTurns,
-              },
-              itemSubtitleBuilder: (style) => switch (style) {
-                EventRunStyle.usual => l10n.hostRunUsualBody,
-                EventRunStyle.pools => l10n.hostRunPoolsBody,
-                EventRunStyle.knockout => l10n.hostRunKnockoutBody,
-                EventRunStyle.poolsThenKnockout => l10n.hostRunBothBody,
-                EventRunStyle.turns => l10n.hostRunTurnsBody,
-              },
-              selected: {EventRunStyle.of(progression)},
-              onChanged: enabled ? (chosen) => _style(chosen.single) : null,
-            ),
+            for (final style in EventRunStyle.values)
+              CatchChoiceRow(
+                key: ValueKey<String>('event-run-style-${style.name}'),
+                title: switch (style) {
+                  EventRunStyle.usual => l10n.hostRunUsual,
+                  EventRunStyle.pools => l10n.hostRunPools,
+                  EventRunStyle.knockout => l10n.hostRunKnockout,
+                  EventRunStyle.poolsThenKnockout => l10n.hostRunBoth,
+                  EventRunStyle.turns => l10n.hostRunTurns,
+                },
+                support: switch (style) {
+                  EventRunStyle.usual => l10n.hostRunUsualBody,
+                  EventRunStyle.pools => l10n.hostRunPoolsBody,
+                  EventRunStyle.knockout => l10n.hostRunKnockoutBody,
+                  EventRunStyle.poolsThenKnockout => l10n.hostRunBothBody,
+                  EventRunStyle.turns => l10n.hostRunTurnsBody,
+                },
+                selected: EventRunStyle.of(progression) == style,
+                contractExemption:
+                    'Picks which progression to save; the choice itself is not '
+                    'a stored field.',
+                onTap: enabled ? () => _style(style) : null,
+              ),
           ],
         ),
         if (progression != null && kind != null && kind.hasContests)

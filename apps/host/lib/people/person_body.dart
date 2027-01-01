@@ -91,14 +91,9 @@ class HostPersonBody extends StatelessWidget {
         break;
     }
     final line = hostPersonLine(l10n, state);
-    final message = CatchButton(
-      label: l10n.hostPeopleMessage,
-      leading: CatchIcon(CatchIcons.chat, size: CatchIconSize.md),
-      size: pane ? CatchButtonSize.sm : CatchButtonSize.md,
-      fullWidth: !pane,
-      status: messaging ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-      onPressed: messaging ? null : onMessage,
-    );
+    final messageStatus = messaging
+        ? CatchButtonStatus.loading
+        : CatchButtonStatus.idle;
     final stats = _HostPersonStats(state: state);
     final nights = CatchSection(
       title: l10n.hostPeopleNightsTitle,
@@ -175,14 +170,12 @@ class HostPersonBody extends StatelessWidget {
           CatchPaneHeader(
             title: state.name,
             kicker: l10n.hostPeopleTitle,
-            trailing: menu == null
-                ? message
-                : CatchStack(
-                    direction: CatchStackDirection.row,
-                    gap: CatchStackGap.g4,
-                    align: CatchStackAlign.center,
-                    children: [message, menu!],
-                  ),
+            button: CatchTopBarAction(
+              label: l10n.hostPeopleMessage,
+              status: messageStatus,
+              onPressed: onMessage,
+            ),
+            actions: [?menu],
           ),
           CatchStack(
             direction: CatchStackDirection.row,
@@ -245,7 +238,13 @@ class HostPersonBody extends StatelessWidget {
             ),
           ],
         ),
-        message,
+        CatchButton(
+          label: l10n.hostPeopleMessage,
+          leading: CatchIcon(CatchIcons.chat, size: CatchIconSize.md),
+          fullWidth: true,
+          status: messageStatus,
+          onPressed: onMessage,
+        ),
         stats,
         notes,
         messages,

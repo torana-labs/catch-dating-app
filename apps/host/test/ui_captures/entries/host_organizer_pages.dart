@@ -613,7 +613,6 @@ final hostOrganizerPageCaptures = <ScreenCaptureEntry>[
     providerOverrides: _signedIn(),
     builder: (context) => HostSaleScreen(
       sale: _sale(3, 'Dev Patel', 'Long Table Supper', 499800),
-      currencyCode: 'INR',
     ),
   ),
   ScreenCaptureEntry(

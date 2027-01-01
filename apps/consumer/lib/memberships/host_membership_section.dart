@@ -90,7 +90,8 @@ class HostMembershipSection extends StatelessWidget {
                   ? '${switch (membership.status) {
                       HostMembershipStatus.trialing => l10n.membershipsDetailTrialEnds,
                       HostMembershipStatus.canceling => l10n.membershipsDetailEnds,
-                      HostMembershipStatus.paused => l10n.membershipsDetailPausedSince,
+                      // A pause keeps the end of the period it began in.
+                      HostMembershipStatus.paused => periodEnd.isAfter(now) ? l10n.membershipsDetailPaidThrough : l10n.membershipsDetailPausedSince,
                       // A prepaid period does not renew by itself.
                       _ when prepaid => l10n.membershipsDetailPaidThrough,
                       _ => l10n.membershipsDetailRenews,

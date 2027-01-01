@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../support/pump_helpers.dart';
 
-// Blueprint D20: one shape, three heights, an unfilled outline and one state
+// Blueprint D20: one shape, two heights, an unfilled outline and one state
 // model for every labelled action.
 void main() {
   Future<void> pump(
@@ -36,32 +36,75 @@ void main() {
 
   Size buttonSize(WidgetTester tester) => tester.getSize(face);
 
-  for (final mode in CatchButtonMode.values) {
-    testWidgets('$mode draws 10 px corners', (tester) async {
+  testWidgets('a button on the page is 48 tall with 10 px corners', (
+    tester,
+  ) async {
+    for (final variant in CatchButtonVariant.values) {
       await pump(
         tester,
-        CatchButton(label: 'Continue', onPressed: () {}, mode: mode),
+        CatchButton(
+          label: 'Continue',
+          onPressed: () {},
+          variant: variant,
+          fullWidth: true,
+        ),
+      );
+      expect(
+        buttonSize(tester).height,
+        CatchButtonTokens.largeHeight,
+        reason: '$variant',
       );
       expect(
         buttonDecoration(tester).borderRadius,
         BorderRadius.circular(CatchButtonTokens.radius),
+        reason: '$variant',
       );
-    });
-  }
-
-  testWidgets('sizes draw the D20 heights', (tester) async {
-    const expected = {
-      CatchButtonSize.sm: CatchButtonTokens.smallHeight,
-      CatchButtonSize.md: CatchButtonTokens.mediumHeight,
-      CatchButtonSize.lg: CatchButtonTokens.largeHeight,
-    };
-    for (final entry in expected.entries) {
-      await pump(
-        tester,
-        CatchButton(label: 'Continue', onPressed: () {}, size: entry.key),
-      );
-      expect(buttonSize(tester).height, entry.value, reason: '${entry.key}');
     }
+  });
+
+  testWidgets('a small button is 36 tall, on the tile fill and no outline', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      CatchButton(
+        label: 'Sort',
+        onPressed: () {},
+        variant: CatchButtonVariant.secondary,
+        size: CatchButtonSize.sm,
+      ),
+    );
+    final decoration = buttonDecoration(tester);
+    final tokens = CatchTokens.of(tester.element(find.byType(CatchButton)));
+    expect(buttonSize(tester).height, CatchButtonTokens.rowHeight);
+    expect(decoration.color, tokens.tile);
+    expect((decoration.border! as Border).top.color, Colors.transparent);
+  });
+
+  testWidgets('words without a box start where the page does', (tester) async {
+    await pump(
+      tester,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(key: ValueKey('edge'), width: 300),
+          CatchButton(
+            key: const ValueKey('words'),
+            label: 'Show all',
+            onPressed: () {},
+            variant: CatchButtonVariant.quiet,
+          ),
+        ],
+      ),
+    );
+    final words = tester.getRect(find.byKey(const ValueKey('words')));
+    expect(words.left, tester.getRect(find.byKey(const ValueKey('edge'))).left);
+    expect(tester.getRect(find.text('Show all')).left, words.left);
+    expect(
+      words.height,
+      greaterThanOrEqualTo(CatchPlatformTokens.minimumInteractiveExtent),
+    );
   });
 
   testWidgets('a two-line small label grows the face; the tap area stays 44', (
@@ -83,10 +126,7 @@ void main() {
         ),
       ),
     );
-    expect(
-      buttonSize(tester).height,
-      greaterThan(CatchButtonTokens.smallHeight),
-    );
+    expect(buttonSize(tester).height, greaterThan(CatchButtonTokens.rowHeight));
     expect(
       tester.getSize(find.byType(CatchButton)).height,
       greaterThanOrEqualTo(CatchPlatformTokens.minimumInteractiveExtent),
@@ -96,7 +136,7 @@ void main() {
       tester,
       CatchButton(label: 'Edit', onPressed: () {}, size: CatchButtonSize.sm),
     );
-    expect(buttonSize(tester).height, CatchButtonTokens.smallHeight);
+    expect(buttonSize(tester).height, CatchButtonTokens.rowHeight);
     expect(
       tester.getSize(find.byType(CatchButton)).height,
       greaterThanOrEqualTo(CatchPlatformTokens.minimumInteractiveExtent),

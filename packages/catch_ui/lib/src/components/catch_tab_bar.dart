@@ -205,7 +205,6 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                                   ? CatchButton(
                                       label: primary.label,
                                       onPressed: primary.onPressed,
-                                      size: CatchButtonSize.md,
                                       fullWidth: true,
                                       leading: Icon(
                                         primary.icon ?? CatchIcons.add,

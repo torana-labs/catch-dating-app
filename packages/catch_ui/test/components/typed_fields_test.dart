@@ -545,6 +545,36 @@ void main() {
       expect(_text(tester), '148000');
       expect(reported, [148000]);
     });
+
+    testWidgets('takes a minus only where a number may be below zero', (
+      tester,
+    ) async {
+      for (final signed in [false, true]) {
+        final reported = <num?>[];
+        await tester.pumpWidget(
+          _app(
+            _Held<num?>(
+              null,
+              reported,
+              (value, onChanged) => CatchNumberField(
+                key: ValueKey(signed),
+                label: 'Temperature',
+                signed: signed,
+                value: value,
+                onChanged: onChanged,
+              ),
+            ),
+          ),
+        );
+        expect(_box(tester).keyboardType.signed, signed);
+        for (final typed in ['-', '-1', '-12', '-1-2']) {
+          await tester.enterText(find.byType(TextField), typed);
+          await tester.pump();
+        }
+        expect(_text(tester), signed ? '-12' : '');
+        expect(reported, signed ? [-1, -12] : isEmpty);
+      }
+    });
   });
 
   testWidgets('a number says what may go in once its box is left', (

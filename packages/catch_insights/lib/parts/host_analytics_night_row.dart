@@ -86,7 +86,7 @@ class HostAnalyticsNightRow extends StatelessWidget {
             capacity: capacity,
           );
     final rating = night.rating;
-    return CatchIndexRow(
+    return CatchEventRow(
       title: night.title,
       onTap: onTap,
       date: CatchIndexRowDate(
@@ -96,21 +96,19 @@ class HostAnalyticsNightRow extends StatelessWidget {
         date: '${start.day}',
         format: night.format,
       ),
-      meta: rating == null || rating <= 0
+      support: rating == null || rating <= 0
           ? booked
           : l10n.hostInsightsNightRated(
               booked: booked,
               rating: rating.toStringAsFixed(1),
             ),
-      end: CatchRowEnd.value(
-        fill == null
-            ? null
-            : full
-            ? l10n.hostTodayWeekFull
-            : l10n.hostInsightsNightFill(percent: fill),
-        tone: full ? CatchIndexRowTone.success : CatchIndexRowTone.neutral,
-      ),
-      progress: capacity == null || capacity <= 0
+      status: fill == null
+          ? null
+          : full
+          ? l10n.hostTodayWeekFull
+          : l10n.hostInsightsNightFill(percent: fill),
+      statusTone: full ? CatchIndexRowTone.success : CatchIndexRowTone.neutral,
+      meter: capacity == null || capacity <= 0
           ? null
           : CatchIndexRowProgress(
               value: night.booked.clamp(0, capacity),
