@@ -53,7 +53,11 @@ class HostProgramBody extends StatelessWidget {
     final l10n = context.l10n;
     final program = state.program;
     if (state.status != HostProgramStatus.ready || program == null) {
-      return HostProgramStateBody(status: state.status, onRetry: onRetry);
+      return HostProgramStateBody(
+        status: state.status,
+        onRetry: onRetry,
+        errorTitle: l10n.hostProgramErrorTitle,
+      );
     }
     final waiting = state.guests == null ? 0 : state.waitingHouseholds;
     final days = state.days;

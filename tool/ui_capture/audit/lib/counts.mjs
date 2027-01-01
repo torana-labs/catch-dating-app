@@ -1,0 +1,112 @@
+// The count that only goes down. audit_counts.json keeps, per app, how many
+// findings each check has today. A full run that finds more of any check
+// fails. One that finds fewer passes and says so: pull requests land side by
+// side, and if each had to write its own number the file would conflict in
+// nearly every one. The lower numbers are written now and then with --counts
+// lower. A higher one is never written by this tool: whoever needs it edits
+// the file, where the pull request shows it.
+import fs from "node:fs";
+import path from "node:path";
+import {fileURLToPath} from "node:url";
+import {CHECK_IDS} from "./score.mjs";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+export const defaultCountsPath = path.resolve(here, "../audit_counts.json");
+
+/** What a counted run draws. Any other run measures something else. */
+export const COUNTED_PHONE = "390x812";
+const COUNTED_LABELS = ["390", "wide"];
+
+/** The counted ids: every check, what doesn't fit, and captures that failed. */
+export const COUNT_IDS = [...CHECK_IDS, "cut", "broken", "overflow", "failures"];
+
+/** How many findings of each kind a report has, per id, with their screens. */
+export function countReport(report) {
+  const counts = Object.fromEntries(COUNT_IDS.map(id => [id, 0]));
+  const screens = Object.fromEntries(COUNT_IDS.map(id => [id, {}]));
+  const add = (id, screen, n) => {
+    if (!n || !(id in counts)) return;
+    counts[id] += n;
+    screens[id][screen] = (screens[id][screen] ?? 0) + n;
+  };
+  for (const s of report.screens) {
+    for (const v of s.variants.filter(v => COUNTED_LABELS.includes(v.label))) {
+      for (const x of v.findings) add(x.check, s.id, 1);
+      add("cut", s.id, v.fit.cut.length);
+      add("broken", s.id, v.fit.broken.length);
+      add("overflow", s.id, v.fit.errors.filter(e => e.kind === "overflow").length);
+    }
+  }
+  for (const f of report.failures) add("failures", f.id, f.variant === null || COUNTED_LABELS.includes(f.variant) ? 1 : 0);
+  return {counts, screens};
+}
+
+/** Why a run can't be held against the counts, or null when it can. */
+export function whyNotCounted(report, {os = process.platform} = {}) {
+  const o = report.options;
+  if (o.ids) return "it drew only some captures (--ids)";
+  if (o.textScale !== 1) return `it drew at text scale ${o.textScale}`;
+  if (o.fullPage === false) return "it drew one screen of each page (--no-full-page)";
+  if ((o.platform ?? "iOS") !== "iOS") return `it drew as ${o.platform}`;
+  if (!(o.phones ?? []).some(([w, h]) => `${w}x${h}` === COUNTED_PHONE)) return `it did not draw at ${COUNTED_PHONE}`;
+  // A Mac draws with its own system font, so its text breaks elsewhere.
+  if (os !== "linux") return "the counts are taken on Linux, where CI draws, and text breaks differently here";
+  return null;
+}
+
+/**
+ * The report's counts against the kept ones: `up` fails the run, and so does
+ * `unknown`, a check with no kept number yet. `down` only gets a line.
+ */
+export function compareCounts(kept, counted) {
+  const up = [];
+  const down = [];
+  const unknown = [];
+  for (const id of COUNT_IDS) {
+    const now = counted.counts[id];
+    const before = kept?.[id];
+    if (before === undefined) unknown.push({id, now});
+    else if (now > before) up.push({id, before, now, screens: counted.screens[id]});
+    else if (now < before) down.push({id, before, now});
+  }
+  const gone = Object.keys(kept ?? {}).filter(id => !COUNT_IDS.includes(id));
+  return {up, down, unknown, gone, passed: !up.length && !unknown.length && !gone.length};
+}
+
+/** The kept counts with every lower and new number taken over, never a higher one. */
+export function loweredCounts(kept, counted) {
+  return Object.fromEntries(COUNT_IDS.map(id => [id, Math.min(counted.counts[id], kept?.[id] ?? Infinity)]));
+}
+
+export function readCounts(file = defaultCountsPath) {
+  return JSON.parse(fs.readFileSync(file, "utf8"));
+}
+
+export function writeCounts(all, file = defaultCountsPath) {
+  fs.writeFileSync(file, `${JSON.stringify(all, null, 2)}\n`);
+}
+
+const most = (screens, n = 5) => {
+  const list = Object.entries(screens).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  return `${list.slice(0, n).map(([id, k]) => `${id} (${k})`).join(", ")}${list.length > n ? ` and ${list.length - n} more` : ""}`;
+};
+
+/** What to print for a comparison, and what to do about it. */
+export function countsMessage(app, result) {
+  const lines = [];
+  for (const x of result.up) {
+    lines.push(`${x.id}: ${x.before} -> ${x.now}. This went up. Screens with it now: ${most(x.screens)}`);
+  }
+  if (result.up.length) {
+    lines.push("Fix what this change added. To see which screens changed, run again with --baseline <a run of main>.");
+    lines.push("If the finding is right to keep, such as a new capture of an old problem, raise the number in tool/ui_capture/audit/audit_counts.json and say why in the pull request.");
+  }
+  for (const x of result.down) lines.push(`${x.id}: ${x.before} -> ${x.now}. This went down.`);
+  for (const x of result.unknown) lines.push(`${x.id}: ${x.now}. This check has no number yet.`);
+  for (const id of result.gone) lines.push(`${id}: there is no such check any more.`);
+  if (!result.passed && (result.unknown.length || result.gone.length)) {
+    lines.push(`Write the missing numbers, and every lower one, with: node tool/ui_capture/audit/run.mjs --app ${app} --rescore <this run> --counts lower`);
+  }
+  if (result.passed && !result.down.length) lines.push("Every count is what it was.");
+  return lines;
+}

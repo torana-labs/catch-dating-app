@@ -248,7 +248,7 @@ void main() {
         expect(find.text('Guest desk access required'), findsOneWidget);
         expect(
           find.text(
-            'Ask the organizer to assign you guest relations or program coordinator duty for this program.',
+            'Ask the organizer to give you the guest desk or coordinator job for this program.',
           ),
           findsOneWidget,
         );

@@ -18,12 +18,22 @@ class CatchCopy {
     required this.search,
     required this.datePicker,
     required this.timePicker,
+    required this.fewer,
+    required this.more,
+    required this.noName,
   });
 
   final CatchFieldCopy field;
   final CatchSearchFieldCopy search;
   final CatchPickerCopy datePicker;
   final CatchPickerCopy timePicker;
+
+  /// What a stepper's two buttons do to what it counts: "Fewer places".
+  final String Function(String label) fewer;
+  final String Function(String label) more;
+
+  /// Stands in for a person whose name is not known.
+  final String noName;
 
   /// What the pieces say outside every scope, as in a test or a story. It
   /// matches the app's own English word for word.
@@ -67,9 +77,14 @@ class CatchCopy {
       cancelLabel: 'Cancel',
       doneLabel: 'Done',
     ),
+    fewer: _fewer,
+    more: _more,
+    noName: 'No name',
   );
 }
 
+String _fewer(String label) => 'Fewer ${label.toLowerCase()}';
+String _more(String label) => 'More ${label.toLowerCase()}';
 String _optionalSemantics(String label) => '$label, optional';
 String _requiredMessage(String label) => '$label is required';
 String _minLengthMessage(String label, int length) =>

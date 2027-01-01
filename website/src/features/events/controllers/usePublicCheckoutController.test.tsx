@@ -288,7 +288,7 @@ it("requires explicit cancellation review and submits exactly its refund amount"
   expect(document.activeElement).toBe(screen.getByRole("button", {name: "Keep my place"}));
   expect(api.call.mock.calls.some(([input]) => input.action === "cancelAdmission")).toBe(false);
   fireEvent.click(screen.getByRole("button", {name: "Confirm cancellation"}));
-  await screen.findByRole("heading", {name: "Your place is cancelled"});
+  await screen.findByRole("heading", {name: "Your place is canceled"});
   expect(api.call).toHaveBeenLastCalledWith({action: "cancelAdmission", paymentId: ready.paymentId, expectedRefundAmountPaise: 10000});
 });
 it("does not show admission from a paid ledger without current attendee proof", async () => {

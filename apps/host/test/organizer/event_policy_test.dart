@@ -29,11 +29,11 @@ void main() {
         ),
       );
       expect(
-        find.text('Demand pricing'),
+        find.text('Price changes with demand'),
         canPrice ? findsOneWidget : findsNothing,
       );
       // Refunds have one home, on Event defaults itself.
-      expect(find.text('Cancellation policy'), findsNothing);
+      expect(find.text('Refunds when a guest cancels'), findsNothing);
     }
   });
 

@@ -68,10 +68,12 @@ class PaymentsSignInTile extends StatelessWidget {
                 providerLabel: provider.label,
               ),
               tone: CatchNoticeTone.warning,
-              action: CatchNoticeAction.reload(
-                label: l10n.hostOrganizerRetry,
-                onPressed: () => send(HostPaymentConnectionAction.retry),
-              ),
+              actions: [
+                CatchNoticeAction.reload(
+                  label: l10n.hostOrganizerRetry,
+                  onPressed: () => send(HostPaymentConnectionAction.retry),
+                ),
+              ],
             );
     }
     final connection = setup.connectionState;

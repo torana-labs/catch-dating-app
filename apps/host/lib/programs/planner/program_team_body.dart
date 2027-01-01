@@ -123,10 +123,12 @@ class HostProgramTeamBody extends StatelessWidget {
             tone: CatchNoticeTone.warning,
             icon: CatchIcons.info,
             body: l10n.hostStaffInvitesFailed,
-            action: CatchNoticeAction.reload(
-              label: l10n.hostStaffTryAgain,
-              onPressed: onRetry,
-            ),
+            actions: [
+              CatchNoticeAction.reload(
+                label: l10n.hostStaffTryAgain,
+                onPressed: onRetry,
+              ),
+            ],
           ),
         if (members.isEmpty && (team.invites?.isEmpty ?? false))
           CatchEmptyState(

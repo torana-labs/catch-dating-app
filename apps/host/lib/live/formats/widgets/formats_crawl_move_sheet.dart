@@ -120,11 +120,10 @@ class HostFormatsCrawlMoveSheet extends StatelessWidget {
               ],
             ),
           ),
-          CatchChatBubble(
+          CatchMessagePreview(
+            title: l10n.hostFormatsPreviewTitle,
+            note: l10n.hostMessagePreviewFrom(name: host),
             text: message,
-            variant: CatchChatBubbleVariant.host,
-            format: CatchFormat.nightsOut,
-            author: CatchChatAuthor(name: host),
           ),
         ],
       ),

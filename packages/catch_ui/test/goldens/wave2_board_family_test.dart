@@ -83,7 +83,9 @@ class _Board extends StatelessWidget {
     CatchNotice.inline(
       body: 'Pick several to offer places at once.',
       tone: CatchNoticeTone.neutral,
-      action: const CatchNoticeAction(label: 'Offer places', onPressed: _noop),
+      actions: [
+        const CatchNoticeAction(label: 'Offer places', onPressed: _noop),
+      ],
     ),
     _wrap([
       for (final size in CatchAvatarSize.values.take(5))

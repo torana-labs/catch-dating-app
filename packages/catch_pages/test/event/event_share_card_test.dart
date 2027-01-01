@@ -52,7 +52,7 @@ void main() {
 
     expect(find.byKey(CatchShareCardSheet.cardPreviewKey), findsOneWidget);
     expect(find.byType(EventShareCard), findsOneWidget);
-    expect(find.text('CATCH INVITE'), findsOneWidget);
+    expect(find.text('OUTMORE INVITE'), findsOneWidget);
     expect(find.text(event.title), findsOneWidget);
     expect(find.text('Bandra'), findsOneWidget);
 

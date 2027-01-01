@@ -1424,10 +1424,7 @@ void main() {
           isNot(false),
         );
         expect(find.byIcon(CatchIcons.send), findsOneWidget);
-        expect(
-          find.text('Something went wrong. Please try again.'),
-          findsOneWidget,
-        );
+        expect(find.text('Something went wrong. Try again.'), findsOneWidget);
       },
     );
 
@@ -1492,10 +1489,7 @@ void main() {
       expect(safetyRepository.reportCalls, [
         (targetUserId: 'runner-2', contextId: 'match-1'),
       ]);
-      expect(
-        find.text('Something went wrong. Please try again.'),
-        findsOneWidget,
-      );
+      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
       expect(find.text('Report submitted for Taylor.'), findsNothing);
     });
 
@@ -1608,7 +1602,7 @@ void main() {
 
       await pumpFeatureUi(tester);
 
-      expect(find.text('Unable to load messages.'), findsOneWidget);
+      expect(find.text('Try again in a moment.'), findsOneWidget);
       final buildsBeforeRetry = messageProviderBuilds;
 
       await tester.tap(find.widgetWithText(CatchButton, 'Try again'));
@@ -1648,12 +1642,12 @@ void main() {
       );
 
       // The read retries on its own first; the error shows once it fails.
-      await pumpUntilFound(tester, find.text('Messages unavailable'));
+      await pumpUntilFound(tester, find.text('These messages didn’t load'));
 
-      expect(find.text('Messages unavailable'), findsOneWidget);
+      expect(find.text('These messages didn’t load'), findsOneWidget);
       final callsBeforeRetry = matchRepository.watchMatchCalls;
 
-      await tester.tap(find.widgetWithText(CatchButton, 'Reload messages'));
+      await tester.tap(find.widgetWithText(CatchButton, 'Try again'));
       await pumpFeatureUi(tester);
 
       expect(matchRepository.watchMatchCalls, greaterThan(callsBeforeRetry));
@@ -1917,10 +1911,7 @@ void main() {
       expect(safetyRepository.reportCalls, [
         (targetUserId: 'guest-1', contextId: 'host-inquiry-1'),
       ]);
-      expect(
-        find.text('Something went wrong. Please try again.'),
-        findsOneWidget,
-      );
+      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
     });
 
     testWidgets('surfaces failed block mutations through chat feedback', (
@@ -1984,10 +1975,7 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(safetyRepository.blockCalls, ['guest-1']);
-      expect(
-        find.text('Something went wrong. Please try again.'),
-        findsOneWidget,
-      );
+      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
     });
   });
 

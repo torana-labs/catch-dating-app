@@ -31,8 +31,6 @@ abstract final class CatchLayout {
 
   static const double badgeMdDotExtent =
       CatchSpacing.micro6 + CatchStroke.hairline;
-  static const double badgeActionHeight = 33.0;
-  static const double badgeActionIconSize = 15.0;
   static const double personAvatarInitialsScale = 0.34;
   static const double avatarCountFontScale = 0.30;
   static const double avatarObscuringBlurSigma = 3.5;
@@ -82,7 +80,6 @@ abstract final class CatchLayout {
   static const double personPolaroidMediaRadius = CatchSpacing.micro3;
   static const double photoSlotDeleteExtent = CatchSpacing.s7;
   static const double photoSlotDeleteControlInset = 34.0;
-  static const double countryCodeSelectorWidth = 136.0;
   // Shared roster board (design-system components/hosting/RosterBoard).
 
   static const int actionMenuMaxItems = 5;
@@ -119,7 +116,10 @@ abstract final class CatchLayout {
   static const double journeyStepsNodeExtent = 11.0;
   // CoverStory (design-system components/explore/CoverStory).
   // "Your hosts" HostCard (design-system components/events/HostCard).
-  static const double eventSuccessVenueQrExtent = 168.0;
+
+  /// The white square of a QR code someone holds a phone up to: the code is
+  /// 168 wide and its empty edge 16.
+  static const double qrImageExtent = 200.0;
 
   /// The QR code on a guest's ticket, as `@catch/web-ui` draws it.
   static const double guestTicketQrExtent =

@@ -44,13 +44,6 @@ class MatchCelebrationDialog extends ConsumerWidget {
           imageUrl: photoUrl,
         ),
       ),
-      details: [
-        CelebrationDetail(
-          icon: CatchIcons.like,
-          label: context.l10n.matchesMatchCelebrationDialogLabelMatch,
-          value: context.l10n.matchesCelebrationLikedBack(name: name),
-        ),
-      ],
       note: context
           .l10n
           .matchesMatchCelebrationDialogNoteStartWithSomethingSpecific,

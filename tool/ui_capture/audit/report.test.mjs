@@ -7,6 +7,7 @@ import {diffReports, findingKeys} from "./lib/baseline.mjs";
 import {computeCoverage} from "./lib/coverage.mjs";
 import {embedJson, renderHtml} from "./lib/html.mjs";
 import {buildReport} from "./lib/report.mjs";
+import {comparePictures} from "./lib/pictures.mjs";
 import {loadRules} from "./lib/rules.mjs";
 import {parseCli, previousRun, probeEntrySource} from "./run.mjs";
 
@@ -142,6 +143,22 @@ test("buildReport scores a run directory and the page opens from disk", () => {
   assert.doesNotMatch(html, /\bfetch\(/u, "the data is embedded, not fetched");
   assert.match(html, /"png":"screens\/host_demo\/390.png"/u);
   fs.rmSync(dir, {recursive: true, force: true});
+});
+
+test("pictures of two runs are the same or changed, byte for byte", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "ui-audit-pictures-"));
+  const run = (name, pictures) => {
+    const screens = Object.entries(pictures).map(([id, bytes]) => {
+      fs.mkdirSync(path.join(root, name, id), {recursive: true});
+      if (bytes) fs.writeFileSync(path.join(root, name, id, "390.png"), bytes);
+      return {id, variants: [{label: "390", png: bytes ? `${id}/390.png` : null}]};
+    });
+    return [{screens}, path.join(root, name)];
+  };
+  const before = run("a", {clock: "9:41", door: "door", gone: "x", blank: null});
+  const after = run("b", {clock: "9:42", door: "door", fresh: "y", blank: "z"});
+  assert.deepEqual(comparePictures(...before, ...after), {same: 1, changed: ["clock @390"]});
+  fs.rmSync(root, {recursive: true, force: true});
 });
 
 test("embedded JSON cannot close its script element", () => {

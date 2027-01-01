@@ -65,7 +65,7 @@ void main() {
       );
       await pumpFeatureUi(tester);
       expect(find.byType(EventAssistanceMovementSection), findsOneWidget);
-      final open = find.text('Record departure');
+      final open = find.text('We’ve left');
       await tester.ensureVisible(open);
       await tester.pump();
       await tester.tap(open);
@@ -76,7 +76,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Done'));
       await pumpFeatureUi(tester);
-      final history = find.text('Departure rosters & checkpoints');
+      final history = find.text('Who left and who arrived');
       await tester.ensureVisible(history);
       await tester.pump();
       await tester.tap(history);
@@ -209,7 +209,7 @@ void main() {
           expect(live.writes, isEmpty);
           expect(rehearsal.writes, isEmpty);
           if (Platform.environment['CAPTURE_DEPARTURE'] == '1') {
-            await tester.ensureVisible(find.text('Confirm departure'));
+            await tester.ensureVisible(find.text('Confirm we’ve left'));
             await pumpFeatureUi(tester);
             await tester.runAsync(() async {
               final image =
@@ -225,7 +225,7 @@ void main() {
               image.dispose();
             });
           }
-          await tap(find.text('Confirm departure'));
+          await tap(find.text('Confirm we’ve left'));
           final Object frozen = practice
               ? rehearsal.writes.single.change
               : live.writes.single.change;
@@ -254,7 +254,7 @@ void main() {
                 const NetworkException('unavailable', 'Unknown result'),
               );
           await pumpFeatureUi(tester);
-          expect(find.text('Retry this departure'), findsOneWidget);
+          expect(find.text('Try again'), findsOneWidget);
           final container = ProviderScope.containerOf(root);
           if (practice) {
             container
@@ -274,9 +274,9 @@ void main() {
           await pumpFeatureUi(tester);
           await tap(find.text('Done'));
           await tap(find.text('Open departure'));
-          expect(find.text('Retry this departure'), findsOneWidget);
+          expect(find.text('Try again'), findsOneWidget);
           expect(find.text('Where are you heading?'), findsNothing);
-          await tap(find.text('Retry this departure'));
+          await tap(find.text('Try again'));
           expect(
             practice ? rehearsal.writes.last.change : live.writes.last.change,
             same(frozen),
@@ -287,7 +287,7 @@ void main() {
             live.complete();
           }
           await pumpFeatureUi(tester);
-          expect(find.text('Departure recorded'), findsOneWidget);
+          expect(find.text('Saved. The group has left'), findsOneWidget);
           expect(find.text(label), findsOneWidget);
           auth.add(null);
           await pumpFeatureUi(tester);

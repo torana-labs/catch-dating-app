@@ -592,7 +592,7 @@ async function chooseFirstHelloTarget(params: {
   throw new HttpsError(
     "failed-precondition",
     params.nobodyReady ??
-      "No First Hello partner is ready yet. Use normal check-in or ask the host."
+      "Nobody is ready for First Hello yet. Check in without it, or ask the host."
   );
 }
 
@@ -688,7 +688,7 @@ function buildFirstHelloMission(params: {
     } : {}),
     targetUid: params.target.uid,
     targetDisplayName: params.target.displayName,
-    targetContext: "They are checked in and ready for the same room.",
+    targetContext: "They're checked in and here now.",
     question: `Ask ${params.target.displayName}: what made this event ` +
       "sound fun?",
     answerOptions: firstHelloAnswerOptions,
@@ -713,7 +713,8 @@ function requireFirstHelloEvent(snap: FirebaseFirestore.DocumentSnapshot):
     "EventDocument"
   );
   if (event.status === "cancelled") {
-    throw new HttpsError("failed-precondition", "This event is cancelled.");
+    throw new HttpsError("failed-precondition",
+      "This event was canceled. Ask the host if you have questions.");
   }
   return event;
 }

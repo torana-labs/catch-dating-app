@@ -234,7 +234,7 @@ class CompanionHeroSection extends StatelessWidget {
 }
 
 /// Where the guest stands, at the head of the spotlight: the moment's
-/// glyph, their booking state and the moment's name.
+/// glyph, their booking state and, in a live step, the stage of the event.
 class CompanionStageNavigationRow extends StatelessWidget {
   const CompanionStageNavigationRow._({
     required this.presentation,
@@ -263,13 +263,10 @@ class CompanionStageNavigationRow extends StatelessWidget {
             showSelfCheckIn: showSelfCheckIn,
             eventEnded: eventEnded,
           ),
-          tone: attended ? CatchBadgeTone.success : CatchBadgeTone.brand,
+          tone: attended ? CatchBadgeTone.success : CatchBadgeTone.neutral,
           icon: attended ? CatchIcons.check : CatchIcons.qrCode,
         ),
-        CatchBadge(
-          label: presentation.badgeLabel,
-          tone: presentation.badgeTone,
-        ),
+        if (presentation.stageLabel case final stage?) CatchBadge(label: stage),
       ],
     );
   }

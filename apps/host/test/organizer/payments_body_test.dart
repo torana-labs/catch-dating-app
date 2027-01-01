@@ -158,7 +158,7 @@ void main() {
 
     expect(find.text('Needs reconnecting'), findsOneWidget);
     expect(find.text('Not connected'), findsNothing);
-    expect(find.textContaining('new paid bookings'), findsOneWidget);
+    expect(find.textContaining('New paid bookings'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('payments-razorpay-reconnect')));
     await tester.tap(
       find.byKey(const ValueKey('payments-razorpay-disconnect')),

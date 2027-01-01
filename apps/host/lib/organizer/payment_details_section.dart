@@ -126,10 +126,12 @@ class OrganizerPaymentDetailsSectionList extends StatelessWidget {
               key: const ValueKey<String>('payment-details-unreadable'),
               tone: CatchNoticeTone.warning,
               body: l10n.hostPageProofFailed,
-              action: CatchNoticeAction.reload(
-                label: l10n.hostOrganizerRetry,
-                onPressed: onRetry,
-              ),
+              actions: [
+                CatchNoticeAction.reload(
+                  label: l10n.hostOrganizerRetry,
+                  onPressed: onRetry,
+                ),
+              ],
             ),
           ],
         );

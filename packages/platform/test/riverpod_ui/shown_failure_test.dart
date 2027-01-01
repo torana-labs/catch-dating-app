@@ -46,7 +46,7 @@ void main() {
     ),
     'a notice that reloads': CatchNotice.inline(
       body: 'We couldn’t load this.',
-      action: CatchNoticeAction.reload(label: 'Try again', onPressed: () {}),
+      actions: [CatchNoticeAction.reload(label: 'Try again', onPressed: () {})],
     ),
   };
   for (final MapEntry(key: name, value: piece) in pieces.entries) {
@@ -67,7 +67,7 @@ void main() {
     final notice = CatchNotice.inline(
       body: 'We couldn’t save this.',
       tone: CatchNoticeTone.danger,
-      action: CatchNoticeAction(label: 'Save again', onPressed: () {}),
+      actions: [CatchNoticeAction(label: 'Save again', onPressed: () {})],
     );
     expect(await _frameSpeaks(tester, notice), isTrue);
   });

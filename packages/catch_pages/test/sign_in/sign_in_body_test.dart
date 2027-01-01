@@ -123,7 +123,7 @@ void main() {
       expect(find.text('Look around first'), findsNothing);
       expect(find.text('Your mobile number'), findsOneWidget);
 
-      await tester.tap(find.text('Get ${Brand.name}'));
+      await tester.tap(find.text('Get the guest app'));
       expect(calls, ['header']);
     });
 

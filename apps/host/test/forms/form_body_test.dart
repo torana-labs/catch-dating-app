@@ -64,7 +64,7 @@ void main() {
       );
 
       expect(find.textContaining('Form · Version 3'), findsOneWidget);
-      expect(find.text('Latest response'), findsOneWidget);
+      expect(find.text('Latest answer'), findsOneWidget);
       expect(find.text('Mira Das'), findsOneWidget);
       await tester.tap(find.text('Mira Das'));
       await tester.ensureVisible(
@@ -301,7 +301,10 @@ void main() {
         ),
       );
 
-      expect(find.text('The questions could not be saved.'), findsOneWidget);
+      expect(
+        find.text('Your questions weren’t saved. Try again.'),
+        findsOneWidget,
+      );
       expect(
         find.text('No questions yet. Add the first one below.'),
         findsOneWidget,

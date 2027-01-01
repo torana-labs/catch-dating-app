@@ -207,10 +207,12 @@ class HostConversationThreadSection extends StatelessWidget {
             tone: CatchNoticeTone.warning,
             icon: CatchIcons.warning,
             body: l10n.hostInboxPartialSources,
-            action: CatchNoticeAction.reload(
-              label: l10n.sharedActionTryAgain,
-              onPressed: onRetry,
-            ),
+            actions: [
+              CatchNoticeAction.reload(
+                label: l10n.sharedActionTryAgain,
+                onPressed: onRetry,
+              ),
+            ],
           ),
         for (final older in state.older)
           CatchButton(

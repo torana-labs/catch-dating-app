@@ -143,25 +143,15 @@ class HostEventDefaultsBody extends StatelessWidget {
               key: const ValueKey<String>('event-defaults-unresolved'),
               onRetry: saving ? null : retry,
             ),
-          CatchStack(
-            gap: CatchStackGap.g8,
-            children: [
-              CatchMeter(
-                key: const ValueKey<String>('event-defaults-set'),
-                value: HostEventDefault.countSet(preferences),
-                max: HostEventDefault.values.length,
-                label: l10n.hostEventsDefaultsSet(
-                  count: HostEventDefault.countSet(preferences),
-                  total: HostEventDefault.values.length,
-                ),
-                showLabel: true,
-              ),
-              CatchText(
-                l10n.hostEventsDefaultsNewOnly,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-            ],
+          CatchMeter(
+            key: const ValueKey<String>('event-defaults-set'),
+            value: HostEventDefault.countSet(preferences),
+            max: HostEventDefault.values.length,
+            label: l10n.hostEventsDefaultsSet(
+              count: HostEventDefault.countSet(preferences),
+              total: HostEventDefault.values.length,
+            ),
+            showLabel: true,
           ),
           CatchSection(
             title: context.l10n.hostEventSettingsTickets,
@@ -306,7 +296,6 @@ class HostEventDefaultsBody extends StatelessWidget {
                     'Organizer event default saved by its command.',
                 initialValue: preferences.timezone ?? '',
                 inputHint: marketTimeZone,
-                helperText: l10n.hostsEventDefaultsTimezoneHint,
                 inputMode: _inputMode,
                 maxLength: 100,
                 onBlur: change == null

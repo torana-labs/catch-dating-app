@@ -55,12 +55,6 @@ abstract final class CatchTextStyles {
         : CatchTokens.of(context).ink2,
   ).copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w500);
 
-  static TextStyle supportingStrong(BuildContext context, {Color? color}) =>
-      supporting(
-        context,
-        color: color ?? CatchTokens.of(context).ink,
-      ).copyWith(fontWeight: FontWeight.w500);
-
   /// An icon set as a character of a line of text, so the line cannot break
   /// before it. The ink comes from the text around it.
   static TextStyle iconGlyph(IconData icon, {double? size}) => TextStyle(
@@ -348,12 +342,6 @@ abstract final class CatchTextStyles {
 
   /// Badges and counts (`label-badge`). Nothing is set smaller.
   static TextStyle badge(BuildContext context, {Color? color}) => _label(
-    GeneratedCatchTypeRoleTokens.labelBadge,
-    color: color ?? CatchTokens.of(context).ink,
-  );
-
-  /// Badge label for an owner that also enforces uppercase (`label-badge`).
-  static TextStyle badgeCaps(BuildContext context, {Color? color}) => _label(
     GeneratedCatchTypeRoleTokens.labelBadge,
     color: color ?? CatchTokens.of(context).ink,
   );

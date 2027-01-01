@@ -153,7 +153,7 @@ Widget catchPlainSheetHeaderContractStates(BuildContext context) {
         child: CatchSheetHeader(
           title: 'Filters',
           subtitle: 'Tune what shows up first.',
-          trailing: CatchBadge(label: '2', tone: CatchBadgeTone.gold),
+          trailing: CatchBadge(label: '2'),
         ),
       ),
       WidgetbookContractStateCard(

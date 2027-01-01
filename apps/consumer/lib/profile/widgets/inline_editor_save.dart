@@ -65,8 +65,9 @@ mixin InlineSaveState<T extends StatefulWidget> on State<T> {
   Widget? buildSaveError() {
     final error = _saveError;
     if (error == null) return null;
-    return CatchBanner.error(
-      message: appErrorMessage(
+    return CatchNotice.inline(
+      tone: CatchNoticeTone.danger,
+      body: appErrorMessage(
         error,
         l10n: context.l10n,
         context: AppErrorContext.profile,

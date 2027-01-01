@@ -35,10 +35,12 @@ List<Widget> organizerAgentApprovals(
         key: const ValueKey<String>('organizer-agent-approvals-failed'),
         body: l10n.hostOrganizerAgentsApprovalsLoadFailed,
         tone: CatchNoticeTone.danger,
-        action: CatchNoticeAction.reload(
-          label: l10n.sharedActionTryAgain,
-          onPressed: onRetry,
-        ),
+        actions: [
+          CatchNoticeAction.reload(
+            label: l10n.sharedActionTryAgain,
+            onPressed: onRetry,
+          ),
+        ],
       ),
     if (state.approvals.isNotEmpty)
       CatchSection(

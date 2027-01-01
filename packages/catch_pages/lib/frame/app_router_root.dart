@@ -20,7 +20,6 @@ import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/startup/native_splash.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_platform/theme/material_sdk_bridge.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -94,17 +93,14 @@ class AppRouterRoot extends ConsumerWidget {
                       label: context.l10n.sharedOfflineTitle,
                       message: context.l10n.sharedOfflineBody,
                       icon: CatchIcons.offline,
-                      color: CatchTokens.of(context).warning,
                     )
                   else if (isIncomplete)
                     CatchBannerStatus(
                       id: 'load.incomplete',
                       label: context.l10n.sharedIncompleteTitle,
                       message: context.l10n.sharedIncompleteBody,
-                      icon: CatchIcons.warning,
-                      color: CatchTokens.of(context).warning,
                       actions: [
-                        CatchBannerAction(
+                        CatchNoticeAction(
                           label: context.l10n.sharedActionTryAgain,
                           onPressed: ref
                               .read(unexplainedFailuresProvider.notifier)

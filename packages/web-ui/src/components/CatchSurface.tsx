@@ -50,7 +50,7 @@ export interface CatchSurfaceProps extends Omit<HTMLAttributes<HTMLElement>, "co
   block?: CatchSurfaceBlock;
   /** Spotlight: a format or ink. Band: a format, ink, tile, indigo or sky. Ignored for other blocks. */
   color?: CatchSurfaceColor | CatchWebBandColor;
-  /** sm 12, md 16, lg 20 or none; a band also takes the web's compact and page. Defaults by block: plain none, spotlight and floating lg, a nested tile sm, else md; a band's is vertical. */
+  /** sm 12, md 16, lg 20 or none; a band also takes the web's compact and page. Defaults by block: plain none, spotlight and floating lg, a tile in a box sm, else md; a band's is vertical. */
   padding?: CatchSurfacePadding | CatchWebBandPadding;
   /** Band only (web): how wide its content runs. Defaults to content. */
   bandWidth?: CatchSurfaceBandWidth;
@@ -100,16 +100,27 @@ export function catchSurfaceChildGround(block: CatchSurfaceBlock, color: CatchSu
   }
 }
 
-function defaultPadding(block: CatchSurfaceBlock, nested: boolean): CatchSurfacePadding {
+/**
+ * Whether a tile here is a small box in a box. The ground alone cannot say: an
+ * ink block has the ground of a night page, and a floating block at night that
+ * of a night tile. It does say so for a colored band, which is no box but
+ * still frames its tiles.
+ */
+const insideBox = (inBox: boolean, ground: CatchGround) => inBox || ground === "tile" || ground === "colour";
+
+/** What a block says about the boxes its children sit in; a plain one says nothing. */
+const childInBox: Record<CatchSurfaceBlock, boolean | undefined> = {plain: undefined, tile: true, spotlight: true, floating: false, band: false};
+
+function defaultPadding(block: CatchSurfaceBlock, inside: boolean): CatchSurfacePadding {
   if (block === "plain") return "none";
   if (block === "spotlight" || block === "floating" || block === "band") return "lg";
-  return nested ? "sm" : "md";
+  return inside ? "sm" : "md";
 }
 
 /**
  * catch.surface: the blocks every screen is built from, and the only thing
  * that draws a filled box. It tells its children what they sit on: a tile in
- * a tile is a nested block, a colored spotlight sets the format and the day
+ * any box has 16 corners, a tile in a tile is a nested block, a colored spotlight sets the format and the day
  * theme, an ink spotlight or band the night theme.
  */
 export function CatchSurface({
@@ -126,7 +137,8 @@ export function CatchSurface({
   style,
   ...rest
 }: CatchSurfaceProps) {
-  const {ground} = useCatch();
+  const {ground, inBox} = useCatch();
+  const inside = insideBox(inBox, ground);
   const resolved = catchSurfaceChildGround(block, color, ground);
   const pressable = onPress !== undefined || href !== undefined;
   const classes = [styles.surface, pressable && styles.pressable, className].filter(Boolean).join(" ");
@@ -138,15 +150,16 @@ export function CatchSurface({
     "data-band-width": block === "band" ? bandWidth : undefined,
     "data-block": block,
     "data-format": block === "spotlight" || block === "band" ? resolved.format : undefined,
+    "data-inside": block === "tile" && inside ? "" : undefined,
     "data-nested": resolved.nested ? "" : undefined,
     "data-on": ground,
     // The canvas draws every colored or ink section as an inset panel; a plain band stays flush.
     "data-panel": block === "band" && color !== undefined ? "" : undefined,
-    "data-pad": padding ?? defaultPadding(block, resolved.nested),
+    "data-pad": padding ?? defaultPadding(block, inside),
     style: aspect ? {...style, aspectRatio: String(aspect)} : style,
   };
   const body = (
-    <CatchGroundProvider format={resolved.format} ground={resolved.childGround} theme={resolved.theme}>
+    <CatchGroundProvider format={resolved.format} ground={resolved.childGround} inBox={childInBox[block]} theme={resolved.theme}>
       {children}
     </CatchGroundProvider>
   );

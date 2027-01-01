@@ -365,7 +365,7 @@ void main() {
     );
     expect(find.text('552'), findsOneWidget);
     expect(find.text('312 guests · 196 flying in'), findsOneWidget);
-    expect(find.text('Live in 45 days'), findsOneWidget);
+    expect(find.text('In 45 days'), findsOneWidget);
     await tester.tap(find.text('Sana and Imran’s wedding'));
     expect(opened, 'sana-imran');
   });

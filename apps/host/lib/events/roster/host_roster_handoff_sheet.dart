@@ -29,8 +29,9 @@ class HostRosterHandoffSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (!instructions.hasAvailableChannel) ...[
-            CatchBanner.error(
-              message: context.l10n.hostsOperationalRosterForwardProviderSetup,
+            CatchNotice.inline(
+              tone: CatchNoticeTone.danger,
+              body: context.l10n.hostsOperationalRosterForwardProviderSetup,
             ),
             gapH12,
           ],

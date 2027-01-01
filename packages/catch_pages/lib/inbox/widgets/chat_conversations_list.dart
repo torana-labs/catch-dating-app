@@ -60,7 +60,6 @@ class ChatConversationsList extends StatelessWidget {
             badge: preview.unreadCount > 0
                 ? CatchIndexRowBadge(
                     label: '${preview.unreadCount}',
-                    tone: CatchBadgeTone.brand,
                     emphasis: CatchBadgeEmphasis.solid,
                   )
                 : !preview.hasConversation

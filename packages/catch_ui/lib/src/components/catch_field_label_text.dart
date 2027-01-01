@@ -2,6 +2,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
 import 'package:catch_ui/src/components/catch_field_label_text_mode.dart';
 import 'package:catch_ui/src/components/catch_field_label_text_size.dart';
+import 'package:catch_ui/src/components/catch_field_text_lines.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -73,11 +74,13 @@ class CatchFieldLabelText extends StatelessWidget {
 
     if (inlineOptional) {
       final effectiveStyle = style ?? labelStyle;
+      final lines = catchFieldTextLines(context, maxLines);
+      final suffixLines = catchFieldTextLines(context, 1);
       final labelText = Text(
         label,
         style: effectiveStyle,
-        maxLines: maxLines,
-        overflow: TextOverflow.ellipsis,
+        maxLines: lines.maxLines,
+        overflow: lines.overflow,
       );
       if (!isOptional) return labelText;
 
@@ -90,8 +93,8 @@ class CatchFieldLabelText extends StatelessWidget {
           color: hasError ? t.danger : t.ink3,
           fontWeight: FontWeight.w400,
         ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+        maxLines: suffixLines.maxLines,
+        overflow: suffixLines.overflow,
       );
       // The qualifier drops under the name when the two do not fit side by
       // side, so neither is cut.
@@ -110,7 +113,7 @@ class CatchFieldLabelText extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              overflow: TextOverflow.ellipsis,
+              overflow: largeText ? null : TextOverflow.ellipsis,
               style: labelStyle,
             ),
           ),
