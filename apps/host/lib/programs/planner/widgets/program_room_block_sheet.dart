@@ -1,10 +1,6 @@
-import 'dart:async';
-
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
-import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -93,7 +89,6 @@ class _HostProgramRoomBlockSheetState extends State<HostProgramRoomBlockSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
     final date = CatchCopyScope.of(context).date;
     final latest = _dayOf(widget.lastDay).add(const Duration(days: 60));
     final label = _label.trim();
