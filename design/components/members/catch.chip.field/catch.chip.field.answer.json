@@ -23,8 +23,7 @@
   "naming": {
     "useCase": "Answer",
     "comparedWith": [
-      "catch.chip.field",
-      "catch.chip.field.segmented_button"
+      "catch.chip.field"
     ],
     "reason": "ChoiceInput picks options, filters a list or switches views. AnswerInput records what one person or thing answered: it starts with no answer, and its options are buttons as tall as a row's own."
   }
