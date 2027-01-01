@@ -89,7 +89,7 @@
         "required": true,
         "dartType": "double",
         "tsType": "number",
-        "notes": "A double on the other constructors; CatchAvatar.system takes CatchAvatarSize (xs 24, sm 28, md 40, lg 48, xl 64, xxl 104)."
+        "notes": "A double on the other constructors; CatchAvatar.system takes CatchAvatarSize (sm 28, md 40, lg 48, xl 64, xxl 104)."
       },
       {
         "name": "name",

@@ -19,10 +19,9 @@ import 'package:skeletonizer/skeletonizer.dart';
 /// in green, [away] in yellow.
 enum CatchAvatarStatus { none, online, checkedIn, away }
 
-/// The system avatar sizes: xs 24, sm 28, md 40, lg 48, xl 64, xxl 104.
+/// The system avatar sizes: sm 28, md 40, lg 48, xl 64, xxl 104.
 /// From xl up the initials take the display voice.
 enum CatchAvatarSize {
-  xs(GeneratedCatchSizeTokens.avatarXs, CatchSpacing.s3),
   sm(GeneratedCatchSizeTokens.avatarSm, CatchSpacing.s3),
   md(GeneratedCatchSizeTokens.avatarMd, CatchSpacing.micro14),
   lg(GeneratedCatchSizeTokens.avatarLg, CatchSpacing.s4),

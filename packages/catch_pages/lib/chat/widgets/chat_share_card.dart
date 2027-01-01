@@ -73,7 +73,6 @@ class ChatShareCard extends StatelessWidget {
       child: CatchSurface(
         block: CatchSurfaceBlock.spotlight,
         color: _surfaceColor(event),
-        padding: CatchSurfacePadding.lg,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

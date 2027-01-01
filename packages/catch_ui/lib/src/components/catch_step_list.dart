@@ -12,8 +12,6 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Owns the sequence geometry and caller-provided copy. It does not select a
 /// current step or edit form values. The final row has no trailing connector.
-/// A step's marker, such as a time, replaces its number, and its tag sits
-/// under the body in the primary colour.
 class CatchStepList extends StatelessWidget {
   const CatchStepList({super.key, required this.steps});
 
@@ -28,11 +26,10 @@ class CatchStepList extends StatelessWidget {
       color: accentColor,
     ).copyWith(fontWeight: FontWeight.w700);
     final labels = [
-      for (var i = 0; i < steps.length; i++)
-        steps[i].marker ?? (i + 1).toString().padLeft(2, '0'),
+      for (var i = 0; i < steps.length; i++) (i + 1).toString().padLeft(2, '0'),
     ];
     // Reserve the widest scaled label, while keeping the standard column as
-    // the minimum. Numbers and markers must never split across lines.
+    // the minimum. Numbers must never split across lines.
     var indexWidth = CatchLayout.journeyStepsIndexColumnWidth;
     for (final label in labels) {
       final indexPainter = TextPainter(
@@ -112,17 +109,6 @@ class CatchStepList extends StatelessWidget {
                           Text(
                             steps[i].body!,
                             style: CatchTextStyles.supporting(context),
-                          ),
-                        ],
-                        if (steps[i].tag case final tag?
-                            when tag.trim().isNotEmpty) ...[
-                          gapH6,
-                          Text(
-                            tag,
-                            style: CatchTextStyles.statusLabel(
-                              context,
-                              color: accentColor,
-                            ),
                           ),
                         ],
                       ],
