@@ -2011,6 +2011,14 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_banner"
   },
+  "coreCatchSearchNoMatches": "No matches",
+  "@coreCatchSearchNoMatches": {"description": "Shown in a list being searched when nothing matches.", "x-audience": "shared", "x-owner": "product", "x-surface": "core.search_sheet"},
+  "coreDurationDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@coreDurationDays": {"description": "A length of time in whole days.", "placeholders": {"count": {"type": "int"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "core.duration"},
+  "coreDurationHours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@coreDurationHours": {"description": "A length of time in whole hours.", "placeholders": {"count": {"type": "int"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "core.duration"},
+  "coreDurationMinutes": "{count} min",
+  "@coreDurationMinutes": {"description": "A length of time that is not whole hours, or under an hour.", "placeholders": {"count": {"type": "int"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "core.duration"},
   "coreCatchStepperFewer": "Fewer {label}",
   "@coreCatchStepperFewer": {"description": "Screen reader label of a stepper's minus button; label is what it counts, such as places.", "placeholders": {"label": {"type": "String"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "core.stepper"},
   "coreCatchStepperMore": "More {label}",
@@ -3060,7 +3068,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.location_picker_screen"
   },
-  "eventsLocationPickerScreenPlaceholderSearchForAMeeting": "Search for a meeting point",
+  "eventsLocationPickerScreenPlaceholderSearchForAMeeting": "Search places",
   "@eventsLocationPickerScreenPlaceholderSearchForAMeeting": {
     "description": "Product copy used by apps/host/lib/events/location_picker_screen.dart (placeholder).",
     "x-audience": "consumer",
@@ -4239,7 +4247,7 @@
     "x-owner": "product",
     "x-surface": "events.shared.event_check_in_celebration_screen"
   },
-  "eventsEventJoinedCelebrationScreenEyebrowBookingConfirmed": "Booking confirmed",
+  "eventsEventJoinedCelebrationScreenEyebrowBookingConfirmed": "Booked",
   "@eventsEventJoinedCelebrationScreenEyebrowBookingConfirmed": {
     "description": "Product copy used by packages/catch_pages/lib/event/event_joined_celebration_screen.dart (eyebrow).",
     "x-audience": "consumer",
@@ -11737,7 +11745,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_screen"
   },
-  "eventsEventDetailScreenVisiblecopyBookingConfirmed": "Booking confirmed!",
+  "eventsEventDetailScreenVisiblecopyBookingConfirmed": "You’re booked!",
   "@eventsEventDetailScreenVisiblecopyBookingConfirmed": {
     "description": "Product copy used by packages/catch_pages/lib/event/event_detail_screen.dart (visibleCopy).",
     "x-audience": "consumer",
@@ -11976,34 +11984,6 @@
   },
   "publicProfilePublicProfileScreenVisiblecopyReportSubmitted": "Report sent to Outmore.",
   "@publicProfilePublicProfileScreenVisiblecopyReportSubmitted": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
-  },
-  "publicProfilePublicProfileScreenVisiblecopyHarassmentOrAbuse": "harassment_or_abuse",
-  "@publicProfilePublicProfileScreenVisiblecopyHarassmentOrAbuse": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
-  },
-  "publicProfilePublicProfileScreenVisiblecopyFakeOrMisleadingProfile": "fake_or_misleading_profile",
-  "@publicProfilePublicProfileScreenVisiblecopyFakeOrMisleadingProfile": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
-  },
-  "publicProfilePublicProfileScreenVisiblecopyInappropriateContent": "inappropriate_content",
-  "@publicProfilePublicProfileScreenVisiblecopyInappropriateContent": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
-  },
-  "publicProfilePublicProfileScreenVisiblecopyOther": "other",
-  "@publicProfilePublicProfileScreenVisiblecopyOther": {
     "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
@@ -13516,7 +13496,7 @@
     "x-owner": "product",
     "x-surface": "pages.organizer"
   },
-  "organizerPageQuietTitle": "No dates coming up right now",
+  "organizerPageQuietTitle": "Nothing on the calendar yet",
   "@organizerPageQuietTitle": {
     "description": "Organizer page heading when no event is coming up.",
     "x-audience": "shared",
@@ -13796,7 +13776,7 @@
   "@crossPathsPairInventoryBookingStates": {"description": "Independent booking states for both people in a pair plan.", "placeholders": {"viewerStatus": {}, "otherStatus": {}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
   "crossPathsPairInventoryBookingStatusHeld": "Held, not booked",
   "@crossPathsPairInventoryBookingStatusHeld": {"description": "Human-readable booking status for the requester while a companion spot is held.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
-  "crossPathsPairInventoryBookingStatusConfirmed": "Confirmed",
+  "crossPathsPairInventoryBookingStatusConfirmed": "Booked",
   "@crossPathsPairInventoryBookingStatusConfirmed": {"description": "Human-readable confirmed booking status in a pair plan.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
   "crossPathsPairInventoryBookingStatusNotBooked": "Not booked",
   "@crossPathsPairInventoryBookingStatusNotBooked": {"description": "Fail-safe human-readable booking status when a pair participant has no confirmed booking.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
@@ -15388,8 +15368,6 @@
   "@hostFiltersResetAll": {"description": "Clears every selected filter category.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation"},
   "hostCustomersWhatsappOpenFailed": "WhatsApp didn’t open on this device.",
   "@hostCustomersWhatsappOpenFailed": {"description": "Failure shown when the personal WhatsApp handoff cannot launch.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.customers"},
-  "hostSheetClose": "Close",
-  "@hostSheetClose": {"description": "Dismiss a sheet whose selections already apply immediately.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation"},
   "hostCustomersSort": "Sort",
   "@hostCustomersSort": {"description": "Customers directory sort menu group label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.customers"},
   "eventSuccessAccountabilityTitle": "Is everyone back?",
@@ -15976,7 +15954,7 @@
   "@hostEventRehearsalRoomSummary": {"description": "Synthetic room status summary.", "placeholders": {"present": {"type": "int"}, "total": {"type": "int"}, "unresolved": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalQaFaultsTitle": "Internal QA faults",
   "@hostEventRehearsalQaFaultsTitle": {"description": "Internal rehearsal fault panel title.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalQaFaultsBody": "Inject transport, revision, duplicate-delivery, legacy, motion, and bandwidth failures without touching production entities.",
+  "hostEventRehearsalQaFaultsBody": "Try a failure in the practice event. Nothing real changes.",
   "@hostEventRehearsalQaFaultsBody": {"description": "Internal fault panel guidance.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalRecapTitle": "Practice recap",
   "@hostEventRehearsalRecapTitle": {"description": "Completed rehearsal recap title.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
@@ -16016,7 +15994,7 @@
   "@hostEventRehearsalBehaviorDisconnect": {"description": "Synthetic disconnect action.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalBehaviorReconnect": "Reconnects",
   "@hostEventRehearsalBehaviorReconnect": {"description": "Synthetic reconnect action.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalFaultNone": "No injected fault",
+  "hostEventRehearsalFaultNone": "No failure",
   "@hostEventRehearsalFaultNone": {"description": "Clears rehearsal fault injection.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalFaultLatency": "Artificial latency",
   "@hostEventRehearsalFaultLatency": {"description": "Latency fault label.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
@@ -16024,7 +16002,7 @@
   "@hostEventRehearsalFaultOneShot": {"description": "One-shot failure fault label.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalFaultDisconnect": "Listener disconnect",
   "@hostEventRehearsalFaultDisconnect": {"description": "Listener disconnect fault label.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalFaultStaleRevision": "Stale revision",
+  "hostEventRehearsalFaultStaleRevision": "Out-of-date copy",
   "@hostEventRehearsalFaultStaleRevision": {"description": "Stale revision fault label.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalFaultDuplicate": "Duplicate delivery",
   "@hostEventRehearsalFaultDuplicate": {"description": "Duplicate delivery fault label.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
@@ -16082,7 +16060,7 @@
   "@hostEventRehearsalClock": {"description": "Rehearsal virtual clock label.", "placeholders": {"time": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalApplyIssue": "Try it",
   "@hostEventRehearsalApplyIssue": {"description": "Applies a synthetic issue.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalChooseFault": "Injected fault",
+  "hostEventRehearsalChooseFault": "Failure to try",
   "@hostEventRehearsalChooseFault": {"description": "QA fault picker label.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalLinkCopied": "Practice guest link copied",
   "@hostEventRehearsalLinkCopied": {"description": "Guest link copy confirmation.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
@@ -16749,7 +16727,7 @@
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
   },
-  "hostMomentScopeIds": "Scope IDs",
+  "hostMomentScopeIds": "Only staff at these places (their IDs, with commas)",
   "@hostMomentScopeIds": {
     "description": "Staff duty scope ids field label.",
     "x-audience": "host",
@@ -16773,7 +16751,7 @@
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentConnectionId": "Connection ID",
+  "hostMomentConnectionId": "ID of the WhatsApp number that sends it",
   "@hostMomentConnectionId": {
     "description": "Messaging connection field label.",
     "x-audience": "host",
@@ -16781,7 +16759,7 @@
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentTemplateId": "Template ID",
+  "hostMomentTemplateId": "ID of the message to send",
   "@hostMomentTemplateId": {
     "description": "Message template field label.",
     "x-audience": "host",
@@ -16804,7 +16782,7 @@
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentNotificationType": "Notification type",
+  "hostMomentNotificationType": "What kind of notification",
   "@hostMomentNotificationType": {
     "description": "Push notification type field label.",
     "x-audience": "host",
@@ -16812,7 +16790,7 @@
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentPreferenceKey": "Preference key",
+  "hostMomentPreferenceKey": "Which notification setting it follows",
   "@hostMomentPreferenceKey": {
     "description": "Push preference key field label.",
     "x-audience": "host",
@@ -18810,7 +18788,7 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation"
   },
-  "eventMessagesNotAdmitted": "You need a confirmed place at this event to allow messages.",
+  "eventMessagesNotAdmitted": "You need to be booked on this event to allow messages.",
   "@eventMessagesNotAdmitted": {
     "description": "Consumer event message permission review and recovery.",
     "x-audience": "consumer",
@@ -23784,8 +23762,6 @@
   "@hostMessagesFilter": {"description": "Button at the end of the Messages search field; opens the filters.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostMessagesFilterOn": "{count, plural, =1{Filter, 1 on} other{Filter, {count} on}}",
   "@hostMessagesFilterOn": {"description": "Screen-reader label for the Filter button while filters are on.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
-  "hostMessagesFilterTitle": "Filter messages",
-  "@hostMessagesFilterTitle": {"description": "Title of the Messages filter sheet.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostMessagesFilterAll": "All messages",
   "@hostMessagesFilterAll": {"description": "Filter choice: every conversation.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostMessagesFilterUnread": "Unread · {count}",
@@ -26090,8 +26066,8 @@
   "@hostCreateStepWhat": {"description": "Create plan step sheet title field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateStepNote": "Note",
   "@hostCreateStepNote": {"description": "Create plan step sheet note field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
-  "hostCreateMinutes": "Minutes",
-  "@hostCreateMinutes": {"description": "Create plan step sheet duration title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
+  "hostCreateStepLength": "How long",
+  "@hostCreateStepLength": {"description": "Create plan step sheet: how long the step takes, picked from a list.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateShorter": "Shorter",
   "@hostCreateShorter": {"description": "Create plan step duration decrease semantic label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateLonger": "Longer",

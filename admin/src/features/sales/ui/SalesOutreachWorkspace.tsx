@@ -112,7 +112,7 @@ function OutreachPolicySheet({controller, onClose}: {controller: SalesOutreachCo
     if (await controller.saveOutreachPolicy(policy)) onClose();
   };
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title="Daily outreach limits" subtitle="Settings · Sales · Owner"
+    <CatchSheet open onClose={onClose} title="Daily outreach limits" subtitle="Settings · Sales · Owner"
       footer={<CatchButton fullWidth label="Save limits" onPressed={controller.isSaving ? null : () => void save()} />}>
       <CatchStack gap={16}>
         <CatchText as="p" variant="body-small" tone="secondary">
@@ -148,7 +148,7 @@ function QualificationPolicySheet({controller, onClose}: {controller: SalesOutre
     if (await controller.saveQualificationPolicy(policy as Record<string, unknown>)) onClose();
   };
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title="Qualification policy" subtitle="Settings · Sales · Owner"
+    <CatchSheet open onClose={onClose} title="Qualification policy" subtitle="Settings · Sales · Owner"
       footer={<CatchButton fullWidth label="Save policy" onPressed={controller.isSaving ? null : () => void save()} />}>
       <CatchStack gap={16}>
         <CatchText as="p" variant="body-small" tone="secondary">
@@ -181,7 +181,7 @@ function TemplatesSheet({controller, onClose}: {controller: SalesOutreachControl
     if (await controller.saveTemplates(templates as SalesOutreachTemplate[])) onClose();
   };
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title="Message templates" subtitle="Settings · Sales · Owner"
+    <CatchSheet open onClose={onClose} title="Message templates" subtitle="Settings · Sales · Owner"
       footer={<CatchButton fullWidth label="Save templates" onPressed={controller.isSaving ? null : () => void save()} />}>
       <CatchStack gap={16}>
         <CatchText as="p" variant="body-small" tone="secondary">

@@ -118,7 +118,7 @@ function EventTable({
 }
 
 const viewLabels: Record<EventDirectoryView, string> = {
-  upcoming: "Upcoming", past: "Past", cancelled: "Cancelled",
+  upcoming: "Upcoming", past: "Past", cancelled: "Canceled",
 };
 
 /**
@@ -181,7 +181,7 @@ export function OrganizerEventsWorkspace({
   const options: Array<{value: EventDirectoryView; label: string}> = [
     {value: "upcoming", label: "Upcoming"},
     {value: "past", label: "Past"},
-    {value: "cancelled", label: "Cancelled"},
+    {value: "cancelled", label: "Canceled"},
   ];
   return (
     <CatchStack gap={28}>

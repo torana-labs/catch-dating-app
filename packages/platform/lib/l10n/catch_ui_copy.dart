@@ -14,6 +14,17 @@ CatchCopy catchCopy(AppLocalizations l10n) => _copies[l10n] ??= CatchCopy(
   timePicker: catchTimePickerCopy(l10n),
   fewer: (label) => l10n.coreCatchStepperFewer(label: label.toLowerCase()),
   more: (label) => l10n.coreCatchStepperMore(label: label.toLowerCase()),
+  noMatches: l10n.coreCatchSearchNoMatches,
+  duration: (length) {
+    final minutes = length.inMinutes;
+    if (minutes > 0 && minutes % Duration.minutesPerDay == 0) {
+      return l10n.coreDurationDays(count: length.inDays);
+    }
+    if (minutes > 0 && minutes % Duration.minutesPerHour == 0) {
+      return l10n.coreDurationHours(count: length.inHours);
+    }
+    return l10n.coreDurationMinutes(count: minutes);
+  },
   noName: l10n.sharedPersonNoName,
 );
 

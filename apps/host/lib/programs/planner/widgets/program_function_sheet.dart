@@ -196,7 +196,6 @@ class _HostProgramFunctionSheetState extends State<HostProgramFunctionSheet> {
       title: widget.function == null
           ? l10n.hostProgramAddFunction
           : l10n.hostProgramFunctionEditTitle,
-      pinFooter: true,
       footer: CatchButton.sheet(
         key: const ValueKey<String>('host-programme-function-save'),
         label: l10n.hostProgramSave,

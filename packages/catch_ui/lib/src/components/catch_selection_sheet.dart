@@ -4,7 +4,6 @@ import 'package:catch_ui/src/components/catch_section.dart';
 import 'package:catch_ui/src/components/catch_selection_menu_item.dart';
 import 'package:catch_ui/src/components/catch_sheet.dart';
 import 'package:catch_ui/src/foundations/catch_transitions.dart';
-import 'package:catch_ui/src/primitives/catch_stack.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Phone-friendly selection surface with mutually-exclusive row semantics.
@@ -30,46 +29,43 @@ class CatchSelectionSheet<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        for (final (key, variant, rows) in [
+          ('list', CatchMenuItemVariant.choice, items),
+          ('actions', CatchMenuItemVariant.action, actions),
+        ])
+          if (rows.isNotEmpty)
+            CatchSection(
+              key: ValueKey('catch-selection-sheet-$key'),
+              children: [
+                for (final item in rows)
+                  CatchMenuRow<T>.sheet(
+                    key: ValueKey<Object?>(item.value),
+                    item: CatchMenuItem<T>(
+                      value: item.value,
+                      label: item.label,
+                      sublabel: item.sublabel,
+                      icon: item.icon,
+                      selected:
+                          variant == CatchMenuItemVariant.choice &&
+                          item.value == value,
+                      enabled: item.enabled,
+                      variant: variant,
+                    ),
+                    onSelected: (selected, _) {
+                      if (variant == CatchMenuItemVariant.choice &&
+                          selected != value) {
+                        catchSelectionHaptic();
+                      }
+                      Navigator.of(context).pop(selected);
+                    },
+                  ),
+              ],
+            ),
+      ],
       title: title,
       subtitle: subtitle,
-      child: CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
-          for (final (key, variant, rows) in [
-            ('list', CatchMenuItemVariant.choice, items),
-            ('actions', CatchMenuItemVariant.action, actions),
-          ])
-            if (rows.isNotEmpty)
-              CatchSection(
-                key: ValueKey('catch-selection-sheet-$key'),
-                children: [
-                  for (final item in rows)
-                    CatchMenuRow<T>.sheet(
-                      key: ValueKey<Object?>(item.value),
-                      item: CatchMenuItem<T>(
-                        value: item.value,
-                        label: item.label,
-                        sublabel: item.sublabel,
-                        icon: item.icon,
-                        selected:
-                            variant == CatchMenuItemVariant.choice &&
-                            item.value == value,
-                        enabled: item.enabled,
-                        variant: variant,
-                      ),
-                      onSelected: (selected, _) {
-                        if (variant == CatchMenuItemVariant.choice &&
-                            selected != value) {
-                          catchSelectionHaptic();
-                        }
-                        Navigator.of(context).pop(selected);
-                      },
-                    ),
-                ],
-              ),
-        ],
-      ),
     );
   }
 }

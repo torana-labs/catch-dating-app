@@ -215,7 +215,10 @@ function renderChecks() {
     holder.replaceChildren();
     const s = summaryOf(state.label);
     const rows = s.checks.map(c => [el("code", {text: c.check}), c.title, c.breaks, c.screens, c.mostly.map(m => m[0] + " (" + m[1] + ")").join("; ")]);
-    rows.push([el("code", {text: "fit"}), "Text is not cut off, no word breaks across lines, no layout overflow", s.fit.cut + s.fit.broken + s.fit.overflow, s.fit.screens, "cut off " + s.fit.cut + "; broken words " + s.fit.broken + "; overflows " + s.fit.overflow + "; other errors " + s.fit.errors]);
+    for (const [name, title, fit] of [
+      ["fit", "Text is not cut off, no word breaks across lines, no layout overflow", s.fit],
+      ["fitLargeText", "The same, on the captures that draw large text", s.largeTextFit],
+    ]) rows.push([el("code", {text: name}), title, fit.cut + fit.broken + fit.overflow, fit.screens, "cut off " + fit.cut + "; broken words " + fit.broken + "; overflows " + fit.overflow + "; other errors " + fit.errors]);
     holder.append(el("p", {class: "lead", text: plural(s.screens, "screen", "screens") + " at " + (s.label === "wide" ? "their own wide size" : s.label + " wide") + ". " + plural(s.stats.fullPage.taller, "page was", "pages were") + " taller than one screen and rendered in full."}));
     holder.append(table(["Check", "What it asks", "Breaks", "Screens", "Mostly"], rows, [2, 3]));
     const st = s.stats;

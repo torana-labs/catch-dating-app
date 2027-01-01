@@ -214,22 +214,24 @@ Future<void> _showResetSheet(
 }) {
   return showCatchBottomSheet<void>(
     context: context,
-    builder: (context) => CatchSheet(
+    builder: (context) => CatchSheet.sections(
+      [
+        CatchSection(
+          children: [
+            for (final action in actions)
+              SuvbotResetActionRow(
+                action: action,
+                pending: pending,
+                onTap: () {
+                  Navigator.of(context).pop();
+                  unawaited(onAction(action));
+                },
+              ),
+          ],
+        ),
+      ],
       title: context.l10n.chatsSuvbotActionBarTitleResetDemoState,
       subtitle: context.l10n.chatsSuvbotActionBarSubtitleTheseActionsOnlyTouch,
-      child: CatchSection(
-        children: [
-          for (final action in actions)
-            SuvbotResetActionRow(
-              action: action,
-              pending: pending,
-              onTap: () {
-                Navigator.of(context).pop();
-                unawaited(onAction(action));
-              },
-            ),
-        ],
-      ),
     ),
   );
 }
@@ -314,31 +316,27 @@ class _MatchTesterSheetState extends State<MatchTesterSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSheet(
+    return CatchSheet.sections(
+      [
+        CatchFieldLanes.single(
+          child: CatchField.input(
+            copy: catchFieldCopy(l10n),
+            title: l10n.chatsSuvbotActionBarTitlePhoneNumber,
+            contract:
+                CatchContractConstraints.mobileFormStateSuvbotTesterPhoneNumber,
+            controller: _controller,
+            keyboardType: TextInputType.phone,
+            autofocus: true,
+            placeholder: '+919999999999',
+          ),
+        ),
+      ],
       title: l10n.chatsSuvbotActionBarTextMatchTester,
       subtitle: l10n.chatsSuvbotActionBarTextEnterAnAllowlistedBeta,
-      keyboardSafe: true,
-      child: CatchStack(
-        children: [
-          CatchFieldLanes.single(
-            child: CatchField.input(
-              copy: catchFieldCopy(l10n),
-              title: l10n.chatsSuvbotActionBarTitlePhoneNumber,
-              contract: CatchContractConstraints
-                  .mobileFormStateSuvbotTesterPhoneNumber,
-              controller: _controller,
-              keyboardType: TextInputType.phone,
-              autofocus: true,
-              placeholder: '+919999999999',
-            ),
-          ),
-          CatchButton(
-            onPressed: widget.pending ? null : _submit,
-            leading: CatchIcon(CatchIcons.addPerson),
-            label: l10n.chatsSuvbotActionBarLabelCreateMatch,
-            fullWidth: true,
-          ),
-        ],
+      primary: CatchDockAction(
+        label: l10n.chatsSuvbotActionBarLabelCreateMatch,
+        icon: CatchIcons.addPerson,
+        onPressed: widget.pending ? null : _submit,
       ),
     );
   }
