@@ -100,6 +100,8 @@ class CatchCodeInput extends StatelessWidget {
                     ),
                 decoration: const InputDecoration(
                   border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
                   contentPadding: EdgeInsets.zero,
                 ),
                 style: CatchTextStyles.transparentInput(),
