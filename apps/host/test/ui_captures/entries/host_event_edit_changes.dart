@@ -67,50 +67,56 @@ final _planned = _event.copyWith(
   ],
 );
 
-/// A plan step's sheet over the editor, opened by pressing [key].
-ScreenCaptureEntry _planStepCapture(String id, String key) =>
-    ScreenCaptureEntry(
-      id: id,
-      routeIds: const <String>['hostAppEditEventScreen'],
-      device: CaptureDevice.claudePhone390,
-      disableAnimations: true,
-      providerOverrides: [
-        watchEventPrivateAccessProvider(
-          _event.id,
-        ).overrideWithValue(const AsyncData(null)),
-        eventWithoutMembershipRules(_event.id),
-      ],
-      builder: (_) => EditEventScreen(
-        organizer: HostOperationsFixtures.primaryOrganizer,
-        event: _planned,
-        enableNetworkTiles: false,
-        now: () => eventsNow,
-      ),
-      drive: (tester) async {
-        final target = find.byKey(ValueKey<String>(key));
-        await tester.ensureVisible(target);
-        await tester.pump();
-        await tester.tap(target);
-        await pumpFeatureUi(tester);
-      },
-    );
+List<Object> _editorOverrides() => <Object>[
+  watchEventPrivateAccessProvider(
+    _event.id,
+  ).overrideWithValue(const AsyncData(null)),
+  eventWithoutMembershipRules(_event.id),
+];
+
+Widget _plannedEditor() => EditEventScreen(
+  organizer: HostOperationsFixtures.primaryOrganizer,
+  event: _planned,
+  enableNetworkTiles: false,
+  now: () => eventsNow,
+);
+
+/// Opens a plan step's sheet over the editor by pressing [key].
+Future<void> _openPlanStep(WidgetTester tester, String key) async {
+  final target = find.byKey(ValueKey<String>(key));
+  await tester.ensureVisible(target);
+  await tester.pump();
+  await tester.tap(target);
+  await pumpFeatureUi(tester);
+}
 
 /// Changes to a published event that wait on this phone: the editor, the
 /// review beside what guests see now, and the event's own page.
 final hostEventEditChangeCaptures = <ScreenCaptureEntry>[
-  _planStepCapture('edit_hosted_event_plan_step', 'create-plan-step-break'),
-  _planStepCapture('edit_hosted_event_new_plan_step', 'create-plan-add'),
+  ScreenCaptureEntry(
+    id: 'edit_hosted_event_plan_step',
+    routeIds: const <String>['hostAppEditEventScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _editorOverrides(),
+    builder: (_) => _plannedEditor(),
+    drive: (tester) => _openPlanStep(tester, 'create-plan-step-break'),
+  ),
+  ScreenCaptureEntry(
+    id: 'edit_hosted_event_new_plan_step',
+    routeIds: const <String>['hostAppEditEventScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _editorOverrides(),
+    builder: (_) => _plannedEditor(),
+    drive: (tester) => _openPlanStep(tester, 'create-plan-add'),
+  ),
   ScreenCaptureEntry(
     id: 'edit_hosted_event_changes',
     routeIds: const <String>['hostAppEditEventScreen'],
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
-    providerOverrides: [
-      watchEventPrivateAccessProvider(
-        _event.id,
-      ).overrideWithValue(const AsyncData(null)),
-      eventWithoutMembershipRules(_event.id),
-    ],
+    providerOverrides: _editorOverrides(),
     builder: (_) => EditEventScreen(
       organizer: HostOperationsFixtures.primaryOrganizer,
       event: _event,

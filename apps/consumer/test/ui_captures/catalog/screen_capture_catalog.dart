@@ -2376,34 +2376,29 @@ Widget _organizerDetailScreenCapture({bool includeInitialOrganizer = true}) {
   );
 }
 
-/// Following an organizer, with what the server makes of it in [repository].
-ScreenCaptureEntry _organizerDetailFollowCapture(
-  String id,
+/// An organizer nobody follows yet, and what the server makes of a follow in
+/// [repository].
+List<Object> _organizerDetailFollowOverrides(
   organizer_test.FakeOrganizersRepository repository,
-) => ScreenCaptureEntry(
-  id: id,
-  routeIds: const <String>['organizerDetailScreen'],
-  device: CaptureDevice.reviewTall,
-  providerOverrides: [
-    ..._organizerDetailProviderOverrides(
-      viewModel: AsyncData(_organizerDetailViewModel(isMember: false)),
-    ),
-    organizersRepositoryProvider.overrideWithValue(repository),
-    errorLoggerProvider.overrideWithValue(CaptureSilentErrorLogger()),
-  ],
-  builder: (context) => _organizerDetailScreenCapture(),
-  drive: (tester) async {
-    final follow = find.widgetWithText(CatchButton, 'Follow');
-    // Scrolls only when the button is below the window, so the cover stays.
-    await Scrollable.ensureVisible(
-      tester.element(follow),
-      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-    );
-    await tester.pump();
-    await tester.tap(follow);
-    await pumpFeatureUiFor(tester, const Duration(milliseconds: 300));
-  },
-);
+) => <Object>[
+  ..._organizerDetailProviderOverrides(
+    viewModel: AsyncData(_organizerDetailViewModel(isMember: false)),
+  ),
+  organizersRepositoryProvider.overrideWithValue(repository),
+  errorLoggerProvider.overrideWithValue(CaptureSilentErrorLogger()),
+];
+
+Future<void> _pressFollow(WidgetTester tester) async {
+  final follow = find.widgetWithText(CatchButton, 'Follow');
+  // Scrolls only when the button is below the window, so the cover stays.
+  await Scrollable.ensureVisible(
+    tester.element(follow),
+    alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+  );
+  await tester.pump();
+  await tester.tap(follow);
+  await pumpFeatureUiFor(tester, const Duration(milliseconds: 300));
+}
 
 /// Never answers a follow, so it stays under way.
 class _HeldFollowRepository extends organizer_test.FakeOrganizersRepository {
@@ -6584,14 +6579,24 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) =>
         _organizerDetailScreenCapture(includeInitialOrganizer: false),
   ),
-  _organizerDetailFollowCapture(
-    'club_detail_join_pending',
-    _HeldFollowRepository(),
+  ScreenCaptureEntry(
+    id: 'club_detail_join_pending',
+    routeIds: const <String>['organizerDetailScreen'],
+    device: CaptureDevice.reviewTall,
+    providerOverrides: _organizerDetailFollowOverrides(_HeldFollowRepository()),
+    builder: (context) => _organizerDetailScreenCapture(),
+    drive: _pressFollow,
   ),
-  _organizerDetailFollowCapture(
-    'club_detail_mutation_error',
-    organizer_test.FakeOrganizersRepository()
-      ..joinError = StateError('Could not join this club.'),
+  ScreenCaptureEntry(
+    id: 'club_detail_mutation_error',
+    routeIds: const <String>['organizerDetailScreen'],
+    device: CaptureDevice.reviewTall,
+    providerOverrides: _organizerDetailFollowOverrides(
+      organizer_test.FakeOrganizersRepository()
+        ..joinError = StateError('Could not join this club.'),
+    ),
+    builder: (context) => _organizerDetailScreenCapture(),
+    drive: _pressFollow,
   ),
   ScreenCaptureEntry(
     id: 'club_detail_offline',
