@@ -118,7 +118,8 @@
           }
           if (payload?.type !== 'WA_EMBEDDED_SIGNUP') return;
           if (payload.event === 'CANCEL') {
-            cancel();
+            if (payload.data?.error_message) fail(payload.data.error_message);
+            else cancel();
             return;
           }
           if (payload.event === 'ERROR') {
@@ -154,7 +155,8 @@
         self.FB.login((response) => {
           const code = response?.authResponse?.code;
           if (!code) {
-            cancel();
+            if (signupData) fail('Meta did not authorize the WhatsApp connection.');
+            else cancel();
             return;
           }
           authorizationCode = String(code);

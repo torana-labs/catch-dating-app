@@ -13,6 +13,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_test_support/event_setup_views.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
@@ -22,6 +23,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../support/kept_drafts.dart';
 
 /// A defaults save the phone could not confirm survives leaving the screen
 /// and is sent again as the exact same request. One the server turned down is
@@ -69,10 +72,12 @@ void main() {
     _Repository repository, {
     Stream<ManagerEventSetupDefaults>? defaults,
     Widget screen = const HostEventDefaultsScreen(organizerId: 'club-1'),
+    MemoryCommandJournalStorage? phone,
   }) => tester.pumpWidget(
     ProviderScope(
       key: UniqueKey(),
       overrides: [
+        if (phone != null) ...keptDraftOverrides(phone),
         uidProvider.overrideWith((ref) => Stream.value('host-1')),
         managerEventSetupDefaultsViewProvider('club-1').overrideWith(
           (ref) => (defaults ?? Stream.value(snapshot(0))).map(
@@ -263,6 +268,59 @@ void main() {
       tester.getTopLeft(failure).dy,
       lessThan(tester.getTopLeft(find.text('Choose on each event')).dy),
     );
+  });
+
+  testWidgets('a payment detail typed and not saved is back next time, until '
+      'it is taken back', (tester) async {
+    tallWindow(tester);
+    final phone = MemoryCommandJournalStorage();
+    final defaults = StreamController<ManagerEventSetupDefaults>.broadcast();
+    addTearDown(defaults.close);
+    final repository = _Repository(onUpdate: (_, _) => receipt(snapshot(1)));
+    Future<void> openPaid() async {
+      await open(
+        tester,
+        repository,
+        defaults: defaults.stream,
+        phone: phone,
+        screen: const CatchRoot(
+          child: CatchScreen(
+            body: CatchPageBody.screen(
+              child: OrganizerPaymentDetailsSection(organizerId: 'club-1'),
+            ),
+          ),
+        ),
+      );
+      await _settle(tester);
+    }
+
+    Future<void> close() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _settle(tester);
+    }
+
+    final box = find.byKey(const ValueKey('event-defaults-payee'));
+    await openPaid();
+    defaults.add(snapshot(0));
+    await _settle(tester);
+    await tester.enterText(box, 'gate.nine@okbank');
+    await close();
+    expect(repository.sent, isEmpty);
+
+    await openPaid();
+    defaults.add(snapshot(0));
+    await _settle(tester);
+    expect(find.text('gate.nine@okbank'), findsOneWidget);
+    expect(find.text('Save'), findsOneWidget);
+
+    // Emptied again it is what is saved, so nothing is left to keep.
+    await tester.enterText(box, '');
+    await close();
+    await openPaid();
+    defaults.add(snapshot(0));
+    await _settle(tester);
+    expect(find.text('gate.nine@okbank'), findsNothing);
+    await close();
   });
 
   testWidgets('a second change builds on the first before the page reads it', (

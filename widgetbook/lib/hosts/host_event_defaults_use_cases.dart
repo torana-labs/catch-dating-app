@@ -129,7 +129,7 @@ Widget hostEventDefaultPriceField(BuildContext context) => CatchPageBody.screen(
 );
 
 @widgetbook.UseCase(
-  name: 'Clear it to see its Save',
+  name: 'Typed and not saved yet',
   type: HostPaymentDetailField,
   path: _path,
 )
@@ -139,6 +139,8 @@ Widget hostPaymentDetailField(BuildContext context) => CatchPageBody.screen(
     label: 'UPI ID',
     mode: CatchTextFieldMode.email,
     value: 'lantern@example',
+    typed: 'lantern@examplebank',
+    onType: (_) {},
     onSave: (_) {},
   ),
 );

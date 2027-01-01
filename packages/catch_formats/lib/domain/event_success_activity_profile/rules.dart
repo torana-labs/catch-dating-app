@@ -432,12 +432,12 @@ Map<String, String> _reasonsFor(EventInteractionModel interactionModel) => {
           'A countdown, then everyone sees their team at once.',
     },
     EventInteractionModel.seatedTable => {
-      EventSuccessModuleCatalog.guidedRotations.id:
-          'Guests change tables at set times, such as between courses.',
+      EventSuccessModuleCatalog.microPods.id:
+          'Guests are seated at tables, and can change between courses.',
       EventSuccessModuleCatalog.liveReveal.id:
           'A countdown, then everyone sees their table at once.',
       EventSuccessModuleCatalog.socialMissions.id:
-          'Off to start with, so phones stay away at the table. Turn it on for cards with things to talk about.',
+          'Cards with things to talk about. Off at first, so phones stay away at the table.',
     },
     EventInteractionModel.routeStops => {
       EventSuccessModuleCatalog.firstHelloCheckIn.id:

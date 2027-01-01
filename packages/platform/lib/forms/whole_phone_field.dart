@@ -46,6 +46,7 @@ class WholePhoneField extends StatefulWidget with CatchOutlinedField {
 
 class _WholePhoneFieldState extends State<WholePhoneField> {
   late PhoneParts _parts = _split();
+  late final String _raw;
   late final String _opened;
   bool _left = false;
 
@@ -64,6 +65,7 @@ class _WholePhoneFieldState extends State<WholePhoneField> {
   @override
   void initState() {
     super.initState();
+    _raw = widget.phone;
     _opened = _phone;
   }
 
@@ -92,7 +94,8 @@ class _WholePhoneFieldState extends State<WholePhoneField> {
             ? null
             : (parts) {
                 setState(() => _parts = parts);
-                onChanged(_phone);
+                // Typed back, it is the number it was.
+                onChanged(_phone == _opened ? _raw : _phone);
               },
         help: widget.help,
         optional: widget.optional,

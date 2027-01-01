@@ -29,6 +29,8 @@ void main() {
     expect(number('7400 000003', '+44'), '+447400000003');
     expect(number('0412 345 678', '+61'), '+61412345678');
     expect(number('1 212 555 0100', '+1'), '+12125550100');
+    expect(number('06 12 34 56 78', '+33'), '+33612345678');
+    expect(number('44 7400 000003', '+44'), '+447400000003');
     // An Italian number keeps its zero abroad.
     expect(number('06 1234 5678', '+39'), '+390612345678');
     expect(number(''), '');
@@ -42,6 +44,8 @@ void main() {
     expect(emptyOrWholePhone('+1212555'), isFalse);
     // Toll-free in India.
     expect(emptyOrWholePhone('+9118001234567'), isTrue);
+    // An American number pasted under India's code is not one of those.
+    expect(emptyOrWholePhone('+9118575550100'), isFalse);
     // A British number pasted under India's code.
     expect(emptyOrWholePhone('+91447400000003'), isFalse);
   });
@@ -130,13 +134,14 @@ void main() {
 
   testWidgets('a kept number the page takes as it is, is judged only once it '
       'is changed', (tester) async {
+    final reported = <String>[];
     await _pump(
       tester,
       WholePhoneField(
         label: 'Phone',
         phone: '1800 22',
         mayStay: true,
-        onChanged: (_) {},
+        onChanged: reported.add,
       ),
     );
     final box = find.byType(TextField);
@@ -153,5 +158,8 @@ void main() {
     await tester.enterText(box, '180');
     await leave();
     expect(find.text('Enter the full phone number.'), findsOneWidget);
+    // Typed back, it is the kept number again.
+    await tester.enterText(box, '180022');
+    expect(reported.last, '1800 22');
   });
 }

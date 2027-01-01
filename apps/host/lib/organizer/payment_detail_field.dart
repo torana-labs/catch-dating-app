@@ -11,7 +11,10 @@ class HostPaymentDetailField extends StatefulWidget with CatchOutlinedField {
     required this.field,
     required this.label,
     required this.value,
+    required this.typed,
+    required this.onType,
     required this.onSave,
+    this.saving = false,
     this.mode,
     this.problem,
     this.help,
@@ -25,9 +28,16 @@ class HostPaymentDetailField extends StatefulWidget with CatchOutlinedField {
   /// What is saved now.
   final String value;
 
+  /// What the box holds.
+  final String typed;
+  final ValueChanged<String> onType;
+
   /// Hears the text without the spaces around it. Null while nothing can be
   /// saved; typing goes on.
   final ValueChanged<String>? onSave;
+
+  /// This detail is on its way.
+  final bool saving;
 
   /// Null for several sentences.
   final CatchTextFieldMode? mode;
@@ -42,40 +52,26 @@ class HostPaymentDetailField extends StatefulWidget with CatchOutlinedField {
 }
 
 class _HostPaymentDetailFieldState extends State<HostPaymentDetailField> {
-  late String _typed = widget.value;
-  String? _sent;
   String? _error;
 
-  @override
-  void didUpdateWidget(HostPaymentDetailField oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.value == oldWidget.value) return;
-    // What is being typed stays, whatever was saved meanwhile.
-    final typed = _typed.trim();
-    if (typed == oldWidget.value || typed == _sent) _typed = widget.value;
-  }
-
-  void _save() {
+  void _save(String text) {
     final save = widget.onSave;
-    final typed = _typed.trim();
+    final typed = text.trim();
     if (save == null || typed == widget.value) return;
     final error = typed.isEmpty ? null : widget.problem?.call(typed);
-    setState(() {
-      _error = error;
-      _sent = error == null ? typed : null;
-    });
+    setState(() => _error = error);
     if (error == null) save(typed);
   }
 
-  void _type(String typed) => setState(() {
-    _typed = typed;
-    _error = null;
-  });
+  void _type(String typed) {
+    if (_error != null) setState(() => _error = null);
+    widget.onType(typed);
+  }
 
   @override
   Widget build(BuildContext context) {
     final mode = widget.mode;
-    final unsaved = _typed.trim() != widget.value;
+    final unsaved = widget.typed.trim() != widget.value;
     return CatchStack(
       gap: CatchStackGap.g8,
       align: CatchStackAlign.start,
@@ -85,7 +81,7 @@ class _HostPaymentDetailFieldState extends State<HostPaymentDetailField> {
             // No contract: each detail's own save checks it.
             field: widget.field,
             label: widget.label,
-            value: _typed,
+            value: widget.typed,
             help: widget.help,
             error: _error,
             example: widget.example,
@@ -97,12 +93,12 @@ class _HostPaymentDetailFieldState extends State<HostPaymentDetailField> {
             field: widget.field,
             label: widget.label,
             mode: mode,
-            value: _typed,
+            value: widget.typed,
             help: widget.help,
             error: _error,
             example: widget.example,
             onChanged: _type,
-            onDone: (_) => _save(),
+            onDone: _save,
           ),
         if (unsaved)
           CatchButton(
@@ -112,10 +108,10 @@ class _HostPaymentDetailFieldState extends State<HostPaymentDetailField> {
                 '${context.l10n.hostOrganizerProfileSave}, '
                 '${widget.label}',
             variant: CatchButtonVariant.secondary,
-            status: widget.onSave == null && _sent == _typed.trim()
+            status: widget.saving
                 ? CatchButtonStatus.loading
                 : CatchButtonStatus.idle,
-            onPressed: widget.onSave == null ? null : _save,
+            onPressed: widget.onSave == null ? null : () => _save(widget.typed),
           ),
       ],
     );

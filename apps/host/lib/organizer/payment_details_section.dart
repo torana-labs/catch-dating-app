@@ -13,9 +13,11 @@ import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_payments/domain/transfer_rails.dart';
+import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/forms/currency_field.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,12 +46,29 @@ class OrganizerPaymentDetailsSection extends ConsumerStatefulWidget {
 
 class _OrganizerPaymentDetailsSectionState
     extends ConsumerState<OrganizerPaymentDetailsSection>
-    with HostEventDefaultsSaving {
+    with HostEventDefaultsSaving, FormDraftKeeping {
   @override
   String get defaultsOrganizerId => widget.organizerId;
 
   @override
   ManagerEventSetupDefaultsJournal get defaultsJournal => widget.journal;
+
+  /// The details typed and not saved yet, by their name.
+  Map<String, String> _typed = const {};
+
+  @override
+  Map<String, Object?>? get draftValues => _typed.isEmpty ? null : _typed;
+
+  @override
+  void restoreDraft(Map<String, Object?> values) {
+    setState(
+      () => _typed = {
+        for (final MapEntry(:key, :value) in values.entries)
+          if (value is String) key: value,
+      },
+    );
+    showCatchNotice(context, context.l10n.hostDraftBack);
+  }
 
   /// A save of this page's is on its way: others share the mutation.
   bool _mine = false;
@@ -74,6 +93,7 @@ class _OrganizerPaymentDetailsSectionState
         _failure = next.hasError ? failedMutationError(next) : null;
       });
     });
+    watchDraft('payment-details/${widget.organizerId}');
     final save = ref.watch(HostEventCommands.defaultsMutation);
     final retry = retryDefaultsSave;
     return OrganizerPaymentDetailsSectionList(
@@ -81,6 +101,11 @@ class _OrganizerPaymentDetailsSectionState
       marketCurrency: widget.marketCurrency,
       saving: save.isPending,
       failure: save.hasError ? _failure : null,
+      typed: _typed,
+      onTyped: (typed) {
+        setState(() => _typed = typed);
+        keepDraft();
+      },
       onChange: (next) => _send(() => saveDefaults(next)),
       onCollectionMethods: (next) => _send(() => saveCollectionMethods(next)),
       onRetryUpdate: retry == null
@@ -126,6 +151,8 @@ class OrganizerPaymentDetailsSectionList extends StatefulWidget {
     this.onRetryUpdate,
     this.saving = false,
     this.failure,
+    this.typed = const {},
+    this.onTyped,
     this.marketCurrency = defaultCurrencyCode,
   }) : onChange = saving || onRetryUpdate != null ? null : onChange,
        onCollectionMethods = saving || onRetryUpdate != null
@@ -147,6 +174,10 @@ class OrganizerPaymentDetailsSectionList extends StatefulWidget {
   /// Why the last change was not saved.
   final Object? failure;
 
+  /// The details typed and not saved yet, by their name, kept by the page.
+  final Map<String, String> typed;
+  final ValueChanged<Map<String, String>>? onTyped;
+
   /// The currency of the organizer's market: which transfer method it
   /// offers, and the currency shown until one is chosen.
   final String marketCurrency;
@@ -158,6 +189,52 @@ class OrganizerPaymentDetailsSectionList extends StatefulWidget {
 
 class _OrganizerPaymentDetailsSectionListState
     extends State<OrganizerPaymentDetailsSectionList> {
+  late Map<String, String> _typed = widget.typed;
+
+  /// The detail on its way.
+  _PaymentField? _sending;
+
+  /// What is saved for [field] now.
+  static String _savedOf(HostEventDefaultsState state, _PaymentField field) {
+    final methods = state.collectionMethods;
+    return switch (field) {
+          _PaymentField.payee =>
+            methods.localTransfer.enabled ? methods.localTransfer.payee : null,
+          _PaymentField.link =>
+            methods.paymentLink.enabled ? methods.paymentLink.url : null,
+          _PaymentField.instructions => state.preferences?.paymentInstructions,
+        } ??
+        '';
+  }
+
+  void _type(_PaymentField field, String typed) {
+    setState(() {
+      _typed = {..._typed, field.name: typed};
+      if (typed.trim() == _savedOf(state, field)) _typed.remove(field.name);
+    });
+    widget.onTyped?.call(_typed);
+  }
+
+  @override
+  void didUpdateWidget(OrganizerPaymentDetailsSectionList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.typed != widget.typed) _typed = widget.typed;
+    final open = {
+      for (final field in _PaymentField.values)
+        if (_typed[field.name] case final typed?
+            when typed.trim() != _savedOf(state, field))
+          field.name: typed,
+    };
+    // Once it is saved, what was typed follows what is saved.
+    if (state.status == HostEventDefaultsStatus.ready &&
+        open.length < _typed.length) {
+      _typed = open;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onTyped?.call(open);
+      });
+    }
+  }
+
   /// What was last saved is how guests pay, not one of the details under it.
   bool _ways = true;
 
@@ -174,6 +251,7 @@ class _OrganizerPaymentDetailsSectionListState
       switch (widget.onChange) {
         null => null,
         final save => (next) {
+          _sending = null;
           _ways =
               next.collectionPreference !=
               state.preferences?.collectionPreference;
@@ -349,6 +427,9 @@ class _OrganizerPaymentDetailsSectionListState
                   label: rail.payeeLabel!,
                   mode: CatchTextFieldMode.email,
                   value: payee ?? '',
+                  typed: _typed['payee'] ?? payee ?? '',
+                  onType: (typed) => _type(_PaymentField.payee, typed),
+                  saving: widget.saving && _sending == _PaymentField.payee,
                   example: rail.payeeExample,
                   help: l10n.hostsEventDefaultsPayeeNote,
                   problem: (typed) => isTransferPayee(rail, typed)
@@ -368,6 +449,9 @@ class _OrganizerPaymentDetailsSectionListState
                   label: l10n.hostsEventDefaultsPaymentLink,
                   mode: CatchTextFieldMode.web,
                   value: linkUrl ?? '',
+                  typed: _typed['link'] ?? linkUrl ?? '',
+                  onType: (typed) => _type(_PaymentField.link, typed),
+                  saving: widget.saving && _sending == _PaymentField.link,
                   example: l10n.hostsEventDefaultsReusablePageHint,
                   help: l10n.hostsEventDefaultsReusablePagePrivacyNote,
                   problem: (typed) => isCanonicalPublicPaymentPageUrl(typed)
@@ -383,14 +467,24 @@ class _OrganizerPaymentDetailsSectionListState
                   field: _PaymentField.instructions,
                   label: l10n.hostsEventDefaultsPaymentInstructions,
                   value: preferences.paymentInstructions ?? '',
+                  typed:
+                      _typed['instructions'] ??
+                      preferences.paymentInstructions ??
+                      '',
+                  onType: (typed) => _type(_PaymentField.instructions, typed),
+                  saving:
+                      widget.saving && _sending == _PaymentField.instructions,
                   example: l10n.hostsEventDefaultsPaymentInstructionsHint,
                   onSave: change == null
                       ? null
-                      : (typed) => change(
-                          preferences.copyWith(
-                            paymentInstructions: typed.isEmpty ? null : typed,
-                          ),
-                        ),
+                      : (typed) {
+                          change(
+                            preferences.copyWith(
+                              paymentInstructions: typed.isEmpty ? null : typed,
+                            ),
+                          );
+                          _sending = _PaymentField.instructions;
+                        },
                 ),
               CurrencyField(
                 key: const ValueKey<String>('event-defaults-currency'),
@@ -427,6 +521,7 @@ class _OrganizerPaymentDetailsSectionListState
     final trimmed = value.trim();
     if (trimmed.isEmpty) {
       if (current != PaymentLink.off) {
+        _sending = _PaymentField.link;
         save(methods.withPaymentLink(PaymentLink.off));
       }
       return;
@@ -452,6 +547,7 @@ class _OrganizerPaymentDetailsSectionListState
       barrierDismissible: false,
     );
     if (!context.mounted || confirmed != true) return;
+    _sending = _PaymentField.link;
     save(methods.withPaymentLink(PaymentLink.on(trimmed)));
   }
 
@@ -480,6 +576,7 @@ class _OrganizerPaymentDetailsSectionListState
     final trimmed = value.trim();
     if (trimmed.isEmpty) {
       if (current != LocalTransferMethod.off) {
+        _sending = _PaymentField.payee;
         save(methods.withLocalTransfer(LocalTransferMethod.off));
       }
       return;
@@ -512,6 +609,7 @@ class _OrganizerPaymentDetailsSectionListState
       barrierDismissible: false,
     );
     if (!context.mounted || confirmed != true) return;
+    _sending = _PaymentField.payee;
     save(methods.withLocalTransfer(next));
   }
 }

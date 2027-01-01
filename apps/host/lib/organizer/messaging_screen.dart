@@ -104,6 +104,13 @@ class _OrganizerMessagingScreenState
       final setup = catchAsyncStateFromAsyncValue(
         ref.watch(hostMessagingSetupProvider(organizer.id)),
       );
+      // A number that was connected, or cut off, since then is past the failure.
+      ref.listen(
+        hostMessagingSetupProvider(
+          organizer.id,
+        ).select((setup) => setup.value?.connection?.status),
+        (_, _) => setState(() => _failure = null),
+      );
       final state = OrganizerMessagingState(
         setup: setup.value,
         error: setup.error,
@@ -138,7 +145,6 @@ class _OrganizerMessagingScreenState
 
   void _refresh() {
     if (!mounted) return;
-    setState(() => _failure = null);
     ref.invalidate(hostMessagingSetupProvider(widget.organizerId));
   }
 
@@ -170,6 +176,7 @@ class _OrganizerMessagingScreenState
 
     switch (action) {
       case OrganizerMessagingAction.refresh:
+        setState(() => _failure = null);
         _refresh();
       case OrganizerMessagingAction.connect:
         if (setup == null) return;

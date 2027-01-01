@@ -47,7 +47,8 @@ class _OrganizerWebAddressScreenState
 
   /// Leaves old failures behind, whatever is tried next.
   void _forget(String organizerId) {
-    organizerWebAddressMutation(organizerId).reset(ref);
+    // One on its way still says how it went.
+    if (_task == null) organizerWebAddressMutation(organizerId).reset(ref);
     setState(() {
       _copyFailure = null;
       _linkFailed = false;

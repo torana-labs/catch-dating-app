@@ -231,7 +231,7 @@ void main() {
     expect(commands.calls, ['disconnect:connection-1']);
   });
 
-  testWidgets('a failure stays until something else is read or done', (
+  testWidgets('a failure stays when the app is left and opened again', (
     tester,
   ) async {
     final commands = await pump(
@@ -258,7 +258,7 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(state);
     }
     await pumpFeatureUi(tester);
-    expect(failure, findsNothing);
+    expect(failure, findsOneWidget, reason: 'nobody has answered it yet');
   });
 
   testWidgets('a new number needs a card, and a test proves it was added', (

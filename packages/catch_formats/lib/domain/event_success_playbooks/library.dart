@@ -189,7 +189,7 @@ abstract final class EventSuccessPlaybookLibrary {
     socialIntensity: EventSocialIntensity.guided,
     durationShape: EventSuccessDurationShape.rounds,
     summary:
-        'Teams with a role for everyone, mixed up between rounds.',
+        'Mixed teams, with a small job for everyone.',
     attendeePromise:
         'You have teammates, prompts, and trivia as a reason to talk.',
     hostPromise:

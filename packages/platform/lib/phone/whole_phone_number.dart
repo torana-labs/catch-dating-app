@@ -5,13 +5,15 @@ final _internationalPhone = RegExp(r'^\+[1-9]\d{7,14}$');
 /// Countries whose numbers have one length. India also has toll-free numbers
 /// of eleven digits, such as 1800 123 4567.
 final _lengths = {
-  '+91': RegExp(r'^\+91(\d{10}|18\d{9})$'),
+  '+91': RegExp(r'^\+91(\d{10}|18[06]0\d{7})$'),
   '+1': RegExp(r'^\+1\d{10}$'),
 };
 
-/// Countries where a number dialled at home starts with a zero, which goes
-/// after the country's code.
-const _trunkZero = {'+91', '+977', '+61', '+64', '+44', '+353', '+27', '+971'};
+/// Countries whose numbers keep their first zero from abroad. Anywhere else it
+/// is only dialled at home, and goes after the country's code.
+const _keepZero = {
+  '+39', '+378', '+225', '+226', '+229', '+241', '+242', //
+};
 
 /// Whether [phone] is empty or a whole number with its country code. Where a
 /// country's numbers have one length, a foreign number pasted under its code
@@ -26,18 +28,20 @@ bool emptyOrWholePhone(String phone) {
 
 /// The number typed after [dialCode], with the code in front once. A number
 /// typed the way it is dialled at home loses its first zero, or the one that
-/// starts an American number, and an Indian one a repeated 91.
+/// starts an American number, and an Indian or British one its code when that is
+/// there twice.
 String wholePhoneNumber({required String dialCode, required String typed}) {
   var digits = typed.replaceAll(RegExp(r'\D'), '');
   if (digits.isEmpty) return '';
-  if ((_trunkZero.contains(dialCode) &&
+  final national = dialCode.substring(1);
+  if ((!_keepZero.contains(dialCode) &&
           digits.length > 1 &&
           digits.startsWith('0')) ||
       (dialCode == '+1' && digits.length == 11 && digits.startsWith('1'))) {
     digits = digits.substring(1);
-  } else if (dialCode == '+91' &&
+  } else if ((dialCode == '+91' || dialCode == '+44') &&
       digits.length == 12 &&
-      digits.startsWith('91')) {
+      digits.startsWith(national)) {
     digits = digits.substring(2);
   }
   return '$dialCode$digits';

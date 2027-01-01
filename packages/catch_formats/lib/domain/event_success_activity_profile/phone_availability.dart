@@ -66,8 +66,9 @@ String? eventSuccessPhoneAvailabilityNote(
       EventSuccessDurationShape.courses =>
         'It shows on guests’ phones only between courses.',
       EventSuccessDurationShape.continuous ||
-      EventSuccessDurationShape.rounds ||
       EventSuccessDurationShape.segments =>
+        'It shows on guests’ phones only in breaks.',
+      EventSuccessDurationShape.rounds =>
         'It shows on guests’ phones only between rounds.',
     },
     EventSuccessPhoneAvailability.arrivalAndPostEventOnly ||
@@ -80,7 +81,6 @@ String? eventSuccessPhoneAvailabilityNote(
 
 /// Modules whose content lands on guest phones during the event.
 final _guestPhoneModuleIds = <String>{
-  EventSuccessModuleCatalog.firstHelloCheckIn.id,
   EventSuccessModuleCatalog.socialMissions.id,
   EventSuccessModuleCatalog.guidedRotations.id,
   EventSuccessModuleCatalog.liveReveal.id,
