@@ -120,6 +120,7 @@ class _PhoneImportPersonSheetState extends State<PhoneImportPersonSheet> {
         if (_several)
           CatchSection(
             title: l10n.phoneImportWhichNumbers,
+            dividers: CatchSectionPlacement.none,
             children: [
               for (final number in entry.numbers)
                 PhoneImportNumberRow(
