@@ -84,6 +84,38 @@ Finder get _places => find.descendant(
 );
 
 void main() {
+  testWidgets('a number the record may leave out never reads as optional', (
+    tester,
+  ) async {
+    int? changed;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: CatchTheme.light,
+        home: Scaffold(
+          body: CatchStepperField(
+            copy: _copy,
+            title: 'Rounds',
+            value: 4,
+            contract: const CatchContractFieldConstraints(
+              path: 'rounds',
+              minimum: 1,
+              maximum: 4,
+            ),
+            decreaseSemanticLabel: 'Fewer rounds',
+            increaseSemanticLabel: 'More rounds',
+            onChanged: (value) => changed = value,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.textContaining('Optional'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('More rounds'));
+    expect(changed, isNull, reason: 'the record allows no more than four');
+    await tester.tap(find.bySemanticsLabel('Fewer rounds'));
+    expect(changed, 3);
+  });
+
   testWidgets('its box stands as tall as the text field beside it, with a '
       'chip at each end', (tester) async {
     await tester.pumpWidget(_row(value: 30, onChanged: (_) {}));
