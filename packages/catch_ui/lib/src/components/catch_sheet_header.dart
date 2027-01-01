@@ -1,7 +1,8 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_sheet_header_variant.dart';
-import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
+import 'package:catch_ui/src/primitives/catch_text.dart';
+import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Sheet heading with plain or branded glyph presentation and a trailing slot.
@@ -59,14 +60,17 @@ class CatchSheetHeader extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (title?.isNotEmpty ?? false)
-                Text(title!, style: CatchTextStyles.titleL(context)),
+                CatchText(
+                  title!,
+                  variant: CatchTextVariant.titleBar,
+                  tone: CatchTextTone.primary,
+                ),
               if (subtitle?.isNotEmpty ?? false) ...[
-                branded ? gapH2 : gapH6,
-                Text(
+                gapH2,
+                CatchText(
                   subtitle!,
-                  style: branded
-                      ? CatchTextStyles.bodyS(context, color: t.ink2)
-                      : CatchTextStyles.bodyM(context, color: t.ink2),
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
                 ),
               ],
             ],

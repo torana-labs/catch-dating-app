@@ -1,6 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
+import 'package:catch_ui/src/primitives/catch_text.dart';
+import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
 String catchCountLabel(int count) => count > 99 ? '99+' : '$count';
@@ -52,17 +53,13 @@ class CatchCountBadge extends StatelessWidget {
   /// Width reserved by an attached control for the scaled count marker.
   static double labelWidth(BuildContext context, int count) {
     if (count <= 0) return 0;
-    final painter = TextPainter(
-      text: TextSpan(
-        text: catchCountLabel(count),
-        style: CatchTextStyles.statusLabel(context),
+    return CatchLayout.countBadgeWidth(
+      CatchText.lineWidth(
+        context,
+        catchCountLabel(count),
+        CatchTextVariant.labelBadge,
       ),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout();
-    final width = CatchLayout.countBadgeWidth(painter.width);
-    painter.dispose();
-    return width;
+    );
   }
 
   @override
@@ -113,11 +110,11 @@ class CatchCountBadge extends StatelessWidget {
                 child: Center(
                   widthFactor: 1,
                   heightFactor: 1,
-                  child: Text(
-                    catchCountLabel(count),
-                    style: CatchTextStyles.statusLabel(
-                      context,
-                      color: t.primaryInk,
+                  child: DefaultTextStyle.merge(
+                    style: TextStyle(color: t.primaryInk),
+                    child: CatchText(
+                      catchCountLabel(count),
+                      variant: CatchTextVariant.labelBadge,
                     ),
                   ),
                 ),

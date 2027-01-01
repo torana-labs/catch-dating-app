@@ -52,11 +52,12 @@ describe("CatchSheet parity", () => {
   });
 
   it("sets the header copy in Flutter's roles", () => {
-    expect(header).toContain("CatchTextStyles.titleL(context)");
-    expect(sheetTs).toContain('variant="title-top-bar"');
-    expect(header).toContain("? CatchTextStyles.bodyS(context, color: t.ink2)\n                      : CatchTextStyles.bodyM(context, color: t.ink2)");
-    expect(sheetTs).toContain('variant={glyph != null ? "body-meta" : "body-small"}');
-    expect(header).toContain("branded ? gapH2 : gapH6");
+    expect(header).toContain("variant: CatchTextVariant.titleBar,");
+    expect(sheetTs).toContain('variant="title-bar"');
+    expect(header).toContain("variant: CatchTextVariant.bodySmall,\n                  tone: CatchTextTone.secondary,");
+    expect(sheetTs).toContain('tone="secondary" variant="body-small"');
+    expect(header).toContain("gapH2,");
+    expect(sheetCss).toMatch(/\.heading \{[^}]*gap: var\(--catch-space-micro2\);/);
     expect(sheet).toContain("CatchButton.sheet(\n            label: _filterCloseLabel,");
     expect(sheetTs).toContain('recipe="sheet" role="dismiss"');
     expect(sheet).toContain("CatchBadge.functional(label: badge!, tone: badgeTone)");
