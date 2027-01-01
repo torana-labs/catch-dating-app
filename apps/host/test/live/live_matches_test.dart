@@ -422,6 +422,17 @@ void main() {
     expect(clipboard.copied.last, endsWith('/judge/event-1/'));
   });
 
+  testWidgets('a mark says how many marks it comes from', (tester) async {
+    await pump(
+      tester,
+      turnsBoardState(),
+      event: turnsEvent,
+      view: HostLiveView.scores,
+    );
+    expect(find.text('8.5 from 1 mark'), findsOneWidget);
+    expect(find.text('7.5 from 2 marks'), findsOneWidget);
+  });
+
   for (final (name, size, scale) in const [
     ('a small phone', Size(320, 3200), 1.0),
     ('large text', Size(390, 3600), 1.3),

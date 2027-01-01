@@ -110,11 +110,11 @@ class HostMatchesMarksSection extends StatelessWidget {
           CatchTable(
             label: l10n.hostMatchesStandings,
             columns: [
-              CatchTableColumn(label: l10n.hostMatchesTablePlace, flex: 3),
-              CatchTableColumn(label: l10n.hostMatchesTableName, flex: 5),
+              CatchTableColumn(label: l10n.hostMatchesTablePlace),
+              CatchTableColumn(label: l10n.hostMatchesTableName, flex: 4),
               CatchTableColumn(
                 label: l10n.hostMatchesTableMark,
-                flex: 3,
+                flex: 4,
                 variant: CatchTableColumnVariant.number,
               ),
             ],
@@ -126,7 +126,13 @@ class HostMatchesMarksSection extends StatelessWidget {
                       1 + marked.where((other) => other.$2 > mark).length,
                     ),
                     CatchTableCell.text(contestName(l10n, board, contest)),
-                    CatchTableCell.number(mark, text: contestScore([mark])),
+                    CatchTableCell.number(
+                      mark,
+                      text: l10n.hostMatchesMarks(
+                        count: state.marksOf(contest).length,
+                        mark: contestScore([mark]),
+                      ),
+                    ),
                   ],
                 ),
             ],
