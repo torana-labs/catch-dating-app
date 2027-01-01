@@ -52,8 +52,9 @@ class PhotoSlotTile extends StatelessWidget {
       ),
     };
 
+    final prompt = url == null || isLoading ? null : this.prompt?.displayPrompt;
     return CatchPhotoGridTile(
-      label: label,
+      label: [label, ?prompt].join(' · '),
       photoUrl: url,
       loading: isLoading,
       onPress: isActive ? onTap : null,
@@ -61,7 +62,6 @@ class PhotoSlotTile extends StatelessWidget {
         padLeft: (index + 1).toString().padLeft(2, '0'),
       ),
       badge: badgeLabel,
-      caption: prompt?.displayPrompt,
       onDelete: onDelete,
       deleteLabel: context.l10n.imageUploadsPhotoSlotMessageDeletePhotoValue1(
         value1: index + 1,

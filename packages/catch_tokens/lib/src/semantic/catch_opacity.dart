@@ -123,11 +123,8 @@ abstract final class CatchOpacity {
   static const double photoUploadLoadingScrim = 0.45;
   static const double hostMediaStatusScrim = 0.88;
 
-  /// Floating edit chrome over profile-photo slots.
-  static const double photoSlotEditChrome = 0.85;
-
-  /// Floating delete chrome over profile-photo slots.
-  static const double photoSlotDeleteChrome = 0.90;
+  /// The round edit and delete marks on a profile photo.
+  static const double photoSlotMark = 0.90;
 
   /// The barrier behind a modal sheet: the SDK's black54, which material_ui's
   /// lighter Material 3 scrim replaced.
