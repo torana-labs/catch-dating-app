@@ -66,7 +66,7 @@ export function SalesHeldLeadWorkspace({controller: c, isSaving: saving, lead, o
   const closeOnSave = (saved: boolean) => { if (saved) onClose(); };
   const reason = c.reason.trim();
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={heldLeadTitle(lead)} subtitle="Leads to check"
+    <CatchSheet open onClose={onClose} title={heldLeadTitle(lead)} subtitle="Leads to check"
       footer={dismissing ? <CatchButton fullWidth label="Dismiss this lead"
         onPressed={reason && reason.length <= reasonLimit && !saving ? () => void c.dismiss().then(closeOnSave) : null} /> :
         c.canAdd ? <CatchButton fullWidth label={c.outcome?.reason === "new_organizer" ? "Add this host" : "Add to the matching host"}

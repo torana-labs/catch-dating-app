@@ -75,7 +75,7 @@ function AllowSheet({wording: c, partnerName, organizerName, onClose}: {
       <CatchButton label={c.busy ? "Checking" : "Check the wording"}
         onPressed={locked || !chosen.length || !campaign.trim() ? null : () => void c.check(campaign, channel, chosen)} />;
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={`Allow ${partnerName} to use wording`} subtitle={organizerName} footer={footer}>
+    <CatchSheet open onClose={onClose} title={`Allow ${partnerName} to use wording`} subtitle={organizerName} footer={footer}>
       <CatchStack gap={28}>
         <CatchText tone="secondary" as="p" variant="body-small">
           {partnerName} can copy these exact words for one campaign. Nothing is sent or published for them.
@@ -119,7 +119,7 @@ function EndSheet({wording: c, permission, partnerName, onClose}: {
   const locked = operationPending || c.unconfirmed;
   const end = async () => {if (await (c.unconfirmed ? c.retry() : c.end(permission, reason))) onClose();};
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={`End ${campaignName(permission.campaignId)}`} subtitle={partnerName}
+    <CatchSheet open onClose={onClose} title={`End ${campaignName(permission.campaignId)}`} subtitle={partnerName}
       footer={c.unconfirmed ? <CatchButton label="Retry the same request" variant="secondary" onPressed={operationPending ? null : () => void end()} /> :
         <CatchButton label={c.busy ? "Ending" : "End permission"} variant="danger" onPressed={locked || !reason.trim() ? null : () => void end()} />}>
       <CatchStack gap={12}>

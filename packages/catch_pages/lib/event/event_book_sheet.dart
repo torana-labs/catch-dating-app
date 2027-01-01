@@ -125,7 +125,6 @@ class _EventBookSheetState extends ConsumerState<EventBookSheet> {
       return CatchSheet.standard(
         title: l10n.eventRunQuestionsTitle,
         subtitle: l10n.eventRunQuestionsSubtitle,
-        pinFooter: true,
         footer: CatchButton.sheet(
           key: EventBookSheetKeys.runContinue,
           role: CatchButtonEmphasis.commit,
@@ -235,7 +234,6 @@ class _EventBookSheetState extends ConsumerState<EventBookSheet> {
         if (widget.event.locationName.trim().isNotEmpty)
           widget.event.locationName,
       ].join(' · '),
-      pinFooter: true,
       footer: CatchButton.sheet(
         key: EventBookSheetKeys.confirm,
         role: CatchButtonEmphasis.commit,

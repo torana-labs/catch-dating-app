@@ -43,9 +43,8 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: CatchSheet(
+            body: CatchSheet.standard(
               title: 'Asha',
-              mode: CatchSheetMode.scrollable,
               child: EventAssistanceMembershipSection(
                 facts: view.facts,
                 handoverReview: view.handoverReview,
@@ -148,9 +147,8 @@ void main() {
                 return Scaffold(
                   body: Align(
                     alignment: Alignment.bottomCenter,
-                    child: CatchSheet(
+                    child: CatchSheet.standard(
                       title: 'Asha',
-                      mode: CatchSheetMode.scrollable,
                       child: EventAssistanceMembershipSection(
                         facts: view.facts,
                         handoverReview: view.handoverReview,

@@ -11981,34 +11981,6 @@
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
-  "publicProfilePublicProfileScreenVisiblecopyHarassmentOrAbuse": "harassment_or_abuse",
-  "@publicProfilePublicProfileScreenVisiblecopyHarassmentOrAbuse": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
-  },
-  "publicProfilePublicProfileScreenVisiblecopyFakeOrMisleadingProfile": "fake_or_misleading_profile",
-  "@publicProfilePublicProfileScreenVisiblecopyFakeOrMisleadingProfile": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
-  },
-  "publicProfilePublicProfileScreenVisiblecopyInappropriateContent": "inappropriate_content",
-  "@publicProfilePublicProfileScreenVisiblecopyInappropriateContent": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
-  },
-  "publicProfilePublicProfileScreenVisiblecopyOther": "other",
-  "@publicProfilePublicProfileScreenVisiblecopyOther": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
-  },
   "swipesFiltersScreenVisiblecopyRoundFormatpreferredmatchage": "{round} – {formatPreferredMatchAge}",
   "@swipesFiltersScreenVisiblecopyRoundFormatpreferredmatchage": {
     "description": "Product copy used by apps/consumer/lib/catches/filters_screen.dart (visibleCopy).",
@@ -15374,8 +15346,6 @@
   "@hostFiltersResetAll": {"description": "Clears every selected filter category.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation"},
   "hostCustomersWhatsappOpenFailed": "WhatsApp didn’t open on this device.",
   "@hostCustomersWhatsappOpenFailed": {"description": "Failure shown when the personal WhatsApp handoff cannot launch.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.customers"},
-  "hostSheetClose": "Close",
-  "@hostSheetClose": {"description": "Dismiss a sheet whose selections already apply immediately.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation"},
   "hostCustomersSort": "Sort",
   "@hostCustomersSort": {"description": "Customers directory sort menu group label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.customers"},
   "eventSuccessAccountabilityTitle": "Is everyone back?",
@@ -23770,8 +23740,6 @@
   "@hostMessagesFilter": {"description": "Button at the end of the Messages search field; opens the filters.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostMessagesFilterOn": "{count, plural, =1{Filter, 1 on} other{Filter, {count} on}}",
   "@hostMessagesFilterOn": {"description": "Screen-reader label for the Filter button while filters are on.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
-  "hostMessagesFilterTitle": "Filter messages",
-  "@hostMessagesFilterTitle": {"description": "Title of the Messages filter sheet.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostMessagesFilterAll": "All messages",
   "@hostMessagesFilterAll": {"description": "Filter choice: every conversation.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostMessagesFilterUnread": "Unread · {count}",
