@@ -188,7 +188,8 @@ headings. A guest app heading keeps the brand font at `display-section`:
 - Nothing is set below 12.
 - A chosen chip or tab does not change weight; the fill shows the choice.
 
-Check: audit `size`, `weight`, `bar20`, `styles`; the raw text style lints.
+Check: audit `size`, `weight`, `textPair` (a size and weight no role has
+together), `bar20`, `styles`; the raw text style lints.
 
 ## R5. Blocks
 
@@ -200,7 +201,7 @@ Check: audit `size`, `weight`, `bar20`, `styles`; the raw text style lints.
 | Tile | Grey fill, 20 corners (16 on Android), no outline, no shadow | A group of related facts or one task |
 | Nested | A tile inside a tile: 16 corners | One level only |
 | Spotlight | A format color or ink, 24 corners | The one thing that matters most; one per screen |
-| Floating | White with a shadow, 24 corners | Sheet, tab bar, menu, the dock's card on a wide window |
+| Floating | White with a shadow, 24 corners | Sheet, dialog, tab bar, menu, the dock's card on a wide window. A sheet is square where it meets the bottom of the screen |
 
 - **Both apps box everything.** Every group of rows or numbers sits in a grey box,
   and a row on its own is its own box. `CatchSection` and `CatchIndexRow` draw
@@ -214,8 +215,9 @@ Check: audit `size`, `weight`, `bar20`, `styles`; the raw text style lints.
 - Never a box inside a box of the same grey.
 - A tile is never empty. With no data it shows one line of text or is left
   out.
-- Corners are 0, 4 (only between a list's rows on Android), 10, 16, 20, 24
-  or a pill. Nothing else.
+- Corners are 0, 4 (only between a list's rows on Android), 6 (only on a
+  small piece inside a control or a loading line, 36 tall at most), 10, 16, 20,
+  24 or a pill. Nothing else. A photo or a map has a tile's corners.
 
 Check: audit `corner`, `spot2`, `nest3`, `nestSame` and `looseRow`; an empty
 tile by eye.

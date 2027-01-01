@@ -65,7 +65,6 @@ class CatchSkeleton extends StatelessWidget {
     required double height,
     double radius = CatchRadius.xs,
     BorderRadiusGeometry? borderRadius,
-    Color? borderColor,
   }) {
     return CatchSkeleton._(
       child: Builder(
@@ -76,7 +75,6 @@ class CatchSkeleton extends StatelessWidget {
             color: CatchTokens.of(context).tile,
             borderRadius:
                 borderRadius ?? BorderRadius.all(Radius.circular(radius)),
-            border: borderColor == null ? null : Border.all(color: borderColor),
           ),
         ),
       ),
@@ -146,8 +144,10 @@ class CatchSkeleton extends StatelessWidget {
           child: variant == CatchSkeletonVariant.content
               ? Skeletonizer(
                   enabled: enabled,
-                  effect: catchSkeletonEffect(context),
-                  ignoreContainers: true,
+                  effect: catchSkeletonEffect(context, inBoxes: true),
+                  // The boxes stay, all in one grey, so the page keeps its
+                  // shape: a filled button or a colored card waits with it.
+                  containersColor: CatchTokens.of(context).tile,
                   child: child,
                 )
               : Skeletonizer.zone(

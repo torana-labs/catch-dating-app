@@ -15,7 +15,7 @@
     "PosterCard",
     "OrganizerPoster"
   ],
-  "summary": "A poster picture: the event or organizer image filling a frame with the poster radius, with an optional overlay on it.",
+  "summary": "A poster picture: the event or organizer image filling a frame with a tile's corners, with an optional overlay on it.",
   "dart": {
     "symbol": "CatchPosterImage",
     "file": "packages/catch_ui/lib/src/components/catch_poster_image.dart",
@@ -54,19 +54,11 @@
         "required": false,
         "dartType": "Widget?",
         "tsType": "ReactNode"
-      },
-      {
-        "name": "radius",
-        "type": "number",
-        "required": false,
-        "dartType": "double?",
-        "tsType": "number",
-        "notes": "The poster radius when absent; 0 is square."
       }
     ],
     "states": [
-      "rounded",
-      "square",
+      "on-page",
+      "in-a-box",
       "with-overlay"
     ],
     "slots": [
@@ -121,7 +113,7 @@
       "catch.network_image",
       "catch.graded_image"
     ],
-    "reason": "Frames a picture at the poster radius with an optional overlay. NetworkImage loads the picture and GradedImage tints it; neither rounds or layers it."
+    "reason": "Frames a picture with a tile's corners and an optional overlay. NetworkImage loads the picture and GradedImage tints it; neither rounds or layers it."
   },
   "surfaceComparisons": [
     {
