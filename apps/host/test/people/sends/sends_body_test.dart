@@ -83,7 +83,7 @@ void main() {
     expect(find.text('Tuesday Trivia Night'), findsOneWidget);
     expect(
       find.text(
-        'Some messages didn’t arrive · Booked · 24 people · Tue, 27 Oct',
+        'Some messages didn’t arrive · Booked · 24 people · Tue 27 Oct',
       ),
       findsOneWidget,
     );
@@ -152,7 +152,7 @@ void main() {
     expect(status.dx, title.dx);
     final partial = tester.getTopLeft(
       find.text(
-        'Some messages didn’t arrive · Booked · 24 people · Tue, 27 Oct',
+        'Some messages didn’t arrive · Booked · 24 people · Tue 27 Oct',
       ),
     );
     expect(partial.dx, tester.getTopLeft(find.text('Tuesday Trivia Night')).dx);
@@ -178,7 +178,7 @@ void main() {
           activityAt: DateTime(2026, 10, 24),
         );
     String said(HostSendSummary send) => hostSendSupport(l10n, send);
-    const sent = 'Trivia regulars · 40 people · Sat, 24 Oct';
+    const sent = 'Trivia regulars · 40 people · Sat 24 Oct';
 
     expect(said(campaign('completed')), sent);
     expect(said(campaign('scheduled')), 'Scheduled · $sent');
@@ -188,7 +188,7 @@ void main() {
     );
     expect(
       said(campaign('completed', template: 'Weekly invite')),
-      'Trivia regulars · 40 people · Weekly invite · Sat, 24 Oct',
+      'Trivia regulars · 40 people · Weekly invite · Sat 24 Oct',
     );
     for (final status in [
       'draft', 'previewed', 'approved', 'scheduled', 'resolving', //
@@ -217,7 +217,7 @@ void main() {
             activityAt: DateTime(2026, 10, 27),
           ),
         ),
-        '$words · 24 people · Tue, 27 Oct',
+        '$words · 24 people · Tue 27 Oct',
       );
     }
   });

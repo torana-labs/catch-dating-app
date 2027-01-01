@@ -17,9 +17,9 @@ import 'package:catch_live/domain/event_rehearsal_assistance_command.dart';
 import 'package:catch_live/domain/event_rehearsal_assistance_view.dart';
 import 'package:catch_live/domain/event_rehearsal_movement.dart';
 import 'package:catch_live/domain/event_rehearsal_publication.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -92,6 +92,9 @@ class HostRehearsalLateJoinSheet extends ConsumerStatefulWidget {
 class _HostRehearsalLateJoinSheetState
     extends ConsumerState<HostRehearsalLateJoinSheet> {
   HostRehearsalLateJoinChoices? _choices;
+
+  /// Why the last command could not start.
+  Object? _startError;
 
   EventRehearsalAssistanceEditorProvider get _editor =>
       eventRehearsalAssistanceEditorProvider(widget.sessionId);
@@ -270,6 +273,10 @@ class _HostRehearsalLateJoinSheetState
         title: actor?.displayName ?? l10n.hostRehearsalLateJoinTitle,
         subtitle: actor == null ? null : l10n.hostRehearsalLateJoinTitle,
         action: CatchSectionAction.fact(l10n.hostEventRehearsalBadge),
+        error: switch (_startError) {
+          null => null,
+          final error => appErrorMessage(error, l10n: l10n),
+        },
         secondary: CatchDockAction(
           key: const ValueKey<String>('host-rehearsal-late-join-done'),
           label: l10n.eventAssistanceLateJoinDone,
@@ -390,9 +397,10 @@ class _HostRehearsalLateJoinSheetState
     try {
       editor.open(review);
     } on Object catch (error) {
-      showCatchNoticeError(context, error);
+      setState(() => _startError = error);
       return;
     }
+    if (_startError != null) setState(() => _startError = null);
     select(editor);
     final state = ref.read(_editor);
     if (state is RehearsalAssistanceForm && state.change != null) {

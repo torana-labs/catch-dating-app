@@ -136,8 +136,8 @@ void main() {
     ) async {
       final calls = <String>[];
       await _pump(tester, body(_state(), calls), width: 320);
-      expect(find.text('Add starts'), findsOneWidget);
-      expect(find.text('Add ends'), findsOneWidget);
+      expect(find.text('Add a start'), findsOneWidget);
+      expect(find.text('Add an end'), findsOneWidget);
       await tester.tap(find.byKey(_ends));
       expect(calls, isEmpty);
       await tester.tap(find.byKey(_starts));

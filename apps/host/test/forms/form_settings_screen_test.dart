@@ -27,10 +27,12 @@ void main() {
   ) async {
     await _pump(tester);
     final organizer = find.byWidgetPredicate(
-      (w) => w is CatchField && w.title == 'Offer updates from this organizer',
+      (w) => w is CatchField && w.title == 'Your announcements and updates',
     );
     final platform = find.byWidgetPredicate(
-      (w) => w is CatchField && w.title == 'Offer updates from ${Brand.name}',
+      (w) =>
+          w is CatchField &&
+          w.title == '${Brand.name}’s recommendations and updates',
     );
     expect(organizer, findsOneWidget);
     expect(platform, findsOneWidget);

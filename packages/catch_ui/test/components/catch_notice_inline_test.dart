@@ -99,7 +99,7 @@ void main() {
           body: 'No car is there yet.',
           actions: [
             CatchNoticeAction(label: 'Call them', onPressed: () {}),
-            CatchNoticeAction(label: 'Tell the planner', onPressed: () {}),
+            CatchNoticeAction(label: 'Tell them', onPressed: () {}),
           ],
         ),
         theme: theme,

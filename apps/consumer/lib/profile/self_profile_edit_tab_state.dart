@@ -4,6 +4,7 @@ import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_profiles/domain/photo_upload_state.dart';
 import 'package:catch_profiles/domain/profile_photo.dart';
 import 'package:catch_profiles/domain/profile_photo_policy.dart';
@@ -132,13 +133,10 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _basicRows({
         id: 'dateOfBirth',
         icon: CatchIcons.birthday,
         label: l10n.userProfileSelfProfileEditTabStateLabelDateOfBirth,
-        body: l10n
-            .userProfileSelfProfileEditTabStateBodyPadleftPadleft2YearAgeon(
-              padLeft: birthday.day.toString().padLeft(2, '0'),
-              padLeft2: birthday.month.toString().padLeft(2, '0'),
-              year: birthday.year,
-              ageOn: user.ageOn(today)!,
-            ),
+        body: l10n.profileEditBirthdayAndAge(
+          date: AppTimeFormatters.monthDayYear(birthday),
+          age: user.ageOn(today)!,
+        ),
       ),
     if (user.gender case final gender?)
       CatchFormReadRow<UpdateUserProfilePatch>(
@@ -168,6 +166,7 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _basicRows({
       id: 'instagramHandle',
       icon: CatchIcons.handle,
       label: l10n.userProfileSelfProfileEditTabStateLabelInstagram,
+      emptyValueText: l10n.userProfileSelfProfileEditEmptyInstagram,
       currentValue: user.instagramHandle ?? '',
       currentFieldValue: user.instagramHandle,
       fieldName: l10n
@@ -302,6 +301,7 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _aboutRows({
       id: 'relationshipGoal',
       icon: CatchIcons.like,
       label: l10n.userProfileSelfProfileEditTabStateLabelLookingFor,
+      emptyValueText: l10n.userProfileSelfProfileEditEmptyLookingFor,
       values: RelationshipGoal.values,
       value: user.relationshipGoal,
       fieldName:
@@ -324,6 +324,7 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _lifestyleRows({
       id: 'drinking',
       icon: CatchIcons.drinks,
       label: l10n.userProfileSelfProfileEditTabStateLabelDrinking,
+      emptyValueText: l10n.userProfileSelfProfileEditEmptyDrinking,
       values: DrinkingHabit.values,
       value: user.drinking,
       fieldName: l10n.userProfileSelfProfileEditTabStateVisiblecopyDrinking,
@@ -336,6 +337,7 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _lifestyleRows({
       id: 'smoking',
       icon: CatchIcons.smokeFree,
       label: l10n.userProfileSelfProfileEditTabStateLabelSmoking,
+      emptyValueText: l10n.userProfileSelfProfileEditEmptySmoking,
       values: SmokingHabit.values,
       value: user.smoking,
       fieldName: l10n.userProfileSelfProfileEditTabStateVisiblecopySmoking,
@@ -348,6 +350,7 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _lifestyleRows({
       id: 'workout',
       icon: CatchIcons.fitness,
       label: l10n.userProfileSelfProfileEditTabStateLabelWorkout,
+      emptyValueText: l10n.userProfileSelfProfileEditEmptyWorkout,
       values: WorkoutFrequency.values,
       value: user.workout,
       fieldName: l10n.userProfileSelfProfileEditTabStateVisiblecopyWorkout,
@@ -360,6 +363,7 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _lifestyleRows({
       id: 'diet',
       icon: CatchIcons.dining,
       label: l10n.userProfileSelfProfileEditTabStateLabelDiet,
+      emptyValueText: l10n.userProfileSelfProfileEditEmptyDiet,
       values: DietaryPreference.values,
       value: user.diet,
       fieldName: l10n.userProfileSelfProfileEditTabStateVisiblecopyDiet,
@@ -372,6 +376,7 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _lifestyleRows({
       id: 'children',
       icon: CatchIcons.kids,
       label: l10n.userProfileSelfProfileEditTabStateLabelChildren,
+      emptyValueText: l10n.userProfileSelfProfileEditEmptyChildren,
       values: ChildrenStatus.values,
       value: user.children,
       fieldName: l10n.userProfileSelfProfileEditTabStateVisiblecopyChildren,

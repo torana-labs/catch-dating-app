@@ -7,7 +7,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/image_upload_job.dart';
 import 'package:catch_profiles/domain/profile_photo.dart';
@@ -26,12 +25,16 @@ class ProfilePhotoEditorScreen extends ConsumerStatefulWidget {
     this.photo,
     this.initialImageBytes,
     this.canDelete = false,
+    this.pickError,
   });
 
   final int index;
   final ProfilePhoto? photo;
   final Uint8List? initialImageBytes;
   final bool canDelete;
+
+  /// Why no photo could be picked before the editor opened.
+  final Object? pickError;
 
   @override
   ConsumerState<ProfilePhotoEditorScreen> createState() =>
@@ -45,6 +48,7 @@ Future<bool?> openProfilePhotoEditor({
   bool canDelete = false,
 }) async {
   Uint8List? initialImageBytes;
+  Object? pickError;
   if (photo == null) {
     try {
       final initialImage = await ProviderScope.containerOf(
@@ -54,9 +58,9 @@ Future<bool?> openProfilePhotoEditor({
       if (initialImage == null || !context.mounted) return false;
       initialImageBytes = await initialImage.readAsBytes();
     } on Object catch (error) {
-      // Such as photos not being allowed in the phone's settings.
-      if (context.mounted) showCatchNoticeError(context, error);
-      return false;
+      // Such as photos not being allowed in the phone's settings. The editor
+      // opens all the same: it says so over its own Choose photo.
+      pickError = error;
     }
   }
 
@@ -68,6 +72,7 @@ Future<bool?> openProfilePhotoEditor({
         photo: photo,
         initialImageBytes: initialImageBytes,
         canDelete: canDelete,
+        pickError: pickError,
       ),
     ),
   );
@@ -81,6 +86,7 @@ class _ProfilePhotoEditorScreenState
   bool _loadingImage = false;
   bool _saving = false;
   bool _deleting = false;
+  late Object? _pickError = widget.pickError;
 
   @override
   void initState() {
@@ -94,7 +100,10 @@ class _ProfilePhotoEditorScreenState
   }
 
   Future<void> _pickReplacementImage() async {
-    setState(() => _loadingImage = true);
+    setState(() {
+      _loadingImage = true;
+      _pickError = null;
+    });
     try {
       // provider-graph: ownership-widget-async:_ProfilePhotoEditorScreenState._pickReplacementImage:await:photoUploadControllerProvider.pickPhoto watch CAT156 -- Existing bounded review signal at _ProfilePhotoEditorScreenState._pickReplacementImage (await:photoUploadControllerProvider.pickPhoto). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
       final image = await ref
@@ -104,7 +113,7 @@ class _ProfilePhotoEditorScreenState
       if (!mounted) return;
       if (bytes != null) setState(() => _imageBytes = bytes);
     } on Object catch (error) {
-      if (mounted) showCatchNoticeError(context, error);
+      if (mounted) setState(() => _pickError = error);
     } finally {
       if (mounted) setState(() => _loadingImage = false);
     }
@@ -299,6 +308,10 @@ class _ProfilePhotoEditorScreenState
                 fullWidth: true,
               ),
               gapH12,
+              if (_pickError case final error?) ...[
+                CatchLocalizedErrorBanner(error),
+                gapH12,
+              ],
               CatchButton(
                 label: widget.photo == null
                     ? context

@@ -49,11 +49,11 @@ void main() {
 
       await tap(find.byKey(const ValueKey('lateJoin.customize')));
       await tap(find.byKey(const ValueKey('lateJoin.destination')));
-      await tap(find.text('Follow confirmed group progress').hitTestable());
+      await tap(find.text('Wherever the group is heading').hitTestable());
       await tap(find.byKey(const ValueKey('lateJoin.maximum')));
-      await tap(find.bySemanticsLabel('Increase limit').hitTestable());
+      await tap(find.bySemanticsLabel('More').hitTestable());
       await tap(find.byKey(const ValueKey('lateJoin.unanswered')));
-      await tap(find.text('Ask a host to review').hitTestable());
+      await tap(find.text('Ask a host to check').hitTestable());
       await tap(find.byKey(const ValueKey('lateJoin.mode')));
       await tap(find.text('Send automatically').hitTestable());
       expect(repository.writes, isEmpty);
@@ -86,7 +86,7 @@ void main() {
         const NetworkException('unavailable', 'Lost reply'),
       );
       await pumpFeatureUi(tester);
-      expect(find.text('Check save result'), findsOneWidget);
+      expect(find.text('Check again'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

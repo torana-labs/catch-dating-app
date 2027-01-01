@@ -12,7 +12,9 @@ import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_screen_body_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_screen_frame_layout.dart';
 import 'package:catch_ui/src/patterns/catch_screen_title_scope.dart';
+import 'package:catch_ui/src/patterns/catch_shell_bar_inset.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
+import 'package:catch_ui/src/primitives/catch_overlay_scope.dart';
 import 'package:flutter/foundation.dart' show internal, precisionErrorTolerance;
 import 'package:material_ui/material_ui.dart';
 
@@ -156,7 +158,8 @@ class CatchScreenScope extends InheritedWidget {
 /// ([CatchAppShell.navigationYieldsToDock]): the frame reports it, and shows
 /// the dock once the bar has stepped aside, so the two never show together
 /// and the dock never moves. A page is inner when its top bar has back or
-/// close, or is a step of a flow.
+/// close, or is a step of a flow. A [CatchScreen.thread] takes the bar's place
+/// too: what stands at its foot, such as the composer, is its own bottom bar.
 ///
 /// The frame is the only owner of a page's vertical scroll. By default it
 /// scrolls [body] and ends it clear of whatever covers the bottom of the page
@@ -218,6 +221,8 @@ class CatchScreen extends StatefulWidget {
   /// A message thread: a body that scrolls itself under the bar on a phone, so
   /// the messages run behind the bar's floating pieces. A `CatchMessageList`
   /// and a `CatchPane` in [body] keep their own ends clear of what covers them.
+  /// The shell's bottom bar steps aside for the whole thread, whatever stands
+  /// at its foot, so a composer is never under it.
   const CatchScreen.thread({
     super.key,
     required CatchTopBar this.topBar,
@@ -295,6 +300,17 @@ class CatchScreen extends StatefulWidget {
   final bool _thread;
   final bool _fullBleed;
 
+  /// Whether a conversation inside the screen around [context] has the frame
+  /// it needs: a phone's is a [CatchScreen.thread]. In any other frame the
+  /// messages stop short of the bar and the shell's own bottom bar covers the
+  /// composer. A window with room for panes, and a list outside a screen, take
+  /// any.
+  @internal
+  static bool framesThread(BuildContext context) =>
+      (context.findAncestorWidgetOfExactType<CatchScreen>()?._thread ?? true) ||
+      CatchWindowSize.fromWidth(MediaQuery.sizeOf(context).width) !=
+          CatchWindowSize.compact;
+
   @override
   State<CatchScreen> createState() => _CatchScreenState();
 }
@@ -314,7 +330,7 @@ class _CatchScreenState extends State<CatchScreen>
   /// The scroll view the title follows.
   BuildContext? _followed;
 
-  /// The shell whose bottom bar steps aside for this screen's dock, if any.
+  /// The shell whose bottom bar steps aside for this screen, if any.
   CatchShellDocks? _shellDocks;
 
   /// Turns as this page is popped, which rebuilds nothing in it.
@@ -341,12 +357,13 @@ class _CatchScreenState extends State<CatchScreen>
     super.dispose();
   }
 
-  /// Whether this is an inner page whose bar dock replaces the shell's
-  /// bottom bar.
+  /// Whether this is an inner page with a bottom bar of its own, a bar dock or
+  /// the foot of a thread, which replaces the shell's.
   bool _replacesShellBar(BuildContext context) {
     final topBar = widget.topBar;
     return CatchShellScope.docksOf(context) != null &&
-        widget.dock?.placementOf(context) == CatchDockPlacement.bar &&
+        (widget._thread ||
+            widget.dock?.placementOf(context) == CatchDockPlacement.bar) &&
         topBar != null &&
         (topBar.back != null || topBar.variant == CatchTopBarVariant.step) &&
         // A sheet's footer is not the page's dock.
@@ -445,263 +462,282 @@ class _CatchScreenState extends State<CatchScreen>
       CatchTopBar.shapeOf(context) == CatchWindowSize.compact;
 
   @override
-  Widget build(BuildContext context) {
-    final tokens = CatchTokens.of(context);
-    final topBar = widget.topBar;
-    final dock = widget.dock;
-    final overlay = widget.overlay;
-    final shellInset = CatchTabViewportScope.bottomOverlayInsetOf(context);
-    final overHero = topBar?.variant == CatchTopBarVariant.subject;
-    final underBar = _barOverBody(context);
-    // A body that scrolls itself starts below the bar, but for a thread.
-    final belowBar = !_scrollsBody && !widget._thread;
-    final fullBleed = widget._fullBleed;
-    final Widget scrolled = widget._fixed
-        ? widget.body
-        : CatchScreenBodyViewport(
-            fill: widget.fill,
-            onRefresh: widget.onRefresh,
-            titleCard: widget.titleCard,
-            child: widget.body,
-          );
-    final overBody =
-        dock != null && dock.placementOf(context) == CatchDockPlacement.bar;
-    // The shell's bar steps aside one frame after this page reports its dock,
-    // and comes back as the page leaves. The dock shows only without it.
-    final dockShown =
-        !_replacesShellBar(context) ||
-        !(CatchShellScope.maybeOf(context)?.bottomBarShown ?? false);
-    final ground = _data.ground ?? tokens.ground;
-    final floatingAction =
-        widget.floatingAction?.onPressed == null ||
-            MediaQuery.viewInsetsOf(context).bottom > 0
-        ? null
-        : widget.floatingAction;
-    // The banner keeps its own slot, so a status coming or going never
-    // changes the ancestry of the body and its focused fields.
-    final statuses = fullBleed
-        ? const <CatchBannerStatus>[]
-        : CatchBannerStatusScope.of(context);
-    final Widget banner = statuses.isEmpty
-        ? const SizedBox.shrink()
-        : CatchBanner.statuses(statuses: statuses);
-    final frame = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (topBar != null && !overHero && !underBar) topBar,
-        Expanded(
-          child: CustomMultiChildLayout(
-            delegate: CatchScreenFrameLayout(
-              overBody: overBody,
-              clearance: CatchTabViewportScope.scrollTerminalClearanceOf(
-                context,
-              ),
-            ),
-            children: [
-              LayoutId(
-                id: CatchScreenPlacement.body,
-                // The dock and the floating action lay out first, so the body
-                // knows how much of its end is covered in the same frame.
-                child: Semantics(
-                  container: floatingAction != null || underBar,
-                  explicitChildNodes: floatingAction != null || underBar,
-                  sortKey: floatingAction == null && !underBar
-                      ? null
-                      : CatchScreenPlacement.body.readingOrder,
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final coveredTop =
-                          constraints is CatchScreenBodyConstraints
-                          ? constraints.coveredTop
-                          : 0.0;
-                      final listened = NotificationListener<Notification>(
-                        onNotification: _handleScroll,
-                        child: CatchBannerStatusScope(
-                          statuses: const [],
-                          child: CatchScreenBodyInset(
-                            covered: constraints is CatchScreenBodyConstraints
-                                ? constraints.covered
-                                : null,
-                            coveredTop: belowBar ? 0 : coveredTop,
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                top: belowBar ? coveredTop : 0,
-                              ),
-                              child: scrolled,
-                            ),
-                          ),
-                        ),
-                      );
-                      return Stack(
-                        children: [
-                          Positioned.fill(
-                            child: fullBleed
-                                ? listened
-                                : SafeArea(
-                                    top: topBar == null,
-                                    bottom: false,
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      children: [
-                                        if (!overHero && !underBar) banner,
-                                        Expanded(child: listened),
-                                      ],
-                                    ),
-                                  ),
-                          ),
-                          if (topBar != null && overHero)
-                            Positioned(
-                              top: 0,
-                              left: 0,
-                              right: 0,
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  KeyedSubtree(key: _heroBar, child: topBar),
-                                  banner,
-                                ],
-                              ),
-                            ),
-                        ],
-                      );
-                    },
+  Widget build(BuildContext context) => CatchShellBarInset(
+    keep: !_replacesShellBar(context) && ModalRoute.of(context) is! PopupRoute,
+    // Below the inset, so the frame reads the room it has.
+    child: Builder(
+      builder: (context) {
+        final tokens = CatchTokens.of(context);
+        final topBar = widget.topBar;
+        final dock = widget.dock;
+        final overlay = widget.overlay;
+        final shellInset = CatchTabViewportScope.bottomOverlayInsetOf(context);
+        final overHero = topBar?.variant == CatchTopBarVariant.subject;
+        final underBar = _barOverBody(context);
+        // A body that scrolls itself starts below the bar, but for a thread.
+        final belowBar = !_scrollsBody && !widget._thread;
+        final fullBleed = widget._fullBleed;
+        final Widget scrolled = widget._fixed
+            ? widget.body
+            : CatchScreenBodyViewport(
+                fill: widget.fill,
+                onRefresh: widget.onRefresh,
+                titleCard: widget.titleCard,
+                child: widget.body,
+              );
+        final overBody =
+            dock != null && dock.placementOf(context) == CatchDockPlacement.bar;
+        // The shell's bar steps aside one frame after this page reports its dock,
+        // and comes back as the page leaves. The dock shows only without it.
+        final dockShown =
+            !_replacesShellBar(context) ||
+            !(CatchShellScope.maybeOf(context)?.bottomBarShown ?? false);
+        final ground = _data.ground ?? tokens.ground;
+        final floatingAction =
+            widget.floatingAction?.onPressed == null ||
+                MediaQuery.viewInsetsOf(context).bottom > 0
+            ? null
+            : widget.floatingAction;
+        // The banner keeps its own slot, so a status coming or going never
+        // changes the ancestry of the body and its focused fields.
+        final statuses = fullBleed
+            ? const <CatchBannerStatus>[]
+            : CatchBannerStatusScope.of(context);
+        final Widget banner = statuses.isEmpty
+            ? const SizedBox.shrink()
+            : CatchBanner.statuses(statuses: statuses);
+        final frame = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (topBar != null && !overHero && !underBar) topBar,
+            Expanded(
+              child: CustomMultiChildLayout(
+                delegate: CatchScreenFrameLayout(
+                  overBody: overBody,
+                  clearance: CatchTabViewportScope.scrollTerminalClearanceOf(
+                    context,
                   ),
                 ),
-              ),
-              if (dock != null)
-                LayoutId(
-                  id: CatchScreenPlacement.dock,
-                  child: Semantics(
-                    container: floatingAction != null || underBar,
-                    explicitChildNodes: floatingAction != null || underBar,
-                    sortKey: floatingAction == null && !underBar
-                        ? null
-                        : CatchScreenPlacement.dock.readingOrder,
-                    child: Visibility.maintain(
-                      visible: dockShown,
-                      child: Stack(
-                        children: [
-                          if (overBody) ...[
-                            // Solid ground from the bar down through the shell's
-                            // bar and the device inset. It takes the taps meant
-                            // for content it hides.
-                            Positioned.fill(
-                              key: const ValueKey<String>(
-                                'catch_screen.ground',
-                              ),
-                              top: CatchDockTokens.fadeExtent,
-                              child: ColoredBox(color: ground),
-                            ),
-                            // The fade laps the solid ground, so no seam shows
-                            // between them.
-                            Positioned(
-                              key: const ValueKey<String>('catch_screen.fade'),
-                              top: 0,
-                              left: 0,
-                              right: 0,
-                              height:
-                                  CatchDockTokens.fadeExtent +
-                                  CatchDockTokens.solidLead,
-                              child: IgnorePointer(
-                                child: DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                      colors: [
-                                        ground.withValues(
-                                          alpha: CatchOpacity.none,
-                                        ),
-                                        ground,
-                                      ],
-                                      stops: const [
-                                        0,
-                                        CatchDockTokens.fadeExtent /
-                                            (CatchDockTokens.fadeExtent +
-                                                CatchDockTokens.solidLead),
-                                      ],
-                                    ),
+                children: [
+                  LayoutId(
+                    id: CatchScreenPlacement.body,
+                    // The dock and the floating action lay out first, so the body
+                    // knows how much of its end is covered in the same frame.
+                    child: Semantics(
+                      container: floatingAction != null || underBar,
+                      explicitChildNodes: floatingAction != null || underBar,
+                      sortKey: floatingAction == null && !underBar
+                          ? null
+                          : CatchScreenPlacement.body.readingOrder,
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final coveredTop =
+                              constraints is CatchScreenBodyConstraints
+                              ? constraints.coveredTop
+                              : 0.0;
+                          final listened = NotificationListener<Notification>(
+                            onNotification: _handleScroll,
+                            child: CatchBannerStatusScope(
+                              statuses: const [],
+                              child: CatchScreenBodyInset(
+                                covered:
+                                    constraints is CatchScreenBodyConstraints
+                                    ? constraints.covered
+                                    : null,
+                                coveredTop: belowBar ? 0 : coveredTop,
+                                child: Padding(
+                                  padding: EdgeInsets.only(
+                                    top: belowBar ? coveredTop : 0,
                                   ),
+                                  child: scrolled,
                                 ),
                               ),
                             ),
-                          ],
-                          Padding(
-                            key: const ValueKey<String>('catch_screen.dock'),
-                            padding: EdgeInsets.only(
-                              top: overBody ? CatchDockTokens.fadeExtent : 0,
-                              bottom: shellInset,
-                            ),
-                            child: MediaQuery.removePadding(
-                              context: context,
-                              removeBottom: shellInset > 0,
-                              child: dock,
-                            ),
-                          ),
-                        ],
+                          );
+                          return Stack(
+                            children: [
+                              Positioned.fill(
+                                child: fullBleed
+                                    ? listened
+                                    : SafeArea(
+                                        top: topBar == null,
+                                        bottom: false,
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
+                                          children: [
+                                            if (!overHero && !underBar) banner,
+                                            Expanded(child: listened),
+                                          ],
+                                        ),
+                                      ),
+                              ),
+                              if (topBar != null && overHero)
+                                Positioned(
+                                  top: 0,
+                                  left: 0,
+                                  right: 0,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      KeyedSubtree(
+                                        key: _heroBar,
+                                        child: topBar,
+                                      ),
+                                      banner,
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          );
+                        },
                       ),
                     ),
                   ),
-                ),
-              if (floatingAction != null)
-                LayoutId(
-                  id: CatchScreenPlacement.floatingAction,
-                  child: Semantics(
-                    container: true,
-                    sortKey: CatchScreenPlacement.floatingAction.readingOrder,
-                    child: floatingAction,
-                  ),
-                ),
-              // Over the body, so the page scrolls under it, and first for a
-              // screen reader.
-              if (topBar != null && underBar)
-                LayoutId(
-                  id: CatchScreenPlacement.topBar,
-                  child: Semantics(
-                    container: true,
-                    explicitChildNodes: true,
-                    sortKey: CatchScreenPlacement.topBar.readingOrder,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [topBar, banner],
+                  if (dock != null)
+                    LayoutId(
+                      id: CatchScreenPlacement.dock,
+                      child: Semantics(
+                        container: floatingAction != null || underBar,
+                        explicitChildNodes: floatingAction != null || underBar,
+                        sortKey: floatingAction == null && !underBar
+                            ? null
+                            : CatchScreenPlacement.dock.readingOrder,
+                        child: Visibility.maintain(
+                          visible: dockShown,
+                          child: Stack(
+                            children: [
+                              if (overBody) ...[
+                                // Solid ground from the bar down through the shell's
+                                // bar and the device inset. It takes the taps meant
+                                // for content it hides.
+                                Positioned.fill(
+                                  key: const ValueKey<String>(
+                                    'catch_screen.ground',
+                                  ),
+                                  top: CatchDockTokens.fadeExtent,
+                                  child: ColoredBox(color: ground),
+                                ),
+                                // The fade laps the solid ground, so no seam shows
+                                // between them.
+                                Positioned(
+                                  key: const ValueKey<String>(
+                                    'catch_screen.fade',
+                                  ),
+                                  top: 0,
+                                  left: 0,
+                                  right: 0,
+                                  height:
+                                      CatchDockTokens.fadeExtent +
+                                      CatchDockTokens.solidLead,
+                                  child: IgnorePointer(
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            ground.withValues(
+                                              alpha: CatchOpacity.none,
+                                            ),
+                                            ground,
+                                          ],
+                                          stops: const [
+                                            0,
+                                            CatchDockTokens.fadeExtent /
+                                                (CatchDockTokens.fadeExtent +
+                                                    CatchDockTokens.solidLead),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              Padding(
+                                key: const ValueKey<String>(
+                                  'catch_screen.dock',
+                                ),
+                                padding: EdgeInsets.only(
+                                  top: overBody
+                                      ? CatchDockTokens.fadeExtent
+                                      : 0,
+                                  bottom: shellInset,
+                                ),
+                                child: MediaQuery.removePadding(
+                                  context: context,
+                                  removeBottom: shellInset > 0,
+                                  child: dock,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                  if (floatingAction != null)
+                    LayoutId(
+                      id: CatchScreenPlacement.floatingAction,
+                      child: Semantics(
+                        container: true,
+                        sortKey:
+                            CatchScreenPlacement.floatingAction.readingOrder,
+                        child: floatingAction,
+                      ),
+                    ),
+                  // Over the body, so the page scrolls under it, and first for a
+                  // screen reader.
+                  if (topBar != null && underBar)
+                    LayoutId(
+                      id: CatchScreenPlacement.topBar,
+                      child: Semantics(
+                        container: true,
+                        explicitChildNodes: true,
+                        sortKey: CatchScreenPlacement.topBar.readingOrder,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [topBar, banner],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        );
+        // The one Material scaffold in the app: snackbars, keyboard insets, the
+        // primary scroll controller and Material ink all hang off it.
+        return Scaffold(
+          backgroundColor: tokens.ground,
+          body: CatchRowViewport(
+            child: CatchScreenScope(
+              data: _data,
+              // One stack whether or not an overlay shows, so a toast coming and
+              // going never rebuilds the frame or loses its scroll position.
+              child: CatchScreenTitleScope(
+                data: CatchScreenTitle(
+                  collapse: _collapse,
+                  overBody: underBar,
+                  carded: widget.titleCard != null,
+                  settled: !_scrollsBody,
+                  title: topBar?.title,
+                  kicker: topBar?.kicker,
                 ),
-            ],
-          ),
-        ),
-      ],
-    );
-    // The one Material scaffold in the app: snackbars, keyboard insets, the
-    // primary scroll controller and Material ink all hang off it.
-    return Scaffold(
-      backgroundColor: tokens.ground,
-      body: CatchRowViewport(
-        child: CatchScreenScope(
-          data: _data,
-          // One stack whether or not an overlay shows, so a toast coming and
-          // going never rebuilds the frame or loses its scroll position.
-          child: CatchScreenTitleScope(
-            data: CatchScreenTitle(
-              collapse: _collapse,
-              overBody: underBar,
-              carded: widget.titleCard != null,
-              settled: !_scrollsBody,
-              title: topBar?.title,
-              kicker: topBar?.kicker,
-            ),
-            child: Stack(
-              children: [
-                Positioned.fill(child: frame),
-                if (overlay != null) Positioned.fill(child: overlay),
-              ],
+                child: Stack(
+                  children: [
+                    Positioned.fill(child: frame),
+                    if (overlay != null)
+                      Positioned.fill(child: CatchOverlayScope(child: overlay)),
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
-      ),
-    );
-  }
+        );
+      },
+    ),
+  );
 }

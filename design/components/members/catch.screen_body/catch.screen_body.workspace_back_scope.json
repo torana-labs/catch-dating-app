@@ -2,9 +2,10 @@
   "id": "catch.screen_body.workspace_back_scope",
   "symbol": "CatchWorkspaceBackScope",
   "file": "packages/catch_ui/lib/src/patterns/catch_workspace_back_scope.dart",
-  "summary": "Provides route-owned parent navigation to existing top bars without a second navigator.",
+  "summary": "Provides the route's own ways to close a page, Back and done, to bars and pages without a second navigator.",
   "states": [
     "parent-back",
+    "done",
     "root-fallback"
   ],
   "governance": {
@@ -21,6 +22,6 @@
     "comparedWith": [
       "catch.screen_body"
     ],
-    "reason": "Provides route-owned parent navigation to existing top bars without a second navigator. It remains a member of the canonical screen-body layout family."
+    "reason": "Provides the route's own ways to close a page to bars and pages without a second navigator. It remains a member of the canonical screen-body layout family."
   }
 }

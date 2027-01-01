@@ -1,10 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_action_menu.dart';
 import 'package:catch_ui/src/components/catch_avatar.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
-import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_search_field.dart';
+import 'package:catch_ui/src/components/catch_top_bar_back_action.dart';
 import 'package:catch_ui/src/components/catch_top_bar_capsule_surface.dart';
 import 'package:catch_ui/src/components/catch_top_bar_fade_surface.dart';
 import 'package:catch_ui/src/components/catch_top_bar_parts.dart';
@@ -12,11 +13,9 @@ import 'package:catch_ui/src/components/catch_top_bar_scope.dart';
 import 'package:catch_ui/src/components/catch_top_bar_search.dart';
 import 'package:catch_ui/src/components/catch_top_bar_title_transition.dart';
 import 'package:catch_ui/src/components/catch_top_bar_trailing.dart';
-import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/patterns/catch_screen.dart';
 import 'package:catch_ui/src/patterns/catch_screen_title_scope.dart';
-import 'package:catch_ui/src/patterns/catch_workspace_back_scope.dart';
 import 'package:catch_ui/src/patterns/catch_workspace_header_layout.dart';
 import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
@@ -44,13 +43,16 @@ enum CatchTopBarVariant { tabHome, tool, subject, step, live, moment }
 /// * Depth. A `tabHome` bar is a tab's root and has nothing at its start; a
 ///   pushed bar (`tool`, `subject`, `step`, `live`) starts with back; a
 ///   covering one starts with close ([CatchTopBarBack.close]); a `moment` is
-///   a covering bar with no title. Back and close are bare glyphs on the
-///   left, as toolbar actions are at the end ([CatchTopBarScope]).
-/// * Surface. A `subject` bar floats over its hero, transparent with its
-///   controls on translucent circles, until the page's heading has scrolled
-///   under it; a bar the page scrolls under is clear at the top of the page and
-///   a see-through strip of its ground after; every other bar sits on the
-///   ground and shows its hairline once the body scrolls.
+///   a covering bar with no title.
+/// * Surface. A `subject` bar floats over its hero, transparent, until the
+///   page's heading has scrolled under it; a bar the page scrolls under is
+///   clear at the top of the page and a see-through strip of its ground after;
+///   every other bar sits on the ground and shows its hairline once the body
+///   scrolls.
+/// * Controls. Every control is [CatchTopBarTokens.controlExtent] tall in the
+///   one bordered, see-through capsule, on every bar and window. One icon is a
+///   circle; icons share a capsule, with the label after them. No control is
+///   filled: the one solid button on a page is its dock's.
 /// * Add-ons. The [kicker] names the record a pushed screen belongs to (an
 ///   event, form or program, never the organizer) above the title; [status]
 ///   reads under it; [step] adds the position and a segmented meter; [live]
@@ -65,7 +67,7 @@ enum CatchTopBarVariant { tabHome, tool, subject, step, live, moment }
 ///
 /// On a phone the title gives way last. When it and the text actions do not
 /// fit on one line, measured at the reader's text size, the [button] shows
-/// its glyph; then any label left takes a second line; only then is the title
+/// its icon; then any label left takes a second line; only then is the title
 /// shortened.
 class CatchTopBar extends StatelessWidget {
   const CatchTopBar({
@@ -114,14 +116,17 @@ class CatchTopBar extends StatelessWidget {
   /// Who or what the title names: its avatar, and what a tap on it opens.
   final CatchTopBarIdentity? identity;
   final CatchTopBarBack? back;
+
+  /// A second labelled action, before [button]: "Finish later" beside "Next".
   final CatchTopBarAction? action;
 
-  /// The screen's main action, last in the bar, drawn as text like [action].
-  final CatchTopBarButton? button;
+  /// The screen's main action, last in the bar.
+  final CatchTopBarAction? button;
 
-  /// Toolbar glyphs and menus, before the text actions. A labelled action goes
-  /// in [button] or [action], and a fact about the screen in [status]: the
-  /// bar counts each of these as one glyph when it makes room for the title.
+  /// Toolbar icons, then at most one `CatchActionMenu`, before the labelled
+  /// actions. A labelled action goes in [button] or [action], and a fact about
+  /// the screen in [status]: the bar counts each of these as one icon when it
+  /// makes room for the title.
   final List<Widget> actions;
 
   /// `step` only: the position, the meter and the breadcrumb.
@@ -147,12 +152,20 @@ class CatchTopBar extends StatelessWidget {
       ? CatchWindowSize.fromWidth(MediaQuery.sizeOf(context).width)
       : CatchRootScope.sizeClassOf(context);
 
+  /// How far a phone's one-line bar reaches down from the top of the screen,
+  /// for a map that frames its pins clear of it.
+  static double floatingExtentOf(BuildContext context) =>
+      MediaQuery.paddingOf(context).top +
+      CatchTopBarTokens.compactPaddingTop +
+      CatchTopBarTokens.controlExtent;
+
   @override
   Widget build(BuildContext context) {
     assert(
       !actions.any((action) => action is CatchBadge),
       'A badge in a top bar takes the room its title needs: use `status`.',
     );
+    assert(CatchActionMenu.debugOneIn(context));
     final tokens = CatchTokens.of(context);
     final sizeClass = CatchRootScope.sizeClassOf(context);
     final scrolled = CatchScreenScope.scrolledOf(context);
@@ -173,24 +186,19 @@ class CatchTopBar extends StatelessWidget {
     final titled = CatchScreenScope.maybeOf(context)?.titled ?? false;
     final hero = variant == CatchTopBarVariant.subject;
     final overMedia = hero && !titled;
+    // Over a body that scrolls itself the title is always small.
+    final settled = scope?.settled ?? false;
+    // A page under its hero has a heading to wait for; a full-screen map none.
+    final titleWaits = overMedia && !settled;
     // A pushed phone page has no bar, only pieces floating over it.
     final floating =
         !wide &&
         scope != null &&
         (hero || collapse != null) &&
         (hero || variant == CatchTopBarVariant.tool);
-    // Where the small actions share one capsule and the main one is solid.
-    final grouped = floating || !wide && variant == CatchTopBarVariant.tabHome;
-    final tone = floating
-        ? CatchTopBarTone.glass
-        : overMedia
-        ? CatchTopBarTone.media
-        : CatchTopBarTone.solid;
     final titleRole = floating
         ? CatchTextVariant.titleRow
         : CatchTextVariant.titleTopBar;
-    // Over a body that scrolls itself the title is always small.
-    final settled = scope?.settled ?? false;
     final step = this.step;
     // Over a title card the bar leaves the context line to it and keeps its
     // status for when the card has gone; beside one, on a wide row, the card
@@ -200,59 +208,31 @@ class CatchTopBar extends StatelessWidget {
         : step?.label ?? kicker;
     final status = moment || carded && collapse == null ? null : this.status;
 
-    // Leading: back or close, a bare glyph on the ground and a translucent
-    // circle over media. A tab's own bar has none.
+    // Leading: back or close. A tab's own bar has none, and a moment closes.
     final back = this.back;
-    final localizations = MaterialLocalizations.of(context);
-    final close = (back?.close ?? false) || moment;
-    final backControl = back == null
+    final leading = back == null
         ? null
-        : CatchIconAction(
-            tooltip:
-                back.label ??
-                (close
-                    ? localizations.closeButtonTooltip
-                    : localizations.backButtonTooltip),
-            // A workspace pane goes back through its scope, not the Navigator.
-            onPressed:
-                back.onPressed ??
-                CatchWorkspaceBackScope.maybeOf(context) ??
-                () => Navigator.of(context).maybePop(),
-            variant: tone == CatchTopBarTone.media
-                ? CatchIconActionVariant.float
-                : CatchIconActionVariant.plain,
-            size: tone == CatchTopBarTone.media
-                ? CatchTopBarTokens.mediaControlExtent
-                : CatchTopBarTokens.glyphControlExtent,
-            borderRadius: tone == CatchTopBarTone.solid
-                ? null
-                : CatchTopBarTokens.mediaControlRadius,
-            child: Icon(
-              close ? CatchIcons.close : CatchIcons.back,
-              size: CatchTopBarTokens.glyphSize,
-            ),
+        : CatchTopBarBackAction(
+            !moment || back.close
+                ? back
+                : CatchTopBarBack(
+                    label: back.label,
+                    onPressed: back.onPressed,
+                    close: true,
+                  ),
           );
-    final leading = backControl != null && floating
-        ? CatchTopBarCapsuleSurface(child: backControl)
-        : backControl;
-    // A bare glyph's square reaches into the gutter, so the glyph itself
-    // lines up with the body's edge.
-    final leadingInset = leading == null || tone != CatchTopBarTone.solid
-        ? 0.0
-        : CatchTopBarTokens.leadingOpticalInset;
 
     final subBrand = this.subBrand;
     // A moment is close alone: it draws no titles.
     final title = moment ? null : this.title;
 
-    // Trailing: search, the live badge, the glyphs, then the text actions
-    // last, in that order.
+    // Trailing: search, the live badge, the icons, then the labelled
+    // actions, in that order.
     final search =
         variant == CatchTopBarVariant.tabHome &&
             sizeClass == CatchWindowSize.expanded
         ? this.search
         : null;
-    final action = this.action;
     final button = this.button;
     final live = this.live;
     final leadItems = <Widget>[
@@ -290,16 +270,12 @@ class CatchTopBar extends StatelessWidget {
       leadItems: leadItems,
       live: live,
       actions: actions,
-      quiet: action == null
-          ? null
-          : CatchTopBarButton(label: action.label, onPressed: action.onPressed),
-      button: button,
-      iconOnly: !wide && button?.compact == CatchTopBarButtonMode.icon,
+      quiet: action,
+      main: button,
+      iconOnly: !wide && button?.compact == CatchTopBarActionMode.icon,
       // Only a phone row beside a typed title has more than one way: the
       // brand's wordmark shrinks to fit instead.
       yields: !wide && title != null && subBrand == null,
-      grouped: grouped,
-      floating: floating,
     );
     final trailingRows = trailing.rows;
 
@@ -475,22 +451,21 @@ class CatchTopBar extends StatelessWidget {
       titles = Padding(
         padding: EdgeInsetsDirectional.only(
           start: identity == null
-              ? CatchTopBarTokens.floatingPadding
-              : CatchTopBarTokens.floatingAvatarInset,
-          end: CatchTopBarTokens.floatingPadding,
+              ? CatchTopBarTokens.labelPadding
+              : CatchTopBarTokens.avatarInset,
+          end: CatchTopBarTokens.labelPadding,
         ),
         child: identity == null
             ? titles
             : Row(
                 mainAxisSize: MainAxisSize.min,
-                spacing: CatchTopBarTokens.floatingAvatarGap,
+                spacing: CatchTopBarTokens.avatarGap,
                 children: [
                   ExcludeSemantics(
                     child: CatchAvatar.system(
                       size: CatchAvatarSize.md,
                       name: identity.name,
                       imageUrl: identity.imageUrl,
-                      variant: identity.shape,
                     ),
                   ),
                   Flexible(child: titles),
@@ -510,12 +485,12 @@ class CatchTopBar extends StatelessWidget {
               onTap: onPressed,
               shape: const RoundedRectangleBorder(
                 borderRadius: BorderRadius.all(
-                  Radius.circular(CatchTopBarTokens.floatingRadius),
+                  Radius.circular(CatchTopBarTokens.controlRadius),
                 ),
               ),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(
-                  minHeight: CatchTopBarTokens.floatingExtent,
+                  minHeight: CatchTopBarTokens.controlExtent,
                 ),
                 child: Center(widthFactor: 1, heightFactor: 1, child: titles),
               ),
@@ -548,40 +523,37 @@ class CatchTopBar extends StatelessWidget {
           constraints: BoxConstraints(
             minHeight: wide
                 ? CatchTopBarTokens.wideRowHeight
-                : floating
-                ? CatchTopBarTokens.floatingExtent
-                : CatchTopBarTokens.compactRowMinHeight,
+                : CatchTopBarTokens.controlExtent,
           ),
           child: Row(
             children: [
               if (leading != null) ...[
                 leading,
-                SizedBox(
-                  width: floating
-                      ? CatchTopBarTokens.floatingGap
-                      : CatchTopBarTokens.leadingGap,
-                ),
+                const SizedBox(width: CatchTopBarTokens.controlGap),
               ],
+              // On their own line the actions take a second where they must.
               Expanded(
-                child: AnimatedOpacity(
-                  opacity: overMedia ? 0 : 1,
-                  duration: CatchMotion.quick,
-                  child: titled
-                      ? ExcludeSemantics(excluding: overMedia, child: titles)
-                      : const SizedBox.shrink(),
-                ),
+                child: titled
+                    ? AnimatedOpacity(
+                        opacity: titleWaits ? 0 : 1,
+                        duration: CatchMotion.quick,
+                        child: ExcludeSemantics(
+                          excluding: titleWaits,
+                          child: titles,
+                        ),
+                      )
+                    : Wrap(
+                        alignment: WrapAlignment.end,
+                        spacing: CatchTopBarTokens.controlGap,
+                        runSpacing: CatchTopBarTokens.controlGap,
+                        children: items,
+                      ),
               ),
-              if (items.isNotEmpty) ...[
-                SizedBox(
-                  width: grouped
-                      ? CatchTopBarTokens.floatingGap
-                      : CatchTopBarTokens.trailingGap,
-                ),
+              if (titled && items.isNotEmpty) ...[
+                const SizedBox(width: CatchTopBarTokens.controlGap),
                 Row(
                   mainAxisSize: MainAxisSize.min,
-                  spacing: grouped
-                      ? CatchTopBarTokens.floatingGap
-                      : CatchTopBarTokens.trailingItemGap,
+                  spacing: CatchTopBarTokens.controlGap,
                   children: items,
                 ),
               ],
@@ -594,12 +566,18 @@ class CatchTopBar extends StatelessWidget {
         ? rows.first
         : LayoutBuilder(
             builder: (_, constraints) {
+              // A floating title is in a capsule of its own, with any avatar.
+              final held = !floating
+                  ? 0.0
+                  : CatchTopBarTokens.labelPadding * 2 +
+                        (identity == null
+                            ? 0
+                            : CatchTopBarTokens.controlExtent);
               double extentOf(CatchTopBarFit fit, double titleWidth) =>
                   trailing.rowExtent(
                     fit,
-                    titleWidth: titleWidth,
+                    title: titleWidth + held,
                     leading: leading != null,
-                    avatar: identity != null,
                   );
               final titleWidth = trailing.textWidth(title, titleRole);
               final fitting = trailing.fits.indexWhere(
@@ -619,13 +597,7 @@ class CatchTopBar extends StatelessWidget {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
-                children: [
-                  rows.last,
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(start: leadingInset),
-                    child: titles,
-                  ),
-                ],
+                children: [rows.last, titles],
               );
             },
           );
@@ -639,39 +611,36 @@ class CatchTopBar extends StatelessWidget {
             spacing: CatchTopBarTokens.stepMeterGap,
             children: [
               row,
-              Padding(
-                padding: EdgeInsetsDirectional.only(start: leadingInset),
-                child: Semantics(
-                  label: step.label,
-                  child: ExcludeSemantics(
-                    child: Row(
-                      spacing: CatchTopBarTokens.stepSegmentGap,
-                      children: [
-                        for (var index = 1; index <= step.total; index++)
-                          Expanded(
-                            child: SizedBox(
-                              height: CatchTopBarTokens.stepSegmentHeight,
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: index <= step.index
-                                      ? tokens.primary
-                                      : tokens.track,
-                                  borderRadius: BorderRadius.circular(
-                                    CatchRadius.pill,
-                                  ),
+              Semantics(
+                label: step.label,
+                child: ExcludeSemantics(
+                  child: Row(
+                    spacing: CatchTopBarTokens.stepSegmentGap,
+                    children: [
+                      for (var index = 1; index <= step.total; index++)
+                        Expanded(
+                          child: SizedBox(
+                            height: CatchTopBarTokens.stepSegmentHeight,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: index <= step.index
+                                    ? tokens.primary
+                                    : tokens.track,
+                                borderRadius: BorderRadius.circular(
+                                  CatchRadius.pill,
                                 ),
                               ),
                             ),
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
                 ),
               ),
             ],
           );
-    final padding = EdgeInsetsDirectional.fromSTEB(
-      gutter - leadingInset,
+    final padding = EdgeInsets.fromLTRB(
+      gutter,
       safeTop + (wide ? 0 : CatchTopBarTokens.compactPaddingTop),
       gutter,
       wide ? 0 : CatchTopBarTokens.compactPaddingBottom,
@@ -700,7 +669,6 @@ class CatchTopBar extends StatelessWidget {
     // canvas, whatever their ancestors set, so bars in neighbouring panes
     // match. Compact bars keep what they inherit.
     return CatchTopBarScope(
-      tone: tone,
       child: DefaultTextStyle.merge(
         style: TextStyle(
           leadingDistribution: wide ? TextLeadingDistribution.even : null,

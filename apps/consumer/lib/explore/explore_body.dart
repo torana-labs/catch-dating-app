@@ -13,8 +13,10 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/event/event_price_copy.dart';
 import 'package:catch_pages/event/tiles/event_tile_data.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/l10n/distance_formatter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -48,6 +50,7 @@ class ExploreBody extends StatefulWidget {
     this.onOpenPerson,
     this.onPersonSeen,
     this.onOpenRecommendation,
+    this.failures = const ExploreFailures(),
   });
 
   final ExploreState state;
@@ -82,6 +85,7 @@ class ExploreBody extends StatefulWidget {
 
   /// Opens an event from the "For you" rail.
   final ValueChanged<ExploreEventRecommendation>? onOpenRecommendation;
+  final ExploreFailures failures;
 
   @override
   State<ExploreBody> createState() => _ExploreBodyState();
@@ -270,6 +274,8 @@ class _ExploreBodyState extends State<ExploreBody> {
             onToggleActivityTag: filterActions.onToggleActivityTag,
             onToggleArea: filterActions.onToggleArea,
           ),
+        if (body.failures.refresh case final error?)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.explore),
         // The screen draws errors in place of the body.
         if (state.status == ExploreStatus.loading)
           for (final _ in const ['first', 'second'])
@@ -429,15 +435,24 @@ class _ExploreBodyState extends State<ExploreBody> {
               if (index == 0) ...editorial,
             ],
           if (state.hasMore)
-            CatchButton(
-              key: const ValueKey<String>('explore-load-more'),
-              label: l10n.exploreLoadMore,
-              variant: CatchButtonVariant.secondary,
-              status: state.isLoadingMore
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
-              fullWidth: !expanded,
-              onPressed: state.isLoadingMore ? null : body.onLoadMore,
+            CatchStack(
+              children: [
+                if (body.failures.more case final error?)
+                  CatchLocalizedErrorBanner(
+                    error,
+                    context: AppErrorContext.explore,
+                  ),
+                CatchButton(
+                  key: const ValueKey<String>('explore-load-more'),
+                  label: l10n.exploreLoadMore,
+                  variant: CatchButtonVariant.secondary,
+                  status: state.isLoadingMore
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  fullWidth: !expanded,
+                  onPressed: body.onLoadMore,
+                ),
+              ],
             ),
           // Organisers near the viewer: a short list with a link under it
           // that shows the rest in place.
@@ -454,36 +469,50 @@ class _ExploreBodyState extends State<ExploreBody> {
                   columns: 2,
                   children: [
                     for (final entry in shownOrganizers)
-                      CatchIndexRow(
-                        key: ValueKey<String>(
-                          'explore-organizer-${entry.organizer.id}',
-                        ),
-                        title: entry.organizer.name,
-                        subtitle: _joined([
-                          ..._organizerTags(entry.organizer),
-                          entry.organizer.area,
-                        ]),
-                        leading: CatchAvatar.system(
-                          size: CatchAvatarSize.md,
-                          name: entry.organizer.name,
-                          imageUrl: entry.organizer.logoPhotoUrl,
-                        ),
-                        onTap: () => body.onOpenOrganizer(entry),
-                        end: switch (entry.follow) {
-                          ExploreOrganizerMembershipActionState.hidden =>
-                            const CatchRowEnd.opens(),
-                          ExploreOrganizerMembershipActionState.signInGate ||
-                          ExploreOrganizerMembershipActionState.follow =>
-                            CatchRowEnd.action(
-                              label: l10n.exploreFollow,
-                              onPressed: () => body.onFollow(entry),
+                      // One child with its row, so both stay in one column.
+                      CatchStack(
+                        children: [
+                          if (body.failures.follow case (
+                            :final organizerId,
+                            :final error,
+                          ) when organizerId == entry.organizer.id)
+                            CatchLocalizedErrorBanner(
+                              error,
+                              context: AppErrorContext.organizer,
                             ),
-                          ExploreOrganizerMembershipActionState.following =>
-                            CatchRowEnd.action(
-                              label: l10n.exploreFollowing,
-                              onPressed: () => body.onFollow(entry),
+                          CatchIndexRow(
+                            key: ValueKey<String>(
+                              'explore-organizer-${entry.organizer.id}',
                             ),
-                        },
+                            title: entry.organizer.name,
+                            subtitle: _joined([
+                              ..._organizerTags(entry.organizer),
+                              entry.organizer.area,
+                            ]),
+                            leading: CatchAvatar.system(
+                              size: CatchAvatarSize.md,
+                              name: entry.organizer.name,
+                              imageUrl: entry.organizer.logoPhotoUrl,
+                            ),
+                            onTap: () => body.onOpenOrganizer(entry),
+                            end: switch (entry.follow) {
+                              ExploreOrganizerMembershipActionState.hidden =>
+                                const CatchRowEnd.opens(),
+                              ExploreOrganizerMembershipActionState
+                                  .signInGate ||
+                              ExploreOrganizerMembershipActionState.follow =>
+                                CatchRowEnd.action(
+                                  label: l10n.exploreFollow,
+                                  onPressed: () => body.onFollow(entry),
+                                ),
+                              ExploreOrganizerMembershipActionState.following =>
+                                CatchRowEnd.action(
+                                  label: l10n.exploreFollowing,
+                                  onPressed: () => body.onFollow(entry),
+                                ),
+                            },
+                          ),
+                        ],
                       ),
                   ],
                 ),
@@ -504,6 +533,20 @@ class _ExploreBodyState extends State<ExploreBody> {
       ],
     );
   }
+}
+
+/// What did not go through on Explore, each shown where it happened until the
+/// viewer tries again.
+@immutable
+class ExploreFailures {
+  const ExploreFailures({this.refresh, this.more, this.follow});
+
+  /// Pulling down kept the events that were there.
+  final Object? refresh;
+
+  /// "Show more" added nothing.
+  final Object? more;
+  final ({String organizerId, Object error})? follow;
 }
 
 String _sectionTitle(

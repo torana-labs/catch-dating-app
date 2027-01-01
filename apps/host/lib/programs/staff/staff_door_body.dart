@@ -260,7 +260,8 @@ class _StaffDoorSelected extends StatelessWidget {
       children: [
         CatchStack(
           direction: CatchStackDirection.row,
-          align: CatchStackAlign.center,
+          railWidth: CatchStackSize.fit,
+          railSide: CatchStackPlacement.start,
           children: [
             CatchStepper(
               key: const ValueKey<String>('staff-door-party'),
@@ -271,14 +272,12 @@ class _StaffDoorSelected extends StatelessWidget {
               decreaseSemanticLabel: l10n.hostStaffDoorFewer,
               increaseSemanticLabel: l10n.hostStaffDoorMore,
             ),
-            Expanded(
-              child: CatchButton(
-                key: const ValueKey<String>('staff-door-check-in'),
-                label: l10n.hostStaffDoorCheckInCount(count: party),
-                size: CatchButtonSize.md,
-                fullWidth: true,
-                onPressed: onCheckIn,
-              ),
+            CatchButton(
+              key: const ValueKey<String>('staff-door-check-in'),
+              label: l10n.hostStaffDoorCheckInCount(count: party),
+              size: CatchButtonSize.md,
+              fullWidth: true,
+              onPressed: onCheckIn,
             ),
           ],
         ),

@@ -3367,7 +3367,7 @@
         {
           "symbol": "CatchFormStepBody",
           "disposition": "unify",
-          "target": "CatchPageBody.formStep",
+          "target": "CatchPageBody.sections",
           "preview": "not-applicable",
           "rationale": "Absorb the same body, scroll or scope responsibility into its canonical owner and remove the redundant Widget."
         },

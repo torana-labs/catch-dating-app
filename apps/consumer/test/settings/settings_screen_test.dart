@@ -279,7 +279,28 @@ void main() {
       find.byKey(SettingsKeys.eventRemindersSwitch),
     );
     expect(eventRemindersField.value, isFalse);
-    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+    // Over the switch it is about, and still there later.
+    final notice = find.widgetWithText(
+      CatchNotice,
+      'Something went wrong. Try again.',
+    );
+    await pumpFeatureUiFor(tester, const Duration(seconds: 30));
+    expect(notice, findsOneWidget);
+    final row = find.byKey(SettingsKeys.eventRemindersSwitch);
+    expect(
+      tester.getBottomLeft(notice).dy,
+      lessThanOrEqualTo(tester.getTopLeft(row).dy),
+    );
+    expect(
+      tester.getTopLeft(row).dy - tester.getBottomLeft(notice).dy,
+      lessThan(40),
+    );
+
+    // Another try takes it away.
+    userRepository.throwOnUpdate = false;
+    await tester.tap(row);
+    await pumpFeatureUi(tester);
+    expect(notice, findsNothing);
   });
 
   testWidgets('pending settings write freezes the whole settings surface', (
@@ -599,7 +620,7 @@ class _FakeSettingsUserProfileRepository extends Fake
     implements UserProfileRepository {
   _FakeSettingsUserProfileRepository({this.throwOnUpdate = false});
 
-  final bool throwOnUpdate;
+  bool throwOnUpdate;
   String? updatedUid;
   Map<String, dynamic>? updatedFields;
 

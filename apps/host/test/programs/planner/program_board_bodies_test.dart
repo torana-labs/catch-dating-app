@@ -5,12 +5,15 @@ import 'package:catch_host_app/programs/planner/program_message_body.dart';
 import 'package:catch_host_app/programs/planner/program_messages_body.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/programs_home_body.dart';
+import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_programmes/domain/program_live_models.dart';
 import 'package:catch_programmes/domain/program_message_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/host_events_program_row.dart';
+import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -272,12 +275,15 @@ void main() {
       ),
     );
     expect(
-      find.text(
-        'Connect a WhatsApp number in messaging before planning messages.',
-      ),
+      find.text('Connect a WhatsApp number first. Then you can plan messages.'),
       findsOneWidget,
     );
-    await tester.tap(find.text('2 hours before'));
+    await tester.tap(
+      find.byKey(const ValueKey('host-programme-message-offset')),
+    );
+    await pumpFeatureUi(tester);
+    await tester.tap(find.byKey(const ValueKey<Object?>(-120)));
+    await pumpFeatureUi(tester);
     expect(changed?.offsetMinutes, -120);
     await tester.tap(find.text('Guests coming to it'));
     expect(changed?.audience, ProgramMessageAudience.coming);
@@ -310,7 +316,7 @@ void main() {
       find.text('A car has waited 20 minutes at the airport'),
       findsNothing,
     );
-    await tester.tap(find.text('Take it'));
+    await tester.tap(find.text('I’ll take it'));
     expect(actions, [ProgramAlertAction.claim]);
     await tester.tap(find.text('All alerts'));
     expect(all, 1);
@@ -320,6 +326,23 @@ void main() {
     expect(ProgramBranding.fromMap(null).color, ProgramBrandColor.rani);
     expect(plannerBrandedProgram.branding.color, ProgramBrandColor.marigold);
     expect(plannerBrandedProgram.branding.creditLine, 'Meher Shah Weddings');
+  });
+
+  test('every brand color is named after the color it is drawn in', () {
+    final l10n = AppLocalizationsEn();
+    expect(
+      {
+        for (final color in ProgramBrandColor.values)
+          programBrandFormat(color): hostProgramBrandColorLabel(l10n, color),
+      },
+      {
+        CatchFormat.nightsOut: 'Rani pink',
+        CatchFormat.dinner: 'Rose',
+        CatchFormat.courts: 'Mehendi green',
+        CatchFormat.games: 'Haldi yellow',
+        CatchFormat.run: 'Marigold',
+      },
+    );
   });
 
   testWidgets('branding picks a colour and hides the credit', (tester) async {
@@ -344,7 +367,7 @@ void main() {
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Haldi yellow'));
     await pumpFeatureUi(tester);
-    expect(changed?.color, ProgramBrandColor.haldi);
+    expect(changed?.color, ProgramBrandColor.rose);
     await tester.tap(
       find.byKey(const ValueKey('host-programme-branding-show')),
     );

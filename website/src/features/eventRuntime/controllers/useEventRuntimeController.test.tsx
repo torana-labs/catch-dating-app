@@ -138,6 +138,37 @@ describe("useEventRuntimeController", () => {
     expect(result.current.bootstrap?.event.title).toBe("Courtyard Social");
   });
 
+  it.each([["a guest who isn't signed in", null], ["a signed-in guest", {uid: "guest-1"}]])(
+    "says the page didn't load to %s, and opens it on the next try", async (_, user) => {
+      runtime.user = user;
+      getEventRuntimeBootstrap.mockRejectedValueOnce(new Error("offline"));
+      const {result} = renderHook(
+        () => useEventRuntimeController("runtime_123456789012345678901234"),
+        {wrapper: wrapper()}
+      );
+      await waitFor(() => expect(result.current.stage).toBe("failed"));
+      expect(result.current.status.message).toBe(eventRuntimeCopy.failedBody);
+
+      getEventRuntimeBootstrap.mockRejectedValueOnce(new Error("offline"));
+      await act(() => result.current.retryLoad());
+      expect(result.current.stage).toBe("failed");
+      expect(result.current.status.message).toBe(eventRuntimeCopy.failedBody);
+
+      await act(() => result.current.retryLoad());
+      expect(result.current.stage).toBe(user ? "profile" : "phone");
+      expect(result.current.status.message).toBe("");
+    });
+
+  it("says the link doesn't work only when the server refused it", async () => {
+    getEventRuntimeBootstrap.mockRejectedValue(Object.assign(new Error("not-found"), {code: "functions/not-found"}));
+    const {result} = renderHook(
+      () => useEventRuntimeController("runtime_123456789012345678901234"),
+      {wrapper: wrapper()}
+    );
+    await waitFor(() => expect(result.current.stage).toBe("unavailable"));
+    expect(result.current.status.message).toBe(eventRuntimeCopy.eventUnavailable);
+  });
+
   it("says the people to meet didn't load, and keeps them through a failed refresh", async () => {
     vi.useFakeTimers({shouldAdvanceTime: true});
     try {
