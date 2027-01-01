@@ -255,7 +255,7 @@ void main() {
     expect(find.text('—'), findsNWidgets(3));
     // The dash says why: no price, or no figure in the report yet.
     expect(
-      find.text(_event.isFree ? 'Free event' : 'No figure yet'),
+      find.text(_event.isFree ? 'Free event' : 'Not known yet'),
       findsOneWidget,
     );
     expect(find.text('No ratings yet'), findsOneWidget);

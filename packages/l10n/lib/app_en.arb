@@ -1074,7 +1074,7 @@
     "x-surface": "hosts.event_report",
     "x-max-chars": 24
   },
-  "hostEventReportNoFigure": "No figure yet",
+  "hostEventReportNoFigure": "Not known yet",
   "@hostEventReportNoFigure": {
     "description": "Event report, under the Ticket sales dash: the event's sales are not in the report yet.",
     "x-audience": "host",
