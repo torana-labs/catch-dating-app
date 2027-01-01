@@ -3,6 +3,7 @@ import 'package:catch_host_app/organizer/sales_body.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_host_app/organizer/widgets/sales_title_card.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_payments/domain/host_membership_sales.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_payments/domain/organizer_refund.dart';
@@ -511,6 +512,16 @@ void main() {
     expect(find.text('₹971.68'), findsOneWidget);
     expect(find.text('pay_test_1'), findsOneWidget);
     expect(find.byKey(const ValueKey('host-sale-copy-id')), findsOneWidget);
+  });
+
+  test('only a refund on its way asks the host to look', () {
+    final l10n = AppLocalizationsEn();
+    CatchBadgeTone? tone(HostSale sale) => hostSaleBadge(l10n, sale)?.tone;
+    expect(
+      tone(_sale(status: HostSaleStatus.partRefunded, refundedMinor: 60000)),
+      CatchBadgeTone.neutral,
+    );
+    expect(tone(_sale(refundPendingMinor: 120000)), CatchBadgeTone.warning);
   });
 
   testWidgets('a refund still owed to the guest says so', (tester) async {
