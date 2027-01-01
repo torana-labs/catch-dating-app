@@ -17,9 +17,9 @@ export const eventDetailCopy = {
       alreadyRegistered: "You were already registered. Your roster place is confirmed.",
       waitlisted: "The event is full, so you are now on the organizer's waitlist.",
       whatsappConsent:
-        "Send me future event announcements from this organizer on WhatsApp",
+        "Tell me about this organizer’s future events on WhatsApp",
       smsConsent:
-        "Send me future event announcements from this organizer by text message",
+        "Tell me about this organizer’s future events by text message",
       consentDetail:
         "Optional and separate from registration. Only selected channels are added; imported guest lists never count as consent. You can unsubscribe from any message.",
       missingName: "Enter the name the organizer should use.",

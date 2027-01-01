@@ -25,12 +25,9 @@ export const WHATSAPP_CONSENT_TEXTS = {
 } as const;
 export type WhatsappConsentVersion = keyof typeof WHATSAPP_CONSENT_TEXTS;
 
-/**
- * The version people are asked with. v2 is accepted and waits for the website
- * that can show it to be out everywhere.
- */
+/** The version people are asked with. */
 export const WHATSAPP_CONSENT_VERSION: WhatsappConsentVersion =
-  "catch-event-service-whatsapp-v1";
+  "catch-event-service-whatsapp-v2";
 
 /** What a yes to this version is stored with; null for no such version. */
 export function whatsappConsentHash(version: string): string | null {

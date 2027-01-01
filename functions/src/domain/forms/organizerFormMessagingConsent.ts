@@ -57,11 +57,8 @@ export function formPurposeCopy(termsVersion: string) {
 // choice. Changing either string requires a new version.
 export const formMessagingTerms = {
   termsVersion: "form-whatsapp-v1" as const,
-  /**
-   * The version forms offer. v3 is accepted and waits for the website that
-   * can show it to be out everywhere.
-   */
-  purposeTermsVersion: "form-whatsapp-v2" as FormPurposeTermsVersion,
+  /** The version forms offer. */
+  purposeTermsVersion: "form-whatsapp-v3" as FormPurposeTermsVersion,
   organizerWhatsapp: "Send me event announcements and updates from this " +
     "organizer on WhatsApp. Optional. I can opt out at any time.",
   catchWhatsapp: `Send me event recommendations and ${BRAND.name} updates ` +

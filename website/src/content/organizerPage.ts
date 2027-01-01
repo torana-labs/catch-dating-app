@@ -66,7 +66,7 @@ export const organizerPageCopy = {
     confirm: "Follow",
     doneTitle: (name: string) => `You’re following ${name}.`,
     doneBody: (whatsapp: boolean) => (whatsapp ?
-      "We’ll message you on WhatsApp when a new plan opens, at most a few times a month." :
+      "We’ll message you on WhatsApp when this organizer posts an update, at most 4 times a month." :
       `Their new plans will show in ${brand.name} when you sign in with this number.`),
     /** Must match the reviewed consent copy follower-whatsapp-v1 on the server. */
     whatsappTick: "Send me this organizer’s updates on WhatsApp. Reply STOP to stop.",
