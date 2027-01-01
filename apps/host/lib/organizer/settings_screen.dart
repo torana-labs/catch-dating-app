@@ -10,9 +10,11 @@ import 'package:catch_host_app/organizer/selection/host_organizer_switcher_sheet
 import 'package:catch_host_app/organizer/settings_body.dart';
 import 'package:catch_host_app/organizer/settings_state.dart';
 import 'package:catch_host_app/organizer/settings_usage_sharing_dialog.dart';
+import 'package:catch_host_app/organizer/team/host_team_management_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/host_profile_repository.dart';
 import 'package:catch_organizers/domain/host_profile.dart';
+import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/account/auth_session_controller.dart';
 import 'package:catch_pages/account/settings_controller.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
@@ -54,6 +56,9 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
         ref
             .watch(SettingsController.requestAccountDeletionMutation)
             .isPending ||
+        ref
+            .watch(HostTeamManagementController.closeOrganizerMutation)
+            .isPending ||
         ref.watch(SettingsController.saveHostAnalyticsMutation).isPending;
     listenToCatchMutationErrors(
       context,
@@ -73,6 +78,12 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
         HostProfileController.ensureProfileMutation,
       ],
       errorContext: AppErrorContext.profile,
+    );
+    listenToCatchMutationErrors(
+      context,
+      ref,
+      mutations: [HostTeamManagementController.closeOrganizerMutation],
+      errorContext: AppErrorContext.organizer,
     );
     final Widget body;
     if (scope == null) {
@@ -98,6 +109,12 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
         name: name,
         phone: settingsMaskedPhone(profile?.phoneNumber),
         organizerNames: [for (final item in scope.organizers) item.name],
+        ownedOrganizerName: switch (scope.organizer) {
+          final organizer?
+              when organizer.isOwnedBy(scope.uid) && !organizer.archived =>
+            organizer.name,
+          _ => null,
+        },
         messagesOn: profile?.prefsMessages,
         sharesUsage: ref.read(appAnalyticsProvider).hostAnalyticsChoiceGranted,
         busy: busy,
@@ -211,20 +228,76 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
           Routes.hostOrganizerScreen.name,
           queryParameters: {'organizerId': organizerId},
         );
+      case OrganizerSettingsAction.closeOrganizer:
+        if (scope.organizer case final organizer?) {
+          await _closeOrganizer(organizer);
+        }
       case OrganizerSettingsAction.help:
         context.goNamed(
           Routes.hostOrganizerScreen.name,
           queryParameters: const {'tab': 'help'},
         );
       case OrganizerSettingsAction.deleteAccount:
-        await _deleteAccount();
+        await _deleteAccount(scope);
       case OrganizerSettingsAction.signOut:
         await _signOut();
     }
   }
 
-  Future<void> _deleteAccount() async {
+  Future<void> _closeOrganizer(Organizer organizer) async {
     final l10n = context.l10n;
+    final confirmed = await showConfirmDangerDialog(
+      context: context,
+      title: l10n.hostOrganizerCloseTitle(organizer: organizer.name),
+      message: l10n.hostOrganizerCloseBody,
+      confirmLabel: l10n.hostOrganizerCloseConfirm,
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await HostTeamManagementController.closeOrganizerMutation.run(
+        ref,
+        (tx) => tx
+            .get(hostTeamManagementControllerProvider.notifier)
+            .closeOrganizer(organizer.id),
+      );
+    } on Object {
+      // The mutation listener shows the error.
+      return;
+    }
+    if (!mounted) return;
+    showCatchNotice(
+      context,
+      l10n.hostOrganizerCloseDone(organizer: organizer.name),
+    );
+  }
+
+  Future<void> _deleteAccount(HostOrganizerScope scope) async {
+    final l10n = context.l10n;
+    // With a team there is someone to hand it to. An owner alone is told by
+    // the server when something still has to be settled.
+    final owned = scope.organizers
+        .where(
+          (organizer) =>
+              organizer.isOwnedBy(scope.uid) &&
+              !organizer.archived &&
+              organizer.hostUserIds.any((uid) => uid != scope.uid),
+        )
+        .firstOrNull;
+    if (owned != null) {
+      await showCatchAdaptiveDialog<void>(
+        context: context,
+        title: l10n.hostAccountDeletionOwnerTitle,
+        message: l10n.hostAccountDeletionOwnerBody(organizer: owned.name),
+        actions: [
+          CatchDialogAction(
+            label: l10n.hostOrganizerBack,
+            value: null,
+            isDefault: true,
+          ),
+        ],
+      );
+      return;
+    }
     final confirmed = await showConfirmDangerDialog(
       context: context,
       title: l10n.safetySettingsScreenTitleDeleteAccount,

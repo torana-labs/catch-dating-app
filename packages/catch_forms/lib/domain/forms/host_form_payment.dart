@@ -92,6 +92,7 @@ class HostFormPaymentConnection {
     required this.accountId,
     required this.webhookVerified,
     this.lastErrorCode,
+    this.chargedMemberCount = 0,
   });
   factory HostFormPaymentConnection.fromMap(Map<Object?, Object?> map) =>
       HostFormPaymentConnection(
@@ -109,12 +110,20 @@ class HostFormPaymentConnection {
         accountId: formDefinitionNullableString(map['accountId']),
         webhookVerified: map['webhookVerified'] == true,
         lastErrorCode: formDefinitionNullableString(map['lastErrorCode']),
+        chargedMemberCount: switch (map['chargedMemberCount']) {
+          final int count => count,
+          _ => 0,
+        },
       );
   final String connectionId;
   final HostFormPaymentConnectionStatus status;
   final HostFormPaymentMode mode;
   final String? accountId;
   final bool webhookVerified;
+
+  /// Members who keep being charged on this account until the host ends their
+  /// memberships. Zero from a server that cannot end them yet.
+  final int chargedMemberCount;
 
   /// Set when the provider refused a token refresh or setup failed. The status
   /// can still read `ready`, but the server will not take payments on it.
@@ -179,6 +188,7 @@ class HostFormPaymentSetup {
     required this.connections,
     this.authorizationUri,
     this.collection,
+    this.membershipsNotEnded = 0,
   });
   factory HostFormPaymentSetup.fromCallableData(Object? data) {
     if (data is! Map<Object?, Object?> ||
@@ -206,6 +216,10 @@ class HostFormPaymentSetup {
               data['collection'] as Map<Object?, Object?>,
             ),
       authorizationUri: uri,
+      membershipsNotEnded: switch (data['membershipsNotEnded']) {
+        final int count => count,
+        _ => 0,
+      },
       connections: List.unmodifiable(
         (data['connections']! as List).map(
           (value) =>
@@ -218,6 +232,10 @@ class HostFormPaymentSetup {
   final List<HostFormPaymentConnection> connections;
   final Uri? authorizationUri;
   final HostFormPaymentCollection? collection;
+
+  /// How many memberships the last disconnect could not end. The account is
+  /// still connected then.
+  final int membershipsNotEnded;
 
   /// Connections that are not disconnected, newest first.
   List<HostFormPaymentConnection> get liveConnections =>

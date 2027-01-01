@@ -57,15 +57,21 @@ class HostFormPaymentController extends _$HostFormPaymentController {
     HostFormPaymentConnectionAction.begin,
     replacing: state.asData?.value.setup.staleConnectionIds ?? const [],
   );
-  Future<void> disconnect(String connectionId) => _run(
-    HostFormPaymentConnectionAction.disconnect,
-    connectionId: connectionId,
-  );
+
+  /// [endMemberships] first ends the memberships that renew on the account,
+  /// which stays connected when some could not be ended.
+  Future<void> disconnect(String connectionId, {bool endMemberships = false}) =>
+      _run(
+        HostFormPaymentConnectionAction.disconnect,
+        connectionId: connectionId,
+        endMemberships: endMemberships,
+      );
 
   Future<void> _run(
     HostFormPaymentConnectionAction action, {
     String? connectionId,
     List<String> replacing = const [],
+    bool endMemberships = false,
   }) async {
     final current = state.asData?.value;
     if (current == null ||
@@ -92,6 +98,7 @@ class HostFormPaymentController extends _$HostFormPaymentController {
         organizerId: organizerId,
         action: action,
         connectionId: connectionId,
+        endMemberships: endMemberships,
       );
       if (!ref.mounted) return;
       if (action == HostFormPaymentConnectionAction.begin) {

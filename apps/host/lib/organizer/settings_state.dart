@@ -5,6 +5,7 @@ enum OrganizerSettingsAction {
   editName,
   previewProfile,
   switchOrganizer,
+  closeOrganizer,
   help,
   deleteAccount,
   signOut,
@@ -18,6 +19,7 @@ class OrganizerSettingsState {
     this.name,
     this.phone,
     this.organizerNames = const <String>[],
+    this.ownedOrganizerName,
     this.messagesOn,
     this.sharesUsage = false,
     this.busy = false,
@@ -33,6 +35,9 @@ class OrganizerSettingsState {
   final String? phone;
   final List<String> organizerNames;
 
+  /// The chosen organizer when this host owns it, and so may close it.
+  final String? ownedOrganizerName;
+
   /// Push for guest messages; null until the profile is read.
   final bool? messagesOn;
 
@@ -40,7 +45,7 @@ class OrganizerSettingsState {
   /// turns it on, and off again after the choice runs out.
   final bool sharesUsage;
 
-  /// Signing out or deleting the account.
+  /// Signing out, closing an organizer or deleting the account.
   final bool busy;
 
   /// Whether the host has a professional profile to preview.

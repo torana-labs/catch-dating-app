@@ -11,6 +11,7 @@ import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
+import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,6 +44,8 @@ class _DeletionController extends SettingsController {
 Future<void> _pump(
   WidgetTester tester, {
   SettingsController? controller,
+  List<Organizer> organizers = const [],
+  FakeOrganizersRepository? repository,
 }) async {
   tester.view.physicalSize = const Size(390, 2400);
   tester.view.devicePixelRatio = 1;
@@ -63,7 +66,9 @@ Future<void> _pump(
         uidProvider.overrideWith((ref) => Stream.value('host-1')),
         hostOperableOrganizersProvider(
           'host-1',
-        ).overrideWithValue(const AsyncData(<Organizer>[])),
+        ).overrideWithValue(AsyncData(organizers)),
+        if (repository != null)
+          organizersRepositoryProvider.overrideWithValue(repository),
         watchUserProfileProvider.overrideWith((ref) => Stream.value(null)),
         watchHostProfileProvider(
           'host-1',
@@ -89,13 +94,79 @@ Future<void> _openDeletion(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('an owner with a team hands over or closes first', (
+    tester,
+  ) async {
+    final calls = _DeletionCalls();
+    await _pump(
+      tester,
+      controller: _DeletionController(calls),
+      organizers: [
+        buildOrganizer(
+          name: 'Driftwood Bay Runners',
+          ownerUserId: 'host-1',
+          hostUserIds: const ['host-1', 'host-2'],
+        ),
+      ],
+    );
+    await _openDeletion(tester);
+    expect(
+      find.text(
+        'You own Driftwood Bay Runners. Hand it to someone on your team or '
+        'close it, then you can delete your account.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Delete'), findsNothing);
+    expect(calls.requests, 0);
+  });
+
+  testWidgets('only its owner can close an organizer, after a question', (
+    tester,
+  ) async {
+    const row = ValueKey<String>('settings-row-close-organizer');
+    final repository = FakeOrganizersRepository();
+    await _pump(
+      tester,
+      repository: repository,
+      organizers: [
+        buildOrganizer(
+          name: 'Driftwood Bay Runners',
+          ownerUserId: 'host-1',
+          hostUserIds: const ['host-1'],
+        ),
+      ],
+    );
+    await tester.tap(find.byKey(row));
+    await pumpFeatureUi(tester);
+    expect(find.textContaining('Its page goes offline'), findsOneWidget);
+    expect(repository.closedOrganizerIds, isEmpty);
+    await tester.tap(find.text('Close'));
+    await pumpFeatureUi(tester);
+    expect(repository.closedOrganizerIds, hasLength(1));
+    expect(find.text('Driftwood Bay Runners is closed.'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+
+    await _pump(
+      tester,
+      organizers: [
+        buildOrganizer(
+          hostUserId: 'owner-2',
+          ownerUserId: 'owner-2',
+          hostUserIds: const ['owner-2', 'host-1'],
+        ),
+      ],
+    );
+    expect(find.byKey(row), findsNothing);
+  });
+
   testWidgets('a host with no organizer can cancel account deletion', (
     tester,
   ) async {
     final calls = _DeletionCalls();
     await _pump(tester, controller: _DeletionController(calls));
     await _openDeletion(tester);
-    expect(find.textContaining('Shared business records'), findsOneWidget);
+    expect(find.textContaining('can’t be undone'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await pumpFeatureUi(tester);
     expect(calls.requests, 0);

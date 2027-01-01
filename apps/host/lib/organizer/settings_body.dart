@@ -96,6 +96,13 @@ class OrganizerSettingsBody extends StatelessWidget {
                 value: '${organizers.length}',
                 onTap: open(OrganizerSettingsAction.switchOrganizer),
               ),
+            if (state.ownedOrganizerName case final organizer?)
+              CatchLinkRow(
+                key: const ValueKey<String>('settings-row-close-organizer'),
+                title: l10n.hostOrganizerCloseRow(organizer: organizer),
+                destructive: true,
+                onTap: open(OrganizerSettingsAction.closeOrganizer),
+              ),
           ],
         ),
         CatchSettingsGroup(

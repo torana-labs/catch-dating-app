@@ -16,6 +16,7 @@ import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -53,23 +54,55 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
           final live = state.liveConnection;
           if (live == null) return;
           final l10n = context.l10n;
-          final confirmed = await showCatchAdaptiveDialog<bool>(
+          final members = live.chargedMemberCount;
+          // True also ends the memberships; null keeps the account.
+          final endMemberships = await showCatchAdaptiveDialog<bool?>(
             context: context,
             title: l10n.hostOrganizerPaymentAccountDisconnectTitle(
               providerLabel: signInPaymentProvider.label,
             ),
-            message: l10n.hostOrganizerPaymentAccountDisconnectBody,
+            message: l10n.hostOrganizerPaymentAccountDisconnectBody(
+              count: members,
+              providerLabel: signInPaymentProvider.label,
+            ),
             actions: [
-              CatchDialogAction(label: l10n.hostOrganizerCancel, value: false),
+              CatchDialogAction(label: l10n.hostOrganizerCancel, value: null),
+              if (members > 0)
+                CatchDialogAction(
+                  label: l10n.hostOrganizerPaymentAccountDisconnectEnd,
+                  value: true,
+                  isDestructive: true,
+                ),
               CatchDialogAction(
-                label: l10n.hostOrganizerPaymentAccountDisconnect,
-                value: true,
+                label: members > 0
+                    ? l10n.hostOrganizerPaymentAccountDisconnectOnly
+                    : l10n.hostOrganizerPaymentAccountDisconnect,
+                value: false,
                 isDestructive: true,
               ),
             ],
           );
-          if (confirmed != true) return;
-          await ref.read(connection.notifier).disconnect(live.connectionId);
+          if (endMemberships == null) return;
+          await ref
+              .read(connection.notifier)
+              .disconnect(live.connectionId, endMemberships: endMemberships);
+          if (!context.mounted) return;
+          final left = ref
+              .read(connection)
+              .asData
+              ?.value
+              .setup
+              .membershipsNotEnded;
+          if (left != null && left > 0) {
+            showCatchNotice(
+              context,
+              l10n.hostOrganizerPaymentAccountMembersLeft(
+                count: left,
+                providerLabel: signInPaymentProvider.label,
+              ),
+              tone: CatchNoticeTone.danger,
+            );
+          }
       }
     }
 

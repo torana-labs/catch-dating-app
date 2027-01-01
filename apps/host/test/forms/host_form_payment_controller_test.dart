@@ -13,20 +13,25 @@ class _Repository extends Fake implements HostFormsRepository {
   bool available = true;
   List<HostFormPaymentConnection> connections = [];
   final connectionIds = <String?>[];
+  final endedMemberships = <String?>[];
+  int membershipsNotEnded = 0;
   Completer<HostFormPaymentSetup>? pending;
   @override
   Future<HostFormPaymentSetup> managePaymentConnection({
     required String organizerId,
     required HostFormPaymentConnectionAction action,
     String? connectionId,
+    bool endMemberships = false,
   }) async {
     expect(organizerId, 'org_test');
     actions.add(action);
     connectionIds.add(connectionId);
+    if (endMemberships) endedMemberships.add(connectionId);
     if (pending case final request?) return request.future;
     return HostFormPaymentSetup(
       available: available,
       connections: connections,
+      membershipsNotEnded: membershipsNotEnded,
       authorizationUri: action == HostFormPaymentConnectionAction.begin
           ? Uri.parse('https://auth.razorpay.com/authorize?state=opaque')
           : null,
@@ -56,6 +61,24 @@ void main() {
     addTearDown(subscription.close);
     return container;
   }
+
+  test(
+    'a disconnect ends memberships only when the host asks for it',
+    () async {
+      final repository = _Repository()..membershipsNotEnded = 2;
+      final container = setup(repository, []);
+      await container.read(provider.future);
+      final controller = container.read(provider.notifier);
+      await controller.disconnect('conn-1');
+      expect(repository.endedMemberships, isEmpty);
+      await controller.disconnect('conn-1', endMemberships: true);
+      expect(repository.endedMemberships, ['conn-1']);
+      expect(
+        container.read(provider).requireValue.setup.membershipsNotEnded,
+        2,
+      );
+    },
+  );
 
   test(
     'OAuth return refreshes authoritative setup without assuming success',

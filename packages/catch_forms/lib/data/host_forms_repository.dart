@@ -102,13 +102,19 @@ class HostFormsRepository {
     required String organizerId,
     required HostFormPaymentConnectionAction action,
     String? connectionId,
+    bool endMemberships = false,
   }) => _call(
     name: 'manageOrganizerFormPaymentConnection',
-    payload: ManageOrganizerFormPaymentConnectionCallableRequest(
-      organizerId: organizerId,
-      action: action.name,
-      connectionId: connectionId,
-    ).toJson(),
+    payload: {
+      ...ManageOrganizerFormPaymentConnectionCallableRequest(
+        organizerId: organizerId,
+        action: action.name,
+        connectionId: connectionId,
+      ).toJson(),
+      // Sent only when the server gave a member count, so one that does not
+      // know it is never asked.
+      if (endMemberships) 'memberships': 'end',
+    },
     action: 'manage form payment connection',
     parse: HostFormPaymentSetup.fromCallableData,
   );
