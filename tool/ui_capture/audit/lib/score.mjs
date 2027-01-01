@@ -2,6 +2,7 @@
 // check reads one screen's measurement (texts, boxes and kit pieces, as the
 // probe writes them) and returns findings. Every threshold comes from the
 // rules file (audit_rules.json); nothing here decides what is allowed.
+import {firstScreenStyles, lookFindings} from "./looks.mjs";
 import {repeatedFacts} from "./repeat.mjs";
 
 /** Check ids in report order, with what each one asks. */
@@ -27,6 +28,11 @@ export const CHECKS = [
   ["badgeSentence", "Badges hold a short state, not a sentence"],
   ["looseRow", "Every row sits in a box"],
   ["repeat", "A name, date or place is shown once"],
+  ["rowLook", "The rows of one list look alike"],
+  ["switchers", "At most one switcher sits above the content"],
+  ["styles", "The first screen uses few text styles"],
+  ["boxEdge", "Text in a box starts on the box's inner edge"],
+  ["controlSize", "A control has one size on a page"],
 ];
 export const CHECK_IDS = CHECKS.map(([id]) => id);
 
@@ -188,7 +194,7 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   for (const b of d.boxes) {
     if (!b.sh) continue;
     const ns = realChain(d, b.o, rules).map(p => p.n);
-    if (ns.some(n => floating.includes(n)) || (ns.length && rules.shadow.alsoAllowedOwners.includes(ns[0]))) continue;
+    if (ns.some(n => floating.includes(n))) continue;
     out.shadow.push(f("shadow", {piece: ns[0] ?? "(none)", r: b.r}));
   }
 
@@ -323,11 +329,15 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   // Rule 2: a name, date or place once, in the apps the rule names.
   if (rules.repeat.apps.includes(app)) out.repeat.push(...repeatedFacts(d, rules, copy).map(x => f("repeat", x)));
 
+  // The looks: rows of a list, switchers, text styles, box edges, control sizes.
+  const helpers = {chain, onFirstScreen, pyRound};
+  Object.assign(out, lookFindings(d, rules, helpers));
+
   // Text mix on the first screen.
   const tm = rules.textMix;
   const tx = d.texts.filter(t => t.r[1] < H && t.r[1] + t.r[3] > 0 && t.s !== null && t.s !== undefined &&
     !rules.text.skipOwnersContaining.some(s => owner(d, t.o, rules).includes(s)));
-  stats.styles = new Set(tx.map(t => `${pyRound(t.s, 1)}/${t.w}`)).size;
+  stats.styles = firstScreenStyles(d, rules, helpers).size;
   stats.runs = tx.length;
   stats.smallGrey = tx.filter(t => tm.greyColors.includes(t.c) && t.s <= tm.smallMaxSize).length;
   stats.grey = tx.filter(t => tm.greyColors.includes(t.c)).length;
@@ -376,6 +386,15 @@ export function findingKey(x) {
       return String(x.value);
     case "primary2":
       return x.piece;
+    case "rowLook":
+      return `${x.value} looks in one list`;
+    case "switchers":
+      return `${x.value} above the content`;
+    case "styles":
+      return `${x.value} styles`;
+    case "boxEdge":
+    case "controlSize":
+      return `${x.value} · ${x.piece}`;
     default:
       return x.label ?? String(x.value ?? x.piece);
   }

@@ -2,7 +2,7 @@ part of 'catch_field.dart';
 
 // Contract normalization and native-control adaptation behind the Field facade.
 CatchField<T> _catchFieldChoices<T>({
-  required CatchFieldCopy copy,
+  required CatchFieldCopy? copy,
   Key? key,
   required String title,
   String? body,
@@ -81,7 +81,7 @@ CatchField<T> _catchFieldChoices<T>({
 }
 
 CatchField<T> _catchFieldOptionCards<T>({
-  required CatchFieldCopy copy,
+  required CatchFieldCopy? copy,
   Key? key,
   required String title,
   String? body,
@@ -155,7 +155,7 @@ CatchField<T> _catchFieldOptionCards<T>({
 }
 
 CatchField<T> _catchFieldStepper<T>({
-  required CatchFieldCopy copy,
+  required CatchFieldCopy? copy,
   Key? key,
   required String title,
   String? body,
@@ -232,12 +232,15 @@ CatchField<T> _catchFieldStepper<T>({
             spacing: CatchSpacing.s2,
             children: [
               IntrinsicWidth(child: stepper),
-              IconButton(
-                key: const ValueKey('catch-field-stepper-clear'),
-                tooltip: copy.clearTooltip(title),
-                constraints: CatchFieldTrailingRow.clearTargetConstraints,
-                icon: Icon(CatchIcons.close, size: CatchIconSize.xs),
-                onPressed: status == CatchFieldStatus.saving ? null : onClear,
+              Builder(
+                builder: (context) => IconButton(
+                  key: const ValueKey('catch-field-stepper-clear'),
+                  tooltip: (copy ?? CatchCopyScope.of(context).field)
+                      .clearTooltip(title),
+                  constraints: CatchFieldTrailingRow.clearTargetConstraints,
+                  icon: Icon(CatchIcons.close, size: CatchIconSize.xs),
+                  onPressed: status == CatchFieldStatus.saving ? null : onClear,
+                ),
               ),
             ],
           ),
@@ -245,7 +248,7 @@ CatchField<T> _catchFieldStepper<T>({
 }
 
 CatchField<T> _catchFieldSelect<T>({
-  required CatchFieldCopy copy,
+  required CatchFieldCopy? copy,
   Key? key,
   required String title,
   CatchContractFieldConstraints? contract,

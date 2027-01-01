@@ -1,0 +1,27 @@
+{
+  "id": "catch.root.copy_scope",
+  "symbol": "CatchCopyScope",
+  "summary": "Gives every kit piece under it the app's standard words (CatchCopy: a field's Cancel, Done and Saving, its validation messages, a search field's words, the date and time pickers' buttons), so no screen passes them. The app's root puts one above the navigator, where sheets and dialogs find it too. Outside every scope a piece speaks CatchCopy.english, which a test holds equal to the app catalog. Words passed to one piece still win.",
+  "states": [
+    "scoped",
+    "unscoped"
+  ],
+  "file": "packages/catch_ui/lib/src/foundations/catch_copy_scope.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.root",
+    "parentConceptId": "catch.root",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.root"
+  },
+  "level": "L1",
+  "roleNoun": "Scope",
+  "naming": {
+    "useCase": "Copy",
+    "comparedWith": [
+      "catch.root",
+      "catch.root.scope"
+    ],
+    "reason": "Publishes words, which follow the language. The root's scope publishes where a component sits, which changes with every surface, so the two cannot be one."
+  }
+}

@@ -3,6 +3,7 @@ import 'package:catch_events/parts/event_draft_poster.dart';
 import 'package:catch_host_app/host_platform_app.dart';
 import 'package:catch_host_app/routing/host_router.dart';
 import 'package:catch_pages/frame/app_router_root.dart';
+import 'package:catch_test_support/app_shell/kit_copy_check.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -17,6 +18,14 @@ void main() {
 
     expect(root, isA<AppRouterRoot>());
     expect((root as AppRouterRoot).routerProvider, same(hostGoRouterProvider));
+  });
+
+  testWidgets('the app gives the kit its words', (tester) async {
+    await expectAppGivesKitWords(
+      tester,
+      const HostPlatformApp(),
+      overrideRouter: hostGoRouterProvider.overrideWithValue,
+    );
   });
 
   testWidgets('Host speaks in the quiet register; a guest preview in the app '
