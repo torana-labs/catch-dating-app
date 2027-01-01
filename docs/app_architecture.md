@@ -1321,23 +1321,22 @@ chrome on the root navigator. Raw Material sheet calls belong only in that
 shared presenter; Cupertino date/time popups belong only in the shared adaptive
 picker. `test/architecture/catch_bottom_sheet_policy_test.dart` enforces these boundaries.
 
-Host, private-program operations, Event Assistance and rehearsal use
-`CatchSheet.standard` or `.filter`. Natural-height
-content shrinks for short sheets and scrolls as one unit (header, body, footer)
-within 90% of the available viewport. The shell owns clipping, width, keyboard
-obstruction and terminal device clearance. Do not nest a vertical scroll view,
-`Flexible` body, per-feature height cap or custom surface padding. A non-scrolling,
-shrink-wrapped builder list is permitted for dynamic rows. Native wheel pickers
-and capturable share cards retain their distinct shared interaction contracts.
+A sheet is a `CatchSheet.sections`: the screen lists the sections and names the
+one or two actions that end it (`CatchDockAction`). The sheet owns the rest: the
+gaps, the width, the height (90% of the room above the keyboard at most), the
+scrolling, the keyboard and the home indicator, the buttons that stay in view,
+what went wrong above them, and the wait while one of them works. Do not nest a
+vertical scroll view, a `Flexible` body, a height cap, padding or a gap of your
+own, and do not switch controls off while the sheet saves. A non-scrolling,
+shrink-wrapped builder list is permitted for dynamic rows. R2 in
+`docs/ui_rules.md` owns how a sheet looks.
 
 Choice sheets use `CatchSelectionSheet` / `CatchMenuRow.sheet`; selection commits
-on tap. Immediate filters use `.filter`: no instructional subtitle, an owned
-pinned secondary Close action, and muted ruled `CatchSection` groups.
-Other sheet footer actions use `CatchButton.sheet` with dismiss, alternative or
-commit roles; width never selects emphasis. Shared headers move trailing actions
-below the heading at large text scales. Editors put their
-explicit save/submit action in the sheet footer. The legacy `CatchSheet`
-constructor remains for Consumer surfaces pending a separate migration.
+on tap. Immediate filters have Reset all as the `action` beside the title and one
+`secondary`, Done. Editors put what saves in `primary`. `CatchSheet.standard`
+takes one child whose screen still spaces its parts and draws its buttons with
+`CatchButton.sheet`; no new sheet uses it. Native wheel pickers and capturable
+share cards retain their distinct shared interaction contracts.
 
 Root-screen overlays that still coexist with the floating tab bar should use
 `CatchTabViewportScope.bottomOverlayClearanceOf(context, minimum: ...)`; feature
@@ -3532,8 +3531,9 @@ qualifier today.
   recipes share their native input; `CatchSearchFieldStatus` requests collapsed
   or expanded visibility while explicit animation progress retains precedence.
   Header owns a heading assembly with optional supporting copy, count or
-  actions; HeaderTitle owns the title itself. Section and sheet presentation
-  recipes use `CatchSectionHeader.kicker` and `CatchSheetHeader.branded`.
+  actions; HeaderTitle owns the title itself. A section and a sheet draw their
+  title and the link beside it with `CatchSectionHeader`; `CatchSheetHeader`
+  adds the sentence under it and, in `.branded`, a glyph.
   Screen and step-progress headers retain their independently consumed layout
   or behavior.
 - **Files.** Snake case of the primary public class; suffix vocabulary
