@@ -18,9 +18,12 @@ import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/routing/onboarding_completion_location.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_safety/data/safety_notice_repository.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -66,15 +69,15 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     );
     final markAllRead = state.showMarkAllReadAction
         ? CatchTopBarAction(
-            label: state.markAllReadLabel(context.l10n),
-            onPressed: state.canMarkAllRead
-                ? () => unawaited(
-                    _markAllRead(
-                      uid: state.uid!,
-                      notifications: state.unreadNotifications,
-                    ),
-                  )
-                : null,
+            label: context
+                .l10n
+                .dashboardNotificationsListStateVisiblecopyMarkAllRead,
+            onPressed: () => unawaited(
+              _markAllRead(
+                uid: state.uid!,
+                notifications: state.unreadNotifications,
+              ),
+            ),
           )
         : null;
     return CatchRoot(
@@ -98,7 +101,11 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
           ),
           builder: (context, uid) {
             if (uid == null) {
-              return const CatchPageBody(child: ActivitySignedOutEmptyState());
+              return ActivitySignedOutEmptyState(
+                onSignIn: () => context.go(
+                  signInLocation(from: Routes.notificationsScreen.path),
+                ),
+              );
             }
             return CatchAsyncBoundary<List<ActivityNotification>>(
               value:
@@ -276,7 +283,7 @@ class ActivityScreenSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const CatchPageBody(child: ActivitySectionSkeleton());
+    return const CatchPageBody.sections([ActivitySectionSkeleton()]);
   }
 }
 
@@ -309,46 +316,42 @@ class ActivityScreenBody extends StatelessWidget {
       Localizations.localeOf(context).toLanguageTag(),
     );
     final appeal = onAppeal;
-    return CatchPageBody(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
-          if (notices.isNotEmpty)
-            CatchSection(
-              key: const ValueKey<String>('activity-safety-notices'),
-              title: l10n.dashboardActivityFromCatch,
-              children: [
-                for (final notice in notices)
-                  CatchIndexRow(
-                    key: ValueKey<String>(
-                      'activity-safety-notice-${notice.id}',
-                    ),
-                    icon: CatchIcons.info,
-                    iconTone: CatchIndexRowTone.warning,
-                    title: notice.title,
-                    titleMaxLines: 2,
-                    body: notice.body,
-                    meta: switch (notice.createdAt) {
-                      final createdAt? => dates.format(createdAt),
-                      null => null,
-                    },
-                    onTap: null,
-                    end: notice.canAppeal && appeal != null
-                        ? CatchRowEnd.action(
-                            label: l10n.dashboardActivityAppeal,
-                            onPressed: () => appeal(notice),
-                          )
-                        : const CatchRowEnd.none(),
-                  ),
-              ],
-            ),
-          ActivitySection.fromState(
-            state: state,
-            onRetry: onRetry,
-            onOpenRoute: onOpenRoute,
-          ),
-        ],
-      ),
+    final section = ActivitySection.fromState(
+      state: state,
+      onRetry: onRetry,
+      onOpenRoute: onOpenRoute,
     );
+    // A page with nothing but one message shows it in the middle.
+    if (notices.isEmpty && state is! NotificationsContent) return section;
+    return CatchPageBody.sections([
+      if (notices.isNotEmpty)
+        CatchSection(
+          key: const ValueKey<String>('activity-safety-notices'),
+          title: l10n.dashboardActivityFromCatch,
+          children: [
+            for (final notice in notices)
+              CatchIndexRow(
+                key: ValueKey<String>('activity-safety-notice-${notice.id}'),
+                icon: CatchIcons.info,
+                iconTone: CatchIndexRowTone.warning,
+                title: notice.title,
+                titleMaxLines: 2,
+                body: notice.body,
+                meta: switch (notice.createdAt) {
+                  final createdAt? => dates.format(createdAt),
+                  null => null,
+                },
+                onTap: null,
+                end: notice.canAppeal && appeal != null
+                    ? CatchRowEnd.action(
+                        label: l10n.dashboardActivityAppeal,
+                        onPressed: () => appeal(notice),
+                      )
+                    : const CatchRowEnd.none(),
+              ),
+          ],
+        ),
+      section,
+    ]);
   }
 }

@@ -734,7 +734,7 @@ void main() {
       );
       await _pumpDashboardUi(tester);
 
-      expect(find.text('We couldn’t check your sign-in'), findsOneWidget);
+      expect(find.text('Your notifications didn’t load'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
       expect(find.text('No notifications yet'), findsNothing);
       expect(find.text('Mark all read'), findsNothing);
@@ -800,7 +800,7 @@ void main() {
       expect(row.title, 'Event starts tomorrow');
       expect(row.body, 'Sundowner 5K meets at the harbour steps.');
       expect(find.text('2h'), findsOneWidget);
-      expect(row.icon, CatchIcons.notifications);
+      expect(row.icon, CatchIcons.event);
       expect(row.iconTone, CatchIndexRowTone.neutral);
       expect(row.emphasis, CatchIndexRowEmphasis.unread);
       expect(row.onTap, isNotNull);

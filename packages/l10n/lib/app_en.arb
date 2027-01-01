@@ -1896,12 +1896,7 @@
     "x-surface": "chats.presentation.widgets.chat_message_list"
   },
   "chatsChatMessageListTitleSayHi": "Say hi",
-  "@chatsChatMessageListTitleSayHi": {
-    "description": "Product copy used by packages/catch_pages/lib/chat/widgets/chat_message_list.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.chat_message_list"
-  },
+  "@chatsChatMessageListTitleSayHi": {"description": "Title of a chat nobody has written in yet.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.widgets.message_list"},
   "chatsChatShareCardTextSharedFromCatch": "Shared from Outmore.",
   "@chatsChatShareCardTextSharedFromCatch": {
     "description": "Product copy used by packages/catch_pages/lib/chat/widgets/chat_share_card.dart (text).",
@@ -1909,6 +1904,10 @@
     "x-owner": "product",
     "x-surface": "chats.presentation.widgets.chat_share_card"
   },
+  "chatsSuvbotControlsFailed": "These controls didn’t load",
+  "@chatsSuvbotControlsFailed": {"description": "Message where the test assistant’s controls failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.widgets.suvbot"},
+  "chatShareCardTitle": "After the event",
+  "@chatShareCardTitle": {"description": "Headline of the shared chat card. It never names the event, because the other person was there too.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.widgets.share_card"},
   "chatsSuvbotActionBarTextSuvbotControls": "Suvbot controls",
   "@chatsSuvbotActionBarTextSuvbotControls": {
     "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (Text).",
@@ -1939,13 +1938,6 @@
   },
   "chatsSuvbotActionBarLabelReset": "Reset...",
   "@chatsSuvbotActionBarLabelReset": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarLabelReloadControls": "Reload controls",
-  "@chatsSuvbotActionBarLabelReloadControls": {
     "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
@@ -5212,23 +5204,9 @@
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
-  "matchesMatchCelebrationDialogEyebrowNewCatch": "New connection",
-  "@matchesMatchCelebrationDialogEyebrowNewCatch": {
-    "description": "Product copy used by packages/catch_pages/lib/inbox/match_celebration_dialog.dart (eyebrow).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "matches.shared.match_celebration_dialog"
-  },
-  "matchesMatchCelebrationDialogTitleItSACatch": "You picked each other.",
+  "matchesMatchCelebrationDialogTitleItSACatch": "You picked each other",
   "@matchesMatchCelebrationDialogTitleItSACatch": {
     "description": "Product copy used by packages/catch_pages/lib/inbox/match_celebration_dialog.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "matches.shared.match_celebration_dialog"
-  },
-  "matchesMatchCelebrationDialogNoteStartWithSomethingSpecific": "Mention something from the event or their profile.",
-  "@matchesMatchCelebrationDialogNoteStartWithSomethingSpecific": {
-    "description": "Product copy used by packages/catch_pages/lib/inbox/match_celebration_dialog.dart (note).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "matches.shared.match_celebration_dialog"
@@ -10068,13 +10046,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.widgets.explore_filter_rail"
-  },
-  "dashboardNotificationsListStateVisiblecopyMarking": "Marking...",
-  "@dashboardNotificationsListStateVisiblecopyMarking": {
-    "description": "Product copy used by apps/consumer/lib/home/notifications_list_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.notifications_list_state"
   },
   "dashboardNotificationsListStateVisiblecopyMarkAllRead": "Mark all read",
   "@dashboardNotificationsListStateVisiblecopyMarkAllRead": {
