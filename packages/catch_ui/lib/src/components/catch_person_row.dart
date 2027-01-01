@@ -5,6 +5,7 @@ import 'package:catch_ui/src/components/catch_index_row_parts.dart';
 import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
+import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:flutter/widgets.dart';
 
 /// One person in a list: their picture, their name with at most one badge,
@@ -77,7 +78,12 @@ class CatchPersonRow extends StatelessWidget {
     final pictured = name.isNotEmpty || (imageUrl?.isNotEmpty ?? false);
     final shown = name.isEmpty ? CatchCopyScope.of(context).noName : name;
     final onChanged = this.onChanged;
-    final pick = onChanged == null ? null : () => onChanged(!selected);
+    final pick = onChanged == null
+        ? null
+        : () {
+            catchSelectionHaptic();
+            onChanged(!selected);
+          };
     final row = CatchIndexRow(
       title: shown,
       leading: pictured
