@@ -3075,6 +3075,12 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.claudePhone390,
     builder: (_) => hostFormsCaptures['host_offer_phone']!(),
   ),
+  ScreenCaptureEntry(
+    id: 'host_offer_request_failed',
+    routeIds: const <String>['hostResponseOfferScreen'],
+    device: CaptureDevice.claudePhone390,
+    builder: (_) => hostOfferCapture(requestFailed: true),
+  ),
   hostDoorArrivingCapture,
   hostDoorInCapture,
   ScreenCaptureEntry(
