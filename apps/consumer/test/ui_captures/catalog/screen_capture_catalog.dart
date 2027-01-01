@@ -102,6 +102,7 @@ import 'package:catch_pages/chat/widgets/chat_input.dart';
 import 'package:catch_pages/chat/widgets/chat_share_card.dart';
 import 'package:catch_pages/event/event_detail_screen.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
+import 'package:catch_pages/event/event_joined_celebration_screen.dart';
 import 'package:catch_pages/event/photos/event_photo_viewer_screen.dart';
 import 'package:catch_pages/event/widgets/organizer_payment_method_sheet.dart';
 import 'package:catch_pages/event_map/event_location_map_screen.dart';
@@ -5920,6 +5921,21 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       enableMapNetworkTiles: false,
       organizerId: _eventDetailEvent.organizerId,
       eventId: _eventDetailEvent.id,
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'event_detail_booking_ticket',
+    routeIds: const <String>['eventDetailScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: [eventTicketCodeCapture],
+    builder: (context) => EventJoinedCelebrationScreen(
+      event: _eventDetailEvent,
+      organizerName: 'Bandra Dawn Club',
+      guestName: 'Rohan',
+      onViewEvent: () {},
+      onBackHome: () {},
+      onAddToCalendar: () {},
+      onInviteFriend: () {},
     ),
   ),
   ScreenCaptureEntry(
