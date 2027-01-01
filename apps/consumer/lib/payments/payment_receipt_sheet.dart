@@ -14,6 +14,7 @@ class PaymentReceiptSheet extends StatelessWidget {
     super.key,
     required this.payment,
     required this.eventTitle,
+    this.eventTime,
     this.onHelp,
   });
 
@@ -21,6 +22,9 @@ class PaymentReceiptSheet extends StatelessWidget {
 
   /// The night paid for; null when its card did not load.
   final String? eventTitle;
+
+  /// When the night starts; null when its card did not load.
+  final DateTime? eventTime;
   final VoidCallback? onHelp;
 
   @override
@@ -67,6 +71,14 @@ class PaymentReceiptSheet extends StatelessWidget {
           ),
           CatchSection(
             children: [
+              if (eventTime case final eventTime?)
+                CatchIndexRow(
+                  title: l10n.paymentsReceiptEventDate,
+                  subtitle: AppTimeFormatters.dateTime(eventTime),
+                  density: CatchIndexRowSize.compact,
+                  onTap: null,
+                  end: const CatchRowEnd.none(),
+                ),
               CatchIndexRow(
                 title: l10n.paymentsPaymentHistoryScreenTitleDate,
                 subtitle: AppTimeFormatters.dateTime(payment.createdAt),
@@ -94,7 +106,6 @@ class PaymentReceiptSheet extends StatelessWidget {
             CatchButton(
               label: l10n.paymentsPaymentHistoryScreenLabelGetHelpWithThis,
               leading: CatchIcon(CatchIcons.help),
-              variant: CatchButtonVariant.secondary,
               fullWidth: true,
               onPressed: onHelp,
             ),

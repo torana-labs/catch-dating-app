@@ -252,8 +252,8 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Find something to do'), findsOneWidget);
-      // The way into Your plans stays even with nothing booked.
-      expect(find.byKey(DashboardHomeBody.actionKey('plans')), findsOneWidget);
+      // With nothing booked there are no plans to open.
+      expect(find.text('Your plans'), findsNothing);
     });
 
     testWidgets('signed-out Home offers the find-event action', (tester) async {

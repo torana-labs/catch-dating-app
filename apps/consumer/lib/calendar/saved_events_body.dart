@@ -18,12 +18,14 @@ class SavedEventsBody extends StatelessWidget {
     super.key,
     required this.state,
     required this.onOpenEvent,
+    required this.onFindEvents,
     this.organizerNames = const <String, String>{},
   });
 
   /// Null while the saves load.
   final SavedEventsListState? state;
   final ValueChanged<GuestEventCard> onOpenEvent;
+  final VoidCallback onFindEvents;
 
   /// Organizer names by id; a missing name leaves the card on its place.
   final Map<String, String> organizerNames;
@@ -69,12 +71,16 @@ class SavedEventsBody extends StatelessWidget {
     }
 
     if (saves.isEmpty) {
-      return CatchPageBody(
-        child: CatchEmptyState(
-          icon: CatchIcons.bookmark,
-          title: l10n.eventsSavedEventsScreenTitleNoSavedEventsYet,
-          message: l10n.eventsSavedEventsScreenMessageSaveEventsYouWant,
-        ),
+      return CatchEmptyState(
+        icon: CatchIcons.bookmark,
+        title: l10n.eventsSavedEventsScreenTitleNoSavedEventsYet,
+        message: l10n.eventsSavedEventsScreenMessageSaveEventsYouWant,
+        actions: [
+          CatchButton(
+            label: l10n.sharedActionFindEvents,
+            onPressed: onFindEvents,
+          ),
+        ],
       );
     }
 
@@ -100,7 +106,10 @@ class SavedEventsBody extends StatelessWidget {
             ?organizerNames[event.organizerId],
             if (event.locationName.isNotEmpty) event.locationName,
           ].join(' · '),
-          price: _price(l10n, event),
+          // What a night that is over cost no longer helps anyone.
+          price: event.startTime.isBefore(saves.now)
+              ? null
+              : _price(l10n, event),
           flag: event.isCancelled ? l10n.eventsSavedCancelled : null,
           status: event.isCancelled
               ? CatchEventCardStatus.cancelled
@@ -162,6 +171,13 @@ class SavedEventsBody extends StatelessWidget {
                   ],
                 ),
               ],
+            ),
+          // With nothing left to come, the page still leads somewhere.
+          if (next == null)
+            CatchButton(
+              label: l10n.sharedActionFindEvents,
+              fullWidth: true,
+              onPressed: onFindEvents,
             ),
           CatchText(
             l10n.eventsSavedPrivate,

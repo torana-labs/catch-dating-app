@@ -36,7 +36,6 @@ final _actions = DashboardHomeActions(
   onExplore: () {},
   onRetryNearYou: () {},
   onRetryFollowing: () {},
-  onResetCheckInError: () {},
 );
 
 DashboardFullViewModel _viewModel({bool booked = true}) {

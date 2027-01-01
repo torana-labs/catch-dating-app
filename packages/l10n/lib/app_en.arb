@@ -218,6 +218,12 @@
     "x-surface": "shared.error",
     "x-max-chars": 20
   },
+  "sharedActionGoBack": "Go back",
+  "@sharedActionGoBack": {"description": "Button on a page whose subject is gone; returns to the page before.", "x-audience": "consumer", "x-owner": "product", "x-surface": "shared.actions"},
+  "sharedActionFindEvents": "Find events",
+  "@sharedActionFindEvents": {"description": "Button on an empty page that opens Explore.", "x-audience": "consumer", "x-owner": "product", "x-surface": "shared.actions"},
+  "sharedActionSignIn": "Sign in",
+  "@sharedActionSignIn": {"description": "Button that opens sign-in from a page that needs an account.", "x-audience": "consumer", "x-owner": "product", "x-surface": "shared.actions"},
   "sharedOfflineTitle": "You''re offline",
   "@sharedOfflineTitle": {
     "description": "Persistent notice title shown when the device has no usable connection.",
@@ -2313,18 +2319,8 @@
     "x-owner": "product",
     "x-surface": "dashboard.presentation.home"
   },
-  "dashboardHomeStayInTouchBody": "{hours, plural, =0{Pick people you''d like to see again. Closing now} =1{Pick people you''d like to see again. 1 hour left} other{Pick people you''d like to see again. {hours} hours left}}",
-  "@dashboardHomeStayInTouchBody": {
-    "description": "Supporting line of the stay-in-touch prompt with the time left to pick.",
-    "placeholders": {
-      "hours": {
-        "type": "int"
-      }
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "dashboard.presentation.home"
-  },
+  "dashboardHomeStayInTouchBody": "Pick people you’d like to see again",
+  "@dashboardHomeStayInTouchBody": {"description": "Supporting line of the stay in touch row on Home.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.home"},
   "dashboardHomeReviewTitle": "How was {eventName}?",
   "@dashboardHomeReviewTitle": {
     "description": "Home prompt to review the latest event the guest went to.",
@@ -2335,6 +2331,10 @@
     "x-owner": "product",
     "x-surface": "dashboard.presentation.home"
   },
+  "dashboardHomeEventsFailed": "These events didn’t load",
+  "@dashboardHomeEventsFailed": {"description": "Title when one list of events on Home failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.home"},
+  "dashboardHomeHoursLeft": "{hours, plural, =0{Closing now} =1{1 hour left} other{{hours} hours left}}",
+  "@dashboardHomeHoursLeft": {"description": "Home, at the end of the stay in touch row: how long picking stays open.", "placeholders": {"hours": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.home"},
   "dashboardHomeReviewBody": "A short review helps the organizer plan the next one",
   "@dashboardHomeReviewBody": {
     "description": "Supporting line of the review prompt on Home.",
@@ -5406,7 +5406,7 @@
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },
-  "paymentsPaymentHistoryScreenTitleDate": "Date",
+  "paymentsPaymentHistoryScreenTitleDate": "Paid on",
   "@paymentsPaymentHistoryScreenTitleDate": {
     "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (title).",
     "x-audience": "consumer",
@@ -5445,8 +5445,6 @@
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
-  "publicProfileGoBack": "Go back",
-  "@publicProfileGoBack": {"description": "Button on a profile that is gone; returns to the page before.", "x-audience": "consumer", "x-owner": "product", "x-surface": "public_profile.presentation.public_profile_screen"},
   "publicProfilePublicProfileScreenLabelHarassmentOrAbuse": "Harassment or abuse",
   "@publicProfilePublicProfileScreenLabelHarassmentOrAbuse": {
     "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (label).",
@@ -7209,13 +7207,6 @@
     "x-owner": "product",
     "x-surface": "swipes.presentation.event_recap_screen"
   },
-  "swipesEventRecapScreenMessageThisEventIsNo": "It may have been taken down.",
-  "@swipesEventRecapScreenMessageThisEventIsNo": {
-    "description": "Product copy used by apps/consumer/lib/catches/event_recap_screen.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "swipes.presentation.event_recap_screen"
-  },
   "swipesCatchProfileViewTextNameAge": "{name}, {age}",
   "@swipesCatchProfileViewTextNameAge": {
     "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/catch_profile_view.dart (Text).",
@@ -7502,13 +7493,6 @@
   "companionAnswersSavedBody": "Come back here when check-in opens.",
   "@companionAnswersSavedBody": {
     "description": "Event companion: Under \"Your answers are saved\".",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success"
-  },
-  "companionFindEvents": "Find events",
-  "@companionFindEvents": {
-    "description": "Event companion: Button when the event behind a guide link is gone.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success"
@@ -13331,6 +13315,8 @@
   "@paymentsHistoryRowCancelled": {"description": "Payments and refunds row subtitle for a cancelled event: its date.", "placeholders": {"date": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
   "paymentsHistoryRetry": "Try again",
   "@paymentsHistoryRetry": {"description": "Payments and refunds retry action after event names failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
+  "paymentsReceiptEventDate": "Event date",
+  "@paymentsReceiptEventDate": {"description": "Row on a payment receipt: when the event paid for starts.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.payment_receipt_sheet"},
   "paymentsHistoryEventNamesFailed": "Some event names didn’t load.",
   "@paymentsHistoryEventNamesFailed": {"description": "Payments and refunds notice when the event names behind payments failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
   "reviewsHistoryBack": "Back",
@@ -26527,6 +26513,8 @@
   "@afterEventRatingLabel": {"description": "Accessibility label for the private star rating.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventRatingPrivacy": "Only the organizer sees this, as part of a summary.",
   "@afterEventRatingPrivacy": {"description": "Under the private rating: who sees it. The organizer is named at the top of the page.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
+  "afterEventRatingThanks": "{stars, plural, =1{Thanks, you gave 1 star} other{Thanks, you gave {stars} stars}}",
+  "@afterEventRatingThanks": {"description": "After an event: line under the stars once the guest has rated.", "placeholders": {"stars": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.after_event"},
   "afterEventChatTitle": "Group chat",
   "@afterEventChatTitle": {"description": "After-event row opening the event's group chat. The event is named at the top of the page.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventChatOpenUntil": "Open until {date}, then read-only",
@@ -26539,10 +26527,12 @@
   "@afterEventFilters": {"description": "Section action opening the people filters.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventPeopleCount": "{count, plural, =1{1 person, by your filters} other{{count} people, by your filters}}",
   "@afterEventPeopleCount": {"description": "How many people are listed to pick from.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
-  "afterEventPicksOpenUntil": "Picks open until {time}",
-  "@afterEventPicksOpenUntil": {"description": "When picking closes, 24 hours after the event.", "placeholders": {"time": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventPicksClosed": "Picks have closed",
   "@afterEventPicksClosed": {"description": "Picking closed 24 hours after the event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
+  "afterEventPeopleFailed": "The people there didn’t load",
+  "@afterEventPeopleFailed": {"description": "After an event: title when the list of people to pick failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.after_event"},
+  "afterEventPicksOpenUntil": "Picks open until {day}, {time}",
+  "@afterEventPicksOpenUntil": {"description": "After an event: the weekday and time picking closes.", "placeholders": {"day": {"type": "String"}, "time": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.after_event"},
   "afterEventPick": "Pick",
   "@afterEventPick": {"description": "Row action: pick someone you'd like to see again.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventPicked": "Picked",
@@ -27071,20 +27061,20 @@
   "@eventsSavedFree": {"description": "Saved: price of a free event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation"},
   "eventsSavedPrivate": "Nobody sees what you save.",
   "@eventsSavedPrivate": {"description": "Saved: closing line on who can see saves.", "x-audience": "consumer", "x-owner": "product", "x-surface": "events.presentation"},
+  "eventsSavedFailed": "Your saved events didn’t load",
+  "@eventsSavedFailed": {"description": "Title when the whole saved events list failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "calendar.saved_events"},
   "dashboardPlansTwoWeeks": "2 weeks",
   "@dashboardPlansTwoWeeks": {"description": "Your plans: switch option that shows this week and next as the day strip.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation"},
   "dashboardPlansMonth": "Month",
   "@dashboardPlansMonth": {"description": "Your plans: switch option that shows the whole month.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation"},
   "dashboardPlansToday": "Today",
   "@dashboardPlansToday": {"description": "Your plans top bar: action that picks today.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation"},
+  "dashboardPlansFailed": "Your plans didn’t load",
+  "@dashboardPlansFailed": {"description": "Title when the whole list of plans failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "home.your_plans"},
+  "dashboardPlansBookedCount": "{count} booked",
+  "@dashboardPlansBookedCount": {"description": "Your plans: how many bookings are still to come.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "home.your_plans"},
   "dashboardPlansCancelled": "Canceled",
   "@dashboardPlansCancelled": {"description": "Your plans: added to a booking's line when the organizer cancelled it.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation"},
-  "dashboardPlansPlanned": "{count} planned",
-  "@dashboardPlansPlanned": {"description": "Your plans: how many coming plans there are, booked or saved.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation", "placeholders": {"count": {"type": "int"}}},
-  "dashboardPlansRunKm": "{distance} of running",
-  "@dashboardPlansRunKm": {"description": "Your plans: total distance of the coming runs; distance is already formatted, like 12km.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation", "placeholders": {"distance": {"type": "String"}}},
-  "dashboardPlansNext": "next {when}",
-  "@dashboardPlansNext": {"description": "Your plans: when the next booking starts, after the planned count; when reads like Sat 6:00 PM.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation", "placeholders": {"when": {"type": "String"}}},
   "dashboardPlansPreviousMonth": "Previous month",
   "@dashboardPlansPreviousMonth": {"description": "Your plans month view: button that shows the month before.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation"},
   "dashboardPlansNextMonth": "Next month",

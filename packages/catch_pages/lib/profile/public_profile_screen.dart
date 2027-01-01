@@ -243,7 +243,7 @@ class PublicProfileScreenBody extends StatelessWidget {
                 .publicProfilePublicProfileScreenTitleProfileUnavailable,
             actions: [
               CatchButton(
-                label: context.l10n.publicProfileGoBack,
+                label: context.l10n.sharedActionGoBack,
                 onPressed: onBack,
               ),
             ],

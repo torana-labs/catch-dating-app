@@ -7,7 +7,6 @@ import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -27,7 +26,6 @@ class DashboardHomeActions {
     required this.onExplore,
     required this.onRetryNearYou,
     required this.onRetryFollowing,
-    required this.onResetCheckInError,
   });
 
   final ValueChanged<GuestEventCard> onOpenBooking;
@@ -41,7 +39,6 @@ class DashboardHomeActions {
   final VoidCallback onExplore;
   final VoidCallback onRetryNearYou;
   final VoidCallback onRetryFollowing;
-  final VoidCallback onResetCheckInError;
 }
 
 /// Whether the check-in command is running or failed.
@@ -55,7 +52,7 @@ class DashboardCheckInState {
 }
 
 /// Home in board order: the next booking and what to do about it, the
-/// after-event prompts, the rest of the week with the way into Your plans,
+/// after-event prompts, the rest of the week,
 /// then what is on near the guest and from the organisers they follow.
 ///
 /// Phones and tablets read it as one column; the tablet's rail wraps into
@@ -118,6 +115,10 @@ class DashboardHomeBody extends StatelessWidget {
         children: [
           CatchSection(
             title: _dayLabel(l10n, start, now),
+            action: CatchSectionAction.opens(
+              label: l10n.dashboardHomeYourPlans,
+              onPressed: actions.onOpenPlans,
+            ),
             dividers: CatchSectionPlacement.none,
             children: [
               CatchEventCard(
@@ -178,11 +179,11 @@ class DashboardHomeBody extends StatelessWidget {
                 ),
             ],
           ),
+          // Check in is right above it, so the message needs no button.
           if (checkInError != null)
             CatchLocalizedErrorBanner(
               checkInError,
               context: AppErrorContext.dashboard,
-              onRetry: actions.onResetCheckInError,
             ),
         ],
       );
@@ -209,12 +210,15 @@ class DashboardHomeBody extends StatelessWidget {
                     title: l10n.dashboardHomeStayInTouchTitle(
                       eventName: window.event.title,
                     ),
-                    subtitle: l10n.dashboardHomeStayInTouchBody(
-                      hours: _hoursLeft(window.windowClosesAt, now),
-                    ),
+                    subtitle: l10n.dashboardHomeStayInTouchBody,
                     titleMaxLines: 2,
                     onTap: () => actions.onStayInTouch(window.event),
-                    end: const CatchRowEnd.opens(),
+                    end: CatchRowEnd.value(
+                      l10n.dashboardHomeHoursLeft(
+                        hours: _hoursLeft(window.windowClosesAt, now),
+                      ),
+                      tone: CatchIndexRowTone.warning,
+                    ),
                   ),
                 if (review != null)
                   CatchIndexRow(
@@ -272,10 +276,10 @@ class DashboardHomeBody extends StatelessWidget {
                 dividers: CatchSectionPlacement.none,
                 children: [
                   if (nearYou.hasError)
-                    CatchLocalizedErrorState(
+                    CatchLocalizedErrorBanner(
                       nearYou.error!,
+                      title: l10n.dashboardHomeEventsFailed,
                       context: AppErrorContext.dashboard,
-                      mode: CatchErrorStateMode.compact,
                       onRetry: actions.onRetryNearYou,
                     )
                   else
@@ -349,10 +353,10 @@ class DashboardHomeBody extends StatelessWidget {
             title: l10n.dashboardHomeFollowingTitle,
             children: [
               if (following.hasError)
-                CatchLocalizedErrorState(
+                CatchLocalizedErrorBanner(
                   following.error!,
+                  title: l10n.dashboardHomeEventsFailed,
                   context: AppErrorContext.dashboard,
-                  mode: CatchErrorStateMode.compact,
                   onRetry: actions.onRetryFollowing,
                 )
               else if (followingEvents == null)
@@ -399,20 +403,7 @@ class DashboardHomeBody extends StatelessWidget {
           )
         : null;
 
-    final yours = <Widget>[
-      nextUp,
-      ?afterEvent,
-      ?week,
-      // The way into every plan sits under what it summarises.
-      CatchButton(
-        key: actionKey('plans'),
-        label: l10n.dashboardHomeYourPlans,
-        variant: CatchButtonVariant.secondary,
-        size: CatchButtonSize.md,
-        trailing: CatchIcon(CatchIcons.forward),
-        onPressed: actions.onOpenPlans,
-      ),
-    ];
+    final yours = <Widget>[nextUp, ?afterEvent, ?week];
     final discover = <Widget>[?nearYouSection, ?followingSection];
 
     if (size == CatchWindowSize.expanded) {

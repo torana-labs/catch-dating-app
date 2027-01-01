@@ -180,7 +180,7 @@ void main() {
       expect(actions.calls, isEmpty);
     });
 
-    testWidgets('a failed check-in shows the error with a retry', (
+    testWidgets('a failed check-in shows the error under the Check in button', (
       tester,
     ) async {
       final actions = _RecordingActions();
@@ -192,8 +192,10 @@ void main() {
       );
 
       expect(find.text('Something went wrong. Try again.'), findsWidgets);
-      await tester.tap(find.text('Try again'));
-      expect(actions.calls, ['reset check-in']);
+      // Check in itself is the way to try again.
+      expect(find.text('Try again'), findsNothing);
+      await tester.tap(find.byKey(DashboardHomeBody.actionKey('checkIn')));
+      expect(actions.calls, hasLength(1));
     });
 
     testWidgets('a check-in error stays hidden until check-in is open', (
@@ -215,9 +217,7 @@ void main() {
   });
 
   group('DashboardHomeBody your week', () {
-    testWidgets('with nothing booked, offers Explore and Your plans', (
-      tester,
-    ) async {
+    testWidgets('with nothing booked, offers Explore alone', (tester) async {
       final actions = _RecordingActions();
       await _pumpBody(tester, viewModel: _viewModel(), actions: actions);
 
@@ -232,8 +232,8 @@ void main() {
       );
 
       await tester.tap(find.byKey(DashboardHomeBody.actionKey('findEvent')));
-      await tester.tap(find.byKey(DashboardHomeBody.actionKey('plans')));
-      expect(actions.calls, ['explore', 'plans']);
+      expect(find.text('Your plans'), findsNothing);
+      expect(actions.calls, ['explore']);
     });
 
     testWidgets('lists later bookings this week as rows', (tester) async {
@@ -534,7 +534,7 @@ void main() {
 
       expect(find.byType(CatchPaneLayout), findsOneWidget);
       final plans = tester.getTopLeft(
-        find.byKey(DashboardHomeBody.actionKey('plans')),
+        find.byKey(const ValueKey<String>('dashboard-home-nothing-booked')),
       );
       final following = tester.getTopLeft(
         find.byKey(const ValueKey<String>('dashboard-home-following')),
@@ -608,6 +608,5 @@ class _RecordingActions {
     onExplore: () => calls.add('explore'),
     onRetryNearYou: () => calls.add('retry near you'),
     onRetryFollowing: () => calls.add('retry following'),
-    onResetCheckInError: () => calls.add('reset check-in'),
   );
 }

@@ -77,18 +77,11 @@ void main() {
     expect(find.byType(CatchChip), findsNWidgets(Gender.values.length));
   });
 
-  testWidgets('shows a retryable profile state instead of a blank body', (
-    tester,
-  ) async {
-    var watchCount = 0;
-
+  testWidgets('offers to finish a profile that is not set up', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          watchUserProfileProvider.overrideWith((ref) {
-            watchCount += 1;
-            return Stream.value(null);
-          }),
+          watchUserProfileProvider.overrideWith((ref) => Stream.value(null)),
         ],
         child: MaterialApp(theme: AppTheme.light, home: const FiltersScreen()),
       ),
@@ -96,16 +89,8 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(find.text('Your profile isn’t set up yet'), findsOneWidget);
-    expect(
-      find.text('You can check the details you’ve sent in Your forms first.'),
-      findsOneWidget,
-    );
-    expect(find.text('Try again'), findsOneWidget);
+    expect(find.text('Finish your profile'), findsOneWidget);
     expect(find.byKey(SwipeKeys.ageRangeSlider), findsNothing);
-
-    await tester.tap(find.text('Try again'));
-    await pumpFeatureUi(tester);
-    expect(watchCount, greaterThanOrEqualTo(2));
   });
 
   testWidgets('saves filters through the controller mutation and pops', (

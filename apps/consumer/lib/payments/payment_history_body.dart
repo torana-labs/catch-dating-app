@@ -1,7 +1,6 @@
 import 'package:catch_consumer_app/payments/payment_history_keys.dart';
 import 'package:catch_consumer_app/payments/payment_history_state.dart';
 import 'package:catch_events/domain/event_formatters.dart';
-import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/payment.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -19,11 +18,15 @@ class PaymentHistoryBody extends StatelessWidget {
     required this.state,
     required this.onOpen,
     required this.onRetry,
+    required this.onSignIn,
+    required this.onFindEvents,
   });
 
   final PaymentHistoryState state;
   final ValueChanged<PaymentHistoryRow> onOpen;
   final ValueChanged<PaymentHistoryRetry> onRetry;
+  final VoidCallback onSignIn;
+  final VoidCallback onFindEvents;
 
   @override
   Widget build(BuildContext context) {
@@ -83,6 +86,9 @@ class PaymentHistoryBody extends StatelessWidget {
             icon: CatchIcons.locked,
             title: l10n.paymentsPaymentHistoryScreenTitleSignInRequired,
             message: l10n.paymentsPaymentHistoryScreenMessageSignInAgainTo,
+            actions: [
+              CatchButton(label: l10n.sharedActionSignIn, onPressed: onSignIn),
+            ],
           ),
         ),
       PaymentHistoryState(:final error?) => catchDataFailed(
@@ -100,6 +106,12 @@ class PaymentHistoryBody extends StatelessWidget {
           title: l10n.paymentsPaymentHistoryScreenTitleNoPaymentsYet,
           message:
               l10n.paymentsPaymentHistoryScreenMessageEventBookingsAndRefunds,
+          actions: [
+            CatchButton(
+              label: l10n.sharedActionFindEvents,
+              onPressed: onFindEvents,
+            ),
+          ],
         ),
       ),
     };
@@ -141,7 +153,7 @@ class PaymentHistoryBody extends StatelessWidget {
   );
 }
 
-/// One payment: the event's format colour, its name, the day it ran, what
+/// One payment: the event's name, the day it ran, what
 /// was paid and where the payment stands.
 class PaymentHistoryRowTile extends StatelessWidget {
   const PaymentHistoryRowTile({
@@ -169,12 +181,6 @@ class PaymentHistoryRowTile extends StatelessWidget {
     final cancelled = card?.isCancelled ?? false;
     return CatchIndexRow(
       key: PaymentHistoryKeys.paymentTile(payment.id),
-      leading: CatchMarker(
-        tone: card == null || cancelled
-            ? CatchMarkerTone.muted
-            : CatchMarkerTone.format,
-        format: card == null ? null : catchFormatForActivity(card.activityKind),
-      ),
       title: title,
       subtitle: cancelled ? l10n.paymentsHistoryRowCancelled(date: day) : day,
       meta: status.detail,

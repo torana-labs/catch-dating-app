@@ -33,3 +33,12 @@ String profileCompletionLocation({
     },
   ).toString();
 }
+
+/// Sign-in, then back to [from].
+String signInLocation({String? from}) {
+  final safeFrom = sanitizeRouteFrom(from);
+  return Uri(
+    path: Routes.authScreen.path,
+    queryParameters: safeFrom == null ? null : {routeFromQueryParam: safeFrom},
+  ).toString();
+}
