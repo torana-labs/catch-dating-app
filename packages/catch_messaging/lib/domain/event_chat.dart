@@ -50,6 +50,7 @@ class EventChatAccess {
     this.eventStartAtMillis,
     required this.profileClaimRequired,
     required this.termsVersion,
+    this.currentTermsVersion,
   }) : canPostMessages = canPostMessages ?? canReadMessages;
   factory EventChatAccess.fromMap(Map<Object?, Object?> json) {
     final room = json['room']! as Map;
@@ -71,6 +72,7 @@ class EventChatAccess {
       closesAtMillis: (room['closesAtMillis'] as num?)?.toInt(),
       profileClaimRequired: json['profileClaimRequired']! as bool,
       termsVersion: json['termsVersion']! as String,
+      currentTermsVersion: json['currentTermsVersion'] as String?,
     );
   }
 
@@ -117,10 +119,27 @@ class EventChatAccess {
       eventStartAtMillis: (json['eventStartAtMillis'] as num?)?.toInt(),
       profileClaimRequired: !claimed,
       termsVersion: json['termsVersion']! as String,
+      currentTermsVersion: json['currentTermsVersion'] as String?,
     );
   }
   final String eventId, title, organizerId, roomStatus, membershipStatus;
+
+  /// What servers that don't name [currentTermsVersion] ask with.
   final String termsVersion;
+
+  /// The version of the joining words the server asks with now; null from a
+  /// server that only knows the first.
+  final String? currentTermsVersion;
+
+  /// The version this app has the newer words for.
+  static const shownTermsVersion = 'event-chat-v2';
+
+  /// Whether to show the newer words, which join under their own version.
+  bool get showsCurrentTerms => currentTermsVersion == shownTermsVersion;
+
+  /// The version of the words this app shows, sent back on joining.
+  String get joinTermsVersion =>
+      showsCurrentTerms ? shownTermsVersion : termsVersion;
   final int roomRevision, membershipRevision;
   final int? opensAtMillis, closesAtMillis;
 

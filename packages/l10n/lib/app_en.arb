@@ -20373,6 +20373,7 @@
   "eventChatGuestWaiting": "Your host can open a group chat for everyone coming.",
   "eventChatJoinTitle": "Meet the other guests",
   "eventChatJoinDisclosure": "Joining shares your name and messages with the people in this event chat. Your form answers and private organizer cards stay private unless you choose to share them. Joining does not share your Outmore profile with other guests.",
+  "eventChatJoinWhoSees": "People in this event chat will see your name and messages. Your form answers, private cards and Outmore profile stay private unless you choose to share them.",
   "eventChatProfileRequired": "Check your Outmore profile before you join",
   "eventChatProfileHelp": "Choose the name other guests see. The details on your forms stay private until you check them.",
   "eventChatReviewProfile": "Check my profile",
@@ -20514,6 +20515,12 @@
     "x-surface": "chats.presentation.event_chat"
   },
   "@eventChatJoinDisclosure": {
+    "description": "Event conversation interface copy.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "chats.presentation.event_chat"
+  },
+  "@eventChatJoinWhoSees": {
     "description": "Event conversation interface copy.",
     "x-audience": "shared",
     "x-owner": "product",

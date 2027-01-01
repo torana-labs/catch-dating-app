@@ -130,7 +130,7 @@ class EventChatRepository {
         expectedRevision: reviewed.revisionFor(action),
         requestId: requestId,
         termsVersion: action == EventChatAction.join
-            ? reviewed.termsVersion
+            ? reviewed.joinTermsVersion
             : null,
         opensAtMillis: opensAt?.millisecondsSinceEpoch,
         closesAtMillis: closesAt?.millisecondsSinceEpoch,

@@ -84,6 +84,8 @@ class EventChatPageBody extends StatelessWidget {
                         ? access.canManage
                               ? l.eventChatHostSetup
                               : l.eventChatGuestWaiting
+                        : access.showsCurrentTerms
+                        ? l.eventChatJoinWhoSees
                         : l.eventChatJoinDisclosure,
                     tone: CatchTextTone.secondary,
                   ),
