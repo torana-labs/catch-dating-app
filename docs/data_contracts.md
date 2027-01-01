@@ -5381,9 +5381,11 @@ WhatsApp permission from room membership.
 
 `actOnEventChatMessage` offers separate report, block and remove actions. The
 server derives the target from an immutable, currently readable room message;
-`expectedUid` fences account changes. Reporting requires a reason and writes a
-source-bound reference into the existing Catch safety queue, without a public
-report or copied message body. Blocking creates the existing global block edge;
+`expectedUid` fences account changes. Reporting requires a reason from the list
+`reportUser` takes and files the same report through the same code, with its
+deadlines and the reporter's notice, and a reference to the message instead of
+a copied body. Codes earlier apps send keep working. A retry after a lost
+answer finishes what the first try left open and repeats nothing. Blocking creates the existing global block edge;
 all event projections check it, and the existing block trigger closes matches.
 Removal is available only to the sender or a current organizer manager and hides
 both the message and reply previews. Its original server-only content may remain

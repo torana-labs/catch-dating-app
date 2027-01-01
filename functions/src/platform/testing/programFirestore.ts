@@ -176,6 +176,10 @@ class FakeTransaction {
 class FakeWriteBatch {
   private readonly writes: Array<() => void> = [];
   constructor(private readonly firestore: FakeFirestore) {}
+  create(ref: FakeDocRef, data: FakeData) {
+    const queued = copyDataValue(data);
+    this.writes.push(() => this.firestore.createDoc(ref.path, queued));
+  }
   set(ref: FakeDocRef, data: FakeData) {
     const queued = copyDataValue(data);
     this.writes.push(() => this.firestore.setDoc(ref.path, queued));

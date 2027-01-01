@@ -89,6 +89,8 @@ export const accountActionPlatformDeps: Omit<AccountActionDeps, "bookings"> = {
 };
 
 export interface TakeActionInput {
+  /** A fixed id for a step that must be taken at most once. */
+  actionId?: string;
   uid: string;
   kind: Kind;
   durationDays: 7 | 30 | null;
@@ -176,7 +178,7 @@ export async function takeAccountSafetyAction(
   const db = deps.firestore();
   const now = deps.now();
   const nowMillis = now.toMillis();
-  const actionId = deps.newActionId();
+  const actionId = input.actionId ?? deps.newActionId();
   const endsAt = input.durationDays === null ? null :
     Timestamp.fromMillis(nowMillis + input.durationDays * 24 * 3600_000);
   const actionRef = db.collection(ACCOUNT_SAFETY_ACTIONS).doc(actionId);

@@ -376,6 +376,7 @@ module.exports = {
     await step("listEventChatParticipants", "guest", {eventId, cursor: null, limit: 10, expectedUid: PEOPLE.guest});
     await step("getEventChatProfile", "owner", {eventId, participantUid: PEOPLE.guest, expectedUid: PEOPLE.owner});
     await act("guest", hello.messageId, "report", {reasonCode: "other"});
+    await act("guest", hello.messageId, "report", {reasonCode: "unwanted_contact"});
     await act("owner", reply.messageId, "remove", {});
   },
   "a host rehearses the night with practice guests": async ({step}) => {

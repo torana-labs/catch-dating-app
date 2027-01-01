@@ -1,12 +1,11 @@
 import type {
   BlockDocument,
   ModerationFlagDocument,
-  ReportDocument,
 } from "../../platform/generated/firestoreAdminTypes";
 import {blockDocId} from "./blocking";
 
 // Safety-owned writes for the contexts where a guest meets another one: an
-// event room blocks, reports and flags inside its own message transaction.
+// event room blocks and flags inside its own message transaction.
 
 /**
  * Reads whether one person already blocked another. The returned step stages
@@ -26,16 +25,6 @@ export async function prepareUserBlock(
     tx.create(ref, {blockerUserId, blockedUserId,
       ...details} satisfies BlockDocument);
   };
-}
-
-/** Stages one report under an id the caller derives from its request. */
-export function stageUserReport(
-  tx: FirebaseFirestore.Transaction,
-  db: FirebaseFirestore.Firestore,
-  reportId: string,
-  report: ReportDocument
-): void {
-  tx.create(db.collection("reports").doc(reportId), report);
 }
 
 /** Stages one automatic moderation flag for staff review. */

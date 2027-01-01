@@ -41,6 +41,7 @@ import {
   readSafetySettings,
   reportDeadlines,
   safetyReasonFor,
+  type SafetySettings,
 } from "./safetyPolicy";
 import {BRAND} from "../../platform/generated/brand";
 
@@ -71,7 +72,7 @@ export function normalizeReportText(
   return trimmed.length > maxLength ? trimmed.slice(0, maxLength) : trimmed;
 }
 
-interface NewReport {
+export interface NewReport {
   reporterUserId: string;
   reporterRole: "guest" | "organizer";
   targetUserId: string;
@@ -82,6 +83,130 @@ interface NewReport {
   organizerId?: string;
   eventId?: string;
 }
+
+/**
+ * The reason codes event chats sent before they shared this list. Apps
+ * people already have keep sending them.
+ */
+const EARLIER_REASON_CODES: Readonly<Record<string, string>> = {
+  inappropriate: "inappropriate_content",
+};
+
+/** What a batch and a transaction both do. */
+interface ReportWriter {
+  create(ref: FirebaseFirestore.DocumentReference, data: object): unknown;
+  set(ref: FirebaseFirestore.DocumentReference, data: object): unknown;
+}
+
+/**
+ * Stages a report with its deadlines and the reporter's receipt, in the
+ * caller's batch or transaction. The caller has read the settings, and calls
+ * restrictAfterReport once the write is committed.
+ * @param {ReportWriter} writer Batch or transaction.
+ * @param {FirebaseFirestore.Firestore} db Firestore.
+ * @param {FirebaseFirestore.DocumentReference} ref Where the report goes.
+ * @param {NewReport} input Report.
+ * @param {SafetySettings} settings Current settings.
+ * @param {Timestamp} now When it arrived.
+ */
+export function stageSafetyReport(
+  writer: ReportWriter,
+  db: FirebaseFirestore.Firestore,
+  ref: FirebaseFirestore.DocumentReference,
+  input: NewReport,
+  settings: SafetySettings,
+  now: Timestamp
+): void {
+  const code = input.reasonCode &&
+    (EARLIER_REASON_CODES[input.reasonCode] ?? input.reasonCode);
+  const reason = safetyReasonFor(settings, code);
+  const report: ReportDocument = {
+    reporterUserId: input.reporterUserId,
+    reporterRole: input.reporterRole,
+    targetUserId: input.targetUserId,
+    createdAt: now,
+    source: input.source,
+    status: "open",
+    severity: reason?.active === true && reason.severe ? "severe" : "standard",
+    acknowledgedAt: now,
+    ...reportDeadlines(now.toMillis(), reason),
+    firstLookAt: null,
+    resolvedAt: null,
+    reporterNotifiedAt: null,
+    actionIds: [],
+    retainUntil: null,
+    ...(code && {reasonCode: code}),
+    ...(input.contextId && {contextId: input.contextId}),
+    ...(input.notes && {notes: input.notes}),
+    ...(input.organizerId && {organizerId: input.organizerId}),
+    ...(input.eventId && {eventId: input.eventId}),
+  };
+  const noticeId = `report-received-${ref.id}`;
+  // create, so the same report sent twice can never be filed twice.
+  writer.create(ref, report);
+  writer.set(safetyNoticeRef(db, input.reporterUserId, noticeId),
+    safetyNotice({
+      noticeId,
+      uid: input.reporterUserId,
+      kind: "reportReceived",
+      ...REPORT_RECEIVED_NOTICE,
+      actionId: null,
+      appealable: false,
+      createdAt: now,
+    }));
+}
+
+/**
+ * Restricts the reported account pending review when a filed report is
+ * severe. Safe to repeat after a lost answer: one report restricts at most
+ * once, and never after staff have opened it.
+ * @param {ReportingDeps} deps Dependencies.
+ * @param {string} reportId A committed report.
+ */
+export async function restrictAfterReport(
+  deps: ReportingDeps,
+  reportId: string
+): Promise<void> {
+  const db = deps.firestore();
+  const report = (await db.collection("reports").doc(reportId).get())
+    .data() as ReportDocument | undefined;
+  if (report?.severity !== "severe" || report.status !== "open" ||
+      report.firstLookAt || report.actionIds?.length) return;
+  const settings = await readSafetySettings(db);
+  if (!settings.restrictOnSevereReport) return;
+  const standing = await db.collection(ACCOUNT_SAFETY_STATES)
+    .doc(report.targetUserId).get();
+  if (holdApplies(standing.data()?.messaging, deps.now().toMillis())) return;
+  try {
+    await takeAccountSafetyAction(deps.accountActions, {
+      // One id per report, so two retries at once can't restrict twice.
+      actionId: `report-${reportId}`,
+      uid: report.targetUserId,
+      kind: "restrict",
+      durationDays: null,
+      reasonCode: report.reasonCode ?? "other",
+      messageToUser: "Someone reported something serious. While we " +
+        "look into it you can't send messages or post in group chats. " +
+        "We'll tell you what we decide.",
+      caseTargetPath: `reports/${reportId}`,
+      resolveCase: false,
+      notifyReporter: false,
+      appealable: true,
+      decidedByUid: "system",
+      decidedByRole: "system",
+      automatic: true,
+    });
+  } catch (error) {
+    if ((error as {code?: unknown}).code === grpcAlreadyExists) return;
+    logger.error("Severe report could not restrict the account.", {
+      reportId,
+      error: String(error),
+    });
+  }
+}
+
+/** Firestore's code when a document that must be new is already there. */
+const grpcAlreadyExists = 6;
 
 /**
  * Files a report with its deadlines, acknowledges the reporter at once, and
@@ -95,75 +220,12 @@ export async function fileSafetyReport(
   input: NewReport
 ): Promise<string> {
   const db = deps.firestore();
-  const now = deps.now();
   const settings = await readSafetySettings(db);
-  const reason = safetyReasonFor(settings, input.reasonCode);
-  const severe = reason?.active === true && reason.severe;
   const ref = db.collection("reports").doc();
-  const report: ReportDocument = {
-    reporterUserId: input.reporterUserId,
-    reporterRole: input.reporterRole,
-    targetUserId: input.targetUserId,
-    createdAt: now,
-    source: input.source,
-    status: "open",
-    severity: severe ? "severe" : "standard",
-    acknowledgedAt: now,
-    ...reportDeadlines(now.toMillis(), reason),
-    firstLookAt: null,
-    resolvedAt: null,
-    reporterNotifiedAt: null,
-    actionIds: [],
-    retainUntil: null,
-    ...(input.reasonCode && {reasonCode: input.reasonCode}),
-    ...(input.contextId && {contextId: input.contextId}),
-    ...(input.notes && {notes: input.notes}),
-    ...(input.organizerId && {organizerId: input.organizerId}),
-    ...(input.eventId && {eventId: input.eventId}),
-  };
-  const noticeId = `report-received-${ref.id}`;
   const batch = db.batch();
-  batch.set(ref, report);
-  batch.set(safetyNoticeRef(db, input.reporterUserId, noticeId), safetyNotice({
-    noticeId,
-    uid: input.reporterUserId,
-    kind: "reportReceived",
-    ...REPORT_RECEIVED_NOTICE,
-    actionId: null,
-    appealable: false,
-    createdAt: now,
-  }));
+  stageSafetyReport(batch, db, ref, input, settings, deps.now());
   await batch.commit();
-
-  if (severe && settings.restrictOnSevereReport) {
-    const standing = await db.collection(ACCOUNT_SAFETY_STATES)
-      .doc(input.targetUserId).get();
-    if (!holdApplies(standing.data()?.messaging, now.toMillis())) {
-      try {
-        await takeAccountSafetyAction(deps.accountActions, {
-          uid: input.targetUserId,
-          kind: "restrict",
-          durationDays: null,
-          reasonCode: reason.code,
-          messageToUser: "Someone reported something serious. While we " +
-            "look into it you can't send messages or post in group chats. " +
-            "We'll tell you what we decide.",
-          caseTargetPath: `reports/${ref.id}`,
-          resolveCase: false,
-          notifyReporter: false,
-          appealable: true,
-          decidedByUid: "system",
-          decidedByRole: "system",
-          automatic: true,
-        });
-      } catch (error) {
-        logger.error("Severe report could not restrict the account.", {
-          reportId: ref.id,
-          error: String(error),
-        });
-      }
-    }
-  }
+  await restrictAfterReport(deps, ref.id);
   return ref.id;
 }
 

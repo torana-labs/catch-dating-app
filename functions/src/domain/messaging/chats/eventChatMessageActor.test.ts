@@ -11,7 +11,9 @@ const deps = {db: () => {
   throw new Error("A mismatched account must never reach Firestore.");
 }, now: () => {
   throw new Error("A mismatched account must never prepare a mutation.");
-}, rateLimit: async () => undefined};
+}, rateLimit: async () => undefined, afterReport: () => {
+  throw new Error("A mismatched account must never finish a report.");
+}};
 const cases = [
   ...(["report", "block", "remove"] as const).map((action) =>
     [action, actOnEventChatMessageHandler, {action,

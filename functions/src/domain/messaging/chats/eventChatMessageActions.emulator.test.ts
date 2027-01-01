@@ -8,8 +8,13 @@ import type {CallableRequest} from "firebase-functions/v2/https";
 import {updateEventChatAccessHandler as access} from "./eventChatAccess";
 import {sendEventChatMessageHandler as send} from "./eventChatMessages";
 import {actOnEventChatMessageHandler as act} from "./eventChatMessageActions";
+import {chatHash} from "./eventChatMessageShared";
 import {listEventChatMessagesHandler as list} from "./listEventChatMessages";
 import {blockDocId} from "../../safety/blocking";
+import {type ReportingDeps, restrictAfterReport} from
+  "../../safety/reporting";
+import {DEFAULT_SAFETY_REASONS, DEFAULT_SAFETY_SETTINGS} from
+  "../../safety/safetyPolicy";
 import type {ActOnEventChatMessageCallableResponse} from
   "../../../platform/generated/actOnEventChatMessageCallableResponse";
 import {contractValidator} from "../../../platform/testing/contractTestValidators";
@@ -31,8 +36,18 @@ test("message safety actions enforce authority and replay boundaries",
     const app = initializeApp({projectId: "demo-catch-form-payments"}, suffix);
     const db = getEmulatorFirestore(app);
     const now = Timestamp.now();
+    // The newest step against someone, and how often one was asked for.
+    let asked = 0;
+    const reporting = {firestore: () => db, now: () => now,
+      accountActions: {firestore: () => db, now: () => now,
+        newActionId: () => assert.fail("A report names its own step."),
+      }} as unknown as ReportingDeps;
     const deps = {db: () => db, now: () => now,
-      rateLimit: async () => undefined};
+      rateLimit: async () => undefined,
+      afterReport: (reportId: string) => {
+        asked += 1;
+        return restrictAfterReport(reporting, reportId);
+      }};
     const refs: FirebaseFirestore.DocumentReference[] = [];
     const ref = (collection: string, id: string) => db.collection(collection)
       .doc(id);
@@ -48,6 +63,11 @@ test("message safety actions enforce authority and replay boundaries",
     const command = (uid: string, messageId: string, action: string,
       reasonCode: string | null = null) => request(uid, {
       messageId, action, reasonCode, requestId: randomUUID()});
+    const report = (uid: string, req: CallableRequest<unknown>) =>
+      ref("reports", chatHash(["messageAction", uid,
+        (req.data as {requestId: string}).requestId]));
+    const notice = (uid: string) => db.collection("accountSafetyNotices")
+      .doc(uid).collection("items");
     const page = (uid = person) => list({auth: {uid}, data: {
       eventId, limit: 30, beforeSequence: null,
     }} as CallableRequest<unknown>, deps);
@@ -106,11 +126,85 @@ test("message safety actions enforce authority and replay boundaries",
           `eventChatMessages/${welcome.messageId}`);
         assert.equal(stored.reasonCode, "harassment");
         assert.equal(stored.text, undefined);
+        assert.equal(stored.severity, "standard");
+        assert.equal(stored.reporterRole, "guest");
+        assert.equal(stored.firstLookDueAt.toMillis(),
+          now.toMillis() + 24 * 3600_000);
+        const notices = await notice(person).get();
+        assert.deepEqual(notices.docs.map((doc) => doc.id),
+          [`report-received-${reports.docs[0].id}`]);
+        assert.equal((await ref("accountSafetyStates", host).get()).exists,
+          false);
         assert.equal((await page()).messages.at(-1)?.available, true);
         await assert.rejects(act({...req, data: {
           ...req.data as object, reasonCode: "spam"}}, deps),
         {code: "already-exists"});
       });
+      await t.test("every listed reason and every earlier one is taken",
+        async () => {
+          await ref("safetySettings", "current").set({
+            ...DEFAULT_SAFETY_SETTINGS, schemaVersion: 1, updatedAt: now,
+            updatedByUid: host, restrictOnSevereReport: false});
+          const earlier = {harassment: "harassment", spam: "spam",
+            inappropriate: "inappropriate_content", other: "other"};
+          const codes = new Map([...DEFAULT_SAFETY_REASONS.map(
+            ({code}) => [code, code] as const), ...Object.entries(earlier)]);
+          for (const [sent, filed] of codes) {
+            const req = command(person, welcome.messageId, "report", sent);
+            assert.equal((await act(req, deps)).applied, true);
+            const stored = (await report(person, req).get()).data()!;
+            const listed = DEFAULT_SAFETY_REASONS.find(
+              ({code}) => code === filed)!;
+            assert.equal(stored.reasonCode, filed);
+            assert.equal(stored.severity,
+              listed.severe ? "severe" : "standard");
+            assert.equal(stored.takedownDueAt !== null, listed.takedown);
+          }
+          // Switched off in Admin: filed, and nobody is restricted.
+          assert.equal((await ref("accountSafetyStates", host).get()).exists,
+            false);
+          await ref("safetySettings", "current").delete();
+          for (const bad of ["", "No Such Reason", "x".repeat(65)]) {
+            await assert.rejects(act(command(person, welcome.messageId,
+              "report", bad), deps), {code: "invalid-argument"});
+          }
+        });
+      await t.test("a serious report restricts once, whatever gets lost",
+        async () => {
+          const standing = ref("accountSafetyStates", host);
+          const steps = () => db.collection("accountSafetyActions")
+            .where("uid", "==", host).get();
+          const req = command(person, welcome.messageId, "report", "threats");
+          // The server stops right after the report is saved.
+          await assert.rejects(act(req, {...deps, afterReport: async () => {
+            throw new Error("stopped");
+          }}));
+          assert.equal((await report(person, req).get()).exists, true);
+          assert.equal((await standing.get()).exists, false);
+          // The app asks again, twice at the same moment.
+          asked = 0;
+          const again = await Promise.all([act(req, deps), act(req, deps)]);
+          assert.ok(again.every(({replayed}) => replayed));
+          assert.equal(asked, 2);
+          assert.equal((await standing.get()).data()?.level, "restricted");
+          const taken = await steps();
+          assert.equal(taken.size, 1);
+          assert.equal(taken.docs[0].data().appealable, true);
+          assert.equal((await report(person, req).get()).data()?.actionIds
+            .length, 1);
+          assert.equal((await notice(host).get()).size, 1);
+          // Staff lift it; a late retry must not bring it back.
+          await standing.update({level: "none",
+            messaging: {held: false, until: null}, activeActionIds: []});
+          await taken.docs[0].ref.update({status: "lifted"});
+          assert.equal((await act(req, deps)).replayed, true);
+          assert.equal((await standing.get()).data()?.level, "none");
+          assert.equal((await steps()).size, 1);
+          // The same id for another reason is a different request.
+          await assert.rejects(act({...req, data: {
+            ...req.data as object, reasonCode: "spam"}}, deps),
+          {code: "already-exists"});
+        });
       await t.test("blocks hide both ways", async () => {
         const req = command(person, welcome.messageId, "block");
         await act(req, deps);
@@ -157,6 +251,16 @@ test("message safety actions enforce authority and replay boundaries",
         const docs = await db.collection(collection)
           .where("eventId", "==", eventId).get();
         for (const doc of docs.docs) batch.delete(doc.ref);
+      }
+      for (const [collection, field] of [["reports", "reporterUserId"],
+        ["accountSafetyActions", "uid"]] as const) {
+        const docs = await db.collection(collection)
+          .where(field, "in", [host, person]).get();
+        for (const doc of docs.docs) batch.delete(doc.ref);
+      }
+      for (const uid of [host, person]) {
+        for (const doc of (await notice(uid).get()).docs) batch.delete(doc.ref);
+        batch.delete(ref("accountSafetyStates", uid));
       }
       for (const doc of [...refs, ref("eventChatRooms", eventId)]) {
         batch.delete(doc);
