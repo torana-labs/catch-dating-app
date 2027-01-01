@@ -22,6 +22,7 @@ jobs:
     uses: ./.github/workflows/marketing-captures.yml
     with:
       automatic_source_sha: ${{ github.sha }}
+      allow_render: true
 
   validate:
     name: Validate marketing website

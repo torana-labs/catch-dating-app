@@ -46,8 +46,8 @@ function affectedGraph(file) {
   };
 }
 const affectedTasks = (file) => affectedGraph(file).nxTasks;
-// The lanes a pull request runs for one changed file.
-const lanesFor = (file) => nxSelection({mode: "pr", ...affectedGraph(file)});
+// The lanes the merge queue runs for one changed file.
+const lanesFor = (file) => nxSelection({mode: "merge_group", ...affectedGraph(file)});
 
 // 3c2d0499 (#1803) edited a website story and the planner ran capture
 // freshness; Nx did not. marketing-captures.yml renders captures from the
