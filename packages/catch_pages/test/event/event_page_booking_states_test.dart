@@ -151,7 +151,7 @@ void main() {
       await open(
         tester,
         event: buildEvent(startTime: now.subtract(const Duration(days: 1))),
-        viewer: AsyncData(viewerFixture(reason: 'eventEnded')),
+        viewer: AsyncData(viewerFixture()),
         isSaved: saved,
       );
 
