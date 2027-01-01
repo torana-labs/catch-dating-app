@@ -49,12 +49,8 @@ Widget catchPaneHeaderContractStates(BuildContext context) {
       _state(
         context,
         label: 'list-pane',
-        description: 'The list pane: its title, a muted count and an action.',
-        child: CatchPaneHeader(
-          title: 'People',
-          count: 1284,
-          trailing: _message,
-        ),
+        description: 'The list pane: its title and an action.',
+        child: CatchPaneHeader(title: 'People', trailing: _message),
       ),
       _state(
         context,
@@ -85,9 +81,7 @@ Widget catchPaneHeaderContractStates(BuildContext context) {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Expanded(
-                child: CatchPaneHeader(title: 'People', count: 1284),
-              ),
+              const Expanded(child: CatchPaneHeader(title: 'People')),
               Expanded(
                 child: CatchPaneHeader(
                   title: 'Rhea Kapoor',

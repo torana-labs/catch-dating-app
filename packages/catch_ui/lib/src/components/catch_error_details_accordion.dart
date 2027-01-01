@@ -10,12 +10,10 @@ class CatchErrorDetailsAccordion extends StatefulWidget {
     super.key,
     required this.details,
     required this.label,
-    this.initiallyExpanded = false,
   });
 
   final String details;
   final String label;
-  final bool initiallyExpanded;
 
   @override
   State<CatchErrorDetailsAccordion> createState() =>
@@ -24,21 +22,7 @@ class CatchErrorDetailsAccordion extends StatefulWidget {
 
 class _CatchErrorDetailsAccordionState
     extends State<CatchErrorDetailsAccordion> {
-  late bool _expanded;
-
-  @override
-  void initState() {
-    super.initState();
-    _expanded = widget.initiallyExpanded;
-  }
-
-  @override
-  void didUpdateWidget(CatchErrorDetailsAccordion oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.initiallyExpanded != oldWidget.initiallyExpanded) {
-      _expanded = widget.initiallyExpanded;
-    }
-  }
+  bool _expanded = false;
 
   @override
   Widget build(BuildContext context) {

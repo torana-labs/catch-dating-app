@@ -228,66 +228,63 @@ class _WidgetbookScrolledSectionPageState
 }
 
 @widgetbook.UseCase(
-  name: 'Extra and shell-aware terminal space',
+  name: 'Terminal space with and without the shell',
   type: CatchScrollTerminalGap,
   path: '[Core patterns]/Section layout',
 )
-Widget sliverTerminalPaddingStates(BuildContext context) =>
-    WidgetbookCatalogFrame(
-      title: 'Sliver terminal space',
-      catalogId: 'catch.screen_body.scroll_terminal_gap',
-      children: [
-        for (final includeShell in [false, true]) ...[
-          CatchText(
-            includeShell ? 'Extra plus shell clearance' : 'Extra only',
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.primary,
-          ),
-          WidgetbookViewportFrame.device(
-            size: const Size(
-              WidgetbookPreviewLayout.standardContractWidth,
-              WidgetbookPreviewLayout.layoutStageTallHeight,
-            ),
-            child: CatchTabViewportScope(
-              index: 0,
-              bottomOverlayInset:
-                  WidgetbookPreviewLayout.floatingBarStandInHeight,
-              bottomBarPlacement: CatchTabViewportScopePlacement.floating,
-              child: CustomScrollView(
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: SizedBox(
-                      height: WidgetbookPreviewLayout.shortContentStandInHeight,
-                      child: ColoredBox(
-                        color: CatchTokens.of(context).primarySoft,
-                        child: Center(
-                          child: CatchText(
-                            'Last content',
-                            variant: CatchTextVariant.bodySmall,
-                            tone: CatchTextTone.primary,
-                          ),
-                        ),
+Widget sliverTerminalPaddingStates(
+  BuildContext context,
+) => WidgetbookCatalogFrame(
+  title: 'Sliver terminal space',
+  catalogId: 'catch.screen_body.scroll_terminal_gap',
+  children: [
+    for (final includeShell in [false, true]) ...[
+      CatchText(
+        includeShell ? 'With shell clearance' : 'On its own',
+        variant: CatchTextVariant.bodySmall,
+        tone: CatchTextTone.primary,
+      ),
+      WidgetbookViewportFrame.device(
+        size: const Size(
+          WidgetbookPreviewLayout.standardContractWidth,
+          WidgetbookPreviewLayout.layoutStageTallHeight,
+        ),
+        child: CatchTabViewportScope(
+          index: 0,
+          bottomOverlayInset: WidgetbookPreviewLayout.floatingBarStandInHeight,
+          bottomBarPlacement: CatchTabViewportScopePlacement.floating,
+          child: CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: WidgetbookPreviewLayout.shortContentStandInHeight,
+                  child: ColoredBox(
+                    color: CatchTokens.of(context).primarySoft,
+                    child: Center(
+                      child: CatchText(
+                        'Last content',
+                        variant: CatchTextVariant.bodySmall,
+                        tone: CatchTextTone.primary,
                       ),
                     ),
                   ),
-                  SliverToBoxAdapter(
-                    child: CatchScrollTerminalGap(
-                      extra: 32,
-                      includeSafeArea: includeShell,
-                    ),
-                  ),
-                  SliverToBoxAdapter(
-                    child: CatchText(
-                      'End of clearance',
-                      align: TextAlign.center,
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.primary,
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
+              SliverToBoxAdapter(
+                child: CatchScrollTerminalGap(includeSafeArea: includeShell),
+              ),
+              SliverToBoxAdapter(
+                child: CatchText(
+                  'End of clearance',
+                  align: TextAlign.center,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.primary,
+                ),
+              ),
+            ],
           ),
-        ],
-      ],
-    );
+        ),
+      ),
+    ],
+  ],
+);

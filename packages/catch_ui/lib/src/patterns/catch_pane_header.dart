@@ -12,8 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// and detail layout, with one hairline under it.
 ///
 /// A [kicker] is the breadcrumb before the [title] ("People / Rhea Kapoor"),
-/// [count] follows the title muted (how many rows the pane holds) and [note]
-/// adds a muted line after it. [back] draws a plain back or close button
+/// and [note] adds a muted line after it. [back] draws a plain back or close button
 /// first; [trailing] holds the small actions at the end, with at most one
 /// `CatchActionMenu`, last. It sits in a
 /// [CatchWorkspaceHeader], so the headers of panes side by side share one
@@ -23,7 +22,6 @@ class CatchPaneHeader extends StatelessWidget {
     super.key,
     required this.title,
     this.kicker,
-    this.count,
     this.note,
     this.back,
     this.trailing,
@@ -31,7 +29,6 @@ class CatchPaneHeader extends StatelessWidget {
 
   final String title;
   final String? kicker;
-  final int? count;
   final String? note;
   final CatchTopBarBack? back;
   final Widget? trailing;
@@ -50,7 +47,6 @@ class CatchPaneHeader extends StatelessWidget {
       fontWeight: FontWeight.w500,
     );
     final kicker = this.kicker;
-    final count = this.count;
     final note = this.note;
     final back = this.back;
     final trailing = this.trailing;
@@ -102,8 +98,6 @@ class CatchPaneHeader extends StatelessWidget {
                                 ),
                               ],
                               TextSpan(text: title),
-                              if (count != null)
-                                TextSpan(text: ' $count', style: muted),
                             ],
                           ),
                           style: titleStyle,

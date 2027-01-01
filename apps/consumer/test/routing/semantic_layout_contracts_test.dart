@@ -107,9 +107,7 @@ void main() {
             child: SafeArea(
               bottom: false,
               child: Column(
-                children: [
-                  CatchScrollTerminalGap(key: terminalPaddingKey, extra: 10),
-                ],
+                children: [CatchScrollTerminalGap(key: terminalPaddingKey)],
               ),
             ),
           ),
@@ -123,14 +121,14 @@ void main() {
         ),
       );
 
-      // padding 12 + extra 10: the view padding's 34 would open a gap above
+      // The keyboard's padding and the page end: the view padding's 34 would open a gap above
       // the keyboard.
-      expect(terminalBox.height, 22);
+      expect(terminalBox.height, 12 + CatchSpacing.screenPb);
     },
   );
 
   testWidgets(
-    'CatchScrollTerminalGap uses raw floating shell inset plus extra',
+    'CatchScrollTerminalGap uses raw floating shell inset plus the page end',
     (tester) async {
       const terminalPaddingKey = Key('box-terminal-padding');
 
@@ -147,7 +145,7 @@ void main() {
               index: appShellHomeTabIndex,
               bottomOverlayInset: 102,
               bottomBarPlacement: CatchTabViewportScopePlacement.floating,
-              child: CatchScrollTerminalGap(key: terminalPaddingKey, extra: 10),
+              child: CatchScrollTerminalGap(key: terminalPaddingKey),
             ),
           ),
         ),
@@ -160,40 +158,41 @@ void main() {
         ),
       );
 
-      expect(terminalBox.height, 112);
+      expect(terminalBox.height, 102 + CatchSpacing.screenPb);
     },
   );
 
-  testWidgets('CatchScrollTerminalGap uses extra only in anchored shell', (
-    tester,
-  ) async {
-    const terminalPaddingKey = Key('anchored-terminal-padding');
+  testWidgets(
+    'CatchScrollTerminalGap is the page end alone in an anchored shell',
+    (tester) async {
+      const terminalPaddingKey = Key('anchored-terminal-padding');
 
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: MediaQuery(
-          data: MediaQueryData(
-            size: Size(390, 844),
-            padding: EdgeInsets.only(bottom: 34),
-            viewPadding: EdgeInsets.only(bottom: 34),
-          ),
-          child: CatchTabViewportScope(
-            index: appShellHomeTabIndex,
-            bottomBarPlacement: CatchTabViewportScopePlacement.anchored,
-            child: CatchScrollTerminalGap(key: terminalPaddingKey, extra: 10),
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(
+              size: Size(390, 844),
+              padding: EdgeInsets.only(bottom: 34),
+              viewPadding: EdgeInsets.only(bottom: 34),
+            ),
+            child: CatchTabViewportScope(
+              index: appShellHomeTabIndex,
+              bottomBarPlacement: CatchTabViewportScopePlacement.anchored,
+              child: CatchScrollTerminalGap(key: terminalPaddingKey),
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    final terminalBox = tester.widget<SizedBox>(
-      find.descendant(
-        of: find.byKey(terminalPaddingKey),
-        matching: find.byType(SizedBox),
-      ),
-    );
-    expect(terminalBox.height, 10);
-  });
+      final terminalBox = tester.widget<SizedBox>(
+        find.descendant(
+          of: find.byKey(terminalPaddingKey),
+          matching: find.byType(SizedBox),
+        ),
+      );
+      expect(terminalBox.height, CatchSpacing.screenPb);
+    },
+  );
 
   testWidgets(
     'CatchScrollTerminalGap keeps the padding above the keyboard when the shell has no bar',
@@ -211,7 +210,7 @@ void main() {
             ),
             child: CatchTabViewportScope(
               index: appShellHomeTabIndex,
-              child: CatchScrollTerminalGap(key: terminalPaddingKey, extra: 10),
+              child: CatchScrollTerminalGap(key: terminalPaddingKey),
             ),
           ),
         ),
@@ -224,9 +223,9 @@ void main() {
         ),
       );
 
-      // padding 12 + extra 10: the view padding's 34 would open a gap above
+      // The keyboard's padding and the page end: the view padding's 34 would open a gap above
       // the keyboard.
-      expect(terminalBox.height, 22);
+      expect(terminalBox.height, 12 + CatchSpacing.screenPb);
     },
   );
 }

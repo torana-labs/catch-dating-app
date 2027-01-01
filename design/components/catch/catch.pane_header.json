@@ -41,13 +41,6 @@
         "notes": "The breadcrumb before the title."
       },
       {
-        "name": "count",
-        "type": "number",
-        "required": false,
-        "dartType": "int?",
-        "notes": "Muted after the title."
-      },
-      {
         "name": "note",
         "type": "string",
         "required": false,

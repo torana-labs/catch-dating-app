@@ -145,14 +145,6 @@
         "tsType": "boolean"
       },
       {
-        "name": "padding",
-        "type": "object",
-        "required": false,
-        "dartType": "EdgeInsetsGeometry?",
-        "tsType": "CatchInsetPadding",
-        "token": "inset"
-      },
-      {
         "name": "pt",
         "type": "number",
         "required": false,
@@ -212,7 +204,6 @@
       "scrolling-gutter",
       "non-scroll",
       "no-gutter",
-      "custom-padding",
       "page-insets",
       "form-step-insets",
       "screen-lane",

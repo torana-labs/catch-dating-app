@@ -1,3 +1,4 @@
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   testWidgets('terminal gap preserves obstruction policy', (tester) async {
     const gapKey = ValueKey('terminal-gap');
+    const end = CatchSpacing.screenPb;
     Future<void> pump(
       CatchTabViewportScopePlacement placement, {
       bool includeSafeArea = true,
@@ -15,7 +17,6 @@ void main() {
           children: [
             CatchScrollTerminalGap(
               key: gapKey,
-              extra: 10,
               includeSafeArea: includeSafeArea,
             ),
           ],
@@ -27,13 +28,16 @@ void main() {
     await pump(CatchTabViewportScopePlacement.none);
     // The safe area is the padding, which the keyboard clears; the view
     // padding would leave a gap above the keyboard.
-    expect(extent(), 34);
+    expect(extent(), 24 + end);
     await pump(CatchTabViewportScopePlacement.floating);
-    expect(extent(), 98); // Floating chrome includes the device safe area.
+    expect(
+      extent(),
+      88 + end,
+    ); // Floating chrome includes the device safe area.
     await pump(CatchTabViewportScopePlacement.anchored);
-    expect(extent(), 10); // Anchored chrome already reduces the viewport.
+    expect(extent(), end); // Anchored chrome already reduces the viewport.
     await pump(CatchTabViewportScopePlacement.floating, includeSafeArea: false);
-    expect(extent(), 10);
+    expect(extent(), end);
     expect(tester.takeException(), isNull);
   });
 

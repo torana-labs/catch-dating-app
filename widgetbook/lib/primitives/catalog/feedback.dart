@@ -229,14 +229,6 @@ Widget catchErrorDetailsAccordionCatalogStates(BuildContext context) {
           details: 'StateError: Widgetbook sample framework failure',
         ),
       ),
-      WidgetbookCatalogStateCard(
-        label: 'expanded',
-        child: CatchErrorDetailsAccordion(
-          label: context.l10n.coreCatchFrameworkErrorViewTextDeveloperDetails,
-          details: 'StateError: Widgetbook sample framework failure',
-          initiallyExpanded: true,
-        ),
-      ),
     ],
   );
 }

@@ -199,7 +199,8 @@ Widget dividedFieldInteractionStates(BuildContext context) =>
             tone: CatchTextTone.primary,
           ),
           CatchPageBody.screen(
-            padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.s4),
+            pt: 0,
+            pb: 0,
             child: CatchDividedFieldInteractionScope(
               interaction: interaction,
               child: CatchSection(children: [_openField(context)]),

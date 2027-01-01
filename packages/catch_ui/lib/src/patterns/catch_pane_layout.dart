@@ -6,36 +6,24 @@ import 'package:material_ui/material_ui.dart';
 
 /// The screen patterns shared with `@catch/web-ui`'s CatchPaneLayout and the
 /// system's PaneLayout.
-enum CatchPaneLayoutMode {
-  queue,
-  listDetail,
-  feed,
-  reading,
-  wideTable,
-  editor,
-  operations,
-  browse,
-}
+enum CatchPaneLayoutMode { listDetail, feed, editor, operations }
 
 /// One layout for workspace screens. It measures its own width, decides the
 /// columns for the pattern, and folds the second pane away when there is no
-/// room: a queue's inspector or a list's detail then replaces the main pane
-/// while [detailOpen] is true.
+/// room: a list's detail then replaces the main pane while [detailOpen] is
+/// true.
 ///
-/// [children] are the main pane, then the detail (queue, listDetail), the
-/// aside (feed, reading, operations) or the live preview (editor), as in
-/// `@catch/web-ui`'s main, detail and aside. An editor takes a third child,
-/// its step list. The widths are the system's: list 360, reading lane 600,
-/// preview 320, live pane 360, live cap 1040, queue inspector 440 (480 from
-/// 1440).
+/// [children] are the main pane, then the detail (listDetail), the aside
+/// (feed, operations) or the live preview (editor), as in `@catch/web-ui`'s
+/// main, detail and aside. An editor takes a third child, its step list. The
+/// widths are the system's: list 360, reading lane 600, preview 320, live pane
+/// 360, live cap 1040.
 ///
 /// - editor: the form in the 600 px lane with the 320 px preview on its right
 ///   and the step list on its left from 960 px; below that the form alone,
 ///   since the top bar's step carries the position.
 /// - operations: the live console capped at 1040 px, with the 360 px live
 ///   pane beside it from 960 px.
-/// - browse: a wide grid that never splits; [children] are its cells, in
-///   columns of at least 280 px from 600 px and one column below.
 /// - feed: a page that scrolls as one, so both panes take their content's
 ///   height: the main column and the 360 px side column 40 px apart from
 ///   960 px (about two to one on a 1440 desktop beside the sidebar), and
@@ -51,42 +39,26 @@ class CatchPaneLayout extends StatelessWidget {
   final CatchPaneLayoutMode pattern;
 
   /// The main pane, then the optional second pane (and an editor's step
-  /// list); later children are ignored. A browse grid's cells.
+  /// list); later children are ignored.
   final List<Widget> children;
 
-  /// Unsplit queue and listDetail: show the detail instead of the main pane.
+  /// Unsplit listDetail: show the detail instead of the main pane.
   final bool detailOpen;
 
   /// An editor's step list, the system's default `--pane-steps`.
   static const double editorStepsWidth = 200;
 
-  /// A browse cell's narrowest width.
-  static const double browseCellMinWidth = 280;
-
   /// The narrowest width at which each pattern places its panes side by side.
   static double splitWidthOf(CatchPaneLayoutMode pattern) => switch (pattern) {
-    CatchPaneLayoutMode.queue => 900,
     CatchPaneLayoutMode.listDetail => 600,
     CatchPaneLayoutMode.feed => 960,
-    CatchPaneLayoutMode.reading => 960,
     CatchPaneLayoutMode.editor => 960,
     CatchPaneLayoutMode.operations => 960,
-    CatchPaneLayoutMode.wideTable => double.infinity,
-    CatchPaneLayoutMode.browse => double.infinity,
   };
 
-  /// The width from which a queue's second pane widens.
-  static const double _queueWideMinWidth = 1440;
-
-  /// A queue's second pane, and the same pane from [_queueWideMinWidth].
-  static const double _queuePaneWidth = 440;
-  static const double _queueWidePaneWidth = 480;
-
   /// The second pane's width when split.
-  static double secondPaneWidthOf(CatchPaneLayoutMode pattern, double width) =>
+  static double secondPaneWidthOf(CatchPaneLayoutMode pattern) =>
       switch (pattern) {
-        CatchPaneLayoutMode.queue =>
-          width >= _queueWideMinWidth ? _queueWidePaneWidth : _queuePaneWidth,
         CatchPaneLayoutMode.editor => GeneratedCatchLayoutTokens.panePreview,
         CatchPaneLayoutMode.operations => GeneratedCatchLayoutTokens.paneLive,
         _ => GeneratedCatchLayoutTokens.paneList,
@@ -96,30 +68,6 @@ class CatchPaneLayout extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final width = constraints.maxWidth;
-      if (pattern == CatchPaneLayoutMode.browse) {
-        final columns = width < GeneratedCatchWindowSizeTokens.mediumMinWidth
-            ? 1
-            : ((width + CatchSpacing.s6) /
-                      (browseCellMinWidth + CatchSpacing.s6))
-                  .floor()
-                  .clamp(1, children.isEmpty ? 1 : children.length);
-        final cellWidth = (width - CatchSpacing.s6 * (columns - 1)) / columns;
-        return SingleChildScrollView(
-          padding: EdgeInsets.only(
-            bottom: CatchTabViewportScope.scrollTerminalClearanceOf(context),
-          ),
-          child: RepaintBoundary(
-            child: Wrap(
-              spacing: CatchSpacing.s6,
-              runSpacing: CatchSpacing.s6,
-              children: [
-                for (final cell in children)
-                  SizedBox(width: cellWidth, child: cell),
-              ],
-            ),
-          ),
-        );
-      }
       final main = children.first;
       if (children.length == 1) {
         return pattern == CatchPaneLayoutMode.operations
@@ -154,7 +102,7 @@ class CatchPaneLayout extends StatelessWidget {
                 child: SizedBox(width: double.infinity, child: main),
               ),
             ),
-            SizedBox(width: secondPaneWidthOf(pattern, width), child: second),
+            SizedBox(width: secondPaneWidthOf(pattern), child: second),
           ],
         );
       }
@@ -172,15 +120,12 @@ class CatchPaneLayout extends StatelessWidget {
           spacing: CatchSpacing.s10,
           children: [
             Expanded(child: main),
-            SizedBox(width: secondPaneWidthOf(pattern, width), child: second),
+            SizedBox(width: secondPaneWidthOf(pattern), child: second),
           ],
         );
       }
-      final paired =
-          pattern == CatchPaneLayoutMode.queue ||
-          pattern == CatchPaneLayoutMode.listDetail;
       if (!split) {
-        if (!paired) {
+        if (pattern != CatchPaneLayoutMode.listDetail) {
           return ListView(
             padding: EdgeInsets.only(
               bottom: CatchTabViewportScope.scrollTerminalClearanceOf(context),
@@ -197,7 +142,7 @@ class CatchPaneLayout extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SizedBox(
-                width: secondPaneWidthOf(pattern, width),
+                width: secondPaneWidthOf(pattern),
                 child: DecoratedBox(
                   decoration: BoxDecoration(border: Border(right: line)),
                   child: main,
@@ -208,37 +153,24 @@ class CatchPaneLayout extends StatelessWidget {
           ),
         );
       }
-      final row = PrimaryScrollController.none(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: pattern == CatchPaneLayoutMode.operations
-              ? CatchSpacing.s6
-              : 0,
-          children: [
-            Expanded(child: main),
-            SizedBox(
-              width: secondPaneWidthOf(pattern, width),
-              child: pattern == CatchPaneLayoutMode.queue
-                  ? DecoratedBox(
-                      decoration: BoxDecoration(border: Border(left: line)),
-                      child: second,
-                    )
-                  : second,
+      return Align(
+        alignment: AlignmentDirectional.topStart,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: GeneratedCatchLayoutTokens.liveCap,
+          ),
+          child: PrimaryScrollController.none(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: CatchSpacing.s6,
+              children: [
+                Expanded(child: main),
+                SizedBox(width: secondPaneWidthOf(pattern), child: second),
+              ],
             ),
-          ],
+          ),
         ),
       );
-      return pattern == CatchPaneLayoutMode.operations
-          ? Align(
-              alignment: AlignmentDirectional.topStart,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: GeneratedCatchLayoutTokens.liveCap,
-                ),
-                child: row,
-              ),
-            )
-          : row;
     },
   );
 }
