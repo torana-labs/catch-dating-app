@@ -162,8 +162,9 @@ void main() {
     });
   }
 
-  testWidgets('a saved event shows a ticked bookmark', (tester) async {
-    for (final saved in [false, true]) {
+  for (final saved in [false, true]) {
+    testWidgets('${saved ? 'a saved' : 'an unsaved'} event shows its own '
+        'bookmark', (tester) async {
       await open(
         tester,
         event: buildEvent(startTime: start),
@@ -179,8 +180,8 @@ void main() {
         ),
         findsOneWidget,
       );
-    }
-  });
+    });
+  }
 
   testWidgets('an offered guest sees what the place costs them', (
     tester,
