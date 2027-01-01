@@ -1,5 +1,6 @@
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_forms/data/event_offer_preferences_repository.dart';
+import 'package:catch_host_app/events/offer_validity_text.dart';
 import 'package:catch_host_app/forms/offer_settings_state.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -533,7 +534,7 @@ class HostOfferSettingsReviewSheet extends StatelessWidget {
           : hostOfferSettingsModeTitle(l10n, mode);
     }
     if (key == 'offerValidityMinutes' && value is int) {
-      return l10n.hostsEventDefaultsMinutes(minutes: value);
+      return hostOfferValidityText(l10n, value);
     }
     if (value is Map) return value['url']?.toString() ?? '';
     return value.toString();

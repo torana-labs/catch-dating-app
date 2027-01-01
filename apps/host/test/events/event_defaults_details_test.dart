@@ -3,6 +3,7 @@ import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_events/domain/organizer_event_venue.dart';
 import 'package:catch_host_app/events/event_defaults_body.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
+import 'package:catch_host_app/events/offer_validity_text.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -82,19 +83,34 @@ void main() {
       onChange: saved.add,
     );
     expect(find.text('1h 30m'), findsOneWidget);
-    for (final key in [
-      'event-defaults-clear-duration',
-      'event-defaults-clear-venue',
-      'event-defaults-clear-validity',
+    for (final (title, key) in [
+      ('Usual duration', 'event-defaults-clear-duration'),
+      ('Usual venue', 'event-defaults-clear-venue'),
+      ('How long an offer stays open', 'event-defaults-clear-validity'),
     ]) {
+      await _open(tester, title);
       await tester.ensureVisible(find.byKey(ValueKey<String>(key)));
       await tester.tap(find.byKey(ValueKey<String>(key)));
-      await tester.pump();
+      await pumpFeatureUi(tester);
     }
     expect(saved[0].usualDurationMinutes, isNull);
     expect(saved[1].preferredVenueId, isNull);
     expect(saved[2].offerValidityMinutes, isNull);
   });
+
+  test(
+    'an offer stays open for days and hours, not minutes by the thousand',
+    () {
+      final l10n = AppLocalizationsEn();
+      expect(
+        [
+          for (final minutes in [30, 60, 90, 120, 1440, 10080])
+            hostOfferValidityText(l10n, minutes),
+        ],
+        ['30 min', '1 hour', '90 min', '2 hours', '1 day', '7 days'],
+      );
+    },
+  );
 
   testWidgets('a host chooses their usual venue from their saved places', (
     tester,
@@ -125,13 +141,16 @@ void main() {
       venues: [_venue('mill', 'Mill Hall')],
     );
     expect(find.text('Mill Hall'), findsWidgets);
+    await _open(tester, 'Usual venue');
     expect(
       find.byKey(const ValueKey<String>('event-defaults-clear-venue')),
       findsOneWidget,
     );
     // A place since removed can still be cleared.
+    await tester.pumpWidget(const SizedBox());
     await _pump(tester, preferences: chosen, venues: const []);
     expect(find.text('Chosen'), findsOneWidget);
+    await _open(tester, 'Usual venue');
     expect(
       find.byKey(const ValueKey<String>('event-defaults-clear-venue')),
       findsOneWidget,
@@ -160,10 +179,14 @@ void main() {
       tester,
       preferences: const ManagerEventSetupPreferences(usualDurationMinutes: 90),
     );
-    final clear = tester.widget<CatchField>(
-      find.byKey(const ValueKey<String>('event-defaults-clear-duration')),
+    await _open(tester, 'Usual duration');
+    final choices = tester.widget<CatchChoiceInput<int?>>(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('event-defaults-duration')),
+        matching: find.byType(CatchChoiceInput<int?>),
+      ),
     );
-    expect(clear.onTap, isNull);
+    expect(choices.onChanged, isNull);
     expect(tester.takeException(), isNull);
   });
 
@@ -241,6 +264,13 @@ OrganizerEventVenue _venue(String id, String name) => OrganizerEventVenue(
   ),
   status: OrganizerEventVenueStatus.active,
 );
+
+/// Opens the setting called [title].
+Future<void> _open(WidgetTester tester, String title) async {
+  await tester.ensureVisible(find.text(title));
+  await tester.tap(find.text(title));
+  await pumpFeatureUi(tester);
+}
 
 Future<void> _pump(
   WidgetTester tester, {
