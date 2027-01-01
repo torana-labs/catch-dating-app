@@ -54,13 +54,28 @@ void main() {
     expect(state.photoRoute?.key, 'catch:a');
   });
 
+  test('a reply that failed while another conversation was open is still '
+      'there, with why', () {
+    final drafts = HostReplyDrafts();
+    addTearDown(drafts.dispose);
+    final operation = drafts.begin('a', 'See you there', route: 'app')!;
+    drafts
+      ..setText('a', '')
+      ..finish('a', operation, failure: StateError('offline'));
+    expect(drafts.text('a'), 'See you there');
+    expect(drafts.failure('a'), isA<StateError>());
+
+    drafts.begin('a', 'See you there', route: 'app');
+    expect(drafts.failure('a'), isNull);
+  });
+
   test('a failed reply is tried again where it went, until it is changed', () {
     final drafts = HostReplyDrafts();
     addTearDown(drafts.dispose);
     drafts.setText('person', 'Hello');
     final operation = drafts.begin('person', 'Hello', route: 'whatsapp:b')!;
     expect(drafts.routeInUse('person'), 'whatsapp:b');
-    drafts.finish('person', operation, succeeded: false);
+    drafts.finish('person', operation, failure: StateError('offline'));
     expect(drafts.routeInUse('person'), 'whatsapp:b');
     drafts.setText('person', 'Hello again');
     expect(drafts.routeInUse('person'), isNull);
@@ -76,10 +91,10 @@ void main() {
       drafts.setText(key, 'Hello');
       final operation = drafts.begin(key, 'Hello', route: 'a')!;
       expect(drafts.begin(key, 'Hello', route: 'a'), isNull);
-      drafts.finish(key, operation, succeeded: false);
+      drafts.finish(key, operation, failure: StateError('offline'));
       expect(drafts.text(key), 'Hello');
       expect(drafts.begin(key, 'Hello', route: 'a'), operation);
-      drafts.finish(key, operation, succeeded: true);
+      drafts.finish(key, operation);
       expect(drafts.text(key), isEmpty);
       expect(drafts.begin(key, 'Hello', route: 'a'), isNot(operation));
     },
@@ -102,7 +117,7 @@ void main() {
     }
     final operation = drafts.begin(keys.first, keys.first, route: 'a')!;
     drafts.setText(keys.first, 'New draft');
-    drafts.finish(keys.first, operation, succeeded: true);
+    drafts.finish(keys.first, operation);
     expect(drafts.text(keys.first), 'New draft');
     for (final key in keys.skip(1)) {
       expect(drafts.text(key), key);
@@ -115,11 +130,15 @@ void main() {
     final operation = drafts.begin('person/route', 'Hello', route: 'a')!;
     drafts.clear();
     drafts.setText('person/route', 'Different account');
-    drafts.finish('person/route', operation, succeeded: true);
+    drafts.finish('person/route', operation);
     expect(drafts.text('person/route'), 'Different account');
     drafts.dispose();
     expect(
-      () => drafts.finish('person/route', operation, succeeded: false),
+      () => drafts.finish(
+        'person/route',
+        operation,
+        failure: StateError('offline'),
+      ),
       returnsNormally,
     );
   });

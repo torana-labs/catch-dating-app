@@ -19,6 +19,7 @@ import 'package:catch_messaging/domain/chat_message.dart';
 import 'package:catch_pages/inbox/chats_list_view_model.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/people/conversation/conversation_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -54,6 +55,7 @@ class _Conversations extends Fake implements ConversationRepository {
 
 class _Whatsapp extends Fake implements HostWhatsappRepository {
   final sent = <String>[];
+  Object? failure;
   @override
   Future<void> sendWhatsappReply({
     required String organizerId,
@@ -62,6 +64,7 @@ class _Whatsapp extends Fake implements HostWhatsappRepository {
     required String idempotencyKey,
   }) async {
     sent.add(thread.threadId);
+    if (failure case final failure?) throw failure;
   }
 }
 
@@ -194,7 +197,7 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.byKey(const ValueKey('catch:source-id/same')), findsOneWidget);
     expect(find.byKey(const ValueKey('whatsapp:wa-id/same')), findsOneWidget);
-    expect(replyVia(tester), 'WhatsApp');
+    expect(replyVia(tester), 'Reply via WhatsApp');
     expect(find.byType(CatchChip), findsNothing);
     // Only the app takes a photo, and their app thread is open.
     expect(
@@ -240,6 +243,29 @@ void main() {
     await tester.pump();
   });
 
+  testWidgets('a reply that did not go out comes back, and says why until '
+      'the next try', (tester) async {
+    final whatsapp = _Whatsapp()..failure = StateError('offline');
+    await tester.pumpWidget(screen(_Conversations(), whatsapp));
+    await pumpFeatureUi(tester);
+    await tester.enterText(find.byType(EditableText), 'See you there');
+    await tester.pump();
+    await tester.tap(findByTooltip('Send message'));
+    await pumpFeatureUi(tester);
+    expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
+    expect(composer(tester).controller!.text, 'See you there');
+    await pumpFeatureUiFor(tester, const Duration(minutes: 1));
+    expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
+
+    whatsapp.failure = null;
+    await tester.tap(findByTooltip('Send message'));
+    await pumpFeatureUi(tester);
+    expect(whatsapp.sent, hasLength(2));
+    expect(find.byType(CatchLocalizedErrorBanner), findsNothing);
+    expect(composer(tester).controller!.text, isEmpty);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('a draft stays when the reply has to go another way', (
     tester,
   ) async {
@@ -252,11 +278,11 @@ void main() {
     );
     thread.add(_whatsappThread());
     await pumpFeatureUi(tester);
-    expect(replyVia(tester), 'WhatsApp');
+    expect(replyVia(tester), 'Reply via WhatsApp');
     await tester.enterText(find.byType(EditableText), 'See you there');
     thread.add(_whatsappThread(open: false));
     await pumpFeatureUi(tester);
-    expect(replyVia(tester), Brand.name);
+    expect(replyVia(tester), 'Reply via ${Brand.name}');
     expect(composer(tester).controller!.text, 'See you there');
     await tester.tap(findByTooltip('Send message'));
     await tester.pump();
@@ -264,7 +290,7 @@ void main() {
     expect(conversations.sent.single.body, 'See you there');
     expect(conversations.sent.single.operation, isNotEmpty);
     expect(whatsapp.sent, isEmpty);
-    expect(composer(tester).onSend, isNull);
+    expect(composer(tester).status, CatchComposerInputStatus.sending);
     conversations.completion.complete();
     await pumpFeatureUi(tester);
     expect(composer(tester).controller!.text, isEmpty);
@@ -301,7 +327,7 @@ void main() {
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
     expect(top('Catch history'), lessThan(top('Doors open at 7:30.')));
     expect(top('Doors open at 7:30.'), lessThan(top('WhatsApp history')));
-    expect(replyVia(tester), 'WhatsApp');
+    expect(replyVia(tester), 'Reply via WhatsApp');
     expect(
       find.textContaining('Some conversations haven’t loaded'),
       findsNothing,
@@ -341,7 +367,7 @@ void main() {
       await pumpFeatureUi(tester);
       expect(find.text('Catch history'), findsNothing);
       expect(find.text('WhatsApp history'), findsNothing);
-      expect(replyVia(tester), isNull);
+      expect(replyVia(tester), startsWith('You can’t reply'));
       expect(composer(tester).onSend, isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     },

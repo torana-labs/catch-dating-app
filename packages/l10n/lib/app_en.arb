@@ -18192,8 +18192,9 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.inbox"
   },
-  "hostInboxReplyVia": "Reply via",
+  "hostInboxReplyVia": "Reply via {channel}",
   "@hostInboxReplyVia": {
+    "placeholders": {"channel": {"type": "String"}},
     "description": "Person-based Host messaging interface copy.",
     "x-audience": "host",
     "x-owner": "product",
@@ -18220,6 +18221,8 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.inbox"
   },
+  "hostInboxMoreError": "We couldn’t load more conversations.",
+  "@hostInboxMoreError": {"description": "Messages: the next page failed; Try again loads it.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostInboxUnclassified": "We couldn’t check who has booked for some of these.",
   "@hostInboxUnclassified": {
     "description": "Person-based Host messaging interface copy.",
@@ -18276,6 +18279,8 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.inbox"
   },
+  "hostInboxOlderError": "We couldn’t load older messages.",
+  "@hostInboxOlderError": {"description": "A conversation: the older messages failed; Try again loads them.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostInboxOlderMessages": "Load older Outmore messages",
   "@hostInboxOlderMessages": {"description": "History pagination action for an Outmore conversation source.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox.host_person_conversation"},
   "hostInboxWhatsappReplyChannel": "WhatsApp",
@@ -23061,8 +23066,6 @@
   "@hostMessagesFilterTonight": {"description": "Filter choice: conversations about tonight.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostMessagesFilterDone": "Done",
   "@hostMessagesFilterDone": {"description": "Closes the Messages filter sheet.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
-  "hostMessagesFilterShowing": "Showing",
-  "@hostMessagesFilterShowing": {"description": "Before the names of the Messages filters that are on, such as Unread · Tuesday Trivia Night.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostMessagesFilterClear": "Clear",
   "@hostMessagesFilterClear": {"description": "Turns off every Messages filter.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostMessagesMenu": "More message options",

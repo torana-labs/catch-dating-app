@@ -71,6 +71,7 @@ void main() {
       onClearFilters: () {},
       onOpenThread: (_) {},
       onRetry: () {},
+      onMore: () {},
     ),
     'Sent messages': HostSendsBody(
       state: const HostSendsState(tasksStatus: HostSendsReadStatus.error),

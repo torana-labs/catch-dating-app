@@ -5,7 +5,6 @@ import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -93,17 +92,14 @@ class HostAutomationsBody extends StatelessWidget {
       },
       sample: hostAutomationsSample,
       sectionsBuilder: (state) => [
-        if (error != null && !isUnconfirmedWrite(error))
-          CatchLocalizedErrorBanner(
-            error,
-            context: AppErrorContext.organizer,
-            onRetry: retry,
-          )
-        else if (retry != null)
+        if (retry != null)
           HostEventDefaultsPendingNotice(
             key: const ValueKey<String>('host-automations-unresolved'),
             onRetry: saving ? null : retry,
-          ),
+            error: error,
+          )
+        else if (error != null)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.organizer),
         CatchSection(
           title: l10n.hostPeopleAutomationsAroundTitle,
           empty: l10n.hostPeopleAutomationsEmpty,

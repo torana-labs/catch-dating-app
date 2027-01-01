@@ -134,6 +134,7 @@ void main() {
         onOpenThread: (_) {},
         onOpenGroup: opened.add,
         onRetry: () {},
+        onMore: () {},
       ),
     );
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
@@ -348,6 +349,7 @@ void main() {
         onClearFilters: () {},
         onOpenThread: (_) {},
         onRetry: () {},
+        onMore: () {},
       ),
       size: const Size(320, 800),
     );

@@ -240,10 +240,10 @@ void main() {
     await tester.tap(find.text('Done'));
     await pumpFeatureUi(tester);
     expect(find.byType(HostMessagesFilterSheet), findsNothing);
-    expect(find.text('Showing'), findsOneWidget);
+    expect(find.text('Clear'), findsOneWidget);
     await tester.tap(find.text('Clear'));
     await pumpFeatureUi(tester);
-    expect(find.text('Showing'), findsNothing);
+    expect(find.text('Clear'), findsNothing);
   });
 
   testWidgets('a plain inbox link opens the People route on Messages', (

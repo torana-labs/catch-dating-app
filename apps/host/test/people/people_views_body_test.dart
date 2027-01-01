@@ -11,7 +11,6 @@ import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_host_app/people/saved_group_body.dart';
 import 'package:catch_host_app/people/saved_group_state.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,6 +33,7 @@ void main() {
         onOpenThread: threads.add,
         onSearch: (_) {},
         onRetry: () {},
+        onMore: () {},
       ),
     );
 
@@ -41,10 +41,7 @@ void main() {
     expect(find.byType(CatchChip), findsNothing);
     expect(find.text('Automatic messages'), findsNothing);
     expect(find.text('Sent messages'), findsNothing);
-    expect(
-      find.byKey(const ValueKey('host-messages-filters-on')),
-      findsNothing,
-    );
+    expect(find.text('Clear'), findsNothing);
     expect(find.text('Zoya Merchant'), findsOneWidget);
     expect(
       find.text('Can I bring my sister? She’s visiting till Sunday'),
@@ -58,8 +55,8 @@ void main() {
     expect(threads.single.personId, 'uid:zm');
   });
 
-  testWidgets('filters that are on are counted on the button and named on '
-      'one line with Clear', (tester) async {
+  testWidgets('filters that are on are counted on the button and head '
+      'the list, with Clear', (tester) async {
     final semantics = tester.ensureSemantics();
     var cleared = 0;
     await pumpPeopleBody(
@@ -78,6 +75,7 @@ void main() {
         onOpenThread: (_) {},
         onSearch: (_) {},
         onRetry: () {},
+        onMore: () {},
       ),
       size: const Size(320, 1200),
     );
@@ -89,32 +87,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.bySemanticsLabel('Filter, 2 on'), findsOneWidget);
-    expect(find.text('Showing'), findsOneWidget);
     expect(find.text('Unread · Tuesday Trivia Night'), findsOneWidget);
-    // The word ends on the page's content edge, in a full touch target, and
-    // the line sits one tight gap from the field and from the list.
-    final clear = find.byKey(const ValueKey('host-messages-filters-clear'));
-    expect(
-      tester.getRect(find.text('Clear')).right,
-      moreOrLessEquals(
-        320 - GeneratedCatchLayoutTokens.gutterCompact,
-        epsilon: 0.5,
-      ),
-    );
-    expect(tester.getSize(clear).width, greaterThanOrEqualTo(44));
-    expect(tester.getSize(clear).height, greaterThanOrEqualTo(44));
-    final names = tester.getRect(find.text('Unread · Tuesday Trivia Night'));
-    final next = tester.getRect(
-      find.byKey(const ValueKey('host-message-uid:zm')),
-    );
-    expect(
-      names.top - tester.getRect(find.byType(CatchSearchField)).bottom,
-      moreOrLessEquals(CatchSpacing.s4, epsilon: 1.5),
-    );
-    expect(
-      next.top - names.bottom,
-      moreOrLessEquals(CatchSpacing.s4, epsilon: 1.5),
-    );
     await tester.tap(find.text('Clear'));
     expect(cleared, 1);
     semantics.dispose();
@@ -179,6 +152,36 @@ void main() {
     expect(done, 1);
   });
 
+  testWidgets('one row loads more from every source, and says when that '
+      'failed', (tester) async {
+    var more = 0;
+    Future<void> pump(HostMessagesMore sends) => pumpPeopleBody(
+      tester,
+      HostMessagesBody(
+        state: HostMessagesState(
+          status: HostMessagesStatus.ready,
+          threads: messagesState().threads,
+          moreCatch: HostMessagesMore.more,
+          moreSends: sends,
+        ),
+        now: peopleNow,
+        onFilters: () {},
+        onClearFilters: () {},
+        onOpenThread: (_) {},
+        onRetry: () {},
+        onMore: () => more++,
+      ),
+    );
+    await pump(HostMessagesMore.more);
+    await tester.tap(find.text('Load more conversations'));
+    expect(more, 1);
+
+    await pump(HostMessagesMore.failed);
+    expect(find.text('We couldn’t load more conversations.'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    expect(more, 2);
+  });
+
   testWidgets('an empty filter says so', (tester) async {
     await pumpPeopleBody(
       tester,
@@ -192,6 +195,7 @@ void main() {
         onClearFilters: () {},
         onOpenThread: (_) {},
         onRetry: () {},
+        onMore: () {},
       ),
     );
     expect(find.text('No messages about today.'), findsOneWidget);
@@ -209,6 +213,7 @@ void main() {
         onClearFilters: () {},
         onOpenThread: (_) {},
         onRetry: () {},
+        onMore: () {},
       ),
     );
     final search = find.byKey(const ValueKey('host-messages-search'));
