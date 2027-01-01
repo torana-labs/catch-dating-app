@@ -3,7 +3,6 @@ import 'package:catch_pages/profile/profile_surface/profile_view.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_test_support/goldens/golden_pump.dart';
 import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

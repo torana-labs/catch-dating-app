@@ -94,37 +94,6 @@ class CatchSkeleton extends StatelessWidget {
     );
   }
 
-  /// Multi-line text block placeholder.
-  ///
-  /// Renders [lines] rows with decreasing width (last line at 60%).
-  factory CatchSkeleton.textBlock({int lines = 3}) {
-    return CatchSkeleton._(
-      child: Builder(
-        builder: (context) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var i = 0; i < lines; i++)
-              Padding(
-                padding: EdgeInsets.only(
-                  bottom: i < lines - 1 ? CatchSpacing.s2 : CatchSpacing.s0,
-                ),
-                child: FractionallySizedBox(
-                  widthFactor: i == lines - 1 ? 0.6 : 1.0,
-                  child: Container(
-                    height: CatchLayout.skeletonTextHeight,
-                    decoration: BoxDecoration(
-                      color: CatchTokens.of(context).tile,
-                      borderRadius: BorderRadius.circular(CatchRadius.xs),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
   final CatchSkeletonVariant variant;
   final Widget child;
   final bool enabled;

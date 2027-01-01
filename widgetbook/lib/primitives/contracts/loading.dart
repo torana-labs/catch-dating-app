@@ -23,7 +23,7 @@ Widget catchSkeletonContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchSkeleton',
     contractId: 'catch.skeleton',
-    states: const ['card', 'box', 'text', 'text-block', 'derived-content'],
+    states: const ['card', 'box', 'text', 'derived-content'],
     children: [
       WidgetbookContractStateCard(
         label: 'card',
@@ -44,10 +44,6 @@ Widget catchSkeletonContractStates(BuildContext context) {
         child: CatchSkeleton.text(
           width: WidgetbookPreviewLayout.skeletonTextWidth,
         ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'text-block',
-        child: CatchSkeleton.textBlock(lines: 3),
       ),
       WidgetbookContractStateCard(
         label: 'derived-content',

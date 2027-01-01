@@ -23,7 +23,6 @@
       "CatchSkeleton.card",
       "CatchSkeleton.box",
       "CatchSkeleton.text",
-      "CatchSkeleton.textBlock",
       "CatchSkeleton.content"
     ]
   },
@@ -39,8 +38,7 @@
         "card",
         "box",
         "text",
-        "text-block",
-        "derived-content",
+          "derived-content",
         "dark"
       ]
     },
@@ -97,7 +95,6 @@
       "card",
       "box",
       "text",
-      "text-block",
       "derived-content"
     ],
     "slots": [
@@ -120,7 +117,6 @@
       "CatchSkeleton.card",
       "CatchSkeleton.box",
       "CatchSkeleton.text",
-      "CatchSkeleton.textBlock",
       "CatchSkeleton.content"
     ],
     "goldens": [],
