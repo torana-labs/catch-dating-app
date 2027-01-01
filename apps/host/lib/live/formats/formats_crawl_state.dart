@@ -94,7 +94,7 @@ class HostFormatsCrawlState {
     ],
     missing: [
       for (var index = 0; index < 3; index++)
-        HostFormatsMissing(name: CatchSkeleton.samplePersonName),
+        const HostFormatsMissing(name: CatchSkeleton.samplePersonName),
     ],
   );
 

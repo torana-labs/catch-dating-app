@@ -47,7 +47,7 @@ const _scores = HostLiveScoresState(
 );
 
 void main() {
-  testWidgets('needs group help, late arrivals and messages', (tester) async {
+  testWidgets('needs list help, late arrivals and messages together', (tester) async {
     final opened = <HostLiveNeed>[];
     await _pump(
       tester,
@@ -62,9 +62,10 @@ void main() {
       ),
     );
 
-    double top(String text) => tester.getTopLeft(find.text(text)).dy;
-    expect(top('Guests asked'), lessThan(top('Arrived late')));
-    expect(top('Arrived late'), lessThan(top('Messages')));
+    // One list: each row says what happened, with no heading over its kind.
+    expect(find.byType(HostLiveNeedRow), findsNWidgets(3));
+    expect(find.text('Guests asked'), findsNothing);
+    expect(find.text('Arrived late'), findsNothing);
     expect(find.text('Dev did not get a message'), findsOneWidget);
     await tester.tap(find.text('Try again'));
     expect(opened.single, isA<HostLiveDeliveryNeed>());
