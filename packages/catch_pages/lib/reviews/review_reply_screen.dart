@@ -8,7 +8,7 @@ import 'package:catch_pages/reviews/review_keys.dart';
 import 'package:catch_pages/reviews/write_review_controller.dart';
 import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -41,22 +41,22 @@ class ReviewReplyScreen extends ConsumerStatefulWidget {
 
 class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen>
     with FormDraftKeeping {
-  /// Created with the reply already given, once the review is read.
-  TextEditingController? _reply;
+  /// Starts as the reply already given, once the review is read.
+  String? _reply;
 
   /// The reply already given, which is not worth keeping.
   String _given = '';
   bool _didReset = false;
 
   @override
-  Map<String, Object?>? get draftValues => switch (_reply?.text) {
+  Map<String, Object?>? get draftValues => switch (_reply) {
     final String text when text != _given => {'text': text},
     _ => null,
   };
 
   @override
   void restoreDraft(Map<String, Object?> values) => setState(() {
-    if (values['text'] case final String text) _reply?.text = text;
+    if (values['text'] case final String text) _reply = text;
   });
 
   @override
@@ -65,12 +65,6 @@ class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen>
     if (_didReset) return;
     _didReset = true;
     WriteReviewController.responseMutation.reset(ref);
-  }
-
-  @override
-  void dispose() {
-    _reply?.dispose();
-    super.dispose();
   }
 
   Future<void> _post(String message) async {
@@ -109,11 +103,9 @@ class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen>
     });
     final reply = review == null
         ? null
-        : _reply ??= TextEditingController(
-            text: _given = review.ownerResponse?.message ?? '',
-          );
+        : _reply ??= _given = review.ownerResponse?.message ?? '';
     watchDraft(reply == null ? null : 'review-reply/${widget.reviewId}');
-    final message = reply?.text.trim() ?? '';
+    final message = reply?.trim() ?? '';
     final answered = review?.ownerResponse != null;
     // Leaving while the reply is on its way would hide whether it posted.
     return PopScope(
@@ -130,13 +122,19 @@ class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen>
           dock: reply == null
               ? null
               : CatchDock(
+                  header: !posting.hasError
+                      ? null
+                      : CatchNotice.inline(
+                          tone: CatchNoticeTone.danger,
+                          body: l10n.reviewReplyFailed,
+                        ),
                   primary: CatchDockAction(
                     key: ReviewKeys.submitOwnerResponseButton,
                     label: answered
                         ? l10n.reviewReplySave
                         : l10n.reviewReplyPost,
                     loading: posting.isPending,
-                    onPressed: posting.isPending || message.isEmpty
+                    onPressed: message.isEmpty
                         ? null
                         : () => unawaited(_post(message)),
                   ),
@@ -146,11 +144,6 @@ class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen>
                   child: CatchSectionList(
                     emptyStateOmitted: true,
                     children: [
-                      if (posting.hasError)
-                        CatchNotice.inline(
-                          tone: CatchNoticeTone.danger,
-                          body: l10n.reviewReplyFailed,
-                        ),
                       CatchSection(
                         children: [
                           HostEventReviewRow(
@@ -162,25 +155,21 @@ class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen>
                           ),
                         ],
                       ),
-                      CatchFieldLanes.single(
-                        child: CatchField.input(
+                      CatchFormScope(
+                        limits: _replyLimits,
+                        child: CatchTextField.paragraph(
                           key: ReviewKeys.ownerResponseField,
-                          copy: catchFieldCopy(l10n),
-                          title: l10n.reviewReplyField,
-                          helperText: l10n.reviewReplyNote,
-                          contract: CatchContractConstraints
-                              .setReviewResponseCallablePayloadMessage,
-                          controller: reply,
-                          placeholder: l10n
+                          field: _ReplyField.message,
+                          label: l10n.reviewReplyField,
+                          help: l10n.reviewReplyNote,
+                          example: l10n
                               .reviewsReviewsSectionPlaceholderThankTheAttendeeOr,
-                          keyboardType: TextInputType.multiline,
-                          textInputAction: TextInputAction.newline,
-                          textCapitalization: TextCapitalization.sentences,
-                          minLines: 4,
-                          maxLines: 10,
-                          states: {if (posting.isPending) WidgetState.disabled},
-                          onChanged: (_) {
-                            setState(() {});
+                          lines: 4,
+                          value: reply,
+                          onChanged: (text) {
+                            // The page closes once the reply is posted.
+                            if (posting.isPending) return;
+                            setState(() => _reply = text);
                             keepDraft();
                           },
                         ),
@@ -221,3 +210,10 @@ class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen>
     );
   }
 }
+
+enum _ReplyField { message }
+
+final _replyLimits = <_ReplyField, CatchFieldLimits>{
+  _ReplyField.message:
+      CatchContractConstraints.setReviewResponseCallablePayloadMessage.limits,
+};

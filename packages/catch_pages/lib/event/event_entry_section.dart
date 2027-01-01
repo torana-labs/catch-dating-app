@@ -3,14 +3,13 @@ import 'package:catch_bookings/domain/event_entry.dart';
 import 'package:catch_kernel/event_entry_kind.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A guest's pair or team, on events where people can come as one:
 /// join the one from a link, start one, or do nothing and be placed.
-class EventEntrySection extends StatelessWidget {
+class EventEntrySection extends StatefulWidget {
   const EventEntrySection({
     super.key,
     required this.view,
@@ -57,28 +56,46 @@ class EventEntrySection extends StatelessWidget {
             (view.holdsPlace || view.invited != null);
 
   @override
+  State<EventEntrySection> createState() => _EventEntrySectionState();
+}
+
+enum _Change { start, join, leave }
+
+class _EventEntrySectionState extends State<EventEntrySection> {
+  /// What was pressed last: while it is on its way, only its button changes.
+  _Change? _pressed;
+
+  bool _runs(_Change change) => widget.pending && _pressed == change;
+
+  void _run(_Change change, VoidCallback action) {
+    if (widget.pending) return;
+    setState(() => _pressed = change);
+    action();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final view = this.view;
-    if (!says(view, invited: invited)) return const SizedBox.shrink();
+    final view = widget.view;
+    final invited = widget.invited;
+    if (!EventEntrySection.says(view, invited: invited)) {
+      return const SizedBox.shrink();
+    }
     if (view == null) {
       return CatchSection(
         title: l10n.eventEntryTeamTitle,
         children: [
-          CatchIndexRow(
-            icon: CatchIcons.people,
-            title: failed
-                ? l10n.eventEntryUnavailableTitle
-                : l10n.eventEntryLoading,
-            subtitle: failed ? l10n.eventEntryUnavailableBody : null,
-            end: failed
-                ? CatchRowEnd.action(
-                    label: l10n.eventPageChatRetry,
-                    onPressed: onRetry,
-                  )
-                : const CatchRowEnd.none(),
-            onTap: null,
-          ),
+          if (widget.failed)
+            CatchTaskRow.action(
+              title: l10n.eventEntryUnavailableTitle,
+              support: l10n.eventEntryUnavailableBody,
+              action: CatchRowEndAction(
+                label: l10n.eventPageChatRetry,
+                onPressed: widget.onRetry,
+              ),
+            )
+          else
+            CatchFactRow(label: l10n.eventEntryLoading, value: null),
         ],
       );
     }
@@ -86,7 +103,7 @@ class EventEntrySection extends StatelessWidget {
     final mine = view.mine;
     final invite = view.invited;
     final title = pair ? l10n.eventEntryPairTitle : l10n.eventEntryTeamTitle;
-    final failure = switch (error) {
+    final failure = switch (widget.error) {
       final error? => CatchLocalizedErrorBanner(
         error,
         context: AppErrorContext.event,
@@ -97,13 +114,7 @@ class EventEntrySection extends StatelessWidget {
       return CatchSection(
         title: title,
         children: [
-          CatchIndexRow(
-            icon: CatchIcons.people,
-            title: invite.name,
-            body: l10n.eventEntryInvitedFirst,
-            end: const CatchRowEnd.none(),
-            onTap: null,
-          ),
+          CatchFactRow(label: invite.name, value: l10n.eventEntryInvitedFirst),
         ],
       );
     }
@@ -112,32 +123,30 @@ class EventEntrySection extends StatelessWidget {
         title: title,
         children: [
           ?failure,
-          CatchIndexRow(
-            icon: CatchIcons.people,
-            title: mine.name,
-            body: mine.memberNames.join(', '),
-            end: view.open
-                ? CatchRowEnd.action(
+          CatchFactRow(
+            label: mine.name,
+            value: mine.memberNames.join(', '),
+            action: !view.open
+                ? null
+                : CatchRowEndAction(
                     label: l10n.eventEntryLeave,
                     semanticLabel: l10n.eventEntryLeaveNamed(name: mine.name),
-                    onPressed: pending ? null : onLeave,
-                  )
-                : const CatchRowEnd.none(),
-            onTap: null,
+                    onPressed: _runs(_Change.leave)
+                        ? null
+                        : () => _run(_Change.leave, widget.onLeave),
+                  ),
           ),
           if (view.open && mine.openPlaces > 0) ...[
-            if (shareFailed)
+            if (widget.shareFailed)
               CatchNotice.inline(
                 tone: CatchNoticeTone.danger,
                 body: l10n.coreCatchShareCardSheetVisiblecopyUnableToShareThis,
               ),
             Builder(
-              builder: (anchor) => CatchIndexRow(
-                icon: CatchIcons.share,
+              builder: (anchor) => CatchLinkRow(
                 title: l10n.eventEntryShare,
-                body: l10n.eventEntryPlacesLeft(places: mine.openPlaces),
-                end: const CatchRowEnd.opens(),
-                onTap: () => onShare(anchor, mine),
+                support: l10n.eventEntryPlacesLeft(places: mine.openPlaces),
+                onTap: () => widget.onShare(anchor, mine),
               ),
             ),
           ],
@@ -148,14 +157,11 @@ class EventEntrySection extends StatelessWidget {
       return CatchSection(
         title: title,
         children: [
-          CatchIndexRow(
-            icon: CatchIcons.people,
-            title: l10n.eventEntryClosedTitle,
-            body: pair
+          CatchFactRow(
+            label: l10n.eventEntryClosedTitle,
+            value: pair
                 ? l10n.eventEntryPairClosedBody
                 : l10n.eventEntryTeamClosedBody,
-            end: const CatchRowEnd.none(),
-            onTap: null,
           ),
         ],
       );
@@ -165,33 +171,30 @@ class EventEntrySection extends StatelessWidget {
       children: [
         ?failure,
         if (invite != null && invite.openPlaces > 0)
-          CatchIndexRow(
-            icon: CatchIcons.people,
+          CatchTaskRow.action(
             title: invite.name,
-            body: l10n.eventEntryInvited(places: invite.openPlaces),
-            end: CatchRowEnd.action(
+            support: l10n.eventEntryInvited(places: invite.openPlaces),
+            action: CatchRowEndAction(
               label: l10n.eventEntryJoin,
               semanticLabel: l10n.eventEntryJoinNamed(name: invite.name),
-              onPressed: pending ? null : () => onJoin(invite.entryId),
+              onPressed: _runs(_Change.join)
+                  ? null
+                  : () =>
+                        _run(_Change.join, () => widget.onJoin(invite.entryId)),
             ),
-            onTap: null,
           )
         else if (invited)
-          CatchIndexRow(
-            icon: CatchIcons.people,
-            title: invite == null
+          CatchFactRow(
+            label: invite == null
                 ? l10n.eventEntryGoneTitle
                 : l10n.eventEntryFull(name: invite.name),
-            body: l10n.eventEntryGoneBody,
-            end: const CatchRowEnd.none(),
-            onTap: null,
+            value: l10n.eventEntryGoneBody,
           ),
-        CatchIndexRow(
-          icon: CatchIcons.add,
+        CatchLinkRow(
           title: pair ? l10n.eventEntryPairStart : l10n.eventEntryTeamStart,
-          body: pair ? l10n.eventEntryPairAlone : l10n.eventEntryTeamAlone,
-          end: CatchRowEnd.opens(busy: pending),
-          onTap: pending ? null : onStart,
+          support: pair ? l10n.eventEntryPairAlone : l10n.eventEntryTeamAlone,
+          busy: _runs(_Change.start),
+          onTap: () => _run(_Change.start, widget.onStart),
         ),
       ],
     );
@@ -218,18 +221,9 @@ class EventEntryNameSheet extends StatefulWidget {
 }
 
 class _EventEntryNameSheetState extends State<EventEntryNameSheet> {
-  /// `name` in contracts/callables/manage_event_entry_payload.schema.json.
-  static const _maxLength = 40;
+  var _name = '';
 
-  final _name = TextEditingController();
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
-
-  void _submit() => Navigator.of(context).pop(_name.text);
+  void _submit() => Navigator.of(context).pop(_name);
 
   @override
   Widget build(BuildContext context) {
@@ -239,19 +233,18 @@ class _EventEntryNameSheetState extends State<EventEntryNameSheet> {
         : l10n.eventEntryTeamStart;
     return CatchSheet.sections(
       [
-        CatchFieldLanes.single(
-          child: CatchField.input(
-            copy: catchFieldCopy(l10n),
-            title: l10n.eventEntryName,
-            contractExemption:
-                'manageEventEntry checks the name; its limit joins the bindings.',
-            labelMode: CatchFieldLabelTextMode.optional,
-            controller: _name,
-            maxLength: _maxLength,
-            helperText: l10n.eventEntryNameHint,
-            textCapitalization: TextCapitalization.words,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _submit(),
+        CatchFormScope(
+          limits: const {EventEntryNameSheet: CatchFieldLimits(maxLength: 40)},
+          child: CatchTextField(
+            // No contract: manageEventEntry checks the name; its limit is above.
+            field: EventEntryNameSheet,
+            label: l10n.eventEntryName,
+            help: l10n.eventEntryNameHint,
+            mode: CatchTextFieldMode.name,
+            optional: true,
+            value: _name,
+            onChanged: (name) => setState(() => _name = name),
+            onDone: (_) => _submit(),
           ),
         ),
       ],

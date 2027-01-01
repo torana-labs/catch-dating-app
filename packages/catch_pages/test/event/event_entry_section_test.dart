@@ -73,6 +73,7 @@ void main() {
     bool failed = false,
     Object? error,
     bool shareFailed = false,
+    bool pending = false,
   }) async {
     final taps = <String>[];
     await tester.pumpWidget(
@@ -83,7 +84,7 @@ void main() {
             view: view,
             invited: invited,
             failed: failed,
-            pending: false,
+            pending: pending,
             error: error,
             shareFailed: shareFailed,
             onRetry: () => taps.add('retry'),
@@ -95,7 +96,7 @@ void main() {
         ),
       ),
     );
-    await pumpFeatureUi(tester);
+    pending ? await tester.pump() : await pumpFeatureUi(tester);
     return taps;
   }
 
@@ -105,6 +106,22 @@ void main() {
     // Nobody asked about a team, so a failed read stays quiet too.
     await show(tester, null, failed: true);
     expect(find.byType(CatchSection), findsNothing);
+  });
+
+  testWidgets('while leaving is on its way, only Leave changes', (
+    tester,
+  ) async {
+    final taps = await show(tester, _view(mine: _mine));
+    await tester.tap(find.text('Leave'));
+    expect(taps, ['leave']);
+    await show(tester, _view(mine: _mine), pending: true);
+    CatchRowEndAction? leave() =>
+        tester.widget<CatchFactRow>(find.byType(CatchFactRow)).action;
+    expect(leave()!.onPressed, isNull);
+    expect(
+      tester.widget<CatchLinkRow>(find.byType(CatchLinkRow)).onTap,
+      isNotNull,
+    );
   });
 
   testWidgets('a change that failed says so over the team', (tester) async {

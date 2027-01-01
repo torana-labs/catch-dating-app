@@ -101,10 +101,10 @@ void main() {
       ),
     );
 
-    final field = tester.widget<CatchField>(
+    final field = tester.widget<CatchSettingRow>(
       find.byKey(const ValueKey('cross_paths.event_consent.toggle')),
     );
-    expect(field.toggled, isTrue);
+    expect(field.value, isTrue);
     expect(find.text('Meet people at this event'), findsOneWidget);
     expect(
       find.textContaining(

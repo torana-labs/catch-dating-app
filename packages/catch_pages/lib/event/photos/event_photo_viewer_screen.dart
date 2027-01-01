@@ -52,6 +52,11 @@ class _EventPhotoViewerScreenState
   PageController? _pages;
   int _index = 0;
 
+  /// The change on its way is Show; Remove and Report ask first.
+  bool _showing = false;
+
+  bool get _busy => ref.read(EventPhotosController.reviewMutation).isPending;
+
   EventPhotosControllerProvider get _provider =>
       eventPhotosControllerProvider(widget.eventId);
 
@@ -96,7 +101,7 @@ class _EventPhotoViewerScreenState
     final remove = CatchDockAction(
       key: const ValueKey<String>('event-photo-remove'),
       label: l10n.eventPhotosRemove,
-      onPressed: busy || photo == null ? null : () => _remove(photo),
+      onPressed: photo == null ? null : () => _remove(photo),
     );
     // Media sit on night, as platform photo viewers do; the close button
     // and the count read on it.
@@ -120,7 +125,7 @@ class _EventPhotoViewerScreenState
               ? null
               : CatchTopBarAction(
                   label: l10n.eventPhotosReport,
-                  onPressed: busy ? null : () => _report(photo),
+                  onPressed: () => _report(photo),
                 ),
           // Looking is the point here, so removing stays small in the bar. A
           // held photo says what happens to it in the dock instead.
@@ -130,7 +135,7 @@ class _EventPhotoViewerScreenState
                 key: const ValueKey<String>('event-photo-remove'),
                 icon: CatchIcons.delete,
                 tooltip: l10n.eventPhotosRemove,
-                onPressed: busy ? null : () => _remove(photo),
+                onPressed: () => _remove(photo),
               ),
           ],
         ),
@@ -187,8 +192,8 @@ class _EventPhotoViewerScreenState
                     ? CatchDockAction(
                         key: const ValueKey<String>('event-photo-show'),
                         label: l10n.eventPhotosShow,
-                        loading: busy,
-                        onPressed: busy ? null : () => _show(photo),
+                        loading: busy && _showing,
+                        onPressed: () => _show(photo),
                       )
                     : remove,
                 secondary: host ? remove : null,
@@ -197,12 +202,18 @@ class _EventPhotoViewerScreenState
     );
   }
 
-  Future<void> _show(EventHostPhoto photo) => _change(
-    (photos) => photos.show(photo.photoId),
-    done: (_) => context.l10n.eventPhotosShown,
-  );
+  Future<void> _show(EventHostPhoto photo) async {
+    if (_busy) return;
+    setState(() => _showing = true);
+    await _change(
+      (photos) => photos.show(photo.photoId),
+      done: (_) => context.l10n.eventPhotosShown,
+    );
+  }
 
   Future<void> _remove(EventHostPhoto photo) async {
+    if (_busy) return;
+    setState(() => _showing = false);
     final l10n = context.l10n;
     final confirmed = await showCatchConfirmDialog(
       context: context,
@@ -218,6 +229,8 @@ class _EventPhotoViewerScreenState
   }
 
   Future<void> _report(EventHostPhoto photo) async {
+    if (_busy) return;
+    setState(() => _showing = false);
     final l10n = context.l10n;
     final reason = await showCatchSelectionSheet<String?>(
       context: context,
