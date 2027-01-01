@@ -25,6 +25,7 @@ import 'package:catch_consumer_app/catches/event_recap_screen.dart';
 import 'package:catch_consumer_app/catches/event_recap_view_model.dart';
 import 'package:catch_consumer_app/catches/filters_controller.dart';
 import 'package:catch_consumer_app/catches/filters_screen.dart';
+import 'package:catch_consumer_app/catches/swipe_keys.dart';
 import 'package:catch_consumer_app/chats/chat_inbox_screen.dart';
 import 'package:catch_consumer_app/chats/event_chat_directory_controller.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_screen.dart';
@@ -3993,7 +3994,10 @@ class _CaptureFailingSwipeRepository extends Fake implements SwipeRepository {
 
 /// Presses Pick beside the first person, which the repository refuses.
 Future<void> _driveEventRecapPick(WidgetTester tester) async {
-  final pick = find.text('Pick').first;
+  final pick = find.descendant(
+    of: find.byKey(SwipeKeys.afterEventPerson(_eventRecapProfiles[0].uid)),
+    matching: find.text('Pick'),
+  );
   await tester.scrollUntilVisible(
     pick,
     320,
