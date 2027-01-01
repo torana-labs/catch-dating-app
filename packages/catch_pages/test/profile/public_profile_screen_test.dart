@@ -192,6 +192,7 @@ void main() {
 
       await tester.tap(find.text('Report'));
       await pumpFeatureUi(tester);
+      await tester.ensureVisible(find.text('Fake or misleading profile'));
       await tester.tap(find.text('Fake or misleading profile'));
       await pumpFeatureUi(tester);
       expect(safetyRepository.reportCalls, isEmpty);
@@ -221,6 +222,7 @@ void main() {
 
     await tester.tap(find.text('Report'));
     await pumpFeatureUi(tester);
+    await tester.ensureVisible(find.text('Fake or misleading profile'));
     await tester.tap(find.text('Fake or misleading profile'));
     await pumpFeatureUi(tester);
     expect(safetyRepository.reportCalls, isEmpty);

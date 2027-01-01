@@ -1,6 +1,6 @@
 import 'package:catch_safety/data/organizer_guest_safety_repository.dart';
-import 'package:catch_safety/domain/person_report_reason.dart';
 import 'package:catch_safety/data/safety_notice_repository.dart';
+import 'package:catch_safety/domain/person_report_reason.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
