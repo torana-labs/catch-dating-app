@@ -10,7 +10,6 @@ import 'package:catch_host_app/programs/planner/program_web_link.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_programmes/data/program_planner_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/program_id_models.dart';
@@ -46,15 +45,23 @@ class _HostProgramIdTrackerScreenState
   String? _hotelId;
   HostProgramIdFilter _filter = HostProgramIdFilter.all;
   late String? _guestId = widget.initialGuestId;
-  bool _busy = false;
+
+  /// The decision on its way for each guest, and who had one that failed, by
+  /// name: the host may have opened somebody else by the time it is known.
+  final _deciding = <String, ProgramGuestIdDecision>{};
+  final _failed = <String, String>{};
 
   Future<void> _decide(
     ProgramIdTrackerRow row,
     ProgramGuestIdDecision decision,
   ) async {
-    final l10n = context.l10n;
+    final guestId = row.guestId;
+    if (_deciding.containsKey(guestId)) return;
     final container = ProviderScope.containerOf(context, listen: false);
-    setState(() => _busy = true);
+    setState(() {
+      _deciding[guestId] = decision;
+      _failed.remove(guestId);
+    });
     var ok = true;
     try {
       await ref
@@ -72,14 +79,10 @@ class _HostProgramIdTrackerScreenState
     }
     container.invalidate(programIdTrackerProvider(widget.programId, _hotelId));
     if (!mounted) return;
-    setState(() => _busy = false);
-    if (!ok) {
-      showCatchNotice(
-        context,
-        l10n.hostProgramIdsDecisionFailed,
-        tone: CatchNoticeTone.danger,
-      );
-    }
+    setState(() {
+      _deciding.remove(guestId);
+      if (!ok) _failed[guestId] = row.displayName;
+    });
   }
 
   Future<void> _sendToHotel(String hotelId, String hotelName) =>
@@ -112,7 +115,8 @@ class _HostProgramIdTrackerScreenState
           tracker: tracker,
           filter: _filter,
           selectedGuestId: _guestId,
-          busy: _busy,
+          deciding: _deciding,
+          failed: _failed,
           onBack: () => hostWorkspaceBack(context),
           onHotel: (hotelId) => setState(() {
             _hotelId = hotelId;

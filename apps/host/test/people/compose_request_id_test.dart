@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_events/data/event_callable_responses.dart';
 import 'package:catch_events/domain/event_update_review.dart';
 import 'package:catch_host_app/people/compose_controller.dart';
@@ -6,6 +8,7 @@ import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,6 +30,9 @@ class _FakeComposeCommands implements HostComposeCommands {
 
   final Set<int> failAttempts;
   final EventUpdateStatus reviewStatus;
+
+  /// Holds the next review until the test lets it go.
+  Completer<void>? gate;
   final reviewedIds = <String>[];
   final sentIds = <String>[];
   final sentHashes = <String>[];
@@ -43,6 +49,7 @@ class _FakeComposeCommands implements HostComposeCommands {
     required String body,
   }) async {
     reviewedIds.add(requestId);
+    if (gate case final gate?) await gate.future;
     return _review(reviewStatus, 'Text: $body');
   }
 
@@ -172,6 +179,9 @@ void main() {
     await _review(tester);
     await _approve(tester);
     expect(find.text('Send to 79'), findsOneWidget);
+    // Why stays over the button until the next try.
+    await pumpFeatureUiFor(tester, const Duration(minutes: 1));
+    expect(find.byType(CatchNotice), findsOneWidget);
 
     await _review(tester);
     await _approve(tester);
@@ -194,6 +204,29 @@ void main() {
     await _approve(tester);
 
     expect(commands.sentIds, ['request-1', 'request-2']);
+  });
+
+  testWidgets('while a message is on its way nothing else opens, and it goes '
+      'once', (tester) async {
+    final commands = _FakeComposeCommands()..gate = Completer<void>();
+    await _pump(tester, commands);
+    await _write(tester, 'Doors open at seven.');
+    await tester.tap(find.text('Send to 79'));
+    await tester.pump();
+    for (final key in ['host-compose-audience', 'host-compose-ready-text']) {
+      await tester.tapAt(tester.getCenter(find.byKey(ValueKey(key))));
+      await pumpFeatureUiFor(tester, const Duration(milliseconds: 500));
+    }
+    expect(find.byType(CatchSheet), findsNothing);
+    expect(commands.reviewedIds, hasLength(1));
+    commands.gate!.complete();
+    await pumpFeatureUi(tester);
+    expect(find.text('Send to 74'), findsOneWidget);
+  });
+
+  testWidgets('the bar says who the message is from', (tester) async {
+    await _pump(tester, _FakeComposeCommands());
+    expect(find.textContaining('From ${peopleOrganizer.name} on'), findsOne);
   });
 
   testWidgets('a ready text goes after what is already written', (

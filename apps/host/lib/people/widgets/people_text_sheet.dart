@@ -1,9 +1,8 @@
 import 'dart:async';
 
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_host_app/people/people_sheet_saving.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
 /// A sheet that asks for one piece of text (a note or a tag) and pops it,
 /// trimmed, when the host saves; null when they close it.
@@ -17,7 +16,7 @@ class HostPeopleTextSheet extends StatefulWidget {
     required this.fieldTitle,
     required this.saveLabel,
     this.placeholder,
-    this.initialValue,
+    this.initialValue = '',
     this.onSave,
     this.maxLength,
     this.lines = 1,
@@ -29,76 +28,70 @@ class HostPeopleTextSheet extends StatefulWidget {
   final String? placeholder;
 
   /// The text being changed; Save waits until it differs.
-  final String? initialValue;
+  final String initialValue;
 
-  /// Saves the text; false when it did not work.
-  final Future<bool> Function(String value)? onSave;
+  /// Saves the text; what it throws shows over the button.
+  final Future<void> Function(String value)? onSave;
+
+  /// How long the server lets the text be.
   final int? maxLength;
 
-  /// The field grows to this many lines; one is a single-line field.
+  /// The height the field starts with; one is a single-line field.
   final int lines;
 
   @override
   State<HostPeopleTextSheet> createState() => _HostPeopleTextSheetState();
 }
 
-class _HostPeopleTextSheetState extends State<HostPeopleTextSheet> {
-  late final _controller = TextEditingController(text: widget.initialValue);
-  bool _saving = false;
+class _HostPeopleTextSheetState extends State<HostPeopleTextSheet>
+    with HostPeopleSheetSaving {
+  late String _text = widget.initialValue;
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  bool get _canSave {
-    final value = _controller.text.trim();
-    return value.isNotEmpty && value != widget.initialValue;
-  }
-
-  Future<void> _save() async {
-    if (_saving || !_canSave) return;
-    final value = _controller.text.trim();
-    final save = widget.onSave;
-    if (save != null) {
-      setState(() => _saving = true);
-      final saved = await save(value);
-      if (!mounted) return;
-      setState(() => _saving = false);
-      // Closed by hand meanwhile: a pop would take the page under it.
-      if (!saved || ModalRoute.isCurrentOf(context) != true) return;
-    }
-    Navigator.of(context).pop(value);
+  void _save() {
+    final text = _text.trim();
+    if (text.isEmpty || text == widget.initialValue) return;
+    unawaited(save(() async => widget.onSave?.call(text), result: (_) => text));
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return CatchSheet.sections(
-      [
-        CatchFieldLanes.single(
-          child: CatchField.input(
-            copy: catchFieldCopy(l10n),
-            title: widget.fieldTitle,
-            contractExemption: 'Free text the host types for a People record.',
-            controller: _controller,
-            placeholder: widget.placeholder,
-            autofocus: true,
-            maxLength: widget.maxLength,
-            minLines: widget.lines,
-            maxLines: widget.lines,
-            textCapitalization: TextCapitalization.sentences,
-            onChanged: (_) => setState(() {}),
-            onSubmitted: widget.lines == 1 ? (_) => unawaited(_save()) : null,
-          ),
+    final text = _text.trim();
+    void typed(String text) => setState(() => _text = text);
+    return CatchFormScope(
+      limits: {
+        HostPeopleTextSheet: CatchFieldLimits(maxLength: widget.maxLength),
+      },
+      child: CatchSheet.sections(
+        [
+          if (widget.lines == 1)
+            CatchTextField(
+              // No contract: what opens the sheet passes the length on.
+              field: HostPeopleTextSheet,
+              label: widget.fieldTitle,
+              example: widget.placeholder,
+              value: _text,
+              onChanged: typed,
+              autofocus: true,
+              onDone: (_) => _save(),
+            )
+          else
+            CatchTextField.paragraph(
+              // No contract: what opens the sheet passes the length on.
+              field: HostPeopleTextSheet,
+              label: widget.fieldTitle,
+              example: widget.placeholder,
+              value: _text,
+              onChanged: typed,
+              lines: widget.lines,
+            ),
+        ],
+        title: widget.title,
+        error: saveError,
+        primary: CatchDockAction(
+          label: widget.saveLabel,
+          loading: saving,
+          onPressed: text.isEmpty || text == widget.initialValue ? null : _save,
         ),
-      ],
-      title: widget.title,
-      primary: CatchDockAction(
-        label: widget.saveLabel,
-        loading: _saving,
-        onPressed: _canSave ? () => unawaited(_save()) : null,
       ),
     );
   }

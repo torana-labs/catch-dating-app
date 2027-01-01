@@ -96,12 +96,13 @@ class SettingsController extends _$SettingsController {
   static final unblockUserMutation = Mutation<void>();
   static final saveHostAnalyticsMutation = Mutation<void>();
 
-  Future<void>? _operationInFlight;
+  /// The write asked for last, until it is done: what it was, and its result.
+  ({Object action, Future<void> result})? _newest;
 
   @override
   void build() {}
 
-  Future<void> saveHostAnalytics(bool granted) => _trackOperation(
+  Future<void> saveHostAnalytics(bool granted) => _inTurn(
     () => withAppErrorContext(
       () => ref.read(appAnalyticsProvider).setHostAnalyticsPermission(granted),
       context: const AppErrorContext(
@@ -110,14 +111,16 @@ class SettingsController extends _$SettingsController {
         resource: 'host_analytics_choice',
       ),
     ),
+    action: (_Write.hostAnalytics, granted),
   );
 
   Future<void> savePreference({
     required SettingsPreference preference,
     required bool value,
   }) {
-    return _trackOperation(
+    return _inTurn(
       () => _savePreference(preference: preference, value: value),
+      action: (preference, value),
     );
   }
 
@@ -136,7 +139,7 @@ class SettingsController extends _$SettingsController {
       ref.read(safetyRepositoryProvider).previewAccountDeletion();
 
   Future<void> requestAccountDeletion() {
-    return _trackOperation(_requestAccountDeletion);
+    return _inTurn(_requestAccountDeletion, action: _Write.deletion);
   }
 
   Future<void> _requestAccountDeletion() async {
@@ -145,29 +148,41 @@ class SettingsController extends _$SettingsController {
   }
 
   Future<void> unblockUser({required String targetUserId}) {
-    return _trackOperation(
+    return _inTurn(
       () => ref
           .read(safetyRepositoryProvider)
           .unblockUser(targetUserId: targetUserId),
+      action: (_Write.unblock, targetUserId),
     );
   }
 
-  Future<void> _trackOperation(Future<void> Function() operation) {
-    final active = _operationInFlight;
-    if (active != null) return active;
+  /// Sends one write after another, so a write never reports the result of
+  /// another: one that is asked for while another is on its way waits for it,
+  /// whatever comes of it. The same one asked for twice is sent once.
+  Future<void> _inTurn(
+    Future<void> Function() write, {
+    required Object action,
+  }) {
+    final before = _newest;
+    if (before?.action == action) return before!.result;
 
-    final future = Future<void>.sync(operation);
-    _operationInFlight = future;
-    future.then<void>(
-      (_) => _clearOperation(future),
-      onError: (Object _, StackTrace _) => _clearOperation(future),
-    );
-    return future;
-  }
-
-  void _clearOperation(Future<void> operation) {
-    if (identical(_operationInFlight, operation)) {
-      _operationInFlight = null;
+    final result = before == null
+        ? Future<void>.sync(write)
+        : before.result.then<void>(
+            (_) => write(),
+            onError: (Object _, StackTrace _) => write(),
+          );
+    _newest = (action: action, result: result);
+    void done() {
+      if (identical(_newest?.result, result)) _newest = null;
     }
+
+    result.then<void>(
+      (_) => done(),
+      onError: (Object _, StackTrace _) => done(),
+    );
+    return result;
   }
 }
+
+enum _Write { hostAnalytics, deletion, unblock }

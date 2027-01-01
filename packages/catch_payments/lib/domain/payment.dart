@@ -40,6 +40,9 @@ abstract class Payment with _$Payment {
     @Default(false) bool signUpFailed,
     PaymentCancellationRefund? cancellationRefund,
     @TimestampConverter() required DateTime createdAt,
+
+    /// When it was paid; older payments have only [createdAt].
+    @NullableTimestampConverter() DateTime? completedAt,
   }) = _Payment;
 
   factory Payment.fromJson(Map<String, dynamic> json) =>

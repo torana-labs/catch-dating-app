@@ -15,7 +15,6 @@ class CatchFieldCopy {
     required this.savingSemanticLabel,
     required this.savedSemanticLabel,
     required this.emptyValueText,
-    required this.selectPlaceholder,
     required this.clearTooltip,
     this.clearLabel,
   });
@@ -30,7 +29,6 @@ class CatchFieldCopy {
     savingSemanticLabel: savingSemanticLabel,
     savedSemanticLabel: savedSemanticLabel,
     emptyValueText: emptyValueText,
-    selectPlaceholder: selectPlaceholder,
     clearTooltip: clearTooltip,
     clearLabel: clearLabel,
   );
@@ -46,6 +44,5 @@ class CatchFieldCopy {
   final String savingSemanticLabel;
   final String savedSemanticLabel;
   final String Function(String title) emptyValueText;
-  final String Function(String? title) selectPlaceholder;
   final String Function(String? title) clearTooltip;
 }

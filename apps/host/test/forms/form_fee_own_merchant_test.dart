@@ -178,10 +178,12 @@ void main() {
     );
     await tester.enterText(amount, '0.99');
     await tester.pump();
-    expect(find.textContaining('Enter between'), findsOne);
+    // It waits until the box is left: the number may still be on its way.
+    expect(find.textContaining('Enter between'), findsNothing);
     await tester.tap(find.byKey(const ValueKey<String>('host-form-fee-save')));
     await pumpFeatureUi(tester);
     expect(saved, isNull);
+    expect(find.textContaining('Enter between'), findsOne);
     await tester.enterText(amount, '200.50');
     await tester.pump();
     expect(find.textContaining('Enter between'), findsNothing);

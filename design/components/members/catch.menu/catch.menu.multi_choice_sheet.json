@@ -1,0 +1,27 @@
+{
+  "id": "catch.menu.multi_choice_sheet",
+  "symbol": "CatchMultiChoiceSheet",
+  "file": "packages/catch_ui/lib/src/components/catch_multi_choice_sheet.dart",
+  "summary": "Picks several from a list, one tick at a time, until Done or a swipe closes it. A list over 15 has a search over it.",
+  "states": [
+    "short-list",
+    "long-list"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.menu",
+    "parentConceptId": "catch.menu",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.menu"
+  },
+  "level": "L3",
+  "roleNoun": "Sheet",
+  "naming": {
+    "useCase": "MultiChoice",
+    "comparedWith": [
+      "catch.menu.selection_sheet",
+      "catch.menu.search_sheet"
+    ],
+    "reason": "SelectionSheet and SearchSheet return one value on a tap. MultiChoiceSheet stays open while several are ticked, so its rows are checkboxes and it has a Done."
+  }
+}

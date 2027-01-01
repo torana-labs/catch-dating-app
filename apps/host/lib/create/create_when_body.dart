@@ -175,7 +175,6 @@ class CreateWhenBody extends StatelessWidget {
                     key: const ValueKey<String>('create-pick-date'),
                     label: context.l10n.hostCreatePickDate,
                     variant: CatchButtonVariant.quiet,
-                    size: CatchButtonSize.sm,
                     leading: CatchIcon(CatchIcons.date),
                     onPressed: onPickDate,
                   ),

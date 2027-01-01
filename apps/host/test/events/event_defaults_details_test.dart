@@ -60,14 +60,12 @@ void main() {
     tester,
   ) async {
     await _pump(tester, marketTimeZone: 'Asia/Kathmandu');
-    final field = find.byKey(
-      const ValueKey<String>('event-defaults-timezone-null'),
-    );
+    final field = find.byKey(const ValueKey<String>('event-defaults-timezone'));
     expect(
-      find.descendant(of: field, matching: find.text('Asia/Kathmandu')),
+      find.descendant(of: field, matching: find.text('Kathmandu')),
       findsOneWidget,
     );
-    expect(find.text('Asia/Kolkata'), findsNothing);
+    expect(find.text('Kolkata'), findsNothing);
   });
 
   testWidgets('set defaults can go back to choosing on each event', (
@@ -221,7 +219,7 @@ void main() {
       'they choose here', (tester) async {
     final saved = <ManagerEventSetupPreferences>[];
     await _pump(tester, onChange: saved.add, fallbackRefund: 'strict');
-    CatchChoiceTile tile(String choice) => tester.widget<CatchChoiceTile>(
+    CatchChoiceRow tile(String choice) => tester.widget<CatchChoiceRow>(
       find.byKey(ValueKey<String>('host-event-defaults-refund-$choice')),
     );
     expect(tile('strict').selected, isTrue);

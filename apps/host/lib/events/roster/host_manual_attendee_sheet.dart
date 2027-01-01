@@ -67,8 +67,7 @@ class _HostManualAttendeeSheetState extends State<HostManualAttendeeSheet> {
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
             ),
-            CatchField.stepper(
-              copy: catchFieldCopy(context.l10n),
+            CatchStepperField(
               title: context.l10n.hostsOperationalRosterFieldPlaces,
               contract: CatchContractConstraints
                   .importEventAttendeesCallablePayloadRowsItemsPartySize,

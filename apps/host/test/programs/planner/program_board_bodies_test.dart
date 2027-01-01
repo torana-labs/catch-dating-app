@@ -361,7 +361,12 @@ void main() {
       ),
     );
     expect(find.text('Planned by Meher Shah Weddings'), findsOneWidget);
+    await tester.tap(
+      find.byKey(const ValueKey('host-programme-branding-color')),
+    );
+    await pumpFeatureUi(tester);
     await tester.tap(find.text('Haldi yellow'));
+    await pumpFeatureUi(tester);
     expect(changed?.color, ProgramBrandColor.rose);
     await tester.tap(
       find.byKey(const ValueKey('host-programme-branding-show')),

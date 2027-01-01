@@ -39,7 +39,6 @@ function States() {
       <State label="footnote"><CatchDock footnote="Free cancellation up to 24 hours before" label="Book" onPressed={noop} recipe="primary" /></State>
       <State label="loading"><CatchDock isLoading label="Book" onPressed={noop} recipe="primary" /></State>
       <State label="disabled"><CatchDock label="Sold out" onPressed={null} recipe="primary" /></State>
-      <State label="rounded-button"><CatchDock buttonMode="rounded" label="Book" onPressed={noop} recipe="primary" /></State>
       <State label="pane">
         <CatchDock
           danger={{label: "Reject", onPressed: noop}}

@@ -69,10 +69,7 @@ class HostFormDetailBody extends StatelessWidget {
       gap: CatchPageBodyGap.tight,
       children: [
         if (analytics != null)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
-            equal: true,
+          CatchMetricSection(
             children: [
               CatchMetricTile.stat(
                 label: l10n.hostFormsStatOpened,

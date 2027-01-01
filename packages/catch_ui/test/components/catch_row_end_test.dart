@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
@@ -115,6 +117,67 @@ void main() {
     final target = tester.getSize(find.byType(CatchButton));
     expect(target.height, greaterThanOrEqualTo(44));
     expect(target.width, greaterThanOrEqualTo(44));
+  });
+
+  testWidgets('a row is answered with small buttons, and the answer given is '
+      'ink', (tester) async {
+    final pressed = <String>[];
+    var opened = 0;
+    await _pump(
+      tester,
+      _row(
+        CatchRowEnd.answer(
+          options: const [
+            CatchOption(
+              value: 'Came',
+              label: 'Came',
+              semanticLabel: 'Leela: Came',
+            ),
+            CatchOption(
+              value: "Didn't",
+              label: "Didn't",
+              semanticLabel: "Leela: Didn't",
+            ),
+          ],
+          value: 'Came',
+          onChanged: pressed.add,
+          optionKeyBuilder: ValueKey<String>.new,
+        ),
+        onTap: () => opened++,
+      ),
+    );
+    Color fill(String label) =>
+        (tester
+                    .widget<DecoratedBox>(
+                      find.descendant(
+                        of: find.byKey(ValueKey<String>(label)),
+                        matching: find.byKey(
+                          const ValueKey('catch_button.face'),
+                        ),
+                      ),
+                    )
+                    .decoration
+                as BoxDecoration)
+            .color!;
+    expect(fill('Came'), CatchTokens.light.primary);
+    expect(fill("Didn't"), isNot(CatchTokens.light.primary));
+    expect(_chevron, findsNothing);
+    final semantics = tester.ensureSemantics();
+    for (final (label, chosen) in const [('Came', true), ("Didn't", false)]) {
+      final node = tester.getSemantics(find.text(label));
+      expect(node.label, startsWith('Leela: $label'));
+      expect(
+        node.flagsCollection.isSelected,
+        chosen ? Tristate.isTrue : Tristate.isFalse,
+      );
+      expect(node.flagsCollection.isButton, isTrue);
+    }
+    semantics.dispose();
+    await tester.tap(find.text("Didn't"));
+    expect(pressed, ["Didn't"]);
+    expect(opened, 0, reason: 'an answer does not open the row');
+    final target = tester.getSize(find.byKey(const ValueKey<String>('Came')));
+    expect(target.height, greaterThanOrEqualTo(44));
   });
 
   testWidgets('the chip stands out from its box on day and night', (

@@ -144,7 +144,7 @@ void main() {
       );
       expect(
         container.read(catchNoticeControllerProvider).notices.single.title,
-        'Practice sends nothing. At the event, this messages your guests.',
+        'Practice sends nothing. At the real event, this messages your guests.',
       );
       expect(repository.controls, isEmpty);
     });

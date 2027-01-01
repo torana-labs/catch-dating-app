@@ -1,5 +1,5 @@
 import {useId, type CSSProperties, type ReactNode} from "react";
-import {CatchButton, type CatchButtonMode} from "./CatchButton";
+import {CatchButton} from "./CatchButton";
 import styles from "./CatchDock.module.css";
 
 /** Flutter's utility `CatchDock`: persistent controls the caller arranges. */
@@ -19,7 +19,6 @@ interface CatchDockAction {
   isLoading?: boolean;
   /** A CSS color for the primary button's activity pigment. */
   buttonAccentColor?: string;
-  buttonMode?: CatchButtonMode;
   /** A short uppercase line above the action. */
   catchLine?: string;
   catchLineAccent?: string;
@@ -121,7 +120,6 @@ export function CatchDock(props: CatchDockProps) {
             accentColor={action.recipe !== "pageAction" ? action.buttonAccentColor : undefined}
             fullWidth
             label={action.label}
-            mode={action.recipe !== "pageAction" ? action.buttonMode : undefined}
             onPressed={action.onPressed}
             size="lg"
             status={action.isLoading ? "loading" : "idle"}

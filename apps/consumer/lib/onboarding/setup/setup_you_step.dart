@@ -4,10 +4,8 @@ import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/onboarding/onboarding_controller.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
-import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,7 +33,6 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
   final _formKey = GlobalKey<FormState>();
   var _firstName = '';
   var _lastName = '';
-  final _dateController = TextEditingController();
   DateTime? _selectedDate;
   bool _submitted = false;
 
@@ -46,15 +43,6 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
     _firstName = data.firstName;
     _lastName = data.lastName;
     _selectedDate = data.dateOfBirth;
-    _dateController.text = data.dateOfBirth == null
-        ? ''
-        : AppTimeFormatters.monthDayYear(data.dateOfBirth!);
-  }
-
-  @override
-  void dispose() {
-    _dateController.dispose();
-    super.dispose();
   }
 
   SetupYouState _state() {
@@ -72,28 +60,13 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
     );
   }
 
-  Future<void> _pickDate(SetupYouDatePickerRequest request) async {
-    if (ref.read(OnboardingController.saveProfileMutation).isPending) return;
-    final picked = await showCatchDatePicker(
-      copy: catchDatePickerCopy(context.l10n),
-      context: context,
-      initialDate: request.initialDate,
-      firstDate: request.firstDate,
-      lastDate: request.lastDate,
-      title: request.title,
-    );
-    if (picked == null || !mounted) return;
-    setState(() {
-      _selectedDate = picked;
-      _dateController.text = AppTimeFormatters.monthDayYear(picked);
-    });
-    if (_submitted) _formKey.currentState?.validate();
-  }
-
   void _submit() {
     if (ref.read(OnboardingController.saveProfileMutation).isPending) return;
     setState(() => _submitted = true);
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate() ||
+        _state().validateDateOfBirth() != null) {
+      return;
+    }
 
     final controller = ref.read(onboardingControllerProvider.notifier);
     if (!widget.completionOnly) {
@@ -137,8 +110,6 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
     ref.watch(OnboardingController.saveProfileMutation);
     final state = _state();
     final l10n = context.l10n;
-    final fieldCopy = catchFieldCopy(l10n);
-    final disabled = {if (state.isSaving) WidgetState.disabled};
 
     return Form(
       key: _formKey,
@@ -188,25 +159,24 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
                         ? null
                         : (name) => setState(() => _lastName = name),
                   ),
-                CatchField.input(
-                  copy: fieldCopy,
+                CatchDateField(
                   key: OnboardingFormKeys.dateOfBirth,
-                  states: disabled,
-                  labelMode: state.birthdayRequired
-                      ? CatchFieldLabelTextMode.visible
-                      : CatchFieldLabelTextMode.optional,
-                  title: l10n.onboardingSetupYouLabelBirthday,
-                  contractExemption:
-                      'The date picker writes this; the page checks the day.',
-                  controller: _dateController,
-                  inputMode: CatchTextInputMode.readOnly,
-                  onTap: () => _pickDate(state.datePickerRequest),
-                  icon: CatchIcons.date,
-                  suffixText: state.age == null
+                  label: l10n.onboardingSetupYouLabelBirthday,
+                  help: l10n.onboardingSetupYouHelpBirthday,
+                  error: _submitted ? state.validateDateOfBirth() : null,
+                  optional: !state.birthdayRequired,
+                  weekday: false,
+                  note: state.age == null
                       ? null
                       : l10n.onboardingSetupYouAge(age: state.age!),
-                  helperText: l10n.onboardingSetupYouHelpBirthday,
-                  onValidate: (_) => state.validateDateOfBirth(),
+                  value: _selectedDate,
+                  opensOn: DateTime(2000),
+                  first: DateTime(1920),
+                  last: state.latestDateOfBirth,
+                  // A day picked while the profile saves is dropped.
+                  onChanged: (day) {
+                    if (!_state().isSaving) setState(() => _selectedDate = day);
+                  },
                 ),
               ],
             ),

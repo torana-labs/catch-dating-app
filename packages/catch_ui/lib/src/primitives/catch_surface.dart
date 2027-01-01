@@ -148,6 +148,7 @@ class CatchSurface extends StatelessWidget {
       data: CatchRootScopeData(
         theme: childTheme,
         sizeClass: parent?.sizeClass ?? CatchWindowSize.compact,
+        paneClass: parent?.paneClass,
         format: childFormat,
         register: CatchRootScope.registerOf(context),
         ground: look.childGround,
