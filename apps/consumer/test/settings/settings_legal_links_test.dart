@@ -110,6 +110,7 @@ void main() {
     expect(find.byKey(SettingsKeys.privacyPolicyRow), findsNothing);
     expect(find.byKey(SettingsKeys.helpSupportRow), findsNothing);
     expect(find.byKey(SettingsKeys.termsRow), findsNothing);
+    expect(find.text('Help'), findsNothing);
     expect(find.byKey(SettingsKeys.deleteAccountRow), findsOneWidget);
   });
 
@@ -129,7 +130,7 @@ void main() {
 
     expect(
       tester
-          .widget<CatchIndexRow>(find.byKey(SettingsKeys.privacyPolicyRow))
+          .widget<CatchLinkRow>(find.byKey(SettingsKeys.privacyPolicyRow))
           .onTap,
       isNotNull,
     );

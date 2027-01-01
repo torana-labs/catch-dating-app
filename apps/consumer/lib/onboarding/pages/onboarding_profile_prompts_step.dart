@@ -176,7 +176,10 @@ class OnboardingProfilePromptsStep extends StatelessWidget {
             if (state.hasCompleteError)
               CatchSection(
                 children: [
-                  CatchBanner.error(message: state.completeErrorMessage!),
+                  CatchNotice.inline(
+                    tone: CatchNoticeTone.danger,
+                    body: state.completeErrorMessage!,
+                  ),
                 ],
               ),
           ],

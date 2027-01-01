@@ -46,4 +46,88 @@ void main() {
     expect(find.byType(Wrap), findsNothing);
     expect(find.byType(SingleChildScrollView), findsOneWidget);
   });
+
+  group('the edge', () {
+    Future<Rect> pump(
+      WidgetTester tester,
+      Widget Function(Widget) place,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CatchTheme.light,
+          home: CatchRoot(
+            child: CatchScreen(
+              body: CatchPageBody.screen(
+                children: [
+                  place(
+                    CatchRail(
+                      label: 'Near you',
+                      itemWidth: 200,
+                      children: [
+                        for (var index = 0; index < 4; index += 1)
+                          SizedBox(key: ValueKey<int>(index), height: 80),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      return tester.getRect(
+        find.descendant(
+          of: find.byType(CatchRail),
+          matching: find.byType(SingleChildScrollView),
+        ),
+      );
+    }
+
+    double left(WidgetTester tester, int index) =>
+        tester.getTopLeft(find.byKey(ValueKey<int>(index))).dx;
+
+    testWidgets('a rail on a page runs to both edges of the screen', (
+      tester,
+    ) async {
+      final view = await pump(tester, (rail) => rail);
+      expect((view.left, view.right), (0, 390));
+      // The first item starts where the page's text does, and the last ends
+      // as far from the other edge.
+      expect(left(tester, 0), 20);
+      final scroll = tester
+          .state<ScrollableState>(
+            find.descendant(
+              of: find.byType(CatchRail),
+              matching: find.byType(Scrollable),
+            ),
+          )
+          .position;
+      scroll.jumpTo(scroll.maxScrollExtent);
+      await tester.pump();
+      expect(left(tester, 3) + 200, 370);
+      expect(tester.getSize(find.byType(CatchRail)).height, 80);
+    });
+
+    testWidgets('a rail in a box stays in it', (tester) async {
+      final view = await pump(tester, (rail) => CatchSurface(child: rail));
+      final box = tester.getRect(find.byType(CatchSurface));
+      expect(view.left, greaterThanOrEqualTo(box.left));
+      expect(view.right, lessThanOrEqualTo(box.right));
+    });
+
+    testWidgets('a rail among the rows of a section reaches the sides of '
+        'its box', (tester) async {
+      final view = await pump(
+        tester,
+        (rail) => CatchSection(title: 'Photos', children: [rail]),
+      );
+      final box = tester.getRect(find.byType(CatchSurface));
+      expect((view.left, view.right), (box.left, box.right));
+      expect(left(tester, 0), box.left + 16);
+    });
+  });
 }

@@ -20,8 +20,9 @@ class EventActivityBadge extends StatelessWidget {
     return CatchIconTile(
       icon: visual.icon,
       iconColor: visual.deep,
-      backgroundColor: visual.soft.withValues(alpha: CatchOpacity.scrimFill),
-      borderColor: visual.accent.withValues(alpha: CatchOpacity.mutedBorder),
+      // The activity's colour, thin enough to read as a tint on a page and
+      // strong enough to show on a grey box.
+      backgroundColor: visual.accent.withValues(alpha: CatchOpacity.subtleFill),
       size: size,
       iconSize: iconSize,
       radius: CatchRadius.pill,

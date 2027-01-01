@@ -15,10 +15,7 @@ import 'package:catch_test_support/onboarding_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:country_code_picker/country_code_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart' as legacy show Dialog;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -46,9 +43,7 @@ Future<void> pumpAuthScreen(
             viewInsets: EdgeInsets.only(bottom: keyboardInset),
             disableAnimations: disableAnimations,
           ),
-          // As AppRouterRoot does: the country picker still uses SDK Material.
-          // ignore: deprecated_member_use
-          child: MaterialUiCompatibilityBridge(child: child!),
+          child: child!,
         ),
         home: const AuthScreen(),
       ),
@@ -283,12 +278,15 @@ void main() {
       expect(find.text('+61'), findsOneWidget);
     });
 
-    testWidgets('country picker opens with dark theme styles', (tester) async {
+    testWidgets('country list opens in English, at night', (tester) async {
       final repository = FakeAuthRepository();
       final container = _authControllerContainer(repository);
       addTearDown(repository.dispose);
       addTearDown(container.dispose);
 
+      // The screen and the sheet both follow the phone's own setting.
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
       await pumpAuthScreen(
         tester,
         container: container,
@@ -298,8 +296,16 @@ void main() {
       await tester.tap(find.byKey(AuthFormKeys.countryCode));
       await pumpFeatureUi(tester);
 
-      expect(find.text('Select Country'), findsOneWidget);
-      expect(find.byType(legacy.Dialog), findsOneWidget);
+      expect(find.text('Country code'), findsOneWidget);
+      expect(find.text('India (+91)'), findsOneWidget);
+      expect(find.text('Nepal (+977)'), findsOneWidget);
+      expect(
+        Theme.of(
+          tester.element(find.byType(CatchSearchSheet<String>)),
+        ).brightness,
+        Brightness.dark,
+      );
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('switch between phone and OTP views', (tester) async {
@@ -417,9 +423,11 @@ void main() {
         );
         expect(
           tester
-              .widget<CountryCodePicker>(find.byType(CountryCodePicker))
-              .enabled,
-          false,
+              .widget<CatchFieldCountryCodePicker>(
+                find.byKey(AuthFormKeys.countryCode),
+              )
+              .onChanged,
+          isNull,
         );
 
         await tester.tap(find.byKey(AuthFormKeys.sendCode));
@@ -427,7 +435,7 @@ void main() {
         await tester.pump();
 
         expect(repository.verifyPhoneNumberCallCount, 1);
-        expect(find.text('Select Country'), findsNothing);
+        expect(find.byType(CatchSearchSheet<String>), findsNothing);
 
         requestGate.complete();
         await pumpFeatureUi(tester);

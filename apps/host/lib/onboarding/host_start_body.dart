@@ -58,10 +58,12 @@ class HostStartBody extends StatelessWidget {
             tone: CatchNoticeTone.neutral,
             icon: CatchIcons.info,
             body: l10n.hostStaffInvitesFailed,
-            action: CatchNoticeAction(
-              label: l10n.hostStaffTryAgain,
-              onPressed: retry,
-            ),
+            actions: [
+              CatchNoticeAction(
+                label: l10n.hostStaffTryAgain,
+                onPressed: retry,
+              ),
+            ],
           ),
         CatchSection(
           children: [

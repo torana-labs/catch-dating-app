@@ -13,6 +13,9 @@
     ],
     "vehicle": "plugin",
     "replaces": [
+      "CupertinoSearchTextField",
+      "CupertinoTextField",
+      "CupertinoTextFormFieldRow",
       "TextField",
       "TextFormField"
     ],
@@ -34,7 +37,6 @@
   "kind": "composite",
   "tier": "T1",
   "aliases": [
-    "TextField",
     "FormField",
     "InputField",
     "LabeledField",
@@ -840,7 +842,6 @@
       "CatchFieldTokens",
       "CatchFieldGeometryScope",
       "CatchFieldVisibilityScope",
-      "CatchElevation.fieldActive",
       "CatchFieldLabelText",
       "CatchRadius.sm",
       "CatchStroke.focusRing",

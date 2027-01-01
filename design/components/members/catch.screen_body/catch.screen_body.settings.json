@@ -1,0 +1,27 @@
+{
+  "id": "catch.screen_body.settings",
+  "symbol": "CatchSettingsBody",
+  "file": "packages/catch_ui/lib/src/patterns/catch_settings_body.dart",
+  "summary": "A settings page: groups of link, setting and fact rows, then one button that signs out or disconnects. A group with no rows is not drawn, and a row that deletes is the last of its group. One column at the reading width on every window.",
+  "states": [
+    "default",
+    "saving",
+    "header"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen_body",
+    "parentConceptId": "catch.screen_body",
+    "qualifier": "recipe",
+    "decisionRef": "pattern-family:page-body-layout-recipes"
+  },
+  "level": "L4",
+  "roleNoun": "Body",
+  "naming": {
+    "useCase": "Settings",
+    "comparedWith": [
+      "catch.screen_body"
+    ],
+    "reason": "A CatchPageBody.sections page that takes only settings: named groups of the three settings rows, and one way out. A page with anything else in it uses CatchPageBody.sections."
+  }
+}

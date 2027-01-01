@@ -3,9 +3,10 @@ import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_dialog_action.dart';
 import 'package:catch_ui/src/components/catch_dialog_copy.dart';
 import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
-import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
+import 'package:catch_ui/src/primitives/catch_text.dart';
+import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -102,7 +103,6 @@ class CatchDialog<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final confirmation = _confirmation;
     final actionButtons = [
       if (confirmation != null)
@@ -124,24 +124,27 @@ class CatchDialog<T> extends StatelessWidget {
       backgroundColor: Colors.transparent,
       child: CatchPaintSurface(
         emphasis: CatchSurfaceEmphasis.floating,
+        radius: CatchRadius.xl,
         padding: CatchInsets.confirmDialogCard,
         width: CatchLayout.confirmDialogMaxWidth,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
+            CatchText(
               title,
-              textAlign: confirmation != null ? TextAlign.center : null,
-              style: CatchTextStyles.titleL(context, color: t.ink),
+              variant: CatchTextVariant.titleBar,
+              tone: CatchTextTone.primary,
+              align: confirmation != null ? TextAlign.center : null,
             ),
             if (confirmation != null) ...[
               if (confirmation.message.isNotEmpty) ...[
                 gapH10,
-                Text(
+                CatchText(
                   confirmation.message,
-                  textAlign: TextAlign.center,
-                  style: CatchTextStyles.supporting(context, color: t.ink2),
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                  align: TextAlign.center,
                 ),
               ],
               gapH20,

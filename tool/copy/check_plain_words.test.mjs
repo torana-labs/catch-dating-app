@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import {findPlainWords, plainWordProblems, readableText} from "./check_plain_words.mjs";
+import {findPlainWords, plainWordProblems, plainWordsLowered, readableText} from "./check_plain_words.mjs";
 
 const roster = {word: "roster", match: "rosters?", say: "guest list"};
+const titleKey = "title";
 const messages = {
-  title: "Your roster",
-  "@title": {description: "The roster title."},
+  [titleKey]: "Your roster",
+  [`@${titleKey}`]: {description: "The roster title."},
   count: "{roster, plural, =1{1 guest} other{{roster} guests}}",
   nested: "{count, plural, =1{1 roster} other{{count} Rosters}}",
   before: "Open the roster {name}",
@@ -19,16 +20,25 @@ test("reads the words of a message and not its placeholders", () => {
   assert.match(readableText(messages.nested), /1 roster .*Rosters/u);
 });
 
+test("reads the text of every case, and never a case's name", () => {
+  const read = (message) => readableText(message).trim().split(/\s+/u).join(" ");
+  assert.equal(read("{status, select, cancelled{Canceled} other{We can’t tell yet}}"), "Canceled We can’t tell yet");
+  assert.equal(read("{a, plural, =0{No {b, select, x{late} other{new}} ones} other{{a} guests}} left"), "No late new ones guests left");
+  assert.equal(read("On {day, date, yMMMd}"), "On");
+});
+
 test("finds a word in any case, and skips descriptions and placeholders", () => {
   const [found] = findPlainWords({messages, words: [{...roster, left: 3}]});
   assert.deepEqual(found.keys, ["title", "nested", "before"]);
 });
 
-test("fails when a word is added, and when a lower number is not recorded", () => {
-  const problems = (left) => plainWordProblems(findPlainWords({messages, words: [{...roster, left}]}));
-  assert.deepEqual(problems(3), []);
-  assert.match(problems(2)[0], /Say guest list/u);
-  assert.match(problems(4)[0], /--update/u);
+test("fails when a word is added, and only says so when one is gone", () => {
+  const found = (left) => findPlainWords({messages, words: [{...roster, left}]});
+  assert.deepEqual(plainWordProblems(found(3)), []);
+  assert.deepEqual(plainWordsLowered(found(3)), []);
+  assert.match(plainWordProblems(found(2))[0], /Say guest list/u);
+  assert.deepEqual(plainWordProblems(found(4)), []);
+  assert.match(plainWordsLowered(found(4))[0], /from 4 to 3/u);
 });
 
 test("the list names each word once, with something to say instead", () => {

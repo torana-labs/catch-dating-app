@@ -132,11 +132,6 @@ class FoundationTypographyTokens extends StatelessWidget {
               _TypeSpec('meta', 'WAITLIST', CatchTextStyles.meta(context)),
               _TypeSpec('badge', 'Open', CatchTextStyles.badge(context)),
               _TypeSpec(
-                'badgeCaps',
-                'VERIFIED',
-                CatchTextStyles.badgeCaps(context),
-              ),
-              _TypeSpec(
                 'debugDetails',
                 'FirebaseException(permission-denied)',
                 CatchTextStyles.debugDetails(context),

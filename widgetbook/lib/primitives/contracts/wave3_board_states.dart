@@ -254,48 +254,6 @@ Widget catchChoiceTileWave3States(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Wave 3 board states',
-  type: CatchNotice,
-  path: '[Core primitives]/Feedback',
-)
-Widget catchNoticeWave3States(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'CatchNotice',
-    contractId: 'catch.notice',
-    states: const ['inline-footer'],
-    children: [
-      _state(
-        context,
-        label: 'inline-footer',
-        description: 'Two buttons under the copy, in place of one action.',
-        child: CatchNotice.inline(
-          title: 'Kabir landed early',
-          body: 'Flight AI 865 is on the ground. No car is there yet.',
-          tone: CatchNoticeTone.warning,
-          footer: const Wrap(
-            spacing: CatchSpacing.s2,
-            children: [
-              CatchButton(
-                label: 'Call them',
-                onPressed: widgetbookNoop,
-                variant: CatchButtonVariant.secondary,
-                size: CatchButtonSize.sm,
-              ),
-              CatchButton(
-                label: 'Tell the planner',
-                onPressed: widgetbookNoop,
-                variant: CatchButtonVariant.quiet,
-                size: CatchButtonSize.sm,
-              ),
-            ],
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Wave 3 board states',
   type: CatchDock,
   path: '[Core primitives]/Product composites',
 )

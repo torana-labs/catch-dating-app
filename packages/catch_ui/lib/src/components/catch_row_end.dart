@@ -36,7 +36,7 @@ sealed class CatchRowEnd {
   const factory CatchRowEnd.valueBadge(CatchIndexRowBadge badge) =
       CatchRowEndValue.badge;
 
-  /// One quiet chip for something other than opening the row: check in, let
+  /// One small button for something other than opening the row: check in, let
   /// in, collect. The row may still open on tap; it then shows no chevron.
   const factory CatchRowEnd.action({
     Key? key,
@@ -101,16 +101,16 @@ final class CatchRowEndAction extends CatchRowEnd {
          "A row action's label is at most 12 characters.",
        );
 
-  /// The longest label the chip takes.
+  /// The longest label the button takes.
   static const int maxLabelLength = 12;
 
   final Key? key;
   final String label;
 
-  /// Null disables the chip.
+  /// Null disables the button.
   final VoidCallback? onPressed;
 
-  /// The chip's full words for a screen reader; null reads [label].
+  /// The button's full words for a screen reader; null reads [label].
   final String? semanticLabel;
 }
 

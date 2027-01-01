@@ -4,6 +4,7 @@
     "code": "catch_no_raw_button_control",
     "vehicle": "plugin",
     "replaces": [
+      "CupertinoSlider",
       "RangeSlider",
       "Slider"
     ],

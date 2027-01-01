@@ -1,12 +1,14 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_empty_state_variant.dart';
+import 'package:catch_ui/src/components/catch_state_layout.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
-import 'package:catch_ui/src/primitives/catch_icon_tile.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Canonical successful-empty content with bounded and inline layout.
+/// What a page or a section says when there is nothing in it: one sentence and
+/// one action that leads somewhere. It looks like an error state, with its icon
+/// in grey.
 class CatchEmptyState extends StatelessWidget {
   const CatchEmptyState({
     super.key,
@@ -15,13 +17,8 @@ class CatchEmptyState extends StatelessWidget {
     this.message,
     this.actions = const [],
     this.surface = false,
-    this.iconVariant = CatchIconTileVariant.plain,
     this.variant = CatchEmptyStateVariant.stacked,
-    this.iconSize,
-    this.iconContainerSize,
     this.padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s6),
-    this.titleStyle,
-    this.messageStyle,
   });
 
   final IconData? icon;
@@ -29,74 +26,27 @@ class CatchEmptyState extends StatelessWidget {
   final String? message;
   final List<Widget> actions;
   final bool surface;
-  final CatchIconTileVariant iconVariant;
   final CatchEmptyStateVariant variant;
-  final double? iconSize;
-  final double? iconContainerSize;
   final EdgeInsetsGeometry padding;
-  final TextStyle? titleStyle;
-  final TextStyle? messageStyle;
 
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
     final content = LayoutBuilder(
       builder: (context, constraints) {
-        final effectiveTitleStyle =
-            titleStyle ?? CatchTextStyles.cardTitle(context);
-        final effectiveMessageStyle =
-            messageStyle ??
-            (variant == CatchEmptyStateVariant.stacked
-                ? CatchTextStyles.bodyS(context, color: t.ink2)
-                : CatchTextStyles.supporting(context, color: t.ink2));
         final iconData = icon;
         final titleText = title;
         final messageText = message;
-        final actionWidget = switch (actions.length) {
-          0 => null,
-          1 => actions.single,
-          _ => Wrap(
-            alignment: variant == CatchEmptyStateVariant.inline
-                ? WrapAlignment.start
-                : WrapAlignment.center,
-            spacing: CatchSpacing.s3,
-            runSpacing: CatchSpacing.s2,
-            children: actions,
-          ),
-        };
-
         final child = switch (variant) {
-          CatchEmptyStateVariant.stacked => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (iconData != null)
-                CatchIconTile.empty(
-                  icon: iconData,
-                  variant: iconVariant,
-                  iconSize: iconSize,
-                  size: iconContainerSize,
-                ),
-              if (_hasText(titleText)) ...[
-                if (iconData != null) gapH12,
-                Text(
-                  titleText!,
-                  style: effectiveTitleStyle,
-                  textAlign: TextAlign.center,
-                ),
-              ],
-              if (_hasText(messageText)) ...[
-                if (_hasText(titleText))
-                  gapH6
-                else if (iconData != null)
-                  gapH12,
-                Text(
-                  messageText!,
-                  style: effectiveMessageStyle,
-                  textAlign: TextAlign.center,
-                ),
-              ],
-              if (actionWidget != null) ...[gapH16, actionWidget],
-            ],
+          CatchEmptyStateVariant.stacked => Center(
+            heightFactor: 1,
+            child: CatchStateLayout(
+              icon: iconData,
+              failed: false,
+              title: titleText,
+              message: messageText,
+              actions: actions,
+            ),
           ),
           CatchEmptyStateVariant.inline => Column(
             mainAxisSize: MainAxisSize.min,
@@ -111,15 +61,28 @@ class CatchEmptyState extends StatelessWidget {
                       gapW8,
                     ],
                     Expanded(
-                      child: Text(titleText!, style: effectiveTitleStyle),
+                      child: Text(
+                        titleText!,
+                        style: CatchTextStyles.cardTitle(context),
+                      ),
                     ),
                   ],
                 ),
               if (_hasText(messageText)) ...[
                 if (_hasText(titleText)) gapH8,
-                Text(messageText!, style: effectiveMessageStyle),
+                Text(
+                  messageText!,
+                  style: CatchTextStyles.supporting(context, color: t.ink2),
+                ),
               ],
-              if (actionWidget != null) ...[gapH16, actionWidget],
+              if (actions.isNotEmpty) ...[
+                gapH16,
+                Wrap(
+                  spacing: CatchSpacing.s3,
+                  runSpacing: CatchSpacing.s2,
+                  children: actions,
+                ),
+              ],
             ],
           ),
         };

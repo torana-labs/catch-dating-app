@@ -3,8 +3,6 @@ import 'dart:ui' as ui;
 
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
-import 'package:catch_test_support/tooltip_finder.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 const _body = ValueKey('first-body-element');
 const _offline = ValueKey('status_strip.offline');
-const _rehearsal = ValueKey('status_strip.rehearsal');
+const _incomplete = ValueKey('status_strip.incomplete');
 const _capture = ValueKey('capture');
 
 void main() {
@@ -27,21 +25,20 @@ void main() {
           await tester.pumpWidget(_app(dark: dark, scale: scale));
           await tester.pump();
           final topBar = tester.getRect(find.byType(CatchTopBar));
-          final rehearsal = tester.getRect(find.byKey(_rehearsal));
+          final incomplete = tester.getRect(find.byKey(_incomplete));
           final offline = tester.getRect(find.byKey(_offline));
-          expect(rehearsal.top, topBar.bottom);
-          expect(offline.top, rehearsal.bottom);
+          expect(incomplete.top, topBar.bottom);
+          expect(offline.top, incomplete.bottom);
           expect(tester.getTopLeft(find.byKey(_body)).dy, offline.bottom);
           for (final (key, label) in [
-            (_rehearsal, 'Rehearsal'),
+            (_incomplete, 'Some of this didn’t load'),
             (_offline, "You're offline"),
           ]) {
             final band = tester.widget<Semantics>(find.byKey(key));
-            final background =
-                ((band.child! as DecoratedBox).decoration as BoxDecoration)
-                    .color!;
+            final background = (band.child! as ColoredBox).color;
             final foreground = tester
-                .widget<Text>(find.text(label))
+                .renderObject<RenderParagraph>(find.text(label))
+                .text
                 .style!
                 .color!;
             final first = foreground.computeLuminance() + 0.05;
@@ -64,7 +61,7 @@ void main() {
             const Offset(0, -400),
           );
           await tester.pump();
-          expect(tester.getTopLeft(find.byKey(_rehearsal)).dy, topBar.bottom);
+          expect(tester.getTopLeft(find.byKey(_incomplete)).dy, topBar.bottom);
           expect(tester.takeException(), isNull);
           await _captureIfRequested(
             tester,
@@ -107,39 +104,33 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the status actions stay tappable', (tester) async {
+  testWidgets('the action of a strip stays tappable', (tester) async {
     _size(tester);
-    var clockOpened = 0;
-    var toolsOpened = 0;
-    await tester.pumpWidget(
-      _app(onClock: () => clockOpened++, onTools: () => toolsOpened++),
-    );
+    var retried = 0;
+    await tester.pumpWidget(_app(onRetry: () => retried++));
     await tester.pump();
-    await tester.tap(find.text('Virtual 5:00 PM'));
-    await tester.tap(findByTooltip('Practice tools'));
-    expect(clockOpened, 1);
-    expect(toolsOpened, 1);
+    await tester.tap(find.text('Try again'));
+    expect(retried, 1);
   });
 
-  testWidgets('narrow large text wraps copy and keeps both actions reachable', (
+  testWidgets('narrow large text wraps copy and keeps the action reachable', (
     tester,
   ) async {
     _size(tester, width: 320);
     await tester.pumpWidget(_app(scale: 2));
     await tester.pump();
     for (final label in [
-      'Rehearsal',
-      'Synthetic guests',
+      'Some of this didn’t load',
+      'Pull down or try again.',
       "You're offline",
       'Some content may be out of date.',
-      'Virtual 5:00 PM',
+      'Try again',
     ]) {
       final text = tester.widget<Text>(find.text(label));
-      if (label != 'Virtual 5:00 PM') expect(text.maxLines, isNull);
+      if (label != 'Try again') expect(text.maxLines, isNull);
       expect(tester.getRect(find.text(label)).right, lessThanOrEqualTo(300));
     }
-    expect(findByTooltip('Practice tools').hitTestable(), findsOneWidget);
-    expect(find.text('Virtual 5:00 PM').hitTestable(), findsOneWidget);
+    expect(find.text('Try again').hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -159,7 +150,6 @@ void main() {
                   label: 'Offline',
                   message: 'Reconnect to refresh.',
                   icon: CatchIcons.offline,
-                  color: CatchTokens.of(context).warning,
                 ),
             ],
             child: const CatchScreen(body: TextField(autofocus: true)),
@@ -197,14 +187,12 @@ Widget _app({
   bool dark = false,
   double scale = 1,
   bool offline = true,
-  VoidCallback? onClock,
-  VoidCallback? onTools,
+  VoidCallback? onRetry,
 }) {
   return MaterialApp(
     theme: dark ? AppTheme.dark : AppTheme.light,
     home: Builder(
       builder: (context) {
-        final t = CatchTokens.of(context);
         return RepaintBoundary(
           key: _capture,
           child: MediaQuery(
@@ -215,20 +203,13 @@ Widget _app({
             child: CatchBannerStatusScope(
               statuses: [
                 CatchBannerStatus(
-                  id: 'rehearsal',
-                  label: 'Rehearsal',
-                  message: 'Synthetic guests',
-                  icon: CatchIcons.people,
-                  color: t.danger,
+                  id: 'incomplete',
+                  label: 'Some of this didn’t load',
+                  message: 'Pull down or try again.',
                   actions: [
-                    CatchBannerAction(
-                      label: 'Virtual 5:00 PM',
-                      onPressed: onClock ?? () {},
-                    ),
-                    CatchBannerAction(
-                      label: 'Practice tools',
-                      icon: CatchIcons.more,
-                      onPressed: onTools ?? () {},
+                    CatchNoticeAction(
+                      label: 'Try again',
+                      onPressed: onRetry ?? () {},
                     ),
                   ],
                 ),
@@ -238,7 +219,6 @@ Widget _app({
                     label: "You're offline",
                     message: 'Some content may be out of date.',
                     icon: CatchIcons.offline,
-                    color: t.warning,
                   ),
               ],
               child: const CatchScreen(

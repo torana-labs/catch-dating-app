@@ -30,7 +30,7 @@ class HostMembershipUpsellBanner extends StatelessWidget {
       offer.interval,
       currency: currency,
     );
-    return CatchBanner(
+    return CatchNotice.inline(
       key: const ValueKey('host-membership-upsell'),
       icon: CatchIcons.membership,
       title: offer.unlocksAccess
@@ -43,14 +43,13 @@ class HostMembershipUpsellBanner extends StatelessWidget {
                 currency: currency,
               ),
             ),
-      message: l10n.membershipsUpsellMessage(
+      body: l10n.membershipsUpsellMessage(
         planName: offer.planName,
         planPrice: planPrice,
       ),
       actions: [
-        CatchButton(
+        CatchNoticeAction(
           label: l10n.membershipsUpsellAction,
-          size: CatchButtonSize.md,
           onPressed: onJoin,
         ),
       ],

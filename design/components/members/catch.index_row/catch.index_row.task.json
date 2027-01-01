@@ -1,0 +1,28 @@
+{
+  "id": "catch.index_row.task",
+  "symbol": "CatchTaskRow",
+  "file": "packages/catch_ui/lib/src/components/catch_task_row.dart",
+  "summary": "One thing that waits for someone: a status dot, what it is, why it waits, and either a tap or one action.",
+  "states": [
+    "opens",
+    "action",
+    "tones",
+    "no-dot"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.index_row",
+    "parentConceptId": "catch.index_row",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.index_row"
+  },
+  "level": "L3",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "Task",
+    "comparedWith": [
+      "catch.index_row"
+    ],
+    "reason": "The task row of R6. It opens or it acts, never both, and its dot takes a tone, never a color."
+  }
+}

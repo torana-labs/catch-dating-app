@@ -41,7 +41,7 @@ void main() {
         await _pumpSettings(tester, container);
         expect(
           tester
-              .widget<CatchToggleInput>(
+              .widget<CatchSettingRow>(
                 find.byKey(SettingsKeys.eventRemindersSwitch),
               )
               .onChanged,
@@ -49,7 +49,7 @@ void main() {
         );
         expect(
           tester
-              .widget<CatchToggleInput>(
+              .widget<CatchSettingRow>(
                 find.byKey(SettingsKeys.showInCrossPathsSwitch),
               )
               .onChanged,
@@ -63,7 +63,7 @@ void main() {
         );
         expect(
           tester
-              .widget<CatchIndexRow>(find.byKey(SettingsKeys.deleteAccountRow))
+              .widget<CatchLinkRow>(find.byKey(SettingsKeys.deleteAccountRow))
               .onTap,
           isNotNull,
         );
@@ -273,7 +273,7 @@ void main() {
     await tester.tap(find.byKey(SettingsKeys.eventRemindersSwitch));
     await pumpFeatureUi(tester);
 
-    final eventRemindersField = tester.widget<CatchToggleInput>(
+    final eventRemindersField = tester.widget<CatchSettingRow>(
       find.byKey(SettingsKeys.eventRemindersSwitch),
     );
     expect(eventRemindersField.value, isFalse);
@@ -305,7 +305,7 @@ void main() {
 
     expect(
       tester
-          .widget<CatchToggleInput>(
+          .widget<CatchSettingRow>(
             find.byKey(SettingsKeys.eventRemindersSwitch),
           )
           .onChanged,
@@ -313,13 +313,13 @@ void main() {
     );
     expect(
       tester
-          .widget<CatchIndexRow>(find.byKey(SettingsKeys.launchAccessRow))
+          .widget<CatchLinkRow>(find.byKey(SettingsKeys.launchAccessRow))
           .onTap,
       isNull,
     );
     expect(
       tester
-          .widget<CatchIndexRow>(find.byKey(SettingsKeys.deleteAccountRow))
+          .widget<CatchLinkRow>(find.byKey(SettingsKeys.deleteAccountRow))
           .onTap,
       isNull,
     );

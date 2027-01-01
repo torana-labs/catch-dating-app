@@ -984,6 +984,14 @@
     "x-surface": "hosts.insights",
     "x-max-chars": 6
   },
+  "hostEventCoachOverall": "Overall",
+  "@hostEventCoachOverall": {
+    "description": "The first figure on the post-event report: the overall score, as a percentage.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.event_report",
+    "x-max-chars": 16
+  },
   "hostEventReportWhen": "{date} · {start} to {end}",
   "@hostEventReportWhen": {
     "description": "Event report kicker: the event's date and its start and end times.",
@@ -1128,6 +1136,13 @@
     "x-owner": "product",
     "x-surface": "hosts.event_report",
     "x-max-chars": 60
+  },
+  "hostEventReviewsFailed": "The reviews didn’t load",
+  "@hostEventReviewsFailed": {
+    "description": "An event's reviews: the heading when they could not be read.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.event_report"
   },
   "hostEventReportReviewsTitle": "What guests said",
   "@hostEventReportReviewsTitle": {
@@ -1596,6 +1611,22 @@
     "x-surface": "auth.phone",
     "x-max-chars": 24
   },
+  "authCountryCodeTitle": "Country code",
+  "@authCountryCodeTitle": {
+    "description": "Title of the country list, and what a screen reader calls the dial code that opens it.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "auth.phone.country_picker",
+    "x-max-chars": 24
+  },
+  "authNoCountryMatches": "No country matches",
+  "@authNoCountryMatches": {
+    "description": "Shown in the country list when the search finds nothing.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "auth.phone.country_picker",
+    "x-max-chars": 40
+  },
   "authSearchCountryHint": "Search countries",
   "@authSearchCountryHint": {
     "description": "Search hint in the country-code picker.",
@@ -1980,6 +2011,10 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_banner"
   },
+  "coreCatchStepperFewer": "Fewer {label}",
+  "@coreCatchStepperFewer": {"description": "Screen reader label of a stepper's minus button; label is what it counts, such as places.", "placeholders": {"label": {"type": "String"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "core.stepper"},
+  "coreCatchStepperMore": "More {label}",
+  "@coreCatchStepperMore": {"description": "Screen reader label of a stepper's plus button; label is what it counts, such as places.", "placeholders": {"label": {"type": "String"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "core.stepper"},
   "coreCatchFieldTooltipField": "field",
   "@coreCatchFieldTooltipField": {
     "description": "Product copy used by packages/platform/lib/l10n/catch_ui_copy.dart (tooltip).",
@@ -4584,13 +4619,6 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenBodyDD": "^\\d*\\.?\\d*",
-  "@hostsEditHostedEventScreenBodyDD": {
-    "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (body).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.edit_hosted_event_screen"
-  },
   "hostsEditHostedEventScreenBodyInvalid": "Invalid",
   "@hostsEditHostedEventScreenBodyInvalid": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (body).",
@@ -6653,16 +6681,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "organizers.presentation.detail.widgets.organizer_share_card"
-  },
-  "eventSuccessEventSuccessFeatureBlocksLabelRound": "{round}%",
-  "@eventSuccessEventSuccessFeatureBlocksLabelRound": {
-    "description": "Product copy used by apps/host/lib/insights/host_event_coach_section.dart (label).",
-    "placeholders": {
-      "round": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_feature_blocks"
   },
   "eventSuccessEventSuccessQuestionnaireConfigEditorLabelLengthQuestions": "{length} questions",
   "@eventSuccessEventSuccessQuestionnaireConfigEditorLabelLengthQuestions": {
@@ -11848,13 +11866,6 @@
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_screen_state"
   },
-  "hostsEditHostedEventScreenVisiblecopyDD": "^\\d*\\.?\\d*",
-  "@hostsEditHostedEventScreenVisiblecopyDD": {
-    "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (visibleCopy).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.edit_hosted_event_screen"
-  },
   "hostsEditHostedEventScreenVisiblecopyAZaZ09": "[A-Za-z0-9_-]",
   "@hostsEditHostedEventScreenVisiblecopyAZaZ09": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (visibleCopy).",
@@ -13332,6 +13343,8 @@
     "x-owner": "product",
     "x-surface": "events.presentation.event_location_map_body_screen"
   },
+  "sharedPersonNoName": "No name",
+  "@sharedPersonNoName": {"description": "Stands in for a person whose record has no name.", "x-audience": "shared", "x-owner": "product", "x-surface": "shared.people"},
   "sharedSearchLabel": "Search",
   "@sharedSearchLabel": {"description": "Shared search field placeholder and accessibility label.", "x-audience": "shared", "x-owner": "product", "x-surface": "core.widgets.catch_search_field"},
   "sharedActionDelete": "Delete",
@@ -13663,6 +13676,8 @@
   "@launchAccessValidationTellUsMore": {"description": "Launch-access motivation validation message.", "x-audience": "consumer", "x-owner": "product", "x-surface": "launch_access.presentation.launch_access_application_screen"},
   "paymentsHistorySupportMessage": "Contact Outmore support and give them the payment ID and order ID on this receipt.",
   "@paymentsHistorySupportMessage": {"description": "Actionable guidance when a payment-history booking needs support.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
+  "paymentsHistoryFailed": "Your payments didn’t load",
+  "@paymentsHistoryFailed": {"description": "Payments and refunds: the heading when the payments could not be read.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
   "paymentsHistoryTitle": "Payments and refunds",
   "@paymentsHistoryTitle": {"description": "Payments and refunds top bar title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "payments.presentation.payment_history_screen"},
   "paymentsHistoryBack": "Back",
@@ -14827,8 +14842,6 @@
   "@hostSortNobodyTold": {"description": "Under the piles.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms.sort"},
   "hostSortTeamSees": "Your whole team sees these piles.",
   "@hostSortTeamSees": {"description": "Under the piles on Sort: who can see them.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms.sort"},
-  "hostSortNobodyYet": "Nobody has been told yet.",
-  "@hostSortNobodyYet": {"description": "In the bar on Sort before anyone is in or not now.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms.sort"},
   "hostSortNobodyTitle": "Nobody is waiting",
   "@hostSortNobodyTitle": {"description": "No one on this form waits for an answer.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms.sort"},
   "hostSortNobodyBody": "New people show up here to sort before you answer them.",
@@ -15221,8 +15234,6 @@
   "@hostSendsSettings": {"description": "Opens organizer WhatsApp sender setup.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostSendsCatchAnnouncementChannel": "Outmore announcement · Organizer",
   "@hostSendsCatchAnnouncementChannel": {"description": "Channel and sender label for an event announcement.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
-  "hostSendsWhatsappBusinessChannel": "WhatsApp Business · Organizer number",
-  "@hostSendsWhatsappBusinessChannel": {"description": "Channel and sender label for organizer-owned WhatsApp Business.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostSendsFollowerUpdateChannel": "Follower update · Organizer",
   "@hostSendsFollowerUpdateChannel": {"description": "Channel and sender label for organizer follower posts.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostSendsFollowerUpdateDescription": "Followers see it on Home and under Notifications. Those who chose alerts get one.",
@@ -15301,6 +15312,8 @@
   "@hostSendsRecipients": {"description": "Recipient count in a Sends row.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostSendsPartial": "Some messages didn’t arrive",
   "@hostSendsPartial": {"description": "Announcement partial failure status.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
+  "hostSendsCampaignStatus": "{status, select, draft{Draft} previewed{Draft} approved{Approved} scheduled{Scheduled} resolving{Sending} sending{Sending} completed{Sent} partiallyFailed{Some messages didn’t arrive} cancelled{Canceled} blocked{Not finished} other{We can’t tell yet}}",
+  "@hostSendsCampaignStatus": {"description": "Where a WhatsApp campaign stands, in a Sends row and on its report. Blocked: some messages have not gone out yet and sending it again finishes them.", "placeholders": {"status": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostSendsFollowerDeliveryStatus": "{status, select, pending{Sending in Outmore} completed{Sent in Outmore} partial{Some messages didn’t arrive} unknown{We didn’t track this one} other{We can’t tell yet}}",
   "@hostSendsFollowerDeliveryStatus": {"description": "User-facing delivery state for an organizer follower update.", "placeholders": {"status": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostInboxAnnouncementDisclosure": "Guests see this under Notifications in Outmore and may get an alert. It doesn’t start a chat.",
@@ -19200,7 +19213,7 @@
   "@hostOrganizerStatTicketSales": {"description": "Organizer tab stat: ticket sales in the last thirty days.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerStatFollowers": "Followers",
   "@hostOrganizerStatFollowers": {"description": "Organizer tab stat: people who follow the organizer.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
-  "hostOrganizerStatPageVisits": "Page visits",
+  "hostOrganizerStatPageVisits": "Visits",
   "@hostOrganizerStatPageVisits": {"description": "Organizer tab stat: views of the organizer page in the last thirty days.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostOrganizerRowTeam": "Team",
   "@hostOrganizerRowTeam": {"description": "Organizer tab row that opens Team.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
@@ -20118,6 +20131,13 @@
   "hostFormPaymentsRefresh": "Refresh payments",
   "@hostFormPaymentsRefresh": {
     "description": "Host form payment history and verified payment details.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "host.forms.payments"
+  },
+  "hostFormPaymentsMore": "Show more payments",
+  "@hostFormPaymentsMore": {
+    "description": "Shows the next page of a form's payments.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "host.forms.payments"
@@ -25710,6 +25730,8 @@
   "@hostFormatsMoveWhenAt": {"description": "Move message: leaving at a time.", "placeholders": {"time": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostFormatsMoveMessage": "Next stop: {place}. {when}",
   "@hostFormatsMoveMessage": {"description": "Move message sent to everyone booked.", "placeholders": {"place": {"type": "String"}, "when": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
+  "hostFormatsPreviewTitle": "Everyone gets this",
+  "@hostFormatsPreviewTitle": {"description": "Over the preview of the message a move or a changed stop sends to everyone booked.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostFormatsStopChange": "Change",
   "@hostFormatsStopChange": {"description": "Crawl move sheet: changes the next stop.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostFormatsStopChanged": "Stop {number} changed: {stop}",
@@ -26018,12 +26040,12 @@
   "@hostCreatePricePerPlace": {"description": "Create tickets price field title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreatePriceNeeded": "Set a price, or 0 for free",
   "@hostCreatePriceNeeded": {"description": "Create tickets price validation.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
+  "hostCreatePriceTooHigh": "The highest price is {price}",
+  "@hostCreatePriceTooHigh": {"description": "Create tickets: the price typed is over the highest allowed.", "placeholders": {"price": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
+  "hostCreatePriceLower": "Lower the price",
+  "@hostCreatePriceLower": {"description": "Publish list: the price is over the highest allowed.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreatePlaces": "Places",
   "@hostCreatePlaces": {"description": "Create tickets and preview label for the number of places.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
-  "hostCreateFewerPlaces": "Fewer places",
-  "@hostCreateFewerPlaces": {"description": "Create tickets stepper decrease semantic label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
-  "hostCreateMorePlaces": "More places",
-  "@hostCreateMorePlaces": {"description": "Create tickets stepper increase semantic label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateWhoCanCome": "Who can come",
   "@hostCreateWhoCanCome": {"description": "Create tickets admission section title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateAdmissionTitle": "{admission, select, open{Anyone can book} other{Invite only}}",
@@ -26204,6 +26226,10 @@
   "@hostProgramMessagePreviewCar": {"description": "Template preview: car ready.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramMessagePreviewReply": "Please tell us who is coming so we can plan for you.",
   "@hostProgramMessagePreviewReply": {"description": "Template preview: RSVP reminder.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
+  "hostProgramMessagePreviewTitle": "Guests get this on WhatsApp",
+  "@hostProgramMessagePreviewTitle": {"description": "Over the preview of a planned program message.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
+  "hostMessagePreviewFrom": "From {name}",
+  "@hostMessagePreviewFrom": {"description": "Under the title of a message preview: who the message comes from.", "placeholders": {"name": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostProgramMessageQuietTitle": "When messages go out",
   "@hostProgramMessageQuietTitle": {"description": "Message page notice title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramMessageQuietBody": "Messages wait until morning during quiet hours, and only go to guests who agreed to WhatsApp.",
@@ -27766,10 +27792,10 @@
   "@hostPeopleRemovedOn": {"description": "When a person was removed from People.", "placeholders": {"date": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleRemovedLimit": "Only the last 100 people removed are listed.",
   "@hostPeopleRemovedLimit": {"description": "Under the Removed people list when more were removed than it holds.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
-  "hostPeopleRemovedNoName": "No name",
-  "@hostPeopleRemovedNoName": {"description": "A removed person whose record has no name.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleRestore": "Restore",
   "@hostPeopleRestore": {"description": "Brings a removed person back to People.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
+  "hostPeopleRestoredNoName": "This person is back in People",
+  "@hostPeopleRestoredNoName": {"description": "Notice after a removed person whose record has no name is restored.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleRestored": "{name} is back in People",
   "@hostPeopleRestored": {"description": "Notice after a removed person is restored.", "placeholders": {"name": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostMessagesSentToFollowers": "Sent to your followers",

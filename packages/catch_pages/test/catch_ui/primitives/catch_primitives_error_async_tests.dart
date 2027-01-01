@@ -454,12 +454,12 @@ void _registerCatchPrimitivesErrorAsyncTests() {
       ),
     );
 
-    expect(find.byType(CatchBanner), findsNothing);
+    expect(find.byType(CatchNotice), findsNothing);
 
     await tester.tap(find.text('Save'));
     await pumpFeatureUi(tester);
 
-    expect(find.byType(CatchBanner), findsOneWidget);
+    expect(find.byType(CatchNotice), findsOneWidget);
     expect(
       find.text(
         "We couldn't confirm this change. It may still go through, so check "

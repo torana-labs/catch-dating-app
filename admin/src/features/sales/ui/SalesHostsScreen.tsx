@@ -683,7 +683,7 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
               subtitle={[relationship.role, influence, relationship.primary ? "Main contact" : null].filter(Boolean).join(" · ") || undefined}
               {...(relationship.endpoints?.length ? {body: relationship.endpoints.map((endpoint) =>
                 `${endpointText(endpoint)}${endpoint.verificationStatus === "unverified" ? " (unverified)" : ""}`).join(" · ")} : {})}
-              footer={<CatchBadge recipe="status" tone={review.tone ?? "neutral"} label={review.text} />}
+              footer={<CatchBadge tone={review.tone ?? "neutral"} label={review.text} />}
               trailing={<CatchStack gap={8}>
                 <CatchButton label="Edit" semanticsLabel={`Edit ${contact.displayName}`} variant="secondary" size="sm"
                   onPressed={() => setSheet({kind: "person", person: contact})} />

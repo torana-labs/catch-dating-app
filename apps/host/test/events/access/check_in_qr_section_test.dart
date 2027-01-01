@@ -3,9 +3,9 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_venue_session.dart';
 import 'package:catch_host_app/events/access/check_in_qr_section.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 
 void main() {
   testWidgets('Host QR carries a live session while share remains static', (
@@ -49,7 +49,10 @@ void main() {
       find.byKey(const ValueKey('host_event_live_qr_2000')),
       findsOneWidget,
     );
-    expect(find.byType(QrImageView), findsOneWidget);
+    expect(
+      tester.widget<CatchQrImage>(find.byType(CatchQrImage)).value,
+      qrData,
+    );
     expect(find.text('Share the guest link'), findsOneWidget);
   });
 }

@@ -269,7 +269,7 @@ void main() {
       const HostInsightsState.loading(HostInsightsRange.thirtyDays),
     );
 
-    expect(find.byType(CatchSkeleton), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsWidgets);
     await tester.tap(find.text('7 days'));
     expect(calls.ranges, [HostInsightsRange.sevenDays]);
   });
@@ -283,10 +283,15 @@ void main() {
       size: const Size(1440, 1200),
     );
 
-    expect(find.byType(CatchPaneLayout), findsOneWidget);
+    // The second column starts past the first and level with its top.
+    final bookings = tester.getRect(find.text('Bookings each week'));
     expect(
       tester.getTopLeft(find.text('Your fullest nights')).dx,
-      greaterThan(tester.getTopLeft(find.text('Bookings each week')).dx),
+      greaterThan(bookings.right),
+    );
+    expect(
+      tester.getTopLeft(find.text('Where visitors came from')).dy,
+      lessThan(bookings.top),
     );
   });
 

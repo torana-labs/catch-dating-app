@@ -1,8 +1,17 @@
 {
   "id": "catch.checkbox",
-  "verification": {
-    "vehicle": "widgetbook-contract",
-    "reason": "The Widgetbook contract and the React Contract story cover checked, unchecked, disabled checked/unchecked, description, semantic label and long copy; focused tests in both twins exercise label activation, Space, caller updates and disabled values."
+  "enforcement": {
+    "code": "catch_no_raw_material_control",
+    "vehicle": "plugin",
+    "replaces": [
+      "Checkbox",
+      "CheckboxListTile",
+      "CupertinoCheckbox"
+    ],
+    "replacement": "CatchCheckboxInput",
+    "steeringGroup": "control",
+    "steeringCode": "catch_no_raw_material_control",
+    "probeSeed": "Checkbox(value: false, onChanged: (_) {})"
   },
   "name": "CatchCheckboxInput",
   "status": "active",
@@ -18,7 +27,8 @@
     "symbol": "CatchCheckboxInput",
     "file": "packages/catch_ui/lib/src/components/catch_checkbox_input.dart",
     "constructors": [
-      "CatchCheckboxInput"
+      "CatchCheckboxInput",
+      "CatchCheckboxInput.mark"
     ]
   },
   "react": {
@@ -38,6 +48,14 @@
         "semantic-labelled",
         "long-copy",
         "dark"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "mark"
+          ],
+          "reason": "Only the apps have a row that names the person itself; a web list labels its own native checkbox."
+        }
       ]
     },
     "notes": "Renders a native checkbox inside its label, links the optional description with aria-describedby and takes semanticLabel as the accessible-name override."
@@ -105,7 +123,8 @@
       "disabled-checked",
       "description",
       "semantic-labelled",
-      "long-copy"
+      "long-copy",
+      "mark"
     ],
     "slots": [],
     "tokens": [

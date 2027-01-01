@@ -389,16 +389,7 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
       label: l10n.hostSortView,
       dock: picked == null
           ? !answer.started && letIn + notNow == 0
-                // Nothing to send yet: the bar only says nobody knows.
-                ? sort.loading || sort.entries.isEmpty
-                      ? null
-                      : CatchDock.custom(
-                          child: CatchText(
-                            l10n.hostSortNobodyYet,
-                            variant: CatchTextVariant.bodySmall,
-                            tone: CatchTextTone.secondary,
-                          ),
-                        )
+                ? null
                 : CatchDock(
                     header: CatchText(
                       answer.sending

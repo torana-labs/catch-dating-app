@@ -115,9 +115,7 @@ function OverdueBills({bills, nowMillis, openPayment}: HostBillingController) {
       return <CatchNotice key={bill.billId} recipe="inline" tone="danger" title={billStatus(bill, nowMillis).text}
         body={fill(bill.invoiceNumber ? copy.bills.overdueInvoice : copy.bills.overdueBill,
           {number: bill.invoiceNumber ?? "", period: billPeriod(bill), amount})}
-        footer={paymentUrl ? <CatchStack align="start">
-          <CatchButton label={fill(copy.bills.pay, {amount})} onPressed={() => openPayment(paymentUrl)} size="md" />
-        </CatchStack> : undefined} />;
+        actions={paymentUrl ? [{label: fill(copy.bills.pay, {amount}), onPressed: () => openPayment(paymentUrl)}] : undefined} />;
     })}
   </CatchStack>;
 }

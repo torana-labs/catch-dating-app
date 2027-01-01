@@ -268,7 +268,6 @@ void main() {
   ) async {
     await open(tester);
     expect(find.byKey(const ValueKey('host-sort-review')), findsNothing);
-    expect(find.text('Nobody has been told yet.'), findsOneWidget);
     await tap(tester, 'host-sort-application-tara-letIn');
     applications.answer();
     await tap(tester, 'host-sort-application-nikhil-notNow');

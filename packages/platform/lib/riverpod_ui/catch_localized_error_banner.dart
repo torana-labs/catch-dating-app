@@ -44,12 +44,18 @@ class CatchLocalizedErrorBanner extends StatelessWidget {
       l10n: context.l10n,
       context: errorContext,
     );
-    return CatchBanner.errorWithRetry(
-      message: descriptor.message,
-      retryLabel: context.l10n.coreCatchErrorBannerLabelTryAgain,
-      // Caller recovery is authoritative; metadata cannot infer every action.
-      // An unconfirmed write offers none: a repeat could apply it twice.
-      onRetry: isUnconfirmedWrite(error) ? null : onRetry,
+    return CatchNotice.inline(
+      tone: CatchNoticeTone.danger,
+      body: descriptor.message,
+      actions: [
+        // Caller recovery is authoritative; metadata cannot infer every action.
+        // An unconfirmed write offers none: a repeat could apply it twice.
+        if (onRetry != null && !isUnconfirmedWrite(error))
+          CatchNoticeAction(
+            label: context.l10n.coreCatchErrorBannerLabelTryAgain,
+            onPressed: onRetry,
+          ),
+      ],
     );
   }
 }

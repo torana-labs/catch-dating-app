@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 // Keeps our own words out of what people read (docs/ui_rules.md, R12). The list
 // is plain_words.json beside this file. Each word has the number of messages
-// that still use it, and that number can only go down.
+// that still use it. More fails; fewer is fine and only prints a line, so a
+// change that removes one stays free to land.
 //   node tool/copy/check_plain_words.mjs           check
 //   node tool/copy/check_plain_words.mjs --list    also show every message left
-//   node tool/copy/check_plain_words.mjs --update  lower the numbers
+//   node tool/copy/check_plain_words.mjs --update  lower the numbers, as each
+//                                                  round of rewriting ends
 import fs from "node:fs";
 import path from "node:path";
 import {pathToFileURL} from "node:url";
@@ -13,13 +15,34 @@ import {fromRepo} from "../lib/repo_paths.mjs";
 const arbRelativePath = "packages/l10n/lib/app_en.arb";
 const listRelativePath = "tool/copy/plain_words.json";
 
-/** The words of a message, without its {placeholders} and plural syntax. */
+/** The words of a message, without its {placeholders} and the names of its plural and select cases. */
 export function readableText(message) {
-  return message
-    .replace(/\{\s*\w+\s*\}/gu, " ")
-    .replace(/\{\s*\w+\s*,\s*(?:plural|selectordinal|select)\s*,/gu, " ")
-    .replace(/(?:=\d+|\b\w+)\s*\{/gu, " ")
-    .replace(/\}/gu, " ");
+  let at = 0;
+  /** Reads up to the brace that closes the text it starts in. */
+  const text = () => {
+    let words = "";
+    while (at < message.length && message[at] !== "}") {
+      if (message[at] === "{") words += ` ${argument()} `;
+      else words += message[at++];
+    }
+    return words;
+  };
+  /** A placeholder says nothing of its own; a plural or a select says the text of its cases. */
+  const argument = () => {
+    const end = message.slice(at).search(/[,}]/u);
+    at = end === -1 ? message.length : at + end;
+    let words = "";
+    while (at < message.length && message[at] !== "}") {
+      if (message[at++] !== "{") continue;
+      words += ` ${text()}`;
+      at += 1;
+    }
+    at += 1;
+    return words;
+  };
+  let words = "";
+  while (at < message.length) words += message[at] === "}" ? message[at++] : text();
+  return words;
 }
 
 export function findPlainWords({messages, words}) {
@@ -33,15 +56,17 @@ export function findPlainWords({messages, words}) {
 }
 
 export function plainWordProblems(found) {
-  return found.flatMap(({word, say, left, keys}) => {
-    if (keys.length > left) {
-      return [`"${word}" is in ${keys.length} messages; ${left} are allowed. Say ${say}.\n  ${keys.join("\n  ")}`];
-    }
-    if (keys.length < left) {
-      return [`"${word}" is down to ${keys.length} messages. Lower its number with --update.`];
-    }
-    return [];
-  });
+  return found
+    .filter(({left, keys}) => keys.length > left)
+    .map(({word, say, left, keys}) =>
+      `"${word}" is in ${keys.length} messages; ${left} are allowed. Say ${say}.\n  ${keys.join("\n  ")}`);
+}
+
+/** The words whose number can be lowered. */
+export function plainWordsLowered(found) {
+  return found
+    .filter(({left, keys}) => keys.length < left)
+    .map(({word, left, keys}) => `"${word}" is down from ${left} to ${keys.length} messages.`);
 }
 
 function main(args) {
@@ -76,6 +101,9 @@ function main(args) {
     process.exitCode = 1;
     return;
   }
+  const lowered = plainWordsLowered(found);
+  for (const line of lowered) console.log(line);
+  if (lowered.length > 0) console.log("Record it with --update, now or when the round of rewriting ends.");
   console.log(`Plain words: ${found.reduce((sum, {keys}) => sum + keys.length, 0)} messages left to rewrite.`);
 }
 

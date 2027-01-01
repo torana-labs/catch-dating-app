@@ -84,10 +84,7 @@ class HostDuplicatePairCard extends StatelessWidget {
                       tone: CatchTextTone.secondary,
                     ),
                     if (person.linkedAccount)
-                      CatchBadge(
-                        label: l10n.hostPeopleDuplicatesCatchAccount,
-                        tone: CatchBadgeTone.brand,
-                      ),
+                      CatchBadge(label: l10n.hostPeopleDuplicatesCatchAccount),
                   ],
                 ),
             ],

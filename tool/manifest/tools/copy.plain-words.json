@@ -16,7 +16,7 @@
       "node"
     ]
   },
-  "description": "Keeps our own words (provider, roster, scope, eligible and others) out of app messages. Each word has the number of messages that still use it, and the number can only go down.",
+  "description": "Keeps our own words (provider, roster, scope, eligible and others) out of app messages. Each word has the number of messages that may still use it: more fails, and `--update` lowers the numbers.",
   "checks": [
     "node --check tool/copy/check_plain_words.mjs",
     "node --test tool/copy/check_plain_words.test.mjs",
@@ -30,7 +30,7 @@
       "appliesTo": [
         "packages/l10n/lib/app_en.arb"
       ],
-      "instruction": "Follow R12 in docs/ui_rules.md. Do not use a word listed in tool/copy/plain_words.json; the entry says what to write instead. When you remove one, lower its number with --update."
+      "instruction": "Follow R12 in docs/ui_rules.md. Do not use a word listed in tool/copy/plain_words.json; the entry says what to write instead."
     }
   ]
 }

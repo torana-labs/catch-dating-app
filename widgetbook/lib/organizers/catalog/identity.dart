@@ -1,5 +1,4 @@
 import 'package:catch_pages/organizer/organizer_host_identity_row.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -16,16 +15,9 @@ Widget organizerTagWrapStates(BuildContext context) {
     catalogId: 'atom.club.tag_wrap',
     children: [
       const WidgetbookPageStateCard(
-        label: 'brand tags',
+        label: 'tags',
         child: OrganizerTagList(
           tags: ['running', 'coffee', 'new members', 'sunrise'],
-        ),
-      ),
-      const WidgetbookPageStateCard(
-        label: 'neutral mixed case',
-        child: OrganizerTagList(
-          tags: ['coffee', 'first timers'],
-          tone: CatchBadgeTone.neutral,
         ),
       ),
     ],

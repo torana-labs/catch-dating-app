@@ -24,7 +24,6 @@ class EventActivityVisualSpec {
 
   Color get accent => colors.first;
   Color get deep => colors.length > 1 ? colors[1] : colors.first;
-  Color get soft => colors.last;
   IconData get icon => activityKindGlyph(activityKind);
 }
 

@@ -52,15 +52,12 @@ class OrganizerBillBody extends StatelessWidget {
             key: const ValueKey<String>('bill-unreadable'),
             body: l10n.hostOrganizerBillsFailedTitle,
             tone: CatchNoticeTone.warning,
-            footer: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: CatchButton(
+            actions: [
+              CatchNoticeAction(
                 label: l10n.hostOrganizerRetry,
-                variant: CatchButtonVariant.secondary,
-                size: CatchButtonSize.sm,
                 onPressed: onRetry,
               ),
-            ),
+            ],
           )
         else if (bills == null)
           CatchSkeleton.content(
