@@ -604,6 +604,20 @@ void main() {
       expect(afterEnd.reviews.mode, EventDetailReviewsMode.emptyWritePrompt);
       expect(afterEnd.reviews.canWrite, true);
 
+      // An unfinished profile still sees it; pressing it opens the profile.
+      for (final unfinished in [events.buildUser(), null]) {
+        final state = eventDetailSocialStateFrom(
+          event: event,
+          hasReviews: false,
+          userProfile: unfinished,
+          isAuthenticated: true,
+          renderAsHost: false,
+          participation: attended,
+          now: event.endTime.add(const Duration(minutes: 1)),
+        );
+        expect(state.reviews.canWrite, true);
+      }
+
       final hostWithReviews = eventDetailSocialStateFrom(
         event: event,
         hasReviews: true,

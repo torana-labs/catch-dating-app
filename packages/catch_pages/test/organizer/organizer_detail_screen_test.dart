@@ -16,6 +16,7 @@ import 'package:catch_pages/organizer/widgets/organizer_rail_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_share_card.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
+import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -155,6 +156,10 @@ Future<void> _pumpRouted(
         path: '/events/:organizerId/:eventId',
         name: Routes.eventDetailScreen.name,
         builder: (_, state) => Text('Event ${state.pathParameters['eventId']}'),
+      ),
+      GoRoute(
+        path: Routes.onboardingScreen.path,
+        builder: (_, state) => Text('Profile steps for ${state.uri}'),
       ),
       GoRoute(
         path: '/chat/:matchId',
@@ -554,6 +559,49 @@ void main() {
     expect(repository.startedConversationOrganizerId, organizer.id);
     expect(repository.startedConversationHostUid, 'host-2');
     expect(find.textContaining('Chat '), findsOneWidget);
+  });
+
+  testWidgets('messaging a host with an unfinished profile opens it first', (
+    tester,
+  ) async {
+    final repository = FakeOrganizersRepository();
+    final organizer = buildOrganizer(
+      hostProfiles: const [
+        OrganizerHostProfile(uid: 'host-2', displayName: 'Co Host'),
+      ],
+    );
+    final unfinished = buildUser(uid: 'runner-1');
+    await _pumpRouted(
+      tester,
+      overrides: _overrides(
+        organizerId: organizer.id,
+        repository: repository,
+        userProfile: unfinished,
+        viewModel: AsyncData(
+          _viewModel(organizer: organizer, userProfile: unfinished),
+        ),
+      ),
+    );
+
+    final coHost = find.byKey(const ValueKey<String>('organizer-host-host-2'));
+    await tester.scrollUntilVisible(coHost, 300);
+    await tester.tap(
+      find.descendant(of: coHost, matching: find.text('Message')),
+    );
+    await pumpFeatureUi(tester);
+
+    expect(repository.startedConversationHostUid, isNull);
+    final steps = profileCompletionLocation(
+      from: '/organizers/${organizer.id}',
+      reason: ProfileCompletionReason.message,
+    );
+    expect(
+      find.text(
+        'Profile steps for '
+        '$steps',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('dates after the next one open the event', (tester) async {

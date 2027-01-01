@@ -132,6 +132,7 @@ import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_platform/riverpod_ui/catch_external_share_sheet.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';
 import 'package:catch_profiles/data/onboarding_draft_repository.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
@@ -4454,11 +4455,13 @@ class _OnboardingCapture extends StatelessWidget {
   const _OnboardingCapture({
     this.mode = _OnboardingCaptureMode.routeDefault,
     this.profileCompletionOnly = false,
+    this.completionReason,
     this.profilePrompts = const <ProfilePromptAnswer>[],
   });
 
   final _OnboardingCaptureMode mode;
   final bool profileCompletionOnly;
+  final ProfileCompletionReason? completionReason;
 
   /// The answers the prompts step opens with, from the capture's profile.
   final List<ProfilePromptAnswer> profilePrompts;
@@ -4468,7 +4471,10 @@ class _OnboardingCapture extends StatelessWidget {
     return _OnboardingCaptureSeeder(
       mode: mode,
       profilePrompts: profilePrompts,
-      child: OnboardingScreen(profileCompletionOnly: profileCompletionOnly),
+      child: OnboardingScreen(
+        profileCompletionOnly: profileCompletionOnly,
+        completionReason: completionReason,
+      ),
     );
   }
 }
@@ -5471,6 +5477,19 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const _OnboardingCapture(
       mode: _OnboardingCaptureMode.photos,
       profileCompletionOnly: true,
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'onboarding_photos_for_review',
+    routeIds: const <String>['onboardingScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: _onboardingProviderOverrides(
+      profile: _onboardingCaptureProfileNoPhotos,
+    ),
+    builder: (context) => const _OnboardingCapture(
+      mode: _OnboardingCaptureMode.photos,
+      profileCompletionOnly: true,
+      completionReason: ProfileCompletionReason.review,
     ),
   ),
   ScreenCaptureEntry(

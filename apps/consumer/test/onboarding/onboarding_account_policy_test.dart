@@ -18,6 +18,7 @@ import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/onboarding_test_helpers.dart';
+import 'package:catch_test_support/profile_readiness_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -402,6 +403,42 @@ void main() {
       );
     },
   );
+
+  test('a completion visit keeps what it is for through a slow start', () {
+    String? redirect(AsyncValue<UserProfile?> profile, String target) {
+      final uri = Uri.parse(target);
+      return appRedirect(
+        uidAsync: const AsyncData('runner-1'),
+        userProfileAsync: profile,
+        hasPendingAuthVerification: false,
+        matchedLocation: uri.path,
+        uri: uri,
+      );
+    }
+
+    const page = '/organizers/organizer-1/events/event-1';
+    for (final reason in ProfileCompletionReason.values) {
+      final visit = profileCompletionLocation(from: page, reason: reason);
+      final loading = redirect(const AsyncLoading(), visit)!;
+      final unfinished = AsyncData(buildUser());
+      expect(redirect(unfinished, loading), visit);
+      expect(redirect(unfinished, visit), isNull);
+      expect(redirect(AsyncData(buildSocialReadyUser()), visit), page);
+
+      final l10n = AppLocalizationsEn();
+      final copy = OnboardingStep.photos.headerCopy(
+        l10n: l10n,
+        profileCompletionOnly: true,
+        completionReason: profileCompletionReasonFromUri(Uri.parse(visit)),
+      );
+      expect(copy.title, l10n.onboardingFinishProfileFirstTitle);
+      expect(copy.subtitle, switch (reason) {
+        ProfileCompletionReason.review => l10n.onboardingFinishProfileToReview,
+        ProfileCompletionReason.message =>
+          l10n.onboardingFinishProfileToMessage,
+      });
+    }
+  });
 
   // One and two digits for the day: the page checks the day, not its text.
   for (final birthday in [DateTime(2014, 1, 3), DateTime(2014, 10, 21)]) {

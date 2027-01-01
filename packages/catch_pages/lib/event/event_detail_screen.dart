@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/actions/event_booking_controller.dart';
 import 'package:catch_bookings/domain/event_arrival_action.dart';
 import 'package:catch_bookings/domain/event_participation.dart';
@@ -29,6 +30,7 @@ import 'package:catch_pages/event/event_page_state.dart';
 import 'package:catch_pages/event/event_share_card.dart';
 import 'package:catch_pages/event/widgets/event_booking_dock.dart';
 import 'package:catch_pages/organizer/organizer_host_contact_controller.dart';
+import 'package:catch_pages/profile/finish_profile_first.dart';
 import 'package:catch_pages/reviews/review_reply_screen.dart'
     show openReviewReply;
 import 'package:catch_pages/reviews/write_review_sheet.dart';
@@ -49,7 +51,6 @@ import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
-import 'package:catch_profiles/domain/profile_readiness.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -79,6 +80,7 @@ class EventDetailScreen extends ConsumerStatefulWidget {
     this.inviteCode,
     this.inviteLinkId,
     this.invitedTo,
+    this.opensReview = false,
     this.heroTag,
     this.attribution,
     this.enableMapNetworkTiles = true,
@@ -92,6 +94,10 @@ class EventDetailScreen extends ConsumerStatefulWidget {
 
   /// The pair or team a link invited the guest to.
   final String? invitedTo;
+
+  /// Opens the review form once, for someone who pressed it before their
+  /// profile was finished. Nothing opens where they may not review.
+  final bool opensReview;
   final Object? heroTag;
   final EventDetailAttribution? attribution;
   final bool enableMapNetworkTiles;
@@ -106,6 +112,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         EventBookingDockResolver<EventDetailScreen> {
   String? _recordedInviteLinkId;
   String? _viewedEventId;
+  bool _openedReview = false;
 
   @override
   void initState() {
@@ -239,11 +246,10 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       final organizer = organizerState.value;
       final hostState = eventDetailHostStateFrom(
         organizerState: organizerState,
-        currentUid: vm.userProfile?.uid,
+        currentUid: catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value,
         canMessageHost:
             sectionVisibility.showConsumerActions &&
-            (organizer?.supplyCapabilities.hostContactEnabled ?? false) &&
-            vm.userProfile?.hasSocialReadyProfileOn(now) == true,
+            (organizer?.supplyCapabilities.hostContactEnabled ?? false),
       );
       final socialState = eventDetailSocialStateFrom(
         event: event,
@@ -398,6 +404,21 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         ),
       );
       final reviewer = vm.userProfile;
+      void writeReview() => _writeReview(
+        event: event,
+        reviews: vm.reviews,
+        reviewer: reviewer,
+        now: now,
+      );
+      if (widget.opensReview &&
+          !_openedReview &&
+          socialState.reviews.canWrite &&
+          !needsFinishedProfile(reviewer, now: now)) {
+        _openedReview = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) writeReview();
+        });
+      }
       final hostUid = hostState.hostUid;
       final hostOrganizerId = hostState.organizerId;
 
@@ -481,29 +502,30 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           extra: event,
         ),
         onInvite: shareEvent,
-        onWriteReview: socialState.reviews.canWrite && reviewer != null
-            ? () => showWriteReviewSheet(
-                context: context,
-                organizerId: event.organizerId,
-                eventId: event.id,
-                reviewer: reviewer,
-                existingReview: _ownReview(vm.reviews, reviewer.uid),
-              )
-            : null,
+        onWriteReview: socialState.reviews.canWrite ? writeReview : null,
         onRespondToReview: socialState.reviews.canRespond
             ? (Review review) => unawaited(openReviewReply(context, review))
             : null,
         onMessageHost:
-            hostState.canMessage && hostUid != null && hostOrganizerId != null
-            ? () => unawaited(
-                _messageHost(
-                  context,
-                  organizerId: hostOrganizerId,
-                  hostUid: hostUid,
-                  eventId: widget.eventId,
-                ),
-              )
-            : null,
+            !hostState.canMessage || hostUid == null || hostOrganizerId == null
+            ? null
+            : () {
+                if (_finishesProfileFirst(
+                  ProfileCompletionReason.message,
+                  profile: reviewer,
+                  now: now,
+                )) {
+                  return;
+                }
+                unawaited(
+                  _messageHost(
+                    context,
+                    organizerId: hostOrganizerId,
+                    hostUid: hostUid,
+                    eventId: widget.eventId,
+                  ),
+                );
+              },
       );
     } else if (vmState.isLoading) {
       title = opening?.title;
@@ -639,7 +661,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       return EventBookingDock(
         label: context.l10n.eventsEventDetailBodyLabelSignInToBook,
         price: price,
-        onPressed: () => _openEventSignIn(context, from: _ownLocation),
+        onPressed: () => _openEventSignIn(context, from: _ownLocation()),
       ).content;
     }
     if (booking == null ||
@@ -654,7 +676,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         onPressed: () => _openEventProfileCompletion(
           context,
           event: event,
-          from: _ownLocation,
+          from: _ownLocation(),
         ),
       ).content;
     }
@@ -767,9 +789,6 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       widget.initialEvent!.id == widget.eventId &&
       widget.initialEvent!.organizerId == widget.organizerId;
 }
-
-Review? _ownReview(List<Review> reviews, String uid) =>
-    reviews.where((review) => review.reviewerUserId == uid).firstOrNull;
 
 /// Keeps Event Detail inside the runtime's route family. In particular, a
 /// host preview must never navigate to the consumer-only organizer route.

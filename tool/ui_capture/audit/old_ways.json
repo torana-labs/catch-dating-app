@@ -9,7 +9,7 @@
     {"id": "copy", "what": "A field is handed the standard wording", "old": ["Catch*"], "with": ["copy"], "new": []},
     {"id": "states", "what": "A loading, empty or error state placed by hand", "old": ["CatchLoadingIndicator", "CatchSkeleton*", "CatchEmptyState*", "CatchErrorState*", "CatchLocalizedErrorState*"], "new": ["CatchDataBody*", "CatchAsyncBody*"]},
     {"id": "sheets", "what": "A sheet whose screen spaces its parts and draws its buttons", "old": ["CatchSheet.standard", "CatchSheet.contained"], "new": ["CatchSheet.sections"],
-      "most": 61, "instead": "List the sheet's sections in CatchSheet.sections and hand it the buttons: it spaces them and keeps the buttons in view."},
+      "most": 54, "instead": "List the sheet's sections in CatchSheet.sections and hand it the buttons: it spaces them and keeps the buttons in view."},
     {
       "id": "handLabel", "what": "A label drawn by hand over a control",
       "old": ["CatchText"], "says": {"CatchText": "\\bvariant\\s*:\\s*CatchTextVariant\\.labelAction\\b"}, "new": ["CatchControlField"],
@@ -32,7 +32,7 @@
       "id": "handBusy", "what": "A screen switches a control off by hand while something saves",
       "old": [], "new": [],
       "text": ["\\bon[A-Z]\\w*\\s*:\\s*[^;{}?,]*?\\b(?:busy|isBusy|saving|isSaving|pending|isPending|submitting|isSubmitting)\\b[^;{}?,]*\\?\\s*null\\s*:", "\\benabled\\s*:\\s*[^;{},]*?!\\s*(?:\\w+\\.)*(?:busy|isBusy|saving|isSaving|pending|isPending|submitting|isSubmitting)\\b"],
-      "most": 226, "instead": "Only the button that saves changes while it saves. Leave the other controls alone."
+      "most": 224, "instead": "Only the button that saves changes while it saves. Leave the other controls alone."
     },
     {
       "id": "drawnPages", "what": "A capture draws its own copy of a page, so its picture can be wrong without anyone seeing it",

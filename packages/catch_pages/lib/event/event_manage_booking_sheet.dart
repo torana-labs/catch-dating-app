@@ -47,11 +47,11 @@ class _EventManageBookingSheetState
   Widget build(BuildContext context) {
     final booking = widget.booking;
     final event = booking.event;
-    for (final leaving in [
+    for (final mutation in [
       EventBookingController.cancelMutation,
       EventBookingController.leaveWaitlistMutation,
     ]) {
-      ref.listen(leaving, (previous, next) {
+      ref.listen(mutation, (previous, next) {
         if (previous?.isPending == true && next.isSuccess) {
           Navigator.of(context).pop();
         }
@@ -66,46 +66,41 @@ class _EventManageBookingSheetState
     final consent = resolveCrossPathsConsent(booking);
     final content = resolveBookingDock(booking);
     final refund = event.effectiveEventPolicy.cancellationPolicy;
-    return CatchSheet.standard(
-      title: widget.title,
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
-          if (booking.participation != null)
-            EventMessagePreferencesNavigationSection(eventId: event.id),
-          if (consent.visible)
-            CrossPathsEventConsentSection(
-              state: consent,
-              onChanged: (enabled) =>
-                  CrossPathsEventConsentController.setConsentMutation.run(
-                    ref,
-                    (tx) => tx
-                        .get(crossPathsEventConsentControllerProvider.notifier)
-                        .setConsent(eventId: event.id, enabled: enabled),
-                  ),
-            ),
-          if (content != null && content.leaves)
-            CatchStack(
-              children: [
-                ?content.header,
-                if (content.action ==
-                        EventDetailBookingDockAction.cancelBooking &&
-                    refund.isApplicable)
-                  CatchText(refund.attendeeSummary),
-                CatchButton(
-                  key: content.primary.key,
-                  label: content.primary.label,
-                  variant: CatchButtonVariant.danger,
-                  fullWidth: true,
-                  status: content.primary.loading
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: content.primary.onPressed,
+    final leaving = content != null && content.leaves ? content : null;
+    final rule =
+        leaving?.action == EventDetailBookingDockAction.cancelBooking &&
+            refund.isApplicable
+        ? CatchText(refund.attendeeSummary)
+        : null;
+    return CatchSheet.sections(
+      [
+        if (booking.participation != null)
+          EventMessagePreferencesNavigationSection(eventId: event.id),
+        if (consent.visible)
+          CrossPathsEventConsentSection(
+            state: consent,
+            onChanged: (enabled) =>
+                CrossPathsEventConsentController.setConsentMutation.run(
+                  ref,
+                  (tx) => tx
+                      .get(crossPathsEventConsentControllerProvider.notifier)
+                      .setConsent(eventId: event.id, enabled: enabled),
                 ),
-              ],
+          ),
+        // What giving the place back means, right over the button that does it.
+        if (leaving?.header != null || rule != null)
+          CatchStack(children: [?leaving?.header, ?rule]),
+      ],
+      title: widget.title,
+      secondary: leaving == null
+          ? null
+          : CatchDockAction(
+              key: leaving.primary.key,
+              label: leaving.primary.label,
+              onPressed: leaving.primary.onPressed,
+              loading: leaving.primary.loading,
+              destructive: true,
             ),
-        ],
-      ),
     );
   }
 }

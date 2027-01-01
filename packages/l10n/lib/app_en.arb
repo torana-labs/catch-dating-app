@@ -8988,6 +8988,27 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.onboarding_step"
   },
+  "onboardingFinishProfileFirstTitle": "Finish your profile first",
+  "@onboardingFinishProfileFirstTitle": {
+    "description": "Title when a tap on a review or a message opened the unfinished profile.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.onboarding_step"
+  },
+  "onboardingFinishProfileToReview": "Add photos and a few answers to write a review.",
+  "@onboardingFinishProfileToReview": {
+    "description": "Why the unfinished profile opened: writing a review.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.onboarding_step"
+  },
+  "onboardingFinishProfileToMessage": "Add photos and a few answers to message a host.",
+  "@onboardingFinishProfileToMessage": {
+    "description": "Why the unfinished profile opened: messaging a host.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "onboarding.presentation.onboarding_step"
+  },
   "onboardingOnboardingStepTitleShowYourself": "Show yourself",
   "@onboardingOnboardingStepTitleShowYourself": {
     "description": "Product copy used by packages/catch_pages/lib/onboarding/onboarding_step.dart (title).",

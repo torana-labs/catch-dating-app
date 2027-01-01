@@ -12,6 +12,7 @@ import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_pages/organizer/organizer_host_contact_controller.dart';
 import 'package:catch_pages/organizer/organizer_share.dart';
 import 'package:catch_pages/organizer/widgets/organizer_detail_body.dart';
+import 'package:catch_pages/profile/finish_profile_first.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/app_config.dart';
@@ -26,6 +27,7 @@ import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
+import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -146,6 +148,18 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
         BuildContext buttonContext,
         OrganizerHostProfile host,
       ) async {
+        if (finishProfileFirst(
+          buttonContext,
+          profile: screenState.userProfile,
+          now: now,
+          reason: ProfileCompletionReason.message,
+          from: Routes.organizerDetailScreen.path.replaceFirst(
+            ':organizerId',
+            organizerId,
+          ),
+        )) {
+          return;
+        }
         final matchId = await OrganizerHostContactController
             .startConversationMutation
             .run(

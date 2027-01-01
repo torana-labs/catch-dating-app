@@ -3,13 +3,52 @@ part of 'event_detail_screen.dart';
 mixin _EventDetailScreenActions on ConsumerState<EventDetailScreen> {
   /// This page's own address, with every invite it was opened with, so a
   /// detour through sign-in or the profile comes back to the same page.
-  String get _ownLocation => AppDeepLinks.inAppEventPath(
-    organizerId: widget.organizerId,
-    eventId: widget.eventId,
-    inviteCode: widget.inviteCode,
-    inviteLinkId: widget.inviteLinkId,
-    entryId: widget.invitedTo,
+  String _ownLocation({bool opensReview = false}) =>
+      AppDeepLinks.inAppEventPath(
+        organizerId: widget.organizerId,
+        eventId: widget.eventId,
+        inviteCode: widget.inviteCode,
+        inviteLinkId: widget.inviteLinkId,
+        entryId: widget.invitedTo,
+        opensReview: opensReview,
+      );
+
+  bool _finishesProfileFirst(
+    ProfileCompletionReason reason, {
+    required UserProfile? profile,
+    required DateTime now,
+  }) => finishProfileFirst(
+    context,
+    profile: profile,
+    now: now,
+    reason: reason,
+    from: _ownLocation(opensReview: reason == ProfileCompletionReason.review),
   );
+
+  void _writeReview({
+    required Event event,
+    required List<Review> reviews,
+    required UserProfile? reviewer,
+    required DateTime now,
+  }) {
+    if (_finishesProfileFirst(
+          ProfileCompletionReason.review,
+          profile: reviewer,
+          now: now,
+        ) ||
+        reviewer == null) {
+      return;
+    }
+    unawaited(
+      showWriteReviewSheet(
+        context: context,
+        organizerId: event.organizerId,
+        eventId: event.id,
+        reviewer: reviewer,
+        existingReview: _ownReview(reviews, reviewer.uid),
+      ),
+    );
+  }
 
   void _toggleSavedEvent(
     BuildContext context, {
@@ -23,9 +62,9 @@ mixin _EventDetailScreenActions on ConsumerState<EventDetailScreen> {
     if (!isAuthenticated ||
         !eventDetailHasBookingReadyProfile(userProfile, now: now)) {
       if (!isAuthenticated) {
-        _openEventSignIn(context, from: _ownLocation);
+        _openEventSignIn(context, from: _ownLocation());
       } else {
-        _openEventProfileCompletion(context, from: _ownLocation);
+        _openEventProfileCompletion(context, from: _ownLocation());
       }
       return;
     }
@@ -260,3 +299,6 @@ Future<void> _addEventToCalendar(
     }
   }
 }
+
+Review? _ownReview(List<Review> reviews, String uid) =>
+    reviews.where((review) => review.reviewerUserId == uid).firstOrNull;

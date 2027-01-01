@@ -5,7 +5,6 @@ import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_pages/public_page_layout.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/catch_async_state.dart';
-import 'package:catch_profiles/domain/profile_readiness.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 
 enum HostOrganizerDetailRetryIntent { reloadDetail }
@@ -106,7 +105,6 @@ class OrganizerDetailBodyState {
     page: content.page,
     organizer: content.organizer,
     upcomingEvents: content.upcomingEvents,
-    userProfile: content.userProfile,
     uid: content.uid,
     isHost: content.isHost,
     isMember: content.isMember,
@@ -127,7 +125,6 @@ class OrganizerDetailBodyState {
     required OrganizerPage page,
     Organizer? organizer,
     List<PageEvent>? upcomingEvents,
-    UserProfile? userProfile,
     String? uid,
     bool isHost = false,
     bool isMember = false,
@@ -147,11 +144,7 @@ class OrganizerDetailBodyState {
     final canReachHosts =
         organizer?.supplyCapabilities.hostContactEnabled ?? false;
     final hosts = organizer?.displayHostProfiles ?? const [];
-    final canMessageHosts =
-        isGuest &&
-        isAuthenticated &&
-        canReachHosts &&
-        userProfile?.hasSocialReadyProfileOn(readAt) == true;
+    final canMessageHosts = isGuest && isAuthenticated && canReachHosts;
     return OrganizerDetailBodyState(
       page: page,
       hosts: hosts,
