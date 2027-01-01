@@ -243,6 +243,7 @@ Widget assistancePendingSheet(BuildContext context) => Scaffold(
     alignment: Alignment.bottomCenter,
     child: EventRehearsalPendingSheet(
       title: 'Who reached this stop',
+      phase: EventAssistancePhase.retryRequired,
       canDismiss: true,
       actionLabel: 'Save it again',
       onAction: () {},
