@@ -21,15 +21,14 @@ import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
-import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -176,15 +175,19 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
         ],
       );
       // A failed follow is said under its button.
-      final followError = switch ((joinMutation, leaveMutation)) {
-        (MutationError(:final error), _) ||
-        (_, MutationError(:final error)) => appErrorDescriptor(
-          writeFailure(error),
-          l10n: context.l10n,
-          context: AppErrorContext.organizer,
-        ).message,
-        _ => null,
-      };
+      final followError = joinMutation.hasError
+          ? mutationErrorMessage(
+              joinMutation,
+              l10n: context.l10n,
+              context: AppErrorContext.organizer,
+            )
+          : leaveMutation.hasError
+          ? mutationErrorMessage(
+              leaveMutation,
+              l10n: context.l10n,
+              context: AppErrorContext.organizer,
+            )
+          : null;
       final page = bodyState.page;
       void share(BuildContext buttonContext) => showOrganizerShareCardSheet(
         buttonContext,
