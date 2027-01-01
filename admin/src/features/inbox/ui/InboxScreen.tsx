@@ -365,7 +365,7 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn, canSettleW
       <CatchMetaRow entries={evidence ? [...facts(item, uid).filter((entry) => entry.label !== "About"), ...claimFacts(evidence)] : facts(item, uid)} columns={2} />
       {evidence ? <ClaimChecks evidence={evidence} /> : null}
       {item.type === "claim" && controller.claimEvidenceFailed ? <CatchEmptyState title="Their evidence could not be loaded" message="Read it before deciding."
-        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retryClaimEvidence} />} /> : null}
+        actions={<CatchButton label="Try again" variant="secondary" onPressed={controller.retryClaimEvidence} />} /> : null}
       {canWork ? renderLeadSection({actions: lead, controller, onCreateHost: canFillIn ? () => setCreatingHost(true) : null,
         replyHere: item.sourceKind === "walkthroughBooking"}) : null}
       {item.type === "takedown" ? (
@@ -380,13 +380,13 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn, canSettleW
               subtitle="Only once they haven't written for 24 hours, and at most once a week to a number. It shows in their Support thread." />
           </CatchSection>
           <CatchStack direction="row" gap={12} wrap>
-            <CatchButton label={controller.isSendingFollowUp ? "Sending" : "Send follow-up"} size="sm" variant="secondary"
+            <CatchButton label={controller.isSendingFollowUp ? "Sending" : "Send follow-up"} variant="secondary"
               onPressed={busy ? null : () => void controller.sendFollowUp(item.sourceId, ...(lead.lead && !item.firstReply ? [item.itemId] : []))} />
           </CatchStack>
         </CatchStack>
       ) : null}
       {controller.listingReviewFailed || controller.eventReviewFailed ? <CatchEmptyState title="The review could not be opened"
-        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.listingReviewFailed ? controller.retryListingReview : controller.retryEventReview} />} /> : null}
+        actions={<CatchButton label="Try again" variant="secondary" onPressed={controller.listingReviewFailed ? controller.retryListingReview : controller.retryEventReview} />} /> : null}
       {dock}
       {controller.listingReview && controller.listingReview.review.requestId === item.sourceId ? (
         <ListingApprovalSheet key={item.sourceId} controller={controller} requestId={item.sourceId} review={controller.listingReview.review}

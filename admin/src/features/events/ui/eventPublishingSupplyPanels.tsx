@@ -144,7 +144,6 @@ function ExternalEventTakedownPanel({
           <CatchButton
             label="Remove external event"
             onPressed={locked || !ready ? null : () => void onTakedown({eventId: event.eventId, reviewNote, checklist})}
-            size="sm"
             status={isSubmitting ? "loading" : "idle"}
             variant="danger"
           />
