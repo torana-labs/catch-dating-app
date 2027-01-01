@@ -10,23 +10,44 @@ import 'package:flutter/widgets.dart';
 class OrganizerAgentActivityBody extends StatelessWidget {
   const OrganizerAgentActivityBody({
     super.key,
-    required this.log,
-    required this.loadingMore,
+    required this.data,
     required this.onMore,
+    this.loadingMore = false,
+    this.moreError,
   });
 
-  final AgentActivityLog log;
-  final bool loadingMore;
+  final CatchData<AgentActivityLog> data;
   final VoidCallback onMore;
+  final bool loadingMore;
+
+  /// Why the last try to read more brought nothing.
+  final String? moreError;
+
+  static final _sample = AgentActivityLog(
+    peopleToday: 0,
+    filesToday: 0,
+    nextCursor: null,
+    entries: [
+      for (var entry = 0; entry < 6; entry += 1)
+        AgentActivityEntry(
+          id: 'sample-$entry',
+          action: 'events.list',
+          outcome: AgentActivityOutcome.done,
+          people: 0,
+          at: DateTime(2026),
+        ),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     String people(int count) =>
         l10n.hostOrganizerAgentsActivityPeople(count: count);
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
+    return CatchDataBody<AgentActivityLog>(
+      data: data,
+      sample: _sample,
+      sectionsBuilder: (log) => [
         CatchSection(
           title: l10n.hostOrganizerAgentsActivityPeriod,
           note: l10n.hostOrganizerAgentsActivityToday(
@@ -37,36 +58,33 @@ class OrganizerAgentActivityBody extends StatelessWidget {
             ].join(' · '),
           ),
           empty: l10n.hostOrganizerAgentsActivityEmpty,
+          more: log.nextCursor == null
+              ? null
+              : CatchSectionMore(
+                  key: const ValueKey<String>('organizer-agent-activity-more'),
+                  label: moreError == null
+                      ? l10n.hostOrganizerAgentsActivityMore
+                      : l10n.sharedActionTryAgain,
+                  error: moreError,
+                  status: loadingMore
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  onPressed: onMore,
+                ),
           children: [
             for (final entry in log.entries)
-              CatchIndexRow(
+              CatchFactRow(
                 key: ValueKey<String>('organizer-agent-did-${entry.id}'),
-                title: organizerAgentActionLabel(l10n, entry.action),
-                titleMaxLines: 2,
-                subtitle: [
+                label: organizerAgentActionLabel(l10n, entry.action),
+                value: [
                   AppTimeFormatters.monthDayTime(entry.at.toLocal()),
                   if (entry.people > 0) people(entry.people),
-                ].join(' · '),
-                onTap: null,
-                end: switch (entry.outcome) {
-                  null => const CatchRowEnd.none(),
-                  final outcome => CatchRowEnd.value(
+                  if (entry.outcome case final outcome?)
                     organizerAgentOutcomeLabel(l10n, outcome),
-                  ),
-                },
+                ].join(' · '),
               ),
           ],
         ),
-        if (log.nextCursor != null)
-          CatchButton(
-            key: const ValueKey<String>('organizer-agent-activity-more'),
-            label: l10n.hostOrganizerAgentsActivityMore,
-            variant: CatchButtonVariant.secondary,
-            status: loadingMore
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: loadingMore ? null : onMore,
-          ),
       ],
     );
   }

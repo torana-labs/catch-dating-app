@@ -31,41 +31,39 @@ class OrganizerLiveGuideBody extends StatelessWidget {
     final guide = defaults.eventSuccessForActivity(activity);
     final subtitle = l10n
         .hostsOrganizerEventSuccessDefaultsStepSubtitleNewEventsStartWithAReadyToRunPlanForThisActivity;
-    return CatchPageBody.screen(
-      children: [
-        if (editable)
-          EventSuccessDefaultsSection(
-            defaults: guide,
-            activityKind: activity,
-            onChanged: onChanged,
-            title:
-                l10n.hostsOrganizerEventSuccessDefaultsStepTitleLiveEventGuide,
-            subtitle: subtitle,
-          )
-        else
-          CatchSection(
-            children: [
-              CatchIndexRow(
-                key: const ValueKey<String>('live-guide-read'),
-                title: l10n
-                    .hostsOrganizerEventSuccessDefaultsStepTitleLiveEventGuide,
-                meta: subtitle,
-                end: CatchRowEnd.value(
-                  guide.enabled
-                      ? l10n.hostsHostOrganizerEditTabValueOn
-                      : l10n.hostsHostOrganizerEditTabValueOff,
-                ),
-                onTap: null,
-              ),
-            ],
+    return CatchPageBody.sections([
+      if (editable)
+        EventSuccessDefaultsSection(
+          defaults: guide,
+          activityKind: activity,
+          onChanged: onChanged,
+          title: l10n.hostsOrganizerEventSuccessDefaultsStepTitleLiveEventGuide,
+          subtitle: subtitle,
+        )
+      else
+        CatchSection(
+          footer: CatchText(
+            subtitle,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
-        if (errorMessage case final message?)
-          CatchNotice.inline(
-            key: const ValueKey<String>('live-guide-error'),
-            tone: CatchNoticeTone.danger,
-            body: message,
-          ),
-      ],
-    );
+          children: [
+            CatchFactRow(
+              key: const ValueKey<String>('live-guide-read'),
+              label: l10n
+                  .hostsOrganizerEventSuccessDefaultsStepTitleLiveEventGuide,
+              value: guide.enabled
+                  ? l10n.hostsHostOrganizerEditTabValueOn
+                  : l10n.hostsHostOrganizerEditTabValueOff,
+            ),
+          ],
+        ),
+      if (errorMessage case final message?)
+        CatchNotice.inline(
+          key: const ValueKey<String>('live-guide-error'),
+          tone: CatchNoticeTone.danger,
+          body: message,
+        ),
+    ]);
   }
 }

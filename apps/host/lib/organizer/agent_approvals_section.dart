@@ -15,6 +15,7 @@ List<Widget> organizerAgentApprovals(
   required void Function(AgentApproval, AgentApprovalDecision) onDecide,
   required ValueChanged<String> onReviewPlan,
   required VoidCallback onRetry,
+  String? unopened,
 }) {
   final l10n = context.l10n;
   final answer = state.answer;
@@ -57,6 +58,7 @@ List<Widget> organizerAgentApprovals(
                       ? state.answering?.decision
                       : null,
                   onReviewPlan: onReviewPlan,
+                  unopened: unopened != null && unopened == approval.eventId,
                   onDecide: state.answering == null
                       ? (decision) => onDecide(approval, decision)
                       : null,
@@ -114,6 +116,7 @@ class OrganizerAgentApprovalCard extends StatelessWidget {
     required this.answering,
     required this.onDecide,
     required this.onReviewPlan,
+    this.unopened = false,
   });
 
   final AgentApproval approval;
@@ -127,6 +130,9 @@ class OrganizerAgentApprovalCard extends StatelessWidget {
   /// Opens the page where an event's whole plan is read, changed and approved.
   final ValueChanged<String> onReviewPlan;
 
+  /// That page did not open.
+  final bool unopened;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -136,9 +142,8 @@ class OrganizerAgentApprovalCard extends StatelessWidget {
       child: CatchStack(
         align: CatchStackAlign.start,
         children: [
-          CatchStack(
-            gap: CatchStackGap.g4,
-            align: CatchStackAlign.start,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               CatchText(approval.headline, variant: CatchTextVariant.titleRow),
               for (final line in approval.lines)
@@ -156,9 +161,13 @@ class OrganizerAgentApprovalCard extends StatelessWidget {
             variant: CatchTextVariant.bodyMeta,
             tone: CatchTextTone.secondary,
           ),
+          if (unopened)
+            CatchNotice.inline(
+              tone: CatchNoticeTone.danger,
+              body: l10n.safetySettingsScreenExternalLinkOpenFailed,
+            ),
           CatchStack(
             direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
             wrap: true,
             children: [
               if (eventId != null)

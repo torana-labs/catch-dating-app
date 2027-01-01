@@ -46,6 +46,17 @@ void main() {
     expect(repository.addedHostPermissions, isEmpty);
   });
 
+  test('a pasted number never gets its country code twice', () {
+    for (final (typed, code, sent) in const [
+      ('919000000015', '+91', '+919000000015'),
+      ('9190000015', '+91', '+919190000015'),
+      ('12015550123', '+1', '+12015550123'),
+      ('(90000) 00015', '+91', '+919000000015'),
+    ]) {
+      expect(organizerInvitePhone(typed, dialCode: code), sent, reason: typed);
+    }
+  });
+
   for (final (code, says) in const [
     ('not-found', 'No ${Brand.name} profile uses that number.'),
     ('already-exists', 'They’re already on your team.'),
@@ -60,7 +71,7 @@ void main() {
       await _type(tester, '90000 00015');
       await tapTeam(tester, _add);
       expect(find.textContaining(says), findsOneWidget);
-      expect(find.text('90000 00015'), findsWidgets);
+      expect(find.text('9000000015'), findsWidgets);
     });
   }
 

@@ -135,6 +135,26 @@ void main() {
   });
 
   group('OrganizerPageProofSheet', () {
+    testWidgets('a chat that did not open is said in the sheet', (
+      tester,
+    ) async {
+      final proof = _Proof(options: const [_instagram]);
+      await _pumpSheet(tester, proof, opens: false);
+      await tester.tap(find.text('Message us on Instagram'));
+      await pumpFeatureUi(tester);
+      await tester.ensureVisible(find.text('Open Instagram'));
+      await tester.tap(find.text('Open Instagram'));
+      await pumpFeatureUi(tester);
+      expect(
+        find.descendant(
+          of: find.byType(OrganizerPageProofSheet),
+          matching: find.textContaining('didn’t open'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('482173'), findsOneWidget);
+    });
+
     testWidgets('Instagram: names both accounts, copies and opens the chat', (
       tester,
     ) async {
@@ -371,6 +391,7 @@ Future<void> _pumpSheet(
   _Proof proof, {
   List<String?>? copied,
   List<Uri>? opened,
+  bool opens = true,
   Size size = const Size(390, 844),
   double textScale = 1,
 }) async {
@@ -390,7 +411,7 @@ Future<void> _pumpSheet(
           mode = LaunchMode.platformDefault,
         }) async {
           opened?.add(uri);
-          return true;
+          return opens;
         }),
       ],
       child: MaterialApp(

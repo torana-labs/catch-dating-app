@@ -11,6 +11,7 @@ import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_organizers/domain/organizer_web_address.dart';
 import 'package:catch_platform/device/clipboard.dart';
+import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -21,6 +22,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../support/organizer/organizer_fixtures.dart';
 
@@ -105,6 +107,7 @@ Future<void> _pump(
   _Addresses addresses, {
   String uid = organizerOwnerUid,
   List<String?>? copied,
+  bool opens = true,
 }) async {
   tester.view
     ..physicalSize = const Size(390, 1600)
@@ -138,6 +141,9 @@ Future<void> _pump(
           (ref) => Future.error(StateError('no package info in tests')),
         ),
         organizerWebAddressRepositoryProvider.overrideWithValue(addresses),
+        externalUrlLauncherProvider.overrideWithValue(
+          (uri, {mode = LaunchMode.platformDefault}) async => opens,
+        ),
         clipboardSetterProvider.overrideWithValue(
           (data) async => copied?.add(data.text),
         ),
@@ -215,6 +221,19 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.text(reason), findsOneWidget);
     expect(find.text('www.example-events.com'), findsOneWidget);
+  });
+
+  testWidgets('an address that did not open is said on the page', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _Addresses(_standing(WebAddressStatus.live)),
+      opens: false,
+    );
+    await tester.tap(find.byKey(const ValueKey('web-address-open')));
+    await pumpFeatureUi(tester);
+    expect(find.text('That link didn’t open. Try again.'), findsOneWidget);
   });
 
   testWidgets('Check now looks for the settings and shows the live address', (

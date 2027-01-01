@@ -13,9 +13,13 @@ class OrganizerTeamBody extends StatelessWidget {
     super.key,
     required this.state,
     required this.onHost,
+    this.loading = false,
   });
 
   final OrganizerTeamState state;
+
+  /// What each host can do is still being read.
+  final bool loading;
 
   /// The owner tapped someone else on the team.
   final ValueChanged<OrganizerHostProfile> onHost;
@@ -25,11 +29,23 @@ class OrganizerTeamBody extends StatelessWidget {
     final l10n = context.l10n;
     final access = state.access;
     final alone = state.hosts.every((host) => host.uid == state.currentUid);
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
+    return CatchDataBody<OrganizerTeamState>(
+      data: loading ? const CatchData.loading() : CatchData.ready(state),
+      sample: state,
+      sectionsBuilder: (state) => [
         CatchSection(
           empty: l10n.hostOrganizerTeamEmpty,
+          footer: CatchText(
+            !state.isOwner
+                ? l10n.hostOrganizerTeamHostNote(
+                    owner: organizerOwnerName(state.organizer),
+                  )
+                : alone
+                ? l10n.hostOrganizerTeamAloneNote
+                : l10n.hostOrganizerTeamOwnerNote,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
           children: [
             for (final host in state.hosts)
               OrganizerTeamMemberRow(
@@ -46,17 +62,6 @@ class OrganizerTeamBody extends StatelessWidget {
                     : null,
               ),
           ],
-        ),
-        CatchText(
-          !state.isOwner
-              ? l10n.hostOrganizerTeamHostNote(
-                  owner: organizerOwnerName(state.organizer),
-                )
-              : alone
-              ? l10n.hostOrganizerTeamAloneNote
-              : l10n.hostOrganizerTeamOwnerNote,
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
         ),
       ],
     );

@@ -374,8 +374,14 @@ void main() {
       );
       for (final name in ['connect', 'refresh']) {
         expect(
-          tester.widget<CatchButton>(button(name)).onPressed,
-          isNull,
+          tester.widget<CatchButton>(button(name)),
+          isA<CatchButton>().having(
+            (button) =>
+                button.onPressed == null ||
+                button.status == CatchButtonStatus.loading,
+            'takes no tap',
+            isTrue,
+          ),
           reason: name,
         );
       }

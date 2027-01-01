@@ -11,7 +11,9 @@ import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -82,21 +84,15 @@ class _OrganizerHostAccessFormState
     final name = organizerFirstName(host.displayName);
     final can = _picked ?? _stored;
     final changed = !setEquals(can, _stored);
-    final moving =
-        ref.watch(HostTeamManagementController.removeHostMutation).isPending ||
-        ref
-            .watch(HostTeamManagementController.transferOwnershipMutation)
-            .isPending;
-    final busy = _saving || moving;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        HostTeamManagementController.removeHostMutation,
-        HostTeamManagementController.transferOwnershipMutation,
-      ],
-      errorContext: AppErrorContext.organizer,
+    final removal = ref.watch(HostTeamManagementController.removeHostMutation);
+    final handover = ref.watch(
+      HostTeamManagementController.transferOwnershipMutation,
     );
+    keepNewestMutationFailure(ref, [
+      HostTeamManagementController.removeHostMutation,
+      HostTeamManagementController.transferOwnershipMutation,
+    ]);
+    final busy = _saving || removal.isPending || handover.isPending;
     return OrganizerAccessScope(
       unsaved: changed && !busy,
       child: CatchRoot(
@@ -120,13 +116,15 @@ class _OrganizerHostAccessFormState
               label: l10n.hostOrganizerAccessSave,
               loading: _saving,
               // Until the owner has chosen, saving also says "this is right".
-              onPressed: !busy && (changed || widget.access.isUnchecked)
+              onPressed: changed || widget.access.isUnchecked
                   ? () => unawaited(_save(can))
                   : null,
             ),
           ),
-          body: CatchPageBody.screen(
-            children: [
+          // Nothing else changes while one change is on its way.
+          body: AbsorbPointer(
+            absorbing: busy,
+            child: CatchPageBody.sections([
               if (widget.access.isUnchecked)
                 CatchNotice.inline(
                   title: l10n.hostOrganizerAccessCheckTitle(name: name),
@@ -135,20 +133,18 @@ class _OrganizerHostAccessFormState
               ...organizerAccessSections(
                 context,
                 can: can,
-                onChanged: busy
-                    ? null
-                    : (next) => setState(() {
-                        _picked = next;
-                        _failed = false;
-                      }),
+                onChanged: (next) => setState(() {
+                  _picked = next;
+                  _failed = false;
+                }),
               ),
               CatchSection(
                 title: l10n.hostOrganizerAgentLimitGroup,
                 children: [
-                  CatchIndexRow(
+                  CatchLinkRow(
                     key: const ValueKey<String>('organizer-access-agents'),
                     title: l10n.hostOrganizerAgentsTitle,
-                    subtitle: switch (AgentLimit.of(
+                    support: switch (AgentLimit.of(
                       widget.access.agentLimit(host.uid),
                     )) {
                       AgentLimit.same => l10n.hostOrganizerAgentLimitSame(
@@ -157,32 +153,41 @@ class _OrganizerHostAccessFormState
                       AgentLimit.limited => l10n.hostOrganizerAgentLimitLimited,
                       AgentLimit.off => l10n.hostOrganizerAgentLimitOff,
                     },
-                    end: const CatchRowEnd.opens(),
-                    onTap: busy ? null : () => unawaited(_openAgents(changed)),
+                    onTap: () => unawaited(_openAgents(changed)),
                   ),
                 ],
               ),
-              OrganizerAccessText(l10n.hostOrganizerAccessOwnerOnly),
               CatchSection(
                 title: host.displayName,
                 children: [
-                  CatchIndexRow(
+                  if (failedMutationError(handover) case final error?)
+                    CatchLocalizedErrorBanner(
+                      error,
+                      context: AppErrorContext.organizer,
+                    ),
+                  CatchLinkRow(
                     key: const ValueKey<String>('organizer-access-make-owner'),
                     title: l10n.hostOrganizerTeamMakeOwner,
-                    subtitle: l10n.hostOrganizerAccessMakeOwnerDetail,
-                    end: const CatchRowEnd.opens(),
-                    onTap: busy ? null : () => unawaited(_makeOwner()),
+                    support: l10n.hostOrganizerAccessMakeOwnerDetail,
+                    busy: handover.isPending,
+                    onTap: () => unawaited(_makeOwner()),
                   ),
-                  CatchIndexRow(
+                  if (failedMutationError(removal) case final error?)
+                    CatchLocalizedErrorBanner(
+                      error,
+                      context: AppErrorContext.organizer,
+                    ),
+                  CatchLinkRow(
                     key: const ValueKey<String>('organizer-access-remove'),
                     title: l10n.hostOrganizerAccessRemove,
-                    subtitle: l10n.hostOrganizerAccessRemoveDetail,
-                    end: const CatchRowEnd.opens(),
-                    onTap: busy ? null : () => unawaited(_remove()),
+                    support: l10n.hostOrganizerAccessRemoveDetail,
+                    destructive: true,
+                    busy: removal.isPending,
+                    onTap: () => unawaited(_remove()),
                   ),
                 ],
               ),
-            ],
+            ]),
           ),
         ),
       ),
@@ -312,7 +317,7 @@ class _OrganizerHostAccessFormState
     try {
       await change();
     } on Object {
-      // The mutation listener shows the error.
+      // The page says why over the row, from the mutation.
       return;
     }
     if (!mounted) return;

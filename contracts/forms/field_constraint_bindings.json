@@ -12,9 +12,6 @@
       "referralSource",
       "whyCatch"
     ],
-    "addOrganizerManagerCallablePayload": [
-      "phoneNumber"
-    ],
     "balanceOrganizerApplicationsCallablePayload": [
       "balance.goals.items.people"
     ],
@@ -321,9 +318,6 @@
     ],
     "sendEventChatMessageCallablePayload": [
       "text"
-    ],
-    "sendOrganizerWhatsappTestCallablePayload": [
-      "toE164"
     ],
     "setCrossPathsEventConsentCallablePayload": [
       "enabled"

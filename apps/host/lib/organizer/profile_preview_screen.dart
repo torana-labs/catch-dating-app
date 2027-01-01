@@ -48,59 +48,50 @@ class HostProfilePreviewScreen extends StatelessWidget {
           kicker: l10n.hostOrganizerSettingsTitle,
           title: l10n.hostOrganizerSettingsProfileTitle,
         ),
-        body: CatchPageBody.screen(
-          child: CatchStack(
-            gap: CatchStackGap.g16,
+        body: CatchPageBody.sections([
+          CatchStack(
+            align: CatchStackAlign.center,
             children: [
-              CatchStack(
-                gap: CatchStackGap.g8,
-                align: CatchStackAlign.center,
-                children: [
-                  CatchAvatar.system(
-                    size: CatchAvatarSize.xl,
-                    name: profile.displayName,
-                    imageUrl: profile.avatarUrl,
-                  ),
-                  CatchText(
-                    profile.displayName,
-                    variant: CatchTextVariant.displaySm,
-                    align: TextAlign.center,
-                  ),
-                  if (role != null && role.isNotEmpty)
-                    CatchText(
-                      role,
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.secondary,
-                      align: TextAlign.center,
-                    ),
-                  CatchBadge(
-                    label: hostProfileStatusLabel(profile.status, l10n),
-                    tone: profile.isActive
-                        ? CatchBadgeTone.success
-                        : CatchBadgeTone.neutral,
-                  ),
-                ],
+              CatchAvatar.system(
+                size: CatchAvatarSize.xl,
+                name: profile.displayName,
+                imageUrl: profile.avatarUrl,
               ),
-              if (bio != null && bio.isNotEmpty) CatchText(bio),
-              CatchSection(
-                title: l10n.hostsHostOrganizerTeamScreenTitleOrganizersYouHost,
-                children: [
-                  for (final organizer in hosted)
-                    CatchIndexRow(
-                      key: ValueKey<String>('profile-preview-${organizer.id}'),
-                      title: organizer.name,
-                      end: CatchRowEnd.value(
-                        organizer.isOwnedBy(profile.uid)
-                            ? l10n.hostOrganizerTeamRoleOwner
-                            : l10n.hostOrganizerTeamRoleHost,
-                      ),
-                      onTap: null,
-                    ),
-                ],
+              CatchText(
+                profile.displayName,
+                variant: CatchTextVariant.displaySm,
+                align: TextAlign.center,
+              ),
+              if (role != null && role.isNotEmpty)
+                CatchText(
+                  role,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                  align: TextAlign.center,
+                ),
+              CatchBadge(
+                label: hostProfileStatusLabel(profile.status, l10n),
+                tone: profile.isActive
+                    ? CatchBadgeTone.success
+                    : CatchBadgeTone.neutral,
               ),
             ],
           ),
-        ),
+          if (bio != null && bio.isNotEmpty) CatchText(bio),
+          CatchSection(
+            title: l10n.hostsHostOrganizerTeamScreenTitleOrganizersYouHost,
+            children: [
+              for (final organizer in hosted)
+                CatchFactRow(
+                  key: ValueKey<String>('profile-preview-${organizer.id}'),
+                  label: organizer.name,
+                  value: organizer.isOwnedBy(profile.uid)
+                      ? l10n.hostOrganizerTeamRoleOwner
+                      : l10n.hostOrganizerTeamRoleHost,
+                ),
+            ],
+          ),
+        ]),
       ),
     );
   }

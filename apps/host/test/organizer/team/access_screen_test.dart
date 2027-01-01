@@ -1,5 +1,6 @@
 import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -96,6 +97,33 @@ void main() {
     await tapTeam(tester, _save);
     expect(repository.permissionChanges, hasLength(1));
   });
+
+  for (final (row, action) in [
+    ('organizer-access-remove', 'Remove'),
+    ('organizer-access-make-owner', 'Make owner'),
+  ]) {
+    testWidgets('a refused $action stays on the page, over its row', (
+      tester,
+    ) async {
+      final repository = await pumpOrganizerTeam(
+        tester,
+        at: teamHostPath,
+        access: _doorOnly,
+      );
+      repository.teamError = StateError('offline');
+      final target = find.byKey(ValueKey<String>(row));
+      await tester.ensureVisible(target);
+      await tester.tap(target);
+      await pumpFeatureUi(tester);
+      await tapTeam(tester, inTeamDialog(action));
+      final said = find.byType(CatchLocalizedErrorBanner);
+      expect(said, findsOneWidget);
+      expect(
+        tester.getBottomLeft(said).dy,
+        lessThanOrEqualTo(tester.getTopLeft(target).dy),
+      );
+    });
+  }
 
   testWidgets('hosts from before permissions are pointed out, and saving '
       'without a change settles them', (tester) async {

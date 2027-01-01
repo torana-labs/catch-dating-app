@@ -9,9 +9,8 @@ import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/phone_number_field.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,7 +42,8 @@ class OrganizerInviteForm extends ConsumerStatefulWidget {
 }
 
 class _OrganizerInviteFormState extends ConsumerState<OrganizerInviteForm> {
-  String _phone = '';
+  /// What was typed, and the country picked for it; null while untouched.
+  PhoneParts? _typed;
   Set<OrganizerPermission> _can = const {};
   OrganizerInviteFailure? _failure;
 
@@ -54,9 +54,10 @@ class _OrganizerInviteFormState extends ConsumerState<OrganizerInviteForm> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final dialCode = marketForCityName(widget.organizer.location).dialCode;
-    final ready = organizerInvitePhoneReady(_phone);
+    final phone = _typed ?? (dialCode: dialCode, number: '');
+    final ready = organizerInvitePhoneReady(phone.number);
     return OrganizerAccessScope(
-      unsaved: (_phone.isNotEmpty || _can.isNotEmpty) && !_sending,
+      unsaved: (phone.number.isNotEmpty || _can.isNotEmpty) && !_sending,
       child: CatchRoot(
         child: CatchScreen(
           key: const ValueKey<String>('host-organizer-invite-screen'),
@@ -85,58 +86,38 @@ class _OrganizerInviteFormState extends ConsumerState<OrganizerInviteForm> {
               key: const ValueKey<String>('organizer-invite-add'),
               label: l10n.hostOrganizerInviteAdd,
               loading: _sending,
-              onPressed: ready && !_sending
-                  ? () => unawaited(_add(dialCode))
-                  : null,
+              onPressed: ready ? () => unawaited(_add(phone)) : null,
             ),
           ),
-          body: CatchPageBody.screen(
-            children: [
-              CatchSection(
-                dividers: CatchSectionPlacement.none,
-                children: [
-                  CatchStack(
-                    children: [
-                      CatchField.input(
-                        key: const ValueKey<String>('organizer-invite-phone'),
-                        copy: catchFieldCopy(l10n),
-                        title: l10n.hostOrganizerInvitePhone,
-                        contract: CatchContractConstraints
-                            .addOrganizerManagerCallablePayloadPhoneNumber,
-                        placeholder: l10n.hostOrganizerInvitePhonePlaceholder,
-                        prefixText: '$dialCode ',
-                        keyboardType: TextInputType.phone,
-                        initialValue: _phone,
-                        onChanged: (phone) => setState(() {
-                          _phone = phone;
-                          _failure = null;
-                        }),
-                      ),
-                      OrganizerAccessText(
-                        _can.isEmpty
-                            ? l10n.hostOrganizerInviteOffNote
-                            : l10n.hostOrganizerInviteOnNote,
-                      ),
-                    ],
-                  ),
-                ],
+          body: AbsorbPointer(
+            absorbing: _sending,
+            child: CatchPageBody.sections([
+              PhoneNumberField(
+                // No contract: a phone field knows its country's length itself.
+                key: const ValueKey<String>('organizer-invite-phone'),
+                label: l10n.hostOrganizerInvitePhone,
+                help: _can.isEmpty
+                    ? l10n.hostOrganizerInviteOffNote
+                    : l10n.hostOrganizerInviteOnNote,
+                value: phone,
+                onChanged: (phone) => setState(() {
+                  _typed = phone;
+                  _failure = null;
+                }),
               ),
               ...organizerAccessSections(
                 context,
                 can: _can,
-                onChanged: _sending
-                    ? null
-                    : (next) => setState(() => _can = next),
+                onChanged: (next) => setState(() => _can = next),
               ),
-              OrganizerAccessText(l10n.hostOrganizerAccessOwnerOnly),
-            ],
+            ]),
           ),
         ),
       ),
     );
   }
 
-  Future<void> _add(String dialCode) async {
+  Future<void> _add(PhoneParts phone) async {
     if (_sending) return;
     final l10n = context.l10n;
     setState(() {
@@ -159,7 +140,10 @@ class _OrganizerInviteFormState extends ConsumerState<OrganizerInviteForm> {
             .get(hostTeamManagementControllerProvider.notifier)
             .addHostByPhone(
               organizerId: widget.organizer.id,
-              phoneNumber: organizerInvitePhone(_phone, dialCode: dialCode),
+              phoneNumber: organizerInvitePhone(
+                phone.number,
+                dialCode: phone.dialCode,
+              ),
               permissions: _can,
             ),
       );

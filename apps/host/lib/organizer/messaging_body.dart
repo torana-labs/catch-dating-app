@@ -30,34 +30,54 @@ class OrganizerMessagingBody extends StatelessWidget {
     final l10n = context.l10n;
     final stage = state.stage;
     final counts = state.connection?.messageCounts;
-    return CatchPageBody.screen(
-      children: [
-        if (stage == null && state.error != null)
-          CatchErrorState(
-            title: l10n.hostWhatsappErrorTitle,
-            message: l10n.hostPeopleMessagesErrorBody,
-            retryLabel: l10n.hostOrganizerRetry,
-            onRetry: () => onAction(OrganizerMessagingAction.refresh),
-            mode: CatchErrorStateMode.inline,
-          )
-        else if (stage == null)
-          HostConnectionCard.loading(title: l10n.hostWhatsappFromOutmore)
-        else
-          OrganizerWhatsappCard(stage: stage, state: state, onAction: onAction),
-        if (stage != null && state.canSendTest)
-          OrganizerMessagingTestSection(
-            note: stage == OrganizerMessagingStage.cardNeeded
-                ? l10n.hostWhatsappTestAfterCard
-                : l10n.hostWhatsappTestSheetBody,
-            sendLabel: stage == OrganizerMessagingStage.checking
-                ? l10n.hostWhatsappSendAgain
-                : l10n.hostWhatsappTestSubmit,
-            sending: state.sendingTest,
-            onSend: state.busy ? null : onSendTest,
-          ),
-        if (counts != null && counts.sent > 0)
-          OrganizerMessageCountsTile(counts),
-      ],
+    final error = stage == null ? state.error : null;
+    return AbsorbPointer(
+      absorbing: state.busy,
+      child: CatchDataBody<OrganizerMessagingState>(
+        // While it is first read the card draws its own shape.
+        data: error == null
+            ? CatchData.ready(state)
+            : CatchData.failed(
+                CatchErrorState(
+                  title: l10n.hostWhatsappErrorTitle,
+                  message: l10n.hostPeopleMessagesErrorBody,
+                  retryLabel: l10n.hostOrganizerRetry,
+                  onRetry: () => onAction(OrganizerMessagingAction.refresh),
+                ),
+              ),
+        sample: state,
+        sectionsBuilder: (state) => [
+          if (stage == null)
+            HostConnectionCard.loading(title: l10n.hostWhatsappFromOutmore)
+          else
+            CatchStack(
+              children: [
+                if (state.failure case final words?)
+                  CatchNotice.inline(tone: CatchNoticeTone.danger, body: words),
+                OrganizerWhatsappCard(
+                  stage: stage,
+                  state: state,
+                  onAction: onAction,
+                ),
+              ],
+            ),
+          if (stage != null && state.canSendTest)
+            OrganizerMessagingTestSection(
+              note: stage == OrganizerMessagingStage.cardNeeded
+                  ? l10n.hostWhatsappTestAfterCard
+                  : l10n.hostWhatsappTestSheetBody,
+              sendLabel: stage == OrganizerMessagingStage.checking
+                  ? l10n.hostWhatsappSendAgain
+                  : l10n.hostWhatsappTestSubmit,
+              dialCode: state.dialCode,
+              sending: state.sendingTest,
+              error: state.testError,
+              onSend: onSendTest,
+            ),
+          if (counts != null && counts.sent > 0)
+            OrganizerMessageCountsSection(counts),
+        ],
+      ),
     );
   }
 }
@@ -88,7 +108,7 @@ class OrganizerWhatsappCard extends StatelessWidget {
       label: label,
       opensBrowser: opensBrowser,
       running: state.running == action,
-      onPressed: state.busy ? null : () => onAction(action),
+      onPressed: () => onAction(action),
     );
     final disconnect = command(
       OrganizerMessagingAction.disconnect,
@@ -227,8 +247,8 @@ class OrganizerWhatsappCard extends StatelessWidget {
 }
 
 /// What the organizer's own number sent over the last 30 days.
-class OrganizerMessageCountsTile extends StatelessWidget {
-  const OrganizerMessageCountsTile(this.counts, {super.key});
+class OrganizerMessageCountsSection extends StatelessWidget {
+  const OrganizerMessageCountsSection(this.counts, {super.key});
 
   final HostWhatsappMessageCounts counts;
 
@@ -238,36 +258,18 @@ class OrganizerMessageCountsTile extends StatelessWidget {
     final number = NumberFormat.decimalPattern(
       Localizations.localeOf(context).toLanguageTag(),
     );
-    return CatchSurface(
+    return CatchSection(
       key: const ValueKey<String>('organizer-messaging-counts'),
-      child: CatchStack(
-        children: [
-          CatchStack(
-            gap: CatchStackGap.none,
-            children: [
-              CatchText(
-                l10n.hostWhatsappCountsTitle,
-                variant: CatchTextVariant.titleRow,
-              ),
-              CatchText(
-                l10n.hostWhatsappCountsNote,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-            ],
-          ),
-          CatchMetricSection(
-            children: [
-              for (final (label, value) in [
-                (l10n.hostWhatsappSent, counts.sent),
-                (l10n.hostWhatsappDelivered, counts.delivered),
-                (l10n.hostWhatsappRead, counts.read),
-              ])
-                CatchMetricTile.stat(label: label, value: number.format(value)),
-            ],
-          ),
-        ],
-      ),
+      title: l10n.hostWhatsappCountsTitle,
+      note: l10n.hostWhatsappCountsNote,
+      children: [
+        for (final (label, value) in [
+          (l10n.hostWhatsappSent, counts.sent),
+          (l10n.hostWhatsappDelivered, counts.delivered),
+          (l10n.hostWhatsappRead, counts.read),
+        ])
+          CatchFactRow(label: label, value: number.format(value)),
+      ],
     );
   }
 }

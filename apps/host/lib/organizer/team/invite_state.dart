@@ -19,9 +19,16 @@ enum OrganizerInviteFailure {
 bool organizerInvitePhoneReady(String typed) =>
     typed.replaceAll(RegExp(r'\D'), '').length >= 6;
 
-/// The [typed] number as the invite sends it: as typed when it starts with a
-/// plus, otherwise after the organizer's [dialCode], such as +91.
+/// The [typed] number as it is sent: as typed when it starts with a plus,
+/// otherwise after [dialCode], such as +91, which a pasted number may already
+/// hold.
 String organizerInvitePhone(String typed, {required String dialCode}) {
-  final number = typed.replaceAll(RegExp(r'[\s-]'), '');
-  return number.startsWith('+') ? number : '$dialCode$number';
+  final number = typed.replaceAll(RegExp(r'[\s().-]'), '');
+  if (number.startsWith('+')) return number;
+  final code = dialCode.replaceAll('+', '');
+  final repeated =
+      number.startsWith(code) &&
+      number.length > 10 &&
+      number.length - code.length >= 8;
+  return repeated ? '+$number' : '$dialCode$number';
 }

@@ -9,6 +9,7 @@ import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_host_app/people/host_audience_controller.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/data/host_whatsapp_embedded_signup.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
@@ -54,6 +55,10 @@ class _OrganizerMessagingScreenState
   late final AppLifecycleListener _lifecycle;
   OrganizerMessagingAction? _running;
   bool _sendingTest = false;
+
+  /// Why the last command, or the last test, did not go through.
+  String? _failure;
+  String? _testError;
   Timer? _nextCheck;
   int _checksLeft = hostWhatsappTestChecks;
 
@@ -110,6 +115,9 @@ class _OrganizerMessagingScreenState
             AppConfig.hostWebAppUrl != null,
         running: _running,
         sendingTest: _sendingTest,
+        failure: _failure,
+        testError: _testError,
+        dialCode: marketForCityName(organizer.location).dialCode,
       );
       if (state.stage == OrganizerMessagingStage.checking) _checkSoon();
       body = OrganizerMessagingBody(
@@ -246,17 +254,20 @@ class _OrganizerMessagingScreenState
     setState(() {
       _running = action;
       _sendingTest = action == null;
+      _failure = null;
+      _testError = null;
     });
     try {
-      // provider-graph: ownership-widget-async-callback:_OrganizerMessagingScreenState._run:await:command watch CAT156 -- Carried from the WhatsApp setup section: each action is a hostAudienceControllerProvider sender command that refreshes the setup read itself; _run only holds the local running flag and shows a failure notice.
+      // provider-graph: ownership-widget-async-callback:_OrganizerMessagingScreenState._run:await:command watch CAT156 -- Carried from the WhatsApp setup section: each action is a hostAudienceControllerProvider sender command that refreshes the setup read itself; _run only holds the local running flag and why it failed.
       await command();
     } on Object catch (error) {
       if (mounted) {
-        showCatchNoticeError(
-          context,
+        final words = appErrorMessage(
           error,
-          errorContext: AppErrorContext.organizer,
+          l10n: context.l10n,
+          context: AppErrorContext.organizer,
         );
+        setState(() => action == null ? _testError = words : _failure = words);
       }
     } finally {
       if (mounted) {

@@ -17,45 +17,58 @@ import 'package:material_ui/material_ui.dart';
 /// Proving that the Instagram or Luma page this one was filled from is the
 /// owner's, which publishing waits for: the ways that work for this page, then
 /// a code and what to do with it. Closes with true once it is proven.
-class OrganizerPageProofSheet extends ConsumerWidget {
+class OrganizerPageProofSheet extends ConsumerStatefulWidget {
   const OrganizerPageProofSheet({super.key, required this.organizerId});
 
   final String organizerId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OrganizerPageProofSheet> createState() =>
+      _OrganizerPageProofSheetState();
+}
+
+class _OrganizerPageProofSheetState
+    extends ConsumerState<OrganizerPageProofSheet> {
+  /// Why the code was not copied or Instagram did not open, until the next
+  /// try.
+  String? _failure;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final provider = organizerPageProofControllerProvider(organizerId);
+    final provider = organizerPageProofControllerProvider(widget.organizerId);
     final controller = ref.read(provider.notifier);
 
-    Future<void> copy(BuildContext context, String code) async {
+    Future<void> copy(String code) async {
+      setState(() => _failure = null);
       try {
         await ref.read(clipboardControllerProvider).copyText(code);
         if (context.mounted) {
           showCatchNotice(
             context,
-            context.l10n.hostPageProofCopied,
+            l10n.hostPageProofCopied,
             tone: CatchNoticeTone.success,
           );
         }
       } on Object catch (error) {
-        if (context.mounted) showCatchNoticeError(context, error);
+        if (!context.mounted) return;
+        setState(() => _failure = appErrorMessage(error, l10n: l10n));
       }
     }
 
-    Future<void> openInstagram(BuildContext context, String handle) async {
+    Future<void> openInstagram(String handle) async {
+      setState(() => _failure = null);
       var opened = false;
       try {
         opened = await ref
             .read(externalLinkControllerProvider)
             .openExternal(Uri.https('ig.me', '/m/$handle'));
       } on Object {
-        // The notice below is the visible result of a failed launch.
+        // The sheet says that it did not open.
       }
       if (!opened && context.mounted) {
-        showCatchNotice(
-          context,
-          context.l10n.safetySettingsScreenExternalLinkOpenFailed,
+        setState(
+          () => _failure = l10n.safetySettingsScreenExternalLinkOpenFailed,
         );
       }
     }
@@ -73,7 +86,7 @@ class OrganizerPageProofSheet extends ConsumerWidget {
       onStart: (method) => unawaited(controller.start(method)),
       onCheck: () => unawaited(controller.check()),
       onChooseAgain: controller.chooseAgain,
-      onOpenInstagram: (handle) => unawaited(openInstagram(context, handle)),
+      onOpenInstagram: (handle) => unawaited(openInstagram(handle)),
     );
     return CatchSheet.sections(
       [
@@ -84,12 +97,13 @@ class OrganizerPageProofSheet extends ConsumerWidget {
           builder: (context, state) => OrganizerPageProofBody(
             state: state,
             onStart: (method) => unawaited(controller.start(method)),
-            onCopy: (code) => unawaited(copy(context, code)),
+            onCopy: (code) => unawaited(copy(code)),
           ),
         ),
       ],
       title: l10n.hostPageProofTitle,
       subtitle: l10n.hostPageProofBody,
+      error: _failure,
       primary: next,
       secondary: otherWay,
     );

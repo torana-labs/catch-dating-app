@@ -6,6 +6,8 @@ enum OrganizerSettingsAction {
   previewProfile,
   switchOrganizer,
   help,
+  messages,
+  shareUsage,
   deleteAccount,
   signOut,
 }
@@ -20,7 +22,8 @@ class OrganizerSettingsState {
     this.organizerNames = const <String>[],
     this.messagesOn,
     this.sharesUsage = false,
-    this.busy = false,
+    this.running,
+    this.failed = const {},
     this.hasProfile = false,
     this.profileRead = true,
     this.accountError,
@@ -40,8 +43,11 @@ class OrganizerSettingsState {
   /// turns it on, and off again after the choice runs out.
   final bool sharesUsage;
 
-  /// Signing out or deleting the account.
-  final bool busy;
+  /// What is being saved, signed out or deleted; nothing else can start.
+  final OrganizerSettingsAction? running;
+
+  /// Why the last try of something did not go through, by what was pressed.
+  final Map<OrganizerSettingsAction, String> failed;
 
   /// Whether the host has a professional profile to preview.
   final bool hasProfile;

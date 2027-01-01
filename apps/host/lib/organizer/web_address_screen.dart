@@ -11,7 +11,7 @@ import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -36,14 +36,11 @@ class OrganizerWebAddressScreen extends ConsumerStatefulWidget {
 
 class _OrganizerWebAddressScreenState
     extends ConsumerState<OrganizerWebAddressScreen> {
-  final _hostname = TextEditingController();
+  String _hostname = '';
   WebAddressTask? _task;
 
-  @override
-  void dispose() {
-    _hostname.dispose();
-    super.dispose();
-  }
+  /// Why the page did not open, or the text was not copied.
+  String? _failure;
 
   /// Runs one [task]. What went wrong shows from the mutation.
   Future<void> _run(
@@ -51,10 +48,13 @@ class _OrganizerWebAddressScreenState
     Future<void> Function(MutationTransaction tx) change,
   ) async {
     if (ref.read(organizerWebAddressMutation).isPending) return;
-    setState(() => _task = task);
+    setState(() {
+      _task = task;
+      _failure = null;
+    });
     try {
       await organizerWebAddressMutation.run(ref, change);
-      if (mounted && task == WebAddressTask.add) _hostname.clear();
+      if (task == WebAddressTask.add) _hostname = '';
     } on Object {
       // The page shows it.
     }
@@ -81,26 +81,36 @@ class _OrganizerWebAddressScreenState
     );
   }
 
+  /// What went wrong before is over once something else is tried.
+  void _start() {
+    organizerWebAddressMutation.reset(ref);
+    setState(() => _failure = null);
+  }
+
   Future<void> _copy(String text) async {
+    _start();
     try {
       await ref.read(clipboardControllerProvider).copyText(text);
       if (mounted) showCatchNotice(context, context.l10n.hostWebAddressCopied);
     } on Object catch (error) {
-      if (mounted) showCatchNoticeError(context, error);
+      if (mounted) {
+        setState(() => _failure = appErrorMessage(error, l10n: context.l10n));
+      }
     }
   }
 
   Future<void> _open(Uri uri) async {
+    _start();
     var opened = false;
     try {
       opened = await ref.read(externalLinkControllerProvider).openExternal(uri);
     } on Object {
-      // The notice below is the visible result of a failed launch.
+      // The page says that it did not open.
     }
     if (!opened && mounted) {
-      showCatchNotice(
-        context,
-        context.l10n.safetySettingsScreenExternalLinkOpenFailed,
+      setState(
+        () =>
+            _failure = context.l10n.safetySettingsScreenExternalLinkOpenFailed,
       );
     }
   }
@@ -141,39 +151,42 @@ class _OrganizerWebAddressScreenState
           l10n: l10n,
           context: AppErrorContext.organizer,
         ),
-        _ => null,
+        _ => _failure,
       };
-      body = CatchAsyncBoundary<WebAddressStanding>(
-        value: standing,
-        onRetry: () => ref.invalidate(provider),
-        errorContext: AppErrorContext.organizer,
-        builder: (context, standing) => switch (standing.address) {
-          // An ended one is shown once, so its records can be taken down.
-          final address? => WebAddressStandingBody(
-            address: address,
-            canManage:
-                standing.canManage && address.status != WebAddressStatus.ended,
-            task: _task,
-            error: error,
-            onRemove: () => unawaited(_remove(organizer.id, address)),
-            onCopy: (text) => unawaited(_copy(text)),
-          ),
-          null when !standing.canManage => CatchPageBody.screen(
-            child: CatchEmptyState(
-              title: l10n.hostWebAddressTitle,
-              message: l10n.hostWebAddressUnavailable,
-            ),
-          ),
-          null => WebAddressAddBody(
-            controller: _hostname,
-            busy: _task != null,
-            error: error,
-            onChanged: (_) =>
-                setState(() => organizerWebAddressMutation.reset(ref)),
-          ),
+      final read = catchAsyncStateFromAsyncValue(standing);
+      final ready = read.value;
+      final readError = read.error;
+      body = WebAddressBody(
+        data: ready != null
+            ? ready.address == null && !ready.canManage
+                  ? CatchData.empty(
+                      CatchEmptyState(
+                        title: l10n.hostWebAddressTitle,
+                        message: l10n.hostWebAddressUnavailable,
+                      ),
+                    )
+                  // An ended one is shown once, so its records can be taken
+                  // down.
+                  : CatchData.ready(ready)
+            : readError != null && !read.isLoading
+            ? catchDataFailed(
+                context,
+                readError,
+                failed: l10n.hostWebAddressReadFailed,
+                errorContext: AppErrorContext.organizer,
+                onRetry: () => ref.invalidate(provider),
+              )
+            : const CatchData.loading(),
+        typed: _hostname,
+        onTyped: (typed) {
+          _start();
+          _hostname = typed;
         },
+        task: _task,
+        error: error,
+        onRemove: (address) => unawaited(_remove(organizer.id, address)),
+        onCopy: (text) => unawaited(_copy(text)),
       );
-      final ready = catchAsyncStateFromAsyncValue(standing).value;
       final address = ready?.address;
       if (address != null) status = webAddressStatusText(l10n, address.status);
       if (ready == null || address != null || ready.canManage) {
@@ -197,12 +210,12 @@ class _OrganizerWebAddressScreenState
             key: const ValueKey<String>('web-address-add'),
             label: l10n.hostWebAddressAdd,
             loading: _task == WebAddressTask.add,
-            onPressed: _task != null || _hostname.text.trim().isEmpty
+            onPressed: _hostname.trim().isEmpty
                 ? null
                 : () => unawaited(
                     _run(
                       WebAddressTask.add,
-                      (tx) => tx.get(provider.notifier).request(_hostname.text),
+                      (tx) => tx.get(provider.notifier).request(_hostname),
                     ),
                   ),
           ),
