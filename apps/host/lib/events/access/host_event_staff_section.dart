@@ -52,7 +52,9 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
     final staff = catchAsyncStateFromAsyncValue(_staff);
     final error = staff.error;
     final loading = !staff.hasData && error == null;
-    final members = loading ? _sample : staff.value?.members ?? const [];
+    final members = loading
+        ? _sample
+        : _activeFirst(staff.value?.members ?? const []);
     return CatchStack(
       children: [
         CatchSection(
@@ -84,7 +86,8 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
                       l10n.hostsEventStaffPhoneEnding(
                         digits: member.phoneLastFour,
                       ),
-                      l10n.hostsEventStaffExpires(
+                      if (member.status != HostEventStaffStatus.revoked)
+                        l10n.hostsEventStaffExpires(
                         date:
                             '${AppTimeFormatters.weekdayDayMonth(member.expiresAt)}, '
                             '${AppTimeFormatters.time(member.expiresAt)}',
@@ -166,7 +169,7 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
     final confirmed = await showCatchConfirmDialog(
       copy: catchDialogCopy(context.l10n),
       context: context,
-      title: context.l10n.hostsEventStaffRevokeTitle,
+      title: context.l10n.hostsEventStaffRevokeTitle(name: member.displayName),
       message: context.l10n.hostsEventStaffRevokeMessage(
         name: member.displayName,
       ),
@@ -208,6 +211,17 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
     }
   }
 }
+
+/// Who has the door now, then those whose time is up, then those removed.
+List<HostEventStaffMember> _activeFirst(List<HostEventStaffMember> members) => [
+  for (final status in const [
+    HostEventStaffStatus.active,
+    HostEventStaffStatus.expired,
+    HostEventStaffStatus.revoked,
+  ])
+    for (final member in members)
+      if (member.status == status) member,
+];
 
 /// Three people of the usual shape, drawn grey while the list loads.
 final _sample = [

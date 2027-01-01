@@ -74,19 +74,21 @@ void main() {
     expect(find.textContaining('Phone ending 4210'), findsOneWidget);
     expect(find.text('Add event staff'), findsOneWidget);
 
-    await tester.tap(find.text('Revoke'));
+    await tester.tap(find.text('Remove'));
     await pumpFeatureUi(tester);
     expect(staff.revoked, isEmpty);
+    expect(find.text('Remove Asha Menon’s door access?'), findsOneWidget);
     await tester.tap(
       find.descendant(
         of: find.byType(Dialog),
-        matching: find.widgetWithText(CatchButton, 'Revoke'),
+        matching: find.widgetWithText(CatchButton, 'Remove'),
       ),
     );
     await pumpFeatureUi(tester);
     expect(staff.revoked, ['asha@3']);
-    expect(find.text('Revoked'), findsOneWidget);
-    expect(find.text('Revoke'), findsNothing);
+    expect(find.text('Removed'), findsOneWidget);
+    expect(find.text('Phone ending 4210'), findsOneWidget);
+    expect(find.text('Remove'), findsNothing);
   });
 
   testWidgets('a list that did not load says so once and offers another try', (
