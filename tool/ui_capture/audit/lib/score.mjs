@@ -279,7 +279,8 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   // Rule 4: every page has a top bar.
   const hd = rules.header;
   const tb = d.pieces.filter(p => p.n === hd.topBar && p.r && p.r[3] > 0);
-  const bar = tb.length ? (tb[0].variant ?? null) : "none";
+  const has = n => d.pieces.some(p => p.n === n && p.r && p.r[3] > 0);
+  const bar = tb.length ? (tb[0].variant ?? null) : !has(hd.page) && has(hd.sheetTitle) ? "sheet" : "none";
   stats.bar = bar;
   if (bar === "none") out.header.push(f("header", {piece: "none", label: "none"}));
 

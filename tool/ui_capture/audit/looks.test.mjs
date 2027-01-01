@@ -188,3 +188,13 @@ test("the layer the app draws its messages in does not make the page under it fl
   assert.equal(inside(["CatchBannerStatusScope", "CatchScreen", "CatchNotice"]), 0, "a message in the page");
   assert.equal(inside(["CatchNotice"]), 1, "a message over the page");
 });
+
+test("a sheet drawn alone is titled by its own header, and a page is not", () => {
+  const drawn = (...names) => scoreMeasurement({
+    w: 390, h: 812, texts: [], boxes: [],
+    pieces: names.map((n, i) => ({i, n, p: i - 1, r: [0, 0, 390, 300]})),
+  }, rules).findings.header.length;
+  assert.equal(drawn("CatchSheet", "CatchSheetHeader"), 0);
+  assert.equal(drawn("CatchSheet"), 1, "a sheet without a title");
+  assert.equal(drawn("CatchScreen", "CatchSheet", "CatchSheetHeader"), 1, "a page without a bar under a sheet");
+});
