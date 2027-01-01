@@ -6,37 +6,26 @@ import 'package:catch_ui/src/components/catch_count_badge.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
+import 'package:catch_ui/src/primitives/catch_icon.dart';
+import 'package:catch_ui/src/primitives/catch_line_width.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
+part 'catch_button_kinds.dart';
 part 'catch_button_specs.dart';
-
-/// D20 variants. `quiet` is the unboxed action; `light` is primary on a dark
-/// ground until dark scopes carry their own primary.
-enum CatchButtonVariant { primary, secondary, quiet, danger, light }
-
-enum CatchButtonSize { sm, md, lg }
-
-/// Retiring: both modes draw the button's 10 px corners; the D20 rename
-/// removes it.
-enum CatchButtonMode { pill, rounded }
-
-enum CatchButtonStatus { idle, loading }
-
-enum CatchButtonTone { primary, neutral, danger }
-
-/// Meaning determines footer emphasis; features do not choose its paint.
-enum CatchButtonEmphasis { dismiss, alternative, commit }
 
 /// Canonical labelled action with command, row, text and floating recipes.
 ///
 /// The default recipe owns CTA hierarchy, density, busy status and geometry.
 /// Named recipes keep toolbar and counted floating behavior
-/// explicit while preserving one labelled-action owner. Labels retain platform
-/// text size; each recipe owns its wrapping and minimum interactive target.
-class CatchButton extends StatefulWidget {
+/// explicit while preserving one labelled-action owner. A label is never drawn
+/// smaller than its text style: a long one takes a second line, and buttons
+/// side by side in a [CatchStack] row stack when one label would.
+///
+/// [CatchStack]: CatchStack
+class CatchButton extends StatefulWidget implements CatchLineWidth {
   const CatchButton({
     super.key,
     required this.label,
@@ -238,6 +227,7 @@ class CatchButton extends StatefulWidget {
     this.padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s2),
     this.alignment = Alignment.center,
     this.status = CatchButtonStatus.idle,
+    this.semanticsLabel,
   }) : _text = true,
        _command = false,
        _row = false,
@@ -249,7 +239,6 @@ class CatchButton extends StatefulWidget {
        mode = CatchButtonMode.rounded,
        fullWidth = false,
        isInteractive = true,
-       semanticsLabel = null,
        accentColor = null,
        borderColor = null;
 
@@ -284,15 +273,49 @@ class CatchButton extends StatefulWidget {
     CatchButtonSize size = CatchButtonSize.lg,
   }) {
     final spec = _ButtonSizeSpec.from(size);
+    return math.max(
+      CatchPlatformTokens.minimumInteractiveExtent,
+      _textWidth(context, label, spec.textStyle(context)) + spec.padding * 2,
+    );
+  }
+
+  static double _textWidth(BuildContext context, String text, TextStyle style) {
     final painter = TextPainter(
-      text: TextSpan(text: label, style: spec.textStyle(context)),
+      text: TextSpan(text: text, style: style),
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
       locale: Localizations.maybeLocaleOf(context),
     )..layout();
-    final width = painter.width.ceilToDouble() + spec.padding * 2;
+    final width = painter.width.ceilToDouble();
     painter.dispose();
-    return math.max(CatchPlatformTokens.minimumInteractiveExtent, width);
+    return width;
+  }
+
+  /// This button's width with its icons and its label on one line.
+  @override
+  double lineWidthOf(BuildContext context) {
+    final spec = _row ? _ButtonSizeSpec.row : _ButtonSizeSpec.from(size);
+    final (style, sides, gap) = _text
+        ? (
+            textStyle ?? CatchTextStyles.titleS(context),
+            padding.resolve(Directionality.of(context)).horizontal,
+            leadingGap,
+          )
+        : _command
+        ? (CatchTextStyles.control(context), 0.0, CatchSpacing.s2)
+        : (spec.textStyle(context), spec.padding * 2, CatchSpacing.micro6);
+    final icons = [
+      for (final icon in [?leading, ?trailing])
+        gap +
+            switch (icon) {
+              CatchIcon(:final size) || Icon(:final size?) => size,
+              _ => CatchIconSize.md,
+            },
+    ];
+    return math.max(
+      CatchPlatformTokens.minimumInteractiveExtent,
+      icons.fold(_textWidth(context, label, style) + sides, (a, b) => a + b),
+    );
   }
 
   final String label;
@@ -303,6 +326,7 @@ class CatchButton extends StatefulWidget {
   final CatchButtonStatus status;
   final Widget? leading;
   final Widget? trailing;
+  @override
   final bool fullWidth;
   final bool isInteractive;
   final String? semanticsLabel;
@@ -368,6 +392,7 @@ class _CatchButtonState extends State<CatchButton> {
           widget.textStyle ?? CatchTextStyles.titleS(context);
       final labelText = Text(
         widget.label,
+        semanticsLabel: widget.semanticsLabel,
         // A label held to its parent's end wraps toward that edge.
         textAlign: widget.alignment == AlignmentDirectional.centerEnd
             ? TextAlign.end
@@ -638,7 +663,6 @@ class _CatchButtonState extends State<CatchButton> {
       trailing: widget.trailing,
       gap: CatchSpacing.micro6,
       fullWidth: widget.fullWidth,
-      allowMultiline: true,
       textStyle: spec.textStyle(context),
       mode: widget.isLoading
           ? CatchButtonContentRowMode.loading

@@ -74,9 +74,8 @@ class EventChatDirectoryRowList extends StatelessWidget {
               final millis? => _dateOf(
                 DateTime.fromMillisecondsSinceEpoch(millis),
               ),
-              null => null,
+              null => CatchIndexRowDate.none(CatchIcons.people),
             },
-            icon: room.eventStartAtMillis == null ? CatchIcons.people : null,
             title: room.title,
             subtitle: !room.isRoomOpen
                 ? l.eventChatsWaiting

@@ -20,6 +20,7 @@ import 'package:catch_host_app/create/widgets/event_photo_sheet.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_host_app/events/location_picker_screen.dart'
     show LocationPickerResult, LocationPickerScreen;
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/location_coordinate.dart';
@@ -235,7 +236,7 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
     void ignore([Object? _]) {}
     return CreateHandlers(
       onBack: () {
-        if (!state.working) Navigator.of(context).maybePop();
+        if (!state.working) hostWorkspaceBack(context);
       },
       onNext: () => unawaited(_review()),
       onFinishLater: ignore,
@@ -376,7 +377,7 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
     if (sure != true || !mounted) return;
     _settled = true;
     await _controller.dropEdit();
-    if (mounted) await Navigator.of(context).maybePop();
+    if (mounted) hostWorkspaceDone(context);
   }
 
   Future<void> _publish(EditEventSaveRequest request) async {
@@ -401,7 +402,7 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
     await _controller.dropEdit();
     if (!mounted) return;
     showCatchNotice(context, context.l10n.hostsEventEditUpdated);
-    await Navigator.of(context).maybePop();
+    hostWorkspaceDone(context);
   }
 
   /// The days that already have an event, dotted on the calendar once read.

@@ -6,7 +6,6 @@ import 'package:catch_host_app/events/event_guests_state.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
 import 'package:catch_host_app/events/guest_safety_commands_controller.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
-import 'package:catch_host_app/events/host_event_manage_controller.dart';
 import 'package:catch_host_app/events/requests/guest_picks_controller.dart';
 import 'package:catch_host_app/events/requests/request_feedback.dart';
 import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
@@ -19,21 +18,19 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The event screen's Guests view: booked, asked, waitlisted and
-/// cancelled, with Let in for a guest who asked, Offer for a guest waiting,
-/// Message all and Download the list. The event screen frames it, so it
-/// draws only its body.
+/// cancelled, with Let in for a guest who asked and Offer for a guest
+/// waiting. The event screen frames it, so it draws only its body: Message is
+/// that screen's bar button, and Download the guest list and Blocked guests
+/// are in its menu.
 ///
 /// It watches [hostEventGuestsControllerProvider] and turns the body's
 /// callbacks into the existing join-request approval and decline, waitlist
-/// offers (one guest, or the places left at once) and list export
-/// commands, the event's messages and the guest's profile. Tapping a guest
-/// who asked asks Let in, Decline or See profile; tapping anyone else asks
-/// See profile, Report or Block from your events. Blocked from your events
-/// lists who the organiser has blocked, with Let them back.
+/// offers (one guest, or the places left at once) and the guest's profile.
+/// Tapping a guest who asked asks Let in, Decline or See profile; tapping
+/// anyone else asks See profile, Report or Block from your events.
 class HostEventGuestsSection extends ConsumerStatefulWidget {
   const HostEventGuestsSection({super.key, required this.request});
 
@@ -89,17 +86,14 @@ class _HostEventGuestsSectionState
             eventId: request.eventId,
           ),
         );
-    final shareMutation = HostEventManageController.shareOpsReportMutation;
     listenToCatchMutationErrors(
       context,
       ref,
       mutations: [
         ...guestMutations.values.expand((list) => list),
         offerAllMutation,
-        shareMutation,
         HostGuestSafetyCommands.reportMutation,
         HostGuestSafetyCommands.blockMutation,
-        HostGuestSafetyCommands.letBackMutation,
       ],
       errorContext: AppErrorContext.event,
     );
@@ -111,13 +105,10 @@ class _HostEventGuestsSectionState
         ].any((state) => state.isPending))
           guestId,
     };
-    final share = ref.watch(shareMutation);
-    final downloading = share.isPending;
     return HostEventGuestsBody(
       state: state,
       list: picks.list,
       pending: pending,
-      downloading: downloading,
       onList: picker.showList,
       label: _label,
       onLabel: (label) {
@@ -148,12 +139,6 @@ class _HostEventGuestsSectionState
         ),
       ),
       onGuest: (guest) => unawaited(_openGuest(guest)),
-      onMessageAll: () => context.pushNamed(
-        Routes.hostInboxScreen.name,
-        queryParameters: {'eventId': request.eventId},
-      ),
-      onDownload: () => unawaited(_download()),
-      onBlocked: () => unawaited(_openBlocked()),
       onRetry: () => ref
           .read(hostEventGuestsReadActionsProvider)
           .retryHostEventGuestsReads(request),
@@ -374,108 +359,6 @@ class _HostEventGuestsSectionState
         l10n.hostEventsGuestsBlockedNotice(name: guest.name),
       );
     }
-  }
-
-  /// Who the organiser has blocked from their events, each with Let them
-  /// back.
-  Future<void> _openBlocked() {
-    final l10n = context.l10n;
-    final organizerId = widget.request.organizerId;
-    final dates = DateFormat.yMMMd(
-      Localizations.localeOf(context).toLanguageTag(),
-    );
-    return showCatchBottomSheet<void>(
-      context: context,
-      builder: (_) => Consumer(
-        builder: (context, ref, _) {
-          final blocks = ref.watch(organizerGuestBlocksProvider(organizerId));
-          final lettingBack = ref
-              .watch(HostGuestSafetyCommands.letBackMutation)
-              .isPending;
-          return CatchSheet.standard(
-            title: l10n.hostEventsGuestsBlockedLink,
-            child: blocks.when(
-              data: (blocks) => CatchSection(
-                key: const ValueKey<String>('host-event-guests-blocked-list'),
-                empty: l10n.hostEventsGuestsBlockedEmpty,
-                children: [
-                  for (final block in blocks)
-                    CatchIndexRow(
-                      key: ValueKey<String>('host-event-blocked-${block.uid}'),
-                      title:
-                          block.displayName ??
-                          l10n.hostEventsGuestsBlockedNoName,
-                      meta: switch (block.createdAt) {
-                        final createdAt? => l10n.hostEventsGuestsBlockedOn(
-                          date: dates.format(createdAt),
-                        ),
-                        null => null,
-                      },
-                      onTap: null,
-                      end: CatchRowEnd.action(
-                        label: l10n.safetySettingsScreenLabelUnblock,
-                        semanticLabel: l10n.hostEventsGuestsLetBack,
-                        onPressed: lettingBack
-                            ? null
-                            : () => unawaited(_letBack(organizerId, block)),
-                      ),
-                    ),
-                ],
-              ),
-              error: (_, _) => CatchErrorState(
-                title: l10n.hostEventsGuestsBlockedErrorTitle,
-                message: l10n.hostEventsErrorBody,
-                retryLabel: l10n.hostEventsRetry,
-                onRetry: () =>
-                    ref.invalidate(organizerGuestBlocksProvider(organizerId)),
-              ),
-              loading: () => const CatchLoadingIndicator(),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Future<void> _letBack(String organizerId, OrganizerGuestBlock block) async {
-    final l10n = context.l10n;
-    try {
-      await HostGuestSafetyCommands.letBackMutation.run(
-        ref,
-        (tx) => tx
-            .get(hostGuestSafetyCommandsProvider.notifier)
-            .letBack(organizerId: organizerId, uid: block.uid),
-      );
-    } on Object {
-      // The error notice for this mutation, set up in build, says why.
-      return;
-    }
-    if (mounted) showCatchNotice(context, l10n.hostEventsGuestsLetBackDone);
-  }
-
-  /// Shares the guest list as the server's CSV file.
-  Future<void> _download() async {
-    final l10n = context.l10n;
-    final box = context.findRenderObject() as RenderBox?;
-    final origin = box == null
-        ? null
-        : box.localToGlobal(Offset.zero) & box.size;
-    final event = ref
-        .read(hostEventWorkspaceControllerProvider(widget.request))
-        .event;
-    if (event == null) return;
-    try {
-      await HostEventManageController.shareOpsReportMutation.run(
-        ref,
-        (tx) => tx
-            .get(hostEventManageActionsProvider)
-            .shareOpsReport(event: event, origin: origin),
-      );
-    } on Object {
-      // The share mutation's error notice, set up in build, says why.
-      return;
-    }
-    if (mounted) showCatchNotice(context, l10n.hostEventsGuestsDownloaded);
   }
 
   void _quietly(Future<Object?> command) =>

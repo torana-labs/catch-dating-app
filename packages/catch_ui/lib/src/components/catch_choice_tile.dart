@@ -432,9 +432,7 @@ class _CatchChoiceTileState extends State<CatchChoiceTile> {
       child: Opacity(
         // Fading means "you cannot have this". What is chosen is what holds,
         // also when it cannot change, so it never fades.
-        opacity: onTap == null && !selected
-            ? CatchOpacity.disabledControl
-            : 1,
+        opacity: onTap == null && !selected ? CatchOpacity.disabledControl : 1,
         child: Focus(
           canRequestFocus: onTap != null,
           onFocusChange: (focused) {

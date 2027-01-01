@@ -11,6 +11,7 @@ import 'package:catch_host_app/events/events_state.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';
+import 'package:catch_host_app/routing/shell/host_shell_navigation.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
@@ -153,20 +154,13 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tabHome,
           title: l10n.hostEventsTitle,
-          // The rail and sidebar carry the shell's "New event"; only the
-          // bottom-bar layout needs its own.
-          button: switch (CatchShellScope.maybeOf(
+          button: hostTabNewEvent(
             context,
-          )?.navigationPlacement) {
-            null ||
-            CatchTabBarPlacement.bottom when canChange => CatchTopBarButton(
-              label: l10n.hostEventsNew,
-              onPressed: organizer == null
-                  ? null
-                  : () => unawaited(_create(organizer)),
-            ),
-            _ => null,
-          },
+            canCreate: canChange,
+            onPressed: organizer == null
+                ? null
+                : () => unawaited(_create(organizer)),
+          ),
           actions: [
             if (organizer != null && member?.pending == false)
               HostEventsMenu(

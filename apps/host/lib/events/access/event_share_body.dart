@@ -114,29 +114,22 @@ class HostEventShareBody extends StatelessWidget {
                     CatchStack(
                       direction: CatchStackDirection.row,
                       gap: CatchStackGap.g8,
+                      equal: true,
                       children: [
-                        Expanded(
-                          child: CatchButton(
-                            key: const ValueKey<String>(
-                              'host-event-share-copy',
-                            ),
-                            label: l10n.hostEventsShareCopy,
-                            leading: CatchIcon(CatchIcons.copy),
-                            fullWidth: true,
-                            onPressed: onCopy,
-                          ),
+                        CatchButton(
+                          key: const ValueKey<String>('host-event-share-copy'),
+                          label: l10n.hostEventsShareCopy,
+                          leading: CatchIcon(CatchIcons.copy),
+                          fullWidth: true,
+                          onPressed: onCopy,
                         ),
-                        Expanded(
-                          child: CatchButton(
-                            key: const ValueKey<String>(
-                              'host-event-share-share',
-                            ),
-                            label: l10n.hostEventsShareShare,
-                            variant: CatchButtonVariant.secondary,
-                            leading: CatchIcon(CatchIcons.share),
-                            fullWidth: true,
-                            onPressed: onShare,
-                          ),
+                        CatchButton(
+                          key: const ValueKey<String>('host-event-share-share'),
+                          label: l10n.hostEventsShareShare,
+                          variant: CatchButtonVariant.secondary,
+                          leading: CatchIcon(CatchIcons.share),
+                          fullWidth: true,
+                          onPressed: onShare,
                         ),
                       ],
                     ),

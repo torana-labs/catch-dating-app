@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_host_app/people/saved_group_body.dart';
 import 'package:catch_host_app/people/saved_group_controller.dart';
 import 'package:catch_host_app/people/saved_group_state.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -88,77 +89,78 @@ class _HostSavedGroupScreenState extends ConsumerState<HostSavedGroupScreen> {
         : atLeast != (state.atLeast ?? 0);
     final ready =
         state.status == HostSavedGroupStatus.ready && !state.handPicked;
-    return CatchRoot(
-      child: CatchScreen(
-        key: const ValueKey<String>('host-saved-group-screen'),
-        topBar: CatchTopBar(
-          variant: CatchTopBarVariant.tool,
-          title: audience?.name ?? l10n.hostPeopleGroupNew,
-          kicker: l10n.hostPeopleGroupKicker,
-          back: CatchTopBarBack(
-            label: l10n.hostPeopleBackToPeople,
-            onPressed: busy ? null : () => Navigator.of(context).maybePop(),
-          ),
-          action: audience == null
-              ? null
-              : CatchTopBarAction(
-                  label: l10n.hostPeopleMessage,
-                  onPressed: () => context.pushNamed(
-                    Routes.hostInboxScreen.name,
-                    queryParameters: {
-                      'organizerId': widget.organizerId,
-                      'workspace': 'campaigns',
-                      'audienceId': audience.audienceId,
-                      'compose': '1',
-                    },
+    // Leaving while it saves would hide whether it was saved.
+    return PopScope(
+      canPop: !busy,
+      child: CatchRoot(
+        child: CatchScreen(
+          key: const ValueKey<String>('host-saved-group-screen'),
+          topBar: CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            title: audience?.name ?? l10n.hostPeopleGroupNew,
+            kicker: l10n.hostPeopleGroupKicker,
+            back: CatchTopBarBack(label: l10n.hostPeopleBackToPeople),
+            action: audience == null
+                ? null
+                : CatchTopBarAction(
+                    label: l10n.hostPeopleMessage,
+                    onPressed: () => context.pushNamed(
+                      Routes.hostInboxScreen.name,
+                      queryParameters: {
+                        'organizerId': widget.organizerId,
+                        'workspace': 'campaigns',
+                        'audienceId': audience.audienceId,
+                        'compose': '1',
+                      },
+                    ),
                   ),
-                ),
-        ),
-        body: HostSavedGroupBody(
-          state: state,
-          atLeast: atLeast,
-          name: creating ? _name : null,
-          busy: busy,
-          onAtLeast: (value) => setState(() => _atLeast = value),
-          onMoreMembers: () => setState(() => _memberPages++),
-          onOpenPerson: (person) => context.pushNamed(
-            Routes.hostCustomerDetailScreen.name,
-            pathParameters: {'contactId': person.contactId},
-            queryParameters: {
-              'organizerId': widget.organizerId,
-              if (audience != null) '_parentAudienceId': audience.audienceId,
-            },
-            extra: person.displayName,
           ),
-          onRetry: () {
-            final id = widget.audienceId;
-            if (id != null) {
-              ref
-                  .read(hostSavedGroupReadActionsProvider)
-                  .refreshHostSavedGroup(widget.organizerId, id);
-            }
-          },
+          body: HostSavedGroupBody(
+            state: state,
+            atLeast: atLeast,
+            name: creating ? _name : null,
+            busy: busy,
+            onAtLeast: (value) => setState(() => _atLeast = value),
+            onMoreMembers: () => setState(() => _memberPages++),
+            onOpenPerson: (person) => context.pushNamed(
+              Routes.hostCustomerDetailScreen.name,
+              pathParameters: {'contactId': person.contactId},
+              queryParameters: {
+                'organizerId': widget.organizerId,
+                if (audience != null) '_parentAudienceId': audience.audienceId,
+              },
+              extra: person.displayName,
+            ),
+            onRetry: () {
+              final id = widget.audienceId;
+              if (id != null) {
+                ref
+                    .read(hostSavedGroupReadActionsProvider)
+                    .refreshHostSavedGroup(widget.organizerId, id);
+              }
+            },
+          ),
+          dock: ready
+              ? CatchDock(
+                  primary: CatchDockAction(
+                    label: l10n.hostPeopleGroupSave,
+                    loading: saving,
+                    onPressed: changed && !busy
+                        ? () => unawaited(_save(state, atLeast))
+                        : null,
+                  ),
+                  secondary: audience == null
+                      ? null
+                      : CatchDockAction(
+                          label: l10n.hostPeopleGroupDelete,
+                          loading: deleting,
+                          onPressed: busy
+                              ? null
+                              : () => unawaited(_delete(state)),
+                        ),
+                )
+              : null,
         ),
-        dock: ready
-            ? CatchDock(
-                primary: CatchDockAction(
-                  label: l10n.hostPeopleGroupSave,
-                  loading: saving,
-                  onPressed: changed && !busy
-                      ? () => unawaited(_save(state, atLeast))
-                      : null,
-                ),
-                secondary: audience == null
-                    ? null
-                    : CatchDockAction(
-                        label: l10n.hostPeopleGroupDelete,
-                        loading: deleting,
-                        onPressed: busy
-                            ? null
-                            : () => unawaited(_delete(state)),
-                      ),
-              )
-            : null,
       ),
     );
   }
@@ -208,7 +210,7 @@ class _HostSavedGroupScreenState extends ConsumerState<HostSavedGroupScreen> {
             .delete(organizerId: widget.organizerId, audience: audience),
       );
       if (!mounted) return;
-      await Navigator.of(context).maybePop();
+      hostWorkspaceDone(context);
     } on Object {
       // The mutation is watched for errors, which the screen shows.
     }
