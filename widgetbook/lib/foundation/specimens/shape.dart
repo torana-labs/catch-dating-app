@@ -155,7 +155,6 @@ class _ElevationGrid extends StatelessWidget {
       children: const [
         _ElevationTile(name: 'none', shadows: CatchElevation.none),
         _ElevationTile(name: 'card', shadows: CatchElevation.card),
-        _ElevationTile(name: 'raised', shadows: CatchElevation.raised),
         _ElevationTile(name: 'overlay', shadows: CatchElevation.overlay),
         _ElevationTile(
           name: 'iconButtonFloat',

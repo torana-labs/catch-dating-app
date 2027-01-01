@@ -13,9 +13,6 @@ abstract final class CatchOpacity {
   /// Barely visible platform text field used behind custom OTP digit boxes.
   static const double hiddenInput = 0.01;
 
-  /// Photo-obscuring avatar scrim.
-  static const double avatarPhotoScrim = 0.16;
-
   /// Disabled control opacity for non-semantic fade states.
   static const double disabledControl = 0.40;
 

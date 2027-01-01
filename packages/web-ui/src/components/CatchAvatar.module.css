@@ -2,7 +2,7 @@
  * Flutter CatchAvatar, CatchAvatarViewport and CatchAvatarInitialsSurface:
  * initials at 0.34 of the size (activity 0.32, counts 0.30), the activity
  * pigment at 150 degrees with a 13px print and a 16% inner rule, a 20% dim,
- * the obscuring 3.5px blur at 1.16 scale under a 16% scrim, a 9px status dot
+ * a 9px status dot
  * (green online or checked in, yellow away), square corners at radius md, and
  * the ring as padding in its color. CatchAvatar.system: the six token sizes
  * with their initials sizes, and initials on ink, indigo or a format accent.
@@ -56,18 +56,6 @@
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
-}
-
-.viewport[data-obscured] > * {
-  filter: blur(3.5px);
-  transform: scale(1.16);
-}
-
-.viewport[data-obscured]::after {
-  position: absolute;
-  inset: 0;
-  background: color-mix(in srgb, var(--catch-palette-ink) 16%, transparent);
-  content: "";
 }
 
 .photo {

@@ -43,7 +43,6 @@
         "activity-dim",
         "ring",
         "status-dot",
-        "obscured",
         "square",
         "count",
         "veiled-run",
@@ -142,14 +141,6 @@
           "checkedIn",
           "away"
         ]
-      },
-      {
-        "name": "obscured",
-        "type": "bool",
-        "required": false,
-        "default": false,
-        "tsType": "boolean",
-        "notes": "Web only: a blur and a scrim over the picture."
       },
       {
         "name": "variant",

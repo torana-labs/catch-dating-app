@@ -139,7 +139,8 @@ class CatchNetworkImage extends StatelessWidget {
         ? (logical * dpr).round()
         : null;
 
-    // Prefer the laid-out size, then a screen-width cap, so a full-bleed image never decodes beyond what can be shown.
+    // Prefer the laid-out size, then a screen-width cap, so a full-bleed
+    // image never decodes beyond what can be shown.
     final decodeWidth = scaled(width) ?? scaled(screenWidth);
     final memory = _memory;
     final onResolved = this.onResolved;

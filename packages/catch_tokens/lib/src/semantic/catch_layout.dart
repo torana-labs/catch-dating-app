@@ -38,8 +38,6 @@ abstract final class CatchLayout {
       CatchSpacing.micro6 + CatchStroke.hairline;
   static const double personAvatarInitialsScale = 0.34;
   static const double avatarCountFontScale = 0.30;
-  static const double avatarObscuringBlurSigma = 3.5;
-  static const double avatarObscuringScale = 1.16;
   // A label rectangle stays inside the circular frame, including its corners.
   static const double avatarLabelContentScale = 0.7;
   static const double distanceRingDefaultSize = 170.0;
