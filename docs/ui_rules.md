@@ -406,8 +406,7 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   In a form a segmented control sits in a `CatchControlField`. When a choice is
   the whole screen, tapping a card goes on at once, with no Next button.
 - **Peer views.** On a phone, a screen's peer views swipe sideways as well as
-  switch by tap. Wide windows switch at once with no swipe, and the switcher is
-  only as wide as its views need: at most 160 each. A drag from the
+  switch by tap. Wide windows switch at once with no swipe. A drag from the
   leading edge of a pushed page always goes back.
 - Painted size and tap area are different things: a 36 button still has a 44
   tap area.
