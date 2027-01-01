@@ -115,6 +115,8 @@ interface BroadcastClaim {
   leaseOwner: string;
   isNewLogicalRequest: boolean;
   title: string;
+  /** What the host wrote. */
+  body: string;
   event: EventDocument;
   organizer: EventOrganizerDocument;
   targetUids: string[];
@@ -315,6 +317,7 @@ async function claimBroadcast(params: {
           leaseOwner: existing.leaseOwner ?? invocationId,
           isNewLogicalRequest: false,
           title,
+          body: params.data.body,
           event,
           organizer,
           targetUids: parseTargetUids(existing.targetUids),
@@ -390,6 +393,7 @@ async function claimBroadcast(params: {
       leaseOwner: invocationId,
       isNewLogicalRequest: existing === undefined,
       title,
+      body: params.data.body,
       event,
       organizer,
       targetUids,
@@ -681,6 +685,7 @@ function broadcastSummary(params: {
     broadcastId: params.claim.broadcastId,
     eventId: params.claim.eventId,
     eventName: broadcastEventName(params.claim.event),
+    body: params.claim.body,
     audience: params.claim.audience,
     recipientCount: params.response.recipientCount,
     sentAt: params.sentAt,

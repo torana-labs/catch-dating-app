@@ -15,6 +15,7 @@
     "broadcastId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
     "eventId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
     "eventName": {"type": "string", "minLength": 1, "maxLength": 160},
+    "body": {"type": "string", "minLength": 1, "maxLength": 500, "description": "What the host wrote. Absent on announcements sent before it was kept."},
     "audience": {"type": "string", "enum": ["booked", "prospective", "everyone"]},
     "recipientCount": {"type": "integer", "minimum": 0, "maximum": 500},
     "sentAt": {"$ref": "../shared/event_common.schema.json#/definitions/timestamp"},

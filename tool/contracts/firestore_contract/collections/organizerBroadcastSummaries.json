@@ -28,7 +28,7 @@
     }
   ],
   "migrationNotes": [
-    "The projection contains bounded organizer contact ids and delivery availability, never message bodies or raw provider receipts.",
+    "The projection contains bounded organizer contact ids and delivery availability, and the words the host wrote to everyone, never a private message or raw provider receipts.",
     "Per-contact history is a manager-authorized callable read and clients never query the collection directly; the Sends history reads hostSendSummaries."
   ]
 }
