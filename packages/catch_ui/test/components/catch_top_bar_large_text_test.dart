@@ -99,6 +99,11 @@ void main() {
         step: CatchTopBarStep(index: 2, total: 5, label: 'Step 2 of 5'),
       ),
       CatchTopBar(
+        variant: CatchTopBarVariant.tabHome,
+        title: 'How will you host?',
+        action: CatchTopBarAction(label: 'Not now'),
+      ),
+      CatchTopBar(
         variant: CatchTopBarVariant.tool,
         title: 'The Harbor and Lantern wedding weekend',
         back: back,
