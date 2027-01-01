@@ -165,17 +165,22 @@ class HostEventPlanBody extends StatelessWidget {
                 ),
             ],
           ),
-          // The card above already counts them.
-          if (state.seated && state.unitCount == null)
+          if (state.seated)
             CatchSection(
               title: l10n.hostEventsPlanTeamsTitle,
               dividers: CatchSectionPlacement.none,
               children: [
                 CatchText(
-                  l10n.hostEventsPlanTeamsSized(
-                    kind: state.unitKind.label.toLowerCase(),
-                    size: state.unitSize ?? 0,
-                  ),
+                  state.unitCount == null
+                      ? l10n.hostEventsPlanTeamsSized(
+                          kind: state.unitKind.label.toLowerCase(),
+                          size: state.unitSize ?? 0,
+                        )
+                      : l10n.hostEventsPlanTeamsCounted(
+                          count: state.unitCount!,
+                          kind: state.unitKind.label.toLowerCase(),
+                          size: state.unitSize ?? 0,
+                        ),
                   tone: CatchTextTone.secondary,
                 ),
               ],

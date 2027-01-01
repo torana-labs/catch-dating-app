@@ -53,37 +53,51 @@ class EventRunSettingsEditor extends StatelessWidget {
     return CatchStack(
       gap: CatchStackGap.g20,
       children: [
-        CatchSection(
-          children: [
-            CatchChoiceField<EventRunStyle>(
-              key: const ValueKey<String>('event-run-style'),
-              label: l10n.hostRunTitle,
-              value: EventRunStyle.of(progression),
-              options: [
-                for (final style in EventRunStyle.values)
-                  CatchSelectionMenuItem(
-                    value: style,
-                    label: switch (style) {
-                      EventRunStyle.usual => l10n.hostRunUsual,
-                      EventRunStyle.pools => l10n.hostRunPools,
-                      EventRunStyle.knockout => l10n.hostRunKnockout,
-                      EventRunStyle.poolsThenKnockout => l10n.hostRunBoth,
-                      EventRunStyle.turns => l10n.hostRunTurns,
-                    },
-                    sublabel: switch (style) {
-                      EventRunStyle.usual => l10n.hostRunUsualBody,
-                      EventRunStyle.pools => l10n.hostRunPoolsBody,
-                      EventRunStyle.knockout => l10n.hostRunKnockoutBody,
-                      EventRunStyle.poolsThenKnockout => l10n.hostRunBothBody,
-                      EventRunStyle.turns => l10n.hostRunTurnsBody,
-                    },
+        if (enabled)
+          CatchSection(
+            title: l10n.hostRunStartFrom,
+            children: [
+              for (final preset in EventRunPreset.all)
+                CatchIndexRow(
+                  title: preset.label,
+                  subtitle: preset.summary,
+                  onTap: null,
+                  end: CatchRowEnd.action(
+                    key: ValueKey<String>('event-run-preset-${preset.id}'),
+                    label: l10n.hostRunStartUse,
+                    semanticLabel: l10n.hostRunStartUseLabel(
+                      name: preset.label,
+                    ),
+                    onPressed: () => onChanged(preset.fill),
                   ),
-              ],
-              onChanged: enabled
-                  ? (style) {
-                      if (style != null) _style(style);
-                    }
-                  : null,
+                ),
+            ],
+          ),
+        CatchSection(
+          title: l10n.hostRunTitle,
+          children: [
+            CatchChoiceInput<EventRunStyle>.described(
+              contractExemption:
+                  'Picks which progression to save; the choice itself is not a stored field.',
+              values: EventRunStyle.values,
+              itemKeyBuilder: (style) =>
+                  ValueKey<String>('event-run-style-${style.name}'),
+              itemLabelBuilder: (style) => switch (style) {
+                EventRunStyle.usual => l10n.hostRunUsual,
+                EventRunStyle.pools => l10n.hostRunPools,
+                EventRunStyle.knockout => l10n.hostRunKnockout,
+                EventRunStyle.poolsThenKnockout => l10n.hostRunBoth,
+                EventRunStyle.turns => l10n.hostRunTurns,
+              },
+              itemSubtitleBuilder: (style) => switch (style) {
+                EventRunStyle.usual => l10n.hostRunUsualBody,
+                EventRunStyle.pools => l10n.hostRunPoolsBody,
+                EventRunStyle.knockout => l10n.hostRunKnockoutBody,
+                EventRunStyle.poolsThenKnockout => l10n.hostRunBothBody,
+                EventRunStyle.turns => l10n.hostRunTurnsBody,
+              },
+              selected: {EventRunStyle.of(progression)},
+              onChanged: enabled ? (chosen) => _style(chosen.single) : null,
             ),
           ],
         ),
@@ -219,26 +233,6 @@ class EventRunSettingsEditor extends StatelessWidget {
                   ),
                 ),
               ],
-            ],
-          ),
-        if (enabled)
-          CatchSection(
-            title: l10n.hostRunStartFrom,
-            children: [
-              for (final preset in EventRunPreset.all)
-                CatchIndexRow(
-                  title: preset.label,
-                  subtitle: preset.summary,
-                  onTap: null,
-                  end: CatchRowEnd.action(
-                    key: ValueKey<String>('event-run-preset-${preset.id}'),
-                    label: l10n.hostRunStartUse,
-                    semanticLabel: l10n.hostRunStartUseLabel(
-                      name: preset.label,
-                    ),
-                    onPressed: () => onChanged(preset.fill),
-                  ),
-                ),
             ],
           ),
         if (draft.canSignUpTogether)

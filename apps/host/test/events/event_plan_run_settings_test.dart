@@ -69,12 +69,11 @@ Finder _switch(String key) => find.descendant(
 void main() {
   testWidgets('how the event runs is saved with the plan', (tester) async {
     final plans = await _pump(tester);
-    final runs = find.byKey(const ValueKey('event-run-style'));
-    await tester.ensureVisible(runs);
-    await tester.tap(runs);
-    await pumpFeatureUi(tester);
-    await tester.tap(find.text('Knockout').last);
-    await pumpFeatureUi(tester);
+    final knockout = find.byKey(
+      ValueKey<String>('event-run-style-${EventRunStyle.knockout.name}'),
+    );
+    await tester.tap(knockout);
+    await tester.pump();
     expect(plans.saved, isNull);
 
     await tester.tap(find.text('Save the plan'));
