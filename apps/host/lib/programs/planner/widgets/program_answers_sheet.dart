@@ -70,59 +70,60 @@ class _HostProgramAnswersSheetState extends State<HostProgramAnswersSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          dividers: CatchSectionPlacement.spaced,
+          children: [
+            for (final answer in widget.answers)
+              CatchStack(
+                key: ValueKey<String>(
+                  'host-programme-answer-${answer.functionId}',
+                ),
+                gap: CatchStackGap.g6,
+                children: [
+                  CatchText(answer.name, variant: CatchTextVariant.labelAction),
+                  CatchStack(
+                    direction: CatchStackDirection.row,
+                    gap: CatchStackGap.g6,
+                    wrap: true,
+                    children: [
+                      for (final reply in hostProgramAnswerChoices)
+                        CatchChip.choice(
+                          key: ValueKey<String>(
+                            'host-programme-answer-${answer.functionId}-${reply.name}',
+                          ),
+                          label: switch (reply) {
+                            HostProgramReply.coming => l10n.hostProgramReplyYes,
+                            HostProgramReply.maybe => l10n.hostProgramCellMaybe,
+                            HostProgramReply.declined =>
+                              l10n.hostProgramReplyNo,
+                            _ => l10n.hostProgramKeyNoReply,
+                          },
+                          selected: _replies[answer.functionId] == reply,
+                          mode: CatchChipMode.single,
+                          size: CatchChipSize.sm,
+                          onPressed: _saving != null
+                              ? null
+                              : () => _choose(answer.functionId, reply),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ],
       key: const ValueKey<String>('host-programme-answers-sheet'),
       title: widget.guestName,
       subtitle: widget.household,
-      footer: widget.onEditDetails == null
+      secondary: widget.onEditDetails == null
           ? null
-          : CatchButton(
+          : CatchDockAction(
               key: const ValueKey<String>('host-program-guest-details'),
               label: l10n.hostProgramGuestEdit,
-              variant: CatchButtonVariant.secondary,
-              fullWidth: true,
               onPressed: _saving == null ? widget.onEditDetails : null,
             ),
-      child: CatchSection(
-        dividers: CatchSectionPlacement.none,
-        children: [
-          for (final answer in widget.answers)
-            CatchStack(
-              key: ValueKey<String>(
-                'host-programme-answer-${answer.functionId}',
-              ),
-              gap: CatchStackGap.g6,
-              children: [
-                CatchText(answer.name, variant: CatchTextVariant.labelAction),
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g6,
-                  wrap: true,
-                  children: [
-                    for (final reply in hostProgramAnswerChoices)
-                      CatchChip.choice(
-                        key: ValueKey<String>(
-                          'host-programme-answer-${answer.functionId}-${reply.name}',
-                        ),
-                        label: switch (reply) {
-                          HostProgramReply.coming => l10n.hostProgramReplyYes,
-                          HostProgramReply.maybe => l10n.hostProgramCellMaybe,
-                          HostProgramReply.declined => l10n.hostProgramReplyNo,
-                          _ => l10n.hostProgramKeyNoReply,
-                        },
-                        selected: _replies[answer.functionId] == reply,
-                        mode: CatchChipMode.single,
-                        size: CatchChipSize.sm,
-                        onPressed: _saving != null
-                            ? null
-                            : () => _choose(answer.functionId, reply),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-        ],
-      ),
     );
   }
 }

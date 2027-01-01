@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -58,24 +60,28 @@ class HostProgramRoomBlockSheet extends StatefulWidget {
       _HostProgramRoomBlockSheetState();
 }
 
+enum _RoomBlockField { name, roomType }
+
+final _roomBlockLimits = <Object, CatchFieldLimits>{
+  _RoomBlockField.name: CatchContractConstraints
+      .upsertProgramRoomBlockCallablePayloadLabel
+      .limits,
+  _RoomBlockField.roomType: CatchContractConstraints
+      .upsertProgramRoomBlockCallablePayloadRoomType
+      .limits,
+};
+
 class _HostProgramRoomBlockSheetState extends State<HostProgramRoomBlockSheet> {
   static const _pickedExemption =
       'Shows what the picker chose; nobody types here.';
 
-  late final _label = TextEditingController(text: widget.block?.label);
-  late final _roomType = TextEditingController(text: widget.block?.roomType);
+  late String _label = widget.block?.label ?? '';
+  late String _roomType = widget.block?.roomType ?? '';
   late int _rooms = widget.block?.totalRooms ?? 1;
   late int _sleeps = widget.block?.maxOccupantsPerRoom ?? 2;
   late DateTime _from = widget.block?.startsAt ?? _dayOf(widget.firstDay);
   late DateTime _to = widget.block?.endsAt ?? _checkOut();
   late final Set<String> _groupIds = {...?widget.block?.heldForGroupIds};
-
-  @override
-  void dispose() {
-    _label.dispose();
-    _roomType.dispose();
-    super.dispose();
-  }
 
   static DateTime _dayOf(DateTime value) =>
       DateTime(value.year, value.month, value.day);
@@ -111,56 +117,29 @@ class _HostProgramRoomBlockSheetState extends State<HostProgramRoomBlockSheet> {
     final copy = catchFieldCopy(l10n);
     final from = AppTimeFormatters.weekdayDayMonth(_from);
     final to = AppTimeFormatters.weekdayDayMonth(_to);
-    final label = _label.text.trim();
-    return CatchSheet.standard(
-      key: const ValueKey<String>('host-program-room-block-sheet'),
-      title: widget.block == null
-          ? l10n.hostProgramRoomBlockNew
-          : l10n.hostProgramRoomBlockEdit,
-      footer: CatchButton.sheet(
-        key: const ValueKey<String>('host-program-room-block-save'),
-        label: l10n.hostProgramSave,
-        role: CatchButtonEmphasis.commit,
-        onPressed: label.isEmpty || !_to.isAfter(_from)
-            ? null
-            : () => Navigator.of(context).pop(
-                HostProgramRoomBlockDraft(
-                  label: label,
-                  roomType: _roomType.text.trim(),
-                  totalRooms: _rooms,
-                  maxOccupantsPerRoom: _sleeps,
-                  startsAt: _from,
-                  endsAt: _to,
-                  heldForGroupIds: _groupIds.toList()..sort(),
-                ),
-              ),
-      ),
-      child: CatchStack(
-        children: [
+    final label = _label.trim();
+    return CatchFormScope(
+      limits: _roomBlockLimits,
+      child: CatchSheet.sections(
+        [
           CatchSection(
-            dividers: CatchSectionPlacement.none,
             children: [
-              CatchField.input(
+              CatchTextField(
                 key: const ValueKey<String>('host-program-room-block-name'),
-                copy: copy,
-                title: l10n.hostProgramRoomBlockName,
-                inputHint: l10n.hostProgramRoomBlockNameHint,
-                contractExemption: 'Room block name the planner types.',
-                maxLength: 140,
-                textCapitalization: TextCapitalization.sentences,
-                controller: _label,
-                onChanged: (_) => setState(() {}),
+                field: _RoomBlockField.name,
+                label: l10n.hostProgramRoomBlockName,
+                example: l10n.hostProgramRoomBlockNameHint,
+                value: _label,
+                onChanged: (value) => setState(() => _label = value),
               ),
-              CatchField.input(
+              CatchTextField(
                 key: const ValueKey<String>('host-program-room-block-type'),
-                copy: copy,
-                title: l10n.hostProgramRoomBlockType,
-                inputHint: l10n.hostProgramRoomBlockTypeHint,
-                contractExemption: 'Room type the hotel uses.',
-                labelMode: CatchFieldLabelTextMode.optional,
-                maxLength: 140,
-                textCapitalization: TextCapitalization.sentences,
-                controller: _roomType,
+                field: _RoomBlockField.roomType,
+                label: l10n.hostProgramRoomBlockType,
+                example: l10n.hostProgramRoomBlockTypeHint,
+                optional: true,
+                value: _roomType,
+                onChanged: (value) => setState(() => _roomType = value),
               ),
               CatchFieldLanes.paired(
                 values: ['$_rooms', '$_sleeps'],
@@ -169,7 +148,6 @@ class _HostProgramRoomBlockSheetState extends State<HostProgramRoomBlockSheet> {
                     key: const ValueKey<String>(
                       'host-program-room-block-rooms',
                     ),
-                    copy: copy,
                     title: l10n.hostProgramRoomBlockRooms,
                     contractExemption: 'How many rooms the hotel holds.',
                     value: _rooms,
@@ -183,7 +161,6 @@ class _HostProgramRoomBlockSheetState extends State<HostProgramRoomBlockSheet> {
                     key: const ValueKey<String>(
                       'host-program-room-block-sleeps',
                     ),
-                    copy: copy,
                     title: l10n.hostProgramRoomBlockSleeps,
                     contractExemption: 'The most people in each room.',
                     value: _sleeps,
@@ -255,12 +232,12 @@ class _HostProgramRoomBlockSheetState extends State<HostProgramRoomBlockSheet> {
             CatchSection(
               title: l10n.hostProgramRoomBlockGroups,
               dividers: CatchSectionPlacement.none,
+              footer: CatchText(
+                l10n.hostProgramRoomBlockGroupsHelp,
+                variant: CatchTextVariant.bodyMeta,
+                tone: CatchTextTone.secondary,
+              ),
               children: [
-                CatchText(
-                  l10n.hostProgramRoomBlockGroupsHelp,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
                 CatchStack(
                   direction: CatchStackDirection.row,
                   gap: CatchStackGap.g6,
@@ -286,6 +263,27 @@ class _HostProgramRoomBlockSheetState extends State<HostProgramRoomBlockSheet> {
               ],
             ),
         ],
+        key: const ValueKey<String>('host-program-room-block-sheet'),
+        title: widget.block == null
+            ? l10n.hostProgramRoomBlockNew
+            : l10n.hostProgramRoomBlockEdit,
+        primary: CatchDockAction(
+          key: const ValueKey<String>('host-program-room-block-save'),
+          label: l10n.hostProgramSave,
+          onPressed: label.isEmpty || !_to.isAfter(_from)
+              ? null
+              : () => Navigator.of(context).pop(
+                  HostProgramRoomBlockDraft(
+                    label: label,
+                    roomType: _roomType.trim(),
+                    totalRooms: _rooms,
+                    maxOccupantsPerRoom: _sleeps,
+                    startsAt: _from,
+                    endsAt: _to,
+                    heldForGroupIds: _groupIds.toList()..sort(),
+                  ),
+                ),
+        ),
       ),
     );
   }

@@ -1,9 +1,9 @@
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
 /// What the group sheet asks for: save the group with its label, kind and
 /// hotel, or delete it.
@@ -44,6 +44,17 @@ class HostProgramGroupSheet extends StatefulWidget {
   State<HostProgramGroupSheet> createState() => _HostProgramGroupSheetState();
 }
 
+enum _GroupField { label, dimension }
+
+final _groupLimits = <Object, CatchFieldLimits>{
+  _GroupField.label: CatchContractConstraints
+      .upsertProgramGuestGroupCallablePayloadLabel
+      .limits,
+  _GroupField.dimension: CatchContractConstraints
+      .upsertProgramGuestGroupCallablePayloadDimension
+      .limits,
+};
+
 class _HostProgramGroupSheetState extends State<HostProgramGroupSheet> {
   late String _label = widget.group?.label ?? '';
   late String _dimension = widget.group?.dimension ?? '';
@@ -52,7 +63,6 @@ class _HostProgramGroupSheetState extends State<HostProgramGroupSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
     final group = widget.group;
     final hotels = [
       for (final hotel in widget.hotels) (hotel.hotelId, hotel.name),
@@ -61,62 +71,36 @@ class _HostProgramGroupSheetState extends State<HostProgramGroupSheet> {
           (existing, l10n.programsGuestsHotelUnavailable),
     ];
     final valid = _label.trim().isNotEmpty && _dimension.trim().isNotEmpty;
-    return CatchSheet.standard(
-      key: const ValueKey<String>('host-programme-group-sheet'),
-      title: group == null
-          ? l10n.programsGuestsGroupNew
-          : l10n.programsGuestsGroupEdit,
-      footer: CatchButton.sheet(
-        key: const ValueKey<String>('host-programme-group-save'),
-        label: l10n.programsWorkspaceFunctionSave,
-        role: CatchButtonEmphasis.commit,
-        onPressed: valid
-            ? () => Navigator.of(context).pop(
-                HostProgramGroupDecision.save(
-                  label: _label.trim(),
-                  dimension: _dimension.trim(),
-                  hotelId: _hotelId,
-                ),
-              )
-            : null,
-      ),
-      child: CatchSection(
-        dividers: CatchSectionPlacement.none,
-        children: [
-          CatchField.input(
-            key: const ValueKey<String>('host-programme-group-label'),
-            copy: copy,
-            title: l10n.programsGuestsGroupLabel,
-            initialValue: _label,
-            contract: CatchContractConstraints
-                .upsertProgramGuestGroupCallablePayloadLabel,
-            textCapitalization: TextCapitalization.words,
-            onChanged: (value) => setState(() => _label = value),
-          ),
-          CatchField.input(
-            key: const ValueKey<String>('host-programme-group-dimension'),
-            copy: copy,
-            title: l10n.programsGuestsGroupDimension,
-            initialValue: _dimension,
-            inputHint: l10n.programsGuestsGroupDimensionHint,
-            contract: CatchContractConstraints
-                .upsertProgramGuestGroupCallablePayloadDimension,
-            onChanged: (value) => setState(() => _dimension = value),
-          ),
-          CatchStack(
-            gap: CatchStackGap.g6,
+    return CatchFormScope(
+      limits: _groupLimits,
+      child: CatchSheet.sections(
+        [
+          CatchSection(
             children: [
-              CatchText(
-                l10n.programsGuestsGroupHotel,
-                variant: CatchTextVariant.labelAction,
+              CatchTextField(
+                key: const ValueKey<String>('host-programme-group-label'),
+                field: _GroupField.label,
+                label: l10n.programsGuestsGroupLabel,
+                mode: CatchTextFieldMode.name,
+                value: _label,
+                onChanged: (value) => setState(() => _label = value),
               ),
-              if (hotels.isEmpty)
-                CatchText(
-                  l10n.programsGuestsNoHotelsAvailable,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                )
-              else
+              CatchTextField(
+                key: const ValueKey<String>('host-programme-group-dimension'),
+                field: _GroupField.dimension,
+                label: l10n.programsGuestsGroupDimension,
+                example: l10n.programsGuestsGroupDimensionHint,
+                value: _dimension,
+                onChanged: (value) => setState(() => _dimension = value),
+              ),
+            ],
+          ),
+          CatchSection(
+            title: l10n.programsGuestsGroupHotel,
+            empty: l10n.programsGuestsNoHotelsAvailable,
+            dividers: CatchSectionPlacement.none,
+            children: [
+              if (hotels.isNotEmpty)
                 CatchStack(
                   direction: CatchStackDirection.row,
                   gap: CatchStackGap.g6,
@@ -145,17 +129,34 @@ class _HostProgramGroupSheetState extends State<HostProgramGroupSheet> {
                 ),
             ],
           ),
-          if (group != null)
-            CatchButton(
-              key: const ValueKey<String>('host-programme-group-delete'),
-              label: l10n.programsGuestsGroupDelete,
-              variant: CatchButtonVariant.danger,
-              fullWidth: true,
-              onPressed: () => Navigator.of(
-                context,
-              ).pop(const HostProgramGroupDecision.delete()),
-            ),
         ],
+        key: const ValueKey<String>('host-programme-group-sheet'),
+        title: group == null
+            ? l10n.programsGuestsGroupNew
+            : l10n.programsGuestsGroupEdit,
+        primary: CatchDockAction(
+          key: const ValueKey<String>('host-programme-group-save'),
+          label: l10n.programsWorkspaceFunctionSave,
+          onPressed: valid
+              ? () => Navigator.of(context).pop(
+                  HostProgramGroupDecision.save(
+                    label: _label.trim(),
+                    dimension: _dimension.trim(),
+                    hotelId: _hotelId,
+                  ),
+                )
+              : null,
+        ),
+        secondary: group == null
+            ? null
+            : CatchDockAction(
+                key: const ValueKey<String>('host-programme-group-delete'),
+                label: l10n.programsGuestsGroupDelete,
+                destructive: true,
+                onPressed: () => Navigator.of(
+                  context,
+                ).pop(const HostProgramGroupDecision.delete()),
+              ),
       ),
     );
   }

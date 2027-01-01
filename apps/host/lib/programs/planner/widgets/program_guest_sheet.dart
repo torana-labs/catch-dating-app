@@ -1,12 +1,12 @@
 import 'package:catch_host_app/programs/planner/program_phone.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_phone_field.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
 /// A guest's details as the sheet leaves them: what `upsertProgramGuest`
 /// takes.
@@ -57,20 +57,25 @@ class HostProgramGuestSheet extends StatefulWidget {
   State<HostProgramGuestSheet> createState() => _HostProgramGuestSheetState();
 }
 
+enum _GuestField { name, email }
+
+final _guestLimits = <Object, CatchFieldLimits>{
+  _GuestField.name: CatchContractConstraints
+      .upsertProgramGuestCallablePayloadDisplayName
+      .limits,
+  _GuestField.email: CatchContractConstraints
+      .upsertProgramGuestCallablePayloadEmail
+      .limits
+      .whenGiven,
+};
+
 class _HostProgramGuestSheetState extends State<HostProgramGuestSheet> {
-  late final _name = TextEditingController(text: widget.guest.displayName);
+  late String _name = widget.guest.displayName;
   late String _phone = widget.guest.phoneE164 ?? '';
   late String _backup = widget.guest.backupPhoneE164 ?? '';
-  late final _email = TextEditingController(text: widget.guest.email);
+  late String _email = widget.guest.email ?? '';
   late String? _householdId = widget.guest.householdId;
   late final Set<String> _groupIds = {...widget.guest.groupIds};
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _email.dispose();
-    super.dispose();
-  }
 
   // A number saved before this check never blocks changing the rest.
   bool get _phoneReady =>
@@ -80,10 +85,10 @@ class _HostProgramGuestSheetState extends State<HostProgramGuestSheet> {
           programPhoneReady(_backup));
 
   void _save() {
-    final email = _email.text.trim();
+    final email = _email.trim();
     Navigator.of(context).pop(
       HostProgramGuestDraft(
-        displayName: _name.text.trim(),
+        displayName: _name.trim(),
         householdId: _householdId,
         groupIds: _groupIds.toList()..sort(),
         phoneE164: _phone.isEmpty ? null : _phone,
@@ -99,30 +104,19 @@ class _HostProgramGuestSheetState extends State<HostProgramGuestSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
-    return CatchSheet.standard(
-      key: const ValueKey<String>('host-programme-guest-sheet'),
-      title: l10n.hostProgramGuestEdit,
-      footer: CatchButton.sheet(
-        key: const ValueKey<String>('host-programme-guest-save'),
-        label: l10n.programsWorkspaceFunctionSave,
-        role: CatchButtonEmphasis.commit,
-        onPressed: _name.text.trim().isEmpty || !_phoneReady ? null : _save,
-      ),
-      child: CatchStack(
-        children: [
+    return CatchFormScope(
+      limits: _guestLimits,
+      child: CatchSheet.sections(
+        [
           CatchSection(
-            dividers: CatchSectionPlacement.none,
             children: [
-              CatchField.input(
+              CatchTextField(
                 key: const ValueKey<String>('host-programme-guest-name'),
-                copy: copy,
-                title: l10n.programsGuestsNameLabel,
-                contract: CatchContractConstraints
-                    .upsertProgramGuestCallablePayloadDisplayName,
-                textCapitalization: TextCapitalization.words,
-                controller: _name,
-                onChanged: (_) => setState(() {}),
+                field: _GuestField.name,
+                label: l10n.programsGuestsNameLabel,
+                mode: CatchTextFieldMode.name,
+                value: _name,
+                onChanged: (value) => setState(() => _name = value),
               ),
               ProgramPhoneField(
                 inputKey: const ValueKey<String>('host-programme-guest-phone'),
@@ -139,36 +133,29 @@ class _HostProgramGuestSheetState extends State<HostProgramGuestSheet> {
                   initialPhone: widget.guest.backupPhoneE164,
                   onChanged: (value) => setState(() => _backup = value),
                 ),
-              CatchField.input(
+              CatchTextField(
                 key: const ValueKey<String>('host-programme-guest-email'),
-                copy: copy,
-                title: l10n.programsGuestsEmailLabel,
-                contract: CatchContractConstraints
-                    .upsertProgramGuestCallablePayloadEmail,
-                keyboardType: TextInputType.emailAddress,
-                controller: _email,
+                field: _GuestField.email,
+                label: l10n.programsGuestsEmailLabel,
+                mode: CatchTextFieldMode.email,
+                value: _email,
+                onChanged: (value) => setState(() => _email = value),
               ),
               if (widget.households.isNotEmpty)
-                CatchField<String>.select(
+                CatchChoiceField<String>(
                   key: const ValueKey<String>('host-programme-guest-household'),
-                  copy: copy,
-                  title: l10n.programsGuestsHouseholdLabel,
-                  contractExemption: "Picks one of the program's households.",
-                  values: [
-                    '',
+                  label: l10n.programsGuestsHouseholdLabel,
+                  placeholder: l10n.programsGuestsNoHousehold,
+                  optional: true,
+                  value: _householdId,
+                  options: [
                     for (final household in widget.households)
-                      household.householdId,
+                      CatchSelectionMenuItem(
+                        value: household.householdId,
+                        label: household.label,
+                      ),
                   ],
-                  value: _householdId ?? '',
-                  itemLabelBuilder: (id) =>
-                      widget.households
-                          .where((household) => household.householdId == id)
-                          .firstOrNull
-                          ?.label ??
-                      l10n.programsGuestsNoHousehold,
-                  onChanged: (id) => setState(
-                    () => _householdId = id == null || id.isEmpty ? null : id,
-                  ),
+                  onChanged: (id) => setState(() => _householdId = id),
                 ),
             ],
           ),
@@ -202,6 +189,13 @@ class _HostProgramGuestSheetState extends State<HostProgramGuestSheet> {
               ],
             ),
         ],
+        key: const ValueKey<String>('host-programme-guest-sheet'),
+        title: l10n.hostProgramGuestEdit,
+        primary: CatchDockAction(
+          key: const ValueKey<String>('host-programme-guest-save'),
+          label: l10n.programsWorkspaceFunctionSave,
+          onPressed: _name.trim().isEmpty || !_phoneReady ? null : _save,
+        ),
       ),
     );
   }
