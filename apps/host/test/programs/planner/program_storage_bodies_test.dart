@@ -103,7 +103,6 @@ void main() {
           onRemind: () {},
           onRetry: () {},
         ),
-        size: plannerPhone,
       );
       expect(
         tester

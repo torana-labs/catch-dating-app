@@ -308,33 +308,37 @@ class CatchStack extends StatelessWidget {
       );
     }
 
-    // Words without a box read as part of what stands 8 px beside them. The
-    // button before the gap makes it 16, or else the words after it do.
+    // Words without a box read as part of what stands 8 px beside them. What
+    // is before the gap makes it 16, so words on a new line start where it
+    // does; in a plain row a child that stretches can't, so the words do.
     final apart = math.max(0.0, CatchSpacing.s4 - spacing);
     bool bareAt(int index) =>
-        index < children.length && (buttons[index]?.bare ?? false);
-    EdgeInsetsDirectional roomBeside(int index) => EdgeInsetsDirectional.only(
-      start: bareAt(index) && index > 0 && buttons[index - 1] == null
-          ? apart
-          : 0,
-      end:
-          buttons[index] != null &&
-              index + 1 < children.length &&
-              (bareAt(index) || bareAt(index + 1))
-          ? apart
-          : 0,
-    );
-    final spaced =
-        !isRow ||
-            isEqual ||
-            apart == 0 ||
-            !children.indexed.any((c) => bareAt(c.$1))
+        index >= 0 &&
+        index < children.length &&
+        (buttons[index]?.bare ?? false);
+    bool widens(int index) => wrap || buttons[index] != null;
+    double roomBefore(int index) =>
+        index > 0 && bareAt(index) && !widens(index - 1) ? apart : 0;
+    double roomAfter(int index) =>
+        index + 1 < children.length &&
+            widens(index) &&
+            (bareAt(index) || bareAt(index + 1))
+        ? apart
+        : 0;
+    final spaced = !isRow || isEqual || apart == 0
         ? children
         : [
             for (final (index, child) in children.indexed)
-              buttons[index] == null
-                  ? child
-                  : Padding(padding: roomBeside(index), child: child),
+              if (roomBefore(index) + roomAfter(index) == 0)
+                child
+              else
+                Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: roomBefore(index),
+                    end: roomAfter(index),
+                  ),
+                  child: child,
+                ),
           ];
 
     if (wrap) {
