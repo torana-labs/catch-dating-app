@@ -113,7 +113,7 @@
       "title": "Terms of use",
       "summary": "The rules for using {{brand.name}}, its organizer directory, event pages, accounts, and related services.",
       "contactEmail": "{{brand.support.email}}",
-      "effectiveDate": "12 November 2026",
+      "effectiveDate": "1 January 2027",
       "sections": [
         {
           "heading": "Agreement and eligibility",
@@ -292,7 +292,7 @@
       "title": "Delete your account",
       "summary": "Delete your {{brand.name}} or {{brand.stores.hostAppName}} account and associated data in the app, or request deletion by email without installing the app.",
       "contactEmail": "{{brand.support.privacyEmail}}",
-      "effectiveDate": "17 November 2026",
+      "effectiveDate": "1 January 2027",
       "sections": [
         {
           "heading": "One account for {{brand.name}} and {{brand.stores.hostAppName}}",
