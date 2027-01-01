@@ -5,7 +5,7 @@
   "description": "Thresholds and piece lists the UI audit scores captures against. tool/ui_capture/audit/lib/rules.mjs validates audit_rules.json against this schema before every run.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["comment", "version", "pieces", "text", "corners", "heights", "outline", "primary", "spotlight", "nesting", "header", "brandFont", "sections", "badgeSentence", "looseRow", "repeat", "textMix", "rowLook", "switchers", "styles", "boxEdge", "controlSize", "ranking"],
+  "required": ["comment", "version", "pieces", "text", "corners", "heights", "outline", "primary", "spotlight", "nesting", "header", "brandFont", "sections", "badgeSentence", "looseRow", "repeat", "errorState", "textMix", "rowLook", "switchers", "styles", "boxEdge", "controlSize", "ranking"],
   "properties": {
     "$schema": {"type": "string"},
     "comment": {"type": "string", "minLength": 1},
@@ -23,10 +23,11 @@
     "text": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["sizes", "weights", "barTitleVariant", "barTitleSizes", "skipOwnersContaining"],
+      "required": ["sizes", "weights", "pairs", "barTitleVariant", "barTitleSizes", "skipOwnersContaining"],
       "properties": {
         "sizes": {"$ref": "#/$defs/numbers"},
         "weights": {"$ref": "#/$defs/numbers"},
+        "pairs": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[0-9]+(\\.[0-9])?/[0-9]{3}$"}},
         "barTitleVariant": {"type": "string"},
         "barTitleSizes": {"$ref": "#/$defs/numbers"},
         "skipOwnersContaining": {"$ref": "#/$defs/names"}
@@ -35,9 +36,19 @@
     "corners": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["allowed", "minSide", "pillTolerance"],
+      "required": ["allowed", "small", "minSide", "pillTolerance"],
       "properties": {
         "allowed": {"$ref": "#/$defs/numbers"},
+        "small": {
+          "description": "A corner allowed only on a piece whose shorter side is at most maxSide.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["radius", "maxSide"],
+          "properties": {
+            "radius": {"type": "number", "minimum": 0},
+            "maxSide": {"type": "number", "minimum": 0}
+          }
+        },
         "minSide": {"type": "number", "minimum": 0},
         "pillTolerance": {"type": "number", "minimum": 0}
       }
@@ -163,6 +174,17 @@
         "maxWords": {"type": "integer", "minimum": 1}
       }
     },
+    "errorState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["comment", "idWords", "phrases", "expected"],
+      "properties": {
+        "comment": {"type": "string", "minLength": 1},
+        "idWords": {"$ref": "#/$defs/names"},
+        "phrases": {"$ref": "#/$defs/names"},
+        "expected": {"type": "object", "additionalProperties": {"type": "string", "minLength": 12}}
+      }
+    },
     "textMix": {
       "type": "object",
       "additionalProperties": false,
@@ -285,7 +307,7 @@
       "additionalProperties": false,
       "required": ["check"],
       "properties": {
-        "check": {"enum": ["size", "bar20", "weight", "corner", "btnH", "chipH", "badgeH", "outline", "shadow", "primary2", "primaryScreen", "spot2", "nest3", "nestSame", "header", "brandFont", "edge", "gap", "badgeSentence", "looseRow", "repeat"]},
+        "check": {"enum": ["size", "bar20", "weight", "textPair", "corner", "btnH", "chipH", "badgeH", "outline", "shadow", "primary2", "primaryScreen", "spot2", "nest3", "nestSame", "header", "brandFont", "edge", "gap", "badgeSentence", "looseRow", "repeat"]},
         "points": {"type": "number", "minimum": 0},
         "pieces": {"$ref": "#/$defs/names"},
         "variants": {"$ref": "#/$defs/names"},
