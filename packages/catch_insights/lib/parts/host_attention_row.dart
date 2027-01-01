@@ -56,6 +56,11 @@ class HostAttentionCopy {
         title: l10n.hostTodayAttentionProviderTitle,
         body: l10n.hostTodayAttentionProviderBody(eventName: eventName),
       ),
+      // An alert brings its own line: who needs what.
+      HostAttentionKind.momentStaffAttention => HostAttentionCopy(
+        title: item.context.subjectLabel ?? l10n.hostTodayAttentionGenericTitle,
+        body: l10n.hostTodayAttentionAlertBody,
+      ),
       HostAttentionKind.formAutomationFailure => HostAttentionCopy(
         title: l10n.hostTodayAttentionAutomationTitle,
         body: l10n.hostTodayAttentionAutomationBody(subjectLabel: subjectLabel),
@@ -146,7 +151,6 @@ class HostAttentionCopy {
       HostAttentionKind.weeklyDrafts ||
       HostAttentionKind.eventChanges ||
       HostAttentionKind.weddingContacts ||
-      HostAttentionKind.momentStaffAttention ||
       HostAttentionKind.eventSuccessPreparation ||
       HostAttentionKind.roomLayoutSetup ||
       HostAttentionKind.eventStaffing ||

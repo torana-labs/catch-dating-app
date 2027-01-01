@@ -8267,6 +8267,8 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
+  "hostTodayAttentionAlertBody": "An alert for your team",
+  "@hostTodayAttentionAlertBody": {"description": "Today attention row: the line under a staff alert, whose title is the alert’s own words.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.today"},
   "hostTodayAttentionAutomationTitle": "Fix form automation",
   "@hostTodayAttentionAutomationTitle": {
     "description": "Title for a form automation task on Host Today.",
@@ -16681,13 +16683,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_assistance_help"
   },
-  "eventAssistanceHelpReview": "Review requests",
-  "@eventAssistanceHelpReview": {
-    "description": "Shared live and rehearsal guest-help interface.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_assistance_help"
-  },
   "eventAssistanceHelpPageBody": "There may be more on other pages. Reload to see what’s new.",
   "@eventAssistanceHelpPageBody": {
     "description": "Shared live and rehearsal guest-help interface.",
@@ -17344,13 +17339,6 @@
   "eventAssistanceDeliveryBody": "See which messages didn’t get through, and talk to those guests yourself.",
   "@eventAssistanceDeliveryBody": {
     "description": "Host delivery review: Body",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_assistance_delivery"
-  },
-  "eventAssistanceDeliveryReview": "Review messages",
-  "@eventAssistanceDeliveryReview": {
-    "description": "Host delivery review: Review",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_assistance_delivery"

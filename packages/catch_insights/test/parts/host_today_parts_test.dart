@@ -177,6 +177,55 @@ void main() {
       expect(opened, 1);
     });
 
+    testWidgets('an alert says what it is about', (tester) async {
+      await _pump(
+        tester,
+        HostAttentionRow(
+          item: HostAttentionItem.onPhone(
+            HostAttentionKind.momentStaffAttention,
+            sourceId: 'program-1:run-1',
+            dueAt: todayNow,
+            context: const HostAttentionContext(
+              subjectLabel: 'The Menon family may need help now on WhatsApp',
+            ),
+          ),
+          onOpen: () {},
+        ),
+      );
+      final row = tester.widget<CatchIndexRow>(find.byType(CatchIndexRow));
+      expect(row.title, 'The Menon family may need help now on WhatsApp');
+      expect(row.subtitle, 'An alert for your team');
+    });
+
+    testWidgets('everything that can be listed has words of its own', (
+      tester,
+    ) async {
+      // These open from rows of their own, with the draft's name.
+      const drafts = {
+        HostAttentionKind.eventDraft,
+        HostAttentionKind.weeklyDrafts,
+        HostAttentionKind.eventChanges,
+        HostAttentionKind.weddingContacts,
+      };
+      const host = ValueKey<String>('words');
+      await _pump(tester, const SizedBox.shrink(key: host));
+      final l10n = tester.element(find.byKey(host)).l10n;
+      for (final kind in HostAttentionKind.values) {
+        if (kind.level == null || drafts.contains(kind)) continue;
+        final copy = HostAttentionCopy.of(
+          HostAttentionItem.onPhone(
+            kind,
+            sourceId: 'organizer-1',
+            dueAt: todayNow,
+            context: const HostAttentionContext(subjectLabel: 'Subject'),
+          ),
+          l10n,
+        );
+        expect(copy.title, isNot(l10n.hostTodayAttentionGenericTitle));
+        expect(copy.body, isNot(l10n.hostTodayAttentionGenericBody));
+      }
+    });
+
     testWidgets('optional work carries no marker', (tester) async {
       await _pump(
         tester,
