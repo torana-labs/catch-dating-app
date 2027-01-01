@@ -254,7 +254,13 @@ void main() {
     expect(find.text('Initial Club'), findsWidgets);
     expect(find.byType(OrganizerOpeningHeader), findsOneWidget);
     expect(find.byType(CatchLoadingIndicator), findsNothing);
-    final top = tester.getTopLeft(find.text('Initial Club').first);
+    Offset nameIn(Type top) => tester.getTopLeft(
+      find.descendant(
+        of: find.byType(top),
+        matching: find.text('Initial Club'),
+      ),
+    );
+    final top = nameIn(OrganizerOpeningHeader);
 
     // The page's own sections wait in grey, and the name stays where it is.
     expect(find.byType(OrganizerFollowSection), findsOneWidget);
@@ -267,7 +273,7 @@ void main() {
         viewModel: AsyncData(_viewModel(organizer: organizer)),
       ),
     );
-    expect(tester.getTopLeft(find.text('Initial Club').first), top);
+    expect(nameIn(OrganizerHeroImage), top);
   });
 
   testWidgets('an organizer opened from a link loads in the page shape', (

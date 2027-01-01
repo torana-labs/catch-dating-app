@@ -198,7 +198,6 @@ class OrganizerDetailSection extends StatelessWidget {
         preview: state.isPreview,
       ),
       OrganizerPageSection.follow => CatchStack(
-        gap: CatchStackGap.g12,
         children: [
           OrganizerFollowSection(
             state: state.followState!,
