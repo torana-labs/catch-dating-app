@@ -1005,9 +1005,10 @@ never a CI gate; its tests cover the scoring, ranking, baseline diff,
 coverage and page.
 
 Every picture is drawn at one fixed moment, 27 October 2026 at 18:00 UTC, because
-about ninety places in the apps ask the phone for the time. libfaketime does
-that (`apt install faketime`, Linux only); without it the run says that its
-pictures show the real time. `--clock <moment>` names another one. To find the
+about ninety places in the apps ask the phone for the time. A small library does
+that in the process that draws (`tool/ui_capture/audit/lib/fixed_clock.c`). It
+needs Linux and a C compiler; without them the run says that its pictures show
+the real time. `--clock <moment>` names another one. To find the
 captures that read the phone's clock, draw one commit twice with two moments
 and pass `--baseline <first run> --same-pictures` to the second: it fails and
 names them.
