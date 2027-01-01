@@ -65,7 +65,7 @@ void main() {
     expect(find.textContaining('asked to join'), findsNothing);
     expect(find.text('Dev Patel'), findsOneWidget);
     expect(find.text('paid ₹998'), findsOneWidget);
-    expect(find.text('5 nights with you'), findsOneWidget);
+    expect(find.text('5 events with you'), findsOneWidget);
     expect(find.text('New'), findsNWidgets(2));
     expect(find.text('Check in'), findsNWidgets(4));
     expect(find.text('Aanya Sharma'), findsNothing);
@@ -175,7 +175,7 @@ void main() {
 
     expect(find.text('2 changes did not save'), findsOneWidget);
     await tester.tap(find.text('Try again'));
-    await tester.tap(find.text('Drop them'));
+    await tester.tap(find.text('Leave it'));
     expect(calls.retries, 1);
     expect(calls.discards, 1);
   });

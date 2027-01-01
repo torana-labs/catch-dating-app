@@ -45,6 +45,31 @@ CatchScreen _inner({CatchDock? dock, String title = 'Plan'}) => CatchScreen(
   dock: dock,
 );
 
+/// A message thread with its composer across the foot.
+CatchScreen _thread() => CatchScreen.thread(
+  topBar: const CatchTopBar(
+    variant: CatchTopBarVariant.tool,
+    title: 'Aanya',
+    back: CatchTopBarBack(),
+  ),
+  body: Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Expanded(
+        child: CatchMessageList<int>(
+          messages: const [0, 1],
+          itemBuilder: (_, message, _, _) => Text('message $message'),
+        ),
+      ),
+      CatchComposerInput(
+        placeholder: 'Message',
+        sendLabel: 'Send',
+        onSend: (_) {},
+      ),
+    ],
+  ),
+);
+
 /// A phone shell whose bar yields to a dock, holding a navigator on [root].
 Future<NavigatorState> _pumpShell(
   WidgetTester tester, {
@@ -188,6 +213,51 @@ void main() {
 
     ready.value = false;
     await _settleFrameByFrame(tester);
+    expect(_bar, findsOneWidget);
+  }, variant: _platforms);
+
+  testWidgets('the page under a dock page never moves', (tester) async {
+    final navigator = await _pumpShell(
+      tester,
+      root: CatchScreen(
+        topBar: const CatchTopBar(
+          variant: CatchTopBarVariant.tabHome,
+          title: 'Events',
+        ),
+        body: CatchStack(
+          children: [
+            for (var row = 0; row < 40; row += 1)
+              SizedBox(height: 64, child: Text('Event $row')),
+          ],
+        ),
+      ),
+    );
+    await _settleFrameByFrame(tester);
+    final last = find.text('Event 39', skipOffstage: false);
+    final scroll = Scrollable.of(tester.element(last)).position;
+    scroll.jumpTo(scroll.maxScrollExtent);
+    await _settleFrameByFrame(tester);
+    final offset = scroll.pixels;
+    final height = tester.getTopLeft(last).dy;
+    expect(
+      tester.getRect(last).bottom,
+      lessThanOrEqualTo(tester.getRect(_bar).top),
+    );
+
+    Future<void> settle(String when) async {
+      await tester.pump();
+      for (var frame = 0; frame < 60; frame += 1) {
+        expect(scroll.pixels, offset, reason: '$when, frame $frame');
+        await pumpUiFor(tester, _frame);
+      }
+      expect(tester.getTopLeft(last).dy, height, reason: when);
+    }
+
+    _push(navigator, _inner(dock: _dock()));
+    await settle('opening');
+    _expectDockAtTheBottom(tester);
+    navigator.pop();
+    await settle('closing');
     expect(_bar, findsOneWidget);
   }, variant: _platforms);
 
@@ -346,5 +416,65 @@ void main() {
       await pumpUiFor(tester, _frame);
     }
     _expectDockAtTheBottom(tester);
+  });
+
+  testWidgets(
+    'a thread takes the place of the tab bar, so its composer is in reach',
+    (tester) async {
+      final navigator = await _pumpShell(tester, root: _root());
+      _push(navigator, _thread());
+      await _settleFrameByFrame(tester);
+
+      expect(_bar, findsNothing);
+      final composer = tester.getRect(find.byType(CatchComposerInput));
+      expect(composer.bottom, _phone.height);
+      final field = tester.getRect(find.byType(CatchTextInput));
+      expect(
+        _phone.height - field.bottom,
+        inInclusiveRange(
+          _homeIndicator + CatchSpacing.s2,
+          _homeIndicator + CatchSpacing.s3,
+        ),
+      );
+      await tester.enterText(find.byType(CatchTextInput), 'Doors at eight');
+      await tester.pump();
+      expect(
+        find.byKey(CatchComposerInput.sendButtonKey).hitTestable(),
+        findsOneWidget,
+      );
+
+      navigator.pop();
+      await _settleFrameByFrame(tester);
+      expect(_bar, findsOneWidget);
+    },
+    variant: _platforms,
+  );
+
+  testWidgets('a phone conversation in any other frame says so', (
+    tester,
+  ) async {
+    CatchScreen fixed() => CatchScreen.fixed(
+      body: CatchMessageList<int>(
+        messages: const [0],
+        itemBuilder: (_, message, _, _) => Text('message $message'),
+      ),
+    );
+    await _pumpShell(tester, root: fixed());
+    expect(tester.takeException(), isAssertionError);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _pumpShell(tester, root: fixed(), size: const Size(700, 900));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a rail stays beside a thread', (tester) async {
+    final navigator = await _pumpShell(
+      tester,
+      root: _root(),
+      size: const Size(700, 900),
+    );
+    _push(navigator, _thread());
+    await pumpUi(tester);
+    expect(tester.getSize(_bar).width, GeneratedCatchLayoutTokens.rail);
   });
 }

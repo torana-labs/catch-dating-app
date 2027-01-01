@@ -22,6 +22,7 @@ import 'package:catch_host_app/events/event_plan_state.dart';
 import 'package:catch_host_app/events/event_publish_controller.dart';
 import 'package:catch_host_app/events/event_publish_screen.dart';
 import 'package:catch_host_app/events/event_publish_state.dart';
+import 'package:catch_host_app/events/host_event_manage_controller.dart';
 import 'package:catch_host_app/events/rehearsal_controller.dart';
 import 'package:catch_host_app/events/rehearsal_screen.dart';
 import 'package:catch_host_app/events/rehearsal_state.dart';
@@ -29,8 +30,10 @@ import 'package:catch_host_app/events/widgets/event_guest_options_section.dart';
 import 'package:catch_host_app/insights/host_event_reviews_screen.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_live/data/event_assistance_group_staff_repository.dart';
+import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_assistance_group_staff.dart';
+import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_success_layout.dart';
 import 'package:catch_organizers/data/host_event_staff_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
@@ -79,6 +82,28 @@ const _request = events_fixtures.eventsRequest;
 
 List<Object> _hostOverrides() =>
     hostShellCaptureOverrides(HostOperationsFixtures.hostUid);
+
+Future<void> _press(WidgetTester tester, Finder control) async {
+  await tester.ensureVisible(control);
+  await tester.pump();
+  await tester.tap(control);
+  await pumpFeatureUi(tester);
+}
+
+class _Uncopied extends Fake implements HostEventManageActions {
+  @override
+  Future<String> copyInviteLink({
+    required Event event,
+    required String inviteCode,
+    required EventInviteLink link,
+  }) async => throw StateError('Nothing was copied');
+}
+
+class _Unending extends Fake implements EventRehearsalRepository {
+  @override
+  Future<EventRehearsalBootstrap> complete(String sessionId) async =>
+      throw StateError('The rehearsal could not end');
+}
 
 // ---- Who can see it -------------------------------------------------------
 
@@ -542,6 +567,23 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     builder: (context) => const HostEventShareScreen(request: _request),
   ),
   ScreenCaptureEntry(
+    id: 'host_event_share_copy_failed',
+    routeIds: const <String>['hostEventShareScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: [
+      ..._share(AsyncData<Event?>(_invitedEvent), links: _inviteLinks),
+      hostEventManageActionsProvider.overrideWithValue(_Uncopied()),
+    ],
+    builder: (context) => const HostEventShareScreen(request: _request),
+    drive: (tester) => _press(
+      tester,
+      find.byKey(
+        ValueKey<String>('host-event-invite-copy-${_inviteLinks.first.id}'),
+      ),
+    ),
+  ),
+  ScreenCaptureEntry(
     id: 'host_event_share_invite_only_empty',
     routeIds: const <String>['hostEventShareScreen'],
     device: CaptureDevice.claudePhone390,
@@ -748,6 +790,21 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
       organizerId: events_fixtures.eventsOrganizerId,
       sessionId: 'capture-rehearsal',
     ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_rehearsal_end_failed',
+    routeIds: const <String>['hostEventRehearsalScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: [
+      ..._rehearsal(events_fixtures.rehearsalReady()),
+      eventRehearsalRepositoryProvider.overrideWithValue(_Unending()),
+    ],
+    builder: (context) => const HostRehearsalScreen(
+      organizerId: events_fixtures.eventsOrganizerId,
+      sessionId: 'capture-rehearsal',
+    ),
+    drive: (tester) => _press(tester, find.text('End rehearsal')),
   ),
   ScreenCaptureEntry(
     id: 'host_event_rehearsal_ended',

@@ -75,7 +75,6 @@ class _HostFormPaymentsScreenState
         : HostFormPaymentsBody(
             state: state,
             onFilter: (filter) => setState(() => _filter = filter),
-            onRefresh: () => ref.invalidate(provider),
             onOpen: _open,
             onLoadMore: () => ref.read(provider.notifier).loadMore(),
           );
@@ -86,6 +85,14 @@ class _HostFormPaymentsScreenState
           title: l10n.hostFormPaymentsTitle,
           kicker: title,
           back: CatchTopBarBack(label: l10n.hostFormsBack),
+          actions: [
+            CatchIconAction.toolbar(
+              key: const ValueKey<String>('host-form-payments-refresh'),
+              icon: CatchIcons.refresh,
+              tooltip: l10n.hostFormPaymentsRefresh,
+              onPressed: () => ref.invalidate(provider),
+            ),
+          ],
         ),
         body: body,
       ),

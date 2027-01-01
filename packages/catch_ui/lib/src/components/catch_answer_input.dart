@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
-import 'package:catch_ui/src/components/catch_button_content_row.dart';
 import 'package:catch_ui/src/components/catch_option.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
@@ -46,6 +45,10 @@ class CatchAnswerInput<T extends Object> extends StatelessWidget {
   /// The key of an option's button.
   final Key Function(T value)? optionKeyBuilder;
 
+  /// From this text size a label takes a second line before the buttons go one
+  /// to a line.
+  static const double _wrapTextScale = 1.3;
+
   @override
   Widget build(BuildContext context) {
     assert(
@@ -56,7 +59,7 @@ class CatchAnswerInput<T extends Object> extends StatelessWidget {
       builder: (context, constraints) {
         final wraps =
             MediaQuery.textScalerOf(context).scale(CatchSpacing.s4) >
-            CatchSpacing.s4 * CatchButtonContentRow.wrapTextScale;
+            CatchSpacing.s4 * _wrapTextScale;
         const gap = CatchSpacing.s2;
         // 8 at each side of a label; 4 above and below it.
         const edges = CatchSpacing.s4;

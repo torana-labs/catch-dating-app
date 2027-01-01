@@ -1,23 +1,6 @@
 part of 'catch_button.dart';
 
-// What a button can be, and its sizes and colours by size and by variant.
-
-/// D20 variants. `quiet` is the unboxed action; `light` is primary on a dark
-/// ground until dark scopes carry their own primary.
-enum CatchButtonVariant { primary, secondary, quiet, danger, light }
-
-enum CatchButtonSize { sm, md, lg }
-
-/// Retiring: both modes draw the button's 10 px corners; the D20 rename
-/// removes it.
-enum CatchButtonMode { pill, rounded }
-
-enum CatchButtonStatus { idle, loading }
-
-enum CatchButtonTone { primary, neutral, danger }
-
-/// Meaning determines footer emphasis; features do not choose its paint.
-enum CatchButtonEmphasis { dismiss, alternative, commit }
+// The button's sizes and colours, by size and by variant.
 
 class _ButtonSizeSpec {
   const _ButtonSizeSpec({
@@ -34,19 +17,6 @@ class _ButtonSizeSpec {
   /// Space above and below the label. A two-line label still grows the
   /// button past [height].
   final double paddingY;
-
-  /// The size of [label] on one line at the reader's text size.
-  Size labelSize(BuildContext context, String label) {
-    final painter = TextPainter(
-      text: TextSpan(text: label, style: textStyle(context)),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      locale: Localizations.maybeLocaleOf(context),
-    )..layout();
-    final size = painter.size;
-    painter.dispose();
-    return size;
-  }
 
   /// The chip a list row ends in ([CatchButton.row]).
   static const _ButtonSizeSpec row = _ButtonSizeSpec(
@@ -85,6 +55,52 @@ TextStyle _smallLabel(BuildContext context) =>
 
 TextStyle _rowLabel(BuildContext context) =>
     CatchTextVariant.labelAction.style(CatchRootScope.sizeClassOf(context));
+
+/// A text action has no face: its press tint is its own color, and its target
+/// is never smaller than the platform's.
+ButtonStyle _textActionStyle(
+  CatchButton button, {
+  required Color color,
+  required Color disabledColor,
+  required TextStyle textStyle,
+}) =>
+    TextButton.styleFrom(
+      foregroundColor: color,
+      backgroundColor: button.backgroundColor,
+      disabledForegroundColor: disabledColor,
+      disabledBackgroundColor: button.disabledBackgroundColor,
+      minimumSize: Size(
+        math.max(
+          button.minimumSize.width,
+          CatchPlatformTokens.minimumInteractiveExtent,
+        ),
+        math.max(
+          button.minimumSize.height,
+          CatchPlatformTokens.minimumInteractiveExtent,
+        ),
+      ),
+      // Compact density must not subtract pixels from the platform floor.
+      visualDensity: VisualDensity.standard,
+      padding: button.padding,
+      alignment: button.alignment,
+      tapTargetSize: button.tapTargetSize,
+      side: button.side,
+      shape:
+          button.shape ??
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(CatchButtonTokens.radius),
+          ),
+      textStyle: textStyle,
+    ).copyWith(
+      overlayColor: WidgetStateProperty<Color?>.fromMap({
+        WidgetState.pressed: color.withValues(
+          alpha: CatchOpacity.controlOverlayPressed,
+        ),
+        WidgetState.hovered | WidgetState.focused: color.withValues(
+          alpha: CatchOpacity.controlOverlayHover,
+        ),
+      }),
+    );
 
 class _ButtonPalette {
   const _ButtonPalette({

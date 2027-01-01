@@ -13,6 +13,9 @@ import 'package:flutter/widgets.dart';
 /// Opens a host's profile.
 typedef OrganizerHostProfileHandler = void Function(String hostUid);
 
+/// The host [hostUid] could not be written to; [message] says why.
+typedef OrganizerMessageFailure = ({String hostUid, String message});
+
 /// Starts a conversation with a host.
 typedef OrganizerHostMessageHandler =
     Future<void> Function(BuildContext context, OrganizerHostProfile host);
@@ -63,6 +66,7 @@ class OrganizerAboutSection extends StatelessWidget {
     this.isMessageHostPending = false,
     this.onViewHostProfile,
     this.onMessageHost,
+    this.messageFailure,
   });
 
   final OrganizerPage page;
@@ -71,6 +75,7 @@ class OrganizerAboutSection extends StatelessWidget {
   final bool isMessageHostPending;
   final OrganizerHostProfileHandler? onViewHostProfile;
   final OrganizerHostMessageHandler? onMessageHost;
+  final OrganizerMessageFailure? messageFailure;
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +94,12 @@ class OrganizerAboutSection extends StatelessWidget {
             end: const CatchRowEnd.none(),
             onTap: null,
           ),
-        for (final host in hosts)
+        for (final host in hosts) ...[
+          if (messageFailure case (
+            :final hostUid,
+            :final message,
+          ) when hostUid == host.uid)
+            CatchNotice.inline(body: message, tone: CatchNoticeTone.danger),
           CatchIndexRow(
             key: ValueKey<String>('organizer-host-${host.uid}'),
             title: host.displayName,
@@ -115,6 +125,7 @@ class OrganizerAboutSection extends StatelessWidget {
                 : const CatchRowEnd.opens(),
             onTap: viewProfile == null ? null : () => viewProfile(host.uid),
           ),
+        ],
       ],
     );
     if (!described) return rows;
@@ -156,16 +167,8 @@ class OrganizerClaimSection extends StatelessWidget {
       title: l10n.organizerPageClaimTitle,
       children: [
         if (page.claimPath != null)
-          CatchIndexRow(
-            title: l10n.organizerPageClaim,
-            end: const CatchRowEnd.opens(),
-            onTap: onClaim,
-          ),
-        CatchIndexRow(
-          title: l10n.organizerPageReport,
-          end: const CatchRowEnd.opens(),
-          onTap: onReport,
-        ),
+          CatchLinkRow(title: l10n.organizerPageClaim, onTap: onClaim),
+        CatchLinkRow(title: l10n.organizerPageReport, onTap: onReport),
       ],
     );
   }

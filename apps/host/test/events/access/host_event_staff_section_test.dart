@@ -1,5 +1,7 @@
 import 'package:catch_host_app/events/access/host_event_staff_section.dart';
 import 'package:catch_organizers/data/host_event_staff_repository.dart';
+import 'package:catch_platform/device/clipboard.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -47,7 +49,11 @@ class _Staff extends Fake implements HostEventStaffRepository {
   }
 }
 
-Future<void> _pump(WidgetTester tester, _Staff staff) async {
+Future<void> _pump(
+  WidgetTester tester,
+  _Staff staff, {
+  ClipboardSetter? clipboard,
+}) async {
   await pumpEventsTestApp(
     tester,
     const Scaffold(
@@ -58,7 +64,11 @@ Future<void> _pump(WidgetTester tester, _Staff staff) async {
         ),
       ),
     ),
-    overrides: [hostEventStaffRepositoryProvider.overrideWithValue(staff)],
+    overrides: [
+      hostEventStaffRepositoryProvider.overrideWithValue(staff),
+      if (clipboard != null)
+        clipboardSetterProvider.overrideWithValue(clipboard),
+    ],
     signedInUid: 'host-1',
   );
   await pumpFeatureUi(tester);
@@ -74,19 +84,21 @@ void main() {
     expect(find.textContaining('Phone ending 4210'), findsOneWidget);
     expect(find.text('Add event staff'), findsOneWidget);
 
-    await tester.tap(find.text('Revoke'));
+    await tester.tap(find.text('Remove'));
     await pumpFeatureUi(tester);
     expect(staff.revoked, isEmpty);
+    expect(find.text('Remove Asha Menon’s door access?'), findsOneWidget);
     await tester.tap(
       find.descendant(
         of: find.byType(Dialog),
-        matching: find.widgetWithText(CatchButton, 'Revoke'),
+        matching: find.widgetWithText(CatchButton, 'Remove'),
       ),
     );
     await pumpFeatureUi(tester);
     expect(staff.revoked, ['asha@3']);
-    expect(find.text('Revoked'), findsOneWidget);
-    expect(find.text('Revoke'), findsNothing);
+    expect(find.text('Removed'), findsOneWidget);
+    expect(find.text('Phone ending 4210'), findsOneWidget);
+    expect(find.text('Remove'), findsNothing);
   });
 
   testWidgets('a list that did not load says so once and offers another try', (
@@ -100,6 +112,29 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.text('Asha Menon'), findsOneWidget);
     expect(find.text('Try again'), findsNothing);
+  });
+
+  testWidgets('a link that was not copied is said by the link, and stays', (
+    tester,
+  ) async {
+    var broken = true;
+    await _pump(
+      tester,
+      _Staff(),
+      clipboard: (_) async => broken ? throw StateError('no clipboard') : null,
+    );
+    final copy = find.text('Copy staff link');
+    final failure = find.byType(CatchLocalizedErrorBanner);
+    await tester.tap(copy);
+    await pumpFeatureUiFor(tester, const Duration(seconds: 10));
+    expect(
+      tester.getBottomLeft(failure).dy,
+      lessThan(tester.getTopLeft(copy).dy),
+    );
+    broken = false;
+    await tester.tap(copy);
+    await pumpFeatureUiFor(tester, const Duration(seconds: 10));
+    expect(failure, findsNothing);
   });
 
   testWidgets('with nobody yet it says how to add someone', (tester) async {

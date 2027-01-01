@@ -50,8 +50,6 @@ class _GuestsState extends State<_Guests> {
     onLetIn: (_) {},
     onOffer: (_) {},
     onOfferAll: () {},
-    onMessageAll: () {},
-    onDownload: () {},
     onRetry: widget.onRetry ?? () {},
   );
 }
@@ -132,7 +130,7 @@ void main() {
     );
     expect(_in('host-event-guest-aanya', 'Member'), findsOneWidget);
     expect(
-      _in('host-event-guest-aanya', '10 nights with you · Regular · Reliable'),
+      _in('host-event-guest-aanya', '10 events with you · Regular · Reliable'),
       findsOneWidget,
     );
     expect(_in('host-event-guest-dev', 'New'), findsOneWidget);
@@ -254,7 +252,7 @@ void main() {
         onLabel: (_) {},
       ),
     );
-    expect(find.text('No guests match this label'), findsOneWidget);
+    expect(find.text('Nobody has this label'), findsOneWidget);
     // Nobody is an advocate either, and nothing offers it.
     expect(_chip(HostRosterInsightFilter.advocate), findsNothing);
     expect(_chip(HostRosterInsightFilter.reEngaging), findsOneWidget);

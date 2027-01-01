@@ -34,14 +34,14 @@ void main() {
     final container = _container(contacts);
     container
       ..listen(
-        hostDuplicatesControllerProvider(_org, HostDuplicatesView.open),
+        hostDuplicatesControllerProvider(_org, HostDuplicatesFilter.open),
         (_, _) {},
       )
       ..listen(hostPeopleDuplicateSummaryProvider(_org), (_, _) {});
     await flushTestEventQueue();
 
     final open = container.read(
-      hostDuplicatesControllerProvider(_org, HostDuplicatesView.open),
+      hostDuplicatesControllerProvider(_org, HostDuplicatesFilter.open),
     );
     expect(open.status, HostDuplicatesStatus.ready);
     expect(open.pairs.map((pair) => pair.candidateId), ['pair-1', 'pair-2']);
@@ -52,7 +52,7 @@ void main() {
     final marked = container.read(
       hostDuplicatesControllerProvider(
         _org,
-        HostDuplicatesView.markedDifferent,
+        HostDuplicatesFilter.markedDifferent,
       ),
     );
     expect(marked.pairs.single.canReopen, isTrue);
@@ -72,7 +72,7 @@ void main() {
     final container = _container(contacts);
     final provider = hostDuplicatesControllerProvider(
       _org,
-      HostDuplicatesView.open,
+      HostDuplicatesFilter.open,
     );
     container.listen(provider, (_, _) {});
     await flushTestEventQueue();
@@ -97,7 +97,7 @@ void main() {
       final container = _container(contacts);
       final provider = hostDuplicatesControllerProvider(
         _org,
-        HostDuplicatesView.open,
+        HostDuplicatesFilter.open,
       );
       container.listen(provider, (_, _) {});
       await flushTestEventQueue();
@@ -121,7 +121,7 @@ void main() {
     );
     container
       ..listen(
-        hostDuplicatesControllerProvider(_org, HostDuplicatesView.open),
+        hostDuplicatesControllerProvider(_org, HostDuplicatesFilter.open),
         (_, _) {},
       )
       ..listen(hostPeopleDuplicateSummaryProvider(_org), (_, _) {});
@@ -129,7 +129,9 @@ void main() {
 
     expect(
       container
-          .read(hostDuplicatesControllerProvider(_org, HostDuplicatesView.open))
+          .read(
+            hostDuplicatesControllerProvider(_org, HostDuplicatesFilter.open),
+          )
           .status,
       HostDuplicatesStatus.error,
     );

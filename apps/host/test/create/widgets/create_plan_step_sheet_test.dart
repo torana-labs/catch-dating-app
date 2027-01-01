@@ -159,5 +159,26 @@ void main() {
     await done(tester);
 
     expect(result!.location?.name, 'Harbour steps');
+
+    final remove = find.text('Remove');
+    await tester.ensureVisible(remove);
+    await tester.tap(remove);
+    await pumpFeatureUi(tester);
+    await done(tester);
+    expect(result!.location, isNull);
+    expect(remove, findsNothing);
+  });
+
+  testWidgets('the kind of step is picked from a list', (tester) async {
+    EventItineraryItem? result;
+    await pump(tester, onDone: (item) => result = item);
+    final kind = find.byKey(const ValueKey('create-plan-step-kind'));
+    await tester.ensureVisible(kind);
+    await tester.tap(kind);
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Break'));
+    await pumpFeatureUi(tester);
+    await done(tester);
+    expect(result!.kind, EventItineraryKind.breakTime);
   });
 }

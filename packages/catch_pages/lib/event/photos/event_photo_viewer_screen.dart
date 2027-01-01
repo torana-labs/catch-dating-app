@@ -6,6 +6,7 @@ import 'package:catch_pages/event/photos/event_photos_controller.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -66,13 +67,14 @@ class _EventPhotoViewerScreenState
     final state = catchAsyncStateFromAsyncValue(ref.watch(_provider)).value;
     final photos = state?.photos ?? const <EventHostPhoto>[];
     final host = state?.album.canManage ?? false;
-    final busy = ref.watch(EventPhotosController.reviewMutation).isPending;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [EventPhotosController.reviewMutation],
-      errorContext: AppErrorContext.event,
-    );
+    final review = ref.watch(EventPhotosController.reviewMutation);
+    final busy = review.isPending;
+    final failure = review.hasError
+        ? CatchLocalizedErrorBanner.mutation(
+            mutation: review,
+            context: AppErrorContext.event,
+          )
+        : null;
     // The last photo was removed, so there is nothing left to look at.
     ref.listen(_provider, (_, next) {
       if (next.value?.photos.isEmpty ?? false) {
@@ -120,13 +122,30 @@ class _EventPhotoViewerScreenState
                   label: l10n.eventPhotosReport,
                   onPressed: busy ? null : () => _report(photo),
                 ),
+          // Looking is the point here, so removing stays small in the bar. A
+          // held photo says what happens to it in the dock instead.
+          actions: [
+            if (canRemove && !photo.held)
+              CatchIconAction.toolbar(
+                key: const ValueKey<String>('event-photo-remove'),
+                icon: CatchIcons.delete,
+                tooltip: l10n.eventPhotosRemove,
+                onPressed: busy ? null : () => _remove(photo),
+              ),
+          ],
         ),
         body: photos.isEmpty
             ? const CatchLoadingIndicator()
             : PageView.builder(
                 controller: _pages,
                 itemCount: photos.length,
-                onPageChanged: (index) => setState(() => _index = index),
+                onPageChanged: (index) {
+                  setState(() => _index = index);
+                  // What failed was about the photo before this one.
+                  if (ref.read(EventPhotosController.reviewMutation).hasError) {
+                    EventPhotosController.reviewMutation.reset(ref);
+                  }
+                },
                 itemBuilder: (context, index) => InteractiveViewer(
                   key: ValueKey<String>('event-photo-viewer-$index'),
                   maxScale: 4,
@@ -143,21 +162,28 @@ class _EventPhotoViewerScreenState
                   ),
                 ),
               ),
-        dock: !canRemove
-            ? null
+        // Report and Remove are icons in the bar, with nothing over them, so
+        // what failed stands at the bottom, where the held photo's buttons are.
+        dock: !canRemove || !photo.held
+            ? failure == null
+                  ? null
+                  : CatchDock.custom(child: failure)
             : CatchDock(
-                header: !photo.held
-                    ? null
-                    : CatchText(switch (photo.heldReason) {
-                        _ when !host => l10n.eventPhotosHeldMine,
-                        EventPhotoHeldReason.reported =>
-                          l10n.eventPhotosHeldReported,
-                        EventPhotoHeldReason.unscreened =>
-                          l10n.eventPhotosHeldUnscreened,
-                        EventPhotoHeldReason.flagged ||
-                        null => l10n.eventPhotosHeldFlagged,
-                      }),
-                primary: host && photo.held
+                header: CatchStack(
+                  children: [
+                    CatchText(switch (photo.heldReason) {
+                      _ when !host => l10n.eventPhotosHeldMine,
+                      EventPhotoHeldReason.reported =>
+                        l10n.eventPhotosHeldReported,
+                      EventPhotoHeldReason.unscreened =>
+                        l10n.eventPhotosHeldUnscreened,
+                      EventPhotoHeldReason.flagged ||
+                      null => l10n.eventPhotosHeldFlagged,
+                    }),
+                    ?failure,
+                  ],
+                ),
+                primary: host
                     ? CatchDockAction(
                         key: const ValueKey<String>('event-photo-show'),
                         label: l10n.eventPhotosShow,
@@ -165,7 +191,7 @@ class _EventPhotoViewerScreenState
                         onPressed: busy ? null : () => _show(photo),
                       )
                     : remove,
-                secondary: host && photo.held ? remove : null,
+                secondary: host ? remove : null,
               ),
       ),
     );
@@ -228,7 +254,7 @@ class _EventPhotoViewerScreenState
       });
       if (mounted && done != null) showCatchNotice(context, done(result));
     } on Object {
-      // The mutation's error shows as a notice.
+      // The notice at the bottom says why.
     }
   }
 }
