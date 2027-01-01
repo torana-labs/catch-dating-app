@@ -1,13 +1,17 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_events/data/manager_event_setup_defaults_journal.dart';
 import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_defaults_changes.dart';
+import 'package:catch_host_app/events/event_defaults_saving.dart';
 import 'package:catch_host_app/events/event_defaults_screen.dart';
+import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_test_support/event_setup_views.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
@@ -187,7 +191,7 @@ void main() {
     await _settle(tester);
     expect(
       tester
-          .widget<CatchChoiceTile>(
+          .widget<CatchChoiceRow>(
             find.byKey(
               const ValueKey<String>('host-event-defaults-refund-flexible'),
             ),
@@ -203,6 +207,75 @@ void main() {
     await _settle(tester);
     expect(server.preferences.refundPolicy, 'strict');
     expect(server.preferences.places, 50);
+  });
+
+  testWidgets('a co-host’s same choice is not offered to undo', (tester) async {
+    final server = await _open(tester);
+    final held = server.held = Completer<void>();
+    await tester.ensureVisible(find.text('No refunds'));
+    await tester.tap(find.text('No refunds'));
+    await _settle(tester);
+    held.completeError(_turnedDown);
+    await _settle(tester);
+    server.change((saved) => saved.copyWith(refundPolicy: 'strict'));
+    await _settle(tester);
+    expect(find.text('Undo'), findsNothing);
+  });
+
+  testWidgets('without the permission a save is over, not unsure', (
+    tester,
+  ) async {
+    final server = await _open(tester);
+    final held = server.held = Completer<void>();
+    await tester.ensureVisible(find.text('No refunds'));
+    await tester.tap(find.text('No refunds'));
+    await _settle(tester);
+    held.completeError(
+      const PermissionException('You don’t have permission to do that.'),
+    );
+    await _settle(tester);
+    expect(find.text('You don’t have permission to do that.'), findsOneWidget);
+    expect(find.text('Save it again'), findsNothing);
+  });
+
+  testWidgets('text typed during a save is saved when the host goes back', (
+    tester,
+  ) async {
+    final server = await _open(tester, pushed: true);
+    final held = server.held = Completer<void>();
+    await tester.ensureVisible(find.text('No refunds'));
+    await tester.tap(find.text('No refunds'));
+    await _settle(tester);
+    await tester.enterText(_box('event-defaults-offer-message'), 'See you');
+    await tester.binding.handlePopRoute();
+    await _settle(tester);
+    expect(find.byType(HostEventDefaultsScreen), findsOneWidget);
+
+    held.complete();
+    await _settle(tester);
+    await _settle(tester);
+    expect(find.byType(HostEventDefaultsScreen), findsNothing);
+    expect(server.preferences.refundPolicy, 'strict');
+    expect(server.preferences.offerMessageTemplate, 'See you');
+  });
+
+  testWidgets('both automatic messages switched in a row are saved', (
+    tester,
+  ) async {
+    final server = await _open(tester, page: const _Switches());
+    final held = server.held = Completer<void>();
+    await tester.tap(find.text('reminder'));
+    await _settle(tester);
+    await tester.tap(find.text('thanks'));
+    await _settle(tester);
+    held.complete();
+    await _settle(tester);
+    await _settle(tester);
+    expect(
+      server.preferences.autoMessages,
+      const EventAutoMessages(thankYou: true, arrival: true),
+    );
+    expect(server.updates, 2);
   });
 
   testWidgets('going back waits for a choice that is not sent yet', (
@@ -289,7 +362,11 @@ const _turnedDown = BackendOperationException(
 );
 
 /// Opens Event defaults, or with [pushed] over a page to go back to.
-Future<_Server> _open(WidgetTester tester, {bool pushed = false}) async {
+Future<_Server> _open(
+  WidgetTester tester, {
+  bool pushed = false,
+  Widget page = const HostEventDefaultsScreen(organizerId: 'club-1'),
+}) async {
   tester.view.physicalSize = const Size(390, 2600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -318,9 +395,7 @@ Future<_Server> _open(WidgetTester tester, {bool pushed = false}) async {
             ref.watch(uidProvider);
             return child!;
           },
-          child: pushed
-              ? const SizedBox.shrink()
-              : const HostEventDefaultsScreen(organizerId: 'club-1'),
+          child: pushed ? const SizedBox.shrink() : page,
         ),
       ),
     ),
@@ -405,6 +480,50 @@ class _Server extends Fake implements ManagerEventSetupDefaultsRepository {
       appliedRevision: updates,
       current: _current,
       replayed: false,
+    );
+  }
+}
+
+/// Another page that saves defaults: each button changes the page's own copy,
+/// as the switches of the automations page do.
+class _Switches extends ConsumerStatefulWidget {
+  const _Switches();
+
+  @override
+  ConsumerState<_Switches> createState() => _SwitchesState();
+}
+
+class _SwitchesState extends ConsumerState<_Switches>
+    with HostEventDefaultsSaving {
+  @override
+  String get defaultsOrganizerId => 'club-1';
+
+  @override
+  ManagerEventSetupDefaultsJournal get defaultsJournal =>
+      const ManagerEventSetupDefaultsJournal();
+
+  @override
+  Widget build(BuildContext context) {
+    final messages = HostEventMessagesReady(
+      catchAsyncStateFromAsyncValue(
+            ref.watch(managerEventSetupDefaultsViewProvider('club-1')),
+          ).value?.defaults?.preferences ??
+          const ManagerEventSetupPreferences(),
+    );
+    return Scaffold(
+      body: Column(
+        children: [
+          TextButton(
+            onPressed: () =>
+                saveDefaults(messages.withMessages(reminder: true)),
+            child: const Text('reminder'),
+          ),
+          TextButton(
+            onPressed: () => saveDefaults(messages.withMessages(thanks: true)),
+            child: const Text('thanks'),
+          ),
+        ],
+      ),
     );
   }
 }

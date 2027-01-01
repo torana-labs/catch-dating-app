@@ -72,11 +72,12 @@ void main() {
       ),
     );
     var asked = false;
+    var now = event.startTime.subtract(const Duration(minutes: 30));
     await pumpEventsTestApp(
       tester,
       HostEventCheckInQrSheet(event: event),
       overrides: [
-        _clock(event.startTime.subtract(const Duration(minutes: 30))),
+        appClockProvider.overrideWithValue(AppClock.custom(() => now)),
         eventVenueSessionProvider(event.id).overrideWith((ref) {
           asked = true;
           return const Stream.empty();
@@ -90,7 +91,8 @@ void main() {
     expect(asked, isFalse);
 
     // A sheet held open shows the code once it can.
-    await pumpFeatureUiFor(tester, const Duration(minutes: 21));
+    now = event.startTime.subtract(const Duration(minutes: 9));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 61));
     expect(asked, isTrue);
   });
 }

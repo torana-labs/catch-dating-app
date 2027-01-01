@@ -183,7 +183,6 @@ class CreateTicketsBody extends StatelessWidget {
             // event's admission preference.
             CatchSection(
               title: l10n.hostCreateWhoCanCome,
-              dividers: CatchSectionPlacement.spaced,
               children: [
                 for (final MapEntry(key: preset, value: name)
                     in _elsewhereAdmissions.entries)

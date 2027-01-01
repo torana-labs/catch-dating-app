@@ -120,15 +120,28 @@ class _HostEventDefaultsScreenState
       // waits behind it. One that did not leaves the page as the server has
       // it, and the page says why.
       if (retryDefaultsSave == null) _onItsWay = const {};
-      if (!saved && retryDefaultsSave == null) _waiting.clear();
+      if (!saved && retryDefaultsSave == null) {
+        _waiting.clear();
+        // A co-host's own choice of the same is not this host's to undo.
+        _change = null;
+        _offerUndo = false;
+      }
     });
     if (saved) _sendWaiting();
-    if (!saved || _waiting.isNotEmpty || savingDefaults) {
-      if (!saved) _leaving = false;
-      return;
+    final leaves = _leaving && saved && _mayLeave;
+    if (!saved || leaves) _leaving = false;
+    // Not when something opened over the page meanwhile: that would close.
+    if (leaves && (ModalRoute.of(context)?.isCurrent ?? true)) {
+      hostWorkspaceDone(context);
     }
-    if (_leaving) hostWorkspaceDone(context);
   }
+
+  /// Whether nothing chosen here would be lost. A page that says it is not sure
+  /// can always be left, and one whose defaults are gone has nothing to send.
+  bool get _mayLeave =>
+      retryDefaultsSave != null ||
+      newestDefaults == null ||
+      !savingDefaults && _waiting.isEmpty;
 
   /// The defaults as the server now has them: a change made here is in, so
   /// it can be undone.
@@ -179,9 +192,9 @@ class _HostEventDefaultsScreenState
     final save = ref.watch(HostEventCommands.defaultsMutation);
     final canPrice = member?.has(OrganizerPermission.money) ?? true;
     return PopScope(
-      // What waits behind a save goes first; a page that says it is not sure
-      // can always be left.
-      canPop: _waiting.isEmpty || retryDefaultsSave != null,
+      // Text still in a field goes as the page is left, so a save on its way
+      // ends first.
+      canPop: _mayLeave,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _leaving = true;
       },

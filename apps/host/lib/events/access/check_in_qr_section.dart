@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_bookings/domain/event_check_in_qr_payload.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_venue_session.dart';
 import 'package:catch_host_app/events/access/door_poster_sheet.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -52,12 +53,18 @@ class _HostEventCheckInQrSheetState
   @override
   void initState() {
     super.initState();
-    final wait = _opensAt.difference(ref.read(appClockProvider).now());
-    if (wait > Duration.zero) _opening = Timer(wait, _open);
+    // A sheet held open until then shows the code by itself. It looks at the
+    // clock now and then, because one long wait stops while a phone sleeps.
+    if (!_open) {
+      _opening = Timer.periodic(EventVenueSession.openingCheck, (timer) {
+        if (!_open) return;
+        timer.cancel();
+        setState(() {});
+      });
+    }
   }
 
-  /// A sheet held open until then shows the code by itself.
-  void _open() => setState(() => _opening = null);
+  bool get _open => !ref.read(appClockProvider).now().isBefore(_opensAt);
 
   @override
   void dispose() {
@@ -101,7 +108,7 @@ class _HostEventCheckInQrSheetState
   @override
   Widget build(BuildContext context) {
     final runtimeLink = widget.event.runtimeJoinUri();
-    final venueSessionAsync = _opening == null
+    final venueSessionAsync = _open
         ? ref.watch(eventVenueSessionProvider(widget.event.id))
         : null;
     final l10n = context.l10n;
