@@ -25595,6 +25595,8 @@
   "@hostProgramMessageStateNext": {"description": "Planned message badge: the next one to go out.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramMessageStateSent": "Sent",
   "@hostProgramMessageStateSent": {"description": "Planned message badge: already sent.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
+  "hostProgramMessageStateUnsent": "Not sent",
+  "@hostProgramMessageStateUnsent": {"description": "Planned message badge: its time passed and it reached nobody.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramMessageStatePaused": "Paused",
   "@hostProgramMessageStatePaused": {"description": "Planned message badge: paused.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramMessageWhoEveryone": "Every household",

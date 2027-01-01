@@ -105,6 +105,7 @@ class _HostProgramAlertScreenState
       null ||
       ProgramMessageState.draft ||
       ProgramMessageState.paused ||
+      ProgramMessageState.unsent ||
       ProgramMessageState.done => false,
       _ => true,
     };

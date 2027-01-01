@@ -20,12 +20,12 @@ import 'package:catch_host_app/people/widgets/people_scope_body.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_posts_repository.dart';
-import 'package:catch_organizers/domain/follower_update_allowance.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/drafts/form_draft_controller.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -213,11 +213,7 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
                             onEvent: () =>
                                 unawaited(_announce(organizer, state)),
                             onFollowers: () => unawaited(
-                              _followerUpdate(
-                                organizer,
-                                state.quota ?? 0,
-                                state.allowance?.whatsapp,
-                              ),
+                              _followerUpdate(organizer, state.quota ?? 0),
                             ),
                             onSetUpWhatsapp: () => _openSettings(organizer.id),
                             // The list shows the handoffs itself.
@@ -416,11 +412,7 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
     if (mounted && sent != null) _sent();
   }
 
-  Future<void> _followerUpdate(
-    Organizer organizer,
-    int remainingQuota,
-    FollowerWhatsappAllowance? whatsapp,
-  ) async {
+  Future<void> _followerUpdate(Organizer organizer, int remainingQuota) async {
     if (_busy || remainingQuota <= 0) return;
     final organizerId = organizer.id;
     // Open as long as the sheet is, so closing it keeps what was typed.
@@ -429,11 +421,27 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
     final draft = ref.read(form.notifier);
     final typed = (await ref.read(form.future))?['text'];
     if (!mounted) return kept.close();
+    // A teammate may have posted since this page opened.
+    ref.read(hostSendsReadActionsProvider).recountFollowerUpdates(organizerId);
     final posted = await showHostFollowerUpdateSheet(
       context: context,
       remainingQuota: remainingQuota,
       weeklyQuota: OrganizerPostsRepository.weeklyQuota,
-      whatsapp: whatsapp,
+      watchAllowance: (sheet) => Consumer(
+        builder: (_, ref, _) {
+          final read = catchAsyncStateFromAsyncValue(
+            ref.watch(followerUpdateAllowanceProvider(organizerId)),
+          );
+          return sheet(
+            read.value?.whatsapp,
+            read.hasData
+                ? HostSendsReadStatus.ready
+                : read.hasError
+                ? HostSendsReadStatus.error
+                : HostSendsReadStatus.loading,
+          );
+        },
+      ),
       requestIdFactory: HostOrganizerPostController.generateRequestId,
       text: typed is String ? typed : '',
       onText: (text) => draft.keep(text.trim().isEmpty ? null : {'text': text}),
@@ -452,7 +460,7 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
     if (posted) await draft.drop();
     kept.close();
     if (!mounted || !posted) return;
-    ref.read(hostSendsReadActionsProvider).followerUpdateSent(organizerId);
+    ref.read(hostSendsReadActionsProvider).recountFollowerUpdates(organizerId);
     _sent();
   }
 

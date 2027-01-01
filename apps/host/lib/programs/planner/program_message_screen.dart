@@ -311,12 +311,14 @@ class _HostProgramMessageScreenState
                 whatsapp:
                     program.program?.whatsapp ??
                     ProgramWhatsappConfirmation.notAsked,
-                onConfirmWhatsapp: (termsVersion) => ref
-                    .read(hostProgramPlannerCommandsProvider.notifier)
-                    .confirmWhatsapp(
-                      programId: widget.programId,
-                      termsVersion: termsVersion,
-                    ),
+                onConfirmWhatsapp: program.program?.asksWhatsapp != true
+                    ? null
+                    : (termsVersion) => ref
+                          .read(hostProgramPlannerCommandsProvider.notifier)
+                          .confirmWhatsapp(
+                            programId: widget.programId,
+                            termsVersion: termsVersion,
+                          ),
                 hostName: program.program?.title ?? '',
                 // Say there is no sender only once the read has answered.
                 hasSender: sender != null || senderRead.isLoading,

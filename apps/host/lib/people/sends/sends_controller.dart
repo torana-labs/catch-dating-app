@@ -149,8 +149,8 @@ class HostSendsReadActions {
 
   final Ref _ref;
 
-  /// Counts again what can still go to followers after an update went out.
-  void followerUpdateSent(String organizerId) =>
+  /// Counts again what can still go to followers.
+  void recountFollowerUpdates(String organizerId) =>
       _ref.invalidate(followerUpdateAllowanceProvider(organizerId));
 
   /// Reads Sends again after a failure.

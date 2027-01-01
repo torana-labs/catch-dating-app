@@ -298,6 +298,37 @@ void main() {
       expect(detail.counts, {'guests': 120});
     });
 
+    test(
+      'the detail carries the reply-by date and the question to the host',
+      () {
+        expect(
+          organizerProgramDetailFromView(view(), const {}).program.asksWhatsapp,
+          isFalse,
+          reason: 'an older server says nothing',
+        );
+        OrganizerProgramSettings program(
+          Object? confirmedAt, {
+          String? status,
+        }) => organizerProgramDetailFromView({
+          ...view(),
+          'status': ?status,
+          'rsvpDeadlineAtMillis': 5000,
+          'whatsappConfirmation': {
+            'required': true,
+            'confirmedAtMillis': confirmedAt,
+          },
+        }, const {}).program;
+        expect(program(null).replyBy?.millisecondsSinceEpoch, 5000);
+        expect(program(null).asksWhatsapp, isTrue);
+        expect(program(1000).asksWhatsapp, isFalse);
+        expect(
+          program(null, status: 'archived').asksWhatsapp,
+          isFalse,
+          reason: 'an archived program takes no answer',
+        );
+      },
+    );
+
     OrganizerProgramViewsRepository repository(
       FakeFirebaseFirestore firestore,
     ) {

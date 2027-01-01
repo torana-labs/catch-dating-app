@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_host_app/people/sends/sends_sheets_body.dart';
+import 'package:catch_host_app/people/sends/sends_state.dart';
 import 'package:catch_organizers/domain/follower_update_allowance.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -148,6 +149,63 @@ void main() {
       );
     });
   }
+
+  testWidgets('a late answer about WhatsApp still shows before posting', (
+    tester,
+  ) async {
+    final answer = ValueNotifier<FollowerWhatsappAllowance?>(null);
+    addTearDown(answer.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.light,
+          builder: catchNoticeOverlayBuilder,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => unawaited(
+                  showHostFollowerUpdateSheet(
+                    context: context,
+                    remainingQuota: 2,
+                    weeklyQuota: 3,
+                    watchAllowance: (sheet) => ValueListenableBuilder(
+                      valueListenable: answer,
+                      builder: (_, value, _) => sheet(
+                        value,
+                        value == null
+                            ? HostSendsReadStatus.loading
+                            : HostSendsReadStatus.ready,
+                      ),
+                    ),
+                    requestIdFactory: () => 'request',
+                    onSubmitPost: ({required requestId, required text}) async =>
+                        null,
+                  ),
+                ),
+                child: const Text('Open composer'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open composer'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Checking availability…'), findsOneWidget);
+    answer.value = FollowerWhatsappAllowance(
+      limit: 4,
+      days: 30,
+      left: 0,
+      nextAt: DateTime(2027, 2, 3),
+    );
+    await pumpFeatureUi(tester);
+    expect(find.text('Checking availability…'), findsNothing);
+    expect(find.text('Again from 3 Feb 2027'), findsOneWidget);
+    expect(
+      find.textContaining('This one goes out in the app only.'),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('retry reuses the request id until the copy changes', (
     tester,

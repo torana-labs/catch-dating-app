@@ -74,7 +74,7 @@ class HostProgramMessagesBody extends StatelessWidget {
         if ((program, onConfirmWhatsapp) case (
           final program?,
           final onConfirm?,
-        ) when program.whatsapp.asks)
+        ) when program.asksWhatsapp)
           HostProgramWhatsappSection(kind: program.kind, onConfirm: onConfirm),
         CatchSection(
           timeline: true,
@@ -177,9 +177,8 @@ class HostProgramMessageRow extends StatelessWidget {
         ),
         ProgramMessageState.sent || ProgramMessageState.done =>
           const CatchMarker(tone: CatchMarkerTone.muted),
-        ProgramMessageState.paused => const CatchMarker(
-          tone: CatchMarkerTone.warning,
-        ),
+        ProgramMessageState.unsent || ProgramMessageState.paused =>
+          const CatchMarker(tone: CatchMarkerTone.warning),
         _ => const CatchMarker(variant: CatchMarkerVariant.ring),
       },
       badge: CatchIndexRowBadge(
@@ -189,6 +188,7 @@ class HostProgramMessageRow extends StatelessWidget {
           ProgramMessageState.on ||
           ProgramMessageState.sent ||
           ProgramMessageState.done => CatchBadgeTone.success,
+          ProgramMessageState.unsent => CatchBadgeTone.warning,
           _ => CatchBadgeTone.neutral,
         },
         format: message.state == ProgramMessageState.next ? format : null,
@@ -224,6 +224,7 @@ String hostProgramMessageStateLabel(
   ProgramMessageState.on => l10n.hostProgramMessageStateOn,
   ProgramMessageState.sent ||
   ProgramMessageState.done => l10n.hostProgramMessageStateSent,
+  ProgramMessageState.unsent => l10n.hostProgramMessageStateUnsent,
   ProgramMessageState.paused => l10n.hostProgramMessageStatePaused,
 };
 

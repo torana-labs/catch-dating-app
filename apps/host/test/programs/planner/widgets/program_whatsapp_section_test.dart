@@ -108,6 +108,23 @@ void main() {
     );
     expect(find.text(_wedding), findsOneWidget);
     expect(
+      find.textContaining('families you confirmed'),
+      findsNothing,
+      reason: 'nobody confirmed yet',
+    );
+    expect(find.textContaining('guests who agreed'), findsOneWidget);
+
+    await pumpPlannerBody(
+      tester,
+      _message(
+        whatsapp: ProgramWhatsappConfirmation(
+          required: true,
+          confirmedAt: DateTime(2026, 11),
+        ),
+      ),
+    );
+    expect(find.text(_wedding), findsNothing);
+    expect(
       find.text(
         'Messages wait until morning during quiet hours. They go to the '
         'families you confirmed, and never to a household that said no to '

@@ -38,10 +38,12 @@ OrganizerProgramDetail organizerProgramDetailFromView(
       'status',
       'startsAtMillis',
       'endsAtMillis',
+      'rsvpDeadlineAtMillis',
       'capabilities',
       'transportSettings',
       'revision',
       'branding',
+      'whatsappConfirmation',
     ])
       key: view[key],
   },

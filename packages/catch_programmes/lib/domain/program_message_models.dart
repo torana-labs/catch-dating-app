@@ -13,7 +13,17 @@ const programDeadlineMessageOffsets = [-10919, -5159, -2279, -839];
 /// The planner board's state for one planned message.
 /// `on` is a staff alert that is waiting for something to happen, so it has
 /// no send time.
-enum ProgramMessageState { draft, planned, next, on, sent, paused, done }
+/// `unsent` is over and reached nobody, because no host confirmed in time.
+enum ProgramMessageState {
+  draft,
+  planned,
+  next,
+  on,
+  sent,
+  unsent,
+  paused,
+  done,
+}
 
 /// Who a planned message goes to, as the Message screen offers it.
 enum ProgramMessageAudience { everyone, notReplied, coming, comingOrMaybe }
@@ -183,6 +193,13 @@ class ProgramPlannedMessage {
   DateTime? get when => nextRunAt ?? scheduledAt;
 }
 
+/// Absent from views written earlier.
+int _unconfirmed(Map<Object?, Object?> plan) =>
+    switch (plan['unconfirmedCount']) {
+      final int count => count,
+      _ => 0,
+    };
+
 /// A program's planned messages, soonest first.
 class ProgramPlannedMessages {
   const ProgramPlannedMessages({required this.messages});
@@ -218,6 +235,8 @@ class ProgramPlannedMessages {
           final state = switch (moment['status']) {
             'draft' => ProgramMessageState.draft,
             'paused' => ProgramMessageState.paused,
+            _ when due == null && sent == 0 && _unconfirmed(plan) > 0 =>
+              ProgramMessageState.unsent,
             'done' =>
               sent > 0 ? ProgramMessageState.sent : ProgramMessageState.done,
             _ when ProgramStaffAlert.fromMoment(moment)?.trigger != null =>
@@ -285,10 +304,7 @@ ProgramPlannedMessage _message(
     anchorId: anchor['id'] as String?,
     state: state,
     sentCount: requiredInt(plan, 'sentCount'),
-    unconfirmedCount: switch (plan['unconfirmedCount']) {
-      final int count => count,
-      _ => 0,
-    },
+    unconfirmedCount: _unconfirmed(plan),
     nextRunAt: nullableDateTime(plan['nextRunAtMillis']),
     scheduledAt: initiation['kind'] == 'scheduled'
         ? nullableDateTime(at)

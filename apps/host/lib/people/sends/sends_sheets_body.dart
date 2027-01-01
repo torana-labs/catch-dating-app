@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_audience/domain/crm/host_communication_plan.dart';
 import 'package:catch_audience/domain/crm/host_manual_send_task.dart';
 import 'package:catch_host_app/people/sends/sends_body.dart';
+import 'package:catch_host_app/people/sends/sends_state.dart';
 import 'package:catch_kernel/phone_display.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/follower_update_allowance.dart';
@@ -240,6 +241,7 @@ class HostFollowerUpdateSheet extends StatefulWidget {
     required this.remainingQuota,
     required this.weeklyQuota,
     this.whatsapp,
+    this.whatsappStatus = HostSendsReadStatus.ready,
     required this.requestIdFactory,
     required this.onSubmit,
     this.text = '',
@@ -251,8 +253,11 @@ class HostFollowerUpdateSheet extends StatefulWidget {
   /// Follower updates an organizer may post in seven days.
   final int weeklyQuota;
 
-  /// How many more can also go on WhatsApp; null when none do or nobody knows.
+  /// How many more can also go on WhatsApp; null when none do.
   final FollowerWhatsappAllowance? whatsapp;
+
+  /// Where the read of [whatsapp] is. The update can go out meanwhile.
+  final HostSendsReadStatus whatsappStatus;
   final String Function() requestIdFactory;
   final HostFollowerUpdateSubmit onSubmit;
 
@@ -300,7 +305,14 @@ class _HostFollowerUpdateSheetState extends State<HostFollowerUpdateSheet> {
                 limit: widget.weeklyQuota,
               ),
             ),
-            if (whatsapp != null)
+            if (widget.whatsappStatus != HostSendsReadStatus.ready)
+              CatchFactRow(
+                label: l10n.hostFollowerUpdateOnWhatsapp,
+                value: widget.whatsappStatus == HostSendsReadStatus.loading
+                    ? l10n.hostSendsChannelChecking
+                    : l10n.hostNewMessageUnavailable,
+              )
+            else if (whatsapp != null)
               CatchFactRow(
                 key: const ValueKey<String>('host-follower-update-whatsapp'),
                 label: l10n.hostFollowerUpdateOnWhatsapp,
@@ -386,6 +398,12 @@ class _HostFollowerUpdateSheetState extends State<HostFollowerUpdateSheet> {
   }
 }
 
+/// Draws the sheet again with each answer about WhatsApp.
+typedef HostFollowerAllowanceWatch =
+    Widget Function(
+      Widget Function(FollowerWhatsappAllowance?, HostSendsReadStatus) sheet,
+    );
+
 /// Opens the follower update sheet and, once the callable accepts the
 /// post, confirms it (with the WhatsApp messages queued, if any). Returns
 /// true only after the post was accepted; dismissing returns false.
@@ -393,7 +411,7 @@ Future<bool> showHostFollowerUpdateSheet({
   required BuildContext context,
   required int remainingQuota,
   required int weeklyQuota,
-  FollowerWhatsappAllowance? whatsapp,
+  HostFollowerAllowanceWatch? watchAllowance,
   required String Function() requestIdFactory,
   required HostFollowerUpdateSubmit onSubmitPost,
   String text = '',
@@ -401,15 +419,24 @@ Future<bool> showHostFollowerUpdateSheet({
 }) async {
   final posted = await showCatchBottomSheet<HostFollowerUpdatePosted>(
     context: context,
-    builder: (_) => HostFollowerUpdateSheet(
-      remainingQuota: remainingQuota,
-      weeklyQuota: weeklyQuota,
-      whatsapp: whatsapp,
-      text: text,
-      onText: onText,
-      requestIdFactory: requestIdFactory,
-      onSubmit: onSubmitPost,
-    ),
+    // Watched while the sheet is open: an answer that comes late still shows.
+    builder: (_) {
+      Widget sheet(
+        FollowerWhatsappAllowance? whatsapp,
+        HostSendsReadStatus status,
+      ) => HostFollowerUpdateSheet(
+        remainingQuota: remainingQuota,
+        weeklyQuota: weeklyQuota,
+        whatsapp: whatsapp,
+        whatsappStatus: status,
+        text: text,
+        onText: onText,
+        requestIdFactory: requestIdFactory,
+        onSubmit: onSubmitPost,
+      );
+      return watchAllowance?.call(sheet) ??
+          sheet(null, HostSendsReadStatus.ready);
+    },
   );
   if (posted != null && context.mounted) {
     final queued = posted.whatsappQueued;

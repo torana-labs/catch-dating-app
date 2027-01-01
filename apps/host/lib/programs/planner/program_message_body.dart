@@ -291,7 +291,7 @@ class HostProgramMessageBody extends StatelessWidget {
           icon: CatchIcons.night,
           title: l10n.hostProgramMessageQuietTitle,
           body: switch ((
-            confirmed: whatsapp.required,
+            confirmed: whatsapp.required && !whatsapp.asks,
             wedding: kind == ProgramKind.wedding,
             night: draft.goesOutAtNight,
           )) {

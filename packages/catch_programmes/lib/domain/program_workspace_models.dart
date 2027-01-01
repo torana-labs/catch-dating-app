@@ -210,6 +210,9 @@ class OrganizerProgramSettings {
   /// How guest pages look; the standard look when none is stored.
   final ProgramBranding branding;
   final ProgramWhatsappConfirmation whatsapp;
+
+  /// Whether the host still has to answer, and still can.
+  bool get asksWhatsapp => whatsapp.asks && status != ProgramStatus.archived;
 }
 
 /// Where a function's venue is on the map.

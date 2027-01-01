@@ -176,6 +176,28 @@ void main() {
       {for (final row in read.messages) row.momentId: row.unconfirmedCount},
       {'held': 3, 'older': 0},
     );
+    ProgramMessageState state(Map<String, Object?> row) =>
+        ProgramPlannedMessages.fromViews([row]).messages.single.state;
+    Map<String, Object?> unconfirmed(Map<String, Object?> row) {
+      (row['plan']! as Map<String, Object?>)['unconfirmedCount'] = 3;
+      return row;
+    }
+
+    expect(state(unconfirmed(_row('a'))), ProgramMessageState.unsent);
+    expect(
+      state(unconfirmed(_row('a', status: 'done'))),
+      ProgramMessageState.unsent,
+    );
+    expect(
+      state(unconfirmed(_row('a', sent: 2))),
+      ProgramMessageState.sent,
+      reason: 'it reached someone',
+    );
+    expect(
+      state(unconfirmed(_row('a', next: 9000))),
+      ProgramMessageState.next,
+      reason: 'it still has a run to come',
+    );
   });
 
   test('the host is asked only where the server holds messages back', () {
