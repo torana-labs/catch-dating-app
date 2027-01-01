@@ -44,7 +44,7 @@ void main() {
         validateRequiredProfileName('', label: 'Name'),
         'Name is required',
       );
-      expect(validateRequiredProfileName('Suvrat', label: 'Name'), isNull);
+      expect(validateRequiredProfileName('Asha', label: 'Name'), isNull);
       expect(validateRequiredDisplayName('   '), 'Display name is required');
       expect(validateRequiredDisplayName('S.'), isNull);
       expect(validateRequiredPhoneNumber(''), 'Phone is required');

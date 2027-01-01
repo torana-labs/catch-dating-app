@@ -436,7 +436,6 @@ class HostOfferSettingsReviewSheet extends StatelessWidget {
     return CatchSheet.standard(
       title: l10n.hostOfferPaymentReviewTitle,
       subtitle: summary,
-      pinFooter: true,
       footer: CatchStack(
         direction: CatchStackDirection.row,
         gap: CatchStackGap.g8,

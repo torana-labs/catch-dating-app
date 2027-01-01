@@ -4,12 +4,12 @@ import 'package:catch_pages/profile/public_profile_controller.dart';
 import 'package:catch_pages/profile/public_profile_screen_state.dart';
 import 'package:catch_pages/profile/public_profile_screen_view_model.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
+import 'package:catch_safety/domain/profile_report_reason.dart';
 import 'package:catch_safety/parts/block_user_dialog.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -85,14 +85,9 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
     }
 
     Future<void> report(PublicProfile profile) async {
-      final reason = await showCatchBottomSheet<String>(
+      final reason = await showCatchBottomSheet<ProfileReportReason>(
         context: context,
-        builder: (context) => SafeArea(
-          child: PublicProfileReportSheet(
-            profileName: profile.name,
-            onReasonSelected: (reason) => Navigator.of(context).pop(reason),
-          ),
-        ),
+        builder: (_) => PublicProfileReportSheet(profileName: profile.name),
       );
       if (reason == null) return;
       if (!context.mounted) return;
@@ -101,7 +96,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
         await PublicProfileController.reportUserMutation.run(ref, (tx) async {
           await tx
               .get(publicProfileControllerProvider.notifier)
-              .reportUser(targetUserId: profile.uid, reasonCode: reason);
+              .reportUser(targetUserId: profile.uid, reasonCode: reason.code);
         });
       } catch (_) {
         return;
@@ -266,89 +261,37 @@ class PublicProfileBody extends StatelessWidget {
   }
 }
 
+/// Asks why. Picking a reason closes the sheet with it, which sends the
+/// report.
 class PublicProfileReportSheet extends StatelessWidget {
-  const PublicProfileReportSheet({
-    super.key,
-    required this.profileName,
-    required this.onReasonSelected,
-  });
+  const PublicProfileReportSheet({super.key, required this.profileName});
 
   final String profileName;
-  final ValueChanged<String> onReasonSelected;
 
   @override
   Widget build(BuildContext context) {
-    return CatchSheet(
-      title: context.l10n
-          .publicProfilePublicProfileScreenTitleReportProfilename(
-            profileName: profileName,
-          ),
-      padding: CatchInsets.contentBlock,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          PublicProfileReportReasonTile(
-            label: context
-                .l10n
-                .publicProfilePublicProfileScreenLabelHarassmentOrAbuse,
-            value: context
-                .l10n
-                .publicProfilePublicProfileScreenVisiblecopyHarassmentOrAbuse,
-            onSelected: onReasonSelected,
-          ),
-          PublicProfileReportReasonTile(
-            label: context
-                .l10n
-                .publicProfilePublicProfileScreenLabelFakeOrMisleadingProfile,
-            value: context
-                .l10n
-                .publicProfilePublicProfileScreenVisiblecopyFakeOrMisleadingProfile,
-            onSelected: onReasonSelected,
-          ),
-          PublicProfileReportReasonTile(
-            label: context
-                .l10n
-                .publicProfilePublicProfileScreenLabelInappropriateContent,
-            value: context
-                .l10n
-                .publicProfilePublicProfileScreenVisiblecopyInappropriateContent,
-            onSelected: onReasonSelected,
-          ),
-          PublicProfileReportReasonTile(
-            label: context
-                .l10n
-                .publicProfilePublicProfileScreenLabelOtherSafetyConcern,
-            value:
-                context.l10n.publicProfilePublicProfileScreenVisiblecopyOther,
-            onSelected: onReasonSelected,
-          ),
-        ],
+    final l10n = context.l10n;
+    return CatchSelectionSheet<ProfileReportReason?>(
+      title: l10n.publicProfilePublicProfileScreenTitleReportProfilename(
+        profileName: profileName,
       ),
-    );
-  }
-}
-
-class PublicProfileReportReasonTile extends StatelessWidget {
-  const PublicProfileReportReasonTile({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.onSelected,
-  });
-
-  final String label;
-  final String value;
-  final ValueChanged<String> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchFieldLanes.single(
-      child: CatchField.nav(
-        copy: catchFieldCopy(context.l10n),
-        title: label,
-        icon: CatchIcons.flag,
-        onTap: () => onSelected(value),
-      ),
+      value: null,
+      items: [
+        for (final reason in ProfileReportReason.values)
+          CatchSelectionMenuItem(
+            value: reason,
+            label: switch (reason) {
+              ProfileReportReason.harassment =>
+                l10n.publicProfilePublicProfileScreenLabelHarassmentOrAbuse,
+              ProfileReportReason.fakeProfile =>
+                l10n.publicProfilePublicProfileScreenLabelFakeOrMisleadingProfile,
+              ProfileReportReason.inappropriateContent =>
+                l10n.publicProfilePublicProfileScreenLabelInappropriateContent,
+              ProfileReportReason.other =>
+                l10n.publicProfilePublicProfileScreenLabelOtherSafetyConcern,
+            },
+          ),
+      ],
     );
   }
 }

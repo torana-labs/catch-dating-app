@@ -141,7 +141,7 @@ void main() {
       ),
       size: const Size(390, 1000),
     );
-    expect(find.text('Filter messages'), findsOneWidget);
+    expect(find.text('Filter'), findsOneWidget);
     for (final label in [
       'All messages',
       'Unread · 3',
