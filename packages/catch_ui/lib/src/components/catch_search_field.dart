@@ -134,7 +134,7 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
     final textInput = CatchTextInput(
       controller: _controller,
       focusNode: _focusNode,
-      textInputAction: TextInputAction.done,
+      textInputAction: TextInputAction.search,
       inputFormatters: CatchContractFieldPolicy.effectiveInputFormatters(
         widget.contract,
         null,
