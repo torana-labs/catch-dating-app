@@ -322,6 +322,10 @@ class _HostOfferSettingsEditorState
       _hydrate();
     }
     final loading = snapshot.loading && !snapshot.hasLoadedEvent;
+    // Nothing here can be changed before the event's settings are read.
+    final unread = !loading && !snapshot.hasLoadedEvent && !snapshot.hasPending
+        ? snapshot.error
+        : null;
     final blockers = _blockers(l10n);
     final editable = snapshot.canEdit;
     final saving = snapshot.saving || snapshot.previewing;
@@ -342,6 +346,17 @@ class _HostOfferSettingsEditorState
         ),
         body: loading
             ? const HostOfferSettingsLoadingBody()
+            : unread != null
+            ? CatchErrorState(
+                title: l10n.hostsEventPreferenceError,
+                message: appErrorMessage(
+                  unread,
+                  l10n: l10n,
+                  context: AppErrorContext.event,
+                ),
+                retryLabel: l10n.hostFormsTryAgain,
+                onRetry: () => unawaited(_controller.load()),
+              )
             : CatchPageBody.screen(
                 child: CatchStack(
                   gap: CatchStackGap.g24,
@@ -493,24 +508,26 @@ class _HostOfferSettingsEditorState
                   ],
                 ),
               ),
-        dock: CatchDock(
-          header: CatchText(
-            blockers.isEmpty ? _summary(l10n) : blockers.first,
-            key: const ValueKey('offer-payment-dock-line'),
-            variant: CatchTextVariant.labelAction,
-            tone: blockers.isEmpty
-                ? CatchTextTone.inherit
-                : CatchTextTone.secondary,
-            maxLines: 2,
-          ),
-          primary: CatchDockAction(
-            label: l10n.hostOfferPaymentSave,
-            loading: saving,
-            onPressed: editable && blockers.isEmpty && !loading
-                ? () => unawaited(_save())
-                : null,
-          ),
-        ),
+        dock: unread != null
+            ? null
+            : CatchDock(
+                header: CatchText(
+                  blockers.isEmpty ? _summary(l10n) : blockers.first,
+                  key: const ValueKey('offer-payment-dock-line'),
+                  variant: CatchTextVariant.labelAction,
+                  tone: blockers.isEmpty
+                      ? CatchTextTone.inherit
+                      : CatchTextTone.secondary,
+                  maxLines: 2,
+                ),
+                primary: CatchDockAction(
+                  label: l10n.hostOfferPaymentSave,
+                  loading: saving,
+                  onPressed: editable && blockers.isEmpty && !loading
+                      ? () => unawaited(_save())
+                      : null,
+                ),
+              ),
       ),
     );
   }
