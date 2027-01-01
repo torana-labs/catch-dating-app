@@ -91,7 +91,7 @@ describe("useEventRuntimeController", () => {
       eventId: "event-1",
       inviteLinkId: "invite-1",
       inviteToken: "v2_invite-1_secret",
-      label: "Attendee share",
+      label: "Shared by a guest",
       source: "runtime_web",
     });
     recordEventRuntimeShareIntent.mockResolvedValue({recorded: true});
@@ -336,7 +336,7 @@ describe("useEventRuntimeController", () => {
 
     expect(createEventRuntimeAttendeeInviteLink).toHaveBeenCalledWith(
       "event-1",
-      "Attendee share"
+      "Shared by a guest"
     );
     expect(share).toHaveBeenCalledWith(expect.objectContaining({
       title: "Courtyard Social",
@@ -494,7 +494,7 @@ it("sends another code, says why one failed, and goes back to change the number"
   expect(result.current).toMatchObject({stage: "otp", resendIn: 60});
   act(() => result.current.setCode("123456"));
   await act(async () => {await result.current.handleCodeSubmit(event);});
-  expect(result.current).toMatchObject({stage: "otp", code: "", resendIn: 0, status: {message: "That code expired. Request a new one.", tone: "is-error"}});
+  expect(result.current).toMatchObject({stage: "otp", code: "", resendIn: 0, status: {message: "That code has expired. Ask for a new one.", tone: "is-error"}});
   await act(async () => {await result.current.resendCode();});
   expect(beginPhone).toHaveBeenCalledTimes(2);
   act(() => result.current.changePhone());
