@@ -414,9 +414,24 @@ class _ProfileInlinePromptEntryEditorState
                 ? CatchTextInputMode.inactiveWithoutSelection
                 : CatchTextInputMode.editable,
             status: answerSaving ? CatchFieldStatus.saving : _answerStatus,
-            error: _validationError ?? _saveError(question: false),
+            error: _validationError,
             onFocusChanged: _handleAnswerFocusChanged,
           ),
+          // The answer saves when its field loses focus, so a failed save
+          // needs a button of its own.
+          if (_saveError(question: false) case final error?)
+            CatchNotice.inline(
+              key: ValueKey('profile-prompt-not-saved-${widget.promptIndex}'),
+              tone: CatchNoticeTone.danger,
+              title: context.l10n.profileAnswerNotSaved,
+              body: error,
+              actions: [
+                CatchNoticeAction(
+                  label: context.l10n.sharedActionTryAgain,
+                  onPressed: () => unawaited(_saveAnswer()),
+                ),
+              ],
+            ),
         ],
       ),
     );

@@ -11,7 +11,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// New message: who it is from, the event and who of its guests gets it, then
-/// the message. A few ready words start an empty one.
+/// the message.
 class HostComposeBody extends StatelessWidget {
   const HostComposeBody({
     super.key,
@@ -37,7 +37,7 @@ class HostComposeBody extends StatelessWidget {
   final ValueChanged<Event> onEvent;
   final VoidCallback onRetry;
 
-  /// Fills the message from a template.
+  /// Adds a ready text to the message.
   final ValueChanged<HostComposeTemplate>? onTemplate;
 
   /// Opens New event; null when the host may not create events.
@@ -124,7 +124,8 @@ class HostComposeTargetSection extends StatelessWidget {
   final HostComposeState state;
   final HostComposeAudience audience;
 
-  /// Null while the message is on its way.
+  /// Null while the message is on its way: then Change does nothing, and does
+  /// not fade for that moment.
   final ValueChanged<HostComposeAudience>? onAudience;
   final ValueChanged<Event>? onEvent;
 
@@ -176,7 +177,9 @@ class HostComposeTargetSection extends StatelessWidget {
                       key: const ValueKey<String>('host-compose-change-event'),
                       label: l10n.hostPeopleChange,
                       semanticLabel: l10n.hostPeopleComposeChangeEvent,
-                      onPressed: pickEvent == null ? null : controller.open,
+                      onPressed: () {
+                        if (pickEvent != null) controller.open();
+                      },
                     ),
               onTap: null,
             ),
@@ -204,7 +207,9 @@ class HostComposeTargetSection extends StatelessWidget {
               key: const ValueKey<String>('host-compose-change-audience'),
               label: l10n.hostPeopleChange,
               semanticLabel: l10n.hostPeopleComposeChangeAudience,
-              onPressed: pickAudience == null ? null : controller.open,
+              onPressed: () {
+                if (pickAudience != null) controller.open();
+              },
             ),
             onTap: null,
           ),
@@ -214,8 +219,7 @@ class HostComposeTargetSection extends StatelessWidget {
   }
 }
 
-/// The message, and where guests see it. Ready words wait above it until the
-/// host writes their own, so a tap never replaces what someone typed.
+/// The message, where guests see it, and a ready text to start from.
 class HostComposeMessageField extends StatelessWidget {
   const HostComposeMessageField({
     super.key,
@@ -238,34 +242,6 @@ class HostComposeMessageField extends StatelessWidget {
     return CatchStack(
       gap: CatchStackGap.g8,
       children: [
-        if (pick != null && event != null)
-          ListenableBuilder(
-            listenable: message,
-            builder: (context, _) {
-              final written = message.text.trim();
-              final ready = [
-                for (final template in HostComposeTemplate.values)
-                  hostComposeTemplateBody(l10n, template, event).trim(),
-              ];
-              if (written.isNotEmpty && !ready.contains(written)) {
-                return const SizedBox.shrink();
-              }
-              return CatchRail(
-                label: l10n.hostsHostBroadcastComposerSheetTextTemplate,
-                wrap: CatchRailMode.always,
-                children: [
-                  for (final template in HostComposeTemplate.values)
-                    CatchChip.filter(
-                      key: ValueKey<String>(
-                        'host-compose-template-${template.name}',
-                      ),
-                      label: hostComposeTemplateLabel(l10n, template),
-                      onPressed: sending ? null : () => pick(template),
-                    ),
-                ],
-              );
-            },
-          ),
         CatchFieldLanes.single(
           child: CatchField.input(
             key: const ValueKey<String>('host-compose-message'),
@@ -284,6 +260,37 @@ class HostComposeMessageField extends StatelessWidget {
             textCapitalization: TextCapitalization.sentences,
           ),
         ),
+        if (pick != null && event != null)
+          CatchSection(
+            children: [
+              CatchLinkRow(
+                key: const ValueKey<String>('host-compose-ready-text'),
+                title: l10n.hostPeopleComposeReadyText,
+                onTap: () async {
+                  if (sending) return;
+                  final picked =
+                      await showCatchSelectionSheet<HostComposeTemplate?>(
+                        context: context,
+                        title: l10n.hostPeopleComposeReadyText,
+                        value: null,
+                        items: [
+                          for (final template in HostComposeTemplate.values)
+                            CatchSelectionMenuItem(
+                              value: template,
+                              label: hostComposeTemplateLabel(l10n, template),
+                              sublabel: hostComposeTemplateBody(
+                                l10n,
+                                template,
+                                event,
+                              ),
+                            ),
+                        ],
+                      );
+                  if (picked != null) pick(picked);
+                },
+              ),
+            ],
+          ),
       ],
     );
   }

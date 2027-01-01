@@ -16,7 +16,6 @@ import 'package:catch_bookings/domain/weekly_activity_summary.dart';
 import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_connections/domain/cross_paths_suggestion.dart';
 import 'package:catch_connections/domain/match.dart';
-import 'package:catch_connections/domain/swipe.dart';
 import 'package:catch_consumer_app/auth/auth_screen.dart';
 import 'package:catch_consumer_app/calendar/calendar_screen.dart';
 import 'package:catch_consumer_app/calendar/saved_events_screen.dart';
@@ -46,7 +45,6 @@ import 'package:catch_consumer_app/onboarding/onboarding_screen.dart';
 import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_consumer_app/payments/payment_history_screen.dart';
 import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
-import 'package:catch_consumer_app/profile/profile_editor.dart';
 import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
@@ -74,6 +72,7 @@ import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/city_data.dart';
 import 'package:catch_kernel/location_coordinate.dart';
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_success_companion_clock.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
@@ -117,8 +116,6 @@ import 'package:catch_pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_pages/organizer/widgets/organizer_detail_body.dart';
-import 'package:catch_pages/profile/profile_surface/profile_body.dart';
-import 'package:catch_pages/profile/profile_surface/profile_view.dart';
 import 'package:catch_pages/profile/public_profile_controller.dart';
 import 'package:catch_pages/profile/public_profile_screen.dart';
 import 'package:catch_pages/sign_in/auth_controller.dart';
@@ -217,8 +214,6 @@ import 'shared/match_chat_fixtures.dart';
 import 'shared/member_discovery_items.dart';
 
 export 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
-
-const _profileHeroImageUrl = 'assets/fixtures/profile_portrait.jpg';
 
 const _organizerHeroPortraitAssetPath =
     'assets/fixtures/club_hero_portrait.jpg';
@@ -1147,10 +1142,6 @@ class _FiltersBodyCapture extends StatelessWidget {
           ),
         ),
         dock: CatchDock(
-          secondary: CatchDockAction(
-            label: 'Cancel',
-            onPressed: saving ? null : _noopFiltersTap,
-          ),
           primary: CatchDockAction(
             label: 'Apply filters',
             onPressed: saving ? null : _noopFiltersTap,
@@ -1507,7 +1498,11 @@ class _CaptureEditableProfileRepository extends Fake
 Future<void> _driveProfileInlineSavePending(WidgetTester tester) async {
   _profileInlineSavePendingRepository.holdNextUpdate();
   await _openProfileCaptureField(tester, 'Education');
-  await tester.tap(_profileCaptureChip(EducationLevel.values.first.label));
+  // The choices open over a moment; a press before that hits nothing.
+  await pumpFeatureUiFor(tester, const Duration(milliseconds: 600));
+  final choice = _profileCaptureChip(EducationLevel.values.first.label);
+  await Scrollable.ensureVisible(tester.element(choice), alignment: 0.5);
+  await tester.tap(choice);
   await tester.pump();
   _tapProfileCaptureDone(tester);
 }
@@ -1533,7 +1528,7 @@ Future<void> _driveProfileInlineSaveError(WidgetTester tester) async {
   );
   await tester.dragUntilVisible(
     card,
-    find.byKey(const ValueKey('profile-tab-scroll-view')),
+    find.byKey(const ValueKey('profile-edit-screen')),
     const Offset(0, -300),
   );
   await tester.ensureVisible(card);
@@ -1556,10 +1551,11 @@ Future<void> _openProfileCaptureField(WidgetTester tester, String label) async {
   final field = _profileCaptureInfoTile(label);
   await tester.dragUntilVisible(
     field,
-    find.byKey(const ValueKey('profile-tab-scroll-view')),
+    find.byKey(const ValueKey('profile-edit-screen')),
     const Offset(0, -300),
   );
-  await tester.ensureVisible(field);
+  // To the middle, clear of the top bar that floats over the page.
+  await Scrollable.ensureVisible(tester.element(field), alignment: 0.5);
   await tester.pump();
   await tester.tap(field);
   await tester.pump();
@@ -1649,16 +1645,6 @@ Widget _selfProfileCapture() => const ProfileScreen();
 
 Widget _selfProfileEditCapture() => const ProfileEditScreen();
 
-Widget _editableSelfProfileCapture() => ProfileEditor(
-  user: ProfileSurfaceFixtures.viewer,
-  uploadState: const PhotoUploadState(),
-  builder: (context, children) => ListView(
-    key: const ValueKey('profile-tab-scroll-view'),
-    padding: CatchInsets.pageBody.copyWith(left: 0, right: 0),
-    children: children,
-  ),
-);
-
 class _SelfProfileUploadFailureCapture extends ConsumerStatefulWidget {
   const _SelfProfileUploadFailureCapture();
 
@@ -1700,7 +1686,11 @@ Widget _publicProfileCapture({
   String uid = ProfileSurfaceFixtures.targetUid,
   PublicProfile? initialProfile,
 }) => _poppableRouteCapture(
-  PublicProfileScreen(uid: uid, initialProfile: initialProfile),
+  PublicProfileScreen(
+    uid: uid,
+    initialProfile: initialProfile,
+    onEditOwn: () {},
+  ),
 );
 
 Widget _poppableRouteCapture(Widget child) {
@@ -2459,7 +2449,7 @@ Widget _organizerDetailMutationCapture({
   Object? mutationError,
 }) {
   // The page as the route draws it: the Follow section shows the pending
-  // follow, and a failed one raises the route's danger notice.
+  // follow, and says under its button why one failed.
   return CatchRoot(
     child: Consumer(
       builder: (context, ref, _) => CatchScreen(
@@ -2471,73 +2461,42 @@ Widget _organizerDetailMutationCapture({
           title: _organizerDetailOrganizer.name,
           back: const CatchTopBarBack(),
         ),
-        body: _OrganizerFollowErrorNotice(
-          error: mutationError,
-          child: OrganizerDetailBody(
-            state: OrganizerDetailBodyState.fromPage(
-              page: buildOrganizerPage(
-                _organizerDetailOrganizer,
-                events: _organizerDetailEvents,
-                reviews: _organizerDetailReviews,
-              ),
-              organizer: _organizerDetailOrganizer,
-              userProfile: isAuthenticated ? captureViewer : null,
-              uid: isAuthenticated ? captureViewerUid : null,
-              isMember: isMember,
-              isMutating: isMutating,
-              organizerPushNotificationsEnabled: isMember,
-              isAuthenticated: isAuthenticated,
+        body: OrganizerDetailBody(
+          followError: mutationError == null
+              ? null
+              : appErrorDescriptor(
+                  mutationError,
+                  l10n: context.l10n,
+                  context: AppErrorContext.organizer,
+                ).message,
+          state: OrganizerDetailBodyState.fromPage(
+            page: buildOrganizerPage(
+              _organizerDetailOrganizer,
+              events: _organizerDetailEvents,
+              reviews: _organizerDetailReviews,
             ),
-            now: ref.watch(appClockProvider).now(),
-            // The route disables Follow while one is pending; the rest
-            // stays live.
-            followHandlers: OrganizerFollowHandlers(
-              onFollow: isMutating ? null : () {},
-              onUnfollow: isMutating ? null : () {},
-              onSignIn: () {},
-              onToggleNotifications: () {},
-            ),
-            onEventSelected: (_) {},
+            organizer: _organizerDetailOrganizer,
+            userProfile: isAuthenticated ? captureViewer : null,
+            uid: isAuthenticated ? captureViewerUid : null,
+            isMember: isMember,
+            isMutating: isMutating,
+            organizerPushNotificationsEnabled: isMember,
+            isAuthenticated: isAuthenticated,
           ),
+          now: ref.watch(appClockProvider).now(),
+          // The route disables Follow while one is pending; the rest
+          // stays live.
+          followHandlers: OrganizerFollowHandlers(
+            onFollow: isMutating ? null : () {},
+            onUnfollow: isMutating ? null : () {},
+            onSignIn: () {},
+            onToggleNotifications: () {},
+          ),
+          onEventSelected: (_) {},
         ),
       ),
     ),
   );
-}
-
-/// A failed follow as the route reports it: the danger notice the screen's
-/// mutation listener raises, with its retry.
-class _OrganizerFollowErrorNotice extends StatefulWidget {
-  const _OrganizerFollowErrorNotice({required this.error, required this.child});
-
-  final Object? error;
-  final Widget child;
-
-  @override
-  State<_OrganizerFollowErrorNotice> createState() =>
-      _OrganizerFollowErrorNoticeState();
-}
-
-class _OrganizerFollowErrorNoticeState
-    extends State<_OrganizerFollowErrorNotice> {
-  @override
-  void initState() {
-    super.initState();
-    final error = widget.error;
-    if (error == null) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      showCatchNoticeError(
-        context,
-        error,
-        errorContext: AppErrorContext.organizer,
-        onRetry: () {},
-      );
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
 }
 
 Uint8List _createOrganizerPngBytes() {
@@ -5210,9 +5169,23 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'profile_self',
     routeIds: const <String>['profileScreen'],
     device: CaptureDevice.reviewTall,
-    precache: const <ImageProvider<Object>>[AssetImage(_profileHeroImageUrl)],
-    builder: (context) =>
-        ProfileBody(data: _profileFixture, onReact: (target, comment) {}),
+    precache: const <ImageProvider<Object>>[_profilePortraitAssetImage],
+    providerOverrides: [
+      watchUserProfileProvider.overrideWith(
+        (ref) => Stream.value(
+          ProfileSurfaceFixtures.viewer.copyWith(
+            uid: _publicProfileReferenceProfile.uid,
+          ),
+        ),
+      ),
+      watchPublicProfileProvider(
+        _publicProfileReferenceProfile.uid,
+      ).overrideWith((ref) => Stream.value(_publicProfileReferenceProfile)),
+    ],
+    builder: (context) => _publicProfileCapture(
+      uid: _publicProfileReferenceProfile.uid,
+      initialProfile: _publicProfileReferenceProfile,
+    ),
   ),
   ScreenCaptureEntry(
     id: 'profile_self_loading',
@@ -5251,7 +5224,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['profileScreen'],
     device: CaptureDevice.reviewTall,
     providerOverrides: _selfProfileProviderOverrides(
-      profileStream: Stream<UserProfile?>.value(null),
+      // One that can be read again: the runner rebuilds the screen.
+      profileStream: Stream.multi((reads) => reads.add(null)),
     ),
     builder: (context) => _selfProfileCapture(),
   ),
@@ -5298,7 +5272,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _editableSelfProfileProviderOverrides(
       _profileInlineSavePendingRepository,
     ),
-    builder: (context) => _editableSelfProfileCapture(),
+    builder: (context) => _selfProfileEditCapture(),
     drive: _driveProfileInlineSavePending,
     cleanup: _cleanupProfileInlineSavePending,
   ),
@@ -5309,7 +5283,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _editableSelfProfileProviderOverrides(
       _profileInlineSaveErrorRepository,
     ),
-    builder: (context) => _editableSelfProfileCapture(),
+    builder: (context) => _selfProfileEditCapture(),
     drive: _driveProfileInlineSaveError,
   ),
   ScreenCaptureEntry(
@@ -9953,66 +9927,6 @@ class _ExploreCaptureFilterSeed {
     if (highRatedOnly) notifier.toggleHighRatedOnly();
   }
 }
-
-ProfileReactionTarget _target(
-  String id,
-  SwipeReactionTargetType type,
-  String label,
-) => ProfileReactionTarget(id: id, type: type, label: label, preview: label);
-
-final _profileFixture = ProfileView(
-  name: 'Aanya',
-  age: 27,
-  heroPhotoUrl: _profileHeroImageUrl,
-  heroReaction: _target(
-    'hero',
-    SwipeReactionTargetType.heroPhoto,
-    'Main photo',
-  ),
-  kicker: 'Was at · Sundowner 5K',
-  kickerActivity: ActivityKind.socialRun,
-  metaLine: 'Designer - Bandra',
-  sections: <ProfileSectionData>[
-    ProfileCompatibilitySectionData(
-      title: 'What you have in common',
-      reasons: const <String>[
-        'You both run at dawn around Bandra',
-        'Two mutual clubs',
-        'Both here for something that starts as a run',
-      ],
-      confidence: const <String>['Verified photos', 'Active this week'],
-      reaction: _target(
-        'compatibility',
-        SwipeReactionTargetType.compatibility,
-        'What you have in common',
-      ),
-    ),
-    ProfilePromptSectionData(
-      question: 'A perfect Sunday',
-      answer:
-          'Long run, longer brunch, and a bookshop I have no business being in.',
-      reaction: _target(
-        'prompt-1',
-        SwipeReactionTargetType.profilePrompt,
-        'A perfect Sunday',
-      ),
-    ),
-    ProfilePhotoSectionData(
-      imageUrl: _profileHeroImageUrl,
-      caption: 'Sunday sea-face crew',
-      reaction: _target('photo-2', SwipeReactionTargetType.photo, 'Photo 2'),
-    ),
-    ProfileFactsSectionData(
-      title: 'Details',
-      facts: <ProfileFact>[
-        ProfileFact(icon: CatchIcons.work, text: 'Product designer'),
-        ProfileFact(icon: CatchIcons.measure, text: '168 cm'),
-        ProfileFact(icon: CatchIcons.education, text: 'Design school'),
-      ],
-      reaction: _target('details', SwipeReactionTargetType.details, 'Details'),
-    ),
-  ],
-);
 
 /// The guest event cards the history lists read, from capture events.
 AsyncValue<Map<String, GuestEventCard>> _captureCardsById(

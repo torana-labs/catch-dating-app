@@ -44,10 +44,8 @@ class YouActivityBody extends StatelessWidget {
           ),
       ],
     );
-    final stats = CatchStack(
+    final stats = CatchMetricSection(
       key: const ValueKey<String>('you-activity-stats'),
-      direction: CatchStackDirection.row,
-      equal: true,
       children: [
         CatchMetricTile.stat(
           label: l10n.youActivityEvents,
@@ -55,7 +53,8 @@ class YouActivityBody extends StatelessWidget {
         ),
         CatchMetricTile.stat(
           label: l10n.youActivityViews,
-          value: '${state.profileViews}',
+          // A count still being collected is not a zero.
+          value: state.viewsComing ? '–' : '${state.profileViews}',
           note: state.viewsComing
               ? l10n.youActivityViewsComing
               : state.uniqueViewers > 0
@@ -81,10 +80,6 @@ class YouActivityBody extends StatelessWidget {
       YouActivityTip.keepShowingUp => (
         l10n.youActivityTipKeepTitle,
         l10n.youActivityTipKeepBody,
-      ),
-      YouActivityTip.viewsStarting => (
-        l10n.youActivityTipStartingTitle,
-        l10n.youActivityTipStartingBody,
       ),
       null => null,
     };
@@ -118,7 +113,6 @@ class YouActivityBody extends StatelessWidget {
                 YouActivityPeriod.month => l10n.youActivityByMonth,
                 YouActivityPeriod.week => l10n.youActivityByWeek,
               },
-              dividers: CatchSectionPlacement.none,
               children: [
                 CatchBarIndicator.chart(
                   label: l10n.youActivityChartLabel,

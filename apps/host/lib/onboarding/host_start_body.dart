@@ -80,7 +80,6 @@ class HostStartBody extends StatelessWidget {
               icon: CatchIcons.people,
               title: l10n.hostStartJoinTitle,
               subtitle: l10n.hostStartJoinNote,
-              selected: joinOpen,
               end: !joinOpen
                   ? const CatchRowEnd.opens()
                   : const CatchRowEnd.none(),
@@ -89,37 +88,26 @@ class HostStartBody extends StatelessWidget {
           ],
         ),
         if (joinOpen)
-          CatchStack(
+          CatchSection(
             key: const ValueKey<String>('host-start-join-panel'),
-            align: CatchStackAlign.start,
-            gap: CatchStackGap.g16,
+            title: l10n.hostStartJoinAsk,
+            footer: CatchText(
+              l10n.hostStartJoinWaiting,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
             children: [
-              CatchStack(
-                align: CatchStackAlign.start,
-                gap: CatchStackGap.g4,
-                children: [
-                  CatchText(
-                    l10n.hostStartJoinAsk,
-                    variant: CatchTextVariant.labelAction,
-                  ),
-                  if (number != null)
-                    CatchText(
-                      number,
-                      key: const ValueKey<String>('host-start-number'),
-                      variant: CatchTextVariant.displaySm,
-                    ),
-                ],
-              ),
-              CatchText(
-                l10n.hostStartJoinWaiting,
-                tone: CatchTextTone.secondary,
-              ),
               if (number != null)
-                CatchButton(
-                  key: const ValueKey<String>('host-start-share-number'),
-                  label: l10n.hostStartJoinShare,
-                  leading: CatchIcon(CatchIcons.share),
-                  onPressed: onShareNumber,
+                CatchIndexRow(
+                  key: const ValueKey<String>('host-start-number'),
+                  title: number,
+                  end: CatchRowEnd.action(
+                    key: const ValueKey<String>('host-start-share-number'),
+                    label: l10n.eventPageShare,
+                    semanticLabel: l10n.hostStartJoinShare,
+                    onPressed: onShareNumber,
+                  ),
+                  onTap: null,
                 ),
             ],
           ),

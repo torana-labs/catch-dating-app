@@ -123,26 +123,15 @@ class CreateWhenBody extends StatelessWidget {
             variant: CatchTextVariant.displaySection,
           ),
         if (scheduleLocked)
-          // A saved event's date and times once bookings lock them.
-          CatchStack(
+          // A saved event's date and times once bookings lock them; the page's
+          // first notice says why.
+          CatchIndexRow(
             key: const ValueKey<String>('create-locked-schedule'),
-            gap: CatchStackGap.g8,
-            children: [
-              CatchIndexRow(
-                leading: CatchIcon(CatchIcons.date),
-                title: edit!.event.shortDateLabel,
-                subtitle: edit.event.timeRangeLabel,
-                onTap: null,
-                end: const CatchRowEnd.none(),
-              ),
-              CatchNotice.inline(
-                icon: CatchIcons.locked,
-                tone: CatchNoticeTone.neutral,
-                body: context
-                    .l10n
-                    .hostsEditHostedEventScreenTextScheduleChangesAreBlocked,
-              ),
-            ],
+            leading: CatchIcon(CatchIcons.date),
+            title: edit!.event.shortDateLabel,
+            subtitle: edit.event.timeRangeLabel,
+            onTap: null,
+            end: const CatchRowEnd.none(),
           )
         else ...[
           CatchStack(

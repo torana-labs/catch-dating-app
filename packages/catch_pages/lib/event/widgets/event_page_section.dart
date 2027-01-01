@@ -599,6 +599,14 @@ class EventPageReviewsSection extends StatelessWidget {
             ),
             body: review.body,
             meta: review.meta,
+            footer: switch (review.reply) {
+              final reply? => CatchText(
+                reply,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+              null => null,
+            },
             density: CatchIndexRowSize.roomy,
             end: CatchRowEnd.value(review.rating),
             onTap: switch (review.review) {
