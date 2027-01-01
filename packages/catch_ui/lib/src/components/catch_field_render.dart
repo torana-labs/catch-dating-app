@@ -123,16 +123,7 @@ extension _CatchFieldRendering on _CatchFieldState {
               ? CatchSpacing.micro2
               : _rowTrailingTopPadding;
           final Widget? rawTrailingSlot;
-          if (widget._rowConfig?.secondaryAction case final secondary?) {
-            rawTrailingSlot = Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                secondary._build(context),
-                if (_isNavigation && _shouldShowChevron)
-                  CatchFieldTrailingRow.fixedChevron(),
-              ],
-            );
-          } else if (_isToggle) {
+          if (_isToggle) {
             rawTrailingSlot = CatchFieldTrailingRow.toggle(
               copy: _copy,
               value: widget.toggled,
@@ -324,8 +315,8 @@ extension _CatchFieldRendering on _CatchFieldState {
               child: Text.rich(
                 _inlineAddTextSpan(t),
                 style: CatchTextStyles.fieldRowValue(context, color: t.ink3),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                maxLines: catchFieldTextLines(context, 1).maxLines,
+                overflow: catchFieldTextLines(context, 1).overflow,
               ),
             );
           } else if (widget._explicitSaveInput) {

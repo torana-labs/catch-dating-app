@@ -24,13 +24,13 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The consumer Home tab: the guest's time axis.
@@ -101,18 +101,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         context: AppErrorContext.dashboard,
         onRetry: () => _retry(state.error!),
       ),
-      DashboardHomeScreenStatus.empty => CatchPageBody(
-        child: CatchEmptyState(
-          icon: CatchIcons.explore,
-          title: l10n.dashboardDashboardFullViewModelTitleLetSFindYour,
-          message: l10n.dashboardHomeNothingBookedBody,
-          actions: [
-            CatchButton(
-              label: l10n.dashboardHomeFindSomething,
-              onPressed: _openExplore,
-            ),
-          ],
-        ),
+      DashboardHomeScreenStatus.empty => CatchEmptyState(
+        icon: CatchIcons.explore,
+        title: l10n.dashboardDashboardFullViewModelTitleLetSFindYour,
+        message: l10n.dashboardHomeNothingBookedBody,
+        actions: [
+          CatchButton(
+            label: l10n.dashboardHomeFindSomething,
+            onPressed: _openExplore,
+          ),
+        ],
       ),
       DashboardHomeScreenStatus.full => DashboardHomeBody(
         viewModel: state.viewModel!,
@@ -129,7 +127,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         key: const ValueKey<String>('dashboard-home-scroll-view'),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tabHome,
-          title: header.title(l10n),
+          title: header.title(l10n, now),
           // The day and city read under the title; the You tab carries the
           // guest's own avatar.
           status: _status(context, now, header.city),
@@ -141,10 +139,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   String _status(BuildContext context, DateTime now, String? city) {
-    final date = DateFormat(
-      'EEEE d MMMM',
-      Localizations.localeOf(context).toLanguageTag(),
-    ).format(now);
+    final date = AppTimeFormatters.longDate(now);
     return city == null
         ? date
         : context.l10n.dashboardHomeKicker(date: date, city: city);
@@ -239,8 +234,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       onExplore: _openExplore,
       onRetryNearYou: () => ref.invalidate(discoverableEventsProvider),
       onRetryFollowing: () => ref.invalidate(exploreRecommendedEventsProvider),
-      onResetCheckInError: () =>
-          DashboardEventFocusController(ref: ref).resetSelfCheckInError(),
     );
   }
 

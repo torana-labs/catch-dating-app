@@ -57,7 +57,7 @@ void main() {
   ) async {
     await mount(tester, checkpointWire(observed: ['a']));
     await tap(tester, find.byKey(const ValueKey('checkpoint.guest.a')));
-    expect(find.text('Taking back an arrival'), findsOneWidget);
+    expect(find.text('You’re saying they weren’t here'), findsOneWidget);
     final save = find.byKey(const ValueKey('checkpoint.confirm'));
     expect(tester.widget<CatchButton>(save).onPressed, isNull);
     final field = find.descendant(
@@ -105,7 +105,7 @@ void main() {
       await tap(tester, find.byKey(const ValueKey('checkpoint.confirm')));
       expect(decisions.single.accountedFor, isEmpty);
       await mount(tester, checkpointWire(reason: 'rosterNotRecorded'));
-      expect(find.text('Save checkpoint report'), findsNothing);
+      expect(find.text('Save who is here'), findsNothing);
       expect(find.text('Nobody recorded who left.'), findsOneWidget);
       expect(decisions, isEmpty);
     },

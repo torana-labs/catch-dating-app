@@ -35,8 +35,4 @@ class DashboardEventFocusController {
       return null;
     }
   }
-
-  void resetSelfCheckInError() {
-    selfCheckInMutation.reset(ref);
-  }
 }

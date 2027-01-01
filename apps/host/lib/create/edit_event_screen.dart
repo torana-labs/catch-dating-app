@@ -111,6 +111,7 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
       final step? => CreatePlanStepSheet(
         step: step,
         isNew: _editingNew,
+        event: state.draft,
         onPickPlace: (draft) => unawaited(_pickPlaceForStep(draft)),
         showRouteDistance:
             (state.draft.routePlan?['path'] as List?)?.isNotEmpty ?? false,

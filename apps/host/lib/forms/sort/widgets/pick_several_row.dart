@@ -2,7 +2,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Pick several and Pick all above a list, with the list's own chips after
+/// Pick several and Pick all above a list, with the list's own buttons after
 /// them. Picking needs more than one person to pick from.
 class HostPickSeveralRow extends StatelessWidget {
   const HostPickSeveralRow({
@@ -35,7 +35,7 @@ class HostPickSeveralRow extends StatelessWidget {
       wrap: true,
       children: [
         if (onPicking != null && (total > 1 || picked != null))
-          CatchChip.filter(
+          CatchButton(
             key: const ValueKey<String>('host-sort-pick'),
             label: picked == null
                 ? l10n.hostSortPickSeveral
@@ -43,15 +43,17 @@ class HostPickSeveralRow extends StatelessWidget {
             leading: CatchIcon(
               picked == null ? CatchIcons.checklist : CatchIcons.close,
             ),
-            size: CatchChipSize.sm,
+            variant: CatchButtonVariant.secondary,
+            size: CatchButtonSize.sm,
             onPressed: onPicking,
           ),
         if (picked != null && onPickAll != null)
-          CatchChip.filter(
+          CatchButton(
             key: const ValueKey<String>('host-sort-pick-all'),
             label: l10n.hostSortPickAll,
             leading: CatchIcon(CatchIcons.selected),
-            size: CatchChipSize.sm,
+            variant: CatchButtonVariant.secondary,
+            size: CatchButtonSize.sm,
             onPressed: picked == total ? null : onPickAll,
           ),
         ...children,

@@ -1496,7 +1496,6 @@ function buildCandidates() {
       names: [
         "CatchSectionHeaderTitle",
         "HostSectionLabel",
-        "StageSectionHeader",
         "SetupSectionTitle",
         "ControlLabel",
       ],
@@ -1584,7 +1583,6 @@ function buildCandidates() {
         "EventSuccessSetupNoticeBanner",
         "EditHostedEventScopeNotice",
         "IntegrationNotesCard",
-        "CompanionActionsEmptyState",
       ],
     },
     {
@@ -1692,8 +1690,7 @@ function buildCandidates() {
         "EventPolicyCancellationRow",
         "CompanionExpectationRow",
         "ProgressRow",
-        "PeopleTokenRow",
-        "CompanionPreviewText",
+        "CompanionPeopleRow",
       ],
     },
     {
@@ -1883,7 +1880,6 @@ function buildCandidates() {
         "ExplorePeekRailContent",
         "CountdownBeatRail",
         "RevealRoundRail",
-        "QuestionProgressRail",
         "CompanionPaperProgressIndicator",
       ],
     },
@@ -1916,7 +1912,6 @@ function buildCandidates() {
       names: [
         "CatchDock",
         "EventBookingDock",
-        "CompanionStageActionSection",
         "GuestAuthCtaBar",
         "CompanionSelfCheckInSection",
       ],
@@ -1935,7 +1930,7 @@ function buildCandidates() {
         "MatchTesterSheet",
         "PaymentReceiptSheet",
         "WriteReviewSheet",
-        "PublicProfileReportSheet",
+        "PersonReportSheet",
       ],
     },
     {
@@ -2144,9 +2139,7 @@ function buildCandidates() {
         "RevealRoundRow",
         "RevealSlotRow",
         "RevealGroupSlotRow",
-        "RotationScheduleCard",
-        "RotationSlotRow",
-        "GroupRotationSlotRow",
+        "CompanionScheduleRow",
         "VisibleRotationSlots",
         "VisibleGroupRotationSlots",
       ],
@@ -2165,7 +2158,6 @@ function buildCandidates() {
         "CustomQuestionnaireSection",
         "EventSuccessQuestionnaireConfigEditor",
         "CompatibilityQuestionnaireSection",
-        "QuestionProgressRail",
       ],
     },
     {

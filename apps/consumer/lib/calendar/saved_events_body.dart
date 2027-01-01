@@ -18,12 +18,14 @@ class SavedEventsBody extends StatelessWidget {
     super.key,
     required this.state,
     required this.onOpenEvent,
+    required this.onFindEvents,
     this.organizerNames = const <String, String>{},
   });
 
   /// Null while the saves load.
   final SavedEventsListState? state;
   final ValueChanged<GuestEventCard> onOpenEvent;
+  final VoidCallback onFindEvents;
 
   /// Organizer names by id; a missing name leaves the card on its place.
   final Map<String, String> organizerNames;
@@ -44,8 +46,8 @@ class SavedEventsBody extends StatelessWidget {
         when: CatchSkeleton.sampleTimestampText,
         place: CatchSkeleton.sampleTimestampText,
       );
-      return CatchPageBody(
-        child: CatchSkeleton.content(
+      return CatchPageBody.sections([
+        CatchSkeleton.content(
           child: CatchStack(
             gap: CatchStackGap.section,
             children: [
@@ -65,16 +67,20 @@ class SavedEventsBody extends StatelessWidget {
             ],
           ),
         ),
-      );
+      ]);
     }
 
     if (saves.isEmpty) {
-      return CatchPageBody(
-        child: CatchEmptyState(
-          icon: CatchIcons.bookmark,
-          title: l10n.eventsSavedEventsScreenTitleNoSavedEventsYet,
-          message: l10n.eventsSavedEventsScreenMessageSaveEventsYouWant,
-        ),
+      return CatchEmptyState(
+        icon: CatchIcons.bookmark,
+        title: l10n.eventsSavedEventsScreenTitleNoSavedEventsYet,
+        message: l10n.eventsSavedEventsScreenMessageSaveEventsYouWant,
+        actions: [
+          CatchButton(
+            label: l10n.sharedActionFindEvents,
+            onPressed: onFindEvents,
+          ),
+        ],
       );
     }
 
@@ -100,7 +106,10 @@ class SavedEventsBody extends StatelessWidget {
             ?organizerNames[event.organizerId],
             if (event.locationName.isNotEmpty) event.locationName,
           ].join(' · '),
-          price: _price(l10n, event),
+          // What a night that is over cost no longer helps anyone.
+          price: event.startTime.isBefore(saves.now)
+              ? null
+              : _price(l10n, event),
           flag: event.isCancelled ? l10n.eventsSavedCancelled : null,
           status: event.isCancelled
               ? CatchEventCardStatus.cancelled
@@ -112,65 +121,64 @@ class SavedEventsBody extends StatelessWidget {
     };
 
     final later = saves.later;
-    return CatchPageBody(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
-          if (next != null)
-            CatchSection(
-              key: const ValueKey<String>('saved-next'),
-              title: l10n.eventsSavedNext,
-              dividers: CatchSectionPlacement.none,
-              children: [
-                if (compact)
-                  cards[next.eventId]!
-                else
-                  CatchRail(
-                    label: l10n.eventsSavedNext,
-                    itemWidth: CatchLayout.recommendationRailItemMinWidth,
-                    wrap: wrap,
-                    children: [cards[next.eventId]!],
-                  ),
-              ],
+    return CatchPageBody.sections([
+      if (next != null)
+        CatchSection(
+          key: const ValueKey<String>('saved-next'),
+          title: l10n.eventsSavedNext,
+          dividers: CatchSectionPlacement.none,
+          children: [
+            if (compact)
+              cards[next.eventId]!
+            else
+              CatchRail(
+                label: l10n.eventsSavedNext,
+                itemWidth: CatchLayout.recommendationRailItemMinWidth,
+                wrap: wrap,
+                children: [cards[next.eventId]!],
+              ),
+          ],
+        ),
+      if (later.isNotEmpty)
+        CatchSection(
+          key: const ValueKey<String>('saved-later'),
+          title: l10n.eventsSavedLater,
+          dividers: CatchSectionPlacement.none,
+          children: [
+            CatchRail(
+              label: l10n.eventsSavedLater,
+              itemWidth: CatchLayout.recommendationRailItemMinWidth,
+              wrap: wrap,
+              children: [for (final event in later) cards[event.eventId]!],
             ),
-          if (later.isNotEmpty)
-            CatchSection(
-              key: const ValueKey<String>('saved-later'),
-              title: l10n.eventsSavedLater,
-              dividers: CatchSectionPlacement.none,
-              children: [
-                CatchRail(
-                  label: l10n.eventsSavedLater,
-                  itemWidth: CatchLayout.recommendationRailItemMinWidth,
-                  wrap: wrap,
-                  children: [for (final event in later) cards[event.eventId]!],
-                ),
-              ],
+          ],
+        ),
+      if (saves.past.isNotEmpty)
+        CatchSection(
+          key: const ValueKey<String>('saved-gone-by'),
+          title: l10n.eventsSavedGoneBy,
+          dividers: CatchSectionPlacement.none,
+          children: [
+            CatchRail(
+              label: l10n.eventsSavedGoneBy,
+              itemWidth: CatchLayout.recommendationRailItemMinWidth,
+              wrap: wrap,
+              children: [for (final event in saves.past) cards[event.eventId]!],
             ),
-          if (saves.past.isNotEmpty)
-            CatchSection(
-              key: const ValueKey<String>('saved-gone-by'),
-              title: l10n.eventsSavedGoneBy,
-              dividers: CatchSectionPlacement.none,
-              children: [
-                CatchRail(
-                  label: l10n.eventsSavedGoneBy,
-                  itemWidth: CatchLayout.recommendationRailItemMinWidth,
-                  wrap: wrap,
-                  children: [
-                    for (final event in saves.past) cards[event.eventId]!,
-                  ],
-                ),
-              ],
-            ),
-          CatchText(
-            l10n.eventsSavedPrivate,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-        ],
+          ],
+        ),
+      // With nothing left to come, the page still leads somewhere.
+      if (next == null)
+        CatchButton(
+          label: l10n.sharedActionFindEvents,
+          onPressed: onFindEvents,
+        ),
+      CatchText(
+        l10n.eventsSavedPrivate,
+        variant: CatchTextVariant.bodySmall,
+        tone: CatchTextTone.secondary,
       ),
-    );
+    ]);
   }
 }
 

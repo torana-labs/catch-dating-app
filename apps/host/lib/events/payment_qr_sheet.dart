@@ -89,41 +89,31 @@ class _HostPaymentQrSheetState extends ConsumerState<HostPaymentQrSheet> {
       _QrProblem.wrongCode => l10n.hostPaymentQrWrong,
       _QrProblem.unreadable => l10n.hostPaymentQrUnreadable,
     };
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchSurface(
+          padding: CatchSurfacePadding.none,
+          aspect: 1,
+          child: QrCameraViewport(
+            active: widget.cameraOn && !_reading,
+            onCode: _accept,
+          ),
+        ),
+      ],
       key: const ValueKey<String>('payment-qr-sheet'),
       title: l10n.hostPaymentQrTitle,
       subtitle: choosePicture == null
           ? l10n.hostPaymentQrCameraBody
           : l10n.hostPaymentQrSheetBody,
-      footer: choosePicture == null
+      primary: choosePicture == null
           ? null
-          : CatchButton.sheet(
+          : CatchDockAction(
               key: const ValueKey<String>('payment-qr-choose'),
-              role: CatchButtonEmphasis.commit,
               label: l10n.hostPaymentQrChoose,
-              status: _reading
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
+              loading: _reading,
               onPressed: () => _choosePicture(choosePicture),
             ),
-      child: CatchStack(
-        children: [
-          CatchSurface(
-            padding: CatchSurfacePadding.none,
-            aspect: 1,
-            child: QrCameraViewport(
-              active: widget.cameraOn && !_reading,
-              onCode: _accept,
-            ),
-          ),
-          if (problem != null)
-            CatchNotice.inline(
-              key: const ValueKey<String>('payment-qr-problem'),
-              tone: CatchNoticeTone.warning,
-              body: problem,
-            ),
-        ],
-      ),
+      error: problem,
     );
   }
 }

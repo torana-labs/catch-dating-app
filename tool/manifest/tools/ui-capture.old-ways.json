@@ -9,13 +9,15 @@
     "packages/catch_pages/lib/**",
     "packages/catch_live/lib/**",
     "packages/catch_programmes/lib/**",
-    "packages/catch_forms/lib/**"
+    "packages/catch_forms/lib/**",
+    "apps/*/test/ui_captures/**",
+    "packages/catch_test_support/lib/ui_captures/**"
   ],
   "command": "node tool/ui_capture/audit/old_ways.mjs",
   "surface": "local-read",
   "status": "active",
   "role": "gate",
-  "description": "Says, per folder of screens, how much still uses a kit piece or option that a new piece replaces (tool/ui_capture/audit/old_ways.json). --folder goes file by file and --json prints the numbers. --check fails when a way with a limit, such as a failure said in a message that leaves by itself, is used more than that limit. It reads the source and draws nothing.",
+  "description": "Says, per folder of screens, how much still uses a kit piece or option that a new piece replaces (tool/ui_capture/audit/old_ways.json). --folder goes file by file and --json prints the numbers. --check fails when a way with a limit, such as a failure said in a message that leaves by itself, is used more than that limit, and when a capture draws its own copy of a page. It reads the source and draws nothing.",
   "ciRequirements": {
     "repositoryView": "full",
     "setup": [

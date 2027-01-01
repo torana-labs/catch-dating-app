@@ -33,7 +33,7 @@ class CatchEventRow extends StatelessWidget {
   /// How full it is, as wide as the text.
   final CatchIndexRowProgress? meter;
 
-  /// One word on where it stands: "Full", "Draft".
+  /// One word on where it stands: "Full", "Draft", or what it costs.
   final String? status;
 
   /// The event is open in the pane beside the list.

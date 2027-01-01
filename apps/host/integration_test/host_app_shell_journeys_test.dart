@@ -1,5 +1,6 @@
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_host_app/create/create_basics_screen.dart';
+import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_tickets_screen.dart';
 import 'package:catch_host_app/create/create_whats_left_screen.dart';
 import 'package:catch_host_app/create/create_when_screen.dart';
@@ -269,7 +270,9 @@ void main() {
       ),
       'Rooftop supper club',
     );
-    await tester.tap(find.byKey(const ValueKey('create-format-supper')));
+    await tester.tap(find.byKey(const ValueKey('create-format')));
+    await pumpAppShellFrames(tester);
+    await tester.tap(find.byKey(const ValueKey<Object?>(CreateFormat.supper)));
     await pumpAppShellFrames(tester);
     await tester.tap(find.text('Next'));
     await pumpAppShellFrames(tester, frames: 20);

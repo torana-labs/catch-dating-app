@@ -42,11 +42,15 @@ class HostOfferEvent {
     required this.id,
     required this.name,
     required this.startsAt,
+    this.timezone,
   });
 
   final String id;
   final String? name;
   final DateTime startsAt;
+
+  /// The event's own IANA time zone; null when its record has none.
+  final String? timezone;
 }
 
 /// A person in the offer, by the id the action needs.
@@ -197,6 +201,7 @@ class HostOfferState {
     this.issued = false,
     this.canChangeEvent = false,
     this.creatingEvent = false,
+    this.canCreateEvent = true,
     this.canCloseExisting = false,
   });
 
@@ -254,6 +259,9 @@ class HostOfferState {
 
   /// A new event is being made to offer.
   final bool creatingEvent;
+
+  /// This person may make events for the organizer.
+  final bool canCreateEvent;
 
   /// An open offer can go back to every offer made, for a selection.
   final bool canCloseExisting;
