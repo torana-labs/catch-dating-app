@@ -132,34 +132,44 @@ class _CatchComposerInputState extends State<CatchComposerInput> {
                 children: [
                   ?leading,
                   Expanded(
-                    child: CatchTextInput(
-                      controller: _controller,
-                      autofocus: widget.autofocus,
-                      maxLength: widget.maxLength,
-                      minLines: 1,
-                      maxLines: widget.maxLines,
-                      textCapitalization: TextCapitalization.sentences,
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => _send(),
-                      decoration: InputDecoration(
-                        hintText: widget.placeholder,
-                        counterText: '',
-                        isDense: true,
-                        filled: true,
-                        fillColor: t.tile,
-                        constraints: const BoxConstraints(
-                          minHeight: GeneratedCatchSizeTokens.controlMd,
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: CatchSpacing.s4,
-                          vertical: CatchSpacing.micro10,
-                        ),
-                        border: box,
-                        enabledBorder: box,
-                        focusedBorder: box.copyWith(
-                          borderSide: BorderSide(
-                            color: t.focus,
-                            width: CatchStroke.focus,
+                    // As tall as the buttons' tap area, so one line of text
+                    // stands level with them.
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: CatchSpacing.s12,
+                      ),
+                      child: Center(
+                        heightFactor: 1,
+                        child: CatchTextInput(
+                          controller: _controller,
+                          autofocus: widget.autofocus,
+                          maxLength: widget.maxLength,
+                          minLines: 1,
+                          maxLines: widget.maxLines,
+                          textCapitalization: TextCapitalization.sentences,
+                          textInputAction: TextInputAction.send,
+                          onSubmitted: (_) => _send(),
+                          decoration: InputDecoration(
+                            hintText: widget.placeholder,
+                            counterText: '',
+                            isDense: true,
+                            filled: true,
+                            fillColor: t.tile,
+                            constraints: const BoxConstraints(
+                              minHeight: GeneratedCatchSizeTokens.controlMd,
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: CatchSpacing.s4,
+                              vertical: CatchSpacing.micro10,
+                            ),
+                            border: box,
+                            enabledBorder: box,
+                            focusedBorder: box.copyWith(
+                              borderSide: BorderSide(
+                                color: t.focus,
+                                width: CatchStroke.focus,
+                              ),
+                            ),
                           ),
                         ),
                       ),

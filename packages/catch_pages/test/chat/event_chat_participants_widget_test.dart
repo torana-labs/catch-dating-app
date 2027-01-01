@@ -64,7 +64,7 @@ class _ManagedController extends FixtureController {
   @override
   Future<EventChatParticipantsState> build(String eventId) async =>
       EventChatParticipantsState(
-        uid: 'maya',
+        uid: (await ref.watch(uidProvider.future))!,
         access: (await RoomFixtureController().build(eventId)).access,
         page: fixture().page,
       );
@@ -538,7 +538,7 @@ void main() {
     await tester.tap(find.text('Remove from room'));
     await pumpFeatureUi(tester);
     expect(_ManagedController.managed, isEmpty);
-    await tester.tap(find.widgetWithText(CatchButton, 'Remove from room'));
+    await tester.tap(find.text('Remove from room').last);
     await pumpFeatureUi(tester);
     expect(_ManagedController.managed, ['sara/remove']);
   });

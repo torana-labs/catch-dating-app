@@ -416,6 +416,7 @@ void main() {
     await tester.pump();
     await tester.tap(preview);
     await pumpUntilFound(tester, find.byType(EventProfileIdentitySection));
+    await pumpFeatureUi(tester);
     expect(find.byType(EventProfileIdentitySection), findsOneWidget);
     expect(repo.writes, isEmpty);
     await tester.tap(find.widgetWithText(CatchButton, 'Save sharing choices'));
