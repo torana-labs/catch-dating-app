@@ -63,14 +63,16 @@
         "type": "list",
         "required": true,
         "dartType": "List<CatchStepRowData>",
-        "tsType": "CatchStepRowData[]"
+        "tsType": "CatchStepRowData[]",
+        "notes": "Each step has a title. Body, marker and tag are web only."
       },
       {
         "name": "accent",
         "type": "color",
         "required": false,
         "dartType": "Color?",
-        "tsType": "string"
+        "tsType": "string",
+        "notes": "Web only: Flutter's numbers take the theme primary."
       }
     ],
     "states": [
@@ -90,9 +92,7 @@
       "CatchLayout.journeyStepsIndexColumnWidth",
       "CatchLayout.journeyStepsRailColumnWidth",
       "CatchLayout.journeyStepsNodeExtent",
-      "CatchTextStyles.mono",
-      "CatchTextStyles.bodyInput",
-      "CatchTextStyles.supporting"
+      "CatchTextStyles.mono"
     ],
     "goldens": [],
     "members": [],

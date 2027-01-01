@@ -112,8 +112,7 @@
       "theme.light.color.surface",
       "theme.light.color.raised",
       "theme.light.color.line2",
-      "theme.light.color.primary",
-      "theme.light.color.danger"
+      "theme.light.color.primary"
     ],
     "dartRoles": [
       "CatchControlMetrics",
@@ -121,7 +120,6 @@
       "CatchControlSurfaceTone",
       "CatchBorder.interactive",
       "CatchBorderRole.focus",
-      "CatchBorderRole.danger",
       "CatchElevation.focusRing",
       "CatchStroke.hairline",
       "CatchControlSurfaceStatus"
@@ -161,7 +159,7 @@
     "stateOwnership": "local-ui-only",
     "asyncOwnership": "none",
     "layoutOwnership": "internal-only",
-    "actionOwnership": "callbacks-only",
+    "actionOwnership": "none",
     "allowedDependencyLevel": "tokens-and-primitives",
     "reviewPolicy": "contract-page-canonical",
     "conceptRole": "concept",
@@ -175,6 +173,6 @@
       "catch.surface",
       "catch.field.rowpress"
     ],
-    "reason": "Owns minimum interactive extents, stable focus/error borders, a disabled fill and optional button semantics. General surfaces own unconstrained containment; row press surfaces own hover, keyboard and press interaction."
+    "reason": "Owns minimum interactive extents, a stable focus border and a disabled fill. General surfaces own unconstrained containment; row press surfaces own hover, keyboard and press interaction."
   }
 }

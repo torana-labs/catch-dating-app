@@ -138,7 +138,7 @@ Widget catchTableWave3States(BuildContext context) {
             CatchTableRow.cells(
               cells: [
                 CatchTableCell.text(
-                  'Two guests missing',
+                  'Haveli to airport, 16:20',
                   tone: CatchTableCellTone.secondary,
                 ),
                 CatchTableCell.number(7),

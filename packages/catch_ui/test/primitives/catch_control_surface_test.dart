@@ -8,6 +8,30 @@ Widget _host(Widget child) => MaterialApp(
 );
 
 void main() {
+  testWidgets('a disabled surface shows no focus', (tester) async {
+    for (final enabled in [true, false]) {
+      await tester.pumpWidget(
+        _host(
+          CatchControlSurface(
+            enabled: enabled,
+            status: CatchControlSurfaceStatus.focused,
+            child: const Text('Choose city'),
+          ),
+        ),
+      );
+      final box =
+          tester
+                  .widget<AnimatedContainer>(find.byType(AnimatedContainer))
+                  .decoration!
+              as BoxDecoration;
+      expect(box.boxShadow, enabled ? isNotEmpty : isEmpty);
+      expect(
+        tester.getSize(find.byType(CatchControlSurface)).height,
+        CatchControlMetrics.mdMinHeight,
+      );
+    }
+  });
+
   testWidgets('disabled shell leaves nested control enablement with caller', (
     tester,
   ) async {
