@@ -146,8 +146,13 @@ void main() {
         await tester.pump();
 
         expect(find.text('We’re no longer holding this place'), findsOneWidget);
+        // The inviter lost their place; the guest they invited is booked.
         expect(
-          find.text('Your booking: Not booked · Their booking: Confirmed'),
+          find.text(
+            viewerIsRequester
+                ? 'Your booking: Not booked · Their booking: Confirmed'
+                : 'Your booking: Confirmed · Their booking: Not booked',
+          ),
           findsOneWidget,
         );
         expect(find.text('Finish booking'), findsNothing);
