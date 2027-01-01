@@ -79,7 +79,8 @@ class _HostRehearsalPracticeScreenState
       organizerId: widget.organizerId,
       sessionId: widget.sessionId,
     );
-    final now = state.now ?? DateTime.now();
+    // The practice's own clock; there is none until the practice is read.
+    final now = state.now;
     final session = state.rehearsal?.session;
     void tools() => openHostRehearsalPracticeTools(
       context,
@@ -87,10 +88,10 @@ class _HostRehearsalPracticeScreenState
       sessionId: widget.sessionId,
     );
     final crawl = state.crawl;
-    final next = crawl.status == HostFormatsCrawlStatus.running
+    final next = now != null && crawl.status == HostFormatsCrawlStatus.running
         ? crawl.nextStop(now)
         : null;
-    final current = next == null ? -1 : crawl.currentIndex(now);
+    final current = now == null || next == null ? -1 : crawl.currentIndex(now);
     final Widget body = switch (state.status) {
       HostRehearsalPracticeStatus.loading => const CatchPageBody(
         child: CatchLoadingIndicator(),
@@ -103,64 +104,68 @@ class _HostRehearsalPracticeScreenState
           onRetry: _retry,
         ),
       ),
-      HostRehearsalPracticeStatus.ready when session != null => switch (state
-          .console) {
-        HostRehearsalPracticeConsole.live => HostLiveBody(
-          state: state.live,
-          now: now,
-          changingStep: busy,
-          onNext: () => actions.next(session),
-          onBack: () =>
-              actions.control(session, EventRehearsalControlAction.previous),
-          onPause: session.status == EventRehearsalStatus.running
-              ? () =>
-                    actions.control(session, EventRehearsalControlAction.pause)
-              : null,
-          onResume: session.status == EventRehearsalStatus.paused
-              ? () =>
-                    actions.control(session, EventRehearsalControlAction.resume)
-              : null,
-          onFinish: () =>
-              actions.control(session, EventRehearsalControlAction.complete),
-          onOpenNeed: (need) => switch (need) {
-            HostLiveArrivalNeed(:final arrival) => actions.behave(
-              session,
-              arrival.uid,
-              EventRehearsalBehavior.arrive,
-            ),
-            // Practice raises help and messages through practice tools.
-            HostLiveHelpNeed() || HostLiveDeliveryNeed() => tools(),
-          },
-          onAllNeeds: tools,
-          onEnterScores: () => setState(() => _view = HostLiveView.scores),
-          onMessage: actions.nothingSent,
-          onRetry: _retry,
-          onTools: tools,
-        ),
-        HostRehearsalPracticeConsole.run => HostFormatsRunBody(
-          state: state.run,
-          now: now,
-          onAccounted: (_) => tools(),
-          // Made-up runners have no phone number.
-          onCall: (_) {},
-          onGuests: () => _openGuests(state),
-          onTools: tools,
-          onClose: () =>
-              actions.control(session, EventRehearsalControlAction.complete),
-          onRetry: _retry,
-        ),
-        HostRehearsalPracticeConsole.crawl => HostFormatsCrawlBody(
-          state: state.crawl,
-          now: now,
-          onMove: () => setState(() => _moving = true),
-          onMessage: actions.nothingSent,
-          onSweep: () =>
-              actions.control(session, EventRehearsalControlAction.complete),
-          onGuests: () => _openGuests(state),
-          onTools: tools,
-          onRetry: _retry,
-        ),
-      },
+      HostRehearsalPracticeStatus.ready when session != null && now != null =>
+        switch (state.console) {
+          HostRehearsalPracticeConsole.live => HostLiveBody(
+            state: state.live,
+            now: now,
+            changingStep: busy,
+            onNext: () => actions.next(session),
+            onBack: () =>
+                actions.control(session, EventRehearsalControlAction.previous),
+            onPause: session.status == EventRehearsalStatus.running
+                ? () => actions.control(
+                    session,
+                    EventRehearsalControlAction.pause,
+                  )
+                : null,
+            onResume: session.status == EventRehearsalStatus.paused
+                ? () => actions.control(
+                    session,
+                    EventRehearsalControlAction.resume,
+                  )
+                : null,
+            onFinish: () =>
+                actions.control(session, EventRehearsalControlAction.complete),
+            onOpenNeed: (need) => switch (need) {
+              HostLiveArrivalNeed(:final arrival) => actions.behave(
+                session,
+                arrival.uid,
+                EventRehearsalBehavior.arrive,
+              ),
+              // Practice raises help and messages through practice tools.
+              HostLiveHelpNeed() || HostLiveDeliveryNeed() => tools(),
+            },
+            onAllNeeds: tools,
+            onEnterScores: () => setState(() => _view = HostLiveView.scores),
+            onMessage: actions.nothingSent,
+            onRetry: _retry,
+            onTools: tools,
+          ),
+          HostRehearsalPracticeConsole.run => HostFormatsRunBody(
+            state: state.run,
+            now: now,
+            onAccounted: (_) => tools(),
+            // Made-up runners have no phone number.
+            onCall: (_) {},
+            onGuests: () => _openGuests(state),
+            onTools: tools,
+            onClose: () =>
+                actions.control(session, EventRehearsalControlAction.complete),
+            onRetry: _retry,
+          ),
+          HostRehearsalPracticeConsole.crawl => HostFormatsCrawlBody(
+            state: state.crawl,
+            now: now,
+            onMove: () => setState(() => _moving = true),
+            onMessage: actions.nothingSent,
+            onSweep: () =>
+                actions.control(session, EventRehearsalControlAction.complete),
+            onGuests: () => _openGuests(state),
+            onTools: tools,
+            onRetry: _retry,
+          ),
+        },
       HostRehearsalPracticeStatus.ready => const CatchPageBody(
         child: CatchLoadingIndicator(),
       ),
@@ -190,8 +195,11 @@ class _HostRehearsalPracticeScreenState
                 onPressed: () => unawaited(_leaveRehearsal(session)),
               ),
               // Rehearsal names the practice; the tag is its virtual clock.
-              status: l10n.hostEventsRehearsalScreenTitle,
-              live: AppTimeFormatters.time(now),
+              // The title says it until the event's name is read.
+              status: state.event == null
+                  ? null
+                  : l10n.hostEventsRehearsalScreenTitle,
+              live: now == null ? null : AppTimeFormatters.time(now),
               actions: [
                 if (state.rehearsal != null)
                   CatchIconAction.toolbar(

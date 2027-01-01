@@ -96,8 +96,7 @@
       "plateDisplay"
     ],
     "eventAssistanceLateJoinInput": [
-      "policy.maxMessagesPerEpisode",
-      "policy.minimumMinutesBetweenMessages"
+      "policy.maxMessagesPerEpisode"
     ],
     "eventDocument": [
       "itinerary",

@@ -35,7 +35,6 @@ class EventRehearsalEntryPageBody extends StatelessWidget {
       gap: CatchStackGap.section,
       children: [
         CatchStack(
-          gap: CatchStackGap.g8,
           children: [
             CatchText(
               source == null

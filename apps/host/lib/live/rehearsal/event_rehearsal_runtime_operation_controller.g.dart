@@ -84,7 +84,7 @@ final class EventRehearsalRuntimeOperationControllerProvider
 }
 
 String _$eventRehearsalRuntimeOperationControllerHash() =>
-    r'6984d85c03f38b4f36fa55cef264a6270682964a';
+    r'55ecbde9249f995ce36483724a4b809b7b54881e';
 
 /// Owns one exact runtime request until the backend proves its outcome.
 ///

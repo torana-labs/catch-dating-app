@@ -175,6 +175,7 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   // Rule 7: button, chip and badge heights.
   const {button, chip, badge} = rules.heights;
   const chipSeen = new Set();
+  const visible = color => Boolean(color) && !color.startsWith("00");
   for (const b of d.boxes) {
     if (b.k !== "bg") continue;
     const ch = realChain(d, b.o, rules);
@@ -182,7 +183,9 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
     const p = ch[0];
     const h = b.r[3];
     const w = b.r[2];
-    if (p.n === button.piece && w >= button.minWidth && h >= button.minHeight && !button.allowed.includes(h)) {
+    // Words without a box have only a tap target, which nobody sees.
+    const seen = visible(b.c) || (b.bs > 0 && visible(b.bc)) || b.img || b.g;
+    if (p.n === button.piece && seen && w >= button.minWidth && h >= button.minHeight && !button.allowed.includes(h)) {
       out.btnH.push(f("btnH", {value: h, piece: p.n, size: p.size ?? null, label: p.label ?? null, r: b.r}));
     }
     if (p.n === chip.piece && h >= chip.minHeight && w >= chip.minWidth &&

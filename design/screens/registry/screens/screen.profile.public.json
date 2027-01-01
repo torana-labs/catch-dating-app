@@ -142,11 +142,6 @@
       "notes": "Deterministic PublicProfileScreen or public-profile section capture registered in screen_capture_catalog.dart."
     },
     {
-      "id": "public_profile_report_pending",
-      "status": "captured",
-      "notes": "Deterministic PublicProfileScreen report mutation pending capture registered in screen_capture_catalog.dart."
-    },
-    {
       "id": "public_profile_report_success_snackbar",
       "status": "captured",
       "notes": "Deterministic PublicProfileScreen report mutation success snackbar capture registered in screen_capture_catalog.dart."
@@ -314,7 +309,7 @@
         "PublicProfileScreen/Safety action states"
       ],
       "captureIds": [
-        "public_profile_report_pending",
+        "public_profile_member",
         "public_profile_report_success_snackbar",
         "public_profile_report_failed"
       ]
@@ -386,7 +381,6 @@
       "captureIds": [
         "public_profile_member",
         "public_profile_own_profile",
-        "public_profile_report_pending",
         "public_profile_report_success_snackbar",
         "public_profile_report_failed",
         "public_profile_report_sheet",

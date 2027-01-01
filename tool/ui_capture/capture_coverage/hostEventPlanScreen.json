@@ -5,6 +5,7 @@
   "captureIds": [
     "host_event_plan",
     "host_event_plan_running",
+    "host_event_plan_tournament",
     "host_event_plan_empty",
     "host_event_plan_loading",
     "host_event_plan_error",

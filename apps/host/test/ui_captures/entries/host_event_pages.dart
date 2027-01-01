@@ -121,6 +121,15 @@ List<Object> _publish(HostEventPublishState state) => [
 
 // ---- The plan -------------------------------------------------------------
 
+/// Fills in the tournament's settings and shows them.
+Future<void> _startFromTournament(WidgetTester tester) async {
+  await _showGuestOptions(tester);
+  final preset = find.byKey(const ValueKey('event-run-preset-tournament'));
+  await tester.ensureVisible(preset);
+  await tester.tap(preset);
+  await pumpFeatureUi(tester);
+}
+
 Future<void> _showGuestOptions(WidgetTester tester) async {
   await tester.scrollUntilVisible(
     find.byType(HostEventGuestOptionsSection),
@@ -718,6 +727,15 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     builder: (context) => const HostEventPlanScreen(request: _request),
   ),
   ScreenCaptureEntry(
+    id: 'host_event_plan_tournament',
+    routeIds: const <String>['hostEventPlanScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _plan(_planState()),
+    drive: _startFromTournament,
+    builder: (context) => const HostEventPlanScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
     id: 'host_event_plan_running',
     routeIds: const <String>['hostEventPlanScreen'],
     device: CaptureDevice.claudePhone390,
@@ -1019,17 +1037,6 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     ),
     builder: (context) =>
         const HostEventReviewsScreen(eventId: 'trivia', eventTitle: _title),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_event_rehearsal',
-    routeIds: const <String>['hostEventRehearsalScreen'],
-    device: CaptureDevice.claudePhone390,
-    disableAnimations: true,
-    providerOverrides: _rehearsal(events_fixtures.rehearsalReady()),
-    builder: (context) => const HostRehearsalScreen(
-      organizerId: events_fixtures.eventsOrganizerId,
-      sessionId: 'capture-rehearsal',
-    ),
   ),
   ScreenCaptureEntry(
     id: 'host_event_rehearsal_end_failed',

@@ -20,7 +20,16 @@
     "host_form_responses_new_fragment",
     "host_form_loading",
     "host_form_error",
-    "host_responses_committee"
+    "host_responses_committee",
+    "host_sheet_form_kinds",
+    "host_sheet_form_section",
+    "host_sheet_form_publish",
+    "host_sheet_form_question",
+    "host_sheet_form_rule",
+    "host_sheet_form_fee",
+    "host_sheet_form_payment",
+    "host_sheet_form_query",
+    "host_sheet_offer_review"
   ],
   "reason": "Deterministic production-widget captures cover the listed Audience states in light and dark themes. Additional pending, failure and interaction states remain covered by focused widget tests where listed in feature contracts. Its loading and error states are captured on the route's own screen. No empty state: the page shows one record or one set of settings."
 }

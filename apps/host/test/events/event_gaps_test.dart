@@ -313,8 +313,11 @@ void main() {
       expect(calls, isEmpty);
     });
 
-    testWidgets('a public night shows only its link', (tester) async {
+    testWidgets('a public event shows its link and a QR for the door', (
+      tester,
+    ) async {
       var copies = 0;
+      var posters = 0;
       await _pump(
         tester,
         HostEventShareBody(
@@ -322,6 +325,7 @@ void main() {
           inviteOnly: false,
           onCopy: () => copies++,
           onShare: () {},
+          onDoorPoster: () => posters++,
         ),
       );
 
@@ -329,6 +333,8 @@ void main() {
       expect(find.text('Invite links'), findsNothing);
       await tester.tap(find.byKey(const ValueKey('host-event-share-copy')));
       expect(copies, 1);
+      await tester.tap(find.text('A QR for the door'));
+      expect(posters, 1);
     });
 
     testWidgets('an event with no invite code says so', (tester) async {

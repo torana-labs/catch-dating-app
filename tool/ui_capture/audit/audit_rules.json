@@ -4,7 +4,7 @@
   "version": 1,
   "pieces": {
     "ownerSkipSuffixes": ["Scope", "Viewport", "Root", "Overlay", "Inset", "Layout", "ContentRow", "PressSurface", "PaintSurface"],
-    "controls": ["CatchButton", "CatchTopBarCapsuleSurface", "CatchChip", "CatchFieldInput", "CatchChoiceTile", "CatchFieldSurface", "CatchIconAction", "CatchCodeDigitSurface", "CatchControlSurface", "CatchTextInput", "CatchToggleInput", "CatchSearchField", "CatchStepperRepeatButton", "CatchComposerInput", "CatchPageTabBar", "CatchCalendar", "CatchFieldCountryCodePicker", "CatchSelectionControl", "CatchSelectionField"],
+    "controls": ["CatchButton", "CatchTopBarCapsuleSurface", "CatchChip", "CatchFieldInput", "CatchChoiceTile", "CatchFieldSurface", "CatchIconAction", "CatchCodeDigitSurface", "CatchControlSurface", "CatchTextInput", "CatchToggleInput", "CatchSearchField", "CatchStepperRepeatButton", "CatchComposerInput", "CatchPageTabBar", "CatchCalendar", "CatchFieldCountryCodePicker", "CatchSelectionControl", "CatchSelectionField", "CatchPickerField", "CatchPhoneField", "CatchChoiceRow", "CatchMetricSection"],
     "floating": ["CatchSheet", "CatchDock", "CatchMenu", "CatchDialog", "CatchToast", "CatchTabBar", "CatchNoticeOverlay", "CatchBottomActionBar", "CatchNavigationBar", "CatchTopBarCapsuleSurface", "CatchMapMarker", "CatchFloatingAction"],
     "floatingWhen": [
       {"piece": "CatchSurface", "option": "block", "is": "floating"},
@@ -34,7 +34,7 @@
     "comment": "drawn lists pieces whose line is the drawing itself, or cuts them out of what is behind them.",
     "minBorderWidth": 1,
     "ancestorDepth": 3,
-    "drawn": ["CatchMarker", "CatchAvatar", "CatchMapMarker", "CatchCountBadge", "CatchTimelineList", "CatchBarIndicator", "CatchDistanceOverlay"]
+    "drawn": ["CatchMarker", "CatchAvatar", "CatchMapMarker", "CatchCountBadge", "CatchTimelineList", "CatchBarIndicator", "CatchDistanceOverlay", "CatchStepList"]
   },
   "primary": {
     "piece": "CatchButton",
@@ -83,7 +83,7 @@
     "maxWords": 8
   },
   "samePictures": {
-    "comment": "Two captures with the very same picture cannot both show what their ids say, unless the id has one of these words: they change nothing on a still picture in the light theme.",
+    "comment": "Two captures of one page with the very same picture cannot both show what their ids say, unless the id has one of these words: they change nothing on a still picture in the light theme.",
     "mayMatch": ["reduced_motion", "light_dark"]
   },
   "errorState": {

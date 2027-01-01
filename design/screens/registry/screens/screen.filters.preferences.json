@@ -125,11 +125,6 @@
       "notes": "Provider-free FiltersBody dirty edit state with changed age range and gender chips."
     },
     {
-      "id": "filters_reset_restored",
-      "status": "captured",
-      "notes": "Provider-free FiltersBody reset-restored defaults state."
-    },
-    {
       "id": "filters_save_pending",
       "status": "captured",
       "notes": "Provider-free FiltersBody save-pending state with loading apply button."
@@ -241,7 +236,7 @@
       "status": "captured",
       "source": "The top-bar Reset action restores the local draft from the profile while not saving.",
       "captureIds": [
-        "filters_reset_restored"
+        "filters_preferences"
       ],
       "nextAction": "Reset-restored visual state is captured; add interaction proof only if reset policy changes.",
       "previewIds": [

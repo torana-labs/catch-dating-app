@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_invite_link.dart';
+import 'package:catch_host_app/events/access/door_poster_sheet.dart';
 import 'package:catch_host_app/events/access/event_share_body.dart';
 import 'package:catch_host_app/events/access/host_event_private_access_section.dart';
 import 'package:catch_host_app/events/event_workspace_controller.dart';
@@ -127,6 +128,17 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
                 ),
                 onCopy: () => unawaited(_copy(link)),
                 onShare: () => unawaited(_share(event, link)),
+                // A private link on a wall would let anyone in.
+                onDoorPoster: link == null || inviteOnly
+                    ? null
+                    : () => unawaited(
+                        showHostBookingPoster(
+                          context,
+                          eventName: event.title,
+                          link: Uri.parse(link),
+                          share: ref.read(externalShareControllerProvider),
+                        ),
+                      ),
                 inviteLinks: inviteLinks == null
                     ? null
                     : ([...inviteLinks]
