@@ -111,27 +111,29 @@ class _ChoiceFieldDemoState extends State<WidgetbookChoiceFieldDemo> {
 
   @override
   Widget build(BuildContext context) {
-    return CatchField<String>.choices(
+    return CatchField<String>.control(
       copy: catchFieldCopy(context.l10n),
       title: 'Languages',
       body: widget.body,
       icon: CatchIcons.web,
-      values: _values,
-      itemLabelBuilder: (value) => value,
-      selected: _selected,
-      mode: CatchChipMode.multiple,
-      allowEmptySelection: widget.allowEmptySelection,
       labelMode: widget.isOptional
           ? CatchFieldLabelTextMode.optional
           : CatchFieldLabelTextMode.visible,
       disclosureMode: widget.initiallyOpen
           ? CatchFieldMode.localExpanded
           : CatchFieldMode.localCollapsed,
-      onSelectionChanged: (selection) {
-        setState(() => _selected = selection);
-      },
       onCancel: widgetbookNoop,
       onSubmit: widgetbookNoop,
+      child: CatchChoiceInput<String>(
+        values: _values,
+        itemLabelBuilder: (value) => value,
+        selected: _selected,
+        mode: CatchChipMode.multiple,
+        allowEmptySelection: widget.allowEmptySelection,
+        onChanged: (selection) {
+          setState(() => _selected = selection);
+        },
+      ),
     );
   }
 }

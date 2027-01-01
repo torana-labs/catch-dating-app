@@ -739,15 +739,18 @@ void main() {
         MaterialApp(
           theme: AppTheme.dark,
           home: Scaffold(
-            body: CatchField<String>.choices(
+            body: CatchField<String>.control(
               copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Languages',
-              values: const ['English', 'Hindi'],
-              itemLabelBuilder: (value) => value,
-              selected: const {'English'},
-              onSelectionChanged: (_) {},
-              mode: CatchChipMode.multiple,
               disclosureMode: CatchFieldMode.localExpanded,
+              body: 'English',
+              child: CatchChoiceInput<String>(
+                values: const ['English', 'Hindi'],
+                itemLabelBuilder: (value) => value,
+                selected: const {'English'},
+                mode: CatchChipMode.multiple,
+                onChanged: (_) {},
+              ),
             ),
           ),
         ),

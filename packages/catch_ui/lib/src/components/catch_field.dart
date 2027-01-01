@@ -448,73 +448,10 @@ final class CatchField<T> extends StatefulWidget
          errorText: errorText,
        );
 
-  /// Canonical disclosure field for a wrapping set of single- or multi-select
-  /// options. Selection state stays caller-owned; this method owns the exact
-  /// chip geometry, wrapping, press motion, and field commit bar.
-  factory CatchField.choices({
-    CatchFieldCopy? copy,
-    Key? key,
-    required String title,
-    String? body,
-    CatchContractFieldConstraints? contract,
-    String Function(T value)? contractValueBuilder,
-    required List<T> values,
-    required String Function(T value) itemLabelBuilder,
-    required Set<T> selected,
-    required ValueChanged<Set<T>>? onSelectionChanged,
-    CatchChipMode mode = CatchChipMode.single,
-    bool allowEmptySelection = false,
-    CatchFieldMode disclosureMode = CatchFieldMode.localCollapsed,
-    ValueChanged<bool>? onOpenChanged,
-    VoidCallback? onCancel,
-    VoidCallback? onSubmit,
-    CatchFieldStatus status = CatchFieldStatus.idle,
-    Set<WidgetState> states = const <WidgetState>{},
-    bool addable = false,
-    CatchFieldLabelTextMode labelMode = CatchFieldLabelTextMode.visible,
-    String? helperText,
-    Color? Function(T item)? itemAccentBuilder,
-    IconData? icon,
-    Color? iconColor,
-    CatchFieldTone tone = CatchFieldTone.normal,
-    String? emptyValueText,
-    String? error,
-    String? errorText,
-  }) => _catchFieldChoices<T>(
-    copy: copy,
-    key: key,
-    title: title,
-    body: body,
-    contract: contract,
-    contractValueBuilder: contractValueBuilder,
-    values: values,
-    itemLabelBuilder: itemLabelBuilder,
-    selected: selected,
-    onSelectionChanged: onSelectionChanged,
-    mode: mode,
-    allowEmptySelection: allowEmptySelection,
-    disclosureMode: disclosureMode,
-    onOpenChanged: onOpenChanged,
-    onCancel: onCancel,
-    onSubmit: onSubmit,
-    status: status,
-    states: states,
-    addable: addable,
-    labelMode: labelMode,
-    helperText: helperText,
-    itemAccentBuilder: itemAccentBuilder,
-    icon: icon,
-    iconColor: iconColor,
-    tone: tone,
-    emptyValueText: emptyValueText,
-    error: error,
-    errorText: errorText,
-  );
-
   /// Canonical single-select disclosure for choices that need both a title
-  /// and explanatory copy. Terse labels stay in [choices]; policy, admission,
-  /// and setup choices use the existing [CatchChoiceTile] primitive through
-  /// this field-owned facade.
+  /// and explanatory copy. Terse labels are a `CatchChoiceField`; policy,
+  /// admission, and setup choices use the existing [CatchChoiceTile] primitive
+  /// through this field-owned facade.
   factory CatchField.optionCards({
     CatchFieldCopy? copy,
     Key? key,

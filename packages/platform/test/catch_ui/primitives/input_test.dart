@@ -90,35 +90,6 @@ void main() {
     },
   );
 
-  testWidgets('CatchField choices expose only contract-supported values', (
-    tester,
-  ) async {
-    const contract = CatchContractFieldConstraints(
-      path: 'fixture.activity',
-      enumValues: ['run', 'walk'],
-    );
-
-    await tester.pumpWidget(
-      _wrap(
-        CatchField<String>.choices(
-          copy: catchFieldCopy(AppLocalizationsEn()),
-          title: 'Activity',
-          contract: contract,
-          contractValueBuilder: (value) => value,
-          values: const ['run', 'walk', 'swim'],
-          itemLabelBuilder: (value) => value,
-          selected: const {'run'},
-          disclosureMode: CatchFieldMode.localExpanded,
-          onSelectionChanged: (_) {},
-        ),
-      ),
-    );
-
-    expect(find.text('run'), findsWidgets);
-    expect(find.text('walk'), findsOneWidget);
-    expect(find.text('swim'), findsNothing);
-  });
-
   testWidgets('CatchField input preserves an explicit unbounded maxLines', (
     tester,
   ) async {
@@ -154,18 +125,20 @@ void main() {
       _wrap(
         SizedBox(
           width: 280,
-          child: CatchField<String>.choices(
+          child: CatchField<String>.control(
             copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'Languages',
             body: 'English',
-            values: const ['English', 'Hindi', 'Marathi', 'Gujarati'],
-            itemLabelBuilder: (value) => value,
-            selected: const {'English'},
-            mode: CatchChipMode.multiple,
             disclosureMode: CatchFieldMode.localExpanded,
-            onSelectionChanged: (selection) => nextSelection = selection,
             onCancel: () {},
             onSubmit: () {},
+            child: CatchChoiceInput<String>(
+              values: const ['English', 'Hindi', 'Marathi', 'Gujarati'],
+              itemLabelBuilder: (value) => value,
+              selected: const {'English'},
+              mode: CatchChipMode.multiple,
+              onChanged: (selection) => nextSelection = selection,
+            ),
           ),
         ),
       ),
@@ -269,17 +242,21 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         StatefulBuilder(
-          builder: (context, setState) => CatchField<String>.choices(
+          builder: (context, setState) => CatchField<String>.control(
             copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'City',
-            values: const ['Indore', 'Mumbai'],
-            itemLabelBuilder: (value) => value,
-            selected: selected,
-            allowEmptySelection: true,
             disclosureMode: CatchFieldMode.localExpanded,
-            onSelectionChanged: (next) => setState(() => selected = next),
             onCancel: () {},
             onSubmit: () {},
+            body: selected.isEmpty ? null : selected.join(' · '),
+            child: CatchChoiceInput<String>(
+              values: const ['Indore', 'Mumbai'],
+              itemLabelBuilder: (value) => value,
+              selected: selected,
+              mode: CatchChipMode.single,
+              allowEmptySelection: true,
+              onChanged: (next) => setState(() => selected = next),
+            ),
           ),
         ),
       ),
@@ -301,16 +278,20 @@ void main() {
         _wrap(
           MediaQuery(
             data: MediaQueryData(textScaler: TextScaler.linear(scale)),
-            child: CatchField<String>.choices(
+            child: CatchField<String>.control(
               copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Workout',
               emptyValueText: 'How often do you work out?',
-              values: const ['Never', 'Often'],
-              itemLabelBuilder: (value) => value,
-              selected: const {},
-              onSelectionChanged: (_) {},
               addable: true,
               labelMode: CatchFieldLabelTextMode.optional,
+              child: CatchChoiceInput<String>(
+                values: const ['Never', 'Often'],
+                itemLabelBuilder: (value) => value,
+                selected: const {},
+                mode: CatchChipMode.single,
+                autoClose: true,
+                onChanged: (_) {},
+              ),
             ),
           ),
         ),
@@ -355,17 +336,21 @@ void main() {
                   maxLines: 4,
                   labelMode: CatchFieldLabelTextMode.optional,
                 ),
-                CatchField<String>.choices(
+                CatchField<String>.control(
                   copy: catchFieldCopy(AppLocalizationsEn()),
                   key: choiceKey,
                   title: 'Workout',
-                  values: const ['Never', 'Often'],
-                  itemLabelBuilder: (value) => value,
-                  selected: const {},
-                  onSelectionChanged: (_) {},
                   addable: true,
                   labelMode: CatchFieldLabelTextMode.optional,
                   icon: CatchIcons.fitness,
+                  child: CatchChoiceInput<String>(
+                    values: const ['Never', 'Often'],
+                    itemLabelBuilder: (value) => value,
+                    selected: const {},
+                    mode: CatchChipMode.single,
+                    autoClose: true,
+                    onChanged: (_) {},
+                  ),
                 ),
               ],
             ),

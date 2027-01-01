@@ -31,14 +31,19 @@ Widget fieldInteractionPlaneLayoutStates(BuildContext context) =>
                 ),
                 child: CatchSection(
                   children: [
-                    CatchField<String>.choices(
+                    CatchField<String>.control(
                       copy: catchFieldCopy(context.l10n),
                       title: 'Reminder',
-                      values: const ['Before', 'After'],
-                      itemLabelBuilder: (value) => value,
-                      selected: const {'Before'},
-                      onSelectionChanged: (_) {},
                       disclosureMode: CatchFieldMode.localExpanded,
+                      body: 'Before',
+                      child: CatchChoiceInput<String>(
+                        values: const ['Before', 'After'],
+                        itemLabelBuilder: (value) => value,
+                        selected: const {'Before'},
+                        mode: CatchChipMode.single,
+                        autoClose: true,
+                        onChanged: (_) {},
+                      ),
                     ),
                   ],
                 ),

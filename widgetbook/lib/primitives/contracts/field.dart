@@ -258,17 +258,22 @@ Widget catchFieldContractStates(BuildContext context) {
         label: 'choices-helper-accent',
         description:
             'Choice guidance uses the support lane and product-owned option color is forwarded to the canonical selectable chip.',
-        child: CatchField<String>.choices(
+        child: CatchField<String>.control(
           copy: copy,
           title: 'Run format',
           helperText: 'Pick the format guests will see.',
-          values: const ['Social', 'Competitive'],
-          itemLabelBuilder: (value) => value,
-          itemAccentBuilder: (value) =>
-              value == 'Social' ? CatchTokens.of(context).primary : null,
-          selected: const {'Social'},
           disclosureMode: CatchFieldMode.localExpanded,
-          onSelectionChanged: (_) {},
+          body: 'Social',
+          child: CatchChoiceInput<String>(
+            values: const ['Social', 'Competitive'],
+            itemLabelBuilder: (value) => value,
+            selected: const {'Social'},
+            mode: CatchChipMode.single,
+            itemAccentBuilder: (value) =>
+                value == 'Social' ? CatchTokens.of(context).primary : null,
+            autoClose: true,
+            onChanged: (_) {},
+          ),
         ),
       ),
       fieldState(
@@ -413,16 +418,20 @@ Widget catchFieldContractStates(BuildContext context) {
               icon: CatchIcons.work,
               labelMode: CatchFieldLabelTextMode.optional,
             ),
-            CatchField<String>.choices(
+            CatchField<String>.control(
               copy: copy,
               title: 'Workout',
-              values: const ['Never', 'Often'],
-              itemLabelBuilder: (value) => value,
-              selected: const {},
-              onSelectionChanged: (_) {},
               addable: true,
               labelMode: CatchFieldLabelTextMode.optional,
               icon: CatchIcons.fitness,
+              child: CatchChoiceInput<String>(
+                values: const ['Never', 'Often'],
+                itemLabelBuilder: (value) => value,
+                selected: const {},
+                mode: CatchChipMode.single,
+                autoClose: true,
+                onChanged: (_) {},
+              ),
             ),
           ],
         ),

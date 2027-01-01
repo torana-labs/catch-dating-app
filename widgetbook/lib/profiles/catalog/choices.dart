@@ -138,23 +138,31 @@ Widget profileChipPlaceholderStates(BuildContext context) {
           height: WidgetbookPreviewLayout.profileInlinePreviewHeight,
           child: Column(
             children: [
-              CatchField<Language>.choices(
+              CatchField<Language>.control(
                 copy: catchFieldCopy(context.l10n),
                 title: 'Languages',
-                values: const [Language.english, Language.hindi],
-                itemLabelBuilder: (value) => value.label,
-                selected: const {},
-                mode: CatchChipMode.multiple,
-                onSelectionChanged: (_) {},
+                child: CatchChoiceInput<Language>(
+                  values: const [Language.english, Language.hindi],
+                  itemLabelBuilder: (value) => value.label,
+                  selected: const {},
+                  mode: CatchChipMode.multiple,
+                  onChanged: (_) {},
+                ),
               ),
-              CatchField<Language>.choices(
+              CatchField<Language>.control(
                 copy: catchFieldCopy(context.l10n),
                 title: 'Languages',
-                values: const [Language.english, Language.hindi],
-                itemLabelBuilder: (value) => value.label,
-                selected: const {Language.english, Language.hindi},
-                mode: CatchChipMode.multiple,
-                onSelectionChanged: (_) {},
+                body: const {
+                  Language.english,
+                  Language.hindi,
+                }.map((value) => value.label).join(' · '),
+                child: CatchChoiceInput<Language>(
+                  values: const [Language.english, Language.hindi],
+                  itemLabelBuilder: (value) => value.label,
+                  selected: const {Language.english, Language.hindi},
+                  mode: CatchChipMode.multiple,
+                  onChanged: (_) {},
+                ),
               ),
             ],
           ),

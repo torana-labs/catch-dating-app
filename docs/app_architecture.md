@@ -100,7 +100,7 @@ an app adapter that adds the activity-domain palette to `CatchTheme`; it does
 not define another theme.
 The field API, form editors, constraints and input-bound policies live in
 `catch_ui`. Typed choices use named constructors such as
-`CatchField<T>.choices`; record configuration preserves const construction and
+`CatchField<T>.optionCards`; record configuration preserves const construction and
 one keyed widget identity. The one-file D6 budget exception belongs only to
 its constructor facade; state and renderers retain the ordinary size limit.
 App-generated schema constants supply their concrete paths and values; callers

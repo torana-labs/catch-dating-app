@@ -189,15 +189,22 @@ void main() {
             builder: (context, setState) {
               update = setState;
               return switch (recipe) {
-                'choices' => CatchField<String>.choices(
+                'choices' => CatchField<String>.control(
                   copy: copy,
                   title: 'Activity',
-                  values: const ['Run', 'Walk'],
-                  selected: const {'Run'},
-                  itemLabelBuilder: (value) => value,
                   disclosureMode: CatchFieldMode.localExpanded,
                   status: status,
-                  onSelectionChanged: (_) => changes++,
+                  body: 'Run',
+                  child: CatchChoiceInput<String>(
+                    values: const ['Run', 'Walk'],
+                    itemLabelBuilder: (value) => value,
+                    selected: const {'Run'},
+                    mode: CatchChipMode.single,
+                    autoClose: true,
+                    onChanged: status == CatchFieldStatus.saving
+                        ? null
+                        : (_) => changes++,
+                  ),
                 ),
                 'optionCards' => CatchField<String>.optionCards(
                   copy: copy,

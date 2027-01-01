@@ -307,14 +307,17 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _wrap(
-        CatchField<String>.choices(
+        CatchField<String>.control(
           copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Languages',
-          values: const ['English', 'Hindi', 'Marathi'],
-          itemLabelBuilder: (value) => value,
-          selected: const {'Marathi', 'English'},
-          mode: CatchChipMode.multiple,
-          onSelectionChanged: (_) {},
+          body: const {'Marathi', 'English'}.join(' · '),
+          child: CatchChoiceInput<String>(
+            values: const ['English', 'Hindi', 'Marathi'],
+            itemLabelBuilder: (value) => value,
+            selected: const {'Marathi', 'English'},
+            mode: CatchChipMode.multiple,
+            onChanged: (_) {},
+          ),
         ),
       ),
     );
@@ -331,19 +334,21 @@ void main() {
       _wrap(
         SizedBox(
           width: 360,
-          child: CatchField<String>.choices(
+          child: CatchField<String>.control(
             copy: catchFieldCopy(AppLocalizationsEn()),
             icon: CatchIcons.language,
             title: 'Languages',
             body: 'English · Hindi',
-            values: const ['English', 'Hindi'],
-            itemLabelBuilder: (value) => value,
-            selected: const {'English', 'Hindi'},
-            mode: CatchChipMode.multiple,
             disclosureMode: CatchFieldMode.localExpanded,
-            onSelectionChanged: (_) {},
             onCancel: () {},
             onSubmit: () {},
+            child: CatchChoiceInput<String>(
+              values: const ['English', 'Hindi'],
+              itemLabelBuilder: (value) => value,
+              selected: const {'English', 'Hindi'},
+              mode: CatchChipMode.multiple,
+              onChanged: (_) {},
+            ),
           ),
         ),
       ),
@@ -417,18 +422,21 @@ void main() {
           child: CatchSection(
             title: 'About you',
             children: [
-              CatchField<String>.choices(
+              CatchField<String>.control(
                 copy: catchFieldCopy(AppLocalizationsEn()),
                 icon: CatchIcons.language,
                 title: 'Languages',
-                values: const ['English', 'Hindi'],
-                itemLabelBuilder: (value) => value,
-                selected: const {'English'},
-                mode: CatchChipMode.multiple,
                 disclosureMode: CatchFieldMode.localExpanded,
-                onSelectionChanged: (_) {},
                 onCancel: () {},
                 onSubmit: () {},
+                body: 'English',
+                child: CatchChoiceInput<String>(
+                  values: const ['English', 'Hindi'],
+                  itemLabelBuilder: (value) => value,
+                  selected: const {'English'},
+                  mode: CatchChipMode.multiple,
+                  onChanged: (_) {},
+                ),
               ),
             ],
           ),

@@ -292,18 +292,23 @@ Widget _mixedContainedSection(
   return CatchSection(
     title: 'Event settings',
     children: [
-      CatchField<String>.choices(
+      CatchField<String>.control(
         copy: catchFieldCopy(context.l10n),
         title: 'Host',
         icon: CatchIcons.host,
-        values: const ['Catch Hosts', 'Sunday Social', 'Bandra Runs'],
-        itemLabelBuilder: widgetbookGeometryIdentityString,
-        selected: selected,
-        onSelectionChanged: onSelectionChanged,
         disclosureMode: open
             ? CatchFieldMode.controlledExpanded
             : CatchFieldMode.controlledCollapsed,
         onOpenChanged: onOpenChanged,
+        body: selected.isEmpty ? null : selected.join(' · '),
+        child: CatchChoiceInput<String>(
+          values: const ['Catch Hosts', 'Sunday Social', 'Bandra Runs'],
+          itemLabelBuilder: widgetbookGeometryIdentityString,
+          selected: selected,
+          mode: CatchChipMode.single,
+          autoClose: true,
+          onChanged: onSelectionChanged,
+        ),
       ),
       CatchField.nav(
         copy: catchFieldCopy(context.l10n),
@@ -323,18 +328,23 @@ Widget _mixedDividedSection(
   required ValueChanged<bool> onOpenChanged,
   required ValueChanged<Set<String>> onSelectionChanged,
 }) {
-  final timingField = CatchField<String>.choices(
+  final timingField = CatchField<String>.control(
     copy: catchFieldCopy(context.l10n),
     title: 'Reminder timing',
     icon: CatchIcons.time,
-    values: const ['Two hours before', 'One day before', 'Off'],
-    itemLabelBuilder: widgetbookGeometryIdentityString,
-    selected: selected,
-    onSelectionChanged: onSelectionChanged,
     disclosureMode: open
         ? CatchFieldMode.controlledExpanded
         : CatchFieldMode.controlledCollapsed,
     onOpenChanged: onOpenChanged,
+    body: selected.isEmpty ? null : selected.join(' · '),
+    child: CatchChoiceInput<String>(
+      values: const ['Two hours before', 'One day before', 'Off'],
+      itemLabelBuilder: widgetbookGeometryIdentityString,
+      selected: selected,
+      mode: CatchChipMode.single,
+      autoClose: true,
+      onChanged: onSelectionChanged,
+    ),
   );
   final deliveryField = CatchField.nav(
     copy: catchFieldCopy(context.l10n),
@@ -472,14 +482,19 @@ Widget _responsiveEventSettingsSection(BuildContext context) {
     title: 'Event settings',
     children: [
       StatefulBuilder(
-        builder: (context, setState) => CatchField<String>.choices(
+        builder: (context, setState) => CatchField<String>.control(
           copy: catchFieldCopy(context.l10n),
           title: 'Host',
           icon: CatchIcons.host,
-          values: const ['Catch Hosts', 'Sunday Social', 'Bandra Runs'],
-          itemLabelBuilder: widgetbookGeometryIdentityString,
-          selected: selected,
-          onSelectionChanged: (next) => setState(() => selected = next),
+          body: selected.isEmpty ? null : selected.join(' · '),
+          child: CatchChoiceInput<String>(
+            values: const ['Catch Hosts', 'Sunday Social', 'Bandra Runs'],
+            itemLabelBuilder: widgetbookGeometryIdentityString,
+            selected: selected,
+            mode: CatchChipMode.single,
+            autoClose: true,
+            onChanged: (next) => setState(() => selected = next),
+          ),
         ),
       ),
       CatchField.nav(

@@ -224,18 +224,20 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _wrap(
-        CatchField<String>.choices(
+        CatchField<String>.control(
           copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Languages',
           body: 'English',
-          values: const ['English', 'Hindi'],
-          itemLabelBuilder: (value) => value,
-          selected: const {'English'},
-          mode: CatchChipMode.multiple,
           disclosureMode: CatchFieldMode.localExpanded,
-          onSelectionChanged: (_) {},
           onCancel: () {},
           onSubmit: () {},
+          child: CatchChoiceInput<String>(
+            values: const ['English', 'Hindi'],
+            itemLabelBuilder: (value) => value,
+            selected: const {'English'},
+            mode: CatchChipMode.multiple,
+            onChanged: (_) {},
+          ),
         ),
       ),
     );
@@ -309,17 +311,20 @@ void main() {
 
     await tester.pumpWidget(
       _wrap(
-        CatchField<String>.choices(
+        CatchField<String>.control(
           copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Languages',
-          values: const ['English', 'Hindi'],
-          itemLabelBuilder: (value) => value,
-          selected: const {'English'},
-          mode: CatchChipMode.multiple,
           disclosureMode: CatchFieldMode.localExpanded,
-          onSelectionChanged: (next) => reported = next,
           onCancel: () {},
           onSubmit: () {},
+          body: 'English',
+          child: CatchChoiceInput<String>(
+            values: const ['English', 'Hindi'],
+            itemLabelBuilder: (value) => value,
+            selected: const {'English'},
+            mode: CatchChipMode.multiple,
+            onChanged: (next) => reported = next,
+          ),
         ),
       ),
     );
@@ -360,17 +365,20 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _wrap(
-        CatchField<String>.choices(
+        CatchField<String>.control(
           copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Religion',
-          values: const ['Hindu', 'Muslim'],
-          itemLabelBuilder: (value) => value,
-          selected: const {},
-          onSelectionChanged: (_) {},
           addable: true,
           labelMode: CatchFieldLabelTextMode.optional,
           onCancel: () {},
           onSubmit: () {},
+          child: CatchChoiceInput<String>(
+            values: const ['Hindu', 'Muslim'],
+            itemLabelBuilder: (value) => value,
+            selected: const {},
+            mode: CatchChipMode.single,
+            onChanged: (_) {},
+          ),
         ),
       ),
     );

@@ -805,8 +805,8 @@ from the live Flutter API and carries this doctrine's forbidden storytelling
 surfaces for review. Run `npm run design:fields:facades:check` after changing
 the field or section API.
 
-Field-local terse binary and multi-select labels use `CatchField.choices` and
-selectable chips. Page-level scalar filters follow the option-group/adaptive
+One of several terse labels is a `CatchChoiceField`, several of them a
+`CatchMultiChoiceField`. Page-level scalar filters follow the option-group/adaptive
 selection rule above.
 Mutually exclusive options with per-option guidance use
 `CatchField.optionCards`: the selected title owns the collapsed value, and

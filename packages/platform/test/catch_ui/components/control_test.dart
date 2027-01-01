@@ -98,15 +98,17 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _wrap(
-        CatchField<String>.choices(
+        CatchField<String>.control(
           copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Distances',
           body: '5K and beyond',
-          values: const ['5K', '10K'],
-          itemLabelBuilder: (value) => value,
-          selected: const {'5K', '10K'},
-          mode: CatchChipMode.multiple,
-          onSelectionChanged: (_) {},
+          child: CatchChoiceInput<String>(
+            values: const ['5K', '10K'],
+            itemLabelBuilder: (value) => value,
+            selected: const {'5K', '10K'},
+            mode: CatchChipMode.multiple,
+            onChanged: (_) {},
+          ),
         ),
       ),
     );
@@ -121,16 +123,21 @@ void main() {
     const accent = Color(0xFF8C5BFF);
     await tester.pumpWidget(
       _wrap(
-        CatchField<String>.choices(
+        CatchField<String>.control(
           copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Format',
           helperText: 'Pick the format guests will see.',
-          values: const ['Social', 'Competitive'],
-          itemLabelBuilder: (value) => value,
-          itemAccentBuilder: (value) => value == 'Social' ? accent : null,
-          selected: const {'Social'},
           disclosureMode: CatchFieldMode.localExpanded,
-          onSelectionChanged: (_) {},
+          body: 'Social',
+          child: CatchChoiceInput<String>(
+            values: const ['Social', 'Competitive'],
+            itemLabelBuilder: (value) => value,
+            selected: const {'Social'},
+            mode: CatchChipMode.single,
+            itemAccentBuilder: (value) => value == 'Social' ? accent : null,
+            autoClose: true,
+            onChanged: (_) {},
+          ),
         ),
       ),
     );
@@ -421,14 +428,19 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _wrap(
-        CatchField<String>.choices(
+        CatchField<String>.control(
           copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'City',
-          values: const ['Indore', 'Mumbai'],
-          itemLabelBuilder: (value) => value,
-          selected: const {'Indore'},
-          onSelectionChanged: (_) {},
           disclosureMode: CatchFieldMode.localExpanded,
+          body: 'Indore',
+          child: CatchChoiceInput<String>(
+            values: const ['Indore', 'Mumbai'],
+            itemLabelBuilder: (value) => value,
+            selected: const {'Indore'},
+            mode: CatchChipMode.single,
+            autoClose: true,
+            onChanged: (_) {},
+          ),
         ),
       ),
     );
@@ -710,17 +722,22 @@ void main() {
           StatefulBuilder(
             builder: (context, setState) {
               update = setState;
-              return CatchField<String>.choices(
+              return CatchField<String>.control(
                 copy: catchFieldCopy(AppLocalizationsEn()),
                 title: 'Activities',
-                values: const ['Run', 'Walk'],
-                itemLabelBuilder: (value) => value,
-                selected: selected,
                 disclosureMode: CatchFieldMode.localExpanded,
-                onSelectionChanged: (next) {
-                  reports += 1;
-                  setState(() => selected = next);
-                },
+                body: selected.isEmpty ? null : selected.join(' · '),
+                child: CatchChoiceInput<String>(
+                  values: const ['Run', 'Walk'],
+                  itemLabelBuilder: (value) => value,
+                  selected: selected,
+                  mode: CatchChipMode.single,
+                  autoClose: true,
+                  onChanged: (next) {
+                    reports += 1;
+                    setState(() => selected = next);
+                  },
+                ),
               );
             },
           ),
@@ -734,30 +751,6 @@ void main() {
 
       update(() => selected = {'Run', 'Walk'});
       expect(selected, {'Run', 'Walk'});
-
-      await tester.pumpWidget(
-        _wrap(
-          CatchField<String>.choices(
-            copy: catchFieldCopy(AppLocalizationsEn()),
-            title: 'Locked activities',
-            values: const ['Run', 'Walk'],
-            itemLabelBuilder: (value) => value,
-            selected: selected,
-            mode: CatchChipMode.multiple,
-            states: const <WidgetState>{
-              WidgetState.disabled,
-              WidgetState.focused,
-            },
-            disclosureMode: CatchFieldMode.localExpanded,
-            onSelectionChanged: (_) => reports += 1,
-          ),
-        ),
-      );
-      final lockedChoice = tester.widget<CatchChip>(
-        find.widgetWithText(CatchChip, 'Run'),
-      );
-      expect(lockedChoice.enabled, isFalse);
-      expect(reports, 1);
     },
   );
 

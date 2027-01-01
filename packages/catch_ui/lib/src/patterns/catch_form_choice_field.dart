@@ -1,4 +1,5 @@
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_contract_field_policy.dart';
 import 'package:catch_ui/src/patterns/catch_form_list.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -88,7 +89,14 @@ class _CatchFormChoiceFieldState<P, T>
     final descriptor = widget.descriptor;
     final error = _saveState.error;
     final addable = _selected.isEmpty && descriptor.isAddAffordanceWhenEmpty;
-    return CatchField<T>.choices(
+    final values = CatchContractFieldPolicy.supportedChoiceValues(
+      descriptor.contract,
+      descriptor.values,
+      descriptor.contractValue,
+      multi: true,
+    );
+    final chosen = [...values.where(_selected.contains)];
+    return CatchField<T>.control(
       copy:
           descriptor.allowEmptySelection &&
               _selected.isEmpty &&
@@ -101,7 +109,6 @@ class _CatchFormChoiceFieldState<P, T>
       title: descriptor.label,
       emptyValueText: descriptor.emptyValueText,
       helperText: descriptor.helperText,
-      itemAccentBuilder: descriptor.itemAccent,
       addable: addable,
       labelMode: descriptor.showOptionalLabel
           ? CatchFieldLabelTextMode.optional
@@ -113,21 +120,26 @@ class _CatchFormChoiceFieldState<P, T>
       onOpenChanged: (_) => widget.scope.toggle(),
       status: _saveState.status,
       error: error == null ? null : widget.errorTextBuilder(context, error),
-      values: descriptor.values,
       contract: descriptor.contract,
-      contractValueBuilder: descriptor.contractValue,
-      itemLabelBuilder: descriptor.itemLabel,
-      selected: _selected,
-      mode: CatchChipMode.multiple,
-      allowEmptySelection: descriptor.allowEmptySelection,
-      onSelectionChanged: (selection) {
-        setState(() {
-          _selected = selection;
-          _saveState.reset();
-        });
-      },
       onCancel: _cancel,
       onSubmit: _submit,
+      body: chosen.isEmpty
+          ? null
+          : chosen.map(descriptor.itemLabel).join(' · '),
+      child: CatchChoiceInput<T>(
+        values: values,
+        itemLabelBuilder: descriptor.itemLabel,
+        selected: chosen.toSet(),
+        mode: CatchChipMode.multiple,
+        allowEmptySelection: descriptor.allowEmptySelection,
+        itemAccentBuilder: descriptor.itemAccent,
+        onChanged: _saveState.saving
+            ? null
+            : (selection) => setState(() {
+                _selected = selection;
+                _saveState.reset();
+              }),
+      ),
     );
   }
 }

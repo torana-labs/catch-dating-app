@@ -30,17 +30,20 @@ void main() {
             builder: (context, setState) => Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                CatchField<String>.choices(
+                CatchField<String>.control(
                   copy: catchFieldCopy(AppLocalizationsEn()),
                   title: 'Languages',
-                  values: const ['English', 'Hindi'],
-                  itemLabelBuilder: (value) => value,
-                  selected: selected,
-                  mode: CatchChipMode.multiple,
                   disclosureMode: CatchFieldMode.localExpanded,
-                  onSelectionChanged: (next) => setState(() => selected = next),
                   onCancel: () {},
                   onSubmit: () {},
+                  body: selected.isEmpty ? null : selected.join(' · '),
+                  child: CatchChoiceInput<String>(
+                    values: const ['English', 'Hindi'],
+                    itemLabelBuilder: (value) => value,
+                    selected: selected,
+                    mode: CatchChipMode.multiple,
+                    onChanged: (next) => setState(() => selected = next),
+                  ),
                 ),
                 CatchField.stepper(
                   copy: catchFieldCopy(AppLocalizationsEn()),
