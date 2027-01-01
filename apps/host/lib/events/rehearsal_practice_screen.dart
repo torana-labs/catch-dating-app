@@ -13,6 +13,7 @@ import 'package:catch_host_app/live/formats/widgets/formats_crawl_move_sheet.dar
 import 'package:catch_host_app/live/live_body.dart';
 import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_simulator_body.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
@@ -317,6 +318,6 @@ class _HostRehearsalPracticeScreenState
       );
       if (confirmed != true || !mounted) return;
     }
-    if (mounted) await Navigator.of(context).maybePop();
+    if (mounted) hostWorkspaceBack(context);
   }
 }

@@ -47,7 +47,6 @@ class _HostProgramStarterScheduleSheetState
     final drafts = _drafts(l10n);
     return CatchSheet.standard(
       title: l10n.hostProgramStarterTitle,
-      pinFooter: true,
       footer: CatchButton.sheet(
         key: const ValueKey<String>('host-programme-starter-add'),
         label: l10n.hostProgramStarterAdd(count: drafts.length),

@@ -1166,9 +1166,27 @@ body and scroll position under that frame. Inside `CatchWorkspacePaneScope`,
 `CatchPaneHeader` and `CatchPane` give each full-height pane its title, actions,
 peer rail and body scroll. Peer rails start at the same header boundary; actions stay
 in the pane they affect. Visited ancestors keep state across resizing, while
-unvisited previews do not initialize until visible. `CatchWorkspaceBackScope`
-provides parent navigation to existing top bars; viewport back handling uses the
-same path on mobile. Events and Today encode event selection in root query
+unvisited previews do not initialize until visible.
+
+A Host page opens one way and closes one way. It opens with
+`context.pushNamed`, on every width, so it slides over the page it was asked
+from, which stays in view until it is covered. It closes to that page: the bar's
+`CatchTopBarBack` does it by default, and any other Back, X or Cancel calls
+`hostWorkspaceBack`, which hears a page that asks first (`PopScope`). A page
+whose task is done calls `hostWorkspaceDone`, with its result, and is not asked.
+Both go to the page's parent when a link opened it with nothing beneath. A page
+never pops a Navigator or calls `context.pop` itself: opened from another tab it
+is alone on its Navigator, so that does nothing. `hostSwitchTo` is for the
+places that are not pages (`hostPlaces`: a tab's home, sign-in, the first
+screens); beside a list on a wide screen (`hostOpensBeside`) it also selects the
+record the list's address names. `check_route_string_literals.mjs` refuses any
+other way unless a comment above the call says why
+(`// page-route: replaces -- <why>` or `// page-route: closes -- <why>`), and `host_page_navigation_test.dart` opens every destination from
+every tab and closes it again. The route provides both closes to the kit through
+`CatchWorkspaceBackScope`, which answers only for its own route, so pages in
+`catch_pages` use `goBack` and `finish` on it.
+
+Events and Today encode event selection in root query
 parameters; Organizer settings replace the adjacent preview; Audience can add a
 response/application level after a person. Every Host destination is registered
 inside one of the five workspace branches. `HostWorkspaceDestination` requires
@@ -1180,11 +1198,13 @@ Program subpages, Audience editors, setup flows and live work use this same
 adapter. Named push/pop results remain intact. No Host content route escapes
 to the root navigator based on width. Every named route keeps one explicit,
 canonical absolute-path declaration. The shell uses its root recipe to build
-the visible index; a routing anchor retains the navigator root for Back and
-push results without mounting a duplicate index. `HostWorkspaceRouteBody`
-uses one content key per route record: inactive Navigator pages relinquish their
-content to ancestor panes, and Back moves the same element back. This preserves
-local editor drafts rather than mounting a second parent editor. Routed editor
+the visible index. `HostWorkspaceRouteBody` frames the index and every
+destination, and decides where the content is mounted. On a phone each page
+shows its own, so the one beneath stays put under the page sliding over it. On a
+wide screen the top page shows its content and the pages beneath hand theirs to
+the panes. `HostWorkspaceRecords` keeps one content key per record, so resizing
+moves the same element and preserves local editor drafts rather than mounting a
+second editor. Routed editor
 previews contribute to the enclosing strip; the adapter does not create a
 second horizontal workspace inside a route pane. Peer tabs are
 URI-owned; Customers and Forms do not keep competing tab controllers.
@@ -1227,8 +1247,8 @@ interaction verification remain separate responsibilities; see
 Persistent context uses `CatchBannerStatus`, not queued notices.
 `AppRouterRoot` publishes honest connectivity context through `CatchBannerStatusScope`
 above the navigator for both apps, including pushed routes. A route may add
-local context by wrapping its screen in its own `CatchBannerStatusScope`
-(rehearsal before offline). `CatchScreen` consumes that scope once, shows the
+local context by wrapping its screen in its own `CatchBannerStatusScope`.
+`CatchScreen` consumes that scope once, shows the
 banner under its top bar and clears the scope for nested content. Standard
 body spacing remains 16 pt after the banner. Standalone/step-flow surfaces with owned safe areas place
 context above their body; explicitly edge-owned workspace canvases still
@@ -1321,23 +1341,22 @@ chrome on the root navigator. Raw Material sheet calls belong only in that
 shared presenter; Cupertino date/time popups belong only in the shared adaptive
 picker. `test/architecture/catch_bottom_sheet_policy_test.dart` enforces these boundaries.
 
-Host, private-program operations, Event Assistance and rehearsal use
-`CatchSheet.standard` or `.filter`. Natural-height
-content shrinks for short sheets and scrolls as one unit (header, body, footer)
-within 90% of the available viewport. The shell owns clipping, width, keyboard
-obstruction and terminal device clearance. Do not nest a vertical scroll view,
-`Flexible` body, per-feature height cap or custom surface padding. A non-scrolling,
-shrink-wrapped builder list is permitted for dynamic rows. Native wheel pickers
-and capturable share cards retain their distinct shared interaction contracts.
+A sheet is a `CatchSheet.sections`: the screen lists the sections and names the
+one or two actions that end it (`CatchDockAction`). The sheet owns the rest: the
+gaps, the width, the height (90% of the room above the keyboard at most), the
+scrolling, the keyboard and the home indicator, the buttons that stay in view,
+what went wrong above them, and the wait while one of them works. Do not nest a
+vertical scroll view, a `Flexible` body, a height cap, padding or a gap of your
+own, and do not switch controls off while the sheet saves. A non-scrolling,
+shrink-wrapped builder list is permitted for dynamic rows. R2 in
+`docs/ui_rules.md` owns how a sheet looks.
 
 Choice sheets use `CatchSelectionSheet` / `CatchMenuRow.sheet`; selection commits
-on tap. Immediate filters use `.filter`: no instructional subtitle, an owned
-pinned secondary Close action, and muted ruled `CatchSection` groups.
-Other sheet footer actions use `CatchButton.sheet` with dismiss, alternative or
-commit roles; width never selects emphasis. Shared headers move trailing actions
-below the heading at large text scales. Editors put their
-explicit save/submit action in the sheet footer. The legacy `CatchSheet`
-constructor remains for Consumer surfaces pending a separate migration.
+on tap. Immediate filters have Reset all as the `action` beside the title and one
+`secondary`, Done. Editors put what saves in `primary`. `CatchSheet.standard`
+takes one child whose screen still spaces its parts and draws its buttons with
+`CatchButton.sheet`; no new sheet uses it. Native wheel pickers and capturable
+share cards retain their distinct shared interaction contracts.
 
 Root-screen overlays that still coexist with the floating tab bar should use
 `CatchTabViewportScope.bottomOverlayClearanceOf(context, minimum: ...)`; feature
@@ -2663,7 +2682,13 @@ explicit confirmation. The controller binds each action to the reviewed account
 and message sender, rechecks the current snapshot and reuses its request ID after
 a lost acknowledgement. The backend derives the target and checks current room
 authority. Profile navigation uses the sender name with a full-height touch target
-so even a manager menu stays within the five-command primitive limit.
+so even a manager menu stays within the menu's five commands to a section.
+
+The room has one "…" menu: the viewer's own event profile, mute and leave, then
+a section for hosts with the room's hours, posting and archive. A host sends an
+announcement from the megaphone in the composer. It applies to one message: a
+line above the composer says who will be notified, and a saved send clears it.
+In a room for announcements only, everything a host sends is one.
 
 The screen uses the canonical route top bar and chat composer. Reply previews
 resolve against the current message snapshot, and opening reactions dismisses
@@ -3532,8 +3557,9 @@ qualifier today.
   recipes share their native input; `CatchSearchFieldStatus` requests collapsed
   or expanded visibility while explicit animation progress retains precedence.
   Header owns a heading assembly with optional supporting copy, count or
-  actions; HeaderTitle owns the title itself. Section and sheet presentation
-  recipes use `CatchSectionHeader.kicker` and `CatchSheetHeader.branded`.
+  actions; HeaderTitle owns the title itself. A section and a sheet draw their
+  title and the link beside it with `CatchSectionHeader`; `CatchSheetHeader`
+  adds the sentence under it and, in `.branded`, a glyph.
   Screen and step-progress headers retain their independently consumed layout
   or behavior.
 - **Files.** Snake case of the primary public class; suffix vocabulary
@@ -4272,7 +4298,8 @@ Rules:
 - Legacy/deep-link aliases should delegate to canonical screens rather than
   duplicate product behavior.
 - A page that belongs in the app's map gets a `Routes` entry and opens with
-  `pushNamed` or `goNamed`, so a link, a restore and Back all reach it. A
+  `pushNamed`, so a link, a restore and Back all reach it (in the Host app,
+  only `pushNamed`; `goNamed` leaves every open page). A
   raw `MaterialPageRoute` is only for a modal moment: `fullscreenDialog: true`
   or `Navigator.of(context, rootNavigator: true)`. A page that must stay in
   place because it takes live objects or callbacks says
@@ -5312,17 +5339,24 @@ The scaffold passes its actual constrained width to `preferredSizeFor`; a wider
 window MediaQuery must not make a narrow route reserve fewer title lines.
 Action measurement includes accessible wrappers and native text-button targets.
 
-A top bar has three action slots, in this order. `action` is the one quiet
-text action (`CatchTopBarAction`). `button` is the one labelled button
-(`CatchTopBarButton`): the bar sizes it as it does the text action, medium on
-compact windows and small on the wide 56 px row, and the screen picks only its
-label, icon and status. On a phone's tab and pushed pages it is the bar's one
-solid control, and the other actions share a capsule before it. A compact row measures its title and labels: when they
-do not both fit, a button with an `icon` is drawn as an icon action whose
-tooltip and screen-reader label are the button's label, and a label without one
-takes a second line. `compact: CatchTopBarButtonMode.icon` asks for the icon on
-every compact row. No screen reads the window size to swap it. `actions` holds icon actions and menus
-(`CatchIconAction`, `CatchActionMenu`), so an overflow menu stays last. The
+A top bar has three action slots, in this order: `actions` for icons and
+menus, `action` for a second label and `button` for the main one. Both labels
+are a `CatchTopBarAction`, and the bar draws every control the same way: 48
+tall in one bordered capsule (`CatchTopBarTokens.controlExtent`), on every bar
+and window, never filled. The icons share a capsule with the first label; a
+second label has its own. The screen picks only a label, an icon and a status,
+and a size or color it gives an icon changes nothing. The one solid button of a
+page is its dock's. A compact row measures its title and labels: when they do
+not both fit, a button with an `icon` is drawn as that icon, whose tooltip and
+screen-reader label are the button's label, and a label without one takes a
+second line. `compact: CatchTopBarActionMode.icon` asks for the icon on every
+compact row. A full-screen map uses the same bar (`subject`); only a row that
+takes the bar's place, such as a search field over a map, builds its own back,
+with `CatchTopBarBackAction`. No screen reads the window size to swap it. `actions` holds icon actions and menus
+(`CatchIconAction`, `CatchActionMenu`), so the one overflow menu stays last. A
+bar and a pane's header each hold one: more commands are a section of it, and a
+second menu fails in debug builds. The `catch_more_icon_uses_action_menu` lint
+keeps the "…" icon to that menu. The
 `catch_top_bar_button_uses_slot` lint rejects a `CatchButton` of any
 constructor built inside `actions`, in any branch. A `CatchViewScreen` view adds
 to the same bar: its button goes in `CatchScreenView.button`, which takes the

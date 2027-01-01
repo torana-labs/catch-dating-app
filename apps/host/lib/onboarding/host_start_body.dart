@@ -65,7 +65,6 @@ class HostStartBody extends StatelessWidget {
               ),
             ],
           ),
-        CatchText(l10n.hostStartLead, tone: CatchTextTone.secondary),
         CatchSection(
           children: [
             CatchIndexRow(

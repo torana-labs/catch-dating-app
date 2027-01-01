@@ -419,20 +419,25 @@ void main() {
     expect(calls.actions, [HostTodayAction.liveConsole]);
   });
 
-  testWidgets('with nothing to feature the actions become New event and the '
-      'sections say they are empty', (tester) async {
-    final calls = await _pump(
-      tester,
-      const HostTodayState(status: HostTodayStatus.empty),
-    );
+  testWidgets('with nothing to feature there are no buttons and the sections '
+      'say they are empty', (tester) async {
+    await _pump(tester, const HostTodayState(status: HostTodayStatus.empty));
 
     expect(find.byType(CatchEventCard), findsNothing);
     expect(find.text('Open the door'), findsNothing);
     expect(find.text('Nothing needs you right now.'), findsOneWidget);
     expect(find.text('Nothing else on this week.'), findsOneWidget);
     expect(find.text('These numbers are not ready yet.'), findsOneWidget);
-    await tester.tap(find.text('New event'));
-    expect(calls.actions, [HostTodayAction.newEvent]);
+    // New event is the top bar's.
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is CatchButton &&
+            widget.variant == CatchButtonVariant.primary,
+      ),
+      findsNothing,
+    );
+    expect(find.text('New event'), findsNothing);
   });
 
   testWidgets('an attention source still loading is not an all-clear', (

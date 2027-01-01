@@ -56,32 +56,24 @@ test("an engine module added by the head is snapshotted at the head and absent a
   assert.equal(result.status, "full-validation-required");
 });
 
-test("in the merge queue a selector edit owes iOS only when an iOS build input changed", t => {
+test("a selector edit owes every lane but the one that needs a Mac, in every mode", t => {
   const f = fixture(t);
   f.write("tool/harness/control-test.mjs", "// new controlled selector source\n");
-  const harnessOnly = f.commit();
-  const queue = compareSelectors({...f, head: harnessOnly, mode: "merge_group"});
-  assert.equal(queue.status, "full-validation-required");
-  assert.deepEqual(queue.queueNarrowedCiTargets, ["flutter_build_ios"]);
-  assert.ok(!queue.requiredTargets.includes("flutter_build_ios"));
-  assert.ok(queue.requiredTargets.includes("flutter_build_android"));
-  // Main and nightly still owe every lane.
-  assert.ok(compareSelectors({...f, head: harnessOnly, mode: "nightly"}).requiredTargets.includes("flutter_build_ios"));
-  // With an iOS build input in the change, iOS is owed again, and a head engine
-  // that drops it anyway is caught.
   f.write("tool/ci/toolchain.env", "FLUTTER_VERSION=0.0.0\n");
-  f.write("tool/harness/control-test.mjs", "// edited controlled selector source\n");
-  const withInput = f.commit();
-  const owed = compareSelectors({...f, base: harnessOnly, head: withInput, mode: "merge_group"});
-  assert.equal(owed.status, "full-validation-required");
-  assert.deepEqual(owed.queueNarrowedCiTargets, []);
-  assert.ok(owed.requiredTargets.includes("flutter_build_ios"));
+  const head = f.commit();
+  for (const mode of ["pr", "merge_group", "main", "nightly"]) {
+    const result = compareSelectors({...f, head, mode});
+    assert.equal(result.status, "full-validation-required");
+    assert.deepEqual(result.macDeferredCiTargets, ["flutter_build_ios"]);
+    assert.ok(!result.requiredTargets.includes("flutter_build_ios"), mode);
+    assert.ok(result.requiredTargets.includes("flutter_build_android"), mode);
+    assert.equal(result.requiredTargets.length, 15, `${mode} owes every other lane`);
+  }
+  // A head engine that drops another lane is caught.
   f.write("tool/harness/lib/component_graph.mjs", fs.readFileSync(new URL("./lib/component_graph.mjs", import.meta.url), "utf8")
-    .replace('if (mode === "merge_group" && !full && operations.ciTargets.includes("flutter_build_ios") &&',
-      'if (mode === "merge_group" && !full && operations.ciTargets.includes("flutter_build_ios") && true ||'));
+    .replace('value === "flutter_build_ios"', '["flutter_build_ios", "flutter"].includes(value)'));
   const dropping = f.commit();
-  assert.throws(() => compareSelectors({...f, base: harnessOnly, head: dropping, mode: "merge_group"}),
-    /missing flutter_build_ios/u);
+  assert.throws(() => compareSelectors({...f, base: head, head: dropping, mode: "merge_group"}), /missing flutter\./u);
 });
 
 test("a head engine that falsely claims complete narrow coverage cannot suppress trusted-base obligations", t => {
@@ -170,11 +162,13 @@ test("only a pull request plan may defer queue-only lanes found by comparison", 
     status: "full-validation-required", requiredTargets: ["flutter", "visual_integration"]};
   const plan = {baseSha: comparison.baseSha, sourceSha: comparison.headSha, mode: "pr",
     operations: {ciTargets: ["flutter"]}, queueDeferredCiTargets: ["visual_integration"]};
+  requireComparedTargets(comparison, {...plan, operations: {ciTargets: []},
+    queueDeferredCiTargets: ["flutter", "visual_integration"]}, "");
   requireComparedTargets(comparison, plan, "flutter=true\n");
   assert.throws(() => requireComparedTargets({...comparison, mode: "merge_group"}, {...plan, mode: "merge_group"},
     "flutter=true\n"), /suppressed compared obligations: visual_integration/);
   assert.throws(() => requireComparedTargets(comparison, {...plan, queueDeferredCiTargets: []},
     "flutter=true\n"), /suppressed compared obligations: visual_integration/);
-  assert.throws(() => requireComparedTargets(comparison, {...plan, operations: {ciTargets: ["visual_integration"]},
-    queueDeferredCiTargets: ["flutter"]}, "visual_integration=true\n"), /Only queue-only lanes may be deferred/);
+  assert.throws(() => requireComparedTargets(comparison, {...plan, queueDeferredCiTargets: ["visual_integration", "not_a_lane"]},
+    "flutter=true\n"), /Only queue-only lanes may be deferred/);
 });

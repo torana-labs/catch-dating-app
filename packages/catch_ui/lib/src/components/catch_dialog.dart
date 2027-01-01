@@ -3,9 +3,11 @@ import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_dialog_action.dart';
 import 'package:catch_ui/src/components/catch_dialog_copy.dart';
 import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
-import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
+import 'package:catch_ui/src/primitives/catch_stack.dart';
+import 'package:catch_ui/src/primitives/catch_text.dart';
+import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -102,7 +104,6 @@ class CatchDialog<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final confirmation = _confirmation;
     final actionButtons = [
       if (confirmation != null)
@@ -131,57 +132,30 @@ class CatchDialog<T> extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
+            CatchText(
               title,
-              textAlign: confirmation != null ? TextAlign.center : null,
-              style: CatchTextStyles.titleL(context, color: t.ink),
+              variant: CatchTextVariant.titleBar,
+              tone: CatchTextTone.primary,
+              align: confirmation != null ? TextAlign.center : null,
             ),
             if (confirmation != null) ...[
               if (confirmation.message.isNotEmpty) ...[
                 gapH10,
-                Text(
+                CatchText(
                   confirmation.message,
-                  textAlign: TextAlign.center,
-                  style: CatchTextStyles.supporting(context, color: t.ink2),
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                  align: TextAlign.center,
                 ),
               ],
               gapH20,
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  if (actionButtons.isEmpty) return const SizedBox.shrink();
-                  final availableWidth =
-                      (constraints.maxWidth -
-                          CatchSpacing.micro10 * (actionButtons.length - 1)) /
-                      actionButtons.length;
-                  final horizontal =
-                      actionButtons.length <= 2 &&
-                      confirmation.actions.every(
-                        (action) =>
-                            CatchButton.minimumLabelWidth(
-                              context,
-                              action.label,
-                            ) <=
-                            availableWidth,
-                      );
-                  return horizontal
-                      ? Row(
-                          children: [
-                            for (final indexed in actionButtons.indexed) ...[
-                              if (indexed.$1 > 0) gapW10,
-                              Expanded(child: indexed.$2),
-                            ],
-                          ],
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (final indexed in actionButtons.indexed) ...[
-                              if (indexed.$1 > 0) gapH10,
-                              indexed.$2,
-                            ],
-                          ],
-                        );
-                },
+              CatchStack(
+                direction: actionButtons.length > 2
+                    ? CatchStackDirection.column
+                    : CatchStackDirection.row,
+                gap: CatchStackGap.g8,
+                equal: actionButtons.length <= 2,
+                children: actionButtons,
               ),
             ] else ...[
               gapH16,

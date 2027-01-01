@@ -13,20 +13,24 @@ void main() {
         theme: AppTheme.light,
         home: Builder(
           builder: (context) {
-            style = CatchTextStyles.titleL(context);
+            style = CatchTextStyles.cardTitle(context);
             return const SizedBox.shrink();
           },
         ),
       ),
     );
 
+    final name = CatchPlatformTokens.typography.name;
     expect(
       style.fontFamily,
-      CatchFonts.functionFamilyForPlatform(defaultTargetPlatform, fontSize: 20),
+      CatchFonts.functionFamilyForPlatform(
+        defaultTargetPlatform,
+        fontSize: name.fontSize,
+      ),
     );
-    expect(style.fontSize, 20);
-    expect(style.fontWeight, CatchPlatformTokens.typography.title.fontWeight);
-    expect(style.height, CatchPlatformTokens.typography.title.height);
+    expect(style.fontSize, name.fontSize);
+    expect(style.fontWeight, name.fontWeight);
+    expect(style.height, name.height);
     expect(style.letterSpacing, 0);
     expect(style.fontVariations, isNull);
   });

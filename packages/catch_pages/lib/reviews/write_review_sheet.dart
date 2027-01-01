@@ -84,6 +84,7 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
 
   Future<void> _submit() async {
     if (_rating == 0 || _writePending) return;
+    WriteReviewController.deleteMutation.reset(ref);
     try {
       await WriteReviewController.submitMutation.run(ref, (tx) async {
         await tx
@@ -99,7 +100,7 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
             );
       });
     } catch (_) {
-      // The notice above the button shows the error.
+      // The sheet shows it above its buttons.
     }
   }
 
@@ -116,20 +117,26 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
     );
     if (confirmed != true || !mounted || _writePending) return;
 
+    WriteReviewController.submitMutation.reset(ref);
     try {
       await WriteReviewController.deleteMutation.run(ref, (tx) async {
         await tx.get(writeReviewControllerProvider.notifier).delete(review.id);
       });
     } catch (_) {
-      // The notice above the button shows the error.
+      // The sheet shows it above its buttons.
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final mutation = ref.watch(WriteReviewController.submitMutation);
-    final deleteMutation = ref.watch(WriteReviewController.deleteMutation);
-    final submitting = mutation.isPending || deleteMutation.isPending;
+    final l10n = context.l10n;
+    final submit = ref.watch(WriteReviewController.submitMutation);
+    final delete = ref.watch(WriteReviewController.deleteMutation);
+    final failed = submit.hasError
+        ? submit
+        : delete.hasError
+        ? delete
+        : null;
 
     ref.listen(WriteReviewController.submitMutation, (prev, next) {
       if (prev?.isPending == true && next.isSuccess) {
@@ -143,89 +150,53 @@ class _WriteReviewSheetState extends ConsumerState<WriteReviewSheet> {
     });
 
     return PopScope(
-      canPop: !submitting,
-      child: CatchSheet(
+      canPop: !submit.isPending && !delete.isPending,
+      child: CatchSheet.sections(
+        [
+          CatchRating.input(
+            value: _rating,
+            onChanged: (r) => setState(() => _rating = r),
+            optionLabelBuilder: (stars) => reviewStarOptionLabel(l10n, stars),
+            optionHintBuilder: (stars) => reviewStarOptionHint(l10n, stars),
+            optionKeyBuilder: ReviewKeys.ratingStar,
+          ),
+          CatchFieldLanes.single(
+            child: CatchField.input(
+              copy: catchFieldCopy(l10n),
+              key: ReviewKeys.commentField,
+              title: l10n.reviewsWriteReviewSheetTitleReview,
+              contract: CatchContractConstraints
+                  .createEventReviewCallablePayloadComment,
+              labelMode: CatchFieldLabelTextMode.optional,
+              controller: _commentController,
+              maxLines: 3,
+              placeholder:
+                  l10n.reviewsWriteReviewSheetPlaceholderShareYourExperience,
+              textCapitalization: TextCapitalization.sentences,
+            ),
+          ),
+        ],
         title: _isEdit
-            ? context.l10n.reviewsWriteReviewSheetTitleEditReview
-            : context.l10n.reviewsWriteReviewSheetTitleWriteAReview,
-        keyboardSafe: true,
-        footer: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (_isEdit) ...[
-              CatchButton(
+            ? l10n.reviewsWriteReviewSheetTitleEditReview
+            : l10n.reviewsWriteReviewSheetTitleWriteAReview,
+        primary: CatchDockAction(
+          key: ReviewKeys.submitReviewButton,
+          label: _isEdit
+              ? l10n.reviewsWriteReviewSheetLabelSave
+              : l10n.reviewsWriteReviewSheetLabelSubmit,
+          onPressed: _rating == 0 ? null : _submit,
+          loading: submit.isPending,
+        ),
+        secondary: !_isEdit
+            ? null
+            : CatchDockAction(
                 key: ReviewKeys.deleteReviewButton,
-                label: context.l10n.reviewsWriteReviewSheetLabelDeleteReview,
-                onPressed: submitting ? null : _confirmDelete,
-                status: (deleteMutation.isPending)
-                    ? CatchButtonStatus.loading
-                    : CatchButtonStatus.idle,
-                variant: CatchButtonVariant.danger,
-                fullWidth: true,
+                label: l10n.reviewsWriteReviewSheetLabelDeleteReview,
+                onPressed: _confirmDelete,
+                loading: delete.isPending,
+                destructive: true,
               ),
-              gapH12,
-            ],
-            CatchButton(
-              key: ReviewKeys.submitReviewButton,
-              label: _isEdit
-                  ? context.l10n.reviewsWriteReviewSheetLabelSave
-                  : context.l10n.reviewsWriteReviewSheetLabelSubmit,
-              onPressed: _rating == 0 || submitting ? null : _submit,
-              status: (mutation.isPending)
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
-              fullWidth: true,
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CatchRating.input(
-              value: _rating,
-              onChanged: (r) => setState(() => _rating = r),
-              optionLabelBuilder: (stars) =>
-                  reviewStarOptionLabel(context.l10n, stars),
-              optionHintBuilder: (stars) =>
-                  reviewStarOptionHint(context.l10n, stars),
-              optionKeyBuilder: ReviewKeys.ratingStar,
-              enabled: !submitting,
-            ),
-            gapH16,
-            CatchFieldLanes.single(
-              child: CatchField.input(
-                copy: catchFieldCopy(context.l10n),
-                key: ReviewKeys.commentField,
-                title: context.l10n.reviewsWriteReviewSheetTitleReview,
-                contract: CatchContractConstraints
-                    .createEventReviewCallablePayloadComment,
-                labelMode: CatchFieldLabelTextMode.optional,
-                controller: _commentController,
-                states: <WidgetState>{if (submitting) WidgetState.disabled},
-                maxLines: 3,
-                placeholder: context
-                    .l10n
-                    .reviewsWriteReviewSheetPlaceholderShareYourExperience,
-                textCapitalization: TextCapitalization.sentences,
-              ),
-            ),
-            if (mutation.hasError) ...[
-              gapH12,
-              CatchNotice.inline(
-                tone: CatchNoticeTone.danger,
-                body: mutationErrorMessage(mutation, l10n: context.l10n),
-              ),
-            ],
-            if (deleteMutation.hasError) ...[
-              gapH12,
-              CatchNotice.inline(
-                tone: CatchNoticeTone.danger,
-                body: mutationErrorMessage(deleteMutation, l10n: context.l10n),
-              ),
-            ],
-          ],
-        ),
+        error: failed == null ? null : mutationErrorMessage(failed, l10n: l10n),
       ),
     );
   }

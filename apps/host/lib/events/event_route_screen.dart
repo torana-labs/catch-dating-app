@@ -11,6 +11,7 @@ import 'package:catch_host_app/live/formats/formats_moving_night.dart';
 import 'package:catch_host_app/live/formats/formats_run_screen.dart';
 import 'package:catch_host_app/live/live_controller.dart';
 import 'package:catch_host_app/live/live_screen.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
@@ -170,9 +171,7 @@ class HostEventManageRouteScreen extends ConsumerWidget {
         }
 
         final now = referenceNow ?? DateTime.now();
-        final onBack =
-            CatchWorkspaceBackScope.maybeOf(context) ??
-            () => Navigator.of(context).maybePop();
+        void onBack() => hostWorkspaceBack(context);
         void openGuests() => context.pushNamed(
           Routes.hostEventRosterScreen.name,
           pathParameters: {'organizerId': organizer.id, 'eventId': event.id},
@@ -188,7 +187,7 @@ class HostEventManageRouteScreen extends ConsumerWidget {
           HostEventRouteDestination.report => HostEventReportScreen(
             organizer: organizer,
             event: event,
-            onBack: CatchWorkspaceBackScope.maybeOf(context),
+            onBack: onBack,
             now: referenceNow,
           ),
           HostEventRouteDestination.liveConsole => HostLiveScreen(

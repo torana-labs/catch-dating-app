@@ -8,13 +8,12 @@ status: active
 
 ## Canonical Usage Decisions
 
-Host bottom sheets use `CatchSheet.standard` for bounded whole-sheet scrolling,
-keyboard clearance and shared header/body/footer geometry. Choices reuse
-`CatchSelectionSheet` and `CatchMenuRow.sheet`; natural-height bodies do not own
-vertical scrolling or viewport caps. Multi-select filters use wrapped
-`CatchChoiceInput` groups and the shell-owned `pinFooter` option for a persistent
-Close action. Native wheel and share-card recipes retain
-their specific transaction and capture behavior.
+A bottom sheet is a `CatchSheet.sections`: a list of sections and the one or two
+actions that end it. It owns the gaps, the scrolling, the keyboard and the
+buttons that stay in view. Choices reuse `CatchSelectionSheet` and
+`CatchMenuRow.sheet`. Multi-select filters use wrapped `CatchChoiceInput` groups
+and end in one outlined Done. Native wheel and share-card recipes retain their
+specific transaction and capture behavior.
 
 Independent measurements use `CatchMetricTile.stat` in a `CatchStack` row with
 `equal` set. Do not recreate
@@ -55,19 +54,20 @@ interaction/layout primitives live in `catch_ui/src/primitives`.
 Shared component and pattern widgets live in `catch_ui/src/components` and
 `catch_ui/src/patterns`; domain and provider adapters remain app-owned.
 
-`CatchBanner.statuses` (`packages/catch_ui/lib/src/components/catch_banner.dart`) owns durable
-offline/rehearsal header anatomy, wrapping and 44 pt actions.
+`CatchBanner.statuses` (`packages/catch_ui/lib/src/components/catch_banner.dart`) owns the
+strips for what holds for the whole app, such as being offline: their anatomy,
+wrapping and 44 pt actions.
 `CatchBannerStatusScope` publishes context without rendering it; canonical
 screen owners consume it once below the complete title/tab header, preserve
 the 16 pt standard body start and clear it for nested content. Features pass
-`CatchBannerStatus` and `CatchBannerAction`, not a renderer or padding.
+`CatchBannerStatus` and `CatchNoticeAction`, not a renderer or padding.
 `CatchNoticeOverlay` now renders only the queued transient notice, never the
 persistent context stack.
 
 | Family | Use | Do not use |
 |---|---|---|
 | Screen composition | Every full-screen composition is one `CatchScreen` (top bar, body, dock, overlay; `.fullBleed` for a map, splash or welcome), or `CatchViewScreen` when it switches peer views in place. Only `CatchScreen` constructs Material `Scaffold`; it owns the safe areas, keyboard inset, primary scroll view and clearance above a floating bottom bar. The body picks a `CatchPageBody` recipe. Select one screen outside async state branches so loading, error, empty, and loaded content share its geometry. The composition gate verifies the screen expression and branch-universal ownership. | Do not compose a feature-local `Scaffold` + `SafeArea` + `CustomScrollView` + title padding + terminal spacer, override a root title style, or choose a different recipe for loading and loaded states. |
-| Root and route headers | `CatchTopBar` draws every screen top in one title role (`titleTopBar`, 20 semibold, platform font) by depth: a tab root has nothing at its start, a pushed bar starts with a bare back glyph, a covering one with close. The context line above the title names the parent record; the status line sits under it. `CatchTopBarScope` makes toolbar actions bare glyphs in the bar. Sizes and gaps live in `CatchTopBarTokens`. | No kicker on a tab root or a moment, no organizer name as context, no bordered back or close, no screen-chosen title style or size. Review fresh renders before updating goldens. |
+| Root and route headers | `CatchTopBar` draws every screen top in one title role (`titleTopBar`, 20 semibold, platform font) by depth: a tab root has nothing at its start, a pushed bar starts with back, a covering one with close. Every control (back, close, icons, labels) is 48 tall in the bar's one bordered capsule, never filled; the page's one solid button is its dock's. The context line above the title names the parent record; the status line sits under it. `CatchTopBarScope` makes toolbar actions bare glyphs for that capsule. Sizes and gaps live in `CatchTopBarTokens`. | No kicker on a tab root or a moment, no organizer name as context, no screen-chosen control size, color or shape, no hand-drawn back over a map (`CatchTopBarBackAction`), no screen-chosen title style or size. Review fresh renders before updating goldens. |
 | Browse search | A permanently expanded browse input renders no empty trailing control and shows its clear control only while the query is non-empty. `onCloseSearch` belongs only to morphing `expanding` chrome where an empty expanded search can collapse. | Do not pass `onCloseSearch` to a fixed Customers-style expanded search merely to occupy the trailing slot. |
 | `CatchSection` | The one way to group information: a title with one quiet action or a note, then rows on the page's edge with the section's lines between them, and an optional footer. Settings a switch turns on follow it in the same section. `container: CatchSectionVariant.tile` is only for one small form that repeats down a page. | Do not wrap it in side padding, a card or an outline, set its title in capitals, or indent dependent settings. |
 | `CatchFieldLanes` | Use `.divided` for headerless sibling fields, `.single` for one ungrouped field, and `.custom` for a non-field body. Divided lanes inherit the responsive interaction policy and own canonical gutter and separators. | Do not override gutters or make a field paint its sibling divider. |

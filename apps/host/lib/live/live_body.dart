@@ -596,52 +596,36 @@ class _HostLiveStepActions extends StatelessWidget {
         ? CatchButtonStatus.loading
         : CatchButtonStatus.idle;
     final onResume = this.onResume;
-    if (state.paused && onResume != null) {
-      return CatchStack(
-        direction: CatchStackDirection.row,
-        gap: CatchStackGap.g8,
-        children: [
-          if (state.activeIndex > 0)
-            CatchButton(
-              label: l10n.hostLiveBackStep,
-              variant: CatchButtonVariant.secondary,
-              onPressed: changingStep ? null : onBack,
-            ),
-          Expanded(
-            child: CatchButton(
-              key: const ValueKey<String>('host-live-resume'),
-              label: l10n.hostLiveResume,
-              leading: CatchIcon(CatchIcons.play),
-              fullWidth: true,
-              status: status,
-              onPressed: changingStep ? null : onResume,
-            ),
-          ),
-        ],
-      );
-    }
+    final back = state.activeIndex == 0
+        ? null
+        : CatchButton(
+            label: l10n.hostLiveBackStep,
+            variant: CatchButtonVariant.secondary,
+            fullWidth: true,
+            onPressed: changingStep ? null : onBack,
+          );
     final onPause = this.onPause;
-    final canPause = onPause != null && state.stepStartedAt != null;
-    return CatchStack(
-      direction: CatchStackDirection.row,
-      gap: CatchStackGap.g8,
-      children: [
-        if (canPause)
-          CatchButton(
+    final resumes = state.paused && onResume != null;
+    final first = !resumes && onPause != null && state.stepStartedAt != null
+        ? CatchButton(
             key: const ValueKey<String>('host-live-pause'),
             label: l10n.hostLivePause,
             leading: CatchIcon(CatchIcons.pause),
             variant: CatchButtonVariant.secondary,
+            fullWidth: true,
             onPressed: changingStep ? null : onPause,
           )
-        else if (state.activeIndex > 0)
-          CatchButton(
-            label: l10n.hostLiveBackStep,
-            variant: CatchButtonVariant.secondary,
-            onPressed: changingStep ? null : onBack,
-          ),
-        Expanded(
-          child: CatchButton(
+        : back;
+    final main = resumes
+        ? CatchButton(
+            key: const ValueKey<String>('host-live-resume'),
+            label: l10n.hostLiveResume,
+            leading: CatchIcon(CatchIcons.play),
+            fullWidth: true,
+            status: status,
+            onPressed: changingStep ? null : onResume,
+          )
+        : CatchButton(
             label: next == null
                 ? l10n.hostLiveFinish
                 : l10n.hostLiveNext(step: next.step.title),
@@ -652,9 +636,14 @@ class _HostLiveStepActions extends StatelessWidget {
                 : next == null
                 ? onFinish
                 : onNext,
-          ),
-        ),
-      ],
+          );
+    if (first == null) return main;
+    return CatchStack(
+      direction: CatchStackDirection.row,
+      gap: CatchStackGap.g8,
+      railWidth: CatchStackSize.fit,
+      railSide: CatchStackPlacement.start,
+      children: [first, main],
     );
   }
 }

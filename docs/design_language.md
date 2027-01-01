@@ -286,7 +286,7 @@ only. Tracking is in em, so it scales with the size.
 | `title-bar` | 17px | 1.3 | 700 | 0 | Card, sheet and panel titles |
 | `title-row` | 16px | 1.35 | 600 | 0 | List row titles and names |
 | `title-top-bar` | 20px | 1.25 | 600 | −0.01em | Every top bar's title |
-| `label-button` | 15px | 1.3 | 600 | 0 | Large and medium button labels |
+| `label-button` | 15px | 1.3 | 600 | 0 | Large and medium button labels, the title of a message over the page and of the strip |
 | `label-action` | 14px | 1.3 | 600 | 0 | Small buttons, chips, text links |
 | `label-kicker` | 13px | 1.35 | 600 | 0 | Kickers, field labels, small grey labels |
 | `label-top-bar-context` | 13px | 1.35 | 600 | 0 | A pushed top bar's context line (reads label-kicker's values) |
@@ -459,8 +459,8 @@ Three surfaces stack. The page is `ground`, white by day. A block on it is a
 `tile`, grey with `radius-lg` corners. Anything inside a tile is `nested`, white
 again with `radius-md` corners; `CatchSurface` sets it automatically. Only
 floating things cast shadows: `shadow-float` (popovers, the booking card, pinned
-bars), `shadow-sheet` (bottom sheets and docks over content) and `shadow-dialog`
-(dialogs and toasts).
+bars, a message over the page), `shadow-sheet` (bottom sheets and docks over
+content) and `shadow-dialog` (dialogs).
 
 | Radius | Value | Use |
 | --- | --- | --- |
@@ -486,7 +486,9 @@ segmented items stay round on `radius-pill`. Heights are `control-lg`,
 secondary, ghost, quiet, accent and danger. Secondary carries a `stroke-control`
 (1.5px) outline in `controlLine`. Hover is `opacity-hover` (4%) and press is
 `opacity-pressed` (8%) with a 0.98 scale. Transform takes `duration-instant`
-(100ms) and colour takes `duration-quick` (160ms).
+(100ms) and colour takes `duration-quick` (160ms). A label is never drawn
+smaller than its text style: it takes a second line, or the buttons beside each
+other stack (R7 in `docs/ui_rules.md`).
 
 ### 7.1 Boxes, lines and shadows
 
@@ -501,8 +503,10 @@ secondary, ghost, quiet, accent and danger. Secondary carries a `stroke-control`
 
 A message in a page is `CatchNotice.inline`: the pale tint of its tone, its icon
 first, then the words and at most two buttons, which the notice draws itself.
-Tone changes color and icon, not layout. The strips under a top bar keep their
-own geometry (§7.2).
+Tone changes color and icon, not layout. A message over the page (`CatchNotice`)
+is white with a shadow, its tone in a round icon. The strip under a top bar
+(§7.2) is the notice from edge to edge. All three take their colors, icon and
+buttons from `CatchNoticeTone`.
 For inline empty content, an icon accompanies the heading and never reserves a
 column beside the whole paragraph. Message-only empty states omit decorative icons.
 The parent section list owns inter-module spacing through CatchGaps.section;
@@ -548,17 +552,17 @@ still uses named `CatchStroke` roles instead of feature-local literals.
 
 ### 7.2 Geometry is owned by the primitive
 
-Persistent offline/rehearsal context uses `CatchBanner.statuses`: full-width,
-square-edged bands with a shared icon, label-over-detail and trailing action
-anatomy. The screen owner places them **below the complete primary tab rail**,
+What holds for the whole app, such as being offline, uses `CatchBanner.statuses`:
+full-width, square-edged strips in the pale tint of their tone, with an icon,
+a title over one line of detail, and the button a row ends in. The screen owner places them **below the complete primary tab rail**,
 or below the title when there are no tabs; they never split title from tabs.
 Tabs and strips stay pinned together as the title scrolls away. Regular body
 content begins 16 pt after the last strip. Strips share 20 pt side gutters,
-a 64 pt minimum band height and 44 pt action targets; wrapping content may grow
-the band. At large text or narrow widths, actions reflow below the text.
+a 64 pt minimum height and 44 pt action targets; wrapping content may grow
+the strip. At large text or narrow widths, actions reflow below the text.
 These are durable context, not floating `CatchNotice` notifications or local
-mutation errors. Existing semantic palettes and localized copy remain in use;
-neither fixture sync timestamps nor unimplemented global Retry actions ship.
+mutation errors. Neither fixture sync timestamps nor unimplemented global
+Retry actions ship.
 
 When a component family has shared placement geometry, the canonical primitive
 owns that geometry along with safe-area, platform, focus, and disabled/loading
@@ -567,12 +571,11 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
 
 - Notice identity is supplied by its feature adapter through `CatchNoticeData`:
   localized title/message, semantic tone, optional icon, optional
-  `CatchPersonAvatarItem`, and an optional theme-derived `accentColor`. A person
-  replaces the status glyph and reuses `CatchAvatar` for circular photos
-  and initials fallback. The shared notice still owns typography, icon/avatar
-  extent, spacing, surface and tint derivation. Do not create separate visual
-  match/message widgets merely to change copy, identity or color. A color
-  override does not waive contrast review in both themes.
+  `CatchPersonAvatarItem`. A person replaces the icon and reuses `CatchAvatar`
+  for circular photos and initials fallback. The tone alone decides the colors,
+  and the icon when the caller names none. The shared notice owns typography,
+  icon/avatar extent, spacing and surface. Do not create separate visual
+  match/message widgets merely to change copy, identity or color.
   `CatchNoticeData.arrival` makes the whole card the open target with no visible
   Open/Dismiss buttons; swipe up or sideways dismisses it, as do Escape and the
   accessibility dismiss action. A downward drag does not open.
@@ -596,13 +599,13 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   `CatchDock` with `placement: bar`; callers do not estimate action or
   safe-area heights.
 - Top-bar actions go in `CatchTopBar`'s slots, which own their gaps and
-  sizes; callers do not compose parallel header rows. A quiet text action
-  goes in `action`, the one labelled button in `button` (`CatchTopBarButton`,
-  sized by the bar for the window, or drawn as a labelled icon on a compact
-  row when its label does not fit beside the title, or whenever it asks for
-  `CatchTopBarButtonMode.icon`), and icon actions and
-  menus in `actions`,
-  with overflow last. A `CatchViewScreen` view puts its button in
+  look; callers do not compose parallel header rows. Every control is 48 tall
+  in the same bordered capsule, never filled: one icon is a circle, and icons
+  share a capsule with the label after them. The main labelled action goes in
+  `button` and a second one in `action` (both `CatchTopBarAction`; the main one
+  becomes its icon on a compact row when its label does not fit beside the
+  title, or whenever it asks for `CatchTopBarActionMode.icon`), and icon actions
+  and menus in `actions`, with the one overflow menu last. A `CatchViewScreen` view puts its button in
   `CatchScreenView.button`. A `CatchButton` inside either `actions` fails the
   `catch_top_bar_button_uses_slot` lint.
 - Screen hierarchy follows one control per level. Shell destinations express
@@ -823,8 +826,11 @@ that detaches the explanation from the options it describes.
   enlarge phone components. The canonical Host contract lives in
   [`app_architecture.md#host-adaptive-workspace-specification`](app_architecture.md#host-adaptive-workspace-specification).
 - **Motion:** route motion through `CatchMotion` and
-  `package:catch_ui/catch_ui.dart`. Use `catchSelectionHaptic()` for
-  discrete choices, `catchTransitionHaptic()` for map/sheet state changes,
+  `package:catch_ui/catch_ui.dart`. The kit's controls call
+  `catchSelectionHaptic()` themselves when a finger changes a choice that
+  stays on screen ([ui_rules.md, R13](ui_rules.md#r13-motion)); a screen calls
+  it only for a choice the kit does not draw, such as a map pin. Use
+  `catchTransitionHaptic()` for map/sheet state changes,
   `CatchRevealViewport` for calm card-to-detail routes, and
   `CatchHeroViewport` for hero flights. Avoid
   raw `Duration(...)`, ad-hoc `Hero`, and direct `HapticFeedback` in product UI
@@ -967,10 +973,9 @@ document the map-pin palette as a sanctioned expressive-art exception here.
 
 ## Host bottom-sheet composition
 
-`CatchSheet.standard` and `.filter` own the modal surface, heading inset, body gap, scrolling,
-keyboard clearance and bottom safe region. Short sheets fit their content; long
-sheets use the shared viewport cap. Choices align with the heading through
-`CatchMenuRow.sheet`, wrap their labels, and show a trailing selection mark.
+R2 in `docs/ui_rules.md` owns how a sheet is laid out, and `CatchSheet.sections`
+draws it. Choices align with the heading through `CatchMenuRow.sheet`, wrap
+their labels, and show a trailing selection mark.
 Single-choice sort and membership menus use those rows. People and Forms filters
 use wrapping `CatchChoiceInput` chips in multiple mode inside titled sections.
 Selected chips include a checkmark. Choices within a category are OR; nonempty
@@ -983,29 +988,25 @@ conditions. Reset all clears the editable form scope and answers. Supported answ
 and active-question limits come from the request contract.
 
 Selections apply immediately and remain visible when the sheet reopens. These
-filters have Reset all in the header and a full-width Close action using
-`CatchSheet.filter` so dismissal remains visible while the
-choices scroll. Ordinary filter sheets have no instructional subtitle or filter-logic
-explanation. The filter constructor does not expose subtitle or footer styling.
-Counts belong in the directory summary rather than changing a
-chip's width.
+filters have Reset all beside the title and one outlined Done, which stays in
+view while the choices scroll. They have no instructional subtitle or
+filter-logic explanation. Counts belong in the directory summary rather than
+changing a chip's width.
 
 A sheet groups its content with the same `CatchSection` as a page. The sheet
-sets the side margin; never add a card because the content is in a sheet. Keep
-different interaction contracts visible: choices apply on tap, Close dismisses
-immediate filters, and
-Save/Send confirms an editor through a full-width footer action.
+sets the side margin and the gap between sections; never add a card because the
+content is in a sheet. Keep different interaction contracts visible: choices
+apply on tap, Done dismisses immediate filters, and Save or Send confirms an
+editor.
 
 Titled chip groups are a `CatchSection` whose child is the chip `Wrap`. The
-section owns the space between its title and the first chip, and
-`CatchSectionList` or `CatchStack` owns the gap between groups. Do not build a
+section owns the space between its title and the first chip. Do not build a
 separate filter heading style.
 
-Footer emphasis follows purpose through `CatchButton.sheet`: `dismiss` and
-`alternative` are outlined secondary actions; `commit` is filled primary.
-Width is independent of emphasis. Close and Start a fresh event are secondary;
-Save, Apply and Publish are commit actions. Filters apply immediately and Close
-only dismisses, so they must not suggest an additional commit.
+The button of a sheet follows its purpose. `primary` is what the sheet is for:
+Save, Apply, Publish. `secondary` is the other way out: Cancel, Remove, Start a
+fresh event. Filters apply immediately and Done only dismisses, so they have a
+`secondary` alone and must not suggest an additional commit.
 
 Create event keeps what the host types on their phone as they go, so leaving
 never asks whether to save. Finish later and Close both keep the draft and say
@@ -1018,8 +1019,8 @@ lists its steps and what is left beside the form, so it skips that screen.
 Only a draft that is on this phone alone can be deleted there, and it asks first.
 
 Draft rows are ordinary `CatchIndexRow`s: the name is the title, the date tile
-shows the day once there is one, and the line under it says what is left or that
-the draft is on this phone. Blocking source policy and rendered geometry tests
+shows the day, or a pencil until there is one, and the line under it says what
+is left or that the draft is on this phone. Blocking source policy and rendered geometry tests
 for sheets are in `catch_bottom_sheet_policy_test.dart`; shared sheet tests cover
 action roles and persistent dismissal at small viewports and 200% text.
 

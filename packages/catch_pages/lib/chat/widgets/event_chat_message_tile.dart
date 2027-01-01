@@ -166,6 +166,8 @@ class EventChatMessageTile extends StatelessWidget {
               name: message.senderName ?? '',
               note: announcement ? l.eventChatAnnouncement : null,
             ),
+      // The host's own says so too: it was not an ordinary message.
+      label: announcement && isMe ? l.eventChatAnnouncement : null,
       footer: footer.isEmpty
           ? null
           : CatchStack(

@@ -9,7 +9,7 @@
     "OfflineBanner",
     "StatusStrip"
   ],
-  "summary": "The strips under a screen's top bar for what holds for the whole app: offline, practice. Screen layouts place them once; a message about something on the page is a Notice.",
+  "summary": "The strips under a screen's top bar for what holds for the whole app, such as being offline. Screen layouts place them once; a message about something on the page is a Notice, and a strip looks like one that runs from edge to edge.",
   "dart": {
     "symbol": "CatchBanner",
     "file": "packages/catch_ui/lib/src/components/catch_banner.dart",
@@ -45,27 +45,27 @@
     ],
     "states": [
       "offline",
-      "rehearsal",
+      "with-action",
       "stacked",
       "empty"
     ],
     "slots": [],
     "tokens": [
-      "space.s1",
       "space.s2",
-      "space.micro10",
-      "theme.light.color.bg",
-      "theme.light.color.warning",
-      "theme.light.color.danger"
+      "space.s3",
+      "space.micro2",
+      "theme.light.color.tintYellow",
+      "theme.light.color.deepYellow",
+      "theme.light.color.ink"
     ],
     "dartRoles": [
       "CatchBannerStatus",
-      "CatchBannerAction",
       "CatchBannerStatusScope",
-      "CatchButton.text",
-      "CatchIconAction",
-      "CatchTextStyles.kicker",
-      "CatchTextStyles.supporting"
+      "CatchNoticeTone",
+      "CatchNoticeAction",
+      "CatchButton.row",
+      "CatchTextVariant.labelButton",
+      "CatchTextVariant.bodySmall"
     ],
     "goldens": [
       "banner_family"
@@ -87,12 +87,11 @@
   },
   "handoff": {
     "allowedChildren": [
-      "catch.button",
-      "catch.icon_button"
+      "catch.button"
     ],
     "notes": [
-      "CatchBanner.statuses renders durable offline and rehearsal context as full-width live-region bands. Features supply typed data; canonical screen layouts alone place the collection, consume publication once and pin its measured extent.",
-      "Status bands retain their existing tint, 4.5:1 copy/action contrast, narrow/large-text action reflow and separate supported actions. They have no auto-dismissal or arrival animation.",
+      "CatchBanner.statuses renders what holds for the whole app as full-width live-region strips. Features supply typed data; canonical screen layouts alone place the collection, consume publication once and pin its measured extent.",
+      "A strip takes its tint, icon and buttons from its tone (CatchNoticeTone), as a notice does; a warning unless it says otherwise. Its buttons go under the words on a narrow screen and at large text. It has no auto-dismissal or arrival animation.",
       "Help, a warning or an error about something on the page is CatchNotice.inline, never a strip."
     ]
   },

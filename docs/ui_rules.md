@@ -72,6 +72,18 @@ Check: audit `brandFont`.
   above it, the title or the view switcher.
 - One thing scrolls the page: the screen frame. `docs/app_architecture.md`
   owns the screen frame, the scroll owner and the body recipes.
+- **Wide windows.** The sides grow to 32 from 600 wide and to 48 from 840, and
+  sections stand 40 apart. Reading and forms stay in a centered column of 600
+  (`lane`). From 960 what belongs beside the page stands in a second column of
+  360 (`aside`); on a narrower window it follows below. Nothing is there only
+  on a wide window.
+- **A sheet is a small page.** `CatchSheet.sections` lists its sections, 28
+  apart, and ends as a page does, with the one or two buttons of the dock. Its
+  title is `title-bar` with an optional sentence and one link beside it. A
+  heading inside is as large as its rows, never larger than the title. The
+  sheet grows with what it holds up to 90% of the screen. Then that scrolls and
+  the buttons stay in view. A sheet that saves as you go ends in one outlined
+  "Done". A panel that floats has the same room on all four sides.
 - A section's heading lines up with the text of its rows: at the page edge over
   a plain list, 16 in over a box.
 - A section does not repeat a title the top bar or the selected tab already
@@ -80,11 +92,12 @@ Check: audit `brandFont`.
   subject, so a bar title that says the same waits until the heading has
   scrolled away, and a picture never carries the name again. Rows and cards
   about other events or people name their own. Host is a tool: its tables and
-  boards may repeat a value on every row.
+  boards may repeat a value on every row, unless the heading already says it.
 
 Check: the screen sweep (a section off its page edge); the
 `catch_section_adds_no_side_margin` lint; audit `edge`, `gap`, `boxEdge` and `repeat`; the
-scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart`.
+scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart` and
+`packages/catch_ui/test/components/catch_sheet_test.dart`.
 
 ## R3. Top bar
 
@@ -110,7 +123,12 @@ scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart`.
   the page moves, and with reduced motion the title changes size at once.
 - A chat uses `CatchScreen.thread`, so its messages run under the pieces, and
   passes `identity`: the avatar and the name are one button that opens the
-  person. No separate profile icon.
+  person. No separate profile icon. The avatar is always a circle, for an event
+  or a group too: it fits the round end of its capsule.
+- A bar or a pane's header has one "…" menu, last of its small actions. The
+  menu has sections of up to five: what is the reader's own, then what changes
+  the page for everyone, with the action that cannot be undone last and red.
+  What only some people may do is a section of it, never a second menu.
 - A `step`, `live` or `moment` bar stays still with the small title, and so does
   the bar over a body that scrolls itself and the one-row bar of a wide window.
 - The bar has six kinds, chosen by what the screen is: `tabHome` (a tab's
@@ -131,7 +149,8 @@ scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart`.
   line, and only then is the title shortened.
 - `design/components/guidelines/catch.top_bar.md` describes each kind.
 
-Check: audit `header` and `bar20`; the top bar contract check;
+Check: audit `header` and `bar20`; the top bar contract check; a debug build
+and every test and capture fail on a header with two "…" menus;
 `packages/catch_ui/test/patterns/catch_screen_title_test.dart`.
 
 ## R4. Text
@@ -147,18 +166,18 @@ builds a text style.
 | `display-sm` | 24 / 760 | Section titles, numbers in tiles |
 | `display-xs` | 20 / 760 | The smallest brand-font line |
 | bar title | 20 / 600 | The top bar title; drawn at 28 at the top of a phone page (R3) |
-| `title-bar` | 17 / 700 | Sheet and card titles (not the top bar) |
+| `title-bar` | 17 / 700 | Titles of sheets, cards and questions (not the top bar) |
 | `title-row` | 16 / 600 | The first line of a row |
-| `body-input` | 16 / 400 | Typed and picked values in fields |
+| `body-input` | 16 / 400 | Typed and picked values in fields, what a menu offers |
 | `body` | 15 / 400 | Sentences, values at the end of a row |
-| `body-small` | 14 / 400 | Dense secondary text |
+| `body-small` | 14 / 400 | Dense secondary text, the sentence under the title of a sheet, a question or a message |
 | `body-meta` | 13 / 400 | Second line of a row, hints, captions, field support text |
-| `label-button` | 15 / 600 | Large buttons |
+| `label-button` | 15 / 600 | Large buttons, the title of a message over the page and of the strip |
 | `label-action` | 14 / 600 | Small buttons, chips, field labels, text links |
 | `label-kicker` | 13 / 600 | Kickers, tile labels |
 | `label-top-bar-context` | 13 / 600 | The context line above the bar title |
 | `body-top-bar-status` | 13 / 400 | The status line under the bar title |
-| `label-badge` | 12 / 700 | Badges, tab bar labels |
+| `label-badge` | 12 / 700 | Badges, counts, tab bar labels |
 | `label-code` | 13 / 500, tracked | Codes |
 
 The display roles are the brand font, floor 20. Everything else is the
@@ -205,10 +224,10 @@ together), `bar20`, `styles`; the raw text style lints.
 |---|---|---|
 | Plain | No box | A page's opening text |
 | Tile | Grey fill, 20 corners (16 on Android), no outline, no shadow | A group of related facts or one task |
-| Nested | A tile inside a tile: 16 corners | One level only |
+| Nested | A tile inside a tile or a spotlight: 16 corners. Straight on a floating block a tile keeps its 20 | One level only |
 | Notice | The pale tint of its tone, 16 corners, its icon first | A message about what is around it: help, a warning, a result, why a save failed |
 | Spotlight | A format color or ink, 24 corners | The one thing that matters most; one per screen |
-| Floating | White with a shadow, 24 corners | Sheet, dialog, tab bar, menu, the dock's card on a wide window. A sheet is square where it meets the bottom of the screen |
+| Floating | White with a shadow, 24 corners | Sheet, dialog, tab bar, menu, a message over the page, the dock's card on a wide window. A sheet is square where it meets the bottom of the screen |
 
 - **Both apps box everything.** Every group of rows or numbers sits in a grey box,
   and a row on its own is its own box. `CatchSection` and `CatchIndexRow` draw
@@ -220,6 +239,8 @@ together), `bar20`, `styles`; the raw text style lints.
   is its own piece, 2 apart, with 16 corners at the ends of the list and 4
   between rows. Paragraphs that follow each other share a piece.
 - Never a box inside a box of the same grey.
+- A spotlight holds the thing itself: the person to find, the ticket, the score.
+  It never announces it, and the block below does not say it again.
 - A tile is never empty. With no data it shows one line of text or is left
   out.
 - Corners are 0, 4 (only between a list's rows on Android), 6 (only on a
@@ -256,7 +277,7 @@ question, not a new mix.
 | Row | Start | Text | End |
 |---|---|---|---|
 | Link | Optional icon | Title, support | Optional value, chevron |
-| Person | Avatar | Name and one badge, support | Chevron, after one short value (a time or an amount) if there is one; or one action |
+| Person | Avatar | Name and one badge, support | Chevron, after one short value (a time or an amount) if there is one; or one action; or a checkbox, where several people are picked |
 | Event | Date tile | Title, support, an optional meter as wide as the text | Status word, chevron |
 | Setting | None | Title, support | Switch, stepper or small chips |
 | Task | Optional status dot | Title, support | Chevron or one action |
@@ -283,10 +304,13 @@ question, not a new mix.
   loading and a failure to load show. Never a button under the list.
 - One list, one row kind and one density. A list does not mix a tall,
   featured form of a row with a compact one.
+- Titles in one list start at the same place. An event without a date keeps the
+  date tile, with an icon in it (`CatchIndexRowDate.none`).
 - The last row of a list may act on the list itself: bring more of it, or add to
   it. A link that opens the whole list on another page goes beside the heading.
 
 Check: `CatchIndexRow` requires `end:`, so a row without one does not compile;
+the `catch_index_row_keeps_its_date_tile` lint;
 audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 
 ## R7. Controls
@@ -296,17 +320,28 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   fill, no outline, never primary. A top bar draws its own (R3). Corners 10.
   Kinds: primary (filled), secondary, quiet (text), danger, and light for use
   on color.
+- **A button's label never shrinks.** A button that fills its width first gives
+  up some of the space beside the label, down to 12 on each side. A label still
+  too long takes a second line. Buttons side by side stack instead, as soon as
+  one label would not fit on one line, each the full width. `CatchStack` does
+  it: an `equal` row, or a `fit` rail for a short button beside a long one. The
+  `catch_button_row_measures_labels` lint rejects a button stretched by hand.
 - **The dock** has no surface and no line on a phone. The page scrolls under it
   and fades into its own ground above the buttons. One action is full width.
   With two, the secondary is text on the page's start edge and the primary
-  sits at the end edge at its label's width.
+  sits at the end edge at its label's width. A sheet ends in the same buttons.
 - **One bar at the bottom.** On a phone, a Host page with back or close and its
-  own dock hides the tab bar until you leave it. A tab's first screen keeps the
-  tab bar, and the rail and sidebar never hide.
+  own dock, or a chat with its message box, hides the tab bar until you leave
+  it. A tab's first screen keeps the tab bar, and the rail and sidebar never
+  hide.
+- **The message box** is the last thing in a chat, and nothing sits on it as a
+  card. A choice about the next message is an icon in the box. While it is on, a
+  line above the box says what will happen, with a close to take it back, and it
+  is over once the message is sent.
 - One primary button per block, and none in a row.
 - The action that makes something names it: "New event", "Add person", never
   "New" or "Add" alone. An action few people need, such as an export, goes in
-  the bar's "…" menu.
+  the bar's "…" menu (R3). "…" always opens that menu, never anything else.
 - **Chips.** 38 tall pill, `label-action`, no shadow. Chips filter or pick
   several.
 - **Switches.** The phone's own, in ink: 51 × 31 on iPhone, 52 × 32 on Android
@@ -327,6 +362,8 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 - A choice that reveals more fields has a short label naming the decision,
   and says what it does in its support text. A validation error opens
   whatever hides the field it belongs to: a collapsed group or another step.
+- A choice that can't change anymore keeps its chosen option as clear as before.
+  Only the options nobody chose fade, and a line says why it is fixed.
 - **One job, one control.** A segmented control switches between views of one
   list. Chips filter or multi-pick. Choice cards pick one option that needs a
   sentence of explanation. When the choice is the whole screen, tapping a card
@@ -339,7 +376,10 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 
 Check: audit `btnH`, `chipH`, `corner`, `primary2`, `primaryScreen`,
 `switchers` and `controlSize`; the
-hand-built control lints; the type of the frame's `floatingAction` slot; peer
+hand-built control lints, with `catch_more_icon_uses_action_menu` for "…"; the
+type of the frame's `floatingAction` slot; the tab bar by
+`apps/host/test/routing/host_shell_dock_test.dart`; a chat in any frame but
+`CatchScreen.thread` fails in debug builds and tests; peer
 views by `packages/catch_ui/test/patterns/catch_view_screen_test.dart`; where search and
 Filter go, by eye.
 
@@ -392,12 +432,24 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
   icon is red. The title of a failure names what didn't load.
 - Empty is one sentence and one action. A missing value does not change what
   a block looks like.
+- What isn't there is empty, not failed. A page for something that was removed,
+  or that someone may not see, has the grey circle and a way back. Red says
+  that something broke and that trying again may help.
 - **What went wrong shows where it happened.** A whole page: the failed page. One
   list or section: its last row, with Try again. A save or a send: a danger
   notice above the button. One field: the line under it. The whole app, such as
   being offline: the strip under the top bar.
+- **While something saves, only its button changes.** The spinner stands where
+  the label was, so the button keeps its size. Everything else keeps its look
+  and waits: it takes no taps, but the page still scrolls and the back button
+  works. Fading says "you can't change this", so a moment's wait fades nothing.
 - A notice (`CatchNotice.inline`) says one thing, stays as long as it is true
   and has two buttons at most, which it draws itself.
+- A message over the page (`CatchNotice`) tells what just happened, such as
+  "Link copied", and leaves by itself after a few seconds. So nothing that
+  someone still has to do is said only there.
+- The notice, the message over the page and the strip take the same colors,
+  icons and buttons from their tone (`CatchNoticeTone`).
 - A detail screen whose title loads late is handed the known name when it
   opens, so loading and error never show the parent list's title.
 
@@ -435,6 +487,13 @@ still use a word on the list and fails when there are more; the rest by eye.
 Motion and haptics go through `CatchMotion` and the kit's haptic helpers. A
 screen has no raw duration, no hand-made `Hero` and no direct
 `HapticFeedback` call.
+
+- A light tick says that a finger changed a choice that stays on screen: a
+  switch, a checkbox, an option, a segment, a tab, a step of a stepper or
+  slider, a star score, a picked value. The kit's control ticks by itself,
+  once per change.
+- Nothing ticks for a button, a row that opens something, typing, or a tap
+  that changes nothing.
 
 Check: the raw motion lints; `Hero` and haptics by eye.
 

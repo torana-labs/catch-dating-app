@@ -100,6 +100,7 @@ import 'package:catch_pages/celebration/celebration_effects_controller.dart';
 import 'package:catch_pages/chat/chat_screen.dart';
 import 'package:catch_pages/chat/widgets/chat_input.dart';
 import 'package:catch_pages/chat/widgets/chat_share_card.dart';
+import 'package:catch_pages/event/event_detail_body.dart';
 import 'package:catch_pages/event/event_detail_screen.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
 import 'package:catch_pages/event/event_joined_celebration_screen.dart';
@@ -137,7 +138,6 @@ import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_platform/riverpod_ui/catch_external_share_sheet.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';
 import 'package:catch_profiles/data/onboarding_draft_repository.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
@@ -210,6 +210,7 @@ import 'entries/match_chat_context.dart';
 import 'entries/member_event_discovery.dart';
 import 'entries/you_activity.dart';
 import 'entries/you_forms.dart';
+import 'shared/consumer_quiet_reads.dart';
 import 'shared/event_success_companion_capture.dart';
 import 'shared/match_chat_fixtures.dart';
 import 'shared/member_discovery_items.dart';
@@ -631,44 +632,38 @@ class _EventDetailBookingMutationCapture extends ConsumerStatefulWidget {
 
 class _EventDetailBookingMutationCaptureState
     extends ConsumerState<_EventDetailBookingMutationCapture> {
-  bool _started = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _started) return;
-      _started = true;
-      _eventDetailBookingMutationResetContainer = ProviderScope.containerOf(
-        context,
-        listen: false,
-      );
-      _resetEventDetailBookingMutations();
-      switch (widget.mode) {
-        case _EventDetailBookingMutationCaptureMode.bookPending:
-          _runPending(EventBookingController.bookMutation, true);
-          break;
-        case _EventDetailBookingMutationCaptureMode.bookSuccess:
-          _runSuccess(EventBookingController.bookMutation, true);
-          break;
-        case _EventDetailBookingMutationCaptureMode.bookError:
-          unawaited(
-            _runError(EventBookingController.bookMutation, 'booking failed'),
-          );
-          break;
-        case _EventDetailBookingMutationCaptureMode.cancelPending:
-          _runPending<void>(EventBookingController.cancelMutation, null);
-          break;
-        case _EventDetailBookingMutationCaptureMode.cancelSuccess:
-          _runSuccess<void>(EventBookingController.cancelMutation, null);
-          break;
-        case _EventDetailBookingMutationCaptureMode.cancelError:
-          unawaited(
-            _runError(EventBookingController.cancelMutation, 'cancel failed'),
-          );
-          break;
-      }
-    });
+  /// Runs once the page is loaded: a booking that nothing on the page follows
+  /// yet leaves no trace on it.
+  void start() {
+    _eventDetailBookingMutationResetContainer = ProviderScope.containerOf(
+      context,
+      listen: false,
+    );
+    _resetEventDetailBookingMutations();
+    switch (widget.mode) {
+      case _EventDetailBookingMutationCaptureMode.bookPending:
+        _runPending(EventBookingController.bookMutation, true);
+        break;
+      case _EventDetailBookingMutationCaptureMode.bookSuccess:
+        _runSuccess(EventBookingController.bookMutation, true);
+        break;
+      case _EventDetailBookingMutationCaptureMode.bookError:
+        unawaited(
+          _runError(EventBookingController.bookMutation, 'booking failed'),
+        );
+        break;
+      case _EventDetailBookingMutationCaptureMode.cancelPending:
+        _runPending<void>(EventBookingController.cancelMutation, null);
+        break;
+      case _EventDetailBookingMutationCaptureMode.cancelSuccess:
+        _runSuccess<void>(EventBookingController.cancelMutation, null);
+        break;
+      case _EventDetailBookingMutationCaptureMode.cancelError:
+        unawaited(
+          _runError(EventBookingController.cancelMutation, 'cancel failed'),
+        );
+        break;
+    }
   }
 
   void _resetEventDetailBookingMutations() {
@@ -725,6 +720,24 @@ enum _EventDetailBookingMutationCaptureMode {
   cancelPending,
   cancelSuccess,
   cancelError,
+}
+
+/// Giving a place back, and what goes wrong with it, shows on the sheet that
+/// has the button.
+Future<void> _driveEventDetailCancelMutation(WidgetTester tester) async {
+  tester.widget<EventDetailBody>(find.byType(EventDetailBody)).onManage!();
+  await pumpFeatureUi(tester);
+  await _driveEventDetailBookingMutation(tester);
+}
+
+Future<void> _driveEventDetailBookingMutation(WidgetTester tester) async {
+  tester
+      .state<_EventDetailBookingMutationCaptureState>(
+        find.byType(_EventDetailBookingMutationCapture),
+      )
+      .start();
+  await tester.pump();
+  await pumpFeatureUiFor(tester, const Duration(milliseconds: 400));
 }
 
 Completer<void>? _eventDetailBookingMutationPendingCompleter;
@@ -916,6 +929,31 @@ List<Object> _exploreProviderOverrides({
     ),
     exploreRecommendationsProvider.overrideWithValue(AsyncData(forYou)),
   ];
+}
+
+/// What Explore finds for [word]: the overrides stand in for the search and
+/// the filters, so they have to leave out what those would.
+List<Object> _exploreMatchingProviderOverrides(String word) {
+  final organizers = [
+    for (final organizer in memberDiscoveryOrganizers)
+      if (organizer.tags.contains(word)) organizer,
+  ];
+  return _exploreProviderOverrides(
+    viewModel: AsyncData(
+      ExploreViewModel.partition(
+        organizers: organizers,
+        joinedOrganizerIds: const <String>{},
+      ),
+    ),
+    feed: AsyncData(
+      ExploreFeedViewModel(
+        items: [
+          for (final item in memberDiscoveryItems)
+            if (organizers.contains(item.organizer)) item,
+        ],
+      ),
+    ),
+  );
 }
 
 /// Three picks from the discovery fixtures, each with a different reason.
@@ -1770,7 +1808,6 @@ class _PublicProfileReportSheetCapture extends StatelessWidget {
       alignment: Alignment.bottomCenter,
       child: PublicProfileReportSheet(
         profileName: ProfileSurfaceFixtures.targetPublicProfile.name,
-        onReasonSelected: (_) {},
       ),
     );
   }
@@ -1923,6 +1960,11 @@ List<Object> _dashboardProviderOverrides({
 
 enum _DashboardCheckInMutationMode { pending, error }
 
+/// Until the screen has loaded and follows what a capture is about to run. An
+/// action nothing follows yet leaves no trace on the screen.
+Future<void> _untilFollowed() =>
+    Future<void>.delayed(const Duration(milliseconds: 200));
+
 class _DashboardCheckInMutationCapture extends ConsumerStatefulWidget {
   const _DashboardCheckInMutationCapture({required this.mode});
 
@@ -1940,7 +1982,8 @@ class _DashboardCheckInMutationCaptureState
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _untilFollowed();
       if (!mounted || _started) return;
       _started = true;
       EventBookingController.selfCheckInMutation.reset(ref);
@@ -2416,47 +2459,44 @@ Widget _organizerDetailMutationCapture({
 }) {
   // The page as the route draws it: the Follow section shows the pending
   // follow, and a failed one raises the route's danger notice.
-  // The app mounts the notice overlay above every route.
-  return CatchNoticeOverlay(
-    child: CatchRoot(
-      child: Consumer(
-        builder: (context, ref, _) => CatchScreen(
-          topBar: CatchTopBar(
-            variant:
-                CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact
-                ? CatchTopBarVariant.subject
-                : CatchTopBarVariant.tool,
-            title: _organizerDetailOrganizer.name,
-            back: const CatchTopBarBack(),
-          ),
-          body: _OrganizerFollowErrorNotice(
-            error: mutationError,
-            child: OrganizerDetailBody(
-              state: OrganizerDetailBodyState.fromPage(
-                page: buildOrganizerPage(
-                  _organizerDetailOrganizer,
-                  events: _organizerDetailEvents,
-                  reviews: _organizerDetailReviews,
-                ),
-                organizer: _organizerDetailOrganizer,
-                userProfile: isAuthenticated ? captureViewer : null,
-                uid: isAuthenticated ? captureViewerUid : null,
-                isMember: isMember,
-                isMutating: isMutating,
-                organizerPushNotificationsEnabled: isMember,
-                isAuthenticated: isAuthenticated,
+  return CatchRoot(
+    child: Consumer(
+      builder: (context, ref, _) => CatchScreen(
+        topBar: CatchTopBar(
+          variant:
+              CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact
+              ? CatchTopBarVariant.subject
+              : CatchTopBarVariant.tool,
+          title: _organizerDetailOrganizer.name,
+          back: const CatchTopBarBack(),
+        ),
+        body: _OrganizerFollowErrorNotice(
+          error: mutationError,
+          child: OrganizerDetailBody(
+            state: OrganizerDetailBodyState.fromPage(
+              page: buildOrganizerPage(
+                _organizerDetailOrganizer,
+                events: _organizerDetailEvents,
+                reviews: _organizerDetailReviews,
               ),
-              now: ref.watch(appClockProvider).now(),
-              // The route disables Follow while one is pending; the rest
-              // stays live.
-              followHandlers: OrganizerFollowHandlers(
-                onFollow: isMutating ? null : () {},
-                onUnfollow: isMutating ? null : () {},
-                onSignIn: () {},
-                onToggleNotifications: () {},
-              ),
-              onEventSelected: (_) {},
+              organizer: _organizerDetailOrganizer,
+              userProfile: isAuthenticated ? captureViewer : null,
+              uid: isAuthenticated ? captureViewerUid : null,
+              isMember: isMember,
+              isMutating: isMutating,
+              organizerPushNotificationsEnabled: isMember,
+              isAuthenticated: isAuthenticated,
             ),
+            now: ref.watch(appClockProvider).now(),
+            // The route disables Follow while one is pending; the rest
+            // stays live.
+            followHandlers: OrganizerFollowHandlers(
+              onFollow: isMutating ? null : () {},
+              onUnfollow: isMutating ? null : () {},
+              onSignIn: () {},
+              onToggleNotifications: () {},
+            ),
+            onEventSelected: (_) {},
           ),
         ),
       ),
@@ -2669,7 +2709,8 @@ List<Object> _hostChatProviderOverrides({
   final effectiveMatch = match ?? _hostInquiryMatch;
   final id = matchId ?? effectiveMatch.id;
   final hasMatch = matchId == null || match != null;
-  final effectiveMessages = messages ?? _hostInquiryMessages;
+  final effectiveMessages =
+      messages ?? (hasMatch ? _hostInquiryMessages : const <ChatMessage>[]);
   final matchRepository = MatchesChatFixtureMatchRepository(
     matches: [if (hasMatch) effectiveMatch],
     matchById: {id: hasMatch ? effectiveMatch : null},
@@ -3100,7 +3141,10 @@ List<Object> _matchChatProviderOverrides({
       match ?? MatchesChatSurfaceFixtures.activeConversationMatch();
   final id = matchId ?? effectiveMatch.id;
   final effectiveMessages =
-      messages ?? MatchesChatSurfaceFixtures.conversationMessages;
+      messages ??
+      (matchId == null || match != null
+          ? MatchesChatSurfaceFixtures.conversationMessages
+          : const <ChatMessage>[]);
   final matchRepository = MatchesChatFixtureMatchRepository(
     matches: [if (matchId == null || match != null) effectiveMatch],
     matchById: {id: matchId == null || match != null ? effectiveMatch : null},
@@ -4402,7 +4446,23 @@ enum _AuthCaptureMode {
   verifyCodePending,
   verifyCodeError,
   resendPending,
-  resendError,
+  resendError;
+
+  /// Whether the picture is of the step that asks for the code.
+  bool get opensCodeStep => switch (this) {
+    phoneEntry ||
+    phoneValid ||
+    countryCodeAustralia ||
+    sendCodePending ||
+    sendCodeError => false,
+    otpEntry ||
+    otpPartial ||
+    resendReady ||
+    verifyCodePending ||
+    verifyCodeError ||
+    resendPending ||
+    resendError => true,
+  };
 }
 
 class _AuthCapture extends StatelessWidget {
@@ -4878,6 +4938,7 @@ class _AuthCaptureSeederState extends ConsumerState<_AuthCaptureSeeder> {
   static const _countryCode = '+91';
 
   var _seeded = false;
+  var _codeStepOpen = false;
 
   @override
   void initState() {
@@ -4962,10 +5023,15 @@ class _AuthCaptureSeederState extends ConsumerState<_AuthCaptureSeeder> {
     }
   }
 
-  Future<void> _seedOtpStep() {
-    return ref
+  /// The screen clears the code when the code step opens, so a seeded code
+  /// needs the step to be open before the screen is.
+  Future<void> _seedOtpStep() async {
+    await ref
         .read(authControllerProvider.notifier)
         .sendOtp(_phoneNumber, _countryCode);
+    if (!mounted) return;
+    setState(() => _codeStepOpen = true);
+    await _untilFollowed();
   }
 
   void _runPending(Mutation<void> mutation) {
@@ -4978,7 +5044,10 @@ class _AuthCaptureSeederState extends ConsumerState<_AuthCaptureSeeder> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) =>
+      _codeStepOpen || !widget.mode.opensCodeStep
+      ? widget.child
+      : const SizedBox.expand();
 }
 
 Future<void> _driveAuthPhoneValidationError(WidgetTester tester) async {
@@ -5093,6 +5162,9 @@ class _LaunchAccessSubmitPendingCaptureState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       LaunchAccessController.submitMutation.reset(ref);
+      // The form follows this only once it has loaded; until then nothing
+      // else would keep it.
+      ref.listenManual(LaunchAccessController.submitMutation, (_, _) {});
       final completer = Completer<void>();
       unawaited(
         LaunchAccessController.submitMutation.run(ref, (_) => completer.future),
@@ -5881,7 +5953,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewTall,
     providerOverrides: _eventDetailCaptureProviderOverrides(
       viewModel: AsyncError<EventDetailViewModel?>(
-        StateError('No network connection for Event Detail'),
+        obviousOfflineException(),
         StackTrace.empty,
       ),
     ),
@@ -5952,6 +6024,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const _EventDetailBookingMutationCapture(
       mode: _EventDetailBookingMutationCaptureMode.bookPending,
     ),
+    drive: _driveEventDetailBookingMutation,
     cleanup: _cleanupEventDetailBookingMutationPending,
   ),
   ScreenCaptureEntry(
@@ -5962,6 +6035,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const _EventDetailBookingMutationCapture(
       mode: _EventDetailBookingMutationCaptureMode.bookSuccess,
     ),
+    drive: _driveEventDetailBookingMutation,
     cleanup: _cleanupEventDetailBookingMutationState,
   ),
   ScreenCaptureEntry(
@@ -5978,6 +6052,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const _EventDetailBookingMutationCapture(
       mode: _EventDetailBookingMutationCaptureMode.bookError,
     ),
+    drive: _driveEventDetailBookingMutation,
     cleanup: _cleanupEventDetailBookingMutationState,
   ),
   ScreenCaptureEntry(
@@ -5990,6 +6065,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const _EventDetailBookingMutationCapture(
       mode: _EventDetailBookingMutationCaptureMode.cancelPending,
     ),
+    includeOverlays: true,
+    drive: _driveEventDetailCancelMutation,
     cleanup: _cleanupEventDetailBookingMutationPending,
   ),
   ScreenCaptureEntry(
@@ -6002,6 +6079,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const _EventDetailBookingMutationCapture(
       mode: _EventDetailBookingMutationCaptureMode.cancelSuccess,
     ),
+    drive: _driveEventDetailBookingMutation,
     cleanup: _cleanupEventDetailBookingMutationState,
   ),
   ScreenCaptureEntry(
@@ -6014,6 +6092,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const _EventDetailBookingMutationCapture(
       mode: _EventDetailBookingMutationCaptureMode.cancelError,
     ),
+    includeOverlays: true,
+    drive: _driveEventDetailCancelMutation,
     cleanup: _cleanupEventDetailBookingMutationState,
   ),
   ScreenCaptureEntry(
@@ -6656,7 +6736,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewTall,
     providerOverrides: _organizerDetailProviderOverrides(
       viewModel: AsyncError<OrganizerDetailViewModel?>(
-        StateError('No network connection for Club Detail'),
+        obviousOfflineException(),
         StackTrace.empty,
       ),
     ),
@@ -7310,18 +7390,18 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'explore_search_query',
     routeIds: const <String>['exploreScreen'],
     device: CaptureDevice.reviewTall,
-    providerOverrides: _exploreProviderOverrides(),
+    providerOverrides: _exploreMatchingProviderOverrides('pickleball'),
     builder: (context) => _exploreCapture(searchQuery: 'pickleball'),
   ),
   ScreenCaptureEntry(
     id: 'explore_filters_active',
     routeIds: const <String>['exploreScreen'],
     device: CaptureDevice.reviewTall,
-    providerOverrides: _exploreProviderOverrides(),
+    providerOverrides: _exploreMatchingProviderOverrides('pickleball'),
     builder: (context) => _exploreCapture(
       seedFilters: const _ExploreCaptureFilterSeed(
         time: ExploreTimeFilter.nextWeek,
-        distance: ExploreDistanceFilter.threeKm,
+        distance: ExploreDistanceFilter.fiveKm,
         activity: ActivityKind.pickleball,
         highRatedOnly: true,
       ),
@@ -8330,9 +8410,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
       rotationAssignment: EventSuccessCompanionFixtures.rotationAssignment,
       rotationPeerProfiles: const [EventSuccessCompanionFixtures.peer],
-      now: EventSuccessCompanionFixtures.racketStart.subtract(
-        const Duration(hours: 1),
-      ),
+      standings: EventSuccessCompanionFixtures.racketStandings,
+      now: EventSuccessCompanionFixtures.racketStart,
     ),
   ),
   ScreenCaptureEntry(
@@ -8346,6 +8425,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       participation: EventSuccessCompanionFixtures.attendedParticipation(
         event: _eventSuccessMotionParityEvent,
       ),
+      standings: EventSuccessCompanionFixtures.racketStandings,
       now: _eventSuccessMotionParityAnchor.add(const Duration(seconds: 5)),
     ),
   ),
@@ -8362,6 +8442,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
       rotationAssignment: EventSuccessCompanionFixtures.rotationAssignment,
       rotationPeerProfiles: const [EventSuccessCompanionFixtures.peer],
+      standings: EventSuccessCompanionFixtures.racketStandings,
       now: EventSuccessCompanionFixtures.racketStart.subtract(
         const Duration(hours: 1),
       ),
@@ -8468,6 +8549,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
       rotationAssignment: EventSuccessCompanionFixtures.rotationAssignment,
       rotationPeerProfiles: const [EventSuccessCompanionFixtures.peer],
+      standings: EventSuccessCompanionFixtures.racketStandings,
       now: EventSuccessCompanionFixtures.racketStart.subtract(
         const Duration(hours: 1),
       ),
@@ -8645,6 +8727,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['chatScreen'],
     device: CaptureDevice.iphone17Pro,
     providerOverrides: _matchChatProviderOverrides(
+      uid: matchChatViewerUid,
       match: _matchChatEmptyMatch,
       messages: const <ChatMessage>[],
       event: _matchChatEmptyEvent,
@@ -8801,10 +8884,16 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         (ref) => Stream.value(captureEventGroups),
       ),
       matchRepositoryProvider.overrideWithValue(_matchesListMatchRepository),
-      for (final profile in _matchesListProfiles)
-        watchPublicProfileProvider(
-          profile.uid,
-        ).overrideWith((ref) => Stream.value(profile)),
+      // The list reads everyone's name in one read, not one each.
+      publicProfilesByIdsProvider(
+        PublicProfilesQuery([
+          for (final profile in _matchesListProfiles) profile.uid,
+        ]),
+      ).overrideWithValue(
+        AsyncData({
+          for (final profile in _matchesListProfiles) profile.uid: profile,
+        }),
+      ),
     ],
     builder: (context) => const ChatsListScreen(),
   ),
@@ -9758,9 +9847,9 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
 
 ScreenCaptureEntry findScreenCapture(String id) {
   final marketing = marketingScreenCaptures[id];
-  if (marketing != null) return marketing();
+  if (marketing != null) return withQuietReads(marketing());
   for (final entry in screenCaptureCatalog) {
-    if (entry.id == id) return entry;
+    if (entry.id == id) return withQuietReads(entry);
   }
   throw ArgumentError.value(id, 'id', 'Unknown screen capture id.');
 }

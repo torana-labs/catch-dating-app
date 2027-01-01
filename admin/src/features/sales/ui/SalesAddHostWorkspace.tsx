@@ -62,7 +62,7 @@ export function SalesAddHostWorkspace({canAddExisting, onAdded, onClose, onError
     if (selectedId && await c.addExisting(selectedId)) onAdded(selectedId);
   };
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={mode === "add" ? "Add a host" : "Nominate an organizer"} subtitle="Hosts"
+    <CatchSheet open onClose={onClose} title={mode === "add" ? "Add a host" : "Nominate an organizer"} subtitle="Hosts"
       footer={mode === "add" ? <CatchButton label={c.isSaving ? "Adding" : "Add to Sales"} onPressed={selectedId && !c.isSaving ? () => void add() : null} /> :
         <CatchButton label={c.isSaving ? "Nominating" : "Nominate"} onPressed={!problem && !c.isSaving ? () => void nominate() : null} />}>
       <CatchStack gap={12}>

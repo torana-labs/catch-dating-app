@@ -110,6 +110,24 @@ describe("EventRuntimePage conversation graph", () => {
       .toBeTruthy();
   });
 
+  it("offers another try when the page didn't load, and doesn't blame the link", () => {
+    Object.assign(runtimeController.value, {bootstrap: null, stage: "failed",
+      status: {message: eventRuntimeCopy.failedBody, tone: "is-error"}, retryLoad: vi.fn()});
+    render(
+      <MemoryRouter initialEntries={["/join/runtime-1"]}>
+        <Routes>
+          <Route path="/join/:publicRuntimeId" element={<EventRuntimePage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.getByRole("heading", {name: eventRuntimeCopy.failedTitle})).toBeTruthy();
+    expect(screen.getAllByText(eventRuntimeCopy.failedBody)).toHaveLength(1);
+    expect(screen.queryByText(eventRuntimeCopy.unavailableTitle)).toBeNull();
+    fireEvent.click(screen.getByRole("button", {name: eventRuntimeCopy.failedAction}));
+    expect(runtimeController.value.retryLoad).toHaveBeenCalledOnce();
+  });
+
   it("asks the host for help from the live screen and keeps help and safety apart", () => {
     render(
       <MemoryRouter initialEntries={["/join/runtime-1"]}>

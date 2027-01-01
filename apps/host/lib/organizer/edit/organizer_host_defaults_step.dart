@@ -197,9 +197,6 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
             contract: CatchContractConstraints
                 .createOrganizerCallablePayloadHostDefaultsPrimaryActivityKind,
             contractValueBuilder: (value) => value.name,
-            helperText: context
-                .l10n
-                .hostsOrganizerHostDefaultsStepTextNewEventsStartFrom,
             values: ActivityKind.eventCreationDefaults,
             itemLabelBuilder: (value) => value.label,
             itemAccentBuilder: (value) =>
