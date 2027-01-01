@@ -251,7 +251,6 @@ class _HostFormAutomationEditorState
                 sample: const HostSavedAudienceFilterOptions.empty(),
                 sectionsBuilder: (source) => [
                   CatchSection(
-                    title: l10n.hostAudienceAutomationWhen,
                     dividers: CatchSectionPlacement.none,
                     children: [
                       CatchTextField(

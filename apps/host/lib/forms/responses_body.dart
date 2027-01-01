@@ -7,7 +7,7 @@ import 'package:catch_host_app/forms/responses_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -23,7 +23,11 @@ class HostResponsesBody extends StatelessWidget {
     required this.onLoadMore,
     this.onSort,
     this.onFilters,
+    this.failed,
   });
+
+  /// Why there is nothing to show: the answers didn't load.
+  final CatchData<List<HostFormInboxEntry>>? failed;
 
   final HostResponsesState state;
 
@@ -59,36 +63,40 @@ class HostResponsesBody extends StatelessWidget {
             l10n.hostAudienceResultsVersion(version: selected),
         };
     final empty = state.entries.isEmpty && !state.canLoadMore;
-    final failed = state.loadMoreError != null;
+    final moreFailed = state.loadMoreError != null;
     return CatchDataBody<List<HostFormInboxEntry>>(
-      header: CatchSearchField(
-        key: const ValueKey<String>('host-responses-search'),
-        copy: catchSearchFieldCopy(l10n),
-        value: state.search,
-        contractExemption:
-            'A name to look for in the answers; nothing keeps it.',
-        placeholder: l10n.hostFormsResponsesSearch,
-        semanticLabel: l10n.hostFormsResponsesSearch,
-        onChanged: onSearch,
-        filterCount: state.filterCount,
-        onFilter: onFilters,
-      ),
-      data: state.status == HostResponsesStatus.loading
-          ? const CatchData.loading()
-          : !empty
-          ? CatchData.ready(state.entries)
-          : CatchData.empty(
-              CatchEmptyState(
-                key: const ValueKey<String>('host-responses-empty'),
-                icon: CatchIcons.document,
-                title: state.filtered
-                    ? l10n.hostFormResponsesNoMatchesTitle
-                    : l10n.hostFormResponsesEmptyTitle,
-                message: state.filtered
-                    ? l10n.hostFormResponsesNoMatchesBody
-                    : l10n.hostFormResponsesEmptyBody,
-              ),
+      header: failed != null
+          ? null
+          : CatchSearchField(
+              key: const ValueKey<String>('host-responses-search'),
+              copy: catchSearchFieldCopy(l10n),
+              value: state.search,
+              contractExemption:
+                  'A name to look for in the answers; nothing keeps it.',
+              placeholder: l10n.hostFormsResponsesSearch,
+              semanticLabel: l10n.hostFormsResponsesSearch,
+              onChanged: onSearch,
+              filterCount: state.filterCount,
+              onFilter: onFilters,
             ),
+      data:
+          failed ??
+          (state.status == HostResponsesStatus.loading
+              ? const CatchData.loading()
+              : !empty
+              ? CatchData.ready(state.entries)
+              : CatchData.empty(
+                  CatchEmptyState(
+                    key: const ValueKey<String>('host-responses-empty'),
+                    icon: CatchIcons.document,
+                    title: state.filtered
+                        ? l10n.hostFormResponsesNoMatchesTitle
+                        : l10n.hostFormResponsesEmptyTitle,
+                    message: state.filtered
+                        ? l10n.hostFormResponsesNoMatchesBody
+                        : l10n.hostFormResponsesEmptyBody,
+                  ),
+                )),
       sample: hostFormEntriesSample,
       sectionsBuilder: (entries) => [
         CatchSection(
@@ -102,12 +110,12 @@ class HostResponsesBody extends StatelessWidget {
                   onPressed: onSort,
                 ),
           empty: l10n.hostSortNobodySoFar,
-          more: state.canLoadMore || state.loadingMore || failed
+          more: state.canLoadMore || state.loadingMore || moreFailed
               ? CatchSectionMore(
-                  label: failed
+                  label: moreFailed
                       ? l10n.sharedActionTryAgain
                       : l10n.hostFormsResponsesMore,
-                  error: failed ? l10n.hostFormsLoadMoreFailed : null,
+                  error: moreFailed ? l10n.hostFormsLoadMoreFailed : null,
                   status: state.loadingMore
                       ? CatchButtonStatus.loading
                       : CatchButtonStatus.idle,
@@ -164,15 +172,16 @@ class HostResponsesResultsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (state.resultsError case final error?) {
-      return CatchLocalizedErrorState(
-        error,
-        context: AppErrorContext.formResponses,
-        onRetry: onRetry,
-      );
-    }
     return CatchDataBody<List<HostFormQuestionAggregate>>(
-      data: state.resultsPending
+      data: state.resultsError != null
+          ? catchDataFailed(
+              context,
+              state.resultsError!,
+              failed: l10n.hostFormsResponsesLoadFailed,
+              errorContext: AppErrorContext.formResponses,
+              onRetry: onRetry,
+            )
+          : state.resultsPending
           ? const CatchData.loading()
           : state.results.isEmpty
           ? CatchData.empty(

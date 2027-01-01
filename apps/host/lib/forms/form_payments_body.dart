@@ -36,7 +36,6 @@ class HostFormPaymentsBody extends StatelessWidget {
       data: data,
       sample: hostFormPaymentsSample,
       header: CatchStack(
-        gap: CatchStackGap.g16,
         children: [
           CatchText(l10n.hostFormPaymentsHelp, tone: CatchTextTone.secondary),
           CatchRail(

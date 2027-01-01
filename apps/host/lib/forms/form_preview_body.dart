@@ -3,7 +3,6 @@ import 'package:catch_forms/domain/forms/host_form_definition.dart';
 import 'package:catch_forms/domain/forms/host_form_question.dart';
 import 'package:catch_host_app/forms/form_samples.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -13,10 +12,9 @@ import 'package:flutter/widgets.dart';
 /// field people fill in. Answers stay on this page, so the logic rules
 /// can be tried; the send button is off and nothing is recorded.
 class HostFormPreviewBody extends StatefulWidget {
-  const HostFormPreviewBody({super.key, required this.definition});
+  const HostFormPreviewBody({super.key, required this.data});
 
-  /// The form; null while it is read.
-  final HostFormDefinition? definition;
+  final CatchData<HostFormDefinition> data;
 
   @override
   State<HostFormPreviewBody> createState() => _HostFormPreviewBodyState();
@@ -34,12 +32,13 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
     final l10n = context.l10n;
     // The form as guests will fill it in, in the guests' voice.
     return CatchRootScope(
-      data: CatchRootScope.of(context).copyWith(register: CatchRegister.app),
+      data: switch (widget.data) {
+        // That it didn't load is the host's page speaking.
+        CatchDataFailed() => CatchRootScope.of(context),
+        _ => CatchRootScope.of(context).copyWith(register: CatchRegister.app),
+      },
       child: CatchDataBody<HostFormDefinition>(
-        data: switch (widget.definition) {
-          null => const CatchData.loading(),
-          final definition => CatchData.ready(definition),
-        },
+        data: widget.data,
         sample: hostFormPreviewSample,
         sectionsBuilder: (definition) {
           final sections = definition.reachableSections(_answers);
@@ -51,7 +50,6 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
               tone: CatchTextTone.secondary,
             ),
             CatchStack(
-              gap: CatchStackGap.g8,
               children: [
                 CatchText(
                   definition.title,
@@ -64,7 +62,7 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
                     activity != null)
                   CatchText(
                     activity,
-                    variant: CatchTextVariant.labelAction,
+                    variant: CatchTextVariant.labelKicker,
                     tone: CatchTextTone.secondary,
                   ),
               ],
@@ -91,25 +89,18 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
                     ),
                     if (question.usedForGrouping)
                       if (question.groupingNeedsOwnYes)
-                        CatchFieldLanes.single(
-                          child: CatchField.toggle(
-                            key: ValueKey(
-                              'host-form-preview-groups-${question.questionId}',
-                            ),
-                            copy: catchFieldCopy(l10n),
-                            contractExemption:
-                                'A preview choice that is never sent.',
-                            title: l10n.hostFormPreviewGroupingAllow,
-                            value: _groupingAllowed.contains(
-                              question.questionId,
-                            ),
-                            onChanged: (allowed) => setState(
-                              () => allowed
-                                  ? _groupingAllowed.add(question.questionId)
-                                  : _groupingAllowed.remove(
-                                      question.questionId,
-                                    ),
-                            ),
+                        CatchSettingRow(
+                          key: ValueKey(
+                            'host-form-preview-groups-${question.questionId}',
+                          ),
+                          contractExemption:
+                              'A preview choice that is never sent.',
+                          title: l10n.hostFormPreviewGroupingAllow,
+                          value: _groupingAllowed.contains(question.questionId),
+                          onChanged: (allowed) => setState(
+                            () => allowed
+                                ? _groupingAllowed.add(question.questionId)
+                                : _groupingAllowed.remove(question.questionId),
                           ),
                         )
                       else
@@ -127,19 +118,15 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
                     question.usedForGrouping && !question.groupingNeedsOwnYes,
               ),
             ))
-              CatchFieldLanes.single(
-                child: CatchField.toggle(
-                  key: const ValueKey('host-form-preview-groups-opt-out'),
-                  copy: catchFieldCopy(l10n),
-                  contractExemption: 'A preview choice that is never sent.',
-                  title: l10n.hostFormPreviewGroupingOptOut,
-                  value: _groupingOptedOut,
-                  onChanged: (optedOut) =>
-                      setState(() => _groupingOptedOut = optedOut),
-                ),
+              CatchSettingRow(
+                key: const ValueKey('host-form-preview-groups-opt-out'),
+                contractExemption: 'A preview choice that is never sent.',
+                title: l10n.hostFormPreviewGroupingOptOut,
+                value: _groupingOptedOut,
+                onChanged: (optedOut) =>
+                    setState(() => _groupingOptedOut = optedOut),
               ),
             CatchStack(
-              gap: CatchStackGap.g8,
               children: [
                 CatchButton(
                   label: l10n.hostFormPreviewSubmitDisabled,
@@ -165,7 +152,7 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
 /// phone, email and link as inputs; several choices as chips, one of a few and
 /// yes-or-no as a segmented control, and a long list to pick one from as a box
 /// that opens it; acknowledgements as switches; files and signatures as their upload and
-/// sign rows, which do nothing in a preview.
+/// sign buttons, which do nothing in a preview.
 class HostFormPreviewField extends StatelessWidget
     implements CatchFieldDividerGeometry {
   const HostFormPreviewField({
@@ -189,41 +176,66 @@ class HostFormPreviewField extends StatelessWidget
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
     final optional = !question.required;
     final key = ValueKey('host-form-preview-question-${question.questionId}');
     switch (question.kind) {
-      case HostFormQuestionKind.shortText:
       case HostFormQuestionKind.longText:
-      case HostFormQuestionKind.date:
+        return CatchTextField.paragraph(
+          // No contract: the form's own version says what the answer may be.
+          key: key,
+          label: question.label,
+          help: question.helpText,
+          optional: optional,
+          value: answer is String ? '$answer' : '',
+          onChanged: onChanged,
+        );
+      case HostFormQuestionKind.shortText:
       case HostFormQuestionKind.phone:
       case HostFormQuestionKind.email:
       case HostFormQuestionKind.url:
+        return CatchTextField(
+          // No contract: the form's own version says what the answer may be.
+          key: key,
+          label: question.label,
+          help: question.helpText,
+          optional: optional,
+          mode: switch (question.kind) {
+            HostFormQuestionKind.phone => CatchTextFieldMode.dial,
+            HostFormQuestionKind.email => CatchTextFieldMode.email,
+            HostFormQuestionKind.url => CatchTextFieldMode.web,
+            _ => CatchTextFieldMode.sentence,
+          },
+          value: answer is String ? '$answer' : '',
+          onChanged: onChanged,
+        );
       case HostFormQuestionKind.number:
-        return CatchFieldLanes.single(
-          child: CatchField.input(
-            key: key,
-            copy: copy,
-            title: question.label,
-            initialValue: switch (answer) {
-              final String value => value,
-              _ => null,
-            },
-            contractExemption:
-                'Organizer-authored fields are validated by the versioned form '
-                'contract.',
-            helperText: question.helpText,
-            labelMode: optional
-                ? CatchFieldLabelTextMode.optional
-                : CatchFieldLabelTextMode.visible,
-            maxLines: question.kind == HostFormQuestionKind.longText ? 5 : 1,
-            keyboardType: _keyboard(question.kind),
-            onChanged: (value) => onChanged(
-              question.kind == HostFormQuestionKind.number
-                  ? num.tryParse(value)
-                  : value,
-            ),
-          ),
+        return CatchNumberField(
+          // No contract: the form's own version says what the answer may be.
+          key: key,
+          label: question.label,
+          help: question.helpText,
+          optional: optional,
+          value: switch (answer) {
+            final num value => value,
+            _ => null,
+          },
+          decimals: 3,
+          signed: true,
+          onChanged: onChanged,
+        );
+      case HostFormQuestionKind.date:
+        final now = DateTime.now();
+        return CatchDateField(
+          key: key,
+          label: question.label,
+          help: question.helpText,
+          optional: optional,
+          value: answer is String ? DateTime.tryParse('$answer') : null,
+          opensOn: now,
+          first: DateTime(1900),
+          last: DateTime(now.year + 100, 12, 31),
+          onChanged: (day) =>
+              onChanged(day?.toIso8601String().substring(0, 10)),
         );
       case HostFormQuestionKind.singleChoice:
       case HostFormQuestionKind.multiChoice:
@@ -286,7 +298,7 @@ class HostFormPreviewField extends StatelessWidget
           optional: optional,
           child: CatchPageTabBar<bool>.segmented(
             label: question.label,
-            selected: answer is bool ? answer as bool : null,
+            selected: answer is bool ? answer! as bool : null,
             options: [
               CatchOption(value: true, label: l10n.hostFormRuleTrue),
               CatchOption(value: false, label: l10n.hostFormRuleFalse),
@@ -295,41 +307,31 @@ class HostFormPreviewField extends StatelessWidget
           ),
         );
       case HostFormQuestionKind.acknowledgement:
-        return CatchFieldLanes.single(
-          child: CatchField.toggle(
-            key: key,
-            copy: copy,
-            title: question.label,
-            body: question.helpText,
-            contractExemption:
-                'Organizer-authored boolean fields are validated by the form '
-                'contract.',
-            value: answer == true,
-            onChanged: onChanged,
-          ),
+        return CatchSettingRow(
+          key: key,
+          title: question.label,
+          support: question.helpText,
+          contractExemption:
+              'Organizer-authored boolean fields are validated by the form '
+              'contract.',
+          value: answer == true,
+          onChanged: onChanged,
         );
       case HostFormQuestionKind.file:
-        return CatchFieldLanes.single(
-          child: CatchField.action(
-            key: key,
-            copy: copy,
-            title: question.label,
-            body: question.helpText,
-            icon: CatchIcons.upload,
-            placeholder: l10n.hostFormPreviewUploadPlaceholder,
-            onTap: null,
-          ),
-        );
       case HostFormQuestionKind.signature:
-        return CatchFieldLanes.single(
-          child: CatchField.action(
-            key: key,
-            copy: copy,
-            title: question.label,
-            body: question.helpText,
-            icon: CatchIcons.note,
-            placeholder: l10n.hostFormPreviewSignaturePlaceholder,
-            onTap: null,
+        final file = question.kind == HostFormQuestionKind.file;
+        return CatchControlField(
+          key: key,
+          label: question.label,
+          help: question.helpText,
+          optional: optional,
+          child: CatchButton(
+            label: file
+                ? l10n.hostFormPreviewUploadPlaceholder
+                : l10n.hostFormPreviewSignaturePlaceholder,
+            leading: CatchIcon(file ? CatchIcons.upload : CatchIcons.note),
+            variant: CatchButtonVariant.secondary,
+            onPressed: null,
           ),
         );
     }
@@ -337,16 +339,4 @@ class HostFormPreviewField extends StatelessWidget
 
   /// The most choices a pick-one question shows in view, as on the form.
   static const _mostInView = 4;
-
-  static TextInputType _keyboard(HostFormQuestionKind kind) => switch (kind) {
-    HostFormQuestionKind.phone => TextInputType.phone,
-    HostFormQuestionKind.email => TextInputType.emailAddress,
-    HostFormQuestionKind.url => TextInputType.url,
-    HostFormQuestionKind.number => const TextInputType.numberWithOptions(
-      decimal: true,
-      signed: true,
-    ),
-    HostFormQuestionKind.date => TextInputType.datetime,
-    _ => TextInputType.text,
-  };
 }

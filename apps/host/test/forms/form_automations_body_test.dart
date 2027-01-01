@@ -20,10 +20,8 @@ void main() {
       tester,
       HostFormAutomationsBody(
         formId: 'form_1',
-        state: HostFormAutomationsState(
-          rules: [_rule],
-          runs: [_run],
-          hasMore: true,
+        data: CatchData.ready(
+          HostFormAutomationsState(rules: [_rule], runs: [_run], hasMore: true),
         ),
         sources: null,
         onEdit: (rule) => edited.add(rule.ruleId),
@@ -65,14 +63,16 @@ void main() {
       tester,
       HostFormAutomationsBody(
         formId: 'form_1',
-        state: const HostFormAutomationsState(
-          rules: [],
-          runs: [],
-          hasMore: false,
-          adding: HostFormAutomationActionKind.createCrmContact,
-          presetFailure: (
-            'offline',
-            kind: HostFormAutomationActionKind.notifyTeam,
+        data: const CatchData.ready(
+          HostFormAutomationsState(
+            rules: [],
+            runs: [],
+            hasMore: false,
+            adding: HostFormAutomationActionKind.createCrmContact,
+            presetFailure: (
+              'offline',
+              kind: HostFormAutomationActionKind.notifyTeam,
+            ),
           ),
         ),
         sources: null,
@@ -82,10 +82,10 @@ void main() {
       ),
     );
     expect(find.text('No automations yet'), findsOneWidget);
-    final preset = tester.widget<CatchButton>(
-      find.byKey(const ValueKey('automation-preset-createCrmContact')),
-    );
-    expect(preset.onPressed, isNull);
+    CatchButton preset(String kind) =>
+        tester.widget(find.byKey(ValueKey('automation-preset-$kind')));
+    expect(preset('createCrmContact').status, CatchButtonStatus.loading);
+    expect(preset('notifyTeam').onPressed, isNull, reason: 'one at a time');
     final failure = tester.getRect(find.byType(CatchLocalizedErrorBanner));
     final failed = find.byKey(const ValueKey('automation-preset-notifyTeam'));
     expect(failure.bottom, lessThanOrEqualTo(tester.getRect(failed).top));

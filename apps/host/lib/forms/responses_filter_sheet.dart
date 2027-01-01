@@ -73,10 +73,9 @@ class HostResponsesFilterSheet extends StatelessWidget {
           CatchSection(
             title: l10n.hostFormsFilterStatus,
             children: [
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                wrap: true,
+              CatchRail(
+                label: l10n.hostFormsFilterStatus,
+                wrap: CatchRailMode.always,
                 children: [
                   for (final option in HostResponsesFilter.values)
                     CatchChip.selectable(

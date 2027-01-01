@@ -157,16 +157,16 @@ class HostOfferBody extends StatelessWidget {
             : null,
       ),
       if (state.stage == HostOfferStage.loading && event != null)
-        CatchSkeleton.content(
-          child: _HostOfferReview(
-            state: HostOfferState(
-              stage: HostOfferStage.review,
-              event: event,
-              recipients: const [CatchSkeleton.samplePersonName],
-              expiresAt: event.startsAt,
-            ),
+        for (final section in hostOfferReviewSections(
+          l10n,
+          state: HostOfferState(
+            stage: HostOfferStage.review,
+            event: event,
+            recipients: const [CatchSkeleton.samplePersonName],
+            expiresAt: event.startsAt,
           ),
-        ),
+        ))
+          CatchSkeleton.content(child: section),
       if (state.stage == HostOfferStage.needsContact)
         CatchSection(
           title: l10n.hostFormsOfferNeedsContactTitle,
@@ -216,7 +216,8 @@ class HostOfferBody extends StatelessWidget {
               ),
           ],
         ),
-      if (state.stage == HostOfferStage.review) _HostOfferReview(state: state),
+      if (state.stage == HostOfferStage.review)
+        ...hostOfferReviewSections(l10n, state: state),
       if (state.issued &&
           (state.stage == HostOfferStage.existing ||
               state.stage == HostOfferStage.review))
@@ -253,7 +254,8 @@ class HostOfferBody extends StatelessWidget {
             title: l10n.hostFormsOfferExistingTitle,
             onTap: onCloseExisting,
           ),
-        _HostOfferSelected(
+        ...hostOfferSelectedSections(
+          l10n,
           selected: selected,
           timezone: event?.timezone,
           preparing: state.progress == HostOfferProgress.message,
@@ -365,290 +367,233 @@ class HostOfferEventPicker extends StatelessWidget {
 
 /// The ready offer: who gets it, until when the place is held, the cost,
 /// and whether it was sent.
-class _HostOfferReview extends StatelessWidget {
-  const _HostOfferReview({required this.state});
-
-  final HostOfferState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final expiresAt = state.expiresAt;
-    final amount = state.amount;
-    return CatchStack(
-      gap: CatchStackGap.section,
+List<Widget> hostOfferReviewSections(
+  AppLocalizations l10n, {
+  required HostOfferState state,
+}) {
+  final expiresAt = state.expiresAt;
+  final amount = state.amount;
+  return [
+    CatchSection(
+      title: l10n.hostFormsOfferWhoGetsIt,
       children: [
-        CatchSection(
-          title: l10n.hostFormsOfferWhoGetsIt,
-          children: [
-            for (final name in state.recipients) CatchPersonRow(name: name),
-          ],
-        ),
-        CatchSection(
-          children: [
-            if (expiresAt != null)
-              CatchText(
-                l10n.hostFormsOfferHeldUntil(
-                  when: hostOfferTime(
-                    expiresAt,
-                    timezone: state.event?.timezone,
-                  ),
-                ),
-              ),
-            CatchText(
-              amount == null
-                  ? l10n.hostFormsOfferCostUnknown
-                  : l10n.hostFormsOfferCost(amount: amount),
-            ),
-            CatchText(
-              key: const ValueKey<String>('host-offer-no-reservation'),
-              l10n.hostEventOfferNoReservation,
-            ),
-          ],
-        ),
-        if (state.sent)
-          CatchNotice.inline(
-            body: l10n.hostFormsOfferSent,
-            tone: CatchNoticeTone.success,
-          ),
+        for (final name in state.recipients) CatchPersonRow(name: name),
       ],
-    );
-  }
+    ),
+    CatchSection(
+      children: [
+        if (expiresAt != null)
+          CatchText(
+            l10n.hostFormsOfferHeldUntil(
+              when: hostOfferTime(expiresAt, timezone: state.event?.timezone),
+            ),
+          ),
+        CatchText(
+          amount == null
+              ? l10n.hostFormsOfferCostUnknown
+              : l10n.hostFormsOfferCost(amount: amount),
+        ),
+        CatchText(
+          key: const ValueKey<String>('host-offer-no-reservation'),
+          l10n.hostEventOfferNoReservation,
+        ),
+      ],
+    ),
+    if (state.sent)
+      CatchNotice.inline(
+        body: l10n.hostFormsOfferSent,
+        tone: CatchNoticeTone.success,
+      ),
+  ];
 }
 
 /// An offer already made: its status, the WhatsApp message as the person
 /// will get it, the payment check and letting them in.
-class _HostOfferSelected extends StatelessWidget {
-  const _HostOfferSelected({
-    required this.selected,
-    required this.timezone,
-    required this.preparing,
-    required this.bankChecked,
-    required this.reference,
-    required this.note,
-    required this.onPrepareMessage,
-    required this.onOpenWhatsapp,
-    required this.onCopyMessage,
-    required this.onSendRequest,
-    required this.onReference,
-    required this.onManualNote,
-    required this.onBankChecked,
-    required this.onAdmit,
-  });
-
-  final HostOfferSelected selected;
-
-  /// The event's own time zone.
-  final String? timezone;
-
-  /// The WhatsApp message is being written.
-  final bool preparing;
-  final bool bankChecked;
-  final String reference;
-  final String note;
-  final VoidCallback onPrepareMessage;
-  final VoidCallback onOpenWhatsapp;
-  final VoidCallback onCopyMessage;
-  final VoidCallback onSendRequest;
-  final ValueChanged<String> onReference;
-  final ValueChanged<String> onManualNote;
-  final ValueChanged<bool> onBankChecked;
-  final VoidCallback onAdmit;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final name = selected.name ?? l10n.hostFormsAnonymous;
-    final message = selected.message;
-    final manual = selected.manual;
-    final admission = selected.admission;
-    return CatchStack(
-      gap: CatchStackGap.section,
+List<Widget> hostOfferSelectedSections(
+  AppLocalizations l10n, {
+  required HostOfferSelected selected,
+  required String? timezone,
+  required bool preparing,
+  required bool bankChecked,
+  required String reference,
+  required String note,
+  required VoidCallback onPrepareMessage,
+  required VoidCallback onOpenWhatsapp,
+  required VoidCallback onCopyMessage,
+  required VoidCallback onSendRequest,
+  required ValueChanged<String> onReference,
+  required ValueChanged<String> onManualNote,
+  required ValueChanged<bool> onBankChecked,
+  required VoidCallback onAdmit,
+}) {
+  final name = selected.name ?? l10n.hostFormsAnonymous;
+  final message = selected.message;
+  final manual = selected.manual;
+  final admission = selected.admission;
+  return [
+    CatchSection(
       children: [
+        CatchText(
+          l10n.hostFormsOfferStatusLine(
+            status: hostOfferStatusText(l10n, selected.status),
+            when: hostOfferTime(selected.expiresAt, timezone: timezone),
+          ),
+        ),
+        if (selected.signedInAt case final at?)
+          CatchText(
+            key: const ValueKey<String>('host-offer-signed-in'),
+            l10n.hostFormsOfferSignedIn(
+              name: name,
+              when: hostOfferTime(at, timezone: timezone),
+            ),
+          ),
+      ],
+    ),
+    if (selected.status == HostOfferStatus.offered)
+      if (message != null)
+        CatchMessagePreview(
+          title: l10n.hostFormsOfferOnWhatsapp(name: name),
+          note: l10n.hostEventOfferHandoffDisclosure,
+          text: message,
+          error: selected.openFailed && !selected.copied
+              ? l10n.hostFormsOfferWhatsappFailed
+              : null,
+          actions: [
+            CatchButton(
+              label: l10n.hostFormsOfferOpenWhatsapp,
+              fullWidth: true,
+              onPressed: selected.canOpenWhatsapp ? onOpenWhatsapp : null,
+            ),
+            CatchButton(
+              label: selected.copied
+                  ? l10n.hostOnboardingDoneCopied
+                  : l10n.hostFormsOfferCopyMessage,
+              variant: CatchButtonVariant.secondary,
+              fullWidth: true,
+              onPressed: onCopyMessage,
+            ),
+          ],
+        )
+      else
         CatchSection(
+          title: l10n.hostFormsOfferOnWhatsapp(name: name),
           children: [
             CatchText(
-              l10n.hostFormsOfferStatusLine(
-                status: hostOfferStatusText(l10n, selected.status),
-                when: hostOfferTime(selected.expiresAt, timezone: timezone),
-              ),
+              l10n.hostEventOfferHandoffDisclosure,
+              tone: CatchTextTone.secondary,
             ),
-            if (selected.signedInAt case final at?)
-              CatchText(
-                key: const ValueKey<String>('host-offer-signed-in'),
-                l10n.hostFormsOfferSignedIn(
-                  name: name,
-                  when: hostOfferTime(at, timezone: timezone),
-                ),
+            if (selected.blocked)
+              CatchNotice.inline(
+                body: l10n.hostFormsOfferMessageBlocked,
+                tone: CatchNoticeTone.warning,
+              )
+            else
+              CatchButton(
+                key: const ValueKey<String>('host-offer-prepare-message'),
+                label: l10n.hostFormsOfferPrepareMessage,
+                variant: CatchButtonVariant.secondary,
+                status: preparing
+                    ? CatchButtonStatus.loading
+                    : CatchButtonStatus.idle,
+                onPressed: onPrepareMessage,
               ),
           ],
         ),
-        if (selected.status == HostOfferStatus.offered)
-          if (message != null)
-            CatchMessagePreview(
-              title: l10n.hostFormsOfferOnWhatsapp(name: name),
-              note: l10n.hostEventOfferHandoffDisclosure,
-              text: message,
-              error: selected.openFailed && !selected.copied
-                  ? l10n.hostFormsOfferWhatsappFailed
-                  : null,
-              actions: [
-                CatchButton(
-                  label: l10n.hostFormsOfferOpenWhatsapp,
-                  fullWidth: true,
-                  onPressed: selected.canOpenWhatsapp ? onOpenWhatsapp : null,
-                ),
-                CatchButton(
-                  label: selected.copied
-                      ? l10n.hostOnboardingDoneCopied
-                      : l10n.hostFormsOfferCopyMessage,
-                  variant: CatchButtonVariant.secondary,
-                  fullWidth: true,
-                  onPressed: onCopyMessage,
-                ),
-              ],
-            )
-          else
-            CatchSection(
-              title: l10n.hostFormsOfferOnWhatsapp(name: name),
-              children: [
-                CatchText(
-                  l10n.hostEventOfferHandoffDisclosure,
-                  tone: CatchTextTone.secondary,
-                ),
-                if (selected.blocked)
-                  CatchNotice.inline(
-                    body: l10n.hostFormsOfferMessageBlocked,
-                    tone: CatchNoticeTone.warning,
-                  )
-                else
-                  CatchButton(
-                    key: const ValueKey<String>('host-offer-prepare-message'),
-                    label: l10n.hostFormsOfferPrepareMessage,
-                    variant: CatchButtonVariant.secondary,
-                    status: preparing
-                        ? CatchButtonStatus.loading
-                        : CatchButtonStatus.idle,
-                    onPressed: onPrepareMessage,
-                  ),
-              ],
-            ),
-        if (selected.paymentRequest case final request?)
-          HostOfferRequestSection(
-            name: name,
-            view: request,
-            onSend: onSendRequest,
-          ),
-        if (manual != null)
-          _HostOfferManual(
-            manual: manual,
-            bankChecked: bankChecked,
-            reference: reference,
-            note: note,
-            onReference: onReference,
-            onNote: onManualNote,
-            onBankChecked: onBankChecked,
-          ),
-        if (admission != null)
-          _HostOfferAdmission(admission: admission, onAdmit: onAdmit),
-      ],
-    );
-  }
+    if (selected.paymentRequest case final request?)
+      HostOfferRequestSection(name: name, view: request, onSend: onSendRequest),
+    if (manual != null)
+      ...hostOfferManualSections(
+        l10n,
+        manual: manual,
+        bankChecked: bankChecked,
+        reference: reference,
+        note: note,
+        onReference: onReference,
+        onNote: onManualNote,
+        onBankChecked: onBankChecked,
+      ),
+    if (admission != null)
+      _HostOfferAdmission(admission: admission, onAdmit: onAdmit),
+  ];
 }
 
 /// The manual payment check: the guest's reference, the host's note and
 /// their word that the bank shows the money.
-class _HostOfferManual extends StatelessWidget {
-  const _HostOfferManual({
-    required this.manual,
-    required this.bankChecked,
-    required this.reference,
-    required this.note,
-    required this.onReference,
-    required this.onNote,
-    required this.onBankChecked,
-  });
-
-  final HostOfferManual manual;
-  final bool bankChecked;
-  final String reference;
-  final String note;
-  final ValueChanged<String> onReference;
-  final ValueChanged<String> onNote;
-  final ValueChanged<bool> onBankChecked;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return CatchStack(
-      gap: CatchStackGap.section,
+List<Widget> hostOfferManualSections(
+  AppLocalizations l10n, {
+  required HostOfferManual manual,
+  required bool bankChecked,
+  required String reference,
+  required String note,
+  required ValueChanged<String> onReference,
+  required ValueChanged<String> onNote,
+  required ValueChanged<bool> onBankChecked,
+}) {
+  return [
+    CatchSection(
+      title: l10n.hostFormsOfferPaymentTitle,
       children: [
-        CatchSection(
-          title: l10n.hostFormsOfferPaymentTitle,
-          children: [
-            CatchText(
-              l10n.hostFormsOfferPaymentKicker,
-              tone: CatchTextTone.secondary,
-            ),
-            if (manual.status == HostManualPaymentStatus.evidenceSubmitted)
-              CatchFactRow(
-                label: l10n.hostFormsOfferPaymentReference,
-                value: manual.reference,
-              ),
-            if (manual.status == HostManualPaymentStatus.hostAttestedReceived)
-              CatchText(
-                l10n.hostFormsOfferPaymentReceived,
-                tone: CatchTextTone.success,
-              ),
-            if (manual.status == HostManualPaymentStatus.rejected)
-              CatchText(
-                l10n.hostFormsOfferPaymentRejected,
-                tone: CatchTextTone.warning,
-              ),
-          ],
+        CatchText(
+          l10n.hostFormsOfferPaymentKicker,
+          tone: CatchTextTone.secondary,
         ),
-        if (manual.status == HostManualPaymentStatus.none)
-          CatchFormScope(
-            limits: _manualLimits,
-            child: CatchTextField(
-              key: const ValueKey<String>('host-offer-reference'),
-              // No contract: a reference or a note, never a link or a token.
-              field: _ManualField.text,
-              label: l10n.hostFormsOfferPaymentReference,
-              help: l10n.hostEventOfferNoReservation,
-              value: reference,
-              onChanged: onReference,
-            ),
+        if (manual.status == HostManualPaymentStatus.evidenceSubmitted)
+          CatchFactRow(
+            label: l10n.hostFormsOfferPaymentReference,
+            value: manual.reference,
           ),
-        if (manual.status == HostManualPaymentStatus.evidenceSubmitted) ...[
-          CatchFormScope(
-            limits: _manualLimits,
-            child: CatchTextField(
-              key: const ValueKey<String>('host-offer-review-note'),
-              // No contract: a reference or a note, never a link or a token.
-              field: _ManualField.text,
-              label: l10n.hostFormsOfferPaymentNote,
-              value: note,
-              onChanged: onNote,
-            ),
+        if (manual.status == HostManualPaymentStatus.hostAttestedReceived)
+          CatchText(
+            l10n.hostFormsOfferPaymentReceived,
+            tone: CatchTextTone.success,
           ),
-          CatchSettingRow(
-            title: l10n.hostFormsOfferPaymentChecked,
-            support: l10n.hostEventOfferNoReservation,
-            value: bankChecked,
-            contractExemption:
-                'Explicit Host attestation after checking the bank receipt.',
-            onChanged: onBankChecked,
+        if (manual.status == HostManualPaymentStatus.rejected)
+          CatchText(
+            l10n.hostFormsOfferPaymentRejected,
+            tone: CatchTextTone.warning,
           ),
-        ],
       ],
-    );
-  }
-
-  static const _manualLimits = <Object, CatchFieldLimits>{
-    _ManualField.text: CatchFieldLimits(maxLength: hostOfferReferenceLimit),
-  };
+    ),
+    if (manual.status == HostManualPaymentStatus.none)
+      CatchFormScope(
+        limits: _manualLimits,
+        child: CatchTextField(
+          key: const ValueKey<String>('host-offer-reference'),
+          // No contract: a reference or a note, never a link or a token.
+          field: _ManualField.text,
+          label: l10n.hostFormsOfferPaymentReference,
+          help: l10n.hostEventOfferNoReservation,
+          value: reference,
+          onChanged: onReference,
+        ),
+      ),
+    if (manual.status == HostManualPaymentStatus.evidenceSubmitted) ...[
+      CatchFormScope(
+        limits: _manualLimits,
+        child: CatchTextField(
+          key: const ValueKey<String>('host-offer-review-note'),
+          // No contract: a reference or a note, never a link or a token.
+          field: _ManualField.text,
+          label: l10n.hostFormsOfferPaymentNote,
+          value: note,
+          onChanged: onNote,
+        ),
+      ),
+      CatchSettingRow(
+        title: l10n.hostFormsOfferPaymentChecked,
+        support: l10n.hostEventOfferNoReservation,
+        value: bankChecked,
+        contractExemption:
+            'Explicit Host attestation after checking the bank receipt.',
+        onChanged: onBankChecked,
+      ),
+    ],
+  ];
 }
+
+const _manualLimits = <Object, CatchFieldLimits>{
+  _ManualField.text: CatchFieldLimits(maxLength: hostOfferReferenceLimit),
+};
 
 /// Letting the offered person in: check the place, then confirm.
 class _HostOfferAdmission extends StatelessWidget {

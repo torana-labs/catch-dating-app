@@ -21,6 +21,7 @@ class HostFormsBody extends StatelessWidget {
     required this.onLoadMore,
     required this.onSearch,
     required this.onFilters,
+    this.failed,
   });
 
   final HostFormsState state;
@@ -32,6 +33,9 @@ class HostFormsBody extends StatelessWidget {
   /// Opens the filter sheet.
   final VoidCallback onFilters;
 
+  /// Why there is nothing to show: the forms didn't load.
+  final CatchData<HostFormsState>? failed;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -39,7 +43,7 @@ class HostFormsBody extends StatelessWidget {
     final empty = state.forms.isEmpty && !state.canLoadMore;
     return CatchDataBody<HostFormsState>(
       // Nothing to search until there is a form.
-      header: !loading && empty && !state.narrowed
+      header: failed != null || !loading && empty && !state.narrowed
           ? null
           : CatchSearchField(
               key: const ValueKey<String>('host-forms-search'),
@@ -52,33 +56,35 @@ class HostFormsBody extends StatelessWidget {
               filterCount: state.filtersOn,
               onFilter: onFilters,
             ),
-      data: loading
-          ? const CatchData.loading()
-          : !empty
-          ? CatchData.ready(state)
-          : state.narrowed
-          ? CatchData.empty(
-              CatchEmptyState(
-                key: const ValueKey<String>('host-forms-no-match'),
-                icon: CatchIcons.search,
-                title: l10n.hostFormsNoMatchTitle,
-                message: l10n.hostFormsNoMatchBody,
-              ),
-            )
-          : CatchData.empty(
-              CatchEmptyState(
-                icon: CatchIcons.document,
-                title: l10n.hostFormsEmptyTitle,
-                message: l10n.hostFormsEmptyBody,
-                actions: [
-                  CatchButton(
-                    label: l10n.hostFormsNewForm,
-                    leading: CatchIcon(CatchIcons.add),
-                    onPressed: onCreate,
+      data:
+          failed ??
+          (loading
+              ? const CatchData.loading()
+              : !empty
+              ? CatchData.ready(state)
+              : state.narrowed
+              ? CatchData.empty(
+                  CatchEmptyState(
+                    key: const ValueKey<String>('host-forms-no-match'),
+                    icon: CatchIcons.search,
+                    title: l10n.hostFormsNoMatchTitle,
+                    message: l10n.hostFormsNoMatchBody,
                   ),
-                ],
-              ),
-            ),
+                )
+              : CatchData.empty(
+                  CatchEmptyState(
+                    icon: CatchIcons.document,
+                    title: l10n.hostFormsEmptyTitle,
+                    message: l10n.hostFormsEmptyBody,
+                    actions: [
+                      CatchButton(
+                        label: l10n.hostFormsNewForm,
+                        leading: CatchIcon(CatchIcons.add),
+                        onPressed: onCreate,
+                      ),
+                    ],
+                  ),
+                )),
       sample: HostFormsState(
         status: HostFormsStatus.content,
         search: state.search,
