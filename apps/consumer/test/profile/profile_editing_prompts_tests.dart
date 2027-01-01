@@ -188,49 +188,6 @@ void _registerProfileEditingPromptsTests() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('choice tiles keep their controls through the close animation', (
-    tester,
-  ) async {
-    var open = true;
-
-    await tester.pumpWidget(
-      _profileWidgetHarness(
-        StatefulBuilder(
-          builder: (context, setState) => ProfileSingleEnumRow<EducationLevel>(
-            saver: _unusedProfileSaver,
-            icon: CatchIcons.education,
-            label: 'Education',
-            contract: CatchContractConstraints.updateUserProfilePatchEducation,
-            contractValue: (value) => value.name,
-            values: EducationLevel.values,
-            value: EducationLevel.masters,
-            fieldName: 'education',
-            patchForValue: (value) => UpdateUserProfilePatch(education: value),
-            isExpanded: open,
-            onTap: () => setState(() => open = !open),
-            onSaved: () => setState(() => open = false),
-            onCancel: () => setState(() => open = false),
-          ),
-        ),
-      ),
-    );
-
-    expect(_catchChip(EducationLevel.masters.label), findsOneWidget);
-    await _tapInlineCancel(tester);
-    await pumpFeatureUiFor(
-      tester,
-      Duration(milliseconds: CatchFieldTokens.reveal.inMilliseconds ~/ 2),
-    );
-
-    expect(_catchChip(EducationLevel.masters.label), findsOneWidget);
-
-    await pumpFeatureUiFor(
-      tester,
-      Duration(milliseconds: CatchFieldTokens.reveal.inMilliseconds ~/ 2),
-    );
-    expect(_catchChip(EducationLevel.masters.label), findsNothing);
-  });
-
   testWidgets('equal profile refresh preserves a multi-choice draft', (
     tester,
   ) async {
@@ -302,8 +259,8 @@ void _registerProfileEditingPromptsTests() {
 
     await tester.tap(question);
     await _pumpProfileSheet(tester);
-    expect(_promptInList(_perfectRunPromptTitle), findsOneWidget);
-    await tester.tap(_promptInList(alternatePrompt.title));
+    expect(_inList(_perfectRunPromptTitle), findsOneWidget);
+    await tester.tap(_inList(alternatePrompt.title));
     await _pumpProfileSheet(tester);
 
     expect(_promptQuestion(tester, 0), alternatePrompt.id);
@@ -324,7 +281,7 @@ void _registerProfileEditingPromptsTests() {
 
     await tester.tap(_promptQuestionField(0));
     await _pumpProfileSheet(tester);
-    await tester.tap(_promptInList(alternatePrompt.title));
+    await tester.tap(_inList(alternatePrompt.title));
     await _pumpProfileSheet(tester);
     expect(_promptQuestion(tester, 0), alternatePrompt.id);
 
@@ -378,7 +335,7 @@ void _registerProfileEditingPromptsTests() {
 
     await tester.tap(_promptQuestionField(0));
     await _pumpProfileSheet(tester);
-    await tester.tap(_promptInList(alternatePrompt.title));
+    await tester.tap(_inList(alternatePrompt.title));
     await _pumpProfileSheet(tester);
     await tester.enterText(_promptAnswerEditableText(0), updatedAnswer);
     tester

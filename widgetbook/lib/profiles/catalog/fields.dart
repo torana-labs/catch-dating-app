@@ -17,35 +17,6 @@ import 'fixtures.dart';
 import 'preview.dart';
 
 @widgetbook.UseCase(
-  name: 'Field row states',
-  type: ProfileFieldRow,
-  path: '[P1 product surfaces]/Profiles/Sections',
-)
-Widget profileFieldRowStates(BuildContext context) {
-  final editState = SelfProfileEditTabState.fromProfile(
-    l10n: context.l10n,
-    user: widgetbookProfileViewer,
-    today: ProfileSurfaceFixtures.now,
-    uploadState: widgetbookProfileIdlePhotoUploadState,
-  );
-  final rows = editState.lifestyleRows;
-
-  return WidgetbookProfileProfileCatalog(
-    title: 'ProfileFieldRow',
-    contractId: 'screen.profile.edit_tab.field_row',
-    children: [
-      WidgetbookProfileStateCard(
-        label: 'descriptor rows',
-        child: WidgetbookProfileSectionFrame(
-          height: CatchLayout.maxContentWidth,
-          child: _ProfileFieldRowCatalog(rows: rows),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
   name: 'Field row section states',
   type: CatchSection,
   path: '[P1 product surfaces]/Profiles/Sections',
@@ -248,46 +219,6 @@ Widget profilePromptEntryStates(BuildContext context) {
       ),
     ],
   );
-}
-
-class _ProfileFieldRowCatalog extends StatefulWidget {
-  const _ProfileFieldRowCatalog({required this.rows});
-
-  final List<SelfProfileSingleChoiceFieldRowDescriptor> rows;
-
-  @override
-  State<_ProfileFieldRowCatalog> createState() =>
-      _ProfileFieldRowCatalogState();
-}
-
-class _ProfileFieldRowCatalogState extends State<_ProfileFieldRowCatalog> {
-  String? _expandedField;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        for (final row in widget.rows)
-          ProfileFieldRow(
-            saver: widgetbookProfileFieldSaver,
-            descriptor: row,
-            isExpanded: (fieldId) => _expandedField == fieldId,
-            onToggle: (fieldId) {
-              setState(() {
-                _expandedField = _expandedField == fieldId ? null : fieldId;
-              });
-            },
-            onSaved: _collapse,
-            onCancel: _collapse,
-          ),
-      ],
-    );
-  }
-
-  void _collapse() {
-    if (_expandedField == null) return;
-    setState(() => _expandedField = null);
-  }
 }
 
 @widgetbook.UseCase(
