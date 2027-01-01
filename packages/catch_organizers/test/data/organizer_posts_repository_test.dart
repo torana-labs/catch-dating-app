@@ -56,6 +56,95 @@ void main() {
     await addPost('post-1');
     await arrivals;
   });
+
+  group('how much can still be sent', () {
+    Map<String, Object?> answer({bool available = true, int left = 0}) => {
+      'updates': {'limit': 3, 'days': 7, 'left': 1, 'nextAtMillis': null},
+      'whatsapp': {
+        'available': available,
+        'limit': 4,
+        'days': 30,
+        'left': left,
+        'nextAtMillis': left == 0 ? 1000 : null,
+      },
+    };
+    OrganizerPostsRepository answering(Object? Function() run) =>
+        OrganizerPostsRepository(firestore, _Functions(run));
+
+    test(
+      'the server says how many are left and when the next can go',
+      () async {
+        final none = await answering(
+          answer.call,
+        ).followerUpdateAllowance('org-1');
+        expect(none!.nextUpdateAt, isNull);
+        expect(none.whatsapp!.left, 0);
+        expect(none.whatsapp!.limit, 4);
+        expect(none.whatsapp!.nextAt!.millisecondsSinceEpoch, 1000);
+
+        final some = await answering(
+          () => answer(left: 2),
+        ).followerUpdateAllowance('org-1');
+        expect(some!.whatsapp!.left, 2);
+        expect(some.whatsapp!.nextAt, isNull);
+      },
+    );
+
+    test('updates that do not go out on WhatsApp show no count', () async {
+      final answered = await answering(
+        () => answer(available: false),
+      ).followerUpdateAllowance('org-1');
+      expect(answered!.whatsapp, isNull);
+    });
+
+    test('a server that does not count yet leaves it out', () async {
+      final repository = answering(
+        () => throw FirebaseFunctionsException(
+          code: 'not-found',
+          message: 'NOT_FOUND',
+        ),
+      );
+      expect(await repository.followerUpdateAllowance('org-1'), isNull);
+    });
+
+    test('a lost answer is a failure, not an allowance', () async {
+      final repository = answering(
+        () => throw FirebaseFunctionsException(
+          code: 'unavailable',
+          message: 'No connection.',
+        ),
+      );
+      await expectLater(
+        repository.followerUpdateAllowance('org-1'),
+        throwsException,
+      );
+    });
+  });
 }
 
-class _Functions extends Fake implements FirebaseFunctions {}
+class _Functions extends Fake implements FirebaseFunctions {
+  _Functions([this._run]);
+
+  final Object? Function()? _run;
+
+  @override
+  HttpsCallable httpsCallable(String name, {HttpsCallableOptions? options}) =>
+      _Callable((_) => _run!());
+}
+
+class _Callable extends Fake implements HttpsCallable {
+  _Callable(this._answer);
+
+  final Object? Function(Map<Object?, Object?> data) _answer;
+
+  @override
+  Future<HttpsCallableResult<T>> call<T>([dynamic parameters]) async =>
+      _Result<T>(_answer(parameters as Map<Object?, Object?>) as T);
+}
+
+class _Result<T> extends Fake implements HttpsCallableResult<T> {
+  _Result(this.data);
+
+  @override
+  final T data;
+}

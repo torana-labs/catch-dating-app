@@ -2,6 +2,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/people/parts/host_choice_card.dart';
 import 'package:catch_host_app/people/sends/sends_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -110,7 +111,12 @@ class HostNewMessageBody extends StatelessWidget {
                 HostSendsReadStatus.ready =>
                   quota! > 0
                       ? l10n.hostNewMessageFollowersLeft(count: quota)
-                      : l10n.hostNewMessageFollowersUsed,
+                      : switch (state.allowance?.nextUpdateAt) {
+                          final next? => l10n.hostNewMessageFollowersNext(
+                            time: AppTimeFormatters.dateTime(next),
+                          ),
+                          null => l10n.hostNewMessageFollowersUsed,
+                        },
               },
               icon: CatchIcons.announce,
               onTap: (quota ?? 0) > 0 ? onFollowers : null,

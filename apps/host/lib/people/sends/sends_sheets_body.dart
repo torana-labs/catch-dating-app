@@ -4,10 +4,12 @@ import 'package:catch_audience/domain/crm/host_communication_plan.dart';
 import 'package:catch_audience/domain/crm/host_manual_send_task.dart';
 import 'package:catch_host_app/people/sends/sends_body.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/follower_update_allowance.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -210,6 +212,7 @@ class HostFollowerUpdateSheet extends StatefulWidget {
     super.key,
     required this.remainingQuota,
     required this.weeklyQuota,
+    this.whatsapp,
     required this.requestIdFactory,
     required this.onSubmit,
     this.text = '',
@@ -220,6 +223,9 @@ class HostFollowerUpdateSheet extends StatefulWidget {
 
   /// Follower updates an organizer may post in seven days.
   final int weeklyQuota;
+
+  /// How many more can also go on WhatsApp; null when none do or nobody knows.
+  final FollowerWhatsappAllowance? whatsapp;
   final String Function() requestIdFactory;
   final HostFollowerUpdateSubmit onSubmit;
 
@@ -278,6 +284,24 @@ class _HostFollowerUpdateSheetState extends State<HostFollowerUpdateSheet> {
             title: l10n.hostSendsFollowerUpdateChannel,
             body: l10n.hostSendsFollowerUpdateDescription,
           ),
+          if (widget.whatsapp case final whatsapp?)
+            CatchNotice.inline(
+              key: const ValueKey<String>('host-follower-update-whatsapp'),
+              title: l10n.hostFollowerUpdateWhatsappTitle,
+              body: switch (whatsapp) {
+                FollowerWhatsappAllowance(left: 0, nextAt: final next?) =>
+                  l10n.hostFollowerUpdateWhatsappNext(
+                    limit: whatsapp.limit,
+                    days: whatsapp.days,
+                    time: AppTimeFormatters.dateTime(next),
+                  ),
+                _ => l10n.hostFollowerUpdateWhatsappLeft(
+                  left: whatsapp.left,
+                  limit: whatsapp.limit,
+                  days: whatsapp.days,
+                ),
+              },
+            ),
           CatchFieldLanes.single(
             child: CatchField.input(
               key: const ValueKey<String>('host-follower-update-text'),
@@ -343,6 +367,7 @@ Future<bool> showHostFollowerUpdateSheet({
   required BuildContext context,
   required int remainingQuota,
   required int weeklyQuota,
+  FollowerWhatsappAllowance? whatsapp,
   required String Function() requestIdFactory,
   required HostFollowerUpdateSubmit onSubmitPost,
   String text = '',
@@ -353,6 +378,7 @@ Future<bool> showHostFollowerUpdateSheet({
     builder: (_) => HostFollowerUpdateSheet(
       remainingQuota: remainingQuota,
       weeklyQuota: weeklyQuota,
+      whatsapp: whatsapp,
       text: text,
       onText: onText,
       requestIdFactory: requestIdFactory,

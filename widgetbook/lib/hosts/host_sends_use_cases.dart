@@ -10,6 +10,7 @@ import 'package:catch_host_app/people/sends/sends_detail_body.dart';
 import 'package:catch_host_app/people/sends/sends_screen.dart';
 import 'package:catch_host_app/people/sends/sends_sheets_body.dart';
 import 'package:catch_host_app/people/sends/sends_state.dart';
+import 'package:catch_organizers/domain/follower_update_allowance.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -197,6 +198,26 @@ Widget sendsFollowerSheet(BuildContext context) => _phone(
   HostFollowerUpdateSheet(
     remainingQuota: 2,
     weeklyQuota: 3,
+    requestIdFactory: () => 'preview',
+    onSubmit: ({required requestId, required text}) async => null,
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'No WhatsApp updates left',
+  type: HostFollowerUpdateSheet,
+  path: _path,
+)
+Widget sendsFollowerSheetAppOnly(BuildContext context) => _phone(
+  HostFollowerUpdateSheet(
+    remainingQuota: 2,
+    weeklyQuota: 3,
+    whatsapp: FollowerWhatsappAllowance(
+      limit: 4,
+      days: 30,
+      left: 0,
+      nextAt: DateTime(2027, 2, 3, 18, 30),
+    ),
     requestIdFactory: () => 'preview',
     onSubmit: ({required requestId, required text}) async => null,
   ),

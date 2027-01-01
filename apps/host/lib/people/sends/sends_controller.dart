@@ -69,6 +69,9 @@ HostSendsState hostSendsController(Ref ref, HostSendsRequest request) {
     setupStatus: _status(setup),
     quota: quota.value,
     quotaStatus: _status(quota),
+    allowance: catchAsyncStateFromAsyncValue(
+      ref.watch(followerUpdateAllowanceProvider(organizerId)),
+    ).value,
     announcement: _announcement(ref, request),
     embeddedSignupSupported: hostWhatsappEmbeddedSignupSupported,
   );
@@ -152,5 +155,6 @@ class HostSendsReadActions {
     ..invalidate(hostManualSendTaskPagesProvider(organizerId))
     ..invalidate(hostMessagingSetupProvider(organizerId))
     ..invalidate(watchOrganizerPostRemainingWeeklyQuotaProvider(organizerId))
+    ..invalidate(followerUpdateAllowanceProvider(organizerId))
     ..invalidate(watchEventsForOrganizerProvider(organizerId));
 }

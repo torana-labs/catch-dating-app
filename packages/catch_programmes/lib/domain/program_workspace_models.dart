@@ -148,6 +148,31 @@ class OrganizerProgramSummary {
   final DateTime? anonymizedAt;
 }
 
+/// Whether a host said this program's guests agreed to hear from them on
+/// WhatsApp.
+class ProgramWhatsappConfirmation {
+  const ProgramWhatsappConfirmation({required this.required, this.confirmedAt});
+
+  /// Reads the stored answer; a program the server has not asked about, or an
+  /// older server, holds nothing back.
+  factory ProgramWhatsappConfirmation.fromMap(Object? value) => switch (value) {
+    {'required': final bool required} => ProgramWhatsappConfirmation(
+      required: required,
+      confirmedAt: nullableDateTime(value['confirmedAtMillis']),
+    ),
+    _ => notAsked,
+  };
+
+  static const notAsked = ProgramWhatsappConfirmation(required: false);
+
+  /// Messages to guests who have not answered wait for a host.
+  final bool required;
+  final DateTime? confirmedAt;
+
+  /// Whether the host still has to answer.
+  bool get asks => required && confirmedAt == null;
+}
+
 class OrganizerProgramSettings {
   const OrganizerProgramSettings({
     required this.programId,
@@ -163,6 +188,7 @@ class OrganizerProgramSettings {
     this.replyBy,
     this.transportSettings,
     this.branding = ProgramBranding.standard,
+    this.whatsapp = ProgramWhatsappConfirmation.notAsked,
   });
 
   final String programId;
@@ -183,6 +209,7 @@ class OrganizerProgramSettings {
 
   /// How guest pages look; the standard look when none is stored.
   final ProgramBranding branding;
+  final ProgramWhatsappConfirmation whatsapp;
 }
 
 /// Where a function's venue is on the map.
@@ -342,6 +369,9 @@ class OrganizerProgramDetail {
             programMap['transportSettings'] as Map<String, Object?>?,
         revision: requiredInt(programMap, 'revision'),
         branding: ProgramBranding.fromMap(programMap['branding']),
+        whatsapp: ProgramWhatsappConfirmation.fromMap(
+          programMap['whatsappConfirmation'],
+        ),
       ),
       functions: mapList(
         map['functions'],

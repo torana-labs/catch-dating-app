@@ -150,6 +150,7 @@ class ProgramPlannedMessage {
     required this.audienceFunctionId,
     required this.template,
     this.alert,
+    this.unconfirmedCount = 0,
   });
 
   final String momentId;
@@ -159,6 +160,10 @@ class ProgramPlannedMessage {
   final String? anchorId;
   final ProgramMessageState state;
   final int sentCount;
+
+  /// Messages not sent because no host confirmed in time that these guests
+  /// agreed to WhatsApp.
+  final int unconfirmedCount;
   final DateTime? nextRunAt;
 
   /// The fixed send time of a date message.
@@ -280,6 +285,10 @@ ProgramPlannedMessage _message(
     anchorId: anchor['id'] as String?,
     state: state,
     sentCount: requiredInt(plan, 'sentCount'),
+    unconfirmedCount: switch (plan['unconfirmedCount']) {
+      final int count => count,
+      _ => 0,
+    },
     nextRunAt: nullableDateTime(plan['nextRunAtMillis']),
     scheduledAt: initiation['kind'] == 'scheduled'
         ? nullableDateTime(at)

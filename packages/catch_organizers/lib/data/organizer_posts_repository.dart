@@ -1,4 +1,5 @@
 import 'package:catch_organizers/data/organizer_callable_responses.dart';
+import 'package:catch_organizers/domain/follower_update_allowance.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
@@ -107,6 +108,32 @@ class OrganizerPostsRepository {
       resource: _organizersCollectionPath,
     ),
   );
+
+  /// How much the organizer may still send; null from a server that does not
+  /// count yet.
+  Future<FollowerUpdateAllowance?> followerUpdateAllowance(
+    String organizerId,
+  ) async {
+    try {
+      return await withBackendErrorContext(
+        () async => FollowerUpdateAllowance.fromCallableData(
+          (await _functions
+                  .httpsCallable('getFollowerUpdateAllowance')
+                  .call<Object?>({'organizerId': organizerId}))
+              .data,
+        ),
+        context: const BackendErrorContext(
+          service: BackendService.functions,
+          action: 'read follower update allowance',
+          resource: _organizersCollectionPath,
+        ),
+        mapper: mapMissingCallableAsUnavailable,
+      );
+    } on BackendOperationException catch (error) {
+      if (error.code == 'callable-unavailable') return null;
+      rethrow;
+    }
+  }
 }
 
 // keepalive: account-free: club post composer and quota streams share one
@@ -130,6 +157,15 @@ Stream<int> watchOrganizerPostRemainingWeeklyQuota(
         now: ref.watch(appClockProvider).now(),
       );
 }
+
+/// How much [organizerId] may still send to followers.
+@riverpod
+Future<FollowerUpdateAllowance?> followerUpdateAllowance(
+  Ref ref,
+  String organizerId,
+) => ref
+    .watch(organizerPostsRepositoryProvider)
+    .followerUpdateAllowance(organizerId);
 
 /// The words of [organizerId]'s follower updates by post id.
 @riverpod

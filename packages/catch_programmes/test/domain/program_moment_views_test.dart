@@ -8,7 +8,33 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _Functions extends Fake implements FirebaseFunctions {}
+class _Functions extends Fake implements FirebaseFunctions {
+  final calls = <(String, Object?)>[];
+
+  @override
+  HttpsCallable httpsCallable(String name, {HttpsCallableOptions? options}) =>
+      _Callable((data) {
+        calls.add((name, data));
+        return {'entityId': 'p1', 'revision': 1, 'alreadyApplied': false};
+      });
+}
+
+class _Callable extends Fake implements HttpsCallable {
+  _Callable(this._answer);
+
+  final Object? Function(Map<Object?, Object?> data) _answer;
+
+  @override
+  Future<HttpsCallableResult<T>> call<T>([dynamic parameters]) async =>
+      _Result<T>(_answer(parameters as Map<Object?, Object?>) as T);
+}
+
+class _Result<T> extends Fake implements HttpsCallableResult<T> {
+  _Result(this.data);
+
+  @override
+  final T data;
+}
 
 final _now = DateTime.utc(2026, 11, 20, 10);
 final _hour = _now.add(const Duration(hours: 1)).millisecondsSinceEpoch;
@@ -140,6 +166,40 @@ void main() {
     expect(urgent.initiation, alert.initiation);
     expect(urgent.audience, alert.audience);
     expect(urgent.actionJson()['severity'], 'urgent');
+  });
+
+  test('messages held back for want of a yes are counted', () {
+    final held = _row('held');
+    (held['plan']! as Map<String, Object?>)['unconfirmedCount'] = 3;
+    final read = ProgramPlannedMessages.fromViews([held, _row('older')]);
+    expect(
+      {for (final row in read.messages) row.momentId: row.unconfirmedCount},
+      {'held': 3, 'older': 0},
+    );
+  });
+
+  test('the host is asked only where the server holds messages back', () {
+    bool asks(Object? stored) =>
+        ProgramWhatsappConfirmation.fromMap(stored).asks;
+    expect(asks({'required': true, 'confirmedAtMillis': null}), isTrue);
+    expect(asks({'required': true, 'confirmedAtMillis': 1000}), isFalse);
+    expect(asks({'required': false, 'confirmedAtMillis': null}), isFalse);
+    expect(asks(null), isFalse, reason: 'an older server says nothing');
+  });
+
+  test('a yes goes out with the version of the words shown', () async {
+    final functions = _Functions();
+    final firestore = FakeFirebaseFirestore();
+    await ProgramPlannerRepository(
+      functions,
+      firestore,
+      ProgramAccessRepository(firestore, AppClock.custom(() => _now)),
+    ).confirmWhatsapp(programId: 'p1', termsVersion: 'wedding-whatsapp-v1');
+    expect(functions.calls.single.$1, 'confirmProgramWhatsapp');
+    expect(functions.calls.single.$2, {
+      'programId': 'p1',
+      'termsVersion': 'wedding-whatsapp-v1',
+    });
   });
 
   test('equal next runs break on the moment id', () {

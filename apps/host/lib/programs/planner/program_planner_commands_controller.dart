@@ -42,6 +42,14 @@ class HostProgramPlannerCommands extends _$HostProgramPlannerCommands {
     subjectId: subjectId,
   );
 
+  Future<void> confirmWhatsapp({
+    required String programId,
+    required String termsVersion,
+  }) => _planner.confirmWhatsapp(
+    programId: programId,
+    termsVersion: termsVersion,
+  );
+
   String newMessageId() => _planner.newMessageId();
 
   Future<String> saveMessage({

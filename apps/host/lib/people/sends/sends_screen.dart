@@ -19,6 +19,7 @@ import 'package:catch_host_app/people/sends/sends_state.dart';
 import 'package:catch_host_app/people/widgets/people_scope_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_posts_repository.dart';
+import 'package:catch_organizers/domain/follower_update_allowance.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/external_links.dart';
@@ -205,7 +206,11 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
                               setState(() => _flow = const HostSendsCompose()),
                           onEvent: () => unawaited(_announce(organizer, state)),
                           onFollowers: () => unawaited(
-                            _followerUpdate(organizer, state.quota ?? 0),
+                            _followerUpdate(
+                              organizer,
+                              state.quota ?? 0,
+                              state.allowance?.whatsapp,
+                            ),
                           ),
                           onSetUpWhatsapp: () => _openSettings(organizer.id),
                           // The list shows the handoffs itself.
@@ -414,7 +419,11 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
     if (mounted && sent != null) _sent();
   }
 
-  Future<void> _followerUpdate(Organizer organizer, int remainingQuota) async {
+  Future<void> _followerUpdate(
+    Organizer organizer,
+    int remainingQuota,
+    FollowerWhatsappAllowance? whatsapp,
+  ) async {
     if (_busy || remainingQuota <= 0) return;
     final organizerId = organizer.id;
     // Open as long as the sheet is, so closing it keeps what was typed.
@@ -427,6 +436,7 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
       context: context,
       remainingQuota: remainingQuota,
       weeklyQuota: OrganizerPostsRepository.weeklyQuota,
+      whatsapp: whatsapp,
       requestIdFactory: HostOrganizerPostController.generateRequestId,
       text: typed is String ? typed : '',
       onText: (text) => draft.keep(text.trim().isEmpty ? null : {'text': text}),
@@ -445,6 +455,7 @@ class _HostSendsScreenState extends ConsumerState<HostSendsScreen> {
     if (posted) await draft.drop();
     kept.close();
     if (!mounted || !posted) return;
+    ref.invalidate(followerUpdateAllowanceProvider(organizerId));
     _sent();
   }
 

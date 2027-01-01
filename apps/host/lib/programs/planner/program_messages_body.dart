@@ -1,6 +1,7 @@
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/program_team_body.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_whatsapp_question.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_message_models.dart';
@@ -25,6 +26,8 @@ class HostProgramMessagesBody extends StatelessWidget {
     required this.onRetry,
     required this.now,
     this.repliesOpen = false,
+    this.program,
+    this.onConfirmWhatsapp,
   });
 
   final HostProgramStatus status;
@@ -50,6 +53,10 @@ class HostProgramMessagesBody extends StatelessWidget {
   /// reply-by date.
   final bool repliesOpen;
 
+  /// The program, for what its host still has to say about WhatsApp.
+  final OrganizerProgramSettings? program;
+  final Future<void> Function(String termsVersion)? onConfirmWhatsapp;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -64,6 +71,11 @@ class HostProgramMessagesBody extends StatelessWidget {
     return CatchPageBody.screen(
       children: [
         CatchText(l10n.hostProgramMessagesIntro, tone: CatchTextTone.secondary),
+        if ((program, onConfirmWhatsapp) case (
+          final program?,
+          final onConfirm?,
+        ) when program.whatsapp.asks)
+          HostProgramWhatsappQuestion(kind: program.kind, onConfirm: onConfirm),
         CatchSection(
           timeline: true,
           dividers: CatchSectionPlacement.none,
@@ -185,8 +197,15 @@ class HostProgramMessageRow extends StatelessWidget {
       subtitle: when == null
           ? hostProgramMessageTie(l10n, message, functions)
           : AppTimeFormatters.weekdayDayMonth(when),
-      meta: message.sentCount > 0
-          ? l10n.hostProgramMessagesSent(count: message.sentCount)
+      meta: message.sentCount > 0 || message.unconfirmedCount > 0
+          ? [
+              if (message.sentCount > 0)
+                l10n.hostProgramMessagesSent(count: message.sentCount),
+              if (message.unconfirmedCount > 0)
+                l10n.hostProgramMessagesNotConfirmed(
+                  count: message.unconfirmedCount,
+                ),
+            ].join(' · ')
           : switch (message.alert) {
               final alert? => hostProgramAlertAudience(l10n, alert),
               null => hostProgramMessageAudienceLabel(l10n, message.audience),

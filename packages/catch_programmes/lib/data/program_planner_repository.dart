@@ -148,6 +148,19 @@ class ProgramPlannerRepository {
     );
   }
 
+  /// Records that a host says this program's guests agreed to hear from them
+  /// on WhatsApp. [termsVersion] names the words the host saw; the server
+  /// keeps the first answer.
+  Future<void> confirmWhatsapp({
+    required String programId,
+    required String termsVersion,
+  }) => _call(
+    name: 'confirmProgramWhatsapp',
+    payload: {'programId': programId, 'termsVersion': termsVersion},
+    action: 'save your answer',
+    parse: (_) {},
+  );
+
   /// Saves how the guest pages look, fenced by the program revision.
   Future<int> saveBranding({
     required String programId,

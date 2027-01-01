@@ -3,6 +3,7 @@ import 'package:catch_audience/domain/crm/host_manual_send_task.dart';
 import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_audience/domain/crm/host_send_summary.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_organizers/domain/follower_update_allowance.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:flutter/foundation.dart';
 
@@ -53,6 +54,7 @@ class HostSendsState {
     this.setupStatus = HostSendsReadStatus.loading,
     this.quota,
     this.quotaStatus = HostSendsReadStatus.loading,
+    this.allowance,
     this.announcement = const HostSendsAnnouncement(
       status: HostSendsAnnouncementStatus.checkingEvents,
     ),
@@ -75,6 +77,10 @@ class HostSendsState {
   /// Follower updates left this week.
   final int? quota;
   final HostSendsReadStatus quotaStatus;
+
+  /// When the next update can go and how many also fit on WhatsApp; null
+  /// while that is not known.
+  final FollowerUpdateAllowance? allowance;
   final HostSendsAnnouncement announcement;
 
   /// Meta Embedded Signup runs on this client.

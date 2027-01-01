@@ -1,5 +1,6 @@
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_messages_body.dart';
+import 'package:catch_host_app/programs/planner/program_planner_commands_controller.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -88,6 +89,13 @@ class HostProgramMessagesScreen extends ConsumerWidget {
             program.program,
             ref.watch(appClockProvider).now(),
           ),
+          program: program.program,
+          onConfirmWhatsapp: (termsVersion) => ref
+              .read(hostProgramPlannerCommandsProvider.notifier)
+              .confirmWhatsapp(
+                programId: programId,
+                termsVersion: termsVersion,
+              ),
           onRetry: () {
             ref
                 .read(hostProgramReadActionsProvider)

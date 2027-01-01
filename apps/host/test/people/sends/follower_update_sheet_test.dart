@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_host_app/people/sends/sends_sheets_body.dart';
+import 'package:catch_organizers/domain/follower_update_allowance.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -91,6 +92,59 @@ void main() {
     await tester.enterText(field, 'Meet by the east gate.');
     expect(typed, ['Meet by the east gate.']);
   });
+
+  for (final (name, whatsapp, words) in [
+    (
+      'how many still fit on WhatsApp',
+      const FollowerWhatsappAllowance(limit: 4, days: 30, left: 1),
+      '1 of 4 updates left in 30 days. After that, updates go out in the app '
+          'only.',
+    ),
+    (
+      'when the next one fits, and that this one is for the app only',
+      FollowerWhatsappAllowance(
+        limit: 4,
+        days: 30,
+        left: 0,
+        nextAt: DateTime(2027, 2, 3, 18, 30),
+      ),
+      'You’ve sent 4 updates in 30 days, so this one goes out in the app only. '
+          'The next one can go on WhatsApp from 3 Feb 2027 · 6:30 PM.',
+    ),
+    ('nothing about WhatsApp while nobody knows', null, null),
+  ]) {
+    testWidgets('says before sending $name', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: HostFollowerUpdateSheet(
+              remainingQuota: 2,
+              weeklyQuota: 3,
+              whatsapp: whatsapp,
+              requestIdFactory: () => 'request',
+              onSubmit: ({required requestId, required text}) async => null,
+              text: 'Meet by the east gate.',
+            ),
+          ),
+        ),
+      );
+      expect(
+        find.byKey(const ValueKey('host-follower-update-whatsapp')),
+        words == null ? findsNothing : findsOneWidget,
+      );
+      if (words != null) expect(find.text(words), findsOneWidget);
+      expect(
+        tester
+            .widget<CatchButton>(
+              find.byKey(const ValueKey('host-follower-update-submit')),
+            )
+            .onPressed,
+        isNotNull,
+        reason: 'past the limit it still goes out in the app',
+      );
+    });
+  }
 
   testWidgets('retry reuses the request id until the copy changes', (
     tester,

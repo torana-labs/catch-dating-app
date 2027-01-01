@@ -1,4 +1,5 @@
 import 'package:catch_host_app/programs/planner/program_messages_body.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_whatsapp_question.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
@@ -33,6 +34,9 @@ class HostProgramMessageBody extends StatelessWidget {
     required this.onChanged,
     required this.onPickDate,
     this.error,
+    this.kind = ProgramKind.wedding,
+    this.whatsapp = ProgramWhatsappConfirmation.notAsked,
+    this.onConfirmWhatsapp,
   });
 
   final ProgramMessageDraft draft;
@@ -54,6 +58,11 @@ class HostProgramMessageBody extends StatelessWidget {
   final ValueChanged<ProgramMessageDraft> onChanged;
   final VoidCallback onPickDate;
   final String? error;
+  final ProgramKind kind;
+
+  /// What the host said about these guests and WhatsApp.
+  final ProgramWhatsappConfirmation whatsapp;
+  final Future<void> Function(String termsVersion)? onConfirmWhatsapp;
 
   ProgramMessageDraft _with({
     ProgramMessageAnchorKind? anchorKind,
@@ -98,6 +107,8 @@ class HostProgramMessageBody extends StatelessWidget {
             icon: CatchIcons.chat,
             body: l10n.hostProgramMessageNoSender,
           ),
+        if (onConfirmWhatsapp case final onConfirm? when whatsapp.asks)
+          HostProgramWhatsappQuestion(kind: kind, onConfirm: onConfirm),
         CatchSection(
           title: l10n.hostProgramMessageWhen,
           dividers: CatchSectionPlacement.spaced,
@@ -283,9 +294,24 @@ class HostProgramMessageBody extends StatelessWidget {
           tone: CatchNoticeTone.neutral,
           icon: CatchIcons.night,
           title: l10n.hostProgramMessageQuietTitle,
-          body: draft.goesOutAtNight
-              ? l10n.hostProgramMessageCarsNight
-              : l10n.hostProgramMessageQuietBody,
+          body: switch ((
+            confirmed: whatsapp.required,
+            wedding: kind == ProgramKind.wedding,
+            night: draft.goesOutAtNight,
+          )) {
+            (confirmed: false, wedding: _, night: true) =>
+              l10n.hostProgramMessageCarsNight,
+            (confirmed: false, wedding: _, night: false) =>
+              l10n.hostProgramMessageQuietBody,
+            (confirmed: true, wedding: true, night: true) =>
+              l10n.hostProgramMessageCarsNightWedding,
+            (confirmed: true, wedding: true, night: false) =>
+              l10n.hostProgramMessageQuietWedding,
+            (confirmed: true, wedding: false, night: true) =>
+              l10n.hostProgramMessageCarsNightCompany,
+            (confirmed: true, wedding: false, night: false) =>
+              l10n.hostProgramMessageQuietCompany,
+          },
         ),
       ],
     );
