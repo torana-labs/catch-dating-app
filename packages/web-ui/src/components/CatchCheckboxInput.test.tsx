@@ -4,7 +4,7 @@ import {CatchCheckboxInput, type CatchCheckboxInputProps} from "./CatchCheckboxI
 afterEach(cleanup);
 describe("CatchCheckboxInput", () => {
   it("keeps the exact approved API", () => {
-    expectTypeOf<keyof CatchCheckboxInputProps>().toEqualTypeOf<"value" | "onChanged" | "label" | "description" | "semanticLabel">();
+    expectTypeOf<keyof CatchCheckboxInputProps>().toEqualTypeOf<"value" | "onChanged" | "label" | "description">();
   });
   it("renders a native checked control with its visible label", () => {
     render(<CatchCheckboxInput value onChanged={() => {}} label="I acknowledge the venue rules" />);
@@ -30,10 +30,9 @@ describe("CatchCheckboxInput", () => {
     expect(input.disabled).toBe(true); expect(input.checked).toBe(value); fireEvent.click(input);
     expect(input.checked).toBe(value);
   });
-  it("keeps a semantic override separate from visible copy and associates its description",()=>{
-    render(<CatchCheckboxInput value={false} onChanged={()=>{}} label="Agree" semanticLabel="Acknowledge venue rules" description="This applies to everyone in the booking." />);
-    const input=screen.getByRole("checkbox",{name:"Acknowledge venue rules"});
-    expect(screen.getByText("Agree")).toBeDefined();
+  it("reads its description with its label",()=>{
+    render(<CatchCheckboxInput value={false} onChanged={()=>{}} label="Agree" description="This applies to everyone in the booking." />);
+    const input=screen.getByRole("checkbox",{name:/^Agree/});
     expect(document.getElementById(input.getAttribute("aria-describedby")!)?.textContent).toBe("This applies to everyone in the booking.");
   });
   it("does not create a dangling description reference or duplicate ids",()=>{

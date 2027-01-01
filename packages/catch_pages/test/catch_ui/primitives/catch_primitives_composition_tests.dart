@@ -5,15 +5,13 @@ void _registerCatchPrimitivesCompositionTests() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _wrap(
-        const CatchCodeInputRow(length: 4, value: '12', active: 3, height: 72),
-      ),
+      _wrap(const CatchCodeInputRow(length: 4, value: '12')),
     );
 
     final tokens = CatchTokens.of(
       tester.element(find.byType(CatchCodeInputRow)),
     );
-    final activeCellFinder = find.byKey(const ValueKey('code_digit_3'));
+    final activeCellFinder = find.byKey(const ValueKey('code_digit_2'));
     final activeContainerFinder = find.descendant(
       of: activeCellFinder,
       matching: find.byType(AnimatedContainer),
@@ -28,8 +26,8 @@ void _registerCatchPrimitivesCompositionTests() {
     expect(find.text('1'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
     expect(
-      tester.getSize(find.byKey(const ValueKey('code_digit_3'))).height,
-      72,
+      tester.getSize(find.byKey(const ValueKey('code_digit_2'))).height,
+      CatchLayout.otpDigitHeight,
     );
     expect(decoration.color, tokens.surface);
     expect(
@@ -50,7 +48,7 @@ void _registerCatchPrimitivesCompositionTests() {
     );
     expect(
       find.descendant(
-        of: find.byKey(const ValueKey('code_digit_3')),
+        of: find.byKey(const ValueKey('code_digit_2')),
         matching: find.byWidgetPredicate(
           (widget) =>
               widget is SizedBox &&

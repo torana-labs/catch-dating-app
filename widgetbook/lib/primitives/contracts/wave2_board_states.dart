@@ -253,33 +253,6 @@ Widget catchChipWave2States(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Wave 2 board states',
-  type: CatchField,
-  path: '[Core primitives]/Fields',
-)
-Widget catchFieldWave2States(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'CatchField',
-    contractId: 'catch.field',
-    states: const ['edit-counter-always'],
-    children: [
-      _state(
-        context,
-        label: 'edit-counter-always',
-        description: 'The length counter stays painted at rest.',
-        child: CatchField<void>.input(
-          copy: catchFieldCopy(context.l10n),
-          title: 'One line',
-          initialValue: 'Quizzes, runs and suppers in Bandra',
-          maxLength: 80,
-          counter: CatchFieldSupportRowMode.always,
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Wave 2 board states',
   type: CatchNetworkImage,
   path: '[Core primitives]/Media',
 )

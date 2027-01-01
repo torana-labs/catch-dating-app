@@ -13,16 +13,11 @@ import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 Widget formRowScopeStates(BuildContext context) => WidgetbookCatalogFrame(
   title: 'Form row scope',
   catalogId: 'catch.field',
-  children: [
-    for (final mode in CatchFormListMode.values)
-      _FormRowScopeFields(mode: mode),
-  ],
+  children: const [_FormRowScopeFields()],
 );
 
 class _FormRowScopeFields extends StatefulWidget {
-  const _FormRowScopeFields({required this.mode});
-
-  final CatchFormListMode mode;
+  const _FormRowScopeFields();
 
   @override
   State<_FormRowScopeFields> createState() => _FormRowScopeFieldsState();
@@ -42,11 +37,8 @@ class _FormRowScopeFieldsState extends State<_FormRowScopeFields> {
   @override
   Widget build(BuildContext context) => CatchFormList<(String, String)>(
     fieldCopy: catchFieldCopy(context.l10n),
-    title: widget.mode == CatchFormListMode.explicit
-        ? 'Explicit confirmation'
-        : 'Save on blur',
+    title: 'Saved with Done',
     accordion: _accordion,
-    textCommitMode: widget.mode,
     rows: [
       CatchFormTextRow<(String, String)>(
         id: 'name',

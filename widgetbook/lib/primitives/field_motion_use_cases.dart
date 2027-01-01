@@ -137,10 +137,11 @@ class _MotionReviewScreen extends StatelessWidget {
             _Comparison(
               title: 'Idle → saving → saved',
               before: _StatusSnapshot(status: status),
-              approved: CatchField.read(
+              approved: CatchField.action(
                 copy: catchFieldCopy(context.l10n),
                 title: 'Profile details',
                 body: 'Shared production status motion',
+                onTap: null,
                 status: status,
               ),
             ),

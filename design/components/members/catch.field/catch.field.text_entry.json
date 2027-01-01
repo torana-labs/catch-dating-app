@@ -2,9 +2,8 @@
   "id": "catch.field.text_entry",
   "symbol": "CatchFieldInput",
   "file": "packages/catch_ui/lib/src/components/catch_field_input.dart",
-  "summary": "Field-owned labelled native input, validation and support renderer. Consumes the read-only CatchFieldInputConfiguration data contract and explicit controller handles; the facade retains lifecycle, disclosure and save orchestration.",
+  "summary": "Field-owned native input, validation and support renderer. It reads the field it belongs to, which keeps lifecycle, disclosure and save orchestration.",
   "states": [
-    "underline",
     "row",
     "read-only",
     "obscured-disabled",

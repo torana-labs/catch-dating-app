@@ -245,7 +245,6 @@ export type {
   CatchFieldPhoneProps,
   CatchFieldProps,
   CatchFieldSelectProps,
-  CatchFieldSupportRowTone,
   CatchFieldToggleProps,
   CatchTextInputMode,
   CatchTextInputVariant,

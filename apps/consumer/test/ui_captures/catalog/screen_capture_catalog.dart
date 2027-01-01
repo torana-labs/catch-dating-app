@@ -1512,10 +1512,7 @@ Future<void> _openProfileCaptureField(WidgetTester tester, String label) async {
 }
 
 Finder _profileCaptureInfoTile(String label) => find.byWidgetPredicate(
-  (widget) =>
-      widget is CatchField &&
-      widget.title == label &&
-      widget.variant == CatchFieldVariant.row,
+  (widget) => widget is CatchField && widget.title == label,
 );
 
 Finder _profileCaptureChip(String label) =>

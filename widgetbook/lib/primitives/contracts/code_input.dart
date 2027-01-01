@@ -16,15 +16,7 @@ Widget catchCodeInputContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchCodeInput',
     contractId: 'catch.code_input',
-    states: const [
-      'empty',
-      'partial',
-      'active-caret',
-      'complete',
-      'custom-length',
-      'no-caret',
-      'error',
-    ],
+    states: const ['empty', 'partial', 'complete', 'error'],
     children: const [
       WidgetbookContractStateCard(
         label: 'empty',
@@ -41,31 +33,10 @@ Widget catchCodeInputContractStates(BuildContext context) {
         ),
       ),
       WidgetbookContractStateCard(
-        label: 'active-caret',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.codeInputWidth,
-          child: WidgetbookCodeInputDemo(value: '48', active: 4),
-        ),
-      ),
-      WidgetbookContractStateCard(
         label: 'complete',
         child: SizedBox(
           width: WidgetbookPreviewLayout.codeInputWidth,
           child: WidgetbookCodeInputDemo(value: '482913'),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'custom-length',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.codeInputShortWidth,
-          child: WidgetbookCodeInputDemo(length: 4, value: '82'),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'no-caret',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.codeInputWidth,
-          child: WidgetbookCodeInputDemo(value: '48', caret: false),
         ),
       ),
       WidgetbookContractStateCard(

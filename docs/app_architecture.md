@@ -5546,16 +5546,10 @@ once; a save that fails brings the saved choice back. `CatchFormTextField` retai
 the form list. The list accepts `onSave` and `errorTextBuilder`; persistence
 and localized error interpretation remain caller-owned.
 
-Text commit behavior is a form-section policy, not descriptor styling.
-`CatchFormList<P>` defaults to `CatchFormListMode.explicit`, which
-renders the canonical staged editor and Cancel/Done actions for every text row.
-An existing section may select `CatchFormListMode.onBlur` as one explicit
-compatibility decision while its product behavior is migrated. Do not add a
-per-row boolean: sibling rows in one form section must not drift between commit
-models.
+Every text row is a staged editor saved with Done and left with Cancel, so
+sibling rows in one form section cannot drift between commit models.
 
-The mapper accepts semantic section content (`title`, `count`, `trailing`, and
-`footer`) but does not forward colors, divider roles/insets, gaps, lead/first
+The mapper accepts the section's `title` but does not forward colors, divider roles/insets, gaps, lead/first
 position, or internal-divider switches. `CatchSection` owns those
 visual defaults and infers its field divider alignment. If a form genuinely
 needs a different section role, add a reviewed semantic composition rather
@@ -5584,7 +5578,6 @@ contract drift.
 ```dart
 CatchFormList<UpdateUserProfilePatch>(
   title: context.l10n.userProfileProfileTabTitleAboutYou,
-  textCommitMode: CatchFormListMode.onBlur,
   rows: editState.aboutSectionRows,
   accordion: _fieldAccordion,
   onSave: _saveAboutPatch,

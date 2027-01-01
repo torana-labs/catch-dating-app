@@ -274,24 +274,18 @@ void main() {
     }
   });
 
-  testWidgets('rows that open or read and the floating select keep no box', (
-    tester,
-  ) async {
+  testWidgets('rows that open or read keep no box', (tester) async {
     await tester.pumpWidget(
       _wrap(
         Column(
           children: [
             CatchField.nav(copy: _copy, title: 'Venue', onTap: () {}),
             CatchField.read(copy: _copy, title: 'Name', body: 'Trivia'),
-            _select(showLabel: false, size: CatchFieldSize.floating),
           ],
         ),
       ),
     );
     expect(find.byKey(_boxKey), findsNothing);
-    await tester.tap(find.byIcon(CatchIcons.expand));
-    await pumpUi(tester);
-    expect(_menuPanel, findsOneWidget);
   });
 }
 
@@ -353,7 +347,6 @@ Widget _select({
   String? value,
   List<String> values = const ['Bar', 'Park'],
   bool showLabel = true,
-  CatchFieldSize size = CatchFieldSize.md,
   FormFieldValidator<String>? onValidate,
 }) => CatchField<String>.select(
   key: key,
@@ -361,7 +354,6 @@ Widget _select({
   title: 'Place',
   values: values,
   showLabel: showLabel,
-  size: size,
   itemLabelBuilder: (item) => item,
   value: value,
   states: states,

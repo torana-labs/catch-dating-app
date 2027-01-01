@@ -416,39 +416,6 @@ void main() {
     expect(title.style?.height, CatchFieldTokens.valueLineHeight);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-  testWidgets('CatchField renders canonical row content and action slot', (
-    tester,
-  ) async {
-    var tapped = false;
-
-    await tester.pumpWidget(
-      _wrap(
-        CatchField.nav(
-          copy: catchFieldCopy(AppLocalizationsEn()),
-          icon: CatchIcons.person,
-          title: 'Display name',
-          body: 'Shown on your profile and event rosters',
-          actions: const Text('Edit'),
-          onTap: () => tapped = true,
-        ),
-      ),
-    );
-
-    expect(find.byIcon(CatchIcons.person), findsOneWidget);
-    expect(find.text('Display name'), findsOneWidget);
-    expect(
-      find.text('Shown on your profile and event rosters'),
-      findsOneWidget,
-    );
-    expect(find.text('Edit'), findsOneWidget);
-    expect(find.byIcon(CatchIcons.disclosure), findsOneWidget);
-
-    await tester.tap(find.byType(CatchField));
-    await tester.pump();
-
-    expect(tapped, isTrue);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
-
   testWidgets('CatchField keeps non-actionable read-only fields out of focus', (
     tester,
   ) async {

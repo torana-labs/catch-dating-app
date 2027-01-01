@@ -112,8 +112,6 @@ abstract final class CatchFieldTokens {
 
   static const double focusRingWidth = CatchStroke.focusRing;
   static const double focusRingOffset = CatchSpacing.micro2;
-  static const double underlineSweepBottomOffset =
-      CatchStroke.underline - CatchStroke.hairline;
 
   static const double activeTintAlpha =
       GeneratedCatchFieldTokens.activeTintAlpha;

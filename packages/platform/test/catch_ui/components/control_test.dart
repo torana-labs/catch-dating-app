@@ -92,39 +92,6 @@ void main() {
     expect(find.byType(TextField, skipOffstage: false), findsOneWidget);
   });
 
-  testWidgets('CatchField choices forwards helper and per-item accent', (
-    tester,
-  ) async {
-    const accent = Color(0xFF8C5BFF);
-    await tester.pumpWidget(
-      _wrap(
-        CatchField<String>.control(
-          copy: catchFieldCopy(AppLocalizationsEn()),
-          title: 'Format',
-          helperText: 'Pick the format guests will see.',
-          disclosureMode: CatchFieldMode.localExpanded,
-          body: 'Social',
-          child: CatchChoiceInput<String>(
-            values: const ['Social', 'Competitive'],
-            itemLabelBuilder: (value) => value,
-            selected: const {'Social'},
-            mode: CatchChipMode.single,
-            itemAccentBuilder: (value) => value == 'Social' ? accent : null,
-            autoClose: true,
-            onChanged: (_) {},
-          ),
-        ),
-      ),
-    );
-
-    expect(find.text('Pick the format guests will see.'), findsOneWidget);
-    final chip = tester.widget<CatchChip>(
-      find.byKey(const ValueKey('catch-field-choice-Social')),
-    );
-    expect(chip.accent, accent);
-    expect(chip.selected, isTrue);
-  });
-
   testWidgets(
     'CatchField optionCards keeps each title and description in one target',
     (tester) async {
@@ -724,9 +691,7 @@ void main() {
 
   testWidgets('CatchField Escape cancels an open editor', (tester) async {
     final controller = TextEditingController(text: 'Draft');
-    final focusNode = FocusNode();
     addTearDown(controller.dispose);
-    addTearDown(focusNode.dispose);
     var cancels = 0;
     await tester.pumpWidget(
       _wrap(
@@ -734,7 +699,6 @@ void main() {
           copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Bio',
           controller: controller,
-          focusNode: focusNode,
           open: true,
           onOpenChanged: (_) {},
           onCancel: () => cancels += 1,
@@ -744,7 +708,7 @@ void main() {
     );
 
     await tester.pump();
-    expect(focusNode.hasFocus, isTrue);
+    expect(_typing(tester, controller), isTrue);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await _pumpCatchFieldMotion(tester);
     expect(cancels, 1);
@@ -802,6 +766,15 @@ void main() {
     );
   });
 }
+
+bool _typing(WidgetTester tester, TextEditingController controller) => tester
+    .widget<EditableText>(
+      find.byWidgetPredicate(
+        (widget) => widget is EditableText && widget.controller == controller,
+      ),
+    )
+    .focusNode
+    .hasFocus;
 
 Widget _wrap(Widget child, {ThemeData? theme, double textScale = 1}) {
   return MaterialApp(

@@ -494,7 +494,7 @@ void main() {
               copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Notification',
               body: 'Starts tomorrow',
-              actions: const Text('2H'),
+              valueText: '2H',
               onTap: () {},
             ),
           ],
@@ -530,7 +530,6 @@ void main() {
                   open: expanded,
                   onOpenChanged: setExpanded,
                   meta: const Text('19 / 300'),
-                  actions: const Text('Change prompt'),
                   onCancel: () => setExpanded(false),
                   onSubmit: () {},
                 ),
@@ -563,13 +562,11 @@ void main() {
 
     final answerBottom = tester.getBottomLeft(find.byType(EditableText)).dy;
     final counterTop = tester.getTopLeft(find.text('19 / 300')).dy;
-    final secondaryTop = tester.getTopLeft(find.text('Change prompt')).dy;
     final cancelTop = tester.getTopLeft(find.text('Cancel')).dy;
     final doneTop = tester.getTopLeft(find.text('Done')).dy;
     expect(answerBottom, lessThan(counterTop));
-    expect(counterTop, lessThan(secondaryTop));
-    expect(secondaryTop, lessThan(cancelTop));
-    expect(secondaryTop, lessThan(doneTop));
+    expect(counterTop, lessThan(cancelTop));
+    expect(counterTop, lessThan(doneTop));
   });
 
   testWidgets('CatchField supports a custom semantic leading widget', (
@@ -579,7 +576,7 @@ void main() {
 
     await tester.pumpWidget(
       _wrap(
-        CatchField.nav(
+        CatchField.action(
           copy: catchFieldCopy(AppLocalizationsEn()),
           leading: Semantics(label: '27 May', child: const Text('27')),
           leadingExtent: 48,
@@ -595,7 +592,6 @@ void main() {
     expect((field.leading! as Semantics).properties.label, '27 May');
     expect(find.text('Wednesday Evening Run'), findsOneWidget);
     expect(find.text('2 attended · 20% full · free'), findsOneWidget);
-    expect(find.byIcon(CatchIcons.disclosure), findsOneWidget);
 
     await tester.tap(find.byType(CatchField));
     await tester.pump();
@@ -649,7 +645,7 @@ void main() {
                 icon: CatchIcons.notifications,
                 title: 'Event starts tomorrow',
                 body: 'Sundowner 5K meets at Carter Road Jetty.',
-                actions: const Text('2H'),
+                valueText: '2H',
                 onTap: () {},
               ),
             ],
@@ -782,44 +778,6 @@ void main() {
     expect(taps, 0);
   });
 
-  testWidgets(
-    'CatchField shows an input-only leading unit inside the empty box',
-    (tester) async {
-      await tester.pumpWidget(
-        _wrap(
-          SizedBox(
-            width: 320,
-            child: CatchField.input(
-              copy: catchFieldCopy(AppLocalizationsEn()),
-              title: 'Instagram',
-              leadingUnit: '@',
-              inputHint: 'handle',
-            ),
-          ),
-        ),
-      );
-
-      final inputElement = tester.element(find.byType(TextField));
-      final box = find.byKey(const ValueKey('catch-field-input-box'));
-      expect(find.text('Add instagram'), findsNothing);
-      expect(find.text('Instagram'), findsOneWidget);
-      expect(
-        find.descendant(of: box, matching: find.text('@')),
-        findsOneWidget,
-      );
-      expect(find.text('handle'), findsOneWidget);
-
-      await tester.tap(find.byType(TextField));
-      await tester.pump();
-      await tester.pump(CatchMotion.fast);
-
-      expect(tester.element(find.byType(TextField)), same(inputElement));
-      expect(find.text('Instagram'), findsOneWidget);
-      expect(find.text('@'), findsOneWidget);
-      expect(find.text('handle'), findsOneWidget);
-    },
-  );
-
   testWidgets('CatchField clearable input uses the row trailing slot', (
     tester,
   ) async {
@@ -855,131 +813,6 @@ void main() {
     expect(latest, isEmpty);
     expect(find.byIcon(CatchIcons.search), findsOneWidget);
   });
-
-  testWidgets('CatchField valid row renders success trailing state', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        CatchField.read(
-          copy: catchFieldCopy(AppLocalizationsEn()),
-          title: 'Invite code',
-          body: 'RUNCLUB',
-          valid: true,
-        ),
-      ),
-    );
-
-    final validIcon = tester.widget<Icon>(find.byIcon(CatchIcons.success));
-    expect(validIcon.color, CatchTokens.editorialLight.success);
-  });
-
-  testWidgets('CatchField success helper uses success support color', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        CatchField.input(
-          copy: catchFieldCopy(AppLocalizationsEn()),
-          title: 'Invite code',
-          initialValue: 'RUNCLUB',
-          helperText: 'Invite code is available.',
-          helperTone: CatchFieldSupportRowTone.success,
-        ),
-      ),
-    );
-
-    final helper = tester.widget<Text>(find.text('Invite code is available.'));
-    expect(helper.style?.color, CatchTokens.editorialLight.success);
-    expect(helper.style?.fontSize, CatchFieldTokens.captionFontSize);
-    expect(helper.style?.fontWeight, FontWeight.w400);
-    expect(helper.style?.height, CatchFieldTokens.supportLineHeight);
-  });
-
-  testWidgets(
-    'CatchField supports underline, action suffix, and tabular figures',
-    (tester) async {
-      final controller = TextEditingController(text: '42');
-      addTearDown(controller.dispose);
-
-      await tester.pumpWidget(
-        _wrap(
-          SizedBox(
-            width: 320,
-            child: CatchField.input(
-              copy: catchFieldCopy(AppLocalizationsEn()),
-              title: 'Distance',
-              controller: controller,
-              variant: CatchFieldVariant.underline,
-              textAlign: TextAlign.center,
-              fontFeatures: const [FontFeature.tabularFigures()],
-              states: const <WidgetState>{WidgetState.focused},
-              actions: const Text('KM'),
-            ),
-          ),
-        ),
-      );
-
-      final editableText = tester.widget<EditableText>(
-        find.byType(EditableText),
-      );
-      final baseline = tester.widget<DecoratedBox>(
-        find.byKey(const ValueKey('catch-field-underline-baseline')),
-      );
-      final decoration = baseline.decoration as BoxDecoration;
-      final border = decoration.border! as Border;
-      final sweep = tester.widget<TweenAnimationBuilder<double>>(
-        find.byKey(const ValueKey('catch-field-underline-sweep')),
-      );
-
-      expect(find.text('KM'), findsOneWidget);
-      expect(editableText.textAlign, TextAlign.center);
-      expect(
-        editableText.style.fontFeatures,
-        contains(const FontFeature.tabularFigures()),
-      );
-      expect(border.bottom.width, CatchStroke.hairline);
-      expect(sweep.duration, CatchFieldTokens.reveal);
-      await tester.pump(CatchFieldTokens.reveal);
-      expect(
-        tester
-            .getSize(
-              find.byKey(const ValueKey('catch-field-underline-sweep-bar')),
-            )
-            .width,
-        closeTo(tester.getSize(find.byType(TextField)).width, 0.1),
-      );
-    },
-  );
-
-  testWidgets(
-    'CatchField disables field chrome animation when reduced motion is on',
-    (tester) async {
-      await tester.pumpWidget(
-        _wrap(
-          MediaQuery(
-            data: const MediaQueryData(disableAnimations: true),
-            child: SizedBox(
-              width: 320,
-              child: CatchField.input(
-                copy: catchFieldCopy(AppLocalizationsEn()),
-                title: 'Distance',
-                initialValue: '42',
-                variant: CatchFieldVariant.underline,
-                states: const <WidgetState>{WidgetState.focused},
-              ),
-            ),
-          ),
-        ),
-      );
-
-      final chrome = tester.widget<TweenAnimationBuilder<double>>(
-        find.byKey(const ValueKey('catch-field-underline-sweep')),
-      );
-
-      expect(chrome.duration, Duration.zero);
-    },
-  );
 }
 
 Widget _wrap(Widget child, {ThemeData? theme, double textScale = 1}) {

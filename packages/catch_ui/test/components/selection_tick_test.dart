@@ -87,7 +87,6 @@ void main() {
               CatchChoiceTile(
                 title: title,
                 variant: variant,
-                contractExemption: 'A test.',
                 selected: value == title,
                 onTap: () => onChanged(title),
               ),
@@ -109,12 +108,7 @@ void main() {
       false,
       (value, onChanged) => Column(
         children: [
-          CatchChoiceTile(
-            title: 'Quiz',
-            contractExemption: 'A test.',
-            selected: value,
-            onTap: () {},
-          ),
+          CatchChoiceTile(title: 'Quiz', selected: value, onTap: () {}),
           TextButton(onPressed: () => onChanged(true), child: const Text('Go')),
         ],
       ),
@@ -215,7 +209,6 @@ void main() {
           min: 0,
           max: 10,
           divisions: divisions,
-          contractExemption: 'A test.',
           onChanged: onChanged,
         ),
       );

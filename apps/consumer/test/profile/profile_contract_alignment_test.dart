@@ -63,14 +63,6 @@ List<String> _alignmentIssues<P>(
         '${entry.key}: expected ${entry.value}, found ${contract.path}',
       );
     }
-    if (row case CatchFormTextRow<P>(
-      maxLength: final explicitMax?,
-    ) when contract.maxLength != null && explicitMax > contract.maxLength!) {
-      issues.add(
-        '${entry.key}: explicit maxLength $explicitMax exceeds contract '
-        'maxLength ${contract.maxLength}',
-      );
-    }
   }
   return issues;
 }

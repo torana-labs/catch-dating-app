@@ -163,46 +163,6 @@ void main() {
 
     expect(savedPatch?.value, 'After');
   });
-
-  testWidgets('a form section can preserve on-blur text commits', (
-    tester,
-  ) async {
-    _Patch? savedPatch;
-
-    await tester.pumpWidget(
-      _wrap(
-        CatchFormList<_Patch>(
-          fieldCopy: catchFieldCopy(AppLocalizationsEn()),
-          textCommitMode: CatchFormListMode.onBlur,
-          rows: [
-            CatchFormTextRow<_Patch>(
-              validationCopy: catchFormValidationCopy(AppLocalizationsEn()),
-              id: 'name',
-              icon: CatchIcons.person,
-              label: 'Name',
-              currentValue: 'Before',
-              patchForValue: (value) => _Patch(value as String),
-            ),
-          ],
-          onSave: (patch) async {
-            savedPatch = patch;
-            return true;
-          },
-          errorTextBuilder: (_, error) => error.toString(),
-        ),
-      ),
-    );
-
-    expect(find.byKey(const ValueKey('catch-field-done')), findsNothing);
-
-    final input = find.byKey(const ValueKey('catch-field-text-entry'));
-    await tester.enterText(input, 'After');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pump();
-
-    expect(savedPatch?.value, 'After');
-    expect(find.byKey(const ValueKey('catch-field-done')), findsNothing);
-  });
 }
 
 class _Patch {

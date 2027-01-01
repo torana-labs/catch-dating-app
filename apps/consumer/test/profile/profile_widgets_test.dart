@@ -156,7 +156,6 @@ Finder _profileInfoTile(String label) => find.byWidgetPredicate(
   (widget) =>
       widget is CatchField &&
       (widget.title == label || widget.body == label) &&
-      widget.variant == CatchFieldVariant.row &&
       !_isAnswerVisibilitySwitch(widget),
 );
 

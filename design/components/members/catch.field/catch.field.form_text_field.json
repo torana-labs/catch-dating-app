@@ -2,7 +2,7 @@
   "id": "catch.field.form_text_field",
   "symbol": "CatchFormTextField",
   "file": "packages/catch_ui/lib/src/patterns/catch_form_text_field.dart",
-  "summary": "Text drafts, normalization and validation with list-owned explicit confirmation or on-blur saves.",
+  "summary": "Text drafts, normalization and validation, saved with Done.",
   "states": [
     "ready",
     "editing",

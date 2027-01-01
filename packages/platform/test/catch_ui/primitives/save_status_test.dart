@@ -175,68 +175,53 @@ void main() {
     expect(find.byKey(const ValueKey('catch-field-action-bar')), findsNothing);
   });
 
-  for (final recipe in ['choices', 'optionCards']) {
-    testWidgets('CatchField $recipe locks selection for its saving status', (
-      tester,
-    ) async {
-      var status = CatchFieldStatus.saving;
-      var changes = 0;
-      late StateSetter update;
-      final copy = catchFieldCopy(AppLocalizationsEn());
-      await tester.pumpWidget(
-        _wrap(
-          StatefulBuilder(
-            builder: (context, setState) {
-              update = setState;
-              return switch (recipe) {
-                'choices' => CatchField<String>.control(
-                  copy: copy,
-                  title: 'Activity',
-                  disclosureMode: CatchFieldMode.localExpanded,
-                  status: status,
-                  body: 'Run',
-                  child: CatchChoiceInput<String>(
-                    values: const ['Run', 'Walk'],
-                    itemLabelBuilder: (value) => value,
-                    selected: const {'Run'},
-                    mode: CatchChipMode.single,
-                    autoClose: true,
-                    onChanged: status == CatchFieldStatus.saving
-                        ? null
-                        : (_) => changes++,
-                  ),
-                ),
-                _ => CatchField<String>.optionCards(
-                  copy: copy,
-                  title: 'Activity',
-                  values: const ['Run', 'Walk'],
-                  selected: 'Run',
-                  itemTitleBuilder: (value) => value,
-                  itemDescriptionBuilder: (value) => '$value outside',
-                  disclosureMode: CatchFieldMode.localExpanded,
-                  status: status,
-                  onChanged: (_) => changes++,
-                ),
-              };
-            },
-          ),
+  testWidgets('CatchField choices lock selection for its saving status', (
+    tester,
+  ) async {
+    var status = CatchFieldStatus.saving;
+    var changes = 0;
+    late StateSetter update;
+    final copy = catchFieldCopy(AppLocalizationsEn());
+    await tester.pumpWidget(
+      _wrap(
+        StatefulBuilder(
+          builder: (context, setState) {
+            update = setState;
+            return CatchField<String>.control(
+              copy: copy,
+              title: 'Activity',
+              disclosureMode: CatchFieldMode.localExpanded,
+              status: status,
+              body: 'Run',
+              child: CatchChoiceInput<String>(
+                values: const ['Run', 'Walk'],
+                itemLabelBuilder: (value) => value,
+                selected: const {'Run'},
+                mode: CatchChipMode.single,
+                autoClose: true,
+                onChanged: status == CatchFieldStatus.saving
+                    ? null
+                    : (_) => changes++,
+              ),
+            );
+          },
         ),
-      );
-      final target = find.text('Walk');
-      // Saving may ignore pointer events; still exercise the painted control.
-      await tester.tapAt(tester.getCenter(target));
-      await tester.pump();
-      expect(changes, 0);
-      expect(find.byKey(const ValueKey('catch-field-spinner')), findsOneWidget);
+      ),
+    );
+    final target = find.text('Walk');
+    // Saving may ignore pointer events; still exercise the painted control.
+    await tester.tapAt(tester.getCenter(target));
+    await tester.pump();
+    expect(changes, 0);
+    expect(find.byKey(const ValueKey('catch-field-spinner')), findsOneWidget);
 
-      update(() => status = CatchFieldStatus.idle);
-      await _pumpCatchFieldMotion(tester);
-      await tester.tap(target);
-      await tester.pump();
-      expect(changes, 1);
-      await tester.pumpWidget(const SizedBox.shrink());
-    });
-  }
+    update(() => status = CatchFieldStatus.idle);
+    await _pumpCatchFieldMotion(tester);
+    await tester.tap(target);
+    await tester.pump();
+    expect(changes, 1);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets('CatchField toggle stays visible and disabled while saving', (
     tester,
@@ -302,9 +287,10 @@ void main() {
           StatefulBuilder(
             builder: (context, setState) {
               update = setState;
-              return CatchField.read(
+              return CatchField.action(
                 copy: catchFieldCopy(AppLocalizationsEn()),
                 title: 'Club name',
+                onTap: null,
                 status: status,
               );
             },
@@ -375,9 +361,10 @@ void main() {
           child: StatefulBuilder(
             builder: (context, setState) {
               update = setState;
-              return CatchField.read(
+              return CatchField.action(
                 copy: catchFieldCopy(AppLocalizationsEn()),
                 title: 'Club name',
+                onTap: null,
                 status: status,
               );
             },
@@ -420,9 +407,10 @@ void main() {
         StatefulBuilder(
           builder: (context, setState) {
             update = setState;
-            return CatchField.read(
+            return CatchField.action(
               copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Club name',
+              onTap: null,
               status: status,
             );
           },
@@ -466,9 +454,10 @@ void main() {
         StatefulBuilder(
           builder: (context, setState) {
             update = setState;
-            return CatchField.read(
+            return CatchField.action(
               copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Club name',
+              onTap: null,
               status: status,
             );
           },
@@ -497,10 +486,11 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _wrap(
-        CatchField.nav(
+        CatchField.action(
           copy: catchFieldCopy(AppLocalizationsEn()),
           title: 'Club name',
-          error: 'Could not save',
+          onTap: null,
+          errorText: 'Could not save',
           status: CatchFieldStatus.saved,
         ),
       ),

@@ -83,28 +83,4 @@ void main() {
       }
     }
   });
-
-  testWidgets('a disabled choice does not navigate', (tester) async {
-    final changes = <String>[];
-    await tester.pumpWidget(
-      _wrap(
-        CatchPageTabBar<String>.segmented(
-          selected: 'people',
-          options: const [
-            CatchOption(value: 'people', label: 'People'),
-            CatchOption(
-              value: 'forms',
-              label: 'Forms',
-              enabled: false,
-              disabledReason: 'No forms yet',
-            ),
-          ],
-          onChanged: changes.add,
-        ),
-      ),
-    );
-    await pumpFeatureUi(tester);
-    await tester.tap(find.text('Forms'));
-    expect(changes, isEmpty);
-  });
 }

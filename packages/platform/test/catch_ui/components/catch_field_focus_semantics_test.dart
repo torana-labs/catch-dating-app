@@ -226,7 +226,6 @@ void main() {
   ) async {
     final semantics = tester.ensureSemantics();
     final controller = TextEditingController(text: 'Draft');
-    final focus = FocusNode();
     var open = false;
     var changes = 0;
     try {
@@ -239,7 +238,6 @@ void main() {
                 copy: catchFieldCopy(AppLocalizationsEn()),
                 title: 'Prompt',
                 controller: controller,
-                focusNode: focus,
                 open: open,
                 onOpenChanged: (value) {
                   changes++;
@@ -266,12 +264,11 @@ void main() {
       await pumpFeatureUi(tester);
       expect(open, isTrue);
       expect(changes, 1);
-      expect(focus.hasFocus, isTrue);
+      expect(_typing(tester, controller), isTrue);
       expect(find.byType(TextField), findsOneWidget);
       expect(tester.takeException(), isNull);
     } finally {
       await tester.pumpWidget(const SizedBox.shrink());
-      focus.dispose();
       controller.dispose();
       semantics.dispose();
     }
@@ -314,31 +311,6 @@ void main() {
 
     expect(submissions, 1);
     expect(focusNode.hasFocus, isFalse);
-  });
-
-  testWidgets('onEditingComplete retains focus before submission', (
-    tester,
-  ) async {
-    final controller = TextEditingController(text: 'Value');
-    final focusNode = FocusNode();
-    addTearDown(controller.dispose);
-    addTearDown(focusNode.dispose);
-    final events = <String>[];
-
-    await _pumpField(
-      tester,
-      controller: controller,
-      focusNode: focusNode,
-      onEditingComplete: () => events.add('complete'),
-      onSubmitted: (_) => events.add('submit'),
-    );
-    await tester.tap(find.byType(TextField));
-    await tester.pump();
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pump();
-
-    expect(events, ['complete', 'submit']);
-    expect(focusNode.hasFocus, isTrue);
   });
 
   for (final mode in [
@@ -820,9 +792,7 @@ void main() {
     tester,
   ) async {
     final controller = TextEditingController(text: 'Draft');
-    final focusNode = FocusNode();
     addTearDown(controller.dispose);
-    addTearDown(focusNode.dispose);
     var open = false;
     var openChanges = 0;
 
@@ -835,7 +805,6 @@ void main() {
               copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Prompt',
               controller: controller,
-              focusNode: focusNode,
               open: open,
               onOpenChanged: (value) {
                 openChanges++;
@@ -854,26 +823,26 @@ void main() {
     );
     await tester.pump();
     expect(open, isFalse);
-    expect(focusNode.hasFocus, isFalse);
+    expect(_typing(tester, controller), isFalse);
 
     await gesture.up();
     await tester.pump();
 
     expect(open, isTrue);
     expect(openChanges, 1);
-    expect(focusNode.hasFocus, isFalse);
+    expect(_typing(tester, controller), isFalse);
     expect(tester.testTextInput.isVisible, isFalse);
 
     await pumpFeatureUi(tester);
 
-    expect(focusNode.hasFocus, isTrue);
+    expect(_typing(tester, controller), isTrue);
     expect(tester.testTextInput.isVisible, isTrue);
 
     await tester.tap(find.byType(TextField));
     await tester.pump();
     expect(open, isTrue);
     expect(openChanges, 1);
-    expect(focusNode.hasFocus, isTrue);
+    expect(_typing(tester, controller), isTrue);
   });
 
   testWidgets(
@@ -881,12 +850,8 @@ void main() {
     (tester) async {
       final firstController = TextEditingController(text: 'First value');
       final secondController = TextEditingController(text: 'Second value');
-      final firstFocus = FocusNode();
-      final secondFocus = FocusNode();
       addTearDown(firstController.dispose);
       addTearDown(secondController.dispose);
-      addTearDown(firstFocus.dispose);
-      addTearDown(secondFocus.dispose);
       var firstOpen = true;
       var secondOpen = false;
       var firstCancels = 0;
@@ -902,7 +867,6 @@ void main() {
                     copy: catchFieldCopy(AppLocalizationsEn()),
                     title: 'First field',
                     controller: firstController,
-                    focusNode: firstFocus,
                     open: firstOpen,
                     onOpenChanged: (value) {
                       setState(() => firstOpen = value);
@@ -917,7 +881,6 @@ void main() {
                     copy: catchFieldCopy(AppLocalizationsEn()),
                     title: 'Second field',
                     controller: secondController,
-                    focusNode: secondFocus,
                     open: secondOpen,
                     onOpenChanged: (value) {
                       setState(() => secondOpen = value);
@@ -932,7 +895,7 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(firstFocus.hasFocus, isTrue);
+      expect(_typing(tester, firstController), isTrue);
 
       final gesture = await tester.startGesture(
         tester.getCenter(find.text('Second field')),
@@ -942,7 +905,7 @@ void main() {
       expect(firstOpen, isTrue);
       expect(secondOpen, isFalse);
       expect(firstCancels, 0);
-      expect(firstFocus.hasFocus, isTrue);
+      expect(_typing(tester, firstController), isTrue);
 
       await gesture.up();
       await tester.pump();
@@ -950,11 +913,11 @@ void main() {
       expect(firstOpen, isFalse);
       expect(secondOpen, isTrue);
       expect(firstCancels, 1);
-      expect(secondFocus.hasFocus, isFalse);
+      expect(_typing(tester, secondController), isFalse);
 
       await pumpFeatureUi(tester);
 
-      expect(secondFocus.hasFocus, isTrue);
+      expect(_typing(tester, secondController), isTrue);
       expect(tester.testTextInput.isVisible, isTrue);
     },
   );
@@ -982,11 +945,19 @@ void main() {
   });
 }
 
+bool _typing(WidgetTester tester, TextEditingController controller) => tester
+    .widget<EditableText>(
+      find.byWidgetPredicate(
+        (widget) => widget is EditableText && widget.controller == controller,
+      ),
+    )
+    .focusNode
+    .hasFocus;
+
 Future<void> _pumpField(
   WidgetTester tester, {
   required TextEditingController controller,
   required FocusNode focusNode,
-  VoidCallback? onEditingComplete,
   CatchFieldLabelTextMode labelMode = CatchFieldLabelTextMode.hidden,
   ValueChanged<String>? onSubmitted,
   ValueChanged<String>? onBlur,
@@ -1003,9 +974,8 @@ Future<void> _pumpField(
             inputHint: 'Message…',
             controller: controller,
             focusNode: focusNode,
-            onEditingComplete: onEditingComplete,
             textInputAction: TextInputAction.done,
-            variant: CatchFieldVariant.bare,
+            size: CatchFieldSize.floating,
             onSubmitted: onSubmitted,
             onBlur: onBlur,
           ),

@@ -257,7 +257,6 @@ Widget catchCalendarContractStates(BuildContext context) {
     DateTime? min,
     DateTime? max,
     List<DateTime> marked = const [],
-    List<DateTime> repeats = const [],
     bool legend = false,
   }) => CatchCalendar(
     label: 'Pick a date',
@@ -266,10 +265,8 @@ Widget catchCalendarContractStates(BuildContext context) {
     min: min,
     max: max,
     marked: marked,
-    repeats: repeats,
     onChanged: (_) {},
     markedLabel: legend ? 'You already have something on' : null,
-    repeatsLabel: legend ? 'Rings show the next weekly dates' : null,
   );
   return WidgetbookContractFrame(
     title: 'CatchCalendar',
@@ -280,7 +277,6 @@ Widget catchCalendarContractStates(BuildContext context) {
       'min',
       'max',
       'marked',
-      'repeats',
       'legend',
       'night',
     ],
@@ -320,21 +316,11 @@ Widget catchCalendarContractStates(BuildContext context) {
       ),
       _state(
         context,
-        label: 'repeats',
-        description: 'Rings on the next weekly dates.',
-        child: calendar(
-          value: DateTime(2026, 11, 3),
-          repeats: [DateTime(2026, 11, 10), DateTime(2026, 11, 17)],
-        ),
-      ),
-      _state(
-        context,
         label: 'legend',
-        description: 'The legend for the dot and the ring.',
+        description: 'The legend for the dot.',
         child: calendar(
           value: DateTime(2026, 11, 3),
           marked: [DateTime(2026, 11, 4)],
-          repeats: [DateTime(2026, 11, 10)],
           legend: true,
         ),
       ),

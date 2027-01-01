@@ -183,11 +183,6 @@ class _ExplicitSaveFieldDemoState
       open: _expanded,
       onOpenChanged: (expanded) => setState(() => _expanded = expanded),
       meta: const Text('19 / 300'),
-      actions: CatchButton.text(
-        label: 'Change prompt',
-        onPressed: widgetbookNoop,
-        padding: EdgeInsets.zero,
-      ),
       error: widget.error,
       status: widget.isLoading
           ? CatchFieldStatus.saving

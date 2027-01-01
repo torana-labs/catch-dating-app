@@ -82,31 +82,6 @@ void main() {
     );
   });
 
-  test('seeded overlong UI limit proves the alignment gate is non-vacuous', () {
-    final seededDrift = CatchFormTextRow<Object?>(
-      validationCopy: catchFormValidationCopy(l10n),
-      id: 'displayName',
-      icon: CatchIcons.person,
-      label: 'Display name',
-      currentValue: 'Catch',
-      patchForValue: (value) => value,
-      contract: CatchContractConstraints.updateUserProfilePatchDisplayName,
-      maxLength:
-          CatchContractConstraints
-              .updateUserProfilePatchDisplayName
-              .maxLength! +
-          1,
-    );
-
-    expect(
-      _alignmentIssues(
-        [seededDrift],
-        const {'displayName': 'updateUserProfilePatch.displayName'},
-      ),
-      contains(contains('exceeds contract maxLength')),
-    );
-  });
-
   test('choice alignment includes values without an app label interface', () {
     final rows = <CatchFormRowDescriptor<Object?>>[
       CatchFormSingleChoiceRow<Object?, int>(
@@ -164,14 +139,6 @@ List<String> _alignmentIssues<P>(
     if (contract.path != entry.value) {
       issues.add(
         '${entry.key}: expected ${entry.value}, found ${contract.path}',
-      );
-    }
-    if (row case CatchFormTextRow<P>(
-      maxLength: final explicitMax?,
-    ) when contract.maxLength != null && explicitMax > contract.maxLength!) {
-      issues.add(
-        '${entry.key}: explicit maxLength $explicitMax exceeds contract '
-        'maxLength ${contract.maxLength}',
       );
     }
   }

@@ -95,7 +95,6 @@ void main() {
                 minLength: 4,
                 maxLength: 4,
               ),
-              length: 6,
               controller: controller,
               autofocus: true,
               onChanged: (value) => setState(() => changed = value),

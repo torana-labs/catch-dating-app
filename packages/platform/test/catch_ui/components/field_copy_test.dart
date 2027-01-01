@@ -21,7 +21,6 @@ void main() {
             copy: value,
             title: 'Name',
             initialValue: 'Original',
-            variant: CatchFieldVariant.underline,
             labelMode: CatchFieldLabelTextMode.optional,
             showClearButton: true,
           ),
@@ -61,7 +60,6 @@ void main() {
               CatchField.input(
                 copy: _copy('Custom'),
                 title: 'Name',
-                variant: CatchFieldVariant.underline,
                 contract: const CatchContractFieldConstraints(
                   path: 'example.name',
                   required: true,
@@ -110,10 +108,11 @@ void main() {
                       : CatchFieldStatus.idle,
                   child: const Text('Choices'),
                 ),
-                CatchField.read(
+                CatchField.action(
                   key: const ValueKey('status'),
                   copy: _copy('Custom'),
                   title: 'Status',
+                  onTap: null,
                   status: saving
                       ? CatchFieldStatus.saving
                       : CatchFieldStatus.idle,

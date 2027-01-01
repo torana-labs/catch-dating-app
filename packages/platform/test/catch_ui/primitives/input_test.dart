@@ -463,35 +463,6 @@ void main() {
     expect(find.text('3 / 10'), findsOneWidget);
   });
 
-  testWidgets('CatchField underline counter remains focus-only', (
-    tester,
-  ) async {
-    final controller = TextEditingController(text: 'Hello');
-    addTearDown(controller.dispose);
-
-    await tester.pumpWidget(
-      _wrap(
-        CatchField.input(
-          copy: catchFieldCopy(AppLocalizationsEn()),
-          title: 'Bio',
-          controller: controller,
-          variant: CatchFieldVariant.underline,
-          maxLength: 20,
-          error: 'Review this value.',
-        ),
-      ),
-    );
-
-    expect(find.text('5 / 20'), findsNothing);
-    await tester.tap(find.byType(TextField));
-    await tester.pump();
-    expect(find.text('5 / 20'), findsOneWidget);
-
-    tester.binding.focusManager.primaryFocus?.unfocus();
-    await tester.pump();
-    expect(find.text('5 / 20'), findsNothing);
-  });
-
   testWidgets('CatchField renders optional field marker', (tester) async {
     await tester.pumpWidget(
       _wrap(
@@ -811,7 +782,7 @@ void main() {
     expect(clearRect.bottom, lessThanOrEqualTo(rowRect.bottom));
   });
 
-  testWidgets('CatchField compact input centers hint and icon vertically', (
+  testWidgets('CatchField floating input centers hint and icon vertically', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -824,7 +795,7 @@ void main() {
               title: 'Search',
               labelMode: CatchFieldLabelTextMode.hidden,
               placeholder: 'Search by name',
-              size: CatchFieldSize.compact,
+              size: CatchFieldSize.floating,
               leading: Icon(CatchIcons.search, size: 18),
             ),
           ),

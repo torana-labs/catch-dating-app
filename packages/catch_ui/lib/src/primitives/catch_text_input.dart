@@ -70,7 +70,6 @@ class CatchTextInput extends StatelessWidget {
     this.onChanged,
     this.onTapOutside,
     this.onTap,
-    this.onEditingComplete,
   });
 
   final TextEditingController controller;
@@ -99,7 +98,6 @@ class CatchTextInput extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final void Function(PointerDownEvent)? onTapOutside;
   final VoidCallback? onTap;
-  final VoidCallback? onEditingComplete;
 
   @override
   Widget build(BuildContext context) {
@@ -146,7 +144,6 @@ class CatchTextInput extends StatelessWidget {
       onChanged: onChanged,
       onTapOutside: onTapOutside,
       onTap: onTap,
-      onEditingComplete: onEditingComplete,
     );
   }
 }

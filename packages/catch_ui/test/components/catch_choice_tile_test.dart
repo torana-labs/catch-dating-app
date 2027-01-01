@@ -205,66 +205,58 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'described input starts empty, filters values and commits before close',
-    (tester) async {
-      var selected = <int>{};
-      final events = <String>[];
-      await tester.pumpWidget(
-        _app(
-          NotificationListener<CatchFieldChoicePickedNotification>(
-            onNotification: (notification) {
-              events.add('close:${notification.autoClose}');
-              return true;
-            },
-            child: StatefulBuilder(
-              builder: (context, setState) => CatchChoiceInput<int>.described(
-                values: const [1, 2, 3],
-                selected: selected,
-                itemLabelBuilder: (value) => 'Option $value',
-                itemSubtitleBuilder: (value) => 'Explanation $value',
-                itemKeyBuilder: (value) => ValueKey('option-$value'),
-                contract: const CatchContractFieldConstraints(
-                  path: 'test.choice',
-                  valueTypes: ['string'],
-                  enumValues: ['1', '2'],
-                ),
-                contractValueBuilder: (value) => '$value',
-                autoClose: true,
-                onChanged: (next) {
-                  events.add('pick:${next.single}');
-                  setState(() => selected = next);
-                },
-              ),
+  testWidgets('described input starts empty and commits before close', (
+    tester,
+  ) async {
+    var selected = <int>{};
+    final events = <String>[];
+    await tester.pumpWidget(
+      _app(
+        NotificationListener<CatchFieldChoicePickedNotification>(
+          onNotification: (notification) {
+            events.add('close:${notification.autoClose}');
+            return true;
+          },
+          child: StatefulBuilder(
+            builder: (context, setState) => CatchChoiceInput<int>.described(
+              values: const [1, 2],
+              selected: selected,
+              itemLabelBuilder: (value) => 'Option $value',
+              itemSubtitleBuilder: (value) => 'Explanation $value',
+              itemKeyBuilder: (value) => ValueKey('option-$value'),
+              autoClose: true,
+              onChanged: (next) {
+                events.add('pick:${next.single}');
+                setState(() => selected = next);
+              },
             ),
           ),
         ),
-      );
-      expect(find.byType(CatchChoiceTile), findsNWidgets(2));
-      expect(find.text('Option 3'), findsNothing);
-      expect(
-        tester
-            .widgetList<CatchChoiceTile>(find.byType(CatchChoiceTile))
-            .every((tile) => !tile.selected),
-        isTrue,
-      );
-      expect(
-        tester.getTopLeft(find.byKey(const ValueKey('option-2'))).dy -
-            tester.getBottomLeft(find.byKey(const ValueKey('option-1'))).dy,
-        CatchSpacing.s2,
-      );
-      await tester.tap(find.text('Explanation 2'));
-      await tester.pump();
-      expect(events, ['pick:2', 'close:true']);
-      expect(selected, {2});
-      events.clear();
-      await tester.tap(find.byKey(const ValueKey('option-2')));
-      await tester.pump();
-      expect(selected, {2});
-      expect(events, ['pick:2', 'close:true']);
-      expect(tester.takeException(), isNull);
-    },
-  );
+      ),
+    );
+    expect(find.byType(CatchChoiceTile), findsNWidgets(2));
+    expect(
+      tester
+          .widgetList<CatchChoiceTile>(find.byType(CatchChoiceTile))
+          .every((tile) => !tile.selected),
+      isTrue,
+    );
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('option-2'))).dy -
+          tester.getBottomLeft(find.byKey(const ValueKey('option-1'))).dy,
+      CatchSpacing.s2,
+    );
+    await tester.tap(find.text('Explanation 2'));
+    await tester.pump();
+    expect(events, ['pick:2', 'close:true']);
+    expect(selected, {2});
+    events.clear();
+    await tester.tap(find.byKey(const ValueKey('option-2')));
+    await tester.pump();
+    expect(selected, {2});
+    expect(events, ['pick:2', 'close:true']);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'same-label described choices retain value identity through reordering',
