@@ -13,10 +13,14 @@ class GeneratedCatchUiLintProbe extends StatelessWidget {
         Badge(label: const Text('1')),
         // catch.button: catch_no_raw_button_control
         ElevatedButton(onPressed: null, child: const Text('x')),
+        // catch.checkbox: catch_no_raw_material_control
+        Checkbox(value: false, onChanged: (_) {}),
         // catch.chip: catch_no_raw_material_control
         Chip(label: const Text('x')),
         // catch.field: catch_no_raw_button_control
         TextField(),
+        // catch.loading_indicator: catch_no_raw_material_control
+        CircularProgressIndicator(),
         // catch.menu: catch_no_raw_button_control
         PopupMenuButton<void>(itemBuilder: (_) => const []),
         // catch.range_slider: catch_no_raw_button_control
