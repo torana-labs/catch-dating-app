@@ -133,6 +133,94 @@ final class WatchOrganizerPostRemainingWeeklyQuotaFamily extends $Family
   String toString() => r'watchOrganizerPostRemainingWeeklyQuotaProvider';
 }
 
+/// How much [organizerId] may still send to followers.
+
+@ProviderFor(followerUpdateAllowance)
+final followerUpdateAllowanceProvider = FollowerUpdateAllowanceFamily._();
+
+/// How much [organizerId] may still send to followers.
+
+final class FollowerUpdateAllowanceProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<FollowerUpdateAllowance?>,
+          FollowerUpdateAllowance?,
+          FutureOr<FollowerUpdateAllowance?>
+        >
+    with
+        $FutureModifier<FollowerUpdateAllowance?>,
+        $FutureProvider<FollowerUpdateAllowance?> {
+  /// How much [organizerId] may still send to followers.
+  FollowerUpdateAllowanceProvider._({
+    required FollowerUpdateAllowanceFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'followerUpdateAllowanceProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$followerUpdateAllowanceHash();
+
+  @override
+  String toString() {
+    return r'followerUpdateAllowanceProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<FollowerUpdateAllowance?> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<FollowerUpdateAllowance?> create(Ref ref) {
+    final argument = this.argument as String;
+    return followerUpdateAllowance(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is FollowerUpdateAllowanceProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$followerUpdateAllowanceHash() =>
+    r'da4cfdf5ff60114c58c72147a8c072a6c6869445';
+
+/// How much [organizerId] may still send to followers.
+
+final class FollowerUpdateAllowanceFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<FollowerUpdateAllowance?>, String> {
+  FollowerUpdateAllowanceFamily._()
+    : super(
+        retry: null,
+        name: r'followerUpdateAllowanceProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// How much [organizerId] may still send to followers.
+
+  FollowerUpdateAllowanceProvider call(String organizerId) =>
+      FollowerUpdateAllowanceProvider._(argument: organizerId, from: this);
+
+  @override
+  String toString() => r'followerUpdateAllowanceProvider';
+}
+
 /// The words of [organizerId]'s follower updates by post id.
 
 @ProviderFor(watchOrganizerPostTexts)

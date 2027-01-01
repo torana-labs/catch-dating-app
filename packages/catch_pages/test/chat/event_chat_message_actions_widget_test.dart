@@ -24,7 +24,7 @@ import 'event_chat_message_actions_controller_test.dart' show messagePage;
 import 'event_chat_participants_widget_test.dart' show RoomFixtureController;
 
 class SafetyFixture extends RoomFixtureController {
-  SafetyFixture({this.manage = true, int failures = 0}) : _failures = failures;
+  SafetyFixture({this.manage = true, this._failures = 0});
 
   /// How many reports fail before one goes out.
   int _failures;
