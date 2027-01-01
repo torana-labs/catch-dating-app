@@ -48,6 +48,7 @@ final class FailedReadRecorder extends ProviderObserver {
 
   final _failed = <ProviderBase<Object?>, Object>{};
   Timer? _telling;
+  Timer? _clearing;
 
   @override
   void providerDidFail(
@@ -76,12 +77,17 @@ final class FailedReadRecorder extends ProviderObserver {
       _forget(context.container, context.provider);
 
   @override
-  void didDisposeProviderContainer(ProviderContainer container) =>
-      _telling?.cancel();
+  void didDisposeProviderContainer(ProviderContainer container) {
+    _telling?.cancel();
+    _clearing?.cancel();
+  }
 
   void _note(ProviderObserverContext context, Object? value) {
-    // A read that is about to try again by itself is loading, not failed.
-    if (value case AsyncError(:final error) when _worthSaying(error)) {
+    // A read that is trying again, by itself or because someone asked, is
+    // loading, not failed.
+    if (value is AsyncValue && value.isLoading) {
+      _forget(context.container, context.provider);
+    } else if (value case AsyncError(:final error) when _worthSaying(error)) {
       _failed[context.provider] = error;
       _tellSoon(context.container);
     } else if (value is AsyncData) {
@@ -90,18 +96,41 @@ final class FailedReadRecorder extends ProviderObserver {
   }
 
   void _forget(ProviderContainer container, ProviderBase<Object?> read) {
-    if (_failed.remove(read) != null) _tellSoon(container);
+    if (_failed.remove(read) == null) return;
+    _unlessDisposed(container, () {
+      if (container.read(unexplainedFailuresProvider).isEmpty) return;
+      // At once: the piece that showed the failure goes away with it.
+      _clearing?.cancel();
+      _clearing = _tellAfter(container, Duration.zero, [
+        ...container.read(unexplainedFailuresProvider),
+      ]);
+    });
   }
 
   void _tellSoon(ProviderContainer container) {
     _telling?.cancel();
+    _unlessDisposed(
+      container,
+      () => _telling = _tellAfter(container, _explainWithin),
+    );
+  }
+
+  /// Tells the frame which failures are still there and unexplained, of
+  /// [among] or of them all.
+  Timer _tellAfter(
+    ProviderContainer container,
+    Duration wait, [
+    List<Object>? among,
+  ]) => container.read(appClockProvider).timer(wait, () {
+    container.read(unexplainedFailuresProvider.notifier).report([
+      for (final error in {..._failed.values})
+        if (!isExplained(error) && (among?.contains(error) ?? true)) error,
+    ]);
+  });
+
+  void _unlessDisposed(ProviderContainer container, void Function() start) {
     try {
-      _telling = container.read(appClockProvider).timer(_explainWithin, () {
-        container.read(unexplainedFailuresProvider.notifier).report([
-          for (final error in {..._failed.values})
-            if (!isExplained(error)) error,
-        ]);
-      });
+      start();
     } on StateError {
       // The container is being disposed: nothing is left to show.
     }

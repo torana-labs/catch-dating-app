@@ -89,7 +89,7 @@ class HostApplicationsBody extends StatelessWidget {
           CatchNotice.inline(
             body: l10n.hostFormsLoadMoreFailed,
             tone: CatchNoticeTone.danger,
-            action: CatchNoticeAction(
+            action: CatchNoticeAction.reload(
               label: l10n.hostFormsTryAgain,
               onPressed: onLoadMore,
             ),

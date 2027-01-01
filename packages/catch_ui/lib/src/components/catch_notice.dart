@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_avatar.dart';
+import 'package:catch_ui/src/components/catch_banner_status_scope.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_notice_data.dart';
@@ -65,7 +66,12 @@ class CatchNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (_inline) return _inlineNotice(context);
+    if (_inline) {
+      final inline = _inlineNotice(context);
+      return _action?.reloads ?? false
+          ? CatchShownFailure(child: inline)
+          : inline;
+    }
     final palette = _NoticePalette.from(
       CatchTokens.of(context),
       notice.tone,

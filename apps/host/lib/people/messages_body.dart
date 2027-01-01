@@ -174,7 +174,7 @@ class HostMessagesBody extends StatelessWidget {
           icon: CatchIcons.info,
           body: l10n.hostInboxPartialSources,
           action: state.partialFailed
-              ? CatchNoticeAction(
+              ? CatchNoticeAction.reload(
                   label: l10n.sharedActionTryAgain,
                   onPressed: onRetry,
                 )

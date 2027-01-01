@@ -35,7 +35,7 @@ List<Widget> organizerAgentApprovals(
         key: const ValueKey<String>('organizer-agent-approvals-failed'),
         body: l10n.hostOrganizerAgentsApprovalsLoadFailed,
         tone: CatchNoticeTone.danger,
-        action: CatchNoticeAction(
+        action: CatchNoticeAction.reload(
           label: l10n.sharedActionTryAgain,
           onPressed: onRetry,
         ),

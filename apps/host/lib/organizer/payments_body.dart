@@ -69,7 +69,7 @@ class OrganizerPaymentsBody extends StatelessWidget {
           key: ValueKey<String>('$keyPrefix-unreadable'),
           body: l10n.hostPageProofFailed,
           tone: CatchNoticeTone.warning,
-          action: CatchNoticeAction(
+          action: CatchNoticeAction.reload(
             label: l10n.hostOrganizerRetry,
             onPressed: () => send(HostPaymentConnectionAction.retry),
           ),

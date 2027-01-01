@@ -105,6 +105,7 @@ class AppRouterRoot extends ConsumerWidget {
                       message: context.l10n.sharedIncompleteBody,
                       icon: CatchIcons.warning,
                       color: CatchTokens.of(context).warning,
+                      repeatsShownFailure: true,
                       actions: [
                         CatchBannerAction(
                           label: context.l10n.sharedActionTryAgain,

@@ -80,7 +80,7 @@ class HostInsightsBody extends StatelessWidget {
             tone: CatchNoticeTone.neutral,
             action: onRetryRefresh == null
                 ? null
-                : CatchNoticeAction(
+                : CatchNoticeAction.reload(
                     label: l10n.sharedActionTryAgain,
                     onPressed: onRetryRefresh,
                   ),

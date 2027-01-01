@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_banner_status_scope.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_error_state_mode.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
@@ -8,6 +9,8 @@ import 'package:catch_ui/src/primitives/catch_icon_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Canonical error content with full-region, inline and compact placement.
+/// While it is on screen, the app's frame does not add that something didn't
+/// load.
 class CatchErrorState extends StatelessWidget {
   const CatchErrorState({
     super.key,
@@ -99,18 +102,24 @@ class CatchErrorState extends StatelessWidget {
       // Error content inherits containment from its section. A state change
       // must not introduce a second card, fill, or outline around the same
       // content module.
-      return Padding(
-        padding: EdgeInsets.all(isCompact ? CatchSpacing.s4 : CatchSpacing.s5),
-        child: content,
+      return CatchShownFailure(
+        child: Padding(
+          padding: EdgeInsets.all(
+            isCompact ? CatchSpacing.s4 : CatchSpacing.s5,
+          ),
+          child: content,
+        ),
       );
     }
 
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(CatchSpacing.s5),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: content,
+    return CatchShownFailure(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(CatchSpacing.s5),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: content,
+          ),
         ),
       ),
     );
