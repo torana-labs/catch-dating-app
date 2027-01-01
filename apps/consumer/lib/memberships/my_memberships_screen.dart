@@ -165,6 +165,11 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
 
   @override
   Widget build(BuildContext context) {
+    keepNewestMutationFailure(ref, [
+      MyMembershipsController.changeMutation,
+      HostMembershipJoinController.startMutation,
+      HostMembershipJoinController.refreshMutation,
+    ]);
     final provider = myMembershipsViewModelProvider(widget.uid);
     final change = ref.watch(MyMembershipsController.changeMutation);
     final inFlight = ref.watch(myMembershipsControllerProvider);

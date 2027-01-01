@@ -159,8 +159,7 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
   }
 
   void _changed(VoidCallback change) {
-    // What is being saved is fixed, so a change now would be lost.
-    if (widget.busy) return;
+    // A save under way took the draft as it was; a change now is for the next.
     setState(() {
       change();
       _requestId = null;
