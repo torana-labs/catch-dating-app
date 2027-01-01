@@ -289,7 +289,7 @@ test("WhatsApp comes before email only with a yes, and never after a no",
       senderId: "catch", granted: status === "optedIn" ?
         ["whatsapp:eventOperations"] : [], grants: {
         "whatsapp:eventOperations": {status,
-        endpointE164: phone, receiptId: null}}});
+          endpointE164: phone, receiptId: null}}});
     const run = async (prepare: (h: ReturnType<typeof setup>) => void) => {
       const h = setup({whatsapp: true});
       prepare(h);
