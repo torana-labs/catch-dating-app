@@ -3,17 +3,12 @@ import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/components/catch_contract_field_policy.dart';
 import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_search_field_copy.dart';
-import 'package:catch_ui/src/components/catch_search_field_mode.dart';
-import 'package:catch_ui/src/components/catch_search_field_status.dart';
 import 'package:catch_ui/src/components/catch_search_filter_button.dart';
-import 'package:catch_ui/src/components/catch_toolbar_metrics.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_control_surface.dart';
-import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
-import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text_input.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,51 +42,10 @@ class CatchSearchField extends StatefulWidget {
     this.contractExemption,
     this.placeholder,
     this.onChanged,
-    this.autofocus = false,
-    this.enabled = true,
-    this.textInputAction = TextInputAction.done,
-    this.onSubmitted,
-    this.onFocusChanged,
     this.semanticLabel,
     this.onFilter,
     this.filterCount = 0,
-  }) : mode = CatchSearchFieldMode.field,
-       status = CatchSearchFieldStatus.expanded,
-       progress = null,
-       maxWidth = null,
-       onOpenSearch = null,
-       onCloseSearch = null,
-       tooltip = null,
-       collapsedExtent = CatchIconAction.navSize;
-
-  /// Search chrome that morphs between a compact trigger and a full field.
-  ///
-  /// [onCloseSearch] belongs only to this transient mode, so fixed browse
-  /// fields cannot accidentally render a close icon while empty.
-  const CatchSearchField.expanding({
-    super.key,
-    this.copy,
-    this.value = '',
-    this.contract,
-    this.contractExemption,
-    this.placeholder,
-    this.onChanged,
-    this.autofocus = false,
-    this.enabled = true,
-    this.textInputAction = TextInputAction.done,
-    this.onSubmitted,
-    this.onFocusChanged,
-    this.semanticLabel,
-    this.status = CatchSearchFieldStatus.expanded,
-    this.progress,
-    this.maxWidth,
-    this.onOpenSearch,
-    this.onCloseSearch,
-    this.tooltip,
-    this.collapsedExtent = CatchToolbarMetrics.visualExtent,
-  }) : mode = CatchSearchFieldMode.expanding,
-       onFilter = null,
-       filterCount = 0;
+  });
 
   /// Words for this search alone; null says what the app's scope says.
   final CatchSearchFieldCopy? copy;
@@ -102,25 +56,10 @@ class CatchSearchField extends StatefulWidget {
   final String? contractExemption;
   final String? placeholder;
   final ValueChanged<String>? onChanged;
-  final bool autofocus;
-  final bool enabled;
-  final TextInputAction textInputAction;
-  final ValueChanged<String>? onSubmitted;
-  final ValueChanged<bool>? onFocusChanged;
   final String? semanticLabel;
-  final CatchSearchFieldMode mode;
-  final CatchSearchFieldStatus status;
-  final double? progress;
-  final double? maxWidth;
-  final VoidCallback? onOpenSearch;
-  final VoidCallback? onCloseSearch;
-  final String? tooltip;
-
-  /// Visual trigger request, clamped to the platform target when allocated.
-  final double collapsedExtent;
 
   /// Opens the filters of the list this field searches; null draws no
-  /// filter button. Field mode only.
+  /// filter button.
   final VoidCallback? onFilter;
 
   /// How many filters are on; zero draws no count.
@@ -165,12 +104,10 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
   }
 
   void _handleFocusChanged() {
-    widget.onFocusChanged?.call(_focusNode.hasFocus);
     setState(() {});
   }
 
   void _handleSubmitted(String value) {
-    widget.onSubmitted?.call(value);
     _focusNode.unfocus();
   }
 
@@ -185,24 +122,18 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
     final placeholder = widget.placeholder ?? _copy.searchLabel;
-    final foreground = t.ink;
     final mutedForeground = t.ink3;
     // In Host the field reads at the size of the Filter button at its end, as
     // every other field does. In a bar, and in the guest app, it keeps the
     // body size.
     TextStyle textStyle(Color color) =>
-        widget.mode == CatchSearchFieldMode.field &&
-            CatchRootScope.registerOf(context) == CatchRegister.quiet
+        CatchRootScope.registerOf(context) == CatchRegister.quiet
         ? CatchTextStyles.fieldRowValue(context, color: color)
         : CatchTextStyles.bodyM(context, color: color);
     final textInput = CatchTextInput(
       controller: _controller,
       focusNode: _focusNode,
-      autofocus: widget.autofocus,
-      status: widget.enabled
-          ? CatchTextInputStatus.enabled
-          : CatchTextInputStatus.disabled,
-      textInputAction: widget.textInputAction,
+      textInputAction: TextInputAction.done,
       inputFormatters: CatchContractFieldPolicy.effectiveInputFormatters(
         widget.contract,
         null,
@@ -210,7 +141,7 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
       onChanged: widget.onChanged,
       onSubmitted: _handleSubmitted,
       onTapOutside: (_) => _focusNode.unfocus(),
-      style: textStyle(widget.enabled ? foreground : mutedForeground),
+      style: textStyle(t.ink),
       cursorColor: t.primary,
       decoration: InputDecoration(
         isDense: true,
@@ -225,240 +156,6 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
         hintStyle: textStyle(mutedForeground),
       ),
     );
-
-    if (widget.mode != CatchSearchFieldMode.field) {
-      final targetProgress =
-          widget.progress ??
-          (widget.status == CatchSearchFieldStatus.expanded ? 1.0 : 0.0);
-      return TweenAnimationBuilder<double>(
-        tween: Tween<double>(end: targetProgress),
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : CatchMotion.base,
-        curve: CatchMotion.standardCurve,
-        builder: (context, progress, _) => LayoutBuilder(
-          builder: (context, constraints) {
-            final maxWidth =
-                widget.maxWidth ??
-                (constraints.hasBoundedWidth
-                    ? constraints.maxWidth
-                    : CatchIconAction.targetExtentFor(widget.collapsedExtent));
-            final tooltip = widget.tooltip ?? _copy.searchLabel;
-            final clampedProgress = progress.clamp(0.0, 1.0);
-            final collapsedExtent = CatchIconAction.targetExtentFor(
-              widget.collapsedExtent,
-            );
-            final expandedHeight = CatchSearchField.heightFor(
-              context,
-              visualExtent: widget.collapsedExtent,
-            );
-            final width =
-                widget.collapsedExtent +
-                ((maxWidth - widget.collapsedExtent) * clampedProgress);
-            final fieldHeight =
-                widget.collapsedExtent +
-                (expandedHeight - widget.collapsedExtent) * clampedProgress;
-            final targetWidth =
-                collapsedExtent +
-                ((maxWidth - collapsedExtent) * clampedProgress);
-            final targetHeight = fieldHeight < collapsedExtent
-                ? collapsedExtent
-                : fieldHeight;
-            final fieldOpacity = ((clampedProgress - 0.12) / 0.88).clamp(
-              0.0,
-              1.0,
-            );
-            final iconOpacity = (1 - (clampedProgress / 0.42)).clamp(0.0, 1.0);
-            final fieldInteractive = clampedProgress > 0.72;
-            final collapsedInteractive = clampedProgress < 0.08;
-            final radius = BorderRadius.circular(CatchControlMetrics.radius);
-            if (fieldInteractive &&
-                widget.autofocus &&
-                widget.enabled &&
-                !_focusNode.hasFocus) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (!mounted || !widget.enabled || _focusNode.hasFocus) return;
-                _focusNode.requestFocus();
-              });
-            }
-
-            return Align(
-              alignment: Alignment.centerRight,
-              widthFactor: 1,
-              heightFactor: 1,
-              child: Semantics(
-                button: collapsedInteractive,
-                label: collapsedInteractive
-                    ? (widget.semanticLabel ?? tooltip)
-                    : null,
-                enabled: collapsedInteractive ? widget.enabled : null,
-                excludeSemantics: collapsedInteractive,
-                onTap: collapsedInteractive && widget.enabled
-                    ? widget.onOpenSearch
-                    : null,
-                // The room around the button opens it too; the button itself
-                // shows the press.
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: collapsedInteractive && widget.enabled
-                      ? widget.onOpenSearch
-                      : null,
-                  excludeFromSemantics: true,
-                  child: SizedBox(
-                    width: targetWidth,
-                    height: targetHeight,
-                    child: Center(
-                      child: CatchPaintSurface(
-                        width: width,
-                        height: fieldHeight,
-                        borderRadius: radius,
-                        borderSpec: _focusNode.hasFocus
-                            ? CatchBorder.resolve(t, CatchBorderRole.focus)
-                            : CatchBorder.interactive(
-                                t,
-                                widget.enabled
-                                    ? CatchInteractiveBorderState.resting
-                                    : CatchInteractiveBorderState.disabled,
-                              ),
-                        backgroundColor: t.surface,
-                        padding: EdgeInsets.zero,
-                        clipBehavior: Clip.antiAlias,
-                        duration: Duration.zero,
-                        child: Material(
-                          color: Colors.transparent,
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              if (clampedProgress > 0)
-                                IgnorePointer(
-                                  ignoring: !fieldInteractive,
-                                  child: ExcludeSemantics(
-                                    excluding: !fieldInteractive,
-                                    child: Opacity(
-                                      opacity: fieldOpacity,
-                                      child: OverflowBox(
-                                        alignment: Alignment.centerLeft,
-                                        minWidth: maxWidth,
-                                        maxWidth: maxWidth,
-                                        child: Padding(
-                                          padding: const EdgeInsets.only(
-                                            left: CatchSpacing.s3,
-                                            right: CatchSpacing.s1,
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              Icon(
-                                                CatchIcons.search,
-                                                size: CatchLayout
-                                                    .searchFieldIconSize,
-                                                color: mutedForeground,
-                                              ),
-                                              const SizedBox(
-                                                width: CatchLayout
-                                                    .searchFieldIconGap,
-                                              ),
-                                              Expanded(child: textInput),
-                                              ValueListenableBuilder<
-                                                TextEditingValue
-                                              >(
-                                                valueListenable: _controller,
-                                                builder: (context, value, _) {
-                                                  final isEmpty =
-                                                      value.text.isEmpty;
-                                                  final icon = isEmpty
-                                                      ? CatchIcons.close
-                                                      : CatchIcons.clear;
-                                                  final tooltip = isEmpty
-                                                      ? _copy.closeSearchLabel
-                                                      : _copy.clearTooltip(
-                                                          placeholder,
-                                                        );
-                                                  final onPressed = isEmpty
-                                                      ? widget.onCloseSearch
-                                                      : _clear;
-                                                  if (isEmpty &&
-                                                      onPressed == null) {
-                                                    return SizedBox(
-                                                      width: CatchIconAction.targetExtentFor(
-                                                        CatchLayout
-                                                            .searchFieldClearSize,
-                                                      ),
-                                                    );
-                                                  }
-
-                                                  return CatchIconAction(
-                                                    size: CatchLayout
-                                                        .searchFieldClearSize,
-                                                    variant:
-                                                        CatchIconActionVariant
-                                                            .plain,
-                                                    tooltip: tooltip,
-                                                    onPressed: widget.enabled
-                                                        ? onPressed
-                                                        : null,
-                                                    child: Icon(
-                                                      icon,
-                                                      size: CatchLayout
-                                                          .searchFieldClearIconSize,
-                                                      color: mutedForeground,
-                                                    ),
-                                                  );
-                                                },
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              IgnorePointer(
-                                ignoring: !collapsedInteractive,
-                                child: ExcludeSemantics(
-                                  excluding: !collapsedInteractive,
-                                  child: Opacity(
-                                    opacity: iconOpacity,
-                                    child: CatchPressSurface(
-                                      onTap: widget.enabled
-                                          ? widget.onOpenSearch
-                                          : null,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: radius,
-                                      ),
-                                      child: Tooltip(
-                                        message: tooltip,
-                                        excludeFromSemantics: true,
-                                        child: Semantics(
-                                          button: true,
-                                          enabled: widget.enabled,
-                                          label:
-                                              widget.semanticLabel ?? tooltip,
-                                          child: Center(
-                                            child: Icon(
-                                              CatchIcons.search,
-                                              size: CatchIconSize.md,
-                                              color: foreground,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-      );
-    }
 
     final onFilter = widget.onFilter;
     final searchParts = <Widget>[
@@ -487,7 +184,7 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
             size: CatchLayout.searchFieldClearSize,
             variant: CatchIconActionVariant.plain,
             tooltip: _copy.clearTooltip(placeholder),
-            onPressed: widget.enabled ? _clear : null,
+            onPressed: _clear,
             child: Icon(
               CatchIcons.clear,
               size: CatchLayout.searchFieldClearIconSize,
@@ -508,8 +205,6 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
 
         size: CatchControlSurfaceSize.compact,
         tone: CatchControlSurfaceTone.raised,
-        enabled: widget.enabled,
-
         padding: EdgeInsets.only(
           left: CatchSpacing.s4,
           right: onFilter == null
@@ -538,7 +233,7 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
                             count: widget.filterCount,
                           ) >
                           constraints.maxWidth / 2,
-                      onPressed: widget.enabled ? onFilter : null,
+                      onPressed: onFilter,
                     ),
                   ],
                 ),

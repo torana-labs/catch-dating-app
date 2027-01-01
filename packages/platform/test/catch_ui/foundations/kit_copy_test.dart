@@ -63,7 +63,6 @@ Map<String, String?> _words(CatchCopy copy) {
     'clear nameless field': field.clearTooltip(null),
     'search': search.searchLabel,
     'clear search': search.clearTooltip('People'),
-    'close search': search.closeSearchLabel,
     'filter': search.filterLabel,
     for (final count in [1, 3]) 'filter $count': search.filterCountLabel(count),
     for (final (name, picker) in [

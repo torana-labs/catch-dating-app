@@ -221,10 +221,7 @@ Widget catchCountBadgeContractStates(BuildContext context) {
         child: WidgetbookContractWrap(
           children: [
             for (final count in [1, 12, 118])
-              CatchCountBadge.label(
-                count: count,
-                semanticsLabel: '$count unread chats',
-              ),
+              CatchCountBadge.label(count: count),
           ],
         ),
       ),
@@ -360,7 +357,6 @@ Widget catchCountPillContractStates(BuildContext context) {
         child: CatchButton.floating(
           icon: CatchIcons.filters,
           label: 'Filters',
-          count: 3,
           onPressed: widgetbookNoop,
         ),
       ),
@@ -390,7 +386,6 @@ Widget catchCountPillContractStates(BuildContext context) {
           child: CatchButton.floating(
             icon: CatchIcons.filters,
             label: 'Very specific active filters',
-            count: 12,
             onPressed: widgetbookNoop,
           ),
         ),

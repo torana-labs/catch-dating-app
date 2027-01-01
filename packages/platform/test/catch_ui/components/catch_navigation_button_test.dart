@@ -65,7 +65,6 @@ void main() {
             item: CatchTabBarItem(
               id: 'inbox',
               icon: CatchIcons.chat,
-              activeIcon: CatchIcons.conversations,
               label: 'Inbox',
               badgeCount: 104,
               semanticValue: '104 unread messages',
@@ -206,7 +205,6 @@ void main() {
 final _item = CatchTabBarItem<String>(
   id: 'inbox',
   icon: CatchIcons.chat,
-  activeIcon: CatchIcons.conversations,
   label: 'Inbox',
 );
 

@@ -126,9 +126,7 @@ Reviewed decisions:
 
 Implementation target:
 
-- Keep search input and expansion/clear/close behavior on `CatchSearchField`.
-- Use `CatchSearchFieldMode.expanding` for header/app-bar search affordances and
-  the default field mode for always-expanded search.
+- Keep search input and clear behavior on `CatchSearchField`, always open.
 
 ## Avatar System
 

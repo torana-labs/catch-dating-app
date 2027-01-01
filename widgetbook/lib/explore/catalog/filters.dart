@@ -144,7 +144,6 @@ Widget exploreCountedFilterActionStates(BuildContext context) {
           child: CatchIconAction.counted(
             icon: CatchIcons.filters,
             count: 0,
-            variant: CatchIconActionVariant.plain,
             tooltip: 'Filters',
             onPressed: widgetbookNoop,
           ),
@@ -156,7 +155,6 @@ Widget exploreCountedFilterActionStates(BuildContext context) {
           child: CatchIconAction.counted(
             icon: CatchIcons.filters,
             count: 3,
-            variant: CatchIconActionVariant.plain,
             tooltip: 'Filters, 3 active',
             onPressed: widgetbookNoop,
           ),

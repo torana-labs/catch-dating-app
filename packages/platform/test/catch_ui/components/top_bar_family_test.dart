@@ -31,11 +31,9 @@ void main() {
                       title: 'People',
                       search: CatchTopBarSearch(
                         copy: catchSearchFieldCopy(AppLocalizationsEn()),
-                        fieldKey: fieldKey,
                         value: query,
                         onChanged: (value) => setState(() => query = value),
                         placeholder: 'Find people',
-                        tooltip: 'Search people',
                       ),
                     ),
                   ],

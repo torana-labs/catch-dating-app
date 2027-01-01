@@ -13,7 +13,6 @@ final _french = CatchCopy(
   search: const CatchSearchFieldCopy(
     searchLabel: 'Rechercher',
     clearTooltip: _clear,
-    closeSearchLabel: 'Fermer la recherche',
     filterLabel: 'Filtrer',
     filterCountLabel: _count,
   ),

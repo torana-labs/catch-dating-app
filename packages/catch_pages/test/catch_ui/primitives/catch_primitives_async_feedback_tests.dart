@@ -122,7 +122,6 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
             CatchTabBarItem(
               id: 'chats',
               icon: CatchIcons.chat,
-              activeIcon: CatchIcons.conversations,
               label: 'Chats',
               badgeCount: 104,
             ),
@@ -480,7 +479,6 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
           title: 'Set up payouts',
           subtitle: 'Powered by Stripe',
           glyph: CatchIcons.host,
-          trailing: const Text('Soon'),
           child: const Text('Stripe body'),
         ),
       ),

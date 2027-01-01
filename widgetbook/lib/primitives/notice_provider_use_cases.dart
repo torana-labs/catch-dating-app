@@ -66,7 +66,6 @@ class _NoticeProviderMountState extends State<_NoticeProviderMount> {
               title: 'Preferences saved',
               message: 'Your changes are ready.',
               tone: CatchNoticeTone.success,
-              duration: null,
             ),
           );
       setState(() => _ready = true);

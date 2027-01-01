@@ -6,14 +6,12 @@ class CatchSearchFieldCopy {
   const CatchSearchFieldCopy({
     required this.searchLabel,
     required this.clearTooltip,
-    required this.closeSearchLabel,
     required this.filterLabel,
     required this.filterCountLabel,
   });
 
   final String searchLabel;
   final String Function(String placeholder) clearTooltip;
-  final String closeSearchLabel;
 
   /// The filter button's word, such as "Filter".
   final String filterLabel;

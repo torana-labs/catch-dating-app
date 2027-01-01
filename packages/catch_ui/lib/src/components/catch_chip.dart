@@ -27,7 +27,6 @@ class CatchChip extends StatefulWidget {
     required String label,
     required VoidCallback? onPressed,
     Widget? leading,
-    String? semanticsLabel,
   }) : this._(
          key: key,
          variant: _CatchChipVariant.filter,
@@ -35,7 +34,6 @@ class CatchChip extends StatefulWidget {
          leading: leading,
          onTap: onPressed,
          enabled: onPressed != null,
-         semanticsLabel: semanticsLabel,
        );
 
   const CatchChip.selectable({
@@ -49,23 +47,17 @@ class CatchChip extends StatefulWidget {
     // chip is written; nothing draws it.
     String? contractExemption,
     bool enabled = true,
-    Widget? leading,
-    Color? accent,
     int? count,
-    String? semanticsLabel,
   }) : this._(
          key: key,
          variant: _CatchChipVariant.selectable,
          label: label,
          count: count,
-         leading: leading,
          selected: selected,
          onChanged: onChanged,
          contract: contract,
          contractValue: contractValue,
          enabled: enabled,
-         accent: accent,
-         semanticsLabel: semanticsLabel,
        );
 
   /// One checked choice in a caller-owned single or multiple selection input.
@@ -74,7 +66,7 @@ class CatchChip extends StatefulWidget {
   /// The system Chip with `kind="choice"`: a [dot] puts an event format's
   /// colour before the label, and [colourWhenSelected] fills a selected chip
   /// with that colour instead of ink, with a check where the dot was. A [count]
-  /// follows the label, muted; [leading] goes before it when there is no dot.
+  /// follows the label, muted.
   const CatchChip.choice({
     Key? key,
     required String label,
@@ -86,12 +78,10 @@ class CatchChip extends StatefulWidget {
     CatchFormat? dot,
     bool colourWhenSelected = false,
     int? count,
-    Widget? leading,
   }) : this._(
          key: key,
          variant: _CatchChipVariant.choice,
          count: count,
-         leading: leading,
          label: label,
          selected: selected,
          mode: mode,
@@ -108,16 +98,12 @@ class CatchChip extends StatefulWidget {
     required String label,
     required VoidCallback onRemove,
     bool enabled = true,
-    Widget? leading,
-    String? semanticsLabel,
   }) : this._(
          key: key,
          variant: _CatchChipVariant.removable,
          label: label,
-         leading: leading,
          onRemove: onRemove,
          enabled: enabled,
-         semanticsLabel: semanticsLabel,
        );
 
   const CatchChip._({
@@ -254,7 +240,7 @@ class _CatchChipState extends State<CatchChip> {
                 color: dot.accent,
                 ring: widget.selected ? foreground : null,
               )
-            : widget.leading;
+            : null;
         break;
     }
 

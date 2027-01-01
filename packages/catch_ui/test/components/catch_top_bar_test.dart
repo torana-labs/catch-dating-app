@@ -220,8 +220,6 @@ void main() {
                     icon: CatchIcons.share,
                     tooltip: 'Share',
                     onPressed: () {},
-                    size: GeneratedCatchSizeTokens.controlSm,
-                    backgroundColor: const Color(0xFF123456),
                   ),
               ],
             ),
@@ -664,12 +662,10 @@ void main() {
         copy: CatchSearchFieldCopy(
           searchLabel: 'Search',
           clearTooltip: (placeholder) => 'Clear $placeholder',
-          closeSearchLabel: 'Close search',
           filterLabel: 'Filter',
           filterCountLabel: (count) => 'Filter, $count on',
         ),
         placeholder: 'Find a guest or an event',
-        tooltip: 'Search',
       ),
     );
     await _pumpScreen(tester, bar, width: 390);

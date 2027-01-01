@@ -141,14 +141,8 @@ void main() {
           _wrap(
             const Column(
               children: [
-                CatchCountBadge.label(
-                  count: 120,
-                  semanticsLabel: '120 unread messages',
-                ),
-                CatchCountBadge.label(
-                  count: 0,
-                  semanticsLabel: 'No unread messages',
-                ),
+                CatchCountBadge.label(count: 120),
+                CatchCountBadge.label(count: 0),
                 CatchStatusIndicator(
                   size: CatchSpacing.s2,
                   semanticsLabel: 'New connection',

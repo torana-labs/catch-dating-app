@@ -3553,10 +3553,9 @@ qualifier today.
   the status indicator and toggle input while `CatchFieldRow` owns the full
   leading/body/trailing layout. Its native input suffix recipe retains clear
   action precedence, fallback content and native target spacing.
-  `CatchSearchField` owns browse-query editing and clear/close behavior,
-  separately from form validation and commit orchestration. Fixed and transient
-  recipes share their native input; `CatchSearchFieldStatus` requests collapsed
-  or expanded visibility while explicit animation progress retains precedence.
+  `CatchSearchField` owns browse-query editing and clear behavior, separately
+  from form validation and commit orchestration. It is always open, in a bar
+  as on a page.
   Header owns a heading assembly with optional supporting copy, count or
   actions; HeaderTitle owns the title itself. A section and a sheet draw their
   title and the link beside it with `CatchSectionHeader`; `CatchSheetHeader`

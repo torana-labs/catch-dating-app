@@ -81,14 +81,7 @@ void main() {
           home: const Scaffold(
             body: CatchNotice(
               dismissLabel: 'Dismiss',
-              notice: CatchNoticeData(
-                id: 'person',
-                title: 'Hello',
-                person: CatchPersonAvatarItem(
-                  name: 'Ananya Rao',
-                  initials: 'AR',
-                ),
-              ),
+              notice: CatchNoticeData(id: 'person', title: 'Hello'),
             ),
           ),
         ),
@@ -115,11 +108,7 @@ void main() {
         home: const Scaffold(
           body: CatchNotice(
             dismissLabel: 'Dismiss',
-            notice: CatchNoticeData(
-              id: 'photo',
-              title: 'Hello',
-              person: identity,
-            ),
+            notice: CatchNoticeData(id: 'photo', title: 'Hello'),
           ),
         ),
       ),

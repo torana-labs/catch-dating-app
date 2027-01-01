@@ -95,7 +95,6 @@ class CatchCopy {
     search: CatchSearchFieldCopy(
       searchLabel: 'Search',
       clearTooltip: _clearTooltip,
-      closeSearchLabel: 'Close search',
       filterLabel: 'Filter',
       filterCountLabel: _filterCountLabel,
     ),

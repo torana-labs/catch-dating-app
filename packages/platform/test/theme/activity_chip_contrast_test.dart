@@ -32,7 +32,6 @@ void main() {
                       key: ValueKey(kind),
                       label: palette.getActivity(kind).label,
                       selected: true,
-                      accent: palette.getActivity(kind).deep,
                       onChanged: (_) {},
                     ),
                 ],

@@ -215,7 +215,6 @@ void _registerCatchPrimitivesControlsTests() {
               key: const ValueKey('active-icon-button'),
               icon: CatchIcons.like,
               active: true,
-              accent: CatchTokens.editorialLight.danger,
               onPressed: () {},
             ),
             CatchIconAction.icon(
@@ -228,7 +227,6 @@ void _registerCatchPrimitivesControlsTests() {
               key: const ValueKey('plain-icon-button'),
               icon: CatchIcons.more,
               variant: CatchIconActionVariant.plain,
-              borderColor: CatchTokens.editorialLight.line2,
               status: CatchIconActionStatus.disabled,
               onPressed: () => taps++,
             ),
@@ -340,8 +338,7 @@ void _registerCatchPrimitivesControlsTests() {
         throwsAssertionError,
       );
       expect(
-        () =>
-            CatchButton.floating(label: 'Filters', count: -1, onPressed: () {}),
+        () => CatchButton.floating(label: 'Filters', onPressed: () {}),
         throwsAssertionError,
       );
     },
@@ -420,7 +417,6 @@ void _registerCatchPrimitivesControlsTests() {
           key: const ValueKey('labelled-count-pill'),
           icon: CatchIcons.filters,
           label: 'Filters',
-          count: 3,
           semanticsLabel: 'Filters, 3 active',
           onPressed: () => taps++,
         ),

@@ -9,30 +9,22 @@ import '../support/tooltip_finder.dart';
 import 'support/workspace_pane.dart';
 
 List<CatchTabBarItem<String>> _items() => [
-  CatchTabBarItem<String>(
-    id: 'today',
-    icon: CatchIcons.home,
-    label: 'Today',
-    section: 'Work',
-  ),
+  CatchTabBarItem<String>(id: 'today', icon: CatchIcons.home, label: 'Today'),
   CatchTabBarItem<String>(
     id: 'events',
     icon: CatchIcons.event,
     label: 'Events',
-    section: 'Work',
   ),
   CatchTabBarItem<String>(
     id: 'people',
     icon: CatchIcons.people,
     label: 'People',
     badgeCount: 3,
-    section: 'Records',
   ),
   CatchTabBarItem<String>(
     id: 'organizer',
     icon: CatchIcons.organizer,
     label: 'Organizer',
-    section: 'Records',
   ),
 ];
 
@@ -161,11 +153,7 @@ void main() {
             id: item.id,
             icon: item.icon,
             label: item.label,
-            section: item.section,
-            avatar: const CatchTabBarAvatar(
-              name: 'Lantern Lane Social',
-              initials: 'LL',
-            ),
+            avatar: const CatchTabBarAvatar(name: 'Lantern Lane Social'),
           )
         else
           item,

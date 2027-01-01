@@ -68,7 +68,7 @@ void main() {
     await pumpMenu(
       tester,
       items: [
-        CatchMenuItem(value: 'edit', label: 'Edit', onSelected: picked.add),
+        CatchMenuItem(value: 'edit', label: 'Edit'),
         const CatchMenuItem(value: 'delete', label: 'Delete'),
       ],
     );

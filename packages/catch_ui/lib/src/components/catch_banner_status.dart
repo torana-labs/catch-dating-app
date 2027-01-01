@@ -11,7 +11,6 @@ class CatchBannerStatus {
     required this.label,
     required this.message,
     this.icon,
-    this.tone = CatchNoticeTone.warning,
     this.actions = const [],
   });
 
@@ -19,8 +18,7 @@ class CatchBannerStatus {
   final String label;
   final String message;
 
-  /// The tone's own icon by default.
+  /// The warning icon by default.
   final IconData? icon;
-  final CatchNoticeTone tone;
   final List<CatchNoticeAction> actions;
 }

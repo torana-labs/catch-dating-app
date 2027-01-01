@@ -1,6 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_banner_status.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
+import 'package:catch_ui/src/components/catch_notice_tone.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
@@ -36,12 +37,15 @@ class CatchBanner extends StatelessWidget {
       );
     }
     final t = CatchTokens.of(context);
-    final tone = status.tone.colors(t, on: CatchRootScope.groundOf(context));
+    final tone = CatchNoticeTone.warning.colors(
+      t,
+      on: CatchRootScope.groundOf(context),
+    );
     final copy = Row(
       spacing: CatchSpacing.s3,
       children: [
         Icon(
-          status.icon ?? status.tone.icon,
+          status.icon ?? CatchNoticeTone.warning.icon,
           size: CatchIconSize.control,
           color: tone.icon,
         ),

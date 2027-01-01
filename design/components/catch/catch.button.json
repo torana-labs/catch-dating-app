@@ -71,7 +71,6 @@
         "floating-label",
         "floating-label-with-icon",
         "floating-label-with-value",
-        "floating-with-count",
         "floating-semantic-label",
         "text-primary",
         "text-neutral",
@@ -192,13 +191,6 @@
         "notes": "Fills available width when true. Both width modes preserve full-size text and reflow rather than scaling it down."
       },
       {
-        "name": "accentColor",
-        "type": "color",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string"
-      },
-      {
         "name": "isInteractive",
         "type": "bool",
         "required": false,
@@ -228,14 +220,6 @@
         "dartType": "String?",
         "tsType": "string",
         "notes": "Optional secondary control text. Preserves caller casing and wraps naturally; counts remain separately typed numeric badges."
-      },
-      {
-        "name": "count",
-        "type": "number",
-        "required": false,
-        "default": 0,
-        "dartType": "int",
-        "tsType": "number"
       },
       {
         "name": "semanticsLabel",
@@ -377,7 +361,6 @@
       "floating-label",
       "floating-label-with-icon",
       "floating-label-with-value",
-      "floating-with-count",
       "floating-focused",
       "floating-semantic-label",
       "floating-text-scale-reflow",
@@ -461,22 +444,17 @@
         "status",
         "fullWidth",
         "semanticsLabel",
-        "accentColor",
         "backgroundColor",
         "foregroundColor"
       ],
       "CatchButton.command": [
         "label",
-        "onPressed",
-        "leading",
-        "trailing",
-        "semanticsLabel"
+        "onPressed"
       ],
       "CatchButton.floating": [
         "icon",
         "label",
         "value",
-        "count",
         "onPressed",
         "semanticsLabel"
       ],
@@ -511,11 +489,10 @@
     "allowedChildren": [],
     "notes": [
       "Every product action still needs action cardinality and controller ownership outside this visual contract.",
-      "Use accentColor only for activity-scoped primary actions.",
       "A quiet button is words without a box: alone on its line it starts where the content starts, and its press tint and focus ring reach 8 past the words.",
       "Use CatchButton.text for text-only actions; do not create separate inline-action wrappers.",
       "Command and CTA sizes and width modes reflow labels between words, without a two-line cap or FittedBox shrinking: a label is never drawn below its text style, and only enlarged system text gives size back to keep a word whole. Buttons side by side are direct children of a CatchStack equal row or fit rail, which asks each the least width that holds its label on one line (CatchLineWidth) and stacks them when one would not have it; a button that fills its width gives up its side space for that, down to 12; catch_button_row_measures_labels rejects a button stretched by hand or wrapped in such a row. One outer gesture/focus owner reserves the platform target around the compact visual; hover/press feedback is painted inside that visual.",
-      "Use floating for raised labelled overlay actions with optional value copy and an integer count. Its callback and nonempty label are required. Counts render through CatchCountBadge, including zero hiding, 99+ clamping and preserved child constraints.",
+      "Use floating for raised labelled overlay actions with optional value copy. Its callback and nonempty label are required.",
       "Busy CTA state uses CatchButtonStatus.loading. Leading and trailing are media slots, while the floating recipe accepts an IconData glyph.",
       "CatchButton.text owns inline and dialog text actions, preserving native focus forwarding, disabled feedback, natural label wrapping and the platform target floor. It replaces the separate text-button Widget.",
       "Sheet footer actions use CatchButton.sheet with a semantic role. Dismiss and alternative are outlined; commit is filled. Full width does not imply primary emphasis."

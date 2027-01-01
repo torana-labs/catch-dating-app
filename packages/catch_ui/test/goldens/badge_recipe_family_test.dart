@@ -46,13 +46,7 @@ void main() {
                   const CatchBadge.optional(label: 'Optional', hasError: true),
                 ),
                 for (final count in [0, 1, 99, 100])
-                  (
-                    'unread $count',
-                    CatchCountBadge.label(
-                      count: count,
-                      semanticsLabel: '$count unread messages',
-                    ),
-                  ),
+                  ('unread $count', CatchCountBadge.label(count: count)),
                 (
                   'new match',
                   const CatchStatusIndicator(

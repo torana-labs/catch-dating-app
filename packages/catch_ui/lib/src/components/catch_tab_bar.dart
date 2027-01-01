@@ -223,38 +223,7 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                                       ),
                                     ),
                             ),
-                          for (final (index, item) in items.indexed) ...[
-                            // A section heading in the sidebar; a short rule
-                            // between sections in the rail.
-                            if (item.section != null &&
-                                (index == 0 ||
-                                    items[index - 1].section != item.section))
-                              if (sidebar)
-                                Padding(
-                                  padding: EdgeInsetsDirectional.fromSTEB(
-                                    CatchSpacing.s3,
-                                    index == 0
-                                        ? CatchSpacing.s1
-                                        : CatchSpacing.s4,
-                                    CatchSpacing.s3,
-                                    CatchSpacing.s1,
-                                  ),
-                                  child: CatchText(
-                                    item.section!,
-                                    variant: CatchTextVariant.labelKicker,
-                                    tone: CatchTextTone.secondary,
-                                    maxLines: 1,
-                                  ),
-                                )
-                              else if (index > 0)
-                                SizedBox(
-                                  width: CatchSpacing.s8,
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(
-                                      border: Border(bottom: hairline),
-                                    ),
-                                  ),
-                                ),
+                          for (final item in items)
                             Builder(
                               key: ValueKey<Object>(
                                 'catch_tab_bar.destination.${item.id}',
@@ -262,9 +231,7 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                               builder: (context) {
                                 final current = item.id == widget.active;
                                 final icon = CatchCountBadge.navigationIcon(
-                                  icon: current
-                                      ? item.activeIcon ?? item.icon
-                                      : item.icon,
+                                  icon: item.icon,
                                   color: current ? t.ink : t.ink2,
                                   // The sidebar right-aligns its count.
                                   count: sidebar ? 0 : item.badgeCount,
@@ -277,7 +244,6 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                                               : 0),
                                       name: avatar.name,
                                       imageUrl: avatar.photoUrl,
-                                      initials: avatar.initials,
                                       borderWidth: current
                                           ? CatchTabBarTokens.avatarRing
                                           : 0,
@@ -409,7 +375,6 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                                 );
                               },
                             ),
-                          ],
                         ],
                       ),
                     ),

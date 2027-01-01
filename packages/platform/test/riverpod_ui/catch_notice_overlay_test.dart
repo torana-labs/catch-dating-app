@@ -141,9 +141,7 @@ void main() {
       container.read(catchNoticeControllerProvider).notices.map((n) => n.id),
       List.generate(8, (i) => '$i'),
     );
-    controller.show(
-      const CatchNoticeData(id: '2', title: 'replacement', priority: 1),
-    );
+    controller.show(const CatchNoticeData(id: '2', title: 'replacement'));
     final notices = container.read(catchNoticeControllerProvider).notices;
     expect(notices.length, 8);
     expect(notices.first.title, 'replacement');

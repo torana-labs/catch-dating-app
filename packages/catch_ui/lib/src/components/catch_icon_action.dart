@@ -11,9 +11,6 @@ enum CatchIconActionVariant { bordered, float, plain }
 
 enum CatchIconActionStatus { enabled, disabled }
 
-/// Adaptive follows active selection; outline leaves the glyph unfilled.
-enum CatchIconActionEmphasis { adaptive, filled, outline }
-
 /// Canonical icon-only action with one focus, feedback and count owner.
 ///
 /// Defaults to the 44-point bordered visual. Top bars use [navSize], while
@@ -39,7 +36,6 @@ class CatchIconAction extends StatefulWidget {
     this.onPressed,
     this.variant = CatchIconActionVariant.bordered,
     this.active = false,
-    this.emphasis = CatchIconActionEmphasis.adaptive,
     this.accent,
     this.status = CatchIconActionStatus.enabled,
     this.backgroundColor,
@@ -58,93 +54,39 @@ class CatchIconAction extends StatefulWidget {
     VoidCallback? onPressed,
     CatchIconActionVariant variant = CatchIconActionVariant.bordered,
     bool active = false,
-    CatchIconActionEmphasis emphasis = CatchIconActionEmphasis.adaptive,
-    Color? accent,
     CatchIconActionStatus status = CatchIconActionStatus.enabled,
-    Color? backgroundColor,
-    Color? borderColor,
-    double size = defaultSize,
-    double? borderRadius,
     String? tooltip,
-    bool liveRegion = false,
-  }) {
-    return CatchIconAction(
-      key: key,
-      onPressed: onPressed,
-      variant: variant,
-      active: active,
-      emphasis: emphasis,
-      accent: accent,
-      status: status,
-      backgroundColor: backgroundColor,
-      borderColor: borderColor,
-      size: size,
-      borderRadius: borderRadius,
-      tooltip: tooltip,
-      liveRegion: liveRegion,
-      child: Icon(icon),
-    );
-  }
+  }) => CatchIconAction(
+    key: key,
+    onPressed: onPressed,
+    variant: variant,
+    active: active,
+    status: status,
+    tooltip: tooltip,
+    child: Icon(icon),
+  );
 
-  /// Icon-only action with the canonical count badge overlaid on the target.
-  ///
-  /// The count stays typed through the API. Zero hides the badge, and the
-  /// shared [CatchCountBadge] owns count formatting and overflow behavior.
-  factory CatchIconAction.counted({
-    Key? key,
+  /// An icon with a number over its corner; zero shows none.
+  CatchIconAction.counted({
+    super.key,
     required IconData icon,
     required int count,
-    VoidCallback? onPressed,
-    CatchIconActionVariant variant = CatchIconActionVariant.bordered,
-    bool active = false,
-    CatchIconActionEmphasis emphasis = CatchIconActionEmphasis.adaptive,
-    Color? accent,
-    CatchIconActionStatus status = CatchIconActionStatus.enabled,
-    Color? backgroundColor,
-    Color? borderColor,
-    double size = defaultSize,
-    double? borderRadius,
-    String? tooltip,
-    bool liveRegion = false,
-  }) {
-    assert(count >= 0, 'count must not be negative');
-    return CatchIconAction._counted(
-      key: key,
-      count: count,
-      onPressed: onPressed,
-      variant: variant,
-      active: active,
-      emphasis: emphasis,
-      accent: accent,
-      status: status,
-      backgroundColor: backgroundColor,
-      borderColor: borderColor,
-      size: size,
-      borderRadius: borderRadius,
-      tooltip: tooltip,
-      liveRegion: liveRegion,
-      child: Icon(icon),
-    );
-  }
-
-  const CatchIconAction._counted({
-    super.key,
-    required int this._count,
-    required Widget this.child,
     this.onPressed,
-    this.variant = CatchIconActionVariant.bordered,
-    this.active = false,
-    this.emphasis = CatchIconActionEmphasis.adaptive,
-    this.accent,
-    this.status = CatchIconActionStatus.enabled,
-    this.backgroundColor,
-    this.borderColor,
-    this.size = defaultSize,
-    this.borderRadius,
     this.tooltip,
-    this.liveRegion = false,
-  }) : _toolbarIcon = null,
-       foregroundColor = null;
+  }) : assert(count >= 0, 'count must not be negative'),
+       child = Icon(icon),
+       _count = count,
+       _toolbarIcon = null,
+       foregroundColor = null,
+       variant = CatchIconActionVariant.bordered,
+       active = false,
+       accent = null,
+       status = CatchIconActionStatus.enabled,
+       backgroundColor = null,
+       borderColor = null,
+       size = defaultSize,
+       borderRadius = null,
+       liveRegion = false;
 
   /// Required-tooltip toolbar action with the established navigation glyph.
   ///
@@ -163,7 +105,6 @@ class CatchIconAction extends StatefulWidget {
        backgroundColor = null,
        foregroundColor = null,
        active = false,
-       emphasis = CatchIconActionEmphasis.adaptive,
        accent = null,
        status = CatchIconActionStatus.enabled,
        borderColor = null,
@@ -184,7 +125,6 @@ class CatchIconAction extends StatefulWidget {
   final VoidCallback? onPressed;
   final CatchIconActionVariant variant;
   final bool active;
-  final CatchIconActionEmphasis emphasis;
   final Color? accent;
   final CatchIconActionStatus status;
 
@@ -248,11 +188,6 @@ class _CatchIconActionState extends State<CatchIconAction> {
       borderColor: borderColor,
     );
     final enabled = onTap != null && !disabled;
-    final filled = switch (widget.emphasis) {
-      CatchIconActionEmphasis.adaptive => active,
-      CatchIconActionEmphasis.filled => true,
-      CatchIconActionEmphasis.outline => false,
-    };
     final border = _focused
         ? CatchBorder.resolve(t, CatchBorderRole.focus)
         : active
@@ -280,7 +215,7 @@ class _CatchIconActionState extends State<CatchIconAction> {
       size: inBar
           ? CatchTopBarTokens.glyphSize
           : (size * CatchLayout.iconButtonGlyphScale).roundToDouble(),
-      fill: filled ? 1.0 : null,
+      fill: active ? 1.0 : null,
     );
 
     final button = Opacity(

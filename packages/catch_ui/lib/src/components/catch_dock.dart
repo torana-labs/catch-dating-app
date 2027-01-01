@@ -45,15 +45,12 @@ class CatchDock extends StatefulWidget {
   /// The dock's surface around controls the caller lays out: a demo console,
   /// a member count beside two actions. Use the default constructor whenever
   /// the dock is one primary action.
-  const CatchDock.custom({
-    super.key,
-    required Widget this.child,
-    this.placement = CatchDockPlacement.auto,
-    this.header,
-    this.footer,
-  }) : primary = null,
-       secondary = null,
-       summary = null;
+  const CatchDock.custom({super.key, required Widget this.child, this.header})
+    : placement = CatchDockPlacement.auto,
+      footer = null,
+      primary = null,
+      secondary = null,
+      summary = null;
 
   /// Null only in [CatchDock.custom].
   final CatchDockAction? primary;

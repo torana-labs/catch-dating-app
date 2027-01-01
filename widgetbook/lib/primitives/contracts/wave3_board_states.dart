@@ -318,12 +318,6 @@ Widget catchTabBarIdentityWave3States(BuildContext context) {
             name: 'Torana Weddings',
             note: 'Switch planner',
             switcher: true,
-            leading: CatchAvatar.system(
-              size: CatchAvatarSize.sm,
-              name: 'Torana Weddings',
-              color: CatchAvatarColor.nightsOut,
-              variant: CatchAvatarVariant.square,
-            ),
           ),
         ),
       ),

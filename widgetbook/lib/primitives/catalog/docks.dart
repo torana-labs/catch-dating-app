@@ -23,7 +23,6 @@ Widget catchDockCatalogStates(BuildContext context) {
       WidgetbookCatalogStateCard(
         label: 'custom controls',
         child: CatchDock.custom(
-          placement: CatchDockPlacement.bar,
           child: Row(
             children: [
               Expanded(
@@ -106,10 +105,7 @@ Widget catchBottomSheetGrabberCatalogStates(BuildContext context) {
           children: [
             CatchSheetDragIndicator(),
             SizedBox(height: CatchSpacing.s4),
-            CatchSheetDragIndicator(
-              width: WidgetbookPreviewLayout.catalogSheetGrabberWidth,
-              height: WidgetbookPreviewLayout.catalogSheetGrabberHeight,
-            ),
+            CatchSheetDragIndicator(),
           ],
         ),
       ),

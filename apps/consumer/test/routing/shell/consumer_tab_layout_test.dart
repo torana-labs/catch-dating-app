@@ -410,7 +410,6 @@ void main() {
             title: 'New connection',
             message: 'You matched with Ananya.',
             tone: CatchNoticeTone.event,
-            duration: Duration(milliseconds: 20),
           ),
         );
 

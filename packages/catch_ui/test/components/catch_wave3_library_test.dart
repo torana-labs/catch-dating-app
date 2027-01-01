@@ -208,18 +208,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _host(
-        CatchTabBarIdentity(
-          name: 'Torana Weddings',
-          leading: CatchAvatar.system(
-            key: const Key('logo'),
-            size: CatchAvatarSize.sm,
-            name: 'Torana Weddings',
-            variant: CatchAvatarVariant.square,
-          ),
-        ),
-        width: 240,
-      ),
+      _host(CatchTabBarIdentity(name: 'Torana Weddings'), width: 240),
     );
     expect(find.byKey(const Key('logo')), findsOneWidget);
     expect(find.byType(CatchAvatar), findsOneWidget);

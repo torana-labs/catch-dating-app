@@ -22,7 +22,6 @@ void main() {
               return CatchChip.selectable(
                 label: 'Trail run',
                 selected: selected,
-                accent: accent,
                 onChanged: (next) => requestedSelection = next,
               );
             },

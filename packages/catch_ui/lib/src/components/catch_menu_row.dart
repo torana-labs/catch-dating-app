@@ -40,7 +40,6 @@ class CatchMenuRow<T> extends StatelessWidget {
     final t = CatchTokens.of(context);
     final onTap = item.enabled
         ? () {
-            item.onSelected?.call(item.value);
             onSelected?.call(item.value, item);
           }
         : null;

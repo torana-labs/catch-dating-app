@@ -248,35 +248,9 @@ void main() {
         debugDefaultTargetPlatformOverride = null;
       });
 
-      testWidgets('search open and clear targets at $scale $platform', (
-        tester,
-      ) async {
+      testWidgets('search clear target at $scale $platform', (tester) async {
         debugDefaultTargetPlatformOverride = platform;
         addTearDown(() => debugDefaultTargetPlatformOverride = null);
-        var opened = false;
-        await _pump(
-          tester,
-          CatchSearchField.expanding(
-            copy: catchSearchFieldCopy(AppLocalizationsEn()),
-            key: _controlKey,
-            tooltip: 'Search',
-            status: CatchSearchFieldStatus.collapsed,
-            collapsedExtent: 20,
-            onOpenSearch: () => opened = true,
-          ),
-          scale: scale,
-        );
-        final rect = tester.getRect(find.byKey(_controlKey));
-        expect(
-          rect.width,
-          greaterThanOrEqualTo(CatchPlatformTokens.minimumInteractiveExtent),
-        );
-        expect(
-          rect.height,
-          greaterThanOrEqualTo(CatchPlatformTokens.minimumInteractiveExtent),
-        );
-        await tester.tapAt(Offset(rect.left + 2, rect.center.dy));
-        expect(opened, isTrue);
         await _pump(
           tester,
           SizedBox(
@@ -517,7 +491,6 @@ void main() {
       CatchButton.floating(
         key: _controlKey,
         label: 'Filters',
-        count: 2,
         semanticsLabel: 'Two filters',
         onPressed: () => calls++,
       ),
@@ -554,11 +527,6 @@ void main() {
                 CatchOption(value: 1, label: 'Later'),
               ],
             ),
-            CatchSearchField.expanding(
-              copy: catchSearchFieldCopy(AppLocalizationsEn()),
-              status: CatchSearchFieldStatus.collapsed,
-              onOpenSearch: () {},
-            ),
           ],
         ),
       ),
@@ -569,14 +537,6 @@ void main() {
     )) {
       expect(widget.duration, Duration.zero);
     }
-    expect(
-      tester
-          .widget<TweenAnimationBuilder<double>>(
-            find.byType(TweenAnimationBuilder<double>),
-          )
-          .duration,
-      Duration.zero,
-    );
   });
 
   testWidgets('icon hover and press paint inside its unchanged visual circle', (

@@ -184,12 +184,10 @@ Widget catchSystemTopBarContractStates(BuildContext context) {
               copy: CatchSearchFieldCopy(
                 searchLabel: 'Search',
                 clearTooltip: _clearSearchTooltip,
-                closeSearchLabel: 'Close search',
                 filterLabel: 'Filter',
                 filterCountLabel: _filterCountLabel,
               ),
               placeholder: 'Find a guest or an event',
-              tooltip: 'Search',
             ),
           ),
         ),

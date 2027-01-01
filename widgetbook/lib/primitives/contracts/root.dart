@@ -97,7 +97,6 @@ Widget catchCopyScopeContractStates(BuildContext context) {
             search: CatchSearchFieldCopy(
               searchLabel: 'Rechercher',
               clearTooltip: (label) => 'Effacer $label',
-              closeSearchLabel: 'Fermer la recherche',
               filterLabel: 'Filtrer',
               filterCountLabel: (count) => 'Filtrer, $count',
             ),

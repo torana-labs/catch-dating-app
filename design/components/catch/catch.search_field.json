@@ -13,13 +13,12 @@
     "SearchInput",
     "SearchBox"
   ],
-  "summary": "The search of one list: a rounded box like every other field, ending in the Filter button when the list can be filtered, plus an expanding/collapsed search affordance mode.",
+  "summary": "The search of one list: a rounded box like every other field, ending in the Filter button when the list can be filtered.",
   "dart": {
     "symbol": "CatchSearchField",
     "file": "packages/catch_ui/lib/src/components/catch_search_field.dart",
     "constructors": [
-      "CatchSearchField",
-      "CatchSearchField.expanding"
+      "CatchSearchField"
     ]
   },
   "react": {
@@ -55,18 +54,6 @@
         },
         {
           "states": [
-            "expanding-collapsed"
-          ],
-          "drawnBy": "collapsed"
-        },
-        {
-          "states": [
-            "expanding-expanded"
-          ],
-          "drawnBy": "expanded"
-        },
-        {
-          "states": [
             "filter",
             "filter-applied"
           ],
@@ -74,7 +61,7 @@
         }
       ]
     },
-    "notes": "Flutter's two constructors map to recipe=\"field\" | \"expanding\", in the same field corner. copy carries the localized search label, clear tooltip and close label that Flutter reads from its localizations. Explore, the claim page and the city picker use the field recipe."
+    "notes": "Flutter's search is always open, which is the web's recipe=\"field\". The web's recipe=\"expanding\" has no twin in the apps. copy carries the localized search label and clear tooltip that Flutter reads from its localizations, and a close label on the web alone. Explore, the claim page and the city picker use the field recipe."
   },
   "design": {
     "figma": {
@@ -119,58 +106,6 @@
         "tsType": "(value: string) => void"
       },
       {
-        "name": "autofocus",
-        "type": "bool",
-        "required": false,
-        "default": false,
-        "dartType": "bool",
-        "tsType": "boolean"
-      },
-      {
-        "name": "enabled",
-        "type": "bool",
-        "required": false,
-        "default": true,
-        "dartType": "bool",
-        "tsType": "boolean"
-      },
-      {
-        "name": "status",
-        "type": "enum",
-        "required": false,
-        "default": "expanded",
-        "dartType": "CatchSearchFieldStatus",
-        "tsType": "CatchSearchFieldStatus",
-        "notes": "Only .expanding accepts the requested visibility state; explicit progress retains precedence during transitions. The fixed field is always visible and cannot expose an empty close action.",
-        "values": [
-          "collapsed",
-          "expanded"
-        ]
-      },
-      {
-        "name": "onOpenSearch",
-        "type": "callback",
-        "required": false,
-        "dartType": "VoidCallback?",
-        "tsType": "() => void"
-      },
-      {
-        "name": "onCloseSearch",
-        "type": "callback",
-        "required": false,
-        "dartType": "VoidCallback?",
-        "tsType": "() => void"
-      },
-      {
-        "name": "collapsedExtent",
-        "type": "number",
-        "required": false,
-        "default": "CatchIconAction.navSize",
-        "dartType": "double",
-        "tsType": "number",
-        "notes": "Expanding-mode visual request. Collapsed allocation is clamped to the platform target; heightFor(context) also accounts for the scaled text line box."
-      },
-      {
         "name": "onFilter",
         "type": "callback",
         "required": false,
@@ -192,10 +127,7 @@
       "field-empty",
       "field-filled",
       "focused",
-      "disabled",
       "clearable",
-      "expanding-collapsed",
-      "expanding-expanded",
       "filter",
       "filter-applied"
     ],
@@ -215,8 +147,6 @@
     ],
     "dartRoles": [
       "CatchControlSurface",
-      "CatchSearchFieldMode",
-      "CatchSearchFieldStatus",
       "CatchSearchFieldCopy",
       "CatchTextStyles.bodyM",
       "CatchLayout.searchFieldClearSize",
@@ -245,9 +175,8 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "Do not register a separate ExpandingSearch contract; the expanding mode lives here.",
-      "Flutter callers supply CatchSearchFieldCopy; clear tooltips use the resolved placeholder and close labels belong only to transient search actions.",
-      "Named constructors determine mode. The fixed field clears only non-empty input; .expanding owns opening and empty-query closing. Clear/close targets use CatchIconAction, header height shares the scaled line box, and reduced motion skips the morph animation.",
+      "Flutter callers supply CatchSearchFieldCopy; the clear tooltip uses the resolved placeholder.",
+      "The field clears only text that is there. The clear target uses CatchIconAction.",
       "A list's filters open from the button inside its search field: no separate filter icon and no row of chips under it. The button matches the dial code in a phone field."
     ]
   },
@@ -272,7 +201,7 @@
     "comparedWith": [
       "catch.field.select_control"
     ],
-    "reason": "Owns a controlled browse query, local text controller and focus, clear-before-close behavior, and the fixed or transient header search lifecycle. CatchField owns labelled form values, validation and commit orchestration; SelectionField owns a discrete nullable choice. Search recipes reuse one CatchTextInput configuration while retaining their established field and animated header surfaces."
+    "reason": "Owns a controlled browse query with its local text controller and focus. CatchField owns labelled form values, validation and commit orchestration; SelectionField owns a discrete nullable choice."
   },
   "system": {
     "name": "Field",
