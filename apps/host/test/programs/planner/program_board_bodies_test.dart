@@ -10,6 +10,7 @@ import 'package:catch_programmes/domain/program_message_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/host_events_program_row.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -337,7 +338,12 @@ void main() {
       ),
     );
     expect(find.text('Planned by Meher Shah Weddings'), findsOneWidget);
+    await tester.tap(
+      find.byKey(const ValueKey('host-programme-branding-color')),
+    );
+    await pumpFeatureUi(tester);
     await tester.tap(find.text('Haldi yellow'));
+    await pumpFeatureUi(tester);
     expect(changed?.color, ProgramBrandColor.haldi);
     await tester.tap(
       find.byKey(const ValueKey('host-programme-branding-show')),

@@ -1,3 +1,4 @@
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -316,6 +317,52 @@ void main() {
     await pumpUi(tester);
     expect(find.byType(CatchMultiChoiceSheet<int>), findsNothing);
     expect(find.text('Room 3, Room 27'), findsOneWidget);
+  });
+
+  testWidgets('a format puts its dot before the label, open and closed', (
+    tester,
+  ) async {
+    _useWindow(tester, const Size(390, 812));
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      MediaQuery.withClampedTextScaling(
+        minScaleFactor: 2,
+        child: _app(
+          CatchChoiceField<String>(
+            label: 'Color',
+            value: 'rose',
+            options: const [
+              CatchSelectionMenuItem(
+                value: 'rose',
+                label: 'Rose',
+                format: CatchFormat.games,
+              ),
+              CatchSelectionMenuItem(
+                value: 'gold',
+                label: 'Gold',
+                format: CatchFormat.run,
+              ),
+            ],
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    final dot = find.byType(CatchMarker);
+    expect(tester.getSize(dot), const Size.square(12));
+    expect(
+      tester.getCenter(dot).dy,
+      closeTo(tester.getCenter(find.text('Rose')).dy, 1),
+    );
+    expect(
+      tester.getSemantics(find.byType(CatchChoiceField<String>)),
+      isSemantics(label: 'Color', value: 'Rose', isButton: true),
+    );
+    await tester.tap(find.text('Rose'));
+    await pumpUi(tester);
+    final list = find.byType(CatchSelectionSheet<String?>);
+    expect(find.descendant(of: list, matching: dot), findsNWidgets(2));
+    semantics.dispose();
   });
 
   testWidgets('locked, it opens nothing', (tester) async {

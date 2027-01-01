@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/primitives/catch_marker.dart';
 import 'package:catch_ui/src/components/catch_index_row.dart';
 import 'package:catch_ui/src/components/catch_menu_item.dart';
 import 'package:catch_ui/src/components/catch_row_text_layout.dart';
@@ -84,6 +85,14 @@ class CatchMenuRow<T> extends StatelessWidget {
             ),
             child: Row(
               children: [
+                if (item.format case final format?) ...[
+                  CatchMarker(
+                    size: CatchMarkerSize.lg,
+                    tone: CatchMarkerTone.format,
+                    format: format,
+                  ),
+                  const SizedBox(width: CatchLayout.menuRowGap),
+                ],
                 if (item.icon != null) ...[
                   Icon(
                     item.icon,

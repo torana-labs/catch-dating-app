@@ -1,4 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/primitives/catch_marker.dart';
 import 'package:catch_ui/src/components/catch_field_box_layout.dart';
 import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_field_trailing_row.dart';
@@ -25,6 +26,7 @@ class CatchPickerField extends StatefulWidget with CatchOutlinedField {
     this.optional = false,
     this.placeholder,
     this.icon,
+    this.format,
     this.open = false,
   });
 
@@ -48,6 +50,9 @@ class CatchPickerField extends StatefulWidget with CatchOutlinedField {
 
   /// What opens; null is the chevron of a list.
   final IconData? icon;
+
+  /// Puts a dot in this format's colour before [text].
+  final CatchFormat? format;
 
   /// Whether the list it opens is showing, which the box draws as focus.
   final bool open;
@@ -80,6 +85,7 @@ class _CatchPickerFieldState extends State<CatchPickerField> {
           : t.ink3,
     );
     final icon = widget.icon;
+    final format = widget.format;
     final box = CatchFieldBoxLayout(
       copy: copy.label,
       label: widget.label,
@@ -128,7 +134,19 @@ class _CatchPickerFieldState extends State<CatchPickerField> {
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             heightFactor: 1,
-            child: Text(text ?? placeholder, style: style),
+            child: format == null || text == null
+                ? Text(text ?? placeholder, style: style)
+                : Row(
+                    spacing: CatchSpacing.s2,
+                    children: [
+                      CatchMarker(
+                        size: CatchMarkerSize.lg,
+                        tone: CatchMarkerTone.format,
+                        format: format,
+                      ),
+                      Expanded(child: Text(text, style: style)),
+                    ],
+                  ),
           ),
         ),
       ),

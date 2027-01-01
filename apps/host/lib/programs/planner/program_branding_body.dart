@@ -70,27 +70,20 @@ class HostProgramBrandingBody extends StatelessWidget {
           ),
         ),
         CatchSection(
-          title: l10n.hostProgramBrandingColour,
-          dividers: CatchSectionPlacement.none,
           children: [
-            CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g8,
-              wrap: true,
-              children: [
+            CatchChoiceField<ProgramBrandColor>(
+              key: const ValueKey<String>('host-programme-branding-color'),
+              label: l10n.hostProgramBrandingColour,
+              value: branding.color,
+              options: [
                 for (final color in ProgramBrandColor.values)
-                  CatchChip.choice(
-                    key: ValueKey<String>(
-                      'host-programme-branding-${color.name}',
-                    ),
+                  CatchSelectionMenuItem(
+                    value: color,
                     label: hostProgramBrandColorLabel(l10n, color),
-                    selected: branding.color == color,
-                    mode: CatchChipMode.single,
-                    dot: programBrandFormat(color),
-                    colourWhenSelected: true,
-                    onPressed: () => onChanged(branding.copyWith(color: color)),
+                    format: programBrandFormat(color),
                   ),
               ],
+              onChanged: (color) => onChanged(branding.copyWith(color: color)),
             ),
           ],
         ),

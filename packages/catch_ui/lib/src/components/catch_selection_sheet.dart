@@ -73,6 +73,7 @@ class _CatchSelectionSheetState<T> extends State<CatchSelectionSheet<T>> {
                           label: item.label,
                           sublabel: item.sublabel,
                           icon: item.icon,
+                          format: item.format,
                           selected: chosen,
                           enabled: item.enabled,
                           variant: variant,

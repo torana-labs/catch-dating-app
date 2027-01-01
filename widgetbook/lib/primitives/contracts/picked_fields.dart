@@ -1,3 +1,4 @@
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -112,8 +113,35 @@ Widget catchChoiceFieldContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchChoiceField',
     contractId: 'catch.field.choice',
-    states: const ['empty', 'filled', 'long-words', 'long-list', 'locked'],
+    states: const [
+      'empty',
+      'filled',
+      'long-words',
+      'long-list',
+      'format-dot',
+      'locked',
+    ],
     children: [
+      const WidgetbookContractStateCard(
+        label: 'format-dot',
+        child: CatchChoiceField<String>(
+          label: 'Color',
+          value: 'rose',
+          options: [
+            CatchSelectionMenuItem(
+              value: 'rose',
+              label: 'Rose',
+              format: CatchFormat.games,
+            ),
+            CatchSelectionMenuItem(
+              value: 'gold',
+              label: 'Gold',
+              format: CatchFormat.run,
+            ),
+          ],
+          onChanged: _ignore,
+        ),
+      ),
       const WidgetbookContractStateCard(
         label: 'empty',
         child: CatchChoiceField<int>(
