@@ -15,7 +15,7 @@ class CatchErrorState extends StatelessWidget {
   const CatchErrorState({
     super.key,
     required this.title,
-    required this.message,
+    this.message,
     this.icon,
     this.onRetry,
     this.retryLabel,
@@ -28,7 +28,9 @@ class CatchErrorState extends StatelessWidget {
        );
 
   final String title;
-  final String message;
+
+  /// What to try, where the button doesn't already say it.
+  final String? message;
 
   /// Defaults to [CatchIcons.error].
   final IconData? icon;

@@ -110,6 +110,7 @@ class OrganizerAgentsBody extends StatelessWidget {
                 : l10n.hostOrganizerAgentsLimitedBody,
           ),
         CatchSection(
+          title: l10n.hostOrganizerAgentsConnectedTitle,
           children: [
             for (final agent in state.agents)
               CatchIndexRow(

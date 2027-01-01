@@ -236,6 +236,7 @@ GoRouter consumerGoRouter(Ref ref) {
             final PublicProfile p => p,
             _ => null,
           },
+          onEditOwn: () => context.pushNamed(Routes.profileEditScreen.name),
         ),
       ),
       StatefulShellRoute.indexedStack(

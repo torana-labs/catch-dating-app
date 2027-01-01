@@ -150,7 +150,7 @@ class _ExploreBodyState extends State<ExploreBody> {
     );
     // The editorial rails: events picked for the viewer, then Cross Paths
     // people, after the first group of the feed.
-    final forYou = state.forYou;
+    final forYou = expanded ? state.allForYou : state.forYou;
     final editorial = [
       if (forYou != null)
         CatchSection(
@@ -272,24 +272,35 @@ class _ExploreBodyState extends State<ExploreBody> {
           ),
         // The screen draws errors in place of the body.
         if (state.status == ExploreStatus.loading)
-          CatchSkeleton.content(
-            child: CatchSection(
-              title: CatchSkeleton.sampleDateText,
-              dividers: CatchSectionPlacement.spaced,
-              columns: 2,
-              children: [
-                for (final format in [CatchFormat.games, CatchFormat.run])
-                  CatchEventCard(
-                    variant: CatchEventCardVariant.compact,
-                    title: CatchSkeleton.sampleRecordTitle,
-                    format: format,
-                    when: CatchSkeleton.sampleTimestampText,
-                    place: CatchSkeleton.sampleLocationText,
-                    price: CatchSkeleton.sampleTimestampText,
+          for (final _ in const ['first', 'second'])
+            CatchSkeleton.content(
+              child: CatchSection(
+                title: CatchSkeleton.sampleDateText,
+                dividers: CatchSectionPlacement.none,
+                children: [
+                  CatchRail(
+                    label: CatchSkeleton.sampleDateText,
+                    wrap: compact ? CatchRailMode.never : CatchRailMode.always,
+                    itemWidth: CatchLayout.recommendationRailItemMinWidth,
+                    children: [
+                      for (final format in const [
+                        CatchFormat.games,
+                        CatchFormat.run,
+                        CatchFormat.dinner,
+                      ])
+                        CatchEventCard(
+                          variant: CatchEventCardVariant.compact,
+                          title: CatchSkeleton.sampleRecordTitle,
+                          format: format,
+                          when: CatchSkeleton.sampleTimestampText,
+                          place: CatchSkeleton.sampleLocationText,
+                          price: CatchSkeleton.sampleTimestampText,
+                        ),
+                    ],
                   ),
-              ],
+                ],
+              ),
             ),
-          ),
         if (state.status == ExploreStatus.launching)
           CatchEmptyState(
             icon: CatchIcons.city,
@@ -437,7 +448,9 @@ class _ExploreBodyState extends State<ExploreBody> {
               children: [
                 CatchSection(
                   key: const ValueKey<String>('explore-organizers'),
-                  title: l10n.exploreOrganizersTitle,
+                  title: state.searching
+                      ? l10n.exploreExploreFilterRailTextOrganizers
+                      : l10n.exploreOrganizersTitle,
                   columns: 2,
                   children: [
                     for (final entry in shownOrganizers)

@@ -21,13 +21,11 @@ void _registerProfileEditingPromptsTests() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: Scaffold(
-            body: ProfileEditor(
-              user: user,
-              uploadState: const PhotoUploadState(),
-              builder: (context, children) => ListView(
-                key: const ValueKey('profile-tab-scroll-view'),
-                padding: CatchInsets.pageBody.copyWith(left: 0, right: 0),
-                children: children,
+            body: CatchPane(
+              key: const ValueKey('profile-tab-scroll-view'),
+              child: ProfileEditor(
+                user: user,
+                uploadState: const PhotoUploadState(),
               ),
             ),
           ),

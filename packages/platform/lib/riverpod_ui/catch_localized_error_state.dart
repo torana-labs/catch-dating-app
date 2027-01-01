@@ -33,7 +33,7 @@ class CatchLocalizedErrorState extends StatelessWidget {
     );
     return CatchErrorState(
       title: descriptor.title,
-      message: descriptor.message,
+      message: descriptor.detail,
       icon: icon ?? descriptor.icon,
       // An explicit caller recovery remains authoritative even when the
       // descriptor cannot infer that this operation is retryable.

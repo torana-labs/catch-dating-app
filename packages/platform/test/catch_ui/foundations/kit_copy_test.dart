@@ -20,7 +20,7 @@ Map<String, String?> _words(CatchCopy copy) {
   return {
     'no matches': noMatches,
     for (final minutes in [0, 1, 45, 60, 90, 120, 1440, 1500, 2880])
-      '$minutes minutes': duration(Duration(minutes: minutes)),
+      '$minutes minutes': duration(minutes),
     'fewer': fewer('Places'),
     'more': more('Places'),
     'no name': noName,
