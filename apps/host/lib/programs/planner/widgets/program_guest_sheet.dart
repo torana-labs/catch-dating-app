@@ -138,6 +138,7 @@ class _HostProgramGuestSheetState extends State<HostProgramGuestSheet> {
                 field: _GuestField.email,
                 label: l10n.programsGuestsEmailLabel,
                 mode: CatchTextFieldMode.email,
+                optional: true,
                 value: _email,
                 onChanged: (value) => setState(() => _email = value),
               ),
@@ -157,37 +158,34 @@ class _HostProgramGuestSheetState extends State<HostProgramGuestSheet> {
                   ],
                   onChanged: (id) => setState(() => _householdId = id),
                 ),
+              if (widget.groups.isNotEmpty)
+                CatchControlField(
+                  label: l10n.programsGuestsGroupsTitle,
+                  child: CatchStack(
+                    direction: CatchStackDirection.row,
+                    gap: CatchStackGap.g6,
+                    wrap: true,
+                    children: [
+                      for (final group in widget.groups)
+                        CatchChip.choice(
+                          key: ValueKey<String>(
+                            'host-programme-guest-group-${group.groupId}',
+                          ),
+                          label: group.label,
+                          selected: _groupIds.contains(group.groupId),
+                          mode: CatchChipMode.multiple,
+                          size: CatchChipSize.sm,
+                          onPressed: () => setState(
+                            () => _groupIds.contains(group.groupId)
+                                ? _groupIds.remove(group.groupId)
+                                : _groupIds.add(group.groupId),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
             ],
           ),
-          if (widget.groups.isNotEmpty)
-            CatchSection(
-              title: l10n.programsGuestsGroupsTitle,
-              dividers: CatchSectionPlacement.none,
-              children: [
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g6,
-                  wrap: true,
-                  children: [
-                    for (final group in widget.groups)
-                      CatchChip.choice(
-                        key: ValueKey<String>(
-                          'host-programme-guest-group-${group.groupId}',
-                        ),
-                        label: group.label,
-                        selected: _groupIds.contains(group.groupId),
-                        mode: CatchChipMode.multiple,
-                        size: CatchChipSize.sm,
-                        onPressed: () => setState(
-                          () => _groupIds.contains(group.groupId)
-                              ? _groupIds.remove(group.groupId)
-                              : _groupIds.add(group.groupId),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-            ),
         ],
         key: const ValueKey<String>('host-programme-guest-sheet'),
         title: l10n.hostProgramGuestEdit,

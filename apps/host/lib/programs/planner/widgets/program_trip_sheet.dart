@@ -38,6 +38,8 @@ final _tripLimits = <Object, CatchFieldLimits>{
 };
 
 class _HostProgramTripSheetState extends State<HostProgramTripSheet> {
+  /// Taking the trip out of the counts, which needs a reason first.
+  bool _voiding = false;
   String _reason = '';
 
   @override
@@ -48,67 +50,86 @@ class _HostProgramTripSheetState extends State<HostProgramTripSheet> {
     final canVoid =
         trip.status != TransportTripStatus.voided &&
         trip.status != TransportTripStatus.cancelled;
-    return CatchFormScope(
-      limits: _tripLimits,
-      child: CatchSheet.sections(
-        [
-          CatchSection(
-            children: [
-              CatchText(
-                trip.guestNames.isEmpty
-                    ? l10n.hostProgramPeople(count: trip.passengerCount)
-                    : trip.guestNames.join(', '),
-              ),
-              if (live)
-                CatchLinkRow(
-                  key: const ValueKey<String>('host-programme-trip-share'),
-                  icon: CatchIcons.share,
-                  title: l10n.hostProgramTripsShare,
-                  onTap: () => Navigator.of(
-                    context,
-                  ).pop(const HostProgramTripDecision.share()),
-                ),
-            ],
-          ),
-          if (canVoid)
+    final title =
+        '${trip.vendorName ?? l10n.hostProgramTripsNoVendor} · '
+        '${trip.plateDisplay}';
+    if (_voiding) {
+      return CatchFormScope(
+        limits: _tripLimits,
+        child: CatchSheet.sections(
+          [
             CatchSection(
-              dividers: CatchSectionPlacement.none,
               children: [
                 CatchTextField(
                   key: const ValueKey<String>('host-programme-trip-reason'),
                   field: _TripField.reason,
                   label: l10n.hostProgramTripsVoidReason,
+                  autofocus: true,
                   value: _reason,
                   onChanged: (value) => setState(() => _reason = value),
                 ),
-                CatchButton(
-                  key: const ValueKey<String>('host-programme-trip-void'),
-                  label: l10n.hostProgramTripsVoid,
-                  variant: CatchButtonVariant.danger,
-                  fullWidth: true,
-                  onPressed: _reason.trim().isEmpty
-                      ? null
-                      : () => Navigator.of(
-                          context,
-                        ).pop(HostProgramTripDecision.voided(_reason.trim())),
-                ),
               ],
             ),
-        ],
-        title:
-            '${trip.vendorName ?? l10n.hostProgramTripsNoVendor} · '
-            '${trip.plateDisplay}',
-        subtitle: trip.destinationLabel,
-        primary: live
-            ? CatchDockAction(
-                key: const ValueKey<String>('host-programme-trip-arrived'),
-                label: l10n.hostProgramTripsMarkArrived,
-                onPressed: () => Navigator.of(
+          ],
+          title: title,
+          subtitle: trip.destinationLabel,
+          primary: CatchDockAction(
+            key: const ValueKey<String>('host-programme-trip-void'),
+            label: l10n.hostProgramTripsVoid,
+            onPressed: _reason.trim().isEmpty
+                ? null
+                : () => Navigator.of(
+                    context,
+                  ).pop(HostProgramTripDecision.voided(_reason.trim())),
+          ),
+          secondary: CatchDockAction(
+            key: const ValueKey<String>('host-programme-trip-void-back'),
+            label: l10n.hostProgramTripsVoidBack,
+            onPressed: () => setState(() => _voiding = false),
+          ),
+        ),
+      );
+    }
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          children: [
+            CatchText(
+              trip.guestNames.isEmpty
+                  ? l10n.hostProgramPeople(count: trip.passengerCount)
+                  : trip.guestNames.join(', '),
+            ),
+            if (live)
+              CatchLinkRow(
+                key: const ValueKey<String>('host-programme-trip-share'),
+                icon: CatchIcons.share,
+                title: l10n.hostProgramTripsShare,
+                onTap: () => Navigator.of(
                   context,
-                ).pop(const HostProgramTripDecision.arrived()),
-              )
-            : null,
-      ),
+                ).pop(const HostProgramTripDecision.share()),
+              ),
+          ],
+        ),
+      ],
+      title: title,
+      subtitle: trip.destinationLabel,
+      primary: live
+          ? CatchDockAction(
+              key: const ValueKey<String>('host-programme-trip-arrived'),
+              label: l10n.hostProgramTripsMarkArrived,
+              onPressed: () => Navigator.of(
+                context,
+              ).pop(const HostProgramTripDecision.arrived()),
+            )
+          : null,
+      secondary: canVoid
+          ? CatchDockAction(
+              key: const ValueKey<String>('host-programme-trip-ask-void'),
+              label: l10n.hostProgramTripsVoid,
+              destructive: true,
+              onPressed: () => setState(() => _voiding = true),
+            )
+          : null,
     );
   }
 }

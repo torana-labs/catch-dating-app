@@ -73,43 +73,36 @@ class _HostProgramAnswersSheetState extends State<HostProgramAnswersSheet> {
     return CatchSheet.sections(
       [
         CatchSection(
-          dividers: CatchSectionPlacement.spaced,
           children: [
             for (final answer in widget.answers)
-              CatchStack(
+              CatchControlField(
                 key: ValueKey<String>(
                   'host-programme-answer-${answer.functionId}',
                 ),
-                gap: CatchStackGap.g6,
-                children: [
-                  CatchText(answer.name, variant: CatchTextVariant.labelAction),
-                  CatchStack(
-                    direction: CatchStackDirection.row,
-                    gap: CatchStackGap.g6,
-                    wrap: true,
-                    children: [
-                      for (final reply in hostProgramAnswerChoices)
-                        CatchChip.choice(
-                          key: ValueKey<String>(
-                            'host-programme-answer-${answer.functionId}-${reply.name}',
-                          ),
-                          label: switch (reply) {
-                            HostProgramReply.coming => l10n.hostProgramReplyYes,
-                            HostProgramReply.maybe => l10n.hostProgramCellMaybe,
-                            HostProgramReply.declined =>
-                              l10n.hostProgramReplyNo,
-                            _ => l10n.hostProgramKeyNoReply,
-                          },
-                          selected: _replies[answer.functionId] == reply,
-                          mode: CatchChipMode.single,
-                          size: CatchChipSize.sm,
-                          onPressed: _saving != null
-                              ? null
-                              : () => _choose(answer.functionId, reply),
+                label: answer.name,
+                child: CatchStack(
+                  direction: CatchStackDirection.row,
+                  gap: CatchStackGap.g6,
+                  wrap: true,
+                  children: [
+                    for (final reply in hostProgramAnswerChoices)
+                      CatchChip.choice(
+                        key: ValueKey<String>(
+                          'host-programme-answer-${answer.functionId}-${reply.name}',
                         ),
-                    ],
-                  ),
-                ],
+                        label: switch (reply) {
+                          HostProgramReply.coming => l10n.hostProgramReplyYes,
+                          HostProgramReply.maybe => l10n.hostProgramCellMaybe,
+                          HostProgramReply.declined => l10n.hostProgramReplyNo,
+                          _ => l10n.hostProgramKeyNoReply,
+                        },
+                        selected: _replies[answer.functionId] == reply,
+                        mode: CatchChipMode.single,
+                        size: CatchChipSize.sm,
+                        onPressed: () => _choose(answer.functionId, reply),
+                      ),
+                  ],
+                ),
               ),
           ],
         ),
@@ -122,7 +115,7 @@ class _HostProgramAnswersSheetState extends State<HostProgramAnswersSheet> {
           : CatchDockAction(
               key: const ValueKey<String>('host-program-guest-details'),
               label: l10n.hostProgramGuestEdit,
-              onPressed: _saving == null ? widget.onEditDetails : null,
+              onPressed: widget.onEditDetails,
             ),
     );
   }

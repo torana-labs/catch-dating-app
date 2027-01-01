@@ -25338,6 +25338,8 @@
   "@hostProgramTripsVoidReason": {"description": "Trip sheet void reason field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramTripsVoid": "Don’t count this trip",
   "@hostProgramTripsVoid": {"description": "Trip sheet void button.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
+  "hostProgramTripsVoidBack": "Back",
+  "@hostProgramTripsVoidBack": {"description": "Trip sheet: leaves the question why the trip doesn't count and shows the trip again.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramDutyAdmin": "Runs the program",
   "@hostProgramDutyAdmin": {"description": "Staff duty: program admin.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramDutyCoordinator": "Coordinator",

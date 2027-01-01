@@ -226,42 +226,35 @@ class _HostProgramRoomBlockSheetState extends State<HostProgramRoomBlockSheet> {
                   ),
                 ],
               ),
+              if (widget.groups.isNotEmpty)
+                CatchControlField(
+                  label: l10n.hostProgramRoomBlockGroups,
+                  help: l10n.hostProgramRoomBlockGroupsHelp,
+                  child: CatchStack(
+                    direction: CatchStackDirection.row,
+                    gap: CatchStackGap.g6,
+                    wrap: true,
+                    children: [
+                      for (final group in widget.groups)
+                        CatchChip.choice(
+                          key: ValueKey<String>(
+                            'host-program-room-block-group-${group.groupId}',
+                          ),
+                          label: group.label,
+                          selected: _groupIds.contains(group.groupId),
+                          mode: CatchChipMode.multiple,
+                          size: CatchChipSize.sm,
+                          onPressed: () => setState(
+                            () => _groupIds.contains(group.groupId)
+                                ? _groupIds.remove(group.groupId)
+                                : _groupIds.add(group.groupId),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
             ],
           ),
-          if (widget.groups.isNotEmpty)
-            CatchSection(
-              title: l10n.hostProgramRoomBlockGroups,
-              dividers: CatchSectionPlacement.none,
-              footer: CatchText(
-                l10n.hostProgramRoomBlockGroupsHelp,
-                variant: CatchTextVariant.bodyMeta,
-                tone: CatchTextTone.secondary,
-              ),
-              children: [
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g6,
-                  wrap: true,
-                  children: [
-                    for (final group in widget.groups)
-                      CatchChip.choice(
-                        key: ValueKey<String>(
-                          'host-program-room-block-group-${group.groupId}',
-                        ),
-                        label: group.label,
-                        selected: _groupIds.contains(group.groupId),
-                        mode: CatchChipMode.multiple,
-                        size: CatchChipSize.sm,
-                        onPressed: () => setState(
-                          () => _groupIds.contains(group.groupId)
-                              ? _groupIds.remove(group.groupId)
-                              : _groupIds.add(group.groupId),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-            ),
         ],
         key: const ValueKey<String>('host-program-room-block-sheet'),
         title: widget.block == null

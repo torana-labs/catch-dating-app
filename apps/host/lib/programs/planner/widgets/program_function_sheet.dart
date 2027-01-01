@@ -206,25 +206,22 @@ class _HostProgramFunctionSheetState extends State<HostProgramFunctionSheet> {
       limits: _functionLimits,
       child: CatchSheet.sections(
         [
-          if (widget.function == null)
-            CatchSection(
-              title: l10n.hostProgramFunctionName,
-              dividers: CatchSectionPlacement.none,
-              children: [
-                CatchChoiceInput<HostProgramFunctionChoice>(
-                  values: HostProgramFunctionChoice.of(widget.program.kind),
-                  itemLabelBuilder: (choice) => choice.label(l10n),
-                  itemKeyBuilder: (choice) => ValueKey<String>(
-                    'host-programme-function-choice-${choice.name}',
-                  ),
-                  selected: {?_choice},
-                  mode: CatchChipMode.single,
-                  onChanged: (selected) => _choose(selected.single),
-                ),
-              ],
-            ),
           CatchSection(
             children: [
+              if (widget.function == null)
+                CatchControlField(
+                  label: l10n.hostProgramFunctionName,
+                  child: CatchChoiceInput<HostProgramFunctionChoice>(
+                    values: HostProgramFunctionChoice.of(widget.program.kind),
+                    itemLabelBuilder: (choice) => choice.label(l10n),
+                    itemKeyBuilder: (choice) => ValueKey<String>(
+                      'host-programme-function-choice-${choice.name}',
+                    ),
+                    selected: {?_choice},
+                    mode: CatchChipMode.single,
+                    onChanged: (selected) => _choose(selected.single),
+                  ),
+                ),
               if (widget.function != null ||
                   _choice == HostProgramFunctionChoice.other)
                 CatchTextField(
@@ -255,36 +252,29 @@ class _HostProgramFunctionSheetState extends State<HostProgramFunctionSheet> {
                   onOpen: () => unawaited(_pickVenue(onPickVenue)),
                   onClear: () => setState(() => _pin = null),
                 ),
-            ],
-          ),
-          CatchSection(
-            title: l10n.hostProgramFunctionDay,
-            dividers: CatchSectionPlacement.none,
-            children: [
-              CatchRail(
+              CatchControlField(
                 label: l10n.hostProgramFunctionDay,
-                // Days widen with large text; the strip scrolls.
-                itemWidth: 48 * math.max(1, textScale),
-                wrap: CatchRailMode.never,
-                children: [
-                  for (final day in _days)
-                    CatchChoiceTile(
-                      key: ValueKey<String>(
-                        'host-programme-function-day-${day.month}-${day.day}',
+                child: CatchRail(
+                  label: l10n.hostProgramFunctionDay,
+                  // Days widen with large text; the strip scrolls.
+                  itemWidth: 48 * math.max(1, textScale),
+                  wrap: CatchRailMode.never,
+                  children: [
+                    for (final day in _days)
+                      CatchChoiceTile(
+                        key: ValueKey<String>(
+                          'host-programme-function-day-${day.month}-${day.day}',
+                        ),
+                        variant: CatchChoiceTileVariant.day,
+                        contractExemption: 'One of the program days.',
+                        title: AppTimeFormatters.shortWeekday(day),
+                        subtitle: '${day.day}',
+                        selected: day == _day,
+                        onTap: () => setState(() => _day = day),
                       ),
-                      variant: CatchChoiceTileVariant.day,
-                      contractExemption: 'One of the program days.',
-                      title: AppTimeFormatters.shortWeekday(day),
-                      subtitle: '${day.day}',
-                      selected: day == _day,
-                      onTap: () => setState(() => _day = day),
-                    ),
-                ],
+                  ],
+                ),
               ),
-            ],
-          ),
-          CatchSection(
-            children: [
               // Merged, so a screen reader hears each time and opens its
               // picker from the one control.
               CatchFieldLanes.paired(

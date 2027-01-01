@@ -39,6 +39,8 @@ class HostProgramDeparturesDaySheet extends StatelessWidget {
                       time: AppTimeFormatters.time(at),
                     ),
                   ?row.flightNumber,
+                  if (row.passengers > 1)
+                    l10n.hostProgramPeople(count: row.passengers),
                   ?names[row.hotelId],
                 ].join(' · '),
                 value: row.state == ProgramDepartureState.left

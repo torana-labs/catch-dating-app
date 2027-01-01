@@ -30,6 +30,8 @@ class HostProgramArrivalsDaySheet extends StatelessWidget {
                 support: [
                   AppTimeFormatters.time(row.curbAt!),
                   ?row.flightNumber,
+                  if (row.passengers > 1)
+                    l10n.hostProgramPeople(count: row.passengers),
                   row.destinationLabel,
                 ].join(' · '),
                 onTap: () => Navigator.of(context).pop(row),

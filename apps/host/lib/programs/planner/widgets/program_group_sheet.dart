@@ -93,40 +93,43 @@ class _HostProgramGroupSheetState extends State<HostProgramGroupSheet> {
                 value: _dimension,
                 onChanged: (value) => setState(() => _dimension = value),
               ),
-            ],
-          ),
-          CatchSection(
-            title: l10n.programsGuestsGroupHotel,
-            empty: l10n.programsGuestsNoHotelsAvailable,
-            dividers: CatchSectionPlacement.none,
-            children: [
-              if (hotels.isNotEmpty)
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g6,
-                  wrap: true,
-                  children: [
-                    CatchChip.choice(
-                      key: const ValueKey<String>(
-                        'host-programme-group-no-hotel',
+              CatchControlField(
+                label: l10n.programsGuestsGroupHotel,
+                child: hotels.isEmpty
+                    ? CatchText(
+                        l10n.programsGuestsNoHotelsAvailable,
+                        variant: CatchTextVariant.bodySmall,
+                        tone: CatchTextTone.secondary,
+                      )
+                    : CatchStack(
+                        direction: CatchStackDirection.row,
+                        gap: CatchStackGap.g6,
+                        wrap: true,
+                        children: [
+                          CatchChip.choice(
+                            key: const ValueKey<String>(
+                              'host-programme-group-no-hotel',
+                            ),
+                            label: l10n.programsGuestsGroupNoHotel,
+                            selected: _hotelId == null,
+                            mode: CatchChipMode.single,
+                            size: CatchChipSize.sm,
+                            onPressed: () => setState(() => _hotelId = null),
+                          ),
+                          for (final (id, name) in hotels)
+                            CatchChip.choice(
+                              key: ValueKey<String>(
+                                'host-programme-group-hotel-$id',
+                              ),
+                              label: name,
+                              selected: _hotelId == id,
+                              mode: CatchChipMode.single,
+                              size: CatchChipSize.sm,
+                              onPressed: () => setState(() => _hotelId = id),
+                            ),
+                        ],
                       ),
-                      label: l10n.programsGuestsGroupNoHotel,
-                      selected: _hotelId == null,
-                      mode: CatchChipMode.single,
-                      size: CatchChipSize.sm,
-                      onPressed: () => setState(() => _hotelId = null),
-                    ),
-                    for (final (id, name) in hotels)
-                      CatchChip.choice(
-                        key: ValueKey<String>('host-programme-group-hotel-$id'),
-                        label: name,
-                        selected: _hotelId == id,
-                        mode: CatchChipMode.single,
-                        size: CatchChipSize.sm,
-                        onPressed: () => setState(() => _hotelId = id),
-                      ),
-                  ],
-                ),
+              ),
             ],
           ),
         ],
