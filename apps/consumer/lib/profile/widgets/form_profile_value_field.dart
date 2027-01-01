@@ -94,7 +94,11 @@ class FormProfileValueField extends StatelessWidget {
       );
     }
     if (key == 'dateOfBirth') {
-      final birthday = value is String ? DateTime.tryParse(value) : null;
+      final parsed = value is String ? DateTime.tryParse(value) : null;
+      // "1994-02-31" reads as a day in March; nobody was born on it.
+      final birthday = parsed?.toIso8601String().split('T').first == value
+          ? parsed
+          : null;
       final latest = latestAllowedDateOfBirth(today: DateTime.now());
       return CatchFieldLanes.single(
         child: FormField<String>(

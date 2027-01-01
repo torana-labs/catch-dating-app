@@ -79,6 +79,24 @@ void main() {
     expect(controller.metadataTitles, contains('Sunday Social application'));
   });
 
+  testWidgets('a form stays open to the end of its closing day', (
+    tester,
+  ) async {
+    final controller = await _pump(tester);
+    final closes = find.byKey(
+      const ValueKey<String>('host-form-settings-closes'),
+      skipOffstage: false,
+    );
+    await tester.scrollUntilVisible(closes, 300);
+    final field = tester.widget<CatchDateField>(closes);
+    field.onChanged!(DateTime(2027, 3, 4));
+    field.onChanged!(null);
+    expect(controller.closings, [
+      DateTime(2027, 3, 4, 23, 59, 59, 999).toUtc(),
+      null,
+    ]);
+  });
+
   testWidgets('publish review names consequences and runs publish', (
     tester,
   ) async {
@@ -277,6 +295,7 @@ Future<_Recorded> _pump(
 /// The editor with its commands recorded instead of sent.
 class _Recorded {
   final List<String> metadataTitles = [];
+  final List<DateTime?> closings = [];
   final List<HostFormLifecycleAction> lifecycle = [];
   bool published = false;
   int undos = 0;
@@ -336,6 +355,7 @@ class _SettingsEditor extends HostFormEditorController {
     String? retentionCopy,
   }) {
     if (title != null) _recorded.metadataTitles.add(title);
+    if (setClosesAt) _recorded.closings.add(closesAt);
   }
 
   @override

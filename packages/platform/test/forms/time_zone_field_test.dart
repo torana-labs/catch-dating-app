@@ -37,6 +37,28 @@ void main() {
     return picked;
   }
 
+  for (final (search, place) in [
+    ('new delhi', 'Kolkata'),
+    ('india', 'Kolkata'),
+    ('san francisco', 'Los Angeles'),
+    ('Asia/Kathmandu', 'Kathmandu'),
+  ]) {
+    testWidgets('"$search" finds $place', (tester) async {
+      await pump(tester, 'Europe/London');
+      await tester.tap(find.byType(TimeZoneField));
+      await pumpFeatureUi(tester);
+      await tester.enterText(find.byType(TextField), search);
+      await pumpFeatureUi(tester);
+      expect(
+        find.descendant(
+          of: find.byType(CatchSearchSheet<String>),
+          matching: find.text(place),
+        ),
+        findsOneWidget,
+      );
+    });
+  }
+
   testWidgets('a zone is found by any city in it', (tester) async {
     final picked = await pump(tester, 'America/New_York');
     expect(find.text('New York'), findsOneWidget);
