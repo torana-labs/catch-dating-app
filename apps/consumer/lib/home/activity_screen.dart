@@ -283,7 +283,7 @@ class ActivityScreenSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const CatchPageBody(child: ActivitySectionSkeleton());
+    return const CatchPageBody.sections([ActivitySectionSkeleton()]);
   }
 }
 
@@ -323,42 +323,35 @@ class ActivityScreenBody extends StatelessWidget {
     );
     // A page with nothing but one message shows it in the middle.
     if (notices.isEmpty && state is! NotificationsContent) return section;
-    return CatchPageBody(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
-          if (notices.isNotEmpty)
-            CatchSection(
-              key: const ValueKey<String>('activity-safety-notices'),
-              title: l10n.dashboardActivityFromCatch,
-              children: [
-                for (final notice in notices)
-                  CatchIndexRow(
-                    key: ValueKey<String>(
-                      'activity-safety-notice-${notice.id}',
-                    ),
-                    icon: CatchIcons.info,
-                    iconTone: CatchIndexRowTone.warning,
-                    title: notice.title,
-                    titleMaxLines: 2,
-                    body: notice.body,
-                    meta: switch (notice.createdAt) {
-                      final createdAt? => dates.format(createdAt),
-                      null => null,
-                    },
-                    onTap: null,
-                    end: notice.canAppeal && appeal != null
-                        ? CatchRowEnd.action(
-                            label: l10n.dashboardActivityAppeal,
-                            onPressed: () => appeal(notice),
-                          )
-                        : const CatchRowEnd.none(),
-                  ),
-              ],
-            ),
-          section,
-        ],
-      ),
-    );
+    return CatchPageBody.sections([
+      if (notices.isNotEmpty)
+        CatchSection(
+          key: const ValueKey<String>('activity-safety-notices'),
+          title: l10n.dashboardActivityFromCatch,
+          children: [
+            for (final notice in notices)
+              CatchIndexRow(
+                key: ValueKey<String>('activity-safety-notice-${notice.id}'),
+                icon: CatchIcons.info,
+                iconTone: CatchIndexRowTone.warning,
+                title: notice.title,
+                titleMaxLines: 2,
+                body: notice.body,
+                meta: switch (notice.createdAt) {
+                  final createdAt? => dates.format(createdAt),
+                  null => null,
+                },
+                onTap: null,
+                end: notice.canAppeal && appeal != null
+                    ? CatchRowEnd.action(
+                        label: l10n.dashboardActivityAppeal,
+                        onPressed: () => appeal(notice),
+                      )
+                    : const CatchRowEnd.none(),
+              ),
+          ],
+        ),
+      section,
+    ]);
   }
 }
