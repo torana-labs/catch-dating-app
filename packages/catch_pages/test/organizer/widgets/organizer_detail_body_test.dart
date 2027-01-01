@@ -10,6 +10,7 @@ import 'package:catch_pages/organizer/widgets/organizer_events_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_identity_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_notes_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_rail_section.dart';
+import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
@@ -238,7 +239,7 @@ void main() {
     }
   });
 
-  testWidgets('an unclaimed page says so once, with both ways out', (
+  testWidgets('an unclaimed page says so first and ends with the ways out', (
     tester,
   ) async {
     var claims = 0;
@@ -261,13 +262,42 @@ void main() {
       find.text('3 waiting for the next event'.replaceAll(' ', '\u00A0')),
       findsOneWidget,
     );
+    expect(
+      _top(tester, OrganizerClaimSection),
+      greaterThan(_top(tester, OrganizerAboutSection)),
+    );
+    await tester.ensureVisible(find.text('Report or remove'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Claim this page'));
     await tester.tap(find.text('Report or remove'));
     expect((claims, reports), (1, 1));
 
     await _pump(tester, _state());
+    expect(find.byType(OrganizerClaimSection), findsNothing);
     expect(find.text('Claim this page'), findsNothing);
     expect(find.text('Report or remove'), findsNothing);
+  });
+
+  testWidgets('the Host app says whose view it is, above the name', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      OrganizerDetailBodyState.fromPage(
+        page: buildOrganizerPage(_organizer(), events: _events()),
+        organizer: _organizer(),
+        appRole: AppRole.host,
+        now: _now,
+      ),
+    );
+    expect(find.text('What guests see'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('What guests see')).dy,
+      lessThan(tester.getTopLeft(find.text(_organizer().name).first).dy),
+    );
+
+    await _pump(tester, _state());
+    expect(find.text('What guests see'), findsNothing);
   });
 
   testWidgets('their links come first and Instagram is not listed twice', (

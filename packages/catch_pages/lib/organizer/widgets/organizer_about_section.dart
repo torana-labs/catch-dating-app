@@ -129,3 +129,44 @@ class OrganizerAboutSection extends StatelessWidget {
     );
   }
 }
+
+/// The end of a page built from public pages: whoever runs it can ask for it,
+/// and anyone can ask for a correction or its removal.
+class OrganizerClaimSection extends StatelessWidget {
+  const OrganizerClaimSection({
+    super.key,
+    required this.page,
+    required this.onClaim,
+    required this.onReport,
+  });
+
+  final OrganizerPage page;
+
+  /// Starts the claim on the website; only a page that can be claimed now
+  /// offers it.
+  final VoidCallback? onClaim;
+
+  /// Opens the form to correct or take down the page.
+  final VoidCallback? onReport;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return CatchSection(
+      title: l10n.organizerPageClaimTitle,
+      children: [
+        if (page.claimPath != null)
+          CatchIndexRow(
+            title: l10n.organizerPageClaim,
+            end: const CatchRowEnd.opens(),
+            onTap: onClaim,
+          ),
+        CatchIndexRow(
+          title: l10n.organizerPageReport,
+          end: const CatchRowEnd.opens(),
+          onTap: onReport,
+        ),
+      ],
+    );
+  }
+}

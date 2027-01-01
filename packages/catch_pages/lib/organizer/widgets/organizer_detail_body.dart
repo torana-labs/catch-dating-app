@@ -106,19 +106,32 @@ class OrganizerDetailBody extends StatelessWidget {
       // photo opens on grey, with the name where it will stay.
       if (opening != null) {
         return page.coverUrl == null
-            ? OrganizerOpeningHero(page: page, bleed: bleed)
+            ? OrganizerOpeningHero(
+                page: page,
+                bleed: bleed,
+                preview: state.isPreview,
+              )
             : OrganizerPageCover.opening(opening, bleed: bleed);
       }
       return CatchSkeleton.content(
         enabled: loading,
-        child: OrganizerHeroImage(page: page, bleed: bleed),
+        child: OrganizerHeroImage(
+          page: page,
+          bleed: bleed,
+          preview: state.isPreview,
+        ),
       );
     }
 
     const layout = OrganizerPageLayout.page;
     final hero = draw(layout.hero);
     final rail = draw(layout.rail);
-    final main = draw(layout.main);
+    final main = [
+      ...draw(layout.main),
+      // The ways out of a page built from public pages come after the page.
+      if (!page.isClaimed)
+        OrganizerClaimSection(page: page, onClaim: onClaim, onReport: onReport),
+    ];
 
     if (compact) {
       return CatchStack(
@@ -203,8 +216,7 @@ class OrganizerDetailSection extends StatelessWidget {
     return switch (section) {
       OrganizerPageSection.heading => OrganizerIdentitySection(
         page: page,
-        onClaim: body.onClaim,
-        onReport: body.onReport,
+        preview: state.isPreview,
       ),
       OrganizerPageSection.follow => CatchStack(
         gap: CatchStackGap.g12,
@@ -269,7 +281,11 @@ class OrganizerOpeningHero extends StatelessWidget {
     super.key,
     required this.page,
     required this.bleed,
+    required this.preview,
   });
+
+  /// See [OrganizerPageHeader.preview].
+  final bool preview;
 
   final OrganizerPage page;
 
@@ -278,7 +294,7 @@ class OrganizerOpeningHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final heading = OrganizerPageHeader(page: page);
+    final heading = OrganizerPageHeader(page: page, preview: preview);
     if (!bleed) {
       return CatchSurface(padding: CatchSurfacePadding.lg, child: heading);
     }
