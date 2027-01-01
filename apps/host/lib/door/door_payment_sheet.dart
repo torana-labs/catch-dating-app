@@ -217,14 +217,20 @@ class _DoorPaymentSheetState extends State<DoorPaymentSheet> {
                     : (method) => setState(() => _method = method),
               ),
             ),
-            if (widget.payee case final payee?
-                when _method == DoorPaymentMethod.localTransfer &&
-                    payee.rail == rail)
-              DoorPaymentPayeeSection(
-                payee: payee,
-                currency: widget.currency,
-                amountMinor: _amountMinor,
-              ),
+          ],
+        ),
+        if (widget.payee case final payee?
+            when _method == DoorPaymentMethod.localTransfer &&
+                payee.rail == rail)
+          DoorPaymentPayeeSection(
+            payee: payee,
+            currency: widget.currency,
+            amountMinor: _amountMinor,
+          ),
+        // Its key keeps what is typed when the code above comes or goes.
+        CatchSection(
+          key: const ValueKey<String>('door-payment-fields'),
+          children: [
             CatchField.input(
               key: const ValueKey<String>('door-payment-amount'),
               copy: copy,
