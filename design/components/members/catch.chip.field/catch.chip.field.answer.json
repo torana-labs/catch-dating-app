@@ -1,0 +1,31 @@
+{
+  "id": "catch.chip.field.answer",
+  "symbol": "CatchAnswerInput",
+  "summary": "The answer to one question about one person or thing: two to four buttons of one width, the given one filled with ink. Labels that do not fit side by side go two to a line, and one to a line where even that would cut a word.",
+  "states": [
+    "unanswered",
+    "answered",
+    "locked",
+    "shared-width",
+    "two-lines",
+    "row-end"
+  ],
+  "file": "packages/catch_ui/lib/src/components/catch_answer_input.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.chip.field",
+    "parentConceptId": "catch.chip.field",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.chip.field"
+  },
+  "level": "L3",
+  "roleNoun": "Input",
+  "naming": {
+    "useCase": "Answer",
+    "comparedWith": [
+      "catch.chip.field",
+      "catch.chip.field.segmented_button"
+    ],
+    "reason": "ChoiceInput picks options, filters a list or switches views. AnswerInput records what one person or thing answered: it starts with no answer, and its options are buttons as tall as a row's own."
+  }
+}

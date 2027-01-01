@@ -3,7 +3,7 @@ Small round labels you tap: filters, choices, removable inputs and links.
 **Registry:** `catch.chip` · Flutter and React: `CatchChip` · In this system: `Catch.Chip`
 
 ## When to use
-Use **filter** chips to narrow a list, **choice** chips for one pick from a few, **input** chips for things the person added, **tag** for passive labels in content. Use a choice card instead when the option needs a second line.
+Use **filter** chips to narrow a list, **choice** chips for one pick from a few, **input** chips for things the person added, **tag** for passive labels in content. Use a choice card instead when the option needs a second line, and `CatchAnswerInput` for an answer about one person or thing.
 
 ## What you provide
 `label`, `kind`, `selected`, `size` (md 38, sm 32), `dot` (a format), `colourWhenSelected`, `leadingIcon`, `leading`, `count`, `onPressed`, `onRemove`, `href`.
