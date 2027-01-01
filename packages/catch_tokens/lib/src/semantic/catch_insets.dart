@@ -32,11 +32,9 @@ abstract final class CatchInsets {
   /// The number the code went to, with Change at its end; the number starts
   /// where the phone field's digits did.
   static const EdgeInsetsDirectional signInSentToRow =
-      EdgeInsetsDirectional.fromSTEB(
-        CatchSpacing.micro14,
-        CatchSpacing.s1,
-        CatchSpacing.s1,
-        CatchSpacing.s1,
+      EdgeInsetsDirectional.symmetric(
+        horizontal: CatchSpacing.micro14,
+        vertical: CatchSpacing.s1,
       );
 
   // ── Shared root-screen header rhythm ────────────────────────────────────────

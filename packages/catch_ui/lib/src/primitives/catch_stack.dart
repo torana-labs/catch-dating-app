@@ -198,6 +198,11 @@ class CatchStack extends StatelessWidget {
       for (final child in children)
         if (child case final CatchLineWidth button) button else null,
     ];
+    // Words are as tall as a finger needs and a page's button is taller, so
+    // buttons beside each other share one middle line.
+    if (isRow && !isEqual && !buttons.contains(null)) {
+      crossAlign ??= CatchStackAlign.center;
+    }
     final minShare = isEqual && !_isGridLine
         ? buttons.nonNulls
               .map((button) => button.leastLineWidthOf(context))
