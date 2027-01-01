@@ -1,4 +1,5 @@
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/data/event_chat_repository.dart';
 import 'package:catch_messaging/data/event_chat_signals.dart';
@@ -78,7 +79,7 @@ void main() {
     expect(repository.actions, [
       (EventChatSafetyAction.report, EventChatReportReason.harassment),
     ]);
-    expect(find.text('Report sent to Outmore.'), findsOneWidget);
+    expect(find.text('Report sent to ${Brand.name}.'), findsOneWidget);
     expect(find.text('Welcome'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
