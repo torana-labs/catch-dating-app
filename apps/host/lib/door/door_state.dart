@@ -149,7 +149,21 @@ class DoorState {
 
   /// The guests under [filter], whatever the search and label.
   Iterable<HostDoorGuest> get listed =>
-      guests.where((guest) => guest.status == filter.guestStatus);
+      guests.where((guest) => guest.listedUnder == filter.guestStatus);
+
+  /// How many rows under [filter] are done and only keep their place.
+  int get done => listed.where((g) => g.status != filter.guestStatus).length;
+
+  /// The guest who came in last.
+  HostDoorGuest? get latest {
+    HostDoorGuest? latest;
+    for (final guest in guests) {
+      final at = guest.checkedInAt;
+      if (at == null || guest.status != HostDoorGuestStatus.checkedIn) continue;
+      if (latest == null || at.isAfter(latest.checkedInAt!)) latest = guest;
+    }
+    return latest;
+  }
 
   /// The guests under [filter] that match [query], or [label] while nothing
   /// is typed. A search looks past the label: somebody at the door must

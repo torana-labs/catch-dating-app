@@ -17,6 +17,8 @@ class _Calls {
   final actions = <HostDoorGuest>[];
   int scans = 0;
   int retries = 0;
+  int hides = 0;
+  final opened = <HostDoorGuest>[];
   int discards = 0;
 }
 
@@ -42,6 +44,8 @@ Future<_Calls> _pump(
             onFilter: calls.filters.add,
             onSearch: calls.searches.add,
             onGuestAction: calls.actions.add,
+            onOpenGuest: access.checkIn ? calls.opened.add : null,
+            onHideDone: () => calls.hides++,
             onScan: () => calls.scans++,
             onRetrySync: () => calls.retries++,
             onDiscardRefused: () => calls.discards++,
@@ -95,13 +99,54 @@ void main() {
     expect(find.byKey(const ValueKey<String>('door-team')), findsNothing);
   });
 
-  testWidgets('in shows who came in, with Undo', (tester) async {
-    await _pump(tester, doorBoardState(filter: DoorFilter.checkedIn));
+  testWidgets('in shows who came in, and a guest opens', (tester) async {
+    final calls = await _pump(tester, doorBoardState(filter: DoorFilter.checkedIn));
 
     expect(find.text('Kabir Rao'), findsOneWidget);
     expect(find.text('Aanya Sharma'), findsOneWidget);
-    expect(find.text('Undo'), findsNWidgets(2));
+    // Undo is on the guest, where a hurried tap does not reach it.
+    expect(find.text('Undo'), findsNothing);
+    expect(find.text('Check in'), findsNothing);
     expect(find.text('Dev Patel'), findsNothing);
+    await tester.tap(find.text('Kabir Rao'));
+    expect(calls.opened.single.name, 'Kabir Rao');
+  });
+
+  testWidgets('a guest just checked in keeps their row, without a button', (
+    tester,
+  ) async {
+    final board = doorBoardState();
+    final calls = await _pump(
+      tester,
+      DoorState(
+        status: board.status,
+        event: board.event,
+        guests: [
+          for (final guest in board.guests)
+            if (guest.attendeeId == 'dp')
+              HostDoorGuest(
+                attendeeId: guest.attendeeId,
+                name: guest.name,
+                status: HostDoorGuestStatus.checkedIn,
+                keptUnder: HostDoorGuestStatus.arriving,
+              )
+            else
+              guest,
+        ],
+      ),
+    );
+    final row = find.byKey(const ValueKey<String>('door-guest-dp'));
+    expect(
+      find.descendant(of: row, matching: find.text('In just now')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: row, matching: find.text('Check in')),
+      findsNothing,
+    );
+    expect(find.text('3 of 6 in'), findsOneWidget);
+    await tester.tap(find.text('Hide 1 done'));
+    expect(calls.hides, 1);
   });
 
   testWidgets('asked shows Let in and waitlist shows Offer', (tester) async {

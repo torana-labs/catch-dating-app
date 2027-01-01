@@ -372,6 +372,70 @@ void main() {
       expect(container.read(doorSessionProvider(doorEventId)).flips, isEmpty);
     });
 
+    test('a guest checked in from the list keeps their place until the host '
+        'leaves it', () async {
+      final sub = container.listen(
+        doorControllerProvider(doorEventId),
+        (_, _) {},
+      );
+      addTearDown(sub.close);
+      attendees.add([
+        doorAttendee('as', 'Aanya Sharma'),
+        doorAttendee('dp', 'Dev Patel'),
+        doorAttendee('rk', 'Rhea Kapoor'),
+      ]);
+      await flushTestEventQueue();
+      final session = container.read(doorSessionProvider(doorEventId).notifier);
+      List<String> names() => [
+        for (final guest in sub.read().shown) guest.attendeeId,
+      ];
+
+      await session.act(_guest(sub.read(), 'dp'));
+      expect(sub.read().checkedIn, 1);
+      expect(sub.read().done, 1);
+      expect(names(), ['as', 'dp', 'rk']);
+
+      // What the server sends back does not move it either.
+      attendees.add([
+        doorAttendee('as', 'Aanya Sharma'),
+        doorAttendee(
+          'dp',
+          'Dev Patel',
+          status: EventAttendeeStatus.checkedIn,
+          checkedInAt: doorNow,
+          revision: 1,
+        ),
+        doorAttendee('rk', 'Rhea Kapoor'),
+      ]);
+      await flushTestEventQueue();
+      expect(names(), ['as', 'dp', 'rk']);
+      expect(sub.read().latest?.attendeeId, 'dp');
+
+      session.letGo();
+      expect(names(), ['as', 'rk']);
+      session.setFilter(DoorFilter.checkedIn);
+      expect(names(), ['dp']);
+    });
+
+    test('a failed check in from the list leaves the row ready again', () async {
+      final sub = container.listen(
+        doorControllerProvider(doorEventId),
+        (_, _) {},
+      );
+      addTearDown(sub.close);
+      attendees.add([doorAttendee('dp', 'Dev Patel')]);
+      await flushTestEventQueue();
+      roster.gate = Completer<void>()..completeError(StateError('offline'));
+      await expectLater(
+        container
+            .read(doorSessionProvider(doorEventId).notifier)
+            .act(_guest(sub.read(), 'dp')),
+        throwsStateError,
+      );
+      expect(_guest(sub.read(), 'dp').keptUnder, isNull);
+      expect(_guest(sub.read(), 'dp').canAct, isTrue);
+    });
+
     test('a failed check in puts the row back', () async {
       final sub = container.listen(
         doorControllerProvider(doorEventId),

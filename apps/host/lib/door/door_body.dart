@@ -34,7 +34,8 @@ class DoorBody extends StatelessWidget {
     required this.onDiscardRefused,
     this.onLabel,
     this.onRetryReads,
-    this.onGuestPayment,
+    this.onOpenGuest,
+    this.onHideDone,
     this.claims,
     this.format,
     this.access = const DoorAccess(),
@@ -49,9 +50,12 @@ class DoorBody extends StatelessWidget {
   final ValueChanged<HostDoorGuest> onGuestAction;
   final VoidCallback onScan;
 
-  /// Opens recording a payment from a guest who is coming or in; null when
-  /// this phone may not record one.
-  final ValueChanged<HostDoorGuest>? onGuestPayment;
+  /// Opens a guest who is coming or in: a payment, and Undo for who is in.
+  /// Null when this phone may do neither.
+  final ValueChanged<HostDoorGuest>? onOpenGuest;
+
+  /// Takes the rows that are done out of the list.
+  final VoidCallback? onHideDone;
 
   /// Sends the attendance changes this phone holds again.
   final VoidCallback onRetrySync;
@@ -72,9 +76,9 @@ class DoorBody extends StatelessWidget {
   /// What this phone may do at the door.
   final DoorAccess access;
 
-  /// Whether tapping [guest] records a payment: they have a place tonight.
-  bool _mayPay(HostDoorGuest guest) =>
-      onGuestPayment != null &&
+  /// Whether [guest] opens: they have a place at the event.
+  bool _mayOpen(HostDoorGuest guest) =>
+      onOpenGuest != null &&
       (guest.status == HostDoorGuestStatus.arriving ||
           guest.status == HostDoorGuestStatus.checkedIn);
 
@@ -218,7 +222,7 @@ class DoorBody extends StatelessWidget {
           );
     // Said once, and only where guests pay: the row does not show that it
     // opens anything.
-    final paymentHint = event == null || event.isFree || onGuestPayment == null
+    final paymentHint = event == null || event.isFree || onOpenGuest == null
         ? null
         : CatchText(
             l10n.doorPaymentHint,
@@ -230,6 +234,17 @@ class DoorBody extends StatelessWidget {
         ? requests
         : const CatchAsyncState<void>.data(null);
     final guests = CatchSection(
+      title: switch (state.filter) {
+        DoorFilter.arriving => l10n.doorListArriving,
+        DoorFilter.asked => l10n.doorListAsked,
+        DoorFilter.checkedIn || DoorFilter.waitlist => null,
+      },
+      action: state.done == 0 || onHideDone == null
+          ? null
+          : CatchSectionAction(
+              label: l10n.doorHideDone(count: state.done),
+              onPressed: onHideDone,
+            ),
       empty: !requestsShown.hasData
           ? null
           : labels != null && state.label != HostRosterInsightFilter.all
@@ -260,7 +275,7 @@ class DoorBody extends StatelessWidget {
             guest: guest,
             format: format,
             onAction: _mayAct(guest) ? () => onGuestAction(guest) : null,
-            onTap: _mayPay(guest) ? () => onGuestPayment!(guest) : null,
+            onTap: _mayOpen(guest) ? () => onOpenGuest!(guest) : null,
           ),
       ],
     );
@@ -299,13 +314,7 @@ class DoorBody extends StatelessWidget {
         ),
       );
     }
-    final latest = state.guests
-        .where(
-          (guest) =>
-              guest.status == HostDoorGuestStatus.checkedIn &&
-              guest.checkedInAt != null,
-        )
-        .firstOrNull;
+    final latest = state.latest;
     return CatchPageBody.screen(
       child: CatchPaneLayout(
         pattern: CatchPaneLayoutMode.operations,

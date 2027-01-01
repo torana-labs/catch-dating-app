@@ -12,6 +12,7 @@ import 'package:catch_events/domain/event_runtime_claim_request.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_host_app/door/door_body.dart';
 import 'package:catch_host_app/door/door_controller.dart';
+import 'package:catch_host_app/door/door_guest_sheet.dart';
 import 'package:catch_host_app/door/door_payment_controller.dart';
 import 'package:catch_host_app/door/door_payment_sheet.dart';
 import 'package:catch_host_app/door/door_scan_screen.dart';
@@ -224,11 +225,13 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
             onFilter: _session.setFilter,
             onSearch: _session.setQuery,
             onLabel: _session.setLabel,
-            onGuestAction: (guest) => unawaited(_act(guest)),
+            onGuestAction: (guest) =>
+                unawaited(_guard(() => _session.act(guest))),
             onScan: _openScanner,
-            onGuestPayment: access.checkIn && event != null
-                ? (guest) => unawaited(_recordPayment(guest, event))
+            onOpenGuest: access.checkIn
+                ? (guest) => unawaited(_openGuest(guest, event))
                 : null,
+            onHideDone: _session.letGo,
             onRetrySync: () => unawaited(_guard(_session.flushOutbox)),
             onDiscardRefused: () => unawaited(_guard(_session.discardRefused)),
             onRetryReads: () => ref
@@ -300,18 +303,28 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
 
   void _openScanner() => setState(() => _scanning = true);
 
-  Future<void> _act(HostDoorGuest guest) async {
-    final uid = guest.userId;
-    await _guard(
-      () => switch (guest.status) {
-        HostDoorGuestStatus.arriving || HostDoorGuestStatus.checkedIn =>
-          _session.toggleAttendance(guest.attendeeId),
-        HostDoorGuestStatus.asked when uid != null => _session.letIn(uid),
-        HostDoorGuestStatus.waitlist when uid != null => _session.offer(uid),
-        HostDoorGuestStatus.asked ||
-        HostDoorGuestStatus.waitlist => Future<void>.value(),
-      },
+  /// Opens a guest who is coming, to record a payment, or one who is in, to
+  /// undo that or record a payment.
+  Future<void> _openGuest(HostDoorGuest guest, Event? event) async {
+    if (guest.status != HostDoorGuestStatus.checkedIn) {
+      if (event != null) await _recordPayment(guest, event);
+      return;
+    }
+    final choice = await showDoorGuestSheet(
+      context,
+      guest: guest,
+      mayPay: event != null,
     );
+    if (!mounted) return;
+    switch (choice) {
+      case DoorGuestChoice.undo:
+        _session.letGo(guest.attendeeId);
+        await _guard(() => _session.toggleAttendance(guest.attendeeId));
+      case DoorGuestChoice.pay when event != null:
+        await _recordPayment(guest, event);
+      case DoorGuestChoice.pay || null:
+        break;
+    }
   }
 
   DoorPayeeProvider _payee(Event event) => doorPayeeProvider(
