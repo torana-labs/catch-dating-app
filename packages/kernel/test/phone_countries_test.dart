@@ -4,7 +4,7 @@ import 'package:test/test.dart';
 
 void main() {
   test('every country with a dial code has a name, and only those', () {
-    for (final language in countryNameLanguages) {
+    for (final language in countryNames.keys) {
       final names = countryNamesIn(language);
       expect(names.keys.toSet(), countryDialCodes.keys.toSet());
       expect(names.values.toSet(), hasLength(names.length));
