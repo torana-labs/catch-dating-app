@@ -126,9 +126,7 @@ void main() {
         find.byKey(const ValueKey('response-filter-pace-brisk')),
       );
       await tester.tap(find.byKey(const ValueKey('response-filter-pace-easy')));
-      await tester.tap(
-        find.byKey(const ValueKey('host-responses-filters-reset')),
-      );
+      await tester.tap(find.text('Reset all'));
 
       expect(versions, [null, 2]);
       expect(answers, ['pace:brisk,easy', 'pace:']);

@@ -117,14 +117,6 @@ abstract final class CatchInsets {
   /// Standard tile padding for large tappable rows.
   static const EdgeInsets tileContent = EdgeInsets.all(CatchSpacing.micro18);
 
-  /// Content block padding with slightly stronger bottom separation.
-  static const EdgeInsets contentBlock = EdgeInsets.fromLTRB(
-    CatchSpacing.s4,
-    CatchSpacing.s3,
-    CatchSpacing.s4,
-    CatchSpacing.s4,
-  );
-
   /// Safe-area inset for the floating map overview control.
   static const EdgeInsets eventMapOverviewControl = EdgeInsets.only(
     top: CatchSpacing.s16,
