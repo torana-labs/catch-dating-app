@@ -1,4 +1,5 @@
 import 'package:catch_host_app/live/assistance/event_assistance_help_copy.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_queue_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_case.dart';
 import 'package:catch_live/domain/event_assistance_case_managers.dart';
@@ -30,154 +31,102 @@ EventAssistanceHelpItem liveHelpItem(AssistanceHostCase row) => (
   sourceChanged: row is AssistanceStaleHostCase,
 );
 
-/// Page controls and readable request records shared by live and practice.
+/// One page of requests for help.
 class EventAssistanceHelpQueueSection extends StatelessWidget {
   const EventAssistanceHelpQueueSection({
     super.key,
     required this.items,
     required this.status,
-    required this.onStatus,
     required this.onReview,
-    required this.onReload,
     this.options,
     this.onPrevious,
     this.onNext,
-    this.contextMessage,
+    this.note,
   });
   final List<EventAssistanceHelpItem> items;
   final AssistanceCaseStatus status;
   final AssistanceCaseManagerOptions? options;
-  final ValueChanged<AssistanceCaseStatus> onStatus;
   final ValueChanged<String> onReview;
-  final VoidCallback onReload;
   final VoidCallback? onPrevious, onNext;
-  final String? contextMessage;
+  final String? note;
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchStack(
-      gap: CatchStackGap.g16,
+    return CatchSection(
+      note: note,
+      empty: status == AssistanceCaseStatus.open
+          ? l10n.eventAssistanceHelpEmptyOpen
+          : l10n.eventAssistanceHelpEmptyHandled,
+      footer: onPrevious == null && onNext == null
+          ? null
+          : EventAssistancePager(
+              previousLabel: l10n.eventAssistanceHelpPrevious,
+              nextLabel: l10n.eventAssistanceHelpNext,
+              onPrevious: onPrevious,
+              onNext: onNext,
+            ),
       children: [
-        CatchStack(
-          gap: CatchStackGap.g8,
-          children: [
-            CatchText(
-              l10n.eventAssistanceHelpBody,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-            if (contextMessage != null)
-              CatchText(
-                contextMessage!,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
+        for (final row in items)
+          CatchPersonRow(
+            key: ValueKey('help.request.${row.id}'),
+            name: row.displayName,
+            support: _about(l10n, row),
+            badge: switch (row.resolution) {
+              null => null,
+              final outcome => CatchIndexRowBadge(
+                label: helpResolutionLabel(l10n, outcome),
+                tone: outcome == AssistanceCaseResolutionOutcome.resolved
+                    ? CatchBadgeTone.success
+                    : CatchBadgeTone.neutral,
               ),
-          ],
+            },
+            onTap: () => onReview(row.id),
+          ),
+      ],
+    );
+  }
+
+  /// Two lines at most: what they need and who is on it, then since when.
+  String _about(AppLocalizations l10n, EventAssistanceHelpItem row) {
+    final need = helpCategoryLabel(l10n, row.category);
+    final owner = row.resolution == null ? row.assignment : null;
+    return [
+      if (row.displayName == null)
+        l10n.eventAssistanceHelpUnknownGuest
+      else if (owner == null)
+        need
+      else
+        '$need · ${helpAssignmentLabel(l10n, owner, options)}',
+      helpReceivedLabel(l10n, row.receivedAt),
+    ].join('\n');
+  }
+}
+
+/// What still needs help, or what has been dealt with.
+class EventAssistanceHelpStatusFilter extends StatelessWidget {
+  const EventAssistanceHelpStatusFilter({
+    super.key,
+    required this.status,
+    required this.onStatus,
+  });
+  final AssistanceCaseStatus status;
+  final ValueChanged<AssistanceCaseStatus> onStatus;
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return CatchPageTabBar<AssistanceCaseStatus>.segmented(
+      key: const ValueKey('help.status'),
+      label: l10n.eventAssistanceHelpTitle,
+      selected: status,
+      onChanged: onStatus,
+      options: [
+        CatchOption(
+          value: AssistanceCaseStatus.open,
+          label: l10n.eventAssistanceHelpOpen,
         ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g8,
-          wrap: true,
-          children: [
-            for (final choice in AssistanceCaseStatus.values)
-              Semantics(
-                selected: status == choice,
-                child: CatchButton(
-                  key: ValueKey('help.status.${choice.name}'),
-                  label: choice == AssistanceCaseStatus.open
-                      ? l10n.eventAssistanceHelpOpen
-                      : l10n.eventAssistanceHelpHandled,
-                  size: CatchButtonSize.sm,
-                  variant: status == choice
-                      ? CatchButtonVariant.primary
-                      : CatchButtonVariant.secondary,
-                  onPressed: () => onStatus(choice),
-                ),
-              ),
-          ],
-        ),
-        CatchSection(
-          empty: status == AssistanceCaseStatus.open
-              ? l10n.eventAssistanceHelpEmptyOpen
-              : l10n.eventAssistanceHelpEmptyHandled,
-          children: [
-            for (final row in items)
-              CatchIndexRow(
-                key: ValueKey('help.request.${row.id}'),
-                title: row.displayName ?? l10n.eventAssistanceHelpUnknownGuest,
-                subtitle: helpCategoryLabel(l10n, row.category),
-                meta: helpReceivedLabel(context, row.receivedAt),
-                marker: row.resolution == null && row.assignment == null
-                    ? CatchIndexRowTone.warning
-                    : null,
-                footer: CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g6,
-                  wrap: true,
-                  children: [
-                    CatchBadge(
-                      label: row.assignment != null
-                          ? helpAssignmentLabel(l10n, row.assignment!, options)
-                          : row.sourceChanged
-                          ? l10n.eventAssistanceHelpSourceChanged
-                          : l10n.eventAssistanceHelpLegacy,
-                    ),
-                    if (row.resolution != null)
-                      CatchBadge(
-                        label:
-                            row.resolution ==
-                                AssistanceCaseResolutionOutcome.resolved
-                            ? l10n.eventAssistanceHelpResolved
-                            : l10n.eventAssistanceHelpDeclined,
-                        tone:
-                            row.resolution ==
-                                AssistanceCaseResolutionOutcome.resolved
-                            ? CatchBadgeTone.success
-                            : CatchBadgeTone.neutral,
-                      ),
-                  ],
-                ),
-                end: const CatchRowEnd.opens(),
-                onTap: () => onReview(row.id),
-              ),
-          ],
-        ),
-        CatchStack(
-          gap: CatchStackGap.g8,
-          children: [
-            CatchText(
-              l10n.eventAssistanceHelpPageBody,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-            CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g8,
-              wrap: true,
-              children: [
-                if (onPrevious != null)
-                  CatchButton(
-                    label: l10n.eventAssistanceHelpPrevious,
-                    variant: CatchButtonVariant.secondary,
-                    size: CatchButtonSize.sm,
-                    onPressed: onPrevious,
-                  ),
-                if (onNext != null)
-                  CatchButton(
-                    label: l10n.eventAssistanceHelpNext,
-                    variant: CatchButtonVariant.secondary,
-                    size: CatchButtonSize.sm,
-                    onPressed: onNext,
-                  ),
-                CatchButton(
-                  label: l10n.eventAssistanceHelpReload,
-                  variant: CatchButtonVariant.quiet,
-                  size: CatchButtonSize.sm,
-                  onPressed: onReload,
-                ),
-              ],
-            ),
-          ],
+        CatchOption(
+          value: AssistanceCaseStatus.resolved,
+          label: l10n.eventAssistanceHelpHandled,
         ),
       ],
     );

@@ -1,4 +1,4 @@
-import 'package:catch_host_app/live/assistance/event_assistance_delivery_decision_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_delivery_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_delivery_entry_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_delivery_queue_section.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -38,7 +38,7 @@ void main() {
               : preview == assistanceLiveDeliveryQueue ||
                     preview == assistancePracticeDeliveryQueue
               ? find.byType(EventAssistanceDeliveryQueueSection)
-              : find.byType(EventAssistanceDeliveryDecisionSection),
+              : find.byType(EventAssistanceDeliveryForm),
           findsOneWidget,
           reason: tester
               .widgetList<Text>(find.byType(Text))

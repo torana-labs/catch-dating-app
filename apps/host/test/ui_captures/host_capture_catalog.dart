@@ -178,6 +178,7 @@ import 'entries/host_advocates_phone.dart';
 import 'entries/host_application_detail.dart';
 import 'entries/host_application_sort.dart';
 import 'entries/host_application_supper.dart';
+import 'entries/host_assistance_sheets.dart';
 import 'entries/host_automations_phone.dart';
 import 'entries/host_campaign_phone.dart';
 import 'entries/host_chat_pages.dart';
@@ -2554,6 +2555,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...hostStatePageCaptures,
   ...hostWorkPageCaptures,
   ...hostProgramSheetCaptures,
+  ...hostAssistanceSheetCaptures,
   ScreenCaptureEntry(
     id: 'host_programme_phone',
     routeIds: const <String>['hostProgramWorkspaceScreen'],

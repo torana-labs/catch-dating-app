@@ -1,19 +1,16 @@
 import 'dart:async';
 
-import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_section.dart'
-    show
-        EventAssistanceCheckpointSection,
-        EventAssistanceCheckpointPhase,
-        assistanceCheckpointRequestCopy;
+import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_form.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_review_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_checkpoint_request_sheet.dart';
+import 'package:catch_host_app/live/rehearsal/event_rehearsal_copy.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_movement_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_movement_view_model.dart';
+import 'package:catch_host_app/live/rehearsal/event_rehearsal_pending_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_rehearsal_movement.dart';
 import 'package:catch_live/domain/event_rehearsal_movement_command.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,19 +33,9 @@ class EventRehearsalCheckpointSheet extends ConsumerWidget {
     final pendingOther =
         !sameReport &&
         candidate != null &&
-        (candidate.phase == RehearsalMovementPhase.submitting ||
+        (candidate.phase == EventAssistancePhase.submitting ||
             candidate.canRetry);
     final form = sameReport ? candidate : null;
-    void run(Future<Object?> Function() action) {
-      unawaited(() async {
-        try {
-          await action();
-        } on Object catch (error) {
-          if (context.mounted) showCatchNoticeError(context, error);
-        }
-      }());
-    }
-
     Future<void> manageRequest() async {
       await showCatchBottomSheet<void>(
         context: context,
@@ -61,128 +48,94 @@ class EventRehearsalCheckpointSheet extends ConsumerWidget {
       }
     }
 
-    return PopScope(
-      canPop: state.canDismiss,
-      child: CatchSheet.standard(
+    void reload() {
+      if (form != null) {
+        controller.reload();
+      } else {
+        ref.read(query.notifier).reload();
+      }
+    }
+
+    if (pendingOther) {
+      final request =
+          (command is RehearsalManageCheckpoint ||
+              command is RehearsalResolveCheckpointVisit) &&
+          command?.selectedRevision == selection.progressRevision;
+      return EventRehearsalPendingSheet(
         title: context.l10n.eventAssistanceCheckpointTitle,
-        badge: context.l10n.hostEventRehearsalBadge,
-        badgeTone: CatchBadgeTone.danger,
-        child: switch (state) {
-          RehearsalMovementUnavailable(:final error) =>
-            CatchLocalizedErrorBanner(error),
-          RehearsalMovementIdle() || RehearsalMovementForm() =>
-            pendingOther
-                ? Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      CatchText(
-                        context.l10n.eventAssistanceDepartureOtherPending,
-                        variant: CatchTextVariant.bodySmall,
-                        tone: CatchTextTone.secondary,
-                      ),
-                      if ((command is RehearsalManageCheckpoint ||
-                              command is RehearsalResolveCheckpointVisit) &&
-                          command?.selectedRevision ==
-                              selection.progressRevision)
-                        CatchButton(
-                          key: const ValueKey('checkpoint.manageRequest'),
-                          label: context
-                              .l10n
-                              .eventAssistanceCheckpointRequestManage,
-                          onPressed: candidate.canRetry ? manageRequest : null,
-                        )
-                      else if (candidate.canRetry)
-                        CatchButton(
-                          label: context.l10n.eventAssistanceGroupRetry,
-                          onPressed: () => run(controller.retry),
-                        ),
-                    ],
-                  )
-                : CatchAsyncBoundary<RehearsalMovementPage>(
-                    value: form == null ? page : AsyncData(form.review),
-                    initialLoadTimeout: null,
-                    onRetry: () => ref.read(query.notifier).reload(),
-                    loadingBuilder: (_) => const CatchLoadingIndicator(),
-                    errorBuilder: (_, error, _, retry) =>
-                        CatchLocalizedErrorBanner(error, onRetry: retry),
-                    builder: (_, review) {
-                      final snapshot = review.snapshot;
-                      final checkpoint =
-                          form?.result?.movementReview?.checkpoint ??
-                          snapshot.checkpoint;
-                      if (checkpoint == null) {
-                        return CatchText(
-                          context.l10n.eventAssistanceCheckpointNoDestination,
-                          variant: CatchTextVariant.bodySmall,
-                          tone: CatchTextTone.secondary,
-                        );
-                      }
-                      final role = snapshot.staffReview;
-                      final phase = form == null
-                          ? EventAssistanceCheckpointPhase.ready
-                          : switch (form.phase) {
-                              RehearsalMovementPhase.ready =>
-                                EventAssistanceCheckpointPhase.ready,
-                              RehearsalMovementPhase.submitting =>
-                                EventAssistanceCheckpointPhase.submitting,
-                              RehearsalMovementPhase.retryRequired =>
-                                EventAssistanceCheckpointPhase.retryRequired,
-                              RehearsalMovementPhase.refreshRequired =>
-                                EventAssistanceCheckpointPhase.refreshRequired,
-                              RehearsalMovementPhase.saved =>
-                                EventAssistanceCheckpointPhase.saved,
-                            };
-                      return EventAssistanceCheckpointSection(
-                        reviewIdentity: review,
-                        availability: checkpoint.availability,
-                        names: {
-                          for (final m
-                              in checkpoint.departure.roster?.members ??
-                                  <RehearsalDepartureMember>[])
-                            m.attendeeId: m.displayName,
-                        },
-                        progressRevision: checkpoint.progressRevision,
-                        contextMessage:
-                            '${snapshot.groups.firstWhere((g) => g.groupId == snapshot.scope.groupId).label}\n${context.l10n.hostEventRehearsalAssistanceAs(name: role?.practiceOperatorId == null ? context.l10n.hostEventRehearsalHostRole : role?.operators[role.practiceOperatorId]?.displayName ?? context.l10n.hostEventRehearsalUnavailableRole)}',
-                        canReport: snapshot.canReport,
-                        phase:
-                            phase == EventAssistanceCheckpointPhase.ready &&
-                                !review.isCurrent
-                            ? EventAssistanceCheckpointPhase.refreshRequired
-                            : phase,
-                        submittedObservation: sameReport
-                            ? command.observation
-                            : null,
-                        error: form?.error,
-                        requestMessage: assistanceCheckpointRequestCopy(
-                          context,
-                          checkpoint.request,
-                        ),
-                        onConfirm: (observation) => run(() {
-                          controller.open(review);
-                          return controller.submit(
-                            RehearsalRecordCheckpoint(
-                              snapshot: snapshot,
-                              observation: observation,
-                            ),
-                          );
-                        }),
-                        onRetry: () => run(controller.retry),
-                        onReload: () {
-                          if (form != null) {
-                            controller.reload();
-                          } else {
-                            ref.read(query.notifier).reload();
-                          }
-                        },
-                        onManageRequest: manageRequest,
-                        onDone: () => Navigator.of(context).pop(),
-                      );
-                    },
-                  ),
-        },
-      ),
+        actionKey: request ? const ValueKey('checkpoint.manageRequest') : null,
+        actionLabel: request
+            ? context.l10n.eventAssistanceCheckpointRequestManage
+            : context.l10n.eventAssistanceGroupRetry,
+        onAction: !candidate.canRetry
+            ? null
+            : request
+            ? () => unawaited(manageRequest())
+            // The editor keeps the outcome, failure included, in its state.
+            : () => controller.retry().ignore(),
+        canDismiss: state.canDismiss,
+      );
+    }
+    return EventAssistanceReviewSheet<RehearsalMovementPage>(
+      title: context.l10n.eventAssistanceCheckpointTitle,
+      value: form == null ? page : AsyncData(form.review),
+      canDismiss: state.canDismiss,
+      unavailable: switch (state) {
+        RehearsalMovementUnavailable(:final error) => error,
+        RehearsalMovementIdle() || RehearsalMovementForm() => null,
+      },
+      onReload: () => ref.read(query.notifier).reload(),
+      builder: (context, review, run, failure) {
+        final l10n = context.l10n;
+        final snapshot = review.snapshot;
+        final checkpoint =
+            form?.result?.movementReview?.checkpoint ?? snapshot.checkpoint;
+        if (checkpoint == null) {
+          return EventAssistanceMissingSheet(
+            title: l10n.eventAssistanceCheckpointTitle,
+            message: l10n.eventAssistanceCheckpointNoDestination,
+            onReload: reload,
+          );
+        }
+        return EventAssistanceCheckpointForm(
+          key: ObjectKey(review),
+          availability: checkpoint.availability,
+          names: {
+            for (final m
+                in checkpoint.departure.roster?.members ??
+                    <RehearsalDepartureMember>[])
+              m.attendeeId: m.displayName,
+          },
+          contextMessage: rehearsalTripLabel(
+            l10n,
+            snapshot,
+            checkpoint.progressRevision,
+          ),
+          canReport: snapshot.canReport,
+          phase: (form?.phase ?? EventAssistancePhase.ready).whenCurrent(
+            review.isCurrent,
+          ),
+          submittedObservation: sameReport ? command.observation : null,
+          error: form?.error ?? failure,
+          requestMessage: assistanceCheckpointRequestCopy(
+            l10n,
+            checkpoint.request,
+          ),
+          onConfirm: (observation) => run(() {
+            controller.open(review);
+            return controller.submit(
+              RehearsalRecordCheckpoint(
+                snapshot: snapshot,
+                observation: observation,
+              ),
+            );
+          }),
+          onRetry: () => run(controller.retry),
+          onReload: reload,
+          onManageRequest: manageRequest,
+          onDone: () => Navigator.of(context).pop(),
+        );
+      },
     );
   }
 }

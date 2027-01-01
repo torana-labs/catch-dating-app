@@ -3,8 +3,8 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_membership_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_membership_provider.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_membership_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_membership_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_membership_sheet.dart';
@@ -109,7 +109,7 @@ void main() {
           await tap('Open membership');
           auth.add('host-1');
           await pumpFeatureUi(tester);
-          expect(find.byType(EventAssistanceMembershipSection), findsOneWidget);
+          expect(find.byType(EventAssistanceMembershipForm), findsOneWidget);
           expect(live.writes, isEmpty);
           expect(rehearsal.writes, isEmpty);
           if (Platform.environment['CAPTURE_MEMBERSHIP'] == '1') {
@@ -133,7 +133,6 @@ void main() {
           expect(live.writes, isEmpty);
           expect(rehearsal.writes, isEmpty);
           await tap('Save');
-          expect(find.text('Put in a group'), findsNothing);
           final Object frozen = practice
               ? rehearsal.writes.single.change
               : live.writes.single.change;
@@ -159,7 +158,15 @@ void main() {
           await tap('Done');
           await tap('Open membership');
           expect(find.text('Save it again'), findsOneWidget);
-          expect(find.text('Put in a group'), findsNothing);
+          expect(
+            tester
+                .widget<CatchChoiceTile>(
+                  find.byKey(const ValueKey('membership.choose.place')),
+                )
+                .selected,
+            isTrue,
+          );
+          expect(find.text(practice ? 'Easy' : 'Easy pace'), findsOneWidget);
           await tap('Save it again');
           expect(
             practice ? rehearsal.writes.last.change : live.writes.last.change,

@@ -3,7 +3,9 @@ import 'package:catch_formats/domain/event_success_activity_profile.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_rehearsal_configuration.dart';
+import 'package:catch_live/domain/event_rehearsal_movement.dart';
 import 'package:catch_live/domain/event_rehearsal_operations.dart';
+import 'package:catch_live/domain/event_rehearsal_staff.dart';
 
 EventRehearsalSetup eventRehearsalConfigurationSetup(
   AppLocalizations l10n,
@@ -240,3 +242,30 @@ String eventRehearsalActionKindLabel(AppLocalizations l10n, String kind) =>
       'system' => l10n.hostEventRehearsalActionKindSystem,
       _ => l10n.hostEventRehearsalActionUnknown,
     };
+
+/// Who in the team the host tries the practice as; null while they are
+/// themselves.
+String? rehearsalHelpingAs(AppLocalizations l10n, RehearsalStaffReview? staff) {
+  final id = staff?.practiceOperatorId;
+  return id == null
+      ? null
+      : l10n.hostEventRehearsalAssistanceAs(
+          name:
+              staff?.operators[id]?.displayName ??
+              l10n.hostEventRehearsalUnavailableRole,
+        );
+}
+
+/// The group, the trip it left on and who the host tries it as.
+String rehearsalTripLabel(
+  AppLocalizations l10n,
+  RehearsalMovementReview review,
+  int trip,
+) {
+  final group = review.groups.firstWhere(
+    (group) => group.groupId == review.scope.groupId,
+  );
+  final left =
+      '${group.label} · ${l10n.eventAssistanceCheckpointDeparture(number: trip)}';
+  return [left, ?rehearsalHelpingAs(l10n, review.staffReview)].join('\n');
+}

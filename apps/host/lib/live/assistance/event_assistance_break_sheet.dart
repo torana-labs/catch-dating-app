@@ -1,10 +1,9 @@
 import 'package:catch_host_app/live/assistance/event_assistance_break_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_participation_controller.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_participation_provider.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_review_sheet.dart';
 import 'package:catch_live/domain/event_assistance_participation.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,9 +26,7 @@ class EventAssistanceBreakSheet extends ConsumerWidget {
     final owner = eventAssistanceParticipationEditorProvider(scope);
     final state = ref.watch(owner);
     ref.listen(owner, (_, next) {
-      if (next case EventParticipationForm(
-        phase: EventParticipationEditorPhase.saved,
-      )) {
+      if (next case EventParticipationForm(phase: EventAssistancePhase.saved)) {
         Navigator.of(context).pop();
       }
     });
@@ -37,30 +34,22 @@ class EventAssistanceBreakSheet extends ConsumerWidget {
       final EventParticipationForm form => form,
       _ => null,
     };
-    return PopScope(
-      canPop: state.canDismiss,
-      child: CatchSheet.standard(
-        key: const ValueKey<String>('event-break-sheet'),
-        title: guestName,
-        child: switch (state) {
-          EventParticipationUnavailable(:final error) =>
-            CatchLocalizedErrorBanner(error),
-          EventParticipationIdle() || EventParticipationForm() =>
-            CatchAsyncBoundary<EventParticipationSession>(
-              value: form == null ? page : AsyncData(form.review),
-              initialLoadTimeout: null,
-              onRetry: () => ref.read(query.notifier).reload(),
-              loadingBuilder: (_) => const CatchLoadingIndicator(),
-              errorBuilder: (_, error, _, retry) =>
-                  CatchLocalizedErrorBanner(error, onRetry: retry),
-              builder: (_, review) => EventAssistanceBreakForm(
-                review: review,
-                form: form,
-                editor: ref.read(owner.notifier),
-                onReload: () => ref.read(query.notifier).reload(),
-              ),
-            ),
-        },
+    return EventAssistanceReviewSheet<EventParticipationSession>(
+      title: guestName,
+      value: form == null ? page : AsyncData(form.review),
+      canDismiss: state.canDismiss,
+      unavailable: switch (state) {
+        EventParticipationUnavailable(:final error) => error,
+        EventParticipationIdle() || EventParticipationForm() => null,
+      },
+      onReload: () => ref.read(query.notifier).reload(),
+      // The editor keeps why a save failed, so the sheet has no more to add.
+      builder: (_, review, _, _) => EventAssistanceBreakForm(
+        guestName: guestName,
+        review: review,
+        form: form,
+        editor: ref.read(owner.notifier),
+        onReload: () => ref.read(query.notifier).reload(),
       ),
     );
   }

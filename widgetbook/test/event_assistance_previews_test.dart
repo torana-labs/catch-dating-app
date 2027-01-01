@@ -1,6 +1,6 @@
 import 'package:catch_host_app/live/assistance/event_assistance_group_roster_section.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_membership_section.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_visit_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_membership_form.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_visit_form.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_staff_edit_section.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -39,11 +39,11 @@ void main() {
               ? find.byType(EventRehearsalStaffEditSection)
               : preview == assistanceLiveMembership ||
                     preview == assistancePracticeMembership
-              ? find.byType(EventAssistanceMembershipSection)
+              ? find.byType(EventAssistanceMembershipForm)
               : preview == assistanceLiveGroups ||
                     preview == assistancePracticeGroups
               ? find.byType(EventAssistanceGroupRosterSection)
-              : find.byType(EventAssistanceVisitSection),
+              : find.byType(EventAssistanceVisitForm),
           findsOneWidget,
           reason: tester
               .widgetList<Text>(find.byType(Text))

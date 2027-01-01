@@ -1,5 +1,5 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_help_decision_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_help_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_help_entry_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_help_queue_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_help_queue_sheet.dart';
@@ -64,7 +64,7 @@ Widget assistancePracticeHelpQueue(BuildContext context) =>
     const _Preview(surface: _Surface.practiceQueue);
 @widgetbook.UseCase(
   name: 'Shared reviewed help decision',
-  type: EventAssistanceHelpDecisionSection,
+  type: EventAssistanceHelpForm,
   path: _path,
 )
 Widget assistanceHelpDecision(BuildContext context) =>

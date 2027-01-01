@@ -1,4 +1,6 @@
+import 'package:catch_host_app/live/assistance/event_assistance_queue_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,108 +14,71 @@ typedef EventAssistanceDepartureHistoryItem = ({
   bool hasCheckpoint,
 });
 
-/// Saved records use readable record rows, with disclosure only for report detail.
+/// The trips a group made: a trip with a check at its end opens who arrived.
 class EventAssistanceDepartureHistorySection extends StatelessWidget {
   const EventAssistanceDepartureHistorySection({
     super.key,
     required this.items,
-    required this.contextMessage,
     required this.onCheckpoint,
-    required this.onReload,
     this.onEarlier,
     this.onNewer,
   });
   final List<EventAssistanceDepartureHistoryItem> items;
-  final String contextMessage;
   final ValueChanged<int> onCheckpoint;
-  final VoidCallback onReload;
   final VoidCallback? onEarlier, onNewer;
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final local = MaterialLocalizations.of(context);
-    return CatchStack(
-      gap: CatchStackGap.g16,
+    return CatchSection(
+      empty: l10n.eventAssistanceHistoryEmpty,
+      footer: onNewer == null && onEarlier == null
+          ? null
+          : EventAssistancePager(
+              previousLabel: l10n.eventAssistanceHistoryNewer,
+              nextLabel: l10n.eventAssistanceHistoryEarlier,
+              onPrevious: onNewer,
+              onNext: onEarlier,
+            ),
       children: [
-        CatchStack(
-          gap: CatchStackGap.g8,
-          children: [
-            CatchText(
-              contextMessage,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
+        for (final row in items)
+          if (row.hasCheckpoint)
+            CatchLinkRow(
+              key: ValueKey('checkpoint.history.${row.revision}'),
+              title: row.title ?? l10n.eventAssistanceHistoryEarlierSetup,
+              support: _about(l10n, row),
+              onTap: () => onCheckpoint(row.revision),
+            )
+          else
+            CatchFactRow(
+              key: ValueKey('checkpoint.history.${row.revision}'),
+              label: row.title ?? l10n.eventAssistanceHistoryEarlierSetup,
+              value: _about(l10n, row),
             ),
-            CatchText(
-              l10n.eventAssistanceHistoryBody,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-          ],
-        ),
-        CatchSection(
-          empty: l10n.eventAssistanceHistoryEmpty,
-          children: [
-            for (final row in items)
-              CatchIndexRow(
-                key: ValueKey('checkpoint.history.${row.revision}'),
-                icon: CatchIcons.people,
-                title: row.title ?? l10n.eventAssistanceHistoryEarlierSetup,
-                subtitle: l10n.eventAssistanceHistoryRosterSize(
-                  count: row.rosterSize,
-                ),
-                body: row.hasCheckpoint
-                    ? row.reportRevision == 0
-                          ? l10n.eventAssistanceHistoryNoReport
-                          : l10n.eventAssistanceHistoryObserved(
-                              count: row.accountedForCount,
-                              total: row.rosterSize,
-                            )
-                    : l10n.eventAssistanceHistoryNoCheckpoint,
-                meta: l10n.eventAssistanceHistoryDepartureAt(
-                  number: row.revision,
-                  date: local.formatMediumDate(
-                    DateTime.fromMillisecondsSinceEpoch(row.confirmedAt),
-                  ),
-                  time: local.formatTimeOfDay(
-                    TimeOfDay.fromDateTime(
-                      DateTime.fromMillisecondsSinceEpoch(row.confirmedAt),
-                    ),
-                  ),
-                ),
-                end: row.hasCheckpoint
-                    ? const CatchRowEnd.opens()
-                    : const CatchRowEnd.none(),
-                onTap: row.hasCheckpoint
-                    ? () => onCheckpoint(row.revision)
-                    : null,
-              ),
-          ],
-        ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g8,
-          wrap: true,
-          children: [
-            if (onNewer != null)
-              CatchButton(
-                label: l10n.eventAssistanceHistoryNewer,
-                variant: CatchButtonVariant.secondary,
-                onPressed: onNewer,
-              ),
-            if (onEarlier != null)
-              CatchButton(
-                label: l10n.eventAssistanceHistoryEarlier,
-                variant: CatchButtonVariant.secondary,
-                onPressed: onEarlier,
-              ),
-            CatchButton(
-              label: l10n.eventAssistanceHistoryReload,
-              variant: CatchButtonVariant.quiet,
-              onPressed: onReload,
-            ),
-          ],
-        ),
       ],
     );
+  }
+
+  String _about(
+    AppLocalizations l10n,
+    EventAssistanceDepartureHistoryItem row,
+  ) {
+    final left = DateTime.fromMillisecondsSinceEpoch(row.confirmedAt);
+    return [
+      l10n.eventAssistanceHistoryDepartureAt(
+        number: row.revision,
+        date: AppTimeFormatters.weekdayDayMonth(left),
+        time: AppTimeFormatters.time(left),
+      ),
+      l10n.eventAssistanceHistoryRosterSize(count: row.rosterSize),
+      if (!row.hasCheckpoint)
+        l10n.eventAssistanceHistoryNoCheckpoint
+      else if (row.reportRevision == 0)
+        l10n.eventAssistanceHistoryNoReport
+      else
+        l10n.eventAssistanceHistoryObserved(
+          count: row.accountedForCount,
+          total: row.rosterSize,
+        ),
+    ].join('\n');
   }
 }

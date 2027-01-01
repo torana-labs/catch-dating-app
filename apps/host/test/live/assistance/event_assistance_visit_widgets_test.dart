@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_accountability_provider.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_visit_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_visit_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_visit_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_visit_sheet.dart';
@@ -108,7 +108,7 @@ void main() {
           await tap('Open visit');
           auth.add('host-1');
           await pumpFeatureUi(tester);
-          expect(find.byType(EventAssistanceVisitSection), findsOneWidget);
+          expect(find.byType(EventAssistanceVisitForm), findsOneWidget);
           expect(live.writes, isEmpty);
           expect(rehearsal.writes, isEmpty);
           if (Platform.environment['CAPTURE_VISIT'] == '1') {
@@ -127,7 +127,9 @@ void main() {
             });
           }
           await tap('They’re back');
-          expect(find.text('They went home'), findsNothing);
+          expect(live.writes, isEmpty);
+          expect(rehearsal.writes, isEmpty);
+          await tap('Save');
           final Object frozen = practice
               ? rehearsal.writes.single.change
               : live.writes.single.change;
@@ -155,7 +157,16 @@ void main() {
           await tap('Done');
           await tap('Open visit');
           expect(find.text('Save it again'), findsOneWidget);
-          expect(find.text('They went home'), findsNothing);
+          // The choice stays in view and can't be swapped for another.
+          await tap('They went home');
+          expect(
+            tester
+                .widget<CatchChoiceTile>(
+                  find.byKey(const ValueKey('visit.resolve.returned')),
+                )
+                .selected,
+            isTrue,
+          );
           await tap('Save it again');
           expect(
             practice ? rehearsal.writes.last.change : live.writes.last.change,
@@ -177,8 +188,7 @@ void main() {
             live.confirm();
           }
           await pumpFeatureUi(tester);
-          expect(find.text('Saved. You can see it above.'), findsOneWidget);
-          expect(find.text('Back'), findsOneWidget);
+          expect(find.text('Saved.'), findsOneWidget);
           expect(find.text('Save it again'), findsNothing);
           auth.add(null);
           await pumpFeatureUi(tester);

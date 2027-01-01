@@ -211,7 +211,7 @@ void main() {
     await _tap(tester, 'event-break-save');
     expect(find.textContaining('couldn’t tell whether'), findsOneWidget);
 
-    await _tap(tester, 'event-break-retry');
+    await _tap(tester, 'assistance.retry');
     expect(repository.sent.toSet(), hasLength(1));
     expect(find.text('Gone home'), findsOneWidget);
   });

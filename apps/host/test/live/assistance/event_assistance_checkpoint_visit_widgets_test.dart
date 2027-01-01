@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_sheet.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_visit_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_visit_form.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_checkpoint_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_assistance_accountability_repository.dart';
@@ -145,12 +145,13 @@ void main() {
           expect(guest, findsOneWidget);
           await capture('guest-list', guest);
           await tap(guest);
-          expect(find.byType(EventAssistanceVisitSection), findsOneWidget);
+          expect(find.byType(EventAssistanceVisitForm), findsOneWidget);
           await capture(
             'visit',
             find.byKey(const ValueKey('visit.resolve.departed')),
           );
           await tap(find.byKey(const ValueKey('visit.resolve.departed')));
+          await tap(find.byKey(const ValueKey('visit.save')));
           expect(visits.writes.length + rehearsal.writes.length, 1);
           final frozen = practice
               ? rehearsal.writes.single.change
@@ -173,7 +174,7 @@ void main() {
               live.replaceVisit();
             }
           }
-          await tap(find.byKey(const ValueKey('visit.done')));
+          await tap(find.byKey(const ValueKey('assistance.done')));
           // Leave both nested sheets. Pending ownership must outlive every sheet.
           Navigator.of(
             tester.element(
@@ -190,9 +191,15 @@ void main() {
                 : guest,
           );
           expect(find.text('Save it again'), findsOneWidget);
+          // The choice stays in view and can't be swapped for another.
+          await tap(find.byKey(const ValueKey('visit.resolve.returned')));
           expect(
-            find.byKey(const ValueKey('visit.resolve.returned')),
-            findsNothing,
+            tester
+                .widget<CatchChoiceTile>(
+                  find.byKey(const ValueKey('visit.resolve.departed')),
+                )
+                .selected,
+            isTrue,
           );
           await tap(find.text('Save it again'));
           expect(
@@ -205,8 +212,8 @@ void main() {
             visits.confirm();
           }
           await pumpFeatureUi(tester);
-          expect(find.text('Saved. You can see it above.'), findsOneWidget);
-          await tap(find.byKey(const ValueKey('visit.done')));
+          expect(find.text('Saved.'), findsOneWidget);
+          await tap(find.byKey(const ValueKey('assistance.done')));
           expect(guest, findsOneWidget);
           expect(close, scale == 2 ? findsNothing : findsOneWidget);
           if (scale == 1) {
@@ -245,7 +252,7 @@ void main() {
           }
           auth.add(null);
           await pumpFeatureUi(tester);
-          expect(find.byType(EventAssistanceVisitSection), findsNothing);
+          expect(find.byType(EventAssistanceVisitForm), findsNothing);
           expect(tester.takeException(), isNull);
         },
       );

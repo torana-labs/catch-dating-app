@@ -1,18 +1,14 @@
-import 'dart:async';
-
 import 'package:catch_host_app/live/assistance/event_assistance_case_editor.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_cases_provider.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_help_decision_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_help_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_help_queue_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_review_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_case.dart';
 import 'package:catch_live/domain/event_assistance_case_scope.dart';
 import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,107 +32,63 @@ class EventAssistanceHelpSheet extends ConsumerWidget {
     final privateReadDenied =
         pageState.error is PermissionException ||
         pageState.error is SignInRequiredException;
-    void run(Future<Object?> Function() action) {
-      unawaited(() async {
-        try {
-          await action();
-        } on Object catch (error) {
-          if (context.mounted) showCatchNoticeError(context, error);
-        }
-      }());
-    }
-
     void reload() {
       if (form != null) controller.reload();
       ref.read(pageProvider.notifier).reload();
     }
 
-    return PopScope(
-      canPop: state.canDismiss,
-      child: CatchSheet.standard(
-        title: context.l10n.eventAssistanceHelpTitle,
-        child: state is AssistanceCaseFormUnavailable
-            ? CatchLocalizedErrorBanner(state.error)
-            : CatchAsyncBoundary<EventAssistanceCasesSession>(
-                value: form == null || privateReadDenied
-                    ? page
-                    : AsyncData(form.review.session),
-                initialLoadTimeout: null,
-                onRetry: reload,
-                loadingBuilder: (_) => const CatchLoadingIndicator(),
-                errorBuilder: (_, error, _, retry) =>
-                    CatchLocalizedErrorBanner(error, onRetry: retry),
-                builder: (_, session) {
-                  final newer = pageState.isSettledData
-                      ? pageState.value?.page.cases
-                            .where((r) => r.scope == scope)
-                            .firstOrNull
-                      : null;
-                  final original = form?.result?.view ?? form?.review.request;
-                  final row =
-                      newer != null &&
-                          (original == null ||
-                              newer.observedAt >= original.observedAt &&
-                                  _revision(newer) >= _revision(original))
-                      ? newer
-                      : original ??
-                            session.page.cases
-                                .where((r) => r.scope == scope)
-                                .firstOrNull;
-                  if (row == null) {
-                    return CatchStack(
-                      children: [
-                        CatchText(context.l10n.eventAssistanceHelpMissing),
-                        CatchButton(
-                          label: context.l10n.eventAssistanceHelpReload,
-                          fullWidth: true,
-                          onPressed: reload,
-                        ),
-                      ],
-                    );
-                  }
-                  final phase = form == null
-                      ? EventAssistanceHelpPhase.ready
-                      : switch (form.phase) {
-                          AssistanceCaseEditorPhase.choosing =>
-                            EventAssistanceHelpPhase.ready,
-                          AssistanceCaseEditorPhase.submitting =>
-                            EventAssistanceHelpPhase.submitting,
-                          AssistanceCaseEditorPhase.retryRequired =>
-                            EventAssistanceHelpPhase.retryRequired,
-                          AssistanceCaseEditorPhase.refreshRequired =>
-                            EventAssistanceHelpPhase.refreshRequired,
-                          AssistanceCaseEditorPhase.saved =>
-                            EventAssistanceHelpPhase.saved,
-                        };
-                  return EventAssistanceHelpDecisionSection(
-                    item: liveHelpItem(row),
-                    reviewIdentity: session,
-                    actorUid: session.account.uid,
-                    options: session.page.managerOptions,
-                    phase: phase == EventAssistanceHelpPhase.ready
-                        ? !session.isCurrent
-                              ? EventAssistanceHelpPhase.refreshRequired
-                              : row is AssistanceOpenHostCase
-                              ? phase
-                              : EventAssistanceHelpPhase.readOnly
-                        : phase,
-                    submittedDecision: form?.decision,
-                    error: form?.error,
-                    onDecide: row is! AssistanceOpenHostCase
-                        ? null
-                        : (decision) => run(() {
-                            controller.open(session.review(row));
-                            controller.select(decision);
-                            return controller.submit();
-                          }),
-                    onRetry: () => run(controller.retry),
-                    onReload: reload,
-                    onDone: () => Navigator.of(context).pop(),
-                  );
-                },
-              ),
-      ),
+    return EventAssistanceReviewSheet<EventAssistanceCasesSession>(
+      title: context.l10n.eventAssistanceHelpTitle,
+      value: form == null || privateReadDenied
+          ? page
+          : AsyncData(form.review.session),
+      canDismiss: state.canDismiss,
+      unavailable: state is AssistanceCaseFormUnavailable ? state.error : null,
+      onReload: reload,
+      builder: (context, session, run, failure) {
+        final newer = pageState.isSettledData
+            ? pageState.value?.page.cases
+                  .where((r) => r.scope == scope)
+                  .firstOrNull
+            : null;
+        final original = form?.result?.view ?? form?.review.request;
+        final row =
+            newer != null &&
+                (original == null ||
+                    newer.observedAt >= original.observedAt &&
+                        _revision(newer) >= _revision(original))
+            ? newer
+            : original ??
+                  session.page.cases.where((r) => r.scope == scope).firstOrNull;
+        if (row == null) {
+          return EventAssistanceMissingSheet(
+            title: context.l10n.eventAssistanceHelpTitle,
+            message: context.l10n.eventAssistanceHelpMissing,
+            onReload: reload,
+          );
+        }
+        return EventAssistanceHelpForm(
+          key: ObjectKey(session),
+          item: liveHelpItem(row),
+          actorUid: session.account.uid,
+          options: session.page.managerOptions,
+          phase: (form?.phase ?? EventAssistancePhase.ready).whenCurrent(
+            session.isCurrent,
+          ),
+          submittedDecision: form?.decision,
+          error: form?.error ?? failure,
+          onDecide: row is! AssistanceOpenHostCase
+              ? null
+              : (decision) => run(() {
+                  controller.open(session.review(row));
+                  controller.select(decision);
+                  return controller.submit();
+                }),
+          onRetry: () => run(controller.retry),
+          onReload: reload,
+          onDone: () => Navigator.of(context).pop(),
+        );
+      },
     );
   }
 }

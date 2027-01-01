@@ -5,9 +5,9 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_host_app/events/rehearsal_practice_tools_screen.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_group_roster_section.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_membership_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_membership_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_sweep_section.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_visit_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_visit_form.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_practice_role_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_practice_role_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_runtime_adapter.dart';
@@ -124,8 +124,10 @@ void main() {
       await tester.pump();
       await tester.tap(review);
       await pumpFeatureUi(tester);
-      expect(find.byType(EventAssistanceVisitSection), findsOneWidget);
+      expect(find.byType(EventAssistanceVisitForm), findsOneWidget);
       await tester.tap(find.text('They’re back'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Save'));
       await pumpFeatureUi(tester);
       expect(repository.writes, hasLength(1));
       final decision =
@@ -187,8 +189,8 @@ void main() {
       await tester.pump();
       await tester.tap(review);
       await pumpFeatureUi(tester);
-      final section = tester.widget<EventAssistanceMembershipSection>(
-        find.byType(EventAssistanceMembershipSection),
+      final section = tester.widget<EventAssistanceMembershipForm>(
+        find.byType(EventAssistanceMembershipForm),
       );
       expect(
         section.facts.accepted?.groupId,

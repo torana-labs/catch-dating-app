@@ -6,7 +6,6 @@ import 'package:catch_host_app/live/assistance/event_assistance_group_roster_sec
 import 'package:catch_host_app/live/assistance/event_assistance_participation_provider.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_participation.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -72,15 +71,14 @@ class EventAssistanceBreaksSection extends ConsumerWidget {
         if (away?.error case final error?)
           CatchLocalizedErrorBanner(error, onRetry: () => ref.invalidate(query))
         else if (away?.value case final states? when states.isNotEmpty)
-          CatchFieldLanes.divided(
+          CatchSection(
             children: [
               for (final MapEntry(:key, :value) in states.entries)
                 if (names[key] case final name?)
-                  CatchField.nav(
-                    copy: catchFieldCopy(l10n),
+                  CatchPersonRow(
                     key: ValueKey<String>('event-breaks-$key'),
-                    title: name,
-                    body: _label(l10n, value),
+                    name: name,
+                    support: _label(l10n, value),
                     onTap: () => open(key),
                   ),
             ],

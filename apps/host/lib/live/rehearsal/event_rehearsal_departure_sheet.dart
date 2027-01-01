@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:catch_host_app/live/assistance/event_assistance_departure_section.dart'
     show EventAssistanceDepartureSection, EventAssistanceDeparturePhase;
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_movement_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_movement_view_model.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -77,15 +78,15 @@ class EventRehearsalDepartureSheet extends ConsumerWidget {
               final phase = form == null
                   ? EventAssistanceDeparturePhase.ready
                   : switch (form.phase) {
-                      RehearsalMovementPhase.ready =>
+                      EventAssistancePhase.ready =>
                         EventAssistanceDeparturePhase.ready,
-                      RehearsalMovementPhase.submitting =>
+                      EventAssistancePhase.submitting =>
                         EventAssistanceDeparturePhase.submitting,
-                      RehearsalMovementPhase.retryRequired =>
+                      EventAssistancePhase.retryRequired =>
                         EventAssistanceDeparturePhase.retryRequired,
-                      RehearsalMovementPhase.refreshRequired =>
+                      EventAssistancePhase.refreshRequired =>
                         EventAssistanceDeparturePhase.refreshRequired,
-                      RehearsalMovementPhase.saved =>
+                      EventAssistancePhase.saved =>
                         EventAssistanceDeparturePhase.saved,
                     };
               if (otherAction) {

@@ -1,5 +1,5 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_delivery_decision_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_delivery_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_delivery_entry_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_delivery_queue_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_delivery_queue_sheet.dart';
@@ -63,7 +63,7 @@ Widget assistancePracticeDeliveryQueue(BuildContext context) =>
     const _Preview(surface: _Surface.practiceQueue);
 @widgetbook.UseCase(
   name: 'Shared reviewed delivery handoff',
-  type: EventAssistanceDeliveryDecisionSection,
+  type: EventAssistanceDeliveryForm,
   path: _path,
 )
 Widget assistanceDeliveryDecision(BuildContext context) =>
