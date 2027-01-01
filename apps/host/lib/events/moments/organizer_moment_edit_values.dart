@@ -9,6 +9,7 @@ extension _OrganizerMomentEditValues on _OrganizerMomentEditScreenState {
     'scheduledAt': _scheduledAt?.millisecondsSinceEpoch,
     'anchorKind': _anchorKind.name,
     'anchorFunctionId': _anchorFunctionId,
+    'offset': _offsetMinutes,
     'triggerKind': _triggerKind.name,
     'triggerFunctionId': _triggerFunctionId,
     'sense': _sense.name,
@@ -53,6 +54,8 @@ extension _OrganizerMomentEditValues on _OrganizerMomentEditScreenState {
       _anchorKind,
     );
     _anchorFunctionId = picked('anchorFunctionId', _anchorFunctionId);
+    // A phone may still keep it as the text that used to be typed.
+    _offsetMinutes = int.tryParse('${values['offset']}') ?? _offsetMinutes;
     _triggerFunctionId = picked('triggerFunctionId', _triggerFunctionId);
     _triggerKind = kept(
       'triggerKind',
@@ -126,7 +129,7 @@ extension _OrganizerMomentEditValues on _OrganizerMomentEditScreenState {
         OrganizerMomentAnchorKind.scopeEnd ||
         OrganizerMomentAnchorKind.rsvpDeadline => null,
       },
-      offsetMinutes: int.parse(_offset.text.trim()),
+      offsetMinutes: _offsetMinutes,
     ),
     OrganizerMomentInitiationKind.triggered => OrganizerMomentInitiation(
       kind: OrganizerMomentInitiationKind.triggered,

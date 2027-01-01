@@ -248,7 +248,7 @@ class _OrganizerMomentsScreenState
   String _momentSummary(BuildContext context, OrganizerMoment moment) {
     final l = context.l10n;
     return [
-      _initiationSummary(l, moment.initiation),
+      _initiationSummary(context, moment.initiation),
       _audienceLabel(l, moment.audience.kind),
       _actionLabel(l, moment.action.kind),
     ].join(' · ');
@@ -280,30 +280,39 @@ String _initiationLabel(
 };
 
 String _initiationSummary(
-  AppLocalizations l,
+  BuildContext context,
   OrganizerMomentInitiation initiation,
 ) => switch (initiation.kind) {
-  OrganizerMomentInitiationKind.manual => l.hostMomentInitiationManual,
-  OrganizerMomentInitiationKind.scheduled => l.hostMomentInitiationScheduled(
-    time: initiation.atMillis == null
-        ? '—'
-        : AppTimeFormatters.dateTime(
-            DateTime.fromMillisecondsSinceEpoch(initiation.atMillis!),
-          ),
-  ),
+  OrganizerMomentInitiationKind.manual =>
+    context.l10n.hostMomentInitiationManual,
+  OrganizerMomentInitiationKind.scheduled =>
+    context.l10n.hostMomentInitiationScheduled(
+      time: initiation.atMillis == null
+          ? '—'
+          : AppTimeFormatters.dateTime(
+              DateTime.fromMillisecondsSinceEpoch(initiation.atMillis!),
+            ),
+    ),
   OrganizerMomentInitiationKind.anchored =>
-    '${_offsetSummary(l, initiation.offsetMinutes)} '
-        '${_anchorLabel(l, initiation.anchorKind)}',
-  OrganizerMomentInitiationKind.triggered => l.hostMomentInitiationTriggered(
-    trigger: _triggerLabel(l, initiation.triggerKind),
-  ),
+    '${_offsetSummary(context, initiation.offsetMinutes ?? 0)} '
+        '${_anchorLabel(context.l10n, initiation.anchorKind)}',
+  OrganizerMomentInitiationKind.triggered =>
+    context.l10n.hostMomentInitiationTriggered(
+      trigger: _triggerLabel(context.l10n, initiation.triggerKind),
+    ),
 };
 
-String _offsetSummary(AppLocalizations l, int? offsetMinutes) {
-  final offset = offsetMinutes ?? 0;
-  if (offset < 0) return l.hostMomentOffsetBefore(minutes: -offset);
-  if (offset > 0) return l.hostMomentOffsetAfter(minutes: offset);
-  return l.hostMomentOffsetAt;
+/// How long before or after something a message goes, in minutes.
+const _leads = [
+  ...[-10080, -4320, -2880, -1440, -360, -180, -120, -60, -30, 0],
+  ...[30, 60, 180, 1440],
+];
+
+String _offsetSummary(BuildContext context, int offset) {
+  final length = CatchCopyScope.of(context).duration(offset.abs());
+  if (offset < 0) return context.l10n.hostMomentOffsetBefore(length: length);
+  if (offset > 0) return context.l10n.hostMomentOffsetAfter(length: length);
+  return context.l10n.hostMomentOffsetAt;
 }
 
 String _anchorLabel(AppLocalizations l, OrganizerMomentAnchorKind? anchor) =>

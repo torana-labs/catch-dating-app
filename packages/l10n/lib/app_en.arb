@@ -15864,18 +15864,18 @@
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
   },
-  "hostMomentOffsetBefore": "{minutes} min before",
+  "hostMomentOffsetBefore": "{length} before",
   "@hostMomentOffsetBefore": {
     "description": "Anchor offset summary when the moment fires before the anchor.",
-    "placeholders": {"minutes": {"type": "int", "example": "15"}},
+    "placeholders": {"length": {"type": "String", "example": "15 min"}},
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
   },
-  "hostMomentOffsetAfter": "{minutes} min after",
+  "hostMomentOffsetAfter": "{length} after",
   "@hostMomentOffsetAfter": {
     "description": "Anchor offset summary when the moment fires after the anchor.",
-    "placeholders": {"minutes": {"type": "int", "example": "15"}},
+    "placeholders": {"length": {"type": "String", "example": "15 min"}},
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
@@ -16084,17 +16084,17 @@
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentOffset": "Minutes before or after",
+  "hostMomentOffset": "How long before or after",
   "@hostMomentOffset": {
-    "description": "Anchor offset field label; negative fires before.",
+    "description": "Anchor offset field label: how long before or after the anchor it fires, picked from a list.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 32
   },
-  "hostMomentOffsetInvalid": "Enter a number of minutes.",
-  "@hostMomentOffsetInvalid": {
-    "description": "Validation copy when the offset is not an integer.",
+  "hostMomentOffsetNow": "At that time",
+  "@hostMomentOffsetNow": {
+    "description": "Anchor offset choice: the moment fires right at the anchor.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"

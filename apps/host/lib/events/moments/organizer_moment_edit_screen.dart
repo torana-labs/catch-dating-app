@@ -27,7 +27,7 @@ class _OrganizerMomentEditScreenState
     with FormDraftKeeping {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
-  late final TextEditingController _offset;
+  late int _offsetMinutes;
 
   /// What the message names, by the server's ids; null until picked.
   String? _anchorFunctionId;
@@ -83,9 +83,7 @@ class _OrganizerMomentEditScreenState
         moment?.initiation.anchorKind ?? OrganizerMomentAnchorKind.scopeStart;
     final anchorId = moment?.initiation.anchorId;
     _anchorFunctionId = _functionAnchored ? anchorId : null;
-    _offset = TextEditingController(
-      text: '${moment?.initiation.offsetMinutes ?? 0}',
-    );
+    _offsetMinutes = moment?.initiation.offsetMinutes ?? 0;
     _triggerKind =
         moment?.initiation.triggerKind ??
         OrganizerMomentTriggerKind.flightDisrupted;
@@ -128,7 +126,6 @@ class _OrganizerMomentEditScreenState
   /// Every text of the message, by the name its draft has.
   late final _texts = {
     'name': _name,
-    'offset': _offset,
     'variables': _variables,
     'titleTemplate': _titleTemplate,
   };
@@ -150,7 +147,7 @@ class _OrganizerMomentEditScreenState
 
   @override
   void dispose() {
-    for (final controller in [_name, _offset, _variables, _titleTemplate]) {
+    for (final controller in [_name, _variables, _titleTemplate]) {
       controller.dispose();
     }
     super.dispose();
@@ -306,17 +303,26 @@ class _OrganizerMomentEditScreenState
                             }
                           },
                         ),
-                        CatchField.input(
-                          copy: catchFieldCopy(l),
+                        CatchChoiceField<int>(
                           key: const ValueKey('moment-offset'),
-                          title: l.hostMomentOffset,
-                          contract: CatchContractConstraints
-                              .upsertOrganizerMomentCallablePayloadInitiationOffsetMinutes,
-                          controller: _offset,
-                          keyboardType: TextInputType.number,
-                          states: <WidgetState>{
-                            if (_busy) WidgetState.disabled,
-                          },
+                          label: l.hostMomentOffset,
+                          value: _offsetMinutes,
+                          options: [
+                            for (final minutes in {
+                              ..._leads,
+                              _offsetMinutes,
+                            }.toList()..sort())
+                              CatchSelectionMenuItem(
+                                value: minutes,
+                                label: minutes == 0
+                                    ? l.hostMomentOffsetNow
+                                    : _offsetSummary(context, minutes),
+                              ),
+                          ],
+                          onChanged: _busy
+                              ? null
+                              : (minutes) =>
+                                    _edit(() => _offsetMinutes = minutes!),
                         ),
                         if (_functionAnchored)
                           CatchChoiceField<String>(
@@ -708,10 +714,6 @@ class _OrganizerMomentEditScreenState
     if (_initiationKind == OrganizerMomentInitiationKind.scheduled &&
         _scheduledAt == null) {
       return l.hostMomentFireTimeRequired;
-    }
-    if (_initiationKind == OrganizerMomentInitiationKind.anchored &&
-        int.tryParse(_offset.text.trim()) == null) {
-      return l.hostMomentOffsetInvalid;
     }
     if (_initiationKind == OrganizerMomentInitiationKind.anchored &&
         _functionAnchored &&

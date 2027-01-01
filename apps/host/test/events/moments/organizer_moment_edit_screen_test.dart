@@ -288,9 +288,11 @@ void main() {
 
     await _choose(tester, 'moment-anchor-function', 'Wedding');
     await _choose(tester, 'moment-template', 'Your car is ready');
+    await _choose(tester, 'moment-offset', '1 day before');
     await tester.tap(find.text('Maybe'));
     await _save(tester);
     expect(moments.begins.single.anchorId, 'wedding');
+    expect(moments.begins.single.offsetMinutes, -1440);
     final (audience, action) = moments.saved.single;
     expect(audience.functionId, 'sangeet');
     expect(audience.rsvp, OrganizerMomentRsvpState.values);

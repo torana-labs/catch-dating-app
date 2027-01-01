@@ -487,7 +487,6 @@
       "audience.travelTimeLead",
       "initiation.anchorKind",
       "initiation.kind",
-      "initiation.offsetMinutes",
       "initiation.triggerKind",
       "name",
       "sense"
