@@ -38,7 +38,7 @@ class OrganizerMembershipsBody extends StatelessWidget {
               body: l10n.hostOrganizerMembershipsFailed,
               tone: CatchNoticeTone.warning,
               actions: [
-                CatchNoticeAction(
+                CatchNoticeAction.reload(
                   label: l10n.hostOrganizerRetry,
                   onPressed: () => onAction(OrganizerMembershipsAction.retry),
                 ),

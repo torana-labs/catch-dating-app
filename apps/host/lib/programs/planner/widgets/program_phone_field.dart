@@ -10,7 +10,7 @@ import 'package:flutter/widgets.dart';
 /// reports the whole number, or nothing while it is empty, and says when a
 /// number left behind is not a whole one ([programPhoneReady]). It opens on
 /// [initialPhone] and reports nothing until that is changed.
-class ProgramPhoneField extends StatefulWidget {
+class ProgramPhoneField extends StatefulWidget with CatchOutlinedField {
   const ProgramPhoneField({
     super.key,
     required this.title,

@@ -49,7 +49,7 @@ class PaymentHistoryBody extends StatelessWidget {
             body: l10n.paymentsHistoryEventNamesFailed,
             tone: CatchNoticeTone.warning,
             actions: [
-              CatchNoticeAction(
+              CatchNoticeAction.reload(
                 label: l10n.paymentsHistoryRetry,
                 onPressed: () => onRetry(PaymentHistoryRetry.eventTitles),
               ),

@@ -1,6 +1,7 @@
 import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_definition.dart';
 import 'package:catch_forms/domain/forms/host_form_question.dart';
+import 'package:catch_host_app/forms/form_samples.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -15,7 +16,8 @@ import 'package:flutter/widgets.dart';
 class HostFormPreviewBody extends StatefulWidget {
   const HostFormPreviewBody({super.key, required this.definition});
 
-  final HostFormDefinition definition;
+  /// The form; null while it is read.
+  final HostFormDefinition? definition;
 
   @override
   State<HostFormPreviewBody> createState() => _HostFormPreviewBodyState();
@@ -31,16 +33,19 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final definition = widget.definition;
-    final sections = definition.reachableSections(_answers);
-    final activity = definition.activityKind;
-    return CatchPageBody.screen(
-      // The form as guests will fill it in, in the guests' voice.
-      child: CatchRootScope(
-        data: CatchRootScope.of(context).copyWith(register: CatchRegister.app),
-        child: CatchStack(
-          gap: CatchStackGap.g24,
-          children: [
+    // The form as guests will fill it in, in the guests' voice.
+    return CatchRootScope(
+      data: CatchRootScope.of(context).copyWith(register: CatchRegister.app),
+      child: CatchDataBody<HostFormDefinition>(
+        data: switch (widget.definition) {
+          null => const CatchData.loading(),
+          final definition => CatchData.ready(definition),
+        },
+        sample: hostFormPreviewSample,
+        sectionsBuilder: (definition) {
+          final sections = definition.reachableSections(_answers);
+          final activity = definition.activityKind;
+          return [
             CatchText(
               l10n.hostFormPreviewSubtitle,
               variant: CatchTextVariant.bodySmall,
@@ -149,8 +154,8 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
                 ),
               ],
             ),
-          ],
-        ),
+          ];
+        },
       ),
     );
   }

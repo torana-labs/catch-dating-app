@@ -44,54 +44,47 @@ class _HostEventStaffGrantSheetState extends State<HostEventStaffGrantSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return CatchSheet.standard(
-      title: widget.judge
-          ? context.l10n.hostMatchesJudgeTitle
-          : context.l10n.hostsEventStaffGrantTitle,
-      subtitle: widget.judge
-          ? context.l10n.hostMatchesJudgeSubtitle
-          : context.l10n.hostsEventStaffGrantSubtitle,
-      footer: CatchButton.sheet(
-        role: CatchButtonEmphasis.commit,
-        label: widget.judge
-            ? context.l10n.hostMatchesJudgeAction
-            : context.l10n.hostsEventStaffGrantAction,
-        onPressed: _submit,
-      ),
-      child: CatchFieldLanes.divided(
-        children: [
-          CatchField.input(
-            copy: catchFieldCopy(context.l10n),
-            title: context.l10n.hostsEventStaffPhone,
-            contract: CatchContractConstraints
-                .grantEventStaffCallablePayloadPhoneNumber,
-            controller: _phoneController,
-            keyboardType: TextInputType.phone,
-            errorText: _showPhoneError
-                ? context.l10n.hostsEventStaffPhoneRequired
-                : null,
-          ),
-          CatchMenu<HostEventStaffGrantWindow>.anchored(
-            items: [
-              for (final window in HostEventStaffGrantWindow.values)
-                CatchMenuItem<HostEventStaffGrantWindow>(
-                  value: window,
-                  label: _windowLabel(context, window),
-                  selected: window == _window,
-                  variant: CatchMenuItemVariant.choice,
-                ),
-            ],
-            onSelected: (window, _) => setState(() => _window = window),
-            builder: (context, controller, _) => CatchFieldLanes.single(
-              child: CatchField.nav(
-                copy: catchFieldCopy(context.l10n),
-                title: context.l10n.hostsEventStaffAccessDuration,
-                valueText: _windowLabel(context, _window),
-                onTap: controller.isOpen ? controller.close : controller.open,
-              ),
+    final l10n = context.l10n;
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          children: [
+            CatchField.input(
+              copy: catchFieldCopy(l10n),
+              title: l10n.hostsEventStaffPhone,
+              contract: CatchContractConstraints
+                  .grantEventStaffCallablePayloadPhoneNumber,
+              controller: _phoneController,
+              keyboardType: TextInputType.phone,
+              errorText: _showPhoneError
+                  ? l10n.hostsEventStaffPhoneRequired
+                  : null,
             ),
-          ),
-        ],
+            CatchField<HostEventStaffGrantWindow>.select(
+              copy: catchFieldCopy(l10n),
+              title: l10n.hostsEventStaffAccessDuration,
+              contractExemption:
+                  'One of the fixed access windows; the server sets the end.',
+              values: HostEventStaffGrantWindow.values,
+              value: _window,
+              itemLabelBuilder: (window) => _windowLabel(l10n, window),
+              onChanged: (window) =>
+                  setState(() => _window = window ?? _window),
+            ),
+          ],
+        ),
+      ],
+      title: widget.judge
+          ? l10n.hostMatchesJudgeTitle
+          : l10n.hostsEventStaffGrantTitle,
+      subtitle: widget.judge
+          ? l10n.hostMatchesJudgeSubtitle
+          : l10n.hostsEventStaffGrantSubtitle,
+      primary: CatchDockAction(
+        label: widget.judge
+            ? l10n.hostMatchesJudgeAction
+            : l10n.hostsEventStaffGrantAction,
+        onPressed: _submit,
       ),
     );
   }
@@ -108,14 +101,13 @@ class _HostEventStaffGrantSheetState extends State<HostEventStaffGrantSheet> {
   }
 }
 
-String _windowLabel(BuildContext context, HostEventStaffGrantWindow window) =>
-    switch (window) {
-      HostEventStaffGrantWindow.fourHours =>
-        context.l10n.hostsEventStaffDurationFourHours,
-      HostEventStaffGrantWindow.twelveHours =>
-        context.l10n.hostsEventStaffDurationTwelveHours,
-      HostEventStaffGrantWindow.oneDay =>
-        context.l10n.hostsEventStaffDurationOneDay,
-      HostEventStaffGrantWindow.sevenDays =>
-        context.l10n.hostsEventStaffDurationSevenDays,
-    };
+String _windowLabel(
+  AppLocalizations l10n,
+  HostEventStaffGrantWindow window,
+) => switch (window) {
+  HostEventStaffGrantWindow.fourHours => l10n.hostsEventStaffDurationFourHours,
+  HostEventStaffGrantWindow.twelveHours =>
+    l10n.hostsEventStaffDurationTwelveHours,
+  HostEventStaffGrantWindow.oneDay => l10n.hostsEventStaffDurationOneDay,
+  HostEventStaffGrantWindow.sevenDays => l10n.hostsEventStaffDurationSevenDays,
+};
