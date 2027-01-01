@@ -52,29 +52,6 @@ Widget catchActivityMapPinCatalogStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Catalog states',
-  type: CatchDistanceOverlay,
-  path: '[Core catalog]/Activity',
-)
-Widget catchDistanceOverlayLabelCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CatchDistanceOverlay.label',
-    catalogId: 'catch.distance_ring',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'resting / tappable',
-        child: WidgetbookContractWrap(
-          children: [
-            const CatchDistanceOverlay.label(label: '3 km'),
-            CatchDistanceOverlay.label(label: '5 km', onTap: widgetbookNoop),
-          ],
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
   type: CatchHeroImage,
   path: '[Core catalog]/Media',
 )

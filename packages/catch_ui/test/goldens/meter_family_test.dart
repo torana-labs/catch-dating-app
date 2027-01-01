@@ -14,8 +14,8 @@ CatchThemeMode _themeOf(BuildContext context) =>
     : CatchThemeMode.day;
 
 /// The meters, markers and bar chart the host boards draw: the door's
-/// checked-in bar, the step meter, the Catch bill cap, the source split, the
-/// plan markers and the weekly bookings chart.
+/// checked-in bar, the step meter, the source split, the plan markers
+/// and the weekly bookings chart.
 class _Family extends StatelessWidget {
   const _Family();
 
@@ -33,15 +33,12 @@ class _Family extends StatelessWidget {
             value: 2,
             max: 4,
             variant: CatchMeterVariant.segments,
-            size: CatchMeterSize.sm,
             label: 'Step 2 of 4',
           ),
           CatchMeter(
             value: 64,
-            limit: 80,
-            variant: CatchMeterVariant.cap,
             color: CatchMeterColor.warning,
-            label: 'This cycle, against the ₹10,000 cap',
+            label: 'Time left',
             showLabel: true,
           ),
           CatchMeter(

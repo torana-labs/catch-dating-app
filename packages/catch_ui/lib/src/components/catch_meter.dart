@@ -4,14 +4,13 @@ import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// progress: a bar. cap: a bar with a limit mark (the Catch bill). segments:
-/// equal steps (step 4 of 5). stack: shares of a whole, each in its own
-/// colour, with a legend. `@catch/web-ui` names the same four as `kind`.
-enum CatchMeterVariant { progress, cap, segments, stack }
+/// progress: a bar. segments: equal steps (step 4 of 5). stack: shares of a
+/// whole, each in its own colour, with a legend. `@catch/web-ui` also has a
+/// cap, a bar with a limit mark.
+enum CatchMeterVariant { progress, segments, stack }
 
-/// The track's thickness: 4, 6 or 8.
+/// The track's thickness: 6 or 8.
 enum CatchMeterSize {
-  sm(CatchStroke.meterSm),
   md(CatchStroke.meterMd),
   lg(CatchStroke.meterLg);
 
@@ -20,9 +19,9 @@ enum CatchMeterSize {
   final double extent;
 }
 
-/// The fill of a progress, cap or segments meter. [format] takes the meter's
-/// own format, then the nearest root's, then run.
-enum CatchMeterColor { ink, format, success, warning, danger }
+/// The fill of a progress or segments meter. [format] takes the nearest
+/// root's format, then run.
+enum CatchMeterColor { ink, format, warning }
 
 /// What a stack's legend says beside each share: its percentage of the whole
 /// or its own count. none draws no legend, for bars that share one.
@@ -64,7 +63,7 @@ enum CatchMeterPartColor {
   };
 }
 
-/// Progress, caps, steps and shares on a rounded track: the system Meter.
+/// Progress, steps and shares on a rounded track: the system Meter.
 ///
 /// The track takes its colour from what the meter sits on: the track token on
 /// the ground, the nested block inside a tile, translucent white inside a
@@ -81,17 +80,14 @@ class CatchMeter extends StatelessWidget {
     this.variant = CatchMeterVariant.progress,
     this.size = CatchMeterSize.md,
     this.color = CatchMeterColor.ink,
-    this.format,
     this.showLabel = false,
-    this.limit,
     this.parts = const <CatchMeterPart>[],
     this.legend = CatchMeterMode.percent,
   }) : assert(max > 0),
        assert(
          variant != CatchMeterVariant.stack ||
              parts != const <CatchMeterPart>[],
-       ),
-       assert(variant != CatchMeterVariant.cap || limit != null);
+       );
 
   /// From 0 to [max]. A segments meter fills this many whole steps.
   final num value;
@@ -99,12 +95,8 @@ class CatchMeter extends StatelessWidget {
   final CatchMeterVariant variant;
   final CatchMeterSize size;
   final CatchMeterColor color;
-  final CatchFormat? format;
   final String label;
   final bool showLabel;
-
-  /// Cap only: where the limit mark sits, from 0 to [max].
-  final num? limit;
 
   /// Stack only: the shares, in order.
   final List<CatchMeterPart> parts;
@@ -120,9 +112,6 @@ class CatchMeter extends StatelessWidget {
 
   /// A legend key's diameter.
   static const double keyExtent = CatchSpacing.micro10;
-
-  /// How far the cap's limit mark reaches above and below the track.
-  static const double _limitOverhang = CatchSpacing.s1;
 
   @override
   Widget build(BuildContext context) {
@@ -141,11 +130,8 @@ class CatchMeter extends StatelessWidget {
         ? CatchTokens.editorialBlack
         : switch (color) {
             CatchMeterColor.ink => t.primary,
-            CatchMeterColor.format =>
-              (format ?? scopeFormat ?? CatchFormat.run).accent,
-            CatchMeterColor.success => t.formatCourts,
+            CatchMeterColor.format => (scopeFormat ?? CatchFormat.run).accent,
             CatchMeterColor.warning => t.formatGames,
-            CatchMeterColor.danger => t.formatRun,
           };
     final duration =
         (MediaQuery.maybeOf(context)?.disableAnimations ?? false) ||
@@ -254,10 +240,8 @@ class CatchMeter extends StatelessWidget {
           ],
         );
       case CatchMeterVariant.progress:
-      case CatchMeterVariant.cap:
         semanticValue = '$value / $max';
-        final limit = this.limit;
-        final bar = ClipRRect(
+        body = ClipRRect(
           borderRadius: radius,
           child: SizedBox(
             height: size.extent,
@@ -276,43 +260,6 @@ class CatchMeter extends StatelessWidget {
             ),
           ),
         );
-        body = variant == CatchMeterVariant.cap && limit != null
-            ? LayoutBuilder(
-                builder: (context, constraints) {
-                  final at = (limit / max).clamp(0, 1).toDouble();
-                  return SizedBox(
-                    height: size.extent + _limitOverhang * 2,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Positioned.fill(
-                          top: _limitOverhang,
-                          bottom: _limitOverhang,
-                          child: bar,
-                        ),
-                        PositionedDirectional(
-                          start:
-                              constraints.maxWidth * at - CatchStroke.hairline,
-                          top: 0,
-                          bottom: 0,
-                          width: CatchStroke.focusRing,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: onColour
-                                  ? CatchTokens.editorialBlack
-                                  : t.ink,
-                              borderRadius: BorderRadius.circular(
-                                CatchStroke.hairline,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              )
-            : bar;
     }
 
     return Semantics(

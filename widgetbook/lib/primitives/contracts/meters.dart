@@ -131,14 +131,7 @@ Widget catchMeterContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchMeter',
     contractId: 'catch.meter',
-    states: const [
-      'progress',
-      'cap',
-      'segments',
-      'stack',
-      'on-colour',
-      'labelled',
-    ],
+    states: const ['progress', 'segments', 'stack', 'on-colour', 'labelled'],
     children: [
       _state(
         context,
@@ -148,24 +141,12 @@ Widget catchMeterContractStates(BuildContext context) {
       ),
       _state(
         context,
-        label: 'cap',
-        description: 'The Catch bill against its monthly cap.',
-        child: const CatchMeter(
-          value: 64,
-          limit: 80,
-          variant: CatchMeterVariant.cap,
-          label: 'This cycle',
-        ),
-      ),
-      _state(
-        context,
         label: 'segments',
-        description: 'Step 2 of 4, 4 px thick.',
+        description: 'Step 2 of 4.',
         child: const CatchMeter(
           value: 2,
           max: 4,
           variant: CatchMeterVariant.segments,
-          size: CatchMeterSize.sm,
           label: 'Step 2 of 4',
         ),
       ),

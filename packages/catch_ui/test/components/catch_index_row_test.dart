@@ -241,9 +241,7 @@ void main() {
     expect(find.text('All events'), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-  testWidgets('the poster shows its counts and a +N for the rest', (
-    tester,
-  ) async {
+  testWidgets('the poster shows its counts', (tester) async {
     await _pump(
       tester,
       const CatchEventCard(
@@ -252,15 +250,10 @@ void main() {
         when: 'Tonight · doors at 7:30',
         title: 'Tuesday Trivia Night',
         counts: [CatchMetricValue(value: '26', label: 'Booked')],
-        people: [
-          CatchPersonAvatarItem(name: 'Aanya Mehta'),
-          CatchPersonAvatarItem(name: 'Kabir Rao'),
-        ],
-        peopleTotal: 26,
       ),
     );
     expect(find.text('Booked'), findsOneWidget);
-    expect(find.text('+24'), findsOneWidget);
+    expect(find.text('26'), findsOneWidget);
   });
 
   testWidgets('a download row reads its badge, value and chevron', (

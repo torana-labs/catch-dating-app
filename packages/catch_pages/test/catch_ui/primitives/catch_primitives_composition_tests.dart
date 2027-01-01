@@ -579,41 +579,6 @@ void _registerCatchPrimitivesCompositionTests() {
     expect(find.byIcon(CatchIcons.location), findsNothing);
   });
 
-  testWidgets('CatchDistanceOverlay renders tappable map radius label', (
-    tester,
-  ) async {
-    var taps = 0;
-
-    await tester.pumpWidget(
-      _wrap(CatchDistanceOverlay(label: 'WITHIN 3 KM', onTap: () => taps++)),
-    );
-
-    expect(find.text('WITHIN 3 KM'), findsOneWidget);
-
-    await tester.tap(find.text('WITHIN 3 KM'));
-    await tester.pump();
-
-    expect(taps, 1);
-  });
-
-  testWidgets('CatchDistanceOverlay is reusable over native maps', (
-    tester,
-  ) async {
-    var taps = 0;
-    await tester.pumpWidget(
-      _wrap(
-        CatchDistanceOverlay.label(
-          label: 'Within 5 km · tap to change',
-          onTap: () => taps += 1,
-        ),
-      ),
-    );
-
-    expect(find.text('Within 5 km · tap to change'), findsOneWidget);
-    await tester.tap(find.text('Within 5 km · tap to change'));
-    expect(taps, 1);
-  });
-
   testWidgets('CatchNetworkImage composes branded fallback renderer', (
     tester,
   ) async {

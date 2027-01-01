@@ -13,16 +13,8 @@ CatchThemeMode _themeOf(BuildContext context) =>
     ? CatchThemeMode.night
     : CatchThemeMode.day;
 
-const _people = [
-  CatchPersonAvatarItem(name: 'Aanya Mehta'),
-  CatchPersonAvatarItem(name: 'Kabir Rao'),
-  CatchPersonAvatarItem(name: 'Ishaan Sen'),
-];
-
 void main() {
-  testWidgets('the poster with counts and faces, without faces, bare', (
-    tester,
-  ) async {
+  testWidgets('the poster with three counts, with two, bare', (tester) async {
     await matchCatchGolden(
       tester,
       'event_card_family',
@@ -47,8 +39,6 @@ void main() {
                   CatchMetricValue(value: '4', label: 'Waitlist'),
                   CatchMetricValue(value: '9', label: 'New faces'),
                 ],
-                people: _people,
-                peopleTotal: 26,
               ),
               CatchEventCard(
                 format: CatchFormat.run,
@@ -138,8 +128,6 @@ void main() {
                 title: 'Long Table Supper',
                 place: 'The Pantry, Kala Ghoda',
                 price: '₹1,200',
-                people: _people,
-                peopleTotal: 18,
                 status: CatchEventCardStatus.soldOut,
               ),
               CatchEventCard(
@@ -184,8 +172,6 @@ void main() {
                   title: 'Tuesday Trivia Night',
                   place: 'Harbour Room',
                   price: '₹500',
-                  people: _people,
-                  peopleTotal: 26,
                 ),
               ),
               Expanded(
@@ -198,7 +184,6 @@ void main() {
                   title: 'Pickleball Ladder',
                   place: 'Khar Gymkhana courts',
                   price: '₹400',
-                  status: CatchEventCardStatus.live,
                 ),
               ),
             ],

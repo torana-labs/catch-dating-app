@@ -44,8 +44,6 @@ abstract final class CatchLayout {
   static const double avatarLabelContentScale = 0.7;
   static const double distanceRingDefaultSize = 170.0;
   static const double distanceRingStrokeWidth = 1.2;
-  static const double distanceRingLabelOverhang = 10.0;
-  static const double distanceRingLabelHorizontal = 9.0;
   static const double fieldRowVerticalPadding =
       CatchFieldTokens.rowVerticalPadding;
   static const double fieldRowTextLaneInset = CatchFieldTokens.textLaneInset;
@@ -261,6 +259,8 @@ abstract final class CatchLayout {
   static const int richShareCardMaxTags = 3;
   static const double eventTicketDividerHeight = 20.0;
   static const double ticketNotchRadius = 10.0;
+  static const double ticketPerforationInset =
+      ticketNotchRadius + CatchSpacing.s2;
 
   static const double skeletonTextShortWidth = 64.0;
   static const double skeletonTextTitleWidth = 132.0;
