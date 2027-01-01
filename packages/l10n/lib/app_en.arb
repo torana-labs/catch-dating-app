@@ -5462,6 +5462,10 @@
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
+  "publicProfileOwnEdit": "Edit",
+  "@publicProfileOwnEdit": {"description": "Button on your own public profile that opens profile editing.", "x-audience": "consumer", "x-owner": "product", "x-surface": "public_profile.presentation.public_profile_screen"},
+  "publicProfileOwnTitle": "How others see you",
+  "@publicProfileOwnTitle": {"description": "Title of your own public profile.", "x-audience": "consumer", "x-owner": "product", "x-surface": "public_profile.presentation.public_profile_screen"},
   "publicProfilePublicProfileScreenLabelBlock": "Block",
   "@publicProfilePublicProfileScreenLabelBlock": {
     "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (label).",
@@ -6224,7 +6228,7 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.profile_screen"
   },
-  "userProfileProfileScreenMessageFinishOnboardingOrSign": "You can check the details you’ve sent in Your forms first.",
+  "userProfileProfileScreenMessageFinishOnboardingOrSign": "Add your name, birthday and photos so people know who they’re meeting.",
   "@userProfileProfileScreenMessageFinishOnboardingOrSign": {
     "description": "Product copy used by apps/consumer/lib/profile/profile_screen.dart (message).",
     "x-audience": "consumer",
@@ -7055,16 +7059,6 @@
   "imageUploadsPhotoSlotLabelPhotoSlotValue1Unavailable": "You can’t add photo {value1} yet",
   "@imageUploadsPhotoSlotLabelPhotoSlotValue1Unavailable": {
     "description": "Product copy used by apps/consumer/lib/profile/shared/photo_slot.dart (label).",
-    "placeholders": {
-      "value1": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "image_uploads.shared.photo_slot"
-  },
-  "imageUploadsPhotoSlotMessageDeletePhotoValue1": "Delete photo {value1}",
-  "@imageUploadsPhotoSlotMessageDeletePhotoValue1": {
-    "description": "Product copy used by apps/consumer/lib/profile/shared/photo_slot.dart (message).",
     "placeholders": {
       "value1": {}
     },
@@ -11797,13 +11791,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.profile_tab"
-  },
-  "userProfileProfileTabSkeletonVisiblecopyLoading": "loading",
-  "@userProfileProfileTabSkeletonVisiblecopyLoading": {
-    "description": "Product copy used by apps/consumer/lib/profile/widgets/profile_tab_skeleton.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.widgets.profile_tab_skeleton"
   },
   "profileQualityPhotosTitle": "Add 3 clear photos",
   "@profileQualityPhotosTitle": {
@@ -20058,10 +20045,10 @@
   "@youPlansSavedCount": {"description": "You tab Plans row: how many events the guest saved, after the booked count. Saved events are listed in Your plans.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youStrengthTitle": "Profile strength",
   "@youStrengthTitle": {"description": "You tab tile title: how complete the guest's profile is.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
-  "youStrengthScore": "{score}%",
-  "@youStrengthScore": {"description": "You tab profile strength score as a percentage.", "placeholders": {"score": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youStrengthDone": "{done} of {total} done",
   "@youStrengthDone": {"description": "You tab profile strength line: how many profile items are complete.", "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "youFinishProfile": "Finish your profile",
+  "@youFinishProfile": {"description": "Button that opens the profile steps, on the You tab and on profile editing while the profile is not finished.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youFormsTitle": "Your forms",
   "@youFormsTitle": {"description": "You tab row to the forms the guest has filled in for organizers.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youFormsSubtitle": "What you’ve shared with organizers",
@@ -20086,11 +20073,11 @@
   "@youActivityViewsComing": {"description": "Your activity note under profile views while they are still being collected.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
   "youActivityChats": "Chats started",
   "@youActivityChats": {"description": "Your activity stat tile: conversations the guest or someone else opened.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
-  "youActivityByDay": "By day",
+  "youActivityByDay": "Nights out by day",
   "@youActivityByDay": {"description": "Your activity section title over the events chart, split by day.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
-  "youActivityByWeek": "By week",
+  "youActivityByWeek": "Nights out by week",
   "@youActivityByWeek": {"description": "Your activity section title over the events chart, split by week.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
-  "youActivityByMonth": "By month",
+  "youActivityByMonth": "Nights out by month",
   "@youActivityByMonth": {"description": "Your activity section title over the events chart, split by month.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
   "youActivityChartLabel": "Nights out over time",
   "@youActivityChartLabel": {"description": "Spoken description of the Your activity events chart.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
@@ -20106,10 +20093,6 @@
   "@youActivityTipKeepTitle": {"description": "Your activity tip title once the guest has been to events.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
   "youActivityTipKeepBody": "Regular nights out are how people get to know you.",
   "@youActivityTipKeepBody": {"description": "Your activity tip body once the guest has been to events.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
-  "youActivityTipStartingTitle": "Your stats are starting",
-  "@youActivityTipStartingTitle": {"description": "Your activity tip title while profile views are still zero.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
-  "youActivityTipStartingBody": "Profile views show up after your next event.",
-  "@youActivityTipStartingBody": {"description": "Your activity tip body while profile views are still zero.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
   "youMembershipsTitle": "Memberships",
   "@youMembershipsTitle": {"description": "You tab row to the guest's memberships.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youMembershipsSubtitle": "Plans you’ve joined with organizers",
@@ -20134,6 +20117,10 @@
   "@youHostOpenFailed": {"description": "You tab notice when the host app link failed to open.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "youProfileTitle": "Your profile",
   "@youProfileTitle": {"description": "Title of the pushed profile editing screen.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
+  "profileAnswerNotSaved": "Your answer wasn’t saved",
+  "@profileAnswerNotSaved": {"description": "Title of the message under a profile answer whose save failed.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.widgets.profile_tab"},
+  "profilePhotoNotSaved": "Your photo wasn’t saved",
+  "@profilePhotoNotSaved": {"description": "Title of the message over the profile photos when an upload, a new order or a removal failed.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.widgets.profile_tab"},
   "youBack": "Back",
   "@youBack": {"description": "Back button label on screens pushed from the You tab.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.profile_screen"},
   "formProfilesTitle": "Your forms",
@@ -20936,20 +20923,6 @@
         "type": "int"
       }
     }
-  },
-  "profileCoreDetailsTitle": "Your Outmore profile",
-  "@profileCoreDetailsTitle": {
-    "description": "Participant profile structure and private organizer-card copy.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.widgets.profile_tab"
-  },
-  "profileCoreDetailsBody": "Manage your photos and core details here. Form answers stay with their organizer unless you explicitly use an Outmore profile field. Choose what to share in each event chat.",
-  "@profileCoreDetailsBody": {
-    "description": "Participant profile structure and private organizer-card copy.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.widgets.profile_tab"
   },
   "eventChatParticipantsTitle": "People here",
   "@eventChatParticipantsTitle": {
