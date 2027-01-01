@@ -12,7 +12,6 @@ class CatchBannerStatus {
     required this.icon,
     required this.color,
     this.actions = const [],
-    this.repeatsShownFailure = false,
   });
 
   final String id;
@@ -21,8 +20,4 @@ class CatchBannerStatus {
   final IconData icon;
   final Color color;
   final List<CatchBannerAction> actions;
-
-  /// True for a status that says something did not load. It waits while a piece
-  /// on screen says so itself, and shows once that piece is gone.
-  final bool repeatsShownFailure;
 }

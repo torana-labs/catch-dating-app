@@ -58,9 +58,7 @@ class AppRouterRoot extends ConsumerWidget {
     final goRouter = ref.watch(routerProvider);
     final forceUpdate = ref.watch(forceUpdateRequiredProvider);
     final isOffline = ref.watch(isObviouslyOfflineProvider);
-    final isIncomplete = ref.watch(
-      unexplainedFailuresProvider.select((errors) => errors.isNotEmpty),
-    );
+    final isIncomplete = ref.watch(frameSaysIncompleteProvider);
     ref.watch(profileLocationInitializerProvider);
 
     return MaterialApp.router(
@@ -105,7 +103,6 @@ class AppRouterRoot extends ConsumerWidget {
                       message: context.l10n.sharedIncompleteBody,
                       icon: CatchIcons.warning,
                       color: CatchTokens.of(context).warning,
-                      repeatsShownFailure: true,
                       actions: [
                         CatchBannerAction(
                           label: context.l10n.sharedActionTryAgain,

@@ -1,10 +1,10 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_avatar.dart';
-import 'package:catch_ui/src/components/catch_banner_status_scope.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_notice_data.dart';
 import 'package:catch_ui/src/components/catch_notice_tone.dart';
+import 'package:catch_ui/src/components/catch_shown_failure.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
@@ -12,7 +12,7 @@ import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
-class CatchNotice extends StatelessWidget {
+class CatchNotice extends StatefulWidget {
   const CatchNotice({
     super.key,
     required this.notice,
@@ -65,13 +65,20 @@ class CatchNotice extends StatelessWidget {
   final VoidCallback? onDismiss;
 
   @override
+  State<CatchNotice> createState() => _CatchNoticeState();
+}
+
+class _CatchNoticeState extends State<CatchNotice> with CatchShownFailure {
+  CatchNoticeData get notice => widget.notice;
+  CatchNoticeAction? get _action => widget._action;
+  VoidCallback? get onDismiss => widget.onDismiss;
+
+  @override
+  bool get showsFailure => _action?.reloads ?? false;
+
+  @override
   Widget build(BuildContext context) {
-    if (_inline) {
-      final inline = _inlineNotice(context);
-      return _action?.reloads ?? false
-          ? CatchShownFailure(child: inline)
-          : inline;
-    }
+    if (widget._inline) return _inlineNotice(context);
     final palette = _NoticePalette.from(
       CatchTokens.of(context),
       notice.tone,
@@ -97,7 +104,7 @@ class CatchNotice extends StatelessWidget {
         : CatchIconAction(
             variant: CatchIconActionVariant.plain,
             size: CatchSpacing.s12,
-            tooltip: dismissLabel,
+            tooltip: widget.dismissLabel,
             onPressed: onDismiss,
             child: Icon(
               CatchIcons.close,
@@ -255,7 +262,7 @@ class CatchNotice extends StatelessWidget {
             CatchNoticeTone.neutral => CatchIcons.info,
           };
     final action = _action;
-    final footer = _footer;
+    final footer = widget._footer;
     final message = notice.message;
     final title = message == null ? null : notice.title;
     final body = message ?? notice.title;

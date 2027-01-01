@@ -17,7 +17,7 @@ const _explainWithin = Duration(milliseconds: 400);
 /// Whether something on screen did not load and nothing on screen says so.
 ///
 /// Many screens draw a part they could not read as if it were empty. The app
-/// frame watches this and says that something is missing, once, with one Retry
+/// frame says that something is missing, once, with one Retry
 /// for all of it, so no screen can pass a failure off as "nothing here".
 // keepalive: account-free: app-wide UI state, like the notice queue.
 @Riverpod(keepAlive: true)
@@ -33,6 +33,25 @@ class UnexplainedFailures extends _$UnexplainedFailures {
     reads.forEach(ref.invalidate);
   }
 }
+
+/// Whether a piece on screen shows a failed read, in the app's words or in the
+/// screen's own. `CatchNoticeOverlay` hears it from the pieces.
+// keepalive: account-free: app-wide UI state, like the notice queue.
+@Riverpod(keepAlive: true)
+class FailureOnScreen extends _$FailureOnScreen {
+  @override
+  bool build() => false;
+
+  void report({required bool shown}) => state = shown;
+}
+
+/// Whether the app's frame has to say that something did not load: a read
+/// failed, and nothing on screen shows it.
+// keepalive: account-free: app-wide UI state, like the notice queue.
+@Riverpod(keepAlive: true)
+bool frameSaysIncomplete(Ref ref) =>
+    ref.watch(unexplainedFailuresProvider).isNotEmpty &&
+    !ref.watch(failureOnScreenProvider);
 
 /// Records which read each failure came from, so a Retry can re-run it, and
 /// tells [UnexplainedFailures] of those no screen explains. The app container
