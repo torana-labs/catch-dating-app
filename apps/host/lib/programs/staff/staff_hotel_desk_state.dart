@@ -1,4 +1,5 @@
 import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where the hotel desk is: reading, showing, or unable to read.
@@ -26,6 +27,16 @@ class StaffHotelDeskState {
 
   const StaffHotelDeskState.loading()
     : this(status: StaffHotelDeskStatus.loading);
+
+  /// A desk of the usual shape, drawn grey while the real one loads.
+  static const sample = StaffHotelDeskState(
+    status: StaffHotelDeskStatus.content,
+    atDesk: [_sampleStay, _sampleStay],
+    stillToLeave: [_sampleLeg, _sampleLeg],
+    checkedIn: 10,
+    roomsFree: 10,
+    stillToCome: 10,
+  );
 
   const StaffHotelDeskState.error() : this(status: StaffHotelDeskStatus.error);
 
@@ -107,3 +118,26 @@ class StaffHotelDeskState {
   /// People in cars on the way and still at the airport, over every row.
   final int stillToCome;
 }
+
+const _sampleStay = ProgramStay(
+  stayId: 'loading',
+  guestId: 'loading',
+  guestDisplayName: CatchSkeleton.samplePersonName,
+  roomBlockId: null,
+  roomLabel: '100',
+  status: ProgramStayStatus.held,
+  startsAt: null,
+  endsAt: null,
+  roomReadyAt: null,
+  hotelArrivedAt: null,
+  revision: 0,
+);
+
+const _sampleLeg = HotelExpectedLeg(
+  legId: 'loading',
+  guestDisplayName: CatchSkeleton.samplePersonName,
+  partyLabel: null,
+  passengers: 2,
+  curbAt: null,
+  readiness: TravelLegReadiness.expected,
+);

@@ -1,4 +1,5 @@
 import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where the lead's board is: reading access, showing it, or unable to.
@@ -18,6 +19,13 @@ class StaffLeadState {
   });
 
   const StaffLeadState.loading() : this(status: StaffLeadStatus.loading);
+
+  /// A board of the usual shape, drawn grey while the real one loads.
+  static final sample = StaffLeadState(
+    status: StaffLeadStatus.content,
+    next: _sampleFunction,
+    runOfShow: [_sampleFunction, _sampleFunction, _sampleFunction],
+  );
 
   const StaffLeadState.error() : this(status: StaffLeadStatus.error);
 
@@ -72,6 +80,22 @@ class StaffLeadState {
   /// The next function to start.
   final ProgramFunction? next;
 
+  /// What the board leads with: the next function, or the one on now when it
+  /// is the last. Null when every function is over.
+  ProgramFunction? get lead => next ?? current;
+
   /// The day's functions in start order.
   final List<ProgramFunction> runOfShow;
 }
+
+final _sampleFunction = ProgramFunction(
+  functionId: 'loading',
+  name: CatchSkeleton.sampleRecordTitle,
+  venueName: CatchSkeleton.sampleLocationText,
+  startsAt: DateTime(2026),
+  endsAt: DateTime(2026, 1, 1, 3),
+  checkInEnabled: true,
+  status: ProgramFunctionStatus.scheduled,
+  expectedCount: 100,
+  checkedInCount: 10,
+);

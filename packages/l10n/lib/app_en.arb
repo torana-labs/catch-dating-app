@@ -24184,6 +24184,8 @@
   "@hostStaffJobsEmptyTitle": {"description": "Staff jobs empty title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
   "hostStaffJobsEmptyBody": "When the planner gives you a job at this program, it shows here.",
   "@hostStaffJobsEmptyBody": {"description": "Staff jobs empty body.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
+  "hostStaffJobsNext": "Next",
+  "@hostStaffJobsNext": {"description": "Heading over the next function a staff member works at.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
   "hostStaffJobsNextMeta": "{count} coming · you check them in",
   "@hostStaffJobsNextMeta": {"description": "Staff jobs next function: guests expected.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
   "hostStaffJobsLater": "Later",

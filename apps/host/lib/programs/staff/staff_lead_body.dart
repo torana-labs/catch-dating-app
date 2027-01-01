@@ -26,39 +26,98 @@ class StaffLeadBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    switch (state.status) {
-      case StaffLeadStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
-      case StaffLeadStatus.error:
-        return CatchPageBody.screen(
-          child: CatchErrorState(
+    return CatchDataBody<StaffLeadState>(
+      data: switch (state.status) {
+        StaffLeadStatus.loading => const CatchData.loading(),
+        StaffLeadStatus.error => CatchData.failed(
+          CatchErrorState(
             title: l10n.hostStaffLeadErrorTitle,
             message: l10n.hostStaffJobsErrorBody,
             retryLabel: l10n.hostStaffTryAgain,
             onRetry: onRetry,
           ),
-        );
-      case StaffLeadStatus.content:
-        break;
-    }
-    final now = state.now ?? DateTime.now();
-    final lead = state.next ?? state.current;
-    final counted = state.current ?? state.next;
-    if (lead == null) {
-      return CatchPageBody.screen(
-        child: CatchEmptyState(
-          icon: CatchIcons.event,
-          title: l10n.hostStaffLeadEmptyTitle,
-          message: l10n.hostStaffLeadEmptyBody,
         ),
-      );
-    }
+        StaffLeadStatus.content when state.lead == null => CatchData.empty(
+          CatchEmptyState(
+            icon: CatchIcons.event,
+            title: l10n.hostStaffLeadEmptyTitle,
+            message: l10n.hostStaffLeadEmptyBody,
+            actions: [
+              CatchButton(
+                label: l10n.hostStaffJobsLinkAlerts,
+                variant: CatchButtonVariant.secondary,
+                onPressed: onAlerts,
+              ),
+            ],
+          ),
+        ),
+        StaffLeadStatus.content => CatchData.ready(state),
+      },
+      sample: StaffLeadState.sample,
+      sectionsBuilder: (state) => [
+        _StaffLeadSpotlight(state: state, onOpenDoor: onOpenDoor),
+        CatchSection(
+          children: [
+            CatchLinkRow(
+              key: const ValueKey<String>('staff-lead-alerts'),
+              title: l10n.hostStaffJobsLinkAlerts,
+              icon: CatchIcons.notifications,
+              onTap: onAlerts,
+            ),
+          ],
+        ),
+        if (state.current ?? state.next case final counted?)
+          CatchStack(
+            direction: CatchStackDirection.row,
+            equal: true,
+            children: [
+              CatchMetricTile.stat(
+                label: l10n.hostStaffLeadStatIn,
+                value: '${counted.checkedInCount}',
+                note: counted.name,
+              ),
+              CatchMetricTile.stat(
+                label: l10n.hostStaffLeadStatToCome,
+                value:
+                    '${(counted.expectedCount - counted.checkedInCount).clamp(0, counted.expectedCount)}',
+              ),
+            ],
+          ),
+        CatchSection(
+          title: l10n.hostStaffLeadRunOfShow,
+          timeline: true,
+          dividers: CatchSectionPlacement.none,
+          children: [
+            for (final function in state.runOfShow)
+              StaffFunctionRow(
+                key: ValueKey<String>('staff-lead-${function.functionId}'),
+                function: function,
+                now: state.now ?? DateTime.now(),
+                onTap: () => onOpenDoor(function),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// The next function, or the one on now, with its door.
+class _StaffLeadSpotlight extends StatelessWidget {
+  const _StaffLeadSpotlight({required this.state, required this.onOpenDoor});
+
+  final StaffLeadState state;
+  final ValueChanged<ProgramFunction> onOpenDoor;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final lead = state.lead!;
     final isNext = lead == state.next;
-    final minutes = lead.startsAt.difference(now).inMinutes;
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        CatchSurface(
+    final minutes = lead.startsAt
+        .difference(state.now ?? DateTime.now())
+        .inMinutes;
+    return CatchSurface(
           key: const ValueKey<String>('staff-lead-spotlight'),
           block: CatchSurfaceBlock.spotlight,
           color: CatchSurfaceColor.nightsOut,
@@ -106,43 +165,6 @@ class StaffLeadBody extends StatelessWidget {
               ),
             ],
           ),
-        ),
-        if (counted != null)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
-            children: [
-              CatchMetricTile.stat(
-                label: l10n.hostStaffLeadStatIn,
-                value: '${counted.checkedInCount}',
-                note: counted.name,
-              ),
-              CatchMetricTile.stat(
-                label: l10n.hostStaffLeadStatToCome,
-                value:
-                    '${(counted.expectedCount - counted.checkedInCount).clamp(0, counted.expectedCount)}',
-              ),
-            ],
-          ),
-        CatchSection(
-          title: l10n.hostStaffLeadRunOfShow,
-          timeline: true,
-          dividers: CatchSectionPlacement.none,
-          action: CatchSectionAction.opens(
-            label: l10n.hostStaffJobsLinkAlerts,
-            onPressed: onAlerts,
-          ),
-          children: [
-            for (final function in state.runOfShow)
-              StaffFunctionRow(
-                key: ValueKey<String>('staff-lead-${function.functionId}'),
-                function: function,
-                now: now,
-                onTap: () => onOpenDoor(function),
-              ),
-          ],
-        ),
-      ],
-    );
+        );
   }
 }
