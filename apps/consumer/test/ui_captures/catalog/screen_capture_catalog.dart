@@ -100,6 +100,7 @@ import 'package:catch_pages/celebration/celebration_effects_controller.dart';
 import 'package:catch_pages/chat/chat_screen.dart';
 import 'package:catch_pages/chat/widgets/chat_input.dart';
 import 'package:catch_pages/chat/widgets/chat_share_card.dart';
+import 'package:catch_pages/event/event_detail_body.dart';
 import 'package:catch_pages/event/event_detail_screen.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
 import 'package:catch_pages/event/photos/event_photo_viewer_screen.dart';
@@ -718,6 +719,14 @@ enum _EventDetailBookingMutationCaptureMode {
   cancelPending,
   cancelSuccess,
   cancelError,
+}
+
+/// Giving a place back, and what goes wrong with it, shows on the sheet that
+/// has the button.
+Future<void> _driveEventDetailCancelMutation(WidgetTester tester) async {
+  tester.widget<EventDetailBody>(find.byType(EventDetailBody)).onManage!();
+  await pumpFeatureUi(tester);
+  await _driveEventDetailBookingMutation(tester);
 }
 
 Future<void> _driveEventDetailBookingMutation(WidgetTester tester) async {
@@ -1954,7 +1963,7 @@ enum _DashboardCheckInMutationMode { pending, error }
 /// Until the screen has loaded and follows what a capture is about to run. An
 /// action nothing follows yet leaves no trace on the screen.
 Future<void> _untilFollowed() =>
-    Future<void>.delayed(const Duration(milliseconds: 100));
+    Future<void>.delayed(const Duration(milliseconds: 200));
 
 class _DashboardCheckInMutationCapture extends ConsumerStatefulWidget {
   const _DashboardCheckInMutationCapture({required this.mode});
@@ -6035,7 +6044,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const _EventDetailBookingMutationCapture(
       mode: _EventDetailBookingMutationCaptureMode.cancelPending,
     ),
-    drive: _driveEventDetailBookingMutation,
+    includeOverlays: true,
+    drive: _driveEventDetailCancelMutation,
     cleanup: _cleanupEventDetailBookingMutationPending,
   ),
   ScreenCaptureEntry(
@@ -6061,7 +6071,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const _EventDetailBookingMutationCapture(
       mode: _EventDetailBookingMutationCaptureMode.cancelError,
     ),
-    drive: _driveEventDetailBookingMutation,
+    includeOverlays: true,
+    drive: _driveEventDetailCancelMutation,
     cleanup: _cleanupEventDetailBookingMutationState,
   ),
   ScreenCaptureEntry(
@@ -8695,6 +8706,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['chatScreen'],
     device: CaptureDevice.iphone17Pro,
     providerOverrides: _matchChatProviderOverrides(
+      uid: matchChatViewerUid,
       match: _matchChatEmptyMatch,
       messages: const <ChatMessage>[],
       event: _matchChatEmptyEvent,

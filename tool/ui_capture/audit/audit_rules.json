@@ -76,7 +76,9 @@
     "failurePhrases": ["try again", "having trouble", "couldn't", "could not", "unable to", "not found", "unavailable", "failed", "doesn't look right"],
     "fieldMessage": "CatchFieldSupportRow",
     "dangerColors": ["ffb5451f"],
-    "silent": {},
+    "silent": {
+      "host_door_offline_phone": "The door keeps working offline: the rows say they are not synced yet."
+    },
     "known": {
       "host_door_tablet_landscape": "The door asks for the window size above its own page. Commit aa678504c on the Host refinement branch fixes it; take this out when that is on main."
     },

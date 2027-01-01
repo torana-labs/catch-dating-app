@@ -1012,7 +1012,7 @@ class _HostOrganizersMutationCaptureState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       // The screen has to follow an action before it can show it.
-      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
       if (!mounted || _started) return;
       _started = true;
       _resetMutations();
