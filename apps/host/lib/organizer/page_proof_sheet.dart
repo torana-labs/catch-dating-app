@@ -9,7 +9,6 @@ import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,6 +32,9 @@ class _OrganizerPageProofSheetState
   /// Why the code could not be copied.
   Object? _copyFailure;
 
+  /// The way just picked.
+  OrganizerProofMethod? _starting;
+
   /// Instagram did not open.
   bool _linkFailed = false;
 
@@ -41,6 +43,16 @@ class _OrganizerPageProofSheetState
     final l10n = context.l10n;
     final provider = organizerPageProofControllerProvider(widget.organizerId);
     final controller = ref.read(provider.notifier);
+
+    // A new try, or another way, leaves old failures behind.
+    void start(OrganizerProofMethod method) {
+      setState(() {
+        _starting = method;
+        _copyFailure = null;
+        _linkFailed = false;
+      });
+      unawaited(controller.start(method));
+    }
 
     Future<void> copy(BuildContext context, String code) async {
       setState(() => _copyFailure = null);
@@ -83,9 +95,15 @@ class _OrganizerPageProofSheetState
     final (next, otherWay) = _actions(
       l10n,
       state,
-      onStart: (method) => unawaited(controller.start(method)),
+      onStart: start,
       onCheck: () => unawaited(controller.check()),
-      onChooseAgain: controller.chooseAgain,
+      onChooseAgain: () {
+        setState(() {
+          _copyFailure = null;
+          _linkFailed = false;
+        });
+        controller.chooseAgain();
+      },
       onOpenInstagram: (handle) => unawaited(openInstagram(handle)),
     );
     return CatchSheet.sections(
@@ -96,11 +114,12 @@ class _OrganizerPageProofSheetState
           errorContext: AppErrorContext.organizer,
           builder: (context, state) => OrganizerPageProofBody(
             state: state,
-            onStart: (method) => unawaited(controller.start(method)),
+            onStart: start,
             onCopy: (code) => unawaited(copy(context, code)),
+            starting: _starting,
+            copyFailure: _copyFailure,
           ),
         ),
-        if (_copyFailure case final error?) CatchLocalizedErrorBanner(error),
         if (_linkFailed)
           CatchNotice.inline(
             tone: CatchNoticeTone.danger,

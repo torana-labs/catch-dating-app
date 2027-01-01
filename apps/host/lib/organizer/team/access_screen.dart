@@ -74,6 +74,15 @@ class _OrganizerHostAccessFormState
   /// From the tap on Save until its answer, the question included.
   bool _saving = false;
 
+  /// Each host has their own, so what failed for one never stands on another's
+  /// page.
+  late final _removal = HostTeamManagementController.removeHostMutation(
+    widget.host.uid,
+  );
+  late final _handover = HostTeamManagementController.transferOwnershipMutation(
+    widget.host.uid,
+  );
+
   Set<OrganizerPermission> get _stored =>
       widget.access.hostCan(widget.host.uid);
 
@@ -84,14 +93,9 @@ class _OrganizerHostAccessFormState
     final name = organizerFirstName(host.displayName);
     final can = _picked ?? _stored;
     final changed = !setEquals(can, _stored);
-    final removing = ref.watch(HostTeamManagementController.removeHostMutation);
-    final handingOver = ref.watch(
-      HostTeamManagementController.transferOwnershipMutation,
-    );
-    keepNewestMutationFailure(ref, [
-      HostTeamManagementController.removeHostMutation,
-      HostTeamManagementController.transferOwnershipMutation,
-    ]);
+    final removing = ref.watch(_removal);
+    final handingOver = ref.watch(_handover);
+    keepNewestMutationFailure(ref, [_removal, _handover]);
     final busy = _saving || removing.isPending || handingOver.isPending;
     return OrganizerAccessScope(
       unsaved: changed && !busy,
@@ -263,7 +267,7 @@ class _OrganizerHostAccessFormState
       return;
     }
     await _leaveAfter(
-      () => HostTeamManagementController.transferOwnershipMutation.run(
+      () => _handover.run(
         ref,
         (tx) => tx
             .get(hostTeamManagementControllerProvider.notifier)
@@ -286,7 +290,7 @@ class _OrganizerHostAccessFormState
       return;
     }
     await _leaveAfter(
-      () => HostTeamManagementController.removeHostMutation.run(
+      () => _removal.run(
         ref,
         (tx) => tx
             .get(hostTeamManagementControllerProvider.notifier)

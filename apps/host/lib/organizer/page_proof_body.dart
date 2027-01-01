@@ -2,6 +2,7 @@ import 'package:catch_host_app/organizer/page_proof_controller.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_page_proof.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,11 +14,19 @@ class OrganizerPageProofBody extends StatelessWidget {
     required this.state,
     required this.onStart,
     required this.onCopy,
+    this.starting,
+    this.copyFailure,
   });
 
   final OrganizerPageProofState state;
   final ValueChanged<OrganizerProofMethod> onStart;
   final ValueChanged<String> onCopy;
+
+  /// The way just picked, while its code is made.
+  final OrganizerProofMethod? starting;
+
+  /// Why the code could not be copied.
+  final Object? copyFailure;
 
   static final _scheme = RegExp(r'^https?://');
 
@@ -56,6 +65,7 @@ class OrganizerPageProofBody extends StatelessWidget {
                           calendar: way.target.replaceFirst(_scheme, ''),
                         ),
                     },
+                    busy: state.pending && way.method == starting,
                     onTap: () {
                       if (!state.pending) onStart(way.method);
                     },
@@ -98,6 +108,8 @@ class OrganizerPageProofBody extends StatelessWidget {
                 ],
               ),
             ),
+          if (copyFailure case final error? when !state.ended)
+            CatchLocalizedErrorBanner(error),
           CatchNotice.inline(
             key: const ValueKey<String>('page-proof-status'),
             body: _status(l10n, attempt),

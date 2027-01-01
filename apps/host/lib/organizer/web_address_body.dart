@@ -1,6 +1,7 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_web_address.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -71,6 +72,7 @@ class WebAddressStandingBody extends StatelessWidget {
     required this.onCopy,
     this.task,
     this.error,
+    this.copyFailure,
   });
 
   final OrganizerWebAddress address;
@@ -79,6 +81,9 @@ class WebAddressStandingBody extends StatelessWidget {
   final ValueChanged<String> onCopy;
   final WebAddressTask? task;
   final String? error;
+
+  /// The value that could not be copied, and why.
+  final ({String value, Object error})? copyFailure;
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +94,11 @@ class WebAddressStandingBody extends StatelessWidget {
         if (error case final error?)
           CatchNotice.inline(tone: CatchNoticeTone.danger, body: error),
         if (address.status != WebAddressStatus.paused)
-          WebAddressRecordsSection(address: address, onCopy: onCopy),
+          WebAddressRecordsSection(
+            address: address,
+            onCopy: onCopy,
+            copyFailure: copyFailure,
+          ),
         if (canManage && address.status != WebAddressStatus.paused)
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -227,10 +236,12 @@ class WebAddressRecordsSection extends StatelessWidget {
     super.key,
     required this.address,
     required this.onCopy,
+    this.copyFailure,
   });
 
   final OrganizerWebAddress address;
   final ValueChanged<String> onCopy;
+  final ({String value, Object error})? copyFailure;
 
   /// The name as most providers ask for it: without the address it is under.
   String _shortName(WebAddressRecord record) {
@@ -275,7 +286,12 @@ class WebAddressRecordsSection extends StatelessWidget {
                   ('name', l10n.hostWebAddressName, _shortName(record)),
                   ('value', l10n.hostWebAddressValue, record.value),
                 ],
-              ])
+              ]) ...[
+                if (copyFailure case (
+                  value: final failed,
+                  :final error,
+                ) when failed == value)
+                  CatchLocalizedErrorBanner(error),
                 CatchFactRow(
                   key: ValueKey<String>(
                     'web-address-${record.type.name}-$part',
@@ -288,6 +304,7 @@ class WebAddressRecordsSection extends StatelessWidget {
                     onPressed: () => onCopy(value),
                   ),
                 ),
+              ],
             ],
           ),
       ],

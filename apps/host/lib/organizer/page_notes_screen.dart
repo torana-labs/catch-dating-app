@@ -30,6 +30,9 @@ class OrganizerPageNotesScreen extends ConsumerStatefulWidget {
 
 class _OrganizerPageNotesScreenState
     extends ConsumerState<OrganizerPageNotesScreen> {
+  /// The note on its way to another place, or off the page.
+  String? _changing;
+
   @override
   Widget build(BuildContext context) {
     final initialOrganizerId = widget.initialOrganizerId;
@@ -46,7 +49,6 @@ class _OrganizerPageNotesScreenState
               OrganizerTabRequest(organizer: organizer, uid: scope.uid),
             ),
           );
-    final change = ref.watch(OrganizerPageNotesController.changeMutation);
     final Widget body;
     if (organizer == null || member == null) {
       body = HostOrganizerScopeBody(
@@ -60,12 +62,16 @@ class _OrganizerPageNotesScreenState
         permission: OrganizerPermission.page,
       );
     } else {
+      final change = ref.watch(
+        OrganizerPageNotesController.changeMutation(organizer.id),
+      );
       body = CatchPageBody.screen(
         gap: CatchPageBodyGap.tight,
         children: [
           OrganizerPageNotesSection(
             notes: organizerNotesInOrder(organizer.notes),
             busy: change.isPending,
+            changing: _changing,
             failure: failedMutationError(change),
             onAdd: () => unawaited(_add(organizer)),
             onNote: (note) => unawaited(_options(organizer, note)),
@@ -87,6 +93,7 @@ class _OrganizerPageNotesScreenState
   }
 
   Future<void> _add(Organizer organizer) async {
+    OrganizerPageNotesController.changeMutation(organizer.id).reset(ref);
     final added = await Navigator.of(context).push<bool>(
       // page-route: in-place -- tells the list when the note is added, so it
       // has no link of its own.
@@ -132,8 +139,11 @@ class _OrganizerPageNotesScreenState
       ], title: l10n.hostOrganizerPageNoteOptions),
     );
     if (action == null || !mounted) return;
+    setState(() => _changing = note.id);
     try {
-      await OrganizerPageNotesController.changeMutation.run(ref, (tx) {
+      await OrganizerPageNotesController.changeMutation(organizer.id).run(ref, (
+        tx,
+      ) {
         final notes = tx.get(organizerPageNotesControllerProvider.notifier);
         return action == _NoteAction.remove
             ? notes.remove(organizerId: organizer.id, noteId: note.id)
@@ -146,6 +156,7 @@ class _OrganizerPageNotesScreenState
     } on Object {
       // The notice over the notes says why.
     }
+    if (mounted) setState(() => _changing = null);
   }
 }
 

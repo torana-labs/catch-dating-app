@@ -39,21 +39,32 @@ class _OrganizerWebAddressScreenState
   String _hostname = '';
   WebAddressTask? _task;
 
-  /// Why a record could not be copied or the address opened, in words.
-  String? _problem;
+  /// The value that could not be copied, and why.
+  ({String value, Object error})? _copyFailure;
+
+  /// The address did not open.
+  bool _linkFailed = false;
+
+  /// Leaves old failures behind, whatever is tried next.
+  void _forget(String organizerId) {
+    organizerWebAddressMutation(organizerId).reset(ref);
+    setState(() {
+      _copyFailure = null;
+      _linkFailed = false;
+    });
+  }
 
   /// Runs one [task]. What went wrong shows from the mutation.
   Future<void> _run(
+    String organizerId,
     WebAddressTask task,
     Future<void> Function(MutationTransaction tx) change,
   ) async {
-    if (ref.read(organizerWebAddressMutation).isPending) return;
-    setState(() {
-      _task = task;
-      _problem = null;
-    });
+    if (_task != null) return;
+    _forget(organizerId);
+    setState(() => _task = task);
     try {
-      await organizerWebAddressMutation.run(ref, change);
+      await organizerWebAddressMutation(organizerId).run(ref, change);
       if (task == WebAddressTask.add) _hostname = '';
     } on Object {
       // The page shows it.
@@ -74,6 +85,7 @@ class _OrganizerWebAddressScreenState
     );
     if (confirmed != true || !mounted) return;
     await _run(
+      organizerId,
       WebAddressTask.remove,
       (tx) => tx
           .get(organizerWebAddressStandingProvider(organizerId).notifier)
@@ -81,22 +93,19 @@ class _OrganizerWebAddressScreenState
     );
   }
 
-  Future<void> _copy(String text) async {
-    setState(() => _problem = null);
+  Future<void> _copy(String organizerId, String text) async {
+    _forget(organizerId);
     try {
       // provider-graph: ownership-widget-async:_OrganizerWebAddressScreenState._copy:await:clipboardControllerProvider.copyText watch CAT156 -- Copying through the platform clipboard controller; the widget holds only why the last copy failed, to show it beside the button until the next try.
       await ref.read(clipboardControllerProvider).copyText(text);
       if (mounted) showCatchNotice(context, context.l10n.hostWebAddressCopied);
     } on Object catch (error) {
-      if (mounted) {
-        final l10n = context.l10n;
-        setState(() => _problem = appErrorMessage(error, l10n: l10n));
-      }
+      if (mounted) setState(() => _copyFailure = (value: text, error: error));
     }
   }
 
-  Future<void> _open(Uri uri) async {
-    setState(() => _problem = null);
+  Future<void> _open(String organizerId, Uri uri) async {
+    _forget(organizerId);
     var opened = false;
     try {
       // provider-graph: ownership-widget-async:_OrganizerWebAddressScreenState._open:await:externalLinkControllerProvider.openExternal watch CAT156 -- Opening the address through the platform link controller; the widget holds only that the last try failed, to say so until the next one.
@@ -104,9 +113,7 @@ class _OrganizerWebAddressScreenState
     } on Object {
       // Said below, like a link that did not open.
     }
-    if (opened || !mounted) return;
-    final l10n = context.l10n;
-    setState(() => _problem = l10n.safetySettingsScreenExternalLinkOpenFailed);
+    if (!opened && mounted) setState(() => _linkFailed = true);
   }
 
   @override
@@ -139,16 +146,16 @@ class _OrganizerWebAddressScreenState
     } else {
       final provider = organizerWebAddressStandingProvider(organizer.id);
       final standing = ref.watch(provider);
-      final error =
-          _problem ??
-          switch (ref.watch(organizerWebAddressMutation)) {
-            MutationError(:final error) => appErrorMessage(
-              error,
-              l10n: l10n,
-              context: AppErrorContext.organizer,
-            ),
-            _ => null,
-          };
+      final error = _linkFailed
+          ? l10n.safetySettingsScreenExternalLinkOpenFailed
+          : switch (ref.watch(organizerWebAddressMutation(organizer.id))) {
+              MutationError(:final error) => appErrorMessage(
+                error,
+                l10n: l10n,
+                context: AppErrorContext.organizer,
+              ),
+              _ => null,
+            };
       body = CatchAsyncBoundary<WebAddressStanding>(
         value: standing,
         onRetry: () => ref.invalidate(provider),
@@ -162,7 +169,8 @@ class _OrganizerWebAddressScreenState
             task: _task,
             error: error,
             onRemove: () => unawaited(_remove(organizer.id, address)),
-            onCopy: (text) => unawaited(_copy(text)),
+            copyFailure: _copyFailure,
+            onCopy: (text) => unawaited(_copy(organizer.id, text)),
           ),
           null when !standing.canManage => CatchPageBody.screen(
             child: CatchEmptyState(
@@ -174,11 +182,10 @@ class _OrganizerWebAddressScreenState
             value: _hostname,
             busy: _task != null,
             error: error,
-            onChanged: (hostname) => setState(() {
+            onChanged: (hostname) {
               _hostname = hostname;
-              _problem = null;
-              organizerWebAddressMutation.reset(ref);
-            }),
+              _forget(organizer.id);
+            },
           ),
         },
       );
@@ -192,12 +199,16 @@ class _OrganizerWebAddressScreenState
           task: _task,
           onCheck: () => unawaited(
             _run(
+              organizer.id,
               WebAddressTask.check,
               (tx) => tx.get(provider.notifier).check(address!),
             ),
           ),
-          onAddAnother: () => ref.invalidate(provider),
-          onOpen: (uri) => unawaited(_open(uri)),
+          onAddAnother: () {
+            _forget(organizer.id);
+            ref.invalidate(provider);
+          },
+          onOpen: (uri) => unawaited(_open(organizer.id, uri)),
         );
       }
       if (ready != null && ready.address == null && ready.canManage) {
@@ -210,6 +221,7 @@ class _OrganizerWebAddressScreenState
                 ? null
                 : () => unawaited(
                     _run(
+                      organizer.id,
                       WebAddressTask.add,
                       (tx) => tx.get(provider.notifier).request(_hostname),
                     ),

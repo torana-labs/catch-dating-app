@@ -74,8 +74,8 @@ void main() {
       await _switchOnAndSave(tester);
       expect(find.text('Show this page is yours'), findsOneWidget);
       expect(
-        container.read(catchNoticeControllerProvider).notices,
-        isEmpty,
+        find.byType(CatchLocalizedErrorBanner, skipOffstage: false),
+        findsNothing,
         reason: 'needing proof is a step, not an error',
       );
 
@@ -158,6 +158,24 @@ void main() {
       await pumpFeatureUi(tester);
       expect(copied, ['482173']);
       expect(opened, [Uri.parse('https://ig.me/m/catch.demo')]);
+    });
+
+    testWidgets('what could not be copied or opened says so in the sheet, and '
+        'another way starts clean', (tester) async {
+      final proof = _Proof(options: const [_instagram, _luma]);
+      await _pumpSheet(tester, proof, failing: true);
+      await tester.tap(find.text('Message us on Instagram'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.byKey(const ValueKey('page-proof-copy')));
+      await tester.tap(find.byKey(const ValueKey('page-proof-open-instagram')));
+      await pumpFeatureUiFor(tester, const Duration(seconds: 10));
+      expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
+      expect(find.textContaining('That link didn’t open'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('page-proof-other-way')));
+      await pumpFeatureUi(tester);
+      expect(find.byType(CatchLocalizedErrorBanner), findsNothing);
+      expect(find.textContaining('That link didn’t open'), findsNothing);
     });
 
     testWidgets('a message from another account says which one to use', (
@@ -369,6 +387,7 @@ Future<void> _pumpSheet(
   _Proof proof, {
   List<String?>? copied,
   List<Uri>? opened,
+  bool failing = false,
   Size size = const Size(390, 844),
   double textScale = 1,
 }) async {
@@ -381,14 +400,16 @@ Future<void> _pumpSheet(
       overrides: [
         organizerPageProofRepositoryProvider.overrideWithValue(proof),
         clipboardSetterProvider.overrideWithValue(
-          (data) async => copied?.add(data.text),
+          (data) async => failing
+              ? throw StateError('no clipboard')
+              : copied?.add(data.text),
         ),
         externalUrlLauncherProvider.overrideWithValue((
           uri, {
           mode = LaunchMode.platformDefault,
         }) async {
           opened?.add(uri);
-          return true;
+          return !failing;
         }),
       ],
       child: MaterialApp(

@@ -94,11 +94,17 @@ class OrganizerPageEditBody extends StatelessWidget {
           onPress: state.canEditPage
               ? () => whenFree(() => onPhoto(index))
               : null,
-          child: CatchNetworkImage(
-            url,
-            aspect: 1,
-            corner: CatchNetworkImageSize.md,
-            placeholder: _placeholders[index % _placeholders.length],
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              CatchNetworkImage(
+                url,
+                aspect: 1,
+                corner: CatchNetworkImageSize.md,
+                placeholder: _placeholders[index % _placeholders.length],
+              ),
+              if (index == state.photoPending) const CatchLoadingIndicator(),
+            ],
           ),
         ),
       for (final upload in state.uploads)
@@ -197,8 +203,9 @@ class OrganizerPageEditBody extends StatelessWidget {
           CatchControlField(
             label: l10n.hostOrganizerPageLogo,
             help: state.logoPending
-                ? l10n.coreOrderedPhotoPickerStatusUploading
+                ? l10n.coreCatchFieldLabelSaving
                 : l10n.hostOrganizerPageLogoNote,
+            error: state.logoProblem,
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: CatchAvatar.system(

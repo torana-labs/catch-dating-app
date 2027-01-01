@@ -37,7 +37,7 @@ class OrganizerMembershipsScreen extends ConsumerWidget {
     ) {
       final provider = hostMembershipsControllerProvider(organizerId);
       void run(HostMembershipProgramCommand command) => unawaited(
-        HostMembershipsController.programMutation
+        HostMembershipsController.programMutation(organizerId)
             .run(ref, (tx) => tx.get(provider.notifier).runProgram(command))
             .catchError((Object _) {
               // The page says why, over what was tapped.
@@ -74,7 +74,9 @@ class OrganizerMembershipsScreen extends ConsumerWidget {
     );
     final scope = read.scope;
     final organizer = scope?.organizer;
-    final change = ref.watch(HostMembershipsController.programMutation);
+    final change = ref.watch(
+      HostMembershipsController.programMutation(organizerId),
+    );
     final member = scope == null || organizer == null
         ? null
         : ref.watch(

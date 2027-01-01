@@ -89,6 +89,7 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
         busy: signingOut.isPending || deleting.isPending || sharing.isPending,
         messagesFailure: failedMutationError(messages),
         sharingFailure: failedMutationError(sharing),
+        deleting: deleting.isPending,
         deletingFailure: failedMutationError(deleting),
         signingOut: signingOut.isPending,
         signOutFailure: failedMutationError(signingOut),

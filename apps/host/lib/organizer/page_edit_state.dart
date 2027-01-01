@@ -289,6 +289,8 @@ class OrganizerPageEditState {
     this.saving = false,
     this.mediaPending = false,
     this.mediaProblem,
+    this.logoProblem,
+    this.photoPending,
     this.logoPending = false,
     this.pageLink,
     this.uploads = const <PageEditUpload>[],
@@ -309,10 +311,16 @@ class OrganizerPageEditState {
   /// A logo or photo is uploading.
   final bool mediaPending;
 
-  /// Why the last picture was not picked or saved, in words.
+  /// Why the last photo was not picked or saved, in words.
   final String? mediaProblem;
 
-  /// The logo is what is uploading.
+  /// The same for the logo.
+  final String? logoProblem;
+
+  /// The photo being moved or taken off, by its place.
+  final int? photoPending;
+
+  /// The logo is being changed or taken off.
   final bool logoPending;
 
   /// The page address for the top bar, without its scheme.

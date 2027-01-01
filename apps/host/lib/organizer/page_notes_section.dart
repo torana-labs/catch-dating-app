@@ -15,6 +15,7 @@ class OrganizerPageNotesSection extends StatelessWidget {
     required this.onAdd,
     required this.onNote,
     this.busy = false,
+    this.changing,
     this.failure,
   });
 
@@ -25,6 +26,9 @@ class OrganizerPageNotesSection extends StatelessWidget {
 
   /// A note is on its way to the page or off it.
   final bool busy;
+
+  /// That note, by its id.
+  final String? changing;
 
   /// Why the last change to a note did not go through.
   final Object? failure;
@@ -51,6 +55,7 @@ class OrganizerPageNotesSection extends StatelessWidget {
                   key: ValueKey<String>('page-notes-${note.id}'),
                   title: note.text,
                   support: organizerNoteDetail(note, l10n),
+                  busy: note.id == changing,
                   onTap: () {
                     if (!busy) onNote(note);
                   },

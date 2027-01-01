@@ -1020,6 +1020,14 @@ class _HostOrganizersMutationCapture extends ConsumerStatefulWidget {
 
 class _HostOrganizersMutationCaptureState
     extends ConsumerState<_HostOrganizersMutationCapture> {
+  // The page and the host the captures show.
+  static final _pageSave = HostOrganizerEditController.updateOrganizerMutation(
+    'page/${organizerCaptureOrganizer.id}',
+  );
+  static final _removal = HostTeamManagementController.removeHostMutation(
+    HostOperationsFixtures.coHostUid,
+  );
+
   bool _started = false;
 
   @override
@@ -1036,43 +1044,30 @@ class _HostOrganizersMutationCaptureState
   }
 
   void _resetMutations() {
-    HostOrganizerEditController.updateOrganizerMutation.reset(ref);
+    _pageSave.reset(ref);
     HostTeamManagementController.addHostMutation.reset(ref);
-    HostTeamManagementController.removeHostMutation.reset(ref);
-    HostTeamManagementController.transferOwnershipMutation.reset(ref);
+    _removal.reset(ref);
   }
 
   void _seed() {
     switch (widget.mode) {
       case _HostOrganizersMutationCaptureMode.inlinePending:
-        _runPending(HostOrganizerEditController.updateOrganizerMutation);
+        _runPending(_pageSave);
         break;
       case _HostOrganizersMutationCaptureMode.inlineError:
-        _runError(
-          HostOrganizerEditController.updateOrganizerMutation,
-          StateError('Capture club update failed'),
-        );
+        _runError(_pageSave, StateError('Capture club update failed'));
         break;
       case _HostOrganizersMutationCaptureMode.inlineOffline:
-        _runError(
-          HostOrganizerEditController.updateOrganizerMutation,
-          obviousOfflineException(),
-        );
+        _runError(_pageSave, obviousOfflineException());
         break;
       case _HostOrganizersMutationCaptureMode.teamPending:
-        _runPending(HostTeamManagementController.removeHostMutation);
+        _runPending(_removal);
         break;
       case _HostOrganizersMutationCaptureMode.teamError:
-        _runError(
-          HostTeamManagementController.removeHostMutation,
-          StateError('Capture host team update failed'),
-        );
+        _runError(_removal, StateError('Capture host team update failed'));
         break;
       case _HostOrganizersMutationCaptureMode.teamOffline:
-        _runError(
-          HostTeamManagementController.removeHostMutation,
-          obviousOfflineException(),
-        );
+        _runError(_removal, obviousOfflineException());
         break;
     }
   }

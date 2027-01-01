@@ -137,7 +137,9 @@ class _OrganizerMessagingScreenState
   }
 
   void _refresh() {
-    if (mounted) ref.invalidate(hostMessagingSetupProvider(widget.organizerId));
+    if (!mounted) return;
+    setState(() => _failure = null);
+    ref.invalidate(hostMessagingSetupProvider(widget.organizerId));
   }
 
   void _checkSoon() {
@@ -177,6 +179,8 @@ class _OrganizerMessagingScreenState
             final result = await startHostWhatsappEmbeddedSignup(
               setup.embeddedSignup,
             );
+            // The host closed Meta's window.
+            if (result == null) return;
             await commands.completeWhatsappConnection(
               organizerId: organizerId,
               result: result,

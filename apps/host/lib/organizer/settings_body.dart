@@ -141,6 +141,7 @@ class OrganizerSettingsBody extends StatelessWidget {
               key: const ValueKey<String>('settings-row-delete'),
               title: l10n.hostOrganizerSettingsDelete,
               destructive: true,
+              busy: state.deleting,
               onTap: open(OrganizerSettingsAction.deleteAccount),
             ),
           ],

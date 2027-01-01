@@ -27,6 +27,7 @@ class OrganizerSettingsState {
     this.messagesFailure,
     this.sharingFailure,
     this.deletingFailure,
+    this.deleting = false,
     this.signingOut = false,
     this.signOutFailure,
   });
@@ -57,6 +58,9 @@ class OrganizerSettingsState {
 
   /// Why the account or the host profile could not be read.
   final Object? accountError;
+
+  /// The account is being deleted.
+  final bool deleting;
 
   /// Why the switch for guest messages did not save.
   final Object? messagesFailure;

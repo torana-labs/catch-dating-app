@@ -97,6 +97,13 @@
           cleanup();
           reject(new Error(message));
         };
+        // The host closed Meta's window, which is no failure.
+        const cancel = () => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          resolve(null);
+        };
         const finish = () => {
           if (settled || !authorizationCode || !signupData) return;
           settled = true;
@@ -111,7 +118,7 @@
           }
           if (payload?.type !== 'WA_EMBEDDED_SIGNUP') return;
           if (payload.event === 'CANCEL') {
-            fail('WhatsApp connection was cancelled.');
+            cancel();
             return;
           }
           if (payload.event === 'ERROR') {
@@ -147,7 +154,7 @@
         self.FB.login((response) => {
           const code = response?.authResponse?.code;
           if (!code) {
-            fail('Meta did not authorize the WhatsApp connection.');
+            cancel();
             return;
           }
           authorizationCode = String(code);
