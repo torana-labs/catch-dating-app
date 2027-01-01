@@ -6,7 +6,6 @@ import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_host_app/people/parts/group_thread_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/parts/messaging_thread_row.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -61,8 +60,6 @@ class HostMessagesBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (state.status == HostMessagesStatus.error) explained(state.error);
-    if (state.program case final program?) explained(program.error);
     final scope = state.scope;
     final program = state.program;
     final Widget threads = switch (state.status) {

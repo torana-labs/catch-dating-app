@@ -14,7 +14,6 @@ import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_payments/data/host_membership_sales_repository.dart';
 import 'package:catch_payments/data/host_sales_repository.dart';
 import 'package:catch_payments/domain/host_sales.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -126,7 +125,7 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
         ownerName: member.ownerName,
         now: widget.now ?? DateTime.now(),
         refunds: refunds?.refunds,
-        refundsError: refunds?.error ?? explained(refundsRead.error),
+        refundsError: refunds?.error ?? refundsRead.error,
         confirmingRefundId: refunds?.confirmingPaymentId,
         currencyCode: currencyCode,
         month: _month,
@@ -136,14 +135,7 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
         history: history,
         memberships: memberships.value,
         page: page.value,
-        error: [
-          for (final Object? error in [
-            page.error,
-            summary.error,
-            memberships.error,
-          ])
-            ?explained(error),
-        ].firstOrNull,
+        error: page.error ?? summary.error ?? memberships.error,
       );
       // Six quiet months say nothing about the seventh, so only then is it
       // worth asking whether anything was ever sold.

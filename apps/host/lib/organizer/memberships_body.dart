@@ -5,7 +5,6 @@ import 'package:catch_payments/domain/host_membership_admin.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
 import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_payments/parts/host_membership_plan_row.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -30,7 +29,6 @@ class OrganizerMembershipsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (state.program == null) explained(state.error);
     final program = state.program;
     if (program == null) {
       return CatchPageBody.screen(

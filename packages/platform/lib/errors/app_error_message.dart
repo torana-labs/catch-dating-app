@@ -50,32 +50,16 @@ final _explained = Expando<bool>('explained errors');
 /// Whether a screen has put this very failure into words.
 bool isExplained(Object error) => _explained[error] ?? false;
 
-/// Says that the screen showing [error] has its own words for it and its own
-/// way to try again, so the app frame stays quiet about it. Returns [error].
-///
-/// Only for a failure the screen shows: one it passes over in silence is the
-/// frame's to tell.
-T explained<T extends Object?>(T error) {
-  final Object? failure = error;
-  if (failure != null &&
-      failure is! String &&
-      failure is! num &&
-      failure is! bool &&
-      failure is! Record) {
-    _explained[failure] = true;
-  }
-  return error;
-}
-
-/// The words for [error]. A screen that explains a failure gets them here, or
-/// calls [explained] when it has its own, which is how the app frame knows
-/// which failures nobody explained.
+/// The words for [error]. Every screen that explains a failure gets them here,
+/// which is how the app frame knows which failures nobody explained.
 AppErrorDescriptor appErrorDescriptor(
   Object error, {
   required AppLocalizations l10n,
   AppErrorContext context = AppErrorContext.generic,
 }) {
-  explained(error);
+  if (error is! String && error is! num && error is! bool && error is! Record) {
+    _explained[error] = true;
+  }
   final appException = appExceptionFor(error);
   return AppErrorDescriptor(
     title: _titleFor(l10n, error, appException, context),

@@ -1,7 +1,6 @@
 import 'package:catch_audience/domain/crm/host_contact_message.dart';
 import 'package:catch_host_app/people/conversation/conversation_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -56,7 +55,6 @@ class HostConversationBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (state.status == HostConversationStatus.error) explained(state.error);
     final person = state.person;
     final header = presentation == HostConversationPresentation.pane
         ? CatchPaneHeader(

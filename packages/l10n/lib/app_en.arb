@@ -15199,8 +15199,6 @@
   "@hostSendsIntentTitle": {"description": "Groups Host outbound communication intents rather than delivery channels.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostSendsSettings": "WhatsApp",
   "@hostSendsSettings": {"description": "Opens organizer WhatsApp sender setup.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
-  "hostSendsCatchAnnouncementChannel": "Outmore announcement · Organizer",
-  "@hostSendsCatchAnnouncementChannel": {"description": "Channel and sender label for an event announcement.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostSendsFollowerUpdateChannel": "Follower update · Organizer",
   "@hostSendsFollowerUpdateChannel": {"description": "Channel and sender label for organizer follower posts.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
   "hostSendsFollowerUpdateDescription": "Followers see it on Home and under Notifications. Those who chose alerts get one.",

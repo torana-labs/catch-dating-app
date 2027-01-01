@@ -4,7 +4,6 @@ import 'package:catch_host_app/people/people_filter_labels.dart';
 import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -34,7 +33,6 @@ class HostPeopleList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (state.status == HostPeopleStatus.error) explained(state.error);
     final heading = [
       kicker,
       if (state.filtersOn > 0) hostPeopleFiltersLabel(l10n, state),

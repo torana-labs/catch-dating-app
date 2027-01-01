@@ -10,7 +10,6 @@ import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/people/automations_state.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -138,9 +137,6 @@ HostEventMessages hostEventMessages(Ref ref, String organizerId) {
       final defaults = ref.watch(
         hostEventDefaultsControllerProvider(organizerId),
       );
-      if (defaults.status == HostEventDefaultsStatus.error) {
-        explained(defaults.error);
-      }
       return switch (defaults.status) {
         HostEventDefaultsStatus.loading => const HostEventMessagesLoading(),
         HostEventDefaultsStatus.error => const HostEventMessagesFailed(),

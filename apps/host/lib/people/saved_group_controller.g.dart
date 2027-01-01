@@ -419,7 +419,7 @@ final class HostSavedGroupControllerProvider
 }
 
 String _$hostSavedGroupControllerHash() =>
-    r'27eb4fca2e53cf3f62051ec5b17776c8e6e16246';
+    r'294497e30b02ab9eb5413caadf32c39102e76ef1';
 
 /// A saved group, composed from the group read, its preview and the
 /// organizer's events (for a Went to rule's event) and tags (for a rule that

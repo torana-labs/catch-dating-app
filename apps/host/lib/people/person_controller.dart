@@ -4,7 +4,6 @@ import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_host_app/forms/offer_settings_state.dart';
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -44,8 +43,6 @@ HostPersonState hostPersonController(
   final record = catchAsyncStateFromAsyncValue(
     ref.watch(hostContactRecordProvider(organizerId, contactId)),
   );
-  if (calls.value == null) explained(calls.error);
-  if (record.value == null) explained(record.error);
   final row = summary.value;
   final view = facts.value;
   final latest = notes.value;

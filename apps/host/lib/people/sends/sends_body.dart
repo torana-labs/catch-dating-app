@@ -2,7 +2,6 @@ import 'package:catch_audience/domain/crm/host_manual_send_task.dart';
 import 'package:catch_audience/domain/crm/host_send_summary.dart';
 import 'package:catch_host_app/people/sends/sends_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -47,9 +46,6 @@ class HostSendsBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final history = state.history;
-    if (state.historyStatus == HostSendsReadStatus.error) {
-      explained(state.historyError);
-    }
     final Widget sends = switch (state.historyStatus) {
       HostSendsReadStatus.loading => const CatchLoadingIndicator(),
       HostSendsReadStatus.error => CatchErrorState(
@@ -152,7 +148,7 @@ class HostSendsQueueSection extends StatelessWidget {
     required this.onLoadMore,
     required this.onRetry,
     this.replanning = false,
-    this.withNote = true,
+    this.explained = true,
   });
 
   final HostSendsState state;
@@ -164,7 +160,7 @@ class HostSendsQueueSection extends StatelessWidget {
 
   /// Says under the list how long a draft is kept and that only the host
   /// sends it. New message leaves that to the list of sends.
-  final bool withNote;
+  final bool explained;
 
   @override
   Widget build(BuildContext context) {
@@ -179,7 +175,6 @@ class HostSendsQueueSection extends StatelessWidget {
           end: const CatchRowEnd.none(),
         );
       case HostSendsReadStatus.error:
-        explained(state.tasksError);
         return CatchNotice.inline(
           key: const ValueKey<String>('host-manual-send-queue-error'),
           tone: CatchNoticeTone.warning,
@@ -221,7 +216,7 @@ class HostSendsQueueSection extends StatelessWidget {
               ),
           ],
         ),
-        if (withNote)
+        if (explained)
           CatchText(
             l10n.hostManualSendQueueDisclosure,
             variant: CatchTextVariant.bodySmall,

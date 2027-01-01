@@ -3,7 +3,6 @@ import 'package:catch_host_app/people/duplicates/duplicates_state.dart';
 import 'package:catch_host_app/people/duplicates/widgets/duplicate_pair_card.dart';
 import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -37,7 +36,6 @@ class HostPeopleDuplicatesBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (state.status == HostDuplicatesStatus.error) explained(state.error);
     final busy = pendingPairId != null;
     final open = state.view == HostDuplicatesView.open;
     final nothing = CatchEmptyState(

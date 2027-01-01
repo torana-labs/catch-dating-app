@@ -15,7 +15,6 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -186,10 +185,10 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
         organizerType: organizer.organizerType,
         setup: setupState?.setup,
         connectionPending: setupState?.pending ?? false,
-        connectionError: setupState?.error ?? explained(connection?.error),
+        connectionError: setupState?.error ?? connection?.error,
         onboarded: onboardedState?.connectionState,
         onboardedPending: onboardedState?.pending ?? false,
-        onboardedError: onboardedState?.error ?? explained(onboarded?.error),
+        onboardedError: onboardedState?.error ?? onboarded?.error,
       );
       // Route's Catch-collected payout (KYC) card stays hidden: its
       // organizerHostClaims precondition fails for new hosts, and the payout

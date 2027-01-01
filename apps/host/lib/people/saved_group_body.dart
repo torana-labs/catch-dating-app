@@ -4,7 +4,6 @@ import 'package:catch_host_app/people/people_filter_labels.dart';
 import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_host_app/people/saved_group_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:intl/intl.dart';
@@ -51,7 +50,6 @@ class HostSavedGroupBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (state.status == HostSavedGroupStatus.error) explained(state.error);
     List<Widget> sections(HostSavedGroupState state, int atLeast) {
       final numbers = NumberFormat.decimalPattern(
         Localizations.localeOf(context).toLanguageTag(),

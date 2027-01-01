@@ -76,7 +76,7 @@ final class HostReviewsControllerProvider
 }
 
 String _$hostReviewsControllerHash() =>
-    r'fec535113d38eef60f207f6d36087756cd2d0060';
+    r'26cd048ab27166ad646ccc5c7093bda5847d9e32';
 
 /// The organizer's newest reviews under the events they are about.
 

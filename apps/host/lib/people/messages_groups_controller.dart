@@ -5,7 +5,6 @@ import 'package:catch_host_app/people/messages_groups.dart';
 import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_organizers/data/organizer_posts_repository.dart';
 import 'package:catch_platform/cache/app_clock.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -25,7 +24,6 @@ HostGroupThreads hostGroupThreads(Ref ref, String organizerId) {
   final events = catchAsyncStateFromAsyncValue(
     ref.watch(watchEventsForOrganizerProvider(organizerId)),
   ).value;
-  explained(sends.error);
   final pages = sends.value;
   return HostGroupThreads(
     threads: pages == null

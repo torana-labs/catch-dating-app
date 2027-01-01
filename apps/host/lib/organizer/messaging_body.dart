@@ -3,7 +3,6 @@ import 'package:catch_host_app/organizer/connection_card.dart';
 import 'package:catch_host_app/organizer/messaging_state.dart';
 import 'package:catch_host_app/organizer/messaging_test_section.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -30,7 +29,6 @@ class OrganizerMessagingBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final stage = state.stage;
-    if (stage == null) explained(state.error);
     final counts = state.connection?.messageCounts;
     return CatchPageBody.screen(
       children: [

@@ -124,14 +124,6 @@ void main() {
       });
     });
 
-    test('are not reported once a screen shows its own words for them', () {
-      final failure = StateError('unavailable');
-      reading(failure, (container, reported, mend) {
-        expect(explained(failure), same(failure));
-        expect(reported(), isEmpty);
-      });
-    });
-
     test('leave out finding nothing', () {
       reading(const DocumentNotFoundException('event'), (_, reported, _) {
         expect(reported(), isEmpty);

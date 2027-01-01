@@ -6,7 +6,6 @@ import 'package:catch_audience/domain/crm/host_saved_audience_definition.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/people/saved_group_state.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
@@ -127,7 +126,6 @@ HostSavedGroupState hostSavedGroupController(
   final preview = catchAsyncStateFromAsyncValue(
     ref.watch(hostSavedGroupPreviewProvider(organizerId, audienceId)),
   );
-  if (preview.value == null) explained(preview.error);
   final people = <HostSavedAudiencePreviewContact>[];
   HostSavedAudiencePreview? last;
   var loadingMore = false;
@@ -140,7 +138,6 @@ HostSavedGroupState hostSavedGroupController(
     );
     final rows = page == 0 ? preview.value : read.value;
     if (rows == null) {
-      explained(read.error);
       moreFailed = read.hasError;
       loadingMore = !read.hasError && !read.isSettledData;
       break;
@@ -210,7 +207,6 @@ HostSavedGroupState _handPicked(
     );
     final rows = value.value;
     if (rows == null) {
-      explained(value.error);
       failed = failed || value.hasError;
       loading = !value.hasError;
       break;
