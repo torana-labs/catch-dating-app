@@ -161,7 +161,6 @@ class _ElevationGrid extends StatelessWidget {
           name: 'iconButtonFloat',
           shadows: CatchElevation.iconButtonFloat,
         ),
-        _ElevationTile(name: 'toggleKnob', shadows: CatchElevation.toggleKnob),
       ],
     );
   }
