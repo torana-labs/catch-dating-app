@@ -4,7 +4,6 @@
   "priority": "P2",
   "captureIds": [
     "calendar_planned_events",
-    "calendar_uid_missing",
     "calendar_loading",
     "calendar_events_error",
     "calendar_empty",

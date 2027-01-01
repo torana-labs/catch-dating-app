@@ -71,6 +71,16 @@ test("a way with a limit fails above it and asks to lower it below", () => {
   assert.match(at(1).lines[0], /Lower `most`.*to 1/u);
 });
 
+test("a state handed straight to CatchData is at home, one a screen places is not", () => {
+  const states = body => count(body, "states");
+  assert.equal(states("x => CatchData.empty(CatchEmptyState(icon: a, title: b));"), 0);
+  assert.equal(states("x => CatchData.failed(const CatchLocalizedErrorState(error, onRetry: r));"), 0);
+  assert.equal(states("x => CatchPageBody(child: CatchEmptyState(title: b));"), 1);
+  assert.equal(states("x => CatchData.ready(CatchErrorState(title: b));"), 1);
+  assert.equal(states("x => CatchData.failed(build(CatchErrorState(title: b)));"), 1, "another call is in between");
+  assert.equal(states("x => [CatchData.empty(nothing), CatchEmptyState(title: b)];"), 1);
+});
+
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "old-ways-"));
 test.after(() => fs.rmSync(root, {recursive: true, force: true}));
 const write = (file, text) => {
@@ -96,6 +106,12 @@ test("folders are counted apart, and a new piece shows beside the old", () => {
   const one = readFolders({folders: ["app/lib/*"], ways}, {root, only: "app/lib/people/"});
   assert.deepEqual(one.map(r => r.folder), ["app/lib/people"]);
   assert.deepEqual(one[0].perFile.map(f => f.file), ["app/lib/people/deep/more.dart", "app/lib/people/list.dart"]);
+});
+
+test("a folder inside a listed one is read by itself", () => {
+  const ways = [{id: "rows", what: "Rows", old: ["CatchIndexRow"], new: []}];
+  const one = readFolders({folders: ["app/lib/*"], ways}, {root, only: "app/lib/people/deep"});
+  assert.deepEqual(one.map(r => r.perFile.map(f => f.file)), [["app/lib/people/deep/more.dart"]]);
 });
 
 test("a way with folders of its own counts there and nowhere else", () => {
@@ -129,4 +145,10 @@ test("a way can ask what a call passes: a label's look, or one answer instead of
   assert.equal(count("final a = CatchChoiceInput<int>.form(mode: CatchChipMode.single);", "pickOneChip"), 1);
   assert.equal(count("final a = CatchField<int>.choices(values: v);", "pickOneChip"), 1, "one is what it picks unless told");
   assert.equal(count("final a = CatchField<int>.choices(values: v, mode: CatchChipMode.multiple);", "pickOneChip"), 0);
+});
+
+test("a stack set to the page's section gap sets no gap of its own", () => {
+  assert.equal(count("final a = CatchStack(gap: CatchStackGap.section, children: [x]);", "gap"), 0);
+  assert.equal(count("final a = CatchStack(gap: CatchStackGap.g8, children: [x]);", "gap"), 1);
+  assert.equal(count("final a = CatchStack(gap: CatchStackGap.g8, children: [CatchStack(gap: CatchStackGap.section, children: [])]);", "gap"), 1);
 });

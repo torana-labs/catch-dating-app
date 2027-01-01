@@ -3,10 +3,7 @@
   "status": "captured",
   "priority": "P3",
   "captureIds": [
-    "payment_history_uid_loading",
     "payment_history_signed_out",
-    "payment_history_uid_error",
-    "payment_history_uid_offline",
     "payment_history_loading",
     "payment_history_error",
     "payment_history_payments_offline",

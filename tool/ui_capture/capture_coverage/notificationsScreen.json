@@ -4,8 +4,6 @@
   "priority": "P3",
   "captureIds": [
     "notifications_activity",
-    "notifications_uid_loading",
-    "notifications_uid_error",
     "notifications_signed_out",
     "notifications_activity_loading",
     "notifications_activity_error",

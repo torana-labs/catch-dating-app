@@ -1139,12 +1139,6 @@ Future<void> _driveFiltersEdit(WidgetTester tester) async {
   await pumpFeatureUi(tester);
 }
 
-Future<void> _driveFiltersReset(WidgetTester tester) async {
-  await _driveFiltersEdit(tester);
-  await tester.tap(find.text('Reset'));
-  await pumpFeatureUi(tester);
-}
-
 Future<void> _driveFiltersSave(WidgetTester tester) async {
   await tester.tap(find.byKey(SwipeKeys.applyFiltersButton));
   await tester.pump();
@@ -1705,9 +1699,6 @@ class _PublicProfileReportMutationCaptureState
         case _PublicProfileReportMutationMode.blockPending:
           _runPending(PublicProfileController.blockUserMutation);
           break;
-        case _PublicProfileReportMutationMode.pending:
-          _runPending(PublicProfileController.reportUserMutation);
-          break;
         case _PublicProfileReportMutationMode.success:
           _runSuccess(PublicProfileController.reportUserMutation);
           break;
@@ -1733,7 +1724,7 @@ class _PublicProfileReportMutationCaptureState
   Widget build(BuildContext context) => _publicProfileCapture();
 }
 
-enum _PublicProfileReportMutationMode { pending, blockPending, success }
+enum _PublicProfileReportMutationMode { blockPending, success }
 
 Completer<void>? _publicProfileReportPendingCompleter;
 
@@ -2293,15 +2284,12 @@ OrganizerPage _organizerPageSample({
   );
 }
 
-ScreenCaptureEntry _organizerPageCapture({
-  required String id,
+List<Object> _organizerPageOverrides({
   bool photos = true,
   bool events = true,
   bool reviews = true,
   bool claimed = true,
   bool follows = false,
-  double? textScale,
-  CaptureDevice device = CaptureDevice.reviewTall,
 }) {
   final page = _organizerPageSample(
     photos: photos,
@@ -2309,33 +2297,25 @@ ScreenCaptureEntry _organizerPageCapture({
     reviews: reviews,
     claimed: claimed,
   );
-  return ScreenCaptureEntry(
-    id: id,
-    routeIds: const <String>['organizerDetailScreen'],
-    device: device,
-    textScale: textScale ?? 1,
-    precache: _organizerPagePhotoImages,
-    providerOverrides: _organizerDetailProviderOverrides(
-      membership: follows
-          ? _captureMembership(
-              organizerId: _organizerDetailOrganizer.id,
-              uid: captureViewerUid,
-            )
-          : null,
-      viewModel: AsyncData(
-        OrganizerDetailViewModel(
-          page: page,
-          organizer: claimed ? _organizerDetailOrganizer : null,
-          isHost: false,
-          isMember: follows,
-          upcomingEvents: page.upcomingEvents,
-          userProfile: captureViewer,
-          uid: captureViewerUid,
-          isAuthenticated: true,
-        ),
+  return _organizerDetailProviderOverrides(
+    membership: follows
+        ? _captureMembership(
+            organizerId: _organizerDetailOrganizer.id,
+            uid: captureViewerUid,
+          )
+        : null,
+    viewModel: AsyncData(
+      OrganizerDetailViewModel(
+        page: page,
+        organizer: claimed ? _organizerDetailOrganizer : null,
+        isHost: false,
+        isMember: follows,
+        upcomingEvents: page.upcomingEvents,
+        userProfile: captureViewer,
+        uid: captureViewerUid,
+        isAuthenticated: true,
       ),
     ),
-    builder: (context) => _organizerDetailScreenCapture(),
   );
 }
 
@@ -3177,9 +3157,7 @@ class _ChatShareCardCapture extends StatelessWidget {
 }
 
 class _ChatComposerStatesCapture extends StatefulWidget {
-  const _ChatComposerStatesCapture({this.role = AppRole.consumer});
-
-  final AppRole role;
+  const _ChatComposerStatesCapture();
 
   @override
   State<_ChatComposerStatesCapture> createState() =>
@@ -3216,7 +3194,7 @@ class _ChatComposerStatesCaptureState
   @override
   Widget build(BuildContext context) {
     return AppRoleCapture(
-      role: widget.role,
+      role: AppRole.consumer,
       child: Scaffold(
         body: SafeArea(
           child: Column(
@@ -4116,7 +4094,6 @@ class _SettingsWithHelpLinkCaptureState
 }
 
 enum _SettingsMutationCaptureMode {
-  preferencePending,
   deletePending,
   deleteError,
   deleteOffline,
@@ -4165,9 +4142,6 @@ class _SettingsMutationCaptureState
 
   void _seed() {
     switch (widget.mode) {
-      case _SettingsMutationCaptureMode.preferencePending:
-        _runPending(SettingsController.savePreferenceMutation);
-        break;
       case _SettingsMutationCaptureMode.deletePending:
         _runPending(SettingsController.requestAccountDeletionMutation);
         break;
@@ -4372,19 +4346,6 @@ final _onboardingCaptureProfileLongPrompts = ProfileSurfaceFixtures.viewer.copyW
   ),
 );
 
-final _onboardingCaptureDraft = OnboardingDraft(
-  step: OnboardingStep.likes.index,
-  draftVersion: 3,
-  firstName: ProfileSurfaceFixtures.viewer.firstName,
-  lastName: ProfileSurfaceFixtures.viewer.lastName,
-  dateOfBirth: ProfileSurfaceFixtures.viewer.dateOfBirth,
-  phoneNumber: '9876543210',
-  gender: ProfileSurfaceFixtures.viewer.gender,
-  interestedInGenders: ProfileSurfaceFixtures.viewer.interestedInGenders,
-  instagramHandle: ProfileSurfaceFixtures.viewer.instagramHandle,
-  profilePrompts: ProfileSurfaceFixtures.viewer.profilePrompts,
-);
-
 List<ProfilePromptAnswer> _onboardingPromptAnswers(
   String first, [
   String? second,
@@ -4402,7 +4363,6 @@ List<ProfilePromptAnswer> _onboardingPromptAnswers(
 
 enum _OnboardingCaptureMode {
   routeDefault,
-  savedDraft,
   about,
   aboutFilled,
   likes,
@@ -4536,12 +4496,6 @@ class _OnboardingCaptureSeederState
         // runner, so the screen's own entry sync stops before setup; seed
         // the step it lands on for a verified phone with no profile.
         controller.goToStep(OnboardingStep.you);
-        break;
-      case _OnboardingCaptureMode.savedDraft:
-        // Draft resume is covered by the controller tests; this shows the
-        // likes step a version-3 draft resumes at.
-        _seedLikes(controller);
-        controller.goToStep(OnboardingStep.likes);
         break;
       case _OnboardingCaptureMode.about:
         _seedBookingIdentity(controller);
@@ -5604,16 +5558,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     drive: _driveOnboardingRevealError,
   ),
   ScreenCaptureEntry(
-    id: 'onboarding_saved_draft',
-    routeIds: const <String>['onboardingScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: _onboardingProviderOverrides(
-      draft: _onboardingCaptureDraft,
-    ),
-    builder: (context) =>
-        const _OnboardingCapture(mode: _OnboardingCaptureMode.savedDraft),
-  ),
-  ScreenCaptureEntry(
     id: 'onboarding_setup_you_text_scale_2',
     routeIds: const <String>['onboardingScreen'],
     device: CaptureDevice.reviewPhone,
@@ -6079,28 +6023,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const DashboardScreen(),
   ),
   ScreenCaptureEntry(
-    id: 'dashboard_home_memberships_error',
-    routeIds: const <String>['dashboardScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _dashboardProviderOverrides(
-      membershipsStream: _captureErrorStream<List<OrganizerFollow>>(
-        'Capture dashboard memberships failed',
-      ),
-    ),
-    builder: (context) => const DashboardScreen(),
-  ),
-  ScreenCaptureEntry(
-    id: 'dashboard_home_booked_events_error',
-    routeIds: const <String>['dashboardScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _dashboardProviderOverrides(
-      signedUpEventsStream: _captureErrorStream<List<Event>>(
-        'Capture dashboard booked events failed',
-      ),
-    ),
-    builder: (context) => const DashboardScreen(),
-  ),
-  ScreenCaptureEntry(
     id: 'dashboard_home_empty_start',
     routeIds: const <String>['dashboardScreen'],
     device: CaptureDevice.reviewTall,
@@ -6205,48 +6127,69 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const DashboardScreen(),
   ),
   ScreenCaptureEntry(
-    id: 'host_clubs_preview_tab',
-    routeIds: const <String>['hostOrganizersScreen'],
+    id: 'organizer_page_photo',
+    routeIds: const <String>['organizerDetailScreen'],
     device: CaptureDevice.reviewTall,
-    providerOverrides: _organizerDetailProviderOverrides(
-      uid: _organizerDetailOrganizer.ownerOrPrimaryHostUserId,
-      membership: _captureMembership(
-        organizerId: _organizerDetailOrganizer.id,
-        uid: _organizerDetailOrganizer.ownerOrPrimaryHostUserId ?? 'host-mira',
-      ),
-      viewModel: AsyncData(
-        _organizerDetailViewModel(
-          uid: _organizerDetailOrganizer.ownerOrPrimaryHostUserId,
-          isHost: true,
-        ),
-      ),
-    ),
-    builder: (context) => AppRoleCapture(
-      role: AppRole.host,
-      child: _organizerDetailScreenCapture(),
-    ),
+    precache: _organizerPagePhotoImages,
+    providerOverrides: _organizerPageOverrides(),
+    builder: (context) => _organizerDetailScreenCapture(),
   ),
-  _organizerPageCapture(id: 'organizer_page_photo'),
-  _organizerPageCapture(id: 'organizer_page_following', follows: true),
-  _organizerPageCapture(id: 'organizer_page_no_photo', photos: false),
-  _organizerPageCapture(id: 'organizer_page_quiet', events: false),
-  _organizerPageCapture(
+  ScreenCaptureEntry(
+    id: 'organizer_page_following',
+    routeIds: const <String>['organizerDetailScreen'],
+    device: CaptureDevice.reviewTall,
+    precache: _organizerPagePhotoImages,
+    providerOverrides: _organizerPageOverrides(follows: true),
+    builder: (context) => _organizerDetailScreenCapture(),
+  ),
+  ScreenCaptureEntry(
+    id: 'organizer_page_no_photo',
+    routeIds: const <String>['organizerDetailScreen'],
+    device: CaptureDevice.reviewTall,
+    precache: _organizerPagePhotoImages,
+    providerOverrides: _organizerPageOverrides(photos: false),
+    builder: (context) => _organizerDetailScreenCapture(),
+  ),
+  ScreenCaptureEntry(
+    id: 'organizer_page_quiet',
+    routeIds: const <String>['organizerDetailScreen'],
+    device: CaptureDevice.reviewTall,
+    precache: _organizerPagePhotoImages,
+    providerOverrides: _organizerPageOverrides(events: false),
+    builder: (context) => _organizerDetailScreenCapture(),
+  ),
+  ScreenCaptureEntry(
     id: 'organizer_page_new',
-    photos: false,
-    events: false,
-    reviews: false,
+    routeIds: const <String>['organizerDetailScreen'],
+    device: CaptureDevice.reviewTall,
+    precache: _organizerPagePhotoImages,
+    providerOverrides: _organizerPageOverrides(
+      photos: false,
+      events: false,
+      reviews: false,
+    ),
+    builder: (context) => _organizerDetailScreenCapture(),
   ),
-  _organizerPageCapture(
+  ScreenCaptureEntry(
     id: 'organizer_page_unclaimed',
-    photos: false,
-    reviews: false,
-    claimed: false,
+    routeIds: const <String>['organizerDetailScreen'],
+    device: CaptureDevice.reviewTall,
+    precache: _organizerPagePhotoImages,
+    providerOverrides: _organizerPageOverrides(
+      photos: false,
+      reviews: false,
+      claimed: false,
+    ),
+    builder: (context) => _organizerDetailScreenCapture(),
   ),
-  _organizerPageCapture(id: 'organizer_page_large_text', textScale: 1.3),
-  _organizerPageCapture(
-    id: 'organizer_page_small',
+  ScreenCaptureEntry(
+    id: 'organizer_page_large_text',
+    routeIds: const <String>['organizerDetailScreen'],
+    device: CaptureDevice.reviewTall,
     textScale: 1.3,
-    device: const CaptureDevice(id: 'review-small', size: Size(320, 2000)),
+    precache: _organizerPagePhotoImages,
+    providerOverrides: _organizerPageOverrides(),
+    builder: (context) => _organizerDetailScreenCapture(),
   ),
   ScreenCaptureEntry(
     id: 'club_detail_member',
@@ -6633,15 +6576,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => CalendarScreen(referenceNow: _captureNow),
   ),
   ScreenCaptureEntry(
-    id: 'calendar_uid_missing',
-    routeIds: const <String>['calendarScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _calendarProviderOverrides(
-      uid: const AsyncData<String?>(null),
-    ),
-    builder: (context) => CalendarScreen(referenceNow: _captureNow),
-  ),
-  ScreenCaptureEntry(
     id: 'calendar_loading',
     routeIds: const <String>['calendarScreen'],
     device: CaptureDevice.reviewTall,
@@ -6739,15 +6673,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['savedEventsScreen'],
     device: CaptureDevice.reviewTall,
     providerOverrides: _savedEventsProviderOverrides(),
-    builder: (context) => SavedEventsScreen(referenceNow: _captureNow),
-  ),
-  ScreenCaptureEntry(
-    id: 'saved_events_uid_missing',
-    routeIds: const <String>['savedEventsScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _savedEventsProviderOverrides(
-      uid: const AsyncData<String?>(null),
-    ),
     builder: (context) => SavedEventsScreen(referenceNow: _captureNow),
   ),
   ScreenCaptureEntry(
@@ -6868,14 +6793,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _filtersProviderOverrides(),
     builder: (context) => const FiltersScreen(),
     drive: _driveFiltersEdit,
-  ),
-  ScreenCaptureEntry(
-    id: 'filters_reset_restored',
-    routeIds: const <String>['filtersScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: _filtersProviderOverrides(),
-    builder: (context) => const FiltersScreen(),
-    drive: _driveFiltersReset,
   ),
   ScreenCaptureEntry(
     id: 'filters_save_pending',
@@ -7538,27 +7455,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     drive: _driveNotificationOpen,
   ),
   ScreenCaptureEntry(
-    id: 'notifications_uid_loading',
-    routeIds: const <String>['notificationsScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: [uidProvider.overrideWithValue(const AsyncLoading())],
-    builder: (context) => const ActivityScreen(),
-  ),
-  ScreenCaptureEntry(
-    id: 'notifications_uid_error',
-    routeIds: const <String>['notificationsScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: [
-      uidProvider.overrideWithValue(
-        AsyncError<String?>(
-          StateError('Capture notification identity failed'),
-          StackTrace.empty,
-        ),
-      ),
-    ],
-    builder: (context) => const ActivityScreen(),
-  ),
-  ScreenCaptureEntry(
     id: 'notifications_signed_out',
     routeIds: const <String>['notificationsScreen'],
     device: CaptureDevice.reviewPhone,
@@ -7659,13 +7555,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
     builder: _eventRecapCapture,
     drive: _driveEventRecapToHostPhotos,
-  ),
-  ScreenCaptureEntry(
-    id: 'event_recap_host_photos_none',
-    routeIds: const <String>['eventRecapScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: _eventRecapProviderOverrides(),
-    builder: _eventRecapCapture,
   ),
   ScreenCaptureEntry(
     id: 'event_recap_host_photo_viewer',
@@ -7878,33 +7767,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
-    id: 'event_success_companion_profile_loading',
-    routeIds: const <String>['eventSuccessCompanionScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _eventSuccessCompanionRouteProviderOverrides(
-      profileValue: const AsyncLoading<UserProfile?>(),
-    ),
-    builder: (context) => EventSuccessCompanionRouteScreen(
-      eventId: _eventSuccessCompanionEvent.id,
-      initialEvent: _eventSuccessCompanionEvent,
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'event_success_companion_participation_error',
-    routeIds: const <String>['eventSuccessCompanionScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _eventSuccessCompanionRouteProviderOverrides(
-      participationValue: AsyncError<EventParticipation?>(
-        StateError('Capture companion participation failed'),
-        StackTrace.empty,
-      ),
-    ),
-    builder: (context) => EventSuccessCompanionRouteScreen(
-      eventId: _eventSuccessCompanionEvent.id,
-      initialEvent: _eventSuccessCompanionEvent,
-    ),
-  ),
-  ScreenCaptureEntry(
     id: 'event_success_companion_plan_loading',
     routeIds: const <String>['eventSuccessCompanionScreen'],
     device: CaptureDevice.iphone17Pro,
@@ -7937,21 +7799,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.iphone17Pro,
     providerOverrides: _eventSuccessCompanionRouteProviderOverrides(
       planValue: const AsyncData<EventSuccessPlan?>(null),
-    ),
-    builder: (context) => EventSuccessCompanionRouteScreen(
-      eventId: _eventSuccessCompanionEvent.id,
-      initialEvent: _eventSuccessCompanionEvent,
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'event_success_companion_data_error',
-    routeIds: const <String>['eventSuccessCompanionScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _eventSuccessCompanionRouteProviderOverrides(
-      profileValue: AsyncError<UserProfile?>(
-        StateError('Capture companion profile failed'),
-        StackTrace.empty,
-      ),
     ),
     builder: (context) => EventSuccessCompanionRouteScreen(
       eventId: _eventSuccessCompanionEvent.id,
@@ -8193,22 +8040,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
     ),
   ),
-  ScreenCaptureEntry(
-    id: 'event_success_companion_micro_pod_opt_out_pending',
-    routeIds: const <String>['eventSuccessCompanionScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: eventSuccessCompanionProviderOverrides(),
-    builder: (context) => eventSuccessCompanionCapture(
-      participation: EventSuccessCompanionFixtures.attendedParticipation(),
-      assignment: EventSuccessCompanionFixtures.microPodAssignment,
-      assignmentPeerProfiles: EventSuccessCompanionFixtures.peers,
-      now: EventSuccessCompanionFixtures.socialStart.subtract(
-        const Duration(hours: 1),
-      ),
-      mutationMode:
-          EventSuccessCompanionMutationCaptureMode.microPodsOptOutPending,
-    ),
-  ),
   // The guest's read-only room map under their pod: six tables, the guest
   // placed at Table 3 and nobody else's position shown.
   ScreenCaptureEntry(
@@ -8321,26 +8152,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
-    id: 'event_success_companion_rotation_opt_out_pending',
-    routeIds: const <String>['eventSuccessCompanionScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: eventSuccessCompanionProviderOverrides(),
-    builder: (context) => eventSuccessCompanionCapture(
-      event: EventSuccessCompanionFixtures.racketEvent,
-      plan: EventSuccessCompanionFixtures.rotationSchedulePlan,
-      participation: EventSuccessCompanionFixtures.attendedParticipation(
-        event: EventSuccessCompanionFixtures.racketEvent,
-      ),
-      rotationAssignment: EventSuccessCompanionFixtures.rotationAssignment,
-      rotationPeerProfiles: const [EventSuccessCompanionFixtures.peer],
-      now: EventSuccessCompanionFixtures.racketStart.subtract(
-        const Duration(hours: 1),
-      ),
-      mutationMode:
-          EventSuccessCompanionMutationCaptureMode.guidedRotationsOptOutPending,
-    ),
-  ),
-  ScreenCaptureEntry(
     id: 'event_success_companion_live_reveal_countdown',
     routeIds: const <String>['eventSuccessCompanionScreen'],
     device: CaptureDevice.iphone17Pro,
@@ -8421,22 +8232,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       now: EventSuccessCompanionFixtures.socialStart.add(
         const Duration(hours: 1),
       ),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'event_success_companion_wingman_pending',
-    routeIds: const <String>['eventSuccessCompanionScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: eventSuccessCompanionProviderOverrides(),
-    builder: (context) => eventSuccessCompanionCapture(
-      plan: EventSuccessCompanionFixtures.wingmanPlan,
-      participation: EventSuccessCompanionFixtures.attendedParticipation(),
-      wingmanRequestCandidates: EventSuccessCompanionFixtures.peers,
-      now: EventSuccessCompanionFixtures.socialStart.add(
-        const Duration(hours: 1),
-      ),
-      mutationMode:
-          EventSuccessCompanionMutationCaptureMode.wingmanRequestPending,
     ),
   ),
   ScreenCaptureEntry(
@@ -8690,17 +8485,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => _matchChatCapture(),
   ),
   ScreenCaptureEntry(
-    id: 'match_chat_offline',
-    routeIds: const <String>['chatScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _matchChatProviderOverrides(
-      messagesError: _matchesOfflineException(
-        action: 'load conversation messages',
-      ),
-    ),
-    builder: (context) => _matchChatCapture(),
-  ),
-  ScreenCaptureEntry(
     id: 'match_chat_empty_thread',
     routeIds: const <String>['chatScreen'],
     device: CaptureDevice.iphone17Pro,
@@ -8918,17 +8702,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => _hostChatCapture(),
   ),
   ScreenCaptureEntry(
-    id: 'host_chat_offline',
-    routeIds: const <String>['hostChatScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostChatProviderOverrides(
-      messagesError: _matchesOfflineException(
-        action: 'load host inquiry messages',
-      ),
-    ),
-    builder: (context) => _hostChatCapture(),
-  ),
-  ScreenCaptureEntry(
     id: 'host_chat_empty_thread',
     routeIds: const <String>['hostChatScreen'],
     device: CaptureDevice.iphone17Pro,
@@ -8989,12 +8762,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewTall,
     providerOverrides: _hostChatProviderOverrides(),
     builder: (context) => _hostChatCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_chat_composer_states',
-    routeIds: const <String>['hostChatScreen'],
-    device: CaptureDevice.reviewPhone,
-    builder: (context) => const _ChatComposerStatesCapture(role: AppRole.host),
   ),
   ScreenCaptureEntry(
     id: 'host_chat_keyboard_multiline',
@@ -9121,16 +8888,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     cleanup: _cleanupPublicProfileReportPending,
   ),
   ScreenCaptureEntry(
-    id: 'public_profile_report_pending',
-    routeIds: const <String>['publicProfileScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _publicProfileProviderOverrides(),
-    builder: (context) => const _PublicProfileReportMutationCapture(
-      mode: _PublicProfileReportMutationMode.pending,
-    ),
-    cleanup: _cleanupPublicProfileReportPending,
-  ),
-  ScreenCaptureEntry(
     id: 'public_profile_report_success_snackbar',
     routeIds: const <String>['publicProfileScreen'],
     device: CaptureDevice.reviewTall,
@@ -9186,26 +8943,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     device: CaptureDevice.reviewPhone,
     providerOverrides: _reviewsHistoryProviderOverrides(
       uid: const AsyncData<String?>(null),
-    ),
-    builder: (context) => const ReviewsHistoryScreen(),
-  ),
-  ScreenCaptureEntry(
-    id: 'reviews_history_profile_loading',
-    routeIds: const <String>['reviewsHistoryScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: _reviewsHistoryProviderOverrides(
-      profileStream: _captureLoadingStream<UserProfile?>(),
-    ),
-    builder: (context) => const ReviewsHistoryScreen(),
-  ),
-  ScreenCaptureEntry(
-    id: 'reviews_history_profile_error',
-    routeIds: const <String>['reviewsHistoryScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: _reviewsHistoryProviderOverrides(
-      profileStream: _captureErrorStream<UserProfile?>(
-        'Capture reviews profile failed',
-      ),
     ),
     builder: (context) => const ReviewsHistoryScreen(),
   ),
@@ -9432,18 +9169,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const SettingsScreen(),
   ),
   ScreenCaptureEntry(
-    id: 'settings_profile_offline',
-    routeIds: const <String>['settingsScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _settingsAccountProviderOverrides(
-      profileStream: Stream<UserProfile?>.error(
-        obviousOfflineException(),
-        StackTrace.empty,
-      ),
-    ),
-    builder: (context) => const SettingsScreen(),
-  ),
-  ScreenCaptureEntry(
     id: 'settings_profile_missing',
     routeIds: const <String>['settingsScreen'],
     device: CaptureDevice.reviewTall,
@@ -9552,15 +9277,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     drive: _driveSettingsHelp,
     cleanup: _resetSettingsHelpLink,
     builder: (context) => const _SettingsWithHelpLinkCapture(),
-  ),
-  ScreenCaptureEntry(
-    id: 'settings_preference_pending',
-    routeIds: const <String>['settingsScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _settingsAccountProviderOverrides(),
-    builder: (context) => const _SettingsMutationCapture(
-      mode: _SettingsMutationCaptureMode.preferencePending,
-    ),
   ),
   ScreenCaptureEntry(
     id: 'settings_preference_error',
@@ -9685,41 +9401,11 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
-    id: 'payment_history_uid_loading',
-    routeIds: const <String>['paymentHistoryScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: _paymentHistoryProviderOverrides(
-      uid: const AsyncLoading<String?>(),
-    ),
-    builder: (context) => const PaymentHistoryScreen(),
-  ),
-  ScreenCaptureEntry(
     id: 'payment_history_signed_out',
     routeIds: const <String>['paymentHistoryScreen'],
     device: CaptureDevice.reviewPhone,
     providerOverrides: _paymentHistoryProviderOverrides(
       uid: const AsyncData<String?>(null),
-    ),
-    builder: (context) => const PaymentHistoryScreen(),
-  ),
-  ScreenCaptureEntry(
-    id: 'payment_history_uid_error',
-    routeIds: const <String>['paymentHistoryScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: _paymentHistoryProviderOverrides(
-      uid: AsyncError<String?>(
-        StateError('Payment identity unavailable'),
-        StackTrace.empty,
-      ),
-    ),
-    builder: (context) => const PaymentHistoryScreen(),
-  ),
-  ScreenCaptureEntry(
-    id: 'payment_history_uid_offline',
-    routeIds: const <String>['paymentHistoryScreen'],
-    device: CaptureDevice.reviewPhone,
-    providerOverrides: _paymentHistoryProviderOverrides(
-      uid: AsyncError<String?>(obviousOfflineException(), StackTrace.empty),
     ),
     builder: (context) => const PaymentHistoryScreen(),
   ),

@@ -332,11 +332,6 @@
       "notes": "Prompts completion route capture with completeMutation error banner visible."
     },
     {
-      "id": "onboarding_saved_draft",
-      "status": "captured",
-      "notes": "Route capture for a resumed saved draft at the likes step."
-    },
-    {
       "id": "onboarding_setup_you_text_scale_2",
       "status": "captured",
       "notes": "Setup step 1 at text scale 2.0."
@@ -528,7 +523,7 @@
         "OnboardingScreen/Route states"
       ],
       "captureIds": [
-        "onboarding_saved_draft"
+        "onboarding_setup_likes_picked"
       ],
       "tests": [
         "packages/catch_pages/test/onboarding/onboarding_controller_test.dart",

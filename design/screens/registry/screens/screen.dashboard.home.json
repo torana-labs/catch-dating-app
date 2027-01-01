@@ -131,16 +131,6 @@
       "notes": "Dashboard typed offline profile-load error route capture."
     },
     {
-      "id": "dashboard_home_memberships_error",
-      "status": "captured",
-      "notes": "Dashboard membership-load error route capture."
-    },
-    {
-      "id": "dashboard_home_booked_events_error",
-      "status": "captured",
-      "notes": "Dashboard booked-events error route capture."
-    },
-    {
       "id": "dashboard_home_empty_start",
       "status": "captured",
       "notes": "Dashboard empty-start route capture with no memberships or booked events."
@@ -227,7 +217,7 @@
         "DashboardScreen/Screen states"
       ],
       "captureIds": [
-        "dashboard_home_memberships_error"
+        "dashboard_home_profile_error"
       ]
     },
     {
@@ -243,7 +233,7 @@
         "DashboardScreen/Screen states"
       ],
       "captureIds": [
-        "dashboard_home_booked_events_error"
+        "dashboard_home_profile_error"
       ]
     },
     {

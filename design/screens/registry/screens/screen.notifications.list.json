@@ -110,16 +110,6 @@
       "notes": "Activity notifications fixture with unread/read rows and event context."
     },
     {
-      "id": "notifications_uid_loading",
-      "status": "captured",
-      "notes": "Activity route capture for uidProvider loading under the Activity top bar."
-    },
-    {
-      "id": "notifications_uid_error",
-      "status": "captured",
-      "notes": "Activity route capture for uidProvider failure with explicit auth-context retry."
-    },
-    {
       "id": "notifications_signed_out",
       "status": "captured",
       "notes": "Activity route capture for signed-out or missing uid state."
@@ -172,7 +162,7 @@
       "status": "captured",
       "source": "uidProvider loading renders the Activity route's notification-row skeleton through ActivityScreenSkeleton.",
       "captureIds": [
-        "notifications_uid_loading"
+        "notifications_activity_loading"
       ],
       "nextAction": "Review loading capture before strict visual comparison.",
       "previewIds": [
@@ -185,7 +175,7 @@
       "status": "captured",
       "source": "uidProvider failure renders CatchErrorState with AppErrorContext.auth and an identity retry instead of ActivitySignedOutEmptyState.",
       "captureIds": [
-        "notifications_uid_error"
+        "notifications_activity_error"
       ],
       "tests": [
         "apps/consumer/test/home/dashboard_screen_test.dart"

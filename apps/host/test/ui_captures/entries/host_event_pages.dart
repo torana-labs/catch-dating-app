@@ -1021,17 +1021,6 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
         const HostEventReviewsScreen(eventId: 'trivia', eventTitle: _title),
   ),
   ScreenCaptureEntry(
-    id: 'host_event_rehearsal',
-    routeIds: const <String>['hostEventRehearsalScreen'],
-    device: CaptureDevice.claudePhone390,
-    disableAnimations: true,
-    providerOverrides: _rehearsal(events_fixtures.rehearsalReady()),
-    builder: (context) => const HostRehearsalScreen(
-      organizerId: events_fixtures.eventsOrganizerId,
-      sessionId: 'capture-rehearsal',
-    ),
-  ),
-  ScreenCaptureEntry(
     id: 'host_event_rehearsal_end_failed',
     routeIds: const <String>['hostEventRehearsalScreen'],
     device: CaptureDevice.claudePhone390,

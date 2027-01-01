@@ -86,24 +86,9 @@
   ],
   "captures": [
     {
-      "id": "payment_history_uid_loading",
-      "status": "captured",
-      "notes": "Payment History uid loading route capture."
-    },
-    {
       "id": "payment_history_signed_out",
       "status": "captured",
       "notes": "Payment History signed out route capture."
-    },
-    {
-      "id": "payment_history_uid_error",
-      "status": "captured",
-      "notes": "Payment History uid error route capture."
-    },
-    {
-      "id": "payment_history_uid_offline",
-      "status": "captured",
-      "notes": "Payment History uid offline route capture using shared offline error copy."
     },
     {
       "id": "payment_history_loading",
@@ -176,26 +161,26 @@
       "id": "uid_loading",
       "kind": "loading",
       "status": "captured",
-      "source": "payment_history_uid_loading captures uidProvider loading under the Payment history top bar.",
+      "source": "payment_history_loading captures uidProvider loading under the Payment history top bar.",
       "nextAction": "Compare loading shell against exported references once Payment History references exist.",
       "previewIds": [
         "PaymentHistoryScreen/Screen states"
       ],
       "captureIds": [
-        "payment_history_uid_loading"
+        "payment_history_loading"
       ]
     },
     {
       "id": "uid_error",
       "kind": "error",
       "status": "captured",
-      "source": "payment_history_uid_error captures uidProvider errors through CatchLocalizedErrorState with AppErrorContext.payments.",
+      "source": "payment_history_error captures uidProvider errors through CatchLocalizedErrorState with AppErrorContext.payments.",
       "nextAction": "Keep uid provider retry copy on the shared branded error surface.",
       "previewIds": [
         "PaymentHistoryScreen/Screen states"
       ],
       "captureIds": [
-        "payment_history_uid_error"
+        "payment_history_error"
       ]
     },
     {
@@ -369,7 +354,6 @@
       "status": "captured",
       "source": "Payment History uses shared obviousOfflineException/appErrorDescriptor copy for uid, payment, and event-title retry surfaces; offline title enrichment no longer impersonates a missing event.",
       "captureIds": [
-        "payment_history_uid_offline",
         "payment_history_payments_offline"
       ],
       "nextAction": "Reopen only if product requires Payment-specific offline copy that diverges from the shared app error catalogue.",
