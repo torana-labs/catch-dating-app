@@ -341,10 +341,12 @@ class _HostProgramRoomsDetail extends StatelessWidget {
             icon: CatchIcons.magic,
             title: l10n.hostProgramRoomsSuggestion,
             body: l10n.hostProgramRoomsSuggestionBody(count: suggested.length),
-            action: CatchNoticeAction(
-              label: l10n.hostProgramRoomsPlaceThem,
-              onPressed: busy ? null : onSuggestAll,
-            ),
+            actions: [
+              CatchNoticeAction(
+                label: l10n.hostProgramRoomsPlaceThem,
+                onPressed: busy ? null : onSuggestAll,
+              ),
+            ],
           ),
       ],
     );

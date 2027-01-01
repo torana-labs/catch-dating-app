@@ -10,9 +10,10 @@
   },
   "header": {
     "variant": "host",
+    "foundingPlaces": true,
     "breadcrumbs": {"links": [{"label": "For hosts", "to": {"route": "host"}}], "current": "Quiz and game nights"}
   },
-  "footer": {"variant": "host"},
+  "footer": {"variant": "host", "phoneBar": true},
   "sections": [
     {
       "type": "hero",
@@ -63,7 +64,7 @@
         {"time": "9:00 PM", "title": "Scores in, standings hidden", "body": "You enter each round’s scores. The standings stay hidden until you reveal them, so the last round still matters."},
         {"time": "9:40 PM", "title": "The reveal", "body": "Start a countdown, and the final standings appear on every guest’s phone at once."}
       ],
-      "media": {"kind": "capture", "slot": "host-live-tablet"}
+      "media": {"kind": "capture", "slot": "host-live-phone-quiz"}
     },
     {
       "type": "tiles",
@@ -92,7 +93,7 @@
             "See exactly who came through your venue’s link",
             "Run it yourself, or host a quizmaster who uses {{brand.name}}"
           ],
-          "link": {"to": {"route": "host_venues"}}
+          "link": {"label": "{{brand.name}} for venues", "to": {"route": "host_venues"}}
         }
       ]
     },
@@ -112,6 +113,9 @@
         {"title": "Paid tickets in rupees, by UPI", "body": "No cash at the door, no screenshots."},
         {"title": "One record per player", "body": "Across every venue and every week."},
         {"title": "A link for every venue and promoter", "body": "See who filled the room."}
+      ],
+      "actions": [
+        {"label": "Compare {{brand.name}} with the alternatives", "to": {"route": "pricing", "anchor": "compare"}, "emphasis": "secondary"}
       ]
     },
     {
@@ -163,7 +167,7 @@
       ],
       "leadForm": {"id": "quiz_night_setup_guide", "requestKind": "guide", "format": "quiz-nights", "label": "Your WhatsApp number", "submitLabel": "Send me the guide"},
       "storeBadges": "host",
-      "media": {"kind": "capture", "slot": "host-create-first-event"}
+      "media": {"kind": "capture", "slot": "host-today"}
     }
   ]
 }

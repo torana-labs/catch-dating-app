@@ -1,0 +1,40 @@
+{
+  "components": [
+    {
+      "id": "route_notify_signups",
+      "kind": "route",
+      "owner": "features/notifySignups",
+      "source": "admin/src/features/notifySignups/ui/NotifySignupsScreen.tsx",
+      "exportName": "NotifySignupsScreen",
+      "css": [],
+      "preview": {
+        "status": "ready",
+        "story": "admin/src/stories/AdminRoutesNotifySignups.stories.tsx",
+        "exportName": "NotifySignupsRouteStory",
+        "states": [
+          "by-city",
+          "city-open",
+          "city-switched-off"
+        ]
+      },
+      "notes": "Get notified: who asked on the website to be messaged on WhatsApp, by city and by what they asked for (their city opening, or the app coming out), from adminListNotifySignups. Numbers are masked; the export holds them and records who took it. Opening a live city's group shows the message its people would get, how many, and the owner's approval behind a confirmation. CatchWorkspaceHeader, CatchTable, CatchSection and CatchDialog on CatchPaneLayout list-detail. Backed by the sample in admin/src/features/notifySignups/api/notifySignupsRepository.ts."
+    },
+    {
+      "id": "route_notify_signups_live_controller",
+      "kind": "route",
+      "owner": "features/notifySignups",
+      "source": "admin/src/features/notifySignups/ui/NotifySignupsRouteScreen.tsx",
+      "exportName": "NotifySignupsRouteScreen",
+      "css": [],
+      "preview": {
+        "status": "not-required",
+        "states": [
+          "live-query-wrapper",
+          "route-lazy-boundary",
+          "csv-download"
+        ]
+      },
+      "notes": "Lazy live route wrapper owns the Get notified controller and the CSV download; deterministic prop-driven visual coverage remains on route_notify_signups."
+    }
+  ]
+}

@@ -40,7 +40,7 @@ export function CatchPhotoTile({title, caption, figure, imageUrl, imageAlt, grou
   if (onPress) {
     return (
       <button {...attributes} aria-label={semanticLabel} data-square onClick={onPress} type="button">
-        {photo ? <span className={styles.media}><CatchHeroImage imageUrl={imageUrl} lazy showScrim={words} /></span> : null}
+        {photo ? <span className={styles.media}><CatchHeroImage drawnWidth="(width < 600px) 50vw, 25vw" imageUrl={imageUrl} lazy showScrim={words} /></span> : null}
         {title ? <CatchText tone="primary" variant="label-action">{title}</CatchText> : null}
         {caption ? <span className={styles.copy}><CatchText tone="primary" variant="body-small">{caption}</CatchText></span> : null}
       </button>
@@ -48,7 +48,7 @@ export function CatchPhotoTile({title, caption, figure, imageUrl, imageAlt, grou
   }
   return (
     <figure {...attributes}>
-      {photo ? <span className={styles.media}><CatchHeroImage imageUrl={imageUrl} lazy semanticLabel={imageAlt} showScrim={words} /></span> : null}
+      {photo ? <span className={styles.media}><CatchHeroImage drawnWidth="(width < 600px) 50vw, 25vw" imageUrl={imageUrl} lazy semanticLabel={imageAlt} showScrim={words} /></span> : null}
       {words ? (
         <figcaption className={styles.copy}>
           {figure ? <><CatchText tone="primary" variant="page-title">{figure}</CatchText>{" "}</> : null}

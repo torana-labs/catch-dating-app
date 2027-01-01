@@ -9,7 +9,7 @@ import 'package:catch_host_app/organizer/selection/host_organizer_selection_cont
 import 'package:catch_host_app/organizer/selection/host_organizer_switcher_sheet.dart';
 import 'package:catch_host_app/organizer/settings_body.dart';
 import 'package:catch_host_app/organizer/settings_state.dart';
-import 'package:catch_host_app/organizer/settings_usage_sharing_row.dart';
+import 'package:catch_host_app/organizer/settings_usage_sharing_dialog.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/host_profile_repository.dart';

@@ -118,6 +118,29 @@ void main() {
     expect(find.byType(EventYourBookingSection), findsNothing);
   });
 
+  testWidgets('a women-led event says so once, with a photo or without', (
+    tester,
+  ) async {
+    for (final photoUrl in ['https://img.example.test/run.jpg', null]) {
+      final event = buildEvent(photoUrl: photoUrl);
+      EventPageState stateOf({required bool womenLed}) => eventPageStateFrom(
+        page: buildEventPage(event, womenLed: womenLed),
+        event: event,
+        l10n: l10n,
+        now: now,
+      );
+      await pump(tester, stateOf(womenLed: true));
+      expect(find.text('Women-led'), findsOneWidget, reason: '$photoUrl');
+      expect(
+        tester.getSize(find.widgetWithText(CatchBadge, 'Women-led')).width,
+        lessThan(150),
+        reason: 'the badge fits its words, $photoUrl',
+      );
+      await pump(tester, stateOf(womenLed: false));
+      expect(find.text('Women-led'), findsNothing);
+    }
+  });
+
   testWidgets('says the name, the organizer and the price once', (
     tester,
   ) async {

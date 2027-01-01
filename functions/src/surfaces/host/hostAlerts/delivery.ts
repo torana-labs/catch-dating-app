@@ -16,10 +16,13 @@ import {
   alertWindowId,
   classifySupportMessage,
   isFresh,
+  listingRequestAlert,
   operatorAlertEmail,
+  organizerClaimAlert,
   overflowSummaryEmail,
   salesLeadAlert,
   supportAlert,
+  walkthroughAlert,
   type HeldAlert,
   type OperatorAlert,
 } from "./alerts";
@@ -240,6 +243,61 @@ export async function alertOnSalesIntent(deps: OperatorAlertDeps,
   const intent = await db.collection("salesInboundIntents").doc(intentId)
     .get();
   const alert = salesLeadAlert(intentId, intent.data());
+  return alert ? deliverOperatorAlert(deps, config, alert) : "ignored";
+}
+
+/**
+ * Alerts staff about a new walkthrough booking.
+ * @param {OperatorAlertDeps} deps Dependencies.
+ * @param {string} bookingId The new walkthroughBookings document.
+ * @return {Promise<AlertOutcome>} What happened.
+ */
+export async function alertOnWalkthroughBooking(deps: OperatorAlertDeps,
+  bookingId: string): Promise<AlertOutcome> {
+  const db = deps.db();
+  const config = await readOperatorAlertConfig(db);
+  if (!config) return "disabled";
+  const booking = await db.collection("walkthroughBookings").doc(bookingId)
+    .get();
+  const alert = walkthroughAlert(bookingId, booking.data());
+  return alert ? deliverOperatorAlert(deps, config, alert) : "ignored";
+}
+
+/**
+ * Alerts staff about an organizer page claim that now waits for review.
+ * @param {OperatorAlertDeps} deps Dependencies.
+ * @param {string} requestId The organizerClaimRequests document.
+ * @return {Promise<AlertOutcome>} What happened.
+ */
+export async function alertOnOrganizerClaim(deps: OperatorAlertDeps,
+  requestId: string): Promise<AlertOutcome> {
+  const db = deps.db();
+  const config = await readOperatorAlertConfig(db);
+  if (!config) return "disabled";
+  const claim = await db.collection("organizerClaimRequests").doc(requestId)
+    .get();
+  const organizerId = claim.get("organizerId");
+  const organizer = typeof organizerId === "string" && organizerId ?
+    await db.collection("organizers").doc(organizerId).get() : null;
+  const name = organizer?.get("name");
+  const alert = organizerClaimAlert(requestId, claim.data(),
+    typeof name === "string" ? name : null);
+  return alert ? deliverOperatorAlert(deps, config, alert) : "ignored";
+}
+
+/**
+ * Alerts staff about a new listing request, court orders included.
+ * @param {OperatorAlertDeps} deps Dependencies.
+ * @param {string} requestId The new takedownRequests document.
+ * @return {Promise<AlertOutcome>} What happened.
+ */
+export async function alertOnListingRequest(deps: OperatorAlertDeps,
+  requestId: string): Promise<AlertOutcome> {
+  const db = deps.db();
+  const config = await readOperatorAlertConfig(db);
+  if (!config) return "disabled";
+  const request = await db.collection("takedownRequests").doc(requestId).get();
+  const alert = listingRequestAlert(requestId, request.data());
   return alert ? deliverOperatorAlert(deps, config, alert) : "ignored";
 }
 

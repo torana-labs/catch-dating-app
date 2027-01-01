@@ -138,9 +138,16 @@ class StaffDoorBody extends StatelessWidget {
                 : l10n.hostStaffDoorClosed,
           ),
         CatchSection(
-          empty: state.query.isEmpty
-              ? l10n.hostStaffDoorEmpty
-              : l10n.hostStaffDoorNoMatch,
+          empty: state.query.trim().isNotEmpty
+              ? l10n.hostStaffDoorNoMatch
+              : switch (state.filter) {
+                  StaffDoorFilter.expected =>
+                    state.countOf(StaffDoorFilter.checkedIn) > 0
+                        ? l10n.doorEmptyArriving
+                        : l10n.doorEmptyNoGuests,
+                  StaffDoorFilter.checkedIn => l10n.doorEmpty,
+                  StaffDoorFilter.walkIns => l10n.doorEmptyWalkIns,
+                },
           children: [
             for (final guest in state.shown)
               StaffDoorGuestRow(

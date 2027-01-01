@@ -33,7 +33,7 @@ Widget catchListSectionContractStates(BuildContext context) {
           'Task rows under a muted note; the section draws the lines.',
           CatchSection(
             title: 'Needs you',
-            note: '3 before doors',
+            action: const CatchSectionAction.fact('3 before doors'),
             children: const [
               CatchIndexRow(
                 title: '2 people want in',

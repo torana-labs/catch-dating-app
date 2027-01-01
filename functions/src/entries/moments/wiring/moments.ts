@@ -2,8 +2,10 @@ import {onDocumentWritten} from "firebase-functions/v2/firestore";
 import {onSchedule} from "firebase-functions/v2/scheduler";
 import {programMomentSends} from "../../../domain/programmes/momentSends";
 import {runOrganizerMomentRequest} from "../../../domain/messaging/moments/momentCallables";
-import {ingestTravelLegWrite, runOrganizerMomentSweep} from
+import {ingestTravelLegWrite} from
   "../../../domain/messaging/moments/momentSchedule";
+import {sweepMomentsAndReminders} from
+  "../../../domain/messaging/eventNotices/reminders";
 import {buildMomentRunnerDeps} from "../../../domain/messaging/moments/momentWiring";
 import {momentTeam} from "../../../platform/callables/policies";
 import {validateRunOrganizerMomentCallablePayload} from
@@ -28,7 +30,7 @@ export const organizerMomentSweep = onSchedule(
     // Scheduler wall clock only — quiet hours use each scope's own tz.
     timeZone: "Asia/Kolkata",
   },
-  () => runOrganizerMomentSweep(buildMomentRunnerDeps(programMomentSends))
+  () => sweepMomentsAndReminders(buildMomentRunnerDeps(programMomentSends))
 );
 
 export const programTravelLegMoments = onDocumentWritten(

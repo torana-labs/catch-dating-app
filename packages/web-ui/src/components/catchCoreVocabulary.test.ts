@@ -26,7 +26,9 @@ const componentProperties = new Set(["--catch-surface-fill", "--catch-accent", "
   // Set inline by CatchStack on an equal row with minShare: the share of the longest full line that fits.
   "--catch-stack-share",
   // How many columns a CatchStack with `columns` shows at its width.
-  "--catch-stack-columns"]);
+  "--catch-stack-columns",
+  // The alignment a row that the stylesheet stacks keeps.
+  "--catch-stack-collapsed-align"]);
 
 describe("core library vocabulary", () => {
   it("lists the palette's formats in its order, each with its sheet colours", () => {

@@ -12,8 +12,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const section = applyBrand(validatedPlaybookPage(page)).sections.find((item) => item.type === "custom" && item.component === "lastEventReport");
-const labels = Object.fromEntries((section?.type === "custom" ? section.labels ?? [] : []).map((label) => [label.key, label.text]));
+const band = applyBrand(validatedPlaybookPage(page)).sections.find((section) => section.id === "try");
+const labels = Object.fromEntries((band?.type === "split" ? band.alternative?.labels ?? [] : []).map((label) => [label.key, label.text]));
 
 function type(label: string, value: string) {
   fireEvent.change(screen.getByRole("textbox", {name: label}), {target: {value}});
@@ -31,14 +31,16 @@ describe("LastEventReport", () => {
   });
 
   it("shows no figure until the host enters their own numbers", () => {
-    render(<LastEventReport ground="paper" id="numbers" labels={labels} title="See it" />);
+    render(<LastEventReport labels={labels} />);
     expect(screen.getByRole("status").textContent).toBe(labels.emptyResults);
     expect(screen.queryByText(hostFeeCalculatorCopy.fee)).toBeNull();
+    // The dark report waits for a result: no empty box.
+    expect(screen.queryByRole("heading", {name: labels.resultsTitle})).toBeNull();
   });
 
   it("builds the report from the three numbers, then compares the fee the host enters", () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
-    render(<LastEventReport ground="paper" id="numbers" labels={labels} title="See it" />);
+    render(<LastEventReport labels={labels} />);
     enterEvent("52", "400", "46");
     const fee = hostFeeQuote(20_800).fee;
     expect(screen.getByRole("status").textContent).toBe(`46 of 52 came. On ₹20,800 of ticket sales, ${brand.name}’s fee would have been ${money(fee)}.`);
@@ -59,7 +61,7 @@ describe("LastEventReport", () => {
   });
 
   it("refuses more who came than tickets sold, and shows no report until it is fixed", () => {
-    render(<LastEventReport ground="paper" id="numbers" labels={labels} />);
+    render(<LastEventReport labels={labels} />);
     enterEvent("52", "400", "60");
     expect(screen.getByText(labels.errorCameMoreThanSold)).toBeTruthy();
     expect(screen.getByRole("status").textContent).toBe(labels.fixResults);
@@ -69,14 +71,14 @@ describe("LastEventReport", () => {
   });
 
   it("states the maximum when a number is too large", () => {
-    render(<LastEventReport ground="paper" id="numbers" labels={labels} />);
+    render(<LastEventReport labels={labels} />);
     enterEvent("52", "400", "46");
     type(labels.feePercent, "120");
     expect(screen.getByText("Enter 100% or less.")).toBeTruthy();
   });
 
   it("says a free event stays free, and uses the cap's words once the fee reaches it", () => {
-    render(<LastEventReport ground="paper" id="numbers" labels={labels} />);
+    render(<LastEventReport labels={labels} />);
     enterEvent("40", "0", "35");
     expect(screen.getByText(labels.freeNote)).toBeTruthy();
     enterEvent("500", "1000", "480");

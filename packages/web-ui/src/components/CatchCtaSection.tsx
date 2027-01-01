@@ -4,6 +4,7 @@ import {useId, type HTMLAttributes, type ReactNode} from "react";
 import {catchBandActions, catchBandColor, catchBandKickerAccent, type CatchBandAction} from "./catchBandParts";
 import type {CatchTextTone} from "./catchCoreVocabulary";
 import {CatchBandHeader, type CatchBandHeaderSize, type CatchKickerAccent} from "./CatchBandHeader";
+import {CatchMarker} from "./CatchMarker";
 import {CatchStack} from "./CatchStack";
 import {CatchStoreButton, type CatchStoreButtonProps} from "./CatchStoreButton";
 import {CatchSurface} from "./CatchSurface";
@@ -40,6 +41,8 @@ export interface CatchCtaSectionProps extends Omit<HTMLAttributes<HTMLElement>, 
   /** The canvas headline size; defaults to section (56px, 36px on phones). The homepage's app band takes feature. */
   titleSize?: CatchBandHeaderSize;
   lead?: string;
+  /** Ticked lines under the lead, such as the terms of a trial. */
+  ticks?: readonly string[];
   /** D20 buttons: the first primary and the rest secondary unless named. */
   actions?: readonly CatchBandAction[];
   /** App store badges, in order; each is a CatchStoreButton. */
@@ -50,6 +53,8 @@ export interface CatchCtaSectionProps extends Omit<HTMLAttributes<HTMLElement>, 
    * tablets keep the badges.
    */
   storesWide?: ReactNode;
+  /** What comes under the badges, such as "Text me the link" on a page whose downloads come first. */
+  afterStores?: ReactNode;
   /**
    * The phone-number capture under the actions: the page passes its real
    * form (a CatchField and a submit button), which owns its state and submit.
@@ -102,9 +107,11 @@ export function CatchCtaSection({
   kickerAccent,
   titleSize = "section",
   lead,
+  ticks,
   actions,
   stores,
   storesWide,
+  afterStores,
   capture,
   media,
   form,
@@ -118,6 +125,16 @@ export function CatchCtaSection({
   const copy = (
     <CatchStack className={styles.copy} gap={24}>
       <CatchBandHeader kicker={kicker} kickerAccent={catchBandKickerAccent(kickerAccent, ground, "indigo")} kickerTone={kickerTone} lead={lead} level={level} size={titleSize} title={title} titleId={titleId} />
+      {ticks && ticks.length > 0 ? (
+        <ul className={styles.ticks}>
+          {ticks.map((line, index) => (
+            <li className={styles.tick} key={`${index}:${line}`}>
+              <CatchMarker kind="check" />
+              <CatchText variant="body">{line}</CatchText>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {catchBandActions(actions)}
       {capture != null ? <div className={styles.capture}>{capture}</div> : null}
       {stores && stores.length > 0 ? (
@@ -126,6 +143,7 @@ export function CatchCtaSection({
         </CatchStack>
       ) : null}
       {storesWide != null ? <div className={styles.storesWide}>{storesWide}</div> : null}
+      {afterStores != null ? <div className={styles.capture}>{afterStores}</div> : null}
     </CatchStack>
   );
   if (tiles && tiles.length > 0) {

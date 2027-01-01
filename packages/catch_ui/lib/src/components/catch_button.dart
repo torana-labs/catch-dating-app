@@ -13,24 +13,8 @@ import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
+part 'catch_button_kinds.dart';
 part 'catch_button_specs.dart';
-
-/// D20 variants. `quiet` is the unboxed action; `light` is primary on a dark
-/// ground until dark scopes carry their own primary.
-enum CatchButtonVariant { primary, secondary, quiet, danger, light }
-
-enum CatchButtonSize { sm, md, lg }
-
-/// Retiring: both modes draw the button's 10 px corners; the D20 rename
-/// removes it.
-enum CatchButtonMode { pill, rounded }
-
-enum CatchButtonStatus { idle, loading }
-
-enum CatchButtonTone { primary, neutral, danger }
-
-/// Meaning determines footer emphasis; features do not choose its paint.
-enum CatchButtonEmphasis { dismiss, alternative, commit }
 
 /// Canonical labelled action with command, row, text and floating recipes.
 ///
@@ -135,13 +119,15 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
        foregroundColor = null,
        borderColor = null;
 
-  /// The quiet chip a list row ends in: a tile-filled 36 px face, no outline.
-  /// Only `CatchIndexRow` builds one, from its `CatchRowEnd.action`.
+  /// The button a list row ends in, and the one under an in-page notice: a
+  /// filled 36 px face, no outline. Only `CatchIndexRow` and `CatchNotice`
+  /// build one, from the action a screen hands them.
   const CatchButton.row({
     super.key,
     required this.label,
     required this.onPressed,
     this.semanticsLabel,
+    this.status = CatchButtonStatus.idle,
   }) : _text = false,
        _command = false,
        _row = true,
@@ -165,7 +151,6 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
        variant = CatchButtonVariant.quiet,
        size = CatchButtonSize.sm,
        mode = CatchButtonMode.rounded,
-       status = CatchButtonStatus.idle,
        fullWidth = false,
        isInteractive = true,
        accentColor = null,
@@ -261,6 +246,25 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
   final bool _command;
   final bool _row;
   final IconData? _floatingIcon;
+
+  /// The clear part of a row button's tap target above and below its face, at
+  /// the reader's text size, for a label on one line. What holds the button
+  /// takes this off its own space, so the face sits where the page's rhythm
+  /// puts it. Larger text fills the target and leaves none.
+  static double rowTargetSlackOf(BuildContext context) {
+    const spec = _ButtonSizeSpec.row;
+    final painter = TextPainter(
+      text: TextSpan(text: ' ', style: spec.textStyle(context)),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final face = math.max(spec.height, painter.height + spec.paddingY * 2);
+    painter.dispose();
+    return math.max(
+      0,
+      (CatchPlatformTokens.minimumInteractiveExtent - face) / 2,
+    );
+  }
 
   /// Unbroken label width of a text-only action; dialog action reflow uses it.
   static double minimumLabelWidth(

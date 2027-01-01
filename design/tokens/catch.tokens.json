@@ -2719,39 +2719,6 @@
         }
       },
       "elevation": {
-        "fieldActive": {
-          "$type": "shadow",
-          "$description": "Lift under the active field row: CatchElevation.fieldActive.",
-          "$value": [
-            {
-              "color": {
-                "colorSpace": "srgb",
-                "components": [
-                  0.08627450980392157,
-                  0.0784313725490196,
-                  0.058823529411764705
-                ],
-                "alpha": 0.08
-              },
-              "offsetX": {
-                "value": 0,
-                "unit": "px"
-              },
-              "offsetY": {
-                "value": 6,
-                "unit": "px"
-              },
-              "blur": {
-                "value": 18,
-                "unit": "px"
-              },
-              "spread": {
-                "value": 0,
-                "unit": "px"
-              }
-            }
-          ]
-        },
         "float": {
           "$type": "shadow",
           "$description": "Floating block: popovers, the booking card, pinned bars.",
@@ -3358,39 +3325,6 @@
         }
       },
       "elevation": {
-        "fieldActive": {
-          "$type": "shadow",
-          "$description": "Lift under the active field row: CatchElevation.fieldActive.",
-          "$value": [
-            {
-              "color": {
-                "colorSpace": "srgb",
-                "components": [
-                  0,
-                  0,
-                  0
-                ],
-                "alpha": 0.55
-              },
-              "offsetX": {
-                "value": 0,
-                "unit": "px"
-              },
-              "offsetY": {
-                "value": 8,
-                "unit": "px"
-              },
-              "blur": {
-                "value": 22,
-                "unit": "px"
-              },
-              "spread": {
-                "value": 0,
-                "unit": "px"
-              }
-            }
-          ]
-        },
         "float": {
           "$type": "shadow",
           "$value": [
@@ -4670,7 +4604,7 @@
       }
     },
     "xs": {
-      "$description": "Checkboxes only: a 22px box needs a tighter corner than buttons to stay square.",
+      "$description": "A small piece inside a control, up to 36px tall (the checkbox, a search field's Filter button, a stepper's buttons, a country code), and loading lines.",
       "$value": {
         "value": 6,
         "unit": "px"
@@ -4684,21 +4618,21 @@
       }
     },
     "md": {
-      "$description": "Anything nested inside a tile; choice cards.",
+      "$description": "Anything nested inside a tile; choice cards; tiles on Android.",
       "$value": {
         "value": 16,
         "unit": "px"
       }
     },
     "lg": {
-      "$description": "Tiles.",
+      "$description": "Tiles, photos and maps.",
       "$value": {
         "value": 20,
         "unit": "px"
       }
     },
     "xl": {
-      "$description": "Spotlights, floating blocks, sheets.",
+      "$description": "Spotlights, sheets, dialogs, menus and other floating blocks.",
       "$value": {
         "value": 24,
         "unit": "px"

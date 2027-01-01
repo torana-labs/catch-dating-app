@@ -49,15 +49,12 @@ abstract final class CatchOpacity {
   /// Contact and drag preview inside the bottom tab bar.
   static const double tabBarPressedFill = 0.14;
 
-  /// Very light tint for accent-color backgrounds (date pills, soft status
-  /// pills).
+  /// Very light tint for accent-color backgrounds.
+  /// @public The website's badge, until it is drawn this way too.
   static const double subtleFill = 0.12;
 
   /// The ink shade behind a stat that sits on a format colour.
   static const double statOnColourFill = 0.08;
-
-  /// Tone wash behind a tinted Callout (design-system color-mix 7%).
-  static const double calloutFill = 0.07;
 
   // CoverStory (design-system components/explore/CoverStory) — the dark wow cover.
 
@@ -86,9 +83,6 @@ abstract final class CatchOpacity {
   static const double activityArtworkGlyph =
       GeneratedCatchOpacityTokens.activityArtworkGlyph;
 
-  /// Muted border on medium-contrast component shells (activity stamps).
-  static const double mutedBorder = 0.54;
-
   /// Confirm-dialog backdrop alpha from the implementation handoff.
   static const double confirmDialogScrim = 0.46;
 
@@ -96,9 +90,11 @@ abstract final class CatchOpacity {
   static const double onDarkMuted = 0.70;
 
   /// Canonical light-fill badge treatment over dark, media, or art surfaces.
+  /// @public The website's badge, until it is drawn this way too.
   static const double badgeOnDarkFill = 0.12;
 
   /// Canonical light hairline for badges over dark, media, or art surfaces.
+  /// @public The website's badge, until it is drawn this way too.
   static const double badgeOnDarkBorder = 0.18;
 
   static const double distanceRing = 0.28;
@@ -141,9 +137,6 @@ abstract final class CatchOpacity {
 
   /// Floating edit chrome over profile-photo slots.
   static const double photoSlotEditChrome = 0.85;
-
-  /// Prompt chip scrim over profile-photo slots.
-  static const double photoPromptScrim = 0.58;
 
   /// Floating delete chrome over profile-photo slots.
   static const double photoSlotDeleteChrome = 0.90;

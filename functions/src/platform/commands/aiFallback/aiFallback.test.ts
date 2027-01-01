@@ -177,6 +177,26 @@ test("the visitor's daily reads and the monthly cap refuse before any call", asy
   assert.equal(auditRows(capped.db)[0].outcome, "refused");
 });
 
+test("a caller's own monthly limit refuses before the shared one, by reads, by person and by spend", async () => {
+  const limit = {key: "guest-mapping", monthlyCapMicros: 1_000_000, monthlyReads: 2, perReaderMonthlyReads: 1};
+  const file = (name: string, uid: string, own = limit) => request({uid, limit: own, input: {headers: [name, "Seat"], columnShapes: ["text", "text"]}});
+  const {db, deps, calls} = harness();
+  assert.equal((await runAiFallback(file("A", "visitor-1"), deps)).status, "read");
+  assert.deepEqual(await runAiFallback(file("B", "visitor-1"), deps), {status: "refused", reason: "ai_daily_limit"});
+  assert.equal((await runAiFallback(file("C", "visitor-2"), deps)).status, "read");
+  assert.deepEqual(await runAiFallback(file("D", "visitor-3"), deps), {status: "refused", reason: "ai_cap_reached"});
+  assert.equal(calls.length, 2);
+  const own = db.read("aiFallbackUsage/task-2026-11-guest-mapping") as Record<string, number>;
+  assert.deepEqual([own.reads, own.reservedMicros, own.spentMicros], [2, 0, 100]);
+  assert.equal(monthOf(db).spentMicros, 100);
+  const usage = contractValidator("AiFallbackUsageDocument");
+  for (const row of inCollection(db, "aiFallbackUsage")) assert.equal(usage(row), true, JSON.stringify(row));
+
+  const poor = harness();
+  assert.deepEqual(await runAiFallback(file("A", "visitor-1", {...limit, monthlyCapMicros: 10}), poor.deps), {status: "refused", reason: "ai_cap_reached"});
+  assert.equal(poor.calls.length, 0);
+});
+
 test("a failed call that may have been billed keeps its whole reservation", async () => {
   const {db, deps, calls} = harness({status: 500});
   assert.deepEqual(await runAiFallback(request(), deps), {status: "refused", reason: "ai_unreadable"});

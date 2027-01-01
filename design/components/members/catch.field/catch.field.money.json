@@ -1,0 +1,29 @@
+{
+  "id": "catch.field.money",
+  "symbol": "CatchMoneyField",
+  "summary": "An amount of money after its currency's sign. It counts the currency's smallest coin, so no amount is rounded, and takes as many decimals as the currency has. Empty is not the same as free.",
+  "states": [
+    "empty",
+    "filled",
+    "no-decimals",
+    "error",
+    "locked"
+  ],
+  "file": "packages/catch_ui/lib/src/components/catch_money_field.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.field"
+  },
+  "level": "L3",
+  "roleNoun": "Field",
+  "naming": {
+    "useCase": "Money",
+    "comparedWith": [
+      "catch.field.number"
+    ],
+    "reason": "NumberField knows no currency. MoneyField takes the sign and the decimals from one CatchCurrency, so they can't disagree, and turns what was typed into whole coins once, here, instead of on every screen."
+  }
+}

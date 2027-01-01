@@ -342,18 +342,19 @@ class HostProgramInboxThreadSection extends StatelessWidget {
             icon: CatchIcons.flag,
             title: l10n.hostProgramInboxPassedTitle,
             body: hostProgramInboxEscalationText(l10n, escalation),
-            action: summary.unknownSender
-                ? null
-                : CatchNoticeAction(
-                    label: l10n.hostProgramInboxMarkHandled,
-                    onPressed: busy
-                        ? null
-                        : () => onHandling(
-                            summary,
-                            summary.handledBy,
-                            ProgramWhatsappThreadState.handled,
-                          ),
-                  ),
+            actions: [
+              if (!summary.unknownSender)
+                CatchNoticeAction(
+                  label: l10n.hostProgramInboxMarkHandled,
+                  onPressed: busy
+                      ? null
+                      : () => onHandling(
+                          summary,
+                          summary.handledBy,
+                          ProgramWhatsappThreadState.handled,
+                        ),
+                ),
+            ],
           ),
         if (canReply)
           CatchStack(

@@ -283,10 +283,7 @@ void main() {
       await tester.tap(find.text('Get directions'));
       await tester.pump();
 
-      expect(
-        find.text('Could not open directions. Please try again.'),
-        findsOneWidget,
-      );
+      expect(find.text('Directions didn’t open. Try again.'), findsOneWidget);
     });
 
     testWidgets(
@@ -393,10 +390,7 @@ void main() {
       await tester.tap(find.text('Get directions'));
       await tester.pump();
 
-      expect(
-        find.text('Could not open directions. Please try again.'),
-        findsOneWidget,
-      );
+      expect(find.text('Directions didn’t open. Try again.'), findsOneWidget);
     });
 
     test('event location state derives map and directions data', () {

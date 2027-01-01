@@ -51,7 +51,8 @@ The folders separate runtime code from its contracts and tooling:
   `packages/catch_pages/` owns the shared pages, and `packages/catch_<context>/`,
   `packages/platform/` and `packages/kernel/` own the shared Flutter runtime code.
 - `website/` and `admin/` are React applications. `packages/web-ui/` owns their
-  shared UI primitives; `packages/web-config/` owns shared web configuration.
+  shared UI primitives; `packages/web-config/` owns shared web configuration and
+  `packages/web-data/` their money, error and phone wording.
 - `functions/` owns Firebase backend code. `operations/` owns durable operations
   workflows, rather than one-off scripts.
 - `contracts/` owns business and data schemas. `design/` owns visual tokens,

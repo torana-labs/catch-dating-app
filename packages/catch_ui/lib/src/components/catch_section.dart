@@ -1,4 +1,6 @@
 import 'package:catch_ui/src/components/catch_list_section.dart';
+import 'package:catch_ui/src/components/catch_section_more.dart';
+import 'package:catch_ui/src/components/catch_section_more_row.dart';
 import 'package:flutter/widgets.dart';
 
 /// Design-system `Section`: the one way to group information, laid out by
@@ -20,6 +22,7 @@ class CatchSection extends StatelessWidget {
     this.timeline = false,
     this.columns,
     this.container = CatchSectionVariant.plain,
+    this.more,
     this.footer,
     required this.children,
   });
@@ -33,6 +36,11 @@ class CatchSection extends StatelessWidget {
   final bool timeline;
   final int? columns;
   final CatchSectionVariant container;
+
+  /// The rest of the list, as its last row; null when the list is all here.
+  final CatchSectionMore? more;
+
+  /// Support text or a control under the rows.
   final Widget? footer;
   final List<Widget> children;
 
@@ -48,6 +56,9 @@ class CatchSection extends StatelessWidget {
     columns: columns,
     container: container,
     footer: footer,
-    children: children,
+    children: [
+      ...children,
+      if (more case final more?) CatchSectionMoreRow(more),
+    ],
   );
 }

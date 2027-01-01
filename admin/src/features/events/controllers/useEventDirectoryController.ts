@@ -19,6 +19,7 @@ export interface EventDirectoryFilters {
   source: EventSourceFilter | null;
   needsCheck: boolean;
   thisWeek: boolean;
+  includeTest: boolean;
 }
 
 export interface EventDirectoryController {
@@ -38,6 +39,7 @@ export interface EventDirectoryController {
   toggleSource: (source: EventSourceFilter) => void;
   toggleNeedsCheck: () => void;
   toggleThisWeek: () => void;
+  toggleTests: () => void;
   loadMore: () => void;
   refresh: () => void;
 }
@@ -45,7 +47,7 @@ export interface EventDirectoryController {
 const pageSize = 50;
 export const initialEventDirectoryFilters: EventDirectoryFilters = {
   view: "upcoming", query: "", citySlug: null, source: null,
-  needsCheck: false, thisWeek: false,
+  needsCheck: false, thisWeek: false, includeTest: false,
 };
 
 /**
@@ -76,6 +78,7 @@ export function useEventDirectoryController({
     organizerId,
     needsCheck: filters.needsCheck,
     thisWeek: filters.thisWeek,
+    ...(filters.includeTest ? {includeTest: true} : {}),
     limit: pageSize,
   }), [filters, searchedText, organizerId]);
   const query = useInfiniteQuery({
@@ -113,6 +116,8 @@ export function useEventDirectoryController({
       needsCheck: !current.needsCheck})),
     toggleThisWeek: () => setFilters((current) => ({...current,
       thisWeek: !current.thisWeek})),
+    toggleTests: () => setFilters((current) => ({...current,
+      includeTest: !current.includeTest})),
     loadMore: () => {
       if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
     },

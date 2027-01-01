@@ -74,12 +74,25 @@
 .cover {
   display: block;
   width: calc(100% + 48px);
+  max-width: none;
   height: 140px;
   margin: calc(var(--catch-space-s5) * -1) calc(var(--catch-space-s6) * -1) var(--catch-space-micro6);
   object-fit: cover;
 }
 
-.screen .cover {
+.poster {
+  composes: ground from "./grounds.module.css";
+  display: flex;
+  align-items: flex-end;
+  box-sizing: border-box;
+  width: calc(100% + 48px);
+  height: 140px;
+  margin: calc(var(--catch-space-s5) * -1) calc(var(--catch-space-s6) * -1) var(--catch-space-micro6);
+  padding: var(--catch-space-s4) var(--catch-space-s6);
+}
+
+.screen .cover,
+.screen .poster {
   width: calc(100% + 32px);
   margin: calc(var(--catch-space-s11) * -1) calc(var(--catch-space-s4) * -1) var(--catch-space-micro6);
 }

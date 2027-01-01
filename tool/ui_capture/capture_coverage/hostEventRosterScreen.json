@@ -12,7 +12,13 @@
     "host_door_tablet_landscape",
     "host_door_loading",
     "host_door_error",
-    "host_door_empty"
+    "host_door_empty",
+    "host_door_offline_phone",
+    "host_door_workshop",
+    "host_door_run",
+    "host_door_supper",
+    "host_door_crawl",
+    "host_door_payment_transfer_qr"
   ],
   "reason": "The door, always night: arriving, in and asked on a phone, a scan that checked a guest in, and the operations layout on a landscape tablet. Its loading, error and empty states are captured on the route's own screen."
 }

@@ -88,6 +88,73 @@ describe("a website lead in the inbox", () => {
   });
 });
 
+describe("answering a lead", () => {
+  afterEach(cleanup);
+
+  const lead = {...stuck, itemId: "enquiry-guide", type: "lead", sourceKind: "salesInboundIntent", sourceId: "guide",
+    title: "Send the setup guide: Kavya Rao", state: {code: "reply_on_whatsapp", label: "Reply on WhatsApp", tone: "warning"}};
+  const offer = {whatsapp: {phone: "+919812345678", message: "Hi Kavya"}, intentRevision: 3, canLink: true, canFollowUp: true, canSendTemplate: true};
+  const open = (item: object, given: object | null, extra: object = {}, canFillIn = true) => {
+    const inbox = {...model(), items: [item], linkEnquiry: vi.fn(), createHostFromLead: vi.fn(async () => true), ...extra,
+      detail: {item, journey: [], canWork: true, canDecideClaim: false, lead: given}} as unknown as InboxScreenModel;
+    render(<InboxScreen canFillIn={canFillIn} canSettleWalkthroughs model={inbox} onSelect={vi.fn()} selectedItemId="enquiry-guide" uid="uid-1" />);
+    return inbox;
+  };
+  const blank = {itemId: "enquiry-guide", assigneeUid: null, snoozedUntil: null, note: null};
+
+  it("opens WhatsApp with the message as edited, and records the reply once", () => {
+    const opened = vi.spyOn(window, "open").mockReturnValue(null);
+    const inbox = open(lead, offer);
+    fireEvent.change(screen.getByRole("textbox", {name: /Your message/u}), {target: {value: "Hi Kavya, one minute?"}});
+    fireEvent.click(screen.getByRole("button", {name: "Reply on WhatsApp"}));
+    expect(opened).toHaveBeenCalledWith("https://wa.me/919812345678?text=Hi%20Kavya%2C%20one%20minute%3F", "_blank", "noopener,noreferrer");
+    expect(inbox.updateItem).toHaveBeenCalledWith({...blank, action: "reply"}, expect.stringContaining("Press send"));
+    cleanup();
+    const again = open({...lead, firstReply: {at: "2026-10-30T11:00:00.000Z", workingMinutes: 60, byName: "Riya Sharma"}}, offer);
+    expect(screen.getByText("After 1 hr of working time, by Riya Sharma")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", {name: "Write again on WhatsApp"}));
+    expect(again.updateItem).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", {name: "It wasn't sent"}));
+    expect(again.updateItem).toHaveBeenCalledWith({...blank, action: "undoReply"}, expect.anything());
+    opened.mockRestore();
+  });
+
+  it("links the picked host at the revision that was read, with the follow-up day", () => {
+    const inbox = open({...lead, followUpAt: "2026-11-05T04:30:00.000Z"}, offer, {hostQuery: "Quay",
+      hostMatches: [{organizerId: "quayside", name: "Quayside Supper Club", city: "Mumbai"}]});
+    fireEvent.click(screen.getByRole("button", {name: /Quayside Supper Club/u}));
+    fireEvent.click(screen.getByRole("button", {name: "Link to Quayside Supper Club"}));
+    expect(inbox.linkEnquiry).toHaveBeenCalledWith({intentId: "guide", organizerId: "quayside", expectedRevision: 3,
+      followUpAt: "2026-11-05T04:30:00.000Z"}, "Quayside Supper Club");
+  });
+
+  it("sets a day to follow up, and starts a listing for a host we don't list", () => {
+    const inbox = open(lead, offer);
+    const day = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+    fireEvent.change(screen.getByLabelText(/Follow up on/u), {target: {value: day}});
+    fireEvent.click(screen.getByRole("button", {name: "Set follow-up"}));
+    expect(inbox.updateItem).toHaveBeenCalledWith({...blank, action: "followUp", followUpAt: `${day}T04:30:00.000Z`}, expect.stringContaining("Sales Today"));
+    fireEvent.click(screen.getByRole("button", {name: "Create host"}));
+    fireEvent.change(screen.getByRole("textbox", {name: /Organizer name/u}), {target: {value: "Quayside Supper Club"}});
+    fireEvent.click(screen.getByRole("checkbox", {name: "Supper clubs"}));
+    fireEvent.click(screen.getByRole("button", {name: "Build a new listing"}));
+    expect(inbox.createHostFromLead).toHaveBeenCalledWith(expect.objectContaining({name: "Quayside Supper Club"}), "guide");
+  });
+
+  it("leaves linking, creating and follow-ups off for Support, and linking off for a sales associate", () => {
+    open(lead, {...offer, canLink: false, canFollowUp: false}, {}, false);
+    expect(screen.queryByRole("textbox", {name: /Search organizers/u})).toBeNull();
+    expect(screen.queryByRole("button", {name: "Create host"})).toBeNull();
+    expect(screen.queryByRole("button", {name: "Set follow-up"})).toBeNull();
+    expect(screen.getByRole("button", {name: "Reply on WhatsApp"})).toBeTruthy();
+    cleanup();
+    open(lead, {...offer, canLink: false, canSendTemplate: false});
+    expect(screen.queryByRole("textbox", {name: /Search organizers/u})).toBeNull();
+    expect(screen.getByRole("button", {name: "Create host"})).toBeTruthy();
+    expect(screen.queryByRole("button", {name: "Send follow-up"})).toBeNull();
+  });
+});
+
 describe("a host enquiry in the inbox", () => {
   afterEach(cleanup);
 
@@ -294,13 +361,16 @@ describe("a lead's reply deadline", () => {
 
   it("shows a late reply on the item and in the count above the queue", () => {
     const lead = {...stuck, itemId: "lead-1", type: "lead", sourceKind: "salesInboundIntent", sourceId: "1",
-      waitingSince: "2026-10-19T07:00:00.000Z"};
-    const inbox = {...model(), items: [lead], detail: {item: lead, journey: [], canWork: true, canDecideClaim: false}} as
+      waitingSince: "2026-10-19T07:00:00.000Z", replyDueAt: "2026-10-20T07:00:00.000Z", assigneeUid: "uid-9", assigneeName: "Riya Sharma"};
+    // One lead on this page; the server counts the other late one too.
+    const inbox = {...model(), items: [lead], replies: {overdue: 2, weekCount: 4, weekMedianMinutes: 130}, detail: {item: lead, journey: [], canWork: true, canDecideClaim: false}} as
       unknown as InboxScreenModel;
     render(<InboxScreen canFillIn={false} canSettleWalkthroughs model={inbox} onSelect={vi.fn()} selectedItemId={lead.itemId} uid="uid-1" />);
     expect(screen.getByText("Reply was due")).toBeTruthy();
     expect(screen.getByText(/20 Oct.*12:30/u)).toBeTruthy();
-    expect(screen.getByText(/1 reply overdue/u)).toBeTruthy();
+    expect(screen.getByText(/2 replies overdue · usual reply 2 hr 10 min this week/u)).toBeTruthy();
+    expect(screen.getByText("Riya Sharma")).toBeTruthy();
+    expect(screen.queryByText("uid-9")).toBeNull();
   });
 });
 
@@ -319,7 +389,7 @@ describe("an inbox that did not load", () => {
   it("says an item did not open, in the server's words when it has some, without guessing why", () => {
     const inbox = {...model(), detail: null, detailError: true, detailErrorText: null, retryDetail: vi.fn()} as unknown as InboxScreenModel;
     const {rerender} = draw(inbox, false);
-    expect(screen.getByText("This item could not be opened")).toBeTruthy();
+    expect(screen.getByText("This item could not be loaded")).toBeTruthy();
     expect(screen.queryByText(/already/u)).toBeNull();
     fireEvent.click(screen.getByRole("button", {name: "Try again"}));
     expect(inbox.retryDetail).toHaveBeenCalled();
@@ -341,7 +411,7 @@ describe("an inbox that did not load", () => {
     const enquiry = {...stuck, itemId: "enquiry-1", type: "enquiry", sourceKind: "salesInboundIntent", sourceId: "1"};
     const inbox = {...model(), items: [enquiry], detail: {item: enquiry, journey: [], canWork: true, canDecideClaim: false},
       hostQuery: "Quayside", hostSearchFailed: true, retryHostSearch: vi.fn()} as unknown as InboxScreenModel;
-    render(<InboxScreen canFillIn={false} canSettleWalkthroughs model={inbox} onSelect={vi.fn()} selectedItemId={enquiry.itemId} uid="uid-1" />);
+    render(<InboxScreen canFillIn canSettleWalkthroughs model={inbox} onSelect={vi.fn()} selectedItemId={enquiry.itemId} uid="uid-1" />);
     expect(screen.getByText("Organizers could not be searched")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", {name: "Try again"}));
     expect(inbox.retryHostSearch).toHaveBeenCalled();

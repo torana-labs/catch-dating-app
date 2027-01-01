@@ -71,10 +71,10 @@ void main() {
         copy(OnboardingStep.photos, profileCompletionOnly: true).title,
         'Complete your profile to stay in touch',
       );
-      expect(copy(OnboardingStep.prompts).title, 'Show your personality');
+      expect(copy(OnboardingStep.prompts).title, 'Say a little about yourself');
       expect(
         copy(OnboardingStep.prompts, profileCompletionOnly: true).title,
-        'Add prompts so people know you',
+        'Say a little about yourself',
       );
     });
   });

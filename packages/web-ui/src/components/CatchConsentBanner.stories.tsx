@@ -17,7 +17,7 @@ const meta = {
   component: CatchConsentBanner,
   parameters: {viewport: {options: fitViewports}},
   args: {
-    allow: {label: "Allow analytics and marketing", onPressed: () => undefined},
+    allow: {label: "Allow analytics and marketing", shortLabel: "Allow", onPressed: () => undefined},
     reject: {label: "Reject", onPressed: () => undefined},
     customize: {
       label: "Customize",
@@ -39,6 +39,7 @@ const meta = {
     details: "Choose essential only, site analytics, or analytics and marketing measurement. You can change or withdraw your choice at any time from the footer.",
     detailsLabel: "Details",
     label: "Cookie choices",
+    shortSummary: "Allow cookies to measure this site and our ads?",
     summary: "Allow cookies so we can see what’s working on this site and which of our ads bring people here.",
   },
 } satisfies Meta<typeof CatchConsentBanner>;
@@ -65,6 +66,20 @@ async function expectOnScreen(banner: HTMLElement, names: readonly string[]) {
       expect({name, shown: rect.top >= top && rect.bottom <= bottom}).toEqual({name, shown: true});
     }
   });
+}
+
+/** Allow, Reject and Customize side by side, Allow and Reject the same size, and most of the screen left to the page. */
+async function expectOneRow(banner: HTMLElement) {
+  const [allow, reject, customize] = ["Allow", "Reject", "Customize"].map((name) => within(banner).getByRole("button", {name}).getBoundingClientRect());
+  await expect([reject.top, customize.top]).toEqual([allow.top, allow.top]);
+  await expect(Math.abs(allow.width - reject.width)).toBeLessThan(1);
+  await expect(allow.height).toBe(reject.height);
+  await expect(banner.offsetHeight).toBeLessThanOrEqual(120);
+  // The row has room to spare: it holds while a wider fallback font shows.
+  const buttons = ["Allow", "Reject", "Customize"].map((name) => within(banner).getByRole("button", {name}));
+  for (const button of buttons) button.style.letterSpacing = "1px";
+  await expect(new Set(buttons.map((button) => button.getBoundingClientRect().top)).size).toBe(1);
+  for (const button of buttons) button.style.letterSpacing = "";
 }
 
 /** When the text above the buttons scrolls, it says so: its lower edge fades and a hairline sits over the buttons. */
@@ -98,20 +113,24 @@ const fit = (viewport: keyof typeof fitViewports, optionsWhole = false): Story =
     const banner = await within(canvasElement.ownerDocument.body).findByRole("complementary", {name: "Cookie choices"});
     // The viewport really is the short screen under test.
     await expect(window.innerWidth).toBe(Number.parseInt(fitViewports[viewport].styles.width, 10));
-    await expectOnScreen(banner, ["Allow analytics and marketing", "Reject"]);
-    await userEvent.click(within(banner).getByText("Details"));
-    await expectOnScreen(banner, ["Allow analytics and marketing", "Reject"]);
+    await expectOnScreen(banner, ["Allow", "Reject"]);
+    if (optionsWhole) await expectOneRow(banner);
     await expectScrollShown(banner);
     await userEvent.click(within(banner).getByRole("button", {name: "Customize"}));
     await userEvent.click(within(banner).getByRole("checkbox", {name: /Marketing measurement/u}));
     await expectOnScreen(banner, ["Save choices", "Back"]);
     if (optionsWhole) await expectOptionsWhole(banner);
     await expectScrollShown(banner);
+    // The full statement is under Customize here, and never pushes Save and Back off the screen.
+    await userEvent.click(within(banner).getByText("Details"));
+    await expectOnScreen(banner, ["Save choices", "Back"]);
+    await expectScrollShown(banner);
   },
 });
 
 /**
- * Allow and Reject stay on screen together, with Details open too, and Save and Back stay reachable.
+ * Allow and Reject stay on screen together, and Save and Back stay reachable with Details open too.
+ * On a phone held upright the choices share one row, and the banner leaves the page in view.
  * At normal text on a phone held upright, Customize also grows to show both options whole.
  */
 export const Fits375x812: Story = fit("consent375Tall", true);

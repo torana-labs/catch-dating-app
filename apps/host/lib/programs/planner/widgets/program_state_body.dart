@@ -3,12 +3,13 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The program while it loads, or when its read failed, with Try again.
+/// A program page while it loads, or when its read failed, with Try again.
 class HostProgramStateBody extends StatelessWidget {
   const HostProgramStateBody({
     super.key,
     required this.status,
     required this.onRetry,
+    this.errorTitle,
   }) : title = null,
        onBack = null;
 
@@ -20,19 +21,23 @@ class HostProgramStateBody extends StatelessWidget {
     required this.status,
     required VoidCallback this.onBack,
     required this.onRetry,
-  });
+  }) : errorTitle = null;
 
   final String? title;
   final HostProgramStatus status;
   final VoidCallback? onBack;
   final VoidCallback onRetry;
 
+  /// What failed, where it is the program itself; the page otherwise, since a
+  /// loaded program can have a guest list or trips that fail.
+  final String? errorTitle;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final state = status == HostProgramStatus.error
         ? CatchErrorState(
-            title: l10n.hostProgramErrorTitle,
+            title: errorTitle ?? l10n.hostProgramPageErrorTitle,
             message: l10n.hostProgramErrorBody,
             retryLabel: l10n.hostProgramRetry,
             onRetry: onRetry,

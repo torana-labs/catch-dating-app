@@ -4,7 +4,9 @@
  * sticky 24px below the top; one 760px centered column without contents or
  * an aside, and one column below 840px with the side column after the text.
  * Sections are 44px apart; paragraphs 12px. A tip and the contents sit on
- * paper, at radius md and lg.
+ * paper, at radius md and lg. Below 840px the contents are a closed box
+ * under the headline instead. A section that opens a stage has the stage's
+ * name above its heading, under a rule.
  */
 .article {
   display: grid;
@@ -33,6 +35,17 @@
   margin-top: var(--catch-space-s11);
   scroll-margin-top: var(--catch-space-s6);
 }
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--catch-space-s1);
+  margin-bottom: var(--catch-space-s4);
+  padding-top: var(--catch-space-s5);
+  border-top: var(--catch-stroke-emphasis) solid var(--catch-theme-ink);
+}
+
+.stage[data-rule] { margin-bottom: 0; }
 
 .paragraph { margin: 0; }
 
@@ -103,6 +116,54 @@
   font-size: var(--catch-typography-role-body-small-size);
   line-height: var(--catch-typography-role-body-small-line-height);
   text-decoration: none;
+}
+
+.contents {
+  margin-top: var(--catch-space-s6);
+  border-radius: var(--catch-radius-lg);
+  background: var(--catch-ground-paper-fill);
+  color: var(--catch-ground-paper-ink);
+  --catch-theme-ink: var(--catch-ground-paper-ink);
+  --catch-theme-ink2: var(--catch-ground-paper-ink-secondary);
+}
+
+.contents nav { padding: 0 var(--catch-space-micro18) var(--catch-space-s4); }
+
+.contents .link {
+  display: flex;
+  align-items: center;
+  min-height: var(--catch-size-touch-min);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--catch-space-s3);
+  min-height: var(--catch-size-touch-min);
+  padding: var(--catch-space-s1) var(--catch-space-micro18);
+  border-radius: var(--catch-radius-lg);
+  list-style: none;
+  cursor: pointer;
+}
+
+.summary::-webkit-details-marker { display: none; }
+
+.summary:focus-visible {
+  outline: var(--catch-stroke-focus-ring) solid var(--catch-theme-ink);
+  outline-offset: var(--catch-space-micro2);
+}
+
+.chevron {
+  display: flex;
+  transform: rotate(90deg);
+  transition: transform var(--catch-motion-fast) var(--catch-motion-standard-curve);
+}
+
+.contents[open] .chevron { transform: rotate(-90deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron { transition: none; }
 }
 
 .link[aria-current] {

@@ -77,7 +77,7 @@ Future<AppAnalytics> _pump(WidgetTester tester, _Device device) async {
 }
 
 bool _isOn(WidgetTester tester) =>
-    tester.widget<CatchToggleInput>(_switch).value;
+    tester.widget<CatchSettingRow>(_switch).value;
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);

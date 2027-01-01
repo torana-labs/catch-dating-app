@@ -76,7 +76,7 @@ class _Conversations extends Fake implements ConversationRepository {
 }
 
 void main() {
-  const unavailable = 'Program conversations unavailable';
+  const unavailable = 'This program’s messages didn’t load';
   final event = buildEvent(id: 'event', organizerId: 'org');
 
   Future<({ProviderContainer container, _Conversations conversations})> mount(

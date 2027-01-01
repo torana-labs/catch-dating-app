@@ -17,6 +17,7 @@ import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -379,7 +380,8 @@ void main() {
     await _pump(
       tester,
       HostEventReviewsBody(
-        reviews: [
+        onRetry: () {},
+        reviews: AsyncData([
           Review(
             id: 'old',
             organizerId: 'organizer-1',
@@ -403,7 +405,7 @@ void main() {
               updatedAt: _made,
             ),
           ),
-        ],
+        ]),
         onReview: (review) => opened.add(review.id),
       ),
     );

@@ -1101,8 +1101,7 @@ List<Object> allowedFeedback(material.BuildContext context) {
   return [
     SnackBar.new, MaterialBanner.new, messenger.showSnackBar,
     CatchBanner.statuses(), CatchBanner.statuses,
-    const ui.CatchBanner(message: 'Inline'), ui.CatchBanner.new,
-    ui.CatchBanner.error, ui.CatchBanner.errorWithRetry,
+    ui.CatchNotice.inline(body: 'Inline'), ui.CatchNotice.inline,
     const ui.CatchBannerStatusScope(statuses: [], child: material.SizedBox()),
   ];
 }
@@ -2268,6 +2267,12 @@ packages/catch_ui/lib/src/primitives/catch_text_variant.dart|catch_no_raw_letter
 packages/catch_ui/lib/src/components/catch_probe.dart|catch_no_raw_letter_spacing|1|const style = TextStyle(letterSpacing: 1);
 packages/catch_ui/lib/src/components/catch_slider_input.dart|catch_no_raw_button_control|0|Widget slide() => Slider(value: 0, onChanged: (_) {});
 packages/catch_ui/lib/src/components/catch_probe.dart|catch_no_raw_button_control|1|Widget slide() => Slider(value: 0, onChanged: (_) {});
+packages/catch_ui/lib/src/components/catch_checkbox_input.dart|catch_no_raw_material_control|0|Widget tick() => CheckboxListTile(value: false, onChanged: (_) {});
+packages/catch_ui/lib/src/components/catch_probe.dart|catch_no_raw_material_control|1|Widget tick() => CheckboxListTile(value: false, onChanged: (_) {});
+packages/catch_ui/lib/src/primitives/catch_loading_indicator.dart|catch_no_raw_material_control|0|Widget wait() => const CircularProgressIndicator();
+packages/catch_ui/lib/src/primitives/catch_probe.dart|catch_no_raw_material_control|1|Widget wait() => const CircularProgressIndicator();
+apps/host/lib/today/today_screen.dart|catch_no_raw_button_control|2|Widget type() => const Column(children: [CupertinoTextField(), CupertinoSearchTextField()]);
+apps/host/lib/today/today_screen.dart|catch_no_raw_material_control|2|Widget wait() => const Column(children: [CircularProgressIndicator(), CircularProgressIndicator.adaptive()]);
 packages/catch_ui/lib/src/components/catch_probe.dart|catch_status_strip_is_layout_owned|0|/// Says where [CatchBanner.statuses] goes.\nconst note = 0;
 packages/catch_ui/lib/src/components/catch_probe.dart|catch_status_strip_is_layout_owned|1|const strip = CatchBanner.statuses(statuses: []);
 packages/catch_ui/lib/src/components/catch_probe.dart|catch_no_low_level_typography_role|0|TextStyle role(BuildContext context) => CatchTextStyles.bodyS(context);

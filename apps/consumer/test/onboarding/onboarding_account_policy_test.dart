@@ -486,7 +486,7 @@ void main() {
     expect(container.read(onboardingControllerProvider).firstName, 'Asha');
     profiles.gate.completeError(const ValidationException('Please try again.'));
     await pumpOnboardingUi(tester);
-    expect(find.byType(CatchBanner), findsOneWidget);
+    expect(find.byType(CatchNotice), findsOneWidget);
     expect(
       tester.widget<CatchButton>(find.byKey(OnboardingFormKeys.skip)).onPressed,
       isNotNull,

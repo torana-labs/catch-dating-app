@@ -237,9 +237,10 @@ class OrganizerIdentitySection extends StatelessWidget {
           ),
         ],
         if (page.womenLed)
-          CatchBadge(
-            label: l10n.organizerPageWomenLed,
-            tone: CatchBadgeTone.brand,
+          // The badge is as wide as its words, not the page.
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: CatchBadge(label: l10n.organizerPageWomenLed),
           ),
         if (page.headline case final headline? when headline.isNotEmpty)
           CatchText(headline),

@@ -21,15 +21,6 @@ abstract final class CatchElevation {
     ),
   ];
 
-  /// Toggle knob shadow from the handoff control primitive.
-  static const List<BoxShadow> toggleKnob = <BoxShadow>[
-    BoxShadow(
-      color: Color.fromRGBO(0, 0, 0, 0.25),
-      blurRadius: 3,
-      offset: Offset(0, 1),
-    ),
-  ];
-
   /// Floating block: popovers, the booking card, pinned bars.
   static List<BoxShadow> float(Brightness brightness) =>
       brightness == Brightness.dark
@@ -73,14 +64,6 @@ abstract final class CatchElevation {
   static List<BoxShadow> focusRing(CatchTokens t) => <BoxShadow>[
     BoxShadow(color: t.primarySoft, spreadRadius: CatchSpacing.micro3),
   ];
-
-  /// Exact active-field lift from the Field handoff. Field rows deliberately
-  /// use one shadow layer so the pressed-to-focused handoff reads as one tile
-  /// instead of two competing elevations.
-  static List<BoxShadow> fieldActive(Brightness brightness) =>
-      brightness == Brightness.dark
-      ? GeneratedCatchThemeElevationTokens.darkFieldActive
-      : GeneratedCatchThemeElevationTokens.lightFieldActive;
 
   /// The soft drop under a map pin's label.
   static final List<BoxShadow> mapPin = <BoxShadow>[

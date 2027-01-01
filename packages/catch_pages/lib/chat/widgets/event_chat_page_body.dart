@@ -112,12 +112,13 @@ class EventChatPageBody extends StatelessWidget {
                       : l.eventChatProfileHelp,
                   tone: CatchNoticeTone.neutral,
                   icon: CatchIcons.person,
-                  action: onReviewProfile == null
-                      ? null
-                      : CatchNoticeAction(
-                          label: l.eventChatReviewProfile,
-                          onPressed: onReviewProfile!,
-                        ),
+                  actions: [
+                    if (onReviewProfile != null)
+                      CatchNoticeAction(
+                        label: l.eventChatReviewProfile,
+                        onPressed: onReviewProfile!,
+                      ),
+                  ],
                 )
               else if (access.canJoin)
                 CatchButton(

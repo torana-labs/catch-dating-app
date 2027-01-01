@@ -1,0 +1,35 @@
+{
+  "workflow": {
+    "workflowId": "askOutmore",
+    "label": "Website questions",
+    "guiPath": "/ask-outmore"
+  },
+  "actions": [
+    {
+      "actionId": "askOutmore.list-questions",
+      "callable": "adminListAskOutmoreQuestions",
+      "workflowIds": [
+        "askOutmore"
+      ],
+      "guiPath": "/ask-outmore",
+      "kind": "read",
+      "risk": "read",
+      "roles": [
+        "admin",
+        "adminOwner"
+      ],
+      "requestSchema": "contracts/callables/admin_list_ask_outmore_questions_payload.schema.json",
+      "responseSchema": "contracts/callable_responses/admin_list_ask_outmore_questions_response.schema.json",
+      "summary": "List what people asked the website's assistant, newest first: the ones no page answers, the ones it answered, or all.",
+      "example": {
+        "show": "unanswered"
+      },
+      "controlPlane": true,
+      "context": "sales",
+      "agent": {
+        "permission": "growth.reports",
+        "rule": "look"
+      }
+    }
+  ]
+}

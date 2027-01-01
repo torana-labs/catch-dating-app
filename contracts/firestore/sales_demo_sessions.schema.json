@@ -104,10 +104,16 @@
       ],
       "properties": {
         "applicantName": {
-          "const": "Sample Applicant"
+          "description": "An invented first name; never a real person.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
         },
         "request": {
-          "const": "Sample event application"
+          "description": "The title of the host's own form when its questions are used, otherwise a fixed label.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
         },
         "review": {
           "enum": [
@@ -115,6 +121,32 @@
             "approved",
             "needs_info"
           ]
+        },
+        "answers": {
+          "description": "Invented answers, to the host's own form questions when their form was read. Absent on older sessions.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "question",
+              "answer"
+            ],
+            "properties": {
+              "question": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "answer": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            }
+          }
         }
       }
     },
@@ -156,7 +188,10 @@
           ]
         },
         "displayName": {
-          "const": "Sample Applicant"
+          "description": "An invented first name; never a real person.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
         }
       }
     },

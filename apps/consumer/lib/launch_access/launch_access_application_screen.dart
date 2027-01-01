@@ -459,8 +459,9 @@ class _LaunchAccessApplicationFormState
             ),
             if (mutation.hasError) ...[
               gapH16,
-              CatchBanner.error(
-                message: mutationErrorMessage(mutation, l10n: context.l10n),
+              CatchNotice.inline(
+                tone: CatchNoticeTone.danger,
+                body: mutationErrorMessage(mutation, l10n: context.l10n),
               ),
             ],
             gapH32,

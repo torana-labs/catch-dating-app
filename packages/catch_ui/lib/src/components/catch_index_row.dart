@@ -8,6 +8,7 @@ import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:catch_ui/src/components/catch_row_end_layout.dart';
 import 'package:catch_ui/src/components/catch_row_text_layout.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
+import 'package:catch_ui/src/components/catch_timeline_step_scope.dart';
 import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
@@ -175,7 +176,8 @@ class CatchIndexRow extends StatelessWidget {
   }
 
   /// A row always sits in a box. A list's section draws one for all of
-  /// its rows; a row on its own, between two fields, draws its own.
+  /// its rows; a row on its own, between two fields, draws its own. It keeps
+  /// its own layer, so a press or a moving switch paints this row alone.
   @override
   Widget build(BuildContext context) {
     final row = Builder(
@@ -592,7 +594,9 @@ class CatchIndexRow extends StatelessWidget {
                 singleLineWidth: side == null || stacked || badge != null
                     ? null
                     : catchIndexRowTitleWidth(context, title, titleStyle),
-                endSlack: chip != null ? CatchButtonTokens.rowTargetSlack : 0,
+                endSlack: chip != null
+                    ? CatchButton.rowTargetSlackOf(context)
+                    : 0,
                 endShare: endShare,
                 leading: lead == null || !separateEnd
                     ? lead
@@ -660,7 +664,9 @@ class CatchIndexRow extends StatelessWidget {
         );
       },
     );
-    return CatchBoxScope.of(context) ? row : CatchSectionSurface(child: row);
+    return RepaintBoundary(
+      child: CatchBoxScope.of(context) ? row : CatchSectionSurface(child: row),
+    );
   }
 
   /// The leading part the row draws itself: the date tile, the icon tile,
@@ -770,31 +776,4 @@ class CatchIndexRow extends StatelessWidget {
     }
     return null;
   }
-}
-
-/// Marks its child as one step of a timeline, so the [CatchIndexRow] inside
-/// lines its marker up with its title and, when [joinsNext], draws the 2 px
-/// line from its marker down to the next step's. A timeline `CatchSection`
-/// puts one on every row; the row places the line from its own time, density
-/// and title size, so the line joins the markers even when a feature widget
-/// wraps the row.
-class CatchTimelineStepScope extends InheritedWidget {
-  const CatchTimelineStepScope({
-    super.key,
-    required this.joinsNext,
-    required super.child,
-  });
-
-  /// Whether a line runs on from this step to the next one.
-  final bool joinsNext;
-
-  /// Whether a line runs on from the nearest step, or null outside a
-  /// timeline.
-  static bool? joinsNextOf(BuildContext context) => context
-      .dependOnInheritedWidgetOfExactType<CatchTimelineStepScope>()
-      ?.joinsNext;
-
-  @override
-  bool updateShouldNotify(CatchTimelineStepScope oldWidget) =>
-      joinsNext != oldWidget.joinsNext;
 }

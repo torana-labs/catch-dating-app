@@ -461,9 +461,7 @@ class PlaceSearchSection extends StatelessWidget {
                   ? const Center(
                       child: SizedBox.square(
                         dimension: CatchIconSize.md,
-                        child: CircularProgressIndicator(
-                          strokeWidth: CatchStroke.focusRing,
-                        ),
+                        child: CatchLoadingIndicator(),
                       ),
                     )
                   : null,

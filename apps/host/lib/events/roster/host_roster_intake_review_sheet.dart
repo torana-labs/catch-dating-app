@@ -185,8 +185,9 @@ class _HostRosterIntakeReviewSheetState
             ),
             if (unresolved > 0) ...[
               gapH12,
-              CatchBanner.error(
-                message: context.l10n.hostsOperationalRosterIntakeExceptions(
+              CatchNotice.inline(
+                tone: CatchNoticeTone.danger,
+                body: context.l10n.hostsOperationalRosterIntakeExceptions(
                   count: unresolved,
                 ),
               ),
@@ -232,8 +233,9 @@ class _HostRosterIntakeReviewSheetState
             ],
             if (_error != null) ...[
               gapH12,
-              CatchBanner.error(
-                message: context.l10n.hostsOperationalRosterIntakeRetry,
+              CatchNotice.inline(
+                tone: CatchNoticeTone.danger,
+                body: context.l10n.hostsOperationalRosterIntakeRetry,
               ),
             ],
             gapH12,

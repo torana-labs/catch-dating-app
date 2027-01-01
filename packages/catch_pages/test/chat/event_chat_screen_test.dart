@@ -178,7 +178,7 @@ void main() {
         ],
         [
           'My event profile',
-          'Mute room notifications',
+          'Mute this chat',
           'Leave chat',
           'Close event chat',
           'Schedule room hours',

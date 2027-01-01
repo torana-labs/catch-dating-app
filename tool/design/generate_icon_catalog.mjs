@@ -191,6 +191,20 @@ function dartDoc(text, indent = "  ", marker = "///") {
   return lines.join("\n");
 }
 
+/** The private getter that holds a role's glyph on one platform, or on every `other`. */
+function platformName(name, platform) {
+  return `_${name}${platform[0].toUpperCase()}${platform.slice(1)}`;
+}
+
+/** The cases of a Dart switch over the platform, each on its own line. */
+function platformCases(name, role) {
+  return [
+    ...Object.keys(role.platformGlyphs).map((platform) =>
+      `    TargetPlatform.${platform === "ios" ? "iOS" : platform} => ${platformName(name, platform)},`),
+    `    _ => ${platformName(name, "other")},`,
+  ];
+}
+
 function renderDart(catalog, codepoints) {
   const {flutter} = catalog.family;
   const roles = Object.entries(catalog.roles);
@@ -202,23 +216,27 @@ function renderDart(catalog, codepoints) {
       dartDoc(`${catalog.groups[group]}`, "  ", "//"),
       ...members.map(([name, role]) => [
         dartDoc(role.description),
-        dartIconData(name, role.glyph, role, codepoints),
+        role.platformGlyphs
+          ? [
+            `  static IconData get ${name} => switch (defaultTargetPlatform) {`,
+            ...platformCases(name, role),
+            "  };",
+          ].join("\n")
+          : dartIconData(name, role.glyph, role, codepoints),
       ].join("\n")),
     ].join("\n\n"));
   }
   for (const [name, role] of platformRoles) {
     const pascal = `${name[0].toUpperCase()}${name.slice(1)}`;
-    const variants = Object.entries(role.platformGlyphs);
+    const variants = [...Object.entries(role.platformGlyphs), ["other", role.glyph]];
     sections.push([
       ...variants.map(([platform, glyph]) =>
-        dartIconData(`_${name}${platform[0].toUpperCase()}${platform.slice(1)}`, glyph, role, codepoints)),
+        dartIconData(platformName(name, platform), glyph, role, codepoints)),
       "",
-      dartDoc(`The ${name} role as drawn on [platform], defaulting to the current platform.`),
+      dartDoc(`The ${name} role as drawn on [platform]. [${name}] follows the current platform by itself.`),
       `  static IconData platform${pascal}({TargetPlatform? platform}) {`,
       "    return switch (platform ?? defaultTargetPlatform) {",
-      ...variants.map(([platform]) =>
-        `      TargetPlatform.${platform === "ios" ? "iOS" : platform} => _${name}${platform[0].toUpperCase()}${platform.slice(1)},`),
-      `      _ => ${name},`,
+      ...platformCases(name, role).map((line) => `  ${line}`),
       "    };",
       "  }",
     ].join("\n"));

@@ -1,4 +1,5 @@
 import {cleanup, render, screen} from "@testing-library/react";
+import {renderToString} from "react-dom/server";
 import {afterEach, describe, expect, it} from "vitest";
 import {catchTextRoles, catchTextTones, catchTextVariants, type CatchSizeClass, type CatchTextVariant} from "./catchCoreVocabulary";
 import {CatchRoot} from "./CatchRoot";
@@ -59,6 +60,21 @@ describe("CatchText", () => {
       expect(text.tagName).toBe(element);
     });
   }
+
+  it("names a responsive role for the stylesheet to size until the root has measured itself", () => {
+    const html = renderToString(<CatchRoot><CatchText variant="hero">Tonight</CatchText><CatchText variant="body">Now</CatchText></CatchRoot>);
+    expect(html).toContain('data-variant="hero"');
+    expect(html).toContain('data-variant="body"');
+  });
+
+  it("swaps in the shorter text on phones, and holds both for the stylesheet until measured", () => {
+    const text = <CatchText as="h1" compactText="Short">The long line</CatchText>;
+    const {rerender} = render(<CatchRoot size="compact">{text}</CatchRoot>);
+    expect(screen.getByRole("heading").innerHTML).toBe("Short");
+    rerender(<CatchRoot size="medium">{text}</CatchRoot>);
+    expect(screen.getByRole("heading").innerHTML).toBe("The long line");
+    expect(renderToString(<CatchRoot>{text}</CatchRoot>)).toMatch(/Short<\/span><span[^>]*data-from="medium"[^>]*>The long line/);
+  });
 
   it("resolves the responsive roles as compact outside a root", () => {
     render(<CatchText variant="page-title">Tonight</CatchText>);

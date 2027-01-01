@@ -38,7 +38,7 @@ test("an open channel hands the message to its provider", async () => {
 
 test("a channel that is switched off never opens", async () => {
   const {db, reads} = platform();
-  for (const channel of ["whatsapp", "sms", "email"] as const) {
+  for (const channel of ["whatsapp", "rcs", "sms"] as const) {
     assert.equal(await openChannel(db, "eventCancelled", channel), null);
   }
   assert.equal(await openChannel(db, "eventReminder", "whatsapp"), null);

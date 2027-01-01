@@ -13,10 +13,6 @@ function declare(file, library, owner, names, returns) {
 declare(`${ui}components/catch_field_adapters.dart`, field, null,
   ["_catchFieldChoices", "_catchFieldOptionCards", "_catchFieldStepper", "_catchFieldSelect"], ["CatchField<T>"]);
 declare(`${ui}components/catch_field_render.dart`, field, null, ["_renderField"], ["Widget"]);
-// Private to a cataloged owner: Banner fixes its body feedback and exposes no
-// independently callable component or feature-level rendering API.
-declare(`${ui}components/catch_banner.dart`, `${ui}components/catch_banner.dart`,
-  "CatchBanner", ["_buildBodyFeedback"], ["Widget"]);
 // Route-argument factories: each router turns its route's URI and extra into
 // the screen it mounts. They construct one screen (or pick one of a route's
 // screens by its view), add no UI of their own, and sit beside the GoRoutes

@@ -258,10 +258,12 @@ class HostFormSettingsNotice extends StatelessWidget {
           title: l10n.hostFormConflictTitle,
           body: l10n.hostFormConflictBody,
           tone: CatchNoticeTone.warning,
-          action: CatchNoticeAction(
-            label: l10n.hostFormReload,
-            onPressed: () => unawaited(editor.reload()),
-          ),
+          actions: [
+            CatchNoticeAction(
+              label: l10n.hostFormReload,
+              onPressed: () => unawaited(editor.reload()),
+            ),
+          ],
         )
       else if (state.saveState == HostFormSaveState.failed)
         CatchNotice.inline(
@@ -269,10 +271,12 @@ class HostFormSettingsNotice extends StatelessWidget {
           title: l10n.hostFormSaveFailed,
           body: state.error?.toString() ?? l10n.hostFormSaveFailed,
           tone: CatchNoticeTone.danger,
-          action: CatchNoticeAction(
-            label: l10n.hostFormRetrySave,
-            onPressed: () => unawaited(editor.saveNow()),
-          ),
+          actions: [
+            CatchNoticeAction(
+              label: l10n.hostFormRetrySave,
+              onPressed: () => unawaited(editor.saveNow()),
+            ),
+          ],
         ),
       if (issues.isNotEmpty)
         CatchNotice.inline(

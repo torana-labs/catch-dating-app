@@ -163,7 +163,7 @@
   box-sizing: border-box;
   width: 9px;
   height: 9px;
-  border: var(--catch-stroke-underline) solid var(--catch-theme-surface);
+  border: var(--catch-stroke-underline) solid var(--catch-surface-fill, var(--catch-theme-ground));
   border-radius: var(--catch-radius-pill);
   background: var(--catch-theme-success);
 }

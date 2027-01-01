@@ -10,9 +10,10 @@
   },
   "header": {
     "variant": "host",
+    "foundingPlaces": true,
     "breadcrumbs": {"links": [{"label": "For hosts", "to": {"route": "host"}}], "current": "Racket sports"}
   },
-  "footer": {"variant": "host"},
+  "footer": {"variant": "host", "phoneBar": true},
   "sections": [
     {
       "type": "hero",
@@ -75,7 +76,7 @@
         {"time": "5:40 PM", "title": "Court time, counted", "body": "You see every player’s minutes on court and on the bench. Anyone sitting out is pointed to the lounge to mix."},
         {"time": "That evening", "title": "Standings, then the photos", "body": "Reveal the final standings at the end, and the photos follow."}
       ],
-      "media": {"kind": "capture", "slot": "host-live-tablet-racket-sports"}
+      "media": {"kind": "capture", "slot": "host-live-phone-racket-sports"}
     },
     {
       "type": "checklist",
@@ -93,6 +94,9 @@
         {"title": "Paid booking, by UPI or card", "body": "No more WhatsApp polls."},
         {"title": "A waitlist that fills gaps", "body": "Offers go out when someone drops."},
         {"title": "Photos after the session", "body": "For the players who came."}
+      ],
+      "actions": [
+        {"label": "Compare {{brand.name}} with the alternatives", "to": {"route": "pricing", "anchor": "compare"}, "emphasis": "secondary"}
       ]
     },
     {
@@ -143,7 +147,7 @@
         {"label": "Read the racket social guide", "to": {"page": "playbook_guide/racket-sports"}, "emphasis": "secondary"}
       ],
       "leadForm": {"id": "racket_social_setup_guide", "requestKind": "guide", "format": "racket-sports", "label": "Your WhatsApp number", "submitLabel": "Send me the guide"},
-      "media": {"kind": "capture", "slot": "host-create-racket-sports"}
+      "media": {"kind": "capture", "slot": "host-today"}
     }
   ]
 }

@@ -43,4 +43,8 @@
 
 @container catch-site (width < 600px) {
   .part { padding-block: var(--catch-space-s2); }
+
+  /* The two examples stay side by side: they are read against each other. */
+  .examples > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--catch-space-s2); }
+  .examples > ul > li { padding: var(--catch-space-s4) var(--catch-space-s3); }
 }

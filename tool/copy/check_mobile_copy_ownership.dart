@@ -77,9 +77,10 @@ const _copyConstructors = <String>{
   'AutoSizeText',
   'CatchButton',
   'CatchEmptyState',
-  'CatchBanner',
   'CatchErrorState',
   'CatchFieldLabelText',
+  'CatchNotice',
+  'CatchNoticeAction',
   'CatchNoticeData',
   'CatchPageHeader',
   'CatchSectionHeader',
@@ -323,9 +324,13 @@ String? _fileAllowanceReason(String source) {
 
 bool _supportsFileAllowance(String file) =>
     file.startsWith('packages/catch_test_support/lib/design_fixtures/') ||
+    // The kit's words outside an app; kit_copy_test holds them to the catalog.
+    file == 'packages/catch_ui/lib/src/foundations/catch_copy.dart' ||
     file == 'packages/kernel/lib/city_catalog.dart' ||
     file == 'packages/kernel/lib/country_markets.dart' ||
     file == 'packages/kernel/lib/market_catalog.dart' ||
+    // What each country is called: data, by language, from Unicode CLDR.
+    file == 'packages/kernel/lib/phone_countries.dart' ||
     file == 'packages/catch_payments/lib/domain/payments_catalog.dart';
 
 class _CopyVisitor extends RecursiveAstVisitor<void> {

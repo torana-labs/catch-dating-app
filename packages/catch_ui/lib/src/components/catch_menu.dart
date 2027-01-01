@@ -148,7 +148,7 @@ class _CatchMenuState<T> extends State<CatchMenu<T>> {
 
     return CatchPaintSurface(
       emphasis: CatchSurfaceEmphasis.floating,
-      radius: CatchRadius.md,
+      radius: CatchRadius.xl,
       borderRole: CatchBorderRole.boundary,
       padding: EdgeInsets.zero,
       width: widget.width,

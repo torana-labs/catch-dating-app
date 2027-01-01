@@ -1,5 +1,5 @@
 import {brand} from "./brand.ts";
-import {guestAppActionLabel, guestAppHref} from "./site.ts";
+import {guestAppActionLabel, guestAppHref, guestAppLive} from "./site.ts";
 
 export const eventRuntimeCopy = {
   // The RbWebLiveJoin, RbWebLive and RbWebLiveReveal boards (P4.6).
@@ -31,8 +31,20 @@ export const eventRuntimeCopy = {
   placeScore: (unitLabel: string, value: number) => `${unitLabel}, ${value} points`,
   placeRank: (unitLabel: string, value: number) => `${unitLabel}, rank ${value}`,
   scoreValue: (value: number) => `${value}`,
-  stayInTouch: `Get ${brand.name} to stay in touch`,
-  noAppNote: `No app needed tonight. Get ${brand.name} to keep your team's group chat and stay in touch after.`,
+  /** Until the guest app is on a store, both offer one message on launch instead (guestAppLive). */
+  stayInTouch: guestAppLive ? `Get ${brand.name} to stay in touch` : "Tell me when the app is ready",
+  noAppNote: guestAppLive ?
+    `No app needed tonight. Get ${brand.name} to keep your team's group chat and stay in touch after.` :
+    `No app needed tonight. The ${brand.name} app is on its way: leave your number and we'll message you when it's ready.`,
+  thanks: (name: string) => name ? `Thanks for coming, ${name}.` : "Thanks for coming.",
+  nextFrom: (organizer: string) => `Next from ${organizer}`,
+  nextPlaces: (count: number) => count === 1 ? "1 place left" : `${count} places left`,
+  nextFull: "Full",
+  nextBook: "Book",
+  nextSee: "See the event",
+  nextNothing: "Nothing planned yet. Their page shows new events first.",
+  yourGroup: "Your group",
+  groupWhere: (place: string, time: string) => `${place} · ${time}`,
   conversationChip: (name: string, suffix: string | null) =>
     suffix ? `${name} · ${suffix}` : name,
   brand: `${brand.name} event mode`,
@@ -82,7 +94,7 @@ export const eventRuntimeCopy = {
   movingGroupBody: `This fresh Host or route-operator position is shown against the saved route. ${brand.name} never shares attendee locations.`,
   movingGroupMapLabel: "Saved route and current moving-group position",
   movingGroupMapHelp: "Route schematic — use the next published stop for arrival guidance.",
-  movingGroupScheduledBody: "No fresh Host position is available. Follow the next published stop as scheduled guidance and confirm with the Host when you arrive.",
+  movingGroupScheduledBody: "The host isn't sharing a live position right now. Go to the next stop on the plan, and check with the host when you get there.",
   movingGroupUpdated: (recordedAtMillis: number) =>
     `Updated ${new Intl.DateTimeFormat(undefined, {
       hour: "numeric",
@@ -90,7 +102,7 @@ export const eventRuntimeCopy = {
     }).format(new Date(recordedAtMillis))}`,
   nextPublishedStop: (title: string) => `Next published stop: ${title}`,
   shareTitle: "Bring someone along",
-  shareBody: `Share your personal event link. ${brand.name} can see when it is opened. Registration and check-in credit appears only when ${brand.name} or the booking provider can reconcile that same link.`,
+  shareBody: `Share your own link to this event. ${brand.name} can see when someone opens it. You get credit for a booking or a check-in only when we, or the site that took the booking, can match it to your link.`,
   shareAction: "Share this event",
   shareLinkLabel: "Attendee share",
   shareRetry: "Try preparing my link again",
@@ -114,8 +126,12 @@ export const eventRuntimeCopy = {
   compatibilityBody: "Pick one answer per question. These are lightweight signals for tonight only.",
   compatibilitySave: "Save answers",
   compatibilitySaved: "Answers saved",
-  firstHelloBody: "Get one low-pressure person and a conversation starter. Complete it to confirm arrival.",
+  firstHelloBody: "Get one low-pressure person and a conversation starter.",
   firstHelloStart: "Give me a First Hello",
+  /** Before a question that doesn't say who to ask. */
+  firstHelloMeet: (name: string) => `Meet ${name}.`,
+  firstHelloAnswer: "What did they say?",
+  firstHelloSkip: "Skip",
   firstHelloComplete: "We said hello",
   wingmanTitle: "Ask the host for an intro",
   wingmanBody: `Choose someone and privately ask the host to help you meet. The other attendee is not notified by ${brand.name}.`,
@@ -141,6 +157,8 @@ export const eventRuntimeCopy = {
   peopleMet: "How many new people did you meet?",
   safetyConcern: `I want ${brand.name}'s safety team to review a concern.`,
   privateNote: "Private note (optional)",
+  feedbackEvent: (eventTitle: string) => `How was ${eventTitle}?`,
+  feedbackMissing: "Pick a score for both questions first.",
   feedbackSave: "Save private feedback",
   feedbackSaved: "Your feedback is saved.",
   privacyNote: `Joining here does not create an ${brand.name} profile, inbox or chat. The host can see who has arrived.`,

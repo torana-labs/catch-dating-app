@@ -125,6 +125,7 @@ class CatchDialog<T> extends StatelessWidget {
       backgroundColor: Colors.transparent,
       child: CatchPaintSurface(
         emphasis: CatchSurfaceEmphasis.floating,
+        radius: CatchRadius.xl,
         padding: CatchInsets.confirmDialogCard,
         width: CatchLayout.confirmDialogMaxWidth,
         child: Column(

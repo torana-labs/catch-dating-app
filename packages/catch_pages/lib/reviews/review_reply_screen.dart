@@ -147,7 +147,10 @@ class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen>
                     emptyStateOmitted: true,
                     children: [
                       if (posting.hasError)
-                        CatchBanner.error(message: l10n.reviewReplyFailed),
+                        CatchNotice.inline(
+                          tone: CatchNoticeTone.danger,
+                          body: l10n.reviewReplyFailed,
+                        ),
                       CatchSection(
                         children: [
                           HostEventReviewRow(

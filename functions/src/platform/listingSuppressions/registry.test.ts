@@ -81,6 +81,19 @@ test("with no active case, intake needs no key and queues as before", async () =
   assert.equal(requests(db).length, 1);
 });
 
+test("a nomination from a website lead names it, so approving the listing links the lead", async () => {
+  withKey(null);
+  const db = new FakeFirestore();
+  db.write("salesInboundIntents/lead-1", {status: "needs_identity_review", leadKind: "demo"});
+  await nominate(db, {name: "Quayside Supper Club", leadIntentId: "lead-1"});
+  const [[, stored]] = requests(db) as Array<[string, {request: {kind: string; origin: unknown}}]>;
+  assert.equal(stored.request.kind, "nomination");
+  assert.deepEqual(stored.request.origin, {kind: "sales_inbound_intent", id: "lead-1"});
+  db.write("salesInboundIntents/lead-1", {status: "linked", leadKind: "demo"});
+  await assert.rejects(nominate(db, {name: "Tiny Orbit", leadIntentId: "lead-1"}), /already linked or closed/u);
+  await assert.rejects(nominate(db, {name: "Tiny Orbit", leadIntentId: "missing"}), /already linked or closed/u);
+});
+
 test("an active case refuses a matching nomination by name, handle, link or domain, naming only the case", async () => {
   withKey(SECRET);
   for (const data of [{name: "Lantern Trail Runners"}, {name: "LANTERN-TRAIL runners"},

@@ -19,8 +19,9 @@ their specific transaction and capture behavior.
 Independent measurements use `CatchMetricTile.stat` in a `CatchStack` row with
 `equal` set. Do not recreate
 organizer summary strips or wrap the tile grid in a second surface. Large text
-uses one column and natural-height labels. See the containment doctrine in
-`docs/design_language.md` for the metric-only exception.
+uses one column and natural-height labels. A missing number shows a dash; a
+measured zero stays zero. R5 in `docs/ui_rules.md` owns which
+box a group gets.
 
 `CatchFieldStatus` is the single save-state input for all field recipes. Saving
 locks disclosure controls and commit actions and supplies progress and

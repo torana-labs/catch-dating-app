@@ -978,13 +978,6 @@ abstract final class GeneratedCatchFieldTokens {
 }
 
 abstract final class GeneratedCatchThemeElevationTokens {
-  static const List<BoxShadow> lightFieldActive = <BoxShadow>[
-    BoxShadow(
-      color: Color.fromRGBO(22, 20, 15, 0.08),
-      blurRadius: 18.0,
-      offset: Offset(0.0, 6.0),
-    ),
-  ];
   static const List<BoxShadow> lightFloat = <BoxShadow>[
     BoxShadow(
       color: Color.fromRGBO(20, 17, 20, 0.06),
@@ -1009,13 +1002,6 @@ abstract final class GeneratedCatchThemeElevationTokens {
       color: Color.fromRGBO(20, 17, 20, 0.24),
       blurRadius: 64.0,
       offset: Offset(0.0, 24.0),
-    ),
-  ];
-  static const List<BoxShadow> darkFieldActive = <BoxShadow>[
-    BoxShadow(
-      color: Color.fromRGBO(0, 0, 0, 0.55),
-      blurRadius: 22.0,
-      offset: Offset(0.0, 8.0),
     ),
   ];
   static const List<BoxShadow> darkFloat = <BoxShadow>[

@@ -171,7 +171,10 @@ void main() {
     tester,
   ) async {
     await _pump(tester, onRetryUpdate: () {});
-    expect(find.text('Previous defaults save unresolved'), findsOneWidget);
+    expect(
+      find.text('We’re not sure your last change was saved'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the editor stays scrollable at 360px and 2x text', (

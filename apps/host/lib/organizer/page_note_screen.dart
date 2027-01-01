@@ -154,8 +154,9 @@ class _OrganizerPageNoteScreenState
                   ),
                 ),
                 if (adding.hasError)
-                  CatchBanner.error(
-                    message: mutationErrorMessage(
+                  CatchNotice.inline(
+                    tone: CatchNoticeTone.danger,
+                    body: mutationErrorMessage(
                       adding,
                       l10n: l10n,
                       context: AppErrorContext.organizer,

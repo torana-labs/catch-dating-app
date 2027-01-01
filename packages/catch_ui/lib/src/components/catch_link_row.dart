@@ -1,0 +1,86 @@
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_index_row.dart';
+import 'package:catch_ui/src/components/catch_index_row_parts.dart';
+import 'package:catch_ui/src/components/catch_row_end.dart';
+import 'package:catch_ui/src/components/catch_settings_entry.dart';
+import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/primitives/catch_text_variant.dart';
+import 'package:flutter/widgets.dart';
+
+/// A row that opens something: a page, a sheet, a picker.
+///
+/// It ends in a chevron on Apple platforms, after the [value] when there is
+/// one. Text that opens nothing is a [CatchFactRow], and a switch is a
+/// [CatchSettingRow].
+///
+/// [CatchFactRow]: CatchFactRow
+/// [CatchSettingRow]: CatchSettingRow
+class CatchLinkRow extends StatelessWidget implements CatchSettingsEntry {
+  const CatchLinkRow({
+    super.key,
+    required this.title,
+    required this.onTap,
+    this.support,
+    this.icon,
+    this.value,
+    this.busy = false,
+    this.destructive = false,
+  });
+
+  final String title;
+
+  /// Null while it can't open, such as during a save. The row keeps its
+  /// chevron, so nothing moves.
+  final VoidCallback? onTap;
+
+  /// What is behind the row. It wraps and is never cut.
+  final String? support;
+
+  /// Give every row of a list an icon or none, so their titles line up.
+  final IconData? icon;
+
+  /// What is chosen now, or one short count or status.
+  final String? value;
+
+  /// It is opening: a spinner takes the chevron's place.
+  final bool busy;
+
+  /// What opens deletes something, so the title is in the danger ink.
+  final bool destructive;
+
+  @override
+  Widget build(BuildContext context) {
+    // CatchIndexRow drops the chevron after a value once the tap is gone, and
+    // the value would jump to the edge. So it keeps a tap that nothing reaches.
+    final held = onTap == null && value != null && !busy;
+    final row = CatchIndexRow(
+      title: title,
+      titleStyle: destructive
+          ? CatchTextVariant.titleRow
+                .style(
+                  CatchRootScope.sizeClassOf(context),
+                  register: CatchRootScope.registerOf(context),
+                  inList: true,
+                )
+                .copyWith(color: CatchTokens.of(context).danger)
+          : null,
+      meta: support,
+      icon: icon,
+      iconTone: destructive
+          ? CatchIndexRowTone.danger
+          : CatchIndexRowTone.neutral,
+      onTap: held ? () {} : onTap,
+      end: busy || value == null
+          ? CatchRowEnd.opens(busy: busy)
+          : CatchRowEnd.value(value),
+    );
+    if (!held) return row;
+    return Semantics(
+      button: true,
+      enabled: false,
+      label: [title, ?support, ?value].join(', '),
+      excludeSemantics: true,
+      child: ExcludeFocus(child: AbsorbPointer(child: row)),
+    );
+  }
+}

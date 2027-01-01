@@ -51,7 +51,7 @@
       ],
       "media": {
         "kind": "capture",
-        "slot": "host-live-tablet"
+        "slot": "guest-checked-in"
       }
     },
     {
@@ -76,6 +76,12 @@
           "emphasis": "secondary"
         }
       ]
+    },
+    {
+      "type": "custom",
+      "id": "founder",
+      "ground": "paper",
+      "component": "founderNote"
     },
     {
       "type": "tiles",
@@ -106,7 +112,7 @@
     {
       "type": "cards",
       "id": "where",
-      "ground": "paper",
+      "ground": "white",
       "kicker": "Where we are",
       "title": "Where you’ll find us.",
       "lead": "Open cities show what’s on this week. In the rest, ask us to tell you when your city opens.",
@@ -128,7 +134,7 @@
     {
       "type": "faq",
       "id": "questions",
-      "ground": "white",
+      "ground": "paper",
       "kicker": "Questions",
       "title": "About {{brand.name}}.",
       "items": [
@@ -185,7 +191,7 @@
       ],
       "media": {
         "kind": "capture",
-        "slot": "host-create-first-event"
+        "slot": "host-today"
       }
     }
   ]

@@ -20,11 +20,16 @@ const beyondTheApp = ["whatsapp", "rcs", "sms", "email"] as const;
  * `off` is agreed but not switched on: switching it on starts new messages.
  */
 const rules = {
-  // About an event the guest holds a place in.
+  // About an event the guest holds a place in. Someone who books in the app
+  // sees it there, so only a booking made on the web is confirmed.
+  bookingConfirmed: {purpose: "service", setting: "eventStatusUpdates",
+    legs: [["whatsapp", "email"]], off: ["whatsapp"], devices: "newest"},
   eventCancelled: {purpose: "service", setting: "eventStatusUpdates",
-    legs: [["app", ...beyondTheApp]], off: beyondTheApp, devices: "newest"},
+    legs: [["app", ...beyondTheApp]], off: ["whatsapp", "rcs", "sms"],
+    devices: "newest"},
   eventChanged: {purpose: "service", setting: "eventStatusUpdates",
-    legs: [["app", ...beyondTheApp]], off: beyondTheApp, devices: "newest"},
+    legs: [["app", ...beyondTheApp]], off: ["whatsapp", "rcs", "sms"],
+    devices: "newest"},
   eventAnnouncement: {purpose: "update", setting: "eventStatusUpdates",
     legs: [["app"]], off: [], devices: "newest"},
   joinRequestDecision: {purpose: "service", setting: "eventStatusUpdates",
@@ -106,6 +111,15 @@ const rules = {
   hostLeadReply: {purpose: "service", setting: null,
     legs: [["whatsapp"]], off: [], devices: "newest",
     whatsappBeforeAnswer: true},
+  // Once, a few days before the drafts they made on the website go, to a
+  // host who asked for the link to them on WhatsApp.
+  hostDraftsReminder: {purpose: "reminder", setting: null,
+    legs: [["whatsapp"]], off: [], devices: "newest",
+    whatsappBeforeAnswer: true},
+  // Once, to people who asked to be told when we open in their city.
+  cityOpening: {purpose: "update", setting: null,
+    legs: [["whatsapp"]], off: ["whatsapp"], devices: "newest",
+    waitsAtNight: true},
   // To us.
   operatorAlert: {purpose: "service", setting: null,
     legs: [["email"]], off: [], devices: "newest"},
