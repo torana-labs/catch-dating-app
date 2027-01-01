@@ -9,34 +9,6 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'preview.dart';
 
 @widgetbook.UseCase(
-  name: "AfterglowBeatGrid",
-  type: AfterglowBeatGrid,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictAfterglowBeatGrid(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "AfterglowBeatGrid",
-  );
-}
-
-@widgetbook.UseCase(
-  name: "AfterglowBeatRow",
-  type: AfterglowBeatRow,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictAfterglowBeatRow(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "AfterglowBeatRow",
-  );
-}
-
-@widgetbook.UseCase(
   name: "CompanionArrivalSection",
   type: CompanionArrivalSection,
   path:
@@ -125,90 +97,6 @@ Widget eventSuccessStrictCompanionArrivalProgressIndicator(
 }
 
 @widgetbook.UseCase(
-  name: "CompanionOthersInRoomText",
-  type: CompanionOthersInRoomText,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictCompanionOthersInRoomText(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "CompanionOthersInRoomText",
-  );
-}
-
-@widgetbook.UseCase(
-  name: "CompanionActionsEmptyState",
-  type: CompanionActionsEmptyState,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictCompanionActionsEmptyState(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "CompanionActionsEmptyState",
-  );
-}
-
-@widgetbook.UseCase(
-  name: "PreCheckInPlanningCard",
-  type: PreCheckInPlanningCard,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictPreCheckInPlanningCard(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "PreCheckInPlanningCard",
-  );
-}
-
-@widgetbook.UseCase(
-  name: "CompanionPreviewText",
-  type: CompanionPreviewText,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictPreviewLine(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "CompanionPreviewText",
-  );
-}
-
-@widgetbook.UseCase(
-  name: "PrivateAfterglowRecapCard",
-  type: PrivateAfterglowRecapCard,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictPrivateAfterglowRecapCard(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "PrivateAfterglowRecapCard",
-  );
-}
-
-@widgetbook.UseCase(
-  name: "QuestionProgressRail",
-  type: QuestionProgressRail,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictQuestionProgressRail(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "QuestionProgressRail",
-  );
-}
-
-@widgetbook.UseCase(
   name: "RevealCinematicOverlay",
   type: RevealCinematicOverlay,
   path:
@@ -219,20 +107,6 @@ Widget eventSuccessStrictRevealCinematicOverlay(BuildContext context) {
     context,
     surface: EventSuccessStrictSurface.companion,
     componentName: "RevealCinematicOverlay",
-  );
-}
-
-@widgetbook.UseCase(
-  name: "SelfCheckInCard",
-  type: SelfCheckInCard,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictSelfCheckInCard(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "SelfCheckInCard",
   );
 }
 

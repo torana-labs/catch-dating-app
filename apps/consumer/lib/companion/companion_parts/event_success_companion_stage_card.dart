@@ -70,15 +70,10 @@ class _StageConversationCueCardState extends State<StageConversationCueCard> {
     final subtitle = widget.subtitle;
     if (cues.isEmpty || _skipped) return const SizedBox.shrink();
 
-    final moment = cues.first.moment;
-    final icon = switch (moment) {
-      EventSuccessConversationCueMoment.live => CatchIcons.conversations,
-      EventSuccessConversationCueMoment.postEvent => CatchIcons.chat,
-    };
     return CompanionStageSurface(
       child: CatchStack(
         children: [
-          StageSectionHeader(icon: icon, label: title),
+          CatchText(title, variant: CatchTextVariant.displaySm),
           if (subtitle != null)
             CatchText(subtitle, tone: CatchTextTone.secondary),
           for (final cue in cues.take(3)) StageCueCard(cue: cue),
@@ -140,43 +135,6 @@ class StageCueCard extends StatelessWidget {
           : context
                 .l10n
                 .eventSuccessEventSuccessCompanionLiveCardsVisiblecopyCueCopied,
-    );
-  }
-}
-
-/// A card's kicker: what the card is, quietly, above its main line.
-class StageSectionHeader extends StatelessWidget {
-  const StageSectionHeader({
-    super.key,
-    required this.icon,
-    required this.label,
-    this.trailing,
-  });
-
-  final IconData icon;
-  final String label;
-
-  /// A badge at the end of the kicker line: who can see the card.
-  final Widget? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchStack(
-      direction: CatchStackDirection.row,
-      gap: CatchStackGap.g6,
-      align: CatchStackAlign.center,
-      children: [
-        CatchIcon(icon, size: CatchIconSize.xs),
-        Expanded(
-          child: CatchText(
-            label,
-            variant: CatchTextVariant.labelKicker,
-            tone: CatchTextTone.secondary,
-            maxLines: 2,
-          ),
-        ),
-        ?trailing,
-      ],
     );
   }
 }

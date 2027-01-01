@@ -23,8 +23,6 @@ abstract final class CatchMotion {
   );
   static const Duration eventSuccessCeremonyTick = Duration(milliseconds: 100);
   static const Duration slow = GeneratedCatchMotionTokens.slow;
-  static const Duration afterglowBeatEntry = Duration(milliseconds: 480);
-  static const Duration afterglowCountUp = Duration(milliseconds: 600);
   static const Duration arrivalCelebration = Duration(milliseconds: 800);
   static const Duration authOtpCooldownTick = Duration(seconds: 1);
   static const Duration authOtpResendCooldown = Duration(seconds: 60);
@@ -113,7 +111,4 @@ abstract final class CatchMotion {
   /// The share of the launch handover's fold that clearing the reel takes.
   static double get launchHandoverClearShare =>
       launchHandoverClear.inMicroseconds / launchHandoverFold.inMicroseconds;
-
-  static Duration afterglowBeatDelay(int index) =>
-      Duration(milliseconds: index * 1400);
 }

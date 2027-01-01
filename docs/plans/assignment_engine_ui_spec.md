@@ -90,7 +90,7 @@ use it today. **Partial** means part of it exists or it is unreachable.
 | Passive step when phones are off | Built | `EventSuccessRuntime.phoneAway`, `event_success_moment_presentation_state.dart` | — |
 | Crawl stop card | Partial | the live step in the companion spotlight | No "Stop N of M" card |
 | Skip on every prompt | Built | `CompanionPromptSkipRow` | — |
-| After | Built | `companion_parts/event_success_companion_afterglow_card.dart` | — |
+| After | Built | `companion_parts/event_success_companion_feedback_form.dart` | — |
 
 ## Specification
 

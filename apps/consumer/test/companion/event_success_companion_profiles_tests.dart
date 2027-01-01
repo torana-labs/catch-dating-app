@@ -66,17 +66,10 @@ void _registerEventSuccessCompanionProfilesTests() {
       // The tool top bar names the event.
       expect(find.text(event.title), findsOneWidget);
       expect(find.text('Something to talk about'), findsNothing);
-      expect(find.text('Your recap'), findsOneWidget);
+      expect(find.text('Recap'), findsOneWidget);
       // Who can see the recap is said once, under its heading.
-      expect(find.textContaining('Only you see this recap'), findsOneWidget);
+      expect(find.textContaining('Hosts only see totals'), findsOneWidget);
       expect(find.text('First messages you could send'), findsOneWidget);
-      final copyOpener = findTooltipIn<StageCueCard>(
-        'compare routes',
-        'Copy message',
-      );
-      await tester.ensureVisible(copyOpener);
-      await tester.pump();
-
       await tester.scrollUntilVisible(
         find.text('How was it?'),
         400,
@@ -89,7 +82,7 @@ void _registerEventSuccessCompanionProfilesTests() {
         scrollable: scroll,
       );
       final safetyConcernToggle = _toggle(
-        'I want ${Brand.name} to look into something that felt unsafe or uncomfortable',
+        'Something felt unsafe or uncomfortable',
       );
       await tester.ensureVisible(safetyConcernToggle);
       await tester.pump();
@@ -106,6 +99,14 @@ void _registerEventSuccessCompanionProfilesTests() {
           .get();
       expect(feedback.data()?['welcomeRating'], 4);
       expect(feedback.data()?['safetyConcern'], true);
+
+      // The feedback comes first, the messages to send after it.
+      final copyOpener = findTooltipIn<StageCueCard>(
+        'compare routes',
+        'Copy message',
+      );
+      await tester.ensureVisible(copyOpener);
+      await tester.pump();
     },
   );
 

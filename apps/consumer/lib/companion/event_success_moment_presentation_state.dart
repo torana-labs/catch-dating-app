@@ -193,7 +193,7 @@ class EventSuccessMomentPresentation {
         body: l10n
             .eventSuccessEventSuccessCompanionScreenStateBodyKeepTheUsefulParts,
         privacyLine: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopyThisRecapIsPrivate,
+            .eventSuccessEventSuccessCompanionFeedbackTextThisIsPrivateFirst,
         icon: CatchIcons.night,
         choreography: choreography,
         effectKind: EventSuccessLiveEffectKind.guideComplete,

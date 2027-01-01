@@ -130,7 +130,6 @@ class _EventSuccessCompanionScreenState
       arrivalMissionStartAvailable: widget.onStartArrivalMission != null,
       now: referenceNow,
     );
-    final runtime = screenState.runtime;
     final attendeeMoment = screenState.attendeeMoment;
     final momentPresentation = screenState.presentation;
     final compatibilityActionState = widget.compatibilityActionState;
@@ -174,20 +173,6 @@ class _EventSuccessCompanionScreenState
       );
     }
 
-    if (attendeeMoment.showSelfCheckIn) {
-      addMomentContent(
-        SelfCheckInCard(
-          event: event,
-          actionState: selfCheckInActionState,
-          onSelfCheckIn: widget.onSelfCheckIn ?? _noopVenueCheckIn,
-        ),
-        momentKey: screenState.transitionKey(
-          context
-              .l10n
-              .eventSuccessEventSuccessCompanionBodyScreenVisiblecopySelfCheckIn,
-        ),
-      );
-    }
     if (attendeeMoment.showFirstHelloCheckIn) {
       addMomentContent(
         FirstHelloCheckInCard(
@@ -205,26 +190,10 @@ class _EventSuccessCompanionScreenState
         ),
       );
     }
-    if (attendeeMoment.showPreCheckInPlanning) {
-      addMomentContent(
-        PreCheckInPlanningCard(
-          microPodsEnabled: runtime.microPodsEnabled,
-          guidedRotationsEnabled: runtime.guidedRotationsEnabled,
-          liveRevealEnabled: runtime.liveRevealEnabled,
-          socialMissionsEnabled: runtime.socialMissionsEnabled,
-          wingmanRequestsEnabled: runtime.wingmanRequestsEnabled,
-        ),
-        momentKey: screenState.transitionKey(
-          context
-              .l10n
-              .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyPreArrival,
-        ),
-      );
-    }
     if (attendeeMoment.showCompatibilityQuestionnaire) {
       addMomentContent(
         CompatibilityQuestionnaireSection(
-          event: event,
+          color: _companionSpotlightColor(event),
           plan: plan,
           response: widget.compatibilityResponse,
           actionState: compatibilityActionState,
@@ -252,42 +221,6 @@ class _EventSuccessCompanionScreenState
           context
               .l10n
               .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyPrompt,
-        ),
-      );
-    }
-    if (attendeeMoment.kind == EventSuccessAttendeeMomentKind.postEvent) {
-      addMomentContent(
-        PrivateAfterglowRecapCard(
-          event: event,
-          openersEnabled: attendeeMoment.showPostEventOpeners,
-          feedbackEnabled: attendeeMoment.showFeedback,
-          feedback: widget.existingFeedback,
-        ),
-        momentKey: screenState.transitionKey(
-          context
-              .l10n
-              .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyAfterglowRecap,
-        ),
-      );
-    }
-    if (attendeeMoment.showPostEventOpeners) {
-      addMomentContent(
-        StageConversationCueCard(
-          title: context
-              .l10n
-              .eventSuccessEventSuccessCompanionBodyScreenTitleSuggestedFirstMessageOpeners,
-          subtitle: context
-              .l10n
-              .eventSuccessEventSuccessCompanionBodyScreenSubtitleUseOneAfterA,
-          cues: EventSuccessConversationCueLibrary.postEventOpenersFor(
-            event,
-            l10n: context.l10n,
-          ),
-        ),
-        momentKey: screenState.transitionKey(
-          context
-              .l10n
-              .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyPostOpeners,
         ),
       );
     }
@@ -423,6 +356,27 @@ class _EventSuccessCompanionScreenState
         ),
       );
     }
+    if (attendeeMoment.showPostEventOpeners) {
+      addMomentContent(
+        StageConversationCueCard(
+          title: context
+              .l10n
+              .eventSuccessEventSuccessCompanionBodyScreenTitleSuggestedFirstMessageOpeners,
+          subtitle: context
+              .l10n
+              .eventSuccessEventSuccessCompanionBodyScreenSubtitleUseOneAfterA,
+          cues: EventSuccessConversationCueLibrary.postEventOpenersFor(
+            event,
+            l10n: context.l10n,
+          ),
+        ),
+        momentKey: screenState.transitionKey(
+          context
+              .l10n
+              .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyPostOpeners,
+        ),
+      );
+    }
     // The guest's matches or stage turn, for an event that runs on them. They
     // take the spotlight's place once check-in is behind the guest.
     final matches = switch (plan.progression?.kind) {
@@ -447,17 +401,6 @@ class _EventSuccessCompanionScreenState
         ? EventPhotosLiveSection(eventId: event.id)
         : null;
     if (photos != null) momentContents.add(photos);
-    if (!attendeeMoment.hasVisibleModule && matches == null && photos == null) {
-      addMomentContent(
-        const CompanionActionsEmptyState(),
-        momentKey: screenState.transitionKey(
-          context
-              .l10n
-              .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyEmpty,
-        ),
-      );
-    }
-
     if (screenState.usePaperShell) {
       return CompanionPaperScaffold(
         event: event,
@@ -478,8 +421,12 @@ class _EventSuccessCompanionScreenState
       plan: plan,
       presentation: momentPresentation,
       stageTheme: stageTheme,
-      // The reveal draws its own colored card: its countdown runs in it.
-      showHero: !matchesLead && !attendeeMoment.showLiveReveal,
+      // The reveal and the questions draw the colored card themselves: the
+      // countdown runs in it, and the question on it changes.
+      showHero:
+          !matchesLead &&
+          !attendeeMoment.showLiveReveal &&
+          !attendeeMoment.showCompatibilityQuestionnaire,
       momentKey: screenState.transitionKey(
         context
             .l10n
@@ -555,6 +502,19 @@ class _EventSuccessCompanionScreenState
                     l10n.eventSuccessEventSuccessCompanionWingmanTextThisAttendee,
               ),
           personal: true,
+        );
+      case EventSuccessAttendeeMomentKind.postEvent:
+        return CompanionMomentLead.recap(
+          l10n,
+          event: event,
+          feedback: widget.existingFeedback,
+          asksFeedback: moment.showFeedback,
+        );
+      case EventSuccessAttendeeMomentKind.none
+          when widget.compatibilityResponse != null && !screenState.attended:
+        return CompanionMomentLead(
+          title: l10n.companionAnswersSaved,
+          body: l10n.companionAnswersSavedBody,
         );
       case _:
         return null;

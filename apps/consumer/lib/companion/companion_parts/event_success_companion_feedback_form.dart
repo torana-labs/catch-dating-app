@@ -51,34 +51,6 @@ class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
     return CompanionStageSurface(
       child: CatchStack(
         children: [
-          CatchStack(
-            gap: CatchStackGap.g6,
-            children: [
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                align: CatchStackAlign.center,
-                children: [
-                  Expanded(
-                    child: CatchText(
-                      widget.existingFeedback == null
-                          ? l10n.eventSuccessEventSuccessCompanionFeedbackTextHowDidItFeel
-                          : l10n.eventSuccessEventSuccessCompanionFeedbackTextYourFeedbackIsSaved,
-                      variant: CatchTextVariant.displaySm,
-                    ),
-                  ),
-                  CatchPrivacyBadge(
-                    copy: catchPrivacyBadgeCopy(l10n),
-                    variant: CatchPrivacyBadgeVariant.catchPrivate,
-                  ),
-                ],
-              ),
-              CatchText(
-                l10n.eventSuccessEventSuccessCompanionFeedbackTextThisIsPrivateFirst,
-                tone: CatchTextTone.secondary,
-              ),
-            ],
-          ),
           RatingRow(
             label: l10n.eventSuccessEventSuccessCompanionFeedbackLabelWelcome,
             value: _welcome,
@@ -93,18 +65,18 @@ class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
             value: _metPeople,
             onChanged: (value) => setState(() => _metPeople = value),
           ),
-          CatchFieldLanes.single(
-            child: CatchField.toggle(
-              copy: catchFieldCopy(l10n),
-              title: l10n
-                  .eventSuccessEventSuccessCompanionFeedbackTitleIWantCatchTo,
-              contract: CatchContractConstraints
-                  .eventSuccessFeedbackDocumentSafetyConcern,
-              // A safety question is never cut, on the smallest phone either.
-              titleMaxLines: 4,
-              value: _safetyConcern,
-              onChanged: (value) => setState(() => _safetyConcern = value),
-            ),
+          CatchSection(
+            children: [
+              CatchSettingRow(
+                title: l10n
+                    .eventSuccessEventSuccessCompanionFeedbackTitleIWantCatchTo,
+                support: l10n.companionSafetyConcernSupport,
+                contract: CatchContractConstraints
+                    .eventSuccessFeedbackDocumentSafetyConcern,
+                value: _safetyConcern,
+                onChanged: (value) => setState(() => _safetyConcern = value),
+              ),
+            ],
           ),
           CatchFieldLanes.single(
             child: CatchField.input(

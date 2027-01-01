@@ -1496,7 +1496,6 @@ function buildCandidates() {
       names: [
         "CatchSectionHeaderTitle",
         "HostSectionLabel",
-        "StageSectionHeader",
         "SetupSectionTitle",
         "ControlLabel",
       ],
@@ -1584,7 +1583,6 @@ function buildCandidates() {
         "EventSuccessSetupNoticeBanner",
         "EditHostedEventScopeNotice",
         "IntegrationNotesCard",
-        "CompanionActionsEmptyState",
       ],
     },
     {
@@ -1693,7 +1691,6 @@ function buildCandidates() {
         "CompanionExpectationRow",
         "ProgressRow",
         "CompanionPeopleRow",
-        "CompanionPreviewText",
       ],
     },
     {
@@ -1884,7 +1881,6 @@ function buildCandidates() {
         "ExplorePeekRailContent",
         "CountdownBeatRail",
         "RevealRoundRail",
-        "QuestionProgressRail",
         "CompanionPaperProgressIndicator",
       ],
     },
@@ -2165,7 +2161,6 @@ function buildCandidates() {
         "CustomQuestionnaireSection",
         "EventSuccessQuestionnaireConfigEditor",
         "CompatibilityQuestionnaireSection",
-        "QuestionProgressRail",
       ],
     },
     {

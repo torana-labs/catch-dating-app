@@ -135,6 +135,38 @@ class CompanionMomentLead {
     );
   }
 
+  /// After the event: what was said about it, or the question itself.
+  factory CompanionMomentLead.recap(
+    AppLocalizations l10n, {
+    required Event event,
+    required EventSuccessFeedback? feedback,
+    required bool asksFeedback,
+  }) {
+    if (feedback != null) {
+      return CompanionMomentLead(
+        title: l10n
+            .eventSuccessEventSuccessCompanionFeedbackTextYourFeedbackIsSaved,
+        body: l10n
+            .eventSuccessEventSuccessCompanionAfterglowVisiblecopyMetnewpeoplecountPeopleRememberedWelcome(
+              metNewPeopleCount: feedback.metNewPeopleCount,
+              welcomeRating: feedback.welcomeRating,
+            ),
+        personal: true,
+      );
+    }
+    return CompanionMomentLead(
+      title: asksFeedback
+          ? l10n.eventSuccessEventSuccessCompanionFeedbackTextHowDidItFeel
+          : l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourAfterglowIsReady,
+      body: l10n
+          .eventSuccessEventSuccessCompanionAfterglowVisiblecopyLongdatelabelActivitysummarylabel(
+            longDateLabel: event.longDateLabel,
+            activitySummaryLabel: event.activitySummaryLabel,
+          ),
+      personal: true,
+    );
+  }
+
   final String title;
   final CatchTextVariant titleVariant;
   final String? body;

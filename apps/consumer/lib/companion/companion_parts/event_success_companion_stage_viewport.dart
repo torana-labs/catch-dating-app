@@ -202,63 +202,12 @@ class CompanionMomentPageBody extends StatelessWidget {
   }
 }
 
-/// One moment card: a tile.
+/// What the guest can do in this moment: the tile under the colored card.
 class CompanionStageSurface extends StatelessWidget {
-  const CompanionStageSurface({super.key, required Widget this.child})
-    : icon = null,
-      kicker = null,
-      title = null,
-      body = null,
-      children = const <Widget>[];
-
-  /// A moment card in the system order: its kicker, its main line and a
-  /// quiet line under it, then whatever the card holds.
-  const CompanionStageSurface.card({
-    super.key,
-    required IconData this.icon,
-    required String this.kicker,
-    required String this.title,
-    this.body,
-    this.children = const <Widget>[],
-  }) : child = null;
-
-  final Widget? child;
-  final IconData? icon;
-  final String? kicker;
-  final String? title;
-  final String? body;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final child = this.child;
-    if (child != null) return CatchSurface(child: child);
-    final body = this.body;
-    return CatchSurface(
-      child: CatchStack(
-        children: [
-          CatchStack(
-            gap: CatchStackGap.g6,
-            children: [
-              StageSectionHeader(icon: icon!, label: kicker!),
-              CatchText(title!, variant: CatchTextVariant.displaySm),
-              if (body != null) CatchText(body, tone: CatchTextTone.secondary),
-            ],
-          ),
-          ...children,
-        ],
-      ),
-    );
-  }
-}
-
-/// A callout inside a card: the nested block.
-class CompanionStageBanner extends StatelessWidget {
-  const CompanionStageBanner({super.key, required this.child});
+  const CompanionStageSurface({super.key, required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) =>
-      CatchSurface(padding: CatchSurfacePadding.sm, child: child);
+  Widget build(BuildContext context) => CatchSurface(child: child);
 }

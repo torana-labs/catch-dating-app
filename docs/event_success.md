@@ -4629,11 +4629,11 @@ Web retains the metadata for parity and ships no per-attendee audio.
   settle (vignette release and sunrise art). A configurable 100ms clock samples
   the generated timeline, so phase entry does not wait for a Firestore status
   transition and remains inside the 250ms cross-runtime gate.
-- **Co-presence layer.** Three surfaces wired off the existing
+- **Co-presence layer.** Two surfaces wired off the existing
   `Event.checkedInCount` (denormalized + maintained by Cloud Functions — no
   new Firestore listeners): `CompanionArrivalSection` on arrival moments (the
-  arrival count over its caption, with a short heartbeat when it climbs),
-  `CompanionOthersInRoomText` on the questionnaire, and the check-in dots inside
+  arrival count over its caption, with a short heartbeat when it climbs) and the
+  check-in dots inside
   the reveal cinematic, which pulse on the same server-derived clock so every
   guest's screen keeps one rhythm during the countdown.
 - **First Hello completion celebration.** When the answer submits, the
@@ -4641,13 +4641,8 @@ Web retains the metadata for parity and ships no per-attendee audio.
   800ms), `guideComplete` haptic + chime fires, and the animation runs in
   parallel with the network call so the gradient never snaps off
   mid-animation when the moment transitions.
-- **Afterglow paced reveal.** `AfterglowBeatGrid` is stateful: beats slide
-  in from below + fade with a 1.4s stagger between rows. Beats can carry an
-  optional `countValue` (the "X people remembered" beat uses it) — the
-  first run of digits in the value string animates 0→countValue over 600ms
-  on an easeOutCubic curve.
 - **Test-mode animation gate.** Repeating animations (motif playback, cinematic
-  tick, arrival and others-in-room heartbeats) check `_kStageAnimationsEnabled =
+  tick, arrival heartbeat) check `_kStageAnimationsEnabled =
   !Platform.environment.containsKey('FLUTTER_TEST')` before `.repeat()`.
   Production runs fully kinetic; widget tests get a static surface and
   `pumpAndSettle` resolves.

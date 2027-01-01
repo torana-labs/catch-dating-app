@@ -65,7 +65,6 @@ import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-part 'companion_parts/event_success_companion_afterglow_card.dart';
 part 'companion_parts/event_success_companion_arrival_card.dart';
 part 'companion_parts/event_success_companion_arrival_section.dart';
 part 'companion_parts/event_success_companion_check_in_qr_scanner_sheet.dart';

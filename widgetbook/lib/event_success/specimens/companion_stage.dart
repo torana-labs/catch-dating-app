@@ -145,31 +145,3 @@ Widget eventSuccessStrictCompanionStageSurface(BuildContext context) {
     componentName: "CompanionStageSurface",
   );
 }
-
-@widgetbook.UseCase(
-  name: "StageSectionHeader",
-  type: StageSectionHeader,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictStageSectionLabel(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "StageSectionHeader",
-  );
-}
-
-@widgetbook.UseCase(
-  name: "CompanionStageBanner",
-  type: CompanionStageBanner,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictCompanionStageBanner(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "CompanionStageBanner",
-  );
-}

@@ -7307,48 +7307,6 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.profile_tab_skeleton"
   },
-  "eventSuccessEventSuccessCompanionAfterglowLabelPrivateAfterglow": "Your recap",
-  "@eventSuccessEventSuccessCompanionAfterglowLabelPrivateAfterglow": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_afterglow.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_afterglow"
-  },
-  "eventSuccessEventSuccessCompanionAfterglowLabelYouShowedUp": "You were there",
-  "@eventSuccessEventSuccessCompanionAfterglowLabelYouShowedUp": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_afterglow.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_afterglow"
-  },
-  "eventSuccessEventSuccessCompanionAfterglowLabelOpenersReady": "Ways to say hi",
-  "@eventSuccessEventSuccessCompanionAfterglowLabelOpenersReady": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_afterglow.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_afterglow"
-  },
-  "eventSuccessEventSuccessCompanionAfterglowLabelMemorySaved": "Yours to keep",
-  "@eventSuccessEventSuccessCompanionAfterglowLabelMemorySaved": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_afterglow.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_afterglow"
-  },
-  "eventSuccessEventSuccessCompanionAfterglowLabelYourRead": "Your feedback",
-  "@eventSuccessEventSuccessCompanionAfterglowLabelYourRead": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_afterglow.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_afterglow"
-  },
-  "eventSuccessEventSuccessCompanionAfterglowLabelYourReadSaved": "Your feedback is saved",
-  "@eventSuccessEventSuccessCompanionAfterglowLabelYourReadSaved": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_afterglow.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_afterglow"
-  },
   "eventSuccessEventSuccessCompanionArrivalMissionLabelStartFirstHello": "Start First Hello",
   "@eventSuccessEventSuccessCompanionArrivalMissionLabelStartFirstHello": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_arrival_mission.dart (label).",
@@ -7477,6 +7435,56 @@
   "companionRequestCancel": "Cancel",
   "@companionRequestCancel": {
     "description": "Event companion: the short button on the row of the person the guest asked the host to introduce. A screen reader says the full words.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "event_success"
+  },
+  "companionQuestionProgress": "Question {question} of {total}",
+  "@companionQuestionProgress": {
+    "description": "Event companion: Above each of the questions a guest answers before or at the event.",
+    "placeholders": {
+      "question": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    },
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "event_success"
+  },
+  "companionQuestionNext": "Next",
+  "@companionQuestionNext": {
+    "description": "Event companion: Goes to the next question.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "event_success"
+  },
+  "companionQuestionBack": "Back",
+  "@companionQuestionBack": {
+    "description": "Event companion: Goes to the question before.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "event_success"
+  },
+  "companionAnswersSaved": "Your answers are saved",
+  "@companionAnswersSaved": {
+    "description": "Event companion: The guest answered the questions and check-in has not opened yet.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "event_success"
+  },
+  "companionSafetyConcernSupport": "Outmore will look into it.",
+  "@companionSafetyConcernSupport": {
+    "description": "Event companion: Under the switch a guest turns on when something at the event felt unsafe.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "event_success"
+  },
+  "companionAnswersSavedBody": "Come back here when check-in opens.",
+  "@companionAnswersSavedBody": {
+    "description": "Event companion: Under \"Your answers are saved\".",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success"
@@ -7631,7 +7639,7 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_feedback"
   },
-  "eventSuccessEventSuccessCompanionFeedbackTitleIWantCatchTo": "I want Outmore to look into something that felt unsafe or uncomfortable",
+  "eventSuccessEventSuccessCompanionFeedbackTitleIWantCatchTo": "Something felt unsafe or uncomfortable",
   "@eventSuccessEventSuccessCompanionFeedbackTitleIWantCatchTo": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_feedback.dart (title).",
     "x-audience": "consumer",
@@ -7777,97 +7785,6 @@
   "@eventSuccessCompanionPromptSkip": {"description": "Button that puts a live prompt away for this step.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation.companion_parts"},
   "eventSuccessCompanionPromptSkipNote": "You can skip any prompt.",
   "@eventSuccessCompanionPromptSkipNote": {"description": "Note beside the Skip button on every live prompt.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation.companion_parts"},
-  "eventSuccessEventSuccessCompanionLiveCardsTextSmallStarterGroupWhen": "A small group to start with, once you check in",
-  "@eventSuccessEventSuccessCompanionLiveCardsTextSmallStarterGroupWhen": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
-  },
-  "eventSuccessEventSuccessCompanionLiveCardsTextTimedPartnerRotationsDuring": "A new partner every round",
-  "@eventSuccessEventSuccessCompanionLiveCardsTextTimedPartnerRotationsDuring": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
-  },
-  "eventSuccessEventSuccessCompanionLiveCardsTextSynchronizedPartnerRevealsAs": "Who you’re with next, shown on every phone at once",
-  "@eventSuccessEventSuccessCompanionLiveCardsTextSynchronizedPartnerRevealsAs": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
-  },
-  "eventSuccessEventSuccessCompanionLiveCardsTextLiveConversationPromptsFrom": "Things to talk about, if you want them",
-  "@eventSuccessEventSuccessCompanionLiveCardsTextLiveConversationPromptsFrom": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
-  },
-  "eventSuccessEventSuccessCompanionLiveCardsTextYouCanAskThe": "The host can introduce you to someone",
-  "@eventSuccessEventSuccessCompanionLiveCardsTextYouCanAskThe": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
-  },
-  "eventSuccessEventSuccessCompanionLiveCardsLabelPreview": "Coming up",
-  "@eventSuccessEventSuccessCompanionLiveCardsLabelPreview": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
-  },
-  "eventSuccessEventSuccessCompanionLiveCardsTextWhatWeLlGuide": "What’s planned",
-  "@eventSuccessEventSuccessCompanionLiveCardsTextWhatWeLlGuide": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
-  },
-  "eventSuccessEventSuccessCompanionLiveCardsTextLivePartnerAndGroup": "The details show up here after you check in.",
-  "@eventSuccessEventSuccessCompanionLiveCardsTextLivePartnerAndGroup": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
-  },
-  "eventSuccessEventSuccessCompanionLiveCardsLabelArrival": "Arrival",
-  "@eventSuccessEventSuccessCompanionLiveCardsLabelArrival": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
-  },
-  "eventSuccessEventSuccessCompanionLiveCardsTextArrivalCheckIn": "Check in at the event",
-  "@eventSuccessEventSuccessCompanionLiveCardsTextArrivalCheckIn": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
-  },
-  "eventSuccessEventSuccessCompanionLiveCardsTextConfirmYouAreAt": "Scan the host’s code when you get there. You need to check in to pick people to stay in touch with.",
-  "@eventSuccessEventSuccessCompanionLiveCardsTextConfirmYouAreAt": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
-  },
-  "eventSuccessEventSuccessCompanionLiveCardsLabelScanHostQr": "Scan the host’s code",
-  "@eventSuccessEventSuccessCompanionLiveCardsLabelScanHostQr": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
-  },
-  "eventSuccessEventSuccessCompanionLiveCardsLabelCheckIn": "Check in",
-  "@eventSuccessEventSuccessCompanionLiveCardsLabelCheckIn": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
-  },
   "eventSuccessEventSuccessCompanionLiveCardsTextScanHostQr": "Scan the host’s code",
   "@eventSuccessEventSuccessCompanionLiveCardsTextScanHostQr": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (Text).",
@@ -7903,34 +7820,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
   },
-  "eventSuccessEventSuccessCompanionQuestionnaireTextAFewQuickQuestions": "A few quick questions",
-  "@eventSuccessEventSuccessCompanionQuestionnaireTextAFewQuickQuestions": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_questionnaire.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_questionnaire"
-  },
-  "eventSuccessEventSuccessCompanionQuestionnaireLabelCanGuidePairings": "May affect who you meet",
-  "@eventSuccessEventSuccessCompanionQuestionnaireLabelCanGuidePairings": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_questionnaire.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_questionnaire"
-  },
-  "eventSuccessEventSuccessCompanionQuestionnaireLabelCluesOnly": "Doesn’t affect who you meet",
-  "@eventSuccessEventSuccessCompanionQuestionnaireLabelCluesOnly": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_questionnaire.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_questionnaire"
-  },
-  "eventSuccessEventSuccessCompanionQuestionnaireLabelSaved": "Saved",
-  "@eventSuccessEventSuccessCompanionQuestionnaireLabelSaved": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_questionnaire.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_questionnaire"
-  },
   "eventSuccessEventSuccessCompanionQuestionnaireTextYourAnswersCanShape": "Your answers can change the hints you get and who you’re paired with. Hosts never see your individual answers.",
   "@eventSuccessEventSuccessCompanionQuestionnaireTextYourAnswersCanShape": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_questionnaire.dart (Text).",
@@ -7955,36 +7844,6 @@
   "eventSuccessEventSuccessCompanionQuestionnaireLabelUpdateClues": "Update answers",
   "@eventSuccessEventSuccessCompanionQuestionnaireLabelUpdateClues": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_questionnaire.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_questionnaire"
-  },
-  "eventSuccessEventSuccessCompanionQuestionnaireMessageQuestionValue1": "Question {value1}",
-  "@eventSuccessEventSuccessCompanionQuestionnaireMessageQuestionValue1": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_questionnaire.dart (message).",
-    "placeholders": {
-      "value1": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_questionnaire"
-  },
-  "eventSuccessEventSuccessCompanionQuestionnaireSemanticlabelQuestionValue1": "Question {value1}",
-  "@eventSuccessEventSuccessCompanionQuestionnaireSemanticlabelQuestionValue1": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_questionnaire.dart (semanticLabel).",
-    "placeholders": {
-      "value1": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_questionnaire"
-  },
-  "eventSuccessEventSuccessCompanionQuestionnaireTextValue1": "{value1}",
-  "@eventSuccessEventSuccessCompanionQuestionnaireTextValue1": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_questionnaire.dart (Text).",
-    "placeholders": {
-      "value1": {}
-    },
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_questionnaire"
@@ -8068,23 +7927,6 @@
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_shared.dart (Text).",
     "placeholders": {
       "checkedInCount": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_shared"
-  },
-  "eventSuccessEventSuccessCompanionSharedText1PersonIsChecked": "1 person is here",
-  "@eventSuccessEventSuccessCompanionSharedText1PersonIsChecked": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_shared.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_shared"
-  },
-  "eventSuccessEventSuccessCompanionSharedTextCountPeopleInThe": "{count, plural, =1{1 person is here} other{{count} people are here}}",
-  "@eventSuccessEventSuccessCompanionSharedTextCountPeopleInThe": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_shared.dart (Text).",
-    "placeholders": {
-      "count": {"type": "int"}
     },
     "x-audience": "consumer",
     "x-owner": "product",
@@ -11064,34 +10906,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_afterglow"
   },
-  "eventSuccessEventSuccessCompanionAfterglowVisiblecopyUseTheSharedEvent": "Messages you could send someone you met.",
-  "@eventSuccessEventSuccessCompanionAfterglowVisiblecopyUseTheSharedEvent": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_afterglow.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_afterglow"
-  },
-  "eventSuccessEventSuccessCompanionAfterglowVisiblecopyKeepTheUsefulParts": "This recap is just for you.",
-  "@eventSuccessEventSuccessCompanionAfterglowVisiblecopyKeepTheUsefulParts": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_afterglow.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_afterglow"
-  },
-  "eventSuccessEventSuccessCompanionAfterglowVisiblecopyLeaveAQuickNote": "Tell us how it went while it’s fresh.",
-  "@eventSuccessEventSuccessCompanionAfterglowVisiblecopyLeaveAQuickNote": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_afterglow.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_afterglow"
-  },
-  "eventSuccessEventSuccessCompanionAfterglowVisiblecopyCatchKeepsThisRecap": "Only you see this recap.",
-  "@eventSuccessEventSuccessCompanionAfterglowVisiblecopyCatchKeepsThisRecap": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_afterglow.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_afterglow"
-  },
   "eventSuccessEventSuccessCompanionAfterglowVisiblecopyMetnewpeoplecountPeopleRememberedWelcome": "{metNewPeopleCount, plural, =1{You met 1 person} other{You met {metNewPeopleCount} people}}. You rated the welcome {welcomeRating} out of 5.",
   "@eventSuccessEventSuccessCompanionAfterglowVisiblecopyMetnewpeoplecountPeopleRememberedWelcome": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_afterglow.dart (visibleCopy).",
@@ -11099,13 +10913,6 @@
       "metNewPeopleCount": {"type": "int"},
       "welcomeRating": {}
     },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_afterglow"
-  },
-  "eventSuccessEventSuccessCompanionAfterglowVisiblecopyD": "\\d+",
-  "@eventSuccessEventSuccessCompanionAfterglowVisiblecopyD": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_afterglow.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_afterglow"
@@ -11201,13 +11008,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_shared"
   },
-  "eventSuccessEventSuccessCompanionBodyScreenVisiblecopySelfCheckIn": "self-check-in",
-  "@eventSuccessEventSuccessCompanionBodyScreenVisiblecopySelfCheckIn": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_companion_body_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_body_screen"
-  },
   "eventSuccessEventSuccessCompanionBodyScreenTitleLateArrival": "Your next round",
   "@eventSuccessEventSuccessCompanionBodyScreenTitleLateArrival": {
     "description": "Attendee title for a Host-resolved late-arrival outcome.",
@@ -11222,13 +11022,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_companion_body_screen"
   },
-  "eventSuccessEventSuccessCompanionBodyScreenVisiblecopyPreArrival": "pre-arrival",
-  "@eventSuccessEventSuccessCompanionBodyScreenVisiblecopyPreArrival": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_companion_body_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_body_screen"
-  },
   "eventSuccessEventSuccessCompanionBodyScreenVisiblecopyQuestionnaire": "questionnaire",
   "@eventSuccessEventSuccessCompanionBodyScreenVisiblecopyQuestionnaire": {
     "description": "Product copy used by apps/consumer/lib/companion/event_success_companion_body_screen.dart (visibleCopy).",
@@ -11238,13 +11031,6 @@
   },
   "eventSuccessEventSuccessCompanionBodyScreenVisiblecopyPrompt": "prompt",
   "@eventSuccessEventSuccessCompanionBodyScreenVisiblecopyPrompt": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_companion_body_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_body_screen"
-  },
-  "eventSuccessEventSuccessCompanionBodyScreenVisiblecopyAfterglowRecap": "after-event-recap",
-  "@eventSuccessEventSuccessCompanionBodyScreenVisiblecopyAfterglowRecap": {
     "description": "Product copy used by apps/consumer/lib/companion/event_success_companion_body_screen.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
@@ -11287,13 +11073,6 @@
   },
   "eventSuccessEventSuccessCompanionBodyScreenVisiblecopyFeedback": "feedback",
   "@eventSuccessEventSuccessCompanionBodyScreenVisiblecopyFeedback": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_companion_body_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_body_screen"
-  },
-  "eventSuccessEventSuccessCompanionBodyScreenVisiblecopyEmpty": "empty",
-  "@eventSuccessEventSuccessCompanionBodyScreenVisiblecopyEmpty": {
     "description": "Product copy used by apps/consumer/lib/companion/event_success_companion_body_screen.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
@@ -11442,13 +11221,6 @@
   "eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourAfterglowIsReady": "Thanks for coming",
   "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourAfterglowIsReady": {
     "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyThisRecapIsPrivate": "Only you see this recap. Hosts only get totals, never your notes or which messages you picked.",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyThisRecapIsPrivate": {
-    "description": "Privacy line under the heading of the guest's own recap after an event.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_companion_screen_state"
@@ -13522,8 +13294,6 @@
   "@eventsLocationPickerSearchFailure": {"description": "Fallback error when place autocomplete fails.", "x-audience": "shared", "x-owner": "product", "x-surface": "events.presentation.location_picker_screen"},
   "eventsLocationPickerDetailsFailure": "That place didn’t load. Try another one.",
   "@eventsLocationPickerDetailsFailure": {"description": "Fallback error when place details fail.", "x-audience": "shared", "x-owner": "product", "x-surface": "events.presentation.location_picker_screen"},
-  "eventSuccessSocialMissionTitle": "Something to talk about",
-  "@eventSuccessSocialMissionTitle": {"description": "Default title for Event Success prompt cards.", "x-audience": "shared", "x-owner": "product", "x-surface": "event_success.presentation.prompt_cards"},
   "hostsValidationEnterValidEmail": "Enter a valid email.",
   "@hostsValidationEnterValidEmail": {"description": "Host form validation for an invalid optional email.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_organizer_edit_helpers"},
   "hostsProfileStatusActive": "Active",
