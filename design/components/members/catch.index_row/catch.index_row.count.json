@@ -21,8 +21,7 @@
     "useCase": "Count",
     "comparedWith": [
       "catch.index_row",
-      "catch.index_row.setting",
-      "catch.number_stepper"
+      "catch.index_row.setting"
     ],
     "reason": "The stepper row of R6. A setting row is on or off; this one holds a number. A number alone in a form is a stepper field."
   }
