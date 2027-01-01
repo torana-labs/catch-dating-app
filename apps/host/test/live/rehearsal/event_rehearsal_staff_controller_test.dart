@@ -107,7 +107,7 @@ void main() {
       select(editor);
       final pending = editor.submit();
       expect(editor.submit(), same(pending));
-      expect(form().canDismiss, isFalse);
+      expect(form().phase, EventAssistancePhase.submitting);
       final write = repository.writes.single;
       write.result.complete(result(write.change));
       expect(await pending, isA<EventRehearsalBootstrap>());
@@ -141,7 +141,6 @@ void main() {
       edit(next);
       select(editor, name: 'different');
       expect(form().change, same(frozen));
-      expect(form().canReload, isFalse);
       final retry = editor.retry();
       expect(repository.writes.last.change, same(frozen));
       repository.writes.last.result.complete(result(frozen));
@@ -192,7 +191,6 @@ void main() {
       repository.writes.single.result.completeError(error);
       await expected;
       expect(form().phase, EventAssistancePhase.refreshRequired);
-      expect(form().canReload, isTrue);
       await expectLater(editor.retry(), throwsA(isA<ValidationException>()));
       expect(repository.writes, hasLength(1));
     },
@@ -220,7 +218,6 @@ void main() {
     await expected;
     expect(form().phase, EventAssistancePhase.retryRequired);
     expect(form().change, same(frozen));
-    expect(form().canReload, isFalse);
   });
 
   test('refresh before submission cannot apply a stale draft', () async {

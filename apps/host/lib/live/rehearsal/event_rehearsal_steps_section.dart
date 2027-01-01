@@ -106,7 +106,7 @@ class _EventRehearsalStepsSectionState
           CatchSection(
             key: const ValueKey<String>('rehearsal-list-check'),
             title: l10n.hostPracticeListTitle,
-            footer: EventRehearsalSectionFooter(
+            footer: EventRehearsalCommandsBody(
               body: l10n.hostPracticeListCounts(
                 added: roster.importedCount,
                 repeated: roster.duplicateCount,
@@ -138,7 +138,7 @@ class _EventRehearsalStepsSectionState
           CatchSection(
             key: const ValueKey<String>('rehearsal-details'),
             title: l10n.hostPracticeDetailsTitle,
-            footer: EventRehearsalSectionFooter(
+            footer: EventRehearsalCommandsBody(
               body: l10n.hostPracticeDetailsBody,
             ),
             children: [

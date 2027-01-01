@@ -77,7 +77,7 @@ class _HostRehearsalLateJoinMessageSectionState
       children: [
         CatchSection(
           title: l10n.hostPracticeMessageTitle,
-          footer: EventRehearsalSectionFooter(
+          footer: EventRehearsalCommandsBody(
             body: l10n.hostPracticeMessageBody,
             busy: widget.busy,
             commands: [

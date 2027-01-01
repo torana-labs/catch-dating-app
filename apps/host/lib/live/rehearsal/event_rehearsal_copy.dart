@@ -187,21 +187,6 @@ String eventRehearsalActorStatusLabel(
     l10n.hostEventRehearsalStatusAmbiguous,
 };
 
-String eventRehearsalModuleLabel(
-  AppLocalizations l10n,
-  EventRehearsalModule module,
-) => switch (module) {
-  EventRehearsalModule.arrival => l10n.hostEventRehearsalModuleArrival,
-  EventRehearsalModule.firstHello => l10n.hostEventRehearsalModuleFirstHello,
-  EventRehearsalModule.pods => l10n.hostEventRehearsalModulePods,
-  EventRehearsalModule.rotations => l10n.hostEventRehearsalModuleRotations,
-  EventRehearsalModule.conversationCues => l10n.hostEventRehearsalModuleCues,
-  EventRehearsalModule.reveal => l10n.hostEventRehearsalModuleReveal,
-  EventRehearsalModule.afterglow => l10n.hostEventRehearsalModuleAfterglow,
-  EventRehearsalModule.accountability =>
-    l10n.hostEventRehearsalModuleAccountability,
-};
-
 String eventRehearsalActionNameLabel(AppLocalizations l10n, String name) {
   if (name.startsWith('fault:')) {
     final faultName = name.substring('fault:'.length);

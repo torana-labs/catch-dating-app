@@ -248,7 +248,7 @@ class HostRehearsalLateJoinForm extends StatelessWidget {
         ),
         CatchSection(
           title: l10n.hostEventRehearsalUpdatesScript,
-          footer: EventRehearsalSectionFooter(
+          footer: EventRehearsalCommandsBody(
             body: l10n.hostEventRehearsalUpdatesScriptBody,
             commands: [
               if (view.outcomes.length < 6)
@@ -352,7 +352,7 @@ class HostRehearsalLateJoinForm extends StatelessWidget {
           HostRehearsalLateJoinPhase.editing ||
           HostRehearsalLateJoinPhase.submitting => const <Widget>[],
         },
-        EventRehearsalSectionFooter(
+        EventRehearsalCommandsBody(
           body: view.mode != HostRehearsalLateJoinMode.automatic && _editing
               ? l10n.hostRehearsalLateJoinPublishNeedsAutomatic
               : null,

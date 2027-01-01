@@ -33,7 +33,7 @@ class EventRehearsalGuestLinkSection extends StatelessWidget {
     final l10n = context.l10n;
     return CatchSection(
       title: l10n.hostEventRehearsalGuestLinkTitle,
-      footer: EventRehearsalSectionFooter(
+      footer: EventRehearsalCommandsBody(
         body: l10n.hostEventRehearsalGuestLinkBody,
         busy: isLoading,
         commands: [
@@ -125,7 +125,7 @@ class EventRehearsalRunSection extends StatelessWidget {
     };
     return CatchSection(
       title: l10n.hostEventRehearsalRunTitle,
-      footer: EventRehearsalSectionFooter(
+      footer: EventRehearsalCommandsBody(
         busy: isLoading,
         commands: [
           if (main case (final label, final action, final variant))

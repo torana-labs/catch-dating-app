@@ -47,10 +47,10 @@ Widget rehearsalRunSection(BuildContext context) => _RehearsalPreview(
 
 @widgetbook.UseCase(
   name: 'Commands under a section',
-  type: EventRehearsalSectionFooter,
+  type: EventRehearsalCommandsBody,
   path: _path,
 )
-Widget rehearsalSectionFooter(BuildContext context) =>
+Widget rehearsalCommandsBody(BuildContext context) =>
     rehearsalRunSection(context);
 
 @widgetbook.UseCase(

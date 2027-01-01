@@ -62,7 +62,7 @@ class _EventRehearsalStaffSectionState
         final canAssign = staff?.canAssign ?? false;
         return CatchSection(
           title: l10n.hostEventRehearsalStaffTitle,
-          footer: EventRehearsalSectionFooter(
+          footer: EventRehearsalCommandsBody(
             body: canAssign
                 ? l10n.hostEventRehearsalStaffBody
                 : l10n.hostEventRehearsalStaffReadOnly,

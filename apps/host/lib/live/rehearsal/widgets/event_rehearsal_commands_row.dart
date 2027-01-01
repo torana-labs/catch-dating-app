@@ -67,8 +67,8 @@ class _EventRehearsalCommandsRowState extends State<EventRehearsalCommandsRow> {
 
 /// What stands under a practice section: a sentence, the commands, and why the
 /// last one did not go through.
-class EventRehearsalSectionFooter extends StatelessWidget {
-  const EventRehearsalSectionFooter({
+class EventRehearsalCommandsBody extends StatelessWidget {
+  const EventRehearsalCommandsBody({
     super.key,
     this.body,
     this.commands = const [],

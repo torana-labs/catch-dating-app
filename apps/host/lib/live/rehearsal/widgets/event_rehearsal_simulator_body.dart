@@ -72,7 +72,7 @@ class _EventRehearsalSimulatorBodyState
       children: [
         CatchSection(
           title: l10n.hostEventRehearsalSimulationTitle,
-          footer: EventRehearsalSectionFooter(
+          footer: EventRehearsalCommandsBody(
             body: canSimulate
                 ? l10n.hostEventRehearsalSimulationBody
                 : l10n.hostEventRehearsalSimulationUnavailable,
@@ -129,7 +129,7 @@ class _EventRehearsalSimulatorBodyState
         if (widget.rehearsal.canUseInternalFaults)
           CatchSection(
             title: l10n.hostEventRehearsalQaFaultsTitle,
-            footer: EventRehearsalSectionFooter(
+            footer: EventRehearsalCommandsBody(
               body: l10n.hostEventRehearsalQaFaultsBody,
               problem: _faulted ? problem : null,
             ),
@@ -224,7 +224,7 @@ class EventRehearsalRecapSection extends StatelessWidget {
       children: [
         CatchSection(
           title: l10n.hostEventRehearsalRecapTitle,
-          footer: EventRehearsalSectionFooter(
+          footer: EventRehearsalCommandsBody(
             body: l10n.hostEventRehearsalRecapBody(
               actions: rehearsal.session.actionCount,
               seed: rehearsal.session.seed,

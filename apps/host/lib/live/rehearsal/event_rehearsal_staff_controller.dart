@@ -17,11 +17,6 @@ part 'event_rehearsal_staff_controller.g.dart';
 
 sealed class RehearsalStaffEditorState {
   const RehearsalStaffEditorState();
-  bool get canDismiss => switch (this) {
-    RehearsalStaffForm(:final phase) =>
-      phase != EventAssistancePhase.submitting,
-    RehearsalStaffIdle() || RehearsalStaffUnavailable() => true,
-  };
 }
 
 final class RehearsalStaffIdle extends RehearsalStaffEditorState {
@@ -52,9 +47,6 @@ final class RehearsalStaffForm extends RehearsalStaffEditorState {
   bool get canSelect => phase == EventAssistancePhase.ready;
   bool get canSubmit => canSelect && change != null && error == null;
   bool get canRetry => phase == EventAssistancePhase.retryRequired;
-  bool get canReload =>
-      phase == EventAssistancePhase.ready ||
-      phase == EventAssistancePhase.refreshRequired;
   RehearsalStaffForm _after(
     EventAssistancePhase phase, {
     required RehearsalStaffChange change,

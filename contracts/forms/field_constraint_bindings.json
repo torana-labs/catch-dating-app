@@ -33,10 +33,7 @@
       "intents.paymentLink.value.url"
     ],
     "controlEventRehearsalCallablePayload": [
-      "staff.decision.duty",
-      "staff.decision.expiresAtMillis",
-      "staff.displayName",
-      "staff.groupId"
+      "staff.displayName"
     ],
     "createChatMessageClientWrite": [
       "data.text"
@@ -351,10 +348,8 @@
     ],
     "updateEventRehearsalSetupCallablePayload": [
       "setup.attendeePrompt",
-      "setup.durationMinutes",
       "setup.hostGoal",
       "setup.locationName",
-      "setup.moduleIds",
       "setup.title"
     ],
     "updateOrganizerCallablePayload": [

@@ -1,5 +1,4 @@
 import 'package:catch_account/data/auth_repository.dart';
-import '../support/events/rehearsal_late_join_fixtures.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_message_section.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -15,6 +14,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../support/events/rehearsal_late_join_fixtures.dart';
 
 void main() {
   Future<_Repository> pump(WidgetTester tester) async {
