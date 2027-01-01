@@ -265,7 +265,7 @@ Widget myMembershipsListStates(BuildContext context) =>
             child: WidgetbookUtilityDeviceFrame(
               child: SingleChildScrollView(
                 child: MyMembershipsList(
-                  state: state,
+                  data: CatchData.ready(state),
                   now: widgetbookMembershipNow,
                   onAction: (_, _) {},
                 ),

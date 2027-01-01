@@ -6,8 +6,8 @@ import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -51,34 +51,25 @@ class SavedEventsScreen extends ConsumerWidget {
             ),
           ).value;
 
-    final Widget body;
+    final CatchData<SavedEventsListState> data;
     if (uidState.hasError) {
-      body = CatchLocalizedErrorState(
+      data = catchDataFailed(
+        context,
         uidState.error!,
-        context: AppErrorContext.auth,
+        failed: l10n.eventsSavedFailed,
+        errorContext: AppErrorContext.auth,
         onRetry: () => ref.invalidate(uidProvider),
       );
     } else if (savesState.hasError && cards == null) {
-      body = CatchLocalizedErrorState(
+      data = catchDataFailed(
+        context,
         savesState.error!,
-        // The list failed, not one event.
-        title: l10n.eventsSavedFailed,
-        context: AppErrorContext.event,
+        failed: l10n.eventsSavedFailed,
+        errorContext: AppErrorContext.event,
         onRetry: () => ref.invalidate(watchSavedEventCardsProvider(uid!)),
       );
     } else {
-      body = SavedEventsBody(
-        state: saves,
-        onFindEvents: () => context.go(Routes.exploreScreen.path),
-        organizerNames: organizerNames ?? const <String, String>{},
-        onOpenEvent: (event) => context.pushNamed(
-          Routes.savedEventDetailScreen.name,
-          pathParameters: {
-            'organizerId': event.organizerId,
-            'eventId': event.eventId,
-          },
-        ),
-      );
+      data = saves == null ? const CatchData.loading() : CatchData.ready(saves);
     }
 
     final count = saves?.upcoming.length ?? 0;
@@ -91,7 +82,18 @@ class SavedEventsScreen extends ConsumerWidget {
           kicker: count == 0 ? null : l10n.eventsSavedCount(count: count),
           back: const CatchTopBarBack(),
         ),
-        body: body,
+        body: SavedEventsBody(
+          data: data,
+          onFindEvents: () => context.go(Routes.exploreScreen.path),
+          organizerNames: organizerNames ?? const <String, String>{},
+          onOpenEvent: (event) => context.pushNamed(
+            Routes.savedEventDetailScreen.name,
+            pathParameters: {
+              'organizerId': event.organizerId,
+              'eventId': event.eventId,
+            },
+          ),
+        ),
       ),
     );
   }

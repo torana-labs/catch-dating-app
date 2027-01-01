@@ -12,6 +12,7 @@ import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_payments/domain/host_membership_checkout.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
@@ -40,15 +41,12 @@ class MyMembershipsScreen extends ConsumerWidget {
           value: ref.watch(uidProvider),
           errorContext: AppErrorContext.auth,
           onRetry: () => ref.invalidate(uidProvider),
+          loadingBuilder: (_) => MyMembershipsList.loading(),
           builder: (context, uid) => uid == null
-              ? CatchPageBody.screen(
-                  children: [
-                    CatchEmptyState(
-                      icon: CatchIcons.locked,
-                      title: l10n.membershipsSignInTitle,
-                      message: l10n.membershipsSignInBody,
-                    ),
-                  ],
+              ? CatchEmptyState(
+                  icon: CatchIcons.locked,
+                  title: l10n.membershipsSignInTitle,
+                  message: l10n.membershipsSignInBody,
                 )
               : MyMembershipsBody(uid: uid),
         ),
@@ -187,10 +185,21 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
     final failedId = change.hasError ? _changedId : renewal?.membershipId;
     return CatchAsyncBoundary<MyMembershipsState>(
       value: ref.watch(provider),
-      errorContext: AppErrorContext.payments,
       onRetry: () => ref.invalidate(provider),
+      loadingBuilder: (_) => MyMembershipsList.loading(),
+      errorBuilder: (context, error, _, onRetry) => MyMembershipsList(
+        data: catchDataFailed(
+          context,
+          error,
+          failed: context.l10n.membershipsFailed,
+          errorContext: AppErrorContext.payments,
+          onRetry: onRetry,
+        ),
+        now: DateTime.now(),
+        onAction: (_, _) {},
+      ),
       builder: (context, state) => MyMembershipsList(
-        state: state,
+        data: CatchData.ready(state),
         now: DateTime.now(),
         pendingChange: change.isPending ? inFlight : null,
         error: failed == null ? null : failedMutationError(failed),
@@ -256,7 +265,7 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
 class MyMembershipsList extends StatelessWidget {
   const MyMembershipsList({
     super.key,
-    required this.state,
+    required this.data,
     required this.now,
     required this.onAction,
     this.pendingChange,
@@ -266,7 +275,17 @@ class MyMembershipsList extends StatelessWidget {
     this.onRenewal,
   });
 
-  final MyMembershipsState state;
+  MyMembershipsList.loading({super.key})
+    : data = const CatchData.loading(),
+      now = DateTime.now(),
+      onAction = ((_, _) {}),
+      pendingChange = null,
+      error = null,
+      failedId = null,
+      renewal = null,
+      onRenewal = null;
+
+  final CatchData<MyMembershipsState> data;
   final DateTime now;
   final void Function(HostMembership membership, HostMembershipAction action)
   onAction;
@@ -289,50 +308,38 @@ class MyMembershipsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (state.isEmpty) {
-      return CatchPageBody.screen(
-        children: [
+    return CatchDataBody<MyMembershipsState>(
+      data: switch (data) {
+        CatchDataReady(:final value) when value.isEmpty => CatchData.empty(
           CatchEmptyState(
             icon: CatchIcons.membership,
             title: l10n.membershipsEmptyTitle,
             message: l10n.membershipsEmptyBody,
           ),
-        ],
-      );
-    }
-    return CatchPageBody.screen(
-      children: [
+        ),
+        final data => data,
+      },
+      sample: MyMembershipsState.sample,
+      sectionsBuilder: (state) => [
         // Opened again, or the membership is gone: nobody knows whose it was.
         if (error case final error?
             when !state.rows.any((row) => row.membership.id == failedId))
           CatchLocalizedErrorBanner(error, context: AppErrorContext.payments),
-        CatchSurface(
+        CatchMetricSection(
           key: const ValueKey('host-membership-total-saved'),
-          child: CatchStack(
-            gap: CatchStackGap.g4,
-            children: [
-              CatchText(
-                l10n.membershipsTotalSavedTitle,
-                variant: CatchTextVariant.labelKicker,
-              ),
-              CatchText(
-                [
-                  for (final total in state.savedTotals)
-                    hostMembershipPrice(
-                      total.amountInPaise,
-                      currency: total.currency,
-                    ),
-                ].join(' · '),
-                variant: CatchTextVariant.displaySm,
-                numeric: true,
-              ),
-              CatchText(
-                l10n.membershipsTotalSavedBody,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              ),
-            ],
-          ),
+          children: [
+            CatchMetricTile.stat(
+              label: l10n.membershipsTotalSavedTitle,
+              value: [
+                for (final total in state.savedTotals)
+                  hostMembershipPrice(
+                    total.amountInPaise,
+                    currency: total.currency,
+                  ),
+              ].join(' · '),
+              note: l10n.membershipsTotalSavedBody,
+            ),
+          ],
         ),
         for (final row in state.rows)
           HostMembershipSection(

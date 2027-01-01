@@ -13,6 +13,7 @@ import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/host_membership_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -83,7 +84,9 @@ Future<void> _pumpList(
   await tester.pumpWidget(
     _wrap(
       MyMembershipsList(
-        state: MyMembershipsState.from(memberships: [membership]),
+        data: CatchData.ready(
+          MyMembershipsState.from(memberships: [membership]),
+        ),
         now: testNow,
         onAction: (_, _) {},
         renewal: renewal,
