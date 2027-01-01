@@ -33,18 +33,17 @@ void _registerProfileChoiceEditorsTests() {
     tester.widget<ProfileInlinePromptEntryEditor>(promptEditor).onTap();
     await tester.pump();
     await _pumpProfileSheet(tester);
-    expect(tester.widget<CatchField>(_promptQuestionField(2)).open, isTrue);
-    expect(_catchChip(_perfectRunPromptTitle), findsNothing);
-    expect(_catchChip(usedPrompt.title), findsNothing);
-    expect(_catchChip(favoriteRoute.title), findsOneWidget);
+    await tester.ensureVisible(_promptQuestionField(2));
+    await tester.tap(_promptQuestionField(2));
+    await _pumpProfileSheet(tester);
+    expect(_promptInList(_perfectRunPromptTitle), findsNothing);
+    expect(_promptInList(usedPrompt.title), findsNothing);
 
-    await tester.tap(_catchChip(favoriteRoute.title));
+    await tester.tap(_promptInList(favoriteRoute.title));
     await _pumpProfileSheet(tester);
 
-    expect(
-      tester.widget<CatchField>(_promptQuestionField(2)).body,
-      favoriteRoute.title,
-    );
+    // A new prompt is saved with its first answer, never before it.
+    expect(_promptQuestion(tester, 2), favoriteRoute.id);
     expect(repository.updatedFields, isNull);
 
     tester
@@ -57,12 +56,6 @@ void _registerProfileChoiceEditorsTests() {
       'Sunday loops with a view.',
     );
     await _blurPromptAnswer(tester, index: 2);
-    await _pumpProfileSheet(tester);
-
-    expect(repository.updateHistory, isEmpty);
-    expect(find.byKey(const ValueKey('catch-field-done')), findsOneWidget);
-
-    await _tapInlineDone(tester);
     await _pumpProfileSheet(tester);
 
     expect(promptEditor, findsOneWidget);

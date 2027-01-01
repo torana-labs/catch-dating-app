@@ -267,15 +267,11 @@
       "rounds.items.pairings.items.uidA",
       "rounds.items.pairings.items.uidB"
     ],
-    "photoPromptAnswer": [
-      "promptId"
-    ],
     "placesAutocompleteCallablePayload": [
       "input"
     ],
     "profilePromptAnswer": [
-      "answer",
-      "promptId"
+      "answer"
     ],
     "programAccessCallableResponse": [
       "actorRole",

@@ -32,7 +32,7 @@ import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart'
-    show CatchFieldTokens, CatchInsets, CatchTokens;
+    show CatchFieldTokens, CatchInsets;
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -204,6 +204,12 @@ Finder _promptAnswerEditableText(int index) => find.descendant(
   of: _promptAnswerField(index),
   matching: find.byType(EditableText),
 );
+
+Finder _promptInList(String title) =>
+    find.descendant(of: find.byType(CatchSheet), matching: find.text(title));
+
+String? _promptQuestion(WidgetTester tester, int index) =>
+    tester.widget<CatchChoiceField<String>>(_promptQuestionField(index)).value;
 
 Finder _catchChip(String label) => find.byWidgetPredicate(
   (widget) =>

@@ -234,7 +234,7 @@ Widget profilePromptEntryStates(BuildContext context) {
     contractId: 'screen.profile.edit_tab.prompt_entry',
     children: [
       WidgetbookProfileStateCard(
-        label: 'collapsed prompt',
+        label: 'question and answer',
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.activityArtHeight,
           child: ProfilePromptRow(
@@ -243,21 +243,6 @@ Widget profilePromptEntryStates(BuildContext context) {
             isExpanded: false,
             onTap: () {},
             onSaved: () {},
-            onCancel: () {},
-          ),
-        ),
-      ),
-      WidgetbookProfileStateCard(
-        label: 'expanded prompt',
-        child: WidgetbookProfileSectionFrame(
-          height: WidgetbookPreviewLayout.wideTicketHeight,
-          child: ProfilePromptRow(
-            saver: widgetbookProfileFieldSaver,
-            slot: slot,
-            isExpanded: true,
-            onTap: () {},
-            onSaved: () {},
-            onCancel: () {},
           ),
         ),
       ),

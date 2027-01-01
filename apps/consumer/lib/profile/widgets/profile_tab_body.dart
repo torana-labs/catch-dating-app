@@ -97,7 +97,6 @@ class _ProfileTabBodyState extends State<ProfileTabBody> {
           isExpanded: _fieldAccordion.isExpanded(slot.fieldName),
           onTap: () => _fieldAccordion.toggle(slot.fieldName),
           onSaved: _fieldAccordion.collapse,
-          onCancel: _fieldAccordion.collapse,
           saver: widget.saver,
         ),
     ];
@@ -270,7 +269,6 @@ class ProfilePromptRow extends StatelessWidget {
     required this.isExpanded,
     required this.onTap,
     required this.onSaved,
-    required this.onCancel,
     required this.saver,
   });
 
@@ -278,7 +276,6 @@ class ProfilePromptRow extends StatelessWidget {
   final bool isExpanded;
   final VoidCallback onTap;
   final VoidCallback onSaved;
-  final VoidCallback onCancel;
   final ProfileFieldSaver saver;
 
   @override
@@ -286,7 +283,6 @@ class ProfilePromptRow extends StatelessWidget {
     final text = slot.displayText;
     return ProfileInlinePromptEntryEditor(
       key: ValueKey('inline-${slot.fieldName}-entry-editor'),
-      icon: CatchIcons.quote,
       currentAnswer: text,
       currentPromptId: slot.currentPromptId,
       promptIndex: slot.index,
@@ -296,7 +292,6 @@ class ProfilePromptRow extends StatelessWidget {
       isAddAffordance: slot.isAddAffordance,
       onTap: onTap,
       onSaved: onSaved,
-      onCancel: onCancel,
       saver: saver,
     );
   }

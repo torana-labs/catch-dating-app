@@ -5,11 +5,9 @@ import 'dart:ui' as ui;
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/image_upload_job.dart';
 import 'package:catch_profiles/domain/profile_photo.dart';
@@ -79,8 +77,6 @@ class _ProfilePhotoEditorScreenState
     extends ConsumerState<ProfilePhotoEditorScreen> {
   final _cropKey = GlobalKey();
   String? _promptId;
-  String? _draftPromptId;
-  bool _promptOpen = false;
   Uint8List? _imageBytes;
   bool _loadingImage = false;
   bool _saving = false;
@@ -91,7 +87,6 @@ class _ProfilePhotoEditorScreenState
     super.initState();
     final existingPrompt = widget.photo?.prompt;
     _promptId = existingPrompt?.promptId;
-    _draftPromptId = _promptId;
     final initialImageBytes = widget.initialImageBytes;
     if (initialImageBytes != null) {
       _imageBytes = initialImageBytes;
@@ -131,7 +126,7 @@ class _ProfilePhotoEditorScreenState
   }
 
   Future<void> _save() async {
-    if (_promptOpen || _saving || _deleting || _loadingImage) {
+    if (_saving || _deleting || _loadingImage) {
       return;
     }
     final hasExistingPhoto = widget.photo != null;
@@ -213,21 +208,26 @@ class _ProfilePhotoEditorScreenState
           photo.prompt!.promptId,
     };
     final canSave =
-        !_promptOpen &&
         !_saving &&
         !_deleting &&
         !_loadingImage &&
         (widget.photo != null || hasEditableImage);
-    final promptChoices = _PhotoPromptChoice.values(
-      l10n: context.l10n,
-      usedPromptIds: usedPromptIds,
-      currentPromptId: _promptId,
-      currentPromptLabel: widget.photo?.prompt?.displayPrompt,
-    );
-    final selectedPromptChoice = promptChoices.firstWhere(
-      (choice) => choice.id == _draftPromptId,
-      orElse: () => promptChoices.first,
-    );
+    final existingPrompt = widget.photo?.prompt;
+    final promptOptions = [
+      // A question the list no longer has stays on the photo it was asked of.
+      if (existingPrompt != null &&
+          !photoPromptCatalog.any(
+            (definition) => definition.id == existingPrompt.promptId,
+          ))
+        CatchSelectionMenuItem(
+          value: existingPrompt.promptId,
+          label: existingPrompt.displayPrompt,
+        ),
+      for (final definition in photoPromptCatalog)
+        if (!usedPromptIds.contains(definition.id) ||
+            definition.id == _promptId)
+          CatchSelectionMenuItem(value: definition.id, label: definition.title),
+    ];
     final canDelete = widget.photo != null && widget.canDelete;
     final uploadPercent = uploadJob?.stage == ImageUploadJobStage.uploading
         ? (uploadJob!.progress * 100).round()
@@ -257,52 +257,20 @@ class _ProfilePhotoEditorScreenState
                 ),
               ),
               gapH16,
-              CatchFieldLanes.single(
-                child: CatchField<_PhotoPromptChoice>.choices(
-                  copy: catchFieldCopy(context.l10n),
-                  key: const ValueKey('profile-photo-prompt-field'),
-                  title: context
-                      .l10n
-                      .imageUploadsProfilePhotoEditorScreenTitlePhotoPrompt,
-                  contract: CatchContractConstraints.photoPromptAnswerPromptId,
-                  contractValueBuilder: (choice) => choice.id ?? '',
-                  values: promptChoices,
-                  itemLabelBuilder: (choice) => choice.label,
-                  selected: {selectedPromptChoice},
-                  onSelectionChanged: _saving || _deleting
-                      ? null
-                      : (selection) {
-                          if (selection.isEmpty) return;
-                          setState(() => _draftPromptId = selection.single.id);
-                        },
-                  disclosureMode: _promptOpen
-                      ? CatchFieldMode.controlledExpanded
-                      : CatchFieldMode.controlledCollapsed,
-                  onOpenChanged: _saving || _deleting
-                      ? null
-                      : (open) {
-                          setState(() {
-                            _promptOpen = open;
-                            _draftPromptId = _promptId;
-                          });
-                        },
-                  onCancel: () {
-                    setState(() {
-                      _draftPromptId = _promptId;
-                      _promptOpen = false;
-                    });
-                  },
-                  onSubmit: () {
-                    setState(() {
-                      _promptId = _draftPromptId;
-                      _promptOpen = false;
-                    });
-                  },
-                  states: <WidgetState>{
-                    if (!(!_saving && !_deleting)) WidgetState.disabled,
-                  },
-                  icon: CatchIcons.magic,
-                ),
+              CatchChoiceField<String>(
+                key: const ValueKey('profile-photo-prompt-field'),
+                label: context
+                    .l10n
+                    .imageUploadsProfilePhotoEditorScreenTitlePhotoPrompt,
+                placeholder: context
+                    .l10n
+                    .imageUploadsProfilePhotoEditorScreenLabelNoPrompt,
+                optional: true,
+                value: _promptId,
+                options: promptOptions,
+                onChanged: _saving || _deleting
+                    ? null
+                    : (promptId) => setState(() => _promptId = promptId),
               ),
               gapH20,
               if (uploadMutation.hasError) ...[
@@ -441,35 +409,4 @@ class ProfilePhotoEditorPreview extends StatelessWidget {
   }
 
   static const double _maxZoom = 4;
-}
-
-final class _PhotoPromptChoice {
-  const _PhotoPromptChoice({required this.id, required this.label});
-
-  final String? id;
-  final String label;
-
-  static List<_PhotoPromptChoice> values({
-    required AppLocalizations l10n,
-    Set<String> usedPromptIds = const {},
-    String? currentPromptId,
-    String? currentPromptLabel,
-  }) => [
-    _PhotoPromptChoice(
-      id: null,
-      label: l10n.imageUploadsProfilePhotoEditorScreenLabelNoPrompt,
-    ),
-    if (currentPromptId != null &&
-        !photoPromptCatalog.any(
-          (definition) => definition.id == currentPromptId,
-        ))
-      _PhotoPromptChoice(
-        id: currentPromptId,
-        label: currentPromptLabel ?? currentPromptId,
-      ),
-    for (final definition in photoPromptCatalog)
-      if (!usedPromptIds.contains(definition.id) ||
-          definition.id == currentPromptId)
-        _PhotoPromptChoice(id: definition.id, label: definition.title),
-  ];
 }

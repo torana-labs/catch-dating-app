@@ -384,15 +384,8 @@ void main() {
   _registerProfilePromptsPageTests();
 }
 
-Finder _catchFieldChoiceIn(Key fieldKey, String label) {
-  return find.descendant(
-    of: find.byKey(fieldKey),
-    matching: find.byWidgetPredicate(
-      (widget) =>
-          widget is CatchChip && widget.mode != null && widget.label == label,
-    ),
-  );
-}
+Finder _promptInList(String title) =>
+    find.descendant(of: find.byType(CatchSheet), matching: find.text(title));
 
 class _OnboardingUploadFailureSeeder extends ConsumerStatefulWidget {
   const _OnboardingUploadFailureSeeder();
