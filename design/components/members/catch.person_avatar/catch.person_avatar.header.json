@@ -21,9 +21,8 @@
   "naming": {
     "useCase": "Person",
     "comparedWith": [
-      "catch.person_avatar",
-      "catch.index_row.person"
+      "catch.person_avatar"
     ],
-    "reason": "The top of a page about one person, which five screens drew by hand, each at its own size. catch.index_row.person is a person in a list, and catch.person_avatar is the picture alone."
+    "reason": "The top of a page about one person, which five screens drew by hand, each at its own size. A person in a list is CatchPersonRow, and catch.person_avatar is the picture alone."
   }
 }
