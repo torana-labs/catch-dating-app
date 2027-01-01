@@ -22,11 +22,12 @@ HostSale _sale({
   int amountMinor = 120000,
   int refundedMinor = 0,
   HostSaleStatus status = HostSaleStatus.paid,
+  String currency = 'INR',
 }) => HostSale(
   paymentId: id,
   purpose: HostSalePurpose.publicEvent,
   capturedAt: DateTime(2026, 12, 3, 18, 30),
-  currency: 'INR',
+  currency: currency,
   amountMinor: amountMinor,
   refundedMinor: refundedMinor,
   providerFeeMinor: 2832,
@@ -507,5 +508,14 @@ void main() {
     expect(find.text('₹971.68'), findsOneWidget);
     expect(find.text('pay_test_1'), findsOneWidget);
     expect(find.byKey(const ValueKey('host-sale-copy-id')), findsOneWidget);
+  });
+
+  testWidgets('a sale keeps the currency it was paid in', (tester) async {
+    await pumpOrganizerPage(
+      tester,
+      HostSaleScreen(sale: _sale(currency: 'NPR')),
+    );
+    expect(find.textContaining('₹'), findsNothing);
+    expect(find.textContaining('1,200'), findsOneWidget);
   });
 }
