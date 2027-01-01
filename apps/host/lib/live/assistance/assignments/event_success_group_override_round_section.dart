@@ -19,7 +19,6 @@ class EventSuccessGroupOverrideRoundSection extends StatelessWidget {
     required this.guests,
     required this.onChanged,
     this.titled = false,
-    this.checked = false,
   });
 
   /// Changed in place; [onChanged] says that it was.
@@ -29,9 +28,6 @@ class EventSuccessGroupOverrideRoundSection extends StatelessWidget {
 
   /// Says which round it is, where there are several.
   final bool titled;
-
-  /// Shows what is missing, once the host tried to save.
-  final bool checked;
 
   @override
   Widget build(BuildContext context) {
@@ -56,8 +52,7 @@ class EventSuccessGroupOverrideRoundSection extends StatelessWidget {
               for (final guest in guests)
                 if (group.memberUids.contains(guest.uid)) guest,
             ],
-            empty: l10n
-                .eventSuccessEventSuccessHostOverridesVisiblecopyAddAtLeastOne64c0b6,
+            empty: l10n.hostPeopleGroupMembersEmpty,
             onRemove: () {
               round.groups.remove(group);
               onChanged();
@@ -82,10 +77,7 @@ class EventSuccessGroupOverrideRoundSection extends StatelessWidget {
               onTap: () {
                 round.groups.add(
                   GroupOverrideUnitDraft(
-                    label: l10n
-                        .eventSuccessEventSuccessHostOverridesLabelGroupValue1(
-                          value1: round.groups.length + 1,
-                        ),
+                    label: _freeName(l10n),
                     memberUids: [],
                   ),
                 );
@@ -109,15 +101,9 @@ class EventSuccessGroupOverrideRoundSection extends StatelessWidget {
                   CatchTextField(
                     key: ValueKey('overrides.name.${round.roundIndex}.$index'),
                     field: _OverrideField.groupName,
-                    label: l10n
-                        .eventSuccessEventSuccessHostOverridesLabelGroupValue1(
-                          value1: index + 1,
-                        ),
+                    label: _name(l10n, index + 1),
                     mode: CatchTextFieldMode.name,
                     value: group.label,
-                    error: checked && group.label.trim().isEmpty
-                        ? l10n.eventSuccessEventSuccessHostOverridesVisiblecopyNameEveryGroup
-                        : null,
                     onChanged: (value) {
                       group.label = value;
                       onChanged();
@@ -128,6 +114,19 @@ class EventSuccessGroupOverrideRoundSection extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  String _name(AppLocalizations l10n, int number) => l10n
+      .eventSuccessEventSuccessHostOverridesLabelGroupValue1(value1: number);
+
+  /// "Group 3", or the next number no group is called by yet.
+  String _freeName(AppLocalizations l10n) {
+    final taken = {for (final group in round.groups) group.label.trim()};
+    var number = round.groups.length + 1;
+    while (taken.contains(_name(l10n, number))) {
+      number++;
+    }
+    return _name(l10n, number);
   }
 
   Future<void> _move(BuildContext context, String uid) async {
@@ -142,7 +141,12 @@ class EventSuccessGroupOverrideRoundSection extends StatelessWidget {
       value: now == null ? nowhere : round.groups.indexOf(now),
       items: [
         for (final (index, group) in round.groups.indexed)
-          CatchSelectionMenuItem(value: index, label: group.label),
+          CatchSelectionMenuItem(
+            value: index,
+            label: group.label.trim().isEmpty
+                ? _name(l10n, index + 1)
+                : group.label,
+          ),
         CatchSelectionMenuItem(
           value: nowhere,
           label: l10n.eventAssistanceGroupNone,

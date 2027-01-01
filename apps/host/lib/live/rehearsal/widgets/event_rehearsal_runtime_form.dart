@@ -80,20 +80,20 @@ class _EventRehearsalRuntimeFormState extends State<EventRehearsalRuntimeForm> {
         : _draft;
     return EventAssistanceDecisionSheet(
       [
-        CatchSection(
-          children: [
-            CatchFactRow(
-              label: l.eventAssistanceSettingsNow,
-              value: !view.canConfigure
-                  ? l.eventAssistanceRuntimeClosed
-                  : runtime == null
-                  ? l.eventAssistanceRuntimeUnconfigured
-                  : runtime.status == RehearsalAutomationStatus.paused
-                  ? l.eventAssistanceRuntimePaused
-                  : l.eventAssistanceRuntimeConfigured,
-            ),
-          ],
-        ),
+        // Once the event is over, the notice at the end says so.
+        if (view.canConfigure)
+          CatchSection(
+            children: [
+              CatchFactRow(
+                label: l.eventAssistanceSettingsNow,
+                value: runtime == null
+                    ? l.eventAssistanceRuntimeUnconfigured
+                    : runtime.status == RehearsalAutomationStatus.paused
+                    ? l.eventAssistanceRuntimePaused
+                    : l.eventAssistanceRuntimeConfigured,
+              ),
+            ],
+          ),
         CatchSection(
           title: l.eventAssistanceRuntimeChannels,
           note: l.hostEventRehearsalUpdatesChannels,
@@ -106,6 +106,7 @@ class _EventRehearsalRuntimeFormState extends State<EventRehearsalRuntimeForm> {
           ],
         ),
         EventAssistanceRuntimeLimitsSection(
+          expiresAt: view.eventEnd,
           responseDeadline: value.responseDeadline,
           deliveryPolicy: value.deliveryPolicy,
           customizing: _advanced && _editable,

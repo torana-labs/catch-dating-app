@@ -287,22 +287,25 @@ class _EventAssistanceDepartureFormState
       save: CatchDockAction(
         key: const ValueKey('departure.confirm'),
         label: l10n.eventAssistanceDepartureConfirm,
-        onPressed: target == null || !selectionValid || widget.routeChanging
+        onPressed: target == null || !selectionValid
             ? null
-            : () => widget.onConfirm(
-                EventAssistanceDepartureDraft(
-                  destination: target.target,
-                  roster: _recordRoster
-                      ? EventAssistanceDepartureRosterSelection(_selected)
-                      : null,
-                  checkpoint: canRequest && _requestCheckpoint
-                      ? AssistanceDepartureCheckpointRequest(
-                          responsibleOperatorId: widget.actorUid,
-                          dueAt: deadline,
-                        )
-                      : null,
-                ),
-              ),
+            : () {
+                if (widget.routeChanging) return;
+                widget.onConfirm(
+                  EventAssistanceDepartureDraft(
+                    destination: target.target,
+                    roster: _recordRoster
+                        ? EventAssistanceDepartureRosterSelection(_selected)
+                        : null,
+                    checkpoint: canRequest && _requestCheckpoint
+                        ? AssistanceDepartureCheckpointRequest(
+                            responsibleOperatorId: widget.actorUid,
+                            dueAt: deadline,
+                          )
+                        : null,
+                  ),
+                );
+              },
       ),
       onRetry: widget.onRetry,
       onReload: widget.onReload,

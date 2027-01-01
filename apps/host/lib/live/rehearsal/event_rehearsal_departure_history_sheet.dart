@@ -42,10 +42,21 @@ class _EventRehearsalDepartureHistorySheetState
       practiceOperatorId: widget.selection.practiceOperatorId,
     );
     final query = eventRehearsalMovementProvider(selection);
+    final page = ref.watch(query);
+    final groupLabel = catchAsyncStateFromAsyncValue(page)
+        .value
+        ?.snapshot
+        .groups
+        .where((g) => g.groupId == selection.scope.groupId)
+        .firstOrNull
+        ?.label;
     return EventAssistanceQueueSheet<RehearsalMovementPage>(
       title: context.l10n.eventAssistanceHistoryTitle,
-      subtitle: context.l10n.eventAssistanceHistoryBody,
-      value: ref.watch(query),
+      subtitle: [
+        context.l10n.eventAssistanceHistoryBody,
+        ?groupLabel,
+      ].join('\n'),
+      value: page,
       onReload: () => ref.read(query.notifier).reload(),
       builder: (_, review) {
         final page = review.snapshot;

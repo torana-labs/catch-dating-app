@@ -68,7 +68,7 @@ class _EventSuccessRotationOverrideSheetState
     );
   }
 
-  /// Everyone in these groups, in the order a host looks for them.
+  /// Everyone in these pairs, in the order a host looks for them.
   late final List<EventSuccessAssignmentGuest> _guests =
       eventSuccessAssignmentGuests(
         widget.assignments,

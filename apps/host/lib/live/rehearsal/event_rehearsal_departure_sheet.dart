@@ -42,8 +42,10 @@ class EventRehearsalDepartureSheet extends ConsumerWidget {
     if (!routing && command != null && command is! RehearsalConfirmDeparture) {
       return EventRehearsalPendingSheet(
         title: context.l10n.eventAssistanceDepartureTitle,
+        phase: form!.phase,
+        error: form.error,
         canDismiss: state.canDismiss,
-        actionLabel: form!.canReload
+        actionLabel: form.canReload
             ? context.l10n.eventAssistanceVisitReload
             : context.l10n.eventAssistanceGroupRetry,
         onAction: form.canReload
