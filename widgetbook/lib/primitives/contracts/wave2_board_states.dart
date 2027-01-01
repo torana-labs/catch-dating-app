@@ -231,19 +231,6 @@ Widget catchChipWave2States(BuildContext context) {
       ),
       _state(
         context,
-        label: 'link',
-        description: 'A saved group: it goes somewhere.',
-        child: _wrap([
-          CatchChip.link(
-            label: 'Trivia regulars',
-            onPressed: widgetbookNoop,
-            leading: Icon(CatchIcons.people),
-            count: 61,
-          ),
-        ]),
-      ),
-      _state(
-        context,
         label: 'tag-sm-dot',
         description: 'Small tags, one with a format dot.',
         child: _wrap([

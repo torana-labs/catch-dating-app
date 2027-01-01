@@ -155,7 +155,7 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
                   ? l10n.onboardingSetupActionSave
                   : l10n.onboardingSetupActionNext,
               loading: state.isSaving,
-              onPressed: state.isSaving ? null : _submit,
+              onPressed: _submit,
             ),
           ),
           children: [

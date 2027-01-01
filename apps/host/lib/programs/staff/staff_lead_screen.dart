@@ -43,7 +43,9 @@ class StaffLeadScreen extends ConsumerWidget {
         key: const ValueKey<String>('staff-lead-screen'),
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.live,
-          title: current?.name ?? (state.title.isEmpty ? null : state.title),
+          title:
+              current?.name ??
+              (state.title.isEmpty ? l10n.hostStaffDutyLead : state.title),
           kicker: [
             ?current?.venueName,
             AppTimeFormatters.time(clock.toLocal()),
@@ -55,7 +57,6 @@ class StaffLeadScreen extends ConsumerWidget {
               fallback: Routes.hostWorkScreen.path,
             ),
           ),
-          live: l10n.hostStaffLeadLive,
         ),
         body: StaffLeadBody(
           state: state,

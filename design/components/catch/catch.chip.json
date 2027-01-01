@@ -27,7 +27,7 @@
     "ToggleChip",
     "SelectableChip"
   ],
-  "summary": "Canonical compact-label primitive for passive tags, parent-owned choices, links, filters and removable values behind explicit named constructors.",
+  "summary": "Canonical compact-label primitive for passive tags, parent-owned choices, filters and removable values behind explicit named constructors.",
   "dart": {
     "symbol": "CatchChip",
     "file": "packages/catch_ui/lib/src/components/catch_chip.dart",
@@ -36,7 +36,6 @@
       "CatchChip.selectable",
       "CatchChip.choice",
       "CatchChip.removable",
-      "CatchChip.link",
       "CatchChip.filter"
     ]
   },
@@ -152,7 +151,7 @@
         "required": false,
         "dartType": "Widget?",
         "tsType": "ReactNode",
-        "notes": "Tag, selectable, removable, link, filter, and choice when it has no dot."
+        "notes": "Tag, selectable, removable, filter, and choice when it has no dot."
       },
       {
         "name": "onChanged",
@@ -261,14 +260,14 @@
           "sm"
         ],
         "default": "md",
-        "notes": "CatchChip.choice, tag, link and filter: sm is the 32 px chip."
+        "notes": "CatchChip.choice, tag and filter: sm is the 32 px chip."
       },
       {
         "name": "count",
         "type": "number",
         "required": false,
         "dartType": "int?",
-        "notes": "CatchChip.choice and CatchChip.link: a muted number after the label.",
+        "notes": "CatchChip.choice: a muted number after the label.",
         "tsType": "number"
       }
     ],
@@ -289,7 +288,6 @@
       "choice-colour",
       "choice-sm",
       "choice-count",
-      "link",
       "tag-sm-dot",
       "filter"
     ],
@@ -351,7 +349,7 @@
       "Use badges for compact status metadata, compact controls for floating actions, identity switchers for current-context menus, and progress cues for sequence state.",
       "Use OptionCard when each choice needs explanatory copy.",
       "Do not compose scalar scope, lifecycle, or mode rails from selectable chips. Use CatchChoiceInput.segmented when fixed terse choices fit, or a selection sheet when they do not.",
-      "CatchChip.link goes somewhere (a saved group, with its count); CatchChip.filter is a plain action chip with no selected state (Add a tag). The system toggling filter chip is CatchChip.choice with CatchChipMode.multiple."
+      "CatchChip.filter is a plain action chip with no selected state (Add a tag). The system toggling filter chip is CatchChip.choice with CatchChipMode.multiple."
     ]
   },
   "governance": {

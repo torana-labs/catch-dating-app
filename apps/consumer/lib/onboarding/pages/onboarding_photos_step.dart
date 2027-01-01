@@ -20,14 +20,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class OnboardingPhotosBody extends ConsumerWidget {
-  const OnboardingPhotosBody({
-    super.key,
-    required this.frame,
-    this.profileCompletionOnly = false,
-  });
+  const OnboardingPhotosBody({super.key, required this.frame});
 
   final SetupStepFrame frame;
-  final bool profileCompletionOnly;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

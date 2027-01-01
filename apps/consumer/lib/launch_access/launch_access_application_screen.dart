@@ -286,9 +286,7 @@ class _LaunchAccessApplicationFormState
                         ? l10n.launchAccessLaunchAccessApplicationScreenLabelSubmitApplication
                         : l10n.launchAccessLaunchAccessApplicationScreenLabelUpdateApplication,
                     loading: mutation.isPending,
-                    onPressed: mutation.isPending
-                        ? null
-                        : () => unawaited(_submit()),
+                    onPressed: () => unawaited(_submit()),
                   )
                 : CatchDockAction(
                     label: l10n.onboardingSetupActionNext,

@@ -46,32 +46,15 @@ class OrganizerPaymentMethodSheet extends StatelessWidget {
         emptyStateOmitted: true,
         children: [
           CatchSection(
-            title: l10n.paymentMethodSheetUpiHeading,
+            kicker: l10n.paymentMethodSheetUpiHeading,
             children: [
-              for (final (value, title, icon) in [
-                (
-                  OrganizerPaymentMethod.googlePay,
-                  l10n.paymentMethodGooglePay,
-                  CatchIcons.mobile,
-                ),
-                (
-                  OrganizerPaymentMethod.phonePe,
-                  l10n.paymentMethodPhonePe,
-                  CatchIcons.mobile,
-                ),
-                (
-                  OrganizerPaymentMethod.paytm,
-                  l10n.paymentMethodPaytm,
-                  CatchIcons.mobile,
-                ),
-                (
-                  OrganizerPaymentMethod.otherUpi,
-                  l10n.paymentMethodOtherUpi,
-                  CatchIcons.qrCode,
-                ),
+              for (final (value, title) in [
+                (OrganizerPaymentMethod.googlePay, l10n.paymentMethodGooglePay),
+                (OrganizerPaymentMethod.phonePe, l10n.paymentMethodPhonePe),
+                (OrganizerPaymentMethod.paytm, l10n.paymentMethodPaytm),
+                (OrganizerPaymentMethod.otherUpi, l10n.paymentMethodOtherUpi),
               ])
                 CatchIndexRow(
-                  icon: icon,
                   title: title,
                   titleMaxLines: 2,
                   end: const CatchRowEnd.opens(),
@@ -80,22 +63,16 @@ class OrganizerPaymentMethodSheet extends StatelessWidget {
             ],
           ),
           CatchSection(
-            title: l10n.paymentMethodSheetOtherHeading,
+            kicker: l10n.paymentMethodSheetOtherHeading,
             children: [
-              for (final (value, title, icon) in [
-                (
-                  OrganizerPaymentMethod.card,
-                  l10n.paymentMethodCard,
-                  CatchIcons.card,
-                ),
+              for (final (value, title) in [
+                (OrganizerPaymentMethod.card, l10n.paymentMethodCard),
                 (
                   OrganizerPaymentMethod.netbanking,
                   l10n.paymentMethodNetbanking,
-                  CatchIcons.wallet,
                 ),
               ])
                 CatchIndexRow(
-                  icon: icon,
                   title: title,
                   titleMaxLines: 2,
                   end: const CatchRowEnd.opens(),

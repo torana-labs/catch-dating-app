@@ -1622,7 +1622,6 @@ Use semantic inset contracts for repeated shells:
 - `CatchInsets.sectionHeader` for compact rail and list headers.
 - `CatchInsets.pageHorizontal` when a page or list owns only its horizontal
   gutters.
-- `CatchInsets.formStepBody` for create and edit form steps.
 - `CatchInsets.content*` and `CatchInsets.tile*` for card, tile and list
   internals.
 
