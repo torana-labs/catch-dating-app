@@ -906,7 +906,8 @@ coverage declarations.
 
 function runSelfTest() {
   assert.equal(listingMatchesLiveMarket({city: "Indore", citySlug: "indore"}), true);
-  assert.equal(listingMatchesLiveMarket({city: "Delhi NCR", citySlug: "delhi-ncr"}), false);
+  assert.equal(listingMatchesLiveMarket({city: "Delhi NCR", citySlug: "delhi-ncr"}), true);
+  assert.equal(listingMatchesLiveMarket({city: "Jaipur", citySlug: "jaipur"}), false);
   const storyPath = fromRepo("website/src/stories/Example.stories.tsx");
   const declarations = storyRouteDeclarations(`
 const searchStates = ["default", "filtered"] as const;
