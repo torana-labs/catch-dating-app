@@ -215,4 +215,24 @@ void main() {
       ),
     );
   });
+
+  testWidgets('pressing the second button while it is busy does not open the '
+      'person', (tester) async {
+    var opened = 0;
+    await _pump(tester, [
+      CatchPersonRow(
+        name: 'Kavya Nair',
+        onTap: () => opened++,
+        action: CatchRowEndAction(label: 'Back', onPressed: () {}),
+        secondAction: CatchRowEndAction(
+          label: 'Call',
+          busy: true,
+          onPressed: () {},
+        ),
+      ),
+    ]);
+    await tester.tap(find.byType(CatchButton).last);
+    await tester.pump();
+    expect(opened, 0);
+  });
 }

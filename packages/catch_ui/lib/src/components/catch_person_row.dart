@@ -7,6 +7,7 @@ import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_transitions.dart';
+import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:flutter/widgets.dart';
 
 /// One person in a list: their picture, their name with at most one badge,
@@ -115,15 +116,18 @@ class CatchPersonRow extends StatelessWidget {
       selected: selected && !_picks,
       onTap: _picks ? pick : onTap,
       footer: switch (secondAction) {
-        final second? => CatchButton(
-          key: second.key,
-          label: second.label,
-          semanticsLabel: second.semanticLabel,
-          variant: CatchButtonVariant.quiet,
-          status: second.busy
-              ? CatchButtonStatus.loading
-              : CatchButtonStatus.idle,
-          onPressed: second.onPressed,
+        final second? => Listener(
+          onPointerDown: CatchRowPressSurface.shieldPress,
+          child: CatchButton(
+            key: second.key,
+            label: second.label,
+            semanticsLabel: second.semanticLabel,
+            variant: CatchButtonVariant.quiet,
+            status: second.busy
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            onPressed: second.onPressed,
+          ),
         ),
         null => null,
       },
