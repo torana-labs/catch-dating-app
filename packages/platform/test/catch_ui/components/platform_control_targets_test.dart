@@ -530,8 +530,8 @@ void main() {
       ),
       disableAnimations: true,
     );
-    final pill = tester.widget<AnimatedPositionedDirectional>(
-      find.byType(AnimatedPositionedDirectional),
+    final pill = tester.widget<AnimatedPositioned>(
+      find.byType(AnimatedPositioned),
     );
     expect(pill.duration, Duration.zero);
   });
