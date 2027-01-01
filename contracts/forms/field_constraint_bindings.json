@@ -60,7 +60,6 @@
       "eventFormat.activityDetails.routePlan.routeShape",
       "eventFormat.activityDetails.routePlan.stopCadence",
       "eventFormat.activityDetails.routePlan.stopKinds",
-      "itinerary.items.offsetMinutes",
       "itinerary.items.routeDistanceMeters"
     ],
     "createEventRehearsalCallablePayload": [

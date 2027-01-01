@@ -1,7 +1,6 @@
 import 'package:catch_events/domain/event_content_validation.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
-import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -130,22 +129,22 @@ class _CreatePlanStepSheetState extends State<CreatePlanStepSheet> {
             ),
           ),
           if (detailed) ...[
-            CatchFieldLanes.single(
-              child: CatchField.stepper(
-                key: CreateEventFormKeys.itineraryOffset,
-                copy: copy,
-                title: context.l10n.hostsEventItineraryFieldOffset,
-                contract: CatchContractConstraints
-                    .createEventCallablePayloadItineraryItemsOffsetMinutes,
-                value: _step.offsetMinutes,
-                min: 0,
-                max: BusinessRules.eventMaxDurationMinutes,
-                step: 5,
-                decreaseSemanticLabel: context.l10n.hostCreateShorter,
-                increaseSemanticLabel: context.l10n.hostCreateLonger,
-                onChanged: (value) => setState(
-                  () => _step = _step.copyWith(offsetMinutes: value.toInt()),
-                ),
+            CatchChoiceField<int>(
+              key: CreateEventFormKeys.itineraryOffset,
+              label: context.l10n.hostsEventItineraryFieldOffset,
+              value: _step.offsetMinutes,
+              options: [
+                for (final minutes in {
+                  ..._offsets,
+                  _step.offsetMinutes,
+                }.toList()..sort())
+                  CatchSelectionMenuItem(
+                    value: minutes,
+                    label: _afterStart(context, minutes),
+                  ),
+              ],
+              onChanged: (minutes) => setState(
+                () => _step = _step.copyWith(offsetMinutes: minutes!),
               ),
             ),
             CatchStack(
@@ -223,6 +222,19 @@ class _CreatePlanStepSheetState extends State<CreatePlanStepSheet> {
 
 /// In minutes: five at a time while a step is short, then coarser.
 const _lengths = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 480, 600];
+
+/// Minutes after the start a step may begin: close together in the first hour,
+/// where most steps are, then further apart.
+final _offsets = [
+  for (var minutes = 0; minutes <= 60; minutes += 5) minutes,
+  ...[75, 90, 105, 120, 150, 180, 240, 300, 360, 480, 600, 720, 1440, 2880],
+];
+
+String _afterStart(BuildContext context, int minutes) => minutes == 0
+    ? context.l10n.hostCreateStepAtStart
+    : context.l10n.hostCreateStepAfterStart(
+        length: CatchCopyScope.of(context).duration(minutes),
+      );
 
 String _kindLabel(BuildContext context, EventItineraryKind kind) =>
     switch (kind) {

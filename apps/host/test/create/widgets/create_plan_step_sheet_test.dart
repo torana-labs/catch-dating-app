@@ -1,5 +1,6 @@
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/event_meeting_location.dart';
+import 'package:catch_host_app/create/create_event_form_keys.dart';
 import 'package:catch_host_app/create/widgets/create_plan_step_sheet.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -86,6 +87,25 @@ void main() {
     await tester.enterText(field, '');
     await done(tester);
     expect(result!.routeDistanceMeters, isNull);
+  });
+
+  testWidgets('when a step begins reads after the start, and zero is the '
+      'start', (tester) async {
+    EventItineraryItem? result;
+    await pump(tester, onDone: (item) => result = item);
+
+    final field = find.byKey(CreateEventFormKeys.itineraryOffset);
+    await tester.ensureVisible(field);
+    expect(
+      find.descendant(of: field, matching: find.text('5 min after the start')),
+      findsOneWidget,
+    );
+    await tester.tap(field);
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('At the start'));
+    await pumpFeatureUi(tester);
+    await done(tester);
+    expect(result!.offsetMinutes, 0);
   });
 
   testWidgets('a step can take its own place', (tester) async {

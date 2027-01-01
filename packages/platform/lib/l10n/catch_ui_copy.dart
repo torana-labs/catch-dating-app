@@ -15,13 +15,12 @@ CatchCopy catchCopy(AppLocalizations l10n) => _copies[l10n] ??= CatchCopy(
   fewer: (label) => l10n.coreCatchStepperFewer(label: label.toLowerCase()),
   more: (label) => l10n.coreCatchStepperMore(label: label.toLowerCase()),
   noMatches: l10n.coreCatchSearchNoMatches,
-  duration: (length) {
-    final minutes = length.inMinutes;
+  duration: (minutes) {
     if (minutes > 0 && minutes % Duration.minutesPerDay == 0) {
-      return l10n.coreDurationDays(count: length.inDays);
+      return l10n.coreDurationDays(count: minutes ~/ Duration.minutesPerDay);
     }
     if (minutes > 0 && minutes % Duration.minutesPerHour == 0) {
-      return l10n.coreDurationHours(count: length.inHours);
+      return l10n.coreDurationHours(count: minutes ~/ Duration.minutesPerHour);
     }
     return l10n.coreDurationMinutes(count: minutes);
   },
