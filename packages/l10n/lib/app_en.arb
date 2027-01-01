@@ -26423,7 +26423,7 @@
   "@hostProgramMessagePreviewTitle": {"description": "Over the preview of a planned program message.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostMessagePreviewFrom": "From {name}",
   "@hostMessagePreviewFrom": {"description": "Under the title of a message preview: who the message comes from.", "placeholders": {"name": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
-  "hostProgramMessageQuietTitle": "Quiet hours and consent",
+  "hostProgramMessageQuietTitle": "When messages go out",
   "@hostProgramMessageQuietTitle": {"description": "Message page notice title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramMessageQuietBody": "Messages wait until morning during quiet hours, and only go to guests who agreed to WhatsApp.",
   "@hostProgramMessageQuietBody": {"description": "Message page notice body.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
