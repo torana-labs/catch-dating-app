@@ -6,6 +6,7 @@ import 'package:catch_host_app/forms/host_form_response_query_controller.dart';
 import 'package:catch_host_app/forms/host_response_export_controller.dart';
 import 'package:catch_host_app/forms/responses_query_body.dart';
 import 'package:catch_host_app/forms/responses_query_editor.dart';
+import 'package:catch_host_app/forms/responses_state.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
@@ -301,7 +302,7 @@ class _HostResponsesQueryWorkspaceState
                 ),
           body: HostResponsesQueryBody(
             view: view,
-            version: int.tryParse(widget.versionId.split('_v').last) ?? 0,
+            version: HostResponsesVersion.numberOf(widget.versionId),
             sortLabel: _sortLabel(l10n, _request.sort),
             filterCount: _request.predicate?.conditionCount ?? 0,
             now: widget.now ?? DateTime.now(),

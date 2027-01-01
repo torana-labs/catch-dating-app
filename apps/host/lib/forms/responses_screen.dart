@@ -6,7 +6,6 @@ import 'package:catch_forms/domain/forms/host_form_analytics.dart';
 import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/domain/host_application_balance.dart';
-import 'package:catch_forms/domain/host_application_summary.dart';
 import 'package:catch_forms/parts/host_form_labels.dart';
 import 'package:catch_forms/parts/host_form_response_row.dart';
 import 'package:catch_host_app/forms/applications_screen.dart';
@@ -663,18 +662,8 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
     }
   }
 
-  /// A version id's number, as in form_v3 for version 3.
-  static int _versionNumber(String id) =>
-      int.tryParse(id.split('_v').last) ?? 0;
-
-  HostResponsesVersion? get _version {
-    final scope = _scope;
-    if (scope?.activeVersionId == null) return null;
-    return HostResponsesVersion(
-      published: scope!.publishedVersion,
-      selected: _versionId == null ? null : _versionNumber(_versionId!),
-    );
-  }
+  HostResponsesVersion? get _version =>
+      HostResponsesVersion.of(_scope, _versionId);
 
   /// A version other than the live one counts as a filter, as do answers.
   int get _filterCount =>
@@ -687,7 +676,7 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
         _versionId == null
             ? l10n.hostFormsResponsesAllVersions
             : l10n.hostFormsResponsesVersion(
-                version: _versionNumber(_versionId!),
+                version: HostResponsesVersion.numberOf(_versionId!),
               ),
       ...hostResponsesAnswerWords(_options, _answers),
     ];
