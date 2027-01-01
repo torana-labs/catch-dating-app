@@ -188,12 +188,17 @@ class CompanionPaperTicket extends StatelessWidget {
               final code = catchAsyncStateFromAsyncValue(
                 ref.watch(eventTicketCodeProvider(event.id)),
               );
-              if (code.error case final error? when code.hasError) {
-                return CatchLocalizedErrorBanner(
-                  error,
-                  context: AppErrorContext.event,
-                  onRetry: () =>
-                      ref.invalidate(eventTicketCodeProvider(event.id)),
+              if (code.hasError) {
+                return CatchNotice.inline(
+                  tone: CatchNoticeTone.danger,
+                  body: l10n.companionTicketCodeFailed,
+                  actions: [
+                    CatchNoticeAction(
+                      label: l10n.coreCatchErrorBannerLabelTryAgain,
+                      onPressed: () =>
+                          ref.invalidate(eventTicketCodeProvider(event.id)),
+                    ),
+                  ],
                 );
               }
               final ticket = code.value;

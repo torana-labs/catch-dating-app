@@ -1,6 +1,6 @@
 import 'package:catch_consumer_app/companion/event_success_companion_loading_page_body.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_screen.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_consumer_app/companion/event_success_companion_screen_state.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -69,7 +69,6 @@ Widget companionErrorStateStates(BuildContext context) {
         child: WidgetbookCompanionDeviceFrame(
           child: CompanionErrorState(
             error: Exception('offline'),
-            errorContext: AppErrorContext.event,
             onRetry: () {},
           ),
         ),
@@ -92,6 +91,7 @@ Widget companionEmptyStateStates(BuildContext context) {
         label: 'no booking',
         child: WidgetbookCompanionDeviceFrame(
           child: CompanionEmptyState(
+            reason: EventSuccessCompanionRouteReason.noBooking,
             title: 'No booking for this event',
             message: 'Book a spot to open the live guide.',
           ),

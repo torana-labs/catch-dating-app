@@ -7489,6 +7489,27 @@
     "x-owner": "product",
     "x-surface": "event_success"
   },
+  "companionFindEvents": "Find events",
+  "@companionFindEvents": {
+    "description": "Event companion: Button when the event behind a guide link is gone.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "event_success"
+  },
+  "companionSeeEvent": "See the event",
+  "@companionSeeEvent": {
+    "description": "Event companion: Button when the guest has no booking, or the host has no guide yet.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "event_success"
+  },
+  "companionTicketCodeFailed": "We couldn’t load your entry code.",
+  "@companionTicketCodeFailed": {
+    "description": "Event companion: On the ticket, when the code to show at the door did not load.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "event_success"
+  },
   "companionRequestedRow": "The person you asked for",
   "@companionRequestedRow": {
     "description": "Event companion: The row of an intro request whose person is no longer listed.",

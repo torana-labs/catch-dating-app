@@ -48,9 +48,9 @@ import 'package:catch_pages/live_room/event_success_room_map.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -63,6 +63,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 part 'companion_parts/event_success_companion_arrival_card.dart';
@@ -167,31 +168,43 @@ class CompanionScaffold extends StatelessWidget {
 }
 
 class CompanionSkeleton extends StatelessWidget {
-  const CompanionSkeleton({super.key});
+  const CompanionSkeleton({super.key, this.event});
 
-  @override
-  Widget build(BuildContext context) {
-    return const CompanionScaffold(
-      body: EventSuccessCompanionLoadingPageBody(),
-    );
-  }
-}
-
-class CompanionErrorState extends StatelessWidget {
-  const CompanionErrorState({
-    super.key,
-    required this.error,
-    required this.errorContext,
-    required this.onRetry,
-  });
-
-  final Object error;
-  final AppErrorContext errorContext;
-  final VoidCallback onRetry;
+  /// Names the bar as soon as the event is known.
+  final Event? event;
 
   @override
   Widget build(BuildContext context) {
     return CompanionScaffold(
+      title: event?.title,
+      place: event?.locationName,
+      body: const EventSuccessCompanionLoadingPageBody(),
+    );
+  }
+}
+
+/// The guide did not load.
+class CompanionErrorState extends StatelessWidget {
+  const CompanionErrorState({
+    super.key,
+    required this.error,
+    required this.onRetry,
+    this.errorContext = AppErrorContext.event,
+    this.event,
+  });
+
+  final Object error;
+
+  /// What failed: the event's guide, or the guest's sign-in.
+  final AppErrorContext errorContext;
+  final VoidCallback onRetry;
+  final Event? event;
+
+  @override
+  Widget build(BuildContext context) {
+    return CompanionScaffold(
+      title: event?.title,
+      place: event?.locationName,
       body: CatchPageBody.screen(
         child: CatchLocalizedErrorState(
           error,
@@ -204,26 +217,84 @@ class CompanionErrorState extends StatelessWidget {
   }
 }
 
+/// There is no guide to show this guest: why, and the one way on.
 class CompanionEmptyState extends StatelessWidget {
   const CompanionEmptyState({
     super.key,
+    required this.reason,
     required this.title,
     required this.message,
+    this.event,
   });
 
+  final EventSuccessCompanionRouteReason reason;
   final String title;
   final String message;
+  final Event? event;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final event = this.event;
     return CompanionScaffold(
+      title: event?.title,
+      place: event?.locationName,
       body: CatchPageBody.screen(
-        child: CatchErrorState(
+        child: CatchEmptyState(
+          icon: switch (reason) {
+            EventSuccessCompanionRouteReason.eventNotFound => CatchIcons.event,
+            EventSuccessCompanionRouteReason.signedOut => CatchIcons.person,
+            EventSuccessCompanionRouteReason.noBooking => CatchIcons.ticket,
+            EventSuccessCompanionRouteReason.notReady => CatchIcons.time,
+          },
           title: title,
           message: message,
-          mode: CatchErrorStateMode.inline,
+          actions: [
+            CatchButton(
+              label: switch (reason) {
+                EventSuccessCompanionRouteReason.eventNotFound =>
+                  l10n.companionFindEvents,
+                EventSuccessCompanionRouteReason.signedOut =>
+                  l10n.coreAppErrorMessageVisiblecopySignIn,
+                EventSuccessCompanionRouteReason.noBooking ||
+                EventSuccessCompanionRouteReason.notReady =>
+                  l10n.companionSeeEvent,
+              },
+              onPressed: () => _goOn(context),
+            ),
+          ],
         ),
       ),
+    );
+  }
+
+  void _goOn(BuildContext context) {
+    final event = this.event;
+    if (event == null) {
+      context.goNamed(Routes.exploreScreen.name);
+      return;
+    }
+    final pathParameters = {
+      'organizerId': event.organizerId,
+      'eventId': event.id,
+    };
+    if (reason == EventSuccessCompanionRouteReason.signedOut) {
+      context.go(
+        Uri(
+          path: Routes.authScreen.path,
+          queryParameters: {
+            'from': context.namedLocation(
+              Routes.eventSuccessCompanionScreen.name,
+              pathParameters: pathParameters,
+            ),
+          },
+        ).toString(),
+      );
+      return;
+    }
+    context.goNamed(
+      Routes.eventDetailScreen.name,
+      pathParameters: pathParameters,
     );
   }
 }
@@ -780,15 +851,22 @@ class _CompanionRouteGate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (state.status) {
-    EventSuccessCompanionRouteStatus.loading => const CompanionSkeleton(),
+    EventSuccessCompanionRouteStatus.loading => CompanionSkeleton(
+      event: state.event,
+    ),
     EventSuccessCompanionRouteStatus.message => CompanionEmptyState(
+      reason: state.message!.reason,
       title: state.message!.title,
       message: state.message!.message,
+      event: state.event,
     ),
     EventSuccessCompanionRouteStatus.error => CompanionErrorState(
       error: state.error!,
-      errorContext: state.errorContext!,
+      errorContext: state.retryIntent == EventSuccessCompanionRetryIntent.uid
+          ? AppErrorContext.auth
+          : AppErrorContext.event,
       onRetry: onRetry,
+      event: state.event,
     ),
     EventSuccessCompanionRouteStatus.ready => const SizedBox.shrink(),
   };

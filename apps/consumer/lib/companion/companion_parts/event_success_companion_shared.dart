@@ -74,7 +74,7 @@ List<_PaperExpectationItem> _paperExpectationItems({
 String _paperTicketTime(Event event) {
   final day = AppTimeFormatters.shortWeekday(event.startTime);
   final time = AppTimeFormatters.time(event.startTime);
-  return '$day - $time';
+  return '$day, $time';
 }
 
 String _paperTicketCode(Event event) {

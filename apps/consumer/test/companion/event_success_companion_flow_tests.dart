@@ -783,7 +783,7 @@ void _registerEventSuccessCompanionFlowTests() {
   });
 
   testWidgets(
-    'companion route keeps chrome and centers progress while loading',
+    'companion route keeps its bar and loads in the shape of a moment',
     (tester) async {
       final event = buildEvent(id: 'event-loading-companion');
 
@@ -825,8 +825,8 @@ void _registerEventSuccessCompanionFlowTests() {
       expect(find.byType(CatchScreen), findsOneWidget);
       expect(find.text('Event guide'), findsOneWidget);
       expect(find.byType(EventSuccessCompanionLoadingPageBody), findsOneWidget);
-      expect(find.byType(CatchSkeleton), findsNothing);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(CatchSkeleton), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
     },
   );
 
@@ -857,7 +857,7 @@ void _registerEventSuccessCompanionFlowTests() {
 
     await tester.pump();
 
-    expect(find.text('Event guide'), findsOneWidget);
+    expect(find.text(event.title), findsOneWidget);
     expect(find.byType(EventSuccessCompanionLoadingPageBody), findsOneWidget);
     expect(find.text('Sign in to see this'), findsNothing);
   });
