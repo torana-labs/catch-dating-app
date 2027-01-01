@@ -106,11 +106,12 @@ class CatchTimelineList extends StatelessWidget {
               semanticLabel: [
                 switch (copy) {
                   null => step.title,
-                  final copy => '${switch (step.status) {
-                    CatchSectionStepStatus.done => copy.done,
-                    CatchSectionStepStatus.current => copy.current,
-                    CatchSectionStepStatus.next => copy.next,
-                  }}: ${step.title}',
+                  final copy =>
+                    '${switch (step.status) {
+                      CatchSectionStepStatus.done => copy.done,
+                      CatchSectionStepStatus.current => copy.current,
+                      CatchSectionStepStatus.next => copy.next,
+                    }}: ${step.title}',
                 },
                 ?step.time,
                 ?step.subtitle,
