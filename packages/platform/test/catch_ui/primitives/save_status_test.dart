@@ -175,7 +175,7 @@ void main() {
     expect(find.byKey(const ValueKey('catch-field-action-bar')), findsNothing);
   });
 
-  for (final recipe in ['choices', 'optionCards', 'stepper']) {
+  for (final recipe in ['choices', 'optionCards']) {
     testWidgets('CatchField $recipe locks selection for its saving status', (
       tester,
     ) async {
@@ -206,7 +206,7 @@ void main() {
                         : (_) => changes++,
                   ),
                 ),
-                'optionCards' => CatchField<String>.optionCards(
+                _ => CatchField<String>.optionCards(
                   copy: copy,
                   title: 'Activity',
                   values: const ['Run', 'Walk'],
@@ -217,26 +217,12 @@ void main() {
                   status: status,
                   onChanged: (_) => changes++,
                 ),
-                _ => CatchField.stepper(
-                  copy: copy,
-                  title: 'Guests',
-                  value: 2,
-                  min: 1,
-                  max: 3,
-                  disclosureMode: CatchFieldMode.localExpanded,
-                  status: status,
-                  decreaseSemanticLabel: 'Decrease guests',
-                  increaseSemanticLabel: 'Increase guests',
-                  onChanged: (_) => changes++,
-                ),
               };
             },
           ),
         ),
       );
-      final target = recipe == 'stepper'
-          ? find.bySemanticsLabel('Increase guests')
-          : find.text('Walk');
+      final target = find.text('Walk');
       // Saving may ignore pointer events; still exercise the painted control.
       await tester.tapAt(tester.getCenter(target));
       await tester.pump();

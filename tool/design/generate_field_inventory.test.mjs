@@ -23,7 +23,7 @@ const {interactionContracts} = loadComponentRegistry();
 
 test("builds the live inventory from the package-owned status enum", () => {
   const inventory = buildFromRepo();
-  assert.equal(inventory.summary.facadeCount, 13);
+  assert.equal(inventory.summary.facadeCount, 11);
   assert.equal(inventory.summary.saveStateCount, 3);
   assert.equal(inventory.source.catchFieldStatus, statusPath);
   assert.match(inventory.source.catchFieldStatusApiSha256, /^[a-f0-9]{64}$/u);
@@ -65,16 +65,13 @@ test("extracts every current facade and semantic slot", () => {
       "toggle",
       "input",
       "control",
-      "choices",
       "optionCards",
-      "stepper",
       "inputActions",
       "add",
       "select",
     ],
   );
   assert.ok(facades.find((entry) => entry.mode === "input").slots.includes("error"));
-  assert.ok(facades.find((entry) => entry.mode === "choices").slots.includes("control"));
   assert.ok(facades.find((entry) => entry.mode === "control").slots.includes("control"));
   assert.ok(facades.find((entry) => entry.mode === "select").slots.includes("error"));
   assert.ok(facades.find((entry) => entry.mode === "read").slots.includes("actions"));
@@ -98,7 +95,7 @@ test("known-bad deleted facade changes generated inventory", () => {
   );
   const modes = extractCatchFieldFacades(deleted).map((entry) => entry.mode);
   assert.ok(!modes.includes("add"));
-  assert.equal(modes.length, 12);
+  assert.equal(modes.length, 10);
 });
 
 test("known-bad added slot parameter changes generated inventory", () => {

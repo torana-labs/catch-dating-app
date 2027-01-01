@@ -129,7 +129,7 @@ Widget profileMultiChipValueStates(BuildContext context) {
 )
 Widget profileChipPlaceholderStates(BuildContext context) {
   return WidgetbookProfileProfileCatalog(
-    title: 'CatchField.choices collapsed',
+    title: 'Choices in a closed row',
     contractId: 'catch.field.choices.collapsed',
     children: [
       WidgetbookProfileStateCard(

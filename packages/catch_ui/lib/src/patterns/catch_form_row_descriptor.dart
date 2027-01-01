@@ -2,7 +2,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Type-preserving dispatch for the five form row descriptions.
+/// Type-preserving dispatch for the four form row descriptions.
 ///
 /// Callers choose the result type; row descriptions contain no render methods.
 typedef CatchFormRowVisitor<P, R> = ({
@@ -10,7 +10,6 @@ typedef CatchFormRowVisitor<P, R> = ({
   R Function(CatchFormTextRow<P> row) text,
   R Function<T>(CatchFormSingleChoiceRow<P, T> row) singleChoice,
   R Function<T>(CatchFormMultiChoiceRow<P, T> row) multiChoice,
-  R Function(CatchFormCustomRow<P> row) custom,
 });
 
 /// P is the patch type committed by the owning surface.
@@ -131,6 +130,7 @@ final class CatchFormSingleChoiceRow<P, T> extends CatchFormRowDescriptor<P> {
     required this.patchForValue,
     this.fieldName,
     this.emptyValueText,
+    this.opensOn,
     this.contractValue,
     this.contract,
   });
@@ -142,6 +142,9 @@ final class CatchFormSingleChoiceRow<P, T> extends CatchFormRowDescriptor<P> {
 
   /// What the row says while nothing is chosen, such as "Do you smoke?".
   final String? emptyValueText;
+
+  /// Where a long list opens while nothing is chosen.
+  final T? opensOn;
   final String Function(T value)? contractValue;
   final CatchContractFieldConstraints? contract;
   final P Function(T? value) patchForValue;
@@ -195,25 +198,4 @@ final class CatchFormMultiChoiceRow<P, T> extends CatchFormRowDescriptor<P> {
   @override
   R accept<R>(CatchFormRowVisitor<P, R> visitor) =>
       visitor.multiChoice<T>(this);
-}
-
-final class CatchFormCustomRow<P> extends CatchFormRowDescriptor<P> {
-  const CatchFormCustomRow({
-    required super.id,
-    required super.icon,
-    required super.label,
-    required this.build,
-    this.fieldName,
-    this.contract,
-  });
-
-  final String? fieldName;
-  final CatchContractFieldConstraints? contract;
-  final Widget Function(BuildContext context, CatchFormRowScope<P> scope) build;
-
-  @override
-  String get accordionKey => fieldName ?? id;
-
-  @override
-  R accept<R>(CatchFormRowVisitor<P, R> visitor) => visitor.custom(this);
 }

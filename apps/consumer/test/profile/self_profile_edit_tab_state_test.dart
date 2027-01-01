@@ -4,6 +4,7 @@ import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_profiles/domain/photo_upload_state.dart';
 import 'package:catch_profiles/domain/profile_photo_policy.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
+import 'package:catch_profiles/domain/profile_validation.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/photo_uploads.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -166,8 +167,10 @@ void main() {
 
       final height =
           state.basicRows.singleWhere((row) => row.id == 'height')
-              as CatchFormCustomRow;
-      expect(height.accordionKey, 'height');
+              as CatchFormSingleChoiceRow;
+      expect(height.values.first, minimumHeightCm);
+      expect(height.values.last, maximumHeightCm);
+      expect(height.opensOn, defaultHeightCm);
 
       final languages =
           state.aboutRows.singleWhere((row) => row.id == 'languages')

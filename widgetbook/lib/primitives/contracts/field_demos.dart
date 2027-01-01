@@ -138,37 +138,6 @@ class _ChoiceFieldDemoState extends State<WidgetbookChoiceFieldDemo> {
   }
 }
 
-class WidgetbookStepperFieldDemo extends StatefulWidget {
-  const WidgetbookStepperFieldDemo({super.key});
-
-  @override
-  State<WidgetbookStepperFieldDemo> createState() => _StepperFieldDemoState();
-}
-
-class _StepperFieldDemoState extends State<WidgetbookStepperFieldDemo> {
-  num _value = 168;
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchField.stepper(
-      copy: catchFieldCopy(context.l10n),
-      title: 'Height',
-      body: '${_value.toInt()} cm',
-      icon: CatchIcons.height,
-      value: _value,
-      min: 120,
-      max: 220,
-      unit: 'cm',
-      disclosureMode: CatchFieldMode.localExpanded,
-      decreaseSemanticLabel: 'Decrease height',
-      increaseSemanticLabel: 'Increase height',
-      onChanged: (value) => setState(() => _value = value),
-      onCancel: widgetbookNoop,
-      onSubmit: widgetbookNoop,
-    );
-  }
-}
-
 class WidgetbookExplicitSaveFieldDemo extends StatefulWidget {
   const WidgetbookExplicitSaveFieldDemo({
     super.key,

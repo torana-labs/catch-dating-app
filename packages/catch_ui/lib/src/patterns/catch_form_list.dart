@@ -138,7 +138,6 @@ class _CatchFormRowListState<P> extends State<CatchFormList<P>> {
               errorTextBuilder: widget.errorTextBuilder,
             );
           },
-          custom: (descriptor) => descriptor.build(context, scope),
         ));
       }).toList(),
     );

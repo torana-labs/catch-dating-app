@@ -133,17 +133,6 @@ class _FormDescriptorFieldsState extends State<_FormDescriptorFields> {
         selected: _choices,
         patchForValues: (values) => ('multiple', values),
       ),
-      CatchFormCustomRow<(String, Object?)>(
-        id: 'custom',
-        icon: CatchIcons.info,
-        label: 'Custom row',
-        build: (context, scope) => CatchField.read(
-          copy: scope.fieldCopy,
-          icon: CatchIcons.info,
-          title: 'Custom row',
-          body: 'Content supplied by the owning feature',
-        ),
-      ),
     ],
     onSave: (patch) async {
       setState(() {

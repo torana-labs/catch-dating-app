@@ -45,18 +45,13 @@ void main() {
                     onChanged: (next) => setState(() => selected = next),
                   ),
                 ),
-                CatchField.stepper(
-                  copy: catchFieldCopy(AppLocalizationsEn()),
-                  title: 'Height',
+                CatchStepper(
                   value: height,
                   min: 160,
                   max: 180,
-                  disclosureMode: CatchFieldMode.localExpanded,
                   decreaseSemanticLabel: 'Decrease height',
                   increaseSemanticLabel: 'Increase height',
                   onChanged: (next) => setState(() => height = next.toInt()),
-                  onCancel: () {},
-                  onSubmit: () {},
                 ),
                 CatchField.toggle(
                   copy: catchFieldCopy(AppLocalizationsEn()),

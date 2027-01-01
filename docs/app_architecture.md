@@ -5533,8 +5533,7 @@ single-expanded-field behavior, and per-field patch save loop. Feature state
 owns labels, values, validation policy, and typed patch factories. The shared
 `CatchFormList<P>` owns canonical `CatchField` composition, accordion
 wiring, pending/error presentation, and one `Future<bool> Function(P)` save
-delegate. Product-specific controls use `CatchFormCustomRow<P>` and the
-provided scope instead of adding feature policy to core.
+delegate.
 
 The descriptor family is shared, provider-free data. Its generic visitor retains
 each choice row's item type; the form list owns all row construction, schema

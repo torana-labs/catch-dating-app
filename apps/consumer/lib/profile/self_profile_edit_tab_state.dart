@@ -184,25 +184,17 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _basicRows({
         return handle.isEmpty ? null : handle;
       },
     ),
-    CatchFormCustomRow<UpdateUserProfilePatch>(
+    CatchFormSingleChoiceRow<UpdateUserProfilePatch, int>(
+      itemLabel: (value) =>
+          l10n.userProfileInlineEditorHeightBodyHeightcmCm(heightCm: value),
       id: 'height',
       icon: CatchIcons.height,
       label: l10n.userProfileSelfProfileEditTabStateLabelHeight,
+      values: [for (var cm = minimumHeightCm; cm <= maximumHeightCm; cm++) cm],
+      opensOn: defaultHeightCm,
+      value: user.height,
+      patchForValue: patchFactory.height,
       contract: CatchContractConstraints.updateUserProfilePatchHeight,
-      build: (context, scope) {
-        return ProfileInlineHeightEditor(
-          key: const ValueKey('inline-height-editor'),
-          icon: CatchIcons.height,
-          label: l10n.userProfileSelfProfileEditTabStateLabelHeight,
-          currentValue: user.height,
-          isExpanded: scope.isExpanded,
-          patchForValue: patchFactory.height,
-          savePatch: scope.save,
-          onTap: scope.toggle,
-          onSaved: scope.collapse,
-          onCancel: scope.collapse,
-        );
-      },
     ),
   ];
 }

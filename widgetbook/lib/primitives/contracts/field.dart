@@ -62,7 +62,6 @@ Widget catchFieldContractStates(BuildContext context) {
       'choices-explicit-summary',
       'choices-helper-accent',
       'option-cards-explanatory',
-      'stepper-open',
       'direct-input-one-tap',
       'direct-input-focused-cursor',
       'read-only-row',
@@ -294,12 +293,6 @@ Widget catchFieldContractStates(BuildContext context) {
           onChanged: (_) {},
           icon: CatchIcons.checkIn,
         ),
-      ),
-      fieldState(
-        label: 'stepper-open',
-        description:
-            'The 44px repeat targets flank one centered value without a nested tile; the shared open state promotes its caption to semantic ink while its caret remains in the value-line trailing lane.',
-        child: const WidgetbookStepperFieldDemo(),
       ),
       fieldState(
         label: 'direct-input-one-tap',

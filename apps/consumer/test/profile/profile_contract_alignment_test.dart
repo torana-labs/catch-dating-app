@@ -79,6 +79,5 @@ CatchContractFieldConstraints? _contractFor<P>(CatchFormRowDescriptor<P> row) {
   if (row is CatchFormTextRow<P>) return row.contract;
   if (row is CatchFormSingleChoiceRow<P, Object?>) return row.contract;
   if (row is CatchFormMultiChoiceRow<P, Object?>) return row.contract;
-  if (row is CatchFormCustomRow<P>) return row.contract;
   return null;
 }

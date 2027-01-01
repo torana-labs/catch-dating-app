@@ -6131,20 +6131,6 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.profile_screen"
   },
-  "userProfileInlineEditorHeightTooltipDecreaseHeight": "Decrease height",
-  "@userProfileInlineEditorHeightTooltipDecreaseHeight": {
-    "description": "Product copy used by apps/consumer/lib/profile/widgets/inline_editor_height.dart (tooltip).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.widgets.inline_editor_height"
-  },
-  "userProfileInlineEditorHeightTooltipIncreaseHeight": "Increase height",
-  "@userProfileInlineEditorHeightTooltipIncreaseHeight": {
-    "description": "Product copy used by apps/consumer/lib/profile/widgets/inline_editor_height.dart (tooltip).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.widgets.inline_editor_height"
-  },
   "userProfileProfileSliverHeaderTooltipSettings": "Settings",
   "@userProfileProfileSliverHeaderTooltipSettings": {
     "description": "Product copy used by apps/consumer/lib/profile/widgets/profile_sliver_header.dart (tooltip).",

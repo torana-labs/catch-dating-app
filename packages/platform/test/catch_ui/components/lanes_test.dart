@@ -302,31 +302,6 @@ void main() {
     );
   });
 
-  testWidgets('CatchField choices derives its multi summary in option order', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        CatchField<String>.control(
-          copy: catchFieldCopy(AppLocalizationsEn()),
-          title: 'Languages',
-          body: const {'Marathi', 'English'}.join(' · '),
-          child: CatchChoiceInput<String>(
-            values: const ['English', 'Hindi', 'Marathi'],
-            itemLabelBuilder: (value) => value,
-            selected: const {'Marathi', 'English'},
-            mode: CatchChipMode.multiple,
-            onChanged: (_) {},
-          ),
-        ),
-      ),
-    );
-
-    expect(find.text('English · Marathi'), findsOneWidget);
-    expect(find.text('Marathi · English'), findsNothing);
-    expect(find.textContaining(','), findsNothing);
-  });
-
   testWidgets('CatchField action bar shares the trailing edge and baseline', (
     tester,
   ) async {

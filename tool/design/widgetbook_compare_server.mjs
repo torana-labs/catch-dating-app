@@ -1720,7 +1720,6 @@ function buildCandidates() {
       names: [
         "CatchField",
         "ProfileDirectTextEntryField",
-        "ProfileInlineHeightEditor",
         "StructureNumberField",
       ],
     },

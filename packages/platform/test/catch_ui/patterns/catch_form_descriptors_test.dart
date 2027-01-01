@@ -37,20 +37,6 @@ void main() {
               value: _Option.mumbai,
               patchForValue: (value) => _Patch(value?.label),
             ),
-            CatchFormCustomRow<_Patch>(
-              id: 'custom',
-              icon: CatchIcons.filters,
-              label: 'Custom',
-              build: (context, scope) => CatchField.control(
-                copy: catchFieldCopy(AppLocalizationsEn()),
-                title: 'Custom',
-                disclosureMode: scope.isExpanded
-                    ? CatchFieldMode.controlledExpanded
-                    : CatchFieldMode.controlledCollapsed,
-                onOpenChanged: (_) => scope.toggle(),
-                child: const Text('Custom control'),
-              ),
-            ),
           ],
           onSave: (patch) {
             savedPatch = patch;
@@ -77,10 +63,6 @@ void main() {
     await tester.pump();
     await _pumpFieldMotion(tester);
     expect(find.byKey(const ValueKey('catch-field-spinner')), findsNothing);
-
-    await tester.tap(find.text('Custom'));
-    await _pumpFieldMotion(tester);
-    expect(find.text('Custom control').hitTestable(), findsOneWidget);
   });
 
   test('descriptor family preserves typed patch factories', () {

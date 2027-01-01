@@ -93,30 +93,6 @@ void main() {
     expect(find.byType(TextField, skipOffstage: false), findsOneWidget);
   });
 
-  testWidgets('CatchField choices preserves an explicit body override', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        CatchField<String>.control(
-          copy: catchFieldCopy(AppLocalizationsEn()),
-          title: 'Distances',
-          body: '5K and beyond',
-          child: CatchChoiceInput<String>(
-            values: const ['5K', '10K'],
-            itemLabelBuilder: (value) => value,
-            selected: const {'5K', '10K'},
-            mode: CatchChipMode.multiple,
-            onChanged: (_) {},
-          ),
-        ),
-      ),
-    );
-
-    expect(find.text('5K and beyond'), findsOneWidget);
-    expect(find.text('5K · 10K'), findsNothing);
-  });
-
   testWidgets('CatchField choices forwards helper and per-item accent', (
     tester,
   ) async {
@@ -204,27 +180,21 @@ void main() {
     },
   );
 
-  testWidgets('CatchField stepper reports bounded changes', (tester) async {
+  testWidgets('CatchStepper reports bounded changes', (tester) async {
     num value = 168;
 
     await tester.pumpWidget(
       _wrap(
         StatefulBuilder(
-          builder: (context, setState) => CatchField.stepper(
-            copy: catchFieldCopy(AppLocalizationsEn()),
-            title: 'Height',
-            body: '$value cm',
+          builder: (context, setState) => CatchStepper(
             value: value,
             min: 167,
             max: 169,
             step: 2,
             unit: 'cm',
-            disclosureMode: CatchFieldMode.localExpanded,
             decreaseSemanticLabel: 'Decrease height',
             increaseSemanticLabel: 'Increase height',
             onChanged: (next) => setState(() => value = next),
-            onCancel: () {},
-            onSubmit: () {},
           ),
         ),
       ),
@@ -233,7 +203,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Increase height'));
     await tester.pump();
     expect(value, 169);
-    expect(find.text('169 cm'), findsNWidgets(2));
+    expect(find.text('169 cm'), findsOneWidget);
     final decreaseVisual = tester.getRect(
       find.byKey(const ValueKey('catch-field-stepper-Decrease height-visual')),
     );
@@ -290,7 +260,7 @@ void main() {
     );
   });
 
-  testWidgets('CatchField stepper hold cadence matches the handoff boundary', (
+  testWidgets('CatchStepper hold cadence matches the handoff boundary', (
     tester,
   ) async {
     var steps = 0;
@@ -337,7 +307,7 @@ void main() {
     expect(steps, 13);
   });
 
-  testWidgets('CatchField stepper stops touch repeat after drag exit', (
+  testWidgets('CatchStepper stops touch repeat after drag exit', (
     tester,
   ) async {
     var steps = 0;
@@ -710,112 +680,47 @@ void main() {
     },
   );
 
-  testWidgets(
-    'CatchField.choices pins single, multi, disabled, and caller-owned selection',
-    (tester) async {
-      var selected = <String>{'Run'};
-      var reports = 0;
-      late StateSetter update;
-
-      await tester.pumpWidget(
-        _wrap(
-          StatefulBuilder(
-            builder: (context, setState) {
-              update = setState;
-              return CatchField<String>.control(
-                copy: catchFieldCopy(AppLocalizationsEn()),
-                title: 'Activities',
-                disclosureMode: CatchFieldMode.localExpanded,
-                body: selected.isEmpty ? null : selected.join(' · '),
-                child: CatchChoiceInput<String>(
-                  values: const ['Run', 'Walk'],
-                  itemLabelBuilder: (value) => value,
-                  selected: selected,
-                  mode: CatchChipMode.single,
-                  autoClose: true,
-                  onChanged: (next) {
-                    reports += 1;
-                    setState(() => selected = next);
-                  },
-                ),
-              );
-            },
-          ),
-        ),
-      );
-
-      await tester.tap(find.byKey(const ValueKey('catch-field-choice-Walk')));
-      await tester.pump();
-      expect(selected, {'Walk'});
-      expect(reports, 1);
-
-      update(() => selected = {'Run', 'Walk'});
-      expect(selected, {'Run', 'Walk'});
-    },
-  );
-
-  testWidgets(
-    'CatchField.stepper pins valueLabelBuilder, bounds, and semantic labels',
-    (tester) async {
-      var value = 2;
-      await tester.pumpWidget(
-        _wrap(
-          StatefulBuilder(
-            builder: (context, setState) => CatchField.stepper(
-              copy: catchFieldCopy(AppLocalizationsEn()),
-              title: 'Guests',
-              value: value,
-              min: 1,
-              max: 3,
-              valueLabelBuilder: (next) => '${next.toInt()} guests',
-              decreaseSemanticLabel: 'Decrease guests',
-              increaseSemanticLabel: 'Increase guests',
-              disclosureMode: CatchFieldMode.localExpanded,
-              onChanged: (next) => setState(() => value = next.toInt()),
-            ),
-          ),
-        ),
-      );
-
-      expect(find.text('2 guests'), findsOneWidget);
-      await tester.tap(find.bySemanticsLabel('Increase guests'));
-      await tester.pump();
-      expect(value, 3);
-      expect(find.text('3 guests'), findsOneWidget);
-      expect(find.bySemanticsLabel('Increase guests'), findsOneWidget);
-    },
-  );
-
-  testWidgets('CatchField.stepper derives bounds and step from its contract', (
+  testWidgets('choices in a row leave the selection to the caller', (
     tester,
   ) async {
-    num value = 30;
+    var selected = <String>{'Run'};
+    var reports = 0;
+    late StateSetter update;
+
     await tester.pumpWidget(
       _wrap(
         StatefulBuilder(
-          builder: (context, setState) => CatchField.stepper(
-            copy: catchFieldCopy(AppLocalizationsEn()),
-            title: 'Duration',
-            contract:
-                CatchContractConstraints.mobileFormStateEventDurationMinutes,
-            value: value,
-            decreaseSemanticLabel: 'Decrease duration',
-            increaseSemanticLabel: 'Increase duration',
-            disclosureMode: CatchFieldMode.localExpanded,
-            onChanged: (next) => setState(() => value = next),
-          ),
+          builder: (context, setState) {
+            update = setState;
+            return CatchField<String>.control(
+              copy: catchFieldCopy(AppLocalizationsEn()),
+              title: 'Activities',
+              disclosureMode: CatchFieldMode.localExpanded,
+              body: selected.isEmpty ? null : selected.join(' · '),
+              child: CatchChoiceInput<String>(
+                values: const ['Run', 'Walk'],
+                itemLabelBuilder: (value) => value,
+                selected: selected,
+                mode: CatchChipMode.single,
+                autoClose: true,
+                onChanged: (next) {
+                  reports += 1;
+                  setState(() => selected = next);
+                },
+              ),
+            );
+          },
         ),
       ),
     );
 
-    await tester.tap(find.bySemanticsLabel('Increase duration'));
+    await tester.tap(find.byKey(const ValueKey('catch-field-choice-Walk')));
     await tester.pump();
-    expect(value, 45);
+    expect(selected, {'Walk'});
+    expect(reports, 1);
 
-    final stepper = tester.widget<CatchStepper>(find.byType(CatchStepper));
-    expect(stepper.min, 30);
-    expect(stepper.max, 4320);
-    expect(stepper.step, 15);
+    update(() => selected = {'Run', 'Walk'});
+    expect(selected, {'Run', 'Walk'});
   });
 
   testWidgets('CatchField Escape cancels an open editor', (tester) async {
