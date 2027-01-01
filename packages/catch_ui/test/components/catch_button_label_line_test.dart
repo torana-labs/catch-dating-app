@@ -111,7 +111,8 @@ void main() {
     ('Next: Rotate', 300.0, 14 * 5 + 30),
     ('Next: Rotate', 294.0, 14 * 5 + 24),
     ('Next: Rotate', 293.0, null),
-    ('Next: Snacks and questions in the lobby', 540.0, null),
+    ('Next: Snacks and questions in the lobby', 672.0, 14 * 5 + 24),
+    ('Next: Snacks and questions in the lobby', 671.0, null),
   ]) {
     final sideBySide = short != null;
     testWidgets('a short button beside "$next" in $width is '
