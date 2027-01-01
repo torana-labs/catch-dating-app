@@ -43,7 +43,7 @@ class HostFormsBody extends StatelessWidget {
     final empty = state.forms.isEmpty && !state.canLoadMore;
     return CatchDataBody<HostFormsState>(
       // Nothing to search until there is a form.
-      header: !loading && empty && !state.narrowed
+      header: failed != null || !loading && empty && !state.narrowed
           ? null
           : CatchSearchField(
               key: const ValueKey<String>('host-forms-search'),

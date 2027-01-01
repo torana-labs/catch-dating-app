@@ -482,130 +482,98 @@ class HostFormEditorController extends _$HostFormEditorController
       _mutate((definition) => definition.removeLogicRule(index));
 
   Future<bool> validate() async {
-    final actor = _editorAccountId;
-    if (!editorBoundTo(actor)) return false;
-    final serial = _reloadSerial;
-    final current = state.asData?.value;
-    if (current == null) return false;
-    state = AsyncData(
-      current.copyWith(operationInProgress: true, clearError: true),
-    );
-    try {
-      final result = await ref
+    final result = await _operation(
+      (current) => ref
           .read(hostFormsRepositoryProvider)
           .validateDraft(
             organizerId: organizerId,
             formId: formId,
             definition: current.editor.definition,
-          );
-      if (!ref.mounted || serial != _reloadSerial || !editorBoundTo(actor)) {
-        return false;
-      }
-      final latest = state.asData?.value ?? current;
-      state = AsyncData(
-        latest.copyWith(
-          editor: latest.editor.copyWith(validationIssues: result.issues),
-          operationInProgress: false,
-          clearError: true,
-        ),
-      );
-      return result.valid;
-    } on Object catch (error) {
-      if (!ref.mounted || serial != _reloadSerial || !editorBoundTo(actor)) {
-        return false;
-      }
-      state = AsyncData(
-        current.copyWith(operationInProgress: false, error: error),
-      );
-      return false;
-    }
+          ),
+      (editor, result) => editor.copyWith(validationIssues: result.issues),
+    );
+    return result?.valid ?? false;
   }
 
   Future<bool> publish() async {
     final actor = _editorAccountId;
     if (!editorBoundTo(actor)) return false;
     // What goes live has everything typed until the last save ended.
-    do {
+    while (true) {
       if (!await saveNow()) return false;
       if (!ref.mounted || !editorBoundTo(actor)) return false;
-    } while (state.asData?.value.saveState == HostFormSaveState.dirty);
+      final draft = state.asData?.value;
+      if (draft?.saveState != HostFormSaveState.dirty) break;
+      // An emptied field waits for its words, and so does going live.
+      if (draft!.editor.definition.isHalfTyped) return false;
+    }
     if (!await validate()) return false;
-    if (!ref.mounted || !editorBoundTo(actor)) return false;
-    final serial = _reloadSerial;
-    final current = state.asData?.value;
-    if (current == null) return false;
-    state = AsyncData(
-      current.copyWith(operationInProgress: true, clearError: true),
-    );
-    try {
-      final summary = await ref
+    final summary = await _operation(
+      (current) => ref
           .read(hostFormsRepositoryProvider)
           .publish(
             organizerId: organizerId,
             formId: formId,
             expectedRevision: current.editor.form.draftRevision,
-          );
-      if (!ref.mounted || serial != _reloadSerial || !editorBoundTo(actor)) {
-        return false;
-      }
-      final latest = state.asData?.value ?? current;
-      state = AsyncData(
-        latest.copyWith(
-          editor: latest.editor.copyWith(form: summary),
-          operationInProgress: false,
-          clearError: true,
-        ),
-      );
-      return true;
-    } on Object catch (error) {
-      if (!ref.mounted || serial != _reloadSerial || !editorBoundTo(actor)) {
-        return false;
-      }
-      state = AsyncData(
-        current.copyWith(operationInProgress: false, error: error),
-      );
-      return false;
-    }
+          ),
+      (editor, summary) => editor.copyWith(form: summary),
+    );
+    return summary != null;
   }
 
   Future<bool> setLifecycle(HostFormLifecycleAction action) async {
-    final actor = _editorAccountId;
-    if (!editorBoundTo(actor)) return false;
-    final serial = _reloadSerial;
-    final current = state.asData?.value;
-    if (current == null) return false;
-    state = AsyncData(
-      current.copyWith(operationInProgress: true, clearError: true),
-    );
-    try {
-      final summary = await ref
+    final summary = await _operation(
+      (current) => ref
           .read(hostFormsRepositoryProvider)
           .setLifecycle(
             organizerId: organizerId,
             formId: formId,
             expectedStatus: current.editor.form.status,
             action: action,
-          );
-      if (!ref.mounted || serial != _reloadSerial || !editorBoundTo(actor)) {
-        return false;
-      }
+          ),
+      (editor, summary) => editor.copyWith(form: summary),
+    );
+    return summary != null;
+  }
+
+  /// Sends one command about the form, and puts its answer into the draft as
+  /// it is by then: what was typed meanwhile stays, and is saved after it.
+  /// Null when it failed, or the draft is not this account's anymore.
+  Future<T?> _operation<T extends Object>(
+    Future<T> Function(HostFormEditorState current) send,
+    HostFormEditor Function(HostFormEditor latest, T done) apply,
+  ) async {
+    final actor = _editorAccountId;
+    if (!editorBoundTo(actor)) return null;
+    final serial = _reloadSerial;
+    final current = state.asData?.value;
+    if (current == null) return null;
+    bool ours() =>
+        ref.mounted && serial == _reloadSerial && editorBoundTo(actor);
+    state = AsyncData(
+      current.copyWith(operationInProgress: true, clearError: true),
+    );
+    try {
+      final done = await send(current);
+      if (!ours()) return null;
       final latest = state.asData?.value ?? current;
       state = AsyncData(
         latest.copyWith(
-          editor: latest.editor.copyWith(form: summary),
+          editor: apply(latest.editor, done),
           operationInProgress: false,
           clearError: true,
         ),
       );
-      return true;
+      return done;
     } on Object catch (error) {
-      if (!ref.mounted || serial != _reloadSerial || !editorBoundTo(actor)) {
-        return false;
-      }
+      if (!ours()) return null;
       state = AsyncData(
-        current.copyWith(operationInProgress: false, error: error),
+        (state.asData?.value ?? current).copyWith(
+          operationInProgress: false,
+          error: error,
+        ),
       );
-      return false;
+      return null;
     }
   }
 
@@ -626,7 +594,7 @@ class HostFormEditorController extends _$HostFormEditorController
       return;
     }
     final current = state.asData?.value;
-    if (current == null || current.operationInProgress) return;
+    if (current == null) return;
     final definition = transform(current.editor.definition);
     if (identical(definition, current.editor.definition)) return;
     // Typing in one field is one step to undo, not one for each letter.

@@ -140,6 +140,30 @@ void main() {
     expect(await publishing, isTrue);
     expect(repository.saves, 2);
     expect(repository.publishedTargetId, 'event-two');
+
+    // While the command itself is out, an edit stays in the draft.
+    final live = repository.pendingPublish = Completer<void>();
+    final again = notifier.publish();
+    await flushTestEventQueue();
+    notifier.updateMetadata(title: 'Typed while it went live');
+    live.complete();
+    expect(await again, isTrue);
+    final draft = container.read(provider).requireValue;
+    expect(draft.editor.definition.title, 'Typed while it went live');
+    expect(draft.saveState, HostFormSaveState.dirty);
+    expect(await notifier.saveNow(), isTrue);
+
+    // An emptied title is not sent on its way to go live.
+    notifier.updateMetadata(title: 'Once more');
+    final saving = repository.pendingSave = Completer<void>();
+    final third = notifier.publish();
+    await flushTestEventQueue();
+    notifier.updateMetadata(title: '');
+    repository.pendingSave = null;
+    final saves = repository.saves;
+    saving.complete();
+    expect(await third, isFalse);
+    expect(repository.saves, saves);
   });
 
   test('account rebuild waits for old save before manager read', () async {
@@ -412,6 +436,7 @@ class _Repository extends Fake implements HostFormsRepository {
   int serverRevision = 2;
   String? serverTargetId;
   String? publishedTargetId;
+  Completer<void>? pendingPublish;
 
   @override
   Future<HostFormValidationResult> validateDraft({
@@ -426,6 +451,7 @@ class _Repository extends Fake implements HostFormsRepository {
     required String formId,
     required int expectedRevision,
   }) async {
+    await pendingPublish?.future;
     expect(expectedRevision, serverRevision);
     publishedTargetId = serverTargetId;
     return _editor(draftRevision: serverRevision).form;

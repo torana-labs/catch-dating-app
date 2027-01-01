@@ -82,10 +82,10 @@ void main() {
       ),
     );
     expect(find.text('No automations yet'), findsOneWidget);
-    final preset = tester.widget<CatchButton>(
-      find.byKey(const ValueKey('automation-preset-createCrmContact')),
-    );
-    expect(preset.onPressed, isNull);
+    CatchButton preset(String kind) =>
+        tester.widget(find.byKey(ValueKey('automation-preset-$kind')));
+    expect(preset('createCrmContact').status, CatchButtonStatus.loading);
+    expect(preset('notifyTeam').onPressed, isNull, reason: 'one at a time');
     final failure = tester.getRect(find.byType(CatchLocalizedErrorBanner));
     final failed = find.byKey(const ValueKey('automation-preset-notifyTeam'));
     expect(failure.bottom, lessThanOrEqualTo(tester.getRect(failed).top));

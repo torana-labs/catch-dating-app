@@ -117,7 +117,9 @@ class HostFormAutomationsBody extends StatelessWidget {
                       label: l10n.hostPeopleAdd,
                       semanticLabel: hostFormAutomationActionText(l10n, kind),
                       busy: state.adding == kind,
-                      onPressed: () => onPreset(kind),
+                      onPressed: state.adding == null || state.adding == kind
+                          ? () => onPreset(kind)
+                          : null,
                     ),
                   ),
                 ],

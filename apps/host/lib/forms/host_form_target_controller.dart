@@ -60,8 +60,10 @@ mixin _HostFormEditorTargetMixin on _$HostFormEditorController {
   void _scheduleSave() {
     _saveTimer?.cancel();
     _saveTimer = Timer(CatchMotion.searchDebounce, () {
-      final draft = state.asData?.value.editor.definition;
-      if (draft?.isHalfTyped ?? true) return;
+      final draft = state.asData?.value;
+      if (draft == null || draft.editor.definition.isHalfTyped) return;
+      // A save now would move the revision the running command names.
+      if (draft.operationInProgress) return _scheduleSave();
       unawaited(saveNow());
     });
   }

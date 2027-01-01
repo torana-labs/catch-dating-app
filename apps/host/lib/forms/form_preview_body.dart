@@ -32,7 +32,11 @@ class _HostFormPreviewBodyState extends State<HostFormPreviewBody> {
     final l10n = context.l10n;
     // The form as guests will fill it in, in the guests' voice.
     return CatchRootScope(
-      data: CatchRootScope.of(context).copyWith(register: CatchRegister.app),
+      data: switch (widget.data) {
+        // That it didn't load is the host's page speaking.
+        CatchDataFailed() => CatchRootScope.of(context),
+        _ => CatchRootScope.of(context).copyWith(register: CatchRegister.app),
+      },
       child: CatchDataBody<HostFormDefinition>(
         data: widget.data,
         sample: hostFormPreviewSample,
@@ -196,6 +200,7 @@ class HostFormPreviewField extends StatelessWidget
           help: question.helpText,
           optional: optional,
           mode: switch (question.kind) {
+            HostFormQuestionKind.phone => CatchTextFieldMode.dial,
             HostFormQuestionKind.email => CatchTextFieldMode.email,
             HostFormQuestionKind.url => CatchTextFieldMode.web,
             _ => CatchTextFieldMode.sentence,

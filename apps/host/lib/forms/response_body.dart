@@ -83,9 +83,9 @@ class HostResponseBody extends StatelessWidget {
                         children: [badge],
                       ),
                     CatchText(name, variant: CatchTextVariant.titleBar),
-                    for (final fact in state.facts)
+                    if (state.facts.isNotEmpty)
                       CatchText(
-                        phoneForReading(fact),
+                        state.facts.map(phoneForReading).join('\n'),
                         variant: CatchTextVariant.bodySmall,
                         tone: CatchTextTone.secondary,
                       ),

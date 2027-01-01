@@ -177,7 +177,9 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
     final editorRead = catchAsyncStateFromAsyncValue(
       ref.watch(hostFormEditorControllerProvider(widget.organizerId, formId)),
     );
-    final editor = editorRead.value;
+    // A refresh may keep the last account's form.
+    final signedOut = actor.isSettledData && uid == null;
+    final editor = signedOut ? null : editorRead.value;
     final form = editor?.editor.form;
     final reviewed = form?.purpose == HostFormPurpose.application;
     final waitingForForm = form == null;
@@ -280,19 +282,23 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
         ),
       ),
     );
+    if (signedOut) {
+      return CatchRoot(
+        child: CatchScreen(
+          topBar: topBar,
+          body: CatchErrorState(
+            title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
+            message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
+            retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
+            onRetry: () => hostSwitchTo(context, Routes.authScreen),
+          ),
+        ),
+      );
+    }
     // A form's answers wait for the form, so its failure is theirs.
     final error = value?.error ?? (waitingForForm ? editorRead.error : null);
     final responses = HostResponsesBody(
-      failed: actor.isSettledData && uid == null
-          ? CatchData.failed(
-              CatchErrorState(
-                title: l10n.hostsHostAuthRequiredScreenTitleSignInRequired,
-                message: l10n.hostsHostAuthRequiredScreenMessageSignInToManage,
-                retryLabel: l10n.hostsHostAuthRequiredScreenVisiblecopySignIn,
-                onRetry: () => hostSwitchTo(context, Routes.authScreen),
-              ),
-            )
-          : error == null || page != null
+      failed: error == null || page != null
           ? null
           : catchDataFailed(
               context,

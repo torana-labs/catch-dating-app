@@ -65,18 +65,20 @@ class HostResponsesBody extends StatelessWidget {
     final empty = state.entries.isEmpty && !state.canLoadMore;
     final moreFailed = state.loadMoreError != null;
     return CatchDataBody<List<HostFormInboxEntry>>(
-      header: CatchSearchField(
-        key: const ValueKey<String>('host-responses-search'),
-        copy: catchSearchFieldCopy(l10n),
-        value: state.search,
-        contractExemption:
-            'A name to look for in the answers; nothing keeps it.',
-        placeholder: l10n.hostFormsResponsesSearch,
-        semanticLabel: l10n.hostFormsResponsesSearch,
-        onChanged: onSearch,
-        filterCount: state.filterCount,
-        onFilter: onFilters,
-      ),
+      header: failed != null
+          ? null
+          : CatchSearchField(
+              key: const ValueKey<String>('host-responses-search'),
+              copy: catchSearchFieldCopy(l10n),
+              value: state.search,
+              contractExemption:
+                  'A name to look for in the answers; nothing keeps it.',
+              placeholder: l10n.hostFormsResponsesSearch,
+              semanticLabel: l10n.hostFormsResponsesSearch,
+              onChanged: onSearch,
+              filterCount: state.filterCount,
+              onFilter: onFilters,
+            ),
       data:
           failed ??
           (state.status == HostResponsesStatus.loading

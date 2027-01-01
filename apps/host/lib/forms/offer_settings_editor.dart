@@ -12,6 +12,7 @@ import 'package:catch_host_app/forms/offer_settings_unread_body.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -280,8 +281,15 @@ class _HostOfferSettingsEditorState
         ),
         body: loading || unread != null
             ? HostOfferSettingsUnreadBody(
-                error: unread,
-                onRetry: () => unawaited(_controller.load()),
+                data: unread == null
+                    ? const CatchData.loading()
+                    : catchDataFailed(
+                        context,
+                        unread,
+                        failed: l10n.hostsEventPreferenceError,
+                        errorContext: AppErrorContext.event,
+                        onRetry: () => unawaited(_controller.load()),
+                      ),
               )
             : CatchPageBody.sections(lane: CatchPageBodySize.reading, [
                 if (snapshot.hasPending)

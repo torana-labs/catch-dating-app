@@ -1,36 +1,19 @@
 import 'package:catch_host_app/forms/offer_settings_section.dart';
 import 'package:catch_host_app/forms/offer_settings_state.dart';
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// An event's offer settings before they are read: the ways to pay as grey
 /// shapes, or why they didn't load.
 class HostOfferSettingsUnreadBody extends StatelessWidget {
-  const HostOfferSettingsUnreadBody({
-    super.key,
-    this.error,
-    required this.onRetry,
-  });
+  const HostOfferSettingsUnreadBody({super.key, required this.data});
 
-  /// Null while they are on their way.
-  final Object? error;
-  final VoidCallback onRetry;
+  /// On its way, or failed.
+  final CatchData<HostOfferSettingsMode?> data;
 
   @override
   Widget build(BuildContext context) => CatchDataBody<HostOfferSettingsMode?>(
-    data: switch (error) {
-      null => const CatchData.loading(),
-      final error => catchDataFailed(
-        context,
-        error,
-        failed: context.l10n.hostsEventPreferenceError,
-        errorContext: AppErrorContext.event,
-        onRetry: onRetry,
-      ),
-    },
+    data: data,
     sample: null,
     sectionsBuilder: (mode) => [
       HostOfferSettingsModeSection(

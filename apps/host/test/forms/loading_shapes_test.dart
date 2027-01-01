@@ -25,7 +25,9 @@ void main() {
       onPreset: (_) {},
       onLoadMore: () {},
     ),
-    'offer payments': HostOfferSettingsUnreadBody(onRetry: () {}),
+    'offer payments': const HostOfferSettingsUnreadBody(
+      data: CatchData.loading(),
+    ),
     'answer': HostResponseBody(
       data: const CatchData.loading(),
       note: '',
