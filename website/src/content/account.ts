@@ -94,7 +94,7 @@ export const accountPageCopy = {
       signedUp: "Booked",
       waitlisted: "Waitlist",
       attended: "Attended",
-      cancelled: "Cancelled",
+      cancelled: "Canceled",
     },
     emptyTitle: "No plans yet",
     emptyMessage: "Events you book appear here with your pass.",

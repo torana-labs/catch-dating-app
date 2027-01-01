@@ -997,16 +997,38 @@ control in two sizes. Output
 goes to the ignored `build/ui_audit/<app>/<run-id>/`: per screen and width the
 measurement JSON, the fit findings and a PNG, plus `report.json` and an
 `index.html` that opens from disk. `--ids`, `--text-scale 1.3`,
-`--baseline <run-dir|previous>` (what improved, regressed or is new),
+`--baseline <run-dir|previous>` (what improved, regressed or is new, and which
+pictures changed),
 `--rescore <run-dir>` (new rules, no Flutter) and `--strict` (exit 1 on any
 problem) are the main options; `--help` lists the rest. It is report only and
 never a CI gate; its tests cover the scoring, ranking, baseline diff,
 coverage and page.
 
+`audit_counts.json` keeps today's number of findings per check and app.
+`--counts check` fails a full run that finds more of any check, or a check with
+no number yet. One that finds fewer passes with a line; `--counts lower` writes
+the lower numbers, which is done now and then, not in every pull request. A
+number goes up only by hand, with the reason in the pull request. Counts are
+taken on Linux at 390x812, because text breaks elsewhere with a Mac's own font.
+
+Every picture is drawn at one fixed moment, 27 October 2026 at 18:00 UTC, because
+about ninety places in the apps ask the phone for the time. A small library does
+that in the process that draws (`tool/ui_capture/audit/lib/fixed_clock.c`). It
+needs Linux and a C compiler; without them the run says that its pictures show
+the real time. `--clock <moment>` names another one. A run stops when `--baseline` names
+one drawn at another moment. To find the
+captures that read the phone's clock, draw one commit twice with two moments
+and pass `--baseline <first run> --same-pictures` to the second: it fails and
+names them.
+
 `node tool/ui_capture/audit/old_ways.mjs` says, per folder of screens, how much
 still uses a kit piece or option that a new piece replaces, and `--folder
 <path>` says it per file. It reads the source and draws nothing. The list is
-`tool/ui_capture/audit/old_ways.json`.
+`tool/ui_capture/audit/old_ways.json`. With `--check`, a way with a limit
+(`most`) fails above it. Two ways have one. A failure said in a message that
+leaves by itself belongs in a notice that stays above the button. And a screen
+does not switch its controls off by hand while something saves. Lower `most`
+when a count goes down.
 
 ## Marketing App Screenshot Context
 

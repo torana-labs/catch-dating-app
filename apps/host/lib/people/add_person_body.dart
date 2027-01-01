@@ -137,7 +137,6 @@ class HostAddPersonBody extends StatelessWidget {
             key: noteFormKey,
             child: CatchSection(
               key: const ValueKey<String>('host-add-customer-memory'),
-              title: l10n.hostCustomersInitialNote,
               dividers: CatchSectionPlacement.none,
               children: [
                 CatchText(

@@ -83,7 +83,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Continue with phone'), findsNothing);
+    expect(find.text('Sign in with your phone'), findsNothing);
     expect(find.text('Home'), findsNothing);
     expect(find.text('Catches'), findsNothing);
     expect(find.text('Chats'), findsNothing);
@@ -138,7 +138,7 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('Continue with phone'), findsOneWidget);
+    expect(find.text('Sign in with your phone'), findsOneWidget);
     expect(find.text('Home'), findsNothing);
     expect(find.text('Catches'), findsNothing);
     expect(find.text('Chats'), findsNothing);
@@ -153,7 +153,7 @@ void main() {
     tester.view.viewInsets = const FakeViewPadding(bottom: 318);
     addTearDown(tester.view.resetViewInsets);
     await tester.pump();
-    expect(find.text('Continue with phone'), findsNothing);
+    expect(find.text('Sign in with your phone'), findsNothing);
     expect(
       tester
           .widget<CatchTabViewportScope>(find.byType(CatchTabViewportScope))
@@ -169,7 +169,7 @@ void main() {
 
     tester.view.resetViewInsets();
     await tester.pump();
-    expect(find.text('Continue with phone'), findsOneWidget);
+    expect(find.text('Sign in with your phone'), findsOneWidget);
     expect(
       tester
           .widget<CatchTabViewportScope>(find.byType(CatchTabViewportScope))
@@ -177,7 +177,7 @@ void main() {
       CatchTabViewportScopePlacement.anchored,
     );
 
-    await tester.tap(find.text('Continue with phone'));
+    await tester.tap(find.text('Sign in with your phone'));
     await tester.pump();
     await tester.pump();
 
@@ -527,7 +527,7 @@ void main() {
 
     expect(find.byType(ChatsListScreen), findsOneWidget);
     expect(find.text('No messages yet'), findsOneWidget);
-    expect(find.text('Continue with phone'), findsNothing);
+    expect(find.text('Sign in with your phone'), findsNothing);
   });
 
   testWidgets('production router opens Profile for social-ready users', (
@@ -540,7 +540,7 @@ void main() {
 
     expect(find.byType(ProfileScreen), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('you-screen')), findsOneWidget);
-    expect(find.text('Continue with phone'), findsNothing);
+    expect(find.text('Sign in with your phone'), findsNothing);
   });
 
   testWidgets(

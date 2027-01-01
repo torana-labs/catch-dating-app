@@ -9,6 +9,8 @@ export type CatchIconName =
   | "close"
   | "clear"
   | "disclosure"
+  | "previous"
+  | "next"
   | "expand"
   | "collapse"
   | "goTo"

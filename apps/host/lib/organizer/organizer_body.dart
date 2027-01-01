@@ -122,29 +122,20 @@ class OrganizerPageNotice extends StatelessWidget {
         _ => l10n.hostOrganizerTabPageNextShow,
       },
       tone: CatchNoticeTone.neutral,
-      footer: CatchStack(
-        direction: CatchStackDirection.row,
-        gap: CatchStackGap.g8,
-        wrap: true,
-        children: [
-          if (!waitsForOwner)
-            CatchButton(
-              label: state.pageStarted
-                  ? l10n.hostOrganizerTabPageFinishAction
-                  : l10n.hostOrganizerTabPageStartAction,
-              variant: CatchButtonVariant.secondary,
-              size: CatchButtonSize.sm,
-              onPressed: () => onAction(OrganizerAction.editPage),
-            ),
-          CatchButton(
-            key: const ValueKey<String>('organizer-journey'),
-            label: l10n.hostJourneyTitle,
-            variant: CatchButtonVariant.quiet,
-            size: CatchButtonSize.sm,
-            onPressed: () => onAction(OrganizerAction.journey),
+      actions: [
+        if (!waitsForOwner)
+          CatchNoticeAction(
+            label: state.pageStarted
+                ? l10n.hostOrganizerTabPageFinishAction
+                : l10n.hostOrganizerTabPageStartAction,
+            onPressed: () => onAction(OrganizerAction.editPage),
           ),
-        ],
-      ),
+        CatchNoticeAction(
+          key: const ValueKey<String>('organizer-journey'),
+          label: l10n.hostJourneyTitle,
+          onPressed: () => onAction(OrganizerAction.journey),
+        ),
+      ],
     );
   }
 }
@@ -165,7 +156,6 @@ class OrganizerNumbersSection extends StatelessWidget {
     final l10n = context.l10n;
     final events = state.has(OrganizerPermission.events);
     return CatchSection(
-      container: CatchSectionVariant.menu,
       title: l10n.hostOrganizerLastThirtyDaysTitle,
       dividers: CatchSectionPlacement.none,
       children: [
@@ -175,38 +165,25 @@ class OrganizerNumbersSection extends StatelessWidget {
             title: l10n.hostOrganizerTabNumbersFailedTitle,
             body: l10n.hostOrganizerTabNumbersFailedBody,
             tone: CatchNoticeTone.warning,
-            footer: CatchStack(
-              direction: CatchStackDirection.row,
-              wrap: true,
-              children: [
-                CatchButton(
-                  label: l10n.hostOrganizerRetry,
-                  variant: CatchButtonVariant.secondary,
-                  size: CatchButtonSize.sm,
-                  onPressed: () => onAction(OrganizerAction.retryNumbers),
-                ),
-              ],
-            ),
+            actions: [
+              CatchNoticeAction(
+                label: l10n.hostOrganizerRetry,
+                onPressed: () => onAction(OrganizerAction.retryNumbers),
+              ),
+            ],
           ),
           OrganizerNumbers.none => CatchNotice.inline(
             key: const ValueKey<String>('organizer-numbers-none'),
             title: l10n.hostOrganizerTabNumbersNoneTitle,
             body: l10n.hostOrganizerTabNumbersNoneBody,
             tone: CatchNoticeTone.neutral,
-            footer: events
-                ? CatchStack(
-                    direction: CatchStackDirection.row,
-                    wrap: true,
-                    children: [
-                      CatchButton(
-                        label: l10n.hostOrganizerTabNumbersNoneAction,
-                        variant: CatchButtonVariant.secondary,
-                        size: CatchButtonSize.sm,
-                        onPressed: () => onAction(OrganizerAction.createEvent),
-                      ),
-                    ],
-                  )
-                : null,
+            actions: [
+              if (events)
+                CatchNoticeAction(
+                  label: l10n.hostOrganizerTabNumbersNoneAction,
+                  onPressed: () => onAction(OrganizerAction.createEvent),
+                ),
+            ],
           ),
           OrganizerNumbers.loading => CatchSkeleton.content(
             child: OrganizerStatGrid(
@@ -230,8 +207,7 @@ class OrganizerNumbersSection extends StatelessWidget {
   }
 }
 
-/// The figures two to a row in equal widths; a lone one takes the row. Each
-/// opens Insights.
+/// The organizer's numbers. Each opens Insights.
 class OrganizerStatGrid extends StatelessWidget {
   const OrganizerStatGrid({super.key, required this.stats, this.onOpen});
 
@@ -241,34 +217,22 @@ class OrganizerStatGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchStack(
+    return CatchMetricSection(
       children: [
-        for (var start = 0; start < stats.length; start += 2)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
-            children: [
-              for (final stat in stats.skip(start).take(2))
-                HostAnalyticsMetricTile(
-                  key: ValueKey<String>('organizer-stat-${stat.kind.name}'),
-                  label: switch (stat.kind) {
-                    OrganizerStatKind.bookings =>
-                      l10n.hostOrganizerStatBookings,
-                    OrganizerStatKind.ticketSales =>
-                      l10n.hostOrganizerStatTicketSales,
-                    OrganizerStatKind.followers =>
-                      l10n.hostOrganizerStatFollowers,
-                    OrganizerStatKind.pageVisits =>
-                      l10n.hostOrganizerStatPageVisits,
-                  },
-                  value: stat.value,
-                  previousValue: stat.previousValue,
-                  currencyCode: stat.currencyCode,
-                  onPress: onOpen,
-                ),
-              if (stats.length > 1 && stats.length - start == 1)
-                const CatchStack(children: []),
-            ],
+        for (final stat in stats)
+          HostAnalyticsMetricTile(
+            key: ValueKey<String>('organizer-stat-${stat.kind.name}'),
+            label: switch (stat.kind) {
+              OrganizerStatKind.bookings => l10n.hostOrganizerStatBookings,
+              OrganizerStatKind.ticketSales =>
+                l10n.hostOrganizerStatTicketSales,
+              OrganizerStatKind.followers => l10n.hostOrganizerStatFollowers,
+              OrganizerStatKind.pageVisits => l10n.hostOrganizerStatPageVisits,
+            },
+            value: stat.value,
+            previousValue: stat.previousValue,
+            currencyCode: stat.currencyCode,
+            onPress: onOpen,
           ),
       ],
     );
@@ -344,7 +308,6 @@ class OrganizerPageSection extends StatelessWidget {
     final l10n = context.l10n;
     final notes = state.organizer.notes.length;
     return CatchSection(
-      container: CatchSectionVariant.menu,
       title: l10n.hostOrganizerPageTitle,
       children: [
         OrganizerDoorRow(
@@ -381,7 +344,6 @@ class OrganizerMoneySection extends StatelessWidget {
     final members = state.memberCount;
     final plans = state.planCount;
     return CatchSection(
-      container: CatchSectionVariant.menu,
       title: l10n.hostOrganizerTabMoneyTitle,
       children: [
         if (money)
@@ -508,7 +470,6 @@ class OrganizerTeamSection extends StatelessWidget {
     final alone = state.teamCount <= 1;
     final agents = state.agentCount;
     return CatchSection(
-      container: CatchSectionVariant.menu,
       title: l10n.hostOrganizerTabTeamTitle,
       children: [
         OrganizerDoorRow(
@@ -583,7 +544,6 @@ class OrganizerYouSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchSection(
-      container: CatchSectionVariant.menu,
       title: l10n.hostOrganizerYouTitle,
       children: [
         OrganizerDoorRow(

@@ -160,12 +160,13 @@ class HostMembershipSection extends StatelessWidget {
             title: l10n.membershipsRenewPendingTitle(provider: providerName),
             body: l10n.membershipsRenewPendingBody(provider: providerName),
             icon: CatchIcons.openExternal,
-            action: checkout?.authorizationUrl == null
-                ? null
-                : CatchNoticeAction(
-                    label: l10n.membershipsRenewReopen(provider: providerName),
-                    onPressed: renewalPress(MembershipRenewalStep.reopen),
-                  ),
+            actions: [
+              if (checkout?.authorizationUrl != null)
+                CatchNoticeAction(
+                  label: l10n.membershipsRenewReopen(provider: providerName),
+                  onPressed: renewalPress(MembershipRenewalStep.reopen),
+                ),
+            ],
           )
         else if (renewalUnfinished)
           CatchNotice.inline(

@@ -176,7 +176,10 @@ class OnboardingProfilePromptsStep extends StatelessWidget {
             if (state.hasCompleteError)
               CatchSection(
                 children: [
-                  CatchBanner.error(message: state.completeErrorMessage!),
+                  CatchNotice.inline(
+                    tone: CatchNoticeTone.danger,
+                    body: state.completeErrorMessage!,
+                  ),
                 ],
               ),
           ],
@@ -208,54 +211,57 @@ class PromptField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchSection(
+    return CatchSurface(
       key: ValueKey('onboarding-prompt-card-$index'),
-      container: CatchSectionVariant.tile,
-      children: [
-        CatchField<String>.choices(
-          copy: catchFieldCopy(context.l10n),
-          key: ValueKey('onboarding-prompt-question-$index'),
-          icon: CatchIcons.quote,
-          title: context.l10n.onboardingProfilePromptsPageTitleProfilePrompt,
-          contract: CatchContractConstraints.profilePromptAnswerPromptId,
-          contractValueBuilder: (value) => value,
-          body: definition.title,
-          values: availablePromptIds,
-          itemLabelBuilder: (promptId) =>
-              profilePromptDefinition(promptId).title,
-          selected: {selectedPromptId},
-          onSelectionChanged: enabled
-              ? (selection) {
-                  if (selection.isEmpty) return;
-                  onPromptChanged(selection.single);
-                }
-              : null,
-          states: <WidgetState>{if (!enabled) WidgetState.disabled},
-        ),
-        CatchField.input(
-          copy: catchFieldCopy(context.l10n),
-          key: ValueKey('onboarding-prompt-answer-$index'),
-          title: context.l10n.onboardingProfilePromptsPageTitleAnswer,
-          contract: CatchContractConstraints.profilePromptAnswerAnswer,
-          controller: controller,
-          states: <WidgetState>{if (!enabled) WidgetState.disabled},
-          inputHint: definition.placeholder,
-          helperText: context.l10n
-              .onboardingProfilePromptsPageHelpertextLengthMaximumprofilepromptanswerlength(
-                length: controller.text.length,
-                maximumProfilePromptAnswerLength:
-                    maximumProfilePromptAnswerLength,
+      child: CatchSection(
+        children: [
+          CatchField<String>.choices(
+            copy: catchFieldCopy(context.l10n),
+            key: ValueKey('onboarding-prompt-question-$index'),
+            icon: CatchIcons.quote,
+            title: context.l10n.onboardingProfilePromptsPageTitleProfilePrompt,
+            contract: CatchContractConstraints.profilePromptAnswerPromptId,
+            contractValueBuilder: (value) => value,
+            body: definition.title,
+            values: availablePromptIds,
+            itemLabelBuilder: (promptId) =>
+                profilePromptDefinition(promptId).title,
+            selected: {selectedPromptId},
+            onSelectionChanged: enabled
+                ? (selection) {
+                    if (selection.isEmpty) return;
+                    onPromptChanged(selection.single);
+                  }
+                : null,
+            states: <WidgetState>{if (!enabled) WidgetState.disabled},
+          ),
+          CatchField.input(
+            copy: catchFieldCopy(context.l10n),
+            key: ValueKey('onboarding-prompt-answer-$index'),
+            title: context.l10n.onboardingProfilePromptsPageTitleAnswer,
+            contract: CatchContractConstraints.profilePromptAnswerAnswer,
+            controller: controller,
+            states: <WidgetState>{if (!enabled) WidgetState.disabled},
+            inputHint: definition.placeholder,
+            helperText: context.l10n
+                .onboardingProfilePromptsPageHelpertextLengthMaximumprofilepromptanswerlength(
+                  length: controller.text.length,
+                  maximumProfilePromptAnswerLength:
+                      maximumProfilePromptAnswerLength,
+                ),
+            keyboardType: TextInputType.multiline,
+            textInputAction: TextInputAction.newline,
+            textCapitalization: TextCapitalization.sentences,
+            maxLines: 4,
+            minLines: 3,
+            inputFormatters: [
+              LengthLimitingTextInputFormatter(
+                maximumProfilePromptAnswerLength,
               ),
-          keyboardType: TextInputType.multiline,
-          textInputAction: TextInputAction.newline,
-          textCapitalization: TextCapitalization.sentences,
-          maxLines: 4,
-          minLines: 3,
-          inputFormatters: [
-            LengthLimitingTextInputFormatter(maximumProfilePromptAnswerLength),
-          ],
-        ),
-      ],
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

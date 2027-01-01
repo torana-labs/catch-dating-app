@@ -71,7 +71,7 @@ export function publishedBookingModePatch(event: EventDocument,
   }
   if (event.status !== "active") {
     throw new HttpsError("failed-precondition",
-      "Cancelled events cannot change who can book.");
+      "This event was canceled, so you can't change who can book.");
   }
   if (!isEventPolicyTerms(event)) {
     throw new HttpsError("failed-precondition",

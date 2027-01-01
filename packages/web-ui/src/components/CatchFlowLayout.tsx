@@ -16,7 +16,7 @@ export interface CatchFlowLayoutProps extends Omit<HTMLAttributes<HTMLElement>, 
   lead?: string;
   /** Above the head: the flow's progress (a row CatchFormStepList) or its tabs (a CatchPageTabBar). */
   navigation?: ReactNode;
-  /** A notice above everything, such as a CatchBanner. */
+  /** A notice above everything, such as a CatchNotice. */
   banner?: ReactNode;
   /** The content column: the step's cards, fields and actions, 14px apart. */
   children?: ReactNode;

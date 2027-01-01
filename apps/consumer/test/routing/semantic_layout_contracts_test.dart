@@ -30,13 +30,6 @@ void main() {
       CatchInsets.pageHorizontal,
       const EdgeInsets.symmetric(horizontal: CatchSpacing.s5),
     );
-    expect(
-      CatchInsets.compactControlContent,
-      const EdgeInsets.symmetric(
-        horizontal: CatchSpacing.s3,
-        vertical: CatchSpacing.s2,
-      ),
-    );
   });
 
   testWidgets('semantic body wrappers apply their default inset roles', (

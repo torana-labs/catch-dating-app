@@ -25,20 +25,14 @@ class PeoplePersonRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchIndexRow(
-      title: contact.displayName,
-      subtitle: peoplePersonFacts(
+    return CatchPersonRow(
+      name: contact.displayName,
+      support: peoplePersonFacts(
         l10n,
         nights: contact.attendedEventCount,
         lastNight: contact.lastAttendedAt,
       ),
-      leading: CatchAvatar.system(
-        size: CatchAvatarSize.md,
-        name: contact.displayName,
-      ),
       badge: peoplePersonBadge(l10n, contact.segments),
-      density: CatchIndexRowSize.compact,
-      end: onTap != null ? const CatchRowEnd.opens() : const CatchRowEnd.none(),
       selected: selected,
       onTap: onTap,
     );

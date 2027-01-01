@@ -218,16 +218,14 @@ void main() {
   });
 
   group('status banner', () {
-    final offline = CatchBannerStatus(
+    const offline = CatchBannerStatus(
       id: 'offline',
       label: 'Offline',
       message: 'You are offline',
-      icon: CatchIcons.info,
-      color: const Color(0xFF000000),
     );
 
     Widget withStatus(Widget screen) =>
-        CatchBannerStatusScope(statuses: [offline], child: screen);
+        CatchBannerStatusScope(statuses: const [offline], child: screen);
 
     testWidgets('shows under the top bar and is cleared for the body', (
       tester,

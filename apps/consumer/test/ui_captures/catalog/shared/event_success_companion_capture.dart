@@ -12,6 +12,7 @@ import 'package:catch_formats/domain/event_success_compatibility_response.dart';
 import 'package:catch_live/domain/event_success_arrival_mission.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
+import 'package:catch_live/domain/event_success_standings.dart';
 import 'package:catch_live/domain/event_success_wingman_request.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_test_support/design_fixtures/event_success_companion_fixtures.dart';
@@ -79,6 +80,7 @@ Widget eventSuccessCompanionCapture({
   List<PublicProfile> rotationPeerProfiles = const [],
   bool rotationPeersLoading = false,
   bool guidedRotationsOptedOut = false,
+  EventSuccessStandings? standings,
   EventSuccessArrivalMission? arrivalMission,
   DateTime? now,
   Future<void> Function()? onStartArrivalMission,
@@ -109,6 +111,7 @@ Widget eventSuccessCompanionCapture({
     rotationPeerProfiles: rotationPeerProfiles,
     rotationPeersLoading: rotationPeersLoading,
     guidedRotationsOptedOut: guidedRotationsOptedOut,
+    standings: standings,
     arrivalMission: arrivalMission,
     now: now,
     onSaveCompatibilityAnswers: (_) async {},

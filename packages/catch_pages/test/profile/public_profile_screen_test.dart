@@ -10,6 +10,7 @@ import 'package:catch_profiles/data/public_profile_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_safety/data/safety_repository.dart';
+import 'package:catch_safety/domain/profile_report_reason.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
@@ -99,11 +100,8 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(find.byType(CatchEmptyState), findsOneWidget);
-      expect(find.text('Profile unavailable'), findsOneWidget);
-      expect(
-        find.text('This profile is no longer available on ${Brand.name}.'),
-        findsOneWidget,
-      );
+      expect(find.text('This profile isn’t here'), findsOneWidget);
+      expect(find.text('It’s no longer on ${Brand.name}.'), findsOneWidget);
     },
   );
 
@@ -119,8 +117,8 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(find.bySubtype<CatchErrorState>(), findsOneWidget);
-    expect(find.text('Profile unavailable'), findsOneWidget);
-    expect(find.text('Reload profile'), findsOneWidget);
+    expect(find.text('This profile didn’t load'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
   });
 
   testWidgets('PublicProfileScreen scrolls the page in one vertical scroll', (
@@ -172,7 +170,10 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(find.text('Report Riya'), findsOneWidget);
-    expect(find.byType(CatchField), findsNWidgets(4));
+    expect(
+      find.byType(CatchMenuRow<ProfileReportReason?>),
+      findsNWidgets(ProfileReportReason.values.length),
+    );
     expect(find.text('Harassment or abuse'), findsOneWidget);
   });
 
@@ -194,9 +195,9 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(safetyRepository.reportCalls, [
-        (targetUserId: 'runner-1', reasonCode: 'fake_or_misleading_profile'),
+        (targetUserId: 'runner-1', reasonCode: 'fake_profile'),
       ]);
-      expect(find.text('Report submitted.'), findsOneWidget);
+      expect(find.text('Report sent to ${Brand.name}.'), findsOneWidget);
     },
   );
 
@@ -220,13 +221,10 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(safetyRepository.reportCalls, [
-      (targetUserId: 'runner-1', reasonCode: 'fake_or_misleading_profile'),
+      (targetUserId: 'runner-1', reasonCode: 'fake_profile'),
     ]);
-    expect(
-      find.text('Something went wrong. Please try again.'),
-      findsOneWidget,
-    );
-    expect(find.text('Report submitted.'), findsNothing);
+    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+    expect(find.text('Report sent to ${Brand.name}.'), findsNothing);
   });
 
   testWidgets(
@@ -249,11 +247,8 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(safetyRepository.blockCalls, ['runner-1']);
-      expect(
-        find.text('Something went wrong. Please try again.'),
-        findsOneWidget,
-      );
-      expect(find.text('Riya has been blocked.'), findsNothing);
+      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+      expect(find.text('You blocked Riya.'), findsNothing);
     },
   );
 
@@ -276,7 +271,7 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(safetyRepository.blockCalls, ['runner-1']);
-      expect(find.text('Riya has been blocked.'), findsOneWidget);
+      expect(find.text('You blocked Riya.'), findsOneWidget);
       expect(find.text('Previous route'), findsOneWidget);
     },
   );

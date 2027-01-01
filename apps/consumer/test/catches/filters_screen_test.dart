@@ -95,12 +95,9 @@ void main() {
     );
     await pumpFeatureUi(tester);
 
-    expect(find.text('Profile not available'), findsOneWidget);
+    expect(find.text('Your profile isn’t set up yet'), findsOneWidget);
     expect(
-      find.text(
-        'You can review submitted details in Forms & cards before setting up '
-        'the rest of your profile.',
-      ),
+      find.text('You can check the details you’ve sent in Your forms first.'),
       findsOneWidget,
     );
     expect(find.text('Try again'), findsOneWidget);

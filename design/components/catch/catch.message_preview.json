@@ -1,0 +1,139 @@
+{
+  "id": "catch.message_preview",
+  "name": "CatchMessagePreview",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T2",
+  "aliases": [
+    "MessageCard",
+    "WhatsappPreview",
+    "SendPreview",
+    "DraftMessage"
+  ],
+  "summary": "What a guest will receive before it goes out: who gets it and how, the message word for word, and the buttons that send or copy it.",
+  "dart": {
+    "symbol": "CatchMessagePreview",
+    "file": "packages/catch_ui/lib/src/components/catch_message_preview.dart",
+    "constructors": [
+      "CatchMessagePreview"
+    ]
+  },
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/MessagePreview",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "MessagePreview",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string",
+        "notes": "Who gets it and how."
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string",
+        "notes": "The message, word for word."
+      },
+      {
+        "name": "note",
+        "type": "string",
+        "required": false,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "When it goes out, or what happens next."
+      },
+      {
+        "name": "actions",
+        "type": "list",
+        "required": false,
+        "dartType": "List<Widget>",
+        "tsType": "ReactNode[]",
+        "notes": "Up to two buttons."
+      }
+    ],
+    "states": [
+      "plain",
+      "with-actions"
+    ],
+    "slots": [
+      "actions"
+    ],
+    "tokens": [],
+    "dartRoles": [],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [
+      "catch.surface",
+      "catch.text",
+      "catch.stack",
+      "catch.button"
+    ],
+    "notes": [
+      "Use it before a message goes out. A sent or received message is catch.chat_bubble."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.message_preview",
+    "publicApi": true,
+    "stateOwnership": "none",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "none",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.message_preview"
+  },
+  "level": "L3",
+  "roleNoun": "Preview",
+  "naming": {
+    "useCase": "Message",
+    "comparedWith": [
+      "catch.map_preview"
+    ],
+    "reason": "Shows a message that has not gone out, with who gets it and how. MapPreview shows a place, and ChatBubble one message of a conversation."
+  },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_screen_preview",
+      "reason": "Draws a phone screen of the app inside a website section, as a picture of the product. catch.message_preview shows the words of one message before it goes out, with its buttons."
+    }
+  ]
+}

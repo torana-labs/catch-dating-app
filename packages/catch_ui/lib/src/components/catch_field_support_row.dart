@@ -78,28 +78,26 @@ class CatchFieldSupportRow extends StatelessWidget {
       style: counterStyle,
       textAlign: TextAlign.end,
     );
-    final content = Padding(
-      padding: padding,
-      child: LayoutBuilder(
+    final Widget line;
+    if (!hasText) {
+      // A counter alone must receive the field's width so large text can
+      // wrap rather than overflowing a narrow input beside its dial code.
+      line = Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: counterLabel,
+      );
+    } else if (!hasCounter) {
+      // Keep helper-only and error-only content in the full field lane.
+      // Returning the label directly would shrink an intrinsic parent. It
+      // measures nothing, so a page that asks how tall it is gets an answer.
+      line = Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [Expanded(child: support)],
+      );
+    } else {
+      line = LayoutBuilder(
         builder: (context, constraints) {
-          // A counter alone must receive the field's width so large text can
-          // wrap rather than overflowing a narrow input beside its dial code.
-          if (!hasText) {
-            return Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: counterLabel,
-            );
-          }
-          if (!hasCounter) {
-            // Keep helper-only and error-only content in the full field lane.
-            // Returning the label directly would shrink an intrinsic parent.
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [Expanded(child: support)],
-            );
-          }
-
           final counterPainter = TextPainter(
             text: TextSpan(text: normalizedCounter, style: counterStyle),
             textDirection: Directionality.of(context),
@@ -138,8 +136,9 @@ class CatchFieldSupportRow extends StatelessWidget {
             ],
           );
         },
-      ),
-    );
+      );
+    }
+    final content = Padding(padding: padding, child: line);
     if (!showErrorIcon || !hasText) return content;
     return Semantics(
       label: normalizedText,

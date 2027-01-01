@@ -10,12 +10,11 @@ import 'package:flutter/widgets.dart';
 
 class EventSuccessMomentPresentation {
   EventSuccessMomentPresentation({
-    required this.badgeLabel,
+    this.stageLabel,
     required this.headline,
     required this.body,
     required this.privacyLine,
     required this.icon,
-    required this.badgeTone,
     required this.choreography,
     this.effectKind,
     EventSuccessAmbientBed? ambientBed,
@@ -23,12 +22,13 @@ class EventSuccessMomentPresentation {
            ambientBed ??
            _eventSuccessAmbientBedForId(choreography.ambientBedId);
 
-  final String badgeLabel;
+  /// Which part of the event this is, in a live step; null elsewhere, where
+  /// the headline already says it.
+  final String? stageLabel;
   final String headline;
   final String body;
   final String privacyLine;
   final IconData icon;
-  final CatchBadgeTone badgeTone;
   final EventSuccessMomentPresentationContract choreography;
   final EventSuccessLiveEffectKind? effectKind;
   final EventSuccessAmbientBed ambientBed;
@@ -46,21 +46,16 @@ class EventSuccessMomentPresentation {
     final choreography = eventSuccessMomentPresentationFor(moment.kind.name);
     return switch (moment.kind) {
       EventSuccessAttendeeMomentKind.preArrival => EventSuccessMomentPresentation(
-        badgeLabel: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopyBeforeArrival,
         headline: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourEventGuideIs,
         body: l10n.eventCompanionBeforeCheckIn,
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyPreEventDetailsStay,
         icon: CatchIcons.eventConfirmed,
-        badgeTone: CatchBadgeTone.brand,
         choreography: choreography,
         effectKind: EventSuccessLiveEffectKind.liveEntry,
       ),
       EventSuccessAttendeeMomentKind.selfCheckIn => EventSuccessMomentPresentation(
-        badgeLabel: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopyArrivalCue,
         headline: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyCheckInWhenYou,
         body:
@@ -68,14 +63,11 @@ class EventSuccessMomentPresentation {
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyCheckInOnlyUpdates,
         icon: CatchIcons.qrCode,
-        badgeTone: CatchBadgeTone.warning,
         choreography: choreography,
         effectKind: EventSuccessLiveEffectKind.liveEntry,
       ),
       EventSuccessAttendeeMomentKind.firstHelloCheckIn =>
         EventSuccessMomentPresentation(
-          badgeLabel: l10n
-              .eventSuccessEventSuccessCompanionScreenStateVisiblecopyFirstHello,
           headline: l10n
               .eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourFirstArrivalMission,
           body: l10n
@@ -83,14 +75,11 @@ class EventSuccessMomentPresentation {
           privacyLine: l10n
               .eventSuccessEventSuccessCompanionScreenStateVisiblecopyThisChecksYouIn,
           icon: CatchIcons.wave,
-          badgeTone: CatchBadgeTone.brand,
           choreography: choreography,
           effectKind: EventSuccessLiveEffectKind.liveEntry,
         ),
       EventSuccessAttendeeMomentKind.compatibilityQuestionnaire =>
         EventSuccessMomentPresentation(
-          badgeLabel: l10n
-              .eventSuccessEventSuccessCompanionScreenStateVisiblecopyMatchClues,
           headline: l10n
               .eventSuccessEventSuccessCompanionScreenStateVisiblecopyAddAFewClues,
           body: l10n
@@ -98,37 +87,32 @@ class EventSuccessMomentPresentation {
           privacyLine: l10n
               .eventSuccessEventSuccessCompanionScreenStateVisiblecopyHostsDoNotSee,
           icon: CatchIcons.filters,
-          badgeTone: CatchBadgeTone.brand,
           choreography: choreography,
           effectKind: EventSuccessLiveEffectKind.liveEntry,
         ),
-      EventSuccessAttendeeMomentKind.liveStepContext => EventSuccessMomentPresentation(
-        badgeLabel:
-            step?.stage.label ??
-            l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopyLiveNow,
-        headline:
-            step?.title ??
-            l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopyFollowTheHostFor,
-        body: moment.phoneAway
-            ? l10n.eventSuccessEventSuccessCompanionScreenStateBodyPhoneAway
-            : step?.attendeeExperience ??
-                  l10n.eventSuccessEventSuccessCompanionScreenStateBodyTheHostIsPacing,
-        privacyLine: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopyEveryoneSeesTheSame,
-        icon: CatchIcons.location,
-        badgeTone: CatchBadgeTone.brand,
-        choreography: choreography,
-        // Phones are away: no haptic, sound or ambient bed until the next
-        // planned stop or the finish.
-        effectKind: moment.phoneAway
-            ? null
-            : EventSuccessLiveEffectKind.stepChange,
-        ambientBed: moment.phoneAway ? EventSuccessAmbientBed.silent : null,
-      ),
+      EventSuccessAttendeeMomentKind.liveStepContext =>
+        EventSuccessMomentPresentation(
+          stageLabel: step?.stage.label,
+          headline:
+              step?.title ??
+              l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopyFollowTheHostFor,
+          body: moment.phoneAway
+              ? l10n.eventSuccessEventSuccessCompanionScreenStateBodyPhoneAway
+              : step?.attendeeExperience ??
+                    l10n.eventSuccessEventSuccessCompanionScreenStateBodyTheHostIsPacing,
+          privacyLine: l10n
+              .eventSuccessEventSuccessCompanionScreenStateVisiblecopyEveryoneSeesTheSame,
+          icon: CatchIcons.location,
+          choreography: choreography,
+          // Phones are away: no haptic, sound or ambient bed until the next
+          // planned stop or the finish.
+          effectKind: moment.phoneAway
+              ? null
+              : EventSuccessLiveEffectKind.stepChange,
+          ambientBed: moment.phoneAway ? EventSuccessAmbientBed.silent : null,
+        ),
       EventSuccessAttendeeMomentKind.socialPrompt => EventSuccessMomentPresentation(
-        badgeLabel:
-            step?.stage.label ??
-            l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopyLivePrompt,
+        stageLabel: step?.stage.label,
         headline: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyAFreshPromptJust,
         body:
@@ -137,57 +121,46 @@ class EventSuccessMomentPresentation {
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyPromptsAreSharedGuidance,
         icon: CatchIcons.chat,
-        badgeTone: CatchBadgeTone.brand,
         choreography: choreography,
         effectKind: EventSuccessLiveEffectKind.stepChange,
       ),
-      EventSuccessAttendeeMomentKind.conversationCues => EventSuccessMomentPresentation(
-        badgeLabel:
-            step?.stage.label ??
-            l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopyConversationCues,
-        headline: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopyPickACueAnd,
-        body:
-            step?.attendeeExperience ??
-            l10n.eventSuccessEventSuccessCompanionScreenStateBodyTheseAreLightNudges,
-        privacyLine: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopyConversationCuesAreSuggestions,
-        icon: CatchIcons.conversations,
-        badgeTone: CatchBadgeTone.brand,
-        choreography: choreography,
-        effectKind: EventSuccessLiveEffectKind.stepChange,
-      ),
+      EventSuccessAttendeeMomentKind.conversationCues =>
+        EventSuccessMomentPresentation(
+          stageLabel: step?.stage.label,
+          headline: l10n
+              .eventSuccessEventSuccessCompanionScreenStateVisiblecopyPickACueAnd,
+          body:
+              step?.attendeeExperience ??
+              l10n.eventSuccessEventSuccessCompanionScreenStateBodyTheseAreLightNudges,
+          privacyLine: l10n
+              .eventSuccessEventSuccessCompanionScreenStateVisiblecopyConversationCuesAreSuggestions,
+          icon: CatchIcons.conversations,
+          choreography: choreography,
+          effectKind: EventSuccessLiveEffectKind.stepChange,
+        ),
       EventSuccessAttendeeMomentKind.assignment => EventSuccessMomentPresentation(
-        badgeLabel: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourNextGroup,
         headline: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourAssignmentIsReady,
         body: l10n.eventSuccessEventSuccessCompanionScreenStateBodyUseItAsA,
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyOnlyYourOwnAssignment,
         icon: CatchIcons.people,
-        badgeTone: CatchBadgeTone.success,
         choreography: choreography,
         effectKind: EventSuccessLiveEffectKind.stepChange,
       ),
       EventSuccessAttendeeMomentKind.liveReveal => EventSuccessMomentPresentation(
-        badgeLabel: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopySharedReveal,
         headline: _revealHeroHeadline(moment, plan),
         body: l10n
             .eventSuccessEventSuccessCompanionScreenStateBodyTheHostControlsThe,
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourDetailsStayHidden,
         icon: CatchIcons.instant,
-        badgeTone: CatchBadgeTone.brand,
         choreography: choreography,
         effectKind: _revealHeroEffect(plan),
         // Cinematic owns the soundscape during anticipation/climax; the bed
         // resumes from the next moment's vibe.
       ),
       EventSuccessAttendeeMomentKind.wingmanRequest => EventSuccessMomentPresentation(
-        badgeLabel: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopyHostHelp,
         headline: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyAskForOneSpecific,
         body: l10n
@@ -195,13 +168,10 @@ class EventSuccessMomentPresentation {
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyOnlyTheHostSees,
         icon: CatchIcons.support,
-        badgeTone: CatchBadgeTone.brand,
         choreography: choreography,
         effectKind: EventSuccessLiveEffectKind.stepChange,
       ),
       EventSuccessAttendeeMomentKind.postEvent => EventSuccessMomentPresentation(
-        badgeLabel: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopyAfterglow,
         headline: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourAfterglowIsReady,
         body: l10n
@@ -209,16 +179,10 @@ class EventSuccessMomentPresentation {
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyThisRecapIsPrivate,
         icon: CatchIcons.night,
-        badgeTone: CatchBadgeTone.success,
         choreography: choreography,
         effectKind: EventSuccessLiveEffectKind.guideComplete,
       ),
       EventSuccessAttendeeMomentKind.none => EventSuccessMomentPresentation(
-        badgeLabel: eventEnded
-            ? l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopyWrapped
-            : attended
-            ? l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopyLiveNow
-            : l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopyBooked,
         headline: _heroOrientationLine(
           attended: attended,
           showSelfCheckIn: showSelfCheckIn,
@@ -229,7 +193,6 @@ class EventSuccessMomentPresentation {
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyCatchOnlyShowsThe,
         icon: CatchIcons.event,
-        badgeTone: CatchBadgeTone.neutral,
         choreography: choreography,
         effectKind: attended ? EventSuccessLiveEffectKind.liveEntry : null,
         ambientBed: _eventSuccessAmbientBedForId(
@@ -258,15 +221,15 @@ String _revealHeroHeadline(
   if (plan.revealStatus == EventSuccessRevealStatus.revealed) {
     if (moment.assignmentModuleId ==
         EventSuccessModuleCatalog.guidedRotations.id) {
-      return 'Your rotation just unlocked.';
+      return 'Your partners are ready.';
     }
-    return 'Your group just unlocked.';
+    return 'Your group is ready.';
   }
   if (moment.assignmentModuleId ==
       EventSuccessModuleCatalog.guidedRotations.id) {
-    return 'A rotation reveal is in motion.';
+    return 'Your next partner is coming up.';
   }
-  return 'A group reveal is in motion.';
+  return 'Your group is coming up.';
 }
 
 EventSuccessLiveEffectKind _revealHeroEffect(EventSuccessPlan plan) {
@@ -282,13 +245,13 @@ String _heroOrientationLine({
   required bool eventEnded,
 }) {
   if (attended && eventEnded) {
-    return 'Thanks for coming. A quick feedback prompt is below.';
+    return 'Thanks for coming.';
   }
   if (attended) {
-    return 'You\'re in. Watch this screen for prompts and partner reveals.';
+    return 'You’re in.';
   }
   if (showSelfCheckIn) {
-    return 'Glad you\'re coming. Check in when you arrive.';
+    return 'Glad you’re coming. Check in when you get there.';
   }
-  return 'Glad you\'re coming. We\'ll guide you here once check-in opens.';
+  return 'Glad you’re coming. Come back here when check-in opens.';
 }

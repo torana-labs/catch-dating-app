@@ -15,13 +15,34 @@ import {fromRepo} from "../lib/repo_paths.mjs";
 const arbRelativePath = "packages/l10n/lib/app_en.arb";
 const listRelativePath = "tool/copy/plain_words.json";
 
-/** The words of a message, without its {placeholders} and plural syntax. */
+/** The words of a message, without its {placeholders} and the names of its plural and select cases. */
 export function readableText(message) {
-  return message
-    .replace(/\{\s*\w+\s*\}/gu, " ")
-    .replace(/\{\s*\w+\s*,\s*(?:plural|selectordinal|select)\s*,/gu, " ")
-    .replace(/(?:=\d+|\b\w+)\s*\{/gu, " ")
-    .replace(/\}/gu, " ");
+  let at = 0;
+  /** Reads up to the brace that closes the text it starts in. */
+  const text = () => {
+    let words = "";
+    while (at < message.length && message[at] !== "}") {
+      if (message[at] === "{") words += ` ${argument()} `;
+      else words += message[at++];
+    }
+    return words;
+  };
+  /** A placeholder says nothing of its own; a plural or a select says the text of its cases. */
+  const argument = () => {
+    const end = message.slice(at).search(/[,}]/u);
+    at = end === -1 ? message.length : at + end;
+    let words = "";
+    while (at < message.length && message[at] !== "}") {
+      if (message[at++] !== "{") continue;
+      words += ` ${text()}`;
+      at += 1;
+    }
+    at += 1;
+    return words;
+  };
+  let words = "";
+  while (at < message.length) words += message[at] === "}" ? message[at++] : text();
+  return words;
 }
 
 export function findPlainWords({messages, words}) {

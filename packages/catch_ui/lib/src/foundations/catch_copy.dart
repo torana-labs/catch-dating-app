@@ -18,12 +18,30 @@ class CatchCopy {
     required this.search,
     required this.datePicker,
     required this.timePicker,
+    required this.fewer,
+    required this.more,
+    required this.noMatches,
+    required this.duration,
+    required this.noName,
   });
 
   final CatchFieldCopy field;
   final CatchSearchFieldCopy search;
   final CatchPickerCopy datePicker;
   final CatchPickerCopy timePicker;
+
+  /// What a stepper's two buttons do to what it counts: "Fewer places".
+  final String Function(String label) fewer;
+  final String Function(String label) more;
+
+  /// Said by a searched list when nothing matches.
+  final String noMatches;
+
+  /// A length of time in the largest unit that fits it whole: "1 day".
+  final String Function(Duration length) duration;
+
+  /// Stands in for a person whose name is not known.
+  final String noName;
 
   /// What the pieces say outside every scope, as in a test or a story. It
   /// matches the app's own English word for word.
@@ -67,7 +85,25 @@ class CatchCopy {
       cancelLabel: 'Cancel',
       doneLabel: 'Done',
     ),
+    fewer: _fewer,
+    more: _more,
+    noMatches: 'No matches',
+    duration: _duration,
+    noName: 'No name',
   );
+}
+
+String _fewer(String label) => 'Fewer ${label.toLowerCase()}';
+String _more(String label) => 'More ${label.toLowerCase()}';
+String _duration(Duration length) {
+  final minutes = length.inMinutes;
+  if (minutes > 0 && minutes % Duration.minutesPerDay == 0) {
+    return length.inDays == 1 ? '1 day' : '${length.inDays} days';
+  }
+  if (minutes > 0 && minutes % Duration.minutesPerHour == 0) {
+    return length.inHours == 1 ? '1 hour' : '${length.inHours} hours';
+  }
+  return '$minutes min';
 }
 
 String _optionalSemantics(String label) => '$label, optional';

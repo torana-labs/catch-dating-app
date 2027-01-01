@@ -31,7 +31,6 @@ class SettingsPrivacySection extends StatelessWidget {
     final unblocking = state.mutations.unblocking;
     final count = blocked.count;
     return CatchSection(
-      container: CatchSectionVariant.menu,
       title: l10n.safetySettingsScreenTitlePrivacySafety,
       children: [
         CatchSettingRow(
@@ -85,7 +84,12 @@ class SettingsPrivacySection extends StatelessWidget {
                   imageUrl: row.imageUrl,
                 ),
                 title: row.name,
-                subtitle: row.metaLine,
+                subtitle: switch (row.source) {
+                  'chat' => l10n.settingsBlockedFromChat,
+                  'profile' ||
+                  'cross_paths_profile' => l10n.settingsBlockedFromProfile,
+                  _ => null,
+                },
                 onTap: null,
                 end: CatchRowEnd.action(
                   label: l10n.safetySettingsScreenLabelUnblock,

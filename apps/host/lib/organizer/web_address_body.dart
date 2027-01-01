@@ -48,7 +48,8 @@ class WebAddressAddBody extends StatelessWidget {
             onChanged: onChanged,
           ),
         ),
-        if (error case final error?) CatchBanner.error(message: error),
+        if (error case final error?)
+          CatchNotice.inline(tone: CatchNoticeTone.danger, body: error),
       ],
     );
   }
@@ -80,7 +81,8 @@ class WebAddressStandingBody extends StatelessWidget {
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
-        if (error case final error?) CatchBanner.error(message: error),
+        if (error case final error?)
+          CatchNotice.inline(tone: CatchNoticeTone.danger, body: error),
         if (address.status != WebAddressStatus.paused)
           WebAddressRecordsSection(address: address, onCopy: onCopy),
         if (canManage && address.status != WebAddressStatus.paused)
@@ -254,7 +256,6 @@ class WebAddressRecordsSection extends StatelessWidget {
         for (final record in address.records)
           CatchSection(
             key: ValueKey<String>('web-address-record-${record.type.name}'),
-            container: CatchSectionVariant.menu,
             title: switch (record.type) {
               WebAddressRecordType.cname => l10n.hostWebAddressRecordCname,
               WebAddressRecordType.txt => l10n.hostWebAddressRecordTxt,

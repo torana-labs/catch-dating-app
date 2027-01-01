@@ -391,7 +391,6 @@
       "fields.eventPolicy.pricing.demandPricingRules.items.maxAdjustmentInPaise",
       "fields.eventPolicy.pricing.demandPricingRules.items.stepAdjustmentInPaise",
       "fields.meetingPoint",
-      "fields.priceInPaise",
       "fields.privateAccess.inviteCode"
     ],
     "updateEventRehearsalSetupCallablePayload": [
@@ -430,7 +429,6 @@
       "details.externalBooking.value.url",
       "details.itinerary",
       "details.itinerary.items.description",
-      "details.itinerary.items.durationMinutes",
       "details.itinerary.items.title",
       "details.pace",
       "details.venue.value.name",

@@ -36,14 +36,14 @@ CityData _city(String name) => cityOptionByName(name)!.toCityData();
 String get _mumbaiMarketId => _city('mumbai').effectiveMarketId;
 
 void main() {
-  group('Explore filters', () {
+  group('Filters', () {
     test('ExploreFilterRailState derives active count and semantics', () {
       final empty = ExploreFilterRailState.from(
         const ExploreFilterSelection(),
         l10n: _l10n,
       );
       expect(empty.activeCount, 0);
-      expect(empty.filterButtonSemanticLabel, 'Open explore filters');
+      expect(empty.filterButtonSemanticLabel, 'Open filters');
 
       final active = ExploreFilterRailState.from(
         const ExploreFilterSelection(
@@ -56,10 +56,7 @@ void main() {
         l10n: _l10n,
       );
       expect(active.activeCount, 5);
-      expect(
-        active.filterButtonSemanticLabel,
-        'Open explore filters, 5 active',
-      );
+      expect(active.filterButtonSemanticLabel, 'Open filters, 5 on');
     });
 
     test('ExploreFilterSheetState derives distance and area options', () {
@@ -81,7 +78,7 @@ void main() {
       ]);
       expect(sheetState.areaOptions, ['Bandra', 'Khar']);
       expect(sheetState.activeCount, 1);
-      expect(sheetState.actionLabel, 'Show 0 plans');
+      expect(sheetState.actionLabel, 'Show 0 events');
       expect(sheetState.actionLoading, isFalse);
     });
 
@@ -93,7 +90,7 @@ void main() {
         l10n: _l10n,
       );
 
-      expect(state.actionLabel, 'Show 0+ plans');
+      expect(state.actionLabel, 'Show 0+ events');
       expect(state.actionLoading, isFalse);
 
       final loading = ExploreFilterSheetState.from(
@@ -102,7 +99,7 @@ void main() {
         feedLoading: true,
         l10n: _l10n,
       );
-      expect(loading.actionLabel, 'Updating plans');
+      expect(loading.actionLabel, 'Updating events');
       expect(loading.actionLoading, isTrue);
       expect(loading.activeCount, 1);
     });

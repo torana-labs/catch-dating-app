@@ -136,7 +136,7 @@ export function SalesImportSheetWorkspace({controller: c, isSaving, onClose}: {
   const shown = c.results.get(c.batchApplied ? c.batch : c.lastApplied ?? -1);
   const shownBatch = (c.batchApplied ? c.batch : c.lastApplied ?? 0) + 1;
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title="Import a CSV" subtitle="Settings · Sales"
+    <CatchSheet open onClose={onClose} title="Import a CSV" subtitle="Settings · Sales"
       footer={c.finished ? <CatchButton label="Done" fullWidth onPressed={onClose} /> : <CatchButton fullWidth
         label={!c.rows.length ? "Apply" : `Apply batch ${c.batch + 1}${planned}`}
         onPressed={preview && c.reviewed && !isSaving ? () => void c.apply() : null} />}>
@@ -214,7 +214,7 @@ export function SalesImportSheetWorkspace({controller: c, isSaving, onClose}: {
         </> : null}
         {c.skippedForChoice ? <CatchNotice recipe="inline" tone="warning"
           body={`${rowCount(c.skippedForChoice)} will be skipped because adding new hosts is off.`}
-          {...(c.hasApplied || isSaving ? {} : {action: {label: "Add them as new hosts", onPressed: () => c.setCreateMissing(true)}})} /> : null}
+          actions={c.hasApplied || isSaving ? [] : [{label: "Add them as new hosts", onPressed: () => c.setCreateMissing(true)}]} /> : null}
         {c.preview.isFetching && !preview ? <CatchText tone="secondary" as="p" variant="body-small" role="status">Checking this batch…</CatchText> : null}
         {c.preview.isError ? <CatchEmptyState title="This batch could not be checked" message={salesErrorMessage(c.preview.error, "Nothing was added or updated. Try again.")}
           actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void c.preview.refetch()} />} /> : null}

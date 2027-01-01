@@ -164,7 +164,7 @@ export function CatchIndexRow({
           <span className={styles.line}>
             {titleNode}
             {titleMark}
-            {badge ? <CatchBadge label={badge.label} size="sm" tone={badge.tone ?? "neutral"} /> : null}
+            {badge ? <CatchBadge label={badge.label} tone={badge.tone} /> : null}
             {status != null ? <span className={styles.status} data-tone={statusTone}>{status}</span> : null}
           </span>
         ) : titleNode}

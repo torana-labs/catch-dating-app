@@ -20,6 +20,13 @@ test("reads the words of a message and not its placeholders", () => {
   assert.match(readableText(messages.nested), /1 roster .*Rosters/u);
 });
 
+test("reads the text of every case, and never a case's name", () => {
+  const read = (message) => readableText(message).trim().split(/\s+/u).join(" ");
+  assert.equal(read("{status, select, cancelled{Canceled} other{We can’t tell yet}}"), "Canceled We can’t tell yet");
+  assert.equal(read("{a, plural, =0{No {b, select, x{late} other{new}} ones} other{{a} guests}} left"), "No late new ones guests left");
+  assert.equal(read("On {day, date, yMMMd}"), "On");
+});
+
 test("finds a word in any case, and skips descriptions and placeholders", () => {
   const [found] = findPlainWords({messages, words: [{...roster, left: 3}]});
   assert.deepEqual(found.keys, ["title", "nested", "before"]);

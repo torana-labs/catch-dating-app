@@ -22,9 +22,8 @@ void main() {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
-              body: CatchSheet(
+              body: CatchSheet.standard(
                 title: 'Departure',
-                mode: CatchSheetMode.scrollable,
                 child: EventAssistanceDepartureSection(
                   reviewIdentity: Object(),
                   destinations: const [
@@ -69,14 +68,14 @@ void main() {
           await tap(find.byKey(const ValueKey('departure.requestCheckpoint')));
         }
         expect(saved, isNull);
-        await tap(find.text('Confirm departure'));
+        await tap(find.text('Confirm we’ve left'));
         expect(saved!.roster?.attendeeIds, record ? isEmpty : isNull);
         expect(saved!.checkpoint != null, record);
         // Moving back to a fixed location clears the dependent checkpoint choice.
         await tap(find.text('Where are you heading?'));
         await tap(find.text('Meeting point'));
         expect(find.text('Request a checkpoint report'), findsNothing);
-        await tap(find.text('Confirm departure'));
+        await tap(find.text('Confirm we’ve left'));
         expect(saved!.destination, departureMeeting);
         expect(saved!.checkpoint, isNull);
         expect(saved!.roster?.attendeeIds, record ? isEmpty : isNull);
@@ -97,9 +96,8 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: CatchSheet(
+          body: CatchSheet.standard(
             title: 'Departure',
-            mode: CatchSheetMode.scrollable,
             child: EventAssistanceDepartureSection(
               reviewIdentity: Object(),
               destinations: const [

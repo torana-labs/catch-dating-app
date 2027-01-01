@@ -1,11 +1,9 @@
 import {
   CatchBadge,
-  CatchBanner,
   CatchButton,
   CatchIcon,
   CatchIndexRow,
   CatchNotice,
-  type CatchNoticeTone,
   CatchRouteTrace,
   CatchSection,
   CatchSkeleton,
@@ -86,7 +84,7 @@ function RehearsalShell({banner, kicker, title, body, children}: {
 }) {
   return (
     <EventBookingFrame
-      banner={banner ? <CatchBanner icon={<CatchIcon name="flag" />} title={banner} tone="warning" /> : undefined}
+      banner={banner ? <CatchNotice body={banner} icon={<CatchIcon name="flag" size={20} />} recipe="inline" tone="warning" /> : undefined}
       body={body}
       card={false}
       footer={false}
@@ -96,15 +94,6 @@ function RehearsalShell({banner, kicker, title, body, children}: {
       {children}
     </EventBookingFrame>
   );
-}
-
-function RehearsalNotice({id, title, tone = "status", icon = "info"}: {
-  id: string;
-  title: string;
-  tone?: CatchNoticeTone;
-  icon?: "flag" | "info";
-}) {
-  return <CatchNotice dismissLabel="" notice={{id, title, tone, icon: <CatchIcon name={icon} />}} />;
 }
 
 function RehearsalStatus({message, error = false}: {message: string; error?: boolean}) {
@@ -251,12 +240,12 @@ export function EventRehearsalPreview({
           status={pending ? "loading" : "idle"} variant="secondary" />
       ) : null}
 
-      {disconnected ? <RehearsalNotice id="disconnected" title={eventRehearsalCopy.disconnectedNotice} tone="warning" /> : null}
-      {faultNotice ? <RehearsalNotice id="fault" title={faultNotice} /> : null}
-      {bootstrap.actor.optedOut ? <RehearsalNotice id="opted-out" title={eventRehearsalCopy.optedOutNotice} /> : null}
-      {bootstrap.actor.helpRequested ? <RehearsalNotice id="help" title={eventRehearsalCopy.helpRequestedNotice} /> : null}
+      {disconnected ? <CatchNotice body={eventRehearsalCopy.disconnectedNotice} recipe="inline" tone="warning" /> : null}
+      {faultNotice ? <CatchNotice body={faultNotice} recipe="inline" /> : null}
+      {bootstrap.actor.optedOut ? <CatchNotice body={eventRehearsalCopy.optedOutNotice} recipe="inline" /> : null}
+      {bootstrap.actor.helpRequested ? <CatchNotice body={eventRehearsalCopy.helpRequestedNotice} recipe="inline" /> : null}
       {bootstrap.actor.promptCompleted ? (
-        <RehearsalNotice id="prompt" title={eventRehearsalCopy.promptCompletedNotice} tone="success" />
+        <CatchNotice body={eventRehearsalCopy.promptCompletedNotice} recipe="inline" tone="success" />
       ) : null}
     </RehearsalShell>
   );

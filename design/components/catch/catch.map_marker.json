@@ -73,6 +73,14 @@
         "dartType": "double"
       },
       {
+        "name": "labelBefore",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "notes": "Puts the label on the dot's left, for a place near a map's right edge."
+      },
+      {
         "name": "onTap",
         "type": "callback",
         "required": false,
@@ -86,7 +94,8 @@
       "long-label",
       "tappable",
       "night",
-      "wide-label"
+      "wide-label",
+      "label-before"
     ],
     "slots": [],
     "tokens": [

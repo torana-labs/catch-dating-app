@@ -91,8 +91,8 @@ void main() {
         ),
       );
 
-      expect(find.text('No responses match'), findsOneWidget);
-      expect(find.text('No responses yet'), findsNothing);
+      expect(find.text('No answers match'), findsOneWidget);
+      expect(find.text('No answers yet'), findsNothing);
     });
   });
 
@@ -126,9 +126,7 @@ void main() {
         find.byKey(const ValueKey('response-filter-pace-brisk')),
       );
       await tester.tap(find.byKey(const ValueKey('response-filter-pace-easy')));
-      await tester.tap(
-        find.byKey(const ValueKey('host-responses-filters-reset')),
-      );
+      await tester.tap(find.text('Reset all'));
 
       expect(versions, [null, 2]);
       expect(answers, ['pace:brisk,easy', 'pace:']);

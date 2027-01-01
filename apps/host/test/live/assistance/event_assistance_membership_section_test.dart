@@ -43,9 +43,8 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: CatchSheet(
+            body: CatchSheet.standard(
               title: 'Asha',
-              mode: CatchSheetMode.scrollable,
               child: EventAssistanceMembershipSection(
                 facts: view.facts,
                 handoverReview: view.handoverReview,
@@ -81,7 +80,7 @@ void main() {
         find.text(
           unnamed
               ? 'Some hosts have no name on file and can’t be selected.'
-              : 'Receiving hosts are unavailable in this review. Refresh the group details to try again.',
+              : 'There’s no host to hand over to here. Reload to try again.',
         ),
         findsOneWidget,
       );
@@ -148,9 +147,8 @@ void main() {
                 return Scaffold(
                   body: Align(
                     alignment: Alignment.bottomCenter,
-                    child: CatchSheet(
+                    child: CatchSheet.standard(
                       title: 'Asha',
-                      mode: CatchSheetMode.scrollable,
                       child: EventAssistanceMembershipSection(
                         facts: view.facts,
                         handoverReview: view.handoverReview,

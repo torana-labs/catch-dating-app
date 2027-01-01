@@ -31,8 +31,6 @@ abstract final class CatchLayout {
 
   static const double badgeMdDotExtent =
       CatchSpacing.micro6 + CatchStroke.hairline;
-  static const double badgeActionHeight = 33.0;
-  static const double badgeActionIconSize = 15.0;
   static const double personAvatarInitialsScale = 0.34;
   static const double avatarCountFontScale = 0.30;
   static const double avatarObscuringBlurSigma = 3.5;
@@ -82,7 +80,6 @@ abstract final class CatchLayout {
   static const double personPolaroidMediaRadius = CatchSpacing.micro3;
   static const double photoSlotDeleteExtent = CatchSpacing.s7;
   static const double photoSlotDeleteControlInset = 34.0;
-  static const double countryCodeSelectorWidth = 136.0;
   // Shared roster board (design-system components/hosting/RosterBoard).
 
   static const int actionMenuMaxItems = 5;
@@ -146,14 +143,23 @@ abstract final class CatchLayout {
   static const double otpCaretHeight = CatchSpacing.s6;
   static const double sheetGrabberWidth = CatchSpacing.s10;
   static const double sheetGrabberHeight = CatchSpacing.s1;
-  static const double sheetTopPadding = CatchSpacing.micro10;
+  static const double sheetTopPadding = CatchSpacing.s2;
   static const double sheetHorizontalPadding = CatchSpacing.screenPx;
-  static const double sheetBottomPadding = 26.0;
+  static const double sheetBottomPadding = CatchSpacing.s5;
 
   /// Visual breathing room retained above any physical or keyboard obstruction.
   static const double sheetBottomSafeAreaGap = CatchSpacing.s4;
   static const double sheetGrabberBottomMargin = CatchSpacing.s4;
-  static const double sheetHeaderBodyGap = CatchSpacing.micro18;
+  static const double sheetHeaderBodyGap = CatchSpacing.s4;
+
+  /// Between a sheet's content and the button under it. Longer content fades
+  /// out over it, as a page does above its dock.
+  static const double sheetFooterGap = CatchSpacing.s4;
+
+  /// The least height a sheet needs, at the usual text size, to keep its
+  /// button in view while the rest scrolls. Under it, as on a phone held
+  /// sideways with the keyboard open, the button scrolls with the rest.
+  static const double sheetPinnedFooterMinHeight = 240.0;
   static const double sheetHeaderGap = CatchSpacing.s3;
   static const double sheetGlyphTileSize = CatchSpacing.s11;
   static const double sheetGlyphIconSize = 22.0;
