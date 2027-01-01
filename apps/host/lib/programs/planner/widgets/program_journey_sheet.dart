@@ -247,7 +247,6 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
     final copy = catchFieldCopy(l10n);
     final saved = _saved;
     final leaving = widget.leaving;
-    final words = CatchCopyScope.of(context);
     final several = _guestIds.length > 1;
     final bags = CatchStepperField(
       key: const ValueKey<String>('host-program-journey-bags'),
@@ -386,35 +385,25 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
                     : l10n.hostProgramJourneyFlightHelp,
                 onChanged: (_) => setState(() {}),
               ),
-              CatchFieldLanes.paired(
-                values: [
-                  switch (_day) {
-                    null => words.chooseDate,
-                    final day => words.date(day, weekday: true),
-                  },
-                  words.chooseTime,
-                ],
-                icons: true,
-                children: [
-                  CatchDateField(
-                    key: const ValueKey<String>('host-program-journey-day'),
-                    label: leaving
-                        ? l10n.hostProgramDepartureDay
-                        : l10n.hostProgramJourneyDay,
-                    value: _day,
-                    opensOn: widget.firstDay,
-                    first: widget.firstDay.subtract(const Duration(days: 60)),
-                    last: widget.firstDay.add(const Duration(days: 60)),
-                    onChanged: (day) => setState(() => _day = day),
-                  ),
-                  CatchTimeField(
-                    key: const ValueKey<String>('host-program-journey-time'),
-                    label: l10n.hostProgramJourneyTime,
-                    value: _time,
-                    opensOn: const TimeOfDay(hour: 12, minute: 0),
-                    onChanged: (time) => setState(() => _time = time),
-                  ),
-                ],
+              CatchDateField(
+                key: const ValueKey<String>('host-program-journey-day'),
+                label: leaving
+                    ? l10n.hostProgramDepartureDay
+                    : l10n.hostProgramJourneyDay,
+                optional: true,
+                value: _day,
+                opensOn: widget.firstDay,
+                first: widget.firstDay.subtract(const Duration(days: 60)),
+                last: widget.firstDay.add(const Duration(days: 60)),
+                onChanged: (day) => setState(() => _day = day),
+              ),
+              CatchTimeField(
+                key: const ValueKey<String>('host-program-journey-time'),
+                label: l10n.hostProgramJourneyTime,
+                optional: true,
+                value: _time,
+                opensOn: const TimeOfDay(hour: 12, minute: 0),
+                onChanged: (time) => setState(() => _time = time),
               ),
             ],
           ),

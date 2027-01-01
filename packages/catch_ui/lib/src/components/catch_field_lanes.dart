@@ -24,7 +24,6 @@ import 'package:material_ui/material_ui.dart';
 class CatchFieldLanes extends StatelessWidget {
   const CatchFieldLanes.single({super.key, required this.child})
     : children = const [],
-      icons = false,
       pairedValues = null;
 
   /// Declares field-lane ownership around a specialized layout whose spacing
@@ -32,13 +31,11 @@ class CatchFieldLanes extends StatelessWidget {
   /// field paired with a country-code control).
   const CatchFieldLanes.custom({super.key, required this.child})
     : children = const [],
-      icons = false,
       pairedValues = null;
 
   const CatchFieldLanes.divided({super.key, required this.children})
     : assert(children.length > 0),
       child = null,
-      icons = false,
       pairedValues = null;
 
   /// Two outlined boxes in equal halves of the row. They stack, the first on
@@ -48,7 +45,6 @@ class CatchFieldLanes extends StatelessWidget {
     super.key,
     required this.children,
     required List<String> values,
-    this.icons = false,
   }) : assert(children.length == 2 && values.length == 2),
        child = null,
        pairedValues = values;
@@ -59,11 +55,8 @@ class CatchFieldLanes extends StatelessWidget {
   /// What the two boxes of [CatchFieldLanes.paired] show.
   final List<String>? pairedValues;
 
-  /// Whether the two boxes end in an icon, as a date's and a time's do.
-  final bool icons;
-
   /// The width an outlined box needs to show [value] on one line.
-  double _boxWidth(BuildContext context, String value) {
+  static double _boxWidth(BuildContext context, String value) {
     final painter = TextPainter(
       text: TextSpan(
         text: value,
@@ -82,8 +75,7 @@ class CatchFieldLanes extends StatelessWidget {
         2 *
             (CatchFieldTokens.boxHorizontalPadding +
                 CatchFieldTokens.boxBorderWidth) +
-        CatchFieldTokens.stepperValueSlack +
-        (icons ? CatchFieldTokens.boxSlotGap + CatchIconSize.control : 0);
+        CatchFieldTokens.stepperValueSlack;
     painter.dispose();
     return width;
   }

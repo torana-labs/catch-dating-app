@@ -11,15 +11,24 @@ import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CatchMenuRow<T> extends StatelessWidget {
-  const CatchMenuRow({super.key, required this.item, required this.onSelected})
-    : _sheet = false;
+  const CatchMenuRow({
+    super.key,
+    required this.item,
+    required this.onSelected,
+    this.besideDots = false,
+  }) : _sheet = false;
 
   /// Sheet rows align with their heading and wrap at large text sizes.
   const CatchMenuRow.sheet({
     super.key,
     required this.item,
     required this.onSelected,
+    this.besideDots = false,
   }) : _sheet = true;
+
+  /// Whether other rows of the list start with a format's dot. One without
+  /// keeps the dot's room, so every label starts on one line.
+  final bool besideDots;
 
   final bool _sheet;
 
@@ -92,7 +101,10 @@ class CatchMenuRow<T> extends StatelessWidget {
                     format: format,
                   ),
                   const SizedBox(width: CatchLayout.menuRowGap),
-                ],
+                ] else if (besideDots)
+                  SizedBox(
+                    width: CatchMarkerSize.lg.extent + CatchLayout.menuRowGap,
+                  ),
                 if (item.icon != null) ...[
                   Icon(
                     item.icon,

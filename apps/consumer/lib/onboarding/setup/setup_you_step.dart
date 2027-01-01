@@ -31,7 +31,6 @@ class SetupYouStepBody extends ConsumerStatefulWidget {
 
 class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
   final _formKey = GlobalKey<FormState>();
-  final _birthdayKey = GlobalKey<FormFieldState<DateTime>>();
   var _firstName = '';
   var _lastName = '';
   DateTime? _selectedDate;
@@ -61,18 +60,13 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
     );
   }
 
-  /// A missing birthday stops being asked for once there is one.
-  void _checkBirthday() {
-    if (!_submitted) return;
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _birthdayKey.currentState?.validate(),
-    );
-  }
-
   void _submit() {
     if (ref.read(OnboardingController.saveProfileMutation).isPending) return;
     setState(() => _submitted = true);
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate() ||
+        _state().validateDateOfBirth() != null) {
+      return;
+    }
 
     final controller = ref.read(onboardingControllerProvider.notifier);
     if (!widget.completionOnly) {
@@ -165,30 +159,23 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
                         ? null
                         : (name) => setState(() => _lastName = name),
                   ),
-                FormField<DateTime>(
-                  key: _birthdayKey,
-                  validator: (_) => state.validateDateOfBirth(),
-                  builder: (check) => CatchDateField(
-                    key: OnboardingFormKeys.dateOfBirth,
-                    label: l10n.onboardingSetupYouLabelBirthday,
-                    help: l10n.onboardingSetupYouHelpBirthday,
-                    error: check.errorText,
-                    optional: !state.birthdayRequired,
-                    weekday: false,
-                    note: state.age == null
-                        ? null
-                        : l10n.onboardingSetupYouAge(age: state.age!),
-                    value: _selectedDate,
-                    opensOn: DateTime(2000),
-                    first: DateTime(1920),
-                    last: state.latestDateOfBirth,
-                    onChanged: state.isSaving
-                        ? null
-                        : (day) {
-                            setState(() => _selectedDate = day);
-                            _checkBirthday();
-                          },
-                  ),
+                CatchDateField(
+                  key: OnboardingFormKeys.dateOfBirth,
+                  label: l10n.onboardingSetupYouLabelBirthday,
+                  help: l10n.onboardingSetupYouHelpBirthday,
+                  error: _submitted ? state.validateDateOfBirth() : null,
+                  optional: !state.birthdayRequired,
+                  weekday: false,
+                  note: state.age == null
+                      ? null
+                      : l10n.onboardingSetupYouAge(age: state.age!),
+                  value: _selectedDate,
+                  opensOn: DateTime(2000),
+                  first: DateTime(1920),
+                  last: state.latestDateOfBirth,
+                  onChanged: state.isSaving
+                      ? null
+                      : (day) => setState(() => _selectedDate = day),
                 ),
               ],
             ),

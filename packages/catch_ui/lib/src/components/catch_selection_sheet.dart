@@ -78,6 +78,7 @@ class _CatchSelectionSheetState<T> extends State<CatchSelectionSheet<T>> {
                           enabled: item.enabled,
                           variant: variant,
                         ),
+                        besideDots: rows.any((item) => item.format != null),
                         onSelected: (selected, _) {
                           if (variant == CatchMenuItemVariant.choice &&
                               selected != value) {
