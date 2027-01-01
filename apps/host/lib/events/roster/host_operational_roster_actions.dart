@@ -362,33 +362,21 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
     if (result == null || !mounted || widget.eventId != eventId) return;
     await showCatchBottomSheet<void>(
       context: context,
-      builder: (context) => CatchSheet.sections(
-        [
-          CatchSection(
-            children: [
-              CatchField.read(
-                copy: catchFieldCopy(context.l10n),
-                title: result.importId,
-                body: review.reviewHash,
-              ),
-            ],
-          ),
-        ],
-        title: context.l10n.hostsOperationalRosterImportSuccess(
-          created: result.createdCount,
-          updated: result.updatedCount,
-          skipped: result.skippedCount,
-        ),
-        subtitle: review.fileName,
-        secondary: CatchDockAction(
-          label: context.l10n.hostsOperationalRosterImportResultDone,
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+      builder: (context) => HostGuestListSavedSheet(
+        fileName: review.fileName,
+        added: result.createdCount,
+        changed: result.updatedCount,
+        leftOut: review.excludedRowIds.length,
       ),
     );
   }
 
-  Future<void> _showManualGuest() async {
+  /// Adds one guest by hand. Opens again with what was typed and the [problem]
+  /// when the guest could not be added.
+  Future<void> _showManualGuest({
+    EventAttendeeImportRow? typed,
+    String? problem,
+  }) async {
     final scopeGeneration = _importGeneration;
     final eventId = widget.eventId;
     final organizerId = widget.organizerId;
@@ -396,7 +384,8 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
     if (accountId == null) return;
     final row = await showCatchBottomSheet<EventAttendeeImportRow>(
       context: context,
-      builder: (context) => const HostManualAttendeeSheet(),
+      builder: (context) =>
+          HostManualAttendeeSheet(typed: typed, problem: problem),
     );
     if (row == null ||
         !mounted ||
@@ -411,8 +400,9 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
       _importing = true;
       _mutationError = null;
     });
+    String? refused;
     try {
-      await _importRows(
+      refused = await _importRows(
         generation: operation,
         eventId: eventId,
         organizerId: organizerId,
@@ -433,6 +423,9 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
       if (mounted && operation == _importGeneration) {
         _setLocalState(() => _importing = false);
       }
+    }
+    if (refused != null && mounted && operation == _importGeneration) {
+      await _showManualGuest(typed: row, problem: refused);
     }
   }
 
@@ -461,7 +454,8 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
     }
   }
 
-  Future<void> _importRows({
+  /// Adds [rows]; returns the code of the first one that was refused.
+  Future<String?> _importRows({
     required int generation,
     required String eventId,
     required String organizerId,
@@ -476,7 +470,7 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
         widget.eventId == eventId &&
         widget.organizerId == organizerId &&
         ref.read(uidProvider).asData?.value == accountId;
-    if (!sameScope()) return;
+    if (!sameScope()) return null;
     final importKey = format == EventAttendeeImportFormat.manual
         ? _newImportKey()
         : hostRosterImportKey(format: format, rows: rows, fileName: fileName);
@@ -490,48 +484,15 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
             format: format,
             rows: rows,
           );
-      if (!sameScope() || !mounted) return;
-      if (result.errors.isEmpty) {
-        showCatchNotice(
-          context,
-          context.l10n.hostsOperationalRosterImportSuccess(
-            created: result.createdCount,
-            updated: result.updatedCount,
-            skipped: result.skippedCount,
-          ),
-        );
-      } else {
-        await showCatchBottomSheet<void>(
-          context: context,
-          builder: (context) => CatchSheet.sections(
-            [
-              CatchFieldLanes.divided(
-                children: [
-                  for (final error in result.errors)
-                    CatchField.read(
-                      copy: catchFieldCopy(context.l10n),
-                      title: context.l10n.hostsOperationalRosterImportRowError(
-                        row: error.rowId,
-                      ),
-                      body: error.message,
-                      bodyMaxLines: 5,
-                    ),
-                ],
-              ),
-            ],
-            title: context.l10n.hostsOperationalRosterImportPartialTitle,
-            subtitle: context.l10n.hostsOperationalRosterImportPartialBody(
-              created: result.createdCount,
-              updated: result.updatedCount,
-              count: result.errors.length,
-            ),
-            secondary: CatchDockAction(
-              label: context.l10n.hostsOperationalRosterImportResultDone,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ),
-        );
-      }
+      if (!sameScope() || !mounted) return null;
+      if (result.errors.isNotEmpty) return result.errors.first.code;
+      showCatchNotice(
+        context,
+        context.l10n.hostsOperationalRosterManualAdded(
+          name: rows.first.displayName,
+        ),
+      );
+      return null;
     } catch (error) {
       if (sameScope()) _setLocalState(() => _mutationError = error);
       rethrow;
