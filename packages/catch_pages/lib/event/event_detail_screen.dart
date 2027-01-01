@@ -124,6 +124,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
   @override
   void didUpdateWidget(covariant EventDetailScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.eventId != widget.eventId) _calendarFailed = false;
     if (oldWidget.eventId != widget.eventId ||
         oldWidget.inviteLinkId != widget.inviteLinkId) {
       _recordInviteLinkOpen();
