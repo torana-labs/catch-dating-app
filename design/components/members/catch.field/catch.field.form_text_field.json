@@ -24,6 +24,6 @@
       "catch.field",
       "catch.field.form_choice_field"
     ],
-    "reason": "Owns a form text draft, normalization and validation under the list-owned explicit or on-blur commit policy. The parent field owns native input and presentation; FormChoiceField edits typed selections."
+    "reason": "Owns a form text draft, normalization and validation, saved with Done. The parent field owns native input and presentation; FormChoiceField edits typed selections."
   }
 }

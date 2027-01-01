@@ -14,6 +14,7 @@ function States(){return <CatchPageBody constrainToContentWidth><CatchStack gap=
   <CatchCheckboxInput value={false} onChanged={null} label="Disabled acknowledgement" />
   <CatchCheckboxInput value onChanged={null} label="Disabled checked acknowledgement" />
   <CatchCheckboxInput value={false} onChanged={noop} label="Confirm attendee details" description="This applies to everyone in the booking." />
+  <CatchCheckboxInput value onChanged={noop} label="Registered" semanticLabel="Tax registered" />
   <CatchCheckboxInput value={false} onChanged={noop} label="I acknowledge the complete venue and attendee conduct requirements." description="Full details remain readable and are never truncated." />
 </CatchStack></CatchPageBody>;}
 export const Contract:Story={render:()=> <><States /><div data-catch-theme="dark" style={{background:"var(--catch-theme-bg)"}}><States /></div></>};
@@ -22,6 +23,7 @@ export const Checked:Story={args:{value:true}};
 export const Disabled:Story={args:{onChanged:null}};
 export const DisabledChecked:Story={args:{value:true,onChanged:null}};
 export const Description:Story={args:{description:"This applies to everyone in the booking."}};
+export const SemanticLabelled:Story={args:{label:"Registered",semanticLabel:"Tax registered"}};
 export const LargeText:Story={render:()=> <div style={{"--catch-typography-web-secondary-size":"28px","--catch-typography-web-secondary-line-height":"40px","--catch-typography-web-context-size":"24px","--catch-typography-web-context-line-height":"36px"} as CSSProperties}><States /></div>};
 function InteractiveCheckbox(){const [value,setValue]=useState(false);return <CatchCheckboxInput value={value} onChanged={setValue} label="I acknowledge the venue rules" />;}
 export const Interactive:Story={render:()=> <InteractiveCheckbox />,play:async({canvasElement})=>{

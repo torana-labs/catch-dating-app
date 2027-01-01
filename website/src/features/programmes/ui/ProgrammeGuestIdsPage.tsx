@@ -108,8 +108,8 @@ function MemberEditor({member, draft, setKind, choose, save}: {
         trailing={<MemberBadge member={member} />} wrap />
       <CatchStack gap={6}>
         <CatchText tone="secondary" variant="label-action">{copy.kindLabel}</CatchText>
-        <CatchPageTabBar answer label={copy.kindLabel}
-          onChanged={(value) => {const kind = guestIdKinds.find((entry) => entry === value); if (kind && !disabled) setKind(kind);}}
+        <CatchPageTabBar answer disabled={disabled} label={copy.kindLabel}
+          onChanged={(value) => {const kind = guestIdKinds.find((entry) => entry === value); if (kind) setKind(kind);}}
           options={guestIdKinds.map((kind) => ({value: kind, label: copy.kinds[kind]}))}
           selected={draft.kind} />
       </CatchStack>

@@ -206,7 +206,6 @@
       "CatchFieldChoicePickedNotification",
       "CatchTextStyles.titleS",
       "CatchMotion.fast",
-      "CatchTextStyles.selectionLabel",
       "CatchPlatformTokens.minimumInteractiveExtent"
     ],
     "goldens": [],

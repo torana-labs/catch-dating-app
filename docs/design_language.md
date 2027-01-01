@@ -724,12 +724,8 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
 - A section screen chooses its `CatchPageBody` recipe outside its async
   branches, so loaded, loading, empty, and error use the same horizontal
   plane and starting rhythm while ordinary rows remain full width.
-- A typed form section owns one text-commit model for all of its sibling rows.
-  Explicit confirmation with Cancel and Done is the default for new
-  `CatchFormList` sections. An existing surface may opt the complete section
-  into on-blur commit while it awaits a reviewed product migration; individual
-  row descriptors cannot mix policies or choose their own commit chrome.
-  Consumer profile text rows now use this explicit default. Text editors keep
+- Every text row of a `CatchFormList` is confirmed with Done and left with
+  Cancel, so sibling rows cannot mix ways to save. Text editors keep
   the outlined Cancel and existing field chrome; their character count occupies
   the leading side of the commit row. Short errors replace the caption while
   retaining the input's accessible name; longer errors wrap naturally. Generated

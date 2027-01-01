@@ -28,6 +28,8 @@ export interface CatchPageTabBarProps {
    * equal items that stand one to a line where their words don't fit.
    */
   answer?: boolean;
+  /** Locks every item, while what was picked is saved. */
+  disabled?: boolean;
   /** The tab list's or radio group's accessible name. */
   label: string;
 }
@@ -38,7 +40,7 @@ export interface CatchPageTabBarProps {
  * the bar scrolls with a fading edge and keeps the chosen view in sight, or with wrap breaks
  * into lines on a phone. With answer it picks one of a few short words in a form.
  */
-export function CatchPageTabBar({options, selected: active, onChanged, size = "md", fill = false, wrap = false, answer = false, label}: CatchPageTabBarProps) {
+export function CatchPageTabBar({options, selected: active, onChanged, size = "md", fill = false, wrap = false, answer = false, disabled = false, label}: CatchPageTabBarProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [overflows, setOverflows] = useState(false);
   const index = Math.max(0, options.findIndex((item) => item.value === active));
@@ -116,6 +118,7 @@ export function CatchPageTabBar({options, selected: active, onChanged, size = "m
             {...(answer ? {"aria-checked": selected, role: "radio"} : {"aria-selected": selected, role: "tab"})}
             className={styles.item}
             data-sliding={sliding ? "" : undefined}
+            disabled={disabled}
             key={item.value}
             onClick={() => onChanged?.(item.value)}
             tabIndex={answer && !selected && (active !== null || item !== options[0]) ? -1 : undefined}

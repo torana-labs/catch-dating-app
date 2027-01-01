@@ -60,4 +60,13 @@ describe("CatchPageTabBar", () => {
     rerender(<CatchPageTabBar label="Views" options={options} selected="a" wrap />);
     expect(screen.getByRole("tablist").hasAttribute("data-wrap")).toBe(true);
   });
+
+  it("locks an answer while it is saved", () => {
+    const changed = vi.fn();
+    render(<CatchPageTabBar answer disabled label="Kind" onChanged={changed} options={[{label: "Passport", value: "a"}, {label: "Licence", value: "b"}]} selected="a" />);
+    const other = screen.getByRole("radio", {name: "Licence"}) as HTMLButtonElement;
+    expect(other.disabled).toBe(true);
+    fireEvent.click(other);
+    expect(changed).not.toHaveBeenCalled();
+  });
 });

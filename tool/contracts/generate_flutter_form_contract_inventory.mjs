@@ -13,20 +13,15 @@ const FIELD_BINDINGS = "contracts/forms/field_constraint_bindings.json";
 const FIELD_CONSTRAINTS_OUTPUT =
   "packages/platform/lib/schema_contracts/generated/field_constraints.g.dart";
 const EDITABLE_SYMBOLS = new Set([
-  "choices",
-  "choiceInputForm",
-  "choiceInputDescribed",
   "control",
   "input",
   "inputActions",
   "choiceTile",
-  "choiceInputSegmented",
   "optionCards",
   "rangeSlider",
   "searchField",
   "select",
   "selectableChip",
-  "stepper",
   "topBarSearch",
   "toggle",
   "directToggle",
@@ -114,16 +109,8 @@ export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
   const patterns = [
     {
       expression:
-        /CatchField(?:<[^>]+>)?\.(choices|control|input|inputActions|optionCards|select|stepper|toggle)\s*\(/g,
+        /CatchField(?:<[^>]+>)?\.(control|input|inputActions|optionCards|select|toggle)\s*\(/g,
       symbol: (match) => match[1],
-    },
-    {
-      expression: /CatchChoiceInput(?:<[^>]+>)?\.(form|described)\s*\(/g,
-      symbol: (match) => match[1] === "form" ? "choiceInputForm" : "choiceInputDescribed",
-    },
-    {
-      expression: /CatchChoiceInput(?:<[^>]+>)?\.segmented\s*\(/g,
-      symbol: () => "choiceInputSegmented",
     },
     {
       expression: /CatchChoiceTile\s*\(/g,

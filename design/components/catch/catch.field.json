@@ -315,7 +315,6 @@
         "tsType": "CatchFieldSize",
         "values": [
           "floating",
-          "compact",
           "md"
         ]
       },

@@ -52,7 +52,6 @@ const slotByParameter = Object.freeze({
   leadingExtent: "leading",
   icon: "leading",
   iconColor: "leading",
-  leadingUnit: "leading",
   value: "value",
   valueText: "value",
   metadata: "value",
@@ -69,16 +68,13 @@ const slotByParameter = Object.freeze({
   itemTitleBuilder: "control",
   itemDescriptionBuilder: "control",
   helperText: "support",
-  helperTone: "support",
   meta: "support",
   badgeLabel: "badge",
-  badgeTone: "badge",
   prefixText: "prefix",
   trailing: "suffix",
   suffixText: "suffix",
   actions: "actions",
   status: "status",
-  valid: "status",
   error: "error",
   errorText: "error",
   onValidate: "error",
@@ -97,7 +93,6 @@ const slotOrder = Object.freeze([
   "badge",
   "prefix",
   "suffix",
-  "feedback",
   "status",
   "error",
   "actions",
@@ -105,7 +100,7 @@ const slotOrder = Object.freeze([
 
 function fieldSlotForParameter(mode, name) {
   // The same public slot can have different semantic placement by recipe.
-  if (name === "child") return mode === "inputActions" ? "feedback" : "control";
+  if (name === "child") return "control";
   if (name === "leading" && mode === "input") return "prefix";
   return slotByParameter[name];
 }

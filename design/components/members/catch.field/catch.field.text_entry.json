@@ -25,6 +25,6 @@
       "catch.field",
       "catch.field.text_input"
     ],
-    "reason": "Owns the native editor inside a labelled field, including form validation, support/counter text and row or underline presentation. CatchTextInput owns only native editing configuration; CatchField owns disclosure, focus lifecycle and saving. This is registered field anatomy, not a competing form-field primary."
+    "reason": "Owns the native editor inside a labelled field, including form validation and support/counter text. CatchTextInput owns only native editing configuration; CatchField owns disclosure, focus lifecycle and saving. This is registered field anatomy, not a competing form-field primary."
   }
 }

@@ -36,7 +36,6 @@
         "badge",
         "prefix",
         "suffix",
-        "feedback",
         "status",
         "error",
         "actions"

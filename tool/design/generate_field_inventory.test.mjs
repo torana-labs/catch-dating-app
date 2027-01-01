@@ -75,7 +75,6 @@ test("extracts every current facade and semantic slot", () => {
   assert.ok(facades.find((entry) => entry.mode === "control").slots.includes("control"));
   assert.ok(facades.find((entry) => entry.mode === "select").slots.includes("error"));
   assert.ok(facades.find((entry) => entry.mode === "read").slots.includes("actions"));
-  assert.ok(facades.find((entry) => entry.mode === "inputActions").slots.includes("feedback"));
   assert.deepEqual(extractCatchSectionVariants(sectionSource), ["section"]);
   assert.deepEqual(extractCatchSectionContract(sectionSource).slots, [
     "title",
@@ -124,13 +123,12 @@ test("private named initializing formals retain public parameter and slot names"
       required String this.title,
       this._meta,
       this._actions,
-      this._child,
     });
   `);
   assert.deepEqual(facades[0].parameters.map(({name}) => name), [
-    "title", "meta", "actions", "child",
+    "title", "meta", "actions",
   ]);
-  assert.deepEqual(facades[0].slots, ["title", "support", "feedback", "actions"]);
+  assert.deepEqual(facades[0].slots, ["title", "support", "actions"]);
 });
 
 test("the section lists its one shape and any named constructor added beside it", () => {
@@ -147,11 +145,11 @@ test("canonical slots retain their recipe-specific placement without former alia
   const facades = extractCatchFieldFacades(`
     const CatchField.input({this.leading, this.trailing, this.actions, this.onValidate});
     const CatchField.control({this.child});
-    const CatchField.inputActions({this.meta, this.actions, this.child});
+    const CatchField.inputActions({this.meta, this.actions});
   `);
   assert.deepEqual(facades.map(({slots}) => slots), [
     ["prefix", "suffix", "error", "actions"],
     ["control"],
-    ["support", "feedback", "actions"],
+    ["support", "actions"],
   ]);
 });

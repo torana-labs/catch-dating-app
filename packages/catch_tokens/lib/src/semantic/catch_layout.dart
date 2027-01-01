@@ -205,9 +205,6 @@ abstract final class CatchLayout {
       tabBarExtent + tabBarDragCancelSlop;
   static const double workspaceDirectoryWidth = 360.0;
 
-  /// Leading glyph plus its readable separation inside an option label.
-  static double get optionGroupIconSlotExtent =>
-      CatchIconSize.sm + CatchSpacing.s2;
   static const double topBarHeight = 56.0;
   static const double topBarTrailingMaxRatio = 0.58;
 

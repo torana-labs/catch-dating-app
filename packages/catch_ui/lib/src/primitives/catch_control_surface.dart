@@ -55,20 +55,6 @@ abstract final class CatchControlMetrics {
           horizontal: CatchSpacing.micro14,
         ),
       };
-
-  static EdgeInsets textFieldContentPadding(CatchControlSurfaceSize size) =>
-      switch (size) {
-        CatchControlSurfaceSize.floating => const EdgeInsets.symmetric(
-          horizontal: CatchSpacing.s3,
-        ),
-        CatchControlSurfaceSize.compact => const EdgeInsets.symmetric(
-          horizontal: CatchSpacing.s3,
-        ),
-        CatchControlSurfaceSize.md => const EdgeInsets.symmetric(
-          horizontal: CatchSpacing.micro14,
-          vertical: CatchSpacing.micro14,
-        ),
-      };
 }
 
 /// Token-backed control containment with stable geometry across visual states.

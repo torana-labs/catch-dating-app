@@ -57,6 +57,27 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('without a handler the whole bar is locked', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      _wrap(
+        const CatchPageTabBar<String>.segmented(
+          selected: 'people',
+          options: [
+            CatchOption(value: 'people', label: 'People'),
+            CatchOption(value: 'forms', label: 'Forms'),
+          ],
+          onChanged: null,
+        ),
+      ),
+    );
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Forms')),
+      isSemantics(isButton: true, isEnabled: false, hasTapAction: false),
+    );
+    semantics.dispose();
+  });
+
   testWidgets('each size keeps its reserved height, and more for large text', (
     tester,
   ) async {
