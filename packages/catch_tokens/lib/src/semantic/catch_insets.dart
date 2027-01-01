@@ -50,11 +50,6 @@ abstract final class CatchInsets {
   /// Default padding for multi-step creation/edit forms.
   static const EdgeInsets formStepBody = pageBody;
 
-  /// Top separation between a divided field-section rule and custom content
-  /// such as the profile photo grid.
-  static const EdgeInsets fieldSectionChildTop = EdgeInsets.only(
-    top: CatchSpacing.s3,
-  );
 
   /// Default content padding inside cards and bordered panels.
   static const EdgeInsets content = EdgeInsets.all(CatchSpacing.s4);
