@@ -236,6 +236,7 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
                 : () => openPage(AppConfig.publicSiteUrl.resolve(claimPath)),
             onReport: () =>
                 openPage(AppConfig.publicSiteUrl.resolve(page.reportPath)),
+            // The page says each failure itself, so nothing is left to catch.
             followHandlers: OrganizerFollowHandlers(
               onSignIn: () => context.go(
                 Uri(
@@ -247,26 +248,31 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
                   ? null
                   : () {
                       OrganizerFollowController.leaveMutation.reset(ref);
-                      OrganizerFollowController.joinMutation.run(
-                        ref,
-                        (tx) async => tx
-                            .get(organizerFollowControllerProvider.notifier)
-                            .join(organizerId),
-                      );
+                      OrganizerFollowController.joinMutation
+                          .run(
+                            ref,
+                            (tx) async => tx
+                                .get(organizerFollowControllerProvider.notifier)
+                                .join(organizerId),
+                          )
+                          .ignore();
                     },
               onUnfollow: followMutating
                   ? null
                   : () {
                       OrganizerFollowController.joinMutation.reset(ref);
-                      OrganizerFollowController.leaveMutation.run(
-                        ref,
-                        (tx) async => tx
-                            .get(organizerFollowControllerProvider.notifier)
-                            .leave(organizerId),
-                      );
+                      OrganizerFollowController.leaveMutation
+                          .run(
+                            ref,
+                            (tx) async => tx
+                                .get(organizerFollowControllerProvider.notifier)
+                                .leave(organizerId),
+                          )
+                          .ignore();
                     },
-              onToggleNotifications: () =>
-                  OrganizerFollowController.pushNotificationsMutation.run(
+              onToggleNotifications: () => OrganizerFollowController
+                  .pushNotificationsMutation
+                  .run(
                     ref,
                     (tx) async => tx
                         .get(organizerFollowControllerProvider.notifier)
@@ -275,7 +281,8 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
                           enabled:
                               !(followState?.pushNotificationsEnabled ?? false),
                         ),
-                  ),
+                  )
+                  .ignore(),
             ),
             onEventSelected: (event) {
               // An imported event opens where it is sold, as on the website.

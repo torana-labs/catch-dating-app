@@ -1,5 +1,5 @@
 {
-  "comment": "What the move to the new kit pieces replaces, for tool/ui_capture/audit/old_ways.mjs. `old` and `new` name constructors; `*` at the end of a name matches every named constructor and the plain one. `with` counts only calls that pass one of these options. `danger` names the functions that count only when they pass the danger tone. `says` gives a pattern that what a named call passes must match. `text` counts matches of a pattern in the source instead of calls. `most` is a limit: `--check` fails above it, and it only goes down. Add the new piece's name to `new` when it lands. A way with no uses left is removed here together with the old piece.",
+  "comment": "What the move to the new kit pieces replaces, for tool/ui_capture/audit/old_ways.mjs. `old` and `new` name constructors; `*` at the end of a name matches every named constructor and the plain one. `with` counts only calls that pass one of these options. `danger` names the functions that count only when they pass the danger tone. `says` gives a pattern that what a named call passes must match. `text` counts matches of a pattern in the source instead of calls. `most` is a limit: `--check` fails above it, and it only goes down. `folders` on a way counts it in those folders instead. Add the new piece's name to `new` when it lands. A way with no uses left is removed here together with the old piece.",
   "folders": ["apps/host/lib/*", "apps/consumer/lib/*", "packages/catch_pages/lib/*", "packages/catch_live/lib", "packages/catch_programmes/lib", "packages/catch_forms/lib"],
   "ways": [
     {"id": "gap", "what": "A screen sets the gap between things", "old": ["Catch*"], "with": ["gap"], "new": ["CatchPageBody.sections"]},
@@ -38,6 +38,12 @@
       "old": [], "new": [],
       "text": ["\\bon[A-Z]\\w*\\s*:\\s*[^;{}?,]*?\\b(?:busy|isBusy|saving|isSaving|pending|isPending|submitting|isSubmitting)\\b[^;{}?,]*\\?\\s*null\\s*:", "\\benabled\\s*:\\s*[^;{},]*?!\\s*(?:\\w+\\.)*(?:busy|isBusy|saving|isSaving|pending|isPending|submitting|isSubmitting)\\b"],
       "most": 231, "instead": "Only the button that saves changes while it saves. Leave the other controls alone."
+    },
+    {
+      "id": "drawnPages", "what": "A capture draws its own copy of a page, so its picture can be wrong without anyone seeing it",
+      "old": ["CatchTopBar*"], "new": [],
+      "folders": ["apps/host/test/ui_captures", "apps/consumer/test/ui_captures", "packages/catch_test_support/lib/ui_captures"],
+      "most": 0, "instead": "Open the page itself, with its reads and saves overridden, and press what the picture needs in `drive`."
     }
   ]
 }

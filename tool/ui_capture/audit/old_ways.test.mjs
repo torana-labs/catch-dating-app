@@ -91,9 +91,25 @@ test("folders are counted apart, and a new piece shows beside the old", () => {
   assert.deepEqual(one[0].perFile.map(f => f.file), ["app/lib/people/deep/more.dart", "app/lib/people/list.dart"]);
 });
 
+test("a way with folders of its own counts there and nowhere else", () => {
+  write("app/test/shots/page.dart", "final a = CatchTopBar(back: CatchTopBarBack());");
+  write("app/test/clean/page.dart", "final a = CatchIndexRow(title: 'a');");
+  write("app/lib/bar/bar.dart", "final a = CatchTopBar(title: 'a');");
+  const ways = [
+    {id: "rows", what: "Rows", old: ["CatchIndexRow"], new: []},
+    {id: "drawn", what: "Drawn", old: ["CatchTopBar*"], new: [], folders: ["app/test/*"], most: 0, instead: "Open the page"},
+  ];
+  const rows = readFolders({folders: ["app/lib/bar"], ways}, {root});
+  assert.deepEqual(rows.map(r => [r.folder, r.counts]), [
+    ["app/lib/bar", {rows: {old: 0, new: 0}, drawn: {old: 0, new: 0}}],
+    ["app/test/shots", {rows: {old: 0, new: 0}, drawn: {old: 1, new: 0}}],
+  ]);
+  assert.match(checkLimits(rows, ways).lines[0], /1, and the limit is 0.*Open the page/u);
+});
+
 test("the kept list names folders that exist and ways that are whole", () => {
   assert.ok(expandFolders(config.folders).length > config.folders.length);
-  for (const folder of config.folders) assert.ok(expandFolders([folder]).length, folder);
+  for (const folder of [...config.folders, ...config.ways.flatMap(w => w.folders ?? [])]) assert.ok(expandFolders([folder]).length, folder);
   assert.equal(new Set(config.ways.map(w => w.id)).size, config.ways.length);
   for (const way of config.ways) assert.ok(way.what && (way.old.length || way.text?.length) && Array.isArray(way.new), way.id);
 });

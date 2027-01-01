@@ -386,6 +386,23 @@ void main() {
     });
   }
 
+  // The page says it, so the app does not also report it as a crash.
+  testWidgets('a follow that fails leaves no error behind', (tester) async {
+    await _pumpScreen(
+      tester,
+      overrides: _overrides(
+        organizerId: 'club-1',
+        repository: FakeOrganizersRepository()
+          ..joinError = StateError('follow failed'),
+        viewModel: AsyncData(_viewModel()),
+      ),
+    );
+    await tester.tap(find.byKey(OrganizerActionKeys.joinButton));
+    await pumpFeatureUi(tester);
+    expect(find.text(_error), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Follow and Following reach the repository', (tester) async {
     final repository = FakeOrganizersRepository();
     await _pumpScreen(
