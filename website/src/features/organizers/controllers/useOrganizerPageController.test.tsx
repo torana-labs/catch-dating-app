@@ -126,6 +126,51 @@ describe("useOrganizerPageController", () => {
     expect(accountApi.follow).not.toHaveBeenCalled();
   });
 
+  it("follows again without a new code when the first follow fails after the code was right, and offers another when one expired", async () => {
+    accountApi.watch.mockImplementation((callback) => {callback(null); return vi.fn();});
+    const confirm = vi.fn().mockRejectedValueOnce(Object.assign(new Error("x"), {code: "auth/code-expired"})).mockResolvedValue(undefined);
+    const backends: OrganizerPageBackends = {followByPhone: {sendCode: vi.fn(async () => ({confirm, clear: vi.fn()})),
+      follow: vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValue(undefined)}, submitReview: null};
+    const {result} = renderController(claimedOrganizerPage, backends);
+    await waitFor(() => expect(result.current.follow.byPhone).toBe(true));
+    const phone = () => result.current.follow.phone!;
+    act(() => result.current.follow.press());
+    act(() => phone().setNumber("98765 43210"));
+    await act(async () => phone().sendCode());
+    act(() => phone().setCode("000000"));
+    await act(async () => phone().confirm());
+    expect(result.current.follow.error).toBe("That code expired. Request a new one.");
+    expect(phone()).toMatchObject({step: "code", code: "", resendIn: 0});
+    await act(async () => phone().resendCode());
+    expect(phone().resendIn).toBe(60);
+    act(() => phone().setCode("123456"));
+    await act(async () => phone().confirm());
+    expect(phone().step).toBe("code");
+    await act(async () => phone().confirm());
+    expect(phone().step).toBe("done");
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(backends.followByPhone!.follow).toHaveBeenCalledTimes(2);
+  });
+
+  it("opens the follow step for a signed-out visitor who arrives to follow, and never follows by itself", async () => {
+    const backends: OrganizerPageBackends = {followByPhone: {sendCode: vi.fn(), follow: vi.fn()}, submitReview: null};
+    window.location.hash = "#follow";
+    try {
+      const signedIn = renderController(claimedOrganizerPage, backends);
+      await waitFor(() => expect(signedIn.result.current.follow.byPhone).toBe(false));
+      expect(signedIn.result.current.follow.phone).toBeNull();
+      signedIn.unmount();
+      accountApi.watch.mockImplementation((callback) => {callback(null); return vi.fn();});
+      const {result} = renderController(claimedOrganizerPage, backends);
+      await waitFor(() => expect(result.current.follow.phone).toMatchObject({step: "phone", whatsapp: false}));
+      // Closed by the visitor, it stays closed.
+      act(() => result.current.follow.press());
+      expect(result.current.follow.phone).toBeNull();
+    } finally {window.location.hash = "";}
+    expect(backends.followByPhone!.follow).not.toHaveBeenCalled();
+    expect(accountApi.follow).not.toHaveBeenCalled();
+  });
+
   it("opens the share card and copies the page link", async () => {
     const writeText = vi.fn(async () => undefined);
     Object.defineProperty(navigator, "clipboard", {configurable: true, value: {writeText}});

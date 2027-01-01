@@ -17,6 +17,7 @@ import {
 } from "../../../content/eventRuntime";
 import {guestErrorText} from "../../../shared/errors/guestErrorText";
 
+export {eventRuntimeTimestampMillis} from "../../../shared/firebase/firebase";
 export type {EventRuntimeBootstrap};
 export type EventRuntimeParticipant = NonNullable<EventRuntimeBootstrap["participant"]>;
 export type EventRuntimeLayout = NonNullable<EventRuntimeBootstrap["event"]["layout"]>;

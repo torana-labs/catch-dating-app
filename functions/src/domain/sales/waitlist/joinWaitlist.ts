@@ -15,13 +15,16 @@ import {
   validateJoinWaitlistHTTPResponse,
 } from "../../../platform/generated/validators/joinWaitlistHttpResponse";
 
-import {hostSalesIntentReplay, prepareHostSalesIntent} from "./hostSalesIntent";
+import {
+  hostSalesIntentReplay, prepareHostSalesIntent, startedProgrammeStep,
+} from "./hostSalesIntent";
 import {
   defaultWebsiteLeadDeps, handleWebsiteLead, type WebsiteLeadDeps,
 } from "./websiteLead";
 import {readCityAttribution, type CityAttribution} from "./cityAttribution";
 import {prepareCityInterest} from "../cityInterest/cityInterest";
 import {validMobileNumber} from "../../../platform/contact/mobileNumber";
+import {hostLeadAttribution} from "./leadAttribution";
 
 interface NormalizedMarketingAnalytics {
   consent: Record<string, unknown> | null;
@@ -75,9 +78,6 @@ export function waitlistAllowedOrigins(projectId: string): Set<string> {
     return new Set([
       BRAND.web.origin,
       BRAND.web.wwwOrigin,
-      // Retired domain: pages cached before the rename still submit from it.
-      "https://catchdates.com", // brand-literal-ok: retired domain
-      "https://www.catchdates.com", // brand-literal-ok: retired domain
       ...firebaseHostingOrigins,
       ...localOrigins,
     ]);
@@ -343,6 +343,7 @@ export function normalizeProgrammeApplication(
   if (!isRecord(value)) return null;
   const date = normalizeText(value.weddingDate);
   const application: Record<string, unknown> = {
+    stage: value.stage === "started" ? "started" : null,
     applicantRole: normalizeOptionalMarketingText(value.applicantRole, 80),
     programmeKind: normalizeOptionalMarketingText(value.programmeKind, 80),
     planningCompany: normalizeOptionalMarketingText(value.planningCompany, 140),
@@ -646,6 +647,9 @@ async function joinByWhatsapp(
       fullName: null,
       email: null,
       consents,
+      // The chips they picked; a later request without any keeps the last ones.
+      ...(Array.isArray(whatsapp.interests) && whatsapp.interests.length > 0 ?
+        {interests: whatsapp.interests} : {}),
       source: BRAND.web.domain,
       referrer: normalizeText(request.get("referer")) || null,
       userAgent: normalizeText(request.get("user-agent")) || null,
@@ -718,17 +722,24 @@ export function createJoinWaitlistHandler(options: {
     const programme = body.programme === "weddings" ? "weddings" : null;
     const programmeApplication = programme ?
       normalizeProgrammeApplication(body.programmeApplication) : null;
-    // Campaign labels are kept for consumer submissions only; Host leads are
-    // attributed by the ad conversion context, not by the browser payload.
-    const marketingAttribution = role === "host" || role === "both" ? null :
-      normalizeMarketingAttribution(body.attribution);
     const marketingAnalytics = normalizeMarketingAnalytics(body.analytics);
+    // A Host lead's campaign belongs to its sales record, with the visitor's
+    // consent; the waitlist row keeps campaign labels for members only.
+    const isHost = role === "host" || role === "both";
+    const marketingAttribution = isHost ? null :
+      normalizeMarketingAttribution(body.attribution);
+    const acquisitionAttribution = isHost ? hostLeadAttribution(
+      body.attribution, marketingAnalytics?.consent) : null;
 
     const clientIp = request.get("x-forwarded-for")?.split(",")[0]?.trim() ??
       request.ip ??
       "unknown";
 
-    if (!checkIpRateLimit(clientIp)) {
+    // A weddings application is saved at step one, then finished. The first
+    // step has its own allowance, so it never uses up the finished send's.
+    const started = programmeApplication?.stage === "started";
+    if (!(started ? checkIpRateLimit(`weddings_started:${clientIp}`, 6) :
+      checkIpRateLimit(clientIp))) {
       sendWaitlistJson(response, 429, {
         error: "Too many requests. Please try again later.",
       });
@@ -838,7 +849,28 @@ export function createJoinWaitlistHandler(options: {
         const priorIntent = intentRef ? await transaction.get(intentRef) : null;
         const priorLead = existing.data()?.hostLead as
           {eventId: string; isNew: boolean} | undefined;
-        if (intent && intentRef) {
+        const step = intent ?
+          startedProgrammeStep(priorIntent?.data(), intent) : null;
+        const prior = priorIntent?.data();
+        if (step && prior) {
+          alreadyJoined = Boolean(prior.alreadyJoined);
+          hostLead = prior.hostLead;
+          if (step === "superseded") return;
+        }
+        if (step && intent && intentRef && prior) {
+          // Who it is linked to, and when it first came in, stay as they are.
+          transaction.update(intentRef, {
+            fullName: intent.fullName,
+            city: intent.city,
+            entryRoute: intent.entryRoute,
+            programmeApplication,
+            requestHash: intent.requestHash,
+            revision: Number(prior.revision) + 1,
+            ...(started ? {} : {programmeFinishedAt:
+              admin.firestore.FieldValue.serverTimestamp()}),
+            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+          });
+        } else if (intent && intentRef) {
           const replay = hostSalesIntentReplay(priorIntent?.data(), intent);
           if (replay !== null) {
             alreadyJoined = replay;
@@ -853,6 +885,8 @@ export function createJoinWaitlistHandler(options: {
           transaction.create(intentRef, {
             ...intent,
             hostLead,
+            // Outside the replay hash: a retry never conflicts over it.
+            ...(acquisitionAttribution ? {acquisitionAttribution} : {}),
             alreadyJoined: existing.exists,
             createdAt: admin.firestore.FieldValue.serverTimestamp(),
             updatedAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -877,11 +911,13 @@ export function createJoinWaitlistHandler(options: {
         };
 
         if (existing.exists) {
-          alreadyJoined = true;
+          // Finishing what step one saved is the same submission.
+          if (!step) alreadyJoined = true;
           transaction.update(waitlistRef, {
             ...baseData,
             lastSubmittedAt: admin.firestore.FieldValue.serverTimestamp(),
-            submissionCount: admin.firestore.FieldValue.increment(1),
+            ...(step ? {} : {submissionCount:
+              admin.firestore.FieldValue.increment(1)}),
           });
           return;
         }

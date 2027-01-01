@@ -1,22 +1,23 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
+import 'package:catch_ui/src/primitives/catch_box_scope.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum CatchIconTileVariant { tile, plain, bubble, error }
 
 /// Non-interactive icon presentation with tiled, empty and error recipes.
 ///
-/// Commands use CatchIconAction; these recipes add no tap target or callback.
+/// Commands use CatchIconAction; these recipes add no tap target or callback,
+/// and so no outline: only controls have one.
 class CatchIconTile extends StatelessWidget {
   const CatchIconTile({
     super.key,
     required IconData this.icon,
     required Color this.iconColor,
     this.backgroundColor,
-    this.borderColor,
     this.size = 42,
     this.iconSize = 21,
-    this.radius = CatchRadius.md,
+    this.radius = CatchRadius.sm,
   }) : variant = CatchIconTileVariant.tile;
 
   /// The quiet glyph or circular accent used inside successful empty states.
@@ -34,8 +35,7 @@ class CatchIconTile extends StatelessWidget {
        iconSize = iconSize ?? 34,
        iconColor = null,
        backgroundColor = null,
-       borderColor = null,
-       radius = CatchRadius.md;
+       radius = CatchRadius.sm;
 
   /// Centered branded error medallion; surrounding recovery content owns copy.
   const CatchIconTile.error({
@@ -46,13 +46,14 @@ class CatchIconTile extends StatelessWidget {
   }) : variant = CatchIconTileVariant.error,
        iconColor = null,
        backgroundColor = null,
-       borderColor = null,
-       radius = CatchRadius.md;
+       radius = CatchRadius.sm;
 
   final IconData? icon;
   final Color? iconColor;
+
+  /// The fill: the grey of a tile when null. A tile inside a grey box passes
+  /// one that shows on it.
   final Color? backgroundColor;
-  final Color? borderColor;
   final double size;
   final double iconSize;
   final double radius;
@@ -78,10 +79,14 @@ class CatchIconTile extends StatelessWidget {
     final tiled = variant == CatchIconTileVariant.tile;
     final content = DecoratedBox(
       decoration: BoxDecoration(
-        color: backgroundColor ?? (tiled ? t.raised : t.primarySoft),
+        color:
+            backgroundColor ??
+            // In a box a failure's circle takes the box's next step.
+            (variant == CatchIconTileVariant.error && CatchBoxScope.of(context)
+                ? t.nested
+                : t.primarySoft),
         shape: tiled ? BoxShape.rectangle : BoxShape.circle,
         borderRadius: tiled ? BorderRadius.circular(radius) : null,
-        border: tiled ? Border.all(color: borderColor ?? t.line) : null,
       ),
       child: SizedBox.square(dimension: size, child: glyph),
     );

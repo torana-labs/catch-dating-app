@@ -76,7 +76,7 @@ Rect _rect(WidgetTester tester, String key) =>
 ScrollPosition _pageScroll(WidgetTester tester) => tester
     .state<ScrollableState>(
       find.descendant(
-        of: find.byType(SingleChildScrollView),
+        of: find.byType(CustomScrollView),
         matching: find.byType(Scrollable),
       ),
     )
@@ -182,7 +182,7 @@ void main() {
       CatchDockTokens.fadeExtent + CatchDockTokens.solidLead,
     );
     expect(_rect(tester, 'catch_screen.ground').bottom, _height);
-    expect(tester.getRect(find.byType(SingleChildScrollView)).bottom, _height);
+    expect(tester.getRect(find.byType(CustomScrollView)).bottom, _height);
 
     final position = _pageScroll(tester);
     position.jumpTo(position.maxScrollExtent);

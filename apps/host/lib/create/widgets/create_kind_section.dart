@@ -1,10 +1,9 @@
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
+import 'package:catch_host_app/create/create_field_limits.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -53,20 +52,14 @@ class CreateKindSection extends StatelessWidget {
     return CatchStack(
       gap: CatchStackGap.g24,
       children: [
-        CatchFieldLanes.single(
-          child: CatchField.input(
-            key: const ValueKey<String>('create-kind-name'),
-            copy: catchFieldCopy(l10n),
-            title: l10n.hostCreateKindName,
-            helperText: l10n.hostCreateKindNameHelp,
-            contract: CatchContractConstraints
-                .updatePrivateEventDetailsCallablePayloadDetailsEventFormatValueCustomActivityLabel,
-            labelMode: CatchFieldLabelTextMode.optional,
-            initialValue: draft.customActivityLabel ?? '',
-            onChanged: onName,
-            states: {if (!enabled) WidgetState.disabled},
-            maxLength: 80,
-          ),
+        CatchTextField(
+          key: const ValueKey<String>('create-kind-name'),
+          field: CreateField.kindName,
+          label: l10n.hostCreateKindName,
+          help: l10n.hostCreateKindNameHelp,
+          optional: true,
+          value: draft.customActivityLabel ?? '',
+          onChanged: enabled ? onName : null,
         ),
         CatchStack(
           gap: CatchStackGap.g8,

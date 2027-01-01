@@ -19,9 +19,16 @@ test("a venue in the event's own city, or its suburbs, changes nothing",
       {latitude: 22.72, longitude: 75.86}), null);
   });
 
+test("a venue in a city guests can't find yet still moves the event there",
+  () => {
+    assert.deepEqual(eventCityForVenue(indore,
+      {latitude: 26.9, longitude: 75.8}),
+    {eventCityId: "in-rj-jaipur", eventMarketId: "in-rj-jaipur"});
+  });
+
 test("a venue far from every listed city keeps the event's city", () => {
   assert.equal(eventCityForVenue(indore,
-    {latitude: 26.2, longitude: 78.2}), null);
+    {latitude: 27.0, longitude: 71.0}), null);
 });
 
 test("another country never changes the currency or clock by itself", () => {

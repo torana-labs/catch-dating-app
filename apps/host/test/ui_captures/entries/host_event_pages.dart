@@ -8,6 +8,8 @@ import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_invite_link.dart';
 import 'package:catch_events/domain/event_private_access.dart';
+import 'package:catch_events/domain/event_venue_session.dart';
+import 'package:catch_host_app/events/access/door_poster_sheet.dart';
 import 'package:catch_host_app/events/access/event_door_screen.dart';
 import 'package:catch_host_app/events/access/event_guest_sources_screen.dart';
 import 'package:catch_host_app/events/access/event_share_screen.dart';
@@ -42,7 +44,7 @@ import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -196,6 +198,54 @@ List<Object> _sources(AsyncValue<Event?> event) => [
   ).overrideWithValue(AsyncData<Organizer?>(_organizer)),
 ];
 
+/// Run outside the app, with the page guests check in on.
+final _checkInEvent = _event.copyWith(
+  eventOrigin: const EventOrigin(
+    mode: EventOriginMode.externalCompanion,
+    bookingAuthority: EventBookingAuthority.external,
+    rosterAuthority: EventRosterAuthority.hostImport,
+    provider: ExternalBookingProvider.generic,
+  ),
+  runtimeAccess: const EventRuntimeAccess(
+    enabled: true,
+    publicRuntimeId: 'runtime_123456789012345678901234',
+    walkInPolicy: EventRuntimeWalkInPolicy.deny,
+    termsVersion: 'event-runtime-v1',
+  ),
+);
+
+List<Object> _checkInSources() => [
+  ..._sources(AsyncData<Event?>(_checkInEvent)),
+  eventVenueSessionProvider(_checkInEvent.id).overrideWith(
+    (ref) => Stream.value(
+      EventVenueSession(
+        eventId: _checkInEvent.id,
+        venueSessionToken: 'a' * 64,
+        expiresAtMillis: 2000,
+        refreshAfterMillis: 1000,
+      ),
+    ),
+  ),
+];
+
+Future<void> _showCheckInCode(WidgetTester tester) async {
+  await tester.tap(find.text('Check-in QR'));
+  await pumpFeatureUi(tester);
+}
+
+Future<void> _openDoorPoster(WidgetTester tester) async {
+  await _showCheckInCode(tester);
+  final button = find.byKey(const ValueKey('host_event_door_poster'));
+  await tester.ensureVisible(button);
+  await tester.tap(button);
+  await pumpFeatureUi(tester);
+}
+
+Future<void> _closeSheet(WidgetTester tester) async {
+  Navigator.of(tester.element(find.byType(HostDoorPoster))).pop();
+  await pumpFeatureUi(tester);
+}
+
 // ---- The door -------------------------------------------------------------
 
 /// Serves one fixed staff list, one that never arrives, or a failure.
@@ -211,9 +261,15 @@ class _DoorStaff extends Fake implements HostEventStaffRepository {
   }) => _list();
 }
 
-List<Object> _door(Future<HostEventStaffList> Function() list) => [
+List<Object> _door(
+  Future<HostEventStaffList> Function() list, {
+  Event? event,
+}) => [
   ..._hostOverrides(),
   hostEventStaffRepositoryProvider.overrideWithValue(_DoorStaff(list)),
+  watchEventProvider(
+    _request.eventId,
+  ).overrideWithValue(AsyncData(event ?? events_fixtures.tonightEvent)),
 ];
 
 HostEventStaffList _doorStaff() => HostEventStaffList(
@@ -241,11 +297,10 @@ List<Object> _runDoor() {
     eventFormat: EventFormatSnapshot.fromActivityKind(ActivityKind.socialRun),
   );
   return [
-    ..._door(() async => _doorStaff()),
+    ..._door(() async => _doorStaff(), event: event),
     appClockProvider.overrideWithValue(
       AppClock.custom(() => events_fixtures.eventsDoors),
     ),
-    watchEventProvider(event.id).overrideWithValue(AsyncData(event)),
     eventGroupStaffProvider(
       organizerId: _request.organizerId,
       eventId: _request.eventId,
@@ -515,6 +570,26 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
     providerOverrides: _sources(AsyncData<Event?>(_event)),
+    builder: (context) => const HostEventGuestSourcesScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_guest_sources_check_in_qr',
+    routeIds: const <String>['hostEventGuestSourcesScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _checkInSources(),
+    drive: _showCheckInCode,
+    builder: (context) => const HostEventGuestSourcesScreen(request: _request),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_event_guest_sources_door_poster',
+    routeIds: const <String>['hostEventGuestSourcesScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    includeOverlays: true,
+    providerOverrides: _checkInSources(),
+    drive: _openDoorPoster,
+    cleanup: _closeSheet,
     builder: (context) => const HostEventGuestSourcesScreen(request: _request),
   ),
   ScreenCaptureEntry(

@@ -197,6 +197,10 @@
               "type": "null"
             }
           ]
+        },
+        "includeEventDetails": {
+          "type": "boolean",
+          "description": "Opt in to eventDetails on the response. Omitted clients keep the shape they check."
         }
       }
     },
@@ -236,6 +240,10 @@
         },
         "eventId": {
           "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+        },
+        "includeEventDetails": {
+          "type": "boolean",
+          "description": "Opt in to eventDetails on the response. Omitted clients keep the shape they check."
         }
       }
     }

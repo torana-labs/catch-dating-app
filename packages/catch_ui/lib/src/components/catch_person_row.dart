@@ -1,0 +1,68 @@
+import 'package:catch_ui/src/components/catch_avatar.dart';
+import 'package:catch_ui/src/components/catch_index_row.dart';
+import 'package:catch_ui/src/components/catch_index_row_parts.dart';
+import 'package:catch_ui/src/components/catch_row_end.dart';
+import 'package:flutter/widgets.dart';
+
+/// One person in a list: their picture, their name with at most one badge,
+/// and a line about them.
+///
+/// It ends in a chevron when it opens the person, after a short [value] when
+/// there is one, or in one [action] for something else, such as Unblock. With
+/// none of them it is only to read.
+class CatchPersonRow extends StatelessWidget {
+  const CatchPersonRow({
+    super.key,
+    required this.name,
+    this.imageUrl,
+    this.support,
+    this.badge,
+    this.onTap,
+    this.value,
+    this.action,
+    this.selected = false,
+  }) : assert(
+         value == null || action == null,
+         'A person row ends in a value or an action, not both.',
+       );
+
+  final String name;
+
+  /// Their photo; null draws their initials.
+  final String? imageUrl;
+  final String? support;
+  final CatchIndexRowBadge? badge;
+
+  /// Opens the person.
+  final VoidCallback? onTap;
+
+  /// A time or an amount: when they last wrote, what they paid.
+  final String? value;
+
+  /// One small button in place of the chevron.
+  final CatchRowEndAction? action;
+
+  /// The person is open in the pane beside the list.
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) => CatchIndexRow(
+    title: name,
+    leading: CatchAvatar.system(
+      size: CatchAvatarSize.md,
+      name: name,
+      imageUrl: imageUrl,
+    ),
+    subtitle: support,
+    badge: badge,
+    selected: selected,
+    onTap: onTap,
+    end:
+        action ??
+        (value != null
+            ? CatchRowEnd.value(value)
+            : onTap == null
+            ? const CatchRowEnd.none()
+            : const CatchRowEnd.opens()),
+  );
+}

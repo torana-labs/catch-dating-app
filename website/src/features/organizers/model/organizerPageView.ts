@@ -1,6 +1,7 @@
 import {catchAvatarInitialsOf, catchFormatAccentOf, catchFormatOf, type CatchFormat, type CatchIconName, type CatchMonogramGround} from "@catch/web-ui";
 import {brand} from "@catch/brand";
 import {listingRequestCopy, listingRequestHref} from "../../../content/listingRequest";
+import {publicPageReviewCopy} from "../../../content/publicPages";
 import {organizerPageCopy as copy, unclaimedListingCopy as unclaimed} from "../../../content/organizerPage";
 import {organizerPageHeadings as headings} from "../../../shared/pages/generated/publicPageLayout";
 import {publicPageReview, type PublicPageReview} from "../../reviews/ui/PublicPageReviewRow";
@@ -26,6 +27,10 @@ export interface OrganizerEventView {
   price: string;
   /** "Full" or "Waitlist open", in place of the price; null while there are places. */
   status: string | null;
+  /** "31 places left"; null when the page has no number to give, or none are left. */
+  places: string | null;
+  /** What the row's button says: Book, Get tickets, or Details when there is nothing to book. */
+  action: string;
   /** The site that sells an imported event; null for one booked here. */
   soldOn: string | null;
   /** The event carries the women-led label and the organizer, whose label the page already shows, does not. */
@@ -38,7 +43,6 @@ export interface OrganizerNextUpView extends OrganizerEventView {
   when: string;
   /** The price, then the places left or where it is sold. */
   meta: string;
-  action: string;
 }
 
 export interface OrganizerLinkView {
@@ -47,6 +51,8 @@ export interface OrganizerLinkView {
   title: string;
   subtitle?: string;
   icon: CatchIconName;
+  /** The one the host pinned, drawn as a tile in the page's format color; a page has at most one. */
+  pinned?: CatchFormat;
   /** Owner links count as link clicks against their id (CAT-254). */
   analytics: {eventName: "contactClick" | "outboundClick"; source: string} | {eventName: "linkClick"; source: string; linkId: string};
 }
@@ -126,6 +132,8 @@ export interface OrganizerPageView {
      */
     writable: boolean;
     items: PublicPageReview[];
+    /** How many published reviews gave each number of stars, most stars first; null while there are too few to compare. */
+    stars: {rows: {label: string; value: number}[]; note: string} | null;
     /** What Unverified means, when a review here is marked so. */
     note: string | null;
   };
@@ -152,6 +160,8 @@ const internalFactLabels = new Set(["claim state", "indexing", "city evidence", 
 const factsSaidElsewhere = new Set(["location", "instagram"]);
 const reviewLimit = 3;
 const factLimit = 6;
+/** Fewer reviews than this are read one by one, not as bars. */
+const starCountsFrom = 5;
 /** The read model keeps this many past events. */
 const pastEventLimit = 24;
 
@@ -160,6 +170,9 @@ export function organizerPageKind(record: OrganizerPageRecord): OrganizerPageKin
     record.profile.listingVariant === "appCreatedOrganizer";
   return owned ? "claimed" : "generated";
 }
+
+/** Ends a link that arrives to follow: the Follow button on an organizer's own web address uses it. */
+export const followHash = "#follow";
 
 /** Everything the organizer page shows, worked out once from its record at the read time. */
 export function organizerPageView(record: OrganizerPageRecord, readAt: number): OrganizerPageView {
@@ -179,7 +192,8 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
   const claimPending = record.claim.state === "claimPending";
   const claimHref = record.claim.claimable && record.claim.state === "unclaimed" ? claimHrefOf(record) : null;
 
-  const links = linksOf(record, readAt);
+  const accent = organizerAccent(record, allEvents);
+  const links = linksOf(record, readAt, formatOfAccent(accent));
   // A listing nobody has claimed only links out.
   const videoLink = generated ? undefined : links.find((link) => linkedVideoOf(link.href));
   const video = videoLink && linkedVideoOf(videoLink.href);
@@ -194,7 +208,7 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
       coverAlt: coverEvent ? coverEvent.event.title : undefined,
       logoUrl: record.identity.logo.imageUrl ?? null,
       monogram: record.identity.logo.text || catchAvatarInitialsOf(record.identity.name),
-      accent: organizerAccent(record, allEvents),
+      accent,
       verified: record.identity.verified,
       ...(generated ? {
         tag: unclaimed.tag,
@@ -220,7 +234,8 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
       readable,
       writable: readable && record.capabilities.supply.reviewPolicy === "after_event_end" && record.pastMoments.length > 0,
       items: reviews,
-      note: reviews.some((review) => !review.verified) ? copy.unverifiedNote : null,
+      stars: readable ? starsOf(record) : null,
+      note: reviews.some((review) => !review.verified) ? publicPageReviewCopy.unverifiedNote : null,
     },
     about: {
       text: record.identity.description,
@@ -240,6 +255,14 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
       ],
     },
   };
+}
+
+/** The bars count every published review, so they say how they differ from the score under the name. */
+function starsOf({reviewSummary: {count, distribution, rating, verifiedCount}}: OrganizerPageRecord): OrganizerPageView["reviews"]["stars"] {
+  if (count < starCountsFrom) return null;
+  const rows = ([5, 4, 3, 2, 1] as const).map((stars) => ({label: copy.starCounts.row(stars), value: distribution[`${stars}`]}));
+  if (rows.every((row) => row.value === 0)) return null;
+  return {rows, note: copy.starCounts.note(count, verifiedCount > 0 && verifiedCount !== count && rating !== null)};
 }
 
 /** A headline that says more than the heading over it: one written for a listing is "<name> in <city>". */
@@ -279,6 +302,8 @@ function eventView(item: OrganizerPageEvent, organizerWomenLed: boolean): Organi
   const zone = item.event.timezone ?? defaultZone;
   const start = new Date(item.event.startTime);
   const format = catchFormatOf(item.event.activityKind);
+  const places = item.source === "catch" ? placesOf(item) : null;
+  const bookable = item.source === "catch" && item.event.registrationMode !== "closed" && places !== 0;
   return {
     key: `${item.source}-${item.eventId}`,
     eventId: item.eventId,
@@ -294,7 +319,9 @@ function eventView(item: OrganizerPageEvent, organizerWomenLed: boolean): Organi
     ...(format ? {format} : {}),
     detail: [formatDate(start, zone, clock), item.event.location].filter(Boolean).join(" · "),
     price: item.event.priceLabel,
-    status: item.source === "catch" && placesOf(item) === 0 ? item.event.waitlistAvailable ? copy.waitlist : copy.full : null,
+    status: item.source === "catch" && places === 0 ? item.event.waitlistAvailable ? copy.waitlist : copy.full : null,
+    places: places ? copy.spotsLeft(places) : null,
+    action: item.source === "external" ? copy.getTickets : bookable ? copy.book : copy.details,
     soldOn: item.source === "external" ? item.booking.label : null,
     womenLed: item.womenLed === true && !organizerWomenLed,
   };
@@ -314,24 +341,23 @@ function nextUpView(row: OrganizerEventView, item: OrganizerPageEvent, readAt: n
     when: [when, item.event.location.split(",")[0]?.trim()].filter(Boolean).join(" · ")};
   if (item.source === "external") {
     const sold = priceOf(row.price) === 0 ? copy.registerOn(item.booking.label) : copy.ticketsOn(item.booking.label);
-    return {...shared, meta: `${row.price} · ${sold}`, action: copy.getTickets};
+    return {...shared, meta: `${row.price} · ${sold}`};
   }
-  const places = placesOf(item);
-  const left = row.status ?? (places === null ? null : copy.spotsLeft(places));
-  const bookable = item.event.registrationMode !== "closed" && places !== 0;
-  return {...shared, meta: [row.price, left].filter(Boolean).join(" · "), action: bookable ? copy.book : copy.details};
+  return {...shared, meta: [row.price, row.status ?? row.places].filter(Boolean).join(" · ")};
 }
 
-function linksOf(record: OrganizerPageRecord, readAt: number): OrganizerLinkView[] {
+function linksOf(record: OrganizerPageRecord, readAt: number, format: CatchFormat): OrganizerLinkView[] {
   const own = record.links
     .filter((link) => !link.showUntil || Date.parse(link.showUntil) >= readAt)
     .sort((a, b) => Number(b.pinned) - Number(a.pinned))
-    .map((link): OrganizerLinkView => ({
+    .map((link, index): OrganizerLinkView => ({
       key: link.id,
       href: link.url,
       title: link.label,
       subtitle: link.subtitle ?? hostOf(link.url),
       icon: link.icon ? ownerLinkIconFor(link.icon, link.url) : iconFor(link.url),
+      // Pinned links lead; only the first is a tile, or none of them stands out.
+      ...(link.pinned && index === 0 ? {pinned: format} : {}),
       analytics: {eventName: "linkClick", source: "organizer_page", linkId: link.id},
     }));
   const links = own.length ? own : sourceLinksOf(record);
@@ -437,6 +463,11 @@ function organizerAccent({identity}: OrganizerPageRecord, events: readonly Organ
   const described = activityWords.find(([pattern]) => pattern.test(text))?.[1];
   return (mostCommon(accents) as Accent | null) ?? (described ? catchFormatAccentOf(described) : null) ?? "coral";
 }
+
+/** The format each accent belongs to, for a tile on the page's own color. */
+const accentFormats: Partial<Record<Accent, CatchFormat>> =
+  {coral: "run", pink: "dinner", yellow: "games", mint: "courts", magenta: "nightsOut"};
+const formatOfAccent = (accent: Accent): CatchFormat => accentFormats[accent] ?? "run";
 
 /** Words that name an activity in a category or format, for the activities that have a color. */
 const activityWords: ReadonlyArray<readonly [RegExp, string]> = [

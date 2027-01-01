@@ -41,7 +41,7 @@
     "CatchPrimaryRail",
     "CatchTopBarPrimaryButton"
   ],
-  "summary": "The top of every screen in the system's six app variants (tabHome, tool, subject, step, live, moment), with one title size everywhere: one 56px row of back, breadcrumb title and actions on medium and expanded windows, and each variant's own shape on phones. Back and close are bare glyphs at the start. It shows its hairline only once the CatchScreen body has scrolled; a subject bar stays transparent over its hero until then.",
+  "summary": "The top of every screen in the system's six app variants (tabHome, tool, subject, step, live, moment), with one title role everywhere: one 56px row of back, breadcrumb title and actions on medium and expanded windows, and each variant's own shape on phones. Back and close stand at the start. On a phone a pushed page (tool, subject) has floating pieces instead of a bar: back, the title and the actions, each in a see-through capsule, with the page fading out behind them. A tab's bar is one see-through strip, with its small actions in one capsule and its main action solid. On both, the title starts at 28 and shrinks into the bar, or waits for the page's own heading to go under it. Any other bar shows a hairline once the CatchScreen body has scrolled.",
   "dart": {
     "symbol": "CatchTopBar",
     "file": "packages/catch_ui/lib/src/components/catch_top_bar.dart",
@@ -115,12 +115,20 @@
         "notes": "The status line under the title, such as a live night's start and count; after the title on the wide row."
       },
       {
+        "name": "identity",
+        "type": "object",
+        "required": false,
+        "dartType": "CatchTopBarIdentity?",
+        "tsType": "{name: string; imageUrl?: string; label?: string; onPressed?: () => void}",
+        "notes": "Who or what the screen is about, such as the person in a chat: the avatar beside the title in its capsule, and what a tap on the two opens (label is its hint). On the wide row the title alone takes the tap. Flutter only."
+      },
+      {
         "name": "back",
         "type": "object",
         "required": false,
         "dartType": "CatchTopBarBack?",
         "tsType": "CatchTopBarBack",
-        "notes": "Back, or close with close: true, always at the start as a bare glyph (a translucent circle over a hero); the label defaults to the platform's, and a null onPressed goes back through the enclosing workspace back scope, else pops the navigator."
+        "notes": "Back, or close with close: true, always at the start: in a capsule of its own on a pushed phone page, a translucent circle over a wide window's hero, a bare glyph anywhere else; the label defaults to the platform's, and a null onPressed goes back through the enclosing workspace back scope, else pops the navigator."
       },
       {
         "name": "action",
@@ -128,7 +136,7 @@
         "required": false,
         "dartType": "CatchTopBarAction?",
         "tsType": "CatchTopBarAction",
-        "notes": "A quieter text action, before the button: ink text, no fill, outline or icon. On a compact row it takes a second line before the title is cut."
+        "notes": "A quieter text action, before the button: ink text, no fill, outline or icon. On a phone's tab and pushed pages it shares the actions' capsule. On a compact row it takes a second line before the title is cut."
       },
       {
         "name": "button",
@@ -136,7 +144,7 @@
         "required": false,
         "dartType": "CatchTopBarButton?",
         "tsType": "CatchTopBarButton",
-        "notes": "The screen's main action, last in the bar, drawn as ink text like action: never filled, outlined or with an icon beside the label. Its label ends on the page's content edge. The screen picks its label and status. On a compact row an icon (icon) stands in for the label when the label and the title do not both fit at the reader's text size, as an icon action whose tooltip and accessible name are the label; without one the label takes a second line. compact: icon (CatchTopBarButtonMode) always shows the icon on a compact row."
+        "notes": "The screen's main action, last in the bar. On a phone's tab and pushed pages it is the bar's one solid button; anywhere else it is ink text like action, whose label ends on the page's content edge. Never an icon beside the label. The screen picks its label and status. On a compact row an icon (icon) stands in for the label when the label and the title do not both fit at the reader's text size, as an icon action whose tooltip and accessible name are the label; without one the label takes a second line. compact: icon (CatchTopBarButtonMode) always shows the icon on a compact row."
       },
       {
         "name": "actions",
@@ -145,7 +153,7 @@
         "default": "const []",
         "dartType": "List<Widget>",
         "tsType": "ReactNode",
-        "notes": "Toolbar glyphs and menus before the text actions; CatchIconAction.toolbar inside the bar draws as a bare glyph through CatchTopBarScope. A labelled action goes in button or action."
+        "notes": "Toolbar glyphs and menus before the text actions; CatchIconAction.toolbar inside the bar draws as a bare glyph through CatchTopBarScope, and on a phone's tab and pushed pages they share one capsule. A labelled action goes in button or action."
       },
       {
         "name": "step",
@@ -215,6 +223,7 @@
       "CatchTopBarBack",
       "CatchTopBarAction",
       "CatchTopBarStep",
+      "CatchTopBarIdentity",
       "CatchScreenScope",
       "CatchLayout.topBarHeight",
       "CatchIconAction",
@@ -249,8 +258,8 @@
       "catch.icon_button"
     ],
     "notes": [
-      "Put the top bar in CatchScreen's topBar slot; the screen tells it when the body has scrolled. A subject bar sits over the hero, transparent with its titles hidden until then.",
-      "tabHome is a tab's own screen (the tab's name, actions at the end); tool is a pushed screen with back and an optional context line over the title and status under it; step adds the position and a segmented meter; live adds the live badge; moment shows close only, at the start. Every title is the same size.",
+      "Put the top bar in CatchScreen's topBar slot; the screen tells it how far the page has scrolled. A subject bar's pieces float over the hero, and its title arrives as the page's heading goes under it.",
+      "tabHome is a tab's own screen (the tab's name, actions at the end); tool is a pushed screen with back and an optional context line over the title and status under it; step adds the position and a segmented meter; live adds the live badge; moment shows close only, at the start. Every title is the same role; CatchScreen alone decides where it starts large.",
       "On medium and expanded windows every variant but moment is one 56px row that lines up with the navigation's header and every pane header: back as a small ghost icon button, the kicker as a breadcrumb, the title on one line, then the live badge, the toolbar glyphs and the text actions.",
       "A top bar never holds search or a footer; those are body content, and a pane header (CatchWorkspaceHeader) keeps its filters."
     ]

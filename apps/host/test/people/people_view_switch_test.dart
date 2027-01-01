@@ -173,6 +173,9 @@ void main() {
     'large text leaves the title no room',
     (tester) async {
       await pump(tester);
+      // The test font draws every letter a full em wide, so the word needs
+      // more room here than on a phone.
+      tester.view.physicalSize = const Size(430, 1240);
       await tester.tap(switcherItem('Messages'));
       await pumpFeatureUi(tester);
       final compose = find.byKey(const ValueKey('host-messages-compose'));

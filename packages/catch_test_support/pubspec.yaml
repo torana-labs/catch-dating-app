@@ -83,9 +83,9 @@ dependencies:
   flutter_test:
     sdk: flutter
   go_router: ^18.2.1
-  google_maps_flutter_platform_interface: ^2.16.0
+  google_maps_flutter_platform_interface: ^2.18.0
   image_picker: ^1.2.4
-  image_picker_platform_interface: ^2.11.1
+  image_picker_platform_interface: ^2.11.2
   integration_test:
     sdk: flutter
   plugin_platform_interface: ^2.1.8

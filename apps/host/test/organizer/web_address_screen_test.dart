@@ -15,6 +15,7 @@ import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart' show CatchBadge;
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -177,7 +178,10 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(addresses.sent, ['request www.example-events.com']);
-    expect(find.text('Waiting for your settings'), findsOneWidget);
+    expect(
+      find.widgetWithText(CatchBadge, 'Waiting for your settings'),
+      findsOneWidget,
+    );
     expect(find.textContaining('We can’t find the TXT record'), findsOneWidget);
     expect(find.textContaining('Add them by Jan 5.'), findsOneWidget);
     // Names are given the way most providers ask for them.
@@ -229,7 +233,10 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(addresses.sent, ['check www.example-events.com 1']);
-    expect(find.text('Your address is live'), findsOneWidget);
+    expect(
+      find.widgetWithText(CatchBadge, 'Your address is live'),
+      findsOneWidget,
+    );
     expect(find.byKey(const ValueKey('web-address-open')), findsOneWidget);
     expect(find.byKey(const ValueKey('web-address-check')), findsNothing);
   });
@@ -247,7 +254,10 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(addresses.sent, ['remove www.example-events.com 1']);
-    expect(find.text('Your address is removed'), findsOneWidget);
+    expect(
+      find.widgetWithText(CatchBadge, 'Your address is removed'),
+      findsOneWidget,
+    );
     expect(find.textContaining('Add these'), findsNothing);
     expect(find.text('CNAME record'), findsOneWidget);
     expect(find.byKey(const ValueKey('web-address-remove')), findsNothing);

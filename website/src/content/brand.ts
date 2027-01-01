@@ -16,6 +16,8 @@ const record = {
   },
   "support": {
     "email": "support@joinoutmore.com",
+    "billingEmail": "billing@joinoutmore.com",
+    "privacyEmail": "privacy@joinoutmore.com",
     "phone": "+919893191829",
     "phoneDisplay": "+91 98931 91829",
     "whatsapp": "+919893191829"
@@ -27,7 +29,7 @@ const record = {
     "grievanceOfficer": "Suvrat Garg, Founder"
   },
   "social": {
-    "instagramHandle": "catch_dates"
+    "instagramHandle": "joinoutmore"
   },
   "stores": {
     "consumerAppName": "Outmore",

@@ -70,7 +70,7 @@ describe("the organizer page on the organizer's own address", () => {
     fireEvent.click(screen.getByRole("button", {name: "Follow"}));
     fireEvent.click(screen.getByRole("button", {name: "Write a review"}));
     const main = `${brand.web.origin}${claimedOrganizerPage.path}`;
-    expect(open.mock.calls).toEqual([[main], [`${main}#reviews`]]);
+    expect(open.mock.calls).toEqual([[`${main}#follow`], [`${main}#reviews`]]);
     expect(screen.queryByLabelText(/Mobile number/u)).toBeNull();
   });
 

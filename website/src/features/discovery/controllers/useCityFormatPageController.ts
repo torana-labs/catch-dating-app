@@ -15,11 +15,13 @@ import {
   cityFormatModel,
   cityFormatPageStatus,
   cityFormatPath,
+  cityHasNoPlans,
   filterFormatPlans,
   newToCityPath,
   type CityFormatFilter,
 } from "../model/discoveryModel";
 import type {DiscoveryFormatKey} from "../model/discoveryTypes";
+import {cityAlertsAnchor} from "../ui/CityAlertsCapture";
 
 /** The plans band's anchor, which the phone action bar scrolls to. */
 export const cityFormatPlansAnchor = "plans";
@@ -44,6 +46,7 @@ export function useCityFormatPageController(catalog: HomeCatalog, format: Discov
   const count = (value: number) => model.countsComplete === false ? fill(copy.stats.atLeast, {count: value}) : String(value);
   const page = model.page;
   const shownPlans = filterFormatPlans(model.plans, filter, city.timezone);
+  const noPlans = cityHasNoPlans(catalog);
   const firstOrganizer = model.organizers[0];
   const freeAnswer = page && page.freeEventCount > 0 ?
     fill(copy.faq.freeSome, {free: count(page.freeEventCount), upcoming: count(page.upcomingEventCount), plans: words.planMany}) :
@@ -76,14 +79,16 @@ export function useCityFormatPageController(catalog: HomeCatalog, format: Discov
       title: fill(copy.plans.title, {plans: words.planMany}),
       filter,
       setFilter,
+      /** The filters only narrow a list: with no plans in the format there is nothing to narrow. */
+      filterable: model.plans.length > 0,
       filterLabel: (value: CityFormatFilter) => copy.plans.filters[value],
       filtersLabel: copy.plans.filtersLabel,
       cards: shownPlans.map((plan) => discoveryPlanCard(plan, city.timezone)),
       empty: filter === "all" ?
-        {title: fill(copy.plans.empty, {plans: words.planMany}), message: fill(copy.plans.emptyBody, {city: city.label}), clear: false} :
+        {title: fill(copy.plans.empty, {plans: words.planMany}), message: noPlans ? copy.plans.emptyCityBody : fill(copy.plans.emptyBody, {city: city.label}), clear: false} :
         {title: fill(copy.plans.filteredEmpty, {plans: words.planMany}), message: copy.plans.filteredEmptyBody, clear: true},
       clearLabel: copy.plans.clear,
-      seeAll: {label: fill(copy.plans.seeAll, {city: city.label}), href: cityPagePath(city.slug)},
+      seeAll: noPlans ? null : {label: fill(copy.plans.seeAll, {city: city.label}), href: cityPagePath(city.slug)},
     },
     organizers: {
       kicker: fill(copy.organizers.kicker, {organizers: words.organizerMany}),
@@ -103,7 +108,7 @@ export function useCityFormatPageController(catalog: HomeCatalog, format: Discov
       ticks: words.firstTime.ticks,
     } : null,
     thin: {
-      lead: fill(copy.thin.lead, {formatLower: tokens.formatLower, city: city.label}),
+      lead: fill(noPlans ? copy.thin.emptyCityLead : copy.thin.lead, {formatLower: tokens.formatLower, city: city.label}),
       ticks: [
         // An organizer who has not claimed their listing carries the unclaimed label here as on the cards.
         ...(model.organizers.length ? model.organizers.slice(0, 3).map((organizer) => [organizer.nextPlan ?
@@ -146,7 +151,8 @@ export function useCityFormatPageController(catalog: HomeCatalog, format: Discov
       kicker: fill(copy.notify.kicker, {plans: words.planMany}),
       title: copy.notify.title,
     },
-    dock: {label: fill(discoveryPagesCopy.dock.cityFormat, {plans: words.planMany}), href: `#${cityFormatPlansAnchor}`},
+    dock: status === "page" && model.plans.length === 0 ? {label: discoveryPagesCopy.dock.notify, href: `#${cityAlertsAnchor}`} :
+      {label: fill(discoveryPagesCopy.dock.cityFormat, {plans: words.planMany}), href: `#${cityFormatPlansAnchor}`},
   };
 }
 

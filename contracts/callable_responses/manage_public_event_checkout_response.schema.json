@@ -343,6 +343,20 @@
         }
       ]
     },
+    "eventDetails": {
+      "description": "Who runs the booked event, where it meets and when it ends, for the guest's receipt. Present only with a payment, and only when the request set includeEventDetails.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["organizerName", "locationName", "endTimeMillis"],
+      "properties": {
+        "organizerName": {"type": "string", "minLength": 1, "maxLength": 200},
+        "locationName": {
+          "description": "The meeting place's name; null when the guest holds no place and the event is no longer public, or it has none.",
+          "type": ["string", "null"], "minLength": 1, "maxLength": 240
+        },
+        "endTimeMillis": {"type": ["integer", "null"], "minimum": 1, "maximum": 9007199254740991}
+      }
+    },
     "serverTimeMillis": {
       "type": "integer",
       "minimum": 1,

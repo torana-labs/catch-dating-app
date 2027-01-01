@@ -177,8 +177,19 @@ class EditEventController extends _$EditEventController
     ),
   );
 
-  void setRoutePlan(RouteEventPlan? plan) =>
-      edit((draft) => draft.copyWith(routePlan: plan?.toJson()));
+  /// Sets the route. A step's distance along the route goes with a route that
+  /// is no longer drawn: there is nothing left to measure it on.
+  void setRoutePlan(RouteEventPlan? plan) => edit(
+    (draft) => draft.copyWith(
+      routePlan: plan?.toJson(),
+      itinerary: (plan?.path.length ?? 0) >= 2
+          ? draft.itinerary
+          : [
+              for (final step in draft.itinerary)
+                step.copyWith(routeDistanceMeters: null),
+            ],
+    ),
+  );
 
   /// Who can book; an invite-only event reads its current code.
   @override

@@ -44,6 +44,7 @@ const laneByProject = {
   "catch-admin": "admin",
   "web-ui": "admin",
   "web-config": "admin",
+  "web-data": "admin",
   "catch-marketing": "marketing",
   "functions": "functions",
   "operations": "operations",

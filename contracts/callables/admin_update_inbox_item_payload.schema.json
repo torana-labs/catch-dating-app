@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/callables/admin_update_inbox_item_payload.schema.json",
   "title": "AdminUpdateInboxItemCallablePayload",
-  "description": "Assign, unassign, snooze, wake, dismiss or reopen one Admin inbox item; audited and recorded in its journey.",
+  "description": "Assign, unassign, snooze, wake, dismiss or reopen one Admin inbox item, record or take back the first reply, or set a lead's follow-up day; audited and recorded in its journey.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -27,7 +27,10 @@
         "snooze",
         "wake",
         "dismiss",
-        "reopen"
+        "reopen",
+        "reply",
+        "undoReply",
+        "followUp"
       ]
     },
     "assigneeUid": {
@@ -65,6 +68,18 @@
           "type": "null"
         }
       ]
+    },
+    "followUpAt": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "For followUp: the day to come back to the lead, or null to clear it."
     }
   },
   "x-callable-aliases": [

@@ -108,14 +108,15 @@ final class FailedReadRecorder extends ProviderObserver {
   }
 }
 
-/// Being refused, or finding nothing, is an answer: trying again won't help,
-/// and the screen that asked decides what it means.
+/// Being refused, finding nothing, or having nobody signed in is an answer:
+/// trying again won't help, and the screen that asked decides what it means.
 bool _worthSaying(Object error) =>
     _canKey(error) &&
     !const {
       'permission-denied',
       'backend-permission-denied',
       'not-found',
+      'sign-in-required',
     }.contains(appExceptionFor(error)?.code);
 
 /// The reads that failed with [error], as [FailedReadRecorder] saw them.

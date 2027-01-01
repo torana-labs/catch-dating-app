@@ -88,6 +88,7 @@ void main() {
       expect(find.text("You're in."), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
       await tester.ensureVisible(find.text('Try again'));
+      await tester.pump();
       await tester.tap(find.text('Try again'));
       await tester.pump();
       await tester.pump();
@@ -141,10 +142,7 @@ void main() {
       expect(find.textContaining('Bring a water bottle'), findsOneWidget);
 
       expect(find.byKey(EventTicketScreenKeys.referral), findsOneWidget);
-      expect(
-        find.text('Bring someone you actually want there'),
-        findsOneWidget,
-      );
+      expect(find.text('Bring a friend'), findsOneWidget);
       expect(
         find.descendant(
           of: find.byKey(EventTicketScreenKeys.referral),
@@ -178,8 +176,8 @@ void main() {
       );
 
       expect(find.byType(CatchScreen), findsOneWidget);
-      expect(find.text('Checkout is waiting'), findsOneWidget);
-      expect(find.textContaining('Finish payment in Stripe'), findsOneWidget);
+      expect(find.text('Your payment isn’t finished'), findsOneWidget);
+      expect(find.textContaining('Finish paying in Stripe'), findsOneWidget);
       expect(find.text('Pending'), findsOneWidget);
       expect(find.text('Open Stripe checkout'), findsOneWidget);
       expect(find.text('View payment history'), findsOneWidget);
@@ -224,7 +222,7 @@ void main() {
         organizer: buildOrganizer(),
         payment: payment,
       );
-      expect(find.text('Booking cancelled'), findsWidgets);
+      expect(find.text('Booking canceled'), findsWidgets);
       expect(find.text("You're in."), findsNothing);
       expect(find.text('Open Stripe checkout'), findsNothing);
       expect(find.text('View payment history'), findsOneWidget);
@@ -245,12 +243,13 @@ void main() {
       );
 
       await tester.ensureVisible(find.text('Invite friend'));
+      await tester.pump();
       await tester.tap(find.text('Invite friend'));
       await pumpFeatureUi(tester);
 
       expect(find.byKey(CatchShareCardSheet.cardPreviewKey), findsOneWidget);
       expect(find.byType(EventShareCard), findsOneWidget);
-      expect(find.text('CATCH INVITE'), findsOneWidget);
+      expect(find.text('OUTMORE INVITE'), findsOneWidget);
 
       Navigator.of(tester.element(find.byType(EventShareCard))).pop();
       await pumpFeatureUi(tester);
@@ -322,8 +321,8 @@ void main() {
       await tester.pump();
 
       expect(find.byType(CatchScreen), findsOneWidget);
-      expect(find.text('Event not found'), findsOneWidget);
-      expect(find.text('This event is no longer available.'), findsOneWidget);
+      expect(find.text('We can’t find this event'), findsOneWidget);
+      expect(find.text('It may have been taken down.'), findsOneWidget);
     });
   });
 }

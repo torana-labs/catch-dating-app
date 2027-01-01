@@ -1,12 +1,6 @@
 part of 'catch_field.dart';
 
 mixin _CatchFieldProperties implements CatchFieldDividerGeometry {
-  CatchFieldCopy? get _copy;
-
-  /// Resolved copy supplied by the caller for the current locale.
-  CatchFieldCopy get copy =>
-      _copy ?? (throw StateError('This passive field has no editing copy.'));
-
   Widget? get leading;
   Widget? get actions;
   IconData? get icon;
@@ -181,6 +175,9 @@ mixin _CatchFieldProperties implements CatchFieldDividerGeometry {
     // Generated value constraints already distinguish required non-empty values
     // from nullable/empty values; patch-property omission is not consulted here.
     if (_inputConfig == null || contract == null) return mode;
+    // Limits from a form carry no path: the field above this one has already
+    // settled with them whether it is optional.
+    if (contract!.path.isEmpty) return mode;
     return contract!.required
         ? (mode.showsLabel
               ? CatchFieldLabelTextMode.visible

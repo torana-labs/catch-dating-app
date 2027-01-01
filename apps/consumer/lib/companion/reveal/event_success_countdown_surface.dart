@@ -107,7 +107,7 @@ class EventSuccessCountdownSurface extends StatelessWidget {
 }
 
 String _countdownStageHeadline(int seconds) {
-  if (seconds <= 3) return 'Get ready to move.';
-  if (seconds <= 7) return 'The room is leaning in.';
-  return 'The room is holding together.';
+  if (seconds <= 3) return 'Get ready.';
+  if (seconds <= 7) return 'Almost there.';
+  return 'Coming up.';
 }

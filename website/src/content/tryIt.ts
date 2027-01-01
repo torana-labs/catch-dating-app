@@ -7,6 +7,9 @@ import {brand} from "./brand.ts";
 
 const host = brand.stores.hostAppName;
 
+/** Admin may message only people who read this line; a change of meaning needs a new tryItHelpNotice (shared/api/tryItCommands.ts). */
+const helpLine = `${brand.name} may message this number to help you finish.`;
+
 /** What every tool shares: the phone step, the review, the waits and the failures. */
 export const tryItCopy = {
   /** The card's small label, above its title (the canvas card's "Try it"). */
@@ -19,13 +22,14 @@ export const tryItCopy = {
   linkInvalid: "That doesn’t look like a public web link. Paste the full address from your browser bar.",
   account: {
     title: "Who is it for?",
-    lead: "Your brand name and city start your private profile. Then confirm your phone number with a code, so it’s yours.",
-    signedInLead: "Your brand name and city start your private profile.",
+    lead: "Your brand name and city start your private profile. Then confirm your phone number with a code, so it’s yours. " + helpLine,
+    signedInLead: "Your brand name and city start your private profile. " + helpLine,
     brand: "Your brand or club name",
     brandHint: "Driftwood Bay Runners",
     brandRequired: "Enter your brand or club name.",
     city: "City",
     cityHint: "Choose a city",
+    cityHelp: "Not listed? Choose the nearest one.",
     cityRequired: "Choose your city.",
     /** {phone} is the verified number. */
     signedInAs: "Confirmed as {phone}",

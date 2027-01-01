@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_host_app/events/event_commands_controller.dart';
 import 'package:catch_host_app/organizer/page_notes_controller.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
@@ -25,7 +26,8 @@ class OrganizerPageNoteScreen extends ConsumerStatefulWidget {
 }
 
 class _OrganizerPageNoteScreenState
-    extends ConsumerState<OrganizerPageNoteScreen> {
+    extends ConsumerState<OrganizerPageNoteScreen>
+    with FormDraftKeeping {
   final _text = TextEditingController();
   bool _pinned = false;
 
@@ -47,7 +49,18 @@ class _OrganizerPageNoteScreenState
     super.dispose();
   }
 
+  @override
+  Map<String, Object?>? get draftValues =>
+      _text.text.trim().isEmpty ? null : {'text': _text.text, 'pin': _pinned};
+
+  @override
+  void restoreDraft(Map<String, Object?> values) => setState(() {
+    if (values['text'] case final String text) _text.text = text;
+    _pinned = values['pin'] == true;
+  });
+
   Future<void> _add() async {
+    final drop = dropDraft;
     try {
       await OrganizerPageNotesController.addMutation.run(
         ref,
@@ -60,6 +73,7 @@ class _OrganizerPageNoteScreenState
               pinned: _pinned,
             ),
       );
+      await drop();
     } on Object {
       // The banner says why.
     }
@@ -68,6 +82,7 @@ class _OrganizerPageNoteScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    watchDraft('page-note/${widget.organizerId}');
     final adding = ref.watch(OrganizerPageNotesController.addMutation);
     ref.listen(OrganizerPageNotesController.addMutation, (previous, next) {
       if ((previous?.isPending ?? false) && next.isSuccess) {
@@ -114,8 +129,10 @@ class _OrganizerPageNoteScreenState
                     minLines: 4,
                     maxLines: 10,
                     states: {if (adding.isPending) WidgetState.disabled},
-                    onChanged: (_) =>
-                        setState(() => _requestId = hostEventRequestId()),
+                    onChanged: (_) {
+                      setState(() => _requestId = hostEventRequestId());
+                      keepDraft();
+                    },
                   ),
                 ),
                 CatchFieldLanes.single(
@@ -131,12 +148,14 @@ class _OrganizerPageNoteScreenState
                         : (pinned) => setState(() {
                             _pinned = pinned;
                             _requestId = hostEventRequestId();
+                            keepDraft();
                           }),
                   ),
                 ),
                 if (adding.hasError)
-                  CatchBanner.error(
-                    message: mutationErrorMessage(
+                  CatchNotice.inline(
+                    tone: CatchNoticeTone.danger,
+                    body: mutationErrorMessage(
                       adding,
                       l10n: l10n,
                       context: AppErrorContext.organizer,

@@ -165,11 +165,13 @@ test("a launching-soon, quiet or empty Explore or city page is healthy; a page w
   // Preview run 41083582506: a healthy launching-soon /explore/ failed on the live lead alone.
   // Release run 43280021079: with no open city to point to, the lead is soonLeadAlone.
   const soonAlone = `<h1>Catch is coming to Mumbai</h1><p>${explorePageCopy.soonLeadAlone}</p>`;
+  // A launching-soon city no host has joined yet.
+  const soonNoHosts = `<h1>Catch is coming to Mumbai</h1><p>${explorePageCopy.soonLeadNoHosts.replace("{liveCity}", "Indore")}</p>`;
   // Release run 44257407492: a live city with a thin week leads with the quiet copy (#1969).
   const quiet = `<h1>Quiet week in Mumbai</h1><p>${explorePageCopy.quiet.lead}</p>`;
   const noPlans = `<h1>No plans in Mumbai yet</h1><p>${explorePageCopy.liveNoPlansBody}</p>`;
   for (const route of ["/explore/", "/mumbai/"]) {
-    for (const body of [soon, soonAlone, quiet, noPlans]) {
+    for (const body of [soon, soonAlone, soonNoHosts, quiet, noPlans]) {
       await verifyDeployedWebsite(preview, sourceSha, {fetchImpl: responder(preview, (path, result) => {if (path === route) result.body = body;})});
     }
     await assert.rejects(verifyDeployedWebsite(preview, sourceSha, {fetchImpl: responder(preview, (path, result) => {if (path === route) result.body = "<h1>Something else</h1>";})}),
@@ -178,6 +180,6 @@ test("a launching-soon, quiet or empty Explore or city page is healthy; a page w
       /rendered content/u);
   }
   assert.deepEqual(exploreLeads, [explorePageCopy.lead, "Hosts here are setting up their first plans. Here’s who’s joining, and what’s on in ",
-    "Hosts here are setting up their first plans.", explorePageCopy.quiet.lead, explorePageCopy.liveNoPlansBody]);
+    "No plans here yet. See what’s on in ", "Hosts here are setting up their first plans.", explorePageCopy.quiet.lead, explorePageCopy.liveNoPlansBody]);
   assert.ok(!exploreLeads.some(lead => lead.includes("{")), "a lead never carries a placeholder");
 });

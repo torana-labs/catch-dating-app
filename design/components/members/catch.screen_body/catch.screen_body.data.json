@@ -1,0 +1,29 @@
+{
+  "id": "catch.screen_body.data",
+  "symbol": "CatchDataBody",
+  "file": "packages/catch_ui/lib/src/patterns/catch_data_body.dart",
+  "summary": "A page body for data that has to be read. CatchData says whether it is loading, ready, empty or failed, and the body draws that one. Loading draws the page's own sections from sample data as grey shapes, so no screen draws a loading layout. A header stays live in every state.",
+  "states": [
+    "loading",
+    "ready",
+    "empty",
+    "failed",
+    "header"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen_body",
+    "parentConceptId": "catch.screen_body",
+    "qualifier": "recipe",
+    "decisionRef": "pattern-family:page-body-layout-recipes"
+  },
+  "level": "L4",
+  "roleNoun": "Body",
+  "naming": {
+    "useCase": "Data",
+    "comparedWith": [
+      "catch.screen_body"
+    ],
+    "reason": "A CatchPageBody.sections page whose sections come from a value that may not be there yet. A page with nothing to read uses CatchPageBody.sections itself."
+  }
+}

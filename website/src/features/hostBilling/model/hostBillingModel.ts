@@ -1,3 +1,6 @@
+import {formatHomeAmount} from "@catch/web-data/money";
+import {interpolateContent as fill} from "@content/interpolate";
+import {hostBillingCopy as copy} from "../../../content/hostBilling";
 import type {
   GetOrganizerBillingStatusCallableResponse,
   ListOrganizerBillsCallableResponse,
@@ -113,7 +116,9 @@ export function parsePlanView(value: unknown): PlanView {
       commissionRateBasisPoints: minor(prices.commissionRateBasisPoints),
       commissionCapMinor: prices.commissionCapMinor === null ? null : minor(prices.commissionCapMinor),
       cycleDays: minor(prices.cycleDays) || 30, gstRegistered: prices.gstRegistered === true,
-      gstRateBasisPoints: minor(prices.gstRateBasisPoints)} : null};
+      gstRateBasisPoints: minor(prices.gstRateBasisPoints),
+      // A server from before the field billed GST on top.
+      taxTreatment: prices.taxTreatment === "inclusive" ? "inclusive" : "exclusive"} : null};
 }
 
 export function parseBills(value: unknown): Bill[] {
@@ -151,11 +156,7 @@ export function dayLabel(atMillis: number): string {
 }
 
 /** Paise as rupees, Indian grouping: ₹10,000, or ₹1,500.50 with paise. */
-export function rupees(minorUnits: number): string {
-  const whole = minorUnits % 100 === 0;
-  return `₹${(minorUnits / 100).toLocaleString("en-IN", {minimumFractionDigits: whole ? 0 : 2,
-    maximumFractionDigits: whole ? 0 : 2})}`;
-}
+export const rupees = (minorUnits: number): string => formatHomeAmount(minorUnits);
 
 /** A rate in basis points: 500 → 5%. */
 export function percent(basisPoints: number): string {
@@ -176,6 +177,12 @@ export function isOverdue(bill: Bill, nowMillis: number): boolean {
   return bill.status === "sent" && bill.dueAtMillis !== null && bill.dueAtMillis < nowMillis;
 }
 
+/** How GST sits in the prices shown: none while Catch is not registered, otherwise inside them or on top. */
+export function gstLine(prices: PlanPrices): "gstOff" | "gstIncluded" | "gstOnTop" {
+  if (!prices.gstRegistered) return "gstOff";
+  return prices.taxTreatment === "inclusive" ? "gstIncluded" : "gstOnTop";
+}
+
 /** What the owner may do with the plan now. */
 export function planActions(view: PlanView, nowMillis: number):
   {canBuy: boolean; canPay: boolean; canCancel: boolean} {
@@ -188,4 +195,19 @@ export function planActions(view: PlanView, nowMillis: number):
     canCancel: plan.plan === "toolsOnly" && (plan.status === "pendingPayment" ||
       activeToolsOnly && plan.endsAtMillis === null),
   };
+}
+
+/** Where the free trial stands, in words. */
+export function trialText(trial: TrialStatus): string {
+  const end = trial.endsAtMillis === null ? "" : dayLabel(trial.endsAtMillis);
+  switch (trial.state) {
+  case "notStarted": return copy.trial.notStarted;
+  case "scheduled": return fill(copy.trial.scheduled,
+    {date: trial.startsAtMillis === null ? "" : dayLabel(trial.startsAtMillis)});
+  case "active": return trial.daysLeft === 1 ? fill(copy.trial.activeOne, {date: end}) :
+    fill(copy.trial.active, {days: `${trial.daysLeft ?? 0} days`, date: end});
+  case "ended": return fill(copy.trial.ended, {date: end});
+  case "none": return copy.trial.none;
+  default: return copy.trial.unconfigured;
+  }
 }

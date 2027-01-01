@@ -9,11 +9,12 @@ import type {
 // guest has already heard it is settled in tellGuests.
 
 type Contest = EventContestDocument["contests"][number];
-export type RunMessage = Exclude<EventRunUpdateDocument["kind"], "photos">;
+export type RunMessage = Extract<EventRunUpdateDocument["kind"],
+  "start" | "upNext" | "results">;
 
 export interface DueUpdate extends
-  Pick<EventRunUpdateDocument, "kind" | "entryId" | "contestId" |
-    "roundIndex"> {
+  Pick<EventRunUpdateDocument, "entryId" | "contestId" | "roundIndex"> {
+  kind: RunMessage;
   /** Names what happened. One guest hears of one occurrence once. */
   occurrence: string;
 }

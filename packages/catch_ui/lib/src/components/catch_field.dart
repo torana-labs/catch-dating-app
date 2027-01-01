@@ -8,6 +8,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:catch_ui/src/components/catch_field_activity_notification.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,7 +44,7 @@ final class CatchField<T> extends StatefulWidget
   static const pressOverlayKey = ValueKey<String>('catch-field-press-overlay');
 
   const CatchField.read({
-    required CatchFieldCopy copy,
+    CatchFieldCopy? copy,
     Key? key,
     CatchFieldSecondaryAction? secondaryAction,
     Set<WidgetState> states = const <WidgetState>{},
@@ -93,7 +94,7 @@ final class CatchField<T> extends StatefulWidget
   /// explicit constructor preserves those existing value rows while exposing
   /// the handoff's independent two-line title and three-line body contract.
   const CatchField.content({
-    required CatchFieldCopy copy,
+    CatchFieldCopy? copy,
     Key? key,
     required String title,
     required String body,
@@ -139,7 +140,7 @@ final class CatchField<T> extends StatefulWidget
        );
 
   const CatchField.nav({
-    required CatchFieldCopy copy,
+    CatchFieldCopy? copy,
     Key? key,
     String? title,
     String? body,
@@ -190,7 +191,7 @@ final class CatchField<T> extends StatefulWidget
   /// A tappable field-shaped row whose action does not navigate or edit the
   /// value. Unlike [CatchField.nav], this constructor never renders a chevron.
   const CatchField.action({
-    required CatchFieldCopy copy,
+    CatchFieldCopy? copy,
     Key? key,
     String? title,
     String? body,
@@ -238,7 +239,7 @@ final class CatchField<T> extends StatefulWidget
        );
 
   const CatchField.toggle({
-    required CatchFieldCopy copy,
+    CatchFieldCopy? copy,
     super.key,
     this.title,
     this.body,
@@ -277,7 +278,7 @@ final class CatchField<T> extends StatefulWidget
        );
 
   const CatchField.input({
-    required CatchFieldCopy copy,
+    CatchFieldCopy? copy,
     super.key,
     required String this.title,
     int titleMaxLines = 1,
@@ -394,7 +395,7 @@ final class CatchField<T> extends StatefulWidget
   /// reveals below it. [disclosureMode] selects caller-owned expansion or
   /// the initial local state. Save and error state remain caller-owned.
   const CatchField.control({
-    required CatchFieldCopy copy,
+    CatchFieldCopy? copy,
     super.key,
     required String this.title,
     this.body,
@@ -453,7 +454,7 @@ final class CatchField<T> extends StatefulWidget
   /// options. Selection state stays caller-owned; this method owns the exact
   /// chip geometry, wrapping, press motion, and field commit bar.
   factory CatchField.choices({
-    required CatchFieldCopy copy,
+    CatchFieldCopy? copy,
     Key? key,
     required String title,
     String? body,
@@ -517,7 +518,7 @@ final class CatchField<T> extends StatefulWidget
   /// and setup choices use the existing [CatchChoiceTile] primitive through
   /// this field-owned facade.
   factory CatchField.optionCards({
-    required CatchFieldCopy copy,
+    CatchFieldCopy? copy,
     Key? key,
     required String title,
     String? body,
@@ -568,7 +569,7 @@ final class CatchField<T> extends StatefulWidget
 
   /// Numeric disclosure with 44px repeat targets and optional draft clearing.
   factory CatchField.stepper({
-    required CatchFieldCopy copy,
+    CatchFieldCopy? copy,
     Key? key,
     required String title,
     String? body,
@@ -633,7 +634,7 @@ final class CatchField<T> extends StatefulWidget
   /// This primitive owns edit affordances, focus, typography, and actions.
   /// Content and commit actions animate below the row.
   const CatchField.inputActions({
-    required CatchFieldCopy copy,
+    CatchFieldCopy? copy,
     super.key,
     required String this.title,
     this.contract,
@@ -723,7 +724,7 @@ final class CatchField<T> extends StatefulWidget
          explicitSave: true,
        );
   const CatchField.add({
-    required CatchFieldCopy copy,
+    CatchFieldCopy? copy,
     Key? key,
     required String title,
     VoidCallback? onTap,
@@ -741,7 +742,7 @@ final class CatchField<T> extends StatefulWidget
 
   // One const initialization path keeps row modes on the same slot defaults.
   const CatchField._row({
-    required CatchFieldCopy copy,
+    CatchFieldCopy? copy,
     super.key,
     this.title,
     this.body,
@@ -812,7 +813,7 @@ final class CatchField<T> extends StatefulWidget
        );
 
   const CatchField._select({
-    required CatchFieldCopy copy,
+    CatchFieldCopy? copy,
     super.key,
     required String this.title,
     this.contract,
@@ -857,7 +858,7 @@ final class CatchField<T> extends StatefulWidget
        );
 
   factory CatchField.select({
-    required CatchFieldCopy copy,
+    CatchFieldCopy? copy,
     Key? key,
     required String title,
     CatchContractFieldConstraints? contract,
@@ -913,7 +914,7 @@ final class CatchField<T> extends StatefulWidget
     emptyValueText: emptyValueText,
   );
 
-  @override
+  /// Words for this field alone; null says what the app's scope says.
   final CatchFieldCopy? _copy;
 
   /// Primary row text or input label.

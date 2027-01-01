@@ -2,6 +2,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_avatar.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/primitives/catch_icon.dart';
+import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
@@ -72,9 +73,11 @@ class CatchTabBarIdentity extends StatelessWidget {
                   color: color,
                 ));
       final note = this.note;
-      final tile = InkWell(
+      final tile = CatchPressSurface(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(CatchRadius.sm),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(CatchRadius.sm),
+        ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(
             minWidth: GeneratedCatchSizeTokens.touchMin,

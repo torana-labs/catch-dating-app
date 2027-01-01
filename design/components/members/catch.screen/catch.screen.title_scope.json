@@ -1,0 +1,26 @@
+{
+  "id": "catch.screen.title_scope",
+  "symbol": "CatchScreenTitleScope",
+  "file": "packages/catch_ui/lib/src/patterns/catch_screen_title_scope.dart",
+  "summary": "Publishes the page's title, whether the page scrolls under its bar and how far the title has moved into it; CatchScreen is its only provider, and the top bar, the title card and a page heading read it.",
+  "states": [
+    "rest",
+    "scrolled"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.screen",
+    "parentConceptId": "catch.screen",
+    "qualifier": "anatomy",
+    "decisionRef": "contract-family:catch.screen"
+  },
+  "level": "L4",
+  "roleNoun": "Scope",
+  "naming": {
+    "useCase": "ScreenTitle",
+    "comparedWith": [
+      "catch.screen"
+    ],
+    "reason": "One value drives every part of the top of a screen, so they can never disagree about where the title is."
+  }
+}

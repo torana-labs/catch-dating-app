@@ -1,6 +1,6 @@
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {brand} from "@catch/brand";
-import {cleanup, render, screen, within} from "@testing-library/react";
+import {cleanup, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {
   claimedOrganizerPage,
@@ -10,17 +10,21 @@ import {
   organizerPageReadAt,
   organizerStoryListing,
 } from "../../../../stories/fixtures/organizerPages";
+import {ownerViewFixture, ownerViewStoryBackends} from "../../../../stories/fixtures/ownerView";
 import {HostListingPage} from "../HostListingPage";
 import type {OrganizerPageRecord} from "../../model/organizerPage";
 import type {HostListing} from "../../model/types";
 import {guestAppActionLabel} from "../../../../content/site";
 
-vi.mock("../../../../shared/analytics/analytics", () => ({trackMarketingEvent: vi.fn(), getMarketingConsent: () => null, openMarketingConsentPreferences: vi.fn(),
+vi.mock("../../../../shared/analytics/analytics", () => ({holdAdTagsForPrivateSurface: () => () => undefined, trackMarketingEvent: vi.fn(), getMarketingConsent: () => null, openMarketingConsentPreferences: vi.fn(),
   marketingConsentChangedEvent: "catch:marketing-consent-changed"}));
 vi.mock("../../model/analytics", () => ({trackOrganizerAnalytics: vi.fn(), observeOrganizerPageView: vi.fn(() => () => undefined)}));
 vi.mock("../../model/observeOrganizerProviders", () => ({observeOrganizerProviders: vi.fn(() => () => undefined)}));
 
 afterEach(cleanup);
+// jsdom does no layout, so it has no scrollIntoView.
+const scrolled = vi.fn();
+HTMLElement.prototype.scrollIntoView = scrolled;
 
 function renderPage(page: OrganizerPageRecord, listing: HostListing = organizerStoryListing(page),
   props: Partial<Parameters<typeof HostListingPage>[0]> = {}) {
@@ -42,7 +46,7 @@ describe("HostListingSections", () => {
     const follow = screen.getByRole("button", {name: "Follow"});
     const nextUp = screen.getByRole("link", {name: /Next up · in 2 days/u});
     const links = screen.getByRole("navigation", {name: "Links"});
-    const order = [name, follow, nextUp, links, ...["Notes", "More dates", "What it’s like", "What people say", "About"]
+    const order = [name, follow, nextUp, links, ...["More dates", "Notes", "What it’s like", "What people say", "About"]
       .map((heading) => screen.getByRole("heading", {name: heading})), container.querySelector("footer")!];
     for (let index = 1; index < order.length; index += 1) expect(follows(order[index - 1], order[index])).toBe(true);
     expect(within(links).getAllByRole("link")[0].textContent).toContain("Lantern Night · Sat 14 Nov");
@@ -94,6 +98,9 @@ describe("HostListingSections", () => {
       "/events/lantern-wed-4/", "https://luma.com/lantern-lantern-night-14", "/events/lantern-15k-22/", "/events/lantern-sun-29/",
     ]);
     expect(events.getAllByText(/on Luma$/u)).toHaveLength(1);
+    // What each row says to do is drawn inside the one link, never a second control.
+    expect(events.getAllByRole("link").map((link) => link.textContent?.match(/Book|Get tickets|Details/u)?.[0])).toEqual(["Book", "Get tickets", "Book", "Details"]);
+    expect(events.queryAllByRole("button")).toHaveLength(0);
   });
 
   it("labels each review Booked on Catch or Unverified and explains Unverified", () => {
@@ -103,6 +110,8 @@ describe("HostListingSections", () => {
     expect(reviews.getAllByText("Unverified")).toHaveLength(1);
     expect(reviews.getByText(`Reviews marked Unverified weren’t booked on ${brand.name}.`)).toBeTruthy();
     expect(reviews.getByText(/^Kabir replied: /u)).toBeTruthy();
+    expect(reviews.getByRole("img", {name: "Reviews by stars: 5 stars 142; 4 stars 32; 3 stars 8; 2 stars 3; 1 star 1"})).toBeTruthy();
+    expect(reviews.getByText(`All 186 published reviews. The score above counts only people who booked on ${brand.name}.`)).toBeTruthy();
   });
 
   it("ends a generated page with the claim, and never shows intake notes", () => {
@@ -183,6 +192,24 @@ describe("HostListingSections", () => {
     renderPage(noReviewsOrganizerPage);
     expect(screen.queryByRole("heading", {name: "What people say"})).toBeNull();
   });
+
+  it("gives the team Message followers where visitors see Follow, and opens it on the message", async () => {
+    const show = (capabilities?: Parameters<typeof ownerViewFixture>[1]) => renderPage(claimedOrganizerPage, undefined,
+      {ownerBackends: ownerViewStoryBackends(ownerViewFixture("owner", capabilities)), ownerUid: "owner-uid"});
+    show();
+    const message = await screen.findByRole("button", {name: "Message followers"});
+    expect(screen.queryByRole("button", {name: "Follow"})).toBeNull();
+    expect(screen.getByText("Only you and your team see this.")).toBeTruthy();
+    fireEvent.click(message);
+    expect(screen.getByRole("tab", {name: "Audience"}).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("textbox", {name: "Your message"})).toBeTruthy();
+    await waitFor(() => expect(scrolled).toHaveBeenCalledTimes(1));
+    cleanup();
+    // Someone on the team who may not message followers keeps the page as visitors see it.
+    show({capabilities: ["insights"]});
+    await screen.findByText("Only you and your team see this.");
+    expect(screen.getByRole("button", {name: "Follow"})).toBeTruthy();
+  }, 20_000);
 
   it("labels a women-led event among the dates", () => {
     const [first, second, ...rest] = claimedOrganizerPage.upcomingEvents;

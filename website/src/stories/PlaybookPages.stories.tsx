@@ -9,6 +9,7 @@ import start from "@content/playbook/pages/host/start.json";
 import switchPage from "@content/playbook/pages/host/switch.json";
 import bookings from "@content/playbook/pages/product/bookings.json";
 import event from "@content/playbook/pages/product/event.json";
+import aiAssistants from "@content/playbook/pages/product/ai-assistants.json";
 import forms from "@content/playbook/pages/product/forms.json";
 import guests from "@content/playbook/pages/product/guests.json";
 import howItWorks from "@content/playbook/pages/product/how-it-works.json";
@@ -21,6 +22,7 @@ import about from "@content/playbook/pages/resources/about.json";
 import app from "@content/playbook/pages/resources/app.json";
 import playbookRunClub from "@content/playbook/pages/resources/playbook-run-club.json";
 import playbooks from "@content/playbook/pages/resources/playbooks.json";
+import safety from "@content/playbook/pages/resources/safety.json";
 import stories from "@content/playbook/pages/resources/stories.json";
 import noShowCalculator from "@content/playbook/pages/resources/tools-no-show-calculator.json";
 import eventPageFromLink from "@content/playbook/pages/resources/tools-event-page-from-link.json";
@@ -50,6 +52,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 // The page as the renderer gets it: validated, with its brand tokens resolved.
+const safetyPage = applyBrand(validatedPlaybookPage(safety));
 const runClubsPage = applyBrand(validatedPlaybookPage(runClubs));
 const pricingPage = applyBrand(validatedPlaybookPage(pricing));
 const aboutPage = applyBrand(validatedPlaybookPage(about));
@@ -66,6 +69,7 @@ const roomPage = livePlaybookPage(applyBrand(validatedPlaybookPage(room)));
 const eventPage = livePlaybookPage(applyBrand(validatedPlaybookPage(event)));
 const guestsPage = livePlaybookPage(applyBrand(validatedPlaybookPage(guests)));
 const reportsPage = livePlaybookPage(applyBrand(validatedPlaybookPage(reports)));
+const aiAssistantsPage = livePlaybookPage(applyBrand(validatedPlaybookPage(aiAssistants)));
 const formsPage = livePlaybookPage(applyBrand(validatedPlaybookPage(forms)));
 
 /** A playbook page at one of its board's widths: the bands' container queries read the frame. */
@@ -244,7 +248,7 @@ export const ProductHowItWorks390: Story = {
   render: () => <PlaybookAt page={howItWorksPage} width={390} />,
 };
 
-/** The ProductYourPage board's live bands: the page, the owner's numbers, what's on it and claiming. */
+/** The ProductYourPage board's live bands: the page, what's on it, claiming and the owner's numbers. */
 export const ProductYourPage: Story = {
   name: "/product/your-page/ · 1280",
   parameters: {
@@ -380,6 +384,23 @@ export const ProductForms390: Story = {
   render: () => <PlaybookAt page={formsPage} width={390} />,
 };
 
+/** Connect your AI assistant: what it can do, what needs the person, and how to connect (no board). */
+export const ProductAiAssistants: Story = {
+  name: "/product/ai-assistants/ · 1280",
+  parameters: {
+    catchRoute: {id: "product_ai_assistants", path: "/product/ai-assistants/", reviewStates: ["page"], stateCoverage: {storybook: [], manual: ["page"]}},
+    catchComponent: {id: "route_playbook_page", routeIds: ["product_ai_assistants"], states: ["product-ai-assistants"]},
+  },
+  render: () => <PlaybookAt page={aiAssistantsPage} width={1280} />,
+};
+
+/** The phone width: every band stacks. */
+export const ProductAiAssistants390: Story = {
+  name: "/product/ai-assistants/ · 390",
+  parameters: {catchComponent: {id: "route_playbook_page", routeIds: ["product_ai_assistants"], states: ["product-ai-assistants"]}},
+  render: () => <PlaybookAt page={aiAssistantsPage} width={390} />,
+};
+
 // Resources: the no-show calculator, the host playbooks, the guest app page, and the shelved stories pages with fictional fixtures.
 // The pages as the renderer gets them: validated, with their brand tokens resolved.
 const calculatorPage = applyBrand(validatedPlaybookPage(noShowCalculator));
@@ -410,7 +431,7 @@ export const NoShowCalculatorPage390: Story = {
   render: () => <PlaybookAt page={calculatorPage} width={390} />,
 };
 
-/** The PlaybookLinkTool board: the hero, the event tool in its try band, what it does and the closing band with the Host app's badges. */
+/** The PlaybookLinkTool board: the event tool in the opening band, what to paste, the steps, what it does, questions and the closing band with the Host app's badges. */
 export const EventPageFromLinkPage: Story = {
   name: "/tools/event-page-from-link/ · 1280",
   parameters: {catchComponent: {id: "route_playbook_page", routeIds: ["tools_event_page_from_link"], states: ["event-page-from-link"]}},
@@ -428,7 +449,20 @@ export const EventPageFromLinkPage390: Story = {
   render: () => <PlaybookAt page={eventPageFromLinkPage} width={390} />,
 };
 
-/** The PlaybookPlaybooks board without its readership card and city band: the intro and one tile per guide. */
+/** The PlaybookSafety board without its guest review: the photo in the pink panel, the terms' own rules on white cards, and 112 in its box. */
+export const SafetyPage: Story = {
+  name: "/safety/ · 1280",
+  parameters: {catchComponent: {id: "route_playbook_page", routeIds: ["safety"], states: ["safety"]}},
+  render: () => <PlaybookAt page={safetyPage} width={1280} />,
+};
+/** The phone board, with the guest pages' phone bar at its foot. */
+export const SafetyPage390: Story = {
+  name: "/safety/ · 390",
+  parameters: {catchComponent: {id: "route_playbook_page", routeIds: ["safety"], states: ["safety"]}},
+  render: () => <PlaybookAt page={safetyPage} width={390} />,
+};
+
+/** The PlaybookPlaybooks board without its readership numbers and city band: the intro beside a card of the guides, and one tile per guide. */
 export const PlaybooksHub: Story = {
   name: "/playbooks/ · 1280",
   parameters: {catchComponent: {id: "route_playbook_page", routeIds: ["playbooks"], states: ["playbooks"]}},
@@ -440,7 +474,7 @@ export const PlaybooksHub390: Story = {
   render: () => <PlaybookAt page={playbooksPage} width={390} />,
 };
 
-/** The PlaybookGuide board, city-neutral: the article with its contents, the pricing aside, keep reading and the closing band. */
+/** The PlaybookGuide board, city-neutral: the article with its contents, the next step for the format, keep reading and the closing band. */
 export const RunClubGuide: Story = {
   name: "/playbooks/run-club/ · 1280",
   parameters: {catchComponent: {id: "route_playbook_page", routeIds: ["playbook_guide"], states: ["playbook-guide"]}},

@@ -34,6 +34,13 @@ describe("CatchCtaSection", () => {
     expect(screen.getByRole("button", {name: "Get it on Google Play"})).toBeTruthy();
   });
 
+  it("draws what comes after the badges under them", () => {
+    render(<CatchCtaSection afterStores={<form aria-label="Sample link" />} stores={[{store: "appStore", label: "Download on the App Store",
+      badgeSrc: "/app-store.svg", href: "https://example.com/app"}]} title="Headline" />);
+    const store = screen.getByRole("link", {name: "Download on the App Store"});
+    expect(store.compareDocumentPosition(screen.getByRole("form", {name: "Sample link"})) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("sets media beside the copy on an expanded page and runs it flush", () => {
     render(
       <CatchRoot size="expanded" theme="day">
@@ -79,5 +86,12 @@ describe("CatchCtaSection", () => {
     expect(Array.from(grid.children).map((child) => (child as HTMLElement).dataset.wide ?? "")).toEqual(["", "", "", "", "", "start", "end"]);
     expect(screen.getByRole("form", {name: "Notify"})).toBeTruthy();
     expect(screen.getByText("Sunday run")).toBeTruthy();
+  });
+
+  it("ticks its lines under the lead, before the badges", () => {
+    render(<CatchCtaSection lead="A lead." ticks={["First term", "Second term"]} title="Headline" />);
+    const list = screen.getByRole("list");
+    expect([...list.querySelectorAll("li")].map((item) => item.textContent)).toEqual(["First term", "Second term"]);
+    expect(screen.getByText("A lead.").compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

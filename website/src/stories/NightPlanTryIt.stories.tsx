@@ -7,8 +7,10 @@ import type {PlaybookLeadForm} from "@content/playbook/playbookContract";
 import {nightPlanTryItNode} from "../features/tryIt/ui/NightPlanTryIt";
 import {provideNightPlanDeps, type NightPlanDeps} from "../features/tryIt/controllers/useNightPlanController";
 import {PageShell} from "../shared/site";
+import {provideTryItDraftsClient} from "../features/tryIt/controllers/useTryItDrafts";
 import {fixtureCaller, fixtureEventId, scriptedTryItClient} from "./fixtures/tryItCommands";
 import {fixtureRehearsalUrl, nightPlanFixtures} from "./fixtures/nightPlanCommands";
+import {scriptedDraftsClient} from "./fixtures/tryItDrafts";
 
 const meta = {
   title: "Marketing Website/Try-it tools/Plan your night",
@@ -28,7 +30,7 @@ function ToolAt({width, deps}: {width: 390 | 560; deps: NightPlanDeps}) {
   return (
     <div style={{container: "catch-site / inline-size", margin: "0 auto", width}}>
       <PageShell>
-        {provideNightPlanDeps(deps, nightPlanTryItNode({form, pageId: "product_room", sectionId: "try"}))}
+        {provideTryItDraftsClient(scriptedDraftsClient(), provideNightPlanDeps(deps, nightPlanTryItNode({form, pageId: "product_room", sectionId: "try"})))}
       </PageShell>
     </div>
   );

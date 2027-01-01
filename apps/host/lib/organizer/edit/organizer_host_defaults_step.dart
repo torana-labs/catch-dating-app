@@ -188,16 +188,6 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
         .toList(growable: false);
     return CatchSection(
       title: context.l10n.hostsOrganizerHostDefaultsStepTextDefaultEventPolicy,
-      footer: Padding(
-        padding: CatchInsets.fieldSectionChildTop,
-        child: CatchText(
-          context
-              .l10n
-              .hostsOrganizerHostDefaultsStepTextTheseDefaultsPrefillNew,
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),
-      ),
       children: [
         if (widget.activityKind case final activityKind?)
           CatchField<ActivityKind>.choices(

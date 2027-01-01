@@ -19,7 +19,6 @@ vi.mock("./publicCatalog", () => ({
   publicReader: async () => ({}),
 }));
 vi.mock("./discoverySitemap", () => ({readIndexedDiscoveryPaths: async () => [], readIndexedOrganizerPaths: async () => []}));
-vi.mock("./publicContact", () => ({readPublicContact: async () => null}));
 vi.mock("./publicEnvironment", () => ({productionIndexing: () => true}));
 
 interface Route {

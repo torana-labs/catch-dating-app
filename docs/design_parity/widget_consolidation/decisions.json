@@ -6663,7 +6663,8 @@
       "rationale": "Rendered review pins five semantic message tones and compact error/retry recipes before edits. CatchSurface.message and CatchInlineMessageSurface independently built the same icon/title/message row; CatchErrorBanner only supplied its error recipe. One CatchBanner now owns that renderer with semantic tone and named error constructors. All production callers and app copy adapters migrate without a forwarding alias; the existing catch.error_banner registry identity is renamed catch.banner, and feature references move in the same slice. Error mapping stays app-owned. The message duration parameter now reaches the reduced-motion-aware surface instead of being dropped.",
       "decidedBy": "owner-delegated:2026-09-08 -> codex source and rendered family review",
       "date": "2026-09-08",
-      "status": "implemented-source-pending-phase-4-ci"
+      "status": "superseded-2026-12-31",
+      "supersededBy": "issue-3484:one-message-in-a-page"
     },
     {
       "clusterId": "pattern-family:toggle-canonical-input",
@@ -6679,7 +6680,7 @@
         {
           "name": "CatchFieldToggle",
           "action": "absorb",
-          "target": "CatchToggleInput.field"
+          "target": "CatchToggleInput"
         }
       ],
       "rationale": "The field wrapper had one production construction site and only forwarded every argument to the existing CatchToggle.field recipe. Remove that extra identity and retain the shared normal/field implementation under the explicit Toggle Input role. The new implementation is byte-identical after symbol renames; both original geometry images, keyboard/save/semantics behavior, platform touch targets and affected Host flows pass. The duplicate field preview is folded into the canonical contract with no lost production state. The lint canonical-control name and existing form-policy path follow the rename; lint-plugin validation remains CI-only.",
@@ -9014,6 +9015,33 @@
       "rationale": "CAT-244 option B (coordinator comment 1a0b6881-11f1-4a94-a3ee-9223d9019fe7) approves one acknowledgement/checklist material with checked semantics, twinned in Flutter and React. Settings keep CatchToggleInput and multi-select groups keep CatchChoiceInput. No tri-state, raw styling, form API or new token is added; existing checkbox and consent adapters migrate after acceptance by their meaning.",
       "decidedBy": "owner-delegated:2026-10-24 -> claude",
       "date": "2026-10-25",
+      "status": "implemented"
+    },
+    {
+      "clusterId": "issue-3484:one-message-in-a-page",
+      "decision": "absorb-into-existing",
+      "canonicalSymbol": "CatchNotice",
+      "members": [
+        {
+          "name": "CatchNotice",
+          "action": "keep",
+          "detail": "CatchNotice.inline is the one message in a page. It draws its one or two actions itself, as the button a row ends in."
+        },
+        {
+          "name": "CatchBanner",
+          "action": "absorb",
+          "target": "CatchNotice.inline",
+          "detail": "The message, error and errorWithRetry recipes and their tones go, and the web twin with them. CatchBanner.statuses stays for the strips under a top bar."
+        },
+        {
+          "name": "CatchLocalizedErrorBanner",
+          "action": "keep",
+          "detail": "The same error mapping, now over the notice."
+        }
+      ],
+      "rationale": "The two pieces drew the same message two ways: a banner with a faint wash and a text button, and a notice with a pale status tint and its icon first. A failed save looked different from a failed payment on the next page, and the 43 notices with an action used three button looks. One piece now owns every message about what is around it, and the rulebook says where each kind of failure shows (docs/ui_rules.md, R5 and R11).",
+      "decidedBy": "owner-delegated:2026-12-31 -> claude",
+      "date": "2026-12-31",
       "status": "implemented"
     }
   ]

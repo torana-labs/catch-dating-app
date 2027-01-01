@@ -9,6 +9,7 @@ import {
 } from "@catch/web-ui";
 import {notFoundCopy as copy} from "@content/notFound";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../../shared/site";
+import {GuestPhoneBar} from "../../marketing/ui/GuestPhoneBar";
 import {whatsOnBody} from "../model/whatsOnBody";
 
 type TileId = keyof typeof copy.tiles;
@@ -49,7 +50,7 @@ function Tiles() {
  * The not-found page, as the Live404 board: the site header, one band with
  * the page-not-found headline, four ways on (what's on, the organizer
  * directory, claiming a listing and hosting) and the way home or to help,
- * then the site footer. Unknown routes and the static 404.html render it.
+ * then the site footer, and the guest phone bar on a phone. Unknown routes and the static 404.html render it.
  */
 export function NotFoundPage() {
   return (
@@ -66,6 +67,7 @@ export function NotFoundPage() {
         </CatchSurface>
       </WebsitePageMain>
       <PublicSiteFooter />
+      <GuestPhoneBar href={copy.tiles.whatsOn.link.href} label={copy.tiles.whatsOn.link.label} source="not_found" />
     </CatchRoot>
   );
 }

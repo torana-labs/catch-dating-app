@@ -112,3 +112,9 @@ export const CatalogUnavailable: Story = {
   parameters: {catchComponent: {id: "route_visitor_discovery", routeIds: ["visitor_discovery"], states: ["catalog-unavailable"]}},
   render: () => page({...homeCatalogFixture("mumbai"), phase: "unavailable"}, "/mumbai/"),
 };
+
+/** A city not open yet on a 390px page. */
+export const LaunchingSoon390: Story = {
+  name: "/pune/ · launching soon · 390",
+  render: () => page(puneLaunchingSoonCatalog, "/pune/", 390),
+};

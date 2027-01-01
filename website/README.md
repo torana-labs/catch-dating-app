@@ -4,7 +4,7 @@ status: active
 
 # Catch Marketing Website
 
-React marketing surface for `catchdates.com`. Production serves the Next.js
+React marketing surface for `joinoutmore.com`. Production serves the Next.js
 render on Cloud Run.
 
 ## Build and run
@@ -293,6 +293,14 @@ Primary web events:
   one conversion stays its host lead (`generate_lead`, and under marketing
   `Lead` and the Ads conversion).
 - `lead_form_failed`
+- `try_it_started`, `try_it_phone_asked`, `try_it_code_sent`,
+  `try_it_result_shown`, `try_it_claimed`: the five steps of every try-it
+  tool, each at most once per visit to the tool, with `tool`, `page_path`
+  without its query and the city's slug as `city` once one is known (the city
+  picked in the tool, else the one the visitor chose on the site). A visitor
+  whose phone is already confirmed skips the two phone steps. `claimed` is a
+  press on a claim link or a store badge; the plan-a-night tool has neither,
+  so there it is the plan saved on the draft event.
 - `city_selected`
 - `role_selected`
 - `waitlist_started`

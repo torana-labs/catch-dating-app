@@ -1145,9 +1145,10 @@ Screen composition is a closed family, not a per-feature assembly exercise:
   tabs) draws `CatchViewScreen`, which switches each view's body in place
   under one top bar and keeps each view's scroll position. The body picks its
   `CatchPageBody` recipe, which owns the readable lane and gutters.
-- A section-composed page puts `CatchSectionList.responsive` in
-  `CatchPageBody.screen`; the screen frame scrolls
-  it. Navigation depth uses `CatchNavigationViewport`
+- A section-composed page lists its sections in `CatchPageBody.sections`,
+  which spaces them, with a second column's in `aside`; the screen frame
+  scrolls it. Older pages still put `CatchSectionList.responsive` in
+  `CatchPageBody.screen`. Navigation depth uses `CatchNavigationViewport`
   with route-owned ordered levels; expanded layouts retain the entire path in
   a horizontally scrollable strip with pointer/keyboard resizing. Compact
   layouts show the active pane without changing the navigation destination.
@@ -1623,9 +1624,8 @@ Use semantic inset contracts for repeated shells:
 - `CatchInsets.pageHorizontal` when a page or list owns only its horizontal
   gutters.
 - `CatchInsets.formStepBody` for create and edit form steps.
-- `CatchInsets.content*`, `CatchInsets.tile*`, and
-  `CatchInsets.compactControlContent` for card, tile, list, pill, chip, and
-  compact-control internals.
+- `CatchInsets.content*` and `CatchInsets.tile*` for card, tile and list
+  internals.
 
 When sibling surfaces must align, define one named inset near the owning widget
 or primitive and reuse it. Do not scatter equivalent anonymous `EdgeInsets`
@@ -1796,6 +1796,13 @@ Use slivers when a screen needs:
 - lazy repeated rows below a custom header;
 - route-owned and tab-owned scroll positions that must coordinate.
 
+`CatchScreen` already gives every scrolled page one `CustomScrollView`: the
+pinned room its bar covers, the title card, then the body. The bar draws over it
+rather than being a sliver in it, because one bar serves the several scrolls of
+a screen with views. The pinned room is what tells Flutter the bar is there, so a
+focused input or an opening field is revealed below it. A screen passes `body` as
+a box and does not write slivers to get a title that shrinks.
+
 Prefer box layout for auth, onboarding, create/edit forms, bottom sheets,
 dialogs, short settings pages, and small reusable widgets that need to work
 inside more than one scroll context.
@@ -1861,8 +1868,8 @@ Team) draws `CatchViewScreen`:
 | Home dashboard | Keep one scroll view under `CatchScreen`; do not reintroduce Dashboard/Activity tabs without a product decision. |
 | Explore | Keep sliver-native. This remains the strongest mixed event/club discovery pattern. |
 | Chats list | Keep sliver shell; make populated body sliver-native only if list scale or tests demand it. |
-| Event detail | Keep sliver-native because the collapsing hero justifies it. |
-| Club detail | Keep sliver-native with agenda-style event list. |
+| Event detail | A box body in `CatchScreen` under a `subject` bar; its heading is marked with `CatchScreenTitleMarker`. |
+| Organizer page | A box body in `CatchScreen` under a `subject` bar; the name is marked with `CatchScreenTitleMarker`. |
 | User profile | Draw the profile's peer views with `CatchViewScreen`; each view keeps its own body and scroll position. |
 | Map-heavy screens | Keep the stable full-bleed viewport, drawn as an immersive `CatchScreen.fullBleed`; overlays continue to own their local safe-area insets. |
 | Attendance sheet | Keep box-based while it remains a modal/sheet. |
@@ -2188,9 +2195,10 @@ delivery channels:
   their distinct meaning and layout.
 - `CatchErrorBackButton` is the canonical route-exit action when retry would
   be dishonest or impossible.
-- `CatchBanner.error` is the persistent inline mutation/form error channel.
+- A danger `CatchNotice.inline` above the button is the persistent channel for a
+  save, a send or a form that failed.
 - `CatchLocalizedErrorBanner.mutation` is the persistent Riverpod mutation recipe
-  on the app-localized banner. Callers retain the mutation subscription; the
+  on that notice, with app-localized copy. Callers retain the mutation subscription; the
   recipe renders only its error state through the same copy/recovery boundary.
 - `listenToCatchMutationErrors` subscribes during the owning Consumer build,
   in the branch that owns the action. It preserves keyed mutation handles,
@@ -2418,7 +2426,8 @@ including aliases, tear-offs, state publishers, clearing/hiding methods, and
 `MaterialApp.scaffoldMessengerKey`. There is no production owner exemption.
 Deterministic probes cover Host, Consumer, shared/core code, aliases and
 lookalike non-Flutter types. Keep field validation beside its field, section/load
-failures beside their section, persistent mutation errors in `CatchBanner`, and
+failures beside their section, persistent mutation errors in a danger
+`CatchNotice.inline` above the button, and
 framework crash fallbacks in `CatchFrameworkErrorState`.
 
 Foreground match/message delivery has three owners shared by Host and Consumer:
@@ -3554,12 +3563,13 @@ qualifier today.
   owner and is not a Catch UI variant axis.
 - **Slots.** `leading`, `trailing`, `title`, `subtitle`, `kicker`, `meta`,
   `body`, `footer`, `actions`, `media`, `mediaOverlay`, `child`, `children`,
-  `navigation`, `topBar`, `dock`, `floatingAction`, `overlay`, `header`,
-  `summary`, `next`; builders end in `Builder`; callbacks start with `on`. The
-  last eight are the design system's own slot names for the app frame
-  (2026-11-04; `floatingAction` 2026-12-24): an app shell's `navigation` and
-  `overlay`, a screen's `topBar`, `dock`, `floatingAction` and `overlay`,
-  navigation's `header`, and a dock's `summary` and `next`.
+  `navigation`, `topBar`, `titleCard`, `dock`, `floatingAction`, `overlay`,
+  `header`, `summary`, `next`, `aside`; builders end in `Builder`; callbacks start
+  with `on`. The last ten are the design system's own slot names for the app frame
+  (2026-11-04; `floatingAction` 2026-12-24; `titleCard` 2026-12-30; `aside` 2026-12-31): an app
+  shell's `navigation` and `overlay`, a screen's `topBar`, `titleCard`, `dock`,
+  `floatingAction` and `overlay`, navigation's `header`, a dock's `summary` and `next`,
+  and a page's `aside`, its second column on a wide window.
 - **State objects.** `<Surface>State` (provider-free), `<Surface>ViewModel`
   (provider-owned composition), `<Surface>Controller` (mutations/flows), as
   contracted elsewhere in this document.
@@ -4439,8 +4449,9 @@ justify a violation of these rules.
 Pushed utility/list and identity routes use `CatchScreen`. It owns the
 page background and derives the top-bar divider from real vertical scroll
 notifications: no divider at rest, divider only while content is scrolled
-under the pinned compact bar. Root tab titles remain sliver content and scroll
-away; only deliberately declared search/filter/tab controls may pin.
+under the pinned compact bar. Root and pushed titles alike start large and
+shrink into that bar (`docs/ui_rules.md`, R3); only deliberately declared
+search/filter/tab controls may pin with it.
 
 ### Exhibit ARCH-ROUTE-CHROME-001: Pushed Route Chrome
 
@@ -4453,8 +4464,9 @@ content branches retain the same title voice and back behavior instead of
 building competing scaffolds.
 
 `CatchScreen` scrolls its body by default, and a page body never scrolls
-itself. `CatchScreen.fixed` holds a body that owns its scroll (a message list,
-a map, or `CatchPane`s in a split), and `CatchScreen.fullBleed` is the
+itself. `CatchScreen.fixed` holds a body that owns its scroll (a map, or
+`CatchPane`s in a split), `CatchScreen.thread` a message thread that runs under
+its bar on a phone, and `CatchScreen.fullBleed` is the
 deliberate edge-owned exception. The body's `CatchPageBody` recipe owns
 the lane and gutters, so feature routes cannot toggle responsive width or
 terminal-padding policy with booleans. Every variant publishes the same shell
@@ -5304,7 +5316,8 @@ A top bar has three action slots, in this order. `action` is the one quiet
 text action (`CatchTopBarAction`). `button` is the one labelled button
 (`CatchTopBarButton`): the bar sizes it as it does the text action, medium on
 compact windows and small on the wide 56 px row, and the screen picks only its
-label, icon and status. A compact row measures its title and labels: when they
+label, icon and status. On a phone's tab and pushed pages it is the bar's one
+solid control, and the other actions share a capsule before it. A compact row measures its title and labels: when they
 do not both fit, a button with an `icon` is drawn as an icon action whose
 tooltip and screen-reader label are the button's label, and a label without one
 takes a second line. `compact: CatchTopBarButtonMode.icon` asks for the icon on

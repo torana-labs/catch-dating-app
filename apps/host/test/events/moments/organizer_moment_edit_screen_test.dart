@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:catch_events/data/organizer_moments_repository.dart';
 import 'package:catch_events/domain/organizer_moment.dart';
+import 'package:catch_host_app/events/moments/organizer_moments_controller.dart';
 import 'package:catch_host_app/events/moments/organizer_moments_screen.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -14,6 +17,9 @@ const _program = OrganizerMomentScope.program('program-1');
 
 class _Moments extends Fake implements OrganizerMomentsRepository {
   final saved = <(OrganizerMomentAudience, OrganizerMomentAction)>[];
+
+  /// Holds each save until it completes.
+  Future<void>? held;
 
   @override
   Stream<List<OrganizerMoment>> watchMoments(OrganizerMomentScope scope) =>
@@ -30,6 +36,7 @@ class _Moments extends Fake implements OrganizerMomentsRepository {
     required OrganizerMomentAction action,
   }) async {
     saved.add((audience, action));
+    await held;
     return _moment(scope, duty: audience.duty, scopeIds: audience.scopeIds);
   }
 }
@@ -96,6 +103,35 @@ Future<void> _save(WidgetTester tester) async {
 }
 
 void main() {
+  test('a message saved after its list closed is still saved', () async {
+    final answer = Completer<void>();
+    final container = ProviderContainer(
+      overrides: [
+        organizerMomentsRepositoryProvider.overrideWithValue(
+          _Moments()..held = answer.future,
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final list = organizerMomentsControllerProvider(_event);
+    final open = container.listen(list, (_, _) {});
+    await container.read(list.future);
+    final moment = _moment(_event, duty: 'door');
+    final saving = container
+        .read(list.notifier)
+        .save(
+          name: moment.name,
+          initiation: moment.initiation,
+          sense: moment.sense,
+          audience: moment.audience,
+          action: moment.action,
+        );
+    open.close();
+    await container.pump();
+    answer.complete();
+    expect((await saving).momentId, 'moment-1');
+  });
+
   testWidgets('an event message picks from the jobs event staff hold', (
     tester,
   ) async {
@@ -110,7 +146,7 @@ void main() {
 
     await _save(tester);
     expect(moments.saved, isEmpty);
-    expect(find.text('Pick the duty.'), findsOneWidget);
+    expect(find.text('Pick a job.'), findsOneWidget);
 
     await _pick(tester, 'moment-audience-duty', 'Door');
     await _save(tester);

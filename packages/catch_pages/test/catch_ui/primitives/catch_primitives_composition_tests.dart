@@ -345,7 +345,7 @@ void _registerCatchPrimitivesCompositionTests() {
           builder: (context, setState) => CatchChoiceInput<CityOption>.form(
             copy: catchFieldLabelTextCopy(AppLocalizationsEn()),
             label: 'City',
-            values: defaultCityOptions,
+            values: defaultCityOptions.take(10).toList(),
             selected: selected,
             onChanged: (next) => setState(() => selected = next),
             mode: CatchChipMode.single,
@@ -372,7 +372,7 @@ void _registerCatchPrimitivesCompositionTests() {
             builder: (context, setState) => CatchChoiceInput<CityOption>.form(
               copy: catchFieldLabelTextCopy(AppLocalizationsEn()),
               label: 'City',
-              values: defaultCityOptions,
+              values: defaultCityOptions.take(10).toList(),
               selected: selected,
               isOptional: true,
               onChanged: (next) => setState(() => selected = next),
@@ -399,7 +399,7 @@ void _registerCatchPrimitivesCompositionTests() {
           CatchChoiceInput<CityOption>.form(
             copy: catchFieldLabelTextCopy(AppLocalizationsEn()),
             label: 'City',
-            values: defaultCityOptions,
+            values: defaultCityOptions.take(10).toList(),
             selected: const {},
             onChanged: (_) {},
             mode: CatchChipMode.single,
@@ -482,14 +482,8 @@ void _registerCatchPrimitivesCompositionTests() {
             const CatchBadge(label: 'paid', tone: CatchBadgeTone.success),
             const CatchBadge.live(label: 'live - 6h left'),
             CatchBadge(
-              label: 'reward',
-              tone: CatchBadgeTone.gold,
-              icon: CatchIcons.rating,
-            ),
-            CatchBadge(
               label: 'checked in',
-              size: CatchBadgeSize.action,
-              accentColor: Colors.deepPurple,
+              tone: CatchBadgeTone.success,
               icon: CatchIcons.check,
             ),
           ],
@@ -500,12 +494,7 @@ void _registerCatchPrimitivesCompositionTests() {
     expect(find.text('pending'), findsOneWidget);
     expect(find.text('paid'), findsOneWidget);
     expect(find.text('live - 6h left'), findsOneWidget);
-    expect(find.text('reward'), findsOneWidget);
     expect(find.text('checked in'), findsOneWidget);
-    expect(
-      tester.getSize(find.widgetWithText(CatchBadge, 'checked in')).height,
-      33,
-    );
     expect(find.byIcon(CatchIcons.check), findsOneWidget);
   });
 

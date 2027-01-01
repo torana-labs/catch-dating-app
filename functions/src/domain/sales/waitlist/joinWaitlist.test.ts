@@ -47,6 +47,7 @@ test(
       "fixtures/valid/join_waitlist_request_runner_compatibility.json",
       "fixtures/valid/join_waitlist_request_whatsapp.json",
       "fixtures/valid/join_waitlist_request_weddings.json",
+      "fixtures/valid/join_waitlist_request_weddings_started.json",
       "fixtures/valid/join_waitlist_request_host_phone_only.json",
       "fixtures/valid/join_waitlist_request_whatsapp_city_id.json",
       "fixtures/valid/join_waitlist_request_whatsapp_city_other.json",
@@ -161,6 +162,15 @@ test("WhatsApp launch notices store the consented phone per city",
       (again.consents as typeof consents).marketing.granted, true);
     assert.equal(again.status, "pending");
 
+    // What they would come to is kept when they say, and a later request
+    // that says nothing about it leaves it alone.
+    assert.equal("interests" in again, false);
+    await submit({...body, whatsapp: {...whatsapp,
+      interests: ["runs", "dinners"]}});
+    await submit(body);
+    assert.deepEqual(records.get(`launchWaitlist/${id}`)!.interests,
+      ["runs", "dinners"]);
+
     // Another city is its own request.
     await submit({...body, city: "Jaipur"});
     assert.equal([...records.keys()].filter(
@@ -169,12 +179,13 @@ test("WhatsApp launch notices store the consented phone per city",
     // The guest app's notice is its own row, purpose and source, with the
     // new-plans choice recorded separately and off unless ticked.
     assert.deepEqual(await submit({...body, whatsapp: {...whatsapp,
-      notice: "appLaunch", newPlans: true,
+      notice: "appLaunch", newPlans: true, interests: ["runs"],
       consentVersion: "app-launch-whatsapp-v1"}}),
     {status: 200, result: {ok: true, alreadyJoined: false}});
     const app = records.get(
       `launchWaitlist/${whatsappAppNoticeId("+919812345678", "Pune")}`)!;
     assert.equal(app.notice, "appLaunch");
+    assert.deepEqual(app.interests, ["runs"]);
     const appConsents = app.consents as typeof consents;
     assert.equal(appConsents.launchNotice.purpose, "appLaunchNotice");
     assert.equal(appConsents.launchNotice.source, "website_app_notify");
@@ -194,6 +205,7 @@ test("WhatsApp launch notices store the consented phone per city",
       {...body, city: ""},
       {...body, whatsapp: {...whatsapp, launchNotice: false}},
       {...body, whatsapp: {...whatsapp, marketing: undefined}},
+      {...body, whatsapp: {...whatsapp, interests: ["karaoke"]}},
     ]) {
       assert.equal((await submit(rejected)).status, 400);
     }
@@ -314,8 +326,6 @@ test("waitlistAllowedOrigins includes production custom domains", () => {
 
   assert.equal(origins.has(BRAND.web.origin), true);
   assert.equal(origins.has(BRAND.web.wwwOrigin), true);
-  assert.equal(origins.has("https://catchdates.com"), true);
-  assert.equal(origins.has("https://www.catchdates.com"), true);
   assert.equal(origins.has("http://127.0.0.1:5175"), true);
   assert.equal(origins.has("http://127.0.0.1:4187"), true);
   assert.equal(
@@ -329,7 +339,7 @@ test("waitlistAllowedOrigins scopes non-prod projects", () => {
 
   assert.equal(origins.has("https://catchdates-dev.web.app"), true);
   assert.equal(origins.has("https://catchdates-dev.firebaseapp.com"), true);
-  assert.equal(origins.has("https://catchdates.com"), false);
+  assert.equal(origins.has(BRAND.web.origin), false);
 });
 
 test("resolveWaitlistCorsOrigin rejects unknown origins", () => {
@@ -353,7 +363,7 @@ test("normalizeMarketingAttribution keeps known campaign fields", () => {
     firstTouch: {
       capturedAt: "2026-06-02T00:00:00.000Z",
       landingPath: "/?utm_source=meta&utm_campaign=mumbai",
-      landingUrl: "https://catchdates.com/?utm_source=meta",
+      landingUrl: `${BRAND.web.origin}/?utm_source=meta`,
       referrer: "https://instagram.com/",
       values: {
         fbclid: "fb-1",
@@ -373,7 +383,7 @@ test("normalizeMarketingAttribution keeps known campaign fields", () => {
     firstTouch: {
       capturedAt: "2026-06-02T00:00:00.000Z",
       landingPath: "/?utm_source=meta&utm_campaign=mumbai",
-      landingUrl: "https://catchdates.com/?utm_source=meta",
+      landingUrl: `${BRAND.web.origin}/?utm_source=meta`,
       referrer: "https://instagram.com/",
       values: {
         fbclid: "fb-1",
@@ -611,7 +621,7 @@ test("host intents preserve changes and exact retries", async (context) => {
 });
 
 
-test("Host intake keeps campaign labels out of the Sales record",
+test("Host intake keeps the campaign on the Sales record, with consent",
   async (context) => {
     if (!admin.apps.length) {
       admin.initializeApp({projectId: "demo-sales-intent"});
@@ -650,10 +660,13 @@ test("Host intake keeps campaign labels out of the Sales record",
       Record<string, unknown>;
     const now = Date.now();
     const touch = {capturedAt: new Date(now).toISOString(),
-      landingPath: "/host/", landingUrl: "https://catchdates.com/host/",
+      landingPath: "/host/", landingUrl: `${BRAND.web.origin}/host/`,
       referrer: null, values: {utm_source: "google", utm_medium: "cpc",
-        utm_campaign: "host_acquisition_2026"}};
+        utm_campaign: "host_acquisition_2026", gclid: "synthetic-click"}};
+    const consent = {choice: "analytics", analytics: true, marketing: false,
+      updatedAt: new Date(now - 1000).toISOString()};
     const body = {...original, email: "synthetic-labelled-host@example.test",
+      analytics: {...original.analytics as object, consent},
       attribution: {firstTouch: touch, lastTouch: touch}};
     let status = 0;
     let result: {hostLead?: {eventId: string; isNew: boolean}} = {};
@@ -665,7 +678,7 @@ test("Host intake keeps campaign labels out of the Sales record",
         result = value;
       }, send: () => undefined};
     await handler({method: "POST", body, ip: "synthetic-labelled-host",
-      get: (key: string) => key === "origin" ? "https://catchdates.com" :
+      get: (key: string) => key === "origin" ? BRAND.web.origin :
         key === "user-agent" ? "Synthetic Host browser" : undefined,
     } as never, response as never);
     assert.equal(status, 200);
@@ -673,7 +686,12 @@ test("Host intake keeps campaign labels out of the Sales record",
     const intent = [...records.entries()].find(([key]) =>
       key.startsWith("salesInboundIntents/"))![1];
     assert.deepEqual(intent.hostLead, result.hostLead);
-    assert.equal(intent.acquisitionAttribution, undefined);
+    const labels = {capturedAt: touch.capturedAt, landingPath: "/host/",
+      values: {utm_source: "google", utm_medium: "cpc",
+        utm_campaign: "host_acquisition_2026"}};
+    assert.deepEqual(intent.acquisitionAttribution, {
+      consentedAt: consent.updatedAt,
+      firstTouch: labels, lastTouch: labels});
     assert.equal([...records.entries()].find(([key]) =>
       key.startsWith("launchWaitlist/"))![1].marketingAttribution, null);
     assert.equal([...records.keys()].some((key) =>
@@ -770,4 +788,50 @@ test("a phone-only weddings application becomes a programme intent",
     assert.equal((await submit(noContact, "synthetic-weddings-2")).status, 400);
     assert.equal((await submit({...body, phone: "12345"},
       "synthetic-weddings-3")).status, 400);
+
+    // Step one alone is saved as started, then finished on the same record.
+    records.clear();
+    const intents = () => [...records.entries()]
+      .filter(([key]) => key.startsWith("salesInboundIntents/"));
+    const first = readFixture(
+      "fixtures/valid/join_waitlist_request_weddings_started.json") as
+      Record<string, unknown>;
+    const start = await submit(first, "synthetic-weddings-4");
+    assert.equal(start.status, 200);
+    assert.equal(intents().length, 1);
+    const [path, begun] = intents()[0];
+    const answers = begun.programmeApplication as Record<string, unknown>;
+    assert.equal(answers.stage, "started");
+    assert.equal(begun.programmeFinishedAt, undefined);
+    // Changed answers at step one replace the older ones.
+    await submit({...first, city: "Jaipur"}, "synthetic-weddings-4");
+    assert.equal(intents().length, 1);
+    assert.equal(records.get(path)?.city, "Jaipur");
+    // Staff may link it before it is finished; finishing keeps the link.
+    records.set(path, {...records.get(path), status: "linked",
+      organizerId: "organizer-a", linkedBy: "staff-a", linkRequestId: "link-a",
+      linkedAt: admin.firestore.Timestamp.now()});
+    // Starting never uses up the three sends an hour a finish needs.
+    for (let i = 0; i < 4; i += 1) {
+      await submit({...first, city: "Jaipur"}, "synthetic-weddings-4");
+    }
+    const finish = await submit(body, "synthetic-weddings-4");
+    assert.deepEqual([finish.status, finish.result], [200, start.result]);
+    assert.equal(intents().length, 1);
+    const finished = records.get(path)!;
+    assert.deepEqual(finished.programmeApplication,
+      body.programmeApplication);
+    assert.equal(finished.organizerId, "organizer-a");
+    assert.equal(finished.city, "Udaipur");
+    assert.ok(finished.programmeFinishedAt);
+    const now = admin.firestore.Timestamp.now();
+    assert.equal(validateIntent({...finished, createdAt: now, updatedAt: now,
+      programmeFinishedAt: now}), true, JSON.stringify(validateIntent.errors));
+    // A first step that arrives late, and an exact retry, change nothing.
+    await submit(first, "synthetic-weddings-5");
+    await submit(body, "synthetic-weddings-5");
+    assert.deepEqual(records.get(path), finished);
+    // A finished application still cannot be overwritten.
+    assert.equal((await submit({...body, city: "Jaipur"},
+      "synthetic-weddings-5")).status, 409);
   });

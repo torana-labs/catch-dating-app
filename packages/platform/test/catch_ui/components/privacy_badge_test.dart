@@ -1,4 +1,3 @@
-import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -34,7 +33,7 @@ void main() {
     );
 
     expect(find.text('Private to you'), findsOneWidget);
-    expect(find.text('${Brand.name} private'), findsOneWidget);
+    expect(find.text('Private'), findsOneWidget);
     expect(find.text('Host can see'), findsOneWidget);
     expect(find.byIcon(CatchIcons.locked), findsOneWidget);
     expect(find.byIcon(CatchIcons.safety), findsOneWidget);

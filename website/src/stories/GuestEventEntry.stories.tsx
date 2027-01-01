@@ -11,12 +11,13 @@ import {PublicPaidRegistrationView} from "../features/events/ui/PublicPaidEventR
 import {EventBookingCard} from "../features/events/ui/sections/EventPageSections";
 import {demoEventId} from "./fixtures/demoWorld";
 import {eventPageFixtureNow, fullEventPage} from "./fixtures/eventPages";
+import {pinClock} from "./fixtures/pinClock";
 
 type Controller = Parameters<typeof GuestEventEntryView>[0]["controller"];
 type Checkout = Parameters<typeof PublicPaidRegistrationView>[0];
 const noop = () => undefined;
 const controller = {user: null, phone: "", setPhone: noop, code: "", setCode: noop,
-  codeSent: false, submit: async () => undefined, message: "", pending: false,
+  codeSent: false, submit: async () => undefined, resendIn: 28, resendCode: async () => undefined, message: "", pending: false,
   recaptchaId: "preview", viewer: null, loading: false, error: false,
   refresh: noop, changePhone: noop, changeAccount: async () => undefined,
 } as unknown as Controller;
@@ -25,6 +26,8 @@ const signedIn = (action: string, extra = {}) => ({...controller, user: {uid: "p
 
 const meta = {title: "Events/Booking steps", component: GuestEventEntryView,
   parameters: {a11y: {test: "error"}},
+  // A date names its year only outside the reader's own.
+  beforeEach: pinClock(eventPageFixtureNow),
   args: {eventId: demoEventId, controller, startLabel: "Book now"},
 } satisfies Meta<typeof GuestEventEntryView>;
 export default meta;
@@ -39,10 +42,10 @@ const start = Date.parse(fullEventPage.item.event.startTime);
 const quote = {eventId: demoEventId, eventName: view.title, amountPaise: 29_900, currency: "INR", startTimeMillis: start,
   cancellationPolicy: {refundDeadlineMillis: start - 24 * 3_600_000}};
 const checkout = {allowNewBookings: true, phase: "ready", phone: "+919000000000", setPhone: noop, code: "", setCode: noop,
-  name: "Asha", nameLocked: false, setName: noop, previousPayment: null, payment: null, admission: null, pending: false,
+  name: "Asha", nameLocked: false, setName: noop, previousPayment: null, payment: null, admission: null, eventDetails: null, pending: false,
   user: {uid: "preview", phoneNumber: "+919000000000"}, status: {message: "", tone: ""}, recaptchaId: "preview-paid",
   quote,
-  sendCode: noop, verifyCode: noop, changePhone: noop, pay: noop, check: noop, load: noop, startAgain: noop,
+  sendCode: noop, verifyCode: noop, resendIn: 28, resendCode: noop, changePhone: noop, pay: noop, check: noop, load: noop, startAgain: noop,
   cancellationReview: null, reviewCancellation: noop, cancelAdmission: noop, dismissCancellation: noop,
 } as unknown as Checkout;
 
@@ -53,17 +56,21 @@ export const Steps: Story = {
   render: () => (
     <CatchSurface as="main" block="band" padding="page">
       <CatchStack columns={4}>
-        <InCard><GuestEventEntryView controller={controller} eventId={demoEventId} startLabel="Book now" /></InCard>
+        <InCard><GuestEventEntryView controller={controller} eventId={demoEventId} startLabel="Book now" terms={view.terms ?? undefined} /></InCard>
         <InCard><GuestEventEntryView controller={{...controller, phone: "+91 98765 43210"}} eventId={demoEventId} /></InCard>
         <InCard><GuestEventEntryView controller={{...controller, codeSent: true, phone: "+91 98765 43210", code: "1234"}}
           eventId={demoEventId} /></InCard>
-        <InCard><PublicPaidRegistrationView {...checkout} /></InCard>
+        <InCard><PublicPaidRegistrationView {...checkout} event={view.calendar ?? undefined} /></InCard>
       </CatchStack>
     </CatchSurface>
   ),
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("button", {name: "Book now"})).toBeVisible();
+    const book = canvas.getByRole("button", {name: "Book 1 · ₹299"});
+    await expect(book).toBeVisible();
+    // The card is as narrow here as on a 320px phone, and the places row still ends where the button does.
+    await expect(canvas.getByRole("button", {name: "One more place"}).getBoundingClientRect().right)
+      .toBeLessThanOrEqual(book.getBoundingClientRect().right + 0.5);
     await expect(canvas.getByRole("button", {name: "Verify phone"})).toBeVisible();
     await expect(canvas.getByRole("button", {name: publicCheckoutCopy.pay(formatMinorAmount(quote.amountPaise, quote.currency))})).toBeVisible();
     await expect(canvas.getByText("Secure payment by Razorpay.")).toBeVisible();

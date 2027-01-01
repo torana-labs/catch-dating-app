@@ -399,7 +399,8 @@ void main() {
         ),
       );
 
-      expect(scrollViews(tester), hasLength(1));
+      expect(scrollViews(tester), isEmpty);
+      expect(find.byType(CustomScrollView), findsOneWidget);
       await _scrollToEnd(tester);
       expect(_lastRowBottom(tester), lessThanOrEqualTo(_barTop(tester)));
     });

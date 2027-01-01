@@ -46,7 +46,7 @@ class FormProfilesScreen extends ConsumerWidget {
 }
 
 /// The forms list in each state: placeholders while loading, the error with
-/// a retry, an empty state, or the rows with a load-more action and the
+/// a retry, an empty state, or the rows, the way to the next ones and the
 /// note on who sees the answers.
 class FormProfilesBody extends StatelessWidget {
   const FormProfilesBody({
@@ -96,34 +96,34 @@ class FormProfilesBody extends StatelessWidget {
     }
     final rows = [...page.items]
       ..sort((a, b) => b.submittedAt.compareTo(a.submittedAt));
+    final failure = state.error;
     return CatchPageBody.screen(
       lane: CatchPageBodySize.reading,
       children: [
-        if (rows.isNotEmpty)
-          CatchSection(
-            children: [
-              for (final row in rows)
-                FormProfileRowTile(
-                  row: row,
-                  onTap: () => onOpen(row.responseId),
+        CatchSection(
+          more: page.nextCursor == null
+              ? null
+              : CatchSectionMore(
+                  label: failure == null
+                      ? l10n.formProfilesLoadMore
+                      : l10n.sharedActionTryAgain,
+                  status: state.loadingMore
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  error: failure == null
+                      ? null
+                      : appErrorMessage(
+                          failure,
+                          l10n: l10n,
+                          context: AppErrorContext.profile,
+                        ),
+                  onPressed: onLoadMore,
                 ),
-            ],
-          ),
-        if (state.error case final error?)
-          CatchLocalizedErrorState(
-            error,
-            context: AppErrorContext.profile,
-            onRetry: onLoadMore,
-          ),
-        if (page.nextCursor != null)
-          CatchButton(
-            label: l10n.formProfilesLoadMore,
-            status: state.loadingMore
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: state.loadingMore ? null : onLoadMore,
-            variant: CatchButtonVariant.secondary,
-          ),
+          children: [
+            for (final row in rows)
+              FormProfileRowTile(row: row, onTap: () => onOpen(row.responseId)),
+          ],
+        ),
         CatchText(
           l10n.formProfilesPrivacyNote,
           variant: CatchTextVariant.bodySmall,

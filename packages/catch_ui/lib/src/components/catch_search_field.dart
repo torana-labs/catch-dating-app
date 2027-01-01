@@ -7,11 +7,13 @@ import 'package:catch_ui/src/components/catch_search_field_mode.dart';
 import 'package:catch_ui/src/components/catch_search_field_status.dart';
 import 'package:catch_ui/src/components/catch_search_filter_button.dart';
 import 'package:catch_ui/src/components/catch_toolbar_metrics.dart';
+import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_control_surface.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
+import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text_input.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -39,7 +41,7 @@ class CatchSearchField extends StatefulWidget {
 
   const CatchSearchField({
     super.key,
-    required this.copy,
+    this.copy,
     this.value = '',
     this.contract,
     this.contractExemption,
@@ -68,7 +70,7 @@ class CatchSearchField extends StatefulWidget {
   /// fields cannot accidentally render a close icon while empty.
   const CatchSearchField.expanding({
     super.key,
-    required this.copy,
+    this.copy,
     this.value = '',
     this.contract,
     this.contractExemption,
@@ -91,7 +93,8 @@ class CatchSearchField extends StatefulWidget {
        onFilter = null,
        filterCount = 0;
 
-  final CatchSearchFieldCopy copy;
+  /// Words for this search alone; null says what the app's scope says.
+  final CatchSearchFieldCopy? copy;
   final String value;
   final CatchContractFieldConstraints? contract;
 
@@ -130,6 +133,9 @@ class CatchSearchField extends StatefulWidget {
 class _CatchSearchFieldState extends State<CatchSearchField> {
   late final TextEditingController _controller;
   late final FocusNode _focusNode;
+
+  CatchSearchFieldCopy get _copy =>
+      widget.copy ?? CatchCopyScope.of(context).search;
 
   @override
   void initState() {
@@ -178,7 +184,7 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
-    final placeholder = widget.placeholder ?? widget.copy.searchLabel;
+    final placeholder = widget.placeholder ?? _copy.searchLabel;
     final foreground = t.ink;
     final mutedForeground = t.ink3;
     // In Host the field reads at the size of the Filter button at its end, as
@@ -237,7 +243,7 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
                 (constraints.hasBoundedWidth
                     ? constraints.maxWidth
                     : CatchIconAction.targetExtentFor(widget.collapsedExtent));
-            final tooltip = widget.tooltip ?? widget.copy.searchLabel;
+            final tooltip = widget.tooltip ?? _copy.searchLabel;
             final clampedProgress = progress.clamp(0.0, 1.0);
             final collapsedExtent = CatchIconAction.targetExtentFor(
               widget.collapsedExtent,
@@ -290,12 +296,14 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
                 onTap: collapsedInteractive && widget.enabled
                     ? widget.onOpenSearch
                     : null,
-                child: InkWell(
+                // The room around the button opens it too; the button itself
+                // shows the press.
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
                   onTap: collapsedInteractive && widget.enabled
                       ? widget.onOpenSearch
                       : null,
                   excludeFromSemantics: true,
-                  borderRadius: radius,
                   child: SizedBox(
                     width: targetWidth,
                     height: targetHeight,
@@ -361,13 +369,10 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
                                                       ? CatchIcons.close
                                                       : CatchIcons.clear;
                                                   final tooltip = isEmpty
-                                                      ? widget
-                                                            .copy
-                                                            .closeSearchLabel
-                                                      : widget.copy
-                                                            .clearTooltip(
-                                                              placeholder,
-                                                            );
+                                                      ? _copy.closeSearchLabel
+                                                      : _copy.clearTooltip(
+                                                          placeholder,
+                                                        );
                                                   final onPressed = isEmpty
                                                       ? widget.onCloseSearch
                                                       : _clear;
@@ -413,10 +418,13 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
                                   excluding: !collapsedInteractive,
                                   child: Opacity(
                                     opacity: iconOpacity,
-                                    child: InkWell(
+                                    child: CatchPressSurface(
                                       onTap: widget.enabled
                                           ? widget.onOpenSearch
                                           : null,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: radius,
+                                      ),
                                       child: Tooltip(
                                         message: tooltip,
                                         excludeFromSemantics: true,
@@ -478,7 +486,7 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
           return CatchIconAction(
             size: CatchLayout.searchFieldClearSize,
             variant: CatchIconActionVariant.plain,
-            tooltip: widget.copy.clearTooltip(placeholder),
+            tooltip: _copy.clearTooltip(placeholder),
             onPressed: widget.enabled ? _clear : null,
             child: Icon(
               CatchIcons.clear,
@@ -515,10 +523,10 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
                   children: [
                     ...searchParts,
                     CatchSearchFilterButton(
-                      label: widget.copy.filterLabel,
+                      label: _copy.filterLabel,
                       semanticLabel: widget.filterCount == 0
                           ? null
-                          : widget.copy.filterCountLabel(widget.filterCount),
+                          : _copy.filterCountLabel(widget.filterCount),
                       count: widget.filterCount,
                       // The name being searched keeps at least half the
                       // field: large text leaves the button its glyph and
@@ -526,7 +534,7 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
                       glyphOnly:
                           CatchSearchFilterButton.widthOf(
                             context,
-                            label: widget.copy.filterLabel,
+                            label: _copy.filterLabel,
                             count: widget.filterCount,
                           ) >
                           constraints.maxWidth / 2,

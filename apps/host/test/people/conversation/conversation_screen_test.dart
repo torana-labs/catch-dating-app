@@ -18,14 +18,18 @@ import 'package:catch_messaging/data/conversation_repository.dart';
 import 'package:catch_messaging/domain/chat_message.dart';
 import 'package:catch_pages/inbox/chats_list_view_model.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
+import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/people/conversation/conversation_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../support/kept_drafts.dart';
 
 class _Conversations extends Fake implements ConversationRepository {
   final sent = <({String endpoint, String body, String? operation})>[];
@@ -95,12 +99,14 @@ void main() {
     AsyncValue<HostContactMessages> received = const AsyncData(
       HostContactMessages(messages: [], partial: false),
     ),
+    MemoryCommandJournalStorage? phone,
   }) {
     final source = preview('source-id', 'guest');
     final drafts = HostReplyDrafts();
     addTearDown(drafts.dispose);
     final container = ProviderContainer(
       overrides: [
+        if (phone != null) ...keptDraftOverrides(phone),
         uidProvider.overrideWithValue(const AsyncData('host')),
         watchEventsForOrganizerProvider(
           'org',
@@ -205,6 +211,35 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
+  testWidgets('a reply typed before the app closed is still there, until it '
+      'is sent', (tester) async {
+    final phone = MemoryCommandJournalStorage();
+    final whatsapp = _Whatsapp();
+    // Each has drafts of its own, as after the app starts again.
+    Future<void> again() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await pumpFeatureUi(tester);
+      await tester.pumpWidget(screen(_Conversations(), whatsapp, phone: phone));
+      await pumpFeatureUi(tester);
+    }
+
+    await again();
+    await tester.enterText(find.byType(EditableText), 'See you there');
+    await tester.pump(CatchMotion.searchDebounce);
+
+    await again();
+    expect(composer(tester).controller!.text, 'See you there');
+    await tester.tap(findByTooltip('Send message'));
+    await pumpFeatureUi(tester);
+    expect(whatsapp.sent, ['wa-id']);
+    await tester.pump(CatchMotion.searchDebounce);
+
+    await again();
+    expect(composer(tester).controller!.text, isEmpty);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+
   testWidgets('a draft stays when the reply has to go another way', (
     tester,
   ) async {
@@ -268,7 +303,7 @@ void main() {
     expect(top('Doors open at 7:30.'), lessThan(top('WhatsApp history')));
     expect(replyVia(tester), 'WhatsApp');
     expect(
-      find.textContaining('Some conversations are still loading'),
+      find.textContaining('Some conversations haven’t loaded'),
       findsNothing,
     );
     await tester.pumpWidget(const SizedBox.shrink());
@@ -286,7 +321,7 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.text('Catch history'), findsOneWidget);
     expect(
-      find.textContaining('Some conversations are still loading'),
+      find.textContaining('Some conversations haven’t loaded'),
       findsOneWidget,
     );
     await tester.pumpWidget(const SizedBox.shrink());

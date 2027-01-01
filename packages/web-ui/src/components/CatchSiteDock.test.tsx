@@ -15,6 +15,11 @@ describe("CatchSiteDock", () => {
     expect(links[0].getAttribute("href")).toBe("#app");
   });
 
+  it("steps aside without leaving the page while concealed", () => {
+    render(<CatchSiteDock concealed label="Quick actions" primary={{label: "Start free", href: "/start"}} />);
+    expect(screen.getByRole("group", {name: "Quick actions"}).dataset.concealed).toBe("true");
+  });
+
   it("defaults the main button to coral, and names the WhatsApp button, which opens a new tab", () => {
     render(<CatchSiteDock label="Quick actions" primary={{label: "Book", href: "/book"}} whatsapp={{label: "Chat on WhatsApp", href: "https://wa.me/1"}} />);
     expect(screen.getByRole("link", {name: "Book"}).dataset.accent).toBe("coral");

@@ -287,6 +287,10 @@
           "type": "string",
           "minLength": 1
         },
+        "isFree": {
+          "type": "boolean",
+          "description": "Whether a guest pays nothing, decided from the price itself and counted in freeEventCount. False while a Catch plan's price is hidden. Absent on a document built before it existed: the website then reads the label."
+        },
         "photoUrl": {
           "anyOf": [
             {"$ref": "../shared/public_page_common.schema.json#/definitions/httpsUrl"},
@@ -350,7 +354,7 @@
           "minLength": 1
         },
         "path": {
-          "description": "The organiser page, or null while the city has not launched and the organiser has no public page yet.",
+          "description": "The organiser page, or null while the city is closed to both guests and hosts, so the organiser has no public page yet.",
           "anyOf": [
             {"$ref": "../shared/public_page_common.schema.json#/definitions/organizerPath"},
             {"type": "null"}

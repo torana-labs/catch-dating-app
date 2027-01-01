@@ -63,7 +63,7 @@
     },
     "adminInboxItems": {
       "handling": "anonymised",
-      "how": "queueSupportRecordCleanup clears nominatorUid: a deleted account earns no nominator credit. assigneeUid and the byUid fields name staff and are left for the staff-access pass (#2468).",
+      "how": "queueSupportRecordCleanup clears nominatorUid: a deleted account earns no nominator credit. assigneeUid and the byUid fields (firstReply.byUid included) name staff and are left for the staff-access pass (#2468).",
       "handledBy": [
         "functions/src/domain/safety/accountDeletionSupportRecords.ts"
       ]
@@ -1383,6 +1383,10 @@
     "takedownRequests": {
       "handling": "kept",
       "reason": "Names the Catch staff member who acted; kept as the operator audit trail of that action. It carries no guest profile data."
+    },
+    "testRecords": {
+      "handling": "kept",
+      "reason": "Names the Catch staff member who marked a test record; the marked phone numbers are the team's own test numbers. It carries no guest profile data."
     },
     "transportOperationReceipts": {
       "handling": "kept",

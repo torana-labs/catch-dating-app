@@ -31,8 +31,19 @@ void main() {
         source: 'final section = ui.CatchSection.rows(children: const []);',
         error: 'UNDEFINED_METHOD',
       ),
+      // The person row that was retired took any widget in front and at its
+      // end. The one R6 names draws the picture and the end itself.
+      'person_row': (
+        source: "final row = ui.CatchPersonRow(name: 'Asha Rao');",
+        error: null,
+      ),
+      for (final slot in ['leading', 'end'])
+        'person_row_$slot': (
+          source:
+              "final row = ui.CatchPersonRow(name: 'Asha Rao', $slot: const Text('A'));",
+          error: 'UNDEFINED_NAMED_PARAMETER',
+        ),
       for (final name in [
-        'CatchPersonRow',
         'CatchRecordRow',
         'CatchPersonLayout',
         'CatchRecordLayout',

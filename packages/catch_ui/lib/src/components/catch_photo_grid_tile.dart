@@ -19,7 +19,8 @@ import 'package:material_ui/material_ui.dart';
 /// photo's prompt. Without one it is an empty slot with a dashed edge and a
 /// plus, dimmed when [onPress] is null. While [loading] a filled slot dims
 /// under a spinner, and an empty one shows stripes and [placeholderLabel]
-/// ("Photo 01"). [onDelete] adds a close button in the top corner, named by
+/// ("Photo 01"). A photo has no outline; only the empty slot and a drag target
+/// have an edge. [onDelete] adds a close button in the top corner, named by
 /// [deleteLabel]. [reorderTarget] draws the selection edge while another photo
 /// is dragged over it. [label] names the whole slot to a screen reader and in
 /// its tooltip; the slot is a button only while it can be pressed.
@@ -111,12 +112,6 @@ class CatchPhotoGridTile extends StatelessWidget {
             ),
           );
 
-    final edge = reorderTarget
-        ? Border.all(color: t.primary, width: CatchStroke.selected)
-        : hasPhoto || pending
-        ? Border.all(color: t.line2, width: CatchStroke.hairline)
-        : null;
-
     return Semantics(
       container: true,
       // The press surface below carries the name when the tile can be pressed.
@@ -150,11 +145,9 @@ class CatchPhotoGridTile extends StatelessWidget {
                     top: CatchSpacing.s2,
                     left: CatchSpacing.s2,
                     child: ExcludeSemantics(
-                      child: CatchBadge.functional(
+                      child: CatchBadge(
                         label: badge,
-                        backgroundColor: t.ink,
-                        foregroundColor: t.bg,
-                        borderColor: Colors.transparent,
+                        emphasis: CatchBadgeEmphasis.solid,
                       ),
                     ),
                   ),
@@ -166,9 +159,6 @@ class CatchPhotoGridTile extends StatelessWidget {
                       icon: CatchIcons.edit,
                       iconColor: t.ink,
                       backgroundColor: t.surface.withValues(
-                        alpha: CatchOpacity.photoSlotEditChrome,
-                      ),
-                      borderColor: t.surface.withValues(
                         alpha: CatchOpacity.photoSlotEditChrome,
                       ),
                       size: CatchIconSize.row,
@@ -186,11 +176,7 @@ class CatchPhotoGridTile extends StatelessWidget {
                     bottom: CatchSpacing.micro6,
                     child: CatchBadge(
                       label: caption,
-                      backgroundColor: CatchTokens.editorialBlack.withValues(
-                        alpha: CatchOpacity.photoPromptScrim,
-                      ),
-                      foregroundColor: CatchTokens.editorialWhite,
-                      borderColor: Colors.transparent,
+                      emphasis: CatchBadgeEmphasis.solid,
                     ),
                   ),
                 CatchSurface(
@@ -221,22 +207,28 @@ class CatchPhotoGridTile extends StatelessWidget {
                       ),
                     ),
                   ),
-                IgnorePointer(
-                  child: edge == null
-                      ? CustomPaint(
-                          foregroundPainter: CatchDashedOutlinePainter(
-                            color: t.line2,
-                            radius: radius,
-                          ),
-                        )
-                      : DecoratedBox(
-                          position: DecorationPosition.foreground,
-                          decoration: BoxDecoration(
-                            border: edge,
-                            borderRadius: radius,
-                          ),
+                if (reorderTarget)
+                  IgnorePointer(
+                    child: DecoratedBox(
+                      position: DecorationPosition.foreground,
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: t.primary,
+                          width: CatchStroke.selected,
                         ),
-                ),
+                        borderRadius: radius,
+                      ),
+                    ),
+                  )
+                else if (!hasPhoto && !pending)
+                  IgnorePointer(
+                    child: CustomPaint(
+                      foregroundPainter: CatchDashedOutlinePainter(
+                        color: t.line2,
+                        radius: radius,
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

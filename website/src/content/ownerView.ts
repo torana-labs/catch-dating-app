@@ -17,6 +17,7 @@ export const ownerViewCopy = {
     kicker: "Your page",
     roles: {owner: "Owner", editor: "Editor"},
     title: (name: string) => `You manage ${name}`,
+    onlyYou: "Only you and your team see this.",
     tabsLabel: "Owner tools",
     close: "Close",
     open: "Manage",
@@ -40,6 +41,23 @@ export const ownerViewCopy = {
       newFollowers: "New followers",
     },
     metricsLabel: "Your page in the last 30 days",
+    /** Under link clicks. A visit can hold several clicks, so this is a rate and never a share of visitors. */
+    perHundredVisits: (clicks: number) => `${number(clicks)} for every 100 visits`,
+    trendTitle: (percent: number) => percent === 0 ? "Visits held steady over the last 14 days." :
+      `Visits are ${percent > 0 ? "up" : "down"} ${number(Math.abs(percent))}% over the last 14 days.`,
+    trendBody: (recent: number, before: number) => `${number(recent)}, against ${number(before)} in the 14 days before.`,
+    /** What sent the most link clicks, in a sentence; "other" names nothing, so it has none. */
+    topSource: {
+      instagram: "Instagram brings most of your link clicks.",
+      whatsapp: "WhatsApp brings most of your link clicks.",
+      facebook: "Facebook brings most of your link clicks.",
+      google: "Google brings most of your link clicks.",
+      qr: "Your QR code brings most of your link clicks.",
+      email: "Email brings most of your link clicks.",
+      direct: "Most link clicks come from people who opened your page directly.",
+      other: null,
+    },
+    topLink: (label: string, clicks: number) => `Your most clicked link is “${label}”, with ${number(clicks)} ${plural(clicks, "click", "clicks")}.`,
     chartLabel: "Visits each week for the last four weeks",
     sourcesTitle: "Where link clicks came from",
     sources: {
@@ -131,6 +149,9 @@ export const ownerViewCopy = {
   },
   followers: {
     title: "Message followers",
+    /** The page's main button for the team, where visitors see Follow. */
+    pageAction: "Message followers",
+    pageNote: "Visitors see Follow here.",
     note: `A short note to everyone who follows you, in their ${brand.name} feed and notifications. Up to two a month.`,
     field: "Your message",
     hint: "New date: Lantern Supper, Sat 14 Nov. Followers book first.",

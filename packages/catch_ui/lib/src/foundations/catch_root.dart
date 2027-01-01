@@ -88,6 +88,23 @@ class CatchRootScope extends InheritedWidget {
   static CatchRegister registerOf(BuildContext context) =>
       maybeOf(context)?.register ?? CatchRoot.defaultRegister;
 
+  /// Everything [context] is told, with another [ground]: what a box that
+  /// paints its own fill publishes for what stands on it.
+  static CatchRootScopeData dataOn(BuildContext context, CatchGround ground) {
+    final here = maybeOf(context);
+    return CatchRootScopeData(
+      theme: catchThemeOf(context),
+      sizeClass: sizeClassOf(context),
+      format: here?.format,
+      register: registerOf(context),
+      ground: ground,
+      reducedMotion:
+          here?.reducedMotion ??
+          MediaQuery.maybeDisableAnimationsOf(context) ??
+          false,
+    );
+  }
+
   /// The ground components paint for. Outside a root it follows the ambient
   /// theme: the night ground under a dark theme, the white ground otherwise.
   static CatchGround groundOf(BuildContext context) =>

@@ -8,6 +8,7 @@ import {
   AiFallbackRefusal,
   type AiFallbackRefusalReason,
   type AiFallbackReservation,
+  type AiTaskLimit,
   type LedgerDeps,
   monthKeyOf,
   reserveAiRead,
@@ -52,13 +53,18 @@ export interface AiFallbackRequest {
   task: string;
   promptVersion: string;
   prompt: string;
-  /** Public data only: page text, or headers and column shapes. */
+  /** Public data only: page text, or headers and column shapes. A guest's
+   * own file goes in AiReadOptions.attachment, never here. */
   input: Record<string, unknown>;
   inputSchema: Record<string, unknown>;
   outputSchema: Record<string, unknown>;
   maxOutputTokens: number;
   /** The caller's own ceiling for one call; above it, the read refuses. */
   maxCostMicros: number;
+  /** The caller's own monthly limit, under the shared one. */
+  limit?: AiTaskLimit;
+  /** A feature with a cap of its own spends under this prefix (ledger.ts). */
+  budget?: string;
 }
 
 export type AiFallbackResult =
@@ -86,6 +92,12 @@ export type AiReadOutcome =
   | {status: "refused"; reason: AiFallbackRefusalReason; usage: AiReadUsage;
     failure: AiReadFailure | null};
 
+/** One photo or PDF to read. Never cached, stored or logged. */
+export interface AiReadAttachment {
+  mediaType: string;
+  base64: string;
+}
+
 /** The policy fields one read needs. */
 export interface AiReadPolicy {
   modelId: string;
@@ -98,6 +110,8 @@ export interface AiReadOptions {
   useCache: boolean;
   /** Marks the audit row as an operator test, not a visitor read. */
   test?: boolean;
+  /** Needs useCache false: the cache key does not cover the file. */
+  attachment?: AiReadAttachment;
 }
 
 interface ModelModules {
@@ -106,6 +120,7 @@ interface ModelModules {
       provenance: {cacheHit: boolean; metadata?: {tokens?: Tokens}}}>;
   };
   BudgetLedger: new (options: {limits: Record<string, number>}) => unknown;
+  attachmentInputTokens: (mediaType: string) => number | null;
   createAnthropicProvider: (options: Record<string, unknown>) =>
     {run: (request: Record<string, unknown>) => Promise<unknown>};
   attemptCostMicros: (attempt: Record<string, unknown>) => number;
@@ -139,6 +154,8 @@ export async function packagedModelModules(): Promise<ModelModules> {
   ]);
   return {GuardedModelRunner: runner.GuardedModelRunner,
     BudgetLedger: budget.BudgetLedger,
+    attachmentInputTokens: (mediaType) =>
+      anthropic.ANTHROPIC_ATTACHMENTS[mediaType]?.inputTokens ?? null,
     createAnthropicProvider: anthropic.createAnthropicProvider,
     attemptCostMicros: prices.attemptCostMicros,
     stepCeilingMicros: prices.stepCeilingMicros};
@@ -244,6 +261,13 @@ export async function executeAiRead(request: AiFallbackRequest,
   deps: AiFallbackDeps, policy: AiReadPolicy, options: AiReadOptions):
   Promise<AiReadOutcome> {
   const modules = await deps.modules();
+  const {attachment} = options;
+  const attachmentTokens = attachment ?
+    modules.attachmentInputTokens(attachment.mediaType) : 0;
+  if (attachmentTokens === null || attachment && options.useCache) {
+    return {status: "refused", reason: "ai_unreadable", usage: NOTHING,
+      failure: null};
+  }
   const inputBytes = Buffer.byteLength(JSON.stringify(request.input));
   if (inputBytes > MAX_INPUT_BYTES ||
       Buffer.byteLength(request.prompt) > MAX_PROMPT_BYTES) {
@@ -252,7 +276,8 @@ export async function executeAiRead(request: AiFallbackRequest,
   }
   // Bytes bound tokens from above, so the reservation can only over-count.
   const estimatedInputTokens = inputBytes + Buffer.byteLength(request.prompt) +
-    Buffer.byteLength(JSON.stringify(request.outputSchema)) + 256;
+    Buffer.byteLength(JSON.stringify(request.outputSchema)) + 256 +
+    attachmentTokens;
   const worstMicros = modules.stepCeilingMicros({modelId: policy.modelId,
     inputTokens: estimatedInputTokens,
     maxOutputTokens: request.maxOutputTokens, maxWebSearches: 0});
@@ -270,7 +295,8 @@ export async function executeAiRead(request: AiFallbackRequest,
     resolveSecret: () => deps.accessToken(), transport: deps.transport,
     timeoutMs: TIMEOUT_MS, maxAttempts: 1, maxNetworkRequests: 1,
     maxInputBytes: PROVIDER_MAX_BYTES,
-    maxOutputTokens: request.maxOutputTokens, maxCostMicros: worstMicros});
+    maxOutputTokens: request.maxOutputTokens, maxCostMicros: worstMicros,
+    ...(attachment ? {attachment} : {})});
   const held: {reservation: AiFallbackReservation | null} =
     {reservation: null};
   const runner = new modules.GuardedModelRunner({enabled: true, provider,
@@ -286,7 +312,9 @@ export async function executeAiRead(request: AiFallbackRequest,
       held.reservation = await reserveAiRead(deps, {uid: request.uid,
         worstMicros,
         monthlyCapMicros: policy.monthlyCapMicros,
-        perUidDailyReads: policy.perUidDailyReads});
+        perUidDailyReads: policy.perUidDailyReads,
+        budget: request.budget,
+        ...(request.limit ? {limit: request.limit} : {})});
     }});
   try {
     const {output, provenance} = await runner.run({task: request.task,

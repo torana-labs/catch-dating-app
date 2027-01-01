@@ -157,7 +157,7 @@ extension OrganizerPaymentCheckout on PaymentRepository {
     final refund = current.payment?.refundQuotePaise;
     if (refund == null) {
       throw const PaymentFailedException(
-        'This booking can no longer be cancelled.',
+        'This booking can no longer be canceled.',
         reason: PaymentFailureReason.cancellationClosed,
       );
     }

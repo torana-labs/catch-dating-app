@@ -21,6 +21,13 @@
       "$ref": "../shared/listing_program_common.schema.json#/definitions/formats",
       "description": "The formats the nominator says the organizer runs. Travels to the listing as Supply Intake categories (run_clubs, quiz_nights) and pre-fills the reviewer's choice. Required by the callable; optional in the schema only so an older Admin build gets a clear refusal instead of a validation error. Nightlife is never offered."
     },
+    "leadIntentId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+      "description": "The website lead this organizer wrote in as. Approving the listing links the lead to it."
+    },
     "categories": {
       "type": "array",
       "maxItems": 8,

@@ -1,0 +1,39 @@
+{
+  "components": [
+    {
+      "id": "route_test_records",
+      "kind": "route",
+      "owner": "features/testRecords",
+      "source": "admin/src/features/testRecords/ui/TestRecordsScreen.tsx",
+      "exportName": "TestRecordsScreen",
+      "css": [],
+      "preview": {
+        "status": "ready",
+        "story": "admin/src/stories/AdminRoutesTestRecords.stories.tsx",
+        "exportName": "TestRecordsRouteStory",
+        "states": [
+          "suggested",
+          "marked",
+          "mark-a-phone"
+        ]
+      },
+      "notes": "Test records: organizers, phone numbers and inbox items marked as tests (adminMarkTestRecord), and a dry-run list of records that look like tests (adminListTestRecords). Marking leaves a record out of Admin counts and lists and changes nothing else. Backed by the sample in admin/src/features/testRecords/api/testRecordsRepository.ts."
+    },
+    {
+      "id": "route_test_records_live_controller",
+      "kind": "route",
+      "owner": "features/testRecords",
+      "source": "admin/src/features/testRecords/ui/TestRecordsRouteScreen.tsx",
+      "exportName": "TestRecordsRouteScreen",
+      "css": [],
+      "preview": {
+        "status": "not-required",
+        "states": [
+          "live-query-wrapper",
+          "route-lazy-boundary"
+        ]
+      },
+      "notes": "Lazy live route wrapper owns the Test records controller; deterministic prop-driven visual coverage remains on route_test_records."
+    }
+  ]
+}

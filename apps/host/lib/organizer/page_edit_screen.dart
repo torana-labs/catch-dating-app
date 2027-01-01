@@ -11,6 +11,7 @@ import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizer_page_proof_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -21,7 +22,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Your page: the logo, photos, fields and kinds of night the public page
-/// shows. It keeps the typed draft until Save changes sends it through the
+/// shows. It keeps the typed draft on this phone until Save changes sends it through the
 /// existing organizer update; a new, moved or removed logo or photo is sent
 /// straight away through the existing media update. The organizer listener
 /// brings the result back.
@@ -38,8 +39,12 @@ class OrganizerPageEditScreen extends ConsumerStatefulWidget {
       _PageEditScreenState();
 }
 
-class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
+class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen>
+    with FormDraftKeeping {
   PageEditDraft? _draft;
+
+  /// The page as it stands, which the draft changes.
+  PageEditDraft? _page;
   String? _draftFor;
   int _revision = 0;
   bool _mediaPending = false;
@@ -49,6 +54,30 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
   /// (already uploaded once it has been) and its upload state.
   final Map<String, ({HostOrganizerMediaInput input, ImageUploadJobState job})>
   _uploads = {};
+
+  @override
+  Map<String, Object?>? get draftValues {
+    final page = _page;
+    final changed = page == null ? null : _draft?.changedFrom(page);
+    return changed == null || changed.isEmpty ? null : changed;
+  }
+
+  @override
+  void restoreDraft(Map<String, Object?> values) {
+    setState(() {
+      _draft = _draft?.withChanges(values);
+      _revision += 1;
+    });
+    if (draftValues != null) {
+      showCatchNotice(context, context.l10n.hostDraftBack);
+    }
+  }
+
+  /// Changes the draft, which this phone keeps until it is saved.
+  void _change(PageEditDraft Function(PageEditDraft draft) change) {
+    setState(() => _draft = change(_draft!));
+    keepDraft();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -98,6 +127,8 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
         _draft = PageEditDraft.of(organizer);
         _revision += 1;
       }
+      _page = PageEditDraft.of(organizer);
+      watchDraft('organizer-page/${organizer.id}');
       final pageUri = organizerPageUri(organizer);
       state = OrganizerPageEditState(
         organizer: organizer,
@@ -117,21 +148,21 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
       );
       body = OrganizerPageEditBody(
         state: state,
-        onField: (field, value) => setState(() {
-          _draft = switch (field) {
-            PageEditField.name => _draft!.copyWith(name: value),
-            PageEditField.about => _draft!.copyWith(about: value),
-            PageEditField.area => _draft!.copyWith(area: value),
-            PageEditField.instagram => _draft!.copyWith(instagram: value),
-            PageEditField.phone => _draft!.copyWith(phone: value),
-            PageEditField.email => _draft!.copyWith(email: value),
-          };
-        }),
-        onType: (type) => setState(() => _draft = _draft!.copyWith(type: type)),
-        onCity: (city) => setState(() => _draft = _draft!.copyWith(city: city)),
-        onFormat: (format) => setState(() => _draft = _draft!.toggle(format)),
+        onField: (field, value) => _change(
+          (draft) => switch (field) {
+            PageEditField.name => draft.copyWith(name: value),
+            PageEditField.about => draft.copyWith(about: value),
+            PageEditField.area => draft.copyWith(area: value),
+            PageEditField.instagram => draft.copyWith(instagram: value),
+            PageEditField.phone => draft.copyWith(phone: value),
+            PageEditField.email => draft.copyWith(email: value),
+          },
+        ),
+        onType: (type) => _change((draft) => draft.copyWith(type: type)),
+        onCity: (city) => _change((draft) => draft.copyWith(city: city)),
+        onFormat: (format) => _change((draft) => draft.toggle(format)),
         onListed: (listed) =>
-            setState(() => _draft = _draft!.copyWith(listed: listed)),
+            _change((draft) => draft.copyWith(listed: listed)),
         onLogo: () => unawaited(_logoOptions(organizer)),
         onAddPhotos: () => unawaited(_addPhotos(organizer)),
         onPhoto: (index) => unawaited(_photoOptions(organizer, index)),
@@ -210,15 +241,19 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
     queryParameters: {'organizerId': ?organizer?.id},
   );
 
-  void _discard() => setState(() {
-    _draftFor = null;
-    _draft = null;
-  });
+  void _discard() {
+    setState(() {
+      _draftFor = null;
+      _draft = null;
+    });
+    unawaited(dropDraft());
+  }
 
   Future<void> _save(OrganizerPageEditState state) async {
     final patch = state.draft.patchFor(state.organizer, isOwner: state.isOwner);
     if (patch.isEmpty) return;
     var proofNeeded = false;
+    final drop = dropDraft;
     try {
       await HostOrganizerEditController.updateOrganizerMutation.run(ref, (
         tx,
@@ -247,6 +282,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
       // The mutation listener shows the error; the draft stays to retry.
       return;
     }
+    if (!proofNeeded) await drop();
     if (!mounted) return;
     if (proofNeeded) return _proveThenSave(state);
     showCatchNotice(context, context.l10n.hostOrganizerPageSaved);
@@ -283,8 +319,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
       context: context,
       builder: (context) => CatchSheet.standard(
         title: l10n.hostOrganizerPageLogo,
-        child: CatchStack(
-          gap: CatchStackGap.none,
+        child: CatchSection(
           children: [
             for (final (action, label) in [
               (_LogoAction.change, l10n.hostOrganizerPageChangeLogo),
@@ -442,8 +477,7 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
       context: context,
       builder: (context) => CatchSheet.standard(
         title: l10n.coreOrderedPhotoPickerActionPhotoOptions,
-        child: CatchStack(
-          gap: CatchStackGap.none,
+        child: CatchSection(
           children: [
             for (final (action, label, enabled) in [
               (

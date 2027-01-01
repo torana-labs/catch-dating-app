@@ -42,6 +42,7 @@ const marketEntries: CanonicalMarket[] = canonicalMarketRecords.map(
 );
 
 export const canonicalMarkets = Object.freeze(marketEntries);
+
 const marketById = new Map(
   marketEntries.map((entry) => [entry.marketId, entry])
 );
@@ -68,6 +69,11 @@ export function marketForIdOrAlias(value: string | null | undefined):
   CanonicalMarket | null {
   const marketId = normalizeMarketId(value);
   return marketId == null ? null : marketById.get(marketId) ?? null;
+}
+
+/** Whether guests can find the city. Hosts can also work in cities that are not live yet. */
+export function isLiveMarket(market: CanonicalMarket): boolean {
+  return market.launchStatus === "launched";
 }
 
 /**

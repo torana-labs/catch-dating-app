@@ -161,7 +161,11 @@ Widget hostEventDoorScreenUseCase(BuildContext context) =>
   path: _eventsPath,
 )
 Widget hostEventReviewsBodyUseCase(BuildContext context) =>
-    HostEventReviewsBody(reviews: _reviews, onReview: (_) {});
+    HostEventReviewsBody(
+      reviews: AsyncData(_reviews),
+      onReview: (_) {},
+      onRetry: () {},
+    );
 
 @widgetbook.UseCase(
   name: 'One replied, one not',

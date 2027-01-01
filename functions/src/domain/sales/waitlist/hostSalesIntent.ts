@@ -68,6 +68,32 @@ export function hostSalesIntentReplay(
   return existing.alreadyJoined;
 }
 
+/** Whether a weddings application has only its first step so far. */
+function isStartedProgramme(intent: Record<string, unknown>): boolean {
+  const application = intent.programmeApplication as
+    {stage?: unknown} | null | undefined;
+  return intent.programme === "weddings" && application?.stage === "started";
+}
+
+/**
+ * A weddings application is saved at its first step, and the same submission
+ * then fills in the rest. Until it is finished the newest answers replace the
+ * older ones ("update"); a first step that arrives after the finished
+ * application changes nothing ("superseded"). Null for everything else, which
+ * keeps the replay rules above.
+ */
+export function startedProgrammeStep(
+  existing: Record<string, unknown> | undefined,
+  incoming: NonNullable<ReturnType<typeof prepareHostSalesIntent>>
+): "update" | "superseded" | null {
+  if (!existing || existing.waitlistId !== incoming.waitlistId ||
+      existing.programme !== "weddings" || incoming.programme !== "weddings" ||
+      typeof existing.alreadyJoined !== "boolean" ||
+      existing.requestHash === incoming.requestHash) return null;
+  if (isStartedProgramme(existing)) return "update";
+  return isStartedProgramme(incoming) ? "superseded" : null;
+}
+
 function digest(value: string): string {
   return createHash("sha256").update(value).digest("hex");
 }

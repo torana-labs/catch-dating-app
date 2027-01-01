@@ -85,7 +85,7 @@ void main() {
         find.text('Published version 1 · All review statuses'),
         findsOneWidget,
       );
-      expect(find.text('6 responses'), findsOneWidget);
+      expect(find.text('6 answers'), findsOneWidget);
       expect(find.text('Maya Kapoor'), findsOneWidget);
       expect(calls.gateway.requests.single.statuses, {'submitted'});
 
@@ -172,7 +172,7 @@ void main() {
       expect(condition.questionId, 'age');
       expect(condition.operator, HostResponseOperator.numberGte);
       expect(condition.value, 30);
-      expect(find.text('1 condition'), findsOneWidget);
+      expect(find.text('1 filter'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('response-query-clear')));
       await pumpFeatureUi(tester);

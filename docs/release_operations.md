@@ -1445,7 +1445,7 @@ No keys or secrets are created, and no Editor/Owner/Token Creator grant is added
 
 The same prerequisite checks IAM Credentials API enablement and browser POST
 CORS. Provisioning preserves unrelated CORS rules and adds only POST for
-`https://catchdates.com` and `https://www.catchdates.com` in production, or the
+`https://joinoutmore.com` and `https://www.joinoutmore.com` in production, or the
 selected project's `web.app` and `firebaseapp.com` origins in dev.
 No wildcard or localhost origin is added. CORS permits the browser to read the
 upload response; it does not replace the signed policy or make objects public.
@@ -1534,24 +1534,24 @@ After applying, verify:
 1. `curl -sI https://<zone>` shows a `cf-ray` header for every zone, with a 200 on the brand domain.
 2. A shared organizer link still previews in WhatsApp, Instagram, X and LinkedIn.
 3. Google Search Console's URL inspection fetches an organizer page.
-4. `curl -s -o /dev/null -w '%{http_code}' https://catchdates.com/organizers/` returns a challenge (403), while a browser loads the page.
+4. `curl -s -o /dev/null -w '%{http_code}' https://joinoutmore.com/organizers/` returns a challenge (403), while a browser loads the page.
 5. Sign-in, checkout and the forms still work.
 
-The production Firebase hosts (`catch-dating-app-64e51.web.app` and `.firebaseapp.com`) would otherwise bypass Cloudflare. The production website therefore answers them with a 301 to catchdates.com, except Firebase's `/__/` Auth handlers and `/api/`. Preview channels are not redirected.
+The production Firebase hosts (`catch-dating-app-64e51.web.app` and `.firebaseapp.com`) would otherwise bypass Cloudflare. The production website therefore answers them with a 301 to joinoutmore.com, except Firebase's `/__/` Auth handlers and `/api/`. Preview channels are not redirected.
 
 **Rollback:** set the two records back to DNS-only in the dashboard (or `PATCH` `proxied: false`). The site then serves directly from Firebase Hosting again. The Bot Fight Mode and rule settings can stay; they only act on proxied traffic.
 
 ### Release and monitoring checks behind the edge
 
-Bot Fight Mode answers GitHub-hosted runners with 403 on every catchdates.com path. Runners run on data-centre addresses, and on the free plan no WAF rule can let a request past Bot Fight Mode ([#1272](https://github.com/torana-labs/catch-dating-app/issues/1272)). Real visitors are not affected. So the automated checks don't read pages through the public domain. `website/scripts/next/liveOriginCheck.mjs` checks each leg of a visitor's path on its own:
+Bot Fight Mode answers GitHub-hosted runners with 403 on every joinoutmore.com path. Runners run on data-centre addresses, and on the free plan no WAF rule can let a request past Bot Fight Mode ([#1272](https://github.com/torana-labs/catch-dating-app/issues/1272)). Real visitors are not affected. So the automated checks don't read pages through the public domain. `website/scripts/next/liveOriginCheck.mjs` checks each leg of a visitor's path on its own:
 
 - **Origin:** `https://catch-dating-app-64e51.web.app/api/public-catalog` must answer 200, uncached, with the expected `x-catch-release`. That host skips its canonical redirect only for `/api/` and `/__/`, so this reads what live Hosting serves without passing through Cloudflare.
-- **Redirect:** every page on the Firebase host must still answer 301 to catchdates.com, so the host never becomes a way round Cloudflare.
-- **Edge:** catchdates.com must answer through Cloudflare (`server: cloudflare` and a `cf-ray`). A 200 must carry the same release; a Cloudflare 403 counts as "edge up".
+- **Redirect:** every page on the Firebase host must still answer 301 to joinoutmore.com, so the host never becomes a way round Cloudflare.
+- **Edge:** joinoutmore.com must answer through Cloudflare (`server: cloudflare` and a `cf-ray`). A 200 must carry the same release; a Cloudflare 403 counts as "edge up".
 
 `Next Website Promotion` runs this check after cloning to live, with up to 18 attempts for the new release to reach the origin. It runs main's copy of the script, not the release's. The pages themselves are proven before that, on the `next-release` channel with the same Hosting version. `Website Production Observability` runs the same check every 15 minutes, accepting any release.
 
-These checks don't prove that a visitor at catchdates.com sees correct page content. Cloudflare passes HTML through uncached (`cf-cache-status: DYNAMIC`), so the origin and the edge serve the same pages, but nothing automated checks that end to end. To check it by hand, from a machine Cloudflare lets through, run `node website/scripts/probeProduction.mjs --json`.
+These checks don't prove that a visitor at joinoutmore.com sees correct page content. Cloudflare passes HTML through uncached (`cf-cache-status: DYNAMIC`), so the origin and the edge serve the same pages, but nothing automated checks that end to end. To check it by hand, from a machine Cloudflare lets through, run `node website/scripts/probeProduction.mjs --json`.
 
 **The Meta Pixel.** Neither check above sees whether ad tags fire. The Pixel has two of its own checks ([#2980](https://github.com/torana-labs/catch-dating-app/issues/2980)):
 
@@ -2304,28 +2304,28 @@ provider activation and generates no Catch delivery receipt.
 ### Instagram claim verification activation
 
 Organizers prove a claim by sending a code from the listing's Instagram
-account to @catch_dates. `instagramClaimWebhook` uses the Instagram API with
+account to @joinoutmore. `instagramClaimWebhook` uses the Instagram API with
 Instagram Login (`graph.instagram.com`) and deploys everywhere. Only prod
 names Catch's account, so only prod answers Meta. Dev returns 503.
-A Meta app has one callback URL, so @catch_dates's messages go to prod.
+A Meta app has one callback URL, so @joinoutmore's messages go to prod.
 
 Fixed values:
 
 - Meta app: Catch, `1596668525274018`, in the Torana business portfolio
   (`290587228549920`).
-- Instagram account: @catch_dates, id `17841476918450741`. This is the
+- Instagram account: @joinoutmore, id `17841476918450741`. This is the
   `entry.id` in webhooks. The "Catch-IG" id `1404389366089349` is the
   Instagram app id, not the account id.
 - GitHub variables in `prod`:
   `CATCH_INSTAGRAM_ACCOUNT_ID=17841476918450741` and
-  `CATCH_INSTAGRAM_HANDLE=catch_dates`. Leave them unset in dev.
+  `CATCH_INSTAGRAM_HANDLE=joinoutmore`. Leave them unset in dev.
   `CATCH_INSTAGRAM_GRAPH_VERSION` is optional; the default is `v26.0`.
 
 Secrets in prod Secret Manager (`catch-dating-app-64e51`). Dev keeps its
 existing versions so readiness passes; those values are unused.
 
 - `CATCH_INSTAGRAM_ACCESS_TOKEN`: in the Meta app, Instagram, API setup with
-  Instagram login, Generate access tokens, Generate token on the @catch_dates
+  Instagram login, Generate access tokens, Generate token on the @joinoutmore
   row. It is long-lived and lasts 60 days; `refreshInstagramAccessToken` renews
   it without a deploy (Instagram access token renewal, below).
 - `CATCH_INSTAGRAM_APP_SECRET`: on the same page, Set up Instagram business
@@ -2339,11 +2339,11 @@ After a prod deploy that includes the webhook:
    `https://asia-south1-catch-dating-app-64e51.cloudfunctions.net/instagramClaimWebhook`
    and the verify token, then Verify and save.
 2. Subscribe the `messages` field.
-3. On the @catch_dates row, turn on Webhook subscription.
-4. In the Instagram app as @catch_dates: Settings and activity, Messages and
+3. On the @joinoutmore row, turn on Webhook subscription.
+4. In the Instagram app as @joinoutmore: Settings and activity, Messages and
    story replies, Message controls, Connected tools, Allow access to messages.
 5. From an Instagram account with a role on the Meta app, send a message to
-   @catch_dates. The webhook acknowledges it and logs nothing on success.
+   @joinoutmore. The webhook acknowledges it and logs nothing on success.
 6. Set `CATCH_INSTAGRAM_CLAIMS_ENABLED=true` in `prod`,
    then run Deploy backend for `prod` with `functions` set to
    `instagramClaimWebhook,getOrganizerClaimVerificationOptions,startOrganizerClaimVerification,confirmOrganizerClaimVerification`.
@@ -2393,7 +2393,7 @@ Codes:
   recorded token was rejected, the record is cleared and the webhook falls
   back to the pinned version. Replace the token by hand (below).
 - `accountMismatch`: the token acts for another account. Replace it by hand
-  with a token generated on the @catch_dates row.
+  with a token generated on the @joinoutmore row.
 - `secretWriteFailed`: the runtime service account cannot add secret
   versions. Grant Secret Version Adder (below).
 
@@ -2428,9 +2428,9 @@ Check a renewal:
    and the record's `lastErrorCode`.
 
 Replace the token by hand only after `refreshRejected` or `accountMismatch`,
-or after a password change on @catch_dates:
+or after a password change on @joinoutmore:
 
-1. Generate a token on the @catch_dates row, as when the webhook was set up.
+1. Generate a token on the @joinoutmore row, as when the webhook was set up.
 2. Add it as a new version of `CATCH_INSTAGRAM_ACCESS_TOKEN` in prod.
 3. Approve a prod `Deploy backend` run, which pins the new version.
 4. Wait a day, then Force run the job. It refreshes the pinned token and
@@ -2496,7 +2496,7 @@ reintroduces Google sign-in must fail before Hosting deploys.
 
 That local environment check cannot prove Firebase console state. After admin
 Auth, Hosting-domain, provider, reCAPTCHA-key, or App Check changes, record live
-evidence that `admin.catchdates.com` and `catchdates-admin.web.app` are
+evidence that `admin.joinoutmore.com` and `catchdates-admin.web.app` are
 authorized Auth domains, the Phone provider is enabled, the Google provider is
 disabled, the deployed web app's reCAPTCHA v3 key has a matching Firebase App
 Check server secret, and the live page completes App Check token exchange
@@ -2504,14 +2504,38 @@ before sign-in.
 
 The standalone Host target is the Firebase Hosting site `catchdates-host`
 (`https://catchdates-host.web.app`) and is mapped as `hosting:host` in
-`.firebaserc`. Before making `hosts.catchdates.com` the advertised entrypoint,
+`.firebaserc`. Before making `hosts.joinoutmore.com` the advertised entrypoint,
 attach that custom domain to the site, complete the Firebase DNS verification,
 add both domains to Firebase Auth's authorized domains, and verify phone OTP and
 App Check in the deployed Host Flutter shell. Public OTP registration on
-`catchdates.com` uses the same production Firebase project but a separate
+`joinoutmore.com` uses the same production Firebase project but a separate
 event-scoped registration callable; verify its reCAPTCHA/App Check exchange and
 phone-provider state independently. Creating the Hosting site does not prove
 any of these console or DNS gates.
+
+#### Switch on the Host app in a browser
+
+Checked on 31 December 2026 from outside the consoles: `catchdates-host.web.app`
+serves the production build, which starts on a laptop and a phone width and
+keeps its screens after `#`; that address is on Firebase Auth's authorized
+domains and `hosts.joinoutmore.com` is not. Sign-in itself was not checked.
+What is left, in order:
+
+1. Firebase Hosting, site `catchdates-host`: add the custom domain
+   `hosts.joinoutmore.com`, create the DNS records it shows, and wait for the
+   certificate.
+2. Firebase Auth, Settings, Authorized domains: add `hosts.joinoutmore.com`.
+3. The production reCAPTCHA Enterprise key in
+   `tool/env/dart_defines/prod.json`: allow `hosts.joinoutmore.com` and
+   `catchdates-host.web.app`. App Check refuses every call without it.
+4. The production browser API key: if it is limited to websites, add
+   `https://hosts.joinoutmore.com/*`.
+5. On a laptop, open `https://hosts.joinoutmore.com/`, sign in with a phone
+   code, reload, and open a draft and Getting paid. Then open
+   `https://hosts.joinoutmore.com/#/host/organizers/payments` directly.
+6. Set `hostWebAppOrigin` in `website/src/content/hostWebApp.ts` to
+   `https://hosts.${brand.web.domain}` (importing `brand`) and release the website. Setting it back to
+   null hides every link again.
 
 `Deploy backend` never deploys Hosting or forwards Vite variables. The
 marketing, Host, and admin workflows own their production Hosting builds and the
@@ -2935,7 +2959,7 @@ produces that evidence; it is run by hand and changes no gating.
 ### Website release train
 
 `Website Release` (`.github/workflows/website-release.yml`, driven by
-`website/scripts/next/releaseTrain.mjs`) releases main to `catchdates.com` after
+`website/scripts/next/releaseTrain.mjs`) releases main to `joinoutmore.com` after
 main CI completes, with an hourly fallback. It plans the newest commit of main
 newer than live whose own CI passed with website validation, not main's head
 (owner decision, 12 Nov 2026): on a busy day the head's CI has rarely finished.
@@ -3414,7 +3438,7 @@ complete for each target environment (`dev` and `prod`):
 - [ ] Set production-safe redirect URLs for Stripe onboarding and checkout:
   `STRIPE_CONNECT_RETURN_URL`, `STRIPE_CONNECT_REFRESH_URL`,
   `STRIPE_CHECKOUT_SUCCESS_URL`, and `STRIPE_CHECKOUT_CANCEL_URL`. The checked-in
-  code defaults point at `catchdates.com` and exist only so noninteractive
+  code defaults point at `joinoutmore.com` and exist only so noninteractive
   Functions deploys keep working before Stripe launch. Review and override them
   before prod payment rollout.
 - [ ] Create environment-owned Razorpay credentials before live INR payments.
@@ -3515,6 +3539,35 @@ the evidence in the release ticket.
   on adds GST to new bills only; Razorpay Invoices then need tax lines before
   they are issued (a follow-up).
 
+#### GST inside the cap (waiting for the owner's approval)
+
+The owner decided that the ₹10,000 cap includes GST once Catch registers. The
+live terms (`commercialTerms/platform`, revision 1, read 31 Dec 2026) still say
+`exclusive`, which would bill a capped host ₹11,800. The website already says
+GST is never added on top, so make this change **before** turning on
+`gstRegistered`. While Catch is not registered it changes no bill.
+
+- [ ] Deploy the Functions and website that carry `prices.taxTreatment`.
+- [ ] Admin → Settings → Payments → commercial terms: change one field, **GST**,
+  from "Before GST" to "Including GST" (`commission.taxTreatment`: `exclusive`
+  → `inclusive`). The rate, cap, cycle, trial, tools-only fee and purposes stay
+  as they are. Reason: "Owner decision: GST is included in the fee and the
+  ₹10,000 cap once we register."
+- [ ] Check that no organizer's own terms set `commission.taxTreatment`; an
+  override wins over the platform's.
+- [ ] Update the copies of the decision with it: `testCommercialTerms()`,
+  `ownerDecisionCommercialTerms` in Admin, and the example in
+  `contracts/admin/actions/finance.json`.
+- [ ] Only when Catch holds a GSTIN: turn on GST registered. The GST switch's
+  words in Admin ("bills add GST") need changing first, and invoices need tax
+  lines.
+
+A bill uses the terms in force when it is made, so the change covers payments
+taken earlier in an open cycle. It also applies to the tools-only fee (₹5,000 in
+all) and to WhatsApp message charges, which stay at what WhatsApp charged; Catch
+then pays the GST on those out of its own pocket. A capped bill of ₹10,000 holds
+₹1,525.42 of GST, leaving Catch ₹8,474.58.
+
 ### 4. Catch's own Razorpay account (Catch is paid)
 
 - [x] Catch's own keys per project, done 2026-11-20: `prod` uses Catch's
@@ -3545,7 +3598,7 @@ the evidence in the release ticket.
   "resend"`, `accountId`, `apiKey`), and note its exact version resource.
 - [ ] Write `billingNoticeSettings/platform`:
   `{schemaVersion: 1, email: {provider: "resend", accountId, from:
-  "billing@notify.catchdates.com", credentialVersion: "projects/<project>/secrets/<name>/versions/<n>"},
+  "billing@notify.joinoutmore.com", credentialVersion: "projects/<project>/secrets/<name>/versions/<n>"},
   updatedAtMillis}`. Without it, bill emails are recorded `notConfigured` and
   only the push goes out.
 - [ ] Verify the sender domain in Resend. Send one test bill to a test
@@ -4670,10 +4723,10 @@ Airport coordination and manual arrival updates deploy without a flight-provider
 account. Credential storage is separate from rollout. Keep
 `FLIGHT_PROVIDER_CONFIG_VERSION` and `FLIGHT_PROVIDER_POLICY` blank while
 inactive. Even a populated numeric credential reference cannot enable enrichment
-without a valid policy. Deployment materialization forces the policy blank and
-rejects all nonblank overrides. The inactive scheduler returns before reading
-Firestore or calling a provider, manual provider refresh fails closed, and the
-webhook rejects requests. No placeholder API key or webhook secret is provisioned.
+without a valid policy: on its own it only lets the sweep delete alert
+subscriptions left on record, and the key is read only when there is one. Deployment materialization forces the policy blank and
+rejects all nonblank overrides. With a blank reference the scheduler returns before
+reading Firestore or calling a provider, and the webhook rejects requests. No placeholder API key or webhook secret is provisioned.
 
 The credential envelope remains a Secret Manager JSON object with exactly
 `schema: "catch.flight-provider/v1"`, `apiKey`, and `webhookSecret`; the webhook
@@ -4684,12 +4737,12 @@ references. Secret access and parsing failures fail closed without logging
 credential contents. `FLIGHT_WEBHOOK_BASE_URL` is only an explicit HTTPS override;
 otherwise the function derives its project-owned endpoint.
 
-Storing credentials authorizes no provider activity. A later reviewed source
-and rollout change must admit the bounded polling pilot only after plan-specific
-observation retention, subscription cleanup, and runtime-identity acceptance.
-Alerts and webhook ingestion remain disabled. See the
-[flight preparation guide](../functions/src/domain/programmes/transport/README.md) for secure
-user-only credential entry, exact controls, and activation blockers.
+Storing credentials authorizes no provider activity. The alerts mode is built
+and tested, and the release still refuses every policy. That refusal is lifted
+in a reviewed change once the owner has chosen the provider. See the
+[flight guide](../functions/src/domain/programmes/transport/README.md) for the
+steps in order, the provider comparison, secure credential entry and the one
+open retention question.
 
 ## Host App Icons
 

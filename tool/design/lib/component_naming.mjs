@@ -21,8 +21,8 @@ export const componentAxes = Object.freeze([
 export const widgetSlotNames = Object.freeze([
   "leading", "trailing", "title", "subtitle", "kicker", "meta", "body", "footer",
   "actions", "media", "mediaOverlay", "child", "children",
-  "navigation", "topBar", "dock", "floatingAction", "overlay", "header",
-  "summary", "next",
+  "navigation", "topBar", "titleCard", "dock", "floatingAction", "overlay", "header",
+  "summary", "next", "aside",
 ]);
 const sharedHomes = new Map([
   ["packages/catch_ui/lib/src/foundations/", "L1"],

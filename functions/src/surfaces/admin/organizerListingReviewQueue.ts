@@ -6,7 +6,7 @@ import type {AdminGetOrganizerListingReviewCallableResponse} from "../../platfor
 import {validateAdminGetOrganizerListingReviewCallablePayload} from "../../platform/generated/validators/adminGetOrganizerListingReviewInput";
 import {validateOperationWorkItem} from "../../platform/operations/validation";
 import {supplyIntakeCollections} from "../../domain/supply/supplyIntake/worker";
-import {marketForIdOrAlias} from "../../platform/locations/marketConfig";
+import {isLiveMarket, marketForIdOrAlias} from "../../platform/locations/marketConfig";
 import {checkRateLimit as defaultCheckRateLimit} from "../../platform/callables/rateLimit";
 import {listingApprovalRoles} from "./organizerListingApproval";
 import {publicSlugFor} from "../../domain/organizers/organizerIdentity";
@@ -115,7 +115,7 @@ async function reviewRow(db: FirebaseFirestore.Firestore, requestId: string,
     // The review contract lists the staff-facing front doors; any other origin reads as none.
     origin: reviewOrigin(origin?.kind),
     market: {slug, marketId: market?.marketId ?? null, label: market?.label ?? null,
-      open: market?.hostCreatable === true},
+      open: market !== null && isLiveMarket(market)},
     suggestedSlug: publicSlugFor(name ?? text(seed?.name, 500) ?? listing.listingId as string),
     listing: {
       name,

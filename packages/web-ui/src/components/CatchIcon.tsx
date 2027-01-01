@@ -18,7 +18,9 @@ export interface CatchIconProps extends Omit<SVGAttributes<SVGSVGElement>, "name
  * mirrorInRtl roles of design/tokens/catch.icons.json (the icon test pins the
  * two).
  */
-export const catchMirroredIconNames: ReadonlySet<CatchIconName> = new Set<CatchIconName>(["back", "forward", "disclosure"]);
+export const catchMirroredIconNames: ReadonlySet<CatchIconName> = new Set<CatchIconName>([
+  "back", "forward", "disclosure", "previous", "next",
+]);
 
 /** The stroke thins as the icon grows, so lines look the same weight at every size. */
 export function catchIconStrokeFor(size: CatchIconSizeStep): number {

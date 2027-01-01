@@ -163,7 +163,7 @@ void main() {
     );
     expect(find.text("You're in."), findsOneWidget);
     expect(find.text(_paymentId), findsOneWidget);
-    expect(find.text('Checkout is waiting'), findsNothing);
+    expect(find.text('Your payment isn’t finished'), findsNothing);
   });
 
   for (final (provider, name) in [
@@ -176,7 +176,7 @@ void main() {
         tester,
         payment: () async => _data(PaymentStatus.pending, provider: provider),
       );
-      expect(find.textContaining('Finish payment in $name'), findsOneWidget);
+      expect(find.textContaining('Finish paying in $name'), findsOneWidget);
     });
   }
 
@@ -187,8 +187,8 @@ void main() {
       tester,
       payment: () async => _data(PaymentStatus.pending),
     );
-    expect(find.text('Checkout is waiting'), findsOneWidget);
-    expect(find.textContaining('Finish payment in Khalti'), findsOneWidget);
+    expect(find.text('Your payment isn’t finished'), findsOneWidget);
+    expect(find.textContaining('Finish paying in Khalti'), findsOneWidget);
     expect(find.text('Pending'), findsOneWidget);
     expect(find.text("You're in."), findsNothing);
     expect(find.text('View payment history'), findsOneWidget);
@@ -209,7 +209,7 @@ void main() {
       tester,
       payment: () async => _data(PaymentStatus.refunded),
     );
-    expect(find.text('Booking cancelled'), findsWidgets);
+    expect(find.text('Booking canceled'), findsWidgets);
     expect(find.text("You're in."), findsNothing);
   });
 

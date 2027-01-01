@@ -424,12 +424,10 @@ void main() {
       );
     });
 
-    testWidgets('a city that is not live says it is launching soon', (
-      tester,
-    ) async {
+    testWidgets('a city that is not live says it opens soon', (tester) async {
       await _pumpExplore(tester, city: _city('delhi'));
 
-      expect(find.text('Delhi NCR is launching soon'), findsOneWidget);
+      expect(find.text('Delhi NCR opens soon'), findsOneWidget);
       expect(find.byKey(const ValueKey('explore-format-all')), findsNothing);
       // Nothing to filter and nothing to map yet.
       expect(find.byKey(const ValueKey('explore-search')), findsOneWidget);
@@ -490,6 +488,7 @@ void main() {
       await tester.ensureVisible(
         find.byKey(const ValueKey('explore-clear-filters')),
       );
+      await tester.pump();
       await tester.tap(find.byKey(const ValueKey('explore-clear-filters')));
       await pumpFeatureUi(tester);
       expect(container.read(exploreFiltersProvider).highRatedOnly, isFalse);
@@ -508,6 +507,7 @@ void main() {
 
       final clear = find.byKey(const ValueKey('explore-clear-search-filters'));
       await tester.ensureVisible(clear);
+      await tester.pump();
       await tester.tap(clear);
       await pumpFeatureUi(tester);
       expect(container.read(exploreSearchQueryProvider), isEmpty);
@@ -538,6 +538,7 @@ void main() {
       final card = find.byType(CrossPathsExploreCard);
       expect(card, findsOneWidget);
       await tester.ensureVisible(card);
+      await tester.pump();
       tester.widget<CrossPathsExploreCard>(card).onEventSelected!();
       await pumpFeatureUi(tester);
       expect(harness.pushed, contains('event:with-person'));
@@ -682,6 +683,7 @@ void main() {
 
       final showAll = find.text('Show all 5 organizers');
       await tester.ensureVisible(showAll);
+      await tester.pump();
       await tester.tap(showAll);
       await tester.pump();
       expect(
@@ -696,6 +698,7 @@ void main() {
         matching: find.text('Follow'),
       );
       await tester.ensureVisible(follow);
+      await tester.pump();
       await tester.tap(follow);
       await pumpFeatureUi(tester);
       expect(harness.pushed, contains('auth:${Routes.exploreScreen.path}'));
@@ -726,6 +729,7 @@ void main() {
 
       final card = find.byKey(const ValueKey('explore-for-you-picked'));
       await tester.ensureVisible(card);
+      await tester.pump();
       await tester.tap(card);
       await pumpFeatureUi(tester);
       expect(harness.pushed, contains('event:picked'));

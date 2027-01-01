@@ -129,7 +129,7 @@ test("the unit test job a release requires is the one the website lane runs", ()
   assert.equal(`marketing / ${unitTests.match(/^    name: (.+)$/mu)[1]}`, UNIT_TESTS_JOB);
   assert.match(unitTests, /^    if: \$\{\{ inputs\.surface == 'marketing' \}\}$/mu);
   assert.match(unitTests, /run: npm --workspace catch-marketing run test:unit:coverage\n/u);
-  assert.match(unitTests, /run: npm run web:ui:test && npm run web:ui:typecheck\n/u);
+  assert.match(unitTests, /run: npm run web:ui:test && npm run web:ui:typecheck && npm run web:data:test/u);
   assert.doesNotMatch(unitTests, /continue-on-error/u);
 });
 

@@ -113,6 +113,23 @@
   gap: var(--catch-space-s2);
 }
 
+/* The picked column's notes: up to three across over the table, one under another on a phone. */
+.notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--catch-space-s4) var(--catch-space-s8);
+  margin: 0;
+}
+
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--catch-space-micro2);
+  min-width: 0;
+}
+
+.note > dd { margin: 0; }
+
 .ledger {
   overflow: hidden;
   border-radius: var(--catch-radius-xl);

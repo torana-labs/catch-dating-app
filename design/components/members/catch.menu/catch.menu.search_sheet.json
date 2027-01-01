@@ -1,0 +1,27 @@
+{
+  "id": "catch.menu.search_sheet",
+  "symbol": "CatchSearchSheet",
+  "file": "packages/catch_ui/lib/src/components/catch_search_sheet.dart",
+  "summary": "Picks one from a list too long to read: countries, time zones, currencies. The search stays above the list, the pinned and the chosen ones sit in a box over the rest, and typing keeps what has a word starting with the text, whatever its accents or case.",
+  "states": [
+    "pinned-and-chosen",
+    "long-names"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.menu",
+    "parentConceptId": "catch.menu",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.menu"
+  },
+  "level": "L3",
+  "roleNoun": "Sheet",
+  "naming": {
+    "useCase": "Search",
+    "comparedWith": [
+      "catch.menu",
+      "catch.menu.selection_sheet"
+    ],
+    "reason": "SelectionSheet is as tall as its few choices, which are all in view. SearchSheet is for a list nobody reads through: it has a search field, a fixed height that doesn't jump while the list narrows, and builds its rows as they scroll into view. Both use MenuRow's choice rows and return a value on tap."
+  }
+}

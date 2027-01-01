@@ -38,26 +38,18 @@ class StaffOutboxNotice extends StatelessWidget {
               review: review,
             )
           : l10n.hostStaffOutboxPending(count: outbox.pendingCount),
-      footer: CatchStack(
-        direction: CatchStackDirection.row,
-        gap: CatchStackGap.g8,
-        wrap: true,
-        children: [
-          CatchButton(
-            label: l10n.hostStaffOutboxSend,
-            size: CatchButtonSize.md,
-            status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-            onPressed: busy ? null : onSync,
+      actions: [
+        CatchNoticeAction(
+          label: l10n.hostStaffOutboxSend,
+          status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
+          onPressed: busy ? null : onSync,
+        ),
+        if (review > 0)
+          CatchNoticeAction(
+            label: l10n.hostStaffOutboxLook,
+            onPressed: busy ? null : onReview,
           ),
-          if (review > 0)
-            CatchButton(
-              label: l10n.hostStaffOutboxLook,
-              size: CatchButtonSize.md,
-              variant: CatchButtonVariant.quiet,
-              onPressed: busy ? null : onReview,
-            ),
-        ],
-      ),
+      ],
     );
   }
 }
@@ -86,26 +78,14 @@ class StaffOutboxErrorNotice extends StatelessWidget {
       tone: CatchNoticeTone.danger,
       icon: CatchIcons.warning,
       body: message,
-      footer: CatchStack(
-        direction: CatchStackDirection.row,
-        gap: CatchStackGap.g8,
-        wrap: true,
-        children: [
-          CatchButton(
-            label: l10n.hostStaffTryAgain,
-            size: CatchButtonSize.md,
-            variant: CatchButtonVariant.secondary,
-            onPressed: onRetry,
+      actions: [
+        CatchNoticeAction(label: l10n.hostStaffTryAgain, onPressed: onRetry),
+        if (onSaveCopy case final save?)
+          CatchNoticeAction(
+            label: l10n.hostStaffOutboxSaveCopy,
+            onPressed: save,
           ),
-          if (onSaveCopy case final save?)
-            CatchButton(
-              label: l10n.hostStaffOutboxSaveCopy,
-              size: CatchButtonSize.md,
-              variant: CatchButtonVariant.quiet,
-              onPressed: save,
-            ),
-        ],
-      ),
+      ],
     );
   }
 }

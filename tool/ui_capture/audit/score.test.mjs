@@ -20,7 +20,7 @@ function cleanPage() {
     ],
     texts: [
       {o: 0, r: [20, 60, 200, 24], s: 17, w: 600, f: "SF Pro", c: "ff141114", t: "Today"},
-      {o: 1, r: [20, 130, 300, 20], s: 15, w: 400, f: "SF Pro", c: "ff141114", t: "Body"},
+      {o: 1, r: [36, 130, 300, 20], s: 15, w: 400, f: "SF Pro", c: "ff141114", t: "Body"},
     ],
     boxes: [
       {o: 2, r: [20, 260, 350, 48], k: "bg", c: "ff141114", rad: 9999, bw: 0, bs: 0, bc: "", sh: 0},
@@ -48,6 +48,23 @@ test("text sizes and weights outside the rules are found, bar titles apart", () 
   assert.equal(c.bar20, 1);
   assert.equal(c.size, 1);
   assert.equal(c.weight, 1);
+});
+
+test("a size and a weight that no role has together are found", () => {
+  const set = (s, w) => {
+    const m = cleanPage();
+    m.pieces.push({i: 3, n: "CatchChip", p: 1, r: [20, 160, 80, 38]});
+    m.texts.push({o: 3, r: [36, 170, 48, 18], s, w, f: "SF Pro", c: "", t: "Runs"});
+    return scoreMeasurement(m, rules).findings;
+  };
+  const chip = set(15, 700);
+  assert.deepEqual(chip.textPair.map(findingKey), ["15/700 · CatchChip"]);
+  assert.deepEqual([chip.size.length, chip.weight.length], [0, 0], "each is on its own scale");
+  assert.equal(set(14, 600).textPair.length, 0, "the chip's own role");
+  assert.equal(set(12, 600).textPair.length, 1);
+  const off = set(19, 400);
+  assert.deepEqual([off.size.length, off.textPair.length], [1, 0], "a size off the scale is one finding, not two");
+  assert.equal(kitFindings(chip, rules)[0].text, "CatchChip is set in 15/700; no text role has that size with that weight.");
 });
 
 test("a bar title at the bar title size passes, and that size is on the scale elsewhere", () => {
@@ -110,6 +127,17 @@ test("corner sizes come from the rules, pills and circles pass", () => {
   const r2 = clone(rules);
   r2.corners.allowed.push(12);
   assert.equal(count(m, r2).corner, 0, "a value added to the rules file is allowed");
+});
+
+test("the small corner is for small pieces only", () => {
+  const {radius, maxSide} = rules.corners.small;
+  const box = (side) => {
+    const m = cleanPage();
+    m.boxes.push({o: 1, r: [20, 300, 200, side], k: "bg", c: "ffffffff", rad: radius, bw: 0, bs: 0, bc: "", sh: 0});
+    return count(m).corner;
+  };
+  assert.equal(box(maxSide), 0);
+  assert.equal(box(maxSide + 1), 1);
 });
 
 test("button, chip and badge heights are read from the rules", () => {

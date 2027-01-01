@@ -38,7 +38,6 @@ function publicReaderApp() {
     projectId, credential: applicationDefault(),
   }, name);
 }
-export function publicFirestore() {return getFirestore(publicReaderApp());}
 
 /** Cloud Run's metadata server answers within milliseconds; elsewhere the lookup gives up within seconds. */
 export const PUBLIC_READER_CREDENTIAL_DEADLINE_MS = 3_000;
@@ -61,7 +60,7 @@ export async function publicReader(): Promise<PublicReader> {
   return getFirestore(app);
 }
 
-/** The cities whose organizers have public pages; a planned city's stay withheld until it launches. */
+/** The live cities: the only ones a sitemap or the claim search names, though a host elsewhere may have a page that opens from its link. */
 const openCitySlugs = websiteCities.filter((city) => city.status === "live").map((city) => city.marketSlug);
 
 /** Every public organizer in brief, one document per open city, for the sitemap and the claim search. */

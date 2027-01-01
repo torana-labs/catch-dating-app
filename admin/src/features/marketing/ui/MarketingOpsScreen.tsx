@@ -92,7 +92,7 @@ export function MarketingOpsWorkspace({controller}: {controller: MarketingOpsCon
             <CatchWorkspaceHeader title="Marketing" />
             {isLoading ? <CatchSkeleton label="Loading marketing dashboard" shape="rows" /> : (
               <CatchNotice
-                action={{label: "Retry dashboard read", onPressed: () => void loadBridge()}}
+                actions={[{label: "Retry dashboard read", onPressed: () => void loadBridge()}]}
                 body="Try reading it again."
                 recipe="inline"
                 title={controller.bridgeError ?? "The marketing dashboard couldn't be loaded"}

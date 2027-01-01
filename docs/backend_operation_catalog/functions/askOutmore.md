@@ -1,0 +1,4 @@
+| Function | Type | Initiator | Writes | Notes |
+|---|---|---|---|---|
+| `askOutmore` | Public callable, App Check | Ask Outmore on the website's host, pricing, product and weddings pages | `askOutmoreQuestions`, `aiFallbackUsage` (`ask-` keys), `aiFallbackResults`, `aiFallbackAudit`, `rateLimits` | Off in `functions/src/domain/sales/askOutmore/policy.ts`, where it answers `off` and writes nothing. On, it takes phone numbers and emails out of the question, finds published passages without a model, has the model word an answer, and refuses one whose figures, promises or sources are not in those passages. US$20 a month, 60 questions a day per network address and 12 per conversation. The same `requestId` returns the saved answer. |
+| `adminListAskOutmoreQuestions` | Admin callable (admin, owner) | Admin Website questions | Read only | The questions, newest first, 25 at a time: unanswered, answered or all, with this month's spend. |

@@ -17,15 +17,17 @@ import {OrganizerReviewsSection} from "./organizerPage/OrganizerReviewsSection";
  * stacks it all in the same order. The owner's bar sits above the page and
  * the owner's sign-in line under it, on a claimed page only.
  */
-export function HostListingSections({controller, owner, ownerFooter}: {
+export function HostListingSections({controller, messageFollowers, owner, ownerFooter}: {
   controller: OrganizerPageController;
+  /** For the organizer's own team, in place of Follow: opens the message in the owner's bar. */
+  messageFollowers?: () => void;
   owner?: ReactNode;
   ownerFooter?: ReactNode;
 }) {
   const {view} = controller;
   const layout = organizerPageLayout.page;
   const sections: Record<OrganizerPageSection, ReactNode> = {
-    heading: <OrganizerIdentitySection actions={<OrganizerFollowActions controller={controller} />} controller={controller} />,
+    heading: <OrganizerIdentitySection actions={<OrganizerFollowActions controller={controller} messageFollowers={messageFollowers} />} controller={controller} />,
     // Drawn inside the heading, which puts it across from who they are.
     follow: null,
     nextUp: <OrganizerNextUpSection controller={controller} />,

@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_top_bar_capsule_surface.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter_test/flutter_test.dart';
@@ -30,17 +31,19 @@ Future<void> _pumpScreen(
   );
 }
 
+/// The line under the bar's see-through ground, or null at the top of the page,
+/// where the bar has no ground.
 Border? _hairline(WidgetTester tester) {
-  final boxes = tester.widgetList<DecoratedBox>(
+  final ground = tester.widgetList<DecoratedBox>(
     find.descendant(
-      of: find.byType(CatchTopBar),
+      of: find.descendant(
+        of: find.byType(CatchTopBar),
+        matching: find.byType(BackdropFilter),
+      ),
       matching: find.byType(DecoratedBox),
     ),
   );
-  final foreground = boxes.firstWhere(
-    (box) => box.position == DecorationPosition.foreground,
-  );
-  return (foreground.decoration as BoxDecoration).border as Border?;
+  return (ground.firstOrNull?.decoration as BoxDecoration?)?.border as Border?;
 }
 
 void main() {
@@ -50,13 +53,14 @@ void main() {
       )
       .variant;
 
-  testWidgets('every bar title takes the one top bar role', (tester) async {
+  testWidgets('a bar title takes the top bar role, and the row role in a '
+      'floating capsule', (tester) async {
     await _pumpScreen(
       tester,
       const CatchTopBar(
         variant: CatchTopBarVariant.tabHome,
         title: 'Today',
-        actions: [SizedBox(key: ValueKey('action'), width: 40, height: 40)],
+        actions: [SizedBox(key: ValueKey('action'), width: 44, height: 44)],
       ),
     );
     expect(roleOf(tester, 'Today'), CatchTextVariant.titleTopBar);
@@ -83,7 +87,12 @@ void main() {
           back: CatchTopBarBack(onPressed: () {}),
         ),
       );
-      expect(roleOf(tester, 'Guests'), CatchTextVariant.titleTopBar);
+      expect(
+        roleOf(tester, 'Guests'),
+        variant == CatchTopBarVariant.tool
+            ? CatchTextVariant.titleRow
+            : CatchTextVariant.titleTopBar,
+      );
     }
     await _pumpScreen(
       tester,
@@ -222,8 +231,21 @@ void main() {
     expect(surfaceOf('Share').width, CatchTopBarTokens.glyphControlExtent);
     expect(surfaceOf('Inked').backgroundColor, const Color(0xFF000000));
 
-    // Over a hero: back and actions are translucent circles.
+    // Over a hero on a phone: bare glyphs, each in a capsule of the bar's.
     await _pumpScreen(tester, bar(CatchTopBarVariant.subject));
+    expect(surfaceOf('Back').width, CatchTopBarTokens.glyphControlExtent);
+    expect(
+      find.ancestor(
+        of: find.byWidgetPredicate(
+          (widget) => widget is CatchIconAction && widget.tooltip == 'Back',
+        ),
+        matching: find.byType(CatchTopBarCapsuleSurface),
+      ),
+      findsOneWidget,
+    );
+
+    // Over a hero on a wide window: translucent circles.
+    await _pumpScreen(tester, bar(CatchTopBarVariant.subject), width: 900);
     for (final tooltip in const ['Back', 'Share']) {
       final surface = surfaceOf(tooltip);
       expect(surface.width, CatchTopBarTokens.mediaControlExtent);
@@ -313,7 +335,8 @@ void main() {
     (390.0, 2.0),
     (900.0, 1.0),
   ]) {
-    testWidgets('text actions are bare labels that end on the content edge at '
+    testWidgets('actions end on the content edge, the main one solid on a '
+        'phone, at '
         '$width px and ${scale}x', (tester) async {
       tester.platformDispatcher.textScaleFactorTestValue = scale;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -340,9 +363,13 @@ void main() {
           : width < 840
           ? GeneratedCatchLayoutTokens.gutterMedium
           : GeneratedCatchLayoutTokens.gutterExpanded;
+      final phone = width < 600;
       final label = tester.getRect(find.text('Go'));
-      expect(label.right, moreOrLessEquals(width - gutter, epsilon: 0.5));
       final target = tester.getRect(find.widgetWithText(CatchButton, 'Go'));
+      expect(
+        phone ? target.right : label.right,
+        moreOrLessEquals(width - gutter, epsilon: 0.5),
+      );
       expect(target.width, greaterThanOrEqualTo(44));
       expect(target.height, greaterThanOrEqualTo(44));
       // Glyphs first, then the text action, then the main action.
@@ -355,12 +382,19 @@ void main() {
       final tokens = CatchTokens.of(context);
       final style = tester.widget<Text>(find.text('Go')).style!;
       final role = CatchTextVariant.labelAction.style(CatchWindowSize.compact);
-      expect(style.color, tokens.ink);
+      expect(style.color, phone ? tokens.primaryInk : tokens.ink);
       expect(style.fontSize, role.fontSize);
       expect(style.fontWeight, role.fontWeight);
       // A null callback mutes the label.
       expect(tester.widget<Text>(find.text('Test')).style!.color, tokens.ink3);
-      // Nothing fills or outlines it.
+      // The small actions share one capsule on a phone.
+      expect(
+        find.ancestor(
+          of: find.text('Test'),
+          matching: find.byType(CatchTopBarCapsuleSurface),
+        ),
+        phone ? findsOneWidget : findsNothing,
+      );
       expect(
         find.descendant(
           of: find.widgetWithText(CatchButton, 'Go'),
@@ -373,6 +407,25 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('a tab keeps its live badge beside its grouped actions', (
+    tester,
+  ) async {
+    await _pumpScreen(
+      tester,
+      CatchTopBar(
+        variant: CatchTopBarVariant.tabHome,
+        title: 'Today',
+        live: 'Live',
+        button: CatchTopBarButton(label: 'Go', onPressed: () {}),
+      ),
+    );
+    expect(
+      tester.getRect(find.byType(CatchBadge)).right,
+      lessThan(tester.getRect(find.byType(CatchButton)).left),
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('a working main action swaps its label for dots in place', (
     tester,
@@ -461,7 +514,7 @@ void main() {
       tester,
       const CatchTopBar(variant: CatchTopBarVariant.tool, title: 'Guests'),
     );
-    expect(_hairline(tester)?.bottom.style, BorderStyle.none);
+    expect(_hairline(tester), isNull);
     await tester.dragFrom(const Offset(200, 600), const Offset(0, -40));
     await tester.pump();
     expect(_hairline(tester)?.bottom.style, BorderStyle.solid);

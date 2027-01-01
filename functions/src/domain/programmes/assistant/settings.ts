@@ -24,6 +24,8 @@ export interface AssistantSettings {
   escalationStaffUids: string[];
   tone: AssistantTone;
   dailyTokenBudget: number;
+  /** The planner's "Read tickets into flights" switch. */
+  readsTickets: boolean;
 }
 
 export function normalizeSettings(raw: unknown): AssistantSettings {
@@ -37,6 +39,8 @@ export function normalizeSettings(raw: unknown): AssistantSettings {
       typeof uid === "string" && /^[A-Za-z0-9_-]{1,128}$/u.test(uid)).slice(0, 10),
     tone: normalizeTone(row.tone),
     dailyTokenBudget: normalizeDailyTokenBudget(row.dailyTokenBudget),
+    readsTickets: Array.isArray(row.attachmentReads) &&
+      row.attachmentReads.includes("tickets"),
   };
 }
 
@@ -53,6 +57,9 @@ export interface ThreadView {
   handledBy: "assistant" | "planner";
   serviceWindowExpiresAtMillis: number;
   unknownSender: boolean;
+  connectionId: string | null;
+  /** The language the guest last wrote in. */
+  language: string | null;
 }
 
 /** The thread fields the assistant relies on; null when unusable. */
@@ -68,6 +75,8 @@ export function threadView(threadId: string, raw: unknown): ThreadView | null {
     handledBy: row.handledBy === "planner" ? "planner" : "assistant",
     serviceWindowExpiresAtMillis: millisField(row.serviceWindowExpiresAtMillis, row.serviceWindowExpiresAt),
     unknownSender: row.unknownSender === true,
+    connectionId: typeof row.connectionId === "string" ? row.connectionId : null,
+    language: typeof row.language === "string" ? row.language : null,
   };
 }
 
@@ -79,6 +88,8 @@ export interface MessageView {
   text: string | null;
   author: string;
   createdAtMillis: number;
+  /** WhatsApp's id and type for a photo or file. */
+  file: {mediaId: string; mimeType: string} | null;
 }
 
 export function messageView(messageId: string, raw: unknown): MessageView | null {
@@ -93,7 +104,14 @@ export function messageView(messageId: string, raw: unknown): MessageView | null
     text: typeof row.text === "string" ? row.text : null,
     author: typeof row.author === "string" ? row.author : "",
     createdAtMillis: millisField(row.createdAtMillis, row.createdAt),
+    file: fileField(row.mediaRef),
   };
+}
+
+function fileField(value: unknown): MessageView["file"] {
+  const ref = value as {mediaId?: unknown; mimeType?: unknown} | null | undefined;
+  return typeof ref?.mediaId === "string" && typeof ref.mimeType === "string" ?
+    {mediaId: ref.mediaId, mimeType: ref.mimeType} : null;
 }
 
 /** W1 stores times as integer millis; a timestamp is still accepted. */

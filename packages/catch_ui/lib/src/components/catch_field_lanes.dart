@@ -4,9 +4,11 @@ import 'package:catch_ui/src/components/catch_divided_field_interaction_scope_mo
 import 'package:catch_ui/src/components/catch_field_geometry_scope.dart';
 import 'package:catch_ui/src/components/catch_field_geometry_scope_mode.dart';
 import 'package:catch_ui/src/components/catch_field_geometry_scope_variant.dart';
+import 'package:catch_ui/src/components/catch_section_content_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_divider.dart';
+import 'package:catch_ui/src/primitives/catch_row_lines_layout.dart';
 import 'package:catch_ui/src/primitives/catch_stack.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -106,15 +108,20 @@ class CatchFieldLanes extends StatelessWidget {
     final rowChildren = children;
     final content = rowChildren.isEmpty
         ? child!
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var index = 0; index < rowChildren.length; index++) ...[
-                if (index > 0) const CatchDivider.fieldRow(),
-                rowChildren[index],
+        : CatchRowLinesLayout(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var index = 0; index < rowChildren.length; index++) ...[
+                  if (index > 0)
+                    const CatchRowDividerLayout.asDrawn(
+                      child: CatchDivider.fieldRow(),
+                    ),
+                  rowChildren[index],
+                ],
               ],
-            ],
+            ),
           );
     if (rowChildren.isEmpty) return content;
     return CatchFieldGeometryScope(

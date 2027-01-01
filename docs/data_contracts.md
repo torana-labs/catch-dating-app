@@ -59,15 +59,22 @@ coordinates, a lifecycle and per-surface flags.
 
 | Lifecycle | Meaning | `launchStatus` apps read |
 |---|---|---|
-| `hidden` | Not public anywhere. | `planned` |
+| `hidden` | Not listed to guests. | `planned` |
 | `waitlist` | Public; collecting interest. | `planned` |
 | `launching` | Public; launch planned, with an optional `launchDate`. | `planned` |
 | `live` | Open. | `launched` |
 | `paused` | Was live; temporarily closed. | `paused` |
 
-The app flags (`profileSelectable`, `hostCreatable`, `eventCreatable`,
-`exploreVisible`) may be on only for a `live` city, and `websiteListed` may not
-be on for a `hidden` city. Aliases, slugs, ids and `legacyIds` are unique
+The guest flags (`profileSelectable`, `exploreVisible`) may be on only for a
+`live` city, and `websiteListed` may not be on for a `hidden` city. The host
+flags (`hostCreatable`, `eventCreatable`) go on or off together and may be on
+in any city but a `paused` one. They are on across India: every city or urban
+area of a million people, every state and union territory capital, and a few
+more; a host elsewhere picks the nearest. Until a city is `live`, an organizer
+who runs their own page there has a public page that opens from its link, an
+unclaimed listing has none, and Explore shows no events there. An event takes
+the city nearest its venue, so no such city may sit within 80 km of a `live`
+one. Aliases, slugs, ids and `legacyIds` are unique
 across the catalog.
 
 Never edit a copy. Edit the catalog, then run
@@ -77,7 +84,7 @@ Never edit a copy. Edit the catalog, then run
 |---|---|
 | `functions/src/platform/generated/marketCatalog.ts` | `functions/src/platform/locations/marketConfig.ts` |
 | `packages/kernel/lib/market_catalog.dart` | `city_catalog.dart` and `country_markets.dart`, the apps' offline fallback |
-| `admin/src/shared/config/generated/marketCatalog.ts` | Admin launch markets (live cities), every city with its lifecycle, and the countries; `marketCityFor` and `marketLabel` in `launchMarkets.ts` resolve any market key |
+| `admin/src/shared/config/generated/marketCatalog.ts` | Admin launch markets (live cities and cities open to hosts), every city with its lifecycle, and the countries; `marketCityFor` and `marketLabel` in `launchMarkets.ts` resolve any market key |
 | The launch-market block in `firestore.rules` | `isDefaultCity` |
 
 Tools read the catalog directly through `tool/lib/market_catalog.mjs`;
@@ -2231,6 +2238,18 @@ policy on `expiresAt`.
 The Sales door's `assistantOAuth*` collections are separate and stay
 `sales_private`, so neither door ever reads the other's tokens.
 
+### Ask Outmore
+
+`askOutmoreQuestions/{questionId}` holds one question a website visitor asked
+Ask Outmore and how it ended: answered, no page covers it, the wording failed
+its check, they wanted a person, off topic, or stopped by a limit. Phone
+numbers and emails are taken out before it is saved. It names no account,
+address or person: the conversation is a hash of an id the browser made. Its id
+is a hash of the conversation and the request, so a question sent twice is kept
+once. Firestore TTL deletes it after 90 days. Only `askOutmore` writes it, and
+only `adminListAskOutmoreQuestions` reads it. What its answers cost is counted
+in `aiFallbackUsage` under `ask-` keys, apart from the try-it tools' budget.
+
 ### Data Tool Run Records
 
 `dataToolRuns/{runId}` records each applied run of a backfill or migration
@@ -3354,7 +3373,12 @@ Every editable canonical control and descriptor instance under production
 `build/reports/flutter_form_contract_inventory.json`. The scanner
 recognizes `CatchField`, `CatchChipField`, selectable chips, option groups/cards,
 range sliders, toggles, OTP entry, direct and top-bar search fields,
-`CatchForm*Row`, and the retained self-profile descriptors. It fails when a
+`CatchForm*Row`, and the retained self-profile descriptors. `CatchTextField`,
+`CatchNumberField`, `CatchMoneyField` and `CatchStepperField` name themselves
+with `field:` and take their limits from the form's one map
+(`CreateField.name: CatchContractConstraints.x.limits`), so the scanner looks
+the name up there; one that saves nothing says why in a `// No contract:`
+comment among its arguments. The scanner fails when a
 control lacks its generated contract, a typed choice lacks its serializer, a
 range lacks either endpoint, or an exemption is not explicit. The current two
 exemptions are disclosure-only Host analytics controls, not editable form
@@ -3862,6 +3886,30 @@ as its own `cityNewPlans` consent that is off unless ticked; the contract
 rejects `newPlans: true` on a city-launch request. Only city-launch notices
 count toward `cityInterest`.
 
+### Test Records
+
+`testRecords/{sha256(kind, value)}` marks one organizer, phone number or inbox
+item as a test (`adminMarkTestRecord`, owner only, audited; the number stays out
+of the log). Nothing on the record itself changes. A marked phone also covers
+the leads, walkthroughs and drafts it made and every organizer its account owns,
+looked up on each read, so an organizer made later is covered too.
+`loadTestRecords` (`functions/src/platform/records/testRecords.ts`) gives the
+marks to every Admin count and list that leaves them out: the inbox, the
+Organizers and Events directories, Marketplace, Growth, the overview's active
+events, Where hosts come from and Stopped drafts. Each takes `includeTest` to
+show them, except the overview. `adminListTestRecords` also returns a dry-run
+list of records that look like tests; a person decides each one.
+
+### Try-it Drafts
+
+`tryItWorkspaces/{uid}` remembers which commands ran (`commandIds`) and, from
+the website, `source`: the page, the campaign with consent, and
+`helpNotice: "try-it-help-v1"` when the phone step said we may message the
+number to help finish. `adminListStoppedDrafts` lists unclaimed drafts and gives
+the number only when `helpNotice` is there and the number has not said STOP.
+Drafts without it, including every one made before the wording, are never
+messaged.
+
 ### Walkthrough Booking
 
 `walkthroughAvailability/default` is the one staff calendar: weekly windows in
@@ -3913,6 +3961,15 @@ readable. Functions reject a
 the catalog, and reject a different `countryIsoCode`; a null `cityId` needs
 `cityOther`. The fields are stored on the `launchWaitlist` row. A submission
 without `cityId` (older clients, Host and weddings forms) is unchanged.
+
+A city-opening request, or an app-launch request from someone who ticked
+`newPlans`, may also carry `whatsapp.interests`, the kinds of plan the person
+picked on the form (`runs`, `courts`, `dinners`, `quizzes`,
+`nights_out`, `fitness`, `workshops`, `books`). The row stores them as
+`interests` only when some were picked, so a later request without any keeps
+the last answer, and `adminListNotifySignups` counts people for each kind by
+city. Functions without the field refuse a request that carries it: deploy
+Functions before the website.
 
 ### Website Leads
 
@@ -3984,7 +4041,16 @@ A one-off, run in production on 14 November 2026, gave the member rows of that
 time the catalog id their free-text city named and counted them through the
 same markers. A weddings pilot application
 carries `programme: "weddings"` and `programmeApplication`; older intents carry
-neither and read as an events Host enquiry.
+neither and read as an events Host enquiry. It is saved when step one is
+submitted (`programmeApplication.stage: "started"`); the finished application
+arrives with the same `analytics.eventId` and updates that intent in place,
+dropping `stage`, setting `programmeFinishedAt` and keeping any organizer link.
+A first step that arrives after the finish changes nothing, and a finished
+application still cannot be overwritten (409). First steps have their own
+hourly limit per address, so they never use up the finished send's. Admin's
+inbox shows "Started, not finished" until it is finished; one that staff
+dismissed half-filled returns when the person finishes it. Staff are alerted
+once, when it is first saved.
 
 Participant grant revocation and generic response withdrawal redact their
 verified summary (or delete an invalid view) in the **same transaction** as the authority change, including
@@ -4291,7 +4357,8 @@ creating analytics content. The sender's number stays on the queued event only
 until the message is placed: with the campaign's guest, else with the one
 person in the organizer's people who has that number, else with a stand-in id
 for an unknown sender (`unknown_…`). A photo, voice note, video or file is
-recorded as one line that names it, never fetched or stored. For a placed
+recorded as one line that names it, never stored. Only a wedding that reads
+tickets fetches one, once (`docs/programme_assistant.md`). For a placed
 message, the bounded inbound body is also copied into
 `organizerWhatsappMessages/{messageId}` and summarized by
 `organizerWhatsappThreads/{threadId}`. Both carry a rolling 12-month
@@ -4671,6 +4738,16 @@ cash/no-refund terms; Catch credits remain deferred. Re-registration may reuse
 the roster row, while the old cancelled charge remains independent historical
 financial evidence. A no-refund charge can settle only after event completion
 and the scheduled end, even when a subsequent registration replaced that row.
+
+A `find` or `status` that sets `includeEventDetails` also gets `eventDetails`
+with its payment: the organizer's name, the meeting place's name and the end
+time, for the guest's receipt. The place is null once the event leaves public,
+unless the guest holds a place. An offer's `claim` and `find`
+(`manageEventOfferCheckout`) take the same flag and add `organizerName` and
+`locationName` to the grant. Both responses are checked strictly by their
+clients, so a request without the flag keeps the earlier shape, and the website
+asks again without it when an older server answers
+`includeEventDetails: must NOT have additional properties`.
 
 ### Organizer-connected form payments
 
@@ -6133,9 +6210,9 @@ rules, transaction integration and combined feature acceptance remain gates.
 
 The try-it import commands (#2062) share one model fallback for links and
 files their own parsers cannot read, in `functions/src/platform/commands/aiFallback`.
-It is off: `AI_FALLBACK_POLICY` in `policy.ts` must name the owner's
-decision and the published privacy-policy line (`privacyNoticeRef`) before
-it can be enabled, and an enabled policy missing either throws
+It is on since 25 Dec 2026: `AI_FALLBACK_POLICY` in `policy.ts` names the
+owner's decision and the published privacy-policy line (`privacyNoticeRef`),
+and an enabled policy missing either throws
 `ai_fallback_policy_not_ready`. The owner set a US$50 monthly cap, five paid
 reads per visitor per UTC day and `claude-opus-5-5` (20 Nov 2026). Calls
 use the programme assistant's Workload Identity Federation token, never a
@@ -6152,6 +6229,13 @@ shapes for files, never a guest's details.
   and reserves the price book's step ceiling before a call; the read then
   settles to its priced tokens, and a call that may have been billed keeps
   its whole reservation.
+- `aiFallbackUsage/task-{YYYY-MM}-{limit}` (`kind: task_month`) and
+  `aiFallbackUsage/reader-month-{YYYY-MM}-{hash}` (`kind: reader_month`) hold a
+  caller's own smaller monthly limit, checked in the same transaction. The
+  guest-list and past-sales column read (`mappingFallback.ts`) has one, US$2
+  and 500 files a month, 10 for one person, and its own switch,
+  `GUEST_MAPPING_AI_ENABLED`, on since 31 December 2026. It never sends a first row that
+  could be a guest instead of column names (`headersAreNames`).
 - `aiFallbackResults/{cacheKey}` caches the validated read for 30 days, so a
   preview and its apply share one paid call.
 - `aiFallbackAudit/{auditId}` records each paid, failed or refused read: the
@@ -6930,7 +7014,10 @@ organizer's current terms when none was frozen); the cap from the current terms
 applies per cycle. A cycle is billed for tools-only OR ticketing, never both
 (`plan`): a tools-only cycle bills the flat `toolsOnly.feeMinor` and no
 commission. GST is added only while `moneySettings/platform.settings.gstRegistered`
-is on. A bill is `toSend`, `sent` (overdue past `dueAtMillis`), `paid`,
+is on, and `commission.taxTreatment` of the current terms says where it sits:
+`exclusive` adds it on top of the cap, `inclusive` takes it out of the amount,
+so a capped bill stays at the cap. The billing website reads the same field
+(`prices.taxTreatment`). A bill is `toSend`, `sent` (overdue past `dueAtMillis`), `paid`,
 `writtenOff` or `free`; regeneration rewrites only `toSend` and `free` cycle
 bills. A cycle bill falls due 15 days after its cycle closes and never less
 than 7 days after it is sent. Sending takes the next number of
@@ -7045,23 +7132,29 @@ and the host billing website for that organizer
 (`/host/billing/?organizerId={organizerId}`); the push carries no link.
 
 Operator alerts. The same settings document can turn on staff emails about new
-support conversations and leads (`functions/src/surfaces/host/hostAlerts`). Its optional
+support conversations, leads, walkthrough bookings, page claims and listing
+requests (`functions/src/surfaces/host/hostAlerts`). Its optional
 `operatorAlerts` field is `{enabled, recipients, from, hourlyCap}`:
 `recipients` is one to five staff addresses sharing one email, `from` an
 address on the verified sender domain (for example
-`alerts@notify.catchdates.com`) and `hourlyCap` at most 60. While the field is
+`alerts@notify.joinoutmore.com`) and `hourlyCap` at most 60. While the field is
 absent, `enabled` is false or `email` is null, the triggers read the settings
 document and stop: deploying them emails nobody. To switch alerts on, add the
 field to the existing document with `enabled: true` (Firestore console or an
 owner script); setting `enabled: false` switches them off again. An alert goes
 out within a minute of a new `supportConversations` thread, of an inbound
 message after four hours with none in that thread (staff notes, replies and
-emails staff logged by hand do not count), or of a new `salesInboundIntents`
+emails staff logged by hand do not count), of a new `walkthroughBookings` row, of
+an `organizerClaimRequests` row becoming pending, of a new `takedownRequests` row
+(court orders included), or of a new `salesInboundIntents`
 row from a Meta lead form or the website (Host applications, the weddings
 pilot and website leads; partner nominations, city-alert sign-ups and internal
 QA rows are skipped). Each email gives what it is, the sender's or business's
 name, the channel, a preview of at most 140 characters, the India time and the
-Admin link (`/support/{conversationId}` or `/inbox/enquiry-{intentId}`); the
+Admin link (`/support/{conversationId}` or `/inbox/{itemId}`). Walkthroughs,
+claims and listing requests also say when a reply or action is due: the slot's
+start, or the listing policy's own times (a court order is due in three hours). A
+listing request shows its reference, never the person's name or words. The
 subject never carries a phone number or email address. One
 `hostOperatorAlerts/{alertId}` receipt per source (ids, links and outcome only)
 is written before sending, so a retried trigger never sends twice and an
@@ -7280,6 +7373,53 @@ own.
 Everything is off until `EVENT_RUN_UPDATES_ENABLED` is on for the environment;
 emails also need `EVENT_RUN_UPDATE_EMAIL_ENABLED`. Catch Host shows the choices
 once `eventRunMessagesOffered` is on in the app.
+
+## Event Notices
+
+The same record says that one person was told news about their event: their web
+booking is confirmed (`booked`), the event changed (`changed`, with its
+`planChangeRevision`), it was cancelled (`cancelled`) or it starts soon
+(`reminder`). `functions/src/domain/messaging/eventNotices/` owns these kinds.
+`attendeeId` is null for an app booking without a guest-list row.
+
+They come from the write itself, not from the host's save: the `events`
+dispatcher sees a cancellation or a new plan revision, and the
+`eventAttendees` dispatcher sees a signed-in guest take a place. Everyone who
+holds or waits for a place is told, whether the guest list or a booking says
+so. That includes a guest without a profile, and one whose place a refund gave
+back because the event was cancelled. A guest the host imported from another
+platform hears from the host until they sign in to their place.
+
+Each person hears one way: the app when it rings, else WhatsApp, else email.
+When the phone turns out to be gone the next way is used; when the answer was
+lost nothing more is sent, so nobody hears twice. Turning event updates off in
+the app silences the phone, not the email, because these are things a guest
+must know. The words are read again when a message goes out: a change that a
+later one replaced, a place given up and an event that is over send nothing.
+
+Reminders follow the app's own reminder moment, so a host who paused or moved
+it decides for both, and go only to guests the app can't remind.
+
+The app notices always run. `EVENT_NOTICE_EMAIL_ENABLED`,
+`EVENT_NOTICE_WHATSAPP_ENABLED` and `EVENT_REMINDER_WHATSAPP_ENABLED` turn the
+rest on; `docs/whatsapp_templates.md` says what each needs.
+
+## City Opening Messages
+
+A `launchWaitlist` notice whose person asked to hear when we open in a city
+gains `opening` when the owner approves that city's message in Admin
+(`adminManageNotifySignups`, `functions/src/domain/sales/notifySignups/`). The
+approval names the number of people and the hash of the words and the people
+that were shown, and is refused when either has changed. Each person's notice
+and their `deliveryMessages` row are written in one transaction, and the
+message is named by the city and the number, so someone who asked twice, or
+spelt the city two ways, is told once. The row holds no number.
+
+It goes to people whose own notice asked for it on WhatsApp, never to someone
+who said STOP to our number or turned our WhatsApp off in their account, and
+waits for morning at night. App-launch sign-ups are listed and exported but not
+messaged. It is off until `CITY_OPENING_WHATSAPP_ENABLED` and Meta's approval
+of `city_open` (`docs/whatsapp_templates.md`).
 
 ## Payment Requests
 

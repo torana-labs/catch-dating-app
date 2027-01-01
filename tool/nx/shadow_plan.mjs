@@ -71,7 +71,7 @@ const reachedOnlyByTools = (file, graph) => [...((graph ?? callerGraph()).lanes.
 
 // The roots whose change makes Admin or Operations read a contract change itself.
 const contractLaneOwnRoots = {
-  admin: ["admin/", "packages/web-ui/", "packages/web-config/"],
+  admin: ["admin/", "packages/web-ui/", "packages/web-config/", "packages/web-data/"],
   operations: ["operations/", "packages/command-client/"],
 };
 

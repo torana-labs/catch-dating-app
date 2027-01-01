@@ -82,12 +82,18 @@ describe("EventInvitePage", () => {
     }
   });
 
-  it("hands external and event-mode invitations to the destination the server issued", async () => {
+  it("says where an event sold elsewhere is booked before the guest leaves", async () => {
     resolveEventInviteLanding.mockResolvedValueOnce({...landing, destinationKind: "externalBooking",
       destinationUrl: "https://lu.ma/event?catch_ref=link-1", sourceLabel: "Luma"});
     const external = renderInvite();
-    await waitFor(() => expect(external).toHaveBeenCalledWith("https://lu.ma/event?catch_ref=link-1"));
-    cleanup();
+    expect((await screen.findByRole("link", {name: /Continue to Luma/u})).getAttribute("href")).toBe("https://lu.ma/event?catch_ref=link-1");
+    expect(screen.getByRole("heading", {level: 1, name: "Courtyard Social"})).toBeTruthy();
+    expect(screen.getByText("The Courtyard")).toBeTruthy();
+    expect(screen.getByText(/Your booking stays with Luma/u)).toBeTruthy();
+    expect(external).not.toHaveBeenCalled();
+  });
+
+  it("hands an event-mode invitation straight to the destination the server issued", async () => {
     resolveEventInviteLanding.mockResolvedValueOnce({...landing, destinationKind: "eventRuntime",
       destinationUrl: `${brand.web.origin}/join/runtime-1/#i=v2_link_token`});
     const runtime = renderInvite();

@@ -4,6 +4,7 @@ import 'package:catch_events/data/event_edit_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_edit.dart';
+import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_events/domain/event_private_access.dart';
 import 'package:catch_events/domain/event_public_details.dart';
@@ -94,6 +95,7 @@ void main() {
       matching: find.byType(TextField, skipOffstage: false),
     );
     await tester.ensureVisible(field);
+    await tester.pump();
     await tester.enterText(field, value);
     await tester.pump();
   }
@@ -141,6 +143,7 @@ void main() {
     await enter(tester, CreateEventFormKeys.included, 'Water and a guide');
     final fast = find.text('Fast', skipOffstage: false);
     await tester.ensureVisible(fast);
+    await tester.pump();
     await tester.tap(fast);
     await tester.pump();
 
@@ -170,6 +173,7 @@ void main() {
     );
     expect(toggle, findsOneWidget);
     await tester.ensureVisible(toggle);
+    await tester.pump();
     await tester.tap(toggle);
     await tester.pump();
 
@@ -179,6 +183,54 @@ void main() {
       repository.updatedEvent!.eventFormat.routePlan,
       RouteEventPlan.socialRun,
     );
+  });
+
+  testWidgets('removing the route takes the distances measured on it', (
+    tester,
+  ) async {
+    final base = event();
+    final repository = await pump(
+      tester,
+      base.copyWith(
+        eventFormat: EventFormatSnapshot.fromActivityKind(
+          ActivityKind.socialRun,
+          activityDetails: {
+            'routePlan': RouteEventPlan.socialRun
+                .copyWith(
+                  path: const [
+                    RoutePoint(latitude: 19.076, longitude: 72.8777),
+                    RoutePoint(latitude: 19.08, longitude: 72.88),
+                  ],
+                )
+                .toJson(),
+          },
+        ),
+        itinerary: const [
+          EventItineraryItem(
+            id: 'regroup',
+            kind: EventItineraryKind.gather,
+            offsetMinutes: 20,
+            title: 'Regroup',
+            routeDistanceMeters: 1500,
+          ),
+        ],
+      ),
+    );
+
+    final toggle = find.byKey(
+      CreateEventFormKeys.routePlanEnabled,
+      skipOffstage: false,
+    );
+    await tester.ensureVisible(toggle);
+    await tester.pump();
+    await tester.tap(toggle);
+    await tester.pump();
+    await save(tester);
+
+    final saved = repository.updatedEvent!;
+    expect(saved.eventFormat.routePlan, isNull);
+    expect(saved.itinerary.single.title, 'Regroup');
+    expect(saved.itinerary.single.routeDistanceMeters, isNull);
   });
 
   testWidgets('an event that does not move offers no route', (tester) async {
@@ -231,7 +283,10 @@ void main() {
   testWidgets('bookings lock the schedule and the policy', (tester) async {
     final repository = await pump(tester, event(bookedCount: 1));
 
-    expect(find.text('Schedule locked', skipOffstage: false), findsOneWidget);
+    expect(
+      find.text('The date and time are fixed', skipOffstage: false),
+      findsOneWidget,
+    );
     expect(
       find.byKey(const ValueKey('create-starts'), skipOffstage: false),
       findsNothing,
@@ -265,11 +320,11 @@ void main() {
       ),
     );
 
-    expect(find.text('Cancelled event', skipOffstage: false), findsOneWidget);
-    final name = tester.widget<CatchField>(
+    expect(find.text('Canceled event', skipOffstage: false), findsOneWidget);
+    final name = tester.widget<CatchTextField>(
       find.byKey(const ValueKey('create-name'), skipOffstage: false),
     );
-    expect(name.enabled, isFalse);
+    expect(name.onChanged, isNull);
     final dock = tester.widget<CatchDock>(find.byType(CatchDock));
     expect(dock.primary!.onPressed, isNull);
   });
@@ -331,7 +386,7 @@ void main() {
       expect(find.text('Was: Old description'), findsOneWidget);
       expect(find.text('27 people, once'), findsOneWidget);
       // The description only shows on the page.
-      expect(find.text('Guests hear'), findsOneWidget);
+      expect(find.text('Guests are told'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('edit-event-not-yet')));
       await pumpFeatureUi(tester);

@@ -164,7 +164,12 @@ class CatchMeter extends StatelessWidget {
             total <= 0 ? 0 : (part.value / total * 100).round();
         Color partColor(CatchMeterPartColor part) => switch (part) {
           CatchMeterPartColor.ink => t.ink,
-          CatchMeterPartColor.muted => t.track,
+          // The track is one step off the tile's own grey, so a share drawn
+          // in it would vanish there.
+          CatchMeterPartColor.muted => switch (ground) {
+            CatchGround.tile || CatchGround.nested => t.switchOff,
+            _ => t.track,
+          },
           CatchMeterPartColor.indigo => t.indigo,
           _ => part.format!.accent,
         };

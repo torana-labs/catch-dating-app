@@ -35,7 +35,9 @@ discipline (grid, whitespace, hairlines, tracked labels, muted grading) but our
 1. **Type carries personality; color carries meaning.** If a screen needs decorative
    color to look good, the type/layout isn't done.
 2. **Whitespace is a feature.** Generous, slightly asymmetric margins.
-3. **Hairlines, not boxes.** 1px rules + negative space over filled cards/shadows.
+3. **One grey box per group.** What belongs together sits in one box; whitespace
+   separates the groups. Which box, line, outline and shadow a thing gets is
+   [R5 and R9 of the rulebook](ui_rules.md#r5-blocks).
 4. **Photography is graded and framed, never raw filler.** One grade on every photo.
 5. **Color = activity.** No decorative brand accent; chroma appears only where an
    activity gives it (§3).
@@ -345,8 +347,7 @@ updates disclosure and save-status alignment.
 Ordinary rows are `CatchIndexRow`s in a `CatchSection`: people, events,
 records and conversations alike. A row a person types in or switches is a
 `CatchField`. Record text has natural height. Status moves below content at
-enlarged text sizes. `CatchBadge.status` is a passive rounded rectangle
-with readable categorical tones. `CatchChoiceInput.segmentedVariant.summary` is a tappable
+enlarged text sizes. `CatchChoiceInput.segmentedVariant.summary` is a tappable
 rounded rectangle with selected semantics; `CatchButton.command` owns the paired
 sort/filter action treatment. Color communicates positive, attention, or affinity
 meaning and does not introduce a brand accent. These recipes supersede the
@@ -450,7 +451,7 @@ tiers within one list.
 
 - **Day + night, used intentionally** — day for browse and forms, night for screens
   that run in a dark room.
-- **Hairlines over boxes; generous whitespace; grid discipline.**
+- **Generous whitespace; grid discipline.** Boxes and lines: 7.1.
 
 ### 7.0 Ground, tile and nested (blueprint D22)
 
@@ -463,13 +464,13 @@ bars), `shadow-sheet` (bottom sheets and docks over content) and `shadow-dialog`
 
 | Radius | Value | Use |
 | --- | --- | --- |
-| `radius-xs` | 6px | Checkboxes only |
+| `radius-xs` | 6px | A small piece inside a control, up to 36px tall: the checkbox, a search field's Filter button, a stepper's buttons, a country code. Loading lines |
 | `radius-sm` | 10px | Fields, squares under 64px such as date and icon tiles |
-| `radius-md` | 16px | Anything nested inside a tile; choice cards |
-| `radius-lg` | 20px | Tiles |
-| `radius-xl` | 24px | Spotlights, floating blocks, sheets |
-| `radius-mat` | 28px | Colour mats, mock cards and photos; website panels and the footer card on phones |
-| `radius-panel` | 36px | Website panels and the footer card on wide pages |
+| `radius-md` | 16px | Anything nested inside a tile; choice cards; tiles on Android |
+| `radius-lg` | 20px | Tiles, photos and maps |
+| `radius-xl` | 24px | Spotlights, sheets, dialogs, menus and other floating blocks |
+| `radius-mat` | 28px | Website only: colour mats, mock cards and photos; panels and the footer card on phones |
+| `radius-panel` | 36px | Website only: panels and the footer card on wide pages |
 | `radius-pill` | 999px | Chips, badges, avatars, switches, segmented items |
 | `radius-button` | `radius-sm` (10px) | Every button, icon buttons included, in every framework |
 
@@ -487,84 +488,36 @@ secondary, ghost, quiet, accent and danger. Secondary carries a `stroke-control`
 `opacity-pressed` (8%) with a 0.98 scale. Transform takes `duration-instant`
 (100ms) and colour takes `duration-quick` (160ms).
 
-### 7.1 Containment doctrine — when a surface earns a border
+### 7.1 Boxes, lines and shadows
 
-Containers mark **objects, actions, semantic states, or independent measurements**.
-A bordered or filled surface in product UI must pass at least one of:
+[`docs/ui_rules.md`](ui_rules.md) decides this, and nothing here adds to it:
 
-- **R1 · Collection object** — a peer in a set you browse or choose among
-  (feed tickets, organizer posters, person polaroids, photo slots). The
-  container is the object's material; material marks type (events are
-  tickets, organizers are posters, people are polaroids).
-- **R2 · Actionable module** — tappable as a whole, or carrying a CTA
-  cluster owned by exactly this content (booking dock, callout card, task
-  card, QR panel).
-- **R3 · Plane change** — sheets, menus, overlays, docks, floating
-  controls. Elevation resets the rules; content inside starts flat again.
-- **R4 · Status tone** — the fill/border carries semantic state
-  (warning/error/success notices, tinted signal cards).
-- **R5 · Field or list frame** — ONE hairline container around related rows
-  or a controlling setting and its dependent configuration. Peer rows may
-  have separators; dependents attach through a subtle tint inside the same
-  perimeter. Never card-per-row or a box around children of an uncontained control.
+- **R5** says which blocks there are, that both apps box every group of rows or
+  numbers, and that a box never holds a box of the same grey.
+- **R9** says that lines go between rows only, outlines on controls only and
+  shadows on floating things only.
+- **R11** says that loading, empty and failed states keep the loaded screen's
+  frame, and that a missing value does not change what a block looks like.
 
-- **R6 · Independent metric collection** — one scalar/date and its label per
-  tile in `CatchMetricTile.stat`, in a `CatchStack` row with `equal` set. This
-  supports comparison
-  and scanning; it does not authorize cards around arbitrary prose or sections.
-  Tiles have a shared boundary outline, no shadow, 16 pt padding and equal
-  12 pt horizontal/vertical gaps. Paired tiles share height and width. Labels,
-  values and captions wrap naturally. Below 320 pt available width or at text
-  scale 1.4 and above, the collection becomes one column. An odd final tile
-  fills the lane. Use native metric and supporting typography; missing data
-  displays a dash, while a measured zero stays zero.
-
-Independent organizer metrics (Performance, Reviews, All time, Audience and
-public Preview) use R6, never a shared strip with vertical dividers. The compact
-metric rail remains for short, related context about one subject, such as event
-capacity. Section headings remain outside metric surfaces. Audience channel
-explanations are full-width, stacked text rows under their own section heading;
-counts do not imply that a messaging channel is enabled.
-
-Intentional layout corrections update reviewed captures; historical goldens do
-not override these rules.
-
-Everything else is an **attribute of the page's subject** and renders flat:
-kicker + typography + hairlines + spacing carry hierarchy.
-
-Additional rules:
-
-- **Depth ≤ 1.** A bordered surface never contains another bordered
-  surface; only a plane change (R3) resets the count. An attached dependent
-  tint has no perimeter of its own and does not restart the depth count.
-- **Exempt material classes:** chips/pills/badges (data-chip anatomy
-  includes its border), skeletons (mimics follow whatever their subject
-  does), and the immersive stage/paper/celebration grammars (their own
-  ratified languages).
-
-Body compositions select a semantic recipe before paint. Ordinary informational
-sections and successful-empty content stay flat; emptiness alone never earns a
-surface. A `CatchSection` is a title over rows on the page's own edge; it draws
-no box and no fill. One task that needs attention is a `CatchBanner`, or a row
-that opens the task. Module borders are not decoration.
-`CatchBanner` body feedback uses the same padding, heading/body rhythm and
-below-copy action placement for neutral, primary, success, warning and danger.
-Tone changes pigment and glyph, not layout. Durable screen status bands retain
-their dedicated geometry. Elevation is reserved for actual plane changes.
-For inline empty content or body feedback, an icon accompanies the heading and
-never reserves a column beside the whole paragraph. Message-only empty and feedback states omit decorative icons.
+A message in a page is `CatchNotice.inline`: the pale tint of its tone, its icon
+first, then the words and at most two buttons, which the notice draws itself.
+Tone changes color and icon, not layout. The strips under a top bar keep their
+own geometry (§7.2).
+For inline empty content, an icon accompanies the heading and never reserves a
+column beside the whole paragraph. Message-only empty states omit decorative icons.
 The parent section list owns inter-module spacing through CatchGaps.section;
 modules own internal spacing. Do not combine a zero-gap list with adjoining
 self-contained modules without an explicit parent-owned section boundary.
 
 Goldens record a reviewed result, not design authority. Approve fresh renders
-against these rules before updating baselines. Regression tests verify full-width
+against the rulebook before updating baselines. Regression tests verify full-width
 copy, matching geometry across semantic tones, action state and report spacing
-in packages/catch_ui/test/primitives/surface_composition_test.dart.
+in `packages/catch_ui/test/primitives/surface_composition_test.dart` and
+`packages/catch_ui/test/components/catch_notice_inline_test.dart`.
 
 ### 7.1.1 Semantic line system — how an earned line looks
 
-Containment decides whether a line exists. `CatchBorder` decides how every UI
+The rulebook decides whether a line exists. `CatchBorder` decides how every UI
 separator, boundary, and interactive outline looks once that line has earned a
 place. Callers choose a semantic reason through `CatchBorderRole`; they do not
 pair a color and width independently.
@@ -572,7 +525,7 @@ pair a color and width independently.
 | Role | Stroke | Contrast and state policy |
 |---|---:|---|
 | `separator` | 1 px | Quiet internal division; resolves from `line`. |
-| `boundary` | 1 px | Passive object/list perimeter; resolves from `controlLine` (`line2`). |
+| `boundary` | 1 px | Quiet perimeter of a control, such as a chip, a field or anything disabled; resolves from `controlLine` (`line2`). |
 | `control` | 1 px | Resting interactive perimeter; resolves to at least 3:1 against both `bg` and `surface` in light and dark themes. |
 | `selected` | 1.5 px | Selected/active perimeter in the semantic action color. |
 | `danger` / `warning` | 1.5 px | Validation or status perimeter in the corresponding semantic color. |
@@ -583,11 +536,10 @@ and width, so pointer interaction never shifts layout. Keyboard focus always
 uses the 2 px focus role and may add the shared focus halo. Disabled controls
 fall back to the passive boundary role plus disabled opacity.
 
-`CatchSurface.borderRole` is the normal low-level adapter;
-`CatchSurface.borderSpec` is reserved for a role with a justified color
-override, or a `CatchStroke` width the role does not own (selection rings,
-badge cut-outs). `CatchSurface` has no raw `borderColor`/`borderWidth`; they
-were deleted once every caller moved to a role or spec.
+`CatchSurface` draws no outline. Inside the kit, `CatchPaintSurface.borderRole`
+is the normal low-level adapter; `borderSpec` is reserved for a role with a
+justified color override, or a `CatchStroke` width the role does not own
+(selection rings, badge cut-outs).
 Higher-level controls (`CatchButton`, `CatchIconAction`, `CatchChip`,
 `CatchControlSurface`, `CatchChoiceTile`, search, tabs, and field sections) own
 their state-to-role mapping. Decorative `CustomPainter` illustration strokes
@@ -739,20 +691,23 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
 - Section titles and their one quiet action or note belong to `CatchSection`. A
   feature-local header-plus-card shell is scanner-visible debt. Loading, empty
   and error children stay in the same section; a state change never introduces
-  a border.
-  `CatchErrorState` is therefore cardless in full-screen, inline, and compact
-  modes; its placement adapter supplies spacing while the parent owns any
-  justified containment.
-- There is one section shape: the title, then rows that start on the edge their
-  page body or sheet sets. A section never adds a side margin, and no caller
+  a border. `CatchErrorState` draws no box of its own.
+- There is one section shape: the title, then one box of rows, which starts on
+  the edge their page body or sheet sets. A section never adds a side margin, and no caller
   wraps one in side padding (`catch_section_adds_no_side_margin` reports it).
   Hover, press, selected and focus paint reach both screen or pane edges.
-- `container: CatchSectionVariant.tile` is the only box a section can have,
-  and it has one use: a small form that repeats down a page, such as a profile
-  prompt with its answer or one imported phone guest. Nothing else is boxed.
+- `CatchSection` and `CatchIndexRow` draw the grey box (R5 in `docs/ui_rules.md`),
+  so a screen never asks for one.
 - The section owns the lines between its rows. It draws none beside an outlined
   field box, which has its own edge, and none under an introductory paragraph.
-  Active adjacent rows suppress the line they share.
+  Active adjacent rows suppress the line they share. A pressed, hovered or
+  selected row also takes in the line above it and the line below it: they
+  become part of its fill, never lines beside it. The list joins them
+  (`CatchRowLinesLayout`), so a row or a screen never hides a line itself.
+- One press look, no ripple. A row presses through `CatchRowPressSurface` and
+  any other control through `CatchPressSurface`, clipped to its own corners and
+  drawn over its fill or photo. `CatchTheme` gives the SDK's own controls the
+  same 4% hover and 8% press. A raw `InkWell` belongs only to those owners.
 - Titles, field headings and labels are sentence case. Small capitals appear
   only on the organizer share card and the photo card (`CatchPolaroid`).
 - `CatchField` owns row interaction, states, navigation disclosure and semantics.

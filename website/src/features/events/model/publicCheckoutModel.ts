@@ -11,6 +11,7 @@ import {MAX_CHECKOUT_PLACES, placeFieldsConsistent} from "./checkoutPlaces";
 import {paymentCurrencyCode} from "../../../shared/payments/currency";
 export type PublicQuote = NonNullable<Response["quote"]>;
 export type PublicPayment = NonNullable<Response["payment"]>;
+export type PublicEventDetails = NonNullable<Response["eventDetails"]>;
 export type PublicAdmission = NonNullable<Response["admission"]>;
 const eventIdValid = (value: unknown) =>
   matches(value, /^[A-Za-z0-9_:-]{1,180}$/u);
@@ -37,6 +38,12 @@ function keysWithOptional(value: Record<string, unknown>, required: string[], op
 function withoutKeys(value: Record<string, unknown>, omitted: string[]) {
   return Object.fromEntries(Object.entries(value).filter(([key]) => !omitted.includes(key)));
 }
+const nameValid = (value: unknown, max: number) => typeof value === "string" && value.length > 0 && value.length <= max;
+function eventDetailsValid(value: unknown) {
+  return record(value) && keys(value, ["organizerName", "locationName", "endTimeMillis"]) &&
+    nameValid(value.organizerName, 200) && (value.locationName === null || nameValid(value.locationName, 240)) &&
+    (value.endTimeMillis === null || integer(value.endTimeMillis));
+}
 export function assertPublicCheckoutResponse(
   value: unknown,
   eventId: string,
@@ -47,7 +54,8 @@ export function assertPublicCheckoutResponse(
   };
   if (
     !record(value) ||
-    !keys(value, ["quote", "payment", "admission", "serverTimeMillis"]) ||
+    !keysWithOptional(value, ["quote", "payment", "admission", "serverTimeMillis"], ["eventDetails"]) ||
+    (value.eventDetails !== undefined && !(value.payment && eventDetailsValid(value.eventDetails))) ||
     !integer(value.serverTimeMillis) ||
     (value.quote && (value.payment || value.admission))
   )

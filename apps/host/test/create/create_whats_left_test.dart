@@ -48,7 +48,7 @@ void main() {
   ) async {
     await open(tester);
     expect(screen, findsOneWidget);
-    expect(find.text('Only on this phone'), findsOneWidget);
+    expect(find.text('Only on this device'), findsOneWidget);
     expect(find.text('Tuesday Trivia Night'), findsOneWidget);
     // A place and a price.
     expect(find.text('2 things left'), findsOneWidget);

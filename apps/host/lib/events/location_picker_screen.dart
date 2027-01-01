@@ -463,9 +463,7 @@ class PlaceSearchSection extends StatelessWidget {
                 ? const Center(
                     child: SizedBox.square(
                       dimension: CatchIconSize.md,
-                      child: CircularProgressIndicator(
-                        strokeWidth: CatchStroke.focusRing,
-                      ),
+                      child: CatchLoadingIndicator(),
                     ),
                   )
                 : null,
@@ -479,17 +477,13 @@ class PlaceSearchSection extends StatelessWidget {
             padding: CatchSurfacePadding.none,
             // Place autocomplete returns at most five predictions, so the
             // list never needs to scroll.
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
+            child: CatchSection(
               children: [
-                for (final (index, suggestion) in suggestions.indexed) ...[
-                  if (index > 0) const CatchDivider.fieldRow(indent: 0),
+                for (final suggestion in suggestions)
                   PlaceSuggestionRow(
                     suggestion: suggestion,
                     onTap: () => onSuggestionSelected(suggestion),
                   ),
-                ],
               ],
             ),
           ),

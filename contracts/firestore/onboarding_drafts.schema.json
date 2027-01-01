@@ -81,6 +81,47 @@
       },
       "maxItems": 3,
       "x-catch-ownership": "client-writable"
+    },
+    "formats": {
+      "description": "What they would go to, from setup's Likes step. A name the app does not know is left out.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      },
+      "maxItems": 20,
+      "uniqueItems": true,
+      "x-catch-ownership": "client-writable"
+    },
+    "freeTimes": {
+      "description": "When they are usually free, from setup's Likes step. A name the app does not know is left out.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      },
+      "maxItems": 20,
+      "uniqueItems": true,
+      "x-catch-ownership": "client-writable"
+    },
+    "city": {
+      "description": "The market picked in setup's City step; null for somewhere else or not picked yet.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 80,
+      "x-catch-ownership": "client-writable"
+    },
+    "ticketReminders": {
+      "type": "boolean",
+      "x-catch-ownership": "client-writable"
+    },
+    "followedOrganizerUpdates": {
+      "type": "boolean",
+      "x-catch-ownership": "client-writable"
     }
   }
 }
