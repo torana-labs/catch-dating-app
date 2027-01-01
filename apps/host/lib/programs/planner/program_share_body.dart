@@ -97,57 +97,37 @@ class HostProgramShareBody extends StatelessWidget {
               ),
           ],
         ),
-        CatchSurface(
-          child: CatchStack(
-            gap: CatchStackGap.g8,
+        if (functions.isNotEmpty)
+          CatchSection(
+            title: l10n.hostProgramShareCaterer,
             children: [
-              CatchText(
-                l10n.hostProgramShareCaterer,
-                variant: CatchTextVariant.titleBar,
-              ),
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g6,
-                wrap: true,
-                children: [
-                  for (final function in functions)
-                    CatchChip.tag(
-                      label: l10n.hostProgramShareHeads(
-                        function: state.functionName(function.functionId),
-                        count: function.expectedHeads,
-                      ),
-                      size: CatchChipSize.sm,
-                    ),
-                ],
-              ),
-              if (counts.foodNeeds.isNotEmpty) ...[
-                CatchText(
-                  l10n.hostProgramShareFoodNeeds,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
+              for (final function in functions)
+                CatchIndexRow(
+                  title: state.functionName(function.functionId),
+                  end: CatchRowEnd.value(
+                    l10n.hostProgramPeople(count: function.expectedHeads),
+                  ),
+                  onTap: null,
                 ),
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g6,
-                  wrap: true,
-                  children: [
-                    for (final row in counts.foodNeeds)
-                      CatchChip.tag(
-                        key: ValueKey<String>(
-                          'host-programme-share-food-${row.need.name}',
-                        ),
-                        label: l10n.hostProgramShareFoodCount(
-                          need: _foodNeedLabel(l10n, row.need),
-                          count: row.guests,
-                        ),
-                        size: CatchChipSize.sm,
-                      ),
-                  ],
-                ),
-              ],
             ],
           ),
-        ),
+        if (counts.foodNeeds.isNotEmpty)
+          CatchSection(
+            title: l10n.hostProgramShareFoodNeeds,
+            children: [
+              for (final row in counts.foodNeeds)
+                CatchIndexRow(
+                  key: ValueKey<String>(
+                    'host-programme-share-food-${row.need.name}',
+                  ),
+                  title: _foodNeedLabel(l10n, row.need),
+                  end: CatchRowEnd.value(
+                    l10n.hostProgramPeople(count: row.guests),
+                  ),
+                  onTap: null,
+                ),
+            ],
+          ),
         CatchSection(
           title: l10n.hostProgramShareWaiting,
           empty: l10n.hostProgramShareWaitingEmpty,
