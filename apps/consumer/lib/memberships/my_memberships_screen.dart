@@ -14,6 +14,7 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -69,6 +70,9 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
     with WidgetsBindingObserver {
   /// The prepaid renewal started here, kept until it is paid.
   ({String membershipId, HostMembershipCheckout? checkout})? _renewal;
+
+  /// The membership changed last; why that failed stands over its buttons.
+  String? _changedId;
 
   @override
   void initState() {
@@ -161,6 +165,11 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
 
   @override
   Widget build(BuildContext context) {
+    keepNewestMutationFailure(ref, [
+      MyMembershipsController.changeMutation,
+      HostMembershipJoinController.startMutation,
+      HostMembershipJoinController.refreshMutation,
+    ]);
     final provider = myMembershipsViewModelProvider(widget.uid);
     final change = ref.watch(MyMembershipsController.changeMutation);
     final inFlight = ref.watch(myMembershipsControllerProvider);
@@ -175,6 +184,7 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
         ? refresh
         : null;
     final failed = change.hasError ? change : renewalFailed;
+    final failedId = change.hasError ? _changedId : renewal?.membershipId;
     return CatchAsyncBoundary<MyMembershipsState>(
       value: ref.watch(provider),
       errorContext: AppErrorContext.payments,
@@ -183,12 +193,8 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
         state: state,
         now: DateTime.now(),
         pendingChange: change.isPending ? inFlight : null,
-        error: failed == null
-            ? null
-            : CatchLocalizedErrorBanner.mutation(
-                mutation: failed,
-                context: AppErrorContext.payments,
-              ),
+        error: failed == null ? null : failedMutationError(failed),
+        failedId: failedId,
         renewal: renewal == null
             ? null
             : (
@@ -203,13 +209,16 @@ class _MyMembershipsBodyState extends ConsumerState<MyMembershipsBody>
         onRenewal: _onRenewal,
         onAction: (membership, action) async {
           if (!await _confirm(context, membership, action)) return;
-          if (!context.mounted) return;
-          await MyMembershipsController.changeMutation.run(
-            ref,
-            (tx) => tx
-                .get(myMembershipsControllerProvider.notifier)
-                .change(membershipId: membership.id, action: action),
-          );
+          if (!mounted) return;
+          setState(() => _changedId = membership.id);
+          MyMembershipsController.changeMutation
+              .run(
+                ref,
+                (tx) => tx
+                    .get(myMembershipsControllerProvider.notifier)
+                    .change(membershipId: membership.id, action: action),
+              )
+              .ignore();
         },
       ),
     );
@@ -252,6 +261,7 @@ class MyMembershipsList extends StatelessWidget {
     required this.onAction,
     this.pendingChange,
     this.error,
+    this.failedId,
     this.renewal,
     this.onRenewal,
   });
@@ -263,7 +273,10 @@ class MyMembershipsList extends StatelessWidget {
 
   /// The change on its way: its button spins and every other waits.
   final MembershipChange? pendingChange;
-  final Widget? error;
+
+  /// Why the last change or renewal did not go through, and whose it was.
+  final Object? error;
+  final String? failedId;
 
   /// The prepaid renewal the member started: while a step is on its way,
   /// every other button waits.
@@ -289,7 +302,10 @@ class MyMembershipsList extends StatelessWidget {
     }
     return CatchPageBody.screen(
       children: [
-        ?error,
+        // Opened again, or the membership is gone: nobody knows whose it was.
+        if (error case final error?
+            when !state.rows.any((row) => row.membership.id == failedId))
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.payments),
         CatchSurface(
           key: const ValueKey('host-membership-total-saved'),
           child: CatchStack(
@@ -327,6 +343,7 @@ class MyMembershipsList extends StatelessWidget {
                 : null,
             enabled: pendingChange == null && renewal?.pending == null,
             onAction: (action) => onAction(row.membership, action),
+            error: failedId == row.membership.id ? error : null,
             renewal: renewal?.membershipId == row.membership.id
                 ? renewal
                 : null,

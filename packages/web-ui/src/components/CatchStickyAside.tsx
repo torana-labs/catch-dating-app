@@ -76,7 +76,7 @@ export function CatchStickyAside({label, children, dock, openLabel, closeLabel, 
             <CatchDock>
               <div className={styles.bar}>
                 <div className={styles.summary}>{dock}</div>
-                <CatchButton label={openLabel} onPressed={() => setOpen(true)} size="md" />
+                <CatchButton label={openLabel} onPressed={() => setOpen(true)} />
               </div>
             </CatchDock>
           </div>

@@ -14,11 +14,12 @@ class YouActivityBody extends StatelessWidget {
     required this.state,
     required this.onRange,
     required this.onRetry,
+    required this.onFindEvents,
   });
 
   final YouActivityState state;
   final ValueChanged<YouActivityRange> onRange;
-  final VoidCallback onRetry;
+  final VoidCallback onRetry, onFindEvents;
 
   @override
   Widget build(BuildContext context) {
@@ -97,6 +98,12 @@ class YouActivityBody extends StatelessWidget {
               icon: CatchIcons.insights,
               title: l10n.youActivityEmptyTitle,
               message: l10n.youActivityEmptyMessage,
+              actions: [
+                CatchButton(
+                  label: l10n.sharedActionFindEvents,
+                  onPressed: onFindEvents,
+                ),
+              ],
             ),
           ],
           YouActivityStatus.content => [

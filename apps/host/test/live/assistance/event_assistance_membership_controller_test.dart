@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_membership_controller.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_membership_provider.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_live/data/event_assistance_membership_repository.dart';
 import 'package:catch_live/domain/event_assistance_membership.dart';
 import 'package:catch_live/domain/event_assistance_membership_change.dart';
@@ -120,7 +121,7 @@ void main() {
       Future<EventAssistanceMembershipResult>? reentrant;
       container.listen(commandProvider, (_, next) {
         if (next is MembershipForm &&
-            next.phase == MembershipPhase.submitting) {
+            next.phase == EventAssistancePhase.submitting) {
           reentrant = actions.submit();
         }
       });
@@ -139,7 +140,7 @@ void main() {
       confirm(0);
       final result = await pending;
       await container.pump();
-      expect(form().phase, MembershipPhase.saved);
+      expect(form().phase, EventAssistancePhase.saved);
       expect(await actions.submit(), same(result));
       expect(repository.writes.length, 1);
       expect(
@@ -177,7 +178,7 @@ void main() {
       expect(repository.writes.last.change.command, payload);
       confirm(1);
       await retry;
-      expect(form().phase, MembershipPhase.saved);
+      expect(form().phase, EventAssistancePhase.saved);
     },
   );
 
@@ -194,7 +195,7 @@ void main() {
     expect(repository.writes.length, 2);
     confirm(1);
     await retry!;
-    expect(form().phase, MembershipPhase.saved);
+    expect(form().phase, EventAssistancePhase.saved);
   });
 
   test(
@@ -207,7 +208,7 @@ void main() {
         membershipResult(membershipWire()),
       );
       await check;
-      expect(form().phase, MembershipPhase.retryRequired);
+      expect(form().phase, EventAssistancePhase.retryRequired);
       final retry = actions.retry();
       expect(
         repository.writes.last.change,
@@ -236,7 +237,7 @@ void main() {
           ),
         ),
       );
-      expect(form().phase, MembershipPhase.refreshRequired);
+      expect(form().phase, EventAssistancePhase.refreshRequired);
       await expectLater(actions.retry(), throwsA(isA<ValidationException>()));
       await deliver();
       actions.open(container.read(query).requireValue);

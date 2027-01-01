@@ -199,7 +199,6 @@ class _Panes extends StatelessWidget {
           Expanded(
             child: CatchPaneHeader(
               title: 'People',
-              count: 1284,
               button: CatchTopBarAction(label: 'Message', onPressed: _noop),
             ),
           ),

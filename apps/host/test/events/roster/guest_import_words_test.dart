@@ -5,6 +5,7 @@ import 'package:catch_host_app/events/roster/host_operational_roster_section.dar
 import 'package:catch_host_app/events/roster/host_roster_intake_review_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -143,6 +144,35 @@ void main() {
     );
     expect(find.text('Asha Shah'), findsOneWidget);
     expect(find.text('12'), findsOneWidget);
+    expect(
+      find.text('We can’t use this phone number. Check it, or leave it empty.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a number pasted under the wrong country is not saved', (
+    tester,
+  ) async {
+    await _pump(tester, const HostManualAttendeeSheet());
+    await tester.enterText(
+      find.descendant(
+        of: find.byWidgetPredicate(
+          (widget) => widget is CatchTextField && widget.label == 'Guest name',
+        ),
+        matching: find.byType(TextField),
+      ),
+      'Asha Shah',
+    );
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(CatchPhoneField),
+        matching: find.byType(TextField),
+      ),
+      '+44 7700 900123',
+    );
+    await tester.tap(find.text('Add to guest list'));
+    await tester.pump();
+    expect(find.byType(HostManualAttendeeSheet), findsOneWidget);
     expect(
       find.text('We can’t use this phone number. Check it, or leave it empty.'),
       findsOneWidget,

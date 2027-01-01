@@ -12,40 +12,37 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 Widget catchSkeletonContentCatalogState(BuildContext context) {
   return Scaffold(
     body: CatchSkeleton.content(
-      child: CatchSectionList.inset(
-        emptyStateOmitted: true,
-        children: [
-          CatchSection(
-            title: 'Customer details',
-            children: [
-              CatchField.read(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Name',
-                body: 'Customer name',
-              ),
-              CatchField.read(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Mobile number',
-                body: '+919876543210',
-              ),
-              CatchField.read(
-                copy: catchFieldCopy(context.l10n),
-                title: 'Email',
-                body: 'customer@example.com',
-              ),
-            ],
-          ),
-          CatchSection(
-            title: 'Attendance',
-            children: [
-              Text(
-                'Two events attended out of three expected.',
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ],
-          ),
-        ],
-      ),
+      child: CatchPageBody.sections([
+        CatchSection(
+          title: 'Customer details',
+          children: [
+            CatchField.read(
+              copy: catchFieldCopy(context.l10n),
+              title: 'Name',
+              body: 'Customer name',
+            ),
+            CatchField.read(
+              copy: catchFieldCopy(context.l10n),
+              title: 'Mobile number',
+              body: '+919876543210',
+            ),
+            CatchField.read(
+              copy: catchFieldCopy(context.l10n),
+              title: 'Email',
+              body: 'customer@example.com',
+            ),
+          ],
+        ),
+        CatchSection(
+          title: 'Attendance',
+          children: [
+            Text(
+              'Two events attended out of three expected.',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ],
+        ),
+      ]),
     ),
   );
 }

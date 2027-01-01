@@ -88,7 +88,6 @@ class EventRehearsalRuntimeOperationController
     int? countdownSeconds,
   }) {
     final account = _requireCurrent(snapshot);
-    if (_inFlight case final inFlight?) return inFlight;
     if (_pending case final _PendingRevealOperation pending?) {
       if (!pending.matches(
         decision: decision,
@@ -101,7 +100,7 @@ class EventRehearsalRuntimeOperationController
           ),
         );
       }
-      return _submit(account, pending);
+      return _inFlight ?? _submit(account, pending);
     }
     if (_pending != null || !state.canSubmit) {
       return Future.error(
@@ -150,7 +149,6 @@ class EventRehearsalRuntimeOperationController
     required List<EventSuccessUnitOutcomeEntryInput> entries,
   }) {
     final account = _requireCurrent(snapshot);
-    if (_inFlight case final inFlight?) return inFlight;
     if (_pending case final _PendingOutcomeRound pending?) {
       if (!pending.matches(roundIndex: roundIndex, entries: entries)) {
         return Future.error(
@@ -159,7 +157,7 @@ class EventRehearsalRuntimeOperationController
           ),
         );
       }
-      return _submit(account, pending);
+      return _inFlight ?? _submit(account, pending);
     }
     if (_pending != null || !state.canSubmit) {
       return Future.error(

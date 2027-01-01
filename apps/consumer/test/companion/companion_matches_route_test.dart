@@ -159,6 +159,9 @@ void main() {
     expect(find.byType(CompanionHeroSection), findsNothing);
     expect(find.text('Court 1'), findsWidgets);
     expect(find.text('Your matches'), findsOneWidget);
+    // The pool's table marks the guest's own line.
+    expect(find.text('Played'), findsOneWidget);
+    expect(find.text('You'), findsOneWidget);
 
     await sendScore(tester);
     expect(contests.reported, [

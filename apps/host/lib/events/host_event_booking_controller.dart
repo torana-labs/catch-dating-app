@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_platform/persistence/writes_in_turn.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -26,7 +27,13 @@ class HostEventBookingController extends _$HostEventBookingController {
   static final updateHostedEventMutation = Mutation<void>();
   static final publicRegistrationMutation = Mutation<void>();
 
-  Future<void>? _updateHostedEventInFlight;
+  /// One line of writes for each event.
+  final _eventUpdates = <String, WritesInTurn<void>>{};
+  final _registrations = <String, WritesInTurn<void>>{};
+
+  /// The registration revision each event had after the last change made here,
+  /// for a change that was asked for before the event's own read caught up.
+  final _registrationRevisions = <String, int>{};
   final _registrationRequests =
       <(String, String, int, EventPublicRegistrationMode), String>{};
 
@@ -81,22 +88,16 @@ class HostEventBookingController extends _$HostEventBookingController {
     bool includePolicy = false,
     String? inviteCode,
   }) {
-    final existingRequest = _updateHostedEventInFlight;
-    if (existingRequest != null) return existingRequest;
-
-    late final Future<void> trackedRequest;
-    trackedRequest =
-        _updateHostedEvent(
-          event: event,
-          includePolicy: includePolicy,
-          inviteCode: inviteCode,
-        ).whenComplete(() {
-          if (identical(_updateHostedEventInFlight, trackedRequest)) {
-            _updateHostedEventInFlight = null;
-          }
-        });
-    _updateHostedEventInFlight = trackedRequest;
-    return trackedRequest;
+    return _eventUpdates
+        .putIfAbsent(event.id, WritesInTurn<void>.new)
+        .run(
+          () => _updateHostedEvent(
+            event: event,
+            includePolicy: includePolicy,
+            inviteCode: inviteCode,
+          ),
+          action: (event, includePolicy, inviteCode),
+        );
   }
 
   Future<void> _updateHostedEvent({
@@ -114,7 +115,22 @@ class HostEventBookingController extends _$HostEventBookingController {
         );
   }
 
+  /// Opens or closes booking. A change of mind while the first is on its way
+  /// waits for it, so the last one is what stays.
   Future<void> setPublicRegistration({
+    required Event event,
+    required bool enabled,
+  }) => _registrations.putIfAbsent(event.id, WritesInTurn<void>.new).run(() {
+    final known = _registrationRevisions[event.id] ?? 0;
+    return _setPublicRegistration(
+      event: known > event.publicRegistrationRevision
+          ? event.copyWith(publicRegistrationRevision: known)
+          : event,
+      enabled: enabled,
+    );
+  }, action: enabled);
+
+  Future<void> _setPublicRegistration({
     required Event event,
     required bool enabled,
   }) async {
@@ -139,6 +155,7 @@ class HostEventBookingController extends _$HostEventBookingController {
           mode: mode,
           requestId: requestId,
         );
+    _registrationRevisions[event.id] = event.publicRegistrationRevision + 1;
   }
 
   /// Offers one waitlisted person an expiring spot.

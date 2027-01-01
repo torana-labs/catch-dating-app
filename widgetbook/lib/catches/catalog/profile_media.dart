@@ -25,15 +25,6 @@ Widget catchProfileViewStates(BuildContext context) {
           child: ProfileBody(data: widgetbookCatchesProfileView(context)),
         ),
       ),
-      WidgetbookPageStateCard(
-        label: 'reactable',
-        child: WidgetbookCatchesDeviceFrame(
-          child: ProfileBody(
-            data: widgetbookCatchesProfileView(context),
-            onReact: widgetbookCatchesNoopReaction,
-          ),
-        ),
-      ),
     ],
   );
 }
@@ -54,16 +45,6 @@ Widget profileHeroWidgetStates(BuildContext context) {
         child: WidgetbookCatchesSectionFrame(
           height: WidgetbookPreviewLayout.contentWithDockHeight,
           child: ProfileHeader(data: data),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'reactable',
-        child: WidgetbookCatchesSectionFrame(
-          height: WidgetbookPreviewLayout.contentWithDockHeight,
-          child: ProfileHeader(
-            data: data,
-            onReact: widgetbookCatchesNoopReaction,
-          ),
         ),
       ),
     ],
@@ -141,16 +122,6 @@ Widget profilePhotoBlockStates(BuildContext context) {
         child: WidgetbookCatchesSectionFrame(
           height: WidgetbookPreviewLayout.defaultPhonePreviewHeight,
           child: ProfilePhotoSection(section: section),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'reactable',
-        child: WidgetbookCatchesSectionFrame(
-          height: WidgetbookPreviewLayout.defaultPhonePreviewHeight,
-          child: ProfilePhotoSection(
-            section: section,
-            onReact: widgetbookCatchesNoopReaction,
-          ),
         ),
       ),
     ],

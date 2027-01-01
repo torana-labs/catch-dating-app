@@ -13,17 +13,21 @@ class StaffArrivalsBody extends StatelessWidget {
     required this.state,
     required this.onMove,
     required this.onOpen,
+    required this.onUpdate,
+    this.saving = const {},
     required this.onRetry,
-    this.notices,
   });
 
   final StaffArrivalsState state;
   final void Function(ArrivalsRosterRow row, StaffArrivalMove move) onMove;
   final ValueChanged<ArrivalsRosterRow> onOpen;
-  final VoidCallback onRetry;
 
-  /// The offline, unsent-work and failure notices, when any show.
-  final Widget? notices;
+  /// Puts every party where it belongs now.
+  final VoidCallback onUpdate;
+
+  /// The parties whose last move is still being saved.
+  final Set<String> saving;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +52,6 @@ class StaffArrivalsBody extends StatelessWidget {
         StaffArrivalsStatus.content => CatchData.ready(state),
       },
       sample: StaffArrivalsState.sample,
-      header: notices,
       sectionsBuilder: (state) => [
         CatchText(
           l10n.hostStaffArrivalsCounts(
@@ -58,53 +61,39 @@ class StaffArrivalsBody extends StatelessWidget {
           ),
           tone: CatchTextTone.secondary,
         ),
-        if (state.needsYou.isNotEmpty)
-          CatchSection(
-            title: l10n.hostStaffArrivalsNeedsYou,
-            children: [
-              for (final arrival in state.needsYou)
-                StaffArrivalRow(
-                  key: ValueKey<String>('staff-arrival-${arrival.row.legId}'),
-                  row: arrival.row,
-                  queued: arrival.queued,
-                  blocked: arrival.blocked,
-                  landing: true,
-                  onMove: (move) => onMove(arrival.row, move),
-                  onOpen: () => onOpen(arrival.row),
-                ),
-            ],
-          ),
-        CatchSection(
-          title: l10n.hostStaffArrivalsAtCurb,
-          empty: l10n.hostStaffArrivalsAtCurbEmpty,
-          children: [
-            for (final arrival in state.atCurb)
-              StaffArrivalRow(
-                key: ValueKey<String>('staff-arrival-${arrival.row.legId}'),
-                row: arrival.row,
-                queued: arrival.queued,
-                blocked: arrival.blocked,
-                onMove: (move) => onMove(arrival.row, move),
-                onOpen: () => onOpen(arrival.row),
-              ),
-          ],
-        ),
-        CatchSection(
-          title: l10n.hostStaffArrivalsLanding,
-          empty: l10n.hostStaffArrivalsLandingEmpty,
-          children: [
-            for (final arrival in state.landing)
-              StaffArrivalRow(
-                key: ValueKey<String>('staff-arrival-${arrival.row.legId}'),
-                row: arrival.row,
-                queued: arrival.queued,
-                blocked: arrival.blocked,
-                landing: true,
-                onMove: (move) => onMove(arrival.row, move),
-                onOpen: () => onOpen(arrival.row),
-              ),
-          ],
-        ),
+        for (final place in StaffArrivalPlace.values)
+          if (state.shownIn(place) case final arrivals
+              when arrivals.isNotEmpty || place != StaffArrivalPlace.needsYou)
+            CatchSection(
+              title: switch (place) {
+                StaffArrivalPlace.needsYou => l10n.hostStaffArrivalsNeedsYou,
+                StaffArrivalPlace.atCurb => l10n.hostStaffArrivalsAtCurb,
+                StaffArrivalPlace.landing => l10n.hostStaffArrivalsLanding,
+              },
+              action: place == StaffArrivalPlace.atCurb
+                  ? CatchSectionAction(
+                      label: state.waiting > 0
+                          ? l10n.hostStaffHotelNew(count: state.waiting)
+                          : l10n.hostStaffListUpdate,
+                      onPressed: state.moved ? onUpdate : null,
+                    )
+                  : null,
+              empty: place == StaffArrivalPlace.atCurb
+                  ? l10n.hostStaffArrivalsAtCurbEmpty
+                  : l10n.hostStaffArrivalsLandingEmpty,
+              children: [
+                for (final arrival in arrivals)
+                  StaffArrivalRow(
+                    key: ValueKey<String>('staff-arrival-${arrival.row.legId}'),
+                    row: arrival.row,
+                    queued: arrival.queued,
+                    blocked: arrival.blocked,
+                    busy: saving.contains(arrival.row.legId),
+                    onMove: (move) => onMove(arrival.row, move),
+                    onOpen: () => onOpen(arrival.row),
+                  ),
+              ],
+            ),
       ],
     );
   }

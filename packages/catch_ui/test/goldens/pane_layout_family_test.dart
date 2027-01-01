@@ -28,9 +28,7 @@ class _Pane extends StatelessWidget {
 }
 
 void main() {
-  testWidgets('editor, operations and browse on a wide desktop', (
-    tester,
-  ) async {
+  testWidgets('editor and operations on a wide desktop', (tester) async {
     await matchCatchGolden(
       tester,
       'pane_layout_family',
@@ -56,20 +54,6 @@ void main() {
                 child: CatchPaneLayout(
                   pattern: CatchPaneLayoutMode.operations,
                   children: [_Pane('Live console'), _Pane('Live pane')],
-                ),
-              ),
-              SizedBox(
-                height: CatchSpacing.s16 * 3,
-                child: CatchPaneLayout(
-                  pattern: CatchPaneLayoutMode.browse,
-                  children: [
-                    _Pane('Cell 1'),
-                    _Pane('Cell 2'),
-                    _Pane('Cell 3'),
-                    _Pane('Cell 4'),
-                    _Pane('Cell 5'),
-                    _Pane('Cell 6'),
-                  ],
                 ),
               ),
             ],

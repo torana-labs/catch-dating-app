@@ -303,68 +303,69 @@ void main() {
     expect(notice, findsNothing);
   });
 
-  testWidgets('pending settings write freezes the whole settings surface', (
-    tester,
-  ) async {
-    final pendingWrite = Completer<void>();
-    final container = _settingsContainer(
-      user: buildUser(),
-      blockedUsers: [
-        BlockedUser(
-          uid: 'blocked-1',
-          source: 'chat',
-          createdAt: DateTime(2026, 5),
+  testWidgets(
+    'nothing else starts while a setting saves, and nothing else changes',
+    (tester) async {
+      final pendingWrite = Completer<void>();
+      final authRepository = _FakeSettingsAuthRepository();
+      final container = _settingsContainer(
+        user: buildUser(),
+        authRepository: authRepository,
+        blockedUsers: [
+          BlockedUser(
+            uid: 'blocked-1',
+            source: 'chat',
+            createdAt: DateTime(2026, 5),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await _pumpSettings(tester, container);
+      final write = SettingsController.savePreferenceMutation.run(
+        container,
+        (_) => pendingWrite.future,
+      );
+      await tester.pump();
+
+      // Everything keeps its look; a tap that would cross the save is ignored.
+      final reminders = find.byKey(SettingsKeys.eventRemindersSwitch);
+      final before = tester.widget<CatchSettingRow>(reminders);
+      expect(before.onChanged, isNotNull);
+      await tester.tap(reminders);
+      await tester.pump();
+      expect(tester.widget<CatchSettingRow>(reminders).value, before.value);
+      for (final row in [
+        SettingsKeys.launchAccessRow,
+        SettingsKeys.deleteAccountRow,
+        SettingsKeys.blockedRow,
+      ]) {
+        final link = find.byKey(row);
+        expect(tester.widget<CatchLinkRow>(link).onTap, isNotNull);
+        await tester.ensureVisible(link);
+        await tester.tap(link);
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(find.byType(SettingsScreen).hitTestable(), findsOneWidget);
+      }
+      final signOut = find.byKey(SettingsKeys.signOutButton);
+      await tester.ensureVisible(signOut);
+      await tester.tap(signOut);
+      await tester.pump();
+      expect(authRepository.signOutCallCount, 0);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(
+        find.byWidgetPredicate(
+          (widget) => widget is PopScope && !widget.canPop,
         ),
-      ],
-    );
-    addTearDown(container.dispose);
+        findsOneWidget,
+      );
 
-    await _pumpSettings(tester, container);
-    final write = SettingsController.savePreferenceMutation.run(
-      container,
-      (_) => pendingWrite.future,
-    );
-    await tester.pump();
-
-    expect(
-      tester
-          .widget<CatchSettingRow>(
-            find.byKey(SettingsKeys.eventRemindersSwitch),
-          )
-          .onChanged,
-      isNull,
-    );
-    expect(
-      tester
-          .widget<CatchLinkRow>(find.byKey(SettingsKeys.launchAccessRow))
-          .onTap,
-      isNull,
-    );
-    expect(
-      tester
-          .widget<CatchLinkRow>(find.byKey(SettingsKeys.deleteAccountRow))
-          .onTap,
-      isNull,
-    );
-    expect(
-      tester
-          .widget<CatchButton>(find.byKey(SettingsKeys.signOutButton))
-          .onPressed,
-      isNull,
-    );
-    expect(
-      tester.widget<CatchLinkRow>(find.byKey(SettingsKeys.blockedRow)).onTap,
-      isNull,
-    );
-    expect(
-      find.byWidgetPredicate((widget) => widget is PopScope && !widget.canPop),
-      findsOneWidget,
-    );
-
-    pendingWrite.complete();
-    await write;
-    await tester.pump();
-  });
+      pendingWrite.complete();
+      await write;
+      await tester.pump();
+    },
+  );
 
   testWidgets('blocked account rows use profile data and unblock controller', (
     tester,
@@ -405,6 +406,40 @@ void main() {
 
     expect(safetyRepository.unblockedUserId, 'blocked-1');
     expect(find.text('Unblocked.'), findsOneWidget);
+  });
+
+  testWidgets('two people unblocked one after the other are both unblocked', (
+    tester,
+  ) async {
+    final safety = _FakeSettingsSafetyRepository()
+      ..unblockGate = Completer<void>();
+    final container = _settingsContainer(
+      user: buildUser(),
+      safetyRepository: safety,
+      blockedUsers: [
+        for (final uid in ['blocked-1', 'blocked-2'])
+          BlockedUser(uid: uid, source: 'chat', createdAt: DateTime(2026, 5)),
+      ],
+      publicProfiles: {
+        'blocked-1': buildPublicProfile(uid: 'blocked-1', name: 'Riya'),
+        'blocked-2': buildPublicProfile(uid: 'blocked-2', name: 'Tara'),
+      },
+    );
+    addTearDown(container.dispose);
+    await _pumpSettings(tester, container, screen: const BlockedPeopleScreen());
+
+    for (final uid in ['blocked-1', 'blocked-2']) {
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(SettingsKeys.unblockButton(uid)),
+          matching: find.text('Unblock'),
+        ),
+      );
+      await tester.pump();
+    }
+    safety.unblockGate!.complete();
+    await pumpFeatureUi(tester);
+    expect(safety.unblocked, ['blocked-1', 'blocked-2']);
   });
 
   testWidgets('a failed unblock says so on the page and stays there', (
@@ -641,7 +676,11 @@ class _FakeSettingsUserProfileRepository extends Fake
 class _FakeSettingsSafetyRepository extends Fake implements SafetyRepository {
   int requestDeletionCallCount = 0;
   String? unblockedUserId;
+  final unblocked = <String>[];
   Object? unblockError;
+
+  /// Holds an unblock until the test lets it go.
+  Completer<void>? unblockGate;
 
   @override
   Future<void> requestAccountDeletion() async {
@@ -650,8 +689,10 @@ class _FakeSettingsSafetyRepository extends Fake implements SafetyRepository {
 
   @override
   Future<void> unblockUser({required String targetUserId}) async {
+    await unblockGate?.future;
     if (unblockError case final error?) throw error;
     unblockedUserId = targetUserId;
+    unblocked.add(targetUserId);
   }
 }
 

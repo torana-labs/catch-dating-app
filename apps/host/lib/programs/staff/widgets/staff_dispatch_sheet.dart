@@ -1,7 +1,17 @@
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
+
+enum _Field { plate }
+
+final _limits = <Object, CatchFieldLimits>{
+  _Field.plate: CatchContractConstraints
+      .dispatchProgramTripCallablePayloadPlateDisplay
+      .limits
+      .needed,
+};
 
 /// A choice in the dispatch sheet: a vehicle class, a vendor or a party to
 /// wait for.
@@ -13,8 +23,7 @@ class StaffDispatchChoice {
   final String label;
 }
 
-/// Sending a car, contained over dispatch with no scrim so the cars behind
-/// stay readable: who goes where, the number plate, the vehicle, the vendor,
+/// Sending a car: who goes where, the number plate, the vehicle, the vendor,
 /// parties still inside to wait for, and Dispatch now.
 class StaffDispatchSheet extends StatelessWidget {
   const StaffDispatchSheet({
@@ -54,7 +63,7 @@ class StaffDispatchSheet extends StatelessWidget {
   final String? vendorId;
   final ValueChanged<String?> onVendor;
 
-  /// Shown instead of the vendors while they load or when there are none.
+  /// Under the vendors while they load, or why there are none.
   final String? vendorNote;
 
   /// Parties bound for the same place, not out yet, the car could wait for.
@@ -70,97 +79,88 @@ class StaffDispatchSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSheet.contained(
-      key: const ValueKey<String>('staff-dispatch-sheet'),
-      scrim: false,
-      title: l10n.hostStaffDispatchSheetTitle(vehicle: vehicle),
-      footer: CatchStack(
-        gap: CatchStackGap.g8,
-        children: [
-          CatchButton(
-            key: const ValueKey<String>('staff-dispatch-now'),
-            label: l10n.hostStaffDispatchNow,
-            leading: CatchIcon(CatchIcons.taxi, size: CatchIconSize.md),
-            fullWidth: true,
-            status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-            onPressed: canDispatch && !busy ? onDispatch : null,
-          ),
-          CatchButton(
-            label: l10n.hostStaffClose,
-            variant: CatchButtonVariant.quiet,
-            fullWidth: true,
-            onPressed: onClose,
-          ),
-        ],
-      ),
-      child: CatchStack(
-        children: [
-          CatchText(
-            summary,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-          if (error case final message?)
-            CatchNotice.inline(tone: CatchNoticeTone.danger, body: message),
-          CatchTextField(
-            // No contract: the dispatch command checks the plate itself.
-            key: const ValueKey<String>('staff-dispatch-plate'),
-            label: l10n.hostStaffDispatchPlate,
-            example: l10n.hostStaffDispatchPlateHint,
-            mode: CatchTextFieldMode.capitals,
-            value: plate,
-            onChanged: onPlateChanged,
-          ),
-          if (classes.length > 1)
-            CatchChoiceField<String>(
-              key: const ValueKey<String>('staff-dispatch-vehicle'),
-              label: l10n.hostStaffDispatchVehicle,
-              value: classId,
-              options: [
-                for (final choice in classes)
-                  CatchSelectionMenuItem(value: choice.id, label: choice.label),
-              ],
-              onChanged: (id) {
-                if (id != null) onClass(id);
-              },
-            ),
-          if (vendorNote case final note?)
-            CatchText(
-              note,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            )
-          else
-            CatchChoiceField<String>(
-              key: const ValueKey<String>('staff-dispatch-vendor'),
-              label: l10n.hostStaffDispatchVendor,
-              optional: true,
-              value: vendorId,
-              options: [
-                for (final choice in vendors)
-                  CatchSelectionMenuItem(value: choice.id, label: choice.label),
-              ],
-              onChanged: onVendor,
-            ),
-          if (holds.isNotEmpty)
-            CatchControlField(
-              label: l10n.hostStaffDispatchHold,
-              child: CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                wrap: true,
-                children: [
-                  for (final choice in holds)
-                    CatchChip.choice(
+    return CatchFormScope(
+      limits: _limits,
+      child: CatchSheet.sections(
+        key: const ValueKey<String>('staff-dispatch-sheet'),
+        [
+          CatchSection(
+            dividers: CatchSectionPlacement.none,
+            children: [
+              CatchTextField(
+                key: const ValueKey<String>('staff-dispatch-plate'),
+                label: l10n.hostStaffDispatchPlate,
+                field: _Field.plate,
+                example: l10n.hostStaffDispatchPlateHint,
+                mode: CatchTextFieldMode.capitals,
+                value: plate,
+                onChanged: onPlateChanged,
+              ),
+              if (classes.length > 1)
+                CatchChoiceField<String>(
+                  key: const ValueKey<String>('staff-dispatch-vehicle'),
+                  label: l10n.hostStaffDispatchVehicle,
+                  value: classId,
+                  options: [
+                    for (final choice in classes)
+                      CatchSelectionMenuItem(
+                        value: choice.id,
+                        label: choice.label,
+                      ),
+                  ],
+                  onChanged: (id) {
+                    if (id != null) onClass(id);
+                  },
+                ),
+              CatchChoiceField<String>(
+                key: const ValueKey<String>('staff-dispatch-vendor'),
+                label: l10n.hostStaffDispatchVendor,
+                help: vendorNote,
+                optional: true,
+                value: vendorId,
+                options: [
+                  for (final choice in vendors)
+                    CatchSelectionMenuItem(
+                      value: choice.id,
                       label: choice.label,
-                      selected: held.contains(choice.id),
-                      mode: CatchChipMode.multiple,
-                      onPressed: () => onHold(choice.id),
                     ),
                 ],
+                onChanged: vendors.isEmpty ? null : onVendor,
               ),
-            ),
+              if (holds.isNotEmpty)
+                CatchControlField(
+                  label: l10n.hostStaffDispatchHold,
+                  child: CatchStack(
+                    direction: CatchStackDirection.row,
+                    wrap: true,
+                    children: [
+                      for (final choice in holds)
+                        CatchChip.choice(
+                          label: choice.label,
+                          selected: held.contains(choice.id),
+                          mode: CatchChipMode.multiple,
+                          onPressed: () => onHold(choice.id),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
         ],
+        title: l10n.hostStaffDispatchSheetTitle(vehicle: vehicle),
+        subtitle: summary,
+        error: error,
+        primary: CatchDockAction(
+          key: const ValueKey<String>('staff-dispatch-now'),
+          label: l10n.hostStaffDispatchNow,
+          icon: CatchIcons.taxi,
+          loading: busy,
+          onPressed: canDispatch ? onDispatch : null,
+        ),
+        secondary: CatchDockAction(
+          label: l10n.hostStaffClose,
+          onPressed: onClose,
+        ),
       ),
     );
   }

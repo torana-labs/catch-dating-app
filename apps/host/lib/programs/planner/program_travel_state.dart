@@ -1,7 +1,17 @@
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_programmes/domain/program_departures_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
+
+/// The list a journey or a link was changed from.
+enum HostProgramTravelPart { needsYou, arrivals, departures, vendors }
+
+/// Why the last change from one list was not saved.
+typedef HostProgramTravelFailure = ({
+  HostProgramTravelPart part,
+  String message,
+});
 
 /// One day of arrivals: the day and how many people land.
 typedef HostProgramArrivalDay = ({DateTime day, int people});
@@ -26,6 +36,7 @@ class HostProgramTravelState {
     this.departures,
     this.departuresError,
     this.error,
+    this.failure,
   });
 
   final HostProgramState program;
@@ -54,6 +65,13 @@ class HostProgramTravelState {
 
   /// The first travel read that failed.
   final Object? error;
+
+  /// It stays until the next try.
+  final HostProgramTravelFailure? failure;
+
+  List<ProgramHotel> get hotels => program.detail?.hotels ?? const [];
+  List<ProgramStation> get pickupPoints =>
+      program.detail?.pickupPoints ?? const [];
 
   HostProgramStatus get status {
     if (program.status != HostProgramStatus.ready) return program.status;
@@ -223,3 +241,43 @@ class HostProgramTravelState {
     return [for (final entry in counts.entries) (entry.key, entry.value)];
   }
 }
+
+/// The shape of Travel while it loads, never shown as text.
+final hostProgramTravelSample = HostProgramTravelState(
+  program: const HostProgramState.loading(),
+  roster: ProgramArrivalsRoster(
+    programId: '',
+    accessExpiresAt: null,
+    pickupPointId: null,
+    generatedAt: DateTime(2026),
+    vehicleClasses: const [],
+    rows: [
+      for (var day = 1; day <= 3; day++)
+        ArrivalsRosterRow(
+          legId: '$day',
+          guestId: '$day',
+          partyId: null,
+          guestDisplayName: CatchSkeleton.samplePersonName,
+          partyLabel: null,
+          partyGuestIds: const [],
+          passengers: 20,
+          luggageUnits: 0,
+          flightNumber: '',
+          originIata: null,
+          arrivalTerminal: null,
+          flightStatus: TravelLegFlightStatus.scheduled,
+          curbAt: DateTime(2026, 1, day, 12),
+          curbSource: null,
+          unavailableReason: null,
+          readiness: TravelLegReadiness.expected,
+          claimedByDisplay: null,
+          claimedByMe: false,
+          destinationHotelId: null,
+          destinationLabel: CatchSkeleton.sampleLocationText,
+          requiredCapabilities: const {},
+          dedicatedVehicle: false,
+          revision: 0,
+        ),
+    ],
+  ),
+);

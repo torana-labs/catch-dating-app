@@ -16,6 +16,9 @@ void main() {
     expect(number('98000 00003'), '+919800000003');
     expect(number('+91 98000 00003'), '+919800000003');
     expect(number('09800000003'), '+919800000003');
+    expect(number('+1 (555) 010-0123', '+1'), '+15550100123');
+    expect(number('1 555 010 0123', '+1'), '+15550100123');
+    expect(number('555 010 0123', '+1'), '+15550100123');
     // A ten-digit Indian number may itself start with 91.
     expect(number('9198000000'), '+919198000000');
     expect(number('7400 000003', '+44'), '+447400000003');

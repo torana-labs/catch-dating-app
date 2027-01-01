@@ -197,6 +197,8 @@ void main() {
 
     disposition = 'returned';
     await tester.tap(find.text('They’re back'));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('visit.save')));
     await pumpFeatureUi(tester);
     expect(visits.saved.single.snapshot.scope.group, groupDutyScope());
     expect(board.reads, 2);

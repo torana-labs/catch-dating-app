@@ -42,11 +42,17 @@ class HostProgramLodgingScreen extends ConsumerStatefulWidget {
       _HostProgramLodgingScreenState();
 }
 
-/// The top bar of a view: an editing view's [title] and its [close]; a
-/// null title is the planner's own bar with back.
-typedef _LodgingBar = ({String? title, VoidCallback? close});
+/// One view of the planner. An editing view has a [title] and a [close]; the
+/// others have the planner's own bar with back.
+typedef _LodgingView = ({
+  String? title,
+  VoidCallback? close,
+  Widget body,
+  CatchDock? dock,
+});
 
-const _LodgingBar _plainBar = (title: null, close: null);
+_LodgingView _planner(Widget body) =>
+    (title: null, close: null, body: body, dock: null);
 
 class _HostProgramLodgingScreenState
     extends ConsumerState<HostProgramLodgingScreen> {
@@ -56,6 +62,12 @@ class _HostProgramLodgingScreenState
   ProgramLodgingMembership? _membership;
   Set<String> _membershipGroups = {};
   int _membershipEpoch = 0;
+
+  /// The membership call that runs, or ran last, is the save.
+  bool _savingMembership = false;
+
+  /// On the page before any setup: the button pressed last opens the groups.
+  bool _openingMembership = false;
 
   HostProgramLodgingControllerProvider get _provider =>
       hostProgramLodgingControllerProvider(widget.programId);
@@ -95,6 +107,9 @@ class _HostProgramLodgingScreenState
     });
   }
 
+  /// Reads everything again; while a call is on its way it changes nothing.
+  void _refresh() => _action(() async => _controller.refresh());
+
   Future<void> _openMembership() async {
     final setup = await _controller.loadSetup();
     if (!mounted) return;
@@ -107,6 +122,7 @@ class _HostProgramLodgingScreenState
   }
 
   Future<void> _chooseMembershipGuest(String guestId) async {
+    setState(() => _savingMembership = false);
     final setup = _membershipSetup;
     final epoch = ++_membershipEpoch;
     final membership = await _controller.loadMembership(guestId);
@@ -124,6 +140,7 @@ class _HostProgramLodgingScreenState
   Future<void> _saveMembership() async {
     final membership = _membership;
     if (membership == null) return;
+    setState(() => _savingMembership = true);
     await _controller.saveMembership(membership, _membershipGroups.toList());
     if (mounted) _closeMembership();
   }
@@ -141,77 +158,84 @@ class _HostProgramLodgingScreenState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final read = catchAsyncStateFromAsyncValue(ref.watch(_provider));
-    final _LodgingBar? bar;
-    final Widget body;
     // A failed or reloading read never keeps showing the older private view.
     final settled = read.isSettledData ? read.value : null;
-    if (read.error case final error?) {
-      bar = _plainBar;
-      body = CatchLocalizedErrorState(
-        error,
-        context: AppErrorContext.event,
-        onRetry: () => ref.invalidate(_provider),
-      );
-    } else if (settled == null) {
-      bar = _plainBar;
-      body = const CatchPageBody.screen(child: CatchLoadingIndicator());
-    } else {
-      (bar, body) = _view(context, settled);
-    }
-    const key = ValueKey<String>('host-programme-lodging-screen');
-    final topBar = switch (bar) {
-      null => null,
-      (:final title, :final close) => CatchTopBar(
-        variant: CatchTopBarVariant.tool,
-        // A close leaves an editing view; otherwise back leaves the
-        // planner. A disabled close keeps a call's view in place.
-        back: close == null && title != null
-            ? CatchTopBarBack(
-                label: l10n.coreCatchAdaptiveDialogVisiblecopyCancel,
-                close: true,
-                onPressed: () {},
-              )
-            : close == null
-            ? CatchTopBarBack(onPressed: _back)
-            : CatchTopBarBack(
-                label: l10n.coreCatchAdaptiveDialogVisiblecopyCancel,
-                close: true,
-                onPressed: close,
-              ),
-        kicker: title == null ? null : l10n.hostProgramLodgingTitle,
-        title: title ?? l10n.hostProgramLodgingTitle,
+    final (:title, :close, :body, :dock) = switch (read.error) {
+      final error? => _planner(
+        CatchLocalizedErrorState(
+          error,
+          context: AppErrorContext.event,
+          onRetry: () => ref.invalidate(_provider),
+        ),
       ),
+      null when settled == null => _planner(
+        CatchPageBody.sections([
+          for (var section = 0; section < 2; section++)
+            CatchSkeleton.content(
+              child: CatchSection(
+                title: l10n.hostProgramLodgingParties,
+                children: const [
+                  CatchPersonRow(name: CatchSkeleton.samplePersonName),
+                  CatchPersonRow(name: CatchSkeleton.samplePersonName),
+                ],
+              ),
+            ),
+        ]),
+      ),
+      null => _view(context, settled!),
     };
+    const key = ValueKey<String>('host-programme-lodging-screen');
+    final topBar = CatchTopBar(
+      variant: CatchTopBarVariant.tool,
+      back: close == null
+          ? CatchTopBarBack(onPressed: _back)
+          : CatchTopBarBack(
+              label: l10n.coreCatchAdaptiveDialogVisiblecopyCancel,
+              close: true,
+              onPressed: close,
+            ),
+      kicker: title == null ? null : l10n.hostProgramLodgingTitle,
+      title: title ?? l10n.hostProgramLodgingTitle,
+    );
     return CatchRoot(
       format: ref.watch(hostProgramFormatProvider(widget.programId)),
-      // The board's list and rooms are panes that scroll themselves; the
-      // frame scrolls every other view.
+      // The board's list and rooms are panes that scroll themselves, under
+      // headers of their own; the frame scrolls every other view.
       child: body is HostProgramLodgingBody
-          ? CatchScreen.fixed(key: key, topBar: topBar, body: body)
-          : CatchScreen(key: key, topBar: topBar, body: body),
+          ? CatchScreen.fixed(key: key, body: body)
+          : CatchScreen(key: key, topBar: topBar, body: body, dock: dock),
     );
   }
 
-  (_LodgingBar?, Widget) _view(
-    BuildContext context,
-    HostProgramLodgingState view,
-  ) {
+  _LodgingView _view(BuildContext context, HostProgramLodgingState view) {
     final l10n = context.l10n;
-    final expired = CatchPageBody.screen(
-      children: [
-        CatchNotice.inline(
-          key: const ValueKey<String>('host-programme-lodging-expired'),
-          tone: CatchNoticeTone.warning,
-          icon: CatchIcons.info,
-          body: l10n.hostProgramLodgingMembershipExpired,
-        ),
-        CatchButton(
-          label: l10n.hostProgramLodgingRefresh,
-          fullWidth: true,
-          onPressed: view.locked ? null : _controller.refresh,
-        ),
-      ],
+    final expired = _planner(
+      CatchEmptyState(
+        key: const ValueKey<String>('host-programme-lodging-expired'),
+        icon: CatchIcons.time,
+        title: l10n.hostProgramLodgingMembershipExpired,
+        message: l10n.hostProgramLodgingExpiredBody,
+        actions: [
+          CatchButton(
+            label: l10n.hostProgramLodgingRefresh,
+            onPressed: view.retryAction == null ? _refresh : null,
+          ),
+        ],
+      ),
     );
+    // A failed call says why where it was pressed.
+    final error = switch (view.error) {
+      final error? => appErrorMessage(
+        error,
+        l10n: l10n,
+        context: AppErrorContext.event,
+      ),
+      null => null,
+    };
+    void close(VoidCallback leave) {
+      if (!view.busy) leave();
+    }
+
     final active = ref.watch(
       programProjectionActiveProvider(
         programProjectionDeadline(
@@ -227,7 +251,7 @@ class _HostProgramLodgingScreenState
       _membership = null;
       _membershipGroups = {};
       _membershipEpoch++;
-      return (_plainBar, expired);
+      return expired;
     }
     if (_editing != null && !identical(view.setup, _editingSetup)) {
       // A rebuilt account, authority or source read cannot keep a private
@@ -250,40 +274,61 @@ class _HostProgramLodgingScreenState
           ),
         ),
       );
-      if (!membershipActive) return (_plainBar, expired);
+      if (!membershipActive) return expired;
+      final membership = _membership;
+      final tooMany =
+          _membershipGroups.length > HostProgramLodgingMembershipBody.maxGroups;
+      final saveFailed = _savingMembership ? error : null;
       return (
-        (
-          title: l10n.hostProgramLodgingMembershipTitle,
-          close: view.busy ? null : _closeMembership,
+        title: l10n.hostProgramLodgingMembershipTitle,
+        close: () => close(_closeMembership),
+        body: AbsorbPointer(
+          absorbing: view.busy && _savingMembership,
+          child: HostProgramLodgingMembershipBody(
+            catalog: setup.catalog!,
+            membership: membership,
+            selectedGroups: _membershipGroups,
+            loading: view.busy && !_savingMembership,
+            error: _savingMembership ? null : error,
+            onChooseGuest: (id) => _action(() => _chooseMembershipGuest(id)),
+            onGroupsChanged: (ids) => setState(() => _membershipGroups = ids),
+          ),
         ),
-        HostProgramLodgingMembershipBody(
-          catalog: setup.catalog!,
-          membership: _membership,
-          selectedGroups: _membershipGroups,
-          busy: view.busy,
-          error: view.error,
-          onChooseGuest: (id) => _action(() => _chooseMembershipGuest(id)),
-          onGroupsChanged: (ids) => setState(() => _membershipGroups = ids),
-          onSave: () => _action(_saveMembership),
-        ),
+        dock: membership == null
+            ? null
+            : CatchDock(
+                header: tooMany || saveFailed != null
+                    ? CatchNotice.inline(
+                        tone: tooMany
+                            ? CatchNoticeTone.warning
+                            : CatchNoticeTone.danger,
+                        body: tooMany
+                            ? l10n.hostProgramLodgingMembershipTooMany
+                            : saveFailed!,
+                      )
+                    : null,
+                primary: CatchDockAction(
+                  key: const ValueKey<String>(
+                    'host-programme-lodging-member-save',
+                  ),
+                  label: l10n.hostProgramLodgingMembershipSave,
+                  loading: view.busy && _savingMembership,
+                  onPressed: tooMany ? null : () => _action(_saveMembership),
+                ),
+              ),
       );
     }
     if (_editing case final editing?) {
       return (
-        (
-          title: l10n.hostProgramLodgingSetup,
-          close: view.busy
-              ? null
-              : () {
-                  setState(() => _editing = null);
-                  _controller.refresh();
-                },
-        ),
-        HostProgramLodgingSetupBody(
+        title: l10n.hostProgramLodgingSetup,
+        close: () => close(() {
+          setState(() => _editing = null);
+          _controller.refresh();
+        }),
+        dock: null,
+        body: HostProgramLodgingSetupBody(
           key: ObjectKey(editing),
           initial: editing,
-          busy: view.busy,
-          error: view.error,
           resolveDates: (arrival, departure) => _controller.resolveDates(
             editing.catalog.timezone,
             arrival,
@@ -298,45 +343,51 @@ class _HostProgramLodgingScreenState
     }
     final review = view.review;
     if (review == null) {
-      return (
-        _plainBar,
-        CatchPageBody.screen(
-          children: [
-            CatchEmptyState(
-              icon: CatchIcons.hotel,
-              title: l10n.hostProgramLodgingSetupMissing,
-            ),
-            if (view.error case final error?)
-              CatchNotice.inline(
-                tone: CatchNoticeTone.danger,
-                icon: CatchIcons.error,
-                body: appErrorMessage(
-                  error,
-                  l10n: l10n,
-                  context: AppErrorContext.event,
+      void open(Future<void> Function() page, {required bool membership}) {
+        if (view.busy) return;
+        setState(() => _openingMembership = membership);
+        _action(page);
+      }
+
+      return _planner(
+        CatchPageBody.sections([
+          CatchEmptyState(
+            icon: CatchIcons.hotel,
+            title: l10n.hostProgramLodgingNone,
+            message: l10n.hostProgramLodgingSetupMissing,
+            actions: [
+              if (error != null && !_openingMembership)
+                CatchNotice.inline(tone: CatchNoticeTone.danger, body: error),
+              CatchButton(
+                key: const ValueKey<String>(
+                  'host-programme-lodging-start-setup',
                 ),
+                label: l10n.hostProgramLodgingSetup,
+                status: view.busy && !_openingMembership
+                    ? CatchButtonStatus.loading
+                    : CatchButtonStatus.idle,
+                onPressed: () => open(_openSetup, membership: false),
               ),
-            CatchButton(
-              key: const ValueKey<String>('host-programme-lodging-start-setup'),
-              label: l10n.hostProgramLodgingSetup,
-              fullWidth: true,
-              onPressed: view.busy ? null : () => _action(_openSetup),
-            ),
-            CatchButton(
-              key: const ValueKey<String>(
-                'host-programme-lodging-start-membership',
+            ],
+          ),
+          CatchSection(
+            children: [
+              if (error != null && _openingMembership)
+                CatchNotice.inline(tone: CatchNoticeTone.danger, body: error),
+              CatchLinkRow(
+                key: const ValueKey<String>(
+                  'host-programme-lodging-start-membership',
+                ),
+                title: l10n.hostProgramLodgingMembershipTitle,
+                busy: view.busy && _openingMembership,
+                onTap: () => open(_openMembership, membership: true),
               ),
-              label: l10n.hostProgramLodgingMembershipTitle,
-              variant: CatchButtonVariant.secondary,
-              fullWidth: true,
-              onPressed: view.busy ? null : () => _action(_openMembership),
-            ),
-          ],
-        ),
+            ],
+          ),
+        ]),
       );
     }
-    return (
-      null,
+    return _planner(
       HostProgramLodgingBody(
         state: view,
         review: review,
@@ -348,7 +399,7 @@ class _HostProgramLodgingScreenState
         onMembership: () => _action(_openMembership),
         onEditSetup: () => _action(_openSetup),
         onRegenerate: () => _action(_controller.regenerate),
-        onRefresh: _controller.refresh,
+        onRefresh: _refresh,
       ),
     );
   }

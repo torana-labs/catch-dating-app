@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 /// What a message means. [status] is the system's info tone, in indigo;
 /// [neutral] is the plain grey tile for a note that is neither help nor a
 /// warning. Every message takes its colors and its icon from here: a notice in
-/// the page, one over it, and the strip under the top bar.
+/// the page, one over it, and the line in the top bar.
 enum CatchNoticeTone {
   status,
   success,
@@ -50,7 +50,7 @@ enum CatchNoticeTone {
 }
 
 /// A button in a message: "Try again", "Offer places". It says what it does;
-/// the notice or the strip decides how it looks.
+/// the notice or the line in the top bar decides how it looks.
 @immutable
 class CatchNoticeAction {
   const CatchNoticeAction({

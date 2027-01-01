@@ -7,6 +7,7 @@ import 'package:catch_host_app/live/live_scores_state.dart';
 import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_standings.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -72,6 +73,66 @@ void main() {
     expect(find.text('Dev did not get a message'), findsOneWidget);
     await tester.tap(find.text('Try again'));
     expect(opened.single, isA<HostLiveDeliveryNeed>());
+  });
+
+  testWidgets('a guest who found no place says why over their row', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      HostLiveNeedsBody(
+        needs: [HostLiveArrivalNeed(liveArrival)],
+        now: liveDoors,
+        onOpenNeed: (_) {},
+        placeErrors: {
+          HostLiveArrivalNeed(liveArrival).id: StateError('no place'),
+        },
+      ),
+    );
+    final said = find.byType(CatchLocalizedErrorBanner);
+    expect(said, findsOneWidget);
+    expect(
+      tester.getBottomLeft(said).dy,
+      lessThanOrEqualTo(tester.getTopLeft(find.byType(HostLiveNeedRow)).dy),
+    );
+  });
+
+  testWidgets('a round that was not saved says so over Save, and only the '
+      'pressed button is busy', (tester) async {
+    var saved = 0;
+    Widget body({Object? error, bool saving = false}) => HostLiveScoresBody(
+      state: _scores,
+      entered: const {'hl': 6},
+      onEnter: (_, _) {},
+      onSave: () => saved++,
+      onReveal: () {},
+      onRetry: () {},
+      saving: saving,
+      saveError: error,
+    );
+    await _pump(tester, body(error: StateError('offline')));
+    expect(
+      tester.getBottomLeft(find.byType(CatchLocalizedErrorBanner)).dy,
+      lessThan(tester.getTopLeft(find.text('Save round 2')).dy),
+    );
+    // What was entered is still there to save again.
+    expect(find.text('6'), findsOneWidget);
+
+    await _pump(tester, body(saving: true));
+    CatchButton button(String label) =>
+        tester.widget(find.widgetWithText(CatchButton, label));
+    expect(
+      tester
+          .widgetList<CatchButton>(find.byType(CatchButton))
+          .where((button) => button.status == CatchButtonStatus.loading)
+          .length,
+      1,
+    );
+    expect(button('Reveal to everyone').onPressed, isNotNull);
+    await tester.tapAt(
+      tester.getCenter(find.widgetWithText(CatchButton, 'Reveal to everyone')),
+    );
+    expect(saved, 0);
   });
 
   testWidgets('an empty needs list says so unless a source is checking', (

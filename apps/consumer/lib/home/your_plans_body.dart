@@ -253,31 +253,31 @@ class YourPlansBody extends StatelessWidget {
         : CatchSection(
             key: const ValueKey<String>('your-plans-nights-out'),
             children: [
-              CatchIndexRow(
-                title: l10n.dashboardPlansNightsOut(
+              CatchFactRow(
+                label: l10n.dashboardPlansNightsOut(
                   count: nightsOut.count,
                   month: DateFormat.MMMM(locale).format(nightsOut.since),
                 ),
-                subtitle: [
-                  for (final format in nightsOut.formats.take(3))
-                    l10n.dashboardPlansFormatCount(
-                      format: format.label,
-                      count: format.count,
-                    ),
-                ].join(' · '),
-                meta: state.bookedCount + state.saved.length == 0
-                    ? null
-                    : [
-                        if (state.bookedCount > 0)
-                          l10n.dashboardPlansBookedCount(
-                            count: state.bookedCount,
-                          ),
-                        if (state.saved.isNotEmpty)
-                          l10n.youPlansSavedCount(count: state.saved.length),
-                      ].join(' · '),
-                titleMaxLines: 2,
-                onTap: null,
-                end: const CatchRowEnd.none(),
+                value: [
+                  for (final line in [
+                    [
+                      for (final format in nightsOut.formats.take(3))
+                        l10n.dashboardPlansFormatCount(
+                          format: format.label,
+                          count: format.count,
+                        ),
+                    ],
+                    [
+                      if (state.bookedCount > 0)
+                        l10n.dashboardPlansBookedCount(
+                          count: state.bookedCount,
+                        ),
+                      if (state.saved.isNotEmpty)
+                        l10n.youPlansSavedCount(count: state.saved.length),
+                    ],
+                  ])
+                    if (line.isNotEmpty) line.join(' · '),
+                ].join('\n'),
               ),
             ],
           );

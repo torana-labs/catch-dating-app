@@ -132,7 +132,7 @@ void main() {
     expect(save.scope.groupId, 'steady');
     expect(
       (save.person as EventGroupStaffByPhone).phoneNumber,
-      '+91 00000 00000',
+      '+910000000000',
     );
     final decision = save.decision as AssistanceAssignGroupDuty;
     expect(decision.duty, AssistanceGroupDuty.lead);
@@ -181,7 +181,7 @@ void main() {
     await tester.enterText(find.byType(EditableText), '+91 00000 00000');
     await tester.tap(find.text('Save'));
     await pumpFeatureUi(tester);
-    expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
+    expect(find.text('You don’t have permission to do that.'), findsOneWidget);
   });
 
   testWidgets('waits until a duty can last to the end of the event', (

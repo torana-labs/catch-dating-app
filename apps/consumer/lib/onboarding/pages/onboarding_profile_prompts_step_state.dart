@@ -6,14 +6,14 @@ class OnboardingProfilePromptsState {
     required this.selectedPromptIds,
     required this.answerTexts,
     required this.isCompleting,
-    required this.completeErrorMessage,
+    required this.completeError,
   });
 
   factory OnboardingProfilePromptsState.fromSelections({
     required Iterable<String> selectedPromptIds,
     required Iterable<String> answerTexts,
     bool isCompleting = false,
-    String? completeErrorMessage,
+    Object? completeError,
   }) {
     return OnboardingProfilePromptsState(
       selectedPromptIds: List<String>.unmodifiable(
@@ -23,30 +23,28 @@ class OnboardingProfilePromptsState {
         _normalizedAnswerTexts(answerTexts),
       ),
       isCompleting: isCompleting,
-      completeErrorMessage: completeErrorMessage,
+      completeError: completeError,
     );
   }
 
   factory OnboardingProfilePromptsState.fromPromptAnswers({
     required Iterable<ProfilePromptAnswer> prompts,
     bool isCompleting = false,
-    String? completeErrorMessage,
+    Object? completeError,
   }) {
     final normalized = normalizeProfilePromptAnswers(prompts);
     return OnboardingProfilePromptsState.fromSelections(
       selectedPromptIds: [for (final prompt in normalized) prompt.promptId],
       answerTexts: [for (final prompt in normalized) prompt.answer],
       isCompleting: isCompleting,
-      completeErrorMessage: completeErrorMessage,
+      completeError: completeError,
     );
   }
 
   final List<String> selectedPromptIds;
   final List<String> answerTexts;
   final bool isCompleting;
-  final String? completeErrorMessage;
-
-  bool get hasCompleteError => completeErrorMessage != null;
+  final Object? completeError;
 
   List<ProfilePromptAnswer> get promptAnswers {
     return normalizeProfilePromptAnswers(

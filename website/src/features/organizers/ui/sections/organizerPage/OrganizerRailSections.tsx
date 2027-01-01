@@ -34,7 +34,7 @@ export function OrganizerNextUpSection({controller}: {controller: OrganizerPageC
         <CatchText tone="secondary" variant="body">{next.when}</CatchText>
         <CatchStack align="center" direction="row" gap={12} justify="between" wrap>
           <CatchText variant="label-action">{next.meta}</CatchText>
-          <CatchButton isInteractive={false} label={next.action} onPressed={null} size="md" variant="primary" />
+          <CatchButton isInteractive={false} label={next.action} onPressed={null} size="sm" variant="secondary" />
         </CatchStack>
       </CatchStack>
     </CatchSurface>

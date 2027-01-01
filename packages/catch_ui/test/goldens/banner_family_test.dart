@@ -9,7 +9,7 @@ import 'support/golden_pump.dart';
 
 void main() {
   for (final scale in [1.0, 2.0]) {
-    testWidgets('the strips under a top bar at scale $scale', (tester) async {
+    testWidgets('the lines in a top bar at scale $scale', (tester) async {
       await matchCatchGolden(
         tester,
         'banner_family${scale == 1 ? '' : '@2.0'}',
@@ -20,15 +20,12 @@ void main() {
             CatchBannerStatus(
               id: 'incomplete',
               label: 'Some of this didn’t load',
-              message: 'Check your connection.',
-              actions: [
-                CatchNoticeAction(label: 'Try again', onPressed: () {}),
-              ],
+              action: CatchNoticeAction(label: 'Try again', onPressed: () {}),
             ),
             CatchBannerStatus(
               id: 'offline',
               label: 'Offline',
-              message: 'Changes save when you reconnect.',
+              message: 'Some of this may be out of date',
               icon: CatchIcons.offline,
             ),
           ],

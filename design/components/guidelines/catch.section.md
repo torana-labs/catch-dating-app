@@ -1,6 +1,6 @@
 A titled group of rows, which owns the lines between them.
 
-**Registry:** `catch.section · catch.section_stack` · Flutter and React: `CatchSection` · In this system: `Catch.Section`
+**Registry:** `catch.section` · Flutter and React: `CatchSection` · In this system: `Catch.Section`
 
 ## When to use
 Wrap every list in a Section. Put rows straight inside; never wrap one in side padding, a card or an outline. In both apps every section boxes its rows by itself, under a heading that lines up with the text in the box: one box with lines on iPhone, one piece per row on Android. Photos, maps, tiles and options keep their own shape: give their section `dividers="none"`. One small form that repeats down a page (a profile prompt) sits in a block of its own: on the web `container="tile"`, in the apps a `CatchSurface` around the section.
@@ -21,10 +21,6 @@ Static; rows animate in.
 
 `catch.section`:
 - `CatchSection`
-`catch.section_stack`:
-- `CatchSectionList`
-- `CatchSectionList.inset`
-- `CatchSectionList.responsive`
 <!-- generated:flutter:end -->
 
 ## Replaces

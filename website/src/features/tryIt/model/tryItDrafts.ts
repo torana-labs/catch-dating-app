@@ -1,3 +1,4 @@
+import {dayKey, monthDayLong} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {interpolateContent as fill} from "@content/interpolate";
 import {websiteCities} from "@content/markets";
@@ -26,10 +27,10 @@ export function selfSendHref(phone: string): string {
 
 /** "30 January" for the last day drafts are kept, in the site's first market. */
 export function keepDate(deletesAt: string, timeZone = websiteCities[0]?.timezone ?? "UTC"): string {
-  return new Intl.DateTimeFormat("en-GB", {timeZone, day: "numeric", month: "long"}).format(new Date(deletesAt));
+  return monthDayLong(deletesAt, timeZone);
 }
 
 /** Whether an event's day has not passed yet, so tools can still work on it. */
 export function isUpcoming(localDate: string, now: Date = new Date(), timeZone = websiteCities[0]?.timezone ?? "UTC"): boolean {
-  return localDate >= new Intl.DateTimeFormat("en-CA", {timeZone, year: "numeric", month: "2-digit", day: "2-digit"}).format(now);
+  return localDate >= dayKey(now, timeZone);
 }

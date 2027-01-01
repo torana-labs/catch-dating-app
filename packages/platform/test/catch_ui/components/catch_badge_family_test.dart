@@ -132,30 +132,6 @@ void main() {
       const Size.square(CatchLayout.badgeMdDotExtent),
     );
   });
-  testWidgets('a status marker speaks the words it is given', (tester) async {
-    final semantics = tester.ensureSemantics();
-    try {
-      await tester.pumpWidget(
-        _wrap(
-          const Column(
-            children: [
-              CatchStatusIndicator(
-                size: CatchSpacing.s2,
-                semanticsLabel: 'New connection',
-              ),
-            ],
-          ),
-        ),
-      );
-      expect(find.bySemanticsLabel('New connection'), findsOneWidget);
-      expect(
-        tester.getSize(find.byType(CatchStatusIndicator)),
-        const Size.square(CatchSpacing.s2),
-      );
-    } finally {
-      semantics.dispose();
-    }
-  });
 }
 
 Widget _wrap(Widget child, {double textScale = 1}) {

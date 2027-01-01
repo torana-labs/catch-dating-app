@@ -6,7 +6,8 @@ import 'package:catch_forms/domain/forms/host_form_question.dart';
 import 'package:catch_forms/domain/forms/host_form_summary.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:catch_platform/time/time_formatters.dart';
+import 'package:flutter/widgets.dart';
 
 String hostFormAvailabilitySummary(
   BuildContext context,
@@ -17,16 +18,15 @@ String hostFormAvailabilitySummary(
   if (opensAt == null && closesAt == null) {
     return context.l10n.hostFormAvailabilityAlwaysOpen;
   }
-  final localizations = MaterialLocalizations.of(context);
   final opensLabel = opensAt == null
       ? null
       : context.l10n.hostFormAvailabilityOpens(
-          date: localizations.formatMediumDate(opensAt.toLocal()),
+          date: AppTimeFormatters.monthDayYear(opensAt.toLocal()),
         );
   final closesLabel = closesAt == null
       ? null
       : context.l10n.hostFormAvailabilityCloses(
-          date: localizations.formatMediumDate(closesAt.toLocal()),
+          date: AppTimeFormatters.monthDayYear(closesAt.toLocal()),
         );
   return [opensLabel, closesLabel].whereType<String>().join(' · ');
 }
@@ -242,3 +242,8 @@ String hostFormPurposeLabel(BuildContext context, HostFormPurpose purpose) =>
       HostFormPurpose.feedback => context.l10n.hostFormsPurposeFeedback,
       HostFormPurpose.survey => context.l10n.hostFormsPurposeSurvey,
     };
+
+/// What to say of a [text] the form needs while it is empty. The draft waits
+/// for it before it is saved.
+String? hostFormMissing(AppLocalizations l10n, String text) =>
+    text.trim().isEmpty ? l10n.sharedValidationRequired : null;

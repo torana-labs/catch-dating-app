@@ -2,7 +2,7 @@
   "id": "catch.screen.title_card",
   "symbol": "CatchTitleCard",
   "file": "packages/catch_ui/lib/src/components/catch_title_card.dart",
-  "summary": "The first card of a pushed page, in CatchScreen.titleCard: the page's title and context line, taken from its CatchTopBar, with a status badge (meta), a line, one control (body), a figure, up to two buttons and rows (children). On a phone the bar shows its small title, with the bar's status under it, once the card's title has scrolled under it; on wider windows the bar keeps the title and the card shows the rest.",
+  "summary": "The first card of a pushed page, in CatchScreen.titleCard: the page's title and context line, taken from its CatchTopBar, with a status badge (meta), a line, one control (body), a figure and up to two buttons. On a phone the bar shows its small title, with the bar's status under it, once the card's title has scrolled under it; on wider windows the bar keeps the title and the card shows the rest.",
   "states": [
     "status",
     "figure",

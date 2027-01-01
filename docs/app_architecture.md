@@ -1121,7 +1121,7 @@ The state viewport does not select responsive layouts or own state content.
 
 Screen-level padding belongs at the screen/body boundary, not scattered across
 unrelated child widgets. Use `CatchInsets`, `CatchGaps`, `CatchPageBody`,
-`CatchSectionList`, and other semantic layout primitives described below.
+`CatchStack`, and other semantic layout primitives described below.
 
 If a parent owns a `CustomScrollView`, async loading/error/empty/data branches
 should usually be sliver-native. Box widgets can still be used at composition
@@ -1139,7 +1139,7 @@ Screen composition is a closed family, not a per-feature assembly exercise:
   `CatchScreen.fullBleed` for a map, splash or welcome. It is the only
   production location allowed to instantiate Material `Scaffold`. It
   centralizes page surface, keyboard resize, safe areas, the primary scroll
-  view, the status banner under the top bar, and clearance above a floating
+  view, the clear space under the top bar, and clearance above a floating
   bottom bar, without forcing unlike routes into one visual form.
 - A root shell destination draws `CatchScreen` with a `tabHome` top bar. A
   destination with peer views (People with Messages and Forms, an event's
@@ -1148,8 +1148,7 @@ Screen composition is a closed family, not a per-feature assembly exercise:
   `CatchPageBody` recipe, which owns the readable lane and gutters.
 - A section-composed page lists its sections in `CatchPageBody.sections`,
   which spaces them, with a second column's in `aside`; the screen frame
-  scrolls it. Older pages still put `CatchSectionList.responsive` in
-  `CatchPageBody.screen`. Navigation depth uses `CatchNavigationViewport`
+  scrolls it. Navigation depth uses `CatchNavigationViewport`
   with route-owned ordered levels; expanded layouts retain the entire path in
   a horizontally scrollable strip with pointer/keyboard resizing. Compact
   layouts show the active pane without changing the navigation destination.
@@ -1249,14 +1248,14 @@ Persistent context uses `CatchBannerStatus`, not queued notices.
 `AppRouterRoot` publishes honest connectivity context through `CatchBannerStatusScope`
 above the navigator for both apps, including pushed routes. A route may add
 local context by wrapping its screen in its own `CatchBannerStatusScope`.
-`CatchScreen` consumes that scope once, shows the
-banner under its top bar and clears the scope for nested content. Standard
-body spacing remains 16 pt after the banner. Standalone/step-flow surfaces with owned safe areas place
+`CatchTopBar` reads that scope and draws it as its last line; `CatchScreen`
+draws it only where there is no bar, and clears the scope for nested content.
+Standard body spacing remains 16 pt after the line. Standalone/step-flow surfaces with owned safe areas place
 context above their body; explicitly edge-owned workspace canvases still
 delegate header composition to their semantic owner.
 
-`CatchBanner.statuses` owns full-width paint, common icon/label/detail/action
-lanes, wrapping and touch targets. It does not read providers, position an
+`CatchBanner.statuses` owns the line's icon, words, link, wrapping and touch
+target, and paints no ground of its own. It does not read providers, position an
 overlay, dismiss itself or infer retry/sync behavior. The resolved
 `catch_status_strip_is_layout_owned` lint prohibits feature construction
 (including aliases and constructor tear-offs); features supply data instead.
@@ -1537,24 +1536,14 @@ captures. Reference images alone cannot reopen or bypass this boundary.
 
 **Section-page composition**
 
-`CatchSectionList` owns ordered complete sections. Its `.inset`, `.sliver`,
-`.responsive`, and `.panes` recipes preserve their distinct layout protocols
-through named constructors. Every constructor declares an empty-state owner
-or explicit omission; a recipe must not duplicate its parent's gutter or scroll
-owner. Section delimiters stay with `CatchSection`.
-
-Section-based non-sliver routes put `CatchSectionList.responsive` in
-`CatchPageBody.screen` instead of rebuilding screen gutters, a
-content clamp, field visibility, and terminal shell clearance independently:
-the body owns gutters, and the screen frame owns the page scroll, its terminal
-clearance and the field-visibility obstruction. The route explicitly chooses either a centered
-reading lane or `adaptiveTwoColumn`; there is no automatic rule that turns
-every wide form into two columns. Adaptive composition measures the page's
-remaining local width after rail/sidebar chrome and screen gutters. At the
-named 660 px component threshold, complete `CatchSection` blocks move into
-their declared primary or secondary lane; below it, including narrow split
-windows, the original list order returns in one capped column. The layout never
-splits a section or teaches `CatchField` about the viewport.
+A page lists its complete sections in `CatchPageBody.sections`, which spaces
+them, owns the gutters and may cap them at the reading lane. What belongs in a
+second column goes in `aside`: from 960 px of the page's own width it stands
+beside the rest, and below that it follows them. The screen frame owns the page
+scroll, its terminal clearance and the field-visibility obstruction. Inside a
+part of a page, such as a sheet or a form, `CatchStack` with the section gap
+spaces sections. Section delimiters stay with `CatchSection`, and the layout
+never splits a section or teaches `CatchField` about the viewport.
 
 **Workspace geometry and input**
 
@@ -1677,7 +1666,7 @@ remain in `packages/platform/lib/theme` until their Phase 3 disposition.
 | Semantic layout role | `package:catch_tokens/catch_tokens.dart` or a shared primitive | `CatchGaps.section`, `CatchInsets.pageBody`, `CatchLayout.maxContentWidth` | A value describes a repeated relationship or viewport/content contract. |
 | Expressive palette role | `ActivityPalette` / `CatchTokens` theme extensions | activity swatches, functional status colors, photo grade overlays | Color communicates activity, state, or theme meaning rather than decoration. |
 | Component contract | Owning component or primitive | profile tab body padding, ticket geometry, control shell sizing | A value is tied to one component family and should not become a global token yet. |
-| Sanctioned art | Painter/canvas owner with a narrow comment | graded image grain, activity artwork, map-pin canvas colors pending policy | Raw values are part of deliberate illustration/canvas output and are not layout tokens. |
+| Sanctioned art | Painter/canvas owner with a narrow comment | activity artwork, map-pin canvas colors pending policy | Raw values are part of deliberate illustration/canvas output and are not layout tokens. |
 
 Do not add a new token namespace just because one raw value exists. Add a
 primitive token when the value belongs to the global scale; add a semantic role
@@ -2002,9 +1991,7 @@ Placement rules additionally cover top-bar action ownership, shell-owned tab
 scaffolds, field/section context, explicit collection empty-state policy,
 AsyncValue loading/error coverage, raw error surfaces, and feature-local shell
 measurement. Every Catch analyzer diagnostic is now a zero-tolerance CI
-failure. `CatchSectionList` makes the empty-state decision explicit in its API:
-callers provide `emptyBuilder` or name the deliberate
-`emptyStateOmitted: true` opt-out.
+failure.
 
 Cross-file rules use
 `tool/architecture/check_ui_composition_contracts.dart`, which resolves every
@@ -2470,7 +2457,7 @@ notices. F6 or Shift+F6 transfers focus between notice controls and the prior
 route focus; showing a notice never steals keyboard focus. Text wraps and
 long actions move below the content when their measured widths do not fit.
 Arrival cards never consume header/body layout space. They sit
-above title, tabs and persistent status strips, including on pushed routes.
+above title, tabs and the bar's last line, including on pushed routes.
 `catch_notice_host_is_app_owned` rejects route-local hosts and
 `catch_notification_delivery_is_service_owned` rejects raw foreground SDK
 subscriptions outside `FcmService`; both rules resolve aliases/tear-offs.
@@ -3312,16 +3299,15 @@ provider-free; `hostTodayController` composes the listeners and the cached
 host report; the event and attention bindings live in the events and
 insights `parts/`). `apps/host/lib/create` is the second: `CreateScreen` owns the
 create session (`createController`, keyed by the screen's `CreateFlowArgs`),
-the pickers, the contained sheets and navigation, and renders one step screen
-per step on phones (`CreateBasicsScreen`, `CreateWhenScreen`,
-`CreateTicketsScreen`, `CreatePlanScreen`, `CreateShareScreen`, each a
-`CreateStepLayout` with the step top bar and the bar dock) or
+the pickers, the sheets over a step and navigation, and renders one
+`CreateStepLayout` per step on phones (the step top bar, the step's form and
+the bar dock), then `CreateShareScreen`, or
 `CreateEditorScreen` (the editor pane layout with the step list and the live
 poster) on expanded windows. The bodies take `CreateFlowState` and
 `CreateHandlers` and watch nothing; the draft is the form, and every write is
 a progressive-setup command (create, basics update, details, preferences,
 publication) through the setup controllers, which follow their listeners.
-The draft poster and the plan step row live in the events `parts/`. The
+The draft poster lives in the events `parts/`. The
 folders move into `apps/host` unchanged with the router.
 
 #### Phase library shims reach zero
@@ -4886,17 +4872,13 @@ On a profile the photo fills its card and the words stand under it:
 CatchStack(
   gap: CatchStackGap.g12,
   children: [
-    ProfilePhotoCard(
-      url: data.heroPhotoUrl,
-      reaction: data.heroReaction,
-      onReact: onReact,
-    ),
+    ProfilePhotoCard(url: data.heroPhotoUrl),
     CatchText(nameAndAge, variant: CatchTextVariant.displaySection),
   ],
 )
 ```
 
-Context such as organizer authority, reactions, or eventual event overlap is
+Context such as organizer authority or eventual event overlap is
 passed as overlay/adjacent composition and must remain source-backed. In
 particular, the Cross Paths consent controls do not make an Explore rail valid
 merely because the person-polaroid component exists; identifiable attendees

@@ -71,10 +71,10 @@
           "success",
           "warning",
           "danger",
-          "info",
           "format"
         ],
-        "default": "ink"
+        "default": "ink",
+        "notes": "Web only: info."
       },
       {
         "name": "format",
@@ -103,7 +103,8 @@
         "type": "number",
         "required": false,
         "dartType": "int?",
-        "tsType": "number"
+        "tsType": "number",
+        "notes": "Flutter takes it through CatchMarker.number."
       }
     ],
     "states": [
@@ -120,7 +121,6 @@
       "format.run.accent",
       "theme.light.color.ink",
       "theme.light.color.ink3",
-      "theme.light.color.indigo",
       "duration.pulse"
     ],
     "dartRoles": [

@@ -54,7 +54,11 @@ void main() {
       final back = controls();
       expect(back.items.length, 50);
       expect(back.onPrevious, isNull);
-      back.onStatus(AssistanceCaseStatus.resolved);
+      tester
+          .widget<EventAssistanceHelpStatusField>(
+            find.byType(EventAssistanceHelpStatusField),
+          )
+          .onStatus(AssistanceCaseStatus.resolved);
       back.onNext!();
       await pumpFeatureUi(tester);
       expect(controls().status, AssistanceCaseStatus.resolved);

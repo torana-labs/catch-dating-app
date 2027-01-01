@@ -344,12 +344,32 @@ class ProgramLodgingDraft {
         'Occupied or pinned inventory cannot be removed.',
       );
     }
-    return _replace(
+    final room = rows(
+      'inventory',
+    ).singleWhere((unit) => unit['id'] == id)['physicalRoomId'];
+    var draft = _replace(
       'inventory',
       'id',
       id,
       null,
     )._replace('labels', 'inventoryId', id, null);
+    // A villa keeps no part that is gone with its last booking.
+    if (room == null ||
+        draft.rows('inventory').any((unit) => unit['physicalRoomId'] == room)) {
+      return draft;
+    }
+    for (final villa in rows('rooms')) {
+      final parts = stringList(villa['resourceIds']);
+      if (villa['id'] == room || !parts.contains(room)) continue;
+      draft = draft._replace('rooms', 'id', villa['id']! as String, {
+        ...Map<String, Object?>.from(villa),
+        'resourceIds': [
+          for (final part in parts)
+            if (part != room) part,
+        ],
+      });
+    }
+    return draft;
   }
 
   /// Verification is explicit per existing stay, never inferred from a room

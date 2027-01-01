@@ -76,6 +76,7 @@ Widget youActivityBodyStates(BuildContext context) {
           child: WidgetbookProfileSectionFrame(
             height: WidgetbookPreviewLayout.profilePhonePreviewHeight,
             child: YouActivityBody(
+              onFindEvents: () {},
               state: state,
               onRange: _ignoreRange,
               onRetry: _ignoreTap,

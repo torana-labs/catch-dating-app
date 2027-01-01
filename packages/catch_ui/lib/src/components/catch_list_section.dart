@@ -25,21 +25,17 @@ import 'package:material_ui/material_ui.dart';
 /// with its own box, such as choice cards.
 enum CatchSectionPlacement { between, all, none, spaced }
 
-/// What a section sits on. [plain] is what almost every section uses: it boxes
-/// its rows, under a heading that lines up with their text, so a page never
-/// mixes boxed and loose rows; one that already sits in a box draws no second
-/// one.
-/// Children with a shape of their own (tiles, options, a map: [dividers] none
-/// or spaced) and outlined fields keep it. [menu] is that same box and
-/// draws no differently: leave it out.
-enum CatchSectionVariant { plain, menu }
-
 /// The system Section's layout, which `CatchSection` places; product code
 /// calls that.
 ///
-/// The section title, with the [action] at its end, sits 8 px above the rows. The section owns
-/// the lines between rows ([dividers]), so system `CatchIndexRow` rows draw
-/// none of their own. With no [children] it shows the [empty] copy, or only
+/// It boxes its rows, under a heading that lines up with their text, so a page
+/// never mixes boxed and loose rows; one that already sits in a box draws no
+/// second one. Children with a shape of their own (tiles, options, a map:
+/// [dividers] none or spaced) and outlined fields keep it.
+///
+/// The section title, with the [action] at its end, sits 8 px above the rows.
+/// The section owns the lines between rows ([dividers]), so system
+/// `CatchIndexRow` rows draw none of their own. With no [children] it shows the [empty] copy, or only
 /// its title when there is none. A [kicker] sits over the title in the
 /// muted label voice, as the system SectionHeader draws it. With no title,
 /// the kicker alone is the section's small grey label: a group inside a

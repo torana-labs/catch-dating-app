@@ -11,11 +11,11 @@
   "aliases": [
     "CatchGap",
     "CatchInset",
-    "CatchGrid"
+    "CatchGrid",
+    "CatchSectionList"
   ],
   "absorbs": [
-    "CatchSplit",
-    "CatchSectionList"
+    "CatchSplit"
   ],
   "summary": "Lays children out in a column or a row with a token gap.",
   "dart": {

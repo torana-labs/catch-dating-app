@@ -1,15 +1,23 @@
+import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/program_create_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/forms/time_zone_field.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/time/time_formatters.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 /// Which day a date row picks.
 enum HostProgramCreateDay { first, last }
+
+enum _CreateField { title }
+
+final _createLimits = <Object, CatchFieldLimits>{
+  _CreateField.title: CatchContractConstraints
+      .createOrganizerProgramCallablePayloadTitle
+      .limits,
+};
 
 /// The new program form in board order: what is being planned, its name,
 /// its first and last day, and its time zone. The create controller owns
@@ -20,7 +28,7 @@ class HostProgramCreateBody extends StatelessWidget {
     required this.values,
     required this.showErrors,
     required this.locked,
-    required this.titleField,
+    required this.today,
     required this.onKind,
     required this.onTitle,
     required this.onDay,
@@ -33,10 +41,10 @@ class HostProgramCreateBody extends StatelessWidget {
 
   /// The command is on its way or already sent, so nothing can change.
   final bool locked;
-  final TextEditingController titleField;
+  final DateTime today;
   final ValueChanged<ProgramKind> onKind;
   final ValueChanged<String> onTitle;
-  final ValueChanged<HostProgramCreateDay> onDay;
+  final void Function(HostProgramCreateDay which, DateTime day) onDay;
   final ValueChanged<String> onTimezone;
 
   /// The last failure, already in words.
@@ -45,7 +53,6 @@ class HostProgramCreateBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
     final errors = showErrors
         ? values.errors
         : const <ProgramCreateField, ProgramCreateValidation>{};
@@ -67,161 +74,108 @@ class HostProgramCreateBody extends StatelessWidget {
       ProgramKind.corporate,
       ProgramKind.other,
     ];
-    return CatchPageBody.screen(
-      children: [
-        if (error != null)
-          CatchNotice.inline(
-            tone: CatchNoticeTone.danger,
-            icon: CatchIcons.error,
-            body: error!,
-          ),
-        CatchSection(
-          title: l10n.hostProgramCreateWhat,
-          footer: switch (message(ProgramCreateField.kind)) {
-            null => null,
-            final text => CatchText(
-              text,
-              variant: CatchTextVariant.bodyMeta,
-              tone: CatchTextTone.danger,
+    return CatchFormScope(
+      limits: _createLimits,
+      child: CatchPageBody.screen(
+        children: [
+          if (error != null)
+            CatchNotice.inline(
+              tone: CatchNoticeTone.danger,
+              icon: CatchIcons.error,
+              body: error!,
             ),
-          },
-          children: [
-            for (final kind in kinds)
-              CatchChoiceRow(
-                key: ValueKey<String>(
-                  'host-programme-create-kind-${kind.name}',
+          CatchSection(
+            title: l10n.hostProgramCreateWhat,
+            footer: switch (message(ProgramCreateField.kind)) {
+              null => null,
+              final text => CatchText(
+                text,
+                variant: CatchTextVariant.bodyMeta,
+                tone: CatchTextTone.danger,
+              ),
+            },
+            children: [
+              for (final kind in kinds)
+                CatchChoiceRow(
+                  key: ValueKey<String>(
+                    'host-programme-create-kind-${kind.name}',
+                  ),
+                  contractExemption:
+                      'Programme kind for createOrganizerProgram.',
+                  title: switch (kind) {
+                    ProgramKind.wedding => l10n.hostProgramKindWedding,
+                    ProgramKind.corporate => l10n.hostProgramCreateOffsite,
+                    _ => l10n.hostProgramCreateOther,
+                  },
+                  icon: switch (kind) {
+                    ProgramKind.wedding => CatchIcons.celebrate,
+                    ProgramKind.corporate => CatchIcons.business,
+                    _ => CatchIcons.event,
+                  },
+                  selected: values.kind == kind,
+                  onTap: locked ? null : () => onKind(kind),
                 ),
-                contractExemption: 'Programme kind for createOrganizerProgram.',
-                title: switch (kind) {
-                  ProgramKind.wedding => l10n.hostProgramKindWedding,
-                  ProgramKind.corporate => l10n.hostProgramCreateOffsite,
-                  _ => l10n.hostProgramCreateOther,
-                },
-                icon: switch (kind) {
-                  ProgramKind.wedding => CatchIcons.celebrate,
-                  ProgramKind.corporate => CatchIcons.business,
-                  _ => CatchIcons.event,
-                },
-                selected: values.kind == kind,
-                onTap: locked ? null : () => onKind(kind),
+            ],
+          ),
+          CatchSection(
+            dividers: CatchSectionPlacement.none,
+            children: [
+              CatchTextField(
+                key: const ValueKey<String>('host-programme-create-title'),
+                field: _CreateField.title,
+                label: l10n.hostProgramCreateName,
+                value: values.title,
+                example: values.kind == ProgramKind.wedding
+                    ? l10n.hostProgramCreateNameWedding
+                    : l10n.hostProgramCreateNamePlaceholder,
+                mode: CatchTextFieldMode.name,
+                error: message(ProgramCreateField.title),
+                onChanged: locked ? null : onTitle,
               ),
-          ],
-        ),
-        CatchSection(
-          dividers: CatchSectionPlacement.none,
-          children: [
-            CatchField.input(
-              key: const ValueKey<String>('host-programme-create-title'),
-              copy: copy,
-              title: l10n.hostProgramCreateName,
-              contractExemption: 'Programme title for createOrganizerProgram.',
-              controller: titleField,
-              placeholder: values.kind == ProgramKind.wedding
-                  ? l10n.hostProgramCreateNameWedding
-                  : l10n.hostProgramCreateNamePlaceholder,
-              textCapitalization: TextCapitalization.words,
-              inputMode: locked
-                  ? CatchTextInputMode.readOnly
-                  : CatchTextInputMode.editable,
-              error: message(ProgramCreateField.title),
-              onChanged: onTitle,
-            ),
-          ],
-        ),
-        CatchSection(
-          children: [
-            CatchIndexRow(
-              key: const ValueKey<String>('host-programme-create-first'),
-              icon: CatchIcons.date,
-              title: l10n.hostProgramCreateFirstDay,
-              subtitle: message(ProgramCreateField.start),
-              end: CatchRowEnd.value(
-                start == null
-                    ? l10n.hostProgramCreatePick
-                    : AppTimeFormatters.weekdayDayMonth(start),
+            ],
+          ),
+          CatchSection(
+            dividers: CatchSectionPlacement.none,
+            children: [
+              CatchDateField(
+                key: const ValueKey<String>('host-programme-create-first'),
+                label: l10n.hostProgramCreateFirstDay,
+                value: start,
+                first: today,
+                last: programLastPickableDay(today),
+                error: message(ProgramCreateField.start),
+                onChanged: locked
+                    ? null
+                    : (day) => onDay(HostProgramCreateDay.first, day!),
               ),
-              onTap: locked ? null : () => onDay(HostProgramCreateDay.first),
-            ),
-            CatchIndexRow(
-              key: const ValueKey<String>('host-programme-create-last'),
-              icon: CatchIcons.date,
-              title: l10n.hostProgramCreateLastDay,
-              subtitle: message(ProgramCreateField.end),
-              end: CatchRowEnd.value(
-                end == null
-                    ? l10n.hostProgramCreatePick
-                    : AppTimeFormatters.weekdayDayMonth(end),
+              CatchDateField(
+                key: const ValueKey<String>('host-programme-create-last'),
+                label: l10n.hostProgramCreateLastDay,
+                value: end,
+                first: start ?? today,
+                last: programLastPickableDay(today),
+                error: message(ProgramCreateField.end),
+                onChanged: locked
+                    ? null
+                    : (day) => onDay(HostProgramCreateDay.last, day!),
               ),
-              onTap: locked ? null : () => onDay(HostProgramCreateDay.last),
-            ),
-          ],
-        ),
-        CatchSection(
-          dividers: CatchSectionPlacement.none,
-          children: [
-            TimeZoneField(
-              key: const ValueKey<String>('host-programme-create-timezone'),
-              label: l10n.hostProgramCreateTimezone,
-              value: timezone.isEmpty ? null : timezone,
-              on: start ?? DateTime.now(),
-              help: l10n.hostProgramCreateTimezoneHelp,
-              error: message(ProgramCreateField.timezone),
-              onChanged: locked ? null : (zone) => onTimezone(zone!),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-/// Picks a day on the calendar and returns it.
-class HostProgramDaySheet extends StatefulWidget {
-  const HostProgramDaySheet({
-    super.key,
-    required this.title,
-    required this.today,
-    this.value,
-    this.min,
-  });
-
-  final String title;
-  final DateTime today;
-  final DateTime? value;
-  final DateTime? min;
-
-  @override
-  State<HostProgramDaySheet> createState() => _HostProgramDaySheetState();
-}
-
-class _HostProgramDaySheetState extends State<HostProgramDaySheet> {
-  late DateTime? _value = widget.value;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final value = _value;
-    return CatchSheet.sections(
-      [
-        CatchCalendar(
-          month: value ?? widget.min ?? widget.today,
-          label: widget.title,
-          value: value,
-          min: widget.min ?? widget.today,
-          onChanged: (day) => setState(() => _value = day),
-        ),
-      ],
-      title: widget.title,
-      primary: CatchDockAction(
-        key: const ValueKey<String>('host-programme-day-use'),
-        label: value == null
-            ? widget.title
-            : l10n.hostProgramCreateUseDay(
-                day: AppTimeFormatters.weekdayDayMonth(value),
+            ],
+          ),
+          CatchSection(
+            dividers: CatchSectionPlacement.none,
+            children: [
+              TimeZoneField(
+                key: const ValueKey<String>('host-programme-create-timezone'),
+                label: l10n.hostProgramCreateTimezone,
+                value: timezone.isEmpty ? null : timezone,
+                on: start ?? today,
+                help: l10n.hostProgramCreateTimezoneHelp,
+                error: message(ProgramCreateField.timezone),
+                onChanged: locked ? null : (zone) => onTimezone(zone!),
               ),
-        onPressed: value == null
-            ? null
-            : () => Navigator.of(context).pop(value),
+            ],
+          ),
+        ],
       ),
     );
   }

@@ -138,11 +138,11 @@ void main() {
     expect(find.byType(CatchLocalizedErrorState), findsOneWidget);
   });
 
-  testWidgets('loading shows the indicator', (tester) async {
+  testWidgets('loading draws the guests in grey', (tester) async {
     final pending = Completer<HostEventOperatorAccess>();
     await _pump(tester, () => pending.future);
 
     expect(find.byType(DoorScreen), findsNothing);
-    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsWidgets);
   });
 }

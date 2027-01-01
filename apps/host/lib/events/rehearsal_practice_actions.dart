@@ -116,24 +116,25 @@ class HostRehearsalPracticeActions {
         ),
       );
 
-  void saveSetup(
+  /// Whether it went through; the sheet that saves shows why not.
+  Future<bool> saveSetup(
     EventRehearsalSession session,
     EventRehearsalSetup setup,
     EventRehearsalScenario scenario,
     int actorCount,
-  ) => _quietly(
-    EventRehearsalController.setupMutation.run(
-      ref,
-      (tx) => tx
-          .get(eventRehearsalControllerProvider.notifier)
-          .updateSetup(
-            session: session,
-            setup: setup,
-            scenario: scenario,
-            actorCount: actorCount,
-          ),
-    ),
-  );
+  ) => EventRehearsalController.setupMutation
+      .run(
+        ref,
+        (tx) => tx
+            .get(eventRehearsalControllerProvider.notifier)
+            .updateSetup(
+              session: session,
+              setup: setup,
+              scenario: scenario,
+              actorCount: actorCount,
+            ),
+      )
+      .then((_) => true, onError: (Object _) => false);
 
   /// Records one round's outcomes through the rehearsal's runtime
   /// operation, which owns its retry.

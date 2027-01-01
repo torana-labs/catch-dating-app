@@ -84,10 +84,7 @@ void main() {
               notice: CatchNoticeData.arrival(
                 id: 'person',
                 title: 'Hello',
-                person: const CatchPersonAvatarItem(
-                  name: 'Ananya Rao',
-                  initials: 'AR',
-                ),
+                person: const CatchPersonAvatarItem(name: 'Ananya Rao'),
                 onOpen: () {},
               ),
             ),

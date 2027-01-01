@@ -6,9 +6,7 @@ import 'package:catch_host_app/live/assistance/assignments/event_success_group_o
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -32,142 +30,75 @@ class EventSuccessGroupOverrideSheet extends StatefulWidget {
 
 class _EventSuccessGroupOverrideSheetState
     extends State<EventSuccessGroupOverrideSheet> {
-  late final List<String> _participantUids =
-      eventSuccessAssignmentParticipantUids(widget.assignments);
-  late final Map<String, String> _participantLabels = {
-    for (final profile in widget.participantProfiles) profile.uid: profile.name,
-  };
   late final List<GroupOverrideRoundDraft> _rounds =
       eventSuccessGroupOverrideDrafts(widget.assignments);
   bool _isSaving = false;
+  bool _tried = false;
   Object? _saveError;
 
   @override
   Widget build(BuildContext context) {
-    final validationError = _validationError;
-    return CatchSheet.standard(
-      title: context.l10n.eventSuccessEventSuccessHostOverridesTitleEditGroups,
-      subtitle: context
-          .l10n
-          .eventSuccessEventSuccessHostOverridesSubtitleHostOverride,
-      footer: CatchStack(
-        gap: CatchStackGap.g8,
-        children: [
-          if (_saveError != null)
-            CatchLocalizedErrorBanner(
-              _saveError!,
-              context: AppErrorContext.event,
-            ),
-          if (validationError != null)
-            CatchText(
-              validationError,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.danger,
-            ),
-          CatchButton.sheet(
-            role: CatchButtonEmphasis.commit,
-            label: context
-                .l10n
-                .eventSuccessEventSuccessHostOverridesLabelSaveOverrides,
-            leading: CatchIcon(CatchIcons.check, size: CatchIconSize.md),
-            status: (_isSaving)
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed:
-                _isSaving ||
-                    validationError != null ||
-                    widget.onOverride == null
-                ? null
-                : () => unawaited(_saveOverrides(context)),
+    final l10n = context.l10n;
+    return CatchSheet.sections(
+      [
+        for (final round in _rounds)
+          EventSuccessGroupOverrideRoundSection(
+            round: round,
+            titled: _rounds.length > 1,
+            guests: _guests,
+            onChanged: () {
+              if (!_isSaving) setState(() => _saveError = null);
+            },
           ),
-        ],
-      ),
-      child: CatchStack(
-        children: [
-          for (final round in _rounds)
-            EventSuccessGroupOverrideRoundSection(
-              round: round,
-              participantUids: _participantUids,
-              participantLabel: _participantLabel,
-              onChanged: () => setState(() {}),
-              onAddGroup: () => setState(() => _addGroup(round)),
-              onRemoveGroup: (group) =>
-                  setState(() => round.groups.remove(group)),
-              onAddMember: (group) => setState(() => _addMember(round, group)),
-              onRemoveMember: (group, member) =>
-                  setState(() => group.memberUids.remove(member)),
-            ),
-        ],
+      ],
+      title: l10n.eventSuccessEventSuccessHostOverridesTitleEditGroups,
+      error: switch (_saveError) {
+        final error? => appErrorMessage(
+          error,
+          l10n: l10n,
+          context: AppErrorContext.event,
+        ),
+        null => _tried ? _problem : null,
+      },
+      primary: CatchDockAction(
+        label: l10n.eventSuccessEventSuccessHostOverridesLabelSaveOverrides,
+        loading: _isSaving,
+        onPressed: widget.onOverride == null ? null : _save,
       ),
     );
   }
 
-  String _participantLabel(String uid) => _participantLabels[uid] ?? uid;
+  /// Everyone in these groups, in the order a host looks for them.
+  late final List<EventSuccessAssignmentGuest> _guests =
+      eventSuccessAssignmentGuests(
+        widget.assignments,
+        widget.participantProfiles,
+      );
 
-  String? get _validationError {
+  /// What still has to be put right, once the host tried to save.
+  String? get _problem {
+    final l10n = context.l10n;
     if (_rounds.every((round) => round.groups.isEmpty)) {
-      return context
-          .l10n
-          .eventSuccessEventSuccessHostOverridesVisiblecopyAddAtLeastOne;
+      return l10n.eventSuccessEventSuccessHostOverridesVisiblecopyAddAtLeastOne;
     }
-    for (final round in _rounds) {
-      final usedInRound = <String>{};
-      for (final group in round.groups) {
-        if (group.label.trim().isEmpty) {
-          return context
-              .l10n
-              .eventSuccessEventSuccessHostOverridesVisiblecopyNameEveryGroup;
-        }
-        if (group.memberUids.isEmpty) {
-          return context
-              .l10n
-              .eventSuccessEventSuccessHostOverridesVisiblecopyAddAtLeastOne64c0b6;
-        }
-        for (final memberUid in group.memberUids) {
-          if (memberUid == null) {
-            return context
-                .l10n
-                .eventSuccessEventSuccessHostOverridesVisiblecopyChooseEveryAttendeeSlot;
-          }
-          if (!usedInRound.add(memberUid)) {
-            return context
-                .l10n
-                .eventSuccessEventSuccessHostOverridesVisiblecopyEachAttendeeCanAppear;
-          }
-        }
-      }
+    final groups = [for (final round in _rounds) ...round.groups];
+    if (groups.any((group) => group.label.trim().isEmpty)) {
+      return l10n
+          .eventSuccessEventSuccessHostOverridesVisiblecopyNameEveryGroup;
+    }
+    if (groups.any((group) => group.memberUids.isEmpty)) {
+      return l10n
+          .eventSuccessEventSuccessHostOverridesVisiblecopyAddAtLeastOne64c0b6;
     }
     return null;
   }
 
-  void _addGroup(GroupOverrideRoundDraft round) {
-    final used = round.groups
-        .expand((group) => group.memberUids)
-        .whereType<String>()
-        .toSet();
-    final available = _participantUids
-        .where((uid) => !used.contains(uid))
-        .toList(growable: false);
-    round.groups.add(
-      GroupOverrideUnitDraft(
-        label: context.l10n
-            .eventSuccessEventSuccessHostOverridesLabelGroupValue1(
-              value1: round.groups.length + 1,
-            ),
-        memberUids: <String?>[if (available.isNotEmpty) available.first],
-      ),
-    );
-  }
-
-  void _addMember(GroupOverrideRoundDraft round, GroupOverrideUnitDraft group) {
-    final used = round.groups
-        .expand((draft) => draft.memberUids)
-        .whereType<String>()
-        .toSet();
-    final available = _participantUids
-        .where((uid) => !used.contains(uid))
-        .toList(growable: false);
-    group.memberUids.add(available.isEmpty ? null : available.first);
+  void _save() {
+    if (_problem != null) {
+      setState(() => _tried = true);
+      return;
+    }
+    unawaited(_saveOverrides(context));
   }
 
   Future<void> _saveOverrides(BuildContext context) async {
@@ -179,7 +110,7 @@ class _EventSuccessGroupOverrideSheetState
             for (final group in round.groups)
               EventSuccessGroupOverrideUnit(
                 label: group.label.trim(),
-                participantUids: group.memberUids.whereType<String>().toList(),
+                participantUids: group.memberUids.toList(),
               ),
           ],
         ),

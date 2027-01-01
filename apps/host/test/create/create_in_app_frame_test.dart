@@ -71,7 +71,7 @@ void main() {
 
     expect(tester.state(find.byType(CreateScreen)), same(form));
     expect(step(CreateStep.when), findsOneWidget);
-    expect(find.text('Harbour Room'), findsWidgets);
+    expect(find.textContaining('Harbour Room'), findsWidgets);
     expect(find.text('Blue door by the quay'), findsOneWidget);
     await next(tester);
     expect(step(CreateStep.tickets), findsOneWidget);

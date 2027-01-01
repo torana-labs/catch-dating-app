@@ -18,13 +18,24 @@ class MessagingPermissionsState {
     this.loadingMore = false,
     this.pendingKey,
     this.error,
+    this.failedKey,
   });
   final String uid;
   final MessagingPermissionPage page;
   final bool loadingMore;
+
+  /// The sender or the one purpose that is being stopped; see [keyFor].
   final String? pendingKey;
   final Object? error;
+
+  /// What the [error] is about; null when more senders did not load.
+  final String? failedKey;
   bool get busy => loadingMore || pendingKey != null;
+
+  static String keyFor(
+    MessagingPermission permission, [
+    MessagingPermissionPurpose? purpose,
+  ]) => purpose == null ? permission.key : '${permission.key}:${purpose.name}';
 }
 
 @riverpod
@@ -167,9 +178,7 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
       MessagingPermissionsState(
         uid: uid,
         page: current.page,
-        pendingKey: purpose == null
-            ? permission.key
-            : '${permission.key}:${purpose.name}',
+        pendingKey: MessagingPermissionsState.keyFor(permission, purpose),
       ),
     );
     try {
@@ -187,7 +196,12 @@ class MessagingPermissionsController extends _$MessagingPermissionsController {
     } on Object catch (error) {
       if (_isCurrent(uid, generation)) {
         state = AsyncData(
-          MessagingPermissionsState(uid: uid, page: current.page, error: error),
+          MessagingPermissionsState(
+            uid: uid,
+            page: current.page,
+            error: error,
+            failedKey: MessagingPermissionsState.keyFor(permission, purpose),
+          ),
         );
       }
     }

@@ -12,6 +12,8 @@
     "host_responses_phone",
     "host_application_sort",
     "host_application_sort_picking",
+    "host_responses_query",
+    "host_responses_query_picking",
     "host_application_balance_sheet",
     "host_application_answer",
     "host_application_answer_result",

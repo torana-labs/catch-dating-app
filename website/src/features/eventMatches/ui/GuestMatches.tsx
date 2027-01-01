@@ -147,7 +147,7 @@ function ScoreTaskCard({board, task, editing, busy, onEdit, onSend}: {
       onSend={onSend} start={own ?? theirs} />;
   }
   const change = <CatchStack align="start">
-    <CatchButton label={copy.change} onPressed={() => onEdit(true)} size="sm" variant="secondary" />
+    <CatchButton label={copy.change} onPressed={() => onEdit(true)} variant="secondary" />
   </CatchStack>;
   if (kind === "confirm") {
     return (

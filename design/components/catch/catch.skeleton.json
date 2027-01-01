@@ -23,7 +23,6 @@
       "CatchSkeleton.card",
       "CatchSkeleton.box",
       "CatchSkeleton.text",
-      "CatchSkeleton.textBlock",
       "CatchSkeleton.content"
     ]
   },
@@ -39,7 +38,6 @@
         "card",
         "box",
         "text",
-        "text-block",
         "derived-content",
         "dark"
       ]
@@ -97,7 +95,6 @@
       "card",
       "box",
       "text",
-      "text-block",
       "derived-content"
     ],
     "slots": [
@@ -120,7 +117,6 @@
       "CatchSkeleton.card",
       "CatchSkeleton.box",
       "CatchSkeleton.text",
-      "CatchSkeleton.textBlock",
       "CatchSkeleton.content"
     ],
     "goldens": [],
@@ -141,8 +137,7 @@
   },
   "handoff": {
     "allowedChildren": [
-      "catch.screen_body",
-      "catch.section_stack"
+      "catch.screen_body"
     ],
     "notes": [
       "Prefer content-shaped skeletons when the eventual layout is known.",

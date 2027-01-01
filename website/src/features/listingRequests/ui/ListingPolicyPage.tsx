@@ -40,7 +40,7 @@ export function ListingPolicyPage({policy}: {policy: ListingPolicyKey}) {
               <CatchStack gap={12}>
                 <CatchText as="h2" variant="title-row">{listingPolicyCopy.requestPrompt}</CatchText>
                 <CatchStack align="start">
-                  <CatchButton href="/listings/request/" label={listingPolicyCopy.requestAction} size="md" variant="primary" />
+                  <CatchButton href="/listings/request/" label={listingPolicyCopy.requestAction} variant="primary" />
                 </CatchStack>
               </CatchStack>
             </CatchGroundCard>

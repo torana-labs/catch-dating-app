@@ -1,8 +1,8 @@
 import 'package:catch_consumer_app/home/dashboard_full_view_model.dart';
 import 'package:catch_consumer_app/home/dashboard_home_body.dart';
 import 'package:catch_consumer_app/home/your_plans_body.dart';
-import 'package:catch_consumer_app/home/your_plans_screen.dart';
 import 'package:catch_consumer_app/home/your_plans_day_grid.dart';
+import 'package:catch_consumer_app/home/your_plans_screen.dart';
 import 'package:catch_consumer_app/home/your_plans_state.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/guest_event_card.dart';

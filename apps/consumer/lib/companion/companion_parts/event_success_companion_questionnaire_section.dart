@@ -47,6 +47,11 @@ class _CompatibilityQuestionnaireSectionState
       : 0;
   bool _fixtureSavePending = false;
 
+  /// A host's own question can have a fifth answer, which takes a list.
+  static const _mostButtons = 4;
+
+  bool get _saving => widget.actionState.isSaving || _fixtureSavePending;
+
   @override
   void didUpdateWidget(covariant CompatibilityQuestionnaireSection oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -70,9 +75,13 @@ class _CompatibilityQuestionnaireSectionState
     final index = _activeQuestionIndex.clamp(0, questions.length - 1).toInt();
     final question = questions[index];
     final last = index == questions.length - 1;
+    final given = [
+      for (final option in question.options)
+        if (_answerIds.contains(option.id)) option.id,
+    ].firstOrNull;
     final hasAnswers = _answerIds.isNotEmpty;
     final dirty = !listEquals(_answerIds, _initialAnswerIds);
-    final saving = widget.actionState.isSaving || _fixtureSavePending;
+    final saving = _saving;
     final l10n = context.l10n;
     final error = widget.actionState.error;
     return CatchStack(
@@ -100,25 +109,38 @@ class _CompatibilityQuestionnaireSectionState
                 child: SizedBox(
                   key: ValueKey(question.id),
                   width: double.infinity,
-                  child: CatchStack(
-                    direction: CatchStackDirection.row,
-                    wrap: true,
-                    gap: CatchStackGap.g8,
-                    children: [
-                      for (final option in question.options)
-                        CompanionBouncyChip(
-                          label: option.label,
-                          active: _answerIds.contains(option.id),
-                          onTap: () => setState(() {
-                            _answerIds = _answersReplacingQuestion(
-                              question: question,
-                              answerId: option.id,
-                            );
-                            if (!last) _activeQuestionIndex = index + 1;
-                          }),
+                  child: question.options.length > _mostButtons
+                      ? CatchChoiceField<String>(
+                          // The question is the title above.
+                          label: l10n.companionQuestionAnswer,
+                          placeholder: l10n.companionQuestionChoose,
+                          value: given,
+                          options: [
+                            for (final option in question.options)
+                              CatchSelectionMenuItem(
+                                value: option.id,
+                                label: option.label,
+                              ),
+                          ],
+                          onChanged: (id) {
+                            if (id != null) _answer(question, id, last: last);
+                          },
+                        )
+                      : CatchAnswerInput<String>(
+                          options: [
+                            for (final option in question.options)
+                              CatchOption(
+                                value: option.id,
+                                label: option.label,
+                              ),
+                          ],
+                          value: given,
+                          onChanged: (id) => _answer(question, id, last: last),
+                          // The answer stands; go on to the next question.
+                          onGivenPressed: last
+                              ? null
+                              : () => _answer(question, given!, last: last),
                         ),
-                    ],
-                  ),
                 ),
               ),
               if (error != null)
@@ -134,7 +156,7 @@ class _CompatibilityQuestionnaireSectionState
                   status: saving
                       ? CatchButtonStatus.loading
                       : CatchButtonStatus.idle,
-                  onPressed: !hasAnswers || !dirty || saving ? null : _save,
+                  onPressed: !hasAnswers || !dirty ? null : _save,
                   fullWidth: true,
                 )
               else
@@ -157,6 +179,22 @@ class _CompatibilityQuestionnaireSectionState
         ),
       ],
     );
+  }
+
+  void _answer(
+    EventSuccessCompatibilityQuestion question,
+    String answerId, {
+    required bool last,
+  }) {
+    // What is saved replaces the answers here, so one given now would be lost.
+    if (_saving) return;
+    setState(() {
+      _answerIds = _answersReplacingQuestion(
+        question: question,
+        answerId: answerId,
+      );
+      if (!last) _activeQuestionIndex += 1;
+    });
   }
 
   Future<void> _save() async {

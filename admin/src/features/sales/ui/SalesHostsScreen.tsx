@@ -1,3 +1,4 @@
+import {monthDay, monthDayYear, readerTimeZone} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {
   CatchBadge,
@@ -326,7 +327,7 @@ function PersonSheet({model, person, imported, hostName, onClose}: {model: Sales
 
 /** Where an imported email or phone came from, and what adding it does and doesn't allow. */
 function importedRouteHelp(route: SalesImportedRoute): string {
-  const when = route.importedAt ? ` on ${new Date(route.importedAt).toLocaleDateString()}` : "";
+  const when = route.importedAt ? ` on ${monthDayYear(route.importedAt, readerTimeZone)}` : "";
   return `From the import ${route.sourceId ?? ""}${when}. It's recorded as this person's evidence, so you can review them for drafts. ` +
     "It stays unverified, and adding it doesn't mean we can message them.";
 }
@@ -384,7 +385,7 @@ type ClaimKey = SalesEvidence["claimKey"];
 type SourceType = SalesEvidence["sourceType"];
 type Confidence = SalesEvidence["confidence"];
 
-const date = (value: string) => new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short", year: "numeric"}).format(new Date(value));
+const date = (value: string) => monthDayYear(value, readerTimeZone);
 
 /** "competitor-tie" reads "Competitor tie". */
 const signalLabel = (signalId: string) => {
@@ -601,7 +602,7 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
   const openTasks = host.tasks.filter((task) => task.status === "open");
   const conversations = host.activities.filter((activity) => activity.type !== "note");
   const notes = host.activities.filter((activity) => activity.type === "note");
-  const date = (value: string) => new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short"}).format(new Date(value));
+  const date = (value: string) => monthDay(value, readerTimeZone);
   const counts: Partial<Record<HostTab, number>> = {conversations: conversations.length, deals: host.opportunities.length};
   let body;
   if (model.tab === "overview") {

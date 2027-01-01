@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_editor.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_delivery_controller.dart';
@@ -96,7 +97,7 @@ void main() {
         eventRehearsalDeliveryControllerProvider(delivery.scope),
         (_, next) {
           if (next is RehearsalDeliveryForm &&
-              next.phase == RehearsalDeliveryPhase.submitting) {
+              next.phase == EventAssistancePhase.submitting) {
             reentrant = actions.takeOver();
           }
         },
@@ -113,7 +114,7 @@ void main() {
       confirm(0);
       final result = await pending;
       await container.pump();
-      expect(form(delivery.scope).phase, RehearsalDeliveryPhase.saved);
+      expect(form(delivery.scope).phase, EventAssistancePhase.saved);
       expect(await actions.takeOver(), same(result));
       expect(repository.writes.length, 1);
       expect(repository.reads.length, 2);
@@ -156,7 +157,7 @@ void main() {
       expect(repository.writes.last.change.toJson(), wire);
       confirm(1, laterActions: 2);
       expect((await retry).session.runtimeRevision, 7);
-      expect(form(delivery.scope).phase, RehearsalDeliveryPhase.saved);
+      expect(form(delivery.scope).phase, EventAssistancePhase.saved);
     },
   );
 
@@ -183,7 +184,7 @@ void main() {
       );
       confirm(1);
       await retry!;
-      expect(form(delivery.scope).phase, RehearsalDeliveryPhase.saved);
+      expect(form(delivery.scope).phase, EventAssistancePhase.saved);
     },
   );
 
@@ -244,10 +245,7 @@ void main() {
           ),
         ),
       );
-      expect(
-        form(delivery.scope).phase,
-        RehearsalDeliveryPhase.refreshRequired,
-      );
+      expect(form(delivery.scope).phase, EventAssistancePhase.refreshRequired);
       await expectLater(actions.retry(), throwsA(isA<ValidationException>()));
       await completeRead(1);
       final fresh = container.read(query).requireValue;
@@ -272,7 +270,7 @@ void main() {
       // Deliberately bypass repository verification: the controller must verify too.
       repository.writes.single.result.complete(practiceDeliverySnapshot());
       await check;
-      expect(form(delivery.scope).phase, RehearsalDeliveryPhase.retryRequired);
+      expect(form(delivery.scope).phase, EventAssistancePhase.retryRequired);
       final retry = actions.retry();
       expect(
         repository.writes.last.change,
@@ -295,7 +293,7 @@ void main() {
       expect(current.isCurrent, isFalse);
       confirm(0);
       await pending;
-      expect(form(delivery.scope).phase, RehearsalDeliveryPhase.saved);
+      expect(form(delivery.scope).phase, EventAssistancePhase.saved);
     },
   );
 

@@ -111,6 +111,29 @@ void main() {
     expect(saved.single!.contactGuestId, 'anita');
   });
 
+  testWidgets('a household shows its own people, and search finds others', (
+    tester,
+  ) async {
+    final mehra = plannerGuests.households.first;
+    final other = plannerGuests.guests.firstWhere(
+      (guest) => !mehra.memberGuestIds.contains(guest.guestId),
+    );
+    await open(tester, household: mehra);
+    final rows = find.byType(CatchPersonRow);
+    expect(rows, findsNWidgets(mehra.memberGuestIds.length));
+    expect(find.textContaining('Search to find them.'), findsOneWidget);
+    final search = find.descendant(
+      of: key('household-search'),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(search, other.displayName);
+    await pumpFeatureUi(tester);
+    await tap(tester, key('household-member-${other.guestId}'));
+    await tester.enterText(search, '');
+    await pumpFeatureUi(tester);
+    expect(rows, findsNWidgets(mehra.memberGuestIds.length + 1));
+  });
+
   testWidgets('search finds one guest among many', (tester) async {
     await open(tester);
     await tester.enterText(

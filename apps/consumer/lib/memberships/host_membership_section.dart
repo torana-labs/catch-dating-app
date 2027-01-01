@@ -4,6 +4,8 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/memberships/host_membership_copy.dart';
 import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_payments/domain/host_membership_checkout.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -21,6 +23,7 @@ class HostMembershipSection extends StatelessWidget {
     this.pendingAction,
     this.enabled = true,
     this.renewal,
+    this.error,
     this.onRenewal,
   });
 
@@ -36,6 +39,9 @@ class HostMembershipSection extends StatelessWidget {
 
   /// This membership's prepaid renewal, once the member started one.
   final MembershipRenewal? renewal;
+
+  /// Why the last change or renewal of this membership did not go through.
+  final Object? error;
 
   /// Starts, checks or reopens a prepaid renewal; null offers none.
   final ValueChanged<MembershipRenewalStep>? onRenewal;
@@ -67,8 +73,11 @@ class HostMembershipSection extends StatelessWidget {
     final currency = membership.currency;
     final providerName = hostMembershipProviderName(l10n, membership.provider);
     final onRenewal = this.onRenewal;
-    VoidCallback? renewalPress(MembershipRenewalStep step) =>
-        busy || onRenewal == null ? null : () => onRenewal(step);
+    VoidCallback? renewalPress(MembershipRenewalStep step) => onRenewal == null
+        ? null
+        : () {
+            if (!busy) onRenewal(step);
+          };
     final actions = [
       for (final action in HostMembershipAction.values)
         if (membership.availableActions.contains(action)) action,
@@ -105,14 +114,11 @@ class HostMembershipSection extends StatelessWidget {
               end: const CatchRowEnd.none(),
             ),
             if (memberSince != null)
-              CatchIndexRow(
-                title: l10n.membershipsDetailMemberSince,
-                onTap: null,
-                end: CatchRowEnd.value(
-                  l10n.membershipsDetailMemberSinceValue(
-                    date: EventFormatters.longDate(memberSince),
-                    days: membership.tenureAt(now).inDays,
-                  ),
+              CatchFactRow(
+                label: l10n.membershipsDetailMemberSince,
+                value: l10n.membershipsDetailMemberSinceValue(
+                  date: EventFormatters.longDate(memberSince),
+                  days: membership.tenureAt(now).inDays,
                 ),
               ),
             CatchIndexRow(
@@ -185,6 +191,8 @@ class HostMembershipSection extends StatelessWidget {
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           ),
+        if (error case final error?)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.payments),
         if (actions.isNotEmpty || canRenew != HostMembershipRenewal.none)
           CatchStack(
             direction: CatchStackDirection.row,
@@ -236,7 +244,9 @@ class HostMembershipSection extends StatelessWidget {
                   status: pendingAction == action
                       ? CatchButtonStatus.loading
                       : CatchButtonStatus.idle,
-                  onPressed: busy ? null : () => onAction(action),
+                  onPressed: () {
+                    if (!busy) onAction(action);
+                  },
                 ),
             ],
           ),

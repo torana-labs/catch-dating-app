@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_top_bar_fade_surface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -217,7 +218,7 @@ void main() {
     expect(seen.last, isTrue);
   });
 
-  group('status banner', () {
+  group('what the whole app reports', () {
     const offline = CatchBannerStatus(
       id: 'offline',
       label: 'Offline',
@@ -227,9 +228,7 @@ void main() {
     Widget withStatus(Widget screen) =>
         CatchBannerStatusScope(statuses: const [offline], child: screen);
 
-    testWidgets('shows under the top bar and is cleared for the body', (
-      tester,
-    ) async {
+    testWidgets('ends the top bar and is cleared for the body', (tester) async {
       late List<CatchBannerStatus> inner;
       await _pump(
         tester,
@@ -252,30 +251,54 @@ void main() {
       final bar = tester.getRect(find.byType(CatchTopBar));
       final message = tester.getRect(find.text('You are offline'));
       final body = tester.getRect(find.byKey(const ValueKey('body')));
-      expect(message.top, greaterThanOrEqualTo(bar.bottom));
-      expect(body.top, greaterThanOrEqualTo(message.bottom));
+      expect(
+        message.top,
+        greaterThan(tester.getRect(find.text('Guests')).bottom),
+      );
+      expect(message.bottom, lessThanOrEqualTo(bar.bottom));
+      expect(body.top, greaterThanOrEqualTo(bar.bottom));
       expect(inner, isEmpty);
     });
 
-    testWidgets('floats under a subject bar, over the hero', (tester) async {
-      await _pump(
-        tester,
-        withStatus(
-          const CatchScreen(
-            topBar: CatchTopBar(
-              variant: CatchTopBarVariant.subject,
-              title: 'Night',
-            ),
-            body: SizedBox(key: ValueKey('hero'), height: 300),
-          ),
+    testWidgets('ends a bar over a hero, on ground of its own', (tester) async {
+      double? top;
+      final screen = CatchScreen(
+        topBar: const CatchTopBar(
+          variant: CatchTopBarVariant.subject,
+          title: 'Night',
+        ),
+        body: Builder(
+          key: const ValueKey('hero'),
+          builder: (context) {
+            top = MediaQuery.paddingOf(context).top;
+            return const SizedBox(height: 300);
+          },
         ),
       );
-      final bar = tester.getRect(find.byType(CatchTopBar));
+      await _pump(tester, screen, topPadding: 47);
+      final bar = tester.getSize(find.byType(CatchTopBar)).height;
+      expect(top, 47);
+
+      await _pump(tester, withStatus(screen), topPadding: 47);
       expect(
-        tester.getRect(find.text('You are offline')).top,
-        greaterThanOrEqualTo(bar.bottom),
+        find.descendant(
+          of: find.byType(CatchTopBar),
+          matching: find.text('You are offline'),
+        ),
+        findsOneWidget,
       );
+      // The fade shows from the start, so the words never stand on a photo.
+      expect(
+        tester
+            .widget<CatchTopBarFadeSurface>(find.byType(CatchTopBarFadeSurface))
+            .always,
+        isTrue,
+      );
+      // The hero still starts at the top, and its words below the line.
       expect(tester.getRect(find.byKey(const ValueKey('hero'))).top, 0);
+      final line = tester.getSize(find.byType(CatchTopBar)).height - bar;
+      expect(line, greaterThan(0));
+      expect(top, 47 + line);
     });
 
     testWidgets('a full-bleed screen shows none and runs edge to edge', (

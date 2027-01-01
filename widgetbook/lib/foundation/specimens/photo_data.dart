@@ -65,7 +65,6 @@ class _PhotoGradePanel extends StatelessWidget {
             WidgetbookFoundationMetricSpec('saturation', grade.saturation),
             WidgetbookFoundationMetricSpec('contrast', grade.contrast),
             WidgetbookFoundationMetricSpec('brightness', grade.brightness),
-            WidgetbookFoundationMetricSpec('grainOpacity', grade.grainOpacity),
           ],
         ),
         gapH12,
@@ -88,6 +87,10 @@ class _PhotoGradeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const sample = AspectRatio(
+      aspectRatio: CatchAspectRatio.portrait4x5,
+      child: _PhotoGradeSample(),
+    );
     final t = CatchTokens.of(context);
     return SizedBox(
       width: WidgetbookPreviewLayout.foundationPhotoGradeTileWidth,
@@ -96,13 +99,7 @@ class _PhotoGradeTile extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(CatchRadius.md),
-            child: CatchGradedImage(
-              enabled: enabled,
-              child: const AspectRatio(
-                aspectRatio: CatchAspectRatio.portrait4x5,
-                child: _PhotoGradeSample(),
-              ),
-            ),
+            child: enabled ? const CatchGradedImage(child: sample) : sample,
           ),
           gapH8,
           Text(label, style: CatchTextStyles.statusLabel(context)),

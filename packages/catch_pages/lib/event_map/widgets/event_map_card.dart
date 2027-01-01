@@ -15,6 +15,7 @@ class EventMapCard extends StatelessWidget {
     required this.actions,
     this.when,
     this.lines = const [],
+    this.failure,
   }) : _loading = false;
 
   /// The card's own shape while what it stands for is read.
@@ -23,6 +24,7 @@ class EventMapCard extends StatelessWidget {
       when = null,
       lines = const [CatchSkeleton.sampleTimestampText],
       actions = const [],
+      failure = null,
       _loading = true;
 
   /// When it starts, over the name.
@@ -32,6 +34,9 @@ class EventMapCard extends StatelessWidget {
   /// What else the reader needs to choose: who runs it, where, what it costs.
   /// Blank ones leave no gap.
   final List<String> lines;
+
+  /// Why the last button did not do its work; it stands over them.
+  final String? failure;
 
   /// One or two buttons, the first of them the main one.
   final List<Widget> actions;
@@ -96,7 +101,16 @@ class EventMapCard extends StatelessWidget {
                     ],
                   ),
                 )
-              : about,
+              : CatchStack(
+                  children: [
+                    about,
+                    if (failure case final failure?)
+                      CatchNotice.inline(
+                        tone: CatchNoticeTone.danger,
+                        body: failure,
+                      ),
+                  ],
+                ),
         ),
       ),
     );

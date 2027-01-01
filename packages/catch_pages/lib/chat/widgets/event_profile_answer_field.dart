@@ -1,9 +1,7 @@
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// An entire reviewed answer, never an ellipsized summary of what will be shared.
-/// The optional toggle uses the same interaction and tokens as CatchField.
 class EventProfileAnswerField extends StatelessWidget {
   const EventProfileAnswerField.read({
     super.key,
@@ -25,37 +23,15 @@ class EventProfileAnswerField extends StatelessWidget {
   final ValueChanged<bool>? onChanged;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(
-      vertical: CatchLayout.fieldRowVerticalPadding,
+  Widget build(BuildContext context) => switch (selected) {
+    null => CatchFactRow(label: label, value: answer),
+    final selected => CatchSettingRow(
+      title: label,
+      support: answer,
+      value: selected,
+      onChanged: onChanged,
+      contractExemption:
+          'Only explicitly selected eligible fields at the reviewed account, profile and organizer card revisions can be shared.',
     ),
-    child: CatchStack(
-      gap: CatchStackGap.g4,
-      children: [
-        CatchStack(
-          direction: CatchStackDirection.row,
-          align: CatchStackAlign.center,
-          gap: CatchStackGap.g16,
-          children: [
-            Expanded(
-              child: CatchText(
-                label,
-                variant: CatchTextVariant.bodyMeta,
-                tone: CatchTextTone.secondary,
-              ),
-            ),
-            if (selected case final value?)
-              CatchToggleInput(
-                value: value,
-                onChanged: onChanged,
-                semanticLabel: label,
-                contractExemption:
-                    'Only explicitly selected eligible fields at the reviewed account, profile and organizer card revisions can be shared.',
-              ),
-          ],
-        ),
-        CatchText(answer),
-      ],
-    ),
-  );
+  };
 }

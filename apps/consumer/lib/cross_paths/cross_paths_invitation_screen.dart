@@ -47,6 +47,7 @@ class CrossPathsInvitationScreen extends ConsumerWidget {
           back: const CatchTopBarBack(),
         ),
         body: CatchPageBody.screen(
+          lane: CatchPageBodySize.reading,
           child: invitationAsync.when(
             loading: () => const CatchLoadingIndicator(),
             // The rules refuse an invitation that is gone or someone else's.
@@ -152,88 +153,74 @@ class _InvitationDetailBody extends ConsumerWidget {
     );
     final analytics = ref.read(appAnalyticsProvider);
     final photo = profile.primaryPhotoThumbnailUrl;
-    return CatchSectionList.responsive(
-      emptyStateOmitted: true,
-      sectionGap: CatchSpacing.s4,
-      items: [
-        CatchSectionListItem(
-          child: CatchPolaroid(
-            media: photo == null
-                ? CatchImageFallbackSurface(icon: CatchIcons.person)
-                : CatchNetworkImage(photo),
-            kicker: context.l10n.crossPathsExploreCardLabelCrossPaths,
-            name: '${profile.name}, ${profile.age}',
-            meta: _statusCopy(context),
-            showArrow: true,
-            onTap: () => context.pushNamed(
-              Routes.publicProfileScreen.name,
-              pathParameters: {'uid': profile.uid},
-              extra: profile,
-            ),
+    return CatchStack(
+      gap: CatchStackGap.g16,
+      children: [
+        CatchPolaroid(
+          media: photo == null
+              ? CatchImageFallbackSurface(icon: CatchIcons.person)
+              : CatchNetworkImage(photo),
+          kicker: context.l10n.crossPathsExploreCardLabelCrossPaths,
+          name: '${profile.name}, ${profile.age}',
+          meta: _statusCopy(context),
+          showArrow: true,
+          onTap: () => context.pushNamed(
+            Routes.publicProfileScreen.name,
+            pathParameters: {'uid': profile.uid},
+            extra: profile,
           ),
         ),
-        CatchSectionListItem(
-          child: CatchSection(
-            children: [
-              CatchEventRow(
-                key: const ValueKey('cross-paths-invitation-event'),
-                title: event.title,
-                date: CatchIndexRowDate(
-                  day: EventFormatters.shortMonth(event.localStartTime),
-                  date: '${event.localStartTime.day}',
-                  format: catchFormatForActivity(event.activityKind),
-                ),
-                support:
-                    '${EventFormatters.shortWeekday(event.localStartTime)}, '
-                    '${EventFormatters.time(event.localStartTime)} · '
-                    '${event.meetingPoint}',
-                onTap: () => context.pushNamed(
-                  Routes.eventDetailScreen.name,
-                  pathParameters: event.detailRouteParameters,
-                  extra: event,
-                ),
+        CatchSection(
+          children: [
+            CatchEventRow(
+              key: const ValueKey('cross-paths-invitation-event'),
+              title: event.title,
+              date: CatchIndexRowDate(
+                day: EventFormatters.shortMonth(event.localStartTime),
+                date: '${event.localStartTime.day}',
+                format: catchFormatForActivity(event.activityKind),
               ),
-            ],
-          ),
+              support:
+                  '${EventFormatters.shortWeekday(event.localStartTime)}, '
+                  '${EventFormatters.time(event.localStartTime)} · '
+                  '${event.meetingPoint}',
+              onTap: () => context.pushNamed(
+                Routes.eventDetailScreen.name,
+                pathParameters: event.detailRouteParameters,
+                extra: event,
+              ),
+            ),
+          ],
         ),
         if (pairHold != null)
-          CatchSectionListItem(
-            child: _PairHoldPanel(
-              hold: pairHold!,
-              event: event,
-              currentUid: currentUid,
-            ),
-          ),
-        CatchSectionListItem(
-          child: CatchStack(
-            children: [
-              if (mutation.error case final error? when !mutation.isLoading)
-                CatchLocalizedErrorBanner(
-                  writeFailure(error),
-                  context: AppErrorContext.explore,
-                ),
-              CrossPathsInvitationActionRow(
-                invitation: invitation,
-                isRecipient: isRecipient,
-                loading: mutation.isLoading,
-                onRespond: (accept) => _respond(
-                  context,
-                  invitationController,
-                  analytics,
-                  accept: accept,
-                ),
-                onCancel: () =>
-                    _cancel(context, invitationController, analytics),
-                onOpenPlan: switch (invitation.conversationId) {
-                  final conversation? => () => context.pushNamed(
-                    Routes.chatScreen.name,
-                    pathParameters: {'matchId': conversation},
-                  ),
-                  null => null,
-                },
+          _PairHoldPanel(hold: pairHold!, event: event, currentUid: currentUid),
+        CatchStack(
+          children: [
+            if (mutation.error case final error? when !mutation.isLoading)
+              CatchLocalizedErrorBanner(
+                writeFailure(error),
+                context: AppErrorContext.explore,
               ),
-            ],
-          ),
+            CrossPathsInvitationActionRow(
+              invitation: invitation,
+              isRecipient: isRecipient,
+              loading: mutation.isLoading,
+              onRespond: (accept) => _respond(
+                context,
+                invitationController,
+                analytics,
+                accept: accept,
+              ),
+              onCancel: () => _cancel(context, invitationController, analytics),
+              onOpenPlan: switch (invitation.conversationId) {
+                final conversation? => () => context.pushNamed(
+                  Routes.chatScreen.name,
+                  pathParameters: {'matchId': conversation},
+                ),
+                null => null,
+              },
+            ),
+          ],
         ),
       ],
     );

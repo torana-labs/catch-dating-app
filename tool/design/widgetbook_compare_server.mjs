@@ -1758,11 +1758,11 @@ function buildCandidates() {
       id: "app-section-list-family",
       title: "Section list family",
       reason:
-        "Stacked section lists and preview sections repeat route-level composition that may be driven by CatchSectionList placement recipes.",
+        "Stacked section lists and preview sections repeat route-level composition that may be driven by CatchPageBody.sections.",
       recommended: "catch.section_list",
       tags: ["sections", "lists"],
       names: [
-        "CatchSectionList",
+        "CatchStack",
         "EventDetailOverviewSection",
         "EventDetailSocialSection",
         "OrganizerReviewsSection",
@@ -1945,7 +1945,6 @@ function buildCandidates() {
         "RotationOverrideSheet",
         "CustomQuestionnaireSheet",
         "ReviewResponseSheet",
-        "ProfileReactionCommentSheet",
         "HostProfileEditorSheet",
         "HostTeamAddHostSheet",
         "HostBroadcastComposerSheet",

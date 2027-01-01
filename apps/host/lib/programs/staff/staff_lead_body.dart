@@ -65,7 +65,6 @@ class StaffLeadBody extends StatelessWidget {
                 CatchStack(
                   direction: CatchStackDirection.row,
                   justify: CatchStackJustify.between,
-                  gap: CatchStackGap.g8,
                   children: [
                     Flexible(
                       child: CatchText(
@@ -109,7 +108,6 @@ class StaffLeadBody extends StatelessWidget {
             CatchLinkRow(
               key: const ValueKey<String>('staff-lead-alerts'),
               title: l10n.hostStaffJobsLinkAlerts,
-              icon: CatchIcons.notifications,
               onTap: onAlerts,
             ),
           ],
@@ -131,16 +129,34 @@ class StaffLeadBody extends StatelessWidget {
           ),
         CatchSection(
           title: l10n.hostStaffLeadRunOfShow,
-          timeline: true,
-          dividers: CatchSectionPlacement.none,
           children: [
-            for (final function in state.runOfShow)
-              StaffFunctionRow(
-                key: ValueKey<String>('staff-lead-${function.functionId}'),
-                function: function,
-                now: state.now ?? DateTime.now(),
-                onTap: () => onOpenDoor(function),
+            CatchTimelineList(
+              copy: CatchTimelineListCopy(
+                done: l10n.hostRequestsStepDone,
+                current: l10n.hostRequestsStepNow,
+                next: l10n.hostRequestsStepNext,
               ),
+              steps: [
+                for (final function in state.runOfShow)
+                  CatchSectionStep(
+                    title: function.name,
+                    time: staffClock(function.startsAt),
+                    subtitle: [
+                      staffFunctionWhen(l10n, function),
+                      l10n.hostStaffFunctionCounts(
+                        checkedIn: function.checkedInCount,
+                        expected: function.expectedCount,
+                      ),
+                    ].join(' · '),
+                    status: function == state.current
+                        ? CatchSectionStepStatus.current
+                        : function.endsAt.isAfter(state.now ?? DateTime.now())
+                        ? CatchSectionStepStatus.next
+                        : CatchSectionStepStatus.done,
+                    onTap: () => onOpenDoor(function),
+                  ),
+              ],
+            ),
           ],
         ),
       ],

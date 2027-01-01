@@ -64,18 +64,17 @@ export function SignInSheetView({open, onClose, sheet, anchor, align, trigger}: 
 }
 
 /**
- * A quiet "Sign in" that opens the sheet in place: the header, the review
- * form and the inline account step use it. `label` names the button.
+ * A quiet "Sign in" that opens the sheet in place, on a page or in a block:
+ * the review form and the inline account step use it. `label` names the button.
  */
-export function SignInButton({label = copy.headerSignIn, onSignedIn, size = "sm", variant = "quiet"}: {
+export function SignInButton({label = copy.headerSignIn, onSignedIn, variant = "quiet"}: {
   label?: string;
   onSignedIn?: () => void;
-  size?: "sm" | "md" | "lg";
   variant?: "quiet" | "secondary" | "primary";
 }) {
   const [open, setOpen] = useState(false);
   return <SignInSheet onClose={() => setOpen(false)} onSignedIn={onSignedIn} open={open}
-    trigger={<CatchButton label={label} onPressed={() => setOpen((value) => !value)} size={size} variant={variant} />} />;
+    trigger={<CatchButton label={label} onPressed={() => setOpen((value) => !value)} variant={variant} />} />;
 }
 
 /**

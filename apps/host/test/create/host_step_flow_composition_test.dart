@@ -23,7 +23,7 @@ void main() {
     );
 
     expect(find.byType(CatchScreen), findsOneWidget);
-    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsWidgets);
     expect(find.text('New event'), findsOneWidget);
   });
 
@@ -39,7 +39,7 @@ void main() {
     );
 
     expect(find.byType(CatchScreen), findsOneWidget);
-    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    expect(find.byType(CatchSkeleton), findsWidgets);
     expect(find.text('Edit event'), findsOneWidget);
   });
 }

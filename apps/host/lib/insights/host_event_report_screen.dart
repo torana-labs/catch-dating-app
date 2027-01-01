@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/events/host_event_manage_controller.dart';
 import 'package:catch_host_app/insights/host_event_report_body.dart';
 import 'package:catch_host_app/insights/host_event_report_photos_section.dart';
@@ -11,9 +12,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/reviews/review_reply_screen.dart';
 import 'package:catch_platform/device/external_share.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -63,6 +62,7 @@ class HostEventReportScreen extends ConsumerWidget {
       HostEventManageController.shareOpsReportMutation,
       HostEventManageController.shareRevenueReportMutation,
     ];
+    keepNewestMutationFailure(ref, downloadMutations);
     final downloadError = [
       for (final mutation in downloadMutations)
         ?failedMutationError(ref.watch(mutation)),
@@ -89,31 +89,29 @@ class HostEventReportScreen extends ConsumerWidget {
           );
     }
 
-    Future<void> downloadReport(HostEventReportDownload download) async {
+    void downloadReport(HostEventReportDownload download) {
       final origin = _origin(context);
-      for (final mutation in downloadMutations) {
-        mutation.reset(ref);
-      }
-      try {
-        switch (download) {
-          case HostEventReportDownload.guestList:
-            await HostEventManageController.shareOpsReportMutation.run(
-              ref,
-              (tx) => tx
-                  .get(hostEventManageActionsProvider)
-                  .shareOpsReport(event: event, origin: origin),
-            );
-          case HostEventReportDownload.payments:
-            await HostEventManageController.shareRevenueReportMutation.run(
-              ref,
-              (tx) => tx
-                  .get(hostEventManageActionsProvider)
-                  .shareRevenueReport(event: event, origin: origin),
-            );
-        }
-      } on Object {
-        // The report says it above the downloads.
-      }
+      final file = switch (download) {
+        HostEventReportDownload.guestList =>
+          HostEventManageController.shareOpsReportMutation,
+        HostEventReportDownload.payments =>
+          HostEventManageController.shareRevenueReportMutation,
+      };
+      // The same file is on its way; the other one can still be asked for.
+      if (ref.read(file).isPending) return;
+      file.run(ref, (tx) {
+        final actions = tx.get(hostEventManageActionsProvider);
+        return switch (download) {
+          HostEventReportDownload.guestList => actions.shareOpsReport(
+            event: event,
+            origin: origin,
+          ),
+          HostEventReportDownload.payments => actions.shareRevenueReport(
+            event: event,
+            origin: origin,
+          ),
+        };
+      }).ignore();
     }
 
     return CatchRoot(
@@ -122,6 +120,8 @@ class HostEventReportScreen extends ConsumerWidget {
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
           back: CatchTopBarBack(onPressed: onBack),
+          title: event.title,
+          kicker: l10n.hostEventReportHowItWent,
           actions: [
             CatchIconAction.toolbar(
               key: const ValueKey<String>('host-event-report-share'),
@@ -133,44 +133,41 @@ class HostEventReportScreen extends ConsumerWidget {
             ),
           ],
         ),
-        body: state.status == HostEventReportStatus.error
-            ? CatchLocalizedErrorState(
-                state.error!,
-                context: AppErrorContext.event,
-                onRetry: () => ref
-                    .read(hostInsightsActionsProvider)
-                    .retryEventReport(request),
-              )
-            : HostEventReportBody(
-                state: state,
-                downloads: [
-                  HostEventReportDownload.guestList,
-                  // The server gives payments to the organizer's owner alone.
-                  if (isOwner) HostEventReportDownload.payments,
-                ],
-                onAllReviews: () => context.pushNamed(
-                  Routes.hostEventReviewsScreen.name,
-                  pathParameters: {
-                    'organizerId': organizer.id,
-                    'eventId': event.id,
-                  },
-                  extra: event,
-                ),
-                onReview: (review) =>
-                    unawaited(openReviewReply(context, review)),
-                onInviteAll: () => context.pushNamed(
-                  Routes.hostInboxScreen.name,
-                  queryParameters: {'eventId': event.id},
-                  extra: organizer,
-                ),
-                onChoose: () => context.pushNamed(
-                  Routes.hostAudienceScreen.name,
-                  queryParameters: {'organizerId': organizer.id},
-                ),
-                onDownload: (download) => unawaited(downloadReport(download)),
-                downloadError: downloadError,
-                photos: HostEventReportPhotosSection(eventId: event.id),
-              ),
+        titleCard: CatchTitleCard(
+          line: l10n.hostEventReportWhen(
+            date: EventFormatters.longDate(event.startTime),
+            start: EventFormatters.time(event.startTime),
+            end: EventFormatters.time(event.endTime),
+          ),
+        ),
+        body: HostEventReportBody(
+          onRetry: () =>
+              ref.read(hostInsightsActionsProvider).retryEventReport(request),
+          state: state,
+          downloads: [
+            HostEventReportDownload.guestList,
+            // The server gives payments to the organizer's owner alone.
+            if (isOwner) HostEventReportDownload.payments,
+          ],
+          onAllReviews: () => context.pushNamed(
+            Routes.hostEventReviewsScreen.name,
+            pathParameters: {'organizerId': organizer.id, 'eventId': event.id},
+            extra: event,
+          ),
+          onReview: (review) => unawaited(openReviewReply(context, review)),
+          onInviteAll: () => context.pushNamed(
+            Routes.hostInboxScreen.name,
+            queryParameters: {'eventId': event.id},
+            extra: organizer,
+          ),
+          onChoose: () => context.pushNamed(
+            Routes.hostAudienceScreen.name,
+            queryParameters: {'organizerId': organizer.id},
+          ),
+          onDownload: downloadReport,
+          downloadError: downloadError,
+          photos: HostEventReportPhotosSection(eventId: event.id),
+        ),
       ),
     );
   }

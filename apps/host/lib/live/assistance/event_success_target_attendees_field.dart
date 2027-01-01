@@ -1,8 +1,8 @@
+import 'package:catch_host_app/live/assistance/widgets/event_run_settings_editor.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// How many guests the plan is made for.
 class EventSuccessTargetAttendeesField extends StatelessWidget {
   const EventSuccessTargetAttendeesField({
     super.key,
@@ -21,28 +21,18 @@ class EventSuccessTargetAttendeesField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchFieldLanes.single(
-      child: CatchStepperField(
-        title:
-            context.l10n.eventSuccessEventSuccessHostSetupTextTargetAttendees,
-        contract: CatchContractConstraints
-            .eventSuccessPlanDocumentTargetAttendeeCount,
-        help: context.l10n
-            .eventSuccessEventSuccessHostSetupTextRecommendedRangeRecommendedminRecommendedmax(
-              recommendedMin: recommendedMin,
-              recommendedMax: recommendedMax,
-            ),
-        value: value,
-        min: 1,
-        max: 1000,
-        decreaseSemanticLabel: context
-            .l10n
-            .eventSuccessEventSuccessHostSetupVisiblecopyDecreaseTargetAttendees,
-        increaseSemanticLabel: context
-            .l10n
-            .eventSuccessEventSuccessHostSetupVisiblecopyIncreaseTargetAttendees,
-        onChanged: enabled ? (number) => onChanged(number.toInt()) : null,
-      ),
+    final l10n = context.l10n;
+    return EventRunNumberRow(
+      title: l10n.eventSuccessEventSuccessHostSetupTextTargetAttendees,
+      support: l10n
+          .eventSuccessEventSuccessHostSetupTextRecommendedRangeRecommendedminRecommendedmax(
+            recommendedMin: recommendedMin,
+            recommendedMax: recommendedMax,
+          ),
+      value: value,
+      min: 1,
+      max: 1000,
+      onChanged: enabled ? onChanged : null,
     );
   }
 }

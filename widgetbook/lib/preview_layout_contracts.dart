@@ -164,7 +164,6 @@ abstract final class WidgetbookPreviewLayout {
   static const double networkLandscapeHeight = 124;
   static const double networkFallbackExtent = 96;
 
-  static const double distanceRingLongLabelWidth = 150;
   static const double codeInputWidth = 320;
   static const double codeInputShortWidth = 240;
   static const double codeInputCellWidth = CatchSpacing.s16;
@@ -199,5 +198,4 @@ abstract final class WidgetbookPreviewLayout {
   static const double ticketDividerPreviewHeight = 32;
   static const double perforationSampleWidth = 320;
   static const double perforationSampleHeight = 20;
-  static const double displayAvatarBorderWidth = 4;
 }

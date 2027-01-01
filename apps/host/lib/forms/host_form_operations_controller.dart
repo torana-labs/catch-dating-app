@@ -269,8 +269,9 @@ class HostFormAutomationsState {
     required this.runs,
     required this.hasMore,
     this.loadingMore = false,
-    this.mutatingRuleIds = const {},
-    this.error,
+    this.moreFailed = false,
+    this.adding,
+    this.presetFailure,
   });
 
   final List<HostFormAutomationRule> rules;
@@ -280,8 +281,15 @@ class HostFormAutomationsState {
   /// again retries it.
   final bool hasMore;
   final bool loadingMore;
-  final Set<String> mutatingRuleIds;
-  final Object? error;
+
+  /// The next page of runs did not load.
+  final bool moreFailed;
+
+  /// The preset being added now.
+  final HostFormAutomationActionKind? adding;
+
+  /// The preset that was last tried and not added, and why.
+  final (Object error, {HostFormAutomationActionKind kind})? presetFailure;
 
   bool get canLoadMore => hasMore && !loadingMore;
 }
@@ -298,8 +306,8 @@ class HostFormAutomationsController extends _$HostFormAutomationsController {
     items: [],
     hasMore: false,
   );
-  Set<String> _mutating = const {};
-  Object? _error;
+  HostFormAutomationActionKind? _adding;
+  (Object error, {HostFormAutomationActionKind kind})? _presetFailure;
   final _saved = <String, HostFormAutomationRule>{};
 
   @override
@@ -330,8 +338,9 @@ class HostFormAutomationsController extends _$HostFormAutomationsController {
       runs: _runs.items,
       hasMore: _runs.hasMore,
       loadingMore: _runs.loadingMore,
-      mutatingRuleIds: _mutating,
-      error: _error ?? _runs.nextPageError,
+      moreFailed: _runs.nextPageError != null,
+      adding: _adding,
+      presetFailure: _presetFailure,
     );
   }
 
@@ -347,7 +356,6 @@ class HostFormAutomationsController extends _$HostFormAutomationsController {
   void loadMore() {
     final current = state.asData?.value;
     if (current == null || !current.canLoadMore) return;
-    _error = null;
     ref
         .read(hostFormAutomationRunPagesProvider(organizerId, formId).notifier)
         .loadMore();
@@ -383,7 +391,6 @@ class HostFormAutomationsController extends _$HostFormAutomationsController {
         );
     if (ref.mounted) {
       _keep(saved);
-      _error = null;
       _publish();
     }
     return saved;
@@ -393,51 +400,40 @@ class HostFormAutomationsController extends _$HostFormAutomationsController {
       .read(hostCampaignRepositoryProvider)
       .getCampaignReport(organizerId, campaignId);
 
-  Future<bool> createPreset({
+  /// Saves a rule that runs one step, [kind], each time someone answers.
+  Future<void> createPreset({
     required String name,
-    required HostFormAutomationTrigger trigger,
-    required List<HostFormAutomationActionKind> actions,
+    required HostFormAutomationActionKind kind,
   }) async {
-    if (!state.hasValue) return false;
-    const mutationId = 'new';
-    _mutating = {..._mutating, mutationId};
-    _error = null;
+    if (!state.hasValue || _adding != null) return;
+    _adding = kind;
+    _presetFailure = null;
     _publish();
     try {
       final requestId = 'automation_${DateTime.now().microsecondsSinceEpoch}';
-      final saved = await ref
-          .read(hostFormsRepositoryProvider)
-          .saveAutomation(
-            organizerId: organizerId,
-            formId: formId,
-            requestId: requestId,
-            name: name,
-            enabled: true,
-            trigger: trigger,
-            actions: [
-              for (var index = 0; index < actions.length; index++)
-                {
-                  'actionId': 'action_${requestId}_$index',
-                  'kind': actions[index].name,
-                  'tagId': null,
-                  'eventId': null,
-                  'webhookUrl': null,
-                  'webhookSecret': null,
-                  'channel': null,
-                },
-            ],
-          );
-      if (!ref.mounted) return true;
-      _keep(saved);
-      _mutating = {..._mutating}..remove(mutationId);
-      _publish();
-      return true;
+      await saveRule(
+        requestId: requestId,
+        name: name,
+        enabled: true,
+        trigger: HostFormAutomationTrigger.responseSubmitted,
+        actions: [
+          {
+            'actionId': 'action_${requestId}_0',
+            'kind': kind.name,
+            'tagId': null,
+            'eventId': null,
+            'webhookUrl': null,
+            'webhookSecret': null,
+            'channel': null,
+          },
+        ],
+        selectedFormId: formId,
+      );
     } on Object catch (error) {
-      if (!ref.mounted) return false;
-      _mutating = {..._mutating}..remove(mutationId);
-      _error = error;
-      _publish();
-      return false;
+      _presetFailure = (error, kind: kind);
+    } finally {
+      _adding = null;
+      if (ref.mounted) _publish();
     }
   }
 }

@@ -24,73 +24,53 @@ class EventRehearsalSourceSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSheet.standard(
-      title: l10n.hostRehearsalChooseSource,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (events.isNotEmpty) ...[
-            CatchSection(
-              title: l10n.hostRehearsalUpcomingLabel,
-              children: [
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (final event in events)
-                      CatchMenuRow<EventRehearsalSourceChoice>(
-                        item: CatchMenuItem(
-                          value: (eventId: event.id, activityKind: null),
-                          label: event.title,
-                          sublabel: l10n.hostRehearsalSourceWhenWhere(
-                            date: AppTimeFormatters.weekdayDayMonth(
-                              event.startTime,
-                            ),
-                            time: AppTimeFormatters.time(event.startTime),
-                            venue: event.locationName,
-                          ),
-                          selected: configuration.sourceEvent?.id == event.id,
-                          variant: CatchMenuItemVariant.choice,
-                        ),
-                        onSelected: (value, _) =>
-                            Navigator.of(context).pop(value),
-                      ),
-                  ],
+    return CatchSheet.sections([
+      if (events.isNotEmpty)
+        CatchSection(
+          title: l10n.hostRehearsalUpcomingLabel,
+          children: [
+            for (final event in events)
+              CatchMenuRow<EventRehearsalSourceChoice>.sheet(
+                item: CatchMenuItem(
+                  value: (eventId: event.id, activityKind: null),
+                  label: event.title,
+                  sublabel: l10n.hostRehearsalSourceWhenWhere(
+                    date: AppTimeFormatters.weekdayDayMonth(event.startTime),
+                    time: AppTimeFormatters.time(event.startTime),
+                    venue: event.locationName,
+                  ),
+                  selected: configuration.sourceEvent?.id == event.id,
+                  variant: CatchMenuItemVariant.choice,
                 ),
-              ],
-            ),
-            gapH24,
-          ],
-          CatchSection(
-            title: l10n.hostRehearsalSampleLabel,
-            children: [
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final kind
-                      in configuration
-                          .organizerDefaults
-                          .effectiveSupportedActivityKinds)
-                    CatchMenuRow<EventRehearsalSourceChoice>(
-                      item: CatchMenuItem(
-                        value: (eventId: null, activityKind: kind),
-                        label: l10n.hostRehearsalSampleTitle(
-                          activity: kind.label,
-                        ),
-                        sublabel: l10n.hostRehearsalSampleDescription,
-                        selected:
-                            configuration.sourceEvent == null &&
-                            configuration.sampleActivityKind == kind,
-                        variant: CatchMenuItemVariant.choice,
-                      ),
-                      onSelected: (value, _) =>
-                          Navigator.of(context).pop(value),
-                    ),
-                ],
+                onSelected: (value, _) => Navigator.of(context).pop(value),
               ),
-            ],
-          ),
+          ],
+        ),
+      CatchSection(
+        title: l10n.hostRehearsalSampleLabel,
+        footer: CatchText(
+          l10n.hostRehearsalSampleDescription,
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
+        ),
+        children: [
+          for (final kind
+              in configuration
+                  .organizerDefaults
+                  .effectiveSupportedActivityKinds)
+            CatchMenuRow<EventRehearsalSourceChoice>.sheet(
+              item: CatchMenuItem(
+                value: (eventId: null, activityKind: kind),
+                label: l10n.hostRehearsalSampleTitle(activity: kind.label),
+                selected:
+                    configuration.sourceEvent == null &&
+                    configuration.sampleActivityKind == kind,
+                variant: CatchMenuItemVariant.choice,
+              ),
+              onSelected: (value, _) => Navigator.of(context).pop(value),
+            ),
         ],
       ),
-    );
+    ], title: l10n.hostRehearsalChooseSource);
   }
 }

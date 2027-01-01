@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_deliveries_provider.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_pending_deliveries.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_live/data/event_assistance_deliveries_repository.dart';
 import 'package:catch_live/domain/event_assistance_delivery_change.dart';
 import 'package:catch_live/domain/event_assistance_delivery_scope.dart';
@@ -13,19 +14,11 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_delivery_controller.g.dart';
 
-enum AssistanceDeliveryPhase {
-  ready,
-  submitting,
-  retryRequired,
-  refreshRequired,
-  saved,
-}
-
 sealed class AssistanceDeliveryEditorState {
   const AssistanceDeliveryEditorState();
   bool get canDismiss => switch (this) {
     AssistanceDeliveryForm(:final phase) =>
-      phase != AssistanceDeliveryPhase.submitting,
+      phase != EventAssistancePhase.submitting,
     AssistanceDeliveryIdle() || AssistanceDeliveryUnavailable() => true,
   };
 }
@@ -43,24 +36,24 @@ final class AssistanceDeliveryUnavailable
 final class AssistanceDeliveryForm extends AssistanceDeliveryEditorState {
   const AssistanceDeliveryForm._({
     required this.review,
-    this.phase = AssistanceDeliveryPhase.ready,
+    this.phase = EventAssistancePhase.ready,
     this.change,
     this.result,
     this.error,
   });
   final EventAssistanceDeliveryReview review;
-  final AssistanceDeliveryPhase phase;
+  final EventAssistancePhase phase;
   final EventAssistanceDeliveryChange? change;
   final EventAssistanceDeliveryResult? result;
   final Object? error;
   bool get canTakeOver =>
-      phase == AssistanceDeliveryPhase.ready && review.isCurrent;
-  bool get canRetry => phase == AssistanceDeliveryPhase.retryRequired;
+      phase == EventAssistancePhase.ready && review.isCurrent;
+  bool get canRetry => phase == EventAssistancePhase.retryRequired;
   bool get canReload =>
-      phase == AssistanceDeliveryPhase.ready ||
-      phase == AssistanceDeliveryPhase.refreshRequired;
+      phase == EventAssistancePhase.ready ||
+      phase == EventAssistancePhase.refreshRequired;
   AssistanceDeliveryForm _after(
-    AssistanceDeliveryPhase phase, {
+    EventAssistancePhase phase, {
     required EventAssistanceDeliveryChange change,
     EventAssistanceDeliveryResult? result,
     Object? error,
@@ -220,7 +213,7 @@ class EventAssistanceDeliveryController
     _inFlight = tracked;
     _pending = change;
     _retainPending(form.review.account);
-    state = form._after(AssistanceDeliveryPhase.submitting, change: change);
+    state = form._after(EventAssistancePhase.submitting, change: change);
     unawaited(
       _apply(form, change, epoch)
           .then(
@@ -294,11 +287,7 @@ class EventAssistanceDeliveryController
       result.requireChange(change);
       _clearPending();
       _publish(
-        form._after(
-          AssistanceDeliveryPhase.saved,
-          change: change,
-          result: result,
-        ),
+        form._after(EventAssistancePhase.saved, change: change, result: result),
       );
       return result;
     } catch (error) {
@@ -326,8 +315,8 @@ class EventAssistanceDeliveryController
         _publish(
           form._after(
             definitive
-                ? AssistanceDeliveryPhase.refreshRequired
-                : AssistanceDeliveryPhase.retryRequired,
+                ? EventAssistancePhase.refreshRequired
+                : EventAssistancePhase.retryRequired,
             change: change,
             error: error,
           ),

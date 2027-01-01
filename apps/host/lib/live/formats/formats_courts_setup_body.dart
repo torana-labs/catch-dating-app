@@ -69,52 +69,47 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
         return [
           CatchSection(
             children: [
-              CatchIndexRow(
+              CatchStepperField(
+                key: const ValueKey<String>('formats-setup-courts'),
                 title: l10n.hostFormatsCourtsCourts,
-                subtitle: l10n.hostFormatsCourtsCourtsNote,
-                onTap: null,
-                density: CatchIndexRowSize.roomy,
-                end: CatchRowEnd.control(
-                  CatchStepper(
-                    key: const ValueKey<String>('formats-setup-courts'),
-                    value: draft.courts,
-                    min: 1,
-                    max: 12,
-                    decreaseSemanticLabel: l10n.hostFormatsFewerCourts,
-                    increaseSemanticLabel: l10n.hostFormatsMoreCourts,
-                    onChanged: editable
-                        ? (value) =>
-                              onDraft(draft.copyWith(courts: value.toInt()))
-                        : null,
-                  ),
-                ),
+                help: l10n.hostFormatsCourtsCourtsNote,
+                value: draft.courts,
+                // No contract: the plan keeps the number with its courts'
+                // names.
+                min: 1,
+                max: 12,
+                decreaseSemanticLabel: l10n.hostFormatsFewerCourts,
+                increaseSemanticLabel: l10n.hostFormatsMoreCourts,
+                onChanged: editable
+                    ? (value) => onDraft(draft.copyWith(courts: value))
+                    : null,
               ),
-              CatchIndexRow(
+              CatchStepperField(
+                key: const ValueKey<String>('formats-setup-minutes'),
                 title: l10n.hostFormatsCourtsMinutes,
-                subtitle: l10n.hostFormatsCourtsMinutesNote,
-                onTap: null,
-                density: CatchIndexRowSize.roomy,
-                end: CatchRowEnd.control(
-                  CatchStepper(
-                    key: const ValueKey<String>('formats-setup-minutes'),
-                    value: draft.minutes,
-                    min: 5,
-                    max: 30,
-                    decreaseSemanticLabel: l10n.hostFormatsShorterGames,
-                    increaseSemanticLabel: l10n.hostFormatsLongerGames,
-                    onChanged: editable
-                        ? (value) =>
-                              onDraft(draft.copyWith(minutes: value.toInt()))
-                        : null,
-                  ),
-                ),
+                help: l10n.hostFormatsCourtsMinutesNote,
+                value: draft.minutes,
+                // No contract: a round this short or long is no game.
+                min: 5,
+                max: 30,
+                decreaseSemanticLabel: l10n.hostFormatsShorterGames,
+                increaseSemanticLabel: l10n.hostFormatsLongerGames,
+                onChanged: editable
+                    ? (value) => onDraft(draft.copyWith(minutes: value))
+                    : null,
               ),
-              CatchIndexRow(
-                title: l10n.hostFormatsCourtsRounds,
-                subtitle: l10n.hostFormatsCourtsRoundsNote,
-                onTap: null,
-                density: CatchIndexRowSize.roomy,
-                end: CatchRowEnd.value('$rounds'),
+            ],
+          ),
+          CatchSection(
+            footer: CatchText(
+              l10n.hostFormatsCourtsRoundsNote,
+              variant: CatchTextVariant.bodyMeta,
+              tone: CatchTextTone.secondary,
+            ),
+            children: [
+              CatchFactRow(
+                label: l10n.hostFormatsCourtsRounds,
+                value: '$rounds',
               ),
             ],
           ),
@@ -143,20 +138,17 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
                   ),
             children: [
               if (courtTime != null)
-                CatchIndexRow(
+                CatchFactRow(
                   key: const ValueKey<String>('formats-setup-court-time'),
                   // The note above says how many sit out.
-                  title: l10n.hostFormatsCourtsFairTime(
+                  label: l10n.hostFormatsCourtsFairTime(
                     minutes: courtTime.aboutMinutes,
                   ),
-                  subtitle: l10n.hostFormatsCourtsFairRange(
+                  value: l10n.hostFormatsCourtsFairRange(
                     min: courtTime.minMinutes,
                     max: courtTime.maxMinutes,
                     rounds: courtTime.rounds,
                   ),
-                  titleMaxLines: 2,
-                  onTap: null,
-                  end: const CatchRowEnd.none(),
                 ),
               if (state.previewed) ...[
                 CatchFactRow(
@@ -203,19 +195,13 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
           ),
           CatchSection(
             title: l10n.hostFormatsUseAnswers,
-            action: CatchSectionAction.opens(
-              label: l10n.hostFormatsAllRules,
-              onPressed: onRules,
-            ),
             children: [
-              CatchIndexRow(
+              CatchLinkRow(
                 key: const ValueKey<String>('formats-setup-rules'),
                 title: l10n.hostFormatsUseAnswersRow,
-                subtitle: l10n.hostFormatsUseAnswersNote,
+                support: l10n.hostFormatsUseAnswersNote,
                 icon: CatchIcons.forms,
                 onTap: onRules,
-                density: CatchIndexRowSize.roomy,
-                end: const CatchRowEnd.opens(),
               ),
             ],
           ),

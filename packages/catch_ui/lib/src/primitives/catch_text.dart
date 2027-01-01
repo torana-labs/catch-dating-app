@@ -25,13 +25,8 @@ class CatchText extends StatelessWidget {
     this.maxLines,
     this.numeric = false,
     this.fitWords = false,
-    this.semanticsLabel,
     this.trailing,
-  }) : assert(maxLines == null || maxLines > 0),
-       assert(
-         trailing == null || semanticsLabel == null,
-         'The trailing icon is read with the text; label the icon instead.',
-       );
+  }) : assert(maxLines == null || maxLines > 0);
 
   /// How wide [text] is on one line in [variant].
   static double lineWidth(
@@ -81,7 +76,6 @@ class CatchText extends StatelessWidget {
   /// at large text sizes the type shrinks until the longest word fits, where
   /// it would otherwise be cut in two. The display roles always do.
   final bool fitWords;
-  final String? semanticsLabel;
 
   /// An icon that says something about the text, such as a verified seal. It
   /// stays on the line of the last word however the text wraps, and is read
@@ -135,7 +129,6 @@ class CatchText extends StatelessWidget {
       textAlign: align,
       maxLines: maxLines,
       overflow: maxLines == null ? null : TextOverflow.ellipsis,
-      semanticsLabel: semanticsLabel,
     );
     final size = style.fontSize;
     return size != null &&

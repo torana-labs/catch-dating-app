@@ -12,62 +12,27 @@ Widget host(Widget child, {required double width}) => MaterialApp(
 );
 
 void main() {
-  testWidgets('a wide queue places the table beside a 440 inspector', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1600, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      host(
-        const CatchPaneLayout(
-          pattern: CatchPaneLayoutMode.queue,
-          children: [
-            Text('Table'),
-            SizedBox.expand(
-              key: ValueKey('inspector'),
-              child: Text('Inspector'),
-            ),
-          ],
-        ),
-        width: 1100,
-      ),
-    );
-    expect(find.text('Table'), findsOneWidget);
-    expect(find.text('Inspector'), findsOneWidget);
-    expect(tester.getSize(find.byKey(const ValueKey('inspector'))).width, 440);
-  });
-
-  testWidgets('a narrow queue shows one pane, the detail once it is open', (
+  testWidgets('a narrow list shows one pane, the detail once it is open', (
     tester,
   ) async {
     Widget layout({required bool open}) => host(
       CatchPaneLayout(
-        pattern: CatchPaneLayoutMode.queue,
+        pattern: CatchPaneLayoutMode.listDetail,
         detailOpen: open,
-        children: const [Text('Table'), Text('Inspector')],
+        children: const [Text('List'), Text('Detail')],
       ),
-      width: 640,
+      width: 560,
     );
     await tester.pumpWidget(layout(open: false));
-    expect(find.text('Table'), findsOneWidget);
-    expect(find.text('Inspector'), findsNothing);
+    expect(find.text('List'), findsOneWidget);
+    expect(find.text('Detail'), findsNothing);
     await tester.pumpWidget(layout(open: true));
-    expect(find.text('Table'), findsNothing);
-    expect(find.text('Inspector'), findsOneWidget);
+    expect(find.text('List'), findsNothing);
+    expect(find.text('Detail'), findsOneWidget);
   });
 
-  test('split widths match the web pattern thresholds', () {
+  test('the list splits where the web does', () {
     expect(CatchPaneLayout.splitWidthOf(CatchPaneLayoutMode.listDetail), 600);
-    expect(CatchPaneLayout.splitWidthOf(CatchPaneLayoutMode.queue), 900);
-    expect(
-      CatchPaneLayout.splitWidthOf(CatchPaneLayoutMode.wideTable),
-      double.infinity,
-    );
-    expect(
-      CatchPaneLayout.secondPaneWidthOf(CatchPaneLayoutMode.queue, 1500),
-      480,
-    );
   });
 
   testWidgets('an editor puts the form between the step list and preview', (
@@ -124,35 +89,6 @@ void main() {
     final live = tester.getRect(find.byKey(const ValueKey('live')));
     expect(live.width, 360);
     expect(live.right - console.left, 1040);
-  });
-
-  testWidgets('browse lays its cells in columns of at least 280 px', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1600, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    Widget browse(double width) => host(
-      CatchPaneLayout(
-        pattern: CatchPaneLayoutMode.browse,
-        children: [
-          for (var index = 0; index < 6; index++)
-            SizedBox(key: ValueKey('cell $index'), height: 80),
-        ],
-      ),
-      width: width,
-    );
-    await tester.pumpWidget(browse(920));
-    final first = tester.getRect(find.byKey(const ValueKey('cell 0')));
-    final third = tester.getRect(find.byKey(const ValueKey('cell 2')));
-    expect(first.width, greaterThanOrEqualTo(280));
-    expect(first.top, third.top);
-    expect(
-      CatchPaneLayout.splitWidthOf(CatchPaneLayoutMode.browse),
-      double.infinity,
-    );
-    await tester.pumpWidget(browse(400));
-    expect(tester.getRect(find.byKey(const ValueKey('cell 0'))).width, 400);
   });
 
   testWidgets("a pane's page takes its sides and gaps from the pane", (

@@ -37,7 +37,8 @@
     "host_create_outdoors",
     "host_create_workshops",
     "host_create_creators",
-    "host_create_brands"
+    "host_create_brands",
+    "host_place_picker_chosen"
   ],
   "reason": "Host app create-event route now has deterministic captures for initial club-extra hydration, route loading/error/offline/not-found/unauthorized, basics, validation, custom activity, inherited organizer identity, picked event photos, selected location, map-picker offline search, schedule validation, policy age validation, invite-only policy, cohort caps policy, dynamic-pricing enabled/disabled/validation policy, draft picker/restored, unsaved-changes dialog, save-draft pending/error/offline, submit pending/error/offline, photo-upload offline, success, wizard location/schedule/policy/guide, text scale 2.0, reduced motion, and paired light/dark output. Remaining captures are reference-specific variants. No empty state: the editor is a form."
 }
