@@ -174,7 +174,7 @@
           "heading": "For organisers",
           "paragraphs": [
             "If you sell paid tickets through {{brand.name}}, you are the seller and merchant of record. You are responsible for running the event as described, honouring the cancellation policy you choose, taxes and any GST invoices owed to guests, and chargebacks and payment disputes.",
-            "To take payments, you connect your own Razorpay account to {{brand.name}} through Razorpay's OAuth. This authorises {{brand.name}} to take payments for your events, forms and memberships, to create, pause, resume and cancel membership subscriptions, to read payment and refund status, to set up payment notifications on your account, and to issue refunds under the event's cancellation policy, when an event is cancelled, and when a payment did not lead to a booking. Your agreement with Razorpay governs your Razorpay account.",
+            "To take payments, you connect your own Razorpay account to {{brand.name}} through Razorpay's OAuth. This authorises {{brand.name}} to take payments for your events, forms and memberships, to create, pause, resume and cancel membership subscriptions, to read payment and refund status, to set up payment notifications on your account, and to issue refunds under the event's cancellation policy, when an event is canceled, and when a payment did not lead to a booking. Your agreement with Razorpay governs your Razorpay account.",
             "You can disconnect Razorpay at any time. Disconnecting stops new checkouts. {{brand.name}} may still use the connection to finish refunds and disputes for bookings already paid.",
             "Any fee for {{brand.name}}'s organiser tools is agreed with you separately and billed separately. It is never deducted from guest payments."
           ]
@@ -411,7 +411,7 @@
         {
           "heading": "If the organiser cancels",
           "paragraphs": [
-            "If the organiser cancels the event, everyone who paid gets a full refund. This includes guests who had already cancelled after their refund deadline."
+            "If the organiser cancels the event, everyone who paid gets a full refund. This includes guests who had already canceled after their refund deadline."
           ]
         },
         {
