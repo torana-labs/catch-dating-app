@@ -26813,6 +26813,8 @@
   "@exploreOrganizersShowAll": {"description": "Explore organizers section: link under the list that shows every organizer.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"count": {"type": "int"}}},
   "exploreOrganizersShowFewer": "Show fewer",
   "@exploreOrganizersShowFewer": {"description": "Explore organizers section: link that collapses the list again.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreOrganizerWhatWhere": "{what} in {area}",
+  "@exploreOrganizerWhatWhere": {"description": "What an organizer does and where, such as Pub quiz in Khar.", "placeholders": {"what": {"type": "String"}, "area": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.organizers"},
   "exploreFollow": "Follow",
   "@exploreFollow": {"description": "Explore organizer row: follow action.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "exploreFollowing": "Following",

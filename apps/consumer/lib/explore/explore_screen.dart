@@ -29,11 +29,9 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/cache/cache_policies.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/device/external_links.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/riverpod_ui/provider_settled.dart';
@@ -146,58 +144,50 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     void openMap() => context.pushNamed(Routes.exploreMapScreen.name);
 
     final filtersNotifier = ref.read(exploreFiltersProvider.notifier);
-    final Widget body;
-    if (state.status == ExploreStatus.error) {
-      body = CatchLocalizedErrorState(
-        state.error!,
-        context: AppErrorContext.explore,
-        onRetry: () => _retry(feedState.error, city),
-      );
-    } else {
-      body = ExploreBody(
-        state: state,
-        failures: _failures,
-        now: now,
-        onQueryChanged: setQuery,
-        filterCount: filterButton.activeCount,
-        onFilter: _openFilters,
-        onFormatSelected: (format) =>
-            ref.read(exploreFiltersProvider.notifier).setFormat(format),
-        onTimeSelected: (filter) =>
-            ref.read(exploreFiltersProvider.notifier).setTimeFilter(filter),
-        onOpenEntry: _openEntry,
-        onOpenPersonEvent: (person) => _openCrossPathsEvent(person),
-        onOpenPerson: _openCrossPathsProfile,
-        onPersonSeen: _logCrossPathsImpression,
-        onOpenRecommendation: _openRecommendation,
-        filterActions: ExploreFilterActions(
-          showJoinedOnly: showAccountControls,
-          onDistanceFilterSelected: (filter) =>
-              unawaited(_applyDistanceFilter(filter)),
-          onToggleJoinedOnly: filtersNotifier.toggleJoinedOnly,
-          onToggleHighRatedOnly: filtersNotifier.toggleHighRatedOnly,
-          onToggleActivityTag: filtersNotifier.toggleActivityTag,
-          onToggleArea: filtersNotifier.toggleArea,
-          onClearFilters: filtersNotifier.clear,
-        ),
-        onOpenOrganizer: (entry) => context.pushNamed(
-          Routes.organizerDetailScreen.name,
-          pathParameters: {'organizerId': entry.organizer.id},
-          extra: entry.organizer,
-        ),
-        onFollow: _follow,
-        onLoadMore: () => unawaited(_loadMore()),
-        onChangeCity: cityPicker.enabled
-            ? () => unawaited(
-                showExploreCityPickerSheet(
-                  context: context,
-                  state: cityPicker,
-                  onSelected: selectCity,
-                ),
-              )
-            : null,
-      );
-    }
+    final body = ExploreBody(
+      state: state,
+      onRetry: () => _retry(feedState.error, city),
+      failures: _failures,
+      now: now,
+      onQueryChanged: setQuery,
+      filterCount: filterButton.activeCount,
+      onFilter: _openFilters,
+      onFormatSelected: (format) =>
+          ref.read(exploreFiltersProvider.notifier).setFormat(format),
+      onTimeSelected: (filter) =>
+          ref.read(exploreFiltersProvider.notifier).setTimeFilter(filter),
+      onOpenEntry: _openEntry,
+      onOpenPersonEvent: (person) => _openCrossPathsEvent(person),
+      onOpenPerson: _openCrossPathsProfile,
+      onPersonSeen: _logCrossPathsImpression,
+      onOpenRecommendation: _openRecommendation,
+      filterActions: ExploreFilterActions(
+        showJoinedOnly: showAccountControls,
+        onDistanceFilterSelected: (filter) =>
+            unawaited(_applyDistanceFilter(filter)),
+        onToggleJoinedOnly: filtersNotifier.toggleJoinedOnly,
+        onToggleHighRatedOnly: filtersNotifier.toggleHighRatedOnly,
+        onToggleActivityTag: filtersNotifier.toggleActivityTag,
+        onToggleArea: filtersNotifier.toggleArea,
+        onClearFilters: filtersNotifier.clear,
+      ),
+      onOpenOrganizer: (entry) => context.pushNamed(
+        Routes.organizerDetailScreen.name,
+        pathParameters: {'organizerId': entry.organizer.id},
+        extra: entry.organizer,
+      ),
+      onFollow: _follow,
+      onLoadMore: () => unawaited(_loadMore()),
+      onChangeCity: cityPicker.enabled
+          ? () => unawaited(
+              showExploreCityPickerSheet(
+                context: context,
+                state: cityPicker,
+                onSelected: selectCity,
+              ),
+            )
+          : null,
+    );
 
     return CatchRoot(
       child: Builder(

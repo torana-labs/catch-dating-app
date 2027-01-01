@@ -110,12 +110,19 @@ void main() {
       EventFactsSection,
       EventWelcomeSection,
       EventGettingThereSection,
-      EventGoingSection,
       EventPageReviewsSection,
       EventMoreSection,
     ]);
     expect(find.byType(EventStatusSection), findsNothing);
     expect(find.byType(EventYourBookingSection), findsNothing);
+    // How many are going is one of the facts, not a section of its own.
+    expect(
+      find.descendant(
+        of: find.byType(EventFactsSection),
+        matching: find.textContaining(' going'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a women-led event says so once, with a photo or without', (
@@ -162,7 +169,6 @@ void main() {
     expect(find.byType(EventGettingThereSection), findsOneWidget);
     for (final section in [
       EventWelcomeSection,
-      EventGoingSection,
       EventPageReviewsSection,
       EventMoreSection,
     ]) {
@@ -257,7 +263,6 @@ void main() {
     for (final section in [
       EventWelcomeSection,
       EventGettingThereSection,
-      EventGoingSection,
     ]) {
       expect(find.byType(section), findsNothing, reason: '$section');
     }
