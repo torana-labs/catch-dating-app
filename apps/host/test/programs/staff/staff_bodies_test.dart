@@ -1,6 +1,7 @@
 import 'package:catch_host_app/programs/staff/staff_alerts_body.dart';
 import 'package:catch_host_app/programs/staff/staff_arrivals_body.dart';
 import 'package:catch_host_app/programs/staff/staff_arrivals_state.dart';
+import 'package:catch_host_app/programs/staff/staff_assignments_body.dart';
 import 'package:catch_host_app/programs/staff/staff_departures_body.dart';
 import 'package:catch_host_app/programs/staff/staff_dispatch_body.dart';
 import 'package:catch_host_app/programs/staff/staff_dispatch_state.dart';
@@ -101,6 +102,60 @@ void main() {
       );
       expect(links, [StaffJobLink.trips]);
     });
+  });
+
+  group('loading draws the page in grey', () {
+    for (final (name, body) in [
+      (
+        'jobs',
+        StaffJobsBody(
+          state: const StaffJobsState.loading(),
+          onOpen: (_) {},
+          onLink: (_) {},
+          onRetry: () {},
+        ),
+      ),
+      (
+        'hotel desk',
+        StaffHotelDeskBody(
+          state: const StaffHotelDeskState.loading(),
+          now: staffDayNow,
+          busy: const {},
+          onArrived: (_) {},
+          onGiveKeys: (_) {},
+          onRooms: () {},
+          onMoreCars: () {},
+          onMoreExpected: () {},
+          onFirstPage: () {},
+          onRetry: () {},
+        ),
+      ),
+      (
+        'lead',
+        StaffLeadBody(
+          state: const StaffLeadState.loading(),
+          onOpenDoor: (_) {},
+          onAlerts: () {},
+          onRetry: () {},
+        ),
+      ),
+      (
+        'work',
+        StaffAssignmentsBody(
+          status: StaffAssignmentsStatus.loading,
+          assignments: const [],
+          onOpen: (_) {},
+          onTeam: (_) {},
+          onRetry: () {},
+        ),
+      ),
+    ]) {
+      testWidgets(name, (tester) async {
+        await _pump(tester, body);
+        expect(tester.takeException(), isNull);
+        expect(find.byType(CatchSkeleton), findsWidgets);
+      });
+    }
   });
 
   group('arrivals', () {

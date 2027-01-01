@@ -101,16 +101,17 @@ class StaffAssignmentsBody extends StatelessWidget {
 }
 
 /// A list of the usual shape, drawn grey while the real one loads.
-const _sample = [_sampleAssignment, _sampleAssignment];
+final _sample = [_sampleAssignment(1), _sampleAssignment(2)];
 
-const _sampleAssignment = HostWorkAssignment(
+// Each row needs its own id: the page builds its keys from them.
+HostWorkAssignment _sampleAssignment(int index) => HostWorkAssignment(
   kind: HostWorkScopeKind.event,
-  scopeId: 'loading',
+  scopeId: 'loading-$index',
   organizerId: 'loading',
   title: CatchSkeleton.sampleRecordTitle,
   subtitle: CatchSkeleton.sampleMetadataText,
   organizerName: CatchSkeleton.sampleContextText,
-  duties: [],
+  duties: const [],
   grantExpiresAt: null,
 );
 
