@@ -8,7 +8,9 @@ extension _OrganizerMomentEditValues on _OrganizerMomentEditScreenState {
     'initiationKind': _initiationKind.name,
     'scheduledAt': _scheduledAt?.millisecondsSinceEpoch,
     'anchorKind': _anchorKind.name,
+    'anchorFunctionId': _anchorFunctionId,
     'triggerKind': _triggerKind.name,
+    'triggerFunctionId': _triggerFunctionId,
     'sense': _sense.name,
     'audienceKind': _audienceKind.name,
     'participantsSignedUp': _participantsSignedUp,
@@ -16,8 +18,12 @@ extension _OrganizerMomentEditValues on _OrganizerMomentEditScreenState {
     'householdDedupe': _householdDedupe,
     'travelTimeLead': _travelTimeLead,
     'rsvpPendingOnly': _rsvpPendingOnly,
+    'audienceFunctionId': _audienceFunctionId,
     'audienceDuty': _audienceDuty,
+    'audienceScopeIds': [..._audienceScopeIds],
     'actionKind': _actionKind.name,
+    'connectionId': _connectionId,
+    'templateId': _templateId,
     'actionDuty': _actionDuty,
     'severity': _severity.name,
   };
@@ -26,6 +32,8 @@ extension _OrganizerMomentEditValues on _OrganizerMomentEditScreenState {
   void _putBack(Map<String, Object?> values) {
     T kept<T extends Enum>(String key, List<T> all, T now) =>
         all.asNameMap()[values[key]] ?? now;
+    String? picked(String key, String? now) =>
+        values.containsKey(key) ? values[key] as String? : now;
     bool on(String key, bool now) => values[key] as bool? ?? now;
     for (final MapEntry(:key, value: controller) in _texts.entries) {
       if (values[key] case final String text) controller.text = text;
@@ -43,6 +51,8 @@ extension _OrganizerMomentEditValues on _OrganizerMomentEditScreenState {
       OrganizerMomentAnchorKind.values,
       _anchorKind,
     );
+    _anchorFunctionId = picked('anchorFunctionId', _anchorFunctionId);
+    _triggerFunctionId = picked('triggerFunctionId', _triggerFunctionId);
     _triggerKind = kept(
       'triggerKind',
       OrganizerMomentTriggerKind.values,
@@ -64,6 +74,10 @@ extension _OrganizerMomentEditValues on _OrganizerMomentEditScreenState {
     _householdDedupe = on('householdDedupe', _householdDedupe);
     _travelTimeLead = on('travelTimeLead', _travelTimeLead);
     _rsvpPendingOnly = on('rsvpPendingOnly', _rsvpPendingOnly);
+    _audienceFunctionId = picked('audienceFunctionId', _audienceFunctionId);
+    if (values['audienceScopeIds'] case final List<Object?> ids) {
+      _audienceScopeIds = {...ids.whereType<String>()};
+    }
     if (values['audienceDuty'] case final String duty) {
       _audienceDuty = _duties.known(duty);
     }
@@ -72,6 +86,8 @@ extension _OrganizerMomentEditValues on _OrganizerMomentEditScreenState {
       OrganizerMomentActionKind.values,
       _actionKind,
     );
+    _connectionId = picked('connectionId', _connectionId);
+    _templateId = picked('templateId', _templateId);
     if (values['actionDuty'] case final String duty) {
       _actionDuty = _duties.known(duty);
     }
@@ -98,13 +114,20 @@ extension _OrganizerMomentEditValues on _OrganizerMomentEditScreenState {
     OrganizerMomentInitiationKind.anchored => OrganizerMomentInitiation(
       kind: OrganizerMomentInitiationKind.anchored,
       anchorKind: _anchorKind,
-      anchorId: _requiredId(_anchorId),
+      anchorId: switch (_anchorKind) {
+        OrganizerMomentAnchorKind.functionStart ||
+        OrganizerMomentAnchorKind.functionEnd => _anchorFunctionId,
+        OrganizerMomentAnchorKind.travelLegTime => _requiredId(_legId),
+        OrganizerMomentAnchorKind.scopeStart ||
+        OrganizerMomentAnchorKind.scopeEnd ||
+        OrganizerMomentAnchorKind.rsvpDeadline => null,
+      },
       offsetMinutes: int.parse(_offset.text.trim()),
     ),
     OrganizerMomentInitiationKind.triggered => OrganizerMomentInitiation(
       kind: OrganizerMomentInitiationKind.triggered,
       triggerKind: _triggerKind,
-      functionId: _requiredId(_triggerFunctionId),
+      functionId: _triggerFunctionId,
     ),
   };
 
@@ -118,7 +141,7 @@ extension _OrganizerMomentEditValues on _OrganizerMomentEditScreenState {
     ),
     OrganizerMomentAudienceKind.functionGuests => OrganizerMomentAudience(
       kind: OrganizerMomentAudienceKind.functionGuests,
-      functionId: _requiredId(_audienceFunctionId),
+      functionId: _audienceFunctionId,
       rsvp: _audienceRsvp.toList(growable: false),
       householdDedupe: _householdDedupe,
       travelTimeLead: _travelTimeLead,
@@ -130,19 +153,15 @@ extension _OrganizerMomentEditValues on _OrganizerMomentEditScreenState {
     OrganizerMomentAudienceKind.staffDuty => OrganizerMomentAudience(
       kind: OrganizerMomentAudienceKind.staffDuty,
       duty: _audienceDuty,
-      scopeIds: (_duties.forProgram ? _audienceScopeIds.text : '')
-          .split(',')
-          .map((id) => id.trim())
-          .where((id) => id.isNotEmpty)
-          .toList(growable: false),
+      scopeIds: _duties.forProgram ? [..._audienceScopeIds] : const [],
     ),
   };
 
   OrganizerMomentAction _buildAction() => switch (_actionKind) {
     OrganizerMomentActionKind.sendTemplate => OrganizerMomentAction(
       kind: OrganizerMomentActionKind.sendTemplate,
-      connectionId: _requiredId(_connectionId),
-      templateId: _requiredId(_templateId),
+      connectionId: _connectionId,
+      templateId: _templateId,
       variables: momentVariablesFromText(_variables.text),
     ),
     OrganizerMomentActionKind.push => OrganizerMomentAction(

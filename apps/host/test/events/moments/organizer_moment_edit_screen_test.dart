@@ -1,22 +1,29 @@
 import 'dart:async';
 
+import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
+import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_events/data/organizer_moments_repository.dart';
 import 'package:catch_events/domain/organizer_moment.dart';
 import 'package:catch_host_app/events/moments/organizer_moments_controller.dart';
 import 'package:catch_host_app/events/moments/organizer_moments_screen.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_programmes/data/program_setup_repository.dart';
+import 'package:catch_programmes/domain/program_message_models.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/programs/planner_fixtures.dart';
+
 const _event = OrganizerMomentScope.event('event-1');
 const _program = OrganizerMomentScope.program('program-1');
 
 class _Moments extends Fake implements OrganizerMomentsRepository {
   final saved = <(OrganizerMomentAudience, OrganizerMomentAction)>[];
+  final begins = <OrganizerMomentInitiation>[];
 
   /// Holds each save until it completes.
   Future<void>? held;
@@ -36,6 +43,7 @@ class _Moments extends Fake implements OrganizerMomentsRepository {
     required OrganizerMomentAction action,
   }) async {
     saved.add((audience, action));
+    begins.add(initiation);
     await held;
     return _moment(scope, duty: audience.duty, scopeIds: audience.scopeIds);
   }
@@ -63,6 +71,57 @@ OrganizerMoment _moment(
   'revision': 1,
 });
 
+const _messaging = HostMessagingSetup(
+  organizerId: 'organizer-1',
+  providerConfigured: true,
+  embeddedSignup: HostWhatsappEmbeddedSignupConfig(
+    appId: null,
+    configId: null,
+    graphVersion: null,
+  ),
+  connection: HostWhatsappConnection(
+    connectionId: 'number-1',
+    status: 'active',
+    displayPhoneNumber: '+91 98765 00000',
+    verifiedName: null,
+    qualityRating: null,
+    messagingLimitTier: null,
+    templateSyncStatus: 'synced',
+    webhookStatus: 'verified',
+    testStatus: 'passed',
+    revision: 1,
+  ),
+  templates: [],
+);
+
+/// A WhatsApp message to the guests of one function, timed by another.
+final _guestMessage = OrganizerMoment.fromCallableData({
+  'momentId': 'moment-2',
+  'scope': _program.toJson(),
+  'name': 'Cars soon',
+  'initiation': const {
+    'kind': 'anchored',
+    'anchorKind': 'functionStart',
+    'anchorId': 'gone',
+    'offsetMinutes': -30,
+  },
+  'sense': 'audience',
+  'audience': const {
+    'kind': 'functionGuests',
+    'functionId': 'sangeet',
+    'rsvp': ['attending'],
+  },
+  'action': const {
+    'kind': 'sendTemplate',
+    'connectionId': 'number-1',
+    'templateId': 'program_get_ready',
+    'variables': <String, String>{},
+  },
+  'status': 'draft',
+  'origin': 'organizer',
+  'revision': 1,
+});
+
 Future<_Moments> _pump(WidgetTester tester, OrganizerMoment moment) async {
   tester.view.physicalSize = const Size(390, 2400);
   tester.view.devicePixelRatio = 1;
@@ -72,6 +131,12 @@ Future<_Moments> _pump(WidgetTester tester, OrganizerMoment moment) async {
     ProviderScope(
       overrides: [
         organizerMomentsRepositoryProvider.overrideWithValue(moments),
+        organizerProgramDetailProvider(
+          'program-1',
+        ).overrideWith((ref) async => plannerDetail),
+        hostMessagingSetupProvider(
+          plannerDetail.program.organizerId,
+        ).overrideWith((ref) async => _messaging),
       ],
       child: MaterialApp(
         theme: AppTheme.light,
@@ -94,6 +159,18 @@ Future<void> _pick(WidgetTester tester, String field, String duty) async {
   await tester.tap(find.byKey(ValueKey<String>(field)));
   await pumpFeatureUi(tester);
   await tester.tap(find.widgetWithText(CatchMenuRow<Object?>, duty));
+  await pumpFeatureUi(tester);
+}
+
+Future<void> _choose(WidgetTester tester, String field, String name) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byKey(ValueKey<String>(field)),
+      matching: find.byType(CatchPickerField),
+    ),
+  );
+  await pumpFeatureUi(tester);
+  await tester.tap(find.text(name));
   await pumpFeatureUi(tester);
 }
 
@@ -163,13 +240,46 @@ void main() {
   testWidgets('a program message keeps its duty and places', (tester) async {
     final moments = await _pump(
       tester,
-      _moment(_program, duty: 'hotelDesk', scopeIds: ['hotel-1']),
+      _moment(_program, duty: 'hotelDesk', scopeIds: ['haveli']),
     );
     expect(find.text('Hotel desk'), findsNWidgets(2));
+    expect(find.text('Lakeview Haveli'), findsOneWidget);
     await _save(tester);
     final (audience, action) = moments.saved.single;
     expect(audience.duty, 'hotelDesk');
-    expect(audience.scopeIds, ['hotel-1']);
+    expect(audience.scopeIds, ['haveli']);
     expect(action.duty, 'hotelDesk');
+  });
+
+  testWidgets('a program message names its function, number and message, and '
+      'picks each from a list', (tester) async {
+    final moments = await _pump(tester, _guestMessage);
+    expect(find.text('Sangeet'), findsOneWidget);
+    expect(find.text('+91 98765 00000'), findsOneWidget);
+    expect(find.text('Get ready'), findsOneWidget);
+    expect(
+      find.text('No longer available'),
+      findsOneWidget,
+      reason: 'the function it was timed by is gone',
+    );
+
+    await _choose(tester, 'moment-anchor-function', 'Wedding');
+    await _choose(tester, 'moment-template', 'Your car is ready');
+    await _save(tester);
+    expect(moments.begins.single.anchorId, 'wedding');
+    final (audience, action) = moments.saved.single;
+    expect(audience.functionId, 'sangeet');
+    expect(action.connectionId, 'number-1');
+    expect(action.templateId, ProgramMessageTemplate.transportReady.key);
+  });
+
+  testWidgets('an event message is offered only what an event can do', (
+    tester,
+  ) async {
+    await _pump(tester, _moment(_event, duty: 'eventLead'));
+    await tester.tap(find.text('Staff alert'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Push notification'), findsOneWidget);
+    expect(find.text('Message template'), findsNothing);
   });
 }

@@ -16644,17 +16644,17 @@
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentFunctionId": "Function ID",
-  "@hostMomentFunctionId": {
-    "description": "Function id field label.",
+  "hostMomentFunction": "Function",
+  "@hostMomentFunction": {
+    "description": "Field label: which of the program’s functions.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentFunctionIdRequired": "Pick the function.",
-  "@hostMomentFunctionIdRequired": {
-    "description": "Validation copy when a function-scoped audience lacks a function id.",
+  "hostMomentFunctionRequired": "Pick the function.",
+  "@hostMomentFunctionRequired": {
+    "description": "Validation copy when a message about a function names none.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
@@ -16743,13 +16743,13 @@
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments"
   },
-  "hostMomentScopeIds": "Only staff at these places (their IDs, with commas)",
-  "@hostMomentScopeIds": {
-    "description": "Staff duty scope ids field label.",
+  "hostMomentPlaces": "Only staff at these places",
+  "@hostMomentPlaces": {
+    "description": "Field label: functions, pickup points and hotels that narrow who gets it.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments",
-    "x-max-chars": 24
+    "x-max-chars": 32
   },
   "hostMomentActionSection": "What it does",
   "@hostMomentActionSection": {
@@ -16767,23 +16767,39 @@
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentConnectionId": "ID of the WhatsApp number that sends it",
-  "@hostMomentConnectionId": {
-    "description": "Messaging connection field label.",
+  "hostMomentPlacesAll": "Everyone with this job",
+  "@hostMomentPlacesAll": {
+    "description": "Value of the places field while none is picked.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.events.presentation.moments",
+    "x-max-chars": 40
+  },
+  "hostMomentNumber": "WhatsApp number",
+  "@hostMomentNumber": {
+    "description": "Field label: the number that sends it.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentTemplateId": "ID of the message to send",
-  "@hostMomentTemplateId": {
-    "description": "Message template field label.",
+  "hostMomentTemplate": "Message to send",
+  "@hostMomentTemplate": {
+    "description": "Field label: which approved message it sends.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.events.presentation.moments",
     "x-max-chars": 24
   },
-  "hostMomentTemplateRequired": "Pick the connection and template.",
+  "hostMomentGone": "No longer available",
+  "@hostMomentGone": {
+    "description": "A function, place or number a saved message names that has gone since.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.events.presentation.moments",
+    "x-max-chars": 32
+  },
+  "hostMomentTemplateRequired": "Pick the number and the message.",
   "@hostMomentTemplateRequired": {
     "description": "Validation copy when a template action lacks ids.",
     "x-audience": "host",
