@@ -124,7 +124,7 @@ class _MotionReviewScreen extends StatelessWidget {
               title: 'Disclosure drawer',
               before: _DrawerPreview(
                 open: drawerOpen,
-                revealDuration: CatchFieldTokens.reveal,
+                revealDuration: CatchMotion.base,
                 opacityDuration: CatchFieldTokens.fast,
               ),
               approved: _DrawerPreview(

@@ -147,7 +147,7 @@ void _registerProfileEditingPromptsTests() {
     await tester.pump();
     await pumpFeatureUiFor(
       tester,
-      Duration(milliseconds: CatchFieldTokens.reveal.inMilliseconds ~/ 2),
+      Duration(milliseconds: CatchMotion.base.inMilliseconds ~/ 2),
     );
     final openingHeight = tester.getSize(languagesTile).height;
     expect(openingHeight, greaterThan(collapsedHeight));
@@ -155,7 +155,7 @@ void _registerProfileEditingPromptsTests() {
 
     await pumpFeatureUiFor(
       tester,
-      Duration(milliseconds: CatchFieldTokens.reveal.inMilliseconds ~/ 2),
+      Duration(milliseconds: CatchMotion.base.inMilliseconds ~/ 2),
     );
     final expandedHeight = tester.getSize(languagesTile).height;
     expect(openingHeight, lessThan(expandedHeight));
@@ -177,7 +177,7 @@ void _registerProfileEditingPromptsTests() {
     await _tapInlineCancel(tester);
     await pumpFeatureUiFor(
       tester,
-      Duration(milliseconds: CatchFieldTokens.reveal.inMilliseconds ~/ 2),
+      Duration(milliseconds: CatchMotion.base.inMilliseconds ~/ 2),
     );
     final closingHeight = tester.getSize(languagesTile).height;
     expect(closingHeight, greaterThan(collapsedHeight));
@@ -185,7 +185,7 @@ void _registerProfileEditingPromptsTests() {
 
     await pumpFeatureUiFor(
       tester,
-      Duration(milliseconds: CatchFieldTokens.reveal.inMilliseconds ~/ 2),
+      Duration(milliseconds: CatchMotion.base.inMilliseconds ~/ 2),
     );
 
     expect(

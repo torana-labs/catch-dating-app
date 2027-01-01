@@ -196,9 +196,7 @@
       "theme.light.color.ink3",
       "theme.light.color.line",
       "theme.light.color.surface",
-      "radius.sm",
-      "layout.selectionHorizontalPadding",
-      "layout.selectionVerticalPadding"
+      "radius.sm"
     ],
     "dartRoles": [
       "CatchChip.choice",

@@ -124,7 +124,6 @@ abstract final class CatchFieldTokens {
   static const double stepperPressedScale = 0.92;
   static const Duration fast = Duration(milliseconds: 150);
   static const Duration standard = Duration(milliseconds: 200);
-  static const Duration reveal = Duration(milliseconds: 300);
   static const Duration pressIn = Duration(milliseconds: 80);
   static const Duration pressOut = Duration(milliseconds: 180);
   static const Duration singleChoiceCloseDelay = Duration(milliseconds: 180);

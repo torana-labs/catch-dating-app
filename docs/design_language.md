@@ -338,8 +338,8 @@ There is no independent Theme-based selector or redundant platform build flag.
 macOS uses Apple metrics; other desktop targets use the Android baseline.
 
 Rows use a 40-unit marker/avatar, a 12-unit leading gap, 8-unit vertical padding,
-a 4-unit heading-to-metadata gap, and an 8-unit prose gap. These belong to
-`CatchRecordTokens`, backed by canonical layout tokens. Sections retain outer
+a 4-unit heading-to-metadata gap, and an 8-unit prose gap. These are canonical
+layout tokens. Sections retain outer
 gutter/divider ownership, and the shell retains floating-navigation obstruction.
 Field caption and value extents derive from typography, so a scale change also
 updates disclosure and save-status alignment.
