@@ -9,8 +9,8 @@ import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../support/programs/planner_fixtures.dart';
-import 'planner_test_pump.dart';
+import '../../../support/programs/planner_fixtures.dart';
+import '../planner_test_pump.dart';
 
 const _wedding = 'Did these families agree to hear from you on WhatsApp?';
 const _company = 'Did these people agree to hear from you on WhatsApp?';
