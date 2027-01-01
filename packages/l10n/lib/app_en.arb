@@ -1423,7 +1423,7 @@
     "x-surface": "hosts.event_report",
     "x-max-chars": 20
   },
-  "hostEventReportDownloadGuestList": "Guest list and check-ins",
+  "hostEventReportDownloadGuestList": "Guest list",
   "@hostEventReportDownloadGuestList": {
     "description": "Event report export row: the guest list with check-ins.",
     "x-audience": "host",
@@ -1431,7 +1431,7 @@
     "x-surface": "hosts.event_report",
     "x-max-chars": 32
   },
-  "hostEventReportDownloadPayments": "Bookings and payments",
+  "hostEventReportDownloadPayments": "Bookings",
   "@hostEventReportDownloadPayments": {
     "description": "Event report export row: bookings with their payments.",
     "x-audience": "host",
@@ -1449,14 +1449,22 @@
   "hostEventReportDownloadActionLabel": "Download {file}",
   "@hostEventReportDownloadActionLabel": {
     "description": "Event report export row: what a screen reader says for the download button.",
-    "placeholders": {"file": {"type": "String", "example": "Guest list and check-ins"}},
+    "placeholders": {"file": {"type": "String", "example": "Guest list"}},
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.event_report"
   },
-  "hostEventReportDownloadCsv": "CSV",
-  "@hostEventReportDownloadCsv": {
-    "description": "Event report export row, second line: the file type.",
+  "hostEventReportDownloadGuestListDetail": "CSV with check-ins",
+  "@hostEventReportDownloadGuestListDetail": {
+    "description": "Event report export row, second line: the file type and what the guest list holds.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.event_report",
+    "x-max-chars": 6
+  },
+  "hostEventReportDownloadPaymentsDetail": "CSV with payments",
+  "@hostEventReportDownloadPaymentsDetail": {
+    "description": "Event report export row, second line: the file type and what the bookings file holds.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.event_report",

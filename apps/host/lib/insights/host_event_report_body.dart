@@ -205,21 +205,24 @@ class HostEventReportBody extends StatelessWidget {
       CatchSection(
         title: l10n.hostEventReportDownloadsTitle,
         children: [
-          for (final (download, file) in downloads.map(
-            (download) => (
-              download,
-              switch (download) {
-                HostEventReportDownload.guestList =>
-                  l10n.hostEventReportDownloadGuestList,
-                HostEventReportDownload.payments =>
-                  l10n.hostEventReportDownloadPayments,
-              },
-            ),
+          for (final (download, file, detail) in downloads.map(
+            (download) => switch (download) {
+              HostEventReportDownload.guestList => (
+                download,
+                l10n.hostEventReportDownloadGuestList,
+                l10n.hostEventReportDownloadGuestListDetail,
+              ),
+              HostEventReportDownload.payments => (
+                download,
+                l10n.hostEventReportDownloadPayments,
+                l10n.hostEventReportDownloadPaymentsDetail,
+              ),
+            },
           ))
             CatchIndexRow(
               icon: CatchIcons.download,
               title: file,
-              subtitle: l10n.hostEventReportDownloadCsv,
+              subtitle: detail,
               end: CatchRowEnd.action(
                 key: ValueKey<String>(
                   'host-event-report-download-${download.name}',

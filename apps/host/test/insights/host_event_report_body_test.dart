@@ -160,8 +160,8 @@ void main() {
       downloads: const [HostEventReportDownload.guestList],
     );
 
-    expect(find.text('Guest list and check-ins'), findsOneWidget);
-    expect(find.text('Bookings and payments'), findsNothing);
+    expect(find.text('CSV with check-ins'), findsOneWidget);
+    expect(find.text('CSV with payments'), findsNothing);
   });
 
   testWidgets('without matches, a next event or more reviews those parts '
