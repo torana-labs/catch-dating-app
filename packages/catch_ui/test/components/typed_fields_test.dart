@@ -55,7 +55,7 @@ TextField _box(WidgetTester tester) =>
 String _text(WidgetTester tester) => _box(tester).controller!.text;
 
 /// Every field that says it is optional, in a form with [limits] or in none.
-Widget _optionalFields(Map<Object, CatchFieldLimits>? limits, {double? scale}) {
+Widget _optionalFields(Map<Object, CatchFieldLimits>? limits) {
   final fields = Column(
     children: [
       CatchTextField(
@@ -75,10 +75,6 @@ Widget _optionalFields(Map<Object, CatchFieldLimits>? limits, {double? scale}) {
   );
   return MaterialApp(
     theme: CatchTheme.light,
-    builder: (context, child) => MediaQuery.withClampedTextScaling(
-      minScaleFactor: scale ?? 1,
-      child: child!,
-    ),
     home: Scaffold(
       body: limits == null
           ? fields
@@ -107,22 +103,25 @@ void main() {
         reason: 'a choice can still be taken out',
       );
     });
-
-    testWidgets('leaves its dot out at large text, where it has its own line', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_optionalFields(null, scale: 2));
-      expect(find.text('Optional'), findsNWidgets(2));
-      expect(find.textContaining('·'), findsNothing);
-    });
   });
 
-  for (final (width, dropped) in [(390.0, false), (200.0, true)]) {
+  for (final (width, scale, dropped) in [
+    (390.0, 1.0, false),
+    (200.0, 1.0, true),
+    (780.0, 2.0, false),
+    (390.0, 2.0, true),
+  ]) {
     testWidgets('"Optional" on a line of its own starts with the word, at '
-        '$width wide', (tester) async {
+        '$width wide and $scale times the text', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: CatchTheme.light,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(scale)),
+            child: child!,
+          ),
           home: Scaffold(
             body: Align(
               alignment: Alignment.topLeft,

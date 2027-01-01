@@ -89,7 +89,6 @@ class _HostProgramRoomBlockSheetState extends State<HostProgramRoomBlockSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final date = CatchCopyScope.of(context).date;
     final latest = _dayOf(widget.lastDay).add(const Duration(days: 60));
     final label = _label.trim();
     return CatchFormScope(
@@ -146,34 +145,28 @@ class _HostProgramRoomBlockSheetState extends State<HostProgramRoomBlockSheet> {
                   ),
                 ],
               ),
-              CatchFieldLanes.paired(
-                values: [date(_from, weekday: true), date(_to, weekday: true)],
-                icons: true,
-                children: [
-                  CatchDateField(
-                    key: const ValueKey<String>('host-program-room-block-from'),
-                    label: l10n.hostProgramRoomBlockFrom,
-                    value: _from,
-                    first: _dayOf(
-                      widget.firstDay,
-                    ).subtract(const Duration(days: 60)),
-                    last: latest,
-                    onChanged: (day) => setState(() {
-                      // A later check-in keeps the number of nights.
-                      final nights = _to.difference(_from);
-                      _from = _dayOf(day!);
-                      if (!_to.isAfter(_from)) _to = _dayOf(_from.add(nights));
-                    }),
-                  ),
-                  CatchDateField(
-                    key: const ValueKey<String>('host-program-room-block-to'),
-                    label: l10n.hostProgramRoomBlockTo,
-                    value: _to,
-                    first: DateTime(_from.year, _from.month, _from.day + 1),
-                    last: latest,
-                    onChanged: (day) => setState(() => _to = _dayOf(day!)),
-                  ),
-                ],
+              CatchDateField(
+                key: const ValueKey<String>('host-program-room-block-from'),
+                label: l10n.hostProgramRoomBlockFrom,
+                value: _from,
+                first: _dayOf(
+                  widget.firstDay,
+                ).subtract(const Duration(days: 60)),
+                last: latest,
+                onChanged: (day) => setState(() {
+                  // A later check-in keeps the number of nights.
+                  final nights = _to.difference(_from);
+                  _from = _dayOf(day!);
+                  if (!_to.isAfter(_from)) _to = _dayOf(_from.add(nights));
+                }),
+              ),
+              CatchDateField(
+                key: const ValueKey<String>('host-program-room-block-to'),
+                label: l10n.hostProgramRoomBlockTo,
+                value: _to,
+                first: DateTime(_from.year, _from.month, _from.day + 1),
+                last: latest,
+                onChanged: (day) => setState(() => _to = _dayOf(day!)),
               ),
               if (widget.groups.isNotEmpty)
                 CatchControlField(

@@ -94,8 +94,7 @@ class CatchFieldLabelText extends StatelessWidget {
         fontWeight: FontWeight.w400,
       );
       final suffixText = Text(
-        // Large text nearly always puts the word on a line of its own.
-        largeText ? copy.optionalLabel : copy.optionalSuffix,
+        copy.optionalSuffix,
         style: suffixStyle,
         maxLines: suffixLines.maxLines,
         overflow: suffixLines.overflow,
@@ -105,13 +104,11 @@ class CatchFieldLabelText extends StatelessWidget {
       return Semantics(
         label: copy.optionalSemantics(label),
         excludeSemantics: true,
-        child: largeText
-            ? Wrap(spacing: CatchSpacing.s3, children: [labelText, suffixText])
-            : CatchFieldLabelLayout(
-                label: labelText,
-                suffix: suffixText,
-                separatorWidth: _separatorWidth(context, suffixStyle),
-              ),
+        child: CatchFieldLabelLayout(
+          label: labelText,
+          suffix: suffixText,
+          separatorWidth: _separatorWidth(context, suffixStyle),
+        ),
       );
     }
 

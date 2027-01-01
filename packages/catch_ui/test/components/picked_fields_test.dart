@@ -468,6 +468,7 @@ void main() {
                 label: 'Gold',
                 format: CatchFormat.run,
               ),
+              CatchSelectionMenuItem(value: 'ink', label: 'Ink'),
             ],
             onChanged: (_) {},
           ),
@@ -488,6 +489,11 @@ void main() {
     await pumpUi(tester);
     final list = find.byType(CatchSelectionSheet<String?>);
     expect(find.descendant(of: list, matching: dot), findsNWidgets(2));
+    // One without a dot starts where the others do.
+    expect(
+      tester.getTopLeft(find.text('Ink')).dx,
+      tester.getTopLeft(find.text('Gold')).dx,
+    );
     semantics.dispose();
   });
 
