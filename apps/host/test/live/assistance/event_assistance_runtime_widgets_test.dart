@@ -4,9 +4,9 @@ import 'dart:ui' as ui;
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_live_settings_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_copy.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_runtime_limits_section.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_runtime_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_runtime_form.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_assistance_runtime_repository.dart';
@@ -33,12 +33,12 @@ void main() {
       MaterialApp(
         theme: AppTheme.light,
         home: Scaffold(
-          body: SingleChildScrollView(
-            child: EventAssistanceRuntimeSection(
-              reviewIdentity: Object(),
+          body: Align(
+            alignment: Alignment.bottomCenter,
+            child: EventAssistanceRuntimeForm(
               view: view,
               choices: view.senderSetup!.choices,
-              phase: EventAssistanceRuntimePhase.saved,
+              phase: EventAssistancePhase.saved,
               sendersKnown: false,
               submitted: const AssistanceRuntimePause(),
               onConfigure: (_) {},
@@ -99,8 +99,11 @@ void main() {
         }
 
         await tap(find.byKey(const ValueKey('runtime.open')));
-        expect(find.byType(EventAssistanceRuntimeSection), findsOneWidget);
-        expect(find.byType(EventAssistanceRuntimeLimitsSection), findsNothing);
+        expect(find.byType(EventAssistanceRuntimeForm), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('runtime.attempts')),
+          findsNothing,
+        );
         expect(repository.writes, isEmpty);
         await capture('initial');
         final senders = repository.view.senderSetup!.choices;
@@ -117,14 +120,14 @@ void main() {
           );
         }
         expect(find.byType(CatchField<String>), findsNothing);
-        await tap(find.byKey(const ValueKey('runtime.customize')));
+        await tap(find.text('Change'));
         expect(
-          find.byType(EventAssistanceRuntimeLimitsSection),
-          findsOneWidget,
+          find.byKey(const ValueKey('runtime.attempts')),
+ findsOneWidget,
         );
         expect(repository.writes, isEmpty);
         await capture('limits');
-        await tap(find.byKey(const ValueKey('runtime.customize')));
+        await tap(find.text('Hide'));
         await tap(find.byKey(const ValueKey('runtime.save')), busy: true);
         expect(repository.writes, hasLength(1));
         final original = repository.writes.single.change;
@@ -139,18 +142,18 @@ void main() {
           const NetworkException('unavailable', 'Lost reply'),
         );
         await pumpFeatureUi(tester);
-        expect(find.byKey(const ValueKey('runtime.retry')), findsOneWidget);
+        expect(find.byKey(const ValueKey('assistance.retry')), findsOneWidget);
         await capture('uncertain');
-        await tap(find.byKey(const ValueKey('runtime.done')));
+        await tap(find.byKey(const ValueKey('assistance.done')));
         expect(find.text('Check your last change'), findsOneWidget);
         await tap(find.byKey(const ValueKey('runtime.open')));
-        await tap(find.byKey(const ValueKey('runtime.retry')), busy: true);
+        await tap(find.byKey(const ValueKey('assistance.retry')), busy: true);
         expect(repository.writes.last.change, same(original));
         repository.confirm();
         await pumpFeatureUi(tester);
         expect(find.text('Set up for this event'), findsOneWidget);
         await capture('saved');
-        await tap(find.byKey(const ValueKey('runtime.done')));
+        await tap(find.byKey(const ValueKey('assistance.done')));
         expect(find.text('Check your last change'), findsNothing);
         expect(repository.writes, hasLength(2));
         expect(tester.takeException(), isNull);
@@ -203,7 +206,7 @@ void main() {
     await pumpFeatureUi(tester);
     auth.add(null);
     await pumpFeatureUi(tester);
-    expect(find.byType(EventAssistanceRuntimeSection), findsNothing);
+    expect(find.byType(EventAssistanceRuntimeForm), findsNothing);
     expect(find.text('Check your last change'), findsNothing);
     expect(tester.takeException(), isNull);
   });

@@ -47,7 +47,7 @@ void main() {
         await pumpFeatureUi(tester);
       }
 
-      await tap(find.byKey(const ValueKey('lateJoin.customize')));
+      await tap(find.text('Change'));
       await tap(find.byKey(const ValueKey('lateJoin.destination')));
       await tap(find.text('Wherever the group is heading').hitTestable());
       await tap(find.byKey(const ValueKey('lateJoin.maximum')));

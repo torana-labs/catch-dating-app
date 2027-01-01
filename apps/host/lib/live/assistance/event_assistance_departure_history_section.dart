@@ -33,7 +33,7 @@ class EventAssistanceDepartureHistorySection extends StatelessWidget {
       empty: l10n.eventAssistanceHistoryEmpty,
       footer: onNewer == null && onEarlier == null
           ? null
-          : EventAssistancePager(
+          : EventAssistancePagerSection(
               previousLabel: l10n.eventAssistanceHistoryNewer,
               nextLabel: l10n.eventAssistanceHistoryEarlier,
               onPrevious: onNewer,

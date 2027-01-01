@@ -1,6 +1,6 @@
-import 'package:catch_host_app/live/assistance/event_assistance_late_join_destination_field.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_late_join_destination_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_late_join_rules_section.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_late_join_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_late_join_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_live_settings_section.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -37,8 +37,8 @@ void main() {
               : preview == assistanceLateJoinRules
               ? find.byType(EventAssistanceLateJoinRulesSection)
               : preview == assistanceLateJoinDestinations
-              ? find.byType(EventAssistanceLateJoinDestinationField)
-              : find.byType(EventAssistanceLateJoinSection),
+              ? find.byType(EventAssistanceLateJoinDestinationSection)
+              : find.byType(EventAssistanceLateJoinForm),
           findsOneWidget,
         );
       }

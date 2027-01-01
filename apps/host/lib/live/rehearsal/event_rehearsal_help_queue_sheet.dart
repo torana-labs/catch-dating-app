@@ -2,7 +2,7 @@ import 'package:catch_host_app/live/assistance/event_assistance_help_queue_secti
     show
         EventAssistanceHelpItem,
         EventAssistanceHelpQueueSection,
-        EventAssistanceHelpStatusFilter;
+        EventAssistanceHelpStatusField;
 import 'package:catch_host_app/live/assistance/event_assistance_queue_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_help_sheet.dart';
@@ -70,7 +70,7 @@ class _EventRehearsalHelpQueueSheetState
             onTap: () => review(scope),
           ),
       ],
-      filter: EventAssistanceHelpStatusFilter(
+      filter: EventAssistanceHelpStatusField(
         status: _status,
         onStatus: (status) => setState(() {
           _status = status;

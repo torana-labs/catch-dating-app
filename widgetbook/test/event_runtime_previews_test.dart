@@ -1,6 +1,6 @@
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_channels_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_limits_section.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_runtime_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_runtime_form.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,7 +33,7 @@ void main() {
               ? find.byType(EventAssistanceRuntimeChannelsSection)
               : preview == assistanceRuntimeLimits
               ? find.byType(EventAssistanceRuntimeLimitsSection)
-              : find.byType(EventAssistanceRuntimeSection),
+              : find.byType(EventAssistanceRuntimeForm),
           findsOneWidget,
         );
       }

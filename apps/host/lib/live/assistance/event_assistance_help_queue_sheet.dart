@@ -58,7 +58,7 @@ class _EventAssistanceHelpQueueSheetState
             onTap: () => review(scope),
           ),
       ],
-      filter: EventAssistanceHelpStatusFilter(
+      filter: EventAssistanceHelpStatusField(
         status: _status,
         onStatus: (status) {
           if (_status == status) return;

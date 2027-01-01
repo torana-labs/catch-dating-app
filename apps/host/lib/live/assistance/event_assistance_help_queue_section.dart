@@ -59,7 +59,7 @@ class EventAssistanceHelpQueueSection extends StatelessWidget {
           : l10n.eventAssistanceHelpEmptyHandled,
       footer: onPrevious == null && onNext == null
           ? null
-          : EventAssistancePager(
+          : EventAssistancePagerSection(
               previousLabel: l10n.eventAssistanceHelpPrevious,
               nextLabel: l10n.eventAssistanceHelpNext,
               onPrevious: onPrevious,
@@ -103,8 +103,8 @@ class EventAssistanceHelpQueueSection extends StatelessWidget {
 }
 
 /// What still needs help, or what has been dealt with.
-class EventAssistanceHelpStatusFilter extends StatelessWidget {
-  const EventAssistanceHelpStatusFilter({
+class EventAssistanceHelpStatusField extends StatelessWidget {
+  const EventAssistanceHelpStatusField({
     super.key,
     required this.status,
     required this.onStatus,

@@ -1,16 +1,19 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_decision_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_group_roster_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_live_groups_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_membership_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_membership_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_review_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_sweep_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_visit_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_visit_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_groups_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_membership_sheet.dart';
+import 'package:catch_host_app/live/rehearsal/event_rehearsal_pending_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_practice_role_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_staff_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_staff_edit_section.dart';
@@ -186,6 +189,66 @@ Widget assistancePracticeGroups(BuildContext context) =>
 )
 Widget assistancePracticeMembership(BuildContext context) =>
     const _AssistancePreview(surface: _Surface.practiceMembership);
+
+@widgetbook.UseCase(
+  name: 'One decision, and the button that fits it',
+  type: EventAssistanceDecisionSheet,
+  path: _path,
+)
+Widget assistanceDecisionSheet(BuildContext context) =>
+    const _AssistancePreview(surface: _Surface.liveMembership);
+
+@widgetbook.UseCase(
+  name: 'Read first, then decide',
+  type: EventAssistanceReviewSheet,
+  path: _path,
+)
+Widget assistanceReviewSheet(BuildContext context) =>
+    const _AssistancePreview(surface: _Surface.practiceVisit);
+
+@widgetbook.UseCase(
+  name: 'The shape of a few rows',
+  type: EventAssistanceLoadingSection,
+  path: _path,
+)
+Widget assistanceLoadingSection(BuildContext context) => const Scaffold(
+  body: SingleChildScrollView(
+    child: CatchPageBody(child: EventAssistanceLoadingSection()),
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'Something that is not there any more',
+  type: EventAssistanceMissingSheet,
+  path: _path,
+)
+Widget assistanceMissingSheet(BuildContext context) => Scaffold(
+  body: Align(
+    alignment: Alignment.bottomCenter,
+    child: EventAssistanceMissingSheet(
+      title: 'Guest help',
+      message: 'This request has moved. Reload to see where it is now.',
+      onReload: () {},
+    ),
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'Another change comes first',
+  type: EventRehearsalPendingSheet,
+  path: _path,
+)
+Widget assistancePendingSheet(BuildContext context) => Scaffold(
+  body: Align(
+    alignment: Alignment.bottomCenter,
+    child: EventRehearsalPendingSheet(
+      title: 'Who reached this stop',
+      canDismiss: true,
+      actionLabel: 'Save it again',
+      onAction: () {},
+    ),
+  ),
+);
 
 enum _Surface {
   liveGroups,

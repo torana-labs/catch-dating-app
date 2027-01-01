@@ -21,6 +21,7 @@ class EventAssistanceDecisionSheet extends StatelessWidget {
     required this.onDone,
     this.save,
     this.subtitle,
+    this.fact,
     this.readOnly,
     this.secondary,
     this.reloads = false,
@@ -34,6 +35,9 @@ class EventAssistanceDecisionSheet extends StatelessWidget {
   final List<Widget> children;
   final String title;
   final String? subtitle;
+
+  /// What it is about, beside the title, such as the group.
+  final String? fact;
   final EventAssistancePhase phase;
 
   /// The button that saves; null when there is nothing to decide.
@@ -104,7 +108,9 @@ class EventAssistanceDecisionSheet extends StatelessWidget {
               label: l10n.eventAssistanceVisitReload,
               onPressed: onReload,
             )
-          : null,
+          : fact == null
+          ? null
+          : CatchSectionAction.fact(fact!),
       error: error == null || phase == EventAssistancePhase.retryRequired
           ? null
           : appErrorMessage(error, l10n: l10n, context: AppErrorContext.event),

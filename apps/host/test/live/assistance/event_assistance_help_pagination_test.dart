@@ -55,8 +55,8 @@ void main() {
       expect(back.items.length, 50);
       expect(back.onPrevious, isNull);
       tester
-          .widget<EventAssistanceHelpStatusFilter>(
-            find.byType(EventAssistanceHelpStatusFilter),
+          .widget<EventAssistanceHelpStatusField>(
+            find.byType(EventAssistanceHelpStatusField),
           )
           .onStatus(AssistanceCaseStatus.resolved);
       back.onNext!();

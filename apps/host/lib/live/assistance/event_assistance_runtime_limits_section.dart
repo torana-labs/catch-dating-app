@@ -1,60 +1,53 @@
 import 'package:catch_host_app/live/assistance/event_assistance_late_join_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_runtime_configuration.dart';
-import 'package:catch_live/domain/event_assistance_runtime_draft.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Optional timing and delivery limits preserve the rest of the configuration.
+/// When messages stop and how often each is tried: a list to read, and fields
+/// once [onCustomize] asked for them. The live and the practice form share it.
 class EventAssistanceRuntimeLimitsSection extends StatelessWidget {
-  factory EventAssistanceRuntimeLimitsSection({
-    Key? key,
-    required AssistanceRuntimeDraft draft,
-    required int eventEnd,
-    required bool enabled,
-    required ValueChanged<AssistanceRuntimeDraft> onChanged,
-    required ValueChanged<bool> onChooseTime,
-  }) => EventAssistanceRuntimeLimitsSection.values(
-    key: key,
-    expiresAt: draft.expiresAt,
-    responseDeadline: draft.responseDeadline,
-    deliveryPolicy: draft.deliveryPolicy,
-    eventEnd: eventEnd,
-    enabled: enabled,
-    onDeliveryChanged: (policy) => onChanged(draft.withDelivery(policy)),
-    onClearDeadline: () => onChanged(draft.withDeadline(null)),
-    onUseEventEnd: () => onChanged(draft.withExpiry(eventEnd)),
-    onChooseTime: onChooseTime,
-  );
-
-  /// Both modes share these value controls. No sender or execution scope is needed.
-  const EventAssistanceRuntimeLimitsSection.values({
+  const EventAssistanceRuntimeLimitsSection({
     super.key,
-    required this.expiresAt,
     required this.responseDeadline,
     required this.deliveryPolicy,
-    required this.eventEnd,
-    required this.enabled,
+    required this.customizing,
+    required this.onCustomize,
     required this.onDeliveryChanged,
+    required this.onDeadline,
     required this.onClearDeadline,
-    required this.onChooseTime,
+    this.expiresAt,
+    this.onExpiry,
     this.onUseEventEnd,
+    this.note,
   });
-  final int expiresAt, eventEnd;
+
+  /// When messages stop; null where that is always the end of the event.
+  final int? expiresAt;
   final int? responseDeadline;
   final AssistanceDeliveryPolicy deliveryPolicy;
-  final bool enabled;
+  final bool customizing;
+
+  /// Turns the list into fields and back; null when nothing can be changed.
+  final VoidCallback? onCustomize;
   final ValueChanged<AssistanceDeliveryPolicy> onDeliveryChanged;
-  final VoidCallback onClearDeadline;
+  final VoidCallback onDeadline, onClearDeadline;
+  final VoidCallback? onExpiry;
+
+  /// Null while messages already stop with the event.
   final VoidCallback? onUseEventEnd;
-  final ValueChanged<bool> onChooseTime;
+  final String? note;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final policy = deliveryPolicy;
-    final states = <WidgetState>{if (!enabled) WidgetState.disabled};
+    final until = expiresAt == null ? null : lateJoinTimeLabel(expiresAt!);
+    final deadline = responseDeadline == null
+        ? null
+        : lateJoinTimeLabel(responseDeadline!);
     void change({int? total, int? perRoute, int? gap}) => onDeliveryChanged(
       AssistanceDeliveryPolicy(
         maxAttempts: total ?? policy.maxAttempts,
@@ -62,118 +55,111 @@ class EventAssistanceRuntimeLimitsSection extends StatelessWidget {
         minimumRetrySeconds: gap ?? policy.minimumRetrySeconds,
       ),
     );
-    if (!enabled) {
-      return CatchSection(
-        children: [
-          CatchField.content(
-            copy: catchFieldCopy(l),
-            title: l.eventAssistanceRuntimeUntil,
-            body: lateJoinTimeLabel(expiresAt),
+    final note = this.note;
+    return CatchSection(
+      title: l.eventAssistanceSettingsLimits,
+      action: onCustomize == null
+          ? null
+          : CatchSectionAction(
+              label: customizing
+                  ? l.eventAssistanceSettingsHide
+                  : l.eventAssistanceSettingsChange,
+              onPressed: onCustomize,
+            ),
+      footer: note == null
+          ? null
+          : CatchText(
+              note,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+      children: [
+        if (!customizing) ...[
+          if (until != null)
+            CatchFactRow(label: l.eventAssistanceRuntimeUntil, value: until),
+          CatchFactRow(
+            label: l.eventAssistanceRuntimeDeadline,
+            value: deadline ?? l.eventAssistanceRuntimeNoDeadline,
           ),
-          CatchField.content(
-            copy: catchFieldCopy(l),
-            title: l.eventAssistanceRuntimeDeadline,
-            body: responseDeadline == null
-                ? l.eventAssistanceRuntimeNoDeadline
-                : lateJoinTimeLabel(responseDeadline!),
+          CatchFactRow(
+            label: l.eventAssistanceRuntimeAttempts,
+            value: '${policy.maxAttempts}',
           ),
-          CatchField.content(
+          CatchFactRow(
+            label: l.eventAssistanceRuntimePerChannel,
+            value: '${policy.maxAttemptsPerRoute}',
+          ),
+          CatchFactRow(
+            label: l.eventAssistanceRuntimeGap,
+            value: '${policy.minimumRetrySeconds}',
+          ),
+        ] else ...[
+          if (until != null)
+            CatchPickerField(
+              key: const ValueKey('runtime.until'),
+              label: l.eventAssistanceRuntimeUntil,
+              text: until,
+              icon: CatchIcons.time,
+              onOpen: onExpiry,
+            ),
+          if (onUseEventEnd != null)
+            CatchButton(
+              label: l.eventAssistanceRuntimeUseEventEnd,
+              variant: CatchButtonVariant.quiet,
+              onPressed: onUseEventEnd,
+            ),
+          CatchPickerField(
+            key: const ValueKey('runtime.deadline'),
+            label: l.eventAssistanceRuntimeDeadline,
+            help: l.eventAssistanceRuntimeDeadlineBody,
+            placeholder: l.eventAssistanceRuntimeNoDeadline,
+            text: deadline,
+            icon: CatchIcons.time,
+            onOpen: onDeadline,
+            onClear: onClearDeadline,
+          ),
+          CatchField.stepper(
             copy: catchFieldCopy(l),
+            key: const ValueKey('runtime.attempts'),
             title: l.eventAssistanceRuntimeAttempts,
-            body: '${policy.maxAttempts}',
+            body: l.eventAssistanceRuntimeAttemptsBody,
+            contract: CatchContractConstraints
+                .setEventAssistanceRuntimeConfigCallablePayloadCommandConfigurationOptionsDeliveryPolicyMaxAttempts,
+            value: policy.maxAttempts,
+            min: 1,
+            max: 6,
+            decreaseSemanticLabel: l.eventAssistanceLateJoinDecrease,
+            increaseSemanticLabel: l.eventAssistanceLateJoinIncrease,
+            onChanged: (v) => change(total: v.toInt()),
           ),
-          CatchField.content(
+          CatchField.stepper(
             copy: catchFieldCopy(l),
+            key: const ValueKey('runtime.perChannel'),
             title: l.eventAssistanceRuntimePerChannel,
-            body: '${policy.maxAttemptsPerRoute}',
+            contract: CatchContractConstraints
+                .setEventAssistanceRuntimeConfigCallablePayloadCommandConfigurationOptionsDeliveryPolicyMaxAttemptsPerRoute,
+            value: policy.maxAttemptsPerRoute,
+            min: 1,
+            max: 3,
+            decreaseSemanticLabel: l.eventAssistanceLateJoinDecrease,
+            increaseSemanticLabel: l.eventAssistanceLateJoinIncrease,
+            onChanged: (v) => change(perRoute: v.toInt()),
           ),
-          CatchField.content(
+          CatchField.stepper(
             copy: catchFieldCopy(l),
+            key: const ValueKey('runtime.retryGap'),
             title: l.eventAssistanceRuntimeGap,
-            body: '${policy.minimumRetrySeconds}',
+            body: l.eventAssistanceRuntimeGapBody,
+            contract: CatchContractConstraints
+                .setEventAssistanceRuntimeConfigCallablePayloadCommandConfigurationOptionsDeliveryPolicyMinimumRetrySeconds,
+            value: policy.minimumRetrySeconds,
+            min: 1,
+            max: 3600,
+            decreaseSemanticLabel: l.eventAssistanceLateJoinDecrease,
+            increaseSemanticLabel: l.eventAssistanceLateJoinIncrease,
+            onChanged: (v) => change(gap: v.toInt()),
           ),
         ],
-      );
-    }
-    return CatchSection(
-      children: [
-        CatchField.action(
-          copy: catchFieldCopy(l),
-          title: l.eventAssistanceRuntimeUntil,
-          body: lateJoinTimeLabel(expiresAt),
-          onTap: enabled && onUseEventEnd != null
-              ? () => onChooseTime(false)
-              : null,
-        ),
-        if (expiresAt != eventEnd && onUseEventEnd != null)
-          CatchField.action(
-            copy: catchFieldCopy(l),
-            title: l.eventAssistanceRuntimeUseEventEnd,
-            onTap: enabled ? onUseEventEnd : null,
-          ),
-        CatchField.action(
-          copy: catchFieldCopy(l),
-          title: l.eventAssistanceRuntimeDeadline,
-          body: responseDeadline == null
-              ? l.eventAssistanceRuntimeSetDeadline
-              : lateJoinTimeLabel(responseDeadline!),
-          onTap: enabled ? () => onChooseTime(true) : null,
-        ),
-        if (responseDeadline != null)
-          CatchField.action(
-            copy: catchFieldCopy(l),
-            title: l.eventAssistanceRuntimeNoDeadline,
-            onTap: enabled ? onClearDeadline : null,
-          ),
-        CatchField.content(
-          copy: catchFieldCopy(l),
-          title: l.eventAssistanceLateJoinUnanswered,
-          body: l.eventAssistanceRuntimeDeadlineBody,
-        ),
-        CatchField.stepper(
-          copy: catchFieldCopy(l),
-          key: const ValueKey('runtime.attempts'),
-          title: l.eventAssistanceRuntimeAttempts,
-          body: l.eventAssistanceRuntimeAttemptsBody,
-          contract: CatchContractConstraints
-              .setEventAssistanceRuntimeConfigCallablePayloadCommandConfigurationOptionsDeliveryPolicyMaxAttempts,
-          value: policy.maxAttempts,
-          min: 1,
-          max: 6,
-          states: states,
-          decreaseSemanticLabel: l.eventAssistanceLateJoinDecrease,
-          increaseSemanticLabel: l.eventAssistanceLateJoinIncrease,
-          onChanged: enabled ? (v) => change(total: v.toInt()) : null,
-        ),
-        CatchField.stepper(
-          copy: catchFieldCopy(l),
-          key: const ValueKey('runtime.perChannel'),
-          title: l.eventAssistanceRuntimePerChannel,
-          contract: CatchContractConstraints
-              .setEventAssistanceRuntimeConfigCallablePayloadCommandConfigurationOptionsDeliveryPolicyMaxAttemptsPerRoute,
-          value: policy.maxAttemptsPerRoute,
-          min: 1,
-          max: 3,
-          states: states,
-          decreaseSemanticLabel: l.eventAssistanceLateJoinDecrease,
-          increaseSemanticLabel: l.eventAssistanceLateJoinIncrease,
-          onChanged: enabled ? (v) => change(perRoute: v.toInt()) : null,
-        ),
-        CatchField.stepper(
-          copy: catchFieldCopy(l),
-          key: const ValueKey('runtime.retryGap'),
-          title: l.eventAssistanceRuntimeGap,
-          body: l.eventAssistanceRuntimeGapBody,
-          contract: CatchContractConstraints
-              .setEventAssistanceRuntimeConfigCallablePayloadCommandConfigurationOptionsDeliveryPolicyMinimumRetrySeconds,
-          value: policy.minimumRetrySeconds,
-          min: 1,
-          max: 3600,
-          states: states,
-          decreaseSemanticLabel: l.eventAssistanceLateJoinDecrease,
-          increaseSemanticLabel: l.eventAssistanceLateJoinIncrease,
-          onChanged: enabled ? (v) => change(gap: v.toInt()) : null,
-        ),
       ],
     );
   }

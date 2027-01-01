@@ -57,8 +57,8 @@ class EventAssistanceQueueSheet<T> extends StatelessWidget {
 }
 
 /// The pages before and after the one that shows, when there are any.
-class EventAssistancePager extends StatelessWidget {
-  const EventAssistancePager({
+class EventAssistancePagerSection extends StatelessWidget {
+  const EventAssistancePagerSection({
     super.key,
     required this.previousLabel,
     required this.nextLabel,

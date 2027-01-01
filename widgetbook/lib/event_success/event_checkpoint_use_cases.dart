@@ -1,12 +1,13 @@
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_request_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_request_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_roster_section.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_visits_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_history_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_history_sheet.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_people_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_checkpoint_request_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_checkpoint_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_checkpoint_visit_sheet.dart';
@@ -115,6 +116,14 @@ Widget assistanceCheckpointVisits(BuildContext context) =>
 )
 Widget assistancePracticeCheckpointVisit(BuildContext context) =>
     const _CheckpointPreview(surface: _Surface.practiceVisit);
+
+@widgetbook.UseCase(
+  name: 'Guests to go through, with a search',
+  type: EventAssistancePeopleSection,
+  path: _path,
+)
+Widget assistancePeople(BuildContext context) =>
+    const _CheckpointPreview(surface: _Surface.practiceReport);
 
 enum _Surface {
   liveReport,

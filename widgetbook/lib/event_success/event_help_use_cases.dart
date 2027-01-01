@@ -1,10 +1,11 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_help_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_help_entry_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_help_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_help_queue_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_help_queue_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_help_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_live_help_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_queue_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_help_queue_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_help_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_help_sheet.dart';
@@ -83,6 +84,40 @@ Widget assistanceLiveHelpRequest(BuildContext context) =>
 )
 Widget assistancePracticeHelpRequest(BuildContext context) =>
     const _Preview(surface: _Surface.practiceRequest);
+
+@widgetbook.UseCase(
+  name: 'A list to work through',
+  type: EventAssistanceQueueSheet,
+  path: _path,
+)
+Widget assistanceQueueSheet(BuildContext context) =>
+    const _Preview(surface: _Surface.liveQueue);
+
+@widgetbook.UseCase(
+  name: 'Open or dealt with',
+  type: EventAssistanceHelpStatusField,
+  path: _path,
+)
+Widget assistanceHelpStatus(BuildContext context) =>
+    const _Preview(surface: _Surface.practiceQueue);
+
+@widgetbook.UseCase(
+  name: 'The pages before and after',
+  type: EventAssistancePagerSection,
+  path: _path,
+)
+Widget assistancePager(BuildContext context) => Scaffold(
+  body: SingleChildScrollView(
+    child: CatchPageBody(
+      child: EventAssistancePagerSection(
+        previousLabel: 'Previous page',
+        nextLabel: 'Next page',
+        onPrevious: () {},
+        onNext: () {},
+      ),
+    ),
+  ),
+);
 
 enum _Surface {
   liveEntry,

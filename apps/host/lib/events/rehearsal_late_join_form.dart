@@ -1,7 +1,7 @@
 import 'package:catch_host_app/events/rehearsal_late_join_state.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_copy.dart'
     show runtimeRouteLabel;
-import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_runtime_preview_section.dart'
+import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_runtime_outcomes_section.dart'
     show rehearsalOutcomeLabel;
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_late_join_rules.dart';

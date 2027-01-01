@@ -29,7 +29,7 @@ class EventAssistanceDeliveryQueueSection extends StatelessWidget {
       empty: l10n.eventAssistanceDeliveryEmpty,
       footer: onPrevious == null && onNext == null
           ? null
-          : EventAssistancePager(
+          : EventAssistancePagerSection(
               previousLabel: l10n.eventAssistanceDeliveryPrevious,
               nextLabel: l10n.eventAssistanceDeliveryNext,
               onPrevious: onPrevious,

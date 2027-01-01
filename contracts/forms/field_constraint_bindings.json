@@ -32,9 +32,6 @@
       "intents.paymentInstructions.value",
       "intents.paymentLink.value.url"
     ],
-    "confirmEventAssistanceDepartureCallablePayload": [
-      "command.payload.checkpointRequest.dueAt"
-    ],
     "controlEventRehearsalCallablePayload": [
       "staff.decision.duty",
       "staff.decision.expiresAtMillis",
@@ -297,9 +294,6 @@
       "manifestSource",
       "status"
     ],
-    "reassignEventAssistanceCheckpointReporterCallablePayload": [
-      "command.payload.responsibleOperatorId"
-    ],
     "recordEventAssistanceCheckpointCallablePayload": [
       "command.payload.correctionReason"
     ],
@@ -313,9 +307,6 @@
     ],
     "requestOrganizerDomainCallablePayload": [
       "hostname"
-    ],
-    "resolveEventAssistanceCaseCallablePayload": [
-      "command.payload.owner"
     ],
     "sendEventBroadcastCallablePayload": [
       "body"
@@ -350,12 +341,6 @@
     ],
     "submitSafetyAppealCallablePayload": [
       "text"
-    ],
-    "transferEventAssistanceGroupCallablePayload": [
-      "command.payload.decision.expiresAtMillis",
-      "command.payload.decision.groupId",
-      "command.payload.decision.receivingOperatorId",
-      "command.payload.decision.to"
     ],
     "updateEventCallablePayload": [
       "fields.capacityLimit",

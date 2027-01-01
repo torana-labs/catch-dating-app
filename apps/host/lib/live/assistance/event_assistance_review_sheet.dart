@@ -1,10 +1,10 @@
-import 'dart:async';
-
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,7 +13,7 @@ typedef EventAssistanceRun = void Function(Future<Object?> Function() action);
 
 /// Reads what one decision is about, then hands it to [builder], which draws
 /// the sheet. Live and practice sheets differ only in what they read and save.
-class EventAssistanceReviewSheet<T> extends StatefulWidget {
+class EventAssistanceReviewSheet<T> extends ConsumerStatefulWidget {
   const EventAssistanceReviewSheet({
     super.key,
     required this.title,
@@ -51,37 +51,30 @@ class EventAssistanceReviewSheet<T> extends StatefulWidget {
   builder;
 
   @override
-  State<EventAssistanceReviewSheet<T>> createState() =>
+  ConsumerState<EventAssistanceReviewSheet<T>> createState() =>
       _EventAssistanceReviewSheetState<T>();
 }
 
 class _EventAssistanceReviewSheetState<T>
-    extends State<EventAssistanceReviewSheet<T>> {
-  Object? _failure;
+    extends ConsumerState<EventAssistanceReviewSheet<T>> {
+  final _save = Mutation<Object?>();
 
-  T? _reviewOf(EventAssistanceReviewSheet<T> sheet) =>
-      catchAsyncStateFromAsyncValue(sheet.value).value;
+  /// What the host looked at when they last saved. A failure belongs to that:
+  /// once it was read again, there is nothing left to say about it.
+  T? _savedFrom;
 
-  @override
-  void didUpdateWidget(EventAssistanceReviewSheet<T> oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (!identical(_reviewOf(oldWidget), _reviewOf(widget))) _failure = null;
-  }
+  T? get _review => catchAsyncStateFromAsyncValue(widget.value).value;
 
   void _run(Future<Object?> Function() action) {
-    if (_failure != null) setState(() => _failure = null);
-    unawaited(() async {
-      try {
-        await action();
-      } on Object catch (error) {
-        if (mounted) setState(() => _failure = error);
-      }
-    }());
+    _savedFrom = _review;
+    _save.run(ref, (_) => action()).ignore();
   }
 
   @override
   Widget build(BuildContext context) {
     final unavailable = widget.unavailable;
+    final error = failedMutationError(ref.watch(_save));
+    final failure = identical(_savedFrom, _review) ? error : null;
     return PopScope(
       canPop: widget.canDismiss,
       child: unavailable != null
@@ -99,7 +92,7 @@ class _EventAssistanceReviewSheetState<T>
                 CatchLocalizedErrorBanner(error, onRetry: retry),
               ], title: widget.title),
               builder: (context, review) =>
-                  widget.builder(context, review, _run, _failure),
+                  widget.builder(context, review, _run, failure),
             ),
     );
   }
