@@ -1,8 +1,10 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
-import 'package:catch_ui/src/foundations/catch_text_styles.dart';
-import 'package:catch_ui/src/primitives/catch_gap.dart';
-import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
+import 'package:catch_ui/src/primitives/catch_icon.dart';
+import 'package:catch_ui/src/primitives/catch_stack.dart';
+import 'package:catch_ui/src/primitives/catch_surface.dart';
+import 'package:catch_ui/src/primitives/catch_text.dart';
+import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Canonical person material: a portrait-first instant photograph with a
@@ -35,76 +37,52 @@ class CatchPolaroid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     final kickerText = kicker?.trim();
     final metaText = meta?.trim();
-
-    return CatchPaintSurface(
-      key: const ValueKey('person-polaroid'),
-      onTap: onTap,
-      borderRole: CatchBorderRole.separator,
-      radius: CatchLayout.personPolaroidRadius,
-      emphasis: CatchSurfaceEmphasis.subtle,
-      backgroundColor: t.surface,
-      padding: CatchInsets.contentDense,
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AspectRatio(
+    final overlay = mediaOverlay;
+    final body = CatchStack(
+      gap: CatchStackGap.g12,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(CatchRadius.lg),
+          child: AspectRatio(
             aspectRatio: CatchAspectRatio.portrait4x5,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(
-                CatchLayout.personPolaroidMediaRadius,
-              ),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [media, ?mediaOverlay],
-              ),
-            ),
+            child: Stack(fit: StackFit.expand, children: [media, ?overlay]),
           ),
-          gapH12,
-          if (kickerText != null && kickerText.isNotEmpty) ...[
-            Text(
-              kickerText.toUpperCase(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: CatchTextStyles.kicker(
-                context,
-                color: accentColor ?? t.primary,
-              ),
-            ),
-            gapH4,
-          ],
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: CatchTextStyles.displaySm(context, color: t.ink),
+        ),
+        CatchStack(
+          gap: CatchStackGap.g4,
+          children: [
+            if (kickerText != null && kickerText.isNotEmpty)
+              CatchText(kickerText, variant: CatchTextVariant.labelKicker),
+            Row(
+              children: [
+                Expanded(
+                  child: CatchText(
+                    name,
+                    variant: CatchTextVariant.displaySection,
+                  ),
                 ),
-              ),
-              if (showArrow) ...[
-                gapW8,
-                Icon(CatchIcons.forward, size: CatchIconSize.sm, color: t.ink2),
+                if (showArrow) CatchIcon(CatchIcons.disclosure),
               ],
-            ],
-          ),
-          if (metaText != null && metaText.isNotEmpty) ...[
-            gapH4,
-            Text(
-              metaText.toUpperCase(),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: CatchTextStyles.numericMeta(context, color: t.ink2),
             ),
+            if (metaText != null && metaText.isNotEmpty)
+              CatchText(
+                metaText,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
           ],
-        ],
-      ),
+        ),
+      ],
     );
+    final tap = onTap;
+    return tap == null
+        ? body
+        : CatchSurface(
+            block: CatchSurfaceBlock.plain,
+            onPress: tap,
+            child: body,
+          );
   }
 }
