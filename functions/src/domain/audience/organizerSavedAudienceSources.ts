@@ -37,7 +37,7 @@ async function bounded(query: FirebaseFirestore.Query, cap = sourceLimit,
   const snap = tx ? await tx.get(limited) : await limited.get();
   if (snap.size > cap) {
     throw new HttpsError("resource-exhausted",
-      `Audience source exceeds ${cap} records. Narrow the source first.`);
+      `This group has more than ${cap} people. Choose a smaller group.`);
   }
   return snap.docs;
 }
@@ -61,8 +61,8 @@ async function requireFilterQuestion(db: FirebaseFirestore.Firestore,
       (question.kind === "boolean" ? typeof predicate.value !== "boolean" :
         !question.options.some((o) => o.value === predicate.value))) {
     throw new HttpsError("failed-precondition",
-      "Choose an available filterable question and value from its " +
-        "published version.");
+      "That question or answer can’t be used as a filter any more. Choose " +
+        "another.");
   }
   return question;
 }

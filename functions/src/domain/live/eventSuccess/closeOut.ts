@@ -263,7 +263,7 @@ async function applyThankYouMoment(
     momentFromDocument(snap.data() as Record<string, unknown>) : null;
   if (snap.exists && current === null) {
     throw new HttpsError("failed-precondition",
-      "The stored thank-you message is unreadable.");
+      "The thank-you message couldn’t be read. Write it again.");
   }
   let next: MomentDefinition | null = null;
   if (sendAtMs === null) {

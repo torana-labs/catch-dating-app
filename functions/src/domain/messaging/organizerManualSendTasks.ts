@@ -124,7 +124,8 @@ export async function prepareOrganizerManualSendTaskHandler(
       ) {
         throw new HttpsError(
           "already-exists",
-          "This handoff request id was already used for different work.",
+          "This was already sent with different details. Refresh and try " +
+            "again.",
         );
       }
       const active = activeManualTask(
@@ -590,8 +591,8 @@ export function assertManualHandoffLaunchable(params: {
   ) {
     throw new HttpsError(
       "failed-precondition",
-      "The customer endpoint or handoff permission changed. " +
-        "Start a fresh handoff.",
+      "This person’s contact details or message choices changed. Start " +
+        "again.",
     );
   }
   return task;

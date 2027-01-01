@@ -34,7 +34,7 @@ export function practiceMovementSource(sessionId: string, session: Session,
   }
   if (!groups.some((g) => g.groupId === groupId)) {
     throw new HttpsError("failed-precondition",
-      "This group is not configured.");
+      "This group isn’t set up for this event.");
   }
   const destinations: Review["progress"]["destinations"] = [];
   if (groupId === "event:whole" && session.setup.locationName.trim()) {

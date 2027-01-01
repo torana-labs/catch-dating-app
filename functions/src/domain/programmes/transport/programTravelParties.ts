@@ -50,7 +50,7 @@ export async function upsertProgramTravelPartyHandler(
     }
     if (existing && !Array.isArray(existing.legIds)) {
       throw new HttpsError("failed-precondition",
-        "Legacy party membership needs explicit journey reconciliation.");
+        "This travel party was made in an older version. Contact support.");
     }
     if (!existing && data.legIds.length === 0) {
       throw new HttpsError("invalid-argument", "Select at least one journey.");
@@ -80,7 +80,7 @@ export async function upsertProgramTravelPartyHandler(
       if ((existing?.legIds.includes(snap.id) ?? false) !==
           (leg.partyId === ref.id)) {
         throw new HttpsError("failed-precondition",
-          "Party and journey membership disagree. Reconcile the party.");
+          "This travel party’s guest list has a mistake. Contact support.");
       }
       const partyId = selected.has(snap.id) ? ref.id : null;
       legs.set(snap.id, {...leg, partyId});

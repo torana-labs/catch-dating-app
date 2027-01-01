@@ -169,7 +169,7 @@ export class EventGroupStaffStore {
     const state = await this.source(tx, actorUid, scope);
     if (organizerCan(state.organizer, target.uid, "member")) {
       throw new HttpsError("failed-precondition",
-        "Organizer managers already have group authority.");
+        "Managers can already run every group.");
     }
     const staffId = eventStaffGrantId(scope.context.eventId, target.uid);
     const snapshot = await tx.get(this.db.collection("eventStaffGrants")
