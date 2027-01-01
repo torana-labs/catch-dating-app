@@ -17,7 +17,7 @@ void main() {
   testWidgets('a guest who could not be unblocked stays, and the sheet says '
       'why; the next try lets them back', (tester) async {
     final safety = _Safety([_block('guest-1', 'Tara Menon'), _block('x', null)])
-      ..failure = const NetworkException();
+      ..failure = const NetworkException('unavailable', 'No connection.');
     await _open(tester, safety);
 
     expect(find.text('Blocked guests'), findsOneWidget);
