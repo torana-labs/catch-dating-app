@@ -48,11 +48,14 @@ class CreateRoutePlanSection extends StatefulWidget {
 }
 
 class _CreateRoutePlanSectionState extends State<CreateRoutePlanSection> {
+  /// Whether the fields are in view; the row sums them up.
+  bool _open = false;
+
   @override
   Widget build(BuildContext context) {
     final plan = widget.plan;
     final accent = ActivityPalette.resolve(context, widget.activityKind).accent;
-    return CatchSection(
+    final box = CatchSection(
       title: context.l10n.hostsRouteEventPlanSectionTitle,
       children: [
         CatchField.toggle(
@@ -86,114 +89,129 @@ class _CreateRoutePlanSectionState extends State<CreateRoutePlanSection> {
                 'Disclosure for nested routePlan fields with generated bindings.',
             icon: CatchIcons.route,
             iconColor: accent,
-            child: CatchSection(
-              children: [
-                CatchChoiceField<RouteMovementMode>(
-                  key: CreateEventFormKeys.routeMovement,
-                  label: context.l10n.hostsRouteEventPlanMovementTitle,
-                  value: plan.movementMode,
-                  options: [
-                    for (final value in RouteMovementMode.values)
-                      CatchSelectionMenuItem(
-                        value: value,
-                        label: routeMovementLabel(context.l10n, value),
-                      ),
-                  ],
-                  onChanged: (picked) =>
-                      _changed(plan.copyWith(movementMode: picked!)),
-                ),
-                CatchChoiceField<RouteShape>(
-                  key: CreateEventFormKeys.routeShape,
-                  label: context.l10n.hostsRouteEventPlanShapeTitle,
-                  value: plan.routeShape,
-                  options: [
-                    for (final value in RouteShape.values)
-                      CatchSelectionMenuItem(
-                        value: value,
-                        label: routeShapeLabel(context.l10n, value),
-                      ),
-                  ],
-                  onChanged: (picked) =>
-                      _changed(plan.copyWith(routeShape: picked!)),
-                ),
-                CatchChoiceField<RouteGroupStrategy>(
-                  key: CreateEventFormKeys.routeGroupStrategy,
-                  label: context.l10n.hostsRouteEventPlanGroupTitle,
-                  value: plan.groupStrategy,
-                  options: [
-                    for (final value in RouteGroupStrategy.values)
-                      CatchSelectionMenuItem(
-                        value: value,
-                        label: routeGroupLabel(context.l10n, value),
-                      ),
-                  ],
-                  onChanged: (picked) =>
-                      _changed(plan.copyWith(groupStrategy: picked!)),
-                ),
-                CatchChoiceField<RouteStopCadence>(
-                  key: CreateEventFormKeys.routeStopCadence,
-                  label: context.l10n.hostsRouteEventPlanCadenceTitle,
-                  value: plan.stopCadence,
-                  options: [
-                    for (final value in RouteStopCadence.values)
-                      CatchSelectionMenuItem(
-                        value: value,
-                        label: routeCadenceLabel(context.l10n, value),
-                      ),
-                  ],
-                  onChanged: (picked) =>
-                      _changed(plan.copyWith(stopCadence: picked!)),
-                ),
-                CatchMultiChoiceField<RouteStopKind>(
-                  key: CreateEventFormKeys.routeStopKinds,
-                  label: context.l10n.hostsRouteEventPlanStopsTitle,
-                  values: plan.stopKinds.toSet(),
-                  options: [
-                    for (final value in RouteStopKind.values)
-                      CatchSelectionMenuItem(
-                        value: value,
-                        label: routeStopLabel(context.l10n, value),
-                      ),
-                  ],
-                  onChanged: (selection) => _changed(
-                    plan.copyWith(
-                      stopKinds: RouteStopKind.values
-                          .where(selection.contains)
-                          .toList(growable: false),
-                    ),
+            // The fields open under the box, where they need none.
+            disclosureMode: _open
+                ? CatchFieldMode.controlledExpanded
+                : CatchFieldMode.controlledCollapsed,
+            onOpenChanged: (open) => setState(() => _open = open),
+            child: const SizedBox.shrink(),
+          ),
+      ],
+    );
+    if (plan == null || !_open) return box;
+    return CatchStack(
+      gap: CatchStackGap.section,
+      children: [
+        box,
+        CatchSection(
+          children: [
+            CatchChoiceField<RouteMovementMode>(
+              key: CreateEventFormKeys.routeMovement,
+              label: context.l10n.hostsRouteEventPlanMovementTitle,
+              value: plan.movementMode,
+              options: [
+                for (final value in RouteMovementMode.values)
+                  CatchSelectionMenuItem(
+                    value: value,
+                    label: routeMovementLabel(context.l10n, value),
                   ),
-                ),
-                CatchMultiChoiceField<RouteRoleKind>(
-                  key: CreateEventFormKeys.routeRoleKinds,
-                  label: context.l10n.hostsRouteEventPlanRolesTitle,
-                  values: plan.roleKinds.toSet(),
-                  options: [
-                    for (final value in RouteRoleKind.values)
-                      CatchSelectionMenuItem(
-                        value: value,
-                        label: _roleLabel(context, value),
-                      ),
-                  ],
-                  onChanged: (selection) => _changed(
-                    plan.copyWith(
-                      roleKinds: RouteRoleKind.values
-                          .where(selection.contains)
-                          .toList(growable: false),
-                    ),
+              ],
+              onChanged: (picked) =>
+                  _changed(plan.copyWith(movementMode: picked!)),
+            ),
+            CatchChoiceField<RouteShape>(
+              key: CreateEventFormKeys.routeShape,
+              label: context.l10n.hostsRouteEventPlanShapeTitle,
+              value: plan.routeShape,
+              options: [
+                for (final value in RouteShape.values)
+                  CatchSelectionMenuItem(
+                    value: value,
+                    label: routeShapeLabel(context.l10n, value),
                   ),
+              ],
+              onChanged: (picked) =>
+                  _changed(plan.copyWith(routeShape: picked!)),
+            ),
+            CatchChoiceField<RouteGroupStrategy>(
+              key: CreateEventFormKeys.routeGroupStrategy,
+              label: context.l10n.hostsRouteEventPlanGroupTitle,
+              value: plan.groupStrategy,
+              options: [
+                for (final value in RouteGroupStrategy.values)
+                  CatchSelectionMenuItem(
+                    value: value,
+                    label: routeGroupLabel(context.l10n, value),
+                  ),
+              ],
+              onChanged: (picked) =>
+                  _changed(plan.copyWith(groupStrategy: picked!)),
+            ),
+            CatchChoiceField<RouteStopCadence>(
+              key: CreateEventFormKeys.routeStopCadence,
+              label: context.l10n.hostsRouteEventPlanCadenceTitle,
+              value: plan.stopCadence,
+              options: [
+                for (final value in RouteStopCadence.values)
+                  CatchSelectionMenuItem(
+                    value: value,
+                    label: routeCadenceLabel(context.l10n, value),
+                  ),
+              ],
+              onChanged: (picked) =>
+                  _changed(plan.copyWith(stopCadence: picked!)),
+            ),
+            CatchMultiChoiceField<RouteStopKind>(
+              key: CreateEventFormKeys.routeStopKinds,
+              label: context.l10n.hostsRouteEventPlanStopsTitle,
+              values: plan.stopKinds.toSet(),
+              options: [
+                for (final value in RouteStopKind.values)
+                  CatchSelectionMenuItem(
+                    value: value,
+                    label: routeStopLabel(context.l10n, value),
+                  ),
+              ],
+              onChanged: (selection) => _changed(
+                plan.copyWith(
+                  stopKinds: RouteStopKind.values
+                      .where(selection.contains)
+                      .toList(growable: false),
                 ),
-                CatchControlField(
-                  key: CreateEventFormKeys.routePath,
-                  label: context.l10n.hostsRouteEventPlanPathTitle,
-                  help: plan.path.length >= 2
-                      ? context.l10n.hostsRouteEventPlanPathSummary(
-                          count: plan.path.length,
-                          distance: routeDistanceKmLabel(
-                            plan.pathDistanceMeters,
-                          ),
-                        )
-                      : context.l10n.hostsRouteEventPlanPathEmpty,
-                  child: CatchButton(
+              ),
+            ),
+            CatchMultiChoiceField<RouteRoleKind>(
+              key: CreateEventFormKeys.routeRoleKinds,
+              label: context.l10n.hostsRouteEventPlanRolesTitle,
+              values: plan.roleKinds.toSet(),
+              options: [
+                for (final value in RouteRoleKind.values)
+                  CatchSelectionMenuItem(
+                    value: value,
+                    label: _roleLabel(context, value),
+                  ),
+              ],
+              onChanged: (selection) => _changed(
+                plan.copyWith(
+                  roleKinds: RouteRoleKind.values
+                      .where(selection.contains)
+                      .toList(growable: false),
+                ),
+              ),
+            ),
+            CatchControlField(
+              key: CreateEventFormKeys.routePath,
+              label: context.l10n.hostsRouteEventPlanPathTitle,
+              help: plan.path.length >= 2
+                  ? context.l10n.hostsRouteEventPlanPathSummary(
+                      count: plan.path.length,
+                      distance: routeDistanceKmLabel(plan.pathDistanceMeters),
+                    )
+                  : context.l10n.hostsRouteEventPlanPathEmpty,
+              child: CatchStack(
+                direction: CatchStackDirection.row,
+                children: [
+                  CatchButton(
                     key: const ValueKey<String>('create-route-path-open'),
                     label: context.l10n.hostsRouteEventPlanPathAction,
                     variant: CatchButtonVariant.secondary,
@@ -201,49 +219,50 @@ class _CreateRoutePlanSectionState extends State<CreateRoutePlanSection> {
                         ? null
                         : () => _editPath(plan),
                   ),
-                ),
-                CatchMultiChoiceField<_PacePreset>(
-                  key: CreateEventFormKeys.routePaceGroups,
-                  label: context.l10n.hostsRouteEventPlanPaceGroupsTitle,
-                  help: context.l10n.hostsRouteEventPlanPaceGroupsBody,
-                  optional: true,
-                  values: _selectedPacePresets(plan),
-                  options: [
-                    for (final value in _PacePreset.values)
-                      CatchSelectionMenuItem(
-                        value: value,
-                        label: _pacePresetLabel(context, value),
-                      ),
-                  ],
-                  onChanged: (selection) => _changed(
-                    plan.copyWith(paceGroups: _paceGroupsFor(selection)),
-                  ),
-                ),
-                CatchChoiceField<RouteLiveTrackingMode>(
-                  key: CreateEventFormKeys.routeLiveTracking,
-                  label: context.l10n.hostsRouteEventPlanTrackingTitle,
-                  value: plan.liveTrackingPolicy.mode,
-                  options: [
-                    for (final value in RouteLiveTrackingMode.values)
-                      CatchSelectionMenuItem(
-                        value: value,
-                        label: _trackingLabel(context, value),
-                      ),
-                  ],
-                  help: context.l10n.hostsRouteEventPlanTrackingBody,
-                  onChanged: (picked) => _changed(
-                    plan.copyWith(
-                      liveTrackingPolicy: RouteLiveTrackingPolicy(
-                        mode: picked!,
-                        staleAfterSeconds: 120,
-                        retentionMinutes: 60,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
+            CatchMultiChoiceField<_PacePreset>(
+              key: CreateEventFormKeys.routePaceGroups,
+              label: context.l10n.hostsRouteEventPlanPaceGroupsTitle,
+              help: context.l10n.hostsRouteEventPlanPaceGroupsBody,
+              optional: true,
+              values: _selectedPacePresets(plan),
+              options: [
+                for (final value in _PacePreset.values)
+                  CatchSelectionMenuItem(
+                    value: value,
+                    label: _pacePresetLabel(context, value),
+                  ),
+              ],
+              onChanged: (selection) => _changed(
+                plan.copyWith(paceGroups: _paceGroupsFor(selection)),
+              ),
+            ),
+            CatchChoiceField<RouteLiveTrackingMode>(
+              key: CreateEventFormKeys.routeLiveTracking,
+              label: context.l10n.hostsRouteEventPlanTrackingTitle,
+              value: plan.liveTrackingPolicy.mode,
+              options: [
+                for (final value in RouteLiveTrackingMode.values)
+                  CatchSelectionMenuItem(
+                    value: value,
+                    label: _trackingLabel(context, value),
+                  ),
+              ],
+              help: context.l10n.hostsRouteEventPlanTrackingBody,
+              onChanged: (picked) => _changed(
+                plan.copyWith(
+                  liveTrackingPolicy: RouteLiveTrackingPolicy(
+                    mode: picked!,
+                    staleAfterSeconds: 120,
+                    retentionMinutes: 60,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }

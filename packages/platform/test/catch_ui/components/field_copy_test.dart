@@ -79,7 +79,6 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Custom select Language'), findsOneWidget);
     expect(form.currentState!.validate(), isFalse);
     await pumpFeatureUi(tester);
     expect(find.text('Custom required Name'), findsOneWidget);

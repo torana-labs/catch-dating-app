@@ -3,6 +3,7 @@ import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/components/catch_field.dart';
 import 'package:catch_ui/src/components/catch_field_copy.dart';
 import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
+import 'package:catch_ui/src/components/catch_field_label_text_mode.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
 import 'package:catch_ui/src/components/catch_stepper_repeat_button.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
@@ -189,6 +190,8 @@ class _CatchStepperFieldState extends State<CatchStepperField> {
         copy: widget.copy,
         title: widget.title,
         helperText: widget.help,
+        // It always holds a number, so there is nothing to leave out.
+        labelMode: CatchFieldLabelTextMode.visible,
         contract: widget.contract,
         contractExemption: widget.contractExemption,
         controller: _controller,

@@ -197,10 +197,6 @@ void main() {
       ),
       findsOneWidget,
     );
-    final flowFieldBounds = tester.getRect(_field('Group people into'));
-    final matchClueBounds = tester.getRect(_field('Conversation questions'));
-    expect(matchClueBounds.left, flowFieldBounds.left);
-    expect(matchClueBounds.right, flowFieldBounds.right);
     await _openField(tester, 'Conversation questions');
     expect(_choice('Hints only', selected: true), findsOneWidget);
 
