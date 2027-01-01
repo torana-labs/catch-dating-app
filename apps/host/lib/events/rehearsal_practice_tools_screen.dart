@@ -90,19 +90,16 @@ class HostRehearsalPracticeToolsScreen extends ConsumerWidget {
         ),
         body: rehearsal == null
             ? CatchAwaitedBody([read], errorContext: AppErrorContext.event)
-            : CatchPageBody.screen(
-                child: CatchStack(
-                  gap: CatchStackGap.section,
-                  children: hostRehearsalPracticeTools(
-                    rehearsal,
-                    role: role,
-                    busy: busy,
-                    failures: failures,
-                    actions: actions,
-                    onLateJoiner: (actorId) => ref
-                        .read(hostRehearsalLateJoinActionsProvider)
-                        .open(context, sessionId: sessionId, actorId: actorId),
-                  ),
+            : CatchPageBody.sections(
+                hostRehearsalPracticeTools(
+                  rehearsal,
+                  role: role,
+                  busy: busy,
+                  failures: failures,
+                  actions: actions,
+                  onLateJoiner: (actorId) => ref
+                      .read(hostRehearsalLateJoinActionsProvider)
+                      .open(context, sessionId: sessionId, actorId: actorId),
                 ),
               ),
       ),

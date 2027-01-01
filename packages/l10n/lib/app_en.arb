@@ -13596,8 +13596,6 @@
   "@hostPracticeGroupsTitle": {"description": "Practice: suggesting and publishing a group change.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostPracticeGroupsBody": "Suggest a move first. When you’re happy with it, show it to guests.",
   "@hostPracticeGroupsBody": {"description": "Practice group change note.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
-  "hostPracticeGroupsWho": "Who moves",
-  "@hostPracticeGroupsWho": {"description": "Practice group change: choose guests.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostPracticeGroupsWhere": "Where to",
   "@hostPracticeGroupsWhere": {"description": "Practice group change: choose a group.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostPracticeGroupsSuggest": "Suggest change",
@@ -15066,8 +15064,6 @@
   "@hostFormRedo": {"description": "Reapplies the most recently undone form-builder edit.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms"},
   "hostEventRehearsalTitle": "Dress rehearsal",
   "@hostEventRehearsalTitle": {"description": "Event rehearsal route title.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalBadge": "Rehearsal",
-  "@hostEventRehearsalBadge": {"description": "Persistent rehearsal mode badge.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalLeaveTitle": "Leave rehearsal?",
   "@hostEventRehearsalLeaveTitle": {"description": "Confirms leaving an active rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalLeaveBody": "You can come back to it until its time runs out.",
@@ -15076,8 +15072,6 @@
   "@hostEventRehearsalLeaveAction": {"description": "Leaves an active rehearsal after confirmation.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalScenario": "What to practice",
   "@hostEventRehearsalScenario": {"description": "Rehearsal scenario field label.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalActorCount": "{count, plural, =1{1 made-up guest} other{{count} made-up guests}}",
-  "@hostEventRehearsalActorCount": {"description": "Synthetic rehearsal guest count.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalScenarioSmoothRun": "Everything goes well",
   "@hostEventRehearsalScenarioSmoothRun": {"description": "Happy-path rehearsal scenario title.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalScenarioSmoothRunBody": "Nothing goes wrong.",
@@ -15136,14 +15130,6 @@
   "@hostEventRehearsalSetupTitle": {"description": "Rehearsal setup section title.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalSetupFrozen": "You can’t change the setup once it has started. Start over, or make a copy.",
   "@hostEventRehearsalSetupFrozen": {"description": "Rehearsal setup freeze guidance.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalFieldTitle": "Practice event name",
-  "@hostEventRehearsalFieldTitle": {"description": "Rehearsal title input.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalFieldLocation": "Practice location",
-  "@hostEventRehearsalFieldLocation": {"description": "Rehearsal location input.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalFieldGoal": "What you want from it",
-  "@hostEventRehearsalFieldGoal": {"description": "Rehearsal Host goal input.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalFieldPrompt": "Question for guests",
-  "@hostEventRehearsalFieldPrompt": {"description": "Rehearsal guest prompt input.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalRunTitle": "Practice event",
   "@hostEventRehearsalRunTitle": {"description": "Rehearsal run-control section title.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalStart": "Start",
@@ -15262,8 +15248,6 @@
   "@hostEventRehearsalSignalHelp": {"description": "Synthetic guest help signal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalSignalPromptComplete": "Answered the question",
   "@hostEventRehearsalSignalPromptComplete": {"description": "Synthetic guest prompt-completion signal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalModules": "What’s included",
-  "@hostEventRehearsalModules": {"description": "Rehearsal playbook module selector.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalModuleArrival": "Arrival",
   "@hostEventRehearsalModuleArrival": {"description": "Arrival playbook module.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalModuleFirstHello": "First Hello",
@@ -16283,8 +16267,6 @@
   "@hostEventRehearsalStaffNoDuty": {"description": "Practice staff configuration copy.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation.widgets.event_rehearsal_staff_section"},
   "hostEventRehearsalStaffFormerGroup": "A group that’s gone",
   "@hostEventRehearsalStaffFormerGroup": {"description": "Practice staff configuration copy.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation.widgets.event_rehearsal_staff_section"},
-  "hostEventRehearsalStaffEdit": "Change job",
-  "@hostEventRehearsalStaffEdit": {"description": "Practice staff configuration copy.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation.widgets.event_rehearsal_staff_section"},
   "hostEventRehearsalStaffRemove": "Remove",
   "@hostEventRehearsalStaffRemove": {"description": "Practice staff configuration copy.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation.widgets.event_rehearsal_staff_section"},
   "hostEventRehearsalStaffSave": "Save",
@@ -16295,8 +16277,6 @@
   "@hostEventRehearsalStaffRetry": {"description": "Practice staff configuration copy.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation.widgets.event_rehearsal_staff_section"},
   "hostEventRehearsalStaffPending": "We’re not sure this was saved. Check before you change anything else.",
   "@hostEventRehearsalStaffPending": {"description": "Practice staff configuration copy.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation.widgets.event_rehearsal_staff_section"},
-  "hostEventRehearsalStaffRefresh": "Reload",
-  "@hostEventRehearsalStaffRefresh": {"description": "Practice staff configuration copy.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation.widgets.event_rehearsal_staff_section"},
   "hostEventRehearsalStaffReviewChanged": "The practice has moved on. Reload the team before you change it.",
   "@hostEventRehearsalStaffReviewChanged": {"description": "Practice staff configuration copy.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation.widgets.event_rehearsal_staff_section"},
   "hostEventRehearsalStaffExpired": "Not helping anymore",
@@ -18903,20 +18883,6 @@
     "x-owner": "product",
     "x-surface": "event_rehearsal.presentation"
   },
-  "hostRehearsalEventTypeDescription": "What kind of event to practice",
-  "@hostRehearsalEventTypeDescription": {
-    "description": "Dress rehearsal entry and optional configuration: EventTypeDescription.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_rehearsal.presentation"
-  },
-  "hostRehearsalGuests": "Guests",
-  "@hostRehearsalGuests": {
-    "description": "Dress rehearsal entry and optional configuration: Guests.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_rehearsal.presentation"
-  },
   "hostRehearsalCopiedGuests": "{count, plural, =1{1 guest} other{{count} guests}} from this event",
   "@hostRehearsalCopiedGuests": {
     "description": "Dress rehearsal entry and optional configuration: CopiedGuests.",
@@ -18939,13 +18905,6 @@
   "hostRehearsalGuestCount": "Number of made-up guests",
   "@hostRehearsalGuestCount": {
     "description": "Dress rehearsal entry and optional configuration: GuestCount.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_rehearsal.presentation"
-  },
-  "hostRehearsalGuestCountRange": "Choose from 2 to 50 guests.",
-  "@hostRehearsalGuestCountRange": {
-    "description": "Dress rehearsal entry and optional configuration: GuestCountRange.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_rehearsal.presentation"
@@ -18976,13 +18935,6 @@
     "x-owner": "product",
     "x-surface": "event_rehearsal.presentation"
   },
-  "hostRehearsalEventDetailsDescription": "Title, venue, duration and host notes",
-  "@hostRehearsalEventDetailsDescription": {
-    "description": "Dress rehearsal entry and optional configuration: EventDetailsDescription.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_rehearsal.presentation"
-  },
   "hostRehearsalEventTitle": "Event title",
   "@hostRehearsalEventTitle": {
     "description": "Dress rehearsal entry and optional configuration: EventTitle.",
@@ -18993,13 +18945,6 @@
   "hostRehearsalVenue": "Venue",
   "@hostRehearsalVenue": {
     "description": "Dress rehearsal entry and optional configuration: Venue.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_rehearsal.presentation"
-  },
-  "hostRehearsalDuration": "Event length (minutes)",
-  "@hostRehearsalDuration": {
-    "description": "Dress rehearsal entry and optional configuration: Duration.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_rehearsal.presentation"
@@ -19028,13 +18973,6 @@
   "hostRehearsalPlaybook": "What’s included",
   "@hostRehearsalPlaybook": {
     "description": "Dress rehearsal entry and optional configuration: Playbook.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_rehearsal.presentation"
-  },
-  "hostRehearsalPlaybookDescription": "Choose which parts of the event to include",
-  "@hostRehearsalPlaybookDescription": {
-    "description": "Dress rehearsal entry and optional configuration: PlaybookDescription.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_rehearsal.presentation"
@@ -22738,8 +22676,6 @@
   "@hostEventsRehearsalClose": {"description": "Rehearsal close label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsRehearsalErrorTitle": "This rehearsal didn’t load",
   "@hostEventsRehearsalErrorTitle": {"description": "Rehearsal error title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
-  "hostEventsRehearsalBadge": "Practice · nothing is sent or charged",
-  "@hostEventsRehearsalBadge": {"description": "Rehearsal practice badge.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsRehearsalTitle": "Run the event before it happens.",
   "@hostEventsRehearsalTitle": {"description": "Rehearsal page title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsRehearsalEndedTitle": "This rehearsal is over.",

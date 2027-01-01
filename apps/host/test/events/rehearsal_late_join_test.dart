@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_form.dart';
@@ -13,7 +12,6 @@ import 'package:catch_live/domain/event_assistance_runtime_configuration.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_rehearsal_assistance_command.dart';
 import 'package:catch_live/domain/event_rehearsal_movement.dart';
-import 'package:catch_platform/cryptography/sha256_digest.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_assistance_fixtures.dart';
@@ -23,6 +21,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../support/events/rehearsal_late_join_fixtures.dart';
 
 void main() {
   setUpAll(loadCatchTestFonts);
@@ -442,65 +442,6 @@ void main() {
     });
   });
 }
-
-/// The departed movement fixture with the host settings review its session
-/// carries, as the host reads it in practice tools.
-Map<String, Object?> lateJoinBootstrap(String name) {
-  final raw = movementBootstrap(name);
-  final session = raw['session']! as Map<String, Object?>;
-  final review = raw['movementReview']! as Map<String, Object?>;
-  final staff = raw['staffReview']! as Map<String, Object?>;
-  final id = session['id']! as String;
-  final start = 0;
-  final minutes = (session['setup']! as Map)['durationMinutes']! as int;
-  final groups = [
-    for (final group in staff['groups']! as List)
-      {
-        'groupId': (group as Map)['groupId'],
-        'label': group['label'],
-        'preference': {'kind': 'inherit'},
-        'effective': null,
-        'status': 'unconfigured',
-        'origin': 'none',
-        'setup': {
-          'eventEnd': start + minutes * 60000,
-          'destinations': (review['progress']! as Map)['destinations'],
-        },
-      },
-  ];
-  raw['settingsReview'] = {
-    'context': {
-      'mode': 'rehearsal',
-      'rehearsalId': id,
-      'virtualEventId': 'practice:${sha256Digest(jsonEncode(id))}',
-      'clockId': staff['clockId'],
-    },
-    'setupRevision': session['setupRevision'],
-    'runtimeRevision': session['runtimeRevision'],
-    'serverTime': 1000,
-    'sourceHash': 'a' * 64,
-    'canConfigure': true,
-    'runtime': null,
-    'suggested': {
-      'kind': 'lateJoin',
-      'version': 1,
-      'setting': {'kind': 'enabled', 'authority': 'executeWithinPolicy'},
-      'config': {
-        'destination': {'kind': 'confirmedGroupProgress'},
-        'cutoff': {'kind': 'eventEnd'},
-        'maxMessagesPerEpisode': 3,
-        'minimumMinutesBetweenMessages': 10,
-        'updateOn': 'materialGuidanceChange',
-        'unanswered': 'keepUnknownUntilCutoff',
-      },
-    },
-    'groups': groups,
-  };
-  return raw;
-}
-
-EventRehearsalBootstrap lateJoinSnapshot(String name) =>
-    EventRehearsalBootstrap.fromCallableData(lateJoinBootstrap(name));
 
 /// Answers rehearsal reads from the late joiner fixture and holds each
 /// assistance command until the test confirms it.

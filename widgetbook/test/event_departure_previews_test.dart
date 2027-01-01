@@ -1,5 +1,5 @@
-import 'package:catch_host_app/live/assistance/event_assistance_departure_roster_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_form.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_departure_roster_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_movement_section.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';

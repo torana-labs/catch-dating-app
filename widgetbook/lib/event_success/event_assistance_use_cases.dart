@@ -16,8 +16,8 @@ import 'package:catch_host_app/live/rehearsal/event_rehearsal_membership_sheet.d
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_pending_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_practice_role_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_staff_controller.dart';
-import 'package:catch_host_app/live/rehearsal/event_rehearsal_staff_edit_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_staff_section.dart';
+import 'package:catch_host_app/live/rehearsal/event_rehearsal_staff_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_sweep_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_visit_sheet.dart';
 import 'package:catch_live/data/event_assistance_accountability_repository.dart';
@@ -141,11 +141,19 @@ Widget assistancePracticeStaff(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Edit duty with exact retry',
-  type: EventRehearsalStaffEditSection,
+  type: EventRehearsalStaffSheet,
   path: _path,
 )
 Widget assistancePracticeStaffEdit(BuildContext context) =>
     const _AssistancePreview(surface: _Surface.practiceStaffEdit);
+
+@widgetbook.UseCase(
+  name: 'The fields of one duty',
+  type: EventRehearsalStaffFieldsSection,
+  path: _path,
+)
+Widget assistancePracticeStaffFields(BuildContext context) =>
+    assistancePracticeStaffEdit(context);
 
 @widgetbook.UseCase(
   name: 'Shared group responsibility actions',
@@ -418,5 +426,5 @@ class _StaffEditPreviewState extends ConsumerState<_StaffEditPreview> {
 
   @override
   Widget build(BuildContext context) =>
-      const EventRehearsalStaffSection(sessionId: 'practice-room');
+      const EventRehearsalStaffSheet(sessionId: 'practice-room');
 }

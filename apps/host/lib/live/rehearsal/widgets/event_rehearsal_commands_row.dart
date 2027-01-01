@@ -5,12 +5,12 @@ typedef EventRehearsalCommand = ({
   String id,
   String label,
   CatchButtonVariant variant,
-  VoidCallback onPressed,
+  VoidCallback? onPressed,
 });
 
 /// The buttons that run a practice command. Only the one that was pressed shows
 /// that it is at work; until it is done the others keep their look and do
-/// nothing.
+/// nothing. One without an action can't run now.
 class EventRehearsalCommandsRow extends StatefulWidget {
   const EventRehearsalCommandsRow({
     super.key,
@@ -52,10 +52,13 @@ class _EventRehearsalCommandsRowState extends State<EventRehearsalCommandsRow> {
           status: widget.busy && _pressed == command.id
               ? CatchButtonStatus.loading
               : CatchButtonStatus.idle,
-          onPressed: () {
-            if (widget.busy) return;
-            _pressed = command.id;
-            command.onPressed();
+          onPressed: switch (command.onPressed) {
+            null => null,
+            final run => () {
+              if (widget.busy) return;
+              _pressed = command.id;
+              run();
+            },
           },
         ),
     ],

@@ -1,7 +1,7 @@
 import 'package:catch_host_app/live/assistance/event_assistance_group_roster_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_membership_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_visit_form.dart';
-import 'package:catch_host_app/live/rehearsal/event_rehearsal_staff_edit_section.dart';
+import 'package:catch_host_app/live/rehearsal/event_rehearsal_staff_sheet.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,7 +36,7 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(
           preview == assistancePracticeStaffEdit
-              ? find.byType(EventRehearsalStaffEditSection)
+              ? find.byType(EventRehearsalStaffSheet)
               : preview == assistanceLiveMembership ||
                     preview == assistancePracticeMembership
               ? find.byType(EventAssistanceMembershipForm)

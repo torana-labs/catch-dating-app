@@ -1,5 +1,5 @@
-import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_request_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_form.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_request_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_history_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_visit_form.dart';
 import 'package:catch_platform/theme/app_theme.dart';
