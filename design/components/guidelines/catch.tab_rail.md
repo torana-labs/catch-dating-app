@@ -12,7 +12,7 @@ Picks one of a few. In the apps it has two looks: the pages of a screen are word
 Words stand 24 apart at the row title’s size and start at the page’s edge; when they do not fit they scroll, and the open one stays in view. The pill track is white on a tile and night on dark. Its options never clip: on the web, a track that does not fit scrolls with a fade and keeps the chosen one in view.
 
 ## States and motion
-The line and the pill slide over 240 ms, and follow the finger when a phone swipes between pages.
+The line and the pill slide over 240 ms, and follow the finger when a phone swipes between pages. In the apps Tab reaches each option and draws a ring inside it; Enter or Space chooses it.
 
 <!-- generated:flutter:start -->
 ## Flutter

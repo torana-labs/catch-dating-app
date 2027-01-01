@@ -5,6 +5,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_option.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_transitions.dart';
+import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:flutter/foundation.dart';
@@ -142,9 +143,15 @@ class _CatchPageRailState<T> extends State<CatchPageRail<T>> {
                           ].join(' '),
                           onTap: tapOf(option),
                           excludeSemantics: true,
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
+                          child: CatchPressSurface(
                             onTap: tapOf(option),
+                            shape: const RoundedRectangleBorder(
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(CatchRadius.xs),
+                              ),
+                            ),
+                            focusRing: t.ink,
+                            excludeFromSemantics: true,
                             // The room between two names belongs to both.
                             child: Padding(
                               padding: EdgeInsetsDirectional.only(

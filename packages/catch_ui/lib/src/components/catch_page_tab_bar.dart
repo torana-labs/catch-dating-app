@@ -5,6 +5,7 @@ import 'package:catch_ui/src/components/catch_option.dart';
 import 'package:catch_ui/src/components/catch_page_rail.dart';
 import 'package:catch_ui/src/components/catch_primary_rail.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/primitives/catch_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:flutter/foundation.dart';
@@ -144,7 +145,7 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
         ? t.nested
         : t.tile;
     const pill = BorderRadius.all(Radius.circular(CatchRadius.pill));
-    Widget item(int at, {bool wraps = false}) {
+    Widget item(int at, {bool wraps = false, BorderRadius corners = pill}) {
       final option = options[at];
       final on = chosen && at == index;
       final count = option.count;
@@ -189,9 +190,11 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
         ].join(' '),
         onTap: press,
         excludeSemantics: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
+        child: CatchPressSurface(
           onTap: press,
+          shape: RoundedRectangleBorder(borderRadius: corners),
+          focusRing: color,
+          excludeFromSemantics: true,
           child: AnimatedDefaultTextStyle(
             duration: duration,
             style: TextStyle(color: color),
@@ -309,7 +312,7 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
                         top: place.top,
                         width: place.width,
                         height: place.height,
-                        child: item(at, wraps: wraps),
+                        child: item(at, wraps: wraps, corners: pillRadius),
                       ),
                   ],
                 ),
