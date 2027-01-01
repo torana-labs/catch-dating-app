@@ -133,6 +133,16 @@ class HostFormAutomationsBody extends StatelessWidget {
         if (state.runs.isNotEmpty)
           CatchSection(
             title: l10n.hostFormAutomationsRuns,
+            more: state.hasMore
+                ? CatchSectionMore(
+                    key: const ValueKey<String>('automation-runs-more'),
+                    label: l10n.hostPeopleShowMore,
+                    status: state.loadingMore
+                        ? CatchButtonStatus.loading
+                        : CatchButtonStatus.idle,
+                    onPressed: onLoadMore,
+                  )
+                : null,
             children: [
               CatchText(
                 l10n.hostAutomationRunHelp,
@@ -155,17 +165,6 @@ class HostFormAutomationsBody extends StatelessWidget {
                   body: hostFormAutomationRunBody(l10n, run),
                   onTap: null,
                   end: const CatchRowEnd.none(),
-                ),
-              if (state.hasMore)
-                CatchButton(
-                  key: const ValueKey<String>('automation-runs-more'),
-                  label: l10n.hostFormAutomationsLoadMore,
-                  variant: CatchButtonVariant.secondary,
-                  fullWidth: true,
-                  status: state.loadingMore
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: state.loadingMore ? null : onLoadMore,
                 ),
             ],
           ),

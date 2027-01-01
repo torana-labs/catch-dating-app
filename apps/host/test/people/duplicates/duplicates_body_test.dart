@@ -48,6 +48,7 @@ HostDuplicatesState _ready({
   HostDuplicatesView view = HostDuplicatesView.open,
   List<HostContactMergeCandidate>? pairs,
   bool canLoadMore = false,
+  Object? loadMoreError,
   bool truncated = false,
 }) => HostDuplicatesState(
   status: HostDuplicatesStatus.ready,
@@ -56,6 +57,7 @@ HostDuplicatesState _ready({
   openCount: 1,
   markedCount: 2,
   canLoadMore: canLoadMore,
+  loadMoreError: loadMoreError,
   truncated: truncated,
 );
 
@@ -150,7 +152,16 @@ void main() {
     expect(calls.retry, 1);
 
     calls = await _pump(tester, _ready(canLoadMore: true));
+    expect(find.text('Show more'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('host-duplicates-show-more')));
+    expect(calls.more, 1);
+
+    calls = await _pump(
+      tester,
+      _ready(canLoadMore: true, loadMoreError: StateError('offline')),
+    );
+    expect(find.text('We couldn’t load more pairs.'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
     expect(calls.more, 1);
   });
 

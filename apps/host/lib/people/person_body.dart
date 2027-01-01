@@ -303,10 +303,6 @@ class _HostPersonStats extends StatelessWidget {
       CatchMetricTile.stat(
         label: l10n.hostPeopleStatMissed,
         value: numbers.format(state.missed),
-        note: state.missed == 0 && state.nights > 0
-            ? l10n.hostPeopleStatMissedNever
-            : null,
-        noteTone: CatchMetricTileTone.success,
       ),
     ];
     return CatchMetricSection(children: tiles);

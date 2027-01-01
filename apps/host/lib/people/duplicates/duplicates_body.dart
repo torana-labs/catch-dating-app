@@ -128,27 +128,22 @@ class HostPeopleDuplicatesBody extends StatelessWidget {
                 onReopen: open ? null : () => onReopen(pair),
               ),
             if (state.canLoadMore)
-              CatchStack(
-                gap: CatchStackGap.g4,
-                align: CatchStackAlign.start,
-                children: [
-                  if (state.loadMoreError != null)
-                    CatchText(
-                      l10n.hostPeopleDuplicatesMoreError,
-                      variant: CatchTextVariant.bodyMeta,
-                      tone: CatchTextTone.danger,
-                    ),
-                  CatchButton(
-                    key: const ValueKey<String>('host-duplicates-show-more'),
-                    label: l10n.hostPeopleShowMore,
-                    variant: CatchButtonVariant.quiet,
-                    size: CatchButtonSize.sm,
-                    status: state.loadingMore
-                        ? CatchButtonStatus.loading
-                        : CatchButtonStatus.idle,
-                    onPressed: state.loadingMore ? null : onLoadMore,
-                  ),
-                ],
+              // The pairs are cards, so the next page's row has its own box.
+              CatchSection(
+                more: CatchSectionMore(
+                  key: const ValueKey<String>('host-duplicates-show-more'),
+                  label: state.loadMoreError == null
+                      ? l10n.hostPeopleShowMore
+                      : l10n.hostPeopleRetry,
+                  status: state.loadingMore
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  error: state.loadMoreError == null
+                      ? null
+                      : l10n.hostPeopleDuplicatesMoreError,
+                  onPressed: onLoadMore,
+                ),
+                children: const [],
               ),
           ],
         ),

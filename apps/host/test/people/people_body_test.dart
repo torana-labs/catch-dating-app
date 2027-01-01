@@ -194,7 +194,6 @@ void main() {
     expect(find.text('Spent'), findsOneWidget);
     expect(find.text('₹3,494'), findsOneWidget);
     expect(find.text('Missed'), findsWidgets);
-    expect(find.text('never a no-show'), findsOneWidget);
     expect(find.text('Booked'), findsOneWidget);
     expect(find.text('Came'), findsNWidgets(4));
     expect(find.textContaining('Loves the food round'), findsOneWidget);
@@ -223,6 +222,5 @@ void main() {
     );
     expect(find.text('No nights with you yet'), findsOneWidget);
     expect(find.text('No nights yet.'), findsOneWidget);
-    expect(find.text('never a no-show'), findsNothing);
   });
 }
