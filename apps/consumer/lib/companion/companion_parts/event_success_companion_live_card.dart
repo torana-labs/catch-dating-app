@@ -1,137 +1,5 @@
 part of '../event_success_companion_screen.dart';
 
-@immutable
-class AssignmentOptOutActionState {
-  const AssignmentOptOutActionState({
-    required this.optedOut,
-    this.isSaving = false,
-  });
-
-  final bool optedOut;
-  final bool isSaving;
-
-  bool get included => !optedOut;
-}
-
-class MicroPodCard extends StatelessWidget {
-  const MicroPodCard({
-    super.key,
-    required this.assignment,
-    required this.peerProfiles,
-    required this.peersLoading,
-    required this.actionState,
-    required this.onIncludeChanged,
-  });
-
-  final EventSuccessAssignment? assignment;
-  final List<PublicProfile> peerProfiles;
-  final bool peersLoading;
-  final AssignmentOptOutActionState actionState;
-  final ValueChanged<bool> onIncludeChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final assigned = assignment;
-    final optedOut = actionState.optedOut;
-    final groupSlots =
-        assigned?.groupRotationSlots ?? const <EventSuccessGroupRotationSlot>[];
-    final profilesByUid = {
-      for (final profile in peerProfiles) profile.uid: profile,
-    };
-    return CompanionStageSurface(
-      child: IncludeMeField(
-        label: l10n
-            .eventSuccessEventSuccessCompanionLiveCardsLabelIncludeMeInStarter,
-        included: actionState.included,
-        busy: actionState.isSaving,
-        onChanged: onIncludeChanged,
-      ),
-    );
-  }
-}
-
-class RotationScheduleCard extends StatelessWidget {
-  const RotationScheduleCard({
-    super.key,
-    required this.assignment,
-    required this.peerProfiles,
-    required this.peersLoading,
-    required this.actionState,
-    required this.onIncludeChanged,
-  });
-
-  final EventSuccessAssignment? assignment;
-  final List<PublicProfile> peerProfiles;
-  final bool peersLoading;
-  final AssignmentOptOutActionState actionState;
-  final ValueChanged<bool> onIncludeChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final assigned = assignment;
-    final optedOut = actionState.optedOut;
-    final profilesByUid = {
-      for (final profile in peerProfiles) profile.uid: profile,
-    };
-    return CompanionStageSurface.card(
-      icon: CatchIcons.swap,
-      kicker:
-          l10n.eventSuccessEventSuccessCompanionLiveCardsLabelTimedRotations,
-      title: optedOut
-          ? l10n.eventSuccessEventSuccessCompanionLiveCardsTextTimedRotationsPausedFor
-          : assigned?.displayTitle ??
-                l10n.eventSuccessEventSuccessCompanionLiveCardsTextYourRotationScheduleIs,
-      body: optedOut
-          ? l10n.eventSuccessEventSuccessCompanionLiveCardsTextYouWonTBe
-          : assigned?.displaySubtitle ??
-                l10n.eventSuccessEventSuccessCompanionLiveCardsTextYourTimedPairingsAppear,
-      children: [
-        if (assigned != null)
-          if (peersLoading)
-            CatchBadge(
-              label: l10n
-                  .eventSuccessEventSuccessCompanionLiveCardsLabelLoadingPartnerNames,
-              icon: CatchIcons.pending,
-            )
-          else
-            CatchStack(
-              gap: CatchStackGap.g8,
-              children: [
-                for (final entry in rotationScheduleEntries(assigned))
-                  switch (entry) {
-                    RotationScheduleSlot(:final slot) => RotationSlotRow(
-                      slot: slot,
-                      peerName:
-                          profilesByUid[slot.peerUid]?.name ??
-                          l10n.eventSuccessEventSuccessCompanionLiveCardsVisiblecopyPartner,
-                      opponentNames: [
-                        for (final uid in slot.opponentUids)
-                          profilesByUid[uid]?.name ??
-                              l10n.eventSuccessCompanionDoublesOpponent,
-                      ],
-                    ),
-                    RotationScheduleBench(:final slot) => BenchSlotRow(
-                      slot: slot,
-                    ),
-                  },
-              ],
-            ),
-        CompanionStageActionSection(
-          child: IncludeMeField(
-            label: l10n
-                .eventSuccessEventSuccessCompanionLiveCardsLabelIncludeMeInTimed,
-            included: actionState.included,
-            busy: actionState.isSaving,
-            onChanged: onIncludeChanged,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 /// Informational preview of what the host will guide the attendee through
 /// once check-in opens. Opt-out controls live on the at-event cards instead.
 class PreCheckInPlanningCard extends StatelessWidget {
@@ -228,6 +96,7 @@ class CompanionPreviewText extends StatelessWidget {
   }
 }
 
+/// Whether the host puts this guest in groups or pairs.
 class IncludeMeField extends StatelessWidget {
   const IncludeMeField({
     super.key,
@@ -244,16 +113,13 @@ class IncludeMeField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchStack(
-      direction: CatchStackDirection.row,
-      align: CatchStackAlign.center,
+    return CatchSection(
       children: [
-        Expanded(child: CatchText(label, variant: CatchTextVariant.titleRow)),
-        CatchToggleInput(
+        CatchSettingRow(
+          title: label,
+          value: included,
           contract: CatchContractConstraints
               .mobileFormStateEventSuccessLiveCardIncluded,
-          value: included,
-          semanticLabel: label,
           onChanged: busy ? null : onChanged,
         ),
       ],

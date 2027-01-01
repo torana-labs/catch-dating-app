@@ -171,7 +171,6 @@ void _registerEventSuccessCompanionProfilesTests() {
     );
 
     expect(find.text('Pod A'), findsOneWidget);
-    expect(find.text('4 people in this event pod.'), findsOneWidget);
     expect(find.text('4 people'), findsOneWidget);
     expect(find.text('Rhea'), findsOneWidget);
     expect(find.text('Naina'), findsOneWidget);
@@ -259,14 +258,12 @@ void _registerEventSuccessCompanionProfilesTests() {
     );
 
     expect(find.text('2 table rotations'), findsOneWidget);
-    expect(find.text('Round 1'), findsOneWidget);
+    expect(find.textContaining('Round 1 ·'), findsOneWidget);
     expect(find.text('Table A'), findsOneWidget);
-    expect(find.text('Round 2'), findsOneWidget);
+    expect(find.text('Rhea, Naina'), findsOneWidget);
+    expect(find.textContaining('Round 2 ·'), findsOneWidget);
     expect(find.text('Table B'), findsOneWidget);
-    expect(find.text('Rhea'), findsOneWidget);
-    expect(find.text('Naina'), findsOneWidget);
-    expect(find.text('Kabir'), findsOneWidget);
-    expect(find.text('Dev'), findsOneWidget);
+    expect(find.text('Kabir, Dev'), findsOneWidget);
   });
 
   testWidgets('companion screen shows assigned rotation schedule', (
@@ -324,7 +321,7 @@ void _registerEventSuccessCompanionProfilesTests() {
     );
 
     expect(find.text('1 guided rotation'), findsOneWidget);
-    expect(find.text('Round 1'), findsOneWidget);
+    expect(find.textContaining('Round 1 ·'), findsOneWidget);
     expect(find.textContaining('Rhea'), findsOneWidget);
     expect(find.text('Include me in timed rotations'), findsOneWidget);
   });
@@ -385,9 +382,8 @@ void _registerEventSuccessCompanionProfilesTests() {
       ),
     );
 
-    expect(find.text('Rotation reveal'), findsWidgets);
-    expect(find.text('No names shown yet'), findsWidgets);
-    expect(find.textContaining('Next reveal in'), findsOneWidget);
+    expect(find.text('Your next partner'), findsOneWidget);
+    expect(find.byType(EventSuccessCountdownIndicator), findsOneWidget);
     expect(find.textContaining('Rhea'), findsNothing);
   });
 
@@ -447,9 +443,7 @@ void _registerEventSuccessCompanionProfilesTests() {
       ),
     );
 
-    expect(find.text('Revealed'), findsOneWidget);
-    expect(find.text('Unlocked together'), findsOneWidget);
-    expect(find.textContaining('Rhea'), findsOneWidget);
+    expect(find.textContaining("You're with Rhea"), findsOneWidget);
     expect(find.textContaining('stronger interest'), findsOneWidget);
   });
 
@@ -570,10 +564,7 @@ void _registerEventSuccessCompanionProfilesTests() {
       );
 
       expect(find.text('Timed rotations paused for you'), findsOneWidget);
-      expect(
-        find.text("You won't be included when the host runs the generator."),
-        findsOneWidget,
-      );
+      expect(find.text("You won't be given a partner."), findsOneWidget);
       expect(find.text('Include me in timed rotations'), findsOneWidget);
       expect(find.text('1 guided rotation'), findsNothing);
     },
@@ -624,10 +615,7 @@ void _registerEventSuccessCompanionProfilesTests() {
     );
 
     expect(find.text('Starter groups paused for you'), findsOneWidget);
-    expect(
-      find.text("You won't be included when the host runs the generator."),
-      findsOneWidget,
-    );
+    expect(find.text("You won't be put in a group."), findsOneWidget);
     expect(find.text('Include me in starter groups'), findsOneWidget);
     expect(find.text('Pod A'), findsNothing);
   });
@@ -794,7 +782,7 @@ void _registerEventSuccessCompanionProfilesTests() {
     await pumpFeatureUi(tester);
 
     expect(find.text('1 guided rotation'), findsOneWidget);
-    expect(find.text('Round 1'), findsOneWidget);
+    expect(find.textContaining('Round 1 ·'), findsOneWidget);
     expect(find.textContaining('Rhea'), findsOneWidget);
   });
 

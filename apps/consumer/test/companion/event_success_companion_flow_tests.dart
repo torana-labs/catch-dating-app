@@ -82,7 +82,7 @@ void _registerEventSuccessCompanionFlowTests() {
         400,
         scrollable: verticalScroll(EventSuccessCompanionKeys.scrollView),
       );
-      expect(find.text('Host can see'), findsOneWidget);
+      expect(find.textContaining('Only the host sees'), findsOneWidget);
       expect(find.text('Rhea'), findsOneWidget);
 
       await tester.scrollUntilVisible(
@@ -100,6 +100,9 @@ void _registerEventSuccessCompanionFlowTests() {
       expect(request.data()?['targetUid'], 'runner-2');
       expect(request.data()?['status'], 'active');
       expect(request.data()?['hostVisibleConsent'], isTrue);
+      // The person asked for carries the way to take it back.
+      expect(find.text('Withdraw'), findsOneWidget);
+      expect(find.text('Ask host'), findsNothing);
     },
   );
 
@@ -288,6 +291,43 @@ void _registerEventSuccessCompanionFlowTests() {
     expect(find.textContaining(plan.playbook.title), findsNothing);
   });
 
+  testWidgets('a prompt leads the screen until the guest skips it', (
+    tester,
+  ) async {
+    final event = EventSuccessCompanionFixtures.socialEvent;
+    final plan = EventSuccessCompanionFixtures.socialPromptPlan;
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: EventSuccessCompanionScreen(
+            onSaveCompatibilityAnswers: (_) async {},
+            event: event,
+            plan: plan,
+            userProfile: buildUser(),
+            participation: EventSuccessCompanionFixtures.attendedParticipation(
+              event: event,
+            ),
+            wingmanRequestCandidates: const [],
+            now: event.startTime.add(const Duration(minutes: 12)),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final prompt = plan.attendeePromptFor(event);
+    expect(find.text(prompt), findsOneWidget);
+    expect(find.text('You can skip any prompt.'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('companionPromptSkip')));
+    await pumpFeatureUi(tester);
+
+    expect(find.text(prompt), findsNothing);
+    expect(find.text('You can skip any prompt.'), findsNothing);
+    expect(find.text('The host is running the room'), findsOneWidget);
+  });
+
   testWidgets('companion screen shows assigned First Hello mission', (
     tester,
   ) async {
@@ -360,8 +400,9 @@ void _registerEventSuccessCompanionFlowTests() {
       ),
     );
 
-    expect(find.text('Your first arrival mission is live.'), findsOneWidget);
-    expect(find.text('Find Arjun.'), findsOneWidget);
+    // The person leads; the line that only announced them is gone.
+    expect(find.text('Say hello to check in'), findsNothing);
+    expect(find.text('Find Arjun'), findsOneWidget);
     expect(
       find.text('Ask what kind of partner makes an event feel easy to join.'),
       findsOneWidget,
@@ -422,7 +463,7 @@ void _registerEventSuccessCompanionFlowTests() {
       ),
     );
 
-    expect(find.text('Start your First Hello.'), findsOneWidget);
+    expect(find.text('Say hello to check in'), findsOneWidget);
     expect(find.text('A few quick questions'), findsNothing);
 
     await tester.tap(find.widgetWithText(CatchButton, 'Start First Hello'));

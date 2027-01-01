@@ -1,3 +1,6 @@
+import 'package:catch_consumer_app/companion/companion_moment_surface.dart';
+import 'package:catch_consumer_app/companion/companion_people_row.dart';
+import 'package:catch_consumer_app/companion/companion_schedule_row.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_screen.dart';
 import 'package:catch_consumer_app/companion/event_success_reveal_cinematic_overlay.dart';
 import 'package:material_ui/material_ui.dart';
@@ -92,20 +95,6 @@ Widget eventSuccessStrictFirstHelloCheckInCard(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: "GroupRotationSlotRow",
-  type: GroupRotationSlotRow,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictGroupRotationSlotRow(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "GroupRotationSlotRow",
-  );
-}
-
-@widgetbook.UseCase(
   name: "IncludeMeField",
   type: IncludeMeField,
   path:
@@ -150,20 +139,6 @@ Widget eventSuccessStrictCompanionOthersInRoomText(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: "MicroPodCard",
-  type: MicroPodCard,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictMicroPodCard(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "MicroPodCard",
-  );
-}
-
-@widgetbook.UseCase(
   name: "CompanionActionsEmptyState",
   type: CompanionActionsEmptyState,
   path:
@@ -174,20 +149,6 @@ Widget eventSuccessStrictCompanionActionsEmptyState(BuildContext context) {
     context,
     surface: EventSuccessStrictSurface.companion,
     componentName: "CompanionActionsEmptyState",
-  );
-}
-
-@widgetbook.UseCase(
-  name: "PeopleTokenRow",
-  type: PeopleTokenRow,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictPeopleTokenRow(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "PeopleTokenRow",
   );
 }
 
@@ -262,34 +223,6 @@ Widget eventSuccessStrictRevealCinematicOverlay(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: "RotationScheduleCard",
-  type: RotationScheduleCard,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictRotationScheduleCard(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "RotationScheduleCard",
-  );
-}
-
-@widgetbook.UseCase(
-  name: "RotationSlotRow",
-  type: RotationSlotRow,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictRotationSlotRow(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "RotationSlotRow",
-  );
-}
-
-@widgetbook.UseCase(
   name: "SelfCheckInCard",
   type: SelfCheckInCard,
   path:
@@ -342,5 +275,61 @@ Widget eventSuccessStrictEventSuccessMarqueeImage(BuildContext context) {
     context,
     surface: EventSuccessStrictSurface.companion,
     componentName: "EventSuccessMarqueeImage",
+  );
+}
+
+@widgetbook.UseCase(
+  name: "CompanionMomentSurface",
+  type: CompanionMomentSurface,
+  path:
+      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
+)
+Widget eventSuccessStrictCompanionMomentSurface(BuildContext context) {
+  return eventSuccessStrictPreview(
+    context,
+    surface: EventSuccessStrictSurface.companion,
+    componentName: "CompanionMomentSurface",
+  );
+}
+
+@widgetbook.UseCase(
+  name: "CompanionPeopleRow",
+  type: CompanionPeopleRow,
+  path:
+      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
+)
+Widget eventSuccessStrictCompanionPeopleRow(BuildContext context) {
+  return eventSuccessStrictPreview(
+    context,
+    surface: EventSuccessStrictSurface.companion,
+    componentName: "CompanionPeopleRow",
+  );
+}
+
+@widgetbook.UseCase(
+  name: "CompanionScheduleRow",
+  type: CompanionScheduleRow,
+  path:
+      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
+)
+Widget eventSuccessStrictCompanionScheduleRow(BuildContext context) {
+  return eventSuccessStrictPreview(
+    context,
+    surface: EventSuccessStrictSurface.companion,
+    componentName: "CompanionScheduleRow",
+  );
+}
+
+@widgetbook.UseCase(
+  name: "CompanionPromptSkipRow",
+  type: CompanionPromptSkipRow,
+  path:
+      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
+)
+Widget eventSuccessStrictCompanionPromptSkipRow(BuildContext context) {
+  return eventSuccessStrictPreview(
+    context,
+    surface: EventSuccessStrictSurface.companion,
+    componentName: "CompanionPromptSkipRow",
   );
 }

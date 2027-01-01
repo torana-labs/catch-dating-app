@@ -59,7 +59,8 @@ class CompanionPaperScaffold extends StatelessWidget {
           ),
           ?photos,
           if (!showSelfCheckIn)
-            CompanionPrivacySection(text: presentation.privacyLine),
+            if (presentation.privacyLine case final privacyLine?)
+              CompanionPrivacySection(text: privacyLine),
         ],
       ),
     );

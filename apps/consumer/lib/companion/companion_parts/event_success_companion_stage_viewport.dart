@@ -1,18 +1,5 @@
 part of '../event_success_companion_screen.dart';
 
-/// What a moment is about, for its spotlight: the person, the group or the
-/// prompt itself, in place of a line that only announces it.
-@immutable
-class CompanionMomentLead {
-  const CompanionMomentLead({required this.headline, this.body, this.child});
-
-  final String headline;
-  final String? body;
-
-  /// What belongs to it: faces, or the question to ask.
-  final Widget? child;
-}
-
 /// The live companion: one night screen with the event in the top bar, the
 /// moment as the screen's one spotlight, and the moment's cards below it in
 /// the reading lane. The reveal cinematic plays behind the page during the
@@ -23,9 +10,6 @@ class CompanionStageScaffold extends StatelessWidget {
     required this.plan,
     required this.presentation,
     required this._stageTheme,
-    required this.attended,
-    required this.showSelfCheckIn,
-    required this.eventEnded,
     required this.momentKey,
     required this.momentKind,
     required this.referenceNow,
@@ -38,9 +22,6 @@ class CompanionStageScaffold extends StatelessWidget {
   final EventSuccessPlan plan;
   final EventSuccessMomentPresentation presentation;
   final _CompanionStageTheme _stageTheme;
-  final bool attended;
-  final bool showSelfCheckIn;
-  final bool eventEnded;
   final String momentKey;
   final EventSuccessAttendeeMomentKind momentKind;
   final DateTime referenceNow;
@@ -82,10 +63,6 @@ class CompanionStageScaffold extends StatelessWidget {
                 child: CompanionMomentViewport._(
                   event: event,
                   presentation: presentation,
-                  stageTheme: stageTheme,
-                  attended: attended,
-                  showSelfCheckIn: showSelfCheckIn,
-                  eventEnded: eventEnded,
                   momentKey: momentKey,
                   momentKind: momentKind,
                   content: content,
@@ -107,10 +84,6 @@ class CompanionMomentViewport extends StatelessWidget {
   const CompanionMomentViewport._({
     required this.event,
     required this.presentation,
-    required this._stageTheme,
-    required this.attended,
-    required this.showSelfCheckIn,
-    required this.eventEnded,
     required this.momentKey,
     required this.momentKind,
     required this.content,
@@ -120,10 +93,6 @@ class CompanionMomentViewport extends StatelessWidget {
 
   final Event event;
   final EventSuccessMomentPresentation presentation;
-  final _CompanionStageTheme _stageTheme;
-  final bool attended;
-  final bool showSelfCheckIn;
-  final bool eventEnded;
   final String momentKey;
   final EventSuccessAttendeeMomentKind momentKind;
   final Widget content;
@@ -172,10 +141,6 @@ class CompanionMomentViewport extends StatelessWidget {
               CompanionHeroSection._(
                 event: event,
                 presentation: presentation,
-                stageTheme: _stageTheme,
-                attended: attended,
-                showSelfCheckIn: showSelfCheckIn,
-                eventEnded: eventEnded,
                 showArrivalCount: _showArrivalCount && lead == null,
                 lead: lead,
               ),
@@ -187,120 +152,39 @@ class CompanionMomentViewport extends StatelessWidget {
   }
 }
 
-/// The spotlight: where the guest stands, what the moment is, and who can
-/// see it. The moment's motif plays faintly behind the words.
+/// The moment's colored card, from its lead or from the moment's own words.
 class CompanionHeroSection extends StatelessWidget {
   const CompanionHeroSection._({
     required this.event,
     required this.presentation,
-    required this._stageTheme,
-    required this.attended,
-    required this.showSelfCheckIn,
-    required this.eventEnded,
     required this.showArrivalCount,
     this.lead,
   });
 
   final Event event;
   final EventSuccessMomentPresentation presentation;
-  final _CompanionStageTheme _stageTheme;
-  final bool attended;
-  final bool showSelfCheckIn;
-  final bool eventEnded;
   final bool showArrivalCount;
   final CompanionMomentLead? lead;
 
   @override
   Widget build(BuildContext context) {
-    final stageTheme = _stageTheme;
-    return CatchSurface(
-      block: CatchSurfaceBlock.spotlight,
+    final lead = this.lead;
+    return CompanionMomentSurface(
       color: _companionSpotlightColor(event),
-      child: CatchStack(
-        children: [
-          CompanionStageNavigationRow._(
-            presentation: presentation,
-            stageTheme: stageTheme,
-          ),
-          CatchStack(
-            gap: CatchStackGap.g6,
-            children: [
-              CatchText(
-                lead?.headline ?? presentation.headline,
-                variant: CatchTextVariant.displayLg,
-              ),
-              if (lead == null)
-                CatchText(presentation.body)
-              else if (lead?.body case final body?)
-                CatchText(body),
-            ],
-          ),
-          ?lead?.child,
-          if (showArrivalCount)
-            CompanionArrivalProgressIndicator._(
-              checkedInCount: event.checkedInCount ?? 0,
-            ),
-          CompanionPrivacyText._(text: presentation.privacyLine),
-        ],
-      ),
-    );
-  }
-}
-
-/// The head of the spotlight: the moment's name, with its motif in the empty
-/// corner, clear of the words.
-class CompanionStageNavigationRow extends StatelessWidget {
-  const CompanionStageNavigationRow._({
-    required this.presentation,
-    required this._stageTheme,
-  });
-
-  final EventSuccessMomentPresentation presentation;
-  final _CompanionStageTheme _stageTheme;
-
-  @override
-  Widget build(BuildContext context) {
-    final stageTheme = _stageTheme;
-    return CatchStack(
-      direction: CatchStackDirection.row,
-      align: CatchStackAlign.center,
-      children: [
-        CatchBadge(
-          label: presentation.badgeLabel,
-          tone: presentation.badgeTone,
-        ),
-        const Spacer(),
-        IgnorePointer(
-          child: SizedBox.square(
-            dimension: CatchSpacing.s10,
-            child: CompanionStageMotifImage._(
-              accent: stageTheme.accent,
-              foreground: stageTheme.foreground,
-              visualAsset: stageTheme.visualAsset,
-              idlePulsePeriodMs: presentation.choreography.idlePulsePeriodMs,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Who can see this moment, at the foot of the spotlight.
-class CompanionPrivacyText extends StatelessWidget {
-  const CompanionPrivacyText._({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchStack(
-      direction: CatchStackDirection.row,
-      gap: CatchStackGap.g8,
-      children: [
-        CatchIcon(CatchIcons.locked, size: CatchIconSize.xs),
-        Expanded(child: CatchText(text, variant: CatchTextVariant.bodySmall)),
-      ],
+      kicker: presentation.badgeLabel,
+      title: lead?.title ?? presentation.headline,
+      titleVariant: lead?.titleVariant ?? CatchTextVariant.displayLg,
+      body: lead == null ? presentation.body : lead.body,
+      privacyLine: lead == null || lead.personal
+          ? presentation.privacyLine
+          : null,
+      child:
+          lead?.child ??
+          (showArrivalCount
+              ? CompanionArrivalProgressIndicator._(
+                  checkedInCount: event.checkedInCount ?? 0,
+                )
+              : null),
     );
   }
 }
@@ -366,17 +250,6 @@ class CompanionStageSurface extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A card's actions, below its words.
-class CompanionStageActionSection extends StatelessWidget {
-  const CompanionStageActionSection({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) =>
-      CatchSurface(block: CatchSurfaceBlock.plain, child: child);
 }
 
 /// A callout inside a card: the nested block.

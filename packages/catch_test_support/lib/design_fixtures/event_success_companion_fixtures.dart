@@ -89,17 +89,27 @@ final class EventSuccessCompanionFixtures {
     checkedInCount: 11,
   );
 
-  static final racketEvent = _event(
-    id: 'design-event-success-racket',
-    start: racketStart,
-    end: racketStart.add(const Duration(hours: 1, minutes: 30)),
-    meetingPoint: 'Court 2 by the clubhouse',
-    description: 'Partner rotations with a synchronized reveal between games.',
-    activityKind: ActivityKind.pickleball,
-    distanceKm: 0,
-    bookedCount: 16,
-    checkedInCount: 12,
-  );
+  static final racketEvent =
+      _event(
+        id: 'design-event-success-racket',
+        start: racketStart,
+        end: racketStart.add(const Duration(hours: 1, minutes: 30)),
+        meetingPoint: 'Court 2 by the clubhouse',
+        description:
+            'Partner rotations with a synchronized reveal between games.',
+        activityKind: ActivityKind.pickleball,
+        distanceKm: 0,
+        bookedCount: 16,
+        checkedInCount: 12,
+      ).copyWith(
+        // No scores are kept, so the reveal shows partners and not standings.
+        eventFormat: const EventFormatSnapshot(
+          activityKind: ActivityKind.pickleball,
+          interactionModel: EventInteractionModel.pairedRotations,
+          defaultPlaybookId: 'pickleball_rotations',
+          eventSuccessPrimitives: {'unitOutcome': 'none'},
+        ),
+      );
 
   /// Tuesday's quiz, for the guest who has just been given a team.
   static final quizEvent = _event(
@@ -192,9 +202,13 @@ final class EventSuccessCompanionFixtures {
 
   static final rotationSchedulePlan = racketPlan.copyWith(
     selectedModuleIds: racketPlan.selectedModuleIds
-        .where((id) => id != EventSuccessModuleCatalog.liveReveal.id)
+        .where(
+          (id) =>
+              id != EventSuccessModuleCatalog.liveReveal.id &&
+              id != EventSuccessModuleCatalog.compatibilityQuestionnaire.id,
+        )
         .toList(growable: false),
-    activeStepIndex: 1,
+    activeStepIndex: 0,
   );
 
   static final liveStepContextPlan = racketPlan.copyWith(

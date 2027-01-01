@@ -74,33 +74,6 @@ class _FirstHelloCheckInCardState extends State<FirstHelloCheckInCard>
       return CompanionStageSurface(
         child: CatchStack(
           children: [
-            StageSectionHeader(
-              icon: CatchIcons.wave,
-              label: l10n
-                  .eventSuccessEventSuccessCompanionArrivalMissionLabelFirstHello,
-              trailing: CatchPrivacyBadge(
-                copy: catchPrivacyBadgeCopy(l10n),
-                variant: CatchPrivacyBadgeVariant.catchPrivate,
-              ),
-            ),
-            CatchStack(
-              gap: CatchStackGap.g6,
-              children: [
-                CatchText(
-                  l10n.eventSuccessEventSuccessCompanionArrivalMissionTextStartYourFirstHello,
-                  variant: CatchTextVariant.displaySm,
-                ),
-                CatchText(
-                  l10n.eventSuccessEventSuccessCompanionArrivalMissionTextWeWillConfirmYou,
-                  tone: CatchTextTone.secondary,
-                ),
-              ],
-            ),
-            CatchNotice.inline(
-              body: l10n
-                  .eventSuccessEventSuccessCompanionArrivalMissionTextThisIsAPrivate,
-              icon: CatchIcons.nearMe,
-            ),
             CatchButton(
               label: l10n
                   .eventSuccessEventSuccessCompanionArrivalMissionLabelStartFirstHello,

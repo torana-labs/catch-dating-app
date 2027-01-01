@@ -165,10 +165,6 @@ class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
   }
 }
 
-bool _isStrongRotationSignal(String compatibility) =>
-    compatibility == 'mutual_interest' ||
-    compatibility == 'questionnaire_match';
-
 /// One question of the form: its label over the five stars.
 class RatingRow extends StatelessWidget {
   const RatingRow({

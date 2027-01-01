@@ -13,7 +13,7 @@ class EventSuccessMomentPresentation {
     required this.badgeLabel,
     required this.headline,
     required this.body,
-    required this.privacyLine,
+    this.privacyLine,
     required this.icon,
     required this.badgeTone,
     required this.choreography,
@@ -26,7 +26,9 @@ class EventSuccessMomentPresentation {
   final String badgeLabel;
   final String headline;
   final String body;
-  final String privacyLine;
+
+  /// Who can see what the moment shows. Null when it shows nothing personal.
+  final String? privacyLine;
   final IconData icon;
   final CatchBadgeTone badgeTone;
   final EventSuccessMomentPresentationContract choreography;
@@ -102,29 +104,28 @@ class EventSuccessMomentPresentation {
           choreography: choreography,
           effectKind: EventSuccessLiveEffectKind.liveEntry,
         ),
-      EventSuccessAttendeeMomentKind.liveStepContext => EventSuccessMomentPresentation(
-        badgeLabel:
-            step?.stage.label ??
-            l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopyLiveNow,
-        headline:
-            step?.title ??
-            l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopyFollowTheHostFor,
-        body: moment.phoneAway
-            ? l10n.eventSuccessEventSuccessCompanionScreenStateBodyPhoneAway
-            : step?.attendeeExperience ??
-                  l10n.eventSuccessEventSuccessCompanionScreenStateBodyTheHostIsPacing,
-        privacyLine: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopyEveryoneSeesTheSame,
-        icon: CatchIcons.location,
-        badgeTone: CatchBadgeTone.brand,
-        choreography: choreography,
-        // Phones are away: no haptic, sound or ambient bed until the next
-        // planned stop or the finish.
-        effectKind: moment.phoneAway
-            ? null
-            : EventSuccessLiveEffectKind.stepChange,
-        ambientBed: moment.phoneAway ? EventSuccessAmbientBed.silent : null,
-      ),
+      EventSuccessAttendeeMomentKind.liveStepContext =>
+        EventSuccessMomentPresentation(
+          badgeLabel:
+              step?.stage.label ??
+              l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopyLiveNow,
+          headline:
+              step?.title ??
+              l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopyFollowTheHostFor,
+          body: moment.phoneAway
+              ? l10n.eventSuccessEventSuccessCompanionScreenStateBodyPhoneAway
+              : step?.attendeeExperience ??
+                    l10n.eventSuccessEventSuccessCompanionScreenStateBodyTheHostIsPacing,
+          icon: CatchIcons.location,
+          badgeTone: CatchBadgeTone.brand,
+          choreography: choreography,
+          // Phones are away: no haptic, sound or ambient bed until the next
+          // planned stop or the finish.
+          effectKind: moment.phoneAway
+              ? null
+              : EventSuccessLiveEffectKind.stepChange,
+          ambientBed: moment.phoneAway ? EventSuccessAmbientBed.silent : null,
+        ),
       EventSuccessAttendeeMomentKind.socialPrompt => EventSuccessMomentPresentation(
         badgeLabel:
             step?.stage.label ??
@@ -134,29 +135,26 @@ class EventSuccessMomentPresentation {
         body:
             step?.attendeeExperience ??
             l10n.eventSuccessEventSuccessCompanionScreenStateBodyUseItIfThe,
-        privacyLine: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopyPromptsAreSharedGuidance,
         icon: CatchIcons.chat,
         badgeTone: CatchBadgeTone.brand,
         choreography: choreography,
         effectKind: EventSuccessLiveEffectKind.stepChange,
       ),
-      EventSuccessAttendeeMomentKind.conversationCues => EventSuccessMomentPresentation(
-        badgeLabel:
-            step?.stage.label ??
-            l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopyConversationCues,
-        headline: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopyPickACueAnd,
-        body:
-            step?.attendeeExperience ??
-            l10n.eventSuccessEventSuccessCompanionScreenStateBodyTheseAreLightNudges,
-        privacyLine: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopyConversationCuesAreSuggestions,
-        icon: CatchIcons.conversations,
-        badgeTone: CatchBadgeTone.brand,
-        choreography: choreography,
-        effectKind: EventSuccessLiveEffectKind.stepChange,
-      ),
+      EventSuccessAttendeeMomentKind.conversationCues =>
+        EventSuccessMomentPresentation(
+          badgeLabel:
+              step?.stage.label ??
+              l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopyConversationCues,
+          headline: l10n
+              .eventSuccessEventSuccessCompanionScreenStateVisiblecopyPickACueAnd,
+          body:
+              step?.attendeeExperience ??
+              l10n.eventSuccessEventSuccessCompanionScreenStateBodyTheseAreLightNudges,
+          icon: CatchIcons.conversations,
+          badgeTone: CatchBadgeTone.brand,
+          choreography: choreography,
+          effectKind: EventSuccessLiveEffectKind.stepChange,
+        ),
       EventSuccessAttendeeMomentKind.assignment => EventSuccessMomentPresentation(
         badgeLabel: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourNextGroup,
@@ -173,7 +171,7 @@ class EventSuccessMomentPresentation {
       EventSuccessAttendeeMomentKind.liveReveal => EventSuccessMomentPresentation(
         badgeLabel: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopySharedReveal,
-        headline: _revealHeroHeadline(moment, plan),
+        headline: _revealHeroHeadline(l10n, moment),
         body: l10n
             .eventSuccessEventSuccessCompanionScreenStateBodyTheHostControlsThe,
         privacyLine: l10n
@@ -252,22 +250,11 @@ EventSuccessAmbientBed _eventSuccessAmbientBedForId(String id) => switch (id) {
 };
 
 String _revealHeroHeadline(
+  AppLocalizations l10n,
   EventSuccessAttendeeMoment moment,
-  EventSuccessPlan plan,
-) {
-  if (plan.revealStatus == EventSuccessRevealStatus.revealed) {
-    if (moment.assignmentModuleId ==
-        EventSuccessModuleCatalog.guidedRotations.id) {
-      return 'Your rotation just unlocked.';
-    }
-    return 'Your group just unlocked.';
-  }
-  if (moment.assignmentModuleId ==
-      EventSuccessModuleCatalog.guidedRotations.id) {
-    return 'A rotation reveal is in motion.';
-  }
-  return 'A group reveal is in motion.';
-}
+) => moment.assignmentModuleId == EventSuccessModuleCatalog.guidedRotations.id
+    ? l10n.companionRevealNextPartner
+    : l10n.companionRevealNextGroup;
 
 EventSuccessLiveEffectKind _revealHeroEffect(EventSuccessPlan plan) {
   if (plan.revealStatus == EventSuccessRevealStatus.revealed) {

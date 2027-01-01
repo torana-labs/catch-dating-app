@@ -3556,9 +3556,7 @@ qualifier today.
   Policy and resolved geometry stay distinct: only a contained section can
   establish a section clip, and gutter ownership does not imply a paint shape.
   Editorial display sizes are the `CatchTextStylesSize` axis of the typography
-  foundation. Event Success countdown and run-of-show position state remains
-  feature-owned as `EventSuccessProgressStatus`; it has no shared component
-  owner and is not a Catch UI variant axis.
+  foundation.
 - **Slots.** `leading`, `trailing`, `title`, `subtitle`, `kicker`, `meta`,
   `body`, `footer`, `actions`, `media`, `mediaOverlay`, `child`, `children`,
   `navigation`, `topBar`, `titleCard`, `dock`, `floatingAction`, `overlay`,

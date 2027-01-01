@@ -51,66 +51,14 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
         ? widget.existingRequest
         : null;
     final requestedTargetUid = _optimisticTargetUid ?? activeRequest?.targetUid;
-    final requestedTargetName = requestedTargetUid == null
-        ? null
-        : _profileNameForUid(widget.candidates, requestedTargetUid);
-
+    // Still asked for, but no longer among the people here.
+    final requestedElsewhere =
+        requestedTargetUid != null &&
+        !widget.candidates.any((profile) => profile.uid == requestedTargetUid);
     final l10n = context.l10n;
     return CompanionStageSurface(
       child: CatchStack(
         children: [
-          CatchStack(
-            gap: CatchStackGap.g6,
-            children: [
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                align: CatchStackAlign.center,
-                children: [
-                  Expanded(
-                    child: CatchText(
-                      l10n.eventSuccessEventSuccessCompanionWingmanTextAskTheHostFor,
-                      variant: CatchTextVariant.displaySm,
-                    ),
-                  ),
-                  CatchPrivacyBadge(
-                    copy: catchPrivacyBadgeCopy(l10n),
-                    variant: CatchPrivacyBadgeVariant.hostCanSee,
-                  ),
-                ],
-              ),
-              CatchText(
-                l10n.eventSuccessEventSuccessCompanionWingmanTextTellTheHostWho,
-                tone: CatchTextTone.secondary,
-              ),
-            ],
-          ),
-          if (requestedTargetUid != null)
-            CompanionStageBanner(
-              child: CatchStack(
-                gap: CatchStackGap.g8,
-                align: CatchStackAlign.start,
-                children: [
-                  CatchText(
-                    l10n.eventSuccessEventSuccessCompanionWingmanTextRequestSentForValue1(
-                      value1:
-                          requestedTargetName ??
-                          l10n.eventSuccessEventSuccessCompanionWingmanTextThisAttendee,
-                    ),
-                  ),
-                  CatchButton(
-                    label: l10n
-                        .eventSuccessEventSuccessCompanionWingmanLabelWithdraw,
-                    size: CatchButtonSize.sm,
-                    variant: CatchButtonVariant.secondary,
-                    status: (withdrawing)
-                        ? CatchButtonStatus.loading
-                        : CatchButtonStatus.idle,
-                    onPressed: withdrawing ? null : _withdrawRequest,
-                  ),
-                ],
-              ),
-            ),
           CatchFieldLanes.single(
             child: CatchField.input(
               copy: catchFieldCopy(l10n),
@@ -122,7 +70,7 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
               maxLines: 2,
             ),
           ),
-          if (widget.candidates.isEmpty)
+          if (widget.candidates.isEmpty && !requestedElsewhere)
             CatchText(
               l10n.eventSuccessEventSuccessCompanionWingmanTextNoCheckedInAttendees,
               tone: CatchTextTone.secondary,
@@ -130,6 +78,16 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
           else
             CatchSection(
               children: [
+                if (requestedElsewhere)
+                  CatchIndexRow(
+                    title: l10n.companionRequestedRow,
+                    end: CatchRowEnd.action(
+                      label: l10n
+                          .eventSuccessEventSuccessCompanionWingmanLabelWithdraw,
+                      onPressed: withdrawing ? null : _withdrawRequest,
+                    ),
+                    onTap: null,
+                  ),
                 for (final candidate in widget.candidates)
                   CatchIndexRow(
                     leading: CatchAvatar.system(
@@ -138,19 +96,20 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
                       imageUrl: candidate.primaryPhotoThumbnailUrl,
                     ),
                     title: candidate.name,
-                    subtitle: candidate.uid == requestedTargetUid
-                        ? l10n.eventSuccessEventSuccessCompanionWingmanVisiblecopyHostHelpRequestActive
-                        : l10n.eventSuccessEventSuccessCompanionWingmanVisiblecopyCheckedInToThis,
-                    end: CatchRowEnd.action(
-                      label: candidate.uid == requestedTargetUid
-                          ? l10n.eventSuccessEventSuccessCompanionWingmanLabelRequested
-                          : requestedTargetUid == null
-                          ? l10n.eventSuccessEventSuccessCompanionWingmanLabelAskHost
-                          : l10n.eventSuccessEventSuccessCompanionWingmanLabelSwitch,
-                      onPressed: saving || candidate.uid == requestedTargetUid
-                          ? null
-                          : () => _saveRequest(candidate),
-                    ),
+                    end: candidate.uid == requestedTargetUid
+                        ? CatchRowEnd.action(
+                            label: l10n
+                                .eventSuccessEventSuccessCompanionWingmanLabelWithdraw,
+                            onPressed: withdrawing ? null : _withdrawRequest,
+                          )
+                        : CatchRowEnd.action(
+                            label: requestedTargetUid == null
+                                ? l10n.eventSuccessEventSuccessCompanionWingmanLabelAskHost
+                                : l10n.eventSuccessEventSuccessCompanionWingmanLabelSwitch,
+                            onPressed: saving
+                                ? null
+                                : () => _saveRequest(candidate),
+                          ),
                     onTap: null,
                   ),
               ],
@@ -183,11 +142,4 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
       if (mounted) setState(() => _withdrawing = false);
     }
   }
-}
-
-String? _profileNameForUid(List<PublicProfile> profiles, String uid) {
-  for (final profile in profiles) {
-    if (profile.uid == uid) return profile.name;
-  }
-  return null;
 }

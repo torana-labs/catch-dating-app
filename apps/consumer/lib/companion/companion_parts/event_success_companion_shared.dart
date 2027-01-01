@@ -95,18 +95,13 @@ CatchSurfaceColor _companionSpotlightColor(Event event) =>
       CatchFormat.nightsOut => CatchSurfaceColor.nightsOut,
     };
 
-/// The moment's motion colours: the accent the stage motif and the reveal
-/// cinematic tint their portable assets with, and the ink they read against.
+/// The reveal cinematic's colours: the accent its asset is tinted with, and the
+/// ink it reads against.
 class _CompanionStageTheme {
-  const _CompanionStageTheme({
-    required this.foreground,
-    required this.accent,
-    required this.visualAsset,
-  });
+  const _CompanionStageTheme({required this.foreground, required this.accent});
 
   final Color foreground;
   final Color accent;
-  final EventSuccessMotionAsset visualAsset;
 
   static _CompanionStageTheme forMoment(
     BuildContext context, {
@@ -116,14 +111,9 @@ class _CompanionStageTheme {
     final t = CatchTokens.of(context);
     final activityPalette = ActivityPalette.of(context);
     final choreography = presentation.choreography;
-    final visualAsset = eventSuccessMotionAssetForMotif(choreography.motifId);
 
     if (choreography.paletteTokenId == 'editorial.dark') {
-      return _CompanionStageTheme(
-        foreground: t.ink,
-        accent: t.gold,
-        visualAsset: visualAsset,
-      );
+      return _CompanionStageTheme(foreground: t.ink, accent: t.gold);
     }
 
     final swatch = activityPalette.forKind(
@@ -147,11 +137,7 @@ class _CompanionStageTheme {
         '${choreography.accentPalettePolicyId}',
       ),
     };
-    return _CompanionStageTheme(
-      foreground: t.ink,
-      accent: accent,
-      visualAsset: visualAsset,
-    );
+    return _CompanionStageTheme(foreground: t.ink, accent: accent);
   }
 }
 
@@ -171,69 +157,6 @@ ActivityKind _activityKindForPaletteTokenId(String id) => switch (id) {
   'activity.singlesMixer' => ActivityKind.singlesMixer,
   _ => throw StateError('Unsupported Event Success palette token id: $id'),
 };
-
-/// Plays the portable stage asset on the idle-pulse period owned by the
-/// generated moment contract.
-class _CompanionStageMotifImageState extends State<CompanionStageMotifImage>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    duration: CatchMotion.eventSuccessPulsePeriod(widget.idlePulsePeriodMs),
-    vsync: this,
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    if (!_kStageAnimationsEnabled) _controller.value = 0.5;
-  }
-
-  @override
-  void didUpdateWidget(covariant CompanionStageMotifImage oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.idlePulsePeriodMs != widget.idlePulsePeriodMs) {
-      _controller.duration = CatchMotion.eventSuccessPulsePeriod(
-        widget.idlePulsePeriodMs,
-      );
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return RepaintBoundary(
-      child: ColorFiltered(
-        colorFilter: ColorFilter.mode(widget.foreground, BlendMode.srcIn),
-        child: Lottie.asset(
-          widget.visualAsset.path,
-          controller: _controller,
-          fit: BoxFit.cover,
-          repeat: false,
-          onLoaded: (_) {
-            if (_kStageAnimationsEnabled && !_controller.isAnimating) {
-              _controller.repeat();
-            }
-          },
-        ),
-      ),
-    );
-  }
-}
-
-String _heroBadgeLabel({
-  required bool attended,
-  required bool showSelfCheckIn,
-  required bool eventEnded,
-}) {
-  if (attended && eventEnded) return 'Event done';
-  if (attended) return 'Checked in';
-  if (showSelfCheckIn) return 'Check in open';
-  return 'Booked';
-}
 
 /// A count that gives a short heartbeat when it climbs: the room filling up.
 mixin _CompanionArrivalPulse<T extends StatefulWidget>

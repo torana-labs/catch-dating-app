@@ -923,13 +923,12 @@
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "MicroPodCard",
           "RotationSchedule",
           "PeopleRows"
         ],
         "flutter": {
-          "file": "apps/consumer/lib/companion/companion_parts/event_success_companion_live_card.dart",
-          "symbol": "MicroPodCard"
+          "file": "apps/consumer/lib/companion/companion_schedule_row.dart",
+          "symbol": "CompanionScheduleRow"
         },
         "currentOwner": "EventSuccessCompanionScreen",
         "targetOwner": "provider-free assignment section with peer loading and opt-out display states",
@@ -1094,7 +1093,7 @@
     {
       "id": "DS-EVENT-SUCCESS-COMPANION-003",
       "status": "closed",
-      "nextAction": "Closed for provider-free companion section APIs and EventSuccessCompanionScreenState ownership. FirstHelloCheckInCard, SelfCheckInCard, PaperSelfCheckInBar, MicroPodCard, RotationScheduleCard, WingmanRequestSection, EventSuccessFeedbackForm, and CompatibilityQuestionnaireSection receive explicit action state and typed callbacks from EventSuccessCompanionScreen. The missing production route binding for the compatibility callback is tracked separately by DS-EVENT-SUCCESS-COMPANION-005."
+      "nextAction": "Closed for provider-free companion section APIs and EventSuccessCompanionScreenState ownership. FirstHelloCheckInCard, SelfCheckInCard, PaperSelfCheckInBar, IncludeMeField, WingmanRequestSection, EventSuccessFeedbackForm, and CompatibilityQuestionnaireSection receive explicit action state and typed callbacks from EventSuccessCompanionScreen. The missing production route binding for the compatibility callback is tracked separately by DS-EVENT-SUCCESS-COMPANION-005."
     },
     {
       "id": "DS-EVENT-SUCCESS-COMPANION-004",

@@ -4600,17 +4600,18 @@ Web retains the metadata for parity and ships no per-attendee audio.
 
 - **Portable marquee assets.** Three checked-in Lottie vector documents under
   `assets/motion/event_success/` own theatrical, pulse, and sunrise art for the
-  Flutter companion and React guest runtime. In the app the generated motif id selects
-  one asset, and the catalog's idle-pulse period drives playback. The guest
+  Flutter companion and React guest runtime. In the app the shared reveal
+  plays pulse and then sunrise behind its cards. The guest
   event page plays pulse through the reveal countdown, then sunrise as groups
   are revealed, and holds a still frame for reduced motion. Every keyframe
   carries its easing, because the web player draws nothing without it. The former
   stage, arrival-ring, and reveal `CustomPainter` implementations are deleted;
   they are not retained as a parallel path.
-- **Idle pulse.** `CompanionStageMotifImage` plays the motif's vector art at the
-  catalog's idle-pulse period, and `CompanionStageTransitionViewport` fades,
-  lifts and scales one moment into the next. Answer choices are ordinary
-  `CatchChip` controls.
+- **Moments.** `CompanionMomentSurface` is the one colored card: it holds the
+  person, group, question or countdown itself, and a tile below holds what the
+  guest does. `CompanionStageTransitionViewport` fades, lifts and scales one
+  moment into the next. The motif art plays only in the shared reveal, behind
+  the cards. Answer choices are ordinary `CatchChip` controls.
 - **Audio infrastructure.** `audioplayers ^6.6.0` ships a multi-channel
   controller in `event_success_live_effects_controller.dart`. One persistent
   ambient bed player (looped) and one reusable low-latency one-shot player

@@ -63,9 +63,10 @@ class EventSuccessRoomMap extends StatefulWidget {
   final String? initialSelectedUid;
   final bool showHeader;
 
-  /// The person looking at the map, when they sit on it: their seat reads
-  /// "You" and comes first in their table's names. The guest companion passes
-  /// the signed-in guest; the Host console leaves it null.
+  /// The person looking at the map. Their own table takes the event's color
+  /// and every other one shows its name alone: a guest's map knows only where
+  /// they are, so it says nothing about who else sits where. The guest
+  /// companion passes the signed-in guest; the Host console leaves it null.
   final String? viewerUid;
 
   bool get interactive => onPreview != null && onReassign != null;
@@ -137,6 +138,12 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
     EventSuccessLayoutUnit? unitById(String? unitId) => unitId == null
         ? null
         : widget.layout.units.where((unit) => unit.id == unitId).firstOrNull;
+    final viewerUnit = unitById(
+      widget.assignments
+          .where((assignment) => assignment.uid == widget.viewerUid)
+          .firstOrNull
+          ?.layoutUnitId,
+    );
     // Room reading order: front row first, left to right, then the layout's
     // own order for units that share a cell.
     final units = [...widget.layout.units]..sort(_compareReadingOrder);
@@ -180,13 +187,25 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
       // An empty table says so, so every tile carries the same three lines
       // and a row's tiles stand level.
       final occupants =
-          _occupantSummary(
-            context,
-            assignments,
-            profileByUid,
-            viewerUid: widget.viewerUid,
-          ) ??
+          _occupantSummary(context, assignments, profileByUid) ??
           context.l10n.eventSuccessRoomMapOpen;
+      if (widget.viewerUid case final viewerUid?) {
+        final own = assignments.any((seat) => seat.uid == viewerUid);
+        tiles.add(
+          CatchSurface(
+            key: ValueKey<String>('event_success.room.unit.${unit.id}'),
+            block: own ? CatchSurfaceBlock.spotlight : CatchSurfaceBlock.tile,
+            color: !own
+                ? null
+                : CatchSurfaceColor.values
+                      .where((color) => color.format == format)
+                      .first,
+            padding: CatchSurfacePadding.md,
+            child: CatchText(unit.label, variant: CatchTextVariant.titleRow),
+          ),
+        );
+        continue;
+      }
       final tile = Semantics(
         container: true,
         excludeSemantics: true,
@@ -270,7 +289,11 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
             title: context.l10n.eventSuccessRoomMapTitle,
             children: [
               CatchText(
-                context.l10n.eventSuccessRoomMapSubtitle,
+                viewerUnit == null
+                    ? context.l10n.eventSuccessRoomMapSubtitle
+                    : context.l10n.eventSuccessRoomMapYourPlace(
+                        unitLabel: viewerUnit.label,
+                      ),
                 variant: CatchTextVariant.bodySmall,
                 tone: CatchTextTone.secondary,
               ),
@@ -654,23 +677,14 @@ const _namedOccupants = 2;
 String? _occupantSummary(
   BuildContext context,
   List<EventSuccessAssignment> assignments,
-  Map<String, PublicProfile> profileByUid, {
-  String? viewerUid,
-}) {
+  Map<String, PublicProfile> profileByUid,
+) {
   if (assignments.isEmpty) return null;
-  // The viewer first, as "You"; everyone else in a stable order.
   final ordered = [...assignments]
-    ..sort((left, right) {
-      if (left.uid == viewerUid) return -1;
-      if (right.uid == viewerUid) return 1;
-      return left.uid.compareTo(right.uid);
-    });
+    ..sort((left, right) => left.uid.compareTo(right.uid));
   final names = [
     for (final assignment in ordered)
-      assignment.uid == viewerUid
-          ? context.l10n.eventSuccessRoomMapYou
-          : _firstName(profileByUid[assignment.uid]?.name) ??
-                assignment.displayTitle,
+      _firstName(profileByUid[assignment.uid]?.name) ?? assignment.displayTitle,
   ];
   final named = names.take(_namedOccupants).join(', ');
   final more = names.length - _namedOccupants;

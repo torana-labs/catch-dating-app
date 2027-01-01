@@ -8308,9 +8308,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
       rotationAssignment: EventSuccessCompanionFixtures.rotationAssignment,
       rotationPeerProfiles: const [EventSuccessCompanionFixtures.peer],
-      now: EventSuccessCompanionFixtures.racketStart.subtract(
-        const Duration(hours: 1),
-      ),
+      now: EventSuccessCompanionFixtures.racketStart,
     ),
   ),
   ScreenCaptureEntry(
