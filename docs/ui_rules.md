@@ -247,7 +247,7 @@ question, not a new mix.
 | Row | Start | Text | End |
 |---|---|---|---|
 | Link | Optional icon | Title, support | Optional value, chevron |
-| Person | Avatar | Name and one badge, support | Chevron or one action |
+| Person | Avatar | Name and one badge, support | Chevron, after one short value (a time or an amount) if there is one; or one action |
 | Event | Date tile | Title, support, an optional meter as wide as the text | Status word, chevron |
 | Setting | None | Title, support | Switch, stepper or small chips |
 | Task | Status dot | Title, support | Chevron or one action |
