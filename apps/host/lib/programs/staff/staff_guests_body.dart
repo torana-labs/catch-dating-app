@@ -79,12 +79,18 @@ class _StaffGuestsBodyState extends State<StaffGuestsBody> {
                   ? l10n.hostProgramGuestsEmptyMessage
                   : null,
               actions: [
-                if (state.canManage)
+                if (state.canManage) ...[
                   CatchButton(
                     key: const ValueKey<String>('staff-guests-add'),
                     label: l10n.hostProgramAddGuests,
                     onPressed: widget.onAddGuests,
                   ),
+                  CatchButton(
+                    label: l10n.programsGuestsGroupNew,
+                    variant: CatchButtonVariant.secondary,
+                    onPressed: () => widget.onEditGroup(null),
+                  ),
+                ],
               ],
             ),
           ),
@@ -113,14 +119,20 @@ class _StaffGuestsBodyState extends State<StaffGuestsBody> {
                 onChanged: (value) => setState(() => _search = value),
               ),
               if (state.waitingCount > 0 || _waitingOnly)
-                CatchChip.choice(
-                  key: const ValueKey<String>('staff-guests-waiting'),
-                  label: l10n.hostProgramKeyNoReply,
-                  count: state.waitingCount,
-                  selected: _waitingOnly,
-                  mode: CatchChipMode.multiple,
-                  size: CatchChipSize.sm,
-                  onPressed: () => setState(() => _waitingOnly = !_waitingOnly),
+                CatchStack(
+                  direction: CatchStackDirection.row,
+                  children: [
+                    CatchChip.choice(
+                      key: const ValueKey<String>('staff-guests-waiting'),
+                      label: l10n.hostProgramKeyNoReply,
+                      count: state.waitingCount,
+                      selected: _waitingOnly,
+                      mode: CatchChipMode.multiple,
+                      size: CatchChipSize.sm,
+                      onPressed: () =>
+                          setState(() => _waitingOnly = !_waitingOnly),
+                    ),
+                  ],
                 ),
               if (state.canManage)
                 CatchButton(

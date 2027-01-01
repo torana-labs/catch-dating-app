@@ -1,6 +1,5 @@
-import 'package:catch_host_app/programs/planner/program_state.dart';
+import 'package:catch_host_app/programs/planner/parts/program_reply_text.dart';
 import 'package:catch_host_app/programs/staff/staff_guests_state.dart';
-import 'package:catch_l10n/l10n.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -19,58 +18,21 @@ class StaffGuestRow extends StatelessWidget {
   final ProgramGuestRow guest;
   final VoidCallback onTap;
 
-  /// What still needs asking comes first.
-  static const _order = [
-    HostProgramReply.noReply,
-    HostProgramReply.maybe,
-    HostProgramReply.coming,
-    HostProgramReply.declined,
-    HostProgramReply.notInvited,
-  ];
-
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final answers = <HostProgramReply, List<String>>{};
-    for (final function in state.functions) {
-      answers
-          .putIfAbsent(state.reply(guest, function), () => [])
-          .add(function.name);
-    }
-    final lines = [
-      for (final reply in _order)
-        if (answers[reply] case final names?)
-          if (answers.length > 1)
-            l10n.staffGuestsAnswer(
-              answer: _label(l10n, reply),
-              functions: names.join(', '),
-            )
-          else if (reply == HostProgramReply.coming && names.length > 1)
-            l10n.staffGuestsComingToAll
-          else
-            _label(l10n, reply),
-    ];
-    return CatchIndexRow(
-      title: guest.displayName,
-      titleMaxLines: 2,
-      marker: state.waitsFor(guest) ? CatchIndexRowTone.warning : null,
-      footer: lines.isEmpty
-          ? null
-          : CatchText(
-              lines.join('\n'),
-              variant: CatchTextVariant.bodyMeta,
-              tone: CatchTextTone.secondary,
-            ),
-      onTap: onTap,
-      end: const CatchRowEnd.opens(),
-    );
-  }
+  Widget build(BuildContext context) => CatchIndexRow(
+    title: guest.displayName,
+    titleMaxLines: 2,
+    marker: state.waitsFor(guest) ? CatchIndexRowTone.warning : null,
+    footer: state.functions.isEmpty
+        ? null
+        : ProgramReplyText(
+            names: [for (final function in state.functions) function.name],
+            replies: [
+              for (final function in state.functions)
+                state.reply(guest, function),
+            ],
+          ),
+    onTap: onTap,
+    end: const CatchRowEnd.opens(),
+  );
 }
-
-String _label(AppLocalizations l10n, HostProgramReply reply) => switch (reply) {
-  HostProgramReply.coming => l10n.staffGuestsComing,
-  HostProgramReply.maybe => l10n.hostProgramKeyMaybe,
-  HostProgramReply.declined => l10n.hostProgramKeyNone,
-  HostProgramReply.noReply => l10n.hostProgramKeyNoReply,
-  HostProgramReply.notInvited => l10n.hostProgramKeyNotInvited,
-};

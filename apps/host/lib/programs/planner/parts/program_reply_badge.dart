@@ -60,7 +60,7 @@ CatchBadge programReplyBadge(AppLocalizations l10n, HostProgramReply reply) =>
       HostProgramReply.noReply => CatchBadge(
         label: l10n.hostProgramCellNoReply,
         tone: CatchBadgeTone.warning,
-      emphasis: CatchBadgeEmphasis.solid,
+        emphasis: CatchBadgeEmphasis.solid,
         semanticLabel: l10n.hostProgramKeyNoReply,
       ),
       HostProgramReply.notInvited => CatchBadge(

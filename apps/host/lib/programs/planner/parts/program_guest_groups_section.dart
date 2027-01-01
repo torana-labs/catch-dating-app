@@ -1,4 +1,5 @@
 import 'package:catch_host_app/programs/planner/parts/program_reply_badge.dart';
+import 'package:catch_host_app/programs/planner/parts/program_reply_text.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -72,11 +73,15 @@ class ProgramNoHouseholdSection extends StatelessWidget {
     super.key,
     required this.state,
     required this.guests,
+    this.names,
     this.onEditGuest,
   });
 
   final HostProgramState state;
   final List<ProgramGuestRow> guests;
+
+  /// The functions, where the grid has no room: the answers are then in words.
+  final List<String>? names;
   final ValueChanged<ProgramGuestRow>? onEditGuest;
 
   @override
@@ -91,13 +96,21 @@ class ProgramNoHouseholdSection extends StatelessWidget {
           CatchIndexRow(
             key: ValueKey<String>('host-programme-guest-${guest.guestId}'),
             title: guest.displayName,
-            footer: CatchStack.gridLine(
-              gap: CatchStackGap.g4,
-              children: [
-                for (final function in state.functions)
-                  programReplyBadge(l10n, state.reply(guest, function)),
-              ],
-            ),
+            footer: names != null
+                ? ProgramReplyText(
+                    names: names!,
+                    replies: [
+                      for (final function in state.functions)
+                        state.reply(guest, function),
+                    ],
+                  )
+                : CatchStack.gridLine(
+                    gap: CatchStackGap.g4,
+                    children: [
+                      for (final function in state.functions)
+                        programReplyBadge(l10n, state.reply(guest, function)),
+                    ],
+                  ),
             onTap: edit == null ? null : () => edit(guest),
             end: edit != null
                 ? const CatchRowEnd.opens()

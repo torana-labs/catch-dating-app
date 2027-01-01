@@ -1,10 +1,14 @@
+import 'package:catch_host_app/programs/planner/parts/program_household_reply_row.dart';
 import 'package:catch_host_app/programs/planner/program_attendance_body.dart';
+import 'package:catch_host_app/programs/planner/program_guests_body.dart';
 import 'package:catch_host_app/programs/planner/program_reports_state.dart';
 import 'package:catch_host_app/programs/planner/program_share_body.dart';
+import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/staff/staff_guests_body.dart';
 import 'package:catch_host_app/programs/staff/staff_guests_state.dart';
 import 'package:catch_programmes/domain/program_models.dart';
-import 'package:flutter/widgets.dart';
+import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -78,7 +82,19 @@ ProgramWorkAccess _access() => ProgramWorkAccess(
   capabilities: const {},
   pickupPoints: const [],
   hotels: const [],
-  functions: plannerFunctions,
+  functions: [
+    for (final function in plannerFunctions)
+      ProgramFunction(
+        functionId: function.functionId,
+        name: function.name,
+        startsAt: function.startsAt,
+        endsAt: function.endsAt,
+        checkInEnabled: true,
+        status: ProgramFunctionStatus.scheduled,
+        expectedCount: 0,
+        checkedInCount: 0,
+      ),
+  ],
   vehicleClasses: const [],
 );
 
@@ -96,22 +112,24 @@ ProgramFunctionCounts _counts({required int pending, required int maybe}) =>
       noShowCount: 0,
     );
 
-Widget _share({required int guests, List<ProgramFunctionCounts> counts = const []}) =>
-    HostProgramShareBody(
-      state: HostProgramShareState(
-        access: _access(),
-        counts: ProgramStakeholderCounts(
-          programId: plannerProgramId,
-          serverTime: DateTime(2026, 12, 14, 9),
-          accessExpiresAt: null,
-          guestCount: guests,
-          householdCount: guests,
-          functions: counts,
-          hotels: const [],
-        ),
-      ),
-      onRetry: () {},
-    );
+Widget _share({
+  required int guests,
+  List<ProgramFunctionCounts> counts = const [],
+}) => HostProgramShareBody(
+  state: HostProgramShareState(
+    access: _access(),
+    counts: ProgramStakeholderCounts(
+      programId: plannerProgramId,
+      serverTime: DateTime(2026, 12, 14, 9),
+      accessExpiresAt: null,
+      guestCount: guests,
+      householdCount: guests,
+      functions: counts,
+      hotels: const [],
+    ),
+  ),
+  onRetry: () {},
+);
 
 Widget _guests(
   ProgramGuestListPage page, {
@@ -131,6 +149,8 @@ Widget _guests(
 );
 
 void main() {
+  setUpAll(loadCatchTestFonts);
+
   final first = plannerFunctions[0];
   final second = plannerFunctions[1];
 
@@ -173,10 +193,7 @@ void main() {
   testWidgets('with no functions there is nothing to export, and the program '
       'can still be closed', (tester) async {
     var closed = 0;
-    await pumpPlannerBody(
-      tester,
-      _report(const [], onArchive: () => closed++),
-    );
+    await pumpPlannerBody(tester, _report(const [], onArchive: () => closed++));
     expect(find.text('Nothing to count yet'), findsOneWidget);
     expect(find.text('Export'), findsNothing);
     await tester.tap(find.text('Close'));
@@ -235,6 +252,7 @@ void main() {
       findsOneWidget,
     );
     await tester.ensureVisible(arjun);
+    await pumpFeatureUi(tester);
     await tester.tap(arjun);
     expect(opened?.guestId, 'arjun');
   });
@@ -244,18 +262,18 @@ void main() {
   ) async {
     await pumpPlannerBody(tester, _guests(plannerGuests));
     await tester.enterText(find.byType(TextField), 'tara');
-    await tester.pump(const Duration(seconds: 1));
+    await pumpFeatureUi(tester);
     expect(find.text('Tara Singh'), findsOneWidget);
     expect(find.text('Arjun Singh'), findsNothing);
     expect(find.text('Imran Khan'), findsNothing);
 
     // A household's name finds everyone in it.
     await tester.enterText(find.byType(TextField), 'singh family');
-    await tester.pump(const Duration(seconds: 1));
+    await pumpFeatureUi(tester);
     expect(find.text('Arjun Singh'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), '');
-    await tester.pump(const Duration(seconds: 1));
+    await pumpFeatureUi(tester);
     await tester.tap(find.byKey(const ValueKey('staff-guests-waiting')));
     await tester.pump();
     expect(find.text('Imran Khan'), findsOneWidget);
@@ -284,4 +302,32 @@ void main() {
     await tester.tap(find.text('Add guests'));
     expect(added, 1);
   });
+
+  for (final layout in HostProgramGuestLayout.values) {
+    testWidgets('at large text the answers of ${layout.name} are in words, so '
+        'no function is cut', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      Widget body() => HostProgramGuestsBody(
+        state: plannerState,
+        layout: layout,
+        onLayout: (_) {},
+        filter: HostProgramGuestFilter.all,
+        onFilter: (_) {},
+        onOpenHousehold: (_) {},
+        onRetry: () {},
+      );
+      await pumpPlannerBody(tester, body(), size: const Size(390, 9000));
+      expect(find.byType(ProgramGridHeader), findsNothing);
+      expect(
+        find.textContaining('No reply: Mehendi, Sangeet, Wedding, Reception'),
+        findsWidgets,
+      );
+      expect(tester.takeException(), isNull);
+
+      tester.platformDispatcher.textScaleFactorTestValue = 1;
+      await pumpPlannerBody(tester, body(), size: const Size(390, 9000));
+      expect(find.byType(ProgramGridHeader), findsOneWidget);
+    });
+  }
 }

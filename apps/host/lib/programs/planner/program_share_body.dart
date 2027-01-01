@@ -47,141 +47,142 @@ class HostProgramShareBody extends StatelessWidget {
       sample: hostProgramShareSample,
       sectionsBuilder: (state) {
         final counts = state.counts!;
-    final functions = counts.functions;
-    final waiting = functions.where((f) => f.rsvpPending > 0).toList();
-    return [
-        // A manager opens their own program, so nobody shared it with them.
-        if (state.access?.isManager == false)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            justify: CatchStackJustify.between,
-            align: CatchStackAlign.center,
-            children: [
-              CatchText(
-                l10n.hostProgramShareKicker,
-                variant: CatchTextVariant.labelKicker,
-                tone: CatchTextTone.secondary,
-              ),
-              CatchBadge(label: l10n.hostProgramShareViewOnly),
-            ],
-          ),
-        CatchText(
-          l10n.hostProgramShareUpdated(
-            time: AppTimeFormatters.time(counts.serverTime),
-          ),
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),
-        CatchMetricSection(
-          children: [
-            CatchMetricTile.stat(
-              label: l10n.hostProgramStatGuests,
-              value: '${counts.guestCount}',
-            ),
-            CatchMetricTile.stat(
-              label: l10n.hostProgramStatHouseholds,
-              value: '${counts.householdCount}',
-            ),
-          ],
-        ),
-        if (functions.isNotEmpty)
-          CatchSection(
-          title: l10n.hostProgramShareComing,
-          footer: waiting.isEmpty
-              ? CatchText(
-                  l10n.hostProgramShareAllReplied,
-                  variant: CatchTextVariant.bodyMeta,
+        final functions = counts.functions;
+        final waiting = functions.where((f) => f.rsvpPending > 0).toList();
+        return [
+          // A manager opens their own program, so nobody shared it with them.
+          if (state.access?.isManager == false)
+            CatchStack(
+              direction: CatchStackDirection.row,
+              justify: CatchStackJustify.between,
+              align: CatchStackAlign.center,
+              children: [
+                CatchText(
+                  l10n.hostProgramShareKicker,
+                  variant: CatchTextVariant.labelKicker,
                   tone: CatchTextTone.secondary,
-                )
-              : null,
-          children: [
-            for (final function in functions)
-              CatchIndexRow(
-                key: ValueKey<String>(
-                  'host-programme-share-${function.functionId}',
                 ),
-                title: state.functionName(function.functionId),
-                subtitle: [
-                  l10n.hostProgramShareComingLine(
-                    coming: function.rsvpAttending,
-                    invited: function.invitedCount,
-                  ),
-                  if (function.rsvpMaybe > 0)
-                    l10n.hostProgramShareMaybe(count: function.rsvpMaybe),
-                ].join(' · '),
-                progress: function.invitedCount == 0
-                    ? null
-                    : CatchIndexRowProgress(
-                        value: function.rsvpAttending,
-                        max: function.invitedCount,
-                        label: state.functionName(function.functionId),
+                CatchBadge(label: l10n.hostProgramShareViewOnly),
+              ],
+            ),
+          CatchText(
+            l10n.hostProgramShareUpdated(
+              time: AppTimeFormatters.time(counts.serverTime),
+            ),
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
+          CatchMetricSection(
+            children: [
+              CatchMetricTile.stat(
+                label: l10n.hostProgramStatGuests,
+                value: '${counts.guestCount}',
+              ),
+              CatchMetricTile.stat(
+                label: l10n.hostProgramStatHouseholds,
+                value: '${counts.householdCount}',
+              ),
+            ],
+          ),
+          if (functions.isNotEmpty)
+            CatchSection(
+              title: l10n.hostProgramShareComing,
+              footer: waiting.isEmpty
+                  ? CatchText(
+                      l10n.hostProgramShareAllReplied,
+                      variant: CatchTextVariant.bodyMeta,
+                      tone: CatchTextTone.secondary,
+                    )
+                  : null,
+              children: [
+                for (final function in functions)
+                  CatchIndexRow(
+                    key: ValueKey<String>(
+                      'host-programme-share-${function.functionId}',
+                    ),
+                    title: state.functionName(function.functionId),
+                    subtitle: [
+                      l10n.hostProgramShareComingLine(
+                        coming: function.rsvpAttending,
+                        invited: function.invitedCount,
                       ),
-                onTap: null,
-                end: const CatchRowEnd.none(),
-              ),
-          ],
-        ),
-        if (functions.isNotEmpty)
-          CatchSection(
-            title: l10n.hostProgramShareCaterer,
-            note: l10n.hostProgramShareCatererNote,
-            children: [
-              for (final function in functions)
-                CatchFactRow(
-                  label: state.functionName(function.functionId),
-                  value: l10n.hostProgramPeople(count: function.expectedHeads),
-                ),
-            ],
-          ),
-        if (counts.foodNeeds.isNotEmpty)
-          CatchSection(
-            title: l10n.hostProgramShareFoodNeeds,
-            children: [
-              for (final row in counts.foodNeeds)
-                CatchFactRow(
-                  key: ValueKey<String>(
-                    'host-programme-share-food-${row.need.name}',
+                      if (function.rsvpMaybe > 0)
+                        l10n.hostProgramShareMaybe(count: function.rsvpMaybe),
+                    ].join(' · '),
+                    progress: function.invitedCount == 0
+                        ? null
+                        : CatchIndexRowProgress(
+                            value: function.rsvpAttending,
+                            max: function.invitedCount,
+                            label: state.functionName(function.functionId),
+                          ),
+                    onTap: null,
+                    end: const CatchRowEnd.none(),
                   ),
-                  label: _foodNeedLabel(l10n, row.need),
-                  value: l10n.hostProgramPeople(count: row.guests),
-                ),
-            ],
-          ),
-        if (waiting.isNotEmpty)
-          CatchSection(
-          title: l10n.hostProgramShareWaiting,
-          children: [
-            for (final function in waiting)
-              CatchFactRow(
-                key: ValueKey<String>(
-                  'host-programme-share-waiting-${function.functionId}',
-                ),
-                label: state.functionName(function.functionId),
-                value: l10n.hostProgramPeople(count: function.rsvpPending),
-              ),
-          ],
-        ),
-        if (counts.hotels.isNotEmpty)
-          CatchSection(
-            title: l10n.hostProgramTravelHotels,
-            children: [
-              for (final hotel in counts.hotels)
-                CatchIndexRow(
-                  key: ValueKey<String>(
-                    'host-programme-share-hotel-${hotel.hotelId}',
+              ],
+            ),
+          if (functions.isNotEmpty)
+            CatchSection(
+              title: l10n.hostProgramShareCaterer,
+              note: l10n.hostProgramShareCatererNote,
+              children: [
+                for (final function in functions)
+                  CatchFactRow(
+                    label: state.functionName(function.functionId),
+                    value: l10n.hostProgramPeople(
+                      count: function.expectedHeads,
+                    ),
                   ),
-                  icon: CatchIcons.hotel,
-                  title: state.hotelName(hotel.hotelId),
-                  end: CatchRowEnd.value(
-                    l10n.hostProgramShareArrived(
+              ],
+            ),
+          if (counts.foodNeeds.isNotEmpty)
+            CatchSection(
+              title: l10n.hostProgramShareFoodNeeds,
+              children: [
+                for (final row in counts.foodNeeds)
+                  CatchFactRow(
+                    key: ValueKey<String>(
+                      'host-programme-share-food-${row.need.name}',
+                    ),
+                    label: _foodNeedLabel(l10n, row.need),
+                    value: l10n.hostProgramPeople(count: row.guests),
+                  ),
+              ],
+            ),
+          if (waiting.isNotEmpty)
+            CatchSection(
+              title: l10n.hostProgramShareWaiting,
+              children: [
+                for (final function in waiting)
+                  CatchFactRow(
+                    key: ValueKey<String>(
+                      'host-programme-share-waiting-${function.functionId}',
+                    ),
+                    label: state.functionName(function.functionId),
+                    value: l10n.hostProgramPeople(count: function.rsvpPending),
+                  ),
+              ],
+            ),
+          if (counts.hotels.isNotEmpty)
+            CatchSection(
+              title: l10n.hostProgramTravelHotels,
+              children: [
+                for (final hotel in counts.hotels)
+                  CatchIndexRow(
+                    key: ValueKey<String>(
+                      'host-programme-share-hotel-${hotel.hotelId}',
+                    ),
+                    icon: CatchIcons.hotel,
+                    title: state.hotelName(hotel.hotelId),
+                    subtitle: l10n.hostProgramShareArrived(
                       arrived: hotel.arrivedGuestCount,
                       total: hotel.routedGuestCount,
                     ),
+                    end: const CatchRowEnd.none(),
+                    onTap: null,
                   ),
-                  onTap: null,
-                ),
-            ],
-          ),
+              ],
+            ),
         ];
       },
     );
