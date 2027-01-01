@@ -247,18 +247,17 @@ class DashboardHomeBody extends StatelessWidget {
             title: l10n.dashboardHomeLaterThisWeek,
             children: [
               for (final event in viewModel.weekEvents)
-                CatchIndexRow(
+                CatchEventRow(
                   key: ValueKey<String>(
                     'dashboard-home-booking-${event.eventId}',
                   ),
                   date: _dateTile(event.localStartTime, event.activityKind),
                   title: event.title,
-                  meta: [
+                  support: [
                     EventFormatters.time(event.localStartTime),
                     ?organizerNames[event.organizerId],
                   ].join(' · '),
                   onTap: () => actions.onOpenBooking(event),
-                  end: const CatchRowEnd.opens(),
                 ),
             ],
           );
@@ -362,42 +361,36 @@ class DashboardHomeBody extends StatelessWidget {
               else if (followingEvents == null)
                 for (var index = 0; index < 2; index += 1)
                   CatchSkeleton.content(
-                    child: CatchIndexRow(
+                    child: CatchEventRow(
                       title: l10n.dashboardHomeFollowingTitle,
-                      meta: l10n.dashboardHomeLaterThisWeek,
+                      support: l10n.dashboardHomeLaterThisWeek,
                       date: const CatchIndexRowDate(day: '', date: ''),
                       onTap: null,
-                      end: const CatchRowEnd.none(),
                     ),
                   )
               else
                 for (final event in followingEvents)
-                  CatchIndexRow(
+                  CatchEventRow(
                     key: ValueKey<String>(
                       'dashboard-home-following-${event.id}',
                     ),
                     date: _dateTile(event.localStartTime, event.activityKind),
                     title: event.title,
-                    meta: [
+                    support: [
                       ?event.organizerSummary?.name,
                       _price(l10n, event),
                     ].join(' · '),
-                    progress: CatchIndexRowProgress(
+                    meter: CatchIndexRowProgress(
                       value: event.signedUpCount,
                       max: event.capacityLimit > 0 ? event.capacityLimit : 1,
                       label: l10n.dashboardHomeBooked,
                     ),
                     onTap: () => actions.onOpenEvent(event),
-                    end: CatchRowEnd.value(
-                      event.isFull
-                          ? l10n.dashboardHomeFull
-                          : l10n.dashboardHomePlacesLeft(
-                              count: event.spotsRemaining,
-                            ),
-                      tone: event.isFull
-                          ? CatchIndexRowTone.danger
-                          : CatchIndexRowTone.neutral,
-                    ),
+                    status: event.isFull
+                        ? l10n.dashboardHomeFull
+                        : l10n.dashboardHomePlacesLeft(
+                            count: event.spotsRemaining,
+                          ),
                   ),
             ],
           )
@@ -459,12 +452,11 @@ class DashboardHomeSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final row = CatchIndexRow(
+    final row = CatchEventRow(
       title: l10n.dashboardHomeLaterThisWeek,
-      meta: l10n.dashboardHomeYourPlans,
+      support: l10n.dashboardHomeYourPlans,
       date: const CatchIndexRowDate(day: '', date: ''),
       onTap: null,
-      end: const CatchRowEnd.none(),
     );
     return CatchPageBody.sections([
       CatchSkeleton.content(

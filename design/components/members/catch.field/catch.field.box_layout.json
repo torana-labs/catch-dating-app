@@ -2,14 +2,15 @@
   "id": "catch.field.box_layout",
   "symbol": "CatchFieldBoxLayout",
   "file": "packages/catch_ui/lib/src/components/catch_field_box_layout.dart",
-  "summary": "Label above a bordered box, with slots inside it and helper, error or counter text under it; text inputs and selects both draw through it, so they always match.",
+  "summary": "Label above a bordered box, with slots inside it and helper, error or counter text under it; text inputs and selects both draw through it, so they always match. Without the box it holds a control with a shape of its own.",
   "states": [
     "idle",
     "focused",
     "error",
     "disabled",
     "slots",
-    "unlabelled"
+    "unlabelled",
+    "open"
   ],
   "governance": {
     "conceptRole": "member",
