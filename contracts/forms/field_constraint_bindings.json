@@ -11,8 +11,6 @@
       "instagramHandle",
       "inviteCode",
       "referralSource",
-      "role",
-      "wantsToHost",
       "whyCatch"
     ],
     "addOrganizerManagerCallablePayload": [
