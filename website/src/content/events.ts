@@ -21,7 +21,7 @@ export const eventDetailCopy = {
       smsConsent:
         "Send me future event announcements from this organizer by text message",
       consentDetail:
-        "Optional and separate from registration. Only selected channels are added; imported guest lists never count as consent. You can unsubscribe from any message.",
+        "Optional. You can book without these, and we only use the ones you tick. To stop WhatsApp messages, reply STOP.",
       missingName: "Enter the name the organizer should use.",
       invalidPhone: "Use a mobile number with country code, such as +91.",
       invalidCode: "Enter the 6-digit OTP.",

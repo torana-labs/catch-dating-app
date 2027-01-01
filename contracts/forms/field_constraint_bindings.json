@@ -49,9 +49,6 @@
       "constraints.minAge",
       "eventFormat.activityDetails.publicDetails.accessibility",
       "eventFormat.activityDetails.publicDetails.included",
-      "eventFormat.activityDetails.routePlan.paceGroups",
-      "eventFormat.activityDetails.routePlan.roleKinds",
-      "eventFormat.activityDetails.routePlan.stopKinds",
       "itinerary.items.routeDistanceMeters"
     ],
     "createEventRehearsalCallablePayload": [
@@ -63,7 +60,6 @@
     "createOrganizerCallablePayload": [
       "area",
       "description",
-      "hostDefaults.eventPolicy.admissionPreset",
       "hostDefaults.eventPolicy.dynamicPricingEnabled",
       "hostDefaults.eventPolicy.dynamicPricingMaxInPaise",
       "hostDefaults.eventPolicy.dynamicPricingStepInPaise",
@@ -113,10 +109,7 @@
       "plateDisplay"
     ],
     "eventAssistanceLateJoinInput": [
-      "policy.destination.permittedCheckpointIds",
-      "policy.destination.permittedStopIds",
-      "policy.maxMessagesPerEpisode",
-      "policy.minimumMinutesBetweenMessages"
+      "policy.maxMessagesPerEpisode"
     ],
     "eventDocument": [
       "itinerary",
@@ -149,7 +142,6 @@
       "structureConfig.clusterActivityAttributes",
       "structureConfig.maxPairMeetings",
       "structureConfig.unitCount",
-      "structureConfig.unitKind",
       "structureConfig.unitSize",
       "targetAttendeeCount"
     ],
@@ -391,7 +383,6 @@
       "setup.durationMinutes",
       "setup.hostGoal",
       "setup.locationName",
-      "setup.moduleIds",
       "setup.title"
     ],
     "updateOrganizerCallablePayload": [
@@ -435,7 +426,6 @@
       "intents.admissionPreset.value"
     ],
     "updateUserProfilePatch": [
-      "activityPreferences.running.preferredDistances",
       "children",
       "city",
       "company",

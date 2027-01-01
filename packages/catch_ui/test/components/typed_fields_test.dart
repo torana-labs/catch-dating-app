@@ -55,7 +55,7 @@ TextField _box(WidgetTester tester) =>
 String _text(WidgetTester tester) => _box(tester).controller!.text;
 
 /// Every field that says it is optional, in a form with [limits] or in none.
-Widget _optionalFields(Map<Object, CatchFieldLimits>? limits, {double? scale}) {
+Widget _optionalFields(Map<Object, CatchFieldLimits>? limits) {
   final fields = Column(
     children: [
       CatchTextField(
@@ -75,10 +75,6 @@ Widget _optionalFields(Map<Object, CatchFieldLimits>? limits, {double? scale}) {
   );
   return MaterialApp(
     theme: CatchTheme.light,
-    builder: (context, child) => MediaQuery.withClampedTextScaling(
-      minScaleFactor: scale ?? 1,
-      child: child!,
-    ),
     home: Scaffold(
       body: limits == null
           ? fields
@@ -107,15 +103,59 @@ void main() {
         reason: 'a choice can still be taken out',
       );
     });
-
-    testWidgets('leaves its dot out at large text, where it has its own line', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_optionalFields(null, scale: 2));
-      expect(find.text('Optional'), findsNWidgets(2));
-      expect(find.textContaining('·'), findsNothing);
-    });
   });
+
+  for (final (width, scale, dropped) in [
+    (390.0, 1.0, false),
+    (200.0, 1.0, true),
+    (780.0, 2.0, false),
+    (390.0, 2.0, true),
+  ]) {
+    testWidgets('"Optional" on a line of its own starts with the word, at '
+        '$width wide and $scale times the text', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: CatchTheme.light,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(scale)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: width,
+                child: CatchTextField(
+                  label: 'Where they park',
+                  value: '',
+                  optional: true,
+                  onChanged: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final name = tester.getRect(find.text('Where they park'));
+      final suffix = tester.getRect(find.text(' · Optional'));
+      if (dropped) {
+        expect(suffix.top, greaterThanOrEqualTo(name.bottom));
+        final word = tester.renderObject<RenderParagraph>(
+          find.text(' · Optional'),
+        );
+        final start = word.getOffsetForCaret(
+          const TextPosition(offset: 3),
+          Rect.zero,
+        );
+        expect(suffix.left + start.dx, moreOrLessEquals(name.left));
+      } else {
+        expect(suffix.top, name.top);
+        expect(suffix.left, name.right);
+      }
+    });
+  }
 
   group('CatchTextField', () {
     testWidgets('a two-line box shows all of its example and its text at large '
@@ -505,6 +545,88 @@ void main() {
       expect(_text(tester), '148000');
       expect(reported, [148000]);
     });
+  });
+
+  testWidgets('a number says what may go in once its box is left', (
+    tester,
+  ) async {
+    const limits = {
+      'both': CatchFieldLimits(min: 100, max: 10000000),
+      'least': CatchFieldLimits(min: 1),
+      'most': CatchFieldLimits(max: 50),
+    };
+    Widget field(String name, {String? error, bool money = false}) =>
+        MaterialApp(
+          theme: CatchTheme.light,
+          home: Scaffold(
+            body: CatchFormScope(
+              limits: limits,
+              child: Column(
+                children: [
+                  if (money)
+                    _Held<int?>(
+                      null,
+                      <int?>[],
+                      (value, onChanged) => CatchMoneyField(
+                        field: name,
+                        label: 'Price',
+                        currency: _rupee,
+                        amount: value,
+                        error: error,
+                        onChanged: onChanged,
+                      ),
+                    )
+                  else
+                    _Held<num?>(
+                      null,
+                      <num?>[],
+                      (value, onChanged) => CatchNumberField(
+                        field: name,
+                        label: 'Distance',
+                        unit: 'km',
+                        value: value,
+                        error: error,
+                        onChanged: onChanged,
+                      ),
+                    ),
+                  const TextField(key: ValueKey('next')),
+                ],
+              ),
+            ),
+          ),
+        );
+    Future<void> leave(String typed) async {
+      final box = find.descendant(
+        of: find.byWidgetPredicate(
+          (widget) => widget is CatchNumberField || widget is CatchMoneyField,
+        ),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(box, typed);
+      await pumpUi(tester);
+      expect(find.textContaining('Enter '), findsNothing, reason: 'typing');
+      await tester.tap(find.byKey(const ValueKey('next')));
+      await pumpUi(tester);
+    }
+
+    for (final (name, money, wrong, said, right) in [
+      ('both', true, '2,00,000', 'Enter between ₹1 and ₹1,00,000', '500'),
+      ('least', false, '0', 'Enter 1 km or more', '5'),
+      ('most', false, '70', 'Enter 50 km or less', '40'),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(field(name, money: money));
+      await leave(wrong);
+      expect(find.text(said), findsOneWidget, reason: name);
+      await leave(right);
+      expect(find.textContaining('Enter '), findsNothing, reason: name);
+    }
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(field('most', error: 'Ask the venue first.'));
+    await leave('70');
+    expect(find.text('Ask the venue first.'), findsOneWidget);
+    expect(find.textContaining('Enter '), findsNothing);
   });
 
   group('CatchMoneyField', () {

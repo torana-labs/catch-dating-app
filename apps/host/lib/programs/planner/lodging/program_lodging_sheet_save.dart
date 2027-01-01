@@ -1,8 +1,6 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/time/time_formatters.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// What every sheet of the room setup does with its answer: hand it to the
@@ -37,31 +35,30 @@ mixin ProgramLodgingSheetSave<T extends StatefulWidget> on State<T> {
       if (mounted) setState(() => saving = false);
     }
   }
-
-  /// Picks a calendar day, kept the way the server keeps one: 2026-11-27.
-  Future<String?> pickDay(String title, {String? day, String? near}) async {
-    final start = DateTime.tryParse(day ?? near ?? '') ?? DateTime.now();
-    final picked = await showCatchDatePicker(
-      context: context,
-      initialDate: start,
-      firstDate: DateTime(start.year - 1, start.month, start.day),
-      lastDate: DateTime(start.year + 2, start.month, start.day),
-      copy: catchDatePickerCopy(context.l10n),
-      title: title,
-    );
-    return picked == null
-        ? null
-        : DateTime.utc(
-            picked.year,
-            picked.month,
-            picked.day,
-          ).toIso8601String().substring(0, 10);
-  }
 }
 
 /// 27 Nov 2026, from the day as the server keeps it.
 String programLodgingDay(String day) =>
     AppTimeFormatters.monthDayYear(DateTime.parse(day));
+
+/// The calendar day the server keeps as 2026-11-27.
+DateTime? programLodgingDate(String? day) => DateTime.tryParse(day ?? '');
+
+/// 2026-11-27, from the calendar day a person picked.
+String programLodgingKey(DateTime day) => DateTime.utc(
+  day.year,
+  day.month,
+  day.day,
+).toIso8601String().substring(0, 10);
+
+/// The days a stay can be picked from, around [near] or today.
+({DateTime first, DateTime last}) programLodgingYears(String? near) {
+  final day = programLodgingDate(near) ?? DateTime.now();
+  return (
+    first: DateTime(day.year - 1, day.month, day.day),
+    last: DateTime(day.year + 2, day.month, day.day),
+  );
+}
 
 /// Words between commas, each once.
 List<String> programLodgingFeatures(String text) => {

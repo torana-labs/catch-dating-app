@@ -4,9 +4,9 @@ import 'package:catch_host_app/organizer/edit/organizer_host_defaults_step.dart'
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,14 +33,6 @@ void main() {
     expect(find.byType(CatchSectionList), findsOneWidget);
     expect(find.byType(CatchSection), findsWidgets);
     expect(
-      find.byWidgetPredicate(
-        (widget) => widget is CatchChoiceInput,
-        skipOffstage: false,
-      ),
-      findsWidgets,
-    );
-    expect(find.byType(CatchPaintSurface, skipOffstage: false), findsWidgets);
-    expect(
       find.descendant(
         of: find.byType(CatchChoiceField<ActivityKind>),
         matching: find.text('Social run'),
@@ -57,19 +49,7 @@ void main() {
       findsNothing,
     );
 
-    final admissionField = find.byWidgetPredicate(
-      (widget) => widget is CatchField && widget.title == 'How people get in',
-    );
-    await tester.tap(admissionField);
-    await tester.pump(CatchFieldTokens.reveal);
-
-    final balanced = find.byWidgetPredicate(
-      (widget) => widget is CatchChoiceTile && widget.title == 'Balanced',
-    );
-    await tester.ensureVisible(balanced);
-    tester.widget<CatchChoiceTile>(balanced).onTap!();
-    await tester.pump(CatchFieldTokens.singleChoiceCloseDelay);
-    await tester.pump(CatchFieldTokens.reveal);
+    await _pickAdmission(tester, 'Balanced');
 
     expect(changed?.eventPolicy.admissionPreset.name, 'balancedSingles');
   });
@@ -80,13 +60,6 @@ void main() {
 
     Finder field(String title) => find.byWidgetPredicate(
       (widget) => widget is CatchField && widget.title == title,
-    );
-    Finder choice(String label, {bool? selected}) => find.byWidgetPredicate(
-      (widget) =>
-          widget is CatchChoiceTile &&
-          widget.title == label &&
-          (selected == null || widget.selected == selected),
-      skipOffstage: false,
     );
 
     await tester.pumpWidget(
@@ -105,7 +78,13 @@ void main() {
       ),
     );
 
-    expect(choice('Open', selected: true), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('organizer-default-admission')),
+        matching: find.text('Open'),
+      ),
+      findsOneWidget,
+    );
     expect(field('Separate caps'), findsOneWidget);
     expect(field('Max straight men'), findsNothing);
     expect(field('Max straight women'), findsNothing);
@@ -134,14 +113,6 @@ void main() {
     Finder field(String title) => find.byWidgetPredicate(
       (widget) => widget is CatchField && widget.title == title,
     );
-    Finder choice(String label, {bool? selected}) => find.byWidgetPredicate(
-      (widget) =>
-          widget is CatchChoiceTile &&
-          widget.title == label &&
-          (selected == null || widget.selected == selected),
-      skipOffstage: false,
-    );
-
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
@@ -158,17 +129,7 @@ void main() {
       ),
     );
 
-    final admissionField = tester.widget<CatchField>(
-      field('How people get in'),
-    );
-    expect(admissionField.open, isNull);
-    expect(admissionField.initiallyOpen, isFalse);
-    await tester.tap(field('How people get in'));
-    await tester.pump(CatchFieldTokens.reveal);
-    final balanced = choice('Balanced');
-    tester.widget<CatchChoiceTile>(balanced).onTap!();
-    await tester.pump(CatchFieldTokens.singleChoiceCloseDelay);
-    await tester.pump(CatchFieldTokens.reveal);
+    await _pickAdmission(tester, 'Balanced');
 
     expect(
       defaults.eventPolicy.admissionPreset,
@@ -195,6 +156,19 @@ void main() {
     );
     expect(formKey.currentState!.validate(), isTrue);
   });
+}
+
+Future<void> _pickAdmission(WidgetTester tester, String preset) async {
+  final field = find.byKey(const ValueKey('organizer-default-admission'));
+  await tester.ensureVisible(field);
+  await tester.tap(field);
+  await pumpFeatureUi(tester);
+  await tester.tap(
+    find.byWidgetPredicate(
+      (widget) => widget is CatchMenuRow && widget.item.label == preset,
+    ),
+  );
+  await pumpFeatureUi(tester);
 }
 
 /// Mounts the live [OrganizerPolicyDefaultsCard] the way the organizer event

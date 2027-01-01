@@ -117,6 +117,7 @@ class _ProgramLodgingRoomSheetState extends State<ProgramLodgingRoomSheet>
     final contract = widget.contracts[contractId];
     final arrival = _arrival;
     final departure = _departure;
+    final days = programLodgingYears(arrival);
     return CatchFormScope(
       limits: _limits,
       child: CatchSheet.sections(
@@ -208,30 +209,25 @@ class _ProgramLodgingRoomSheetState extends State<ProgramLodgingRoomSheet>
                 value: _features,
                 onChanged: (value) => setState(() => _features = value),
               ),
-              CatchPickerField(
+              CatchDateField(
                 label: l10n.hostProgramLodgingArrival,
-                text: arrival == null ? null : programLodgingDay(arrival),
-                icon: CatchIcons.date,
-                onOpen: () async {
-                  final day = await pickDay(
-                    l10n.hostProgramLodgingArrival,
-                    day: arrival,
-                  );
-                  if (day != null) setState(() => _arrival = day);
-                },
+                value: programLodgingDate(arrival),
+                first: days.first,
+                last: days.last,
+                onChanged: (day) => setState(
+                  () => _arrival = day == null ? null : programLodgingKey(day),
+                ),
               ),
-              CatchPickerField(
+              CatchDateField(
                 label: l10n.hostProgramLodgingDeparture,
-                text: departure == null ? null : programLodgingDay(departure),
-                icon: CatchIcons.date,
-                onOpen: () async {
-                  final day = await pickDay(
-                    l10n.hostProgramLodgingDeparture,
-                    day: departure,
-                    near: arrival,
-                  );
-                  if (day != null) setState(() => _departure = day);
-                },
+                value: programLodgingDate(departure),
+                first: days.first,
+                last: days.last,
+                opensOn: programLodgingDate(arrival),
+                onChanged: (day) => setState(
+                  () =>
+                      _departure = day == null ? null : programLodgingKey(day),
+                ),
               ),
             ],
           ),

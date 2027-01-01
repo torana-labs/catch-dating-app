@@ -108,6 +108,13 @@ Widget catchCopyScopeContractStates(BuildContext context) {
             noMatches: CatchCopy.english.noMatches,
             duration: CatchCopy.english.duration,
             noName: CatchCopy.english.noName,
+            date: CatchCopy.english.date,
+            chooseOne: 'Choisir',
+            chooseDate: 'Choisir une date',
+            chooseTime: 'Choisir une heure',
+            chooseSeveral: 'Choisir',
+            keepOne: CatchCopy.english.keepOne,
+            outsideLimits: CatchCopy.english.outsideLimits,
           ),
           child: CatchStack(
             children: [

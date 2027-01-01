@@ -109,6 +109,25 @@ void main() {
       expect(server.changed.single.flight, 'AI471');
     });
 
+    testWidgets('a day without its time says what is missing', (tester) async {
+      await _pump(tester, _Server(), _travel);
+      await _tap(tester, _key('host-programme-travel-need-l5'));
+      CatchDateField day() =>
+          tester.widget(_key('host-program-journey-day')) as CatchDateField;
+      CatchTimeField time() =>
+          tester.widget(_key('host-program-journey-time')) as CatchTimeField;
+      day().onChanged!(DateTime(2026, 12, 11));
+      time().onChanged!(null);
+      await pumpFeatureUi(tester);
+      expect(time().help, 'Add the time too, or take the day out.');
+      expect(_saveButton(tester, 'host-program-journey-save'), isNull);
+
+      day().onChanged!(null);
+      await pumpFeatureUi(tester);
+      expect(time().help, isNull);
+      expect(_saveButton(tester, 'host-program-journey-save'), isNotNull);
+    });
+
     testWidgets('a journey changed by someone else says so', (tester) async {
       final server = _Server()..stale = true;
       await _pump(tester, server, _travel);
@@ -332,7 +351,7 @@ void main() {
       final server = _Server()..placing = Completer<void>();
       await _pump(tester, server, _rooms);
       await _tap(tester, _key('host-programme-waiting-priya'));
-      await tester.tap(find.text('Place here').first);
+      await tester.tap(_placeIn('ground'));
       await tester.pump();
       expect(find.text('Saving…'), findsOneWidget);
       await tester.tap(findByTooltip('Rooms'));
@@ -347,7 +366,7 @@ void main() {
       final server = _Server()..placing = Completer<void>();
       await _pump(tester, server, _rooms);
       await _tap(tester, _key('host-programme-waiting-priya'));
-      await tester.tap(find.text('Place here').first);
+      await tester.tap(_placeIn('ground'));
       server.placing!.completeError(StateError('offline'));
       await pumpFeatureUi(tester);
       expect(
@@ -439,6 +458,11 @@ Future<void> _staysUnder(
   );
   expect(find.text(words), findsOneWidget);
 }
+
+Finder _placeIn(String roomBlockId) => find.descendant(
+  of: _key('host-programme-block-$roomBlockId'),
+  matching: find.text('Place here'),
+);
 
 Finder _key(String value) => find.byKey(ValueKey<String>(value));
 

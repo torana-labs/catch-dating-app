@@ -187,6 +187,10 @@ void main() {
       'Doors',
     );
     await tester.pump();
+    await tester.tap(find.text('15 min'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('20 min'));
+    await pumpFeatureUi(tester);
     await tester.tap(
       find.byKey(const ValueKey<String>('host-event-plan-step-save')),
     );
@@ -195,7 +199,7 @@ void main() {
     );
     expect(saved.single.title, 'Doors');
     expect(saved.single.stepId, 'playbook-0');
-    expect(saved.single.durationMinutes, 15);
+    expect(saved.single.durationMinutes, 20);
     expect(removed, 1);
   });
 }

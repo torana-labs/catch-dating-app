@@ -70,6 +70,7 @@ class _ProgramLodgingDemandSheetState extends State<ProgramLodgingDemandSheet>
     final guestId = _guestId;
     final arrival = _arrival;
     final departure = _departure;
+    final days = programLodgingYears(arrival ?? widget.near);
     return CatchFormScope(
       limits: _limits,
       child: CatchSheet.sections(
@@ -95,33 +96,28 @@ class _ProgramLodgingDemandSheetState extends State<ProgramLodgingDemandSheet>
                     }
                   }),
                 ),
-              CatchPickerField(
+              CatchDateField(
                 key: const ValueKey<String>('lodging-demand-arrival'),
                 label: l10n.hostProgramLodgingArrival,
-                text: arrival == null ? null : programLodgingDay(arrival),
-                icon: CatchIcons.date,
-                onOpen: () async {
-                  final day = await pickDay(
-                    l10n.hostProgramLodgingArrival,
-                    day: arrival,
-                    near: widget.near,
-                  );
-                  if (day != null) setState(() => _arrival = day);
-                },
+                value: programLodgingDate(arrival),
+                first: days.first,
+                last: days.last,
+                opensOn: programLodgingDate(widget.near),
+                onChanged: (day) => setState(
+                  () => _arrival = day == null ? null : programLodgingKey(day),
+                ),
               ),
-              CatchPickerField(
+              CatchDateField(
                 key: const ValueKey<String>('lodging-demand-departure'),
                 label: l10n.hostProgramLodgingDeparture,
-                text: departure == null ? null : programLodgingDay(departure),
-                icon: CatchIcons.date,
-                onOpen: () async {
-                  final day = await pickDay(
-                    l10n.hostProgramLodgingDeparture,
-                    day: departure,
-                    near: arrival ?? widget.near,
-                  );
-                  if (day != null) setState(() => _departure = day);
-                },
+                value: programLodgingDate(departure),
+                first: days.first,
+                last: days.last,
+                opensOn: programLodgingDate(arrival ?? widget.near),
+                onChanged: (day) => setState(
+                  () =>
+                      _departure = day == null ? null : programLodgingKey(day),
+                ),
               ),
               CatchStepperField(
                 title: l10n.hostProgramLodgingBeds,

@@ -49,7 +49,7 @@ class CatchChoiceField<T extends Object> extends StatefulWidget
   final String? error;
   final bool optional;
 
-  /// What the empty box says; null says "Select" and the label.
+  /// What the empty box says; null says "Choose one".
   final String? placeholder;
 
   /// The few most people want from a list that is searched.
@@ -115,6 +115,7 @@ class _CatchChoiceFieldState<T extends Object>
               label: option.label,
               sublabel: option.sublabel,
               icon: option.icon,
+              format: option.format,
               enabled: option.enabled,
               selected: option.value == widget.value,
               variant: CatchMenuItemVariant.choice,
@@ -127,6 +128,7 @@ class _CatchChoiceFieldState<T extends Object>
       builder: (context, menu, _) => CatchPickerField(
         label: widget.label,
         text: chosen?.label,
+        format: chosen?.format,
         placeholder: widget.placeholder,
         help: widget.help,
         error: widget.error,
