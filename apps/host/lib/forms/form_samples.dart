@@ -97,9 +97,9 @@ final hostOfferEventsSample = [
     ),
 ];
 
-final _formSample = HostFormSummary(
+HostFormSummary _formSample(int form) => HostFormSummary(
   organizerId: 'sample',
-  formId: 'sample',
+  formId: 'sample-$form',
   title: CatchSkeleton.sampleRecordTitle,
   description: null,
   purpose: HostFormPurpose.application,
@@ -141,7 +141,9 @@ final hostFormPaymentsSample = HostFormPaymentsState(
   hasMore: false,
 );
 
-final hostFormsSample = [for (var form = 0; form < 3; form += 1) _formSample];
+final hostFormsSample = [
+  for (var form = 0; form < 3; form += 1) _formSample(form),
+];
 
 final hostFormEntriesSample = [
   for (var entry = 0; entry < 3; entry += 1)
@@ -166,6 +168,6 @@ final hostFormEntriesSample = [
 
 final hostFormSample = HostFormState(
   status: HostFormStatus.content,
-  form: _formSample,
+  form: _formSample(0),
   waiting: hostFormEntriesSample,
 );
