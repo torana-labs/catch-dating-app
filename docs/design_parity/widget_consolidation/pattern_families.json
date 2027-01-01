@@ -544,46 +544,6 @@
       ]
     },
     {
-      "id": "swipe-reaction-control-boundary",
-      "title": "Swipe reaction control boundary",
-      "intent": "Determine whether CatchesPassButton and ProfileReactionButton need independent rendering or should configure the existing CatchIconAction concept while retaining pass/reaction behavior in feature adapters.",
-      "priority": "P0",
-      "status": "implemented",
-      "targetContract": "CatchIconAction plus feature-owned pass/reaction adapters",
-      "qualityReference": "CatchIconAction",
-      "decisionSource": "owner-approved:2026-07-19",
-      "acceptedVisualDelta": [
-        "CatchesPassButton now uses CatchIconAction's canonical floating-action shadow instead of feature-local Material elevation; ProfileReactionButton retains its no-shadow bordered treatment. Both retain feature palettes, sizes, semantics, pending states, and stable test keys."
-      ],
-      "reviewQuestions": [
-        {
-          "id": "SRC1",
-          "prompt": "Should pass and reaction controls keep two renderers, or share CatchIconAction with feature-owned semantics?",
-          "recommendation": "Share CatchIconAction rendering and retain small feature adapters only where pending-state semantics or stable test keys require them; do not create another core concept.",
-          "selectedOption": "Share CatchIconAction rendering and keep only behavior-bearing feature adapters.",
-          "options": [
-            "Share CatchIconAction rendering and keep only behavior-bearing feature adapters.",
-            "Keep independent CatchesPassButton and ProfileReactionButton renderers."
-          ]
-        }
-      ],
-      "members": [
-        {
-          "symbol": "CatchIconAction",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Owns the shared circular icon-action renderer, interaction surface, disabled behavior, and floating-action elevation treatment."
-        },
-        {
-          "symbol": "ProfileReactionButton",
-          "disposition": "unify",
-          "target": "CatchIconAction",
-          "preview": "required",
-          "rationale": "Retains overlay/inline reaction palettes and pending semantics while delegating rendering to CatchIconAction."
-        }
-      ]
-    },
-    {
       "id": "code-entry-canonical-input",
       "title": "Canonical code entry and visual anatomy",
       "intent": "One real editable code-input contract with shared visual anatomy; a display-only forwarding wrapper must not displace the platform input as the canonical API.",
