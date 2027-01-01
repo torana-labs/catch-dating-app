@@ -198,6 +198,33 @@ void main() {
     expect(find.text('No messages about tonight.'), findsOneWidget);
   });
 
+  testWidgets('Messages with none yet says who can write, with nothing to '
+      'search', (tester) async {
+    Future<void> pump(HostMessagesState state) => pumpPeopleBody(
+      tester,
+      HostMessagesBody(
+        state: state,
+        now: peopleNow,
+        onSearch: (_) {},
+        onFilters: () {},
+        onClearFilters: () {},
+        onOpenThread: (_) {},
+        onRetry: () {},
+      ),
+    );
+    final search = find.byKey(const ValueKey('host-messages-search'));
+    await pump(const HostMessagesState(status: HostMessagesStatus.ready));
+    expect(find.text('No messages yet'), findsOneWidget);
+    expect(search, findsNothing);
+
+    // While someone searches or filters, both stay.
+    await pump(
+      const HostMessagesState(status: HostMessagesStatus.ready, query: 'Zoya'),
+    );
+    expect(find.byKey(const ValueKey('host-messages-none')), findsNothing);
+    expect(search, findsOneWidget);
+  });
+
   testWidgets('Compose shows who it is from, the audience with Change, the '
       'message and the event', (tester) async {
     final audiences = <HostComposeAudience>[];

@@ -26,12 +26,44 @@ class HostReviewsBody extends StatelessWidget {
   final ValueChanged<Review>? onReview;
   final VoidCallback onRetry;
 
+  static final _sample = HostReviewsState(
+    status: HostReviewsStatus.content,
+    events: [
+      HostReviewsEvent(
+        eventId: 'sample',
+        title: CatchSkeleton.sampleRecordTitle,
+        date: DateTime(2026),
+        reviews: [
+          for (var review = 0; review < 4; review += 1)
+            Review(
+              id: 'sample-$review',
+              organizerId: '',
+              reviewerName: CatchSkeleton.samplePersonName,
+              rating: 5,
+              comment:
+                  '${CatchSkeleton.sampleDescriptionText} '
+                  '${CatchSkeleton.sampleSupportingText}',
+              createdAt: DateTime(2026),
+            ),
+        ],
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     switch (state.status) {
       case HostReviewsStatus.loading:
-        return const CatchPageBody(child: CatchLoadingIndicator());
+        return CatchSkeleton.content(
+          child: HostReviewsBody(
+            state: _sample,
+            filter: filter,
+            onFilter: (_) {},
+            onReview: null,
+            onRetry: onRetry,
+          ),
+        );
       case HostReviewsStatus.error:
         return CatchErrorState(
           title: l10n.hostReviewsErrorTitle,
@@ -44,6 +76,7 @@ class HostReviewsBody extends StatelessWidget {
     }
     if (state.events.isEmpty) {
       return CatchEmptyState(
+        icon: CatchIcons.rating,
         title: l10n.hostReviewsEmptyTitle,
         message: l10n.hostReviewsEmptyBody,
       );

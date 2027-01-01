@@ -1,4 +1,5 @@
 import 'package:catch_audience/domain/crm/host_removed_person.dart';
+import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -29,6 +30,36 @@ class HostRemovedPeopleSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final removed = this.removed;
+    Widget list(HostRemovedPeople removed) => CatchStack(
+      gap: CatchStackGap.g16,
+      children: [
+        CatchSection(
+          empty: l10n.hostPeopleRemovedEmpty,
+          children: [
+            for (final person in removed.people)
+              CatchPersonRow(
+                key: ValueKey<String>(
+                  'host-removed-person-${person.contactId}',
+                ),
+                name: person.displayName,
+                support: l10n.hostPeopleRemovedOn(
+                  date: AppTimeFormatters.weekdayDayMonth(person.removedAt),
+                ),
+                action: CatchRowEndAction(
+                  label: l10n.hostPeopleRestore,
+                  onPressed: restoring ? null : () => onRestore(person),
+                ),
+              ),
+          ],
+        ),
+        if (removed.truncated)
+          CatchText(
+            l10n.hostPeopleRemovedLimit,
+            variant: CatchTextVariant.bodyMeta,
+            tone: CatchTextTone.secondary,
+          ),
+      ],
+    );
     return CatchSheet.standard(
       title: l10n.hostPeopleRemovedTitle,
       child: removed == null
@@ -40,39 +71,8 @@ class HostRemovedPeopleSheet extends StatelessWidget {
                     onRetry: onRetry,
                     mode: CatchErrorStateMode.inline,
                   )
-                : const CatchLoadingIndicator()
-          : CatchStack(
-              gap: CatchStackGap.g16,
-              children: [
-                CatchSection(
-                  empty: l10n.hostPeopleRemovedEmpty,
-                  children: [
-                    for (final person in removed.people)
-                      CatchPersonRow(
-                        key: ValueKey<String>(
-                          'host-removed-person-${person.contactId}',
-                        ),
-                        name: person.displayName,
-                        support: l10n.hostPeopleRemovedOn(
-                          date: AppTimeFormatters.weekdayDayMonth(
-                            person.removedAt,
-                          ),
-                        ),
-                        action: CatchRowEndAction(
-                          label: l10n.hostPeopleRestore,
-                          onPressed: restoring ? null : () => onRestore(person),
-                        ),
-                      ),
-                  ],
-                ),
-                if (removed.truncated)
-                  CatchText(
-                    l10n.hostPeopleRemovedLimit,
-                    variant: CatchTextVariant.bodyMeta,
-                    tone: CatchTextTone.secondary,
-                  ),
-              ],
-            ),
+                : CatchSkeleton.content(child: list(hostRemovedPeopleSample))
+          : list(removed),
     );
   }
 }

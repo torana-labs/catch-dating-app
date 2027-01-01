@@ -2,6 +2,7 @@ import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_audience/domain/crm/host_customer_timeline.dart';
 import 'package:catch_audience/domain/crm/host_whatsapp_thread.dart';
+import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -49,9 +50,14 @@ class _HostPersonMessagesSectionState extends State<HostPersonMessagesSection> {
         ? messages
         : messages.take(HostPersonMessagesSection.firstShown);
     return switch (history.status) {
-      HostPersonHistoryStatus.loading => CatchSection(
-        title: l10n.hostPeopleViewMessages,
-        children: const [CatchLoadingIndicator()],
+      HostPersonHistoryStatus.loading => CatchSkeleton.content(
+        child: CatchSection(
+          title: l10n.hostPeopleViewMessages,
+          children: [
+            for (final message in hostPersonHistorySample)
+              HostPersonMessageRow(message: message),
+          ],
+        ),
       ),
       HostPersonHistoryStatus.error => CatchSection(
         title: l10n.hostPeopleViewMessages,
