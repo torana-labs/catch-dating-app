@@ -14,7 +14,7 @@ abstract final class EventSuccessPlaybookLibrary {
     socialIntensity: EventSocialIntensity.light,
     durationShape: EventSuccessDurationShape.segments,
     summary:
-        'An event-first format that adds arrival structure, pace pods, optional prompts, and staying in touch after the event.',
+        'Check-in, groups by pace, ideas for conversation, and a way to keep in touch after.',
     attendeePromise:
         'You can run naturally, meet people at your pace, and follow up privately afterward.',
     hostPromise:
@@ -108,7 +108,7 @@ abstract final class EventSuccessPlaybookLibrary {
     socialIntensity: EventSocialIntensity.structured,
     durationShape: EventSuccessDurationShape.rounds,
     summary:
-        'A court-based mixer with rotating partners, skill-aware teams, and a post-game interest loop.',
+        'Partners change each round and teams are matched by level. Afterwards guests can say who they’d like to see again.',
     attendeePromise:
         'Play real games while meeting multiple partners without awkward logistics.',
     hostPromise:
@@ -189,7 +189,7 @@ abstract final class EventSuccessPlaybookLibrary {
     socialIntensity: EventSocialIntensity.guided,
     durationShape: EventSuccessDurationShape.rounds,
     summary:
-        'A team-based format that uses role prompts and team reshuffles to make conversation easy.',
+        'Teams with a role for everyone, mixed up between rounds.',
     attendeePromise:
         'You have teammates, prompts, and trivia as a reason to talk.',
     hostPromise:
@@ -265,7 +265,7 @@ abstract final class EventSuccessPlaybookLibrary {
     socialIntensity: EventSocialIntensity.structured,
     durationShape: EventSuccessDurationShape.courses,
     summary:
-        'A seated format that uses table assignments, optional course changes, prompts, and a private follow-up loop.',
+        'Seats at tables, with table changes between courses if you want them. Afterwards guests can say who they’d like to see again.',
     attendeePromise:
         'You know where to sit, who to start with, and how to follow up without public pressure.',
     hostPromise:
@@ -352,7 +352,7 @@ abstract final class EventSuccessPlaybookLibrary {
     socialIntensity: EventSocialIntensity.light,
     durationShape: EventSuccessDurationShape.stops,
     summary:
-        'A route with stops: a first hello mixes the group, phones come out only between stops, and the host knows who returned or departed at every departure.',
+        'A night with stops. Guests meet at the first one, phones come out only between stops, and you see who is still with you each time you leave.',
     attendeePromise:
         'You meet people at the start, keep your phone away at each stop, and never get left behind.',
     hostPromise:
@@ -451,7 +451,7 @@ abstract final class EventSuccessPlaybookLibrary {
     socialIntensity: EventSocialIntensity.light,
     durationShape: EventSuccessDurationShape.continuous,
     summary:
-        'A simple wrapper for classes, open activities, and host-led formats where the activity stays primary.',
+        'For classes and activities you lead. Check-in and time to talk fit around them.',
     attendeePromise:
         'The event stays natural, with enough structure to arrive, talk, and follow up.',
     hostPromise:
@@ -540,7 +540,7 @@ abstract final class EventSuccessPlaybookLibrary {
     socialIntensity: EventSocialIntensity.algorithmic,
     durationShape: EventSuccessDurationShape.rounds,
     summary:
-        'A mixer format with short questions, clues, reveal moments, host help, and explanations.',
+        'Guests answer short questions, get hints about each other and meet in rounds.',
     attendeePromise:
         'The event has a shared ritual, but who you click with is still yours to judge.',
     hostPromise:

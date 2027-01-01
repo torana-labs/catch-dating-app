@@ -15,8 +15,7 @@ class EventSuccessActivityProfile {
     required this.matchingObjective,
     required this.unitOutcome,
     required this.accountability,
-    required this.assignmentResolution,
-    required this.summary,
+    required this.assignmentSupported,
     required this.recommendations,
     this.compatibilityAffectsRankingByDefault = false,
   });
@@ -49,7 +48,8 @@ class EventSuccessActivityProfile {
     );
     final unitOutcome = _unitOutcomeFor(format, interactionModel);
     final accountability = _accountabilityFor(format, interactionModel);
-    final assignmentResolution = _assignmentResolutionFor(assignmentAlgorithm);
+    final assignmentSupported =
+        assignmentAlgorithm != EventSuccessAssignmentAlgorithm.none;
     final playbook = _playbookForFormat(
       format,
       interactionModel,
@@ -65,7 +65,7 @@ class EventSuccessActivityProfile {
       format,
       interactionModel,
       compatibilityPolicy,
-      assignmentResolution,
+      assignmentSupported,
       unitOutcome,
     );
     final reasons = _reasonsFor(interactionModel);
@@ -79,9 +79,10 @@ class EventSuccessActivityProfile {
         EventSuccessModuleRecommendation(
           module: module,
           level: levels[module.id] ?? EventSuccessRecommendationLevel.optional,
-          reason: _guestPhoneModuleIds.contains(module.id)
-              ? '${reasons[module.id] ?? module.hostPromise} $phoneNote'
-              : reasons[module.id] ?? module.hostPromise,
+          reason: [
+            reasons[module.id] ?? module.hostPromise,
+            if (_guestPhoneModuleIds.contains(module.id)) ?phoneNote,
+          ].join(' '),
         ),
     ];
 
@@ -99,8 +100,7 @@ class EventSuccessActivityProfile {
       matchingObjective: matchingObjective,
       unitOutcome: unitOutcome,
       accountability: accountability,
-      assignmentResolution: assignmentResolution,
-      summary: _summaryFor(interactionModel),
+      assignmentSupported: assignmentSupported,
       recommendations: recommendations,
       compatibilityAffectsRankingByDefault:
           compatibilityPolicy ==
@@ -121,15 +121,16 @@ class EventSuccessActivityProfile {
   final EventSuccessMatchingObjective matchingObjective;
   final EventSuccessUnitOutcome unitOutcome;
   final EventSuccessAccountability accountability;
-  final EventSuccessAssignmentResolution assignmentResolution;
+
+  /// Whether groups can be made for guests; only a format without groups has
+  /// nothing to make.
+  final bool assignmentSupported;
 
   /// Whether a live reveal can show score or rank standings without an
   /// assignment. The runtime and host live surface use the same rule.
   bool get revealShowsStandings =>
       unitOutcome == EventSuccessUnitOutcome.score ||
-      (unitOutcome == EventSuccessUnitOutcome.rank &&
-          assignmentResolution.supported);
-  final String summary;
+      (unitOutcome == EventSuccessUnitOutcome.rank && assignmentSupported);
   final List<EventSuccessModuleRecommendation> recommendations;
   final bool compatibilityAffectsRankingByDefault;
 
@@ -164,16 +165,4 @@ class EventSuccessActivityProfile {
       .toSet();
 
   bool isSelectable(String moduleId) => selectableModuleIds.contains(moduleId);
-}
-
-class EventSuccessAssignmentResolution {
-  const EventSuccessAssignmentResolution({
-    required this.support,
-    required this.reason,
-  });
-
-  final EventSuccessAssignmentSupport support;
-  final String reason;
-
-  bool get supported => support == EventSuccessAssignmentSupport.supported;
 }
