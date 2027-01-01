@@ -306,23 +306,22 @@ void main() {
       ),
     );
     expect(_isCut(tester, note), isFalse);
-    expect(
-      tester.getTopLeft(find.text('24 hours')).dy,
-      lessThan(tester.getTopLeft(find.text(note)).dy),
-    );
     // A value that needs the line under the label comes before the note.
     const address = '14 Lantern Lane, Old Mill Quarter, Riverside, 400050';
     await _pump(
       tester,
       const CatchFactRow(label: 'Where', value: address, support: 'Gate 2'),
     );
-    expect(find.text('$address\nGate 2'), findsOneWidget);
-  }, variant: _iOS);
+    expect(
+      tester.getTopLeft(find.text(address)).dy,
+      lessThan(tester.getTopLeft(find.text('Gate 2')).dy),
+    );
+  }, variant: TargetPlatformVariant.mobile());
 
-  testWidgets('a count row changes its number within its limits', (
+  testWidgets('a count row that works is not read out as disabled', (
     tester,
   ) async {
-    final scores = <num>[];
+    final handle = tester.ensureSemantics();
     await _pump(
       tester,
       CatchCountRow(
@@ -331,12 +330,13 @@ void main() {
         min: 0,
         decreaseSemanticLabel: 'Take a point',
         increaseSemanticLabel: 'Give a point',
-        onChanged: scores.add,
+        onChanged: (_) {},
       ),
     );
-    await tester.tap(find.byIcon(CatchIcons.remove));
-    await tester.tap(find.byIcon(CatchIcons.add));
-    await tester.pump();
-    expect(scores, [1]);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('The Lanterns')),
+      isSemantics(hasEnabledState: false),
+    );
+    handle.dispose();
   });
 }

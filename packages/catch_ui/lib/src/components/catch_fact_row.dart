@@ -48,7 +48,7 @@ class CatchFactRow extends StatelessWidget implements CatchSettingsEntry {
           (CatchBoxScope.of(context) ? 0 : CatchSectionSurface.inset * 2) -
           (icon == null
               ? 0
-              : GeneratedCatchSizeTokens.avatarMd + CatchSpacing.s3);
+              : GeneratedCatchSizeTokens.avatarMd + CatchSpacing.s4);
       final valueWidth = catchIndexRowTitleWidth(
         context,
         value,
@@ -59,16 +59,18 @@ class CatchFactRow extends StatelessWidget implements CatchSettingsEntry {
           action == null &&
           !value.contains('\n') &&
           (valueWidth <= width * (largeText ? 0.25 : 0.5) ||
-              catchIndexRowTitleWidth(context, label, null) +
-                      CatchSpacing.s3 +
-                      valueWidth <=
-                  width);
+              support == null &&
+                  catchIndexRowTitleWidth(context, label, null) +
+                          CatchSpacing.s3 +
+                          valueWidth <=
+                      width);
       return CatchIndexRow(
         title: label,
         // A form question runs to 240 letters, and it is read whole.
         titleMaxLines: 12,
         icon: icon,
-        meta: [if (!beside) value, ?support].join('\n'),
+        body: beside || support == null ? null : value,
+        meta: support ?? (beside ? null : value),
         onTap: null,
         end:
             action ??

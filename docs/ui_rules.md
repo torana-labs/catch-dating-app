@@ -310,8 +310,8 @@ question, not a new mix.
   answer is a choice row in the one box. What is chosen never fades. When the
   answer cannot change, one line under the box says why. Cards are for things
   compared side by side: a format, a day, a room.
-- A settings page is titled groups of link, setting, choice and fact rows, and
-  nothing else: a long list of answers or a text box opens from a link row.
+- A settings page is titled groups of link, setting, count, choice and fact
+  rows, and nothing else: a long list of answers or a text box opens from a link row.
   Leaving (Sign out, Disconnect) is the one button under the groups. In Flutter
   that is `CatchSettingsBody`.
 - A fact about a row goes in its support text ("26 booked · 4 waiting"). The end

@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 abstract interface class CatchRowControl implements Widget {}
 
 /// What may stand before a row's text: a picture or a marker.
-abstract interface class CatchRowLead implements Widget {
+mixin CatchRowLead on Widget {
   /// Its height, or null where it is no taller than the title's line.
-  double? get leadExtent;
+  double? get leadExtent => null;
 }

@@ -81,7 +81,7 @@ enum CatchAvatarColor {
 /// Callers own names, image URLs and count copy. This component
 /// owns fallback selection, the clipping frame, ring and optional online dot.
 /// The dot and the edit mark sit in a gap cut out of the picture.
-class CatchAvatar extends StatelessWidget implements CatchRowLead {
+class CatchAvatar extends StatelessWidget with CatchRowLead {
   const CatchAvatar({
     super.key,
     required this.size,

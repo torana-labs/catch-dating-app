@@ -609,7 +609,9 @@ class CatchIndexRow extends StatelessWidget {
                 body: separateEnd
                     ? Semantics(
                         button: onTap != null,
-                        enabled: onTap != null,
+                        // Only to read beside a control that works is not
+                        // "disabled"; the control says so itself when it is.
+                        enabled: onTap == null ? null : true,
                         selected: selected,
                         label: label,
                         onTap: onTap,

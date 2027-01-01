@@ -31,7 +31,7 @@ enum CatchMarkerTone { ink, muted, success, warning, danger, format }
 /// the meaning, so it excludes itself from semantics. A [live] marker pulses
 /// for the step happening now; it holds still when the platform or the root
 /// asks for reduced motion.
-class CatchMarker extends StatefulWidget implements CatchRowLead {
+class CatchMarker extends StatefulWidget with CatchRowLead {
   const CatchMarker({
     super.key,
     this.variant = CatchMarkerVariant.dot,
@@ -89,9 +89,6 @@ class CatchMarker extends StatefulWidget implements CatchRowLead {
             .accent,
     };
   }
-
-  @override
-  double? get leadExtent => null;
 
   @override
   State<CatchMarker> createState() => _CatchMarkerState();
