@@ -478,6 +478,9 @@ void main() {
     expect(find.byType(CatchSkeleton), findsWidgets);
     expect(find.byType(CatchEventCard), findsOneWidget);
     expect(find.byType(CatchEventRow), findsNWidgets(2));
+    final week = HostTodayState.sample.thisWeek;
+    expect({for (final event in week) event.id}, hasLength(week.length));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a desktop lays the work out beside the week', (tester) async {

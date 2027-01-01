@@ -226,8 +226,8 @@ class HostTodayStat {
   final HostAnalyticsFigure? figure;
 }
 
-final _sampleEvent = Event(
-  id: 'loading',
+Event _sampleEvent(String id) => Event(
+  id: id,
   organizerId: 'loading',
   name: CatchSkeleton.sampleRecordTitle,
   startTime: DateTime(2026, 1, 2, 19),
@@ -259,8 +259,8 @@ class HostTodayState {
   /// What the page's outlines are drawn from while it loads.
   static final sample = HostTodayState(
     status: HostTodayStatus.content,
-    tonight: HostTodayTonight(event: _sampleEvent, isLive: false),
-    thisWeek: [_sampleEvent, _sampleEvent],
+    tonight: HostTodayTonight(event: _sampleEvent('tonight'), isLive: false),
+    thisWeek: [_sampleEvent('next'), _sampleEvent('later')],
     needsYou: HostTodayNeedsYou(
       requestGroups: [
         for (var index = 0; index < 2; index += 1)

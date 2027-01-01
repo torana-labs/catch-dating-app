@@ -480,14 +480,9 @@ class _HostLiveSpotlight extends StatelessWidget {
           CatchStack(
             direction: CatchStackDirection.row,
             justify: CatchStackJustify.between,
+            wrap: true,
             children: [
-              Flexible(
-                child: CatchText(
-                  kicker,
-                  variant: CatchTextVariant.labelKicker,
-                  maxLines: 1,
-                ),
-              ),
+              CatchText(kicker, variant: CatchTextVariant.labelKicker),
               if (clock != null)
                 CatchText(
                   clock,
