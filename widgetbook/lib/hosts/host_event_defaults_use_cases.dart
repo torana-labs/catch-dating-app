@@ -7,6 +7,7 @@ import 'package:catch_host_app/events/event_defaults_body.dart';
 import 'package:catch_host_app/events/event_defaults_pending_notice.dart';
 import 'package:catch_host_app/events/event_defaults_price_field.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
+import 'package:catch_host_app/organizer/edit/demand_amount_field.dart';
 import 'package:catch_host_app/organizer/payment_detail_field.dart';
 import 'package:catch_host_app/organizer/payment_details_section.dart';
 import 'package:catch_platform/forms/currency_field.dart';
@@ -123,6 +124,20 @@ Widget hostEventDefaultsPendingNotice(BuildContext context) =>
 Widget hostEventDefaultPriceField(BuildContext context) => CatchPageBody.screen(
   child: HostEventDefaultPriceField(
     amount: 49900,
+    currency: 'INR',
+    onSave: (_) {},
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'How much demand adds each time',
+  type: HostDemandAmountField,
+  path: _path,
+)
+Widget hostDemandAmountField(BuildContext context) => CatchPageBody.screen(
+  child: HostDemandAmountField(
+    label: 'Goes up by',
+    amount: 25000,
     currency: 'INR',
     onSave: (_) {},
   ),

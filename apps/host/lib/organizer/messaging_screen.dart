@@ -58,7 +58,10 @@ class _OrganizerMessagingScreenState
   int _checksLeft = hostWhatsappTestChecks;
 
   /// What the last command failed with, until the next one runs.
-  ({Object error, bool test})? _failure;
+  ({Object error, bool test, String? status})? _failure;
+
+  /// The connection's status as the page shows it.
+  String? _status;
 
   @override
   void initState() {
@@ -104,13 +107,15 @@ class _OrganizerMessagingScreenState
       final setup = catchAsyncStateFromAsyncValue(
         ref.watch(hostMessagingSetupProvider(organizer.id)),
       );
-      // A number that was connected, or cut off, since then is past the failure.
-      ref.listen(
-        hostMessagingSetupProvider(
-          organizer.id,
-        ).select((setup) => setup.value?.connection?.status),
-        (_, _) => setState(() => _failure = null),
-      );
+      // A number that was connected, or cut off, since then is past it.
+      final failed = _failure;
+      final failure =
+          failed == null ||
+              setup.value != null &&
+                  setup.value?.connection?.status != failed.status
+          ? null
+          : (error: failed.error, test: failed.test);
+      _status = setup.value?.connection?.status;
       final state = OrganizerMessagingState(
         setup: setup.value,
         error: setup.error,
@@ -120,7 +125,7 @@ class _OrganizerMessagingScreenState
             AppConfig.hostWebAppUrl != null,
         running: _running,
         sendingTest: _sendingTest,
-        failure: _failure,
+        failure: failure,
       );
       if (state.stage == OrganizerMessagingStage.checking) _checkSoon();
       body = OrganizerMessagingBody(
@@ -146,6 +151,12 @@ class _OrganizerMessagingScreenState
   void _refresh() {
     if (!mounted) return;
     ref.invalidate(hostMessagingSetupProvider(widget.organizerId));
+  }
+
+  /// The host asked, so what went wrong before is answered.
+  void _readAgain() {
+    setState(() => _failure = null);
+    _refresh();
   }
 
   void _checkSoon() {
@@ -176,8 +187,7 @@ class _OrganizerMessagingScreenState
 
     switch (action) {
       case OrganizerMessagingAction.refresh:
-        setState(() => _failure = null);
-        _refresh();
+        _readAgain();
       case OrganizerMessagingAction.connect:
         if (setup == null) return;
         final webApp = AppConfig.hostWebAppUrl;
@@ -269,7 +279,10 @@ class _OrganizerMessagingScreenState
       await command();
     } on Object catch (error) {
       if (mounted) {
-        setState(() => _failure = (error: error, test: action == null));
+        setState(
+          () =>
+              _failure = (error: error, test: action == null, status: _status),
+        );
       }
     } finally {
       if (mounted) {

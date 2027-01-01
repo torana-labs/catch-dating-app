@@ -46,7 +46,6 @@ mixin HostPeopleSheetSaving<W extends StatefulWidget> on State<W> {
     Object? failure;
     Object? closeWith;
     try {
-      // provider-graph: ownership-widget-async-callback:HostPeopleSheetSaving.save:await:write watch CAT156 -- The page runs the write as a mutation; the sheet holds only its busy flag and why it failed.
       closeWith = result?.call(await write());
     } on Object catch (error) {
       failure = writeFailure(error);
