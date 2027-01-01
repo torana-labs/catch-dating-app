@@ -24165,8 +24165,6 @@
   "@hostProgramGuestEdit": {"description": "Button on a guest's answers that opens their details, and that sheet's title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramGuestsShow": "Show guests as: {view}",
   "@hostProgramGuestsShow": {"description": "What the button that switches between people and households says to a screen reader.", "placeholders": {"view": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
-  "hostProgramGuestsViewCount": "{view} {count}",
-  "@hostProgramGuestsViewCount": {"description": "One view of the guest list in its menu, and how many it holds.", "placeholders": {"view": {"type": "String"}, "count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramGuestsPeople": "People",
   "@hostProgramGuestsPeople": {"description": "Guests view: list every person.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramGuestsHouseholds": "Households",
