@@ -160,6 +160,44 @@ void main() {
     expect(changes, [2]);
   });
 
+  testWidgets('four options stand two by two, and the pill visits each', (
+    tester,
+  ) async {
+    final position = ValueNotifier<double>(0);
+    addTearDown(position.dispose);
+    final changes = <int>[];
+    await _pumpWords(
+      tester,
+      labels: four,
+      textScale: 2,
+      width: 400,
+      position: position,
+      onChanged: changes.add,
+    );
+    final at = [for (final label in four) tester.getCenter(find.text(label))];
+    expect(at[0].dy, at[1].dy);
+    expect(at[2].dy, at[3].dy);
+    expect(at[2].dy, greaterThan(at[0].dy));
+    expect(at[2].dx, closeTo(at[0].dx, 1));
+    expect(at[3].dx, closeTo(at[1].dx, 1));
+    final pill = find.byKey(const ValueKey<String>('catch_segmented.pill'));
+    for (var i = 0; i < four.length; i++) {
+      position.value = i.toDouble();
+      await tester.pump();
+      expect(tester.getCenter(pill).dx, closeTo(at[i].dx, 1));
+      expect(tester.getCenter(pill).dy, closeTo(at[i].dy, 1));
+    }
+    // From the end of one line to the start of the next.
+    position.value = 1.5;
+    await tester.pump();
+    expect(tester.getCenter(pill).dy, closeTo((at[1].dy + at[2].dy) / 2, 1));
+    expect(tester.takeException(), isNull);
+    position.value = 3;
+    await tester.pump();
+    await tester.tap(find.text('Often'));
+    expect(changes, [2]);
+  });
+
   testWidgets('a followed position moves a stacked pill down', (tester) async {
     final position = ValueNotifier<double>(0);
     addTearDown(position.dispose);

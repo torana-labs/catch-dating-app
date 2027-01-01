@@ -570,7 +570,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
             if (toggleSaved != null)
               CatchIconAction.toolbar(
                 key: const ValueKey<String>('event-detail-save'),
-                icon: CatchIcons.bookmark,
+                icon: isSaved ? CatchIcons.bookmarkSaved : CatchIcons.bookmark,
                 tooltip: isSaved ? l10n.eventPageSaved : l10n.eventPageSave,
                 onPressed: savePending ? null : toggleSaved,
               ),

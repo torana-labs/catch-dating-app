@@ -101,6 +101,7 @@
     "send": { "group": "ui", "glyph": "send", "description": "Send a message or invite." },
     "saveChanges": { "group": "ui", "glyph": "save", "description": "Save edits." },
     "bookmark": { "group": "ui", "glyph": "bookmark", "description": "Save for later and saved items." },
+    "bookmarkSaved": { "group": "ui", "glyph": "bookmark-check", "description": "Something already saved for later." },
     "like": { "group": "ui", "glyph": "heart", "description": "Like, favorite or interest." },
     "refresh": { "group": "ui", "glyph": "refresh-cw", "description": "Reload or retry." },
     "sync": { "group": "ui", "glyph": "refresh-ccw", "description": "Sync with another system." },
