@@ -199,15 +199,18 @@ void main() {
         );
         await tester.tapAt(tester.getCenter(save));
         await tester.tapAt(tester.getCenter(publish));
+        var reached = false;
         // Nor does a keyboard start the one that waits.
         for (var at = 0; at < 3; at++) {
           await tester.sendKeyEvent(LogicalKeyboardKey.tab);
           await tester.pump();
-          if (find.byKey(const ValueKey('catch_button.focus_ring')).evaluate()
-              case [_]) {
+          final ring = find.byKey(const ValueKey('catch_button.focus_ring'));
+          if (ring.evaluate().isNotEmpty) {
+            reached = true;
             await tester.sendKeyEvent(LogicalKeyboardKey.enter);
           }
         }
+        expect(reached, isTrue, reason: 'Tab reaches a button');
         expect(pressed, isEmpty, reason: '$width, second runs: $secondRuns');
         await tester.tap(find.text('What changes?'));
         expect(pressed, ['header']);
