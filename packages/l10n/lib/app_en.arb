@@ -4886,13 +4886,6 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.event_management.widgets.event_details_step"
   },
-  "hostsHostBroadcastComposerSheetTextTemplate": "Template",
-  "@hostsHostBroadcastComposerSheetTextTemplate": {
-    "description": "Product copy used by apps/host/lib/presentation/inbox/host_broadcast_composer_sheet.dart (Text).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.inbox.host_broadcast_composer_sheet"
-  },
   "hostsHostBroadcastComposerSheetTextThisAudienceHasNo": "Nobody in this group can get messages yet.",
   "@hostsHostBroadcastComposerSheetTextThisAudienceHasNo": {
     "description": "Product copy used by apps/host/lib/presentation/inbox/host_broadcast_composer_sheet.dart (Text).",
@@ -23857,6 +23850,8 @@
   "@hostPeopleComposeChangeEvent": {"description": "Read aloud for Change beside the event of a new message.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleComposeChangeAudience": "Change who gets it",
   "@hostPeopleComposeChangeAudience": {"description": "Read aloud for Change beside who gets a new message.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
+  "hostPeopleComposeReadyText": "Start from a ready text",
+  "@hostPeopleComposeReadyText": {"description": "New message: opens the ready texts, and titles that list.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleComposeNoEventBody": "Messages go to the guests of an event.",
   "@hostPeopleComposeNoEventBody": {"description": "Compose when there is no upcoming event.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleComposeErrorTitle": "We couldn’t load your events",
