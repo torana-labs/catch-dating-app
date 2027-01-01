@@ -67,7 +67,9 @@ class OrganizerPaymentsBody extends StatelessWidget {
         null when error == null => HostConnectionCard.loading(title: title),
         null => CatchNotice.inline(
           key: ValueKey<String>('$keyPrefix-unreadable'),
-          body: l10n.hostPageProofFailed,
+          body: l10n.hostOrganizerPaymentAccountFailed(
+            providerLabel: onboarding.label,
+          ),
           tone: CatchNoticeTone.warning,
           actions: [
             CatchNoticeAction(
@@ -79,8 +81,12 @@ class OrganizerPaymentsBody extends StatelessWidget {
         final connection => HostConnectionCard(
           key: ValueKey<String>('$keyPrefix-card'),
           title: title,
-          status: paymentsConnectionStatus(connection),
-          statusLabel: paymentsConnectionLabel(l10n, connection),
+          status: pending
+              ? HostConnectionStatus.checking
+              : paymentsConnectionStatus(connection),
+          statusLabel: pending
+              ? l10n.hostPaymentConnectionWorking
+              : paymentsConnectionLabel(l10n, connection),
           lines: [
             connection == HostPaymentConnectionState.ready
                 ? l10n.hostOrganizerPaymentAccountReadyBody(
@@ -90,7 +96,12 @@ class OrganizerPaymentsBody extends StatelessWidget {
                     providerLabel: onboarding.label,
                   ),
           ],
-          warnings: [if (error != null) l10n.hostPageProofFailed],
+          warnings: [
+            if (error != null)
+              l10n.hostOrganizerPaymentAccountFailed(
+                providerLabel: onboarding.label,
+              ),
+          ],
           // Onboarding opens, or resumes where the organizer left it, until
           // the provider reports the account ready.
           command: connection == HostPaymentConnectionState.ready
