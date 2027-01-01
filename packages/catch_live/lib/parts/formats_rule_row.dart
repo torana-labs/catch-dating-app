@@ -84,7 +84,6 @@ class FormatsRuleRow extends StatelessWidget {
           FormatsRuleStrength.strong => l10n.hostFormatsRuleMattersStrong,
         },
       ),
-      ),
       meta: agreed == null || coverage!.unsortedGuestCount == 0
           ? agreed
           : l10n.hostFormatsRuleMeta(
