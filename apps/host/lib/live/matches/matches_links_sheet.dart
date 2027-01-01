@@ -111,7 +111,7 @@ class _HostMatchesLinksSheetState extends ConsumerState<HostMatchesLinksSheet> {
                 title: l10n.hostMatchesJudges,
                 support: l10n.hostMatchesJudgesBody,
                 busy: judge.isPending,
-                onTap: () => unawaited(_addJudge()),
+                onTap: judge.isPending ? null : () => unawaited(_addJudge()),
               ),
               CatchFactRow(
                 label: l10n.hostMatchesJudgeLink,

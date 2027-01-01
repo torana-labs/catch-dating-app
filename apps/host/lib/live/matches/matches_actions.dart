@@ -39,8 +39,11 @@ typedef HostMatchesStep = ({
 });
 
 /// What the board's changes are doing, for the build that shows them: a new one
-/// takes down why an older one failed.
-HostMatchesChange hostMatchesChange(WidgetRef ref) {
+/// takes down why an older one failed. [target] is what the last one is about.
+///
+/// A score on its way is not one of them: it waits on the device if it has to,
+/// and the rest of the board goes on.
+HostMatchesChange hostMatchesChange(WidgetRef ref, {required String? target}) {
   final changes = <(HostMatchesSpot, Mutation<dynamic>)>[
     for (final spot in HostMatchesSpot.values) ...[
       (spot, HostMatchesCommands.manageMutation(spot)),
@@ -50,25 +53,27 @@ HostMatchesChange hostMatchesChange(WidgetRef ref) {
     (HostMatchesSpot.step, EventSuccessController.completePlanMutation),
   ];
   keepNewestMutationFailure(ref, [for (final (_, change) in changes) change]);
-  HostMatchesSpot? running;
-  ({HostMatchesSpot spot, Object error})? failure;
+  ({HostMatchesSpot spot, String? target})? running;
+  ({HostMatchesSpot spot, String? target, Object error})? failure;
   for (final (spot, change) in changes) {
     final state = ref.watch(change);
-    if (state.isPending) running = spot;
+    if (state.isPending && change != EventContestScores.sendMutation(spot)) {
+      running = (spot: spot, target: target);
+    }
     if (failedMutationError(state) case final error?) {
-      failure = (spot: spot, error: error);
+      failure = (spot: spot, target: target, error: error);
     }
   }
-  final drawn = ref.watch(
-    HostMatchesCommands.manageMutation(HostMatchesSpot.draw),
-  );
-  return (
-    running: running,
-    failure: failure,
-    leftOut: drawn is MutationSuccess<EventContestsSaved>
-        ? drawn.value.leftOut
-        : 0,
-  );
+  var leftOut = 0;
+  // Changing the order of the turns draws again too.
+  for (final spot in [HostMatchesSpot.upNext, HostMatchesSpot.draw]) {
+    final drawn = ref.watch(HostMatchesCommands.manageMutation(spot));
+    if (drawn is MutationSuccess<EventContestsSaved> &&
+        drawn.value.leftOut > 0) {
+      leftOut = drawn.value.leftOut;
+    }
+  }
+  return (running: running, failure: failure, leftOut: leftOut);
 }
 
 /// What the live board does: each change is one `manageEventContests` action,
@@ -83,6 +88,7 @@ class HostMatchesLiveActions {
     required this.state,
     required this.now,
     required this.onTeams,
+    required this.onTarget,
   });
 
   final BuildContext context;
@@ -93,6 +99,9 @@ class HostMatchesLiveActions {
 
   /// Opens making the pairs or teams.
   final VoidCallback onTeams;
+
+  /// Hears which match, turn or team a change is about, before it runs.
+  final ValueChanged<String?> onTarget;
 
   HostMatchesActions get board => HostMatchesActions(
     onRetry: () => ref.retryFailedReads(
@@ -134,11 +143,12 @@ class HostMatchesLiveActions {
   /// results, then finish the event. While a change runs, the one that was
   /// pressed says so and the other waits.
   HostMatchesStep? nextStep({
-    required HostMatchesSpot? running,
+    required HostMatchesChange change,
     required VoidCallback onFinish,
   }) {
     final l10n = context.l10n;
     final board = state.board;
+    final running = change.running?.spot;
     VoidCallback unlessBusy(VoidCallback action) => () {
       if (running == null) action();
     };
@@ -225,7 +235,9 @@ class HostMatchesLiveActions {
     String? resourceUnitId,
     DateTime? startsAt,
     bool? withoutAllMarks,
+    String? target,
   }) async {
+    onTarget(target ?? entryId ?? contest?.id);
     try {
       await HostMatchesCommands.manageMutation(spot).run(
         ref,
@@ -287,7 +299,11 @@ class HostMatchesLiveActions {
     }
   }
 
-  Future<void> _noShow(HostMatchesSpot spot, EventContestEntry entry) async {
+  Future<void> _noShow(
+    HostMatchesSpot spot,
+    EventContestEntry entry, {
+    EventContest? from,
+  }) async {
     final l10n = context.l10n;
     if (await _sure(
       l10n.hostMatchesNoShowTitle(name: entry.name),
@@ -372,7 +388,7 @@ class HostMatchesLiveActions {
     final spot = _spotOf(contest);
     return switch (decision) {
       HostMatchesScored(:final scores) => _score(spot, contest, scores),
-      HostMatchesNoShow(:final entry) => _noShow(spot, entry),
+      HostMatchesNoShow(:final entry) => _noShow(spot, entry, from: contest),
       HostMatchesReopened() => _manage(
         spot,
         EventContestAction.reopen,
@@ -427,6 +443,7 @@ class HostMatchesLiveActions {
     EventContest contest,
     List<int> scores,
   ) async {
+    onTarget(contest.id);
     try {
       await EventContestScores.sendMutation(spot).run(
         ref,

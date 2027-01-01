@@ -28,12 +28,12 @@ class LiveStandingsTable extends StatelessWidget {
     return CatchTable(
       label: l10n.hostMatchesStandings,
       columns: [
-        CatchTableColumn(label: l10n.hostMatchesTablePlace, flex: 2),
+        CatchTableColumn(label: l10n.hostMatchesTablePlace, flex: 3),
         CatchTableColumn(label: l10n.hostMatchesTableName, flex: 5),
         if (total)
           CatchTableColumn(
             label: l10n.hostLiveTableTotal,
-            flex: 2,
+            flex: 3,
             variant: CatchTableColumnVariant.number,
           ),
       ],

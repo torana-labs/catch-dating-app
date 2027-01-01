@@ -43,9 +43,11 @@ enum HostMatchesSpot {
 
 /// What the board's last change is doing: where it runs, or where and why it
 /// did not go through.
+///
+/// Its `target` is the match, turn or team it is about, whose row answers.
 typedef HostMatchesChange = ({
-  HostMatchesSpot? running,
-  ({HostMatchesSpot spot, Object error})? failure,
+  ({HostMatchesSpot spot, String? target})? running,
+  ({HostMatchesSpot spot, String? target, Object error})? failure,
 
   /// People the draw left out, as they are on no team.
   int leftOut,

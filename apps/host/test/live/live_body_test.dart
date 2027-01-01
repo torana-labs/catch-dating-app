@@ -1,6 +1,7 @@
 import 'package:catch_host_app/live/live_body.dart';
 import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,6 +25,9 @@ Future<_Calls> _pump(
   HostLiveState state, {
   required DateTime now,
   Size size = const Size(390, 2200),
+  bool changing = false,
+  Object? stepError,
+  Map<String, Object> placeErrors = const {},
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -33,6 +37,9 @@ Future<_Calls> _pump(
   final body = HostLiveBody(
     state: state,
     now: now,
+    changingStep: changing,
+    stepError: stepError,
+    placeErrors: placeErrors,
     onNext: () => calls.next++,
     onBack: () => calls.back++,
     onFinish: () => calls.finish++,
@@ -124,6 +131,46 @@ void main() {
       'arrival-guest-rhea',
     ]);
     expect(calls.message, 1);
+  });
+
+  testWidgets('the pressed step button says it is working, and both wait', (
+    tester,
+  ) async {
+    final now = liveDoors.add(const Duration(minutes: 40));
+    await _pump(tester, liveState(), now: now);
+    await tester.tap(find.text('Back a step'));
+    final calls = await _pump(tester, liveState(), now: now, changing: true);
+
+    CatchButtonStatus statusOf(String label) => tester
+        .widget<CatchButton>(find.widgetWithText(CatchButton, label))
+        .status;
+    final next = 'Next: ${steps[2].title}';
+    expect(statusOf('Back a step'), CatchButtonStatus.loading);
+    expect(statusOf(next), CatchButtonStatus.idle);
+    await tester.tapAt(tester.getCenter(find.text(next)));
+    expect(calls.next, 0);
+  });
+
+  testWidgets('a step or a late arrival that failed says so over what was '
+      'pressed', (tester) async {
+    final arrival = HostLiveArrivalNeed(liveArrival);
+    await _pump(
+      tester,
+      liveState(needs: [HostLiveHelpNeed(liveHelpRequest()), arrival]),
+      now: liveDoors.add(const Duration(minutes: 40)),
+      stepError: StateError('no step'),
+      placeErrors: {arrival.id: StateError('no place')},
+    );
+
+    final failures = find.byType(CatchLocalizedErrorBanner);
+    expect(failures, findsNWidgets(2));
+    double top(Finder finder) => tester.getTopLeft(finder).dy;
+    expect(top(failures.first), lessThan(top(find.text('Back a step'))));
+    expect(
+      top(failures.last),
+      greaterThan(top(find.text('Aanya asked for help'))),
+    );
+    expect(top(failures.last), lessThan(top(find.text('Rhea arrived late'))));
   });
 
   testWidgets('before doors the first step waits for its start time', (

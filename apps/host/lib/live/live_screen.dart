@@ -86,6 +86,9 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
   DateTime? _clockNow;
   Timer? _tick;
 
+  /// The match, turn or team the last change on the board is about.
+  String? _target;
+
   /// When the matches were last known to be fresh.
   DateTime? _boardAsOf;
 
@@ -144,10 +147,16 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
     ];
     keepNewestMutationFailure(ref, stepMutations);
     final steps = [for (final mutation in stepMutations) ref.watch(mutation)];
-    final placeError = failedMutationError(
-      ref.watch(EventSuccessController.resolveLateArrivalMutation),
-    );
-    final change = hostMatchesChange(ref);
+    final placeErrors = <String, Object>{
+      for (final need in state.needs)
+        if (need is HostLiveArrivalNeed)
+          need.id: ?failedMutationError(
+            ref.watch(
+              EventSuccessController.resolveLateArrivalMutation(need.id),
+            ),
+          ),
+    };
+    final change = hostMatchesChange(ref, target: _target);
     final actions = HostLiveActions(
       context: context,
       ref: ref,
@@ -205,7 +214,7 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
                   actions,
                   alerts,
                   change,
-                  placeError,
+                  placeErrors,
                   retry,
                 )
               : null;
@@ -216,7 +225,7 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
                 now: _now,
                 changingStep: steps.any((step) => step.isPending),
                 stepError: steps.map(failedMutationError).nonNulls.firstOrNull,
-                placeError: placeError,
+                placeErrors: placeErrors,
                 onNext: () => actions.setStep(state, state.activeIndex + 1),
                 onBack: () => actions.setStep(state, state.activeIndex - 1),
                 onPause: () => actions.pause(state, resume: false),
@@ -299,7 +308,7 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
     HostLiveActions actions,
     HostLiveNightAlerts alerts,
     HostMatchesChange change,
-    Object? placeError,
+    Map<String, Object> placeErrors,
     VoidCallback retryNeeds,
   ) {
     final event = widget.event;
@@ -313,11 +322,12 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
       state: matches,
       now: _now,
       onTeams: () => actions.openFormatBoard(HostLiveFormatView.mix),
+      onTarget: (target) => setState(() => _target = target),
     );
     final board = live.board;
     final step = state.status == HostLiveStatus.running
         ? live.nextStep(
-            running: change.running,
+            change: change,
             onFinish: () => unawaited(_finish(context, state, actions)),
           )
         : null;
@@ -368,7 +378,7 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
           state: state,
           now: _now,
           alerts: alerts,
-          placeError: placeError,
+          placeErrors: placeErrors,
           leading: rows,
           onOpenNeed: (need) => actions.openNeed(state, need),
           onAllNeeds: actions.openNeeds,
@@ -536,8 +546,10 @@ class HostLiveActions {
           ),
         );
       case HostLiveArrivalNeed(:final arrival):
+        // One for each late arrival, so a failure stands over its row and goes
+        // with it.
         runHostLiveCommand(
-          EventSuccessController.resolveLateArrivalMutation.run(
+          EventSuccessController.resolveLateArrivalMutation(need.id).run(
             ref,
             (tx) => tx
                 .get(eventSuccessControllerProvider.notifier)

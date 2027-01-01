@@ -3,6 +3,7 @@ import 'package:catch_host_app/live/live_controller.dart';
 import 'package:catch_host_app/live/live_needs_body.dart';
 import 'package:catch_host_app/live/live_night_alerts_controller.dart';
 import 'package:catch_host_app/live/live_screen.dart';
+import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_live/actions/event_success_controller.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/cache/app_clock.dart';
@@ -42,7 +43,11 @@ class HostLiveNeedsScreen extends ConsumerWidget {
     listenToCatchMutationErrors(
       context,
       ref,
-      mutations: [EventSuccessController.resolveLateArrivalMutation],
+      mutations: [
+        for (final need in state.needs)
+          if (need is HostLiveArrivalNeed)
+            EventSuccessController.resolveLateArrivalMutation(need.id),
+      ],
       errorContext: AppErrorContext.event,
     );
     final actions = HostLiveActions(

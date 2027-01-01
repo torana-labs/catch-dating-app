@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_account/account.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_formats/formats.dart';
@@ -41,6 +43,9 @@ class _Contests extends Fake implements EventContestRepository {
   /// What the server answers instead of saving; null saves.
   Object? refuses;
 
+  /// Holds every answer back until it completes.
+  Completer<void>? slow;
+
   @override
   Future<EventContestsSaved> manage(
     String eventId,
@@ -63,6 +68,7 @@ class _Contests extends Fake implements EventContestRepository {
         if (withoutAllMarks ?? false) 'without all marks',
       ].join(' '),
     );
+    await slow?.future;
     if (refuses case final error?) throw error;
     return EventContestsSaved(minutesOver: 0, leftOut: leftOut);
   }
@@ -73,7 +79,10 @@ class _Contests extends Fake implements EventContestRepository {
     required String contestId,
     required List<String> sideEntryIds,
     required List<int> scores,
-  }) async => calls.add('record $contestId ${scores.join('-')}');
+  }) async {
+    calls.add('record $contestId ${scores.join('-')}');
+    await slow?.future;
+  }
 
   @override
   Future<String?> screenLink(
@@ -342,10 +351,43 @@ void main() {
       ),
       findsOneWidget,
     );
+    // Over the row it is about.
+    expect(
+      tester.getBottomLeft(failure).dy,
+      lessThan(tester.getTopLeft(key('host-matches-missing-otters')).dy),
+    );
 
     contests.refuses = null;
     await tap(tester, key('host-matches-dock'));
     expect(failure, findsNothing);
+  });
+
+  testWidgets('a score on its way leaves the rest of the board to use', (
+    tester,
+  ) async {
+    contests.slow = Completer<void>();
+    final state = matchesBoardState();
+    await pump(tester, state);
+    await tap(tester, checkScore);
+    await tap(tester, find.text('Confirm score'));
+    await tap(tester, key('host-matches-dock'));
+    expect(contests.calls, [
+      'record pool-ducks-thunder 7-11',
+      'call ${state.next!.contest.id} ${state.next!.place.id}',
+    ]);
+    // A second call waits for the first.
+    await tester.tapAt(tester.getCenter(key('host-matches-dock')));
+    await tester.pump();
+    expect(contests.calls, hasLength(2));
+    contests.slow!.complete();
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 400));
+  });
+
+  testWidgets('the rest of a long list is one tap away', (tester) async {
+    await pump(tester, matchesBoardState());
+    final more = find.text('Show 3 more');
+    await tap(tester, more);
+    expect(more, findsNothing);
   });
 
   testWidgets('results wait for a yes that names the missing marks', (
@@ -383,6 +425,7 @@ void main() {
   for (final (name, size, scale) in const [
     ('a small phone', Size(320, 3200), 1.0),
     ('large text', Size(390, 3600), 1.3),
+    ('double text', Size(390, 6000), 2.0),
     ('a tablet', Size(1194, 1400), 1.0),
   ]) {
     testWidgets('everything fits $name', (tester) async {

@@ -2,8 +2,8 @@ import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/live/live_night_alerts_state.dart';
 import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_live/parts/live_need_row.dart';
 import 'package:catch_live/domain/live_plan_step_status.dart';
+import 'package:catch_live/parts/live_need_row.dart';
 import 'package:catch_live/parts/live_standings_table.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
@@ -86,7 +86,7 @@ class HostLiveBody extends StatelessWidget {
     this.onResume,
     this.changingStep = false,
     this.stepError,
-    this.placeError,
+    this.placeErrors = const {},
     this.alerts = const HostLiveNightAlerts(),
     this.onTools,
   });
@@ -116,8 +116,8 @@ class HostLiveBody extends StatelessWidget {
   /// Why the last step command did not go through.
   final Object? stepError;
 
-  /// Why the last late arrival found no place.
-  final Object? placeError;
+  /// Why a late arrival found no place, by the need it is.
+  final Map<String, Object> placeErrors;
 
   /// Opens night tools: settings, departures, pace groups and the full
   /// help and delivery queues; null hides it.
@@ -200,7 +200,7 @@ class HostLiveBody extends StatelessWidget {
       state: state,
       now: now,
       alerts: alerts,
-      placeError: placeError,
+      placeErrors: placeErrors,
       onOpenNeed: onOpenNeed,
       onAllNeeds: onAllNeeds,
       onRetry: onRetry,
@@ -305,7 +305,7 @@ class HostLiveNeedsSection extends StatelessWidget {
     required this.onRetry,
     this.alerts = const HostLiveNightAlerts(),
     this.leading = const [],
-    this.placeError,
+    this.placeErrors = const {},
   });
 
   final HostLiveState state;
@@ -318,8 +318,8 @@ class HostLiveNeedsSection extends StatelessWidget {
   /// Rows the format adds: a match score to check.
   final List<Widget> leading;
 
-  /// Why the last late arrival found no place.
-  final Object? placeError;
+  /// Why a late arrival found no place, by the need it is.
+  final Map<String, Object> placeErrors;
 
   /// It shows this many requests; All N opens the rest.
   static const int needsShown = 2;
@@ -352,8 +352,6 @@ class HostLiveNeedsSection extends StatelessWidget {
             key: const ValueKey<String>('host-live-needs-error'),
             onRetry: onRetry,
           ),
-        if (placeError case final error?)
-          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
         if (alerts.leftOut.isNotEmpty)
           CatchTaskRow(
             key: const ValueKey<String>('host-live-left-out'),
@@ -373,13 +371,16 @@ class HostLiveNeedsSection extends StatelessWidget {
             tone: CatchIndexRowTone.warning,
             onTap: onAllNeeds,
           ),
-        for (final need in state.needs.take(needsShown))
+        for (final need in state.needs.take(needsShown)) ...[
+          if (placeErrors[need.id] case final error?)
+            CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
           HostLiveNeedRow(
             key: ValueKey<String>('host-live-need-${need.id}'),
             need: need,
             now: now,
             onAction: () => onOpenNeed(need),
           ),
+        ],
       ],
     );
   }

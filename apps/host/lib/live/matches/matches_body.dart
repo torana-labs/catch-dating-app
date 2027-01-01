@@ -83,8 +83,25 @@ class HostMatchesBody extends StatelessWidget {
   /// The change on its way, or why the last one did not go through.
   final HostMatchesChange change;
 
-  Object? failureAt(HostMatchesSpot spot) =>
-      change.failure?.spot == spot ? change.failure?.error : null;
+  /// Whether the change on its way was asked for on the row of [id].
+  bool runsAt(HostMatchesSpot spot, String id) =>
+      change.running == (spot: spot, target: id);
+
+  /// Why the last change asked for on the row of [id] failed.
+  Object? failureOf(HostMatchesSpot spot, String id) =>
+      change.failure?.target == id ? failureAt(spot) : null;
+
+  /// Why the last change asked for at [spot] failed, unless one of the rows
+  /// [except] says it.
+  Object? failureAt(
+    HostMatchesSpot spot, {
+    Iterable<String> except = const [],
+  }) => switch (change.failure) {
+    final failure?
+        when failure.spot == spot && !except.contains(failure.target) =>
+      failure.error,
+    _ => null,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -107,10 +124,17 @@ class HostMatchesBody extends StatelessWidget {
         ? null
         : HostMatchesLeftOutNotice(count: change.leftOut);
     final needsYou = needs([
-      if (failureAt(HostMatchesSpot.needs) case final error?)
+      if (failureAt(
+            HostMatchesSpot.needs,
+            except: [for (final need in state.needs) need.contest.id],
+          )
+          case final error?)
         CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
-      for (final need in state.needs)
+      for (final need in state.needs) ...[
+        if (failureOf(HostMatchesSpot.needs, need.contest.id) case final error?)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
         HostMatchesNeedRow(view: this, need: need),
+      ],
     ]);
     final missing = state.missing(now).isEmpty && state.noShows.isEmpty
         ? null
@@ -118,10 +142,18 @@ class HostMatchesBody extends StatelessWidget {
     final onNow = CatchSection(
       title: board.hasTurns ? l10n.eventMatchesOnStage : l10n.eventMatchesOnNow,
       children: [
-        if (failureAt(HostMatchesSpot.places) case final error?)
+        if (failureAt(
+              HostMatchesSpot.places,
+              except: [for (final place in state.places) ?place.on?.id],
+            )
+            case final error?)
           CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
-        for (final place in state.places)
+        for (final place in state.places) ...[
+          if (failureOf(HostMatchesSpot.places, place.on?.id ?? '')
+              case final error?)
+            CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
           HostMatchesPlaceRow(view: this, place: place),
+        ],
       ],
     );
     final upNext = HostMatchesUpNextSection(view: this);
@@ -141,6 +173,7 @@ class HostMatchesBody extends StatelessWidget {
     final redraw = board.shown && !board.hasBegun
         ? CatchStack(
             children: [
+              ?leftOut,
               if (failureAt(HostMatchesSpot.draw) case final error?)
                 CatchLocalizedErrorBanner(
                   error,
@@ -151,7 +184,7 @@ class HostMatchesBody extends StatelessWidget {
                 label: l10n.hostMatchesRedraw,
                 variant: CatchButtonVariant.secondary,
                 fullWidth: true,
-                status: change.running == HostMatchesSpot.draw
+                status: change.running?.spot == HostMatchesSpot.draw
                     ? CatchButtonStatus.loading
                     : CatchButtonStatus.idle,
                 onPressed: actions.onRedraw,
@@ -159,30 +192,35 @@ class HostMatchesBody extends StatelessWidget {
             ],
           )
         : null;
-    // While one change is on its way the board keeps its look and waits.
-    return AbsorbPointer(
-      absorbing: change.running != null,
-      child: CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded
-          ? CatchPageBody(
-              child: CatchPaneLayout(
-                pattern: CatchPaneLayoutMode.operations,
-                children: [
-                  for (final sections in [
-                    [?offline, ?leftOut, onNow, upNext, done],
-                    [needsYou, ?missing, finish, links, ?redraw, footer],
-                  ])
-                    CatchPane(
+    // While one change is on its way the board keeps its look and waits; what
+    // scrolls stands around that.
+    final waits = change.running != null;
+    return CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded
+        ? CatchPageBody(
+            child: CatchPaneLayout(
+              pattern: CatchPaneLayoutMode.operations,
+              children: [
+                for (final sections in [
+                  [?offline, if (redraw == null) ?leftOut, onNow, upNext, done],
+                  [needsYou, ?missing, finish, links, ?redraw, footer],
+                ])
+                  CatchPane(
+                    child: AbsorbPointer(
+                      absorbing: waits,
                       child: CatchStack(
                         gap: CatchStackGap.section,
                         children: sections,
                       ),
                     ),
-                ],
-              ),
-            )
-          : CatchPageBody.sections([
+                  ),
+              ],
+            ),
+          )
+        : AbsorbPointer(
+            absorbing: waits,
+            child: CatchPageBody.sections([
               ?offline,
-              ?leftOut,
+              if (redraw == null) ?leftOut,
               needsYou,
               onNow,
               upNext,
@@ -193,7 +231,7 @@ class HostMatchesBody extends StatelessWidget {
               ?redraw,
               footer,
             ]),
-    );
+          );
   }
 }
 
@@ -261,7 +299,7 @@ class HostMatchesBeforeSection extends StatelessWidget {
           if (action != null)
             CatchButton(
               label: action.label,
-              status: view.change.running == HostMatchesSpot.courts
+              status: view.change.running?.spot == HostMatchesSpot.courts
                   ? CatchButtonStatus.loading
                   : CatchButtonStatus.idle,
               onPressed: action.onPressed,
@@ -328,7 +366,9 @@ class HostMatchesNeedRow extends StatelessWidget {
       tone: CatchIndexRowTone.warning,
       action: CatchRowEndAction(
         label: l10n.hostMatchesCheck,
-        onPressed: () => view.actions.onCheck(contest),
+        onPressed: view.runsAt(HostMatchesSpot.needs, contest.id)
+            ? null
+            : () => view.actions.onCheck(contest),
       ),
     );
   }
@@ -379,6 +419,7 @@ class HostMatchesPlaceRow extends StatelessWidget {
           contestName(l10n, board, on),
         if (waiting != null) _notSent(l10n, waiting),
       ].join('\n'),
+      busy: view.runsAt(HostMatchesSpot.places, on.id),
       onTap: () => view.actions.onCheck(on),
       value: switch (left) {
         _ when !view.online && startsAt != null => contestStarted(
@@ -428,7 +469,14 @@ class _HostMatchesUpNextSectionState extends State<HostMatchesUpNextSection> {
             ),
       children: [
         if (view.failureAt(HostMatchesSpot.upNext) case final error?)
-          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
+          CatchLocalizedErrorBanner(
+            error,
+            title: switch (board.contest(view.change.failure?.target)) {
+              final contest? => contestName(l10n, board, contest),
+              null => null,
+            },
+            context: AppErrorContext.event,
+          ),
         if (shown.isNotEmpty)
           CatchTimelineList(
             copy: matchesTimelineCopy(l10n),
@@ -443,7 +491,7 @@ class _HostMatchesUpNextSectionState extends State<HostMatchesUpNextSection> {
                       ? contestPart(l10n, board, contest)
                       : contestName(l10n, board, contest),
                   time: timed
-                      ? AppTimeFormatters.time(contest.startsAt!)
+                      ? AppTimeFormatters.clock(contest.startsAt!)
                       : null,
                   status: CatchSectionStepStatus.next,
                   onTap: () => view.actions.onPlan(contest),
@@ -470,9 +518,19 @@ class HostMatchesMissingSection extends StatelessWidget {
     return CatchSection(
       title: l10n.hostMatchesNotHere,
       children: [
-        if (view.failureAt(HostMatchesSpot.missing) case final error?)
+        if (view.failureAt(
+              HostMatchesSpot.missing,
+              except: [
+                for (final one in missing) one.entry.entryId,
+                for (final entry in gone) entry.entryId,
+              ],
+            )
+            case final error?)
           CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
-        for (final one in missing)
+        for (final one in missing) ...[
+          if (view.failureOf(HostMatchesSpot.missing, one.entry.entryId)
+              case final error?)
+            CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
           CatchTaskRow.action(
             key: ValueKey<String>('host-matches-missing-${one.entry.entryId}'),
             title: one.entry.name,
@@ -491,10 +549,16 @@ class HostMatchesMissingSection extends StatelessWidget {
                   ),
             action: CatchRowEndAction(
               label: l10n.eventMatchesNoShow,
-              onPressed: () => view.actions.onNoShow(one.entry),
+              onPressed: view.runsAt(HostMatchesSpot.missing, one.entry.entryId)
+                  ? null
+                  : () => view.actions.onNoShow(one.entry),
             ),
           ),
-        for (final entry in gone)
+        ],
+        for (final entry in gone) ...[
+          if (view.failureOf(HostMatchesSpot.missing, entry.entryId)
+              case final error?)
+            CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
           CatchFactRow(
             key: ValueKey<String>('host-matches-gone-${entry.entryId}'),
             label: entry.name,
@@ -503,9 +567,13 @@ class HostMatchesMissingSection extends StatelessWidget {
                 ? null
                 : CatchRowEndAction(
                     label: l10n.hostMatchesUndo,
-                    onPressed: () => view.actions.onRestore(entry),
+                    onPressed:
+                        view.runsAt(HostMatchesSpot.missing, entry.entryId)
+                        ? null
+                        : () => view.actions.onRestore(entry),
                   ),
           ),
+        ],
       ],
     );
   }
@@ -528,7 +596,9 @@ class HostMatchesFinishSection extends StatelessWidget {
       action: view.state.canBringForward(view.now, eventStart: view.startsAt)
           ? CatchSectionAction(
               label: l10n.hostMatchesBringForward,
-              onPressed: view.actions.onBringForward,
+              onPressed: view.change.running?.spot == HostMatchesSpot.finish
+                  ? null
+                  : view.actions.onBringForward,
             )
           : null,
       children: [
@@ -582,10 +652,18 @@ class _HostMatchesDoneSectionState extends State<HostMatchesDoneSection> {
               onPressed: () => setState(() => _all = true),
             ),
       children: [
-        if (view.failureAt(HostMatchesSpot.done) case final error?)
+        if (view.failureAt(
+              HostMatchesSpot.done,
+              except: [for (final contest in shown) contest.id],
+            )
+            case final error?)
           CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
-        for (final contest in shown)
+        for (final contest in shown) ...[
+          if (view.failureOf(HostMatchesSpot.done, contest.id)
+              case final error?)
+            CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
           HostMatchesDoneRow(view: view, contest: contest),
+        ],
       ],
     );
   }
@@ -629,6 +707,7 @@ class HostMatchesDoneRow extends StatelessWidget {
             : !turn && contest.scores != null
             ? contestScore(contest.scores!)
             : null,
+        busy: view.runsAt(HostMatchesSpot.done, contest.id),
         onTap: () => view.actions.onCheck(contest),
       ),
       final status => CatchFactRow(
