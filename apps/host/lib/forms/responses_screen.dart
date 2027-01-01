@@ -294,6 +294,28 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
         ),
       );
     }
+    if (_queryOpen && versionId != null && uid != null) {
+      return HostResponsesQueryWorkspace(
+        organizerId: widget.organizerId,
+        formId: formId,
+        formTitle: form?.title,
+        versionId: versionId,
+        accountId: uid,
+        now: widget.now,
+        onExit: () => setState(() => _queryOpen = false),
+        onOpenResponse: (responseId) => context.pushNamed(
+          Routes.hostFormResponseDetailScreen.name,
+          pathParameters: {'responseId': responseId},
+          queryParameters: {'organizerId': widget.organizerId},
+        ),
+        onOffer: (query) => context.pushNamed<void>(
+          Routes.hostResponseQueryOfferScreen.name,
+          pathParameters: {'formId': formId},
+          queryParameters: {'organizerId': widget.organizerId},
+          extra: query,
+        ),
+      );
+    }
     final Widget responses;
     // A form's answers wait for the form, so its failure is theirs.
     final formError = waitingForForm ? editorRead.error : null;
@@ -310,26 +332,6 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
             : ref
                   .read(hostFormResponsesControllerProvider(request).notifier)
                   .retry(),
-      );
-    } else if (_queryOpen && versionId != null && uid != null) {
-      responses = HostResponsesQueryWorkspace(
-        organizerId: widget.organizerId,
-        formId: formId,
-        versionId: versionId,
-        accountId: uid,
-        now: widget.now,
-        onExit: () => setState(() => _queryOpen = false),
-        onOpenResponse: (responseId) => context.pushNamed(
-          Routes.hostFormResponseDetailScreen.name,
-          pathParameters: {'responseId': responseId},
-          queryParameters: {'organizerId': widget.organizerId},
-        ),
-        onOffer: (query) => context.pushNamed<void>(
-          Routes.hostResponseQueryOfferScreen.name,
-          pathParameters: {'formId': formId},
-          queryParameters: {'organizerId': widget.organizerId},
-          extra: query,
-        ),
       );
     } else {
       responses = HostResponsesBody(
@@ -382,7 +384,17 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
           CatchScreenView(
             value: HostResponsesView.results,
             label: l10n.hostFormsResponsesViewResults,
-            body: HostResponsesResultsBody(state: state),
+            body: HostResponsesResultsBody(
+              state: state,
+              onRetry: () => ref.invalidate(
+                versionId == null
+                    ? hostFormEditorControllerProvider(
+                        widget.organizerId,
+                        formId,
+                      )
+                    : _analytics(versionId),
+              ),
+            ),
           ),
         ],
       ),
@@ -576,18 +588,17 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
           ref.watch(hostFormResponsesControllerProvider(request)),
         );
 
-  CatchAsyncState<HostFormAnalytics>? _results(String? versionId) {
-    if (versionId == null) return null;
-    return catchAsyncStateFromAsyncValue(
-      ref.watch(
-        hostFormAnalyticsProvider(
-          organizerId: widget.organizerId,
-          formId: _formId,
-          versionId: versionId,
-        ),
-      ),
-    );
-  }
+  HostFormAnalyticsProvider _analytics(String versionId) =>
+      hostFormAnalyticsProvider(
+        organizerId: widget.organizerId,
+        formId: _formId,
+        versionId: versionId,
+      );
+
+  CatchAsyncState<HostFormAnalytics>? _results(String? versionId) =>
+      versionId == null
+      ? null
+      : catchAsyncStateFromAsyncValue(ref.watch(_analytics(versionId)));
 
   /// The people with an offer are read as one short list, which no version,
   /// answer or name narrows; [hostFormEntryIsNamed] looks for the name here.

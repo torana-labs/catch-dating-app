@@ -1,3 +1,4 @@
+import 'package:catch_forms/domain/forms/host_form_analytics.dart';
 import 'package:catch_forms/domain/forms/host_form_automation.dart';
 import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_definition.dart';
@@ -6,6 +7,7 @@ import 'package:catch_forms/domain/forms/host_form_payment_record.dart';
 import 'package:catch_forms/domain/forms/host_form_question.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/domain/forms/host_form_summary.dart';
+import 'package:catch_forms/domain/forms/host_response_query.dart';
 import 'package:catch_forms/domain/host_application_summary.dart';
 import 'package:catch_host_app/forms/form_state.dart';
 import 'package:catch_host_app/forms/host_form_operations_controller.dart';
@@ -171,3 +173,48 @@ final hostFormSample = HostFormState(
   form: _formSample(0),
   waiting: hostFormEntriesSample,
 );
+
+final hostFormResultsSample = [
+  for (var question = 0; question < 2; question += 1)
+    HostFormQuestionAggregate(
+      questionId: 'sample-$question',
+      label: CatchSkeleton.sampleRecordTitle,
+      kind: HostFormQuestionKind.singleChoice.name,
+      privacyClass: 'standard',
+      responseCount: 10,
+      choiceCounts: [
+        for (var choice = 0; choice < 3; choice += 1)
+          HostFormChoiceCount(
+            value: '$choice',
+            label: CatchSkeleton.sampleMetadataText,
+            count: 10,
+          ),
+      ],
+      numericCount: 0,
+      numericSum: 0,
+      numericMin: null,
+      numericMax: null,
+    ),
+];
+
+final hostResponseQuerySample = [
+  for (var row = 0; row < 3; row += 1)
+    HostResponseQueryRow(
+      responseId: 'sample-$row',
+      formId: 'sample',
+      formTitle: CatchSkeleton.sampleRecordTitle,
+      versionId: 'sample',
+      version: 1,
+      status: HostFormResponseStatus.submitted,
+      identityKind: HostFormResponseIdentityKind.phoneVerified,
+      identity: const HostFormResponseIdentity(
+        displayName: CatchSkeleton.samplePersonName,
+        email: null,
+        phoneE164: null,
+        origin: HostFormDataOrigin.respondentGranted,
+      ),
+      sourceLinkId: null,
+      submittedAt: DateTime(2026),
+      withdrawnAt: null,
+    ),
+];

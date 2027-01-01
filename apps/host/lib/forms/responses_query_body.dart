@@ -1,17 +1,19 @@
 import 'package:catch_forms/domain/forms/host_form_export.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
+import 'package:catch_forms/domain/forms/host_response_query.dart';
 import 'package:catch_forms/parts/host_form_response_row.dart';
+import 'package:catch_host_app/forms/form_samples.dart';
 import 'package:catch_host_app/forms/host_form_response_query_controller.dart';
 import 'package:catch_host_app/forms/host_response_export_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Filter by answers in board order: back to the inbox and the version it
-/// reads, the sort and the answer filter, the count with Refresh, what went
-/// wrong, the people chosen with Offer an event, one row per answer (each
-/// with Select when it can be chosen), Load more, then the export of the
-/// applied filter as CSV or Excel.
+/// The most people one event offer goes to.
+const hostResponsesQueryMostPicked = 25;
+
+/// Filter by answers: how the last export went, the version it reads, the
+/// order, the filter and picking several, then one row per answer.
 class HostResponsesQueryBody extends StatelessWidget {
   const HostResponsesQueryBody({
     super.key,
@@ -20,17 +22,15 @@ class HostResponsesQueryBody extends StatelessWidget {
     required this.sortLabel,
     required this.filterCount,
     required this.now,
-    required this.onExit,
     required this.onSort,
     required this.onFilter,
-    required this.onClearFilter,
     required this.onRefresh,
     required this.onOpen,
     required this.onToggle,
-    required this.onClearSelection,
     required this.onLoadMore,
+    this.picking = false,
+    this.onPicking,
     this.export,
-    this.onOffer,
     this.onExport,
     this.onRetryExport,
     this.onOpenExport,
@@ -47,21 +47,21 @@ class HostResponsesQueryBody extends StatelessWidget {
 
   /// The clock "2 days ago" reads from.
   final DateTime now;
-  final VoidCallback onExit;
   final VoidCallback onSort;
   final VoidCallback onFilter;
-  final VoidCallback onClearFilter;
   final VoidCallback onRefresh;
   final ValueChanged<String> onOpen;
   final ValueChanged<String> onToggle;
-  final VoidCallback onClearSelection;
   final VoidCallback onLoadMore;
 
-  /// The export of the applied filter; null hides it.
-  final HostResponseExportView? export;
+  /// The rows are ticks, for an offer to everyone picked.
+  final bool picking;
 
-  /// Offers an event to the people chosen; null hides it.
-  final VoidCallback? onOffer;
+  /// Starts and stops picking; null hides it.
+  final VoidCallback? onPicking;
+
+  /// The last export of an applied filter; null hides how it went.
+  final HostResponseExportView? export;
   final ValueChanged<HostFormExportFormat>? onExport;
   final VoidCallback? onRetryExport;
   final VoidCallback? onOpenExport;
@@ -69,261 +69,222 @@ class HostResponsesQueryBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final status = view.status;
-    final loading = status == HostResponseQueryStatus.loading;
-    final ready = status == HostResponseQueryStatus.ready;
-    final counted = ready || status == HostResponseQueryStatus.empty;
-    final problem = switch (status) {
-      HostResponseQueryStatus.stale => l10n.hostResponseQueryStale,
-      HostResponseQueryStatus.budgetExceeded =>
-        l10n.hostResponseQueryBudgetExceeded,
-      HostResponseQueryStatus.permissionLost =>
-        l10n.hostResponseQueryPermissionLost,
-      HostResponseQueryStatus.failure => l10n.hostResponseQueryFailed,
-      _ => null,
-    };
-    final export = this.export;
-    final exportBusy =
-        export?.status == HostResponseExportStatus.recovering ||
-        export?.status == HostResponseExportStatus.preparing;
-    final exportWaiting =
-        export?.status == HostResponseExportStatus.pending ||
-        export?.status == HostResponseExportStatus.stale;
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        CatchText(
-          l10n.hostResponseQueryVersionScope(version: version),
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),
-        CatchToolRow(
-          children: [
-            CatchButton(
-              key: const ValueKey<String>('response-query-exit'),
-              label: l10n.hostResponseQueryReviewInbox,
-              leading: CatchIcon(CatchIcons.back),
-              variant: CatchButtonVariant.quiet,
-              onPressed: onExit,
-            ),
-            CatchToolButton(
-              key: const ValueKey<String>('response-query-sort'),
-              label: sortLabel,
-              icon: CatchIcons.sort,
-              onPressed: loading ? _wait : onSort,
-            ),
-            CatchToolButton(
-              key: const ValueKey<String>('response-query-filter'),
-              label: l10n.hostResponseQueryEditorTitle,
-              semanticsLabel: filterCount == 0
-                  ? null
-                  : '${l10n.hostResponseQueryEditorTitle}, '
-                        '${l10n.hostResponseQueryFilterCount(count: filterCount)}',
-              icon: CatchIcons.filters,
-              count: filterCount,
-              onPressed: loading
-                  ? _wait
-                  : view.catalog.isEmpty
-                  ? null
-                  : onFilter,
-            ),
-            if (filterCount > 0)
-              CatchButton(
-                key: const ValueKey<String>('response-query-clear'),
-                label: l10n.hostFiltersResetAll,
-                leading: CatchIcon(CatchIcons.close),
-                variant: CatchButtonVariant.quiet,
-                onPressed: loading ? _wait : onClearFilter,
-              ),
-          ],
-        ),
-        if (counted)
-          CatchSection(
-            title: l10n.hostResponseQueryResultCount(count: view.total),
-            action: CatchSectionAction(
-              label: l10n.hostResponseQueryRefresh,
-              onPressed: onRefresh,
-            ),
-            dividers: CatchSectionPlacement.none,
-            children: const [],
-          ),
-        if (problem != null)
-          CatchNotice.inline(
+    final loading =
+        view.status == HostResponseQueryStatus.loading ||
+        view.status == HostResponseQueryStatus.idle;
+    final refresh = CatchButton(
+      label: l10n.hostResponseQueryRefresh,
+      onPressed: onRefresh,
+    );
+    CatchData<List<HostResponseQueryRow>> failed(String why) =>
+        CatchData.failed(
+          CatchErrorState(
             key: const ValueKey<String>('response-query-problem'),
-            body: problem,
-            tone: CatchNoticeTone.danger,
-            actions: [
-              CatchNoticeAction(
-                label: l10n.hostResponseQueryRefresh,
-                onPressed: onRefresh,
-              ),
-            ],
+            title: l10n.hostFormsResponsesLoadFailed,
+            message: why,
+            retryLabel: l10n.sharedActionTryAgain,
+            onRetry: onRefresh,
           ),
-        if (loading)
-          Semantics(
-            label: l10n.hostResponseQueryLoading,
-            liveRegion: true,
-            child: CatchSkeleton.content(
-              child: CatchSection(
-                children: [
-                  for (var row = 0; row < _placeholderRows; row++)
-                    CatchIndexRow(
-                      title: l10n.hostFormsAnonymous,
-                      subtitle: l10n.hostFormsQuestionShortAnswer,
-                      onTap: null,
-                      end: const CatchRowEnd.none(),
-                      density: CatchIndexRowSize.compact,
-                    ),
-                ],
-              ),
-            ),
+        );
+    return CatchDataBody<List<HostResponseQueryRow>>(
+      header: CatchStack(
+        gap: CatchStackGap.g16,
+        children: [
+          ?_exportNotice(l10n),
+          CatchText(
+            l10n.hostResponseQueryVersionScope(version: version),
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
-        if (status == HostResponseQueryStatus.empty)
-          CatchText(l10n.hostResponseQueryEmpty, tone: CatchTextTone.secondary),
-        if (ready && view.selectedIds.isNotEmpty)
-          CatchSurface(
-            child: CatchStack(
-              gap: CatchStackGap.g8,
-              children: [
-                Semantics(
-                  liveRegion: true,
-                  child: CatchText(
-                    l10n.hostResponseQuerySelected(
-                      count: view.selectedIds.length,
-                    ),
-                    key: const ValueKey<String>('response-query-selected'),
-                    variant: CatchTextVariant.titleRow,
-                  ),
-                ),
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g8,
-                  wrap: true,
-                  children: [
-                    if (onOffer != null)
-                      CatchButton(
-                        key: const ValueKey<String>('response-query-offer'),
-                        label: l10n.hostResponseOfferEvent,
-                        onPressed: onOffer,
-                      ),
-                    CatchButton(
-                      key: const ValueKey<String>(
-                        'response-query-clear-selection',
-                      ),
-                      label: l10n.hostResponseQueryClearSelection,
-                      variant: CatchButtonVariant.quiet,
-                      onPressed: onClearSelection,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        if (ready)
-          CatchSection(
+          CatchToolRow(
             children: [
-              for (final row in view.rows)
-                CatchIndexRow(
-                  key: ValueKey<String>('query-response-${row.responseId}'),
-                  title: row.identity.primaryLabel ?? l10n.hostFormsAnonymous,
-                  subtitle: row.formTitle,
-                  meta: hostFormAgo(l10n, row.submittedAt, now),
-                  selected: view.selectedIds.contains(row.responseId),
-                  badge: row.status == HostFormResponseStatus.withdrawn
-                      ? CatchIndexRowBadge(
-                          label: l10n.hostFormResponsesWithdrawn,
-                        )
-                      : null,
-                  onTap: () => onOpen(row.responseId),
-                  density: CatchIndexRowSize.compact,
-                  end:
-                      onOffer == null ||
-                          !view.availableIds.contains(row.responseId)
-                      ? const CatchRowEnd.opens()
-                      : CatchRowEnd.action(
-                          label: view.selectedIds.contains(row.responseId)
-                              ? l10n.hostsEventSuccessStepRoomLayoutSelected
-                              : l10n.coreCatchFieldVisiblecopySelect,
-                          semanticLabel:
-                              view.selectedIds.contains(row.responseId)
-                              ? l10n.hostResponseQueryDeselect
-                              : l10n.hostResponseQuerySelect,
-                          onPressed: () => onToggle(row.responseId),
-                        ),
-                ),
-            ],
-          ),
-        if (ready && view.nextCursor != null)
-          CatchButton(
-            key: const ValueKey<String>('response-query-more'),
-            label: l10n.hostFormResponsesLoadMore,
-            variant: CatchButtonVariant.secondary,
-            status: view.loadingMore
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            fullWidth: true,
-            onPressed: view.loadingMore ? null : onLoadMore,
-          ),
-        if (export != null && onExport != null)
-          CatchSection(
-            title: l10n.hostFormsResponsesExportTitle,
-            dividers: CatchSectionPlacement.none,
-            children: [
-              CatchToolRow(
-                children: [
-                  for (final format in HostFormExportFormat.values)
-                    CatchToolButton(
-                      key: ValueKey<String>('response-export-${format.name}'),
-                      label: exportBusy && export.command?.format == format
-                          ? l10n.hostAudiencePreparingExport
-                          : format == HostFormExportFormat.csv
-                          ? l10n.hostFormExportCsv
-                          : l10n.hostFormExportXlsx,
-                      icon: CatchIcons.download,
-                      onPressed: !counted || exportBusy || exportWaiting
-                          ? null
-                          : () => onExport!(format),
-                    ),
-                  if (export.command != null && exportWaiting)
-                    CatchButton(
-                      key: const ValueKey<String>('response-export-retry'),
-                      label: l10n.hostFormExportStillPreparing,
-                      variant: CatchButtonVariant.quiet,
-                      onPressed: onRetryExport,
-                    ),
-                ],
+              CatchToolButton(
+                key: const ValueKey<String>('response-query-sort'),
+                label: sortLabel,
+                icon: CatchIcons.sort,
+                onPressed: loading ? _wait : onSort,
               ),
-              if (export.status == HostResponseExportStatus.ready &&
-                  export.receipt?.downloadUrl != null)
-                CatchButton(
-                  key: const ValueKey<String>('response-export-ready'),
-                  label: l10n.hostFormExportReady,
-                  fullWidth: true,
-                  onPressed: onOpenExport,
-                ),
-              if (switch (export.status) {
-                    HostResponseExportStatus.stale =>
-                      l10n.hostsHostAudienceRefresh,
-                    HostResponseExportStatus.pending =>
-                      l10n.hostFormExportStillPreparing,
-                    HostResponseExportStatus.failure =>
-                      l10n.hostFormExportFailed,
-                    _ => null,
-                  }
-                  case final line?)
-                CatchText(
-                  line,
-                  key: const ValueKey<String>('response-export-status'),
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
+              CatchToolButton(
+                key: const ValueKey<String>('response-query-filter'),
+                label: l10n.hostMessagesFilter,
+                semanticsLabel: filterCount == 0
+                    ? null
+                    : '${l10n.hostMessagesFilter}, '
+                          '${l10n.hostResponseQueryFilterCount(count: filterCount)}',
+                icon: CatchIcons.filters,
+                count: filterCount,
+                onPressed: loading
+                    ? _wait
+                    : view.catalog.isEmpty
+                    ? null
+                    : onFilter,
+              ),
+              if (onPicking != null &&
+                  (picking || view.availableIds.isNotEmpty))
+                CatchToolButton(
+                  key: const ValueKey<String>('response-query-pick'),
+                  label: picking
+                      ? l10n.hostSortPickDone
+                      : l10n.hostSortPickSeveral,
+                  icon: picking ? CatchIcons.close : CatchIcons.checklist,
+                  onPressed: onPicking,
                 ),
             ],
           ),
+        ],
+      ),
+      data: switch (view.status) {
+        HostResponseQueryStatus.idle ||
+        HostResponseQueryStatus.loading => const CatchData.loading(),
+        HostResponseQueryStatus.ready => CatchData.ready(view.rows),
+        HostResponseQueryStatus.empty => CatchData.empty(
+          CatchEmptyState(
+            icon: CatchIcons.search,
+            title: l10n.hostFormResponsesNoMatchesTitle,
+            actions: [refresh],
+          ),
+        ),
+        // Nothing broke: the answers moved on, or are no longer theirs to see.
+        HostResponseQueryStatus.stale => CatchData.empty(
+          CatchEmptyState(
+            key: const ValueKey<String>('response-query-problem'),
+            icon: CatchIcons.refresh,
+            title: l10n.hostResponseQueryStale,
+            actions: [refresh],
+          ),
+        ),
+        HostResponseQueryStatus.permissionLost => CatchData.empty(
+          CatchEmptyState(
+            key: const ValueKey<String>('response-query-problem'),
+            icon: CatchIcons.document,
+            title: l10n.hostResponseQueryPermissionLost,
+          ),
+        ),
+        HostResponseQueryStatus.budgetExceeded => failed(
+          l10n.hostResponseQueryBudgetExceeded,
+        ),
+        HostResponseQueryStatus.failure => failed(l10n.hostResponseQueryFailed),
+      },
+      sample: hostResponseQuerySample,
+      sectionsBuilder: (rows) => [
+        CatchSection(
+          title: l10n.hostResponseQueryResultCount(count: view.total),
+          action: CatchSectionAction(
+            label: l10n.hostResponseQueryRefresh,
+            onPressed: onRefresh,
+          ),
+          more: view.nextCursor == null
+              ? null
+              : CatchSectionMore(
+                  key: const ValueKey<String>('response-query-more'),
+                  label: l10n.hostFormsResponsesMore,
+                  status: view.loadingMore
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  onPressed: onLoadMore,
+                ),
+          children: [for (final row in rows) _row(l10n, row)],
+        ),
       ],
     );
   }
 
-  static const _placeholderRows = 3;
+  CatchPersonRow _row(AppLocalizations l10n, HostResponseQueryRow row) {
+    final key = ValueKey<String>('query-response-${row.responseId}');
+    final name = row.identity.primaryLabel ?? l10n.hostFormsAnonymous;
+    final sent = hostFormAgo(l10n, row.submittedAt, now);
+    final badge = row.status == HostFormResponseStatus.withdrawn
+        ? CatchIndexRowBadge(label: l10n.hostFormResponsesWithdrawn)
+        : null;
+    if (!picking) {
+      return CatchPersonRow(
+        key: key,
+        name: name,
+        badge: badge,
+        value: sent,
+        onTap: () => onOpen(row.responseId),
+      );
+    }
+    final picked = view.selectedIds.contains(row.responseId);
+    return CatchPersonRow.pick(
+      key: key,
+      name: name,
+      badge: badge,
+      support: sent,
+      selected: picked,
+      onChanged:
+          view.availableIds.contains(row.responseId) &&
+              (picked || view.selectedIds.length < hostResponsesQueryMostPicked)
+          ? (_) => onToggle(row.responseId)
+          : null,
+    );
+  }
+
+  /// How the last export went; null while there is nothing to say.
+  CatchNotice? _exportNotice(AppLocalizations l10n) {
+    final export = this.export;
+    final format = export?.receipt?.format ?? export?.command?.format;
+    final onExport = this.onExport;
+    final (
+      String body,
+      CatchNoticeTone tone,
+      String action,
+      VoidCallback? onAction,
+    )?
+    notice = switch (export?.status) {
+      HostResponseExportStatus.preparing => (
+        l10n.hostAudiencePreparingExport,
+        CatchNoticeTone.status,
+        '',
+        null,
+      ),
+      HostResponseExportStatus.pending => (
+        l10n.hostFormExportStillPreparing,
+        CatchNoticeTone.status,
+        l10n.sharedActionTryAgain,
+        onRetryExport,
+      ),
+      // An earlier filter's file settles first; then this one can be made.
+      HostResponseExportStatus.stale when export!.command != null => (
+        l10n.hostFormExportStillPreparing,
+        CatchNoticeTone.status,
+        l10n.sharedActionTryAgain,
+        onRetryExport,
+      ),
+      HostResponseExportStatus.stale => (
+        l10n.hostResponseQueryStale,
+        CatchNoticeTone.warning,
+        l10n.hostResponseQueryRefresh,
+        onRefresh,
+      ),
+      HostResponseExportStatus.failure => (
+        l10n.hostFormExportFailed,
+        CatchNoticeTone.danger,
+        l10n.sharedActionTryAgain,
+        format == null || onExport == null ? null : () => onExport(format),
+      ),
+      HostResponseExportStatus.ready
+          when export!.receipt?.downloadUrl != null =>
+        (
+          l10n.hostFormExportReady,
+          CatchNoticeTone.success,
+          l10n.hostFormExportOpen,
+          onOpenExport,
+        ),
+      _ => null,
+    };
+    if (notice == null) return null;
+    final (body, tone, action, onAction) = notice;
+    return CatchNotice.inline(
+      key: const ValueKey<String>('response-export-status'),
+      body: body,
+      tone: tone,
+      actions: [
+        if (onAction != null)
+          CatchNoticeAction(label: action, onPressed: onAction),
+      ],
+    );
+  }
 
   /// A tap while the answers are read does nothing; no button fades for it.
   static void _wait() {}

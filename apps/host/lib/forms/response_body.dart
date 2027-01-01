@@ -6,9 +6,7 @@ import 'package:catch_host_app/forms/form_samples.dart';
 import 'package:catch_host_app/forms/response_state.dart';
 import 'package:catch_kernel/phone_display.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -162,11 +160,6 @@ class HostResponseBody extends StatelessWidget {
                     _ => l10n.hostFormsMembershipGrantBody,
                   },
                 ),
-                if (state.membershipError case final error?)
-                  CatchLocalizedErrorBanner(
-                    error,
-                    context: AppErrorContext.applications,
-                  ),
                 if (membership.action case final action?)
                   CatchLinkRow(
                     key: const ValueKey<String>('host-response-membership'),
@@ -174,7 +167,6 @@ class HostResponseBody extends StatelessWidget {
                         ? l10n.hostFormsMembershipGrant
                         : l10n.hostFormsMembershipRevokeSave,
                     destructive: action == HostCommunityMembershipAction.revoke,
-                    busy: state.membershipBusy,
                     onTap: () => onMembership?.call(action),
                   ),
               ],

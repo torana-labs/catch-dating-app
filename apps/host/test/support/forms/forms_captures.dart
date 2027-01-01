@@ -291,8 +291,11 @@ Widget hostResponsesCapture({
           CatchScreenView(
             value: HostResponsesView.results,
             label: l10n.hostFormsResponsesViewResults,
-            body: const HostResponsesResultsBody(
-              state: HostResponsesState(status: HostResponsesStatus.content),
+            body: HostResponsesResultsBody(
+              onRetry: () {},
+              state: const HostResponsesState(
+                status: HostResponsesStatus.content,
+              ),
             ),
           ),
         ],

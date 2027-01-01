@@ -82,6 +82,7 @@ void main() {
       await pumpFormsBody(
         tester,
         HostResponsesResultsBody(
+          onRetry: () {},
           state: HostResponsesState(
             status: HostResponsesStatus.content,
             results: formAnalytics.questions,
