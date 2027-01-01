@@ -5,7 +5,7 @@ import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The guest groups: each with its kind, how many guests and the hotel its
+/// The guest groups: each with how many guests and the hotel its
 /// guests stay at, New group, and a tap to change or delete one. Null
 /// [onEditGroup] shows them read-only.
 class ProgramGuestGroupsSection extends StatelessWidget {
@@ -44,7 +44,6 @@ class ProgramGuestGroupsSection extends StatelessWidget {
             title: group.label,
             titleMaxLines: 2,
             subtitle: [
-              group.dimension,
               l10n.programsGuestsGroupMembers(count: group.memberCount),
               if (group.hotelId case final hotelId?)
                 l10n.programsGuestsGroupHotelSummary(
