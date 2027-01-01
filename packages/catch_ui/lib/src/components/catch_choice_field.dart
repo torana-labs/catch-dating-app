@@ -101,46 +101,45 @@ class _CatchChoiceFieldState<T extends Object>
     final chosen = widget.options
         .where((option) => option.value == widget.value)
         .firstOrNull;
-    CatchPickerField box({required bool open, required VoidCallback onOpen}) =>
-        CatchPickerField(
-          label: widget.label,
-          text: chosen?.label,
-          placeholder: widget.placeholder,
-          help: widget.help,
-          error: widget.error,
-          optional: widget.optional,
-          open: open,
-          onOpen: onChanged == null || widget.options.isEmpty ? null : onOpen,
-          onClear: widget.optional && onChanged != null
-              ? () => onChanged(null)
-              : null,
-        );
-    if (_searches ||
-        CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact) {
-      return box(open: _open, onOpen: _openSheet);
-    }
+    // A phone and a long list open a sheet; the menu under the box stays shut.
+    final sheet =
+        _searches ||
+        CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
     return CatchMenu<T>.anchored(
       controller: _menu,
       items: [
-        for (final option in widget.options)
-          CatchMenuItem<T>(
-            value: option.value,
-            label: option.label,
-            sublabel: option.sublabel,
-            icon: option.icon,
-            enabled: option.enabled,
-            selected: option.value == widget.value,
-            variant: CatchMenuItemVariant.choice,
-          ),
+        if (!sheet)
+          for (final option in widget.options)
+            CatchMenuItem<T>(
+              value: option.value,
+              label: option.label,
+              sublabel: option.sublabel,
+              icon: option.icon,
+              enabled: option.enabled,
+              selected: option.value == widget.value,
+              variant: CatchMenuItemVariant.choice,
+            ),
       ],
       onSelected: (picked, _) {
         if (picked != widget.value) catchSelectionHaptic();
         _pick(picked);
       },
-      builder: (context, controller, _) => box(
-        open: controller.isOpen,
-        onOpen: () =>
-            controller.isOpen ? controller.close() : controller.open(),
+      builder: (context, menu, _) => CatchPickerField(
+        label: widget.label,
+        text: chosen?.label,
+        placeholder: widget.placeholder,
+        help: widget.help,
+        error: widget.error,
+        optional: widget.optional,
+        open: sheet ? _open : menu.isOpen,
+        onOpen: onChanged == null || widget.options.isEmpty
+            ? null
+            : sheet
+            ? _openSheet
+            : () => menu.isOpen ? menu.close() : menu.open(),
+        onClear: widget.optional && onChanged != null
+            ? () => onChanged(null)
+            : null,
       ),
     );
   }
