@@ -254,7 +254,7 @@ const countryDialCodes = <String, String>{
 /// the app adds needs its own names here:
 ///
 ///     new Intl.DisplayNames(['hi'], {type: 'region'}).of('IN')
-const _countryNames = <String, Map<String, String>>{
+const countryNames = <String, Map<String, String>>{
   'en': {
     'AF': 'Afghanistan',
     'AX': 'Åland Islands',
@@ -503,9 +503,6 @@ const _countryNames = <String, Map<String, String>>{
   },
 };
 
-/// The languages [countryNamesIn] has names for.
-Set<String> get countryNameLanguages => _countryNames.keys.toSet();
-
 /// Every country's name by its ISO code, in [languageCode] or else in English.
 Map<String, String> countryNamesIn(String languageCode) =>
-    _countryNames[languageCode] ?? _countryNames['en']!;
+    countryNames[languageCode] ?? countryNames['en']!;

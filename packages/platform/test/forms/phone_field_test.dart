@@ -84,7 +84,7 @@ void main() {
 
   test('every language the app speaks has its own country names', () {
     expect(
-      countryNameLanguages,
+      countryNames.keys,
       containsAll(AppLocalizations.supportedLocales.map((l) => l.languageCode)),
     );
   });

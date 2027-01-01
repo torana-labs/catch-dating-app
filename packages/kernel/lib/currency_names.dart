@@ -2,7 +2,7 @@
 
 /// What each supported currency is called in a language the app speaks, as
 /// Unicode CLDR 48 names it. A language the app adds needs its own names here.
-const _currencyNames = <String, Map<String, String>>{
+const currencyNames = <String, Map<String, String>>{
   'en': {
     'INR': 'Indian Rupee',
     'NPR': 'Nepalese Rupee',
@@ -19,10 +19,7 @@ const _currencyNames = <String, Map<String, String>>{
   },
 };
 
-/// The languages [currencyNamesIn] has names for.
-Set<String> get currencyNameLanguages => _currencyNames.keys.toSet();
-
 /// Every supported currency's name by its code, in [languageCode] or else in
 /// English.
 Map<String, String> currencyNamesIn(String languageCode) =>
-    _currencyNames[languageCode] ?? _currencyNames['en']!;
+    currencyNames[languageCode] ?? currencyNames['en']!;

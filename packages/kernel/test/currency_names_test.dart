@@ -4,7 +4,7 @@ import 'package:test/test.dart';
 
 void main() {
   test('every supported currency has a name, and only those', () {
-    for (final language in currencyNameLanguages) {
+    for (final language in currencyNames.keys) {
       expect(currencyNamesIn(language).keys.toSet(), {
         for (final currency in supportedCurrencyDefinitions) currency.code,
       });
