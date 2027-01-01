@@ -362,26 +362,27 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
     if (result == null || !mounted || widget.eventId != eventId) return;
     await showCatchBottomSheet<void>(
       context: context,
-      builder: (context) => CatchSheet.standard(
+      builder: (context) => CatchSheet.sections(
+        [
+          CatchSection(
+            children: [
+              CatchField.read(
+                copy: catchFieldCopy(context.l10n),
+                title: result.importId,
+                body: review.reviewHash,
+              ),
+            ],
+          ),
+        ],
         title: context.l10n.hostsOperationalRosterImportSuccess(
           created: result.createdCount,
           updated: result.updatedCount,
           skipped: result.skippedCount,
         ),
         subtitle: review.fileName,
-        footer: CatchButton.sheet(
-          role: CatchButtonEmphasis.dismiss,
+        secondary: CatchDockAction(
           label: context.l10n.hostsOperationalRosterImportResultDone,
           onPressed: () => Navigator.of(context).pop(),
-        ),
-        child: CatchSection(
-          children: [
-            CatchField.read(
-              copy: catchFieldCopy(context.l10n),
-              title: result.importId,
-              body: review.reviewHash,
-            ),
-          ],
         ),
       ),
     );
@@ -502,31 +503,31 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
       } else {
         await showCatchBottomSheet<void>(
           context: context,
-          builder: (context) => CatchSheet.standard(
+          builder: (context) => CatchSheet.sections(
+            [
+              CatchFieldLanes.divided(
+                children: [
+                  for (final error in result.errors)
+                    CatchField.read(
+                      copy: catchFieldCopy(context.l10n),
+                      title: context.l10n.hostsOperationalRosterImportRowError(
+                        row: error.rowId,
+                      ),
+                      body: error.message,
+                      bodyMaxLines: 5,
+                    ),
+                ],
+              ),
+            ],
             title: context.l10n.hostsOperationalRosterImportPartialTitle,
             subtitle: context.l10n.hostsOperationalRosterImportPartialBody(
               created: result.createdCount,
               updated: result.updatedCount,
               count: result.errors.length,
             ),
-            footer: CatchButton.sheet(
-              role: CatchButtonEmphasis.dismiss,
+            secondary: CatchDockAction(
               label: context.l10n.hostsOperationalRosterImportResultDone,
-
               onPressed: () => Navigator.of(context).pop(),
-            ),
-            child: CatchFieldLanes.divided(
-              children: [
-                for (final error in result.errors)
-                  CatchField.read(
-                    copy: catchFieldCopy(context.l10n),
-                    title: context.l10n.hostsOperationalRosterImportRowError(
-                      row: error.rowId,
-                    ),
-                    body: error.message,
-                    bodyMaxLines: 5,
-                  ),
-              ],
             ),
           ),
         );

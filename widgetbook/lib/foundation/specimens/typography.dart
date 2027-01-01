@@ -130,7 +130,6 @@ class FoundationTypographyTokens extends StatelessWidget {
                 'FirebaseException(permission-denied)',
                 CatchTextStyles.debugDetails(context),
               ),
-              _TypeSpec('otpDigit', '7', CatchTextStyles.otpDigit(context)),
               _TypeSpec(
                 'avatarInitials(18)',
                 'AS',

@@ -53,7 +53,7 @@ class OrganizerBillBody extends StatelessWidget {
             body: l10n.hostOrganizerBillsFailedTitle,
             tone: CatchNoticeTone.warning,
             actions: [
-              CatchNoticeAction(
+              CatchNoticeAction.reload(
                 label: l10n.hostOrganizerRetry,
                 onPressed: onRetry,
               ),

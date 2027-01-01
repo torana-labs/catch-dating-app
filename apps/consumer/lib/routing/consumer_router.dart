@@ -24,6 +24,7 @@ import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
 import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
 import 'package:catch_consumer_app/routing/shell/consumer_tab_layout.dart';
+import 'package:catch_consumer_app/settings/blocked_people_screen.dart';
 import 'package:catch_consumer_app/settings/messaging_permissions_screen.dart';
 import 'package:catch_consumer_app/settings/settings_screen.dart';
 import 'package:catch_pages/chat/chat_screen.dart';
@@ -209,6 +210,11 @@ GoRouter consumerGoRouter(Ref ref) {
         path: Routes.messagingPermissionsScreen.path,
         name: Routes.messagingPermissionsScreen.name,
         builder: (context, state) => const MessagingPermissionsScreen(),
+      ),
+      GoRoute(
+        path: Routes.blockedPeopleScreen.path,
+        name: Routes.blockedPeopleScreen.name,
+        builder: (context, state) => const BlockedPeopleScreen(),
       ),
       GoRoute(
         path: Routes.launchAccessScreen.path,

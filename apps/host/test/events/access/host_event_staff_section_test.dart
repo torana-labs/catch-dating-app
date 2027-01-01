@@ -1,0 +1,110 @@
+import 'package:catch_host_app/events/access/host_event_staff_section.dart';
+import 'package:catch_organizers/data/host_event_staff_repository.dart';
+import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Asha has access until it is revoked; [failing] fails the read.
+class _Staff extends Fake implements HostEventStaffRepository {
+  _Staff({this.failing = false, this.nobody = false});
+
+  bool failing;
+  final bool nobody;
+  final revoked = <String>[];
+
+  HostEventStaffList get _list => HostEventStaffList(
+    eventId: 'event-1',
+    members: [
+      if (!nobody)
+        HostEventStaffMember(
+          uid: 'asha',
+          displayName: 'Asha Menon',
+          phoneLastFour: '4210',
+          status: revoked.isEmpty
+              ? HostEventStaffStatus.active
+              : HostEventStaffStatus.revoked,
+          expiresAt: DateTime(2030, 6, 21, 11),
+          revision: 3,
+        ),
+    ],
+  );
+
+  @override
+  Future<HostEventStaffList> listStaff({
+    required String organizerId,
+    required String eventId,
+  }) async => failing ? throw StateError('offline') : _list;
+
+  @override
+  Future<HostEventStaffList> revoke({
+    required String eventId,
+    required HostEventStaffMember member,
+  }) async {
+    revoked.add('${member.uid}@${member.revision}');
+    return _list;
+  }
+}
+
+Future<void> _pump(WidgetTester tester, _Staff staff) async {
+  await pumpEventsTestApp(
+    tester,
+    const Scaffold(
+      body: SingleChildScrollView(
+        child: HostEventStaffSection(
+          organizerId: 'organizer-1',
+          eventId: 'event-1',
+        ),
+      ),
+    ),
+    overrides: [hostEventStaffRepositoryProvider.overrideWithValue(staff)],
+    signedInUid: 'host-1',
+  );
+  await pumpFeatureUi(tester);
+}
+
+void main() {
+  testWidgets('who has the door shows at once, and is revoked after a yes', (
+    tester,
+  ) async {
+    final staff = _Staff();
+    await _pump(tester, staff);
+    expect(find.text('Asha Menon'), findsOneWidget);
+    expect(find.textContaining('Phone ending 4210'), findsOneWidget);
+    expect(find.text('Add event staff'), findsOneWidget);
+
+    await tester.tap(find.text('Revoke'));
+    await pumpFeatureUi(tester);
+    expect(staff.revoked, isEmpty);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.widgetWithText(CatchButton, 'Revoke'),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    expect(staff.revoked, ['asha@3']);
+    expect(find.text('Revoked'), findsOneWidget);
+    expect(find.text('Revoke'), findsNothing);
+  });
+
+  testWidgets('a list that did not load says so once and offers another try', (
+    tester,
+  ) async {
+    final staff = _Staff(failing: true);
+    await _pump(tester, staff);
+    expect(find.text('Try again'), findsOneWidget);
+    staff.failing = false;
+    await tester.tap(find.text('Try again'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Asha Menon'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+  });
+
+  testWidgets('with nobody yet it says how to add someone', (tester) async {
+    await _pump(tester, _Staff(nobody: true));
+    expect(find.textContaining('Add someone by the phone number'), findsOne);
+    expect(find.text('Add event staff'), findsOneWidget);
+  });
+}

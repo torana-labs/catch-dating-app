@@ -11,17 +11,20 @@ class CompatibilityQuestionnaireActionState {
   final Object? error;
 }
 
+/// The questions, one at a time: the question on the colored card, its answers
+/// and the way on below it.
 class CompatibilityQuestionnaireSection extends StatefulWidget {
   const CompatibilityQuestionnaireSection({
     super.key,
-    required this.event,
+    required this.color,
     required this.plan,
     required this.response,
     required this.actionState,
     required this.onSaveAnswers,
   });
 
-  final Event event;
+  /// The event's color, for the card the question leads on.
+  final CatchSurfaceColor color;
   final EventSuccessPlan plan;
   final EventSuccessCompatibilityResponse? response;
   final CompatibilityQuestionnaireActionState actionState;
@@ -35,7 +38,13 @@ class CompatibilityQuestionnaireSection extends StatefulWidget {
 class _CompatibilityQuestionnaireSectionState
     extends State<CompatibilityQuestionnaireSection> {
   late List<String> _answerIds = _initialAnswerIds;
-  int _activeQuestionIndex = 0;
+  // Save sits on the last question, so a section that opens mid-save opens there.
+  late int _activeQuestionIndex = widget.actionState.isSaving
+      ? EventSuccessCompatibilityQuestionnaire.questionsFor(
+              widget.plan.questionnaireConfig,
+            ).length -
+            1
+      : 0;
   bool _fixtureSavePending = false;
 
   @override
@@ -58,145 +67,110 @@ class _CompatibilityQuestionnaireSectionState
     final questions = EventSuccessCompatibilityQuestionnaire.questionsFor(
       widget.plan.questionnaireConfig,
     );
-    final activeQuestion =
-        questions[_activeQuestionIndex.clamp(0, questions.length - 1).toInt()];
-    final answeredQuestionCount = questions
-        .where((question) => _answerForQuestion(question) != null)
-        .length;
+    final index = _activeQuestionIndex.clamp(0, questions.length - 1).toInt();
+    final question = questions[index];
+    final last = index == questions.length - 1;
     final hasAnswers = _answerIds.isNotEmpty;
     final dirty = !listEquals(_answerIds, _initialAnswerIds);
     final saving = widget.actionState.isSaving || _fixtureSavePending;
     final l10n = context.l10n;
     final error = widget.actionState.error;
-    return CompanionStageSurface(
-      child: CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
-          CatchStack(
-            gap: CatchStackGap.g8,
+    return CatchStack(
+      gap: CatchStackGap.g16,
+      children: [
+        CompanionMomentSurface(
+          color: widget.color,
+          kicker: l10n.companionQuestionProgress(
+            question: index + 1,
+            total: questions.length,
+          ),
+          title: question.prompt,
+          privacyLine: rankingOn
+              ? l10n.eventSuccessEventSuccessCompanionQuestionnaireTextYourAnswersCanShape
+              : l10n.eventSuccessEventSuccessCompanionQuestionnaireTextYourAnswersCanShape025884,
+        ),
+        CompanionStageSurface(
+          child: CatchStack(
+            gap: CatchStackGap.g16,
             children: [
-              CatchText(
-                l10n.eventSuccessEventSuccessCompanionQuestionnaireTextAFewQuickQuestions,
-                variant: CatchTextVariant.displaySm,
-              ),
-              CatchStack(
-                direction: CatchStackDirection.row,
-                wrap: true,
-                gap: CatchStackGap.g8,
-                align: CatchStackAlign.center,
-                children: [
-                  CatchPrivacyBadge(
-                    copy: catchPrivacyBadgeCopy(l10n),
-                    variant: CatchPrivacyBadgeVariant.catchPrivate,
-                  ),
-                  CatchBadge(
-                    label: rankingOn
-                        ? l10n.eventSuccessEventSuccessCompanionQuestionnaireLabelCanGuidePairings
-                        : l10n.eventSuccessEventSuccessCompanionQuestionnaireLabelCluesOnly,
-                    tone: rankingOn
-                        ? CatchBadgeTone.success
-                        : CatchBadgeTone.neutral,
-                    icon: rankingOn ? CatchIcons.magic : CatchIcons.tip,
-                  ),
-                  if (widget.response != null)
-                    CatchBadge(
-                      label: l10n
-                          .eventSuccessEventSuccessCompanionQuestionnaireLabelSaved,
-                      tone: CatchBadgeTone.success,
-                      icon: CatchIcons.check,
-                    ),
-                ],
-              ),
-              CatchText(
-                rankingOn
-                    ? l10n.eventSuccessEventSuccessCompanionQuestionnaireTextYourAnswersCanShape
-                    : l10n.eventSuccessEventSuccessCompanionQuestionnaireTextYourAnswersCanShape025884,
-                tone: CatchTextTone.secondary,
-              ),
-            ],
-          ),
-          QuestionProgressRail(
-            activeIndex: _activeQuestionIndex,
-            answeredCount: answeredQuestionCount,
-            questionCount: questions.length,
-            onSelect: (index) => setState(() => _activeQuestionIndex = index),
-          ),
-          if ((widget.event.checkedInCount ?? 0) > 0)
-            CompanionOthersInRoomText(
-              checkedInCount: widget.event.checkedInCount ?? 0,
-            ),
-          AnimatedSwitcher(
-            duration: CatchMotion.base,
-            switchInCurve: CatchMotion.springCurve,
-            switchOutCurve: CatchMotion.easeInCubicCurve,
-            child: KeyedSubtree(
-              key: ValueKey(activeQuestion.id),
-              child: CatchStack(
-                children: [
-                  CatchText(
-                    activeQuestion.prompt,
-                    variant: CatchTextVariant.titleBar,
-                  ),
-                  CatchStack(
+              AnimatedSwitcher(
+                duration: CatchMotion.base,
+                switchInCurve: CatchMotion.springCurve,
+                switchOutCurve: CatchMotion.easeInCubicCurve,
+                child: SizedBox(
+                  key: ValueKey(question.id),
+                  width: double.infinity,
+                  child: CatchStack(
                     direction: CatchStackDirection.row,
                     wrap: true,
                     gap: CatchStackGap.g8,
                     children: [
-                      for (final option in activeQuestion.options)
+                      for (final option in question.options)
                         CompanionBouncyChip(
                           label: option.label,
                           active: _answerIds.contains(option.id),
                           onTap: () => setState(() {
                             _answerIds = _answersReplacingQuestion(
-                              question: activeQuestion,
+                              question: question,
                               answerId: option.id,
                             );
-                            if (_activeQuestionIndex < questions.length - 1) {
-                              _activeQuestionIndex++;
-                            }
+                            if (!last) _activeQuestionIndex = index + 1;
                           }),
                         ),
                     ],
                   ),
-                ],
+                ),
               ),
-            ),
+              if (error != null)
+                CatchNotice.inline(
+                  tone: CatchNoticeTone.danger,
+                  body: appErrorMessage(
+                    error,
+                    l10n: l10n,
+                    context: AppErrorContext.event,
+                  ),
+                ),
+              if (last)
+                CatchButton(
+                  label: widget.response == null
+                      ? l10n.eventSuccessEventSuccessCompanionQuestionnaireLabelSaveClues
+                      : l10n.eventSuccessEventSuccessCompanionQuestionnaireLabelUpdateClues,
+                  status: saving
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  onPressed: !hasAnswers || !dirty || saving ? null : _save,
+                  fullWidth: true,
+                )
+              else
+                CatchButton(
+                  label: l10n.companionQuestionNext,
+                  onPressed: () =>
+                      setState(() => _activeQuestionIndex = index + 1),
+                  fullWidth: true,
+                ),
+              if (index > 0)
+                CatchButton(
+                  label: l10n.companionQuestionBack,
+                  variant: CatchButtonVariant.quiet,
+                  onPressed: () =>
+                      setState(() => _activeQuestionIndex = index - 1),
+                  fullWidth: true,
+                ),
+            ],
           ),
-          if (error != null)
-            CatchText(
-              appErrorMessage(
-                error,
-                l10n: l10n,
-                context: AppErrorContext.event,
-              ),
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.danger,
-            ),
-          CatchButton(
-            label: widget.response == null
-                ? l10n.eventSuccessEventSuccessCompanionQuestionnaireLabelSaveClues
-                : l10n.eventSuccessEventSuccessCompanionQuestionnaireLabelUpdateClues,
-            status: (saving)
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: !hasAnswers || !dirty || saving
-                ? null
-                : () async {
-                    setState(() => _fixtureSavePending = true);
-                    try {
-                      // provider-graph: ownership-widget-async-callback:_CompatibilityQuestionnaireSectionState.build:await:widget.onSaveAnswers watch CAT156 -- Existing bounded review signal at _CompatibilityQuestionnaireSectionState.build (await:widget.onSaveAnswers). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
-                      await widget.onSaveAnswers(_answerIds);
-                    } finally {
-                      if (mounted) {
-                        setState(() => _fixtureSavePending = false);
-                      }
-                    }
-                  },
-            fullWidth: true,
-          ),
-        ],
-      ),
+        ),
+      ],
     );
+  }
+
+  Future<void> _save() async {
+    setState(() => _fixtureSavePending = true);
+    try {
+      // provider-graph: ownership-widget-async-callback:_CompatibilityQuestionnaireSectionState._save:await:widget.onSaveAnswers watch CAT156 -- Existing bounded review signal at _CompatibilityQuestionnaireSectionState._save (await:widget.onSaveAnswers). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
+      await widget.onSaveAnswers(_answerIds);
+    } finally {
+      if (mounted) setState(() => _fixtureSavePending = false);
+    }
   }
 
   List<String> get _initialAnswerIds =>
@@ -217,74 +191,6 @@ class _CompatibilityQuestionnaireSectionState
     return EventSuccessCompatibilityQuestionnaire.normalizedAnswerIds(
       next,
       config: widget.plan.questionnaireConfig,
-    );
-  }
-
-  String? _answerForQuestion(EventSuccessCompatibilityQuestion question) {
-    final optionIds = question.options.map((option) => option.id).toSet();
-    for (final answerId in _answerIds) {
-      if (optionIds.contains(answerId)) return answerId;
-    }
-    return null;
-  }
-}
-
-class QuestionProgressRail extends StatelessWidget {
-  const QuestionProgressRail({
-    super.key,
-    required this.activeIndex,
-    required this.answeredCount,
-    required this.questionCount,
-    required this.onSelect,
-  });
-
-  final int activeIndex;
-  final int answeredCount;
-  final int questionCount;
-  final ValueChanged<int> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return CatchStack(
-      gap: CatchStackGap.g8,
-      children: [
-        CatchMeter(
-          value: answeredCount.clamp(0, math.max(1, questionCount)),
-          max: math.max(1, questionCount),
-          label: l10n
-              .eventSuccessEventSuccessCompanionQuestionnaireTextAFewQuickQuestions,
-          color: CatchMeterColor.format,
-        ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          wrap: true,
-          gap: CatchStackGap.g4,
-          children: [
-            for (var index = 0; index < questionCount; index++)
-              CatchTooltip(
-                message: l10n
-                    .eventSuccessEventSuccessCompanionQuestionnaireMessageQuestionValue1(
-                      value1: index + 1,
-                    ),
-                child: CatchChip.choice(
-                  label: l10n
-                      .eventSuccessEventSuccessCompanionQuestionnaireTextValue1(
-                        value1: index + 1,
-                      ),
-                  selected: index == activeIndex,
-                  mode: CatchChipMode.single,
-                  size: CatchChipSize.sm,
-                  semanticsLabel: l10n
-                      .eventSuccessEventSuccessCompanionQuestionnaireSemanticlabelQuestionValue1(
-                        value1: index + 1,
-                      ),
-                  onPressed: () => onSelect(index),
-                ),
-              ),
-          ],
-        ),
-      ],
     );
   }
 }
