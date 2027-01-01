@@ -374,9 +374,10 @@ void _registerProfileEditingPromptsTests() {
         }),
       ),
     );
+    // The open question fills its section's box, which rounds the corners.
     expect(
       (highlightedOverlay.decoration! as BoxDecoration).borderRadius,
-      isNot(BorderRadius.zero),
+      BorderRadius.zero,
     );
 
     await tester.tap(_promptAnswerEditableText(0));

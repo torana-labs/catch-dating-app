@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_consumer_app/onboarding/pages/onboarding_profile_prompts_step_state.dart';
 import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -157,38 +159,29 @@ class OnboardingProfilePromptsStep extends StatelessWidget {
         ),
       ),
       children: [
-        CatchSectionList(
-          emptyStateOmitted: true,
-          gap: CatchSpacing.s3,
-          children: [
-            for (var index = 0; index < maxProfilePromptAnswers; index += 1)
-              PromptField(
-                index: index,
-                definition: state.definitionForSlot(index),
-                controller: controllers.answers[index],
-                availablePromptIds: state.availablePromptIds(index),
-                selectedPromptId: state.selectedPromptIdForSlot(index),
-                enabled: state.requestControlsEnabled,
-                onPromptChanged: (promptId) {
-                  callbacks.onPromptChanged(index, promptId);
-                },
-              ),
-            if (state.hasCompleteError)
-              CatchSection(
-                children: [
-                  CatchNotice.inline(
-                    tone: CatchNoticeTone.danger,
-                    body: state.completeErrorMessage!,
-                  ),
-                ],
-              ),
-          ],
-        ),
+        for (var index = 0; index < maxProfilePromptAnswers; index += 1)
+          PromptField(
+            index: index,
+            definition: state.definitionForSlot(index),
+            controller: controllers.answers[index],
+            availablePromptIds: state.availablePromptIds(index),
+            selectedPromptId: state.selectedPromptIdForSlot(index),
+            enabled: state.requestControlsEnabled,
+            onPromptChanged: (promptId) {
+              callbacks.onPromptChanged(index, promptId);
+            },
+          ),
+        if (state.hasCompleteError)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.danger,
+            body: state.completeErrorMessage!,
+          ),
       ],
     );
   }
 }
 
+/// One profile question over its answer, with a link that swaps the question.
 class PromptField extends StatelessWidget {
   const PromptField({
     super.key,
@@ -211,57 +204,57 @@ class PromptField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchSurface(
-      key: ValueKey('onboarding-prompt-card-$index'),
-      child: CatchSection(
-        children: [
-          CatchField<String>.choices(
-            copy: catchFieldCopy(context.l10n),
-            key: ValueKey('onboarding-prompt-question-$index'),
-            icon: CatchIcons.quote,
-            title: context.l10n.onboardingProfilePromptsPageTitleProfilePrompt,
-            contract: CatchContractConstraints.profilePromptAnswerPromptId,
-            contractValueBuilder: (value) => value,
-            body: definition.title,
-            values: availablePromptIds,
-            itemLabelBuilder: (promptId) =>
-                profilePromptDefinition(promptId).title,
-            selected: {selectedPromptId},
-            onSelectionChanged: enabled
-                ? (selection) {
-                    if (selection.isEmpty) return;
-                    onPromptChanged(selection.single);
-                  }
-                : null,
-            states: <WidgetState>{if (!enabled) WidgetState.disabled},
-          ),
-          CatchField.input(
-            copy: catchFieldCopy(context.l10n),
-            key: ValueKey('onboarding-prompt-answer-$index'),
-            title: context.l10n.onboardingProfilePromptsPageTitleAnswer,
-            contract: CatchContractConstraints.profilePromptAnswerAnswer,
-            controller: controller,
-            states: <WidgetState>{if (!enabled) WidgetState.disabled},
-            inputHint: definition.placeholder,
-            helperText: context.l10n
-                .onboardingProfilePromptsPageHelpertextLengthMaximumprofilepromptanswerlength(
-                  length: controller.text.length,
-                  maximumProfilePromptAnswerLength:
-                      maximumProfilePromptAnswerLength,
-                ),
-            keyboardType: TextInputType.multiline,
-            textInputAction: TextInputAction.newline,
-            textCapitalization: TextCapitalization.sentences,
-            maxLines: 4,
-            minLines: 3,
-            inputFormatters: [
-              LengthLimitingTextInputFormatter(
-                maximumProfilePromptAnswerLength,
-              ),
-            ],
-          ),
-        ],
+    final l10n = context.l10n;
+    return CatchSection(
+      key: ValueKey('onboarding-prompt-question-$index'),
+      title: definition.title,
+      action: CatchSectionAction(
+        label: l10n.onboardingPromptsChange,
+        onPressed: enabled ? () => unawaited(_change(context)) : null,
       ),
+      children: [
+        CatchField.input(
+          copy: catchFieldCopy(context.l10n),
+          key: ValueKey('onboarding-prompt-answer-$index'),
+          labelMode: CatchFieldLabelTextMode.hidden,
+          title: context.l10n.onboardingProfilePromptsPageTitleAnswer,
+          contract: CatchContractConstraints.profilePromptAnswerAnswer,
+          controller: controller,
+          states: <WidgetState>{if (!enabled) WidgetState.disabled},
+          inputHint: definition.placeholder,
+          helperText: context.l10n
+              .onboardingProfilePromptsPageHelpertextLengthMaximumprofilepromptanswerlength(
+                length: controller.text.length,
+                maximumProfilePromptAnswerLength:
+                    maximumProfilePromptAnswerLength,
+              ),
+          keyboardType: TextInputType.multiline,
+          textInputAction: TextInputAction.newline,
+          textCapitalization: TextCapitalization.sentences,
+          maxLines: 4,
+          minLines: 3,
+          inputFormatters: [
+            LengthLimitingTextInputFormatter(maximumProfilePromptAnswerLength),
+          ],
+        ),
+      ],
     );
+  }
+
+  /// Another question for this answer, out of the ones not asked yet.
+  Future<void> _change(BuildContext context) async {
+    final picked = await showCatchSelectionSheet<String>(
+      context: context,
+      title: context.l10n.onboardingPromptsPick,
+      value: selectedPromptId,
+      items: [
+        for (final promptId in availablePromptIds)
+          CatchSelectionMenuItem(
+            value: promptId,
+            label: profilePromptDefinition(promptId).title,
+          ),
+      ],
+    );
+    if (picked != null && picked != selectedPromptId) onPromptChanged(picked);
   }
 }

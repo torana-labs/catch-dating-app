@@ -2435,6 +2435,8 @@
     "x-owner": "product",
     "x-surface": "dashboard.presentation.your_plans"
   },
+  "dashboardPlansDays": "Days",
+  "@dashboardPlansDays": {"description": "What a screen reader calls the strip of days in Your plans at large text.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard"},
   "dashboardPlansBookedEmpty": "Nothing booked yet",
   "@dashboardPlansBookedEmpty": {
     "description": "Your plans copy when the guest has no coming bookings.",
@@ -5034,14 +5036,14 @@
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
-  "launchAccessLaunchAccessApplicationScreenMessagePhoneVerificationIsRequired": "Confirm your phone number, then apply.",
+  "launchAccessLaunchAccessApplicationScreenMessagePhoneVerificationIsRequired": "You can apply once it’s confirmed.",
   "@launchAccessLaunchAccessApplicationScreenMessagePhoneVerificationIsRequired": {
     "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
-  "launchAccessLaunchAccessApplicationScreenMessageAccessIsApprovedProfile": "You’re in. You can join when Outmore opens in your city.",
+  "launchAccessLaunchAccessApplicationScreenMessageAccessIsApprovedProfile": "You can join when Outmore opens in your city.",
   "@launchAccessLaunchAccessApplicationScreenMessageAccessIsApprovedProfile": {
     "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (message).",
     "x-audience": "consumer",
@@ -5051,13 +5053,6 @@
   "launchAccessLaunchAccessApplicationScreenMessageYourApplicationIsSaved": "Your application is saved for the next opening.",
   "@launchAccessLaunchAccessApplicationScreenMessageYourApplicationIsSaved": {
     "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "launch_access.presentation.launch_access_application_screen"
-  },
-  "launchAccessLaunchAccessApplicationScreenTextJoinTheNextCity": "Apply to join Outmore in your city",
-  "@launchAccessLaunchAccessApplicationScreenTextJoinTheNextCity": {
-    "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
@@ -5100,20 +5095,6 @@
   "launchAccessLaunchAccessApplicationScreenLabelBestTimes": "Best times",
   "@launchAccessLaunchAccessApplicationScreenLabelBestTimes": {
     "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "launch_access.presentation.launch_access_application_screen"
-  },
-  "launchAccessLaunchAccessApplicationScreenTitleIMightHost": "I might host",
-  "@launchAccessLaunchAccessApplicationScreenTitleIMightHost": {
-    "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "launch_access.presentation.launch_access_application_screen"
-  },
-  "launchAccessLaunchAccessApplicationScreenBodyUsefulIfYouAlready": "Say so if you already run a club, a venue or regular events.",
-  "@launchAccessLaunchAccessApplicationScreenBodyUsefulIfYouAlready": {
-    "description": "Product copy used by apps/consumer/lib/launch_access/launch_access_application_screen.dart (body).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
@@ -5195,13 +5176,6 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.profile_prompts_page"
   },
-  "onboardingProfilePromptsPageTitleProfilePrompt": "Profile prompt",
-  "@onboardingProfilePromptsPageTitleProfilePrompt": {
-    "description": "Product copy used by apps/consumer/lib/onboarding/pages/profile_prompts_page.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.profile_prompts_page"
-  },
   "onboardingProfilePromptsPageTitleAnswer": "Answer",
   "@onboardingProfilePromptsPageTitleAnswer": {
     "description": "Product copy used by apps/consumer/lib/onboarding/pages/profile_prompts_page.dart (title).",
@@ -5209,6 +5183,10 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.profile_prompts_page"
   },
+  "onboardingPromptsChange": "Change",
+  "@onboardingPromptsChange": {"description": "Link beside a profile question that swaps it for another.", "x-audience": "consumer", "x-owner": "product", "x-surface": "onboarding"},
+  "onboardingPromptsPick": "Pick a question",
+  "@onboardingPromptsPick": {"description": "Title of the sheet that lists the profile questions.", "x-audience": "consumer", "x-owner": "product", "x-surface": "onboarding"},
   "paymentsPaymentConfirmationScreenTitlePaymentNotCompleted": "Payment not completed",
   "@paymentsPaymentConfirmationScreenTitlePaymentNotCompleted": {
     "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (title).",
@@ -6962,6 +6940,14 @@
     "x-owner": "product",
     "x-surface": "launch_access.presentation.launch_access_application_screen"
   },
+  "launchAccessLaunchAccessApplicationScreenTextJoinTheNextCity": "Apply to join Outmore in your city",
+  "@launchAccessLaunchAccessApplicationScreenTextJoinTheNextCity": {"description": "What the Settings row that opens the application offers.", "x-audience": "consumer", "x-owner": "product", "x-surface": "launch_access"},
+  "launchAccessDecidedTitle": "Your application",
+  "@launchAccessDecidedTitle": {"description": "Title of the page once an application has an answer.", "x-audience": "consumer", "x-owner": "product", "x-surface": "launch_access"},
+  "launchAccessApprovedTitle": "You’re in",
+  "@launchAccessApprovedTitle": {"description": "Headline once an application is approved.", "x-audience": "consumer", "x-owner": "product", "x-surface": "launch_access"},
+  "launchAccessSecondTitle": "A bit more about you",
+  "@launchAccessSecondTitle": {"description": "Title of the second page of the application.", "x-audience": "consumer", "x-owner": "product", "x-surface": "launch_access"},
   "matchesMatchCelebrationDialogMessageYouAndNameBoth": "You and {name} both want to stay in touch.",
   "@matchesMatchCelebrationDialogMessageYouAndNameBoth": {
     "description": "Product copy used by packages/catch_pages/lib/inbox/match_celebration_dialog.dart (message).",
@@ -7405,16 +7391,6 @@
   "companionRequestedRow": "The person you asked for",
   "@companionRequestedRow": {
     "description": "Event companion: The row of an intro request whose person is no longer listed.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success"
-  },
-  "eventSuccessRoomMapYourPlace": "You’re at {unitLabel}",
-  "@eventSuccessRoomMapYourPlace": {
-    "description": "On the guest's room map: names the table, court or area they are at.",
-    "placeholders": {
-      "unitLabel": {}
-    },
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success"
@@ -8938,6 +8914,10 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.setup.setup_city_step"
   },
+  "onboardingSetupCityOpen": "Open now",
+  "@onboardingSetupCityOpen": {"description": "Heading over the cities that have events today.", "x-audience": "consumer", "x-owner": "product", "x-surface": "onboarding"},
+  "onboardingSetupCityMessages": "What should we tell you about?",
+  "@onboardingSetupCityMessages": {"description": "Heading over the two message switches in the city step.", "x-audience": "consumer", "x-owner": "product", "x-surface": "onboarding"},
   "onboardingSetupCitySomewhereElse": "Somewhere else",
   "@onboardingSetupCitySomewhereElse": {
     "description": "City choice for anywhere not listed.",
@@ -10749,6 +10729,8 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
   },
+  "companionPrintedCode": "That’s a printed code. Scan the one on the host’s screen.",
+  "@companionPrintedCode": {"description": "Shown when a guest scans a printed join code to check in.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success"},
   "eventSuccessEventSuccessCompanionLiveCardsVisiblecopyThisQrBelongsTo": "This code is for another event.",
   "@eventSuccessEventSuccessCompanionLiveCardsVisiblecopyThisQrBelongsTo": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (visibleCopy).",
@@ -11381,13 +11363,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "image_uploads.shared.profile_photo_editor_screen"
-  },
-  "onboardingPhotosPageVisiblecopyUploadFailedPleaseTry": "Your photo didn’t upload. Try again.",
-  "@onboardingPhotosPageVisiblecopyUploadFailedPleaseTry": {
-    "description": "Product copy used by apps/consumer/lib/onboarding/pages/photos_page.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.photos_page"
   },
   "publicProfilePublicProfileScreenVisiblecopyNameHasBeenBlocked": "You blocked {name}.",
   "@publicProfilePublicProfileScreenVisiblecopyNameHasBeenBlocked": {
@@ -12062,6 +12037,10 @@
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.photos_page_state"
   },
+  "onboardingPhotosStart": "{count, plural, =1{1 photo} other{{count} photos}}",
+  "@onboardingPhotosStart": {"description": "Inside \"Add … to continue\" before any photo is added.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "onboarding"},
+  "onboardingPhotosLater": "Later",
+  "@onboardingPhotosLater": {"description": "Leaves the photos step without adding photos.", "x-audience": "consumer", "x-owner": "product", "x-surface": "onboarding"},
   "onboardingPhotosPageStateLabelRemainingphotosMorePhotos": "{remainingPhotos} more photos",
   "@onboardingPhotosPageStateLabelRemainingphotosMorePhotos": {
     "description": "Product copy used by apps/consumer/lib/onboarding/pages/photos_page_state.dart (label).",
@@ -12078,20 +12057,6 @@
     "placeholders": {
       "label": {}
     },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.photos_page_state"
-  },
-  "onboardingPhotosPageStateVisiblecopyThisOnlyGatesCatches": "You only need photos to stay in touch after events.",
-  "@onboardingPhotosPageStateVisiblecopyThisOnlyGatesCatches": {
-    "description": "Product copy used by apps/consumer/lib/onboarding/pages/photos_page_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "onboarding.presentation.pages.photos_page_state"
-  },
-  "onboardingPhotosPageStateVisiblecopyRunningPhotosBoostCatches": "A photo from an event helps people recognize you.",
-  "@onboardingPhotosPageStateVisiblecopyRunningPhotosBoostCatches": {
-    "description": "Product copy used by apps/consumer/lib/onboarding/pages/photos_page_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "onboarding.presentation.pages.photos_page_state"
@@ -14544,6 +14509,8 @@
   "@hostsEventSuccessStepRoomLayoutSave": {"description": "Saves and selects a reusable layout.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.event_success_step"},
   "eventSuccessRoomMapTitle": "Room map",
   "@eventSuccessRoomMapTitle": {"description": "Spatial room map title.", "x-audience": "shared", "x-owner": "product", "x-surface": "event_success.presentation.event_success_room_map"},
+  "eventSuccessRoomMapOwnUnit": "{unitLabel} · You",
+  "@eventSuccessRoomMapOwnUnit": {"description": "The guest’s own table on their room map.", "placeholders": {"unitLabel": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success"},
   "eventSuccessRoomMapSubtitle": "Each table, how full it is and who sits there.",
   "@eventSuccessRoomMapSubtitle": {"description": "Introduces the room map's table tiles.", "x-audience": "shared", "x-owner": "product", "x-surface": "event_success.presentation.event_success_room_map"},
   "eventSuccessRoomMapAssigned": "Assigned",
@@ -19952,11 +19919,11 @@
   "@youActivityTitle": {"description": "You tab row and screen title for the guest's own activity stats.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
   "youActivitySubtitle": "Events, profile views and chats",
   "@youActivitySubtitle": {"description": "You tab row subtitle for Your activity.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
-  "youActivityRange7": "Last 7 days",
+  "youActivityRange7": "7 days",
   "@youActivityRange7": {"description": "Your activity range chip.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
-  "youActivityRange30": "Last 30 days",
+  "youActivityRange30": "30 days",
   "@youActivityRange30": {"description": "Your activity range chip.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
-  "youActivityRange90": "Last 90 days",
+  "youActivityRange90": "90 days",
   "@youActivityRange90": {"description": "Your activity range chip.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},
   "youActivityEvents": "Events",
   "@youActivityEvents": {"description": "Your activity stat tile: events the guest went to in the range, called nights out as on Your plans.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.you_activity"},

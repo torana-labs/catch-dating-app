@@ -14,12 +14,14 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/errors/error_logger.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_safety/data/safety_notice_repository.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -183,43 +185,43 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     final actionId = notice.actionId;
     if (actionId == null) return;
     final l10n = context.l10n;
+    SafetyAppealController.appealMutation.reset(ref);
     var text = '';
     final sent = await showCatchBottomSheet<bool>(
       context: context,
       builder: (_) => Consumer(
         builder: (sheetContext, ref, _) {
-          final sending = ref
-              .watch(SafetyAppealController.appealMutation)
-              .isPending;
+          final appeal = ref.watch(SafetyAppealController.appealMutation);
           return StatefulBuilder(
-            builder: (context, setSheetState) => CatchSheet.standard(
-              title: l10n.dashboardActivityAppealTitle,
-              footer: CatchButton.sheet(
-                key: const ValueKey<String>('activity-appeal-send'),
-                label: l10n.dashboardActivityAppealSend,
-                role: CatchButtonEmphasis.commit,
-                onPressed: sending || text.trim().isEmpty
-                    ? null
-                    : () => unawaited(
-                        _sendAppeal(
-                          sheetContext,
-                          actionId: actionId,
-                          text: text,
+            builder: (context, setSheetState) => CatchFormScope(
+              limits: _appealLimits,
+              child: CatchSheet.sections(
+                [
+                  CatchTextField.paragraph(
+                    field: _AppealField.text,
+                    label: l10n.dashboardActivityAppealField,
+                    lines: 4,
+                    value: text,
+                    onChanged: (value) => setSheetState(() => text = value),
+                  ),
+                ],
+                title: l10n.dashboardActivityAppealTitle,
+                error: appeal.hasError
+                    ? mutationErrorMessage(appeal, l10n: l10n)
+                    : null,
+                primary: CatchDockAction(
+                  key: const ValueKey<String>('activity-appeal-send'),
+                  label: l10n.dashboardActivityAppealSend,
+                  loading: appeal.isPending,
+                  onPressed: text.trim().isEmpty
+                      ? null
+                      : () => unawaited(
+                          _sendAppeal(
+                            sheetContext,
+                            actionId: actionId,
+                            text: text,
+                          ),
                         ),
-                      ),
-              ),
-              child: CatchFieldLanes.single(
-                child: CatchField.input(
-                  copy: catchFieldCopy(l10n),
-                  title: l10n.dashboardActivityAppealField,
-                  contractExemption:
-                      'Free text checked by submitSafetyAppeal (1 to 2000).',
-                  autofocus: true,
-                  maxLength: 2000,
-                  minLines: 4,
-                  maxLines: 8,
-                  textCapitalization: TextCapitalization.sentences,
-                  onChanged: (value) => setSheetState(() => text = value),
                 ),
               ),
             ),
@@ -261,13 +263,8 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
           tone: CatchNoticeTone.warning,
         );
         if (sheetContext.mounted) Navigator.of(sheetContext).pop(false);
-      } else {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.dashboard,
-        );
       }
+      // Any other failure stands in the sheet, over its button.
       return;
     }
     if (sheetContext.mounted) Navigator.of(sheetContext).pop(true);
@@ -312,7 +309,8 @@ class ActivityScreenBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final dates = DateFormat.yMMMd(
+    final dates = DateFormat(
+      'd MMM y',
       Localizations.localeOf(context).toLanguageTag(),
     );
     final appeal = onAppeal;
@@ -355,3 +353,10 @@ class ActivityScreenBody extends StatelessWidget {
     ]);
   }
 }
+
+enum _AppealField { text }
+
+final _appealLimits = <_AppealField, CatchFieldLimits>{
+  _AppealField.text:
+      CatchContractConstraints.submitSafetyAppealCallablePayloadText.limits,
+};

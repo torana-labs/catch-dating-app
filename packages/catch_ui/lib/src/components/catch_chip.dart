@@ -6,7 +6,7 @@ import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _CatchChipVariant { tag, selectable, choice, removable, link, filter }
+enum _CatchChipVariant { tag, selectable, choice, removable, filter }
 
 /// A choice chip's height: md 38 by default, sm 32 with 13 px type.
 enum CatchChipSize { md, sm }
@@ -16,7 +16,6 @@ enum CatchChipSize { md, sm }
 /// Choose the constructor that matches the chip's interaction contract:
 ///
 /// - [CatchChip.tag] is passive metadata.
-/// - [CatchChip.link] goes somewhere: a saved group, with its count.
 /// - [CatchChip.filter] is a plain action chip with no selected state, such
 ///   as "Add a tag". The system toggling filter chip is [CatchChip.choice]
 ///   with [CatchChipMode.multiple].
@@ -47,28 +46,6 @@ class CatchChip extends StatefulWidget {
          semanticsLabel: semanticsLabel,
          size: size,
          dot: dot,
-       );
-
-  /// The system Chip with `kind="link"`: it goes somewhere when pressed (a
-  /// saved group), with an optional [leading] icon and a muted [count].
-  const CatchChip.link({
-    Key? key,
-    required String label,
-    required VoidCallback? onPressed,
-    Widget? leading,
-    int? count,
-    CatchChipSize size = CatchChipSize.md,
-    String? semanticsLabel,
-  }) : this._(
-         key: key,
-         variant: _CatchChipVariant.link,
-         label: label,
-         leading: leading,
-         onTap: onPressed,
-         enabled: onPressed != null,
-         count: count,
-         size: size,
-         semanticsLabel: semanticsLabel,
        );
 
   /// A plain action chip with no selected state: "Add a tag", "Short answer".
@@ -234,7 +211,6 @@ class _CatchChipState extends State<CatchChip> {
     _CatchChipVariant.selectable ||
     _CatchChipVariant.choice ||
     _CatchChipVariant.removable ||
-    _CatchChipVariant.link ||
     _CatchChipVariant.filter => true,
     _CatchChipVariant.tag => false,
   };
@@ -247,9 +223,7 @@ class _CatchChipState extends State<CatchChip> {
       _CatchChipVariant.selectable => () => widget._onChanged!(
         !widget.selected,
       ),
-      _CatchChipVariant.choice ||
-      _CatchChipVariant.link ||
-      _CatchChipVariant.filter => widget.onTap,
+      _CatchChipVariant.choice || _CatchChipVariant.filter => widget.onTap,
       _CatchChipVariant.removable => widget._onRemove,
       _CatchChipVariant.tag => null,
     };
@@ -305,7 +279,6 @@ class _CatchChipState extends State<CatchChip> {
     switch (widget._variant) {
       case _CatchChipVariant.tag:
       case _CatchChipVariant.removable:
-      case _CatchChipVariant.link:
       case _CatchChipVariant.filter:
         final hasTint = widget._tintColor != null;
         final dot = widget._dot;

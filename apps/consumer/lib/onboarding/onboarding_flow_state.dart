@@ -83,7 +83,6 @@ extension OnboardingEntryModeX on OnboardingEntryMode {
 
 class OnboardingTopBarState {
   const OnboardingTopBarState({
-    required this.step,
     required this.title,
     required this.subtitle,
     required this.stepNumber,
@@ -91,7 +90,6 @@ class OnboardingTopBarState {
     required this.canGoBack,
   });
 
-  final OnboardingStep step;
   final String title;
   final String? subtitle;
   final int stepNumber;
@@ -132,7 +130,6 @@ class OnboardingTopBarState {
     );
 
     return OnboardingTopBarState(
-      step: step,
       title: copy.title,
       subtitle: copy.subtitle,
       stepNumber: progressTotal == 1 ? 1 : progressIndex + 1,

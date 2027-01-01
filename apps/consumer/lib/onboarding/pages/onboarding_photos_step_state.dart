@@ -7,25 +7,27 @@ class OnboardingPhotosState {
   OnboardingPhotosState({
     required List<ProfilePhoto> profilePhotos,
     required Set<int> loadingIndices,
-    required this.profileCompletionOnly,
+    this.uploadError,
   }) : profilePhotos = List<ProfilePhoto>.unmodifiable(profilePhotos),
        loadingIndices = Set<int>.unmodifiable(loadingIndices);
 
   factory OnboardingPhotosState.from({
     required List<ProfilePhoto> profilePhotos,
     required Set<int> loadingIndices,
-    required bool profileCompletionOnly,
+    Object? uploadError,
   }) {
     return OnboardingPhotosState(
       profilePhotos: profilePhotos,
       loadingIndices: loadingIndices,
-      profileCompletionOnly: profileCompletionOnly,
+      uploadError: uploadError,
     );
   }
 
   final List<ProfilePhoto> profilePhotos;
   final Set<int> loadingIndices;
-  final bool profileCompletionOnly;
+
+  /// Why the last photo was not saved.
+  final Object? uploadError;
 
   int get photoCount => profilePhotos.length;
 
@@ -43,7 +45,9 @@ class OnboardingPhotosState {
 
     final remainingPhotos = minimumProfilePhotoCount - photoCount;
     if (remainingPhotos > 0) {
-      final label = remainingPhotos == 1
+      final label = photoCount == 0
+          ? l10n.onboardingPhotosStart(count: remainingPhotos)
+          : remainingPhotos == 1
           ? l10n.onboardingPhotosPageStateLabel1MorePhoto
           : l10n.onboardingPhotosPageStateLabelRemainingphotosMorePhotos(
               remainingPhotos: remainingPhotos,
@@ -63,10 +67,6 @@ class OnboardingPhotosState {
       canDelete: canDeletePhotos,
     );
   }
-
-  String supportingCopy(AppLocalizations l10n) => profileCompletionOnly
-      ? l10n.onboardingPhotosPageStateVisiblecopyThisOnlyGatesCatches
-      : l10n.onboardingPhotosPageStateVisiblecopyRunningPhotosBoostCatches;
 }
 
 class OnboardingPhotoSlotIntent {
@@ -84,11 +84,15 @@ class OnboardingPhotoSlotIntent {
 class OnboardingPhotosCallbacks {
   const OnboardingPhotosCallbacks({
     required this.onContinue,
+    required this.onLater,
     required this.onSlotTapped,
     required this.onReorderPhoto,
   });
 
   final VoidCallback? onContinue;
+
+  /// Leaves without photos: nothing but staying in touch needs them.
+  final VoidCallback onLater;
   final void Function(OnboardingPhotoSlotIntent intent) onSlotTapped;
   final void Function(int fromIndex, int toIndex) onReorderPhoto;
 }

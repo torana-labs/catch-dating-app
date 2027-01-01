@@ -146,6 +146,7 @@ import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_reviews/domain/review.dart';
+import 'package:catch_safety/data/safety_notice_repository.dart';
 import 'package:catch_safety/data/safety_repository.dart';
 import 'package:catch_safety/domain/person_report_reason.dart';
 import 'package:catch_safety/parts/block_user_dialog.dart';
@@ -4988,6 +4989,20 @@ class _CaptureOnboardingDraftRepository implements OnboardingDraftRepository {
   }
 }
 
+/// Answers the application's first page and opens the second.
+Future<void> _driveLaunchAccessSecondPage(WidgetTester tester) async {
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(LaunchAccessApplicationScreen)),
+  );
+  container.read(launchAccessControllerProvider.notifier)
+    ..setCity('in-mh-mumbai')
+    ..setEventTypes({LaunchAccessEventType.coffee, LaunchAccessEventType.food})
+    ..setAvailabilityWindows({LaunchAccessAvailabilityWindow.weekdayEvenings});
+  await pumpFeatureUiFor(tester, const Duration(milliseconds: 100));
+  await tester.tap(find.text('Next'));
+  await pumpFeatureUiFor(tester, const Duration(milliseconds: 400));
+}
+
 class _LaunchAccessSubmitPendingCapture extends ConsumerStatefulWidget {
   const _LaunchAccessSubmitPendingCapture({required this.child});
 
@@ -7414,6 +7429,41 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const ActivityScreen(),
   ),
   ScreenCaptureEntry(
+    id: 'notifications_appeal_sheet',
+    routeIds: const <String>['notificationsScreen'],
+    device: CaptureDevice.reviewPhone,
+    includeOverlays: true,
+    providerOverrides: [
+      uidProvider.overrideWithValue(const AsyncData(captureViewerUid)),
+      watchActivityNotificationsProvider(
+        captureViewerUid,
+      ).overrideWithValue(const AsyncData([])),
+      watchSignedUpEventCardsProvider(
+        captureViewerUid,
+      ).overrideWithValue(const AsyncData([])),
+      watchSafetyNoticesProvider.overrideWith(
+        (ref, uid) => Stream.value([
+          SafetyNotice(
+            id: 'restricted',
+            kind: SafetyNoticeKind.restriction,
+            title: 'You can’t book for 7 days',
+            body: 'A host reported two missed events.',
+            actionId: 'action-1',
+            appealable: true,
+            createdAt: _captureNow,
+            readAt: null,
+          ),
+        ]),
+      ),
+    ],
+    builder: (context) => const ActivityScreen(),
+    drive: (tester) async {
+      await tester.tap(find.text('Appeal'));
+      await pumpFeatureUiFor(tester, const Duration(milliseconds: 50));
+      await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    },
+  ),
+  ScreenCaptureEntry(
     id: 'notifications_mark_all_read_pending',
     routeIds: const <String>['notificationsScreen'],
     device: CaptureDevice.reviewPhone,
@@ -9189,6 +9239,19 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const LaunchAccessApplicationScreen(),
   ),
   ScreenCaptureEntry(
+    id: 'launch_access_second_page',
+    routeIds: const <String>['launchAccessScreen'],
+    device: CaptureDevice.reviewTall,
+    providerOverrides: [
+      uidProvider.overrideWithValue(const AsyncData(captureViewerUid)),
+      watchLaunchAccessApplicationProvider(
+        captureViewerUid,
+      ).overrideWith((ref) => Stream.value(null)),
+    ],
+    builder: (context) => const LaunchAccessApplicationScreen(),
+    drive: _driveLaunchAccessSecondPage,
+  ),
+  ScreenCaptureEntry(
     id: 'launch_access_loading',
     routeIds: const <String>['launchAccessScreen'],
     device: CaptureDevice.reviewTall,
@@ -9213,6 +9276,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const _LaunchAccessSubmitPendingCapture(
       child: LaunchAccessApplicationScreen(),
     ),
+    drive: _driveLaunchAccessSecondPage,
   ),
   ScreenCaptureEntry(
     id: 'launch_access_signed_out',

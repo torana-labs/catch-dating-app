@@ -206,7 +206,7 @@ Widget catchChipWave2States(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchChip',
     contractId: 'catch.chip',
-    states: const ['choice-count', 'link', 'tag-sm-dot', 'filter'],
+    states: const ['choice-count', 'tag-sm-dot', 'filter'],
     children: [
       _state(
         context,
@@ -226,19 +226,6 @@ Widget catchChipWave2States(BuildContext context) {
             mode: CatchChipMode.single,
             onPressed: widgetbookNoop,
             count: 84,
-          ),
-        ]),
-      ),
-      _state(
-        context,
-        label: 'link',
-        description: 'A saved group: it goes somewhere.',
-        child: _wrap([
-          CatchChip.link(
-            label: 'Trivia regulars',
-            onPressed: widgetbookNoop,
-            leading: Icon(CatchIcons.people),
-            count: 61,
           ),
         ]),
       ),

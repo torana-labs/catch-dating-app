@@ -11,8 +11,6 @@
       "instagramHandle",
       "inviteCode",
       "referralSource",
-      "role",
-      "wantsToHost",
       "whyCatch"
     ],
     "addOrganizerManagerCallablePayload": [
@@ -354,6 +352,9 @@
     ],
     "setReviewResponseCallablePayload": [
       "message"
+    ],
+    "submitSafetyAppealCallablePayload": [
+      "text"
     ],
     "transferEventAssistanceGroupCallablePayload": [
       "command.payload.decision.expiresAtMillis",

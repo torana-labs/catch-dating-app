@@ -50,9 +50,8 @@ Future<ProviderContainer> accountContainer(
 }
 
 /// A setup step's frame outside the onboarding screen.
-SetupStepFrame testFrame(OnboardingStep step) => SetupStepFrame(
+SetupStepFrame testFrame(OnboardingStep step) => const SetupStepFrame(
   topBar: OnboardingTopBarState(
-    step: step,
     title: 'Setup',
     subtitle: null,
     stepNumber: 1,

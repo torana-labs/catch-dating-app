@@ -1,3 +1,4 @@
+import 'package:catch_consumer_app/home/your_plans_day_grid.dart';
 import 'package:catch_consumer_app/home/your_plans_state.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
@@ -98,11 +99,6 @@ class YourPlansBody extends StatelessWidget {
     // seven equal days, then the key to the marks. A booked day carries a
     // filled mark, a saved one a ring; days gone by with nothing booked
     // cannot be picked.
-    // Seven days keep to one line at any text size: large text names them by
-    // one letter.
-    final weekday = MediaQuery.textScalerOf(context).scale(1) >= 1.6
-        ? DateFormat('EEEEE', locale)
-        : DateFormat.E(locale);
     final focus = month ?? day ?? state.next?.localStartTime ?? today;
     final onMonthChanged = this.onMonthChanged;
     final days = monthView && focus != null
@@ -114,15 +110,13 @@ class YourPlansBody extends StatelessWidget {
       gap: CatchStackGap.g8,
       children: [
         if (onMonthViewChanged != null)
-          CatchChoiceInput<bool>.segmented(
+          CatchPageTabBar<bool>.segmented(
             key: const ValueKey<String>('your-plans-range'),
             options: [
               CatchOption(value: false, label: l10n.dashboardPlansTwoWeeks),
               CatchOption(value: true, label: l10n.dashboardPlansMonth),
             ],
             selected: monthView,
-            contractExemption:
-                'Switches what Your plans shows; nothing is saved.',
             onChanged: onMonthViewChanged,
           ),
         if (monthView && focus != null)
@@ -163,37 +157,12 @@ class YourPlansBody extends StatelessWidget {
                 ),
             ],
           ),
-        for (var start = 0; start < days.length; start += 7)
-          Row(
-            spacing: CatchSpacing.s1,
-            children: [
-              for (final stripDay in days.skip(start).take(7))
-                Expanded(
-                  child: CatchChoiceTile(
-                    key: ValueKey<String>(
-                      'your-plans-day-${stripDay.date.month}-${stripDay.date.day}',
-                    ),
-                    variant: CatchChoiceTileVariant.day,
-                    contractExemption:
-                        'Narrows Your plans to one day; nothing is saved.',
-                    title: weekday.format(stripDay.date),
-                    subtitle: '${stripDay.date.day}',
-                    trailing: stripDay.booked
-                        ? const CatchMarker(size: CatchMarkerSize.sm)
-                        : stripDay.saved
-                        ? const CatchMarker(
-                            variant: CatchMarkerVariant.ring,
-                            size: CatchMarkerSize.sm,
-                          )
-                        : null,
-                    selected: day != null && _sameDay(day, stripDay.date),
-                    onTap: stripDay.past
-                        ? null
-                        : () => onSelectDay(stripDay.date),
-                  ),
-                ),
-            ],
-          ),
+        YourPlansDayGrid(
+          days: days,
+          selectedDay: day,
+          today: today,
+          onSelectDay: onSelectDay,
+        ),
         CatchStack(
           direction: CatchStackDirection.row,
           gap: CatchStackGap.g6,

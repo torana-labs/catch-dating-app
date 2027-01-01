@@ -38,7 +38,7 @@ void main() {
       'the others', (tester) async {
     await _pumpMap(tester, assignments: [_assignment()], viewerUid: 'user-1');
 
-    expect(find.text('You’re at 1'), findsOneWidget);
+    expect(find.text('1 · You'), findsOneWidget);
     final own = tester.widget<CatchSurface>(
       find.byKey(const ValueKey('event_success.room.unit.round')),
     );
