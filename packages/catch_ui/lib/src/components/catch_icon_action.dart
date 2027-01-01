@@ -36,7 +36,6 @@ class CatchIconAction extends StatefulWidget {
     this.onPressed,
     this.variant = CatchIconActionVariant.bordered,
     this.active = false,
-    this.accent,
     this.status = CatchIconActionStatus.enabled,
     this.backgroundColor,
     this.borderColor,
@@ -80,7 +79,6 @@ class CatchIconAction extends StatefulWidget {
        foregroundColor = null,
        variant = CatchIconActionVariant.bordered,
        active = false,
-       accent = null,
        status = CatchIconActionStatus.enabled,
        backgroundColor = null,
        borderColor = null,
@@ -105,7 +103,6 @@ class CatchIconAction extends StatefulWidget {
        backgroundColor = null,
        foregroundColor = null,
        active = false,
-       accent = null,
        status = CatchIconActionStatus.enabled,
        borderColor = null,
        borderRadius = null,
@@ -125,7 +122,6 @@ class CatchIconAction extends StatefulWidget {
   final VoidCallback? onPressed;
   final CatchIconActionVariant variant;
   final bool active;
-  final Color? accent;
   final CatchIconActionStatus status;
 
   /// Override fill color. Defaults to the variant's handoff surface.
@@ -170,7 +166,6 @@ class _CatchIconActionState extends State<CatchIconAction> {
         CatchTopBarScope.contains(context);
     final variant = inBar ? CatchIconActionVariant.plain : widget.variant;
     final active = widget.active;
-    final accent = widget.accent;
     final backgroundColor = inBar ? null : widget.backgroundColor;
     final borderColor = inBar ? null : widget.borderColor;
     final disabled = widget.status == CatchIconActionStatus.disabled;
@@ -183,7 +178,6 @@ class _CatchIconActionState extends State<CatchIconAction> {
       tokens: t,
       variant: variant,
       active: active,
-      accent: accent,
       backgroundColor: backgroundColor,
       borderColor: borderColor,
     );
@@ -191,11 +185,7 @@ class _CatchIconActionState extends State<CatchIconAction> {
     final border = _focused
         ? CatchBorder.resolve(t, CatchBorderRole.focus)
         : active
-        ? CatchBorder.resolve(
-            t,
-            CatchBorderRole.selected,
-            color: borderColor ?? accent,
-          )
+        ? CatchBorder.resolve(t, CatchBorderRole.selected, color: borderColor)
         : variant == CatchIconActionVariant.bordered
         ? CatchBorder.interactive(
             t,
@@ -309,17 +299,14 @@ class _IconActionPalette {
     required CatchTokens tokens,
     required CatchIconActionVariant variant,
     required bool active,
-    required Color? accent,
     required Color? backgroundColor,
     required Color? borderColor,
   }) {
-    final activeColor = accent ?? tokens.ink;
-
     switch (variant) {
       case CatchIconActionVariant.bordered:
         return _IconActionPalette(
           backgroundColor: backgroundColor ?? tokens.surface,
-          foreground: active ? activeColor : tokens.ink,
+          foreground: tokens.ink,
           borderColor: borderColor ?? tokens.line2,
           shadow: CatchElevation.none,
         );
@@ -332,14 +319,14 @@ class _IconActionPalette {
               ),
           // The circle is the theme's surface, so the glyph is the theme's
           // ink: a fixed dark one vanished on it in dark mode.
-          foreground: active ? activeColor : tokens.ink,
+          foreground: tokens.ink,
           borderColor: borderColor,
           shadow: CatchElevation.iconButtonFloat,
         );
       case CatchIconActionVariant.plain:
         return _IconActionPalette(
           backgroundColor: backgroundColor ?? Colors.transparent,
-          foreground: active ? activeColor : tokens.ink,
+          foreground: tokens.ink,
           borderColor: borderColor,
           shadow: CatchElevation.none,
         );

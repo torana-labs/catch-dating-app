@@ -20,20 +20,6 @@ import 'package:material_ui/material_ui.dart';
 /// takes its words from [copy] and counts the filters that are on
 /// ([filterCount]); the caller opens the choices.
 class CatchSearchField extends StatefulWidget {
-  /// Full interactive line box shared with the top-bar slot owner.
-  static double heightFor(
-    BuildContext context, {
-    double visualExtent = CatchIconAction.navSize,
-  }) {
-    final minimum = CatchIconAction.targetExtentFor(visualExtent);
-    final style = CatchTextStyles.bodyM(context);
-    final lineBox =
-        MediaQuery.textScalerOf(context).scale(style.fontSize!) *
-            (style.height ?? 1) +
-        CatchSpacing.s4;
-    return lineBox > minimum ? lineBox : minimum;
-  }
-
   const CatchSearchField({
     super.key,
     this.copy,

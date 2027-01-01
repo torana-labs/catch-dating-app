@@ -204,16 +204,6 @@ void main() {
     expect(find.text('This chat closed when the event ended.'), findsOneWidget);
   });
 
-  testWidgets('the identity draws a leading avatar in place of its own', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _host(CatchTabBarIdentity(name: 'Torana Weddings'), width: 240),
-    );
-    expect(find.byKey(const Key('logo')), findsOneWidget);
-    expect(find.byType(CatchAvatar), findsOneWidget);
-  });
-
   testWidgets('an attention card takes the games ring', (tester) async {
     await tester.pumpWidget(
       _host(

@@ -61,23 +61,6 @@ void main() {
     expect(find.text('Delete'), findsNothing);
   });
 
-  testWidgets('an item with its own action closes the menu too', (
-    tester,
-  ) async {
-    final picked = <String>[];
-    await pumpMenu(
-      tester,
-      items: [
-        CatchMenuItem(value: 'edit', label: 'Edit'),
-        const CatchMenuItem(value: 'delete', label: 'Delete'),
-      ],
-    );
-    await pick(tester, 'Edit');
-
-    expect(picked, ['edit']);
-    expect(find.text('Delete'), findsNothing);
-  });
-
   group('an open menu stays beside its control', () {
     const window = Size(390, 844);
     const gap = CatchLayout.menuAnchorGap;

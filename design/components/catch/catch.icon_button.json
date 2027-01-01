@@ -141,13 +141,6 @@
         "tsType": "string"
       },
       {
-        "name": "accent",
-        "type": "color",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string"
-      },
-      {
         "name": "borderColor",
         "type": "color",
         "required": false,
@@ -227,7 +220,6 @@
         "onPressed",
         "variant",
         "active",
-        "accent",
         "status",
         "backgroundColor",
         "borderColor",
