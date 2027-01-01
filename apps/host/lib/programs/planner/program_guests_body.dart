@@ -82,31 +82,13 @@ class HostProgramGuestsBody extends StatelessWidget {
       );
     }
     final functions = state.functions;
-    final waiting = state.filteredPeople(HostProgramGuestFilter.noReply).length;
     final byHousehold = layout == HostProgramGuestLayout.households;
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
-        CatchStack(
-          gap: CatchStackGap.g4,
-          children: [
-            CatchText(
-              l10n.hostProgramGuestCount(count: state.guests!.guests.length),
-              variant: CatchTextVariant.pageTitle,
-            ),
-            CatchText(
-              functions.isEmpty
-                  ? l10n.hostProgramGuestsHouseholdCount(
-                      households: state.households.length,
-                    )
-                  : l10n.hostProgramGuestsPeopleSummary(
-                      households: state.households.length,
-                      waiting: waiting,
-                    ),
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-          ],
+        CatchText(
+          l10n.hostProgramGuestCount(count: state.guests!.guests.length),
+          variant: CatchTextVariant.pageTitle,
         ),
         ?add,
         HostProgramGuestFilterTabBar(
