@@ -134,26 +134,43 @@ class CreateWhenBody extends StatelessWidget {
             end: const CatchRowEnd.none(),
           )
         else ...[
-          CatchStack(
-            children: [
-              // The button drops under the dates when large text leaves the
-              // two no room side by side.
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  CatchText(
-                    month.format(days.first) == month.format(days.last)
-                        ? context.l10n.hostCreateDateSingle(
-                            date: month.format(days.first),
-                          )
-                        : context.l10n.hostCreateDateRange(
-                            from: month.format(days.first),
-                            to: month.format(days.last),
-                          ),
-                    variant: CatchTextVariant.labelAction,
+          CatchControlField(
+            label: month.format(days.first) == month.format(days.last)
+                ? context.l10n.hostCreateDateSingle(
+                    date: month.format(days.first),
+                  )
+                : context.l10n.hostCreateDateRange(
+                    from: month.format(days.first),
+                    to: month.format(days.last),
                   ),
-                  CatchButton(
+            error: state.problems.contains(CreateProblem.date)
+                ? context.l10n.hostCreateDateNeeded
+                : null,
+            child: CatchStack(
+              gap: CatchStackGap.g8,
+              children: [
+                CatchRail(
+                  label: context.l10n.hostCreateDates,
+                  // Days widen with large text; the strip scrolls.
+                  itemWidth: 48 * math.max(1, textScale),
+                  wrap: CatchRailMode.never,
+                  children: [
+                    for (final day in days)
+                      CatchChoiceTile(
+                        key: ValueKey<String>('create-day-${day.day}'),
+                        variant: CatchChoiceTileVariant.day,
+                        contract: CatchContractConstraints
+                            .createPrivateEventSetupCallablePayloadBasicsLocalDate,
+                        title: weekday.format(day),
+                        subtitle: '${day.day}',
+                        selected: picked != null && _sameDay(picked, day),
+                        onTap: () => onDate(day),
+                      ),
+                  ],
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: CatchButton(
                     key: const ValueKey<String>('create-pick-date'),
                     label: context.l10n.hostCreatePickDate,
                     variant: CatchButtonVariant.quiet,
@@ -161,34 +178,9 @@ class CreateWhenBody extends StatelessWidget {
                     leading: CatchIcon(CatchIcons.date),
                     onPressed: onPickDate,
                   ),
-                ],
-              ),
-              CatchRail(
-                label: context.l10n.hostCreateDates,
-                // Days widen with large text; the strip scrolls.
-                itemWidth: 48 * math.max(1, textScale),
-                wrap: CatchRailMode.never,
-                children: [
-                  for (final day in days)
-                    CatchChoiceTile(
-                      key: ValueKey<String>('create-day-${day.day}'),
-                      variant: CatchChoiceTileVariant.day,
-                      contract: CatchContractConstraints
-                          .createPrivateEventSetupCallablePayloadBasicsLocalDate,
-                      title: weekday.format(day),
-                      subtitle: '${day.day}',
-                      selected: picked != null && _sameDay(picked, day),
-                      onTap: () => onDate(day),
-                    ),
-                ],
-              ),
-              if (state.problems.contains(CreateProblem.date))
-                CatchText(
-                  context.l10n.hostCreateDateNeeded,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.danger,
                 ),
-            ],
+              ],
+            ),
           ),
           if (onRepeat != null && picked != null && state.eventId != null)
             CatchIndexRow(
@@ -292,104 +284,106 @@ class CreateWhenBody extends StatelessWidget {
               tone: CatchTextTone.danger,
             ),
         ],
-        CatchStack(
-          gap: CatchStackGap.g8,
-          children: [
-            CatchText(
-              context.l10n.hostCreateWhere,
-              variant: CatchTextVariant.labelAction,
-            ),
-            if (place != null && lat != null && lng != null) ...[
-              AspectRatio(
-                aspectRatio: 21 / 9,
-                child: MapPreview(
-                  coordinate: LocationCoordinate(lat, lng),
-                  fallbackLabel: context.l10n.hostCreateOnTheMap(place: place),
-                  enableNetworkTiles: enableNetworkTiles,
+        CatchControlField(
+          label: context.l10n.hostCreateWhere,
+          child: CatchStack(
+            gap: CatchStackGap.g8,
+            children: [
+              if (place != null && lat != null && lng != null) ...[
+                AspectRatio(
+                  aspectRatio: 21 / 9,
+                  child: MapPreview(
+                    coordinate: LocationCoordinate(lat, lng),
+                    fallbackLabel: context.l10n.hostCreateOnTheMap(
+                      place: place,
+                    ),
+                    enableNetworkTiles: enableNetworkTiles,
+                  ),
                 ),
-              ),
-              CatchIndexRow(
-                key: const ValueKey<String>('create-place'),
-                title: onPlaceName == null
-                    ? place
-                    : draft.meetingLocationAddress ?? place,
-                subtitle: onPlaceName == null
-                    ? draft.meetingLocationAddress
-                    : null,
-                density: CatchIndexRowSize.compact,
-                onTap: onPlace,
-                end: onPlace == null
-                    ? const CatchRowEnd.none()
-                    : const CatchRowEnd.opens(),
-              ),
-            ] else
-              CatchFieldLanes.single(
-                child: CatchField.action(
+                CatchIndexRow(
                   key: const ValueKey<String>('create-place'),
-                  copy: copy,
-                  title: context.l10n.hostCreatePickPlace,
-                  icon: CatchIcons.location,
+                  title: onPlaceName == null
+                      ? place
+                      : draft.meetingLocationAddress ?? place,
+                  subtitle: onPlaceName == null
+                      ? draft.meetingLocationAddress
+                      : null,
+                  density: CatchIndexRowSize.compact,
                   onTap: onPlace,
-                  errorText: state.problems.contains(CreateProblem.place)
-                      ? context.l10n.hostCreatePlaceNeeded
-                      : null,
+                  end: onPlace == null
+                      ? const CatchRowEnd.none()
+                      : const CatchRowEnd.opens(),
                 ),
-              ),
-            if (offersSaved || offersSave)
-              CatchFieldLanes.divided(
-                children: [
-                  if (offersSaved)
-                    CatchField.action(
-                      key: const ValueKey<String>('create-saved-places'),
-                      copy: copy,
-                      title: context.l10n.hostCreateSavedPlaces,
-                      icon: CatchIcons.bookmark,
-                      onTap: onSavedPlaces,
-                    ),
-                  if (offersSave)
-                    CatchField.action(
-                      key: const ValueKey<String>('create-save-place'),
-                      copy: copy,
-                      title: placeSave == CreatePlaceSave.saved
-                          ? context.l10n.hostCreatePlaceSaved
-                          : context.l10n.hostCreateSavePlace,
-                      titleMaxLines: 3,
-                      icon: placeSave == CreatePlaceSave.saved
-                          ? CatchIcons.success
-                          : CatchIcons.add,
-                      onTap: placeSave == CreatePlaceSave.offered
-                          ? onSavePlace
-                          : null,
-                    ),
-                ],
-              ),
-            if (onPlaceName != null)
-              CatchFieldLanes.single(
-                // A newly picked place brings its own name.
-                key: ValueKey<String>('create-place-name-$lat-$lng'),
-                child: CatchField.input(
-                  key: CreateEventFormKeys.meetingPoint,
-                  copy: copy,
-                  title:
-                      context.l10n.hostsEditHostedEventScreenTitleLocationName,
-                  contract: CatchContractConstraints
-                      .updateEventCallablePayloadFieldsMeetingPoint,
-                  initialValue: place ?? '',
-                  placeholder: context
-                      .l10n
-                      .hostsEditHostedEventScreenPlaceholderEGBandstandPromenade,
-                  helperText: context
-                      .l10n
-                      .hostsEditHostedEventScreenHelpertextThisIsWhatAttendees,
-                  states: {if (frozen) WidgetState.disabled},
-                  textCapitalization: TextCapitalization.words,
-                  onChanged: onPlaceName,
-                  errorText: state.problems.contains(CreateProblem.placeName)
-                      ? context.l10n.hostsEditHostedEventScreenBodyRequired
-                      : null,
+              ] else
+                CatchFieldLanes.single(
+                  child: CatchField.action(
+                    key: const ValueKey<String>('create-place'),
+                    copy: copy,
+                    title: context.l10n.hostCreatePickPlace,
+                    icon: CatchIcons.location,
+                    onTap: onPlace,
+                    errorText: state.problems.contains(CreateProblem.place)
+                        ? context.l10n.hostCreatePlaceNeeded
+                        : null,
+                  ),
                 ),
-              ),
-          ],
+              if (offersSaved || offersSave)
+                CatchFieldLanes.divided(
+                  children: [
+                    if (offersSaved)
+                      CatchField.action(
+                        key: const ValueKey<String>('create-saved-places'),
+                        copy: copy,
+                        title: context.l10n.hostCreateSavedPlaces,
+                        icon: CatchIcons.bookmark,
+                        onTap: onSavedPlaces,
+                      ),
+                    if (offersSave)
+                      CatchField.action(
+                        key: const ValueKey<String>('create-save-place'),
+                        copy: copy,
+                        title: placeSave == CreatePlaceSave.saved
+                            ? context.l10n.hostCreatePlaceSaved
+                            : context.l10n.hostCreateSavePlace,
+                        titleMaxLines: 3,
+                        icon: placeSave == CreatePlaceSave.saved
+                            ? CatchIcons.success
+                            : CatchIcons.add,
+                        onTap: placeSave == CreatePlaceSave.offered
+                            ? onSavePlace
+                            : null,
+                      ),
+                  ],
+                ),
+              if (onPlaceName != null)
+                CatchFieldLanes.single(
+                  // A newly picked place brings its own name.
+                  key: ValueKey<String>('create-place-name-$lat-$lng'),
+                  child: CatchField.input(
+                    key: CreateEventFormKeys.meetingPoint,
+                    copy: copy,
+                    title: context
+                        .l10n
+                        .hostsEditHostedEventScreenTitleLocationName,
+                    contract: CatchContractConstraints
+                        .updateEventCallablePayloadFieldsMeetingPoint,
+                    initialValue: place ?? '',
+                    placeholder: context
+                        .l10n
+                        .hostsEditHostedEventScreenPlaceholderEGBandstandPromenade,
+                    helperText: context
+                        .l10n
+                        .hostsEditHostedEventScreenHelpertextThisIsWhatAttendees,
+                    states: {if (frozen) WidgetState.disabled},
+                    textCapitalization: TextCapitalization.words,
+                    onChanged: onPlaceName,
+                    errorText: state.problems.contains(CreateProblem.placeName)
+                        ? context.l10n.hostsEditHostedEventScreenBodyRequired
+                        : null,
+                  ),
+                ),
+            ],
+          ),
         ),
         CatchFieldLanes.single(
           child: CatchField.input(
