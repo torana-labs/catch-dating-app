@@ -382,7 +382,10 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       listenToCatchMutationErrors(
         context,
         ref,
-        mutations: [EventDetailController.toggleSavedEventMutation],
+        mutations: [
+          EventDetailController.toggleSavedEventMutation,
+          OrganizerHostContactController.startConversationMutation,
+        ],
         errorContext: AppErrorContext.event,
       );
 

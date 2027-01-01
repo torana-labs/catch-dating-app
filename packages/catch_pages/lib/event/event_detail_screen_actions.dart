@@ -72,18 +72,23 @@ mixin _EventDetailScreenActions on ConsumerState<EventDetailScreen> {
     required String hostUid,
     required String eventId,
   }) async {
-    final matchId = await OrganizerHostContactController
-        .startConversationMutation
-        .run(
-          ref,
-          (tx) => tx
-              .get(organizerHostContactControllerProvider.notifier)
-              .startConversation(
-                organizerId: organizerId,
-                hostUid: hostUid,
-                eventId: eventId,
-              ),
-        );
+    final String matchId;
+    try {
+      matchId = await OrganizerHostContactController.startConversationMutation
+          .run(
+            ref,
+            (tx) => tx
+                .get(organizerHostContactControllerProvider.notifier)
+                .startConversation(
+                  organizerId: organizerId,
+                  hostUid: hostUid,
+                  eventId: eventId,
+                ),
+          );
+    } catch (_) {
+      // listenToCatchMutationErrors says it.
+      return;
+    }
     if (!context.mounted) return;
     unawaited(
       context.pushNamed(

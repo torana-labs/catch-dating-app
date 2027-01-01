@@ -164,17 +164,23 @@ class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
           );
           return;
         }
-        final matchId = await OrganizerHostContactController
-            .startConversationMutation
-            .run(
-              ref,
-              (tx) => tx
-                  .get(organizerHostContactControllerProvider.notifier)
-                  .startConversation(
-                    organizerId: organizerId,
-                    hostUid: host.uid,
-                  ),
-            );
+        final String matchId;
+        try {
+          matchId = await OrganizerHostContactController
+              .startConversationMutation
+              .run(
+                ref,
+                (tx) => tx
+                    .get(organizerHostContactControllerProvider.notifier)
+                    .startConversation(
+                      organizerId: organizerId,
+                      hostUid: host.uid,
+                    ),
+              );
+        } catch (_) {
+          // listenToCatchMutationErrors says it.
+          return;
+        }
         if (!buttonContext.mounted) return;
         unawaited(
           buttonContext.pushNamed(
