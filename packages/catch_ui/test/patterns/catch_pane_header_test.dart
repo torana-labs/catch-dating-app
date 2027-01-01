@@ -1,10 +1,10 @@
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../goldens/support/catch_test_fonts.dart';
+import '../support/tooltip_finder.dart';
 
 void main() {
   setUpAll(loadCatchTestFonts);
@@ -72,16 +72,16 @@ void main() {
     final title = tester.getRect(find.textContaining('People'));
     final order = [
       title.right,
-      tester.getRect(find.byType(CatchIconAction).last).left,
+      tester.getRect(findByTooltip('Search')).left,
       tester.getRect(find.text('Export')).left,
       tester.getRect(find.text('Message')).left,
     ];
     expect(order, [...order]..sort());
 
-    await tester.tap(find.byType(CatchIconAction).last);
+    await tester.tap(findByTooltip('Search'));
     await tester.tap(find.text('Export'));
     await tester.tap(find.text('Message'));
-    await tester.tap(find.byType(CatchIconAction).first);
+    await tester.tap(findByTooltip('Back'));
     expect(pressed, ['search', 'export', 'message', 'back']);
 
     await tester.pumpWidget(
@@ -114,7 +114,7 @@ void main() {
                 width: width,
                 child: CatchPaneHeader(
                   title: 'Rhea',
-                  kicker: 'People',
+                  kicker: 'The Mehra family side',
                   back: const CatchTopBarBack(),
                   button: CatchTopBarAction(
                     label: 'Hand back to us',
@@ -135,11 +135,11 @@ void main() {
     );
 
     await show(700);
-    expect(find.textContaining('People / Rhea'), findsOneWidget);
+    expect(find.textContaining('The Mehra family side / Rhea'), findsOneWidget);
     for (final width in [360.0, 300.0]) {
       await show(width);
       expect(tester.takeException(), isNull, reason: '$width');
-      expect(find.textContaining('People'), findsNothing, reason: '$width');
+      expect(find.textContaining('Mehra'), findsNothing, reason: '$width');
       expect(title().didExceedMaxLines, isFalse, reason: '$width');
       expect(find.text('Hand back to us'), findsOneWidget);
     }
