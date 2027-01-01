@@ -148,7 +148,8 @@ async function cancelOwnRows(input: DeletionBookingInput, eventId: string,
   failed: Set<string>): Promise<void> {
   const {db, uid, nowMillis} = input;
   const rows = await db.collection("eventAttendees")
-    .where("linkedUid", "==", uid).where("eventId", "==", eventId).get();
+    .where("linkedUid", "==", uid).where("eventId", "==", eventId)
+    .limit(3).get();
   for (const {ref, id} of rows.docs) {
     try {
       await db.runTransaction(async (tx) => {

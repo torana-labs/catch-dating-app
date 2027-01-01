@@ -759,6 +759,24 @@
       "reason": "Account deletion and safety retention must find every collection row tied to the account."
     },
     {
+      "path": "functions/src/domain/bookings/accountDeletionBookings.ts",
+      "function": "assertNoOpenCheckout",
+      "collection": "eventSeatIdentityAliases",
+      "reason": "Account deletion must find every event where the account's checkout may still hold a place."
+    },
+    {
+      "path": "functions/src/domain/bookings/accountDeletionBookings.ts",
+      "function": "cancelPaidAdmissions",
+      "collection": "GUEST_PAYMENTS",
+      "reason": "Account deletion must find every paid booking of the account, or its money is lost."
+    },
+    {
+      "path": "functions/src/domain/bookings/accountDeletionBookings.ts",
+      "function": "cancelPaidAdmissions",
+      "collection": "eventAttendees",
+      "reason": "Account deletion must find every guest-list row tied to the account."
+    },
+    {
       "path": "functions/src/domain/bookings/accountDeletionSeats.ts",
       "function": "deleteAccountEventParticipations",
       "collection": "eventAttendees",
