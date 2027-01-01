@@ -24,10 +24,10 @@ import 'event_chat_message_actions_controller_test.dart' show messagePage;
 import 'event_chat_participants_widget_test.dart' show RoomFixtureController;
 
 class SafetyFixture extends RoomFixtureController {
-  SafetyFixture({this.manage = true});
+  SafetyFixture({this.manage = true, int failures = 0}) : _failures = failures;
 
   /// How many reports fail before one goes out.
-  int failures = 0;
+  int _failures;
 
   /// A host (true) or a member of the room.
   final bool manage;
@@ -70,7 +70,7 @@ class SafetyFixture extends RoomFixtureController {
     PersonReportReason? reason,
   }) async {
     calls.add((action, reason, reviewedUid));
-    if (failures-- > 0) {
+    if (_failures-- > 0) {
       state = AsyncError(StateError('No answer'), StackTrace.empty);
       return false;
     }
@@ -103,12 +103,13 @@ Future<SafetyFixture> pumpSafety(
   bool dark = false,
   double scale = 1,
   bool manage = true,
+  int failures = 0,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(390, 844);
   addTearDown(tester.view.resetDevicePixelRatio);
   addTearDown(tester.view.resetPhysicalSize);
-  final fixture = SafetyFixture(manage: manage);
+  final fixture = SafetyFixture(manage: manage, failures: failures);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -185,8 +186,7 @@ void main() {
   testWidgets('a report that fails stays open and goes out again', (
     tester,
   ) async {
-    final fixture = await pumpSafety(tester);
-    fixture.failures = 1;
+    final fixture = await pumpSafety(tester, failures: 1);
     await tester.tap(findByTooltip('Message actions'));
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Report message'));

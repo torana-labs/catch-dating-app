@@ -5,9 +5,9 @@ import 'package:catch_messaging/data/event_chat_repository.dart';
 import 'package:catch_messaging/data/event_chat_signals.dart';
 import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_pages/chat/event_chat_controller.dart';
+import 'package:catch_safety/domain/person_report_reason.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:catch_safety/domain/person_report_reason.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'event_chat_controller_test.dart' as fixtures;
