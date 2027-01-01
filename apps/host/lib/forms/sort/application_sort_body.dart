@@ -243,8 +243,8 @@ class HostApplicationSortBody extends StatelessWidget {
           ),
         if (!state.loading && state.entries.isNotEmpty)
           CatchText(
-            l10n.hostSortNobodyTold,
-            key: const ValueKey<String>('host-sort-nobody-told'),
+            l10n.hostSortTeamSees,
+            key: const ValueKey<String>('host-sort-team-sees'),
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           ),

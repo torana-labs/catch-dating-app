@@ -169,7 +169,7 @@ void main() {
       expect(find.text('Steady pace · 5 km · Instagram'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('host-sort-$_tara-maybe')));
       expect(moved, [('entry-tara', HostApplicationPile.maybe)]);
-      expect(find.byKey(const ValueKey('host-sort-nobody-told')), findsOne);
+      expect(find.byKey(const ValueKey('host-sort-team-sees')), findsOne);
     });
 
     testWidgets('choosing the pile someone is in puts them back to sort', (
