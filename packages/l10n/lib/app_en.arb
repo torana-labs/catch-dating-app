@@ -5145,6 +5145,13 @@
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_confirmation_screen"
   },
+  "paymentsReturnUnreadTitle": "We couldn’t check your payment",
+  "@paymentsReturnUnreadTitle": {
+    "description": "Title when a guest comes back from paying and the app can’t read whether the payment went through.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "payments.presentation.payment_return_screen"
+  },
   "paymentsPaymentConfirmationScreenLabelViewPaymentHistory": "View payment history",
   "@paymentsPaymentConfirmationScreenLabelViewPaymentHistory": {
     "description": "Product copy used by apps/consumer/lib/payments/payment_confirmation_screen.dart (label).",
@@ -21167,6 +21174,8 @@
   "@hostsEventDefaultsPendingUpdate": {"description": "Pending manager defaults update label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_organizer_spoke_screens"},
   "hostsEventDefaultsPendingUpdateBody": "Save it again before you change anything else.",
   "@hostsEventDefaultsPendingUpdateBody": {"description": "Explains frozen manager defaults update after uncertain response.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_organizer_spoke_screens"},
+  "hostEventDefaultsChangedFirst": "These defaults changed before we could save yours. Check them and try again.",
+  "@hostEventDefaultsChangedFirst": {"description": "A change to the event defaults was not saved, because they had changed since the page read them.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.event_defaults"},
   "hostsEventDefaultsRetryUpdate": "Save it again",
   "@hostsEventDefaultsRetryUpdate": {"description": "Replays the same manager defaults update.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.host_operations.host_organizer_spoke_screens"},
   "hostsPrivateEventRetryDefaultsRead": "Load your defaults again",
