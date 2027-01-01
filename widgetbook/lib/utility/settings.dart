@@ -135,7 +135,7 @@ Widget settingsDangerDialogStates(BuildContext context) {
           child: CatchDialog<bool>.confirmation(
             title: 'Delete account?',
             message:
-                'This removes your public profile, signs you out, and keeps only the minimal records required for safety and payment history.',
+                'This deletes your profile for good and signs you out. We cancel your upcoming bookings first, and you get back what each event’s refund rules give you. Your memberships end now. We keep payment and safety records and closed chats. Your reviews stay as “Deleted user”, and organizers keep the forms you sent them.',
             actions: [
               CatchDialogAction(label: 'Cancel', value: false),
               CatchDialogAction(

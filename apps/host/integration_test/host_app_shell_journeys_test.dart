@@ -496,7 +496,7 @@ void main() {
     await tester.ensureVisible(delete);
     await tester.tap(delete);
     await pumpSheet(tester);
-    expect(find.textContaining('Shared business records'), findsOneWidget);
+    expect(find.textContaining('can’t be undone'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await pumpSheet(tester);
     expect(delete, findsOneWidget);
