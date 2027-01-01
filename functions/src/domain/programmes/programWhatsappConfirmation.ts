@@ -8,7 +8,7 @@ import type {ProgramMutationCallableResponse} from
   "../../platform/generated/programMutationCallableResponse";
 import {validateConfirmProgramWhatsappCallablePayload} from
   "../../platform/generated/validators/confirmProgramWhatsappInput";
-import {organizerManagers} from "../../platform/callables/policies";
+import {programManagers} from "../../platform/callables/policies";
 import {callableWithLimits} from "../../platform/callables/callable";
 import {programAdministrationDeadline} from "./programStaffPolicy";
 import {requireProgramMutable} from "../../platform/access/programAuthority";
@@ -84,7 +84,7 @@ export const confirmProgramWhatsapp = callableWithLimits(
   {timeoutSeconds: 60, maxInstances: 20},
   {
     name: "confirmProgramWhatsapp",
-    policy: organizerManagers,
+    policy: programManagers,
     input: validateConfirmProgramWhatsappCallablePayload,
     handler: (request) => confirmProgramWhatsappHandler(request),
   },
