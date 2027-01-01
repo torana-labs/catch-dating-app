@@ -8,6 +8,7 @@ import {readPaidOfferAdmission} from "./offerPaymentAdmissionProof";
 export async function cancelPaidOfferForCancelledEvent(input: {
   db: FirebaseFirestore.Firestore; paymentId: string; nowMillis: number;
   guest?: {uid: string; expectedRefundAmountPaise: number};
+  pastDeletion?: {deletedAtMillis: number; expectedRefundAmountPaise: number};
 }): Promise<boolean> {
   return cancelPaidEventAdmission({...input, ledger: {
     collection: OFFER_PAYMENT_COLLECTION, parse: parseOfferPayment,

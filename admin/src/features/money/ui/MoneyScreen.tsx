@@ -191,7 +191,8 @@ export function MoneyScreen({
       actions={settings}
       count={issues.data?.counts.all}
       filters={{chips, search: {placeholder: "Search by guest, organizer or event", value: issues.search, onChanged: issues.setSearch}}}
-      note={view === "issues" && oldest !== null ? `oldest ${waitingFor(oldest, nowMillis)}` : undefined}
+      note={view === "issues" && oldest !== null ?
+        [`oldest ${waitingFor(oldest, nowMillis)}`, ...refundsToSend(issues.data?.issues ?? [])].join(" · ") : undefined}
       title="Money"
       views={views}
     />
@@ -222,6 +223,16 @@ export function MoneyScreen({
       pattern="queue"
     />
   );
+}
+
+/** How many refunds wait for someone to send them, and their sum per currency, so it is known before any money moves. */
+function refundsToSend(issues: MoneyIssue[]): string[] {
+  const due = issues.filter((issue) => issue.canSendRefund);
+  if (due.length === 0) return [];
+  const sums = new Map<string, number>();
+  for (const {currency, amountMinor} of due) sums.set(currency, (sums.get(currency) ?? 0) + amountMinor);
+  const total = [...sums].map(([currency, minor]) => formatMinorAmount(minor, currency)).join(" + ");
+  return [`${due.length} ${due.length === 1 ? "refund" : "refunds"} to send, ${total}`];
 }
 
 function issuesMain(issues: MoneyIssuesController, view: MoneyView, nowMillis: number,

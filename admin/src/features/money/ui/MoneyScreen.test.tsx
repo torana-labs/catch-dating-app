@@ -59,6 +59,13 @@ describe("Money", () => {
       expect(retry).toHaveBeenCalledOnce();
     });
 
+  it("says how many refunds wait and their sum before any is sent", () => {
+    const refund = open.issues.find((issue) => issue.canSendRefund)!;
+    const two = [refund, {...refund, issueId: "payments:second", amountMinor: 50_050}];
+    renderMoney("issues", billsController(""), issuesController(0, {data: {...open, issues: two}, rows: two}));
+    expect(screen.getByText(/2 refunds to send, ₹1,700\.50/u)).toBeTruthy();
+  });
+
   it("states a sent bill line by line and reminds with the note", () => {
     const bills = billsController("sample-lantern");
     renderMoney("bills", bills, issuesController(0));

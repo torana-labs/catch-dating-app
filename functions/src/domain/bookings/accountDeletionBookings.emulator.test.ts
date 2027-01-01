@@ -27,6 +27,9 @@ import {requestAccountDeletionHandler, type AccountDeletionDeps} from
   "../safety/accountDeletion";
 import {cancelBookingsBeforeDeletion, type DeletionBookingDeps,
   UNFINISHED_PAYMENT_MESSAGE} from "./accountDeletionBookings";
+import {pastDeletionRefunds, startPastDeletionRefund,
+  type PastDeletionRefund} from "./pastDeletionRefunds";
+import {LegacyRefundReviewRequired} from "../payments/legacyRefunds/errors";
 import {cancelEventSignUpHandler} from "./cancelEventSignUp";
 import {registerPublicEventHandler} from "./eventAttendees";
 import {cancelPaidEventAdmission} from
@@ -84,7 +87,9 @@ const paymentOf = (id: string) => read(`guestPayments/${id}`);
 function deletion(options: {at?: number;
   deps?: Partial<DeletionBookingDeps>;
   /** Runs between the two passes, as a booking made meanwhile would. */
-  meanwhile?: () => Promise<unknown>} = {}) {
+  meanwhile?: () => Promise<unknown>;
+  /** The deletion people had before it cancelled their bookings. */
+  asBefore?: boolean} = {}) {
   const at = options.at ?? now + 30;
   const deletedAuthUsers: string[] = [];
   const noLimit = async () => undefined;
@@ -120,6 +125,7 @@ function deletion(options: {at?: number;
       endHostMemberships: noLimit,
       cancelUpcomingBookings: async (params: {
         db: FirebaseFirestore.Firestore; uid: string}) => {
+        if (options.asBefore) return;
         if (++passes === 2) await options.meanwhile?.();
         await cancelBookingsBeforeDeletion({...params, nowMillis: at},
           bookings);
@@ -175,6 +181,7 @@ async function bookedInApp(options: {paid?: boolean;
     checkedInCount: status === "attended" ? 1 : 0});
   h.store.put(`eventBookings/${eventId}_${uid}`, {eventId, organizerId: org,
     uid, status, genderAtSignup: "woman",
+    paymentId: options.paid ? "pay_native" : null,
     createdAt: Timestamp.fromMillis(1), updatedAt: Timestamp.fromMillis(1)});
   h.store.alias("uid", uid, key);
   h.store.put("eventSeatVerifiedPhones/" +
@@ -494,4 +501,170 @@ emulated("a booking made while the deletion starts is canceled too",
     await assertGone(job);
     assert.equal((await paymentOf(booked.paymentId))?.status,
       "refundPending");
+  });
+
+// People whose account was deleted before all this keep a paid booking. Staff
+// see what is owed and start each refund.
+
+const owed = () => pastDeletionRefunds(db);
+const send = (refund: PastDeletionRefund, at = now + 500) =>
+  startPastDeletionRefund({db, refund, nowMillis: at}, {
+    authorizeRazorpayRefund: async (payment) => ownership(payment),
+    cancelPaidAdmission: {
+      publicEvent: (input) => cancelPaidEventAdmission({...input,
+        ledger: publicPaymentLedger, readAdmission: readPublicPaidAdmission}),
+      offer: cancelPaidOfferForCancelledEvent,
+    }});
+const longAfter = tooLate + 10 * 86_400_000;
+
+emulated("a past deletion is refunded once, by the rules of that day",
+  async () => {
+    const h = await bookedInApp({paid: true});
+    await start(h.store);
+    await deletion({asBefore: true}).run();
+    const before = await paymentOf("pay_native");
+    assert.equal(before?.cancellationRefund, undefined);
+
+    const [refund, ...others] = await owed();
+    assert.deepEqual(others, []);
+    assert.equal(refund.refundMinor, 10000);
+    assert.equal(refund.deletedAtMillis, now + 30);
+    assert.equal(refund.unclear, false);
+    // Looking moves nothing.
+    assert.deepEqual(await paymentOf("pay_native"), before);
+
+    // Two people press at once, long after the event has been.
+    const presses = await Promise.allSettled([send(refund, longAfter),
+      send(refund, longAfter)]);
+    assert.deepEqual(presses.map(({status}) => status).sort(),
+      ["fulfilled", "rejected"]);
+    const saved = (await paymentOf("pay_native"))?.cancellationRefund;
+    assert.equal(saved.state, "pending");
+    assert.equal(saved.targetAmountMinor, 10000);
+    assert.deepEqual(await owed(), []);
+    await assert.rejects(send(refund), /This refund has changed/u);
+    assert.deepEqual((await paymentOf("pay_native"))?.cancellationRefund,
+      saved);
+  });
+
+emulated("a past deletion gives up a paid website booking once", async () => {
+  const h = await paidOnWebsite();
+  await start(h.store);
+  await deletion({asBefore: true}).run();
+  const [refund] = await owed();
+  assert.equal(refund.source, "publicEvent");
+  assert.equal(refund.unclear, false);
+  const occupied = (await read(`eventSeatLedgers/${eventId}`))?.occupied;
+  await send(refund, longAfter);
+  const saved = await paymentOf(h.paymentId);
+  assert.equal(saved?.status, "refundPending");
+  assert.equal(saved?.cancellation.refundAmountPaise, refund.refundMinor);
+  assert.equal((await read(`eventSeatLedgers/${eventId}`))?.occupied,
+    occupied - 1);
+  await assert.rejects(send(refund), /This refund has changed/u);
+  assert.deepEqual(await owed(), []);
+  assert.deepEqual(await paymentOf(h.paymentId), saved);
+
+  const job = websiteRefundJob(h.paymentId, saved?.routing);
+  await job.run();
+  await job.run();
+  assert.equal(job.refundKeys.length, 1);
+  assert.equal((await paymentOf(h.paymentId))?.status, "refunded");
+});
+
+emulated("a past deletion owes nothing for these bookings", async () => {
+  const cases: [string, () => Promise<{store: Store}>, number?,
+    (() => Promise<unknown>)?][] = [
+      ["too late under the rules", () => bookedInApp({paid: true}), tooLate],
+      ["free", () => bookedInApp()],
+      // The refund job for cancelled events finds this one by itself.
+      ["the host canceled the event", () => bookedInApp({paid: true}), now + 30,
+        () => db.doc(`events/${eventId}`).update({status: "cancelled"})],
+      ["the host canceled a website event", paidOnWebsite, now + 30,
+        () => db.doc(`events/${eventId}`).update({status: "cancelled"})],
+      ["already refunded", () => bookedInApp({paid: true}), now + 30,
+        () => db.doc("guestPayments/pay_native").update({status: "refunded"})],
+    ];
+  for (const [name, booked, at, then] of cases) {
+    await start((await booked()).store);
+    await deletion({asBefore: true, ...(at ? {at} : {})}).run();
+    await then?.();
+    assert.deepEqual(await owed(), [], name);
+  }
+});
+
+emulated("a past deletion by staff counts from its own record", async () => {
+  // Staff run the same deletion. Its record alone says when it was.
+  await start((await bookedInApp({paid: true})).store);
+  await deletion({asBefore: true}).run();
+  const {userDeletedAt, ...payment} = (await paymentOf("pay_native"))!;
+  assert.ok(userDeletedAt);
+  await db.doc("guestPayments/pay_native").set(payment);
+  assert.deepEqual((await owed()).map(({deletedAtMillis, refundMinor}) =>
+    [deletedAtMillis, refundMinor]), [[now + 30, 10000]]);
+  await send((await owed())[0]);
+  assert.deepEqual(await owed(), []);
+});
+
+emulated("a past booking without readable terms needs a look", async () => {
+  await start((await bookedInApp({paid: true})).store);
+  await deletion({asBefore: true}).run();
+  await db.doc(`events/${eventId}`).update({eventPolicy: null});
+  assert.equal((await owed())[0].unclear, true);
+  await db.doc(`events/${eventId}`).delete();
+  assert.equal((await owed())[0].unclear, true);
+});
+
+emulated("a past booking that was paid twice needs a look", async () => {
+  const h = await bookedInApp({paid: true});
+  h.store.put("guestPayments/pay_second", {
+    ...h.store.get("guestPayments/pay_native")!, paymentId: "pay_second",
+    orderId: "order_second"});
+  await start(h.store);
+  await deletion({asBefore: true}).run();
+  assert.deepEqual((await owed()).map(({paymentId, unclear}) =>
+    [paymentId, unclear]).sort(), [["pay_native", false],
+    ["pay_second", true]]);
+});
+
+emulated("the new deletion leaves nothing for staff to refund", async () => {
+  await start((await bookedInApp({paid: true})).store);
+  await deletion().run();
+  assert.deepEqual(await owed(), []);
+});
+
+emulated("a past deletion whose booking was taken over needs a look",
+  async () => {
+    const h = await paidOnWebsite();
+    await start(h.store);
+    await deletion({asBefore: true}).run();
+    const row = (await db.collection("eventAttendees").get()).docs[0];
+    await row.ref.update({linkedUid: "same-phone-again"});
+    const [refund] = await owed();
+    assert.equal(refund.unclear, true);
+    await assert.rejects(send(refund), /This refund has changed/u);
+    assert.equal((await paymentOf(h.paymentId))?.status, "admitted");
+  });
+
+emulated("a refund the provider made meanwhile is not made again",
+  async () => {
+    await start((await bookedInApp({paid: true})).store);
+    await deletion({asBefore: true}).run();
+    await send((await owed())[0]);
+    let created = 0;
+    await assert.rejects(processLegacyCancellationRefund({db,
+      paymentId: "pay_native", clock: () => now + 400_000, provider: {
+        verifyPayment: async () => undefined,
+        // The provider counts what was paid back and refuses a second one.
+        createRefund: async () => {
+          created++;
+          throw new LegacyRefundReviewRequired("Already refunded");
+        },
+        fetchRefund: async () => {
+          throw new Error("There is no refund to read.");
+        }}}), LegacyRefundReviewRequired);
+    assert.equal(created, 1);
+    assert.equal((await paymentOf("pay_native"))?.cancellationRefund.state,
+      "reviewRequired");
+    assert.deepEqual(await owed(), []);
   });
