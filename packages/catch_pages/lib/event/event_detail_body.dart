@@ -1,7 +1,6 @@
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/page_event.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
-import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/event_page_state.dart';
 import 'package:catch_pages/event/widgets/event_page_section.dart';
 import 'package:catch_pages/public_page_layout.dart';
