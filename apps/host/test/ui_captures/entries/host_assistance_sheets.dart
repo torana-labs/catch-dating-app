@@ -6,19 +6,28 @@ import 'package:catch_host_app/live/assistance/event_assistance_delivery_queue_s
 import 'package:catch_host_app/live/assistance/event_assistance_delivery_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_help_queue_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_help_sheet.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_runtime_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_checkpoint_request_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_checkpoint_sheet.dart';
+import 'package:catch_host_app/live/rehearsal/event_rehearsal_departure_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_membership_sheet.dart';
+import 'package:catch_host_app/live/rehearsal/event_rehearsal_settings_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_visit_sheet.dart';
 import 'package:catch_live/data/event_assistance_cases_repository.dart';
 import 'package:catch_live/data/event_assistance_deliveries_repository.dart';
+import 'package:catch_live/data/event_assistance_runtime_repository.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
+import 'package:catch_live/domain/event_assistance_observation.dart';
+import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_rehearsal_movement.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_accountability_fixtures.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_membership_fixtures.dart';
+import 'package:catch_test_support/event_rehearsal/event_rehearsal_movement_fixtures.dart';
+import 'package:catch_test_support/event_rehearsal/event_rehearsal_settings_ui_fixtures.dart';
 import 'package:catch_test_support/event_success/event_assistance_delivery_queue_fixtures.dart';
 import 'package:catch_test_support/event_success/event_assistance_help_queue_fixtures.dart';
+import 'package:catch_test_support/event_success/event_assistance_runtime_ui_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
@@ -69,6 +78,28 @@ Future<void> _press(WidgetTester tester, String key) async {
   await tester.ensureVisible(target);
   await tester.pump();
   await tester.tap(target);
+  await pumpFeatureUi(tester);
+}
+
+/// A practice group that is about to leave.
+class _MovingRun extends Fake implements EventRehearsalRepository {
+  @override
+  Future<EventRehearsalBootstrap> fetch(String sessionId) async => _moving;
+
+  @override
+  Future<RehearsalMovementReview> fetchMovement({
+    required EventRehearsalBootstrap snapshot,
+    required RehearsalMovementSelection selection,
+    required String actorUid,
+  }) async => _moving.movementReview!;
+}
+
+final _moving = movementSnapshot();
+
+Future<void> _change(WidgetTester tester) async {
+  await tester.ensureVisible(find.text('Change'));
+  await tester.pump();
+  await tester.tap(find.text('Change'));
   await pumpFeatureUi(tester);
 }
 
@@ -194,5 +225,78 @@ final hostAssistanceSheetCaptures = <ScreenCaptureEntry>[
     providerOverrides: _practice(CheckpointRequestUiPractice.new),
     drive: (tester) => _press(tester, 'checkpoint.request.changeReporter'),
     builder: (_) => EventRehearsalCheckpointRequestSheet(selection: _stop),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_assistance_departure_sheet',
+    routeIds: const <String>['hostEventRehearsalPracticeToolsScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _practice(_MovingRun.new),
+    drive: (tester) async {
+      await _press(tester, 'departure.destination');
+      final stop = _moving.movementReview!.destinations
+          .firstWhere((d) => d.target is! AssistanceFixedPlace)
+          .label;
+      await tester.tap(find.text(stop).hitTestable());
+      await pumpFeatureUi(tester);
+      await _press(tester, 'departure.recordRoster');
+    },
+    builder: (_) => EventRehearsalDepartureSheet(
+      selection: _moving.movementReview!.selection,
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_assistance_late_guests_sheet',
+    routeIds: const <String>['hostEventRehearsalPracticeToolsScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _practice(
+      () => SettingsUiRepository(stage: 'configured'),
+    ),
+    builder: (_) => EventRehearsalSettingsSheet(
+      sessionId: SettingsUiRepository().snapshot.session.id,
+      groupId: 'event:whole',
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_assistance_late_guests_sheet_changing',
+    routeIds: const <String>['hostEventRehearsalPracticeToolsScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _practice(
+      () => SettingsUiRepository(stage: 'configured'),
+    ),
+    drive: _change,
+    builder: (_) => EventRehearsalSettingsSheet(
+      sessionId: SettingsUiRepository().snapshot.session.id,
+      groupId: 'event:whole',
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_assistance_messages_sheet',
+    routeIds: const <String>['hostAppEventManageScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: [
+      _signedIn,
+      eventAssistanceRuntimeRepositoryProvider.overrideWith(
+        (ref) => RuntimeUiRepository(stage: 'configured'),
+      ),
+    ],
+    builder: (_) =>
+        EventAssistanceRuntimeSheet(scope: RuntimeUiRepository().view.scope),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_assistance_practice_messages_sheet_changing',
+    routeIds: const <String>['hostEventRehearsalPracticeToolsScreen'],
+    device: CaptureDevice.claudePhone390,
+    disableAnimations: true,
+    providerOverrides: _practice(
+      () => SettingsUiRepository(stage: 'configured'),
+    ),
+    drive: _change,
+    builder: (_) => EventRehearsalSettingsSheet(
+      sessionId: SettingsUiRepository().snapshot.session.id,
+    ),
   ),
 ];

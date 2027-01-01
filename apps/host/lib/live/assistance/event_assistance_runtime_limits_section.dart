@@ -55,7 +55,13 @@ class EventAssistanceRuntimeLimitsSection extends StatelessWidget {
         minimumRetrySeconds: gap ?? policy.minimumRetrySeconds,
       ),
     );
-    final note = this.note;
+    final note = [
+      if (customizing) ...[
+        l.eventAssistanceRuntimeAttemptsBody,
+        l.eventAssistanceRuntimeGapBody,
+      ],
+      ?this.note,
+    ].join(' ');
     return CatchSection(
       title: l.eventAssistanceSettingsLimits,
       action: onCustomize == null
@@ -66,7 +72,7 @@ class EventAssistanceRuntimeLimitsSection extends StatelessWidget {
                   : l.eventAssistanceSettingsChange,
               onPressed: onCustomize,
             ),
-      footer: note == null
+      footer: note.isEmpty
           ? null
           : CatchText(
               note,
@@ -94,19 +100,15 @@ class EventAssistanceRuntimeLimitsSection extends StatelessWidget {
             value: '${policy.minimumRetrySeconds}',
           ),
         ] else ...[
-          if (until != null)
+          if (onExpiry != null)
             CatchPickerField(
               key: const ValueKey('runtime.until'),
               label: l.eventAssistanceRuntimeUntil,
-              text: until,
+              placeholder: l.eventAssistanceRuntimeUseEventEnd,
+              text: onUseEventEnd == null ? null : until,
               icon: CatchIcons.time,
               onOpen: onExpiry,
-            ),
-          if (onUseEventEnd != null)
-            CatchButton(
-              label: l.eventAssistanceRuntimeUseEventEnd,
-              variant: CatchButtonVariant.quiet,
-              onPressed: onUseEventEnd,
+              onClear: onUseEventEnd,
             ),
           CatchPickerField(
             key: const ValueKey('runtime.deadline'),
@@ -118,22 +120,17 @@ class EventAssistanceRuntimeLimitsSection extends StatelessWidget {
             onOpen: onDeadline,
             onClear: onClearDeadline,
           ),
-          CatchField.stepper(
-            copy: catchFieldCopy(l),
+          CatchStepperField(
             key: const ValueKey('runtime.attempts'),
             title: l.eventAssistanceRuntimeAttempts,
-            body: l.eventAssistanceRuntimeAttemptsBody,
             contract: CatchContractConstraints
                 .setEventAssistanceRuntimeConfigCallablePayloadCommandConfigurationOptionsDeliveryPolicyMaxAttempts,
             value: policy.maxAttempts,
             min: 1,
             max: 6,
-            decreaseSemanticLabel: l.eventAssistanceLateJoinDecrease,
-            increaseSemanticLabel: l.eventAssistanceLateJoinIncrease,
-            onChanged: (v) => change(total: v.toInt()),
+            onChanged: (v) => change(total: v),
           ),
-          CatchField.stepper(
-            copy: catchFieldCopy(l),
+          CatchStepperField(
             key: const ValueKey('runtime.perChannel'),
             title: l.eventAssistanceRuntimePerChannel,
             contract: CatchContractConstraints
@@ -141,23 +138,17 @@ class EventAssistanceRuntimeLimitsSection extends StatelessWidget {
             value: policy.maxAttemptsPerRoute,
             min: 1,
             max: 3,
-            decreaseSemanticLabel: l.eventAssistanceLateJoinDecrease,
-            increaseSemanticLabel: l.eventAssistanceLateJoinIncrease,
-            onChanged: (v) => change(perRoute: v.toInt()),
+            onChanged: (v) => change(perRoute: v),
           ),
-          CatchField.stepper(
-            copy: catchFieldCopy(l),
+          CatchStepperField(
             key: const ValueKey('runtime.retryGap'),
             title: l.eventAssistanceRuntimeGap,
-            body: l.eventAssistanceRuntimeGapBody,
             contract: CatchContractConstraints
                 .setEventAssistanceRuntimeConfigCallablePayloadCommandConfigurationOptionsDeliveryPolicyMinimumRetrySeconds,
             value: policy.minimumRetrySeconds,
             min: 1,
             max: 3600,
-            decreaseSemanticLabel: l.eventAssistanceLateJoinDecrease,
-            increaseSemanticLabel: l.eventAssistanceLateJoinIncrease,
-            onChanged: (v) => change(gap: v.toInt()),
+            onChanged: (v) => change(gap: v),
           ),
         ],
       ],

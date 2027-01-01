@@ -65,17 +65,11 @@ void main() {
 
         await tap(find.byKey(const ValueKey('practice.openRuntime')));
         expect(find.byType(EventRehearsalRuntimeForm), findsOneWidget);
-        expect(
-          find.byKey(const ValueKey('runtime.attempts')),
-          findsNothing,
-        );
+        expect(find.byKey(const ValueKey('runtime.attempts')), findsNothing);
         expect(repository.writes, isEmpty);
         await capture('initial');
         await tap(find.text('Change'));
-        expect(
-          find.byKey(const ValueKey('runtime.attempts')),
- findsOneWidget,
-        );
+        expect(find.byKey(const ValueKey('runtime.attempts')), findsOneWidget);
         await tap(find.byKey(const ValueKey('practice.addOutcome')));
         await capture('advanced');
         await tap(find.byKey(const ValueKey('practice.save')), busy: true);

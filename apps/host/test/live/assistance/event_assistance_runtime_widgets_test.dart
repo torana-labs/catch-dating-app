@@ -100,10 +100,7 @@ void main() {
 
         await tap(find.byKey(const ValueKey('runtime.open')));
         expect(find.byType(EventAssistanceRuntimeForm), findsOneWidget);
-        expect(
-          find.byKey(const ValueKey('runtime.attempts')),
-          findsNothing,
-        );
+        expect(find.byKey(const ValueKey('runtime.attempts')), findsNothing);
         expect(repository.writes, isEmpty);
         await capture('initial');
         final senders = repository.view.senderSetup!.choices;
@@ -121,10 +118,7 @@ void main() {
         }
         expect(find.byType(CatchField<String>), findsNothing);
         await tap(find.text('Change'));
-        expect(
-          find.byKey(const ValueKey('runtime.attempts')),
- findsOneWidget,
-        );
+        expect(find.byKey(const ValueKey('runtime.attempts')), findsOneWidget);
         expect(repository.writes, isEmpty);
         await capture('limits');
         await tap(find.text('Hide'));

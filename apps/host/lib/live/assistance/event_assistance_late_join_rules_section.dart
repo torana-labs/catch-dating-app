@@ -2,7 +2,6 @@ import 'package:catch_host_app/live/assistance/event_assistance_late_join_copy.d
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_late_join_rules.dart';
 import 'package:catch_live/domain/event_assistance_late_join_setup.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,6 +27,12 @@ class EventAssistanceLateJoinRulesSection extends StatelessWidget {
     final l10n = context.l10n;
     final running = setup.eventEnd > serverTime;
     return CatchSection(
+      footer: CatchText(
+        '${l10n.eventAssistanceLateJoinMaximumBody} '
+        '${l10n.eventAssistanceLateJoinGapBody}',
+        variant: CatchTextVariant.bodySmall,
+        tone: CatchTextTone.secondary,
+      ),
       children: [
         CatchChoiceField<bool>(
           key: const ValueKey('lateJoin.window'),
@@ -56,36 +61,26 @@ class EventAssistanceLateJoinRulesSection extends StatelessWidget {
             icon: CatchIcons.time,
             onOpen: running ? onChooseCutoff : null,
           ),
-        CatchField.stepper(
-          copy: catchFieldCopy(l10n),
+        CatchStepperField(
           key: const ValueKey('lateJoin.maximum'),
           title: l10n.eventAssistanceLateJoinMaximum,
-          body: l10n.eventAssistanceLateJoinMaximumBody,
           contract: CatchContractConstraints
               .eventAssistanceLateJoinInputPolicyMaxMessagesPerEpisode,
           value: rules.maxMessagesPerEpisode,
           min: 0,
           max: 100,
-          decreaseSemanticLabel: l10n.eventAssistanceLateJoinDecrease,
-          increaseSemanticLabel: l10n.eventAssistanceLateJoinIncrease,
-          onChanged: (v) =>
-              onChanged(rules.copyWith(maxMessagesPerEpisode: v.toInt())),
+          onChanged: (v) => onChanged(rules.copyWith(maxMessagesPerEpisode: v)),
         ),
-        CatchField.stepper(
-          copy: catchFieldCopy(l10n),
+        CatchStepperField(
           key: const ValueKey('lateJoin.gap'),
           title: l10n.eventAssistanceLateJoinGap,
-          body: l10n.eventAssistanceLateJoinGapBody,
           contract: CatchContractConstraints
               .eventAssistanceLateJoinInputPolicyMinimumMinutesBetweenMessages,
           value: rules.minimumMinutesBetweenMessages,
           min: 0,
           max: 1440,
-          decreaseSemanticLabel: l10n.eventAssistanceLateJoinDecrease,
-          increaseSemanticLabel: l10n.eventAssistanceLateJoinIncrease,
-          onChanged: (v) => onChanged(
-            rules.copyWith(minimumMinutesBetweenMessages: v.toInt()),
-          ),
+          onChanged: (v) =>
+              onChanged(rules.copyWith(minimumMinutesBetweenMessages: v)),
         ),
         CatchChoiceField<LateJoinUnansweredRule>(
           key: const ValueKey('lateJoin.unanswered'),
