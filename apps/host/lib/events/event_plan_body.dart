@@ -50,21 +50,19 @@ class HostEventPlanBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    switch (state.status) {
-      case HostEventPlanStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
-      case HostEventPlanStatus.error:
-        return CatchPageBody.screen(
-          child: CatchErrorState(
+    return CatchDataBody<HostEventPlanState>(
+      data: switch (state.status) {
+        HostEventPlanStatus.loading => const CatchData.loading(),
+        HostEventPlanStatus.error => CatchData.failed(
+          CatchErrorState(
             title: l10n.hostEventsWorkspaceErrorTitle,
             message: l10n.hostEventsErrorBody,
             retryLabel: l10n.hostEventsRetry,
             onRetry: onRetry,
           ),
-        );
-      case HostEventPlanStatus.noPlan:
-        return CatchPageBody.screen(
-          child: CatchEmptyState(
+        ),
+        HostEventPlanStatus.noPlan => CatchData.empty(
+          CatchEmptyState(
             icon: CatchIcons.rules,
             title: l10n.hostEventsPlanEmptyTitle,
             message: l10n.hostEventsPlanEmptyBody,
@@ -78,15 +76,11 @@ class HostEventPlanBody extends StatelessWidget {
                 ),
             ],
           ),
-        );
-      case HostEventPlanStatus.ready:
-        break;
-    }
-    final endsAt = state.endsAt;
-    return CatchPageBody.screen(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
+        ),
+        HostEventPlanStatus.ready => CatchData.ready(state),
+      },
+      sample: HostEventPlanState.sample,
+      sectionsBuilder: (state) => [
           CatchSurface(
             block: CatchSurfaceBlock.spotlight,
             color: _surfaceColor(state.format),
@@ -118,7 +112,7 @@ class HostEventPlanBody extends StatelessWidget {
                       value: '${state.steps.length}',
                       mode: CatchMetricTileMode.plain,
                     ),
-                    if (endsAt != null)
+                    if (state.endsAt case final endsAt?)
                       CatchMetricTile.stat(
                         label: l10n.hostEventsPlanEndsLabel,
                         value: EventFormatters.time(endsAt),
@@ -171,22 +165,17 @@ class HostEventPlanBody extends StatelessWidget {
                 ),
             ],
           ),
-          if (state.seated)
+          // The card above already counts them.
+          if (state.seated && state.unitCount == null)
             CatchSection(
               title: l10n.hostEventsPlanTeamsTitle,
               dividers: CatchSectionPlacement.none,
               children: [
                 CatchText(
-                  state.unitCount == null
-                      ? l10n.hostEventsPlanTeamsSized(
-                          kind: state.unitKind.label.toLowerCase(),
-                          size: state.unitSize ?? 0,
-                        )
-                      : l10n.hostEventsPlanTeamsCounted(
-                          count: state.unitCount!,
-                          kind: state.unitKind.label.toLowerCase(),
-                          size: state.unitSize ?? 0,
-                        ),
+                  l10n.hostEventsPlanTeamsSized(
+                    kind: state.unitKind.label.toLowerCase(),
+                    size: state.unitSize ?? 0,
+                  ),
                   tone: CatchTextTone.secondary,
                 ),
               ],
@@ -206,8 +195,7 @@ class HostEventPlanBody extends StatelessWidget {
             ],
           ),
           ...setup,
-        ],
-      ),
+      ],
     );
   }
 }

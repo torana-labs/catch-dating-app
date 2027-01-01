@@ -6,6 +6,7 @@ import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/event_success/event_contest_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,10 +61,22 @@ void main() {
     await tester.pump();
   }
 
-  Future<void> choose(WidgetTester tester, EventRunStyle style) => tap(
-    tester,
-    find.byKey(ValueKey<String>('event-run-style-${style.name}')),
-  );
+  /// Opens the list and picks [style] by its name.
+  Future<void> choose(WidgetTester tester, EventRunStyle style) async {
+    await tap(tester, find.byKey(const ValueKey('event-run-style')));
+    await pumpFeatureUi(tester);
+    await tap(
+      tester,
+      find.text(switch (style) {
+        EventRunStyle.usual => 'The usual way',
+        EventRunStyle.pools => 'Pools',
+        EventRunStyle.knockout => 'Knockout',
+        EventRunStyle.poolsThenKnockout => 'Pools, then a knockout',
+        EventRunStyle.turns => 'Turns on a stage',
+      }).last,
+    );
+    await pumpFeatureUi(tester);
+  }
 
   testWidgets('each kind shows only the settings it uses', (tester) async {
     await pump(tester);

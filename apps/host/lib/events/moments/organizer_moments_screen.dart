@@ -79,13 +79,11 @@ class _OrganizerMomentsScreenState
             ),
           ],
         ),
-        body: CatchPageBody.screen(
-          lane: CatchPageBodySize.reading,
-          child: CatchAsyncBoundary<OrganizerMomentsState>(
+        body: CatchAsyncBoundary<OrganizerMomentsState>(
             value: momentsAsync,
             onRetry: () => ref.invalidate(_provider),
             initialLoadTimeout: null,
-            loadingBuilder: (_) => CatchSkeleton.content(
+            loadingBuilder: (_) => CatchPageBody.sections([CatchSkeleton.content(
               child: CatchSection(
                 title: l.hostMomentsTitle,
                 children: [
@@ -100,7 +98,7 @@ class _OrganizerMomentsScreenState
                     ),
                 ],
               ),
-            ),
+            ),], lane: CatchPageBodySize.reading),
             errorBuilder: (_, error, _, onBoundaryRetry) =>
                 CatchLocalizedErrorState(
                   error,
@@ -113,9 +111,16 @@ class _OrganizerMomentsScreenState
                   icon: CatchIcons.magic,
                   title: l.hostMomentsEmptyTitle,
                   message: l.hostMomentsEmptyBody,
+                  actions: [
+                    CatchButton(
+                      key: const ValueKey('moment-create-first'),
+                      label: l.hostMomentsNew,
+                      onPressed: () => _startEdit(null),
+                    ),
+                  ],
                 );
               }
-              return CatchSection(
+              return CatchPageBody.sections([CatchSection(
                 title: l.hostMomentsTitle,
                 children: [
                   for (final moment in state.moments)
@@ -130,10 +135,9 @@ class _OrganizerMomentsScreenState
                       onTap: () => _startEdit(moment),
                     ),
                 ],
-              );
+              ),], lane: CatchPageBodySize.reading);
             },
           ),
-        ),
       ),
     );
   }

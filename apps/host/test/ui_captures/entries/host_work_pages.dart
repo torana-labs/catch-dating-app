@@ -289,7 +289,19 @@ Future<void> _closeNumbers(WidgetTester tester) async {
 
 Future<void> _tickNumbers(WidgetTester tester) async {
   for (final number in const ['98200 00090', '+91 98200 00011']) {
-    await tester.tap(find.byKey(ValueKey<String>('phone-import-tick-$number')));
+    final tick = find.byKey(ValueKey<String>('phone-import-tick-$number'));
+    // At large text the list is taller than the sheet.
+    await tester.scrollUntilVisible(
+      tick,
+      80,
+      scrollable: find
+          .descendant(
+            of: find.byType(PhoneImportPersonSheet),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.tap(tick);
     await tester.pump();
   }
 }
