@@ -1397,16 +1397,16 @@ class _HostEditEventMutationCaptureState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _started) return;
       _started = true;
-      HostEventBookingController.updateHostedEventMutation.reset(ref);
+      final mutation = HostEventBookingController.updateHostedEventMutation(
+        _dashboardEditableHostEvent.id,
+      );
+      mutation.reset(ref);
       switch (widget.mode) {
         case _HostEditEventMutationCaptureMode.submitPending:
-          _runPending(HostEventBookingController.updateHostedEventMutation);
+          _runPending(mutation);
           break;
         case _HostEditEventMutationCaptureMode.submitError:
-          _runError(
-            HostEventBookingController.updateHostedEventMutation,
-            StateError('Capture host event update failed'),
-          );
+          _runError(mutation, StateError('Capture host event update failed'));
           break;
       }
     });

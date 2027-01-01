@@ -241,18 +241,24 @@ Future<bool> editHostProgramAnswers(
         guestName: guest.displayName,
         household: household,
         answers: answers,
-        onAnswer: (functionId, reply) => runHostProgramCommand(
-          sheetContext,
-          programId: programId,
-          reason: 'record a guest answer',
-          run: (controller) => controller.recordFunctionRsvp(
+        onAnswer: (functionId, reply) async {
+          // An answer that waited for the one before may go out after the
+          // sheet closed.
+          final shown = sheetContext.mounted ? sheetContext : context;
+          if (!shown.mounted) return false;
+          return runHostProgramCommand(
+            shown,
             programId: programId,
-            functionId: functionId,
-            guestId: guest.guestId,
-            rsvpStatus: hostProgramRsvpStatus(reply),
-            allowUninvited: true,
-          ),
-        ),
+            reason: 'record a guest answer',
+            run: (controller) => controller.recordFunctionRsvp(
+              programId: programId,
+              functionId: functionId,
+              guestId: guest.guestId,
+              rsvpStatus: hostProgramRsvpStatus(reply),
+              allowUninvited: true,
+            ),
+          );
+        },
       ),
     ) ??
     false;

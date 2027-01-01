@@ -19,26 +19,30 @@ Future<void> showHostBlockedGuestsSheet(
     context: context,
     builder: (_) => Consumer(
       builder: (context, ref, _) {
-        ref.listen(HostGuestSafetyCommands.letBackMutation, (previous, now) {
-          if (previous?.isPending == true && now.isSuccess) {
-            showCatchNotice(context, l10n.hostEventsGuestsLetBackDone);
-          }
-        });
         final blocks = ref.watch(organizerGuestBlocksProvider(organizerId));
-        final lettingBack = ref.watch(HostGuestSafetyCommands.letBackMutation);
+        // Each guest has an unblock of their own, so one never stands in for
+        // another.
+        final failed = [
+          for (final block in blocks.value ?? const <OrganizerGuestBlock>[])
+            ref.watch(HostGuestSafetyCommands.letBackMutation(block.uid)),
+        ].where((lettingBack) => lettingBack.hasError).firstOrNull;
 
         void letBack(String uid) {
-          if (ref.read(HostGuestSafetyCommands.letBackMutation).isPending) {
-            return;
-          }
+          final lettingBack = HostGuestSafetyCommands.letBackMutation(uid);
+          if (ref.read(lettingBack).isPending) return;
           // A failure shows in the sheet, from the mutation.
-          HostGuestSafetyCommands.letBackMutation
+          lettingBack
               .run(
                 ref,
                 (tx) => tx
                     .get(hostGuestSafetyCommandsProvider.notifier)
                     .letBack(organizerId: organizerId, uid: uid),
               )
+              .then((_) {
+                if (context.mounted) {
+                  showCatchNotice(context, l10n.hostEventsGuestsLetBackDone);
+                }
+              })
               .ignore();
         }
 
@@ -89,9 +93,9 @@ Future<void> showHostBlockedGuestsSheet(
             ),
           ],
           title: l10n.hostEventsGuestsBlockedLink,
-          error: lettingBack.hasError
+          error: failed != null
               ? mutationErrorMessage(
-                  lettingBack,
+                  failed,
                   l10n: l10n,
                   context: AppErrorContext.event,
                 )

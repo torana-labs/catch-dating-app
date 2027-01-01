@@ -35,23 +35,29 @@ class BlockedPeopleScreen extends ConsumerWidget {
       blockedUsers: blocked,
       blockedProfiles: profiles,
     );
-    ref.listen(SettingsController.unblockUserMutation, (previous, current) {
-      if (previous?.isPending == true && current.isSuccess) {
-        showCatchNotice(context, l10n.safetyAccountUnblockedMessage);
-      }
-    });
-    final unblocking = ref.watch(SettingsController.unblockUserMutation);
+    // Each person has an unblock of their own, so one never stands in for
+    // another.
+    final failed = [
+      for (final row in state.rows)
+        ref.watch(SettingsController.unblockUserMutation(row.uid)),
+    ].where((unblocking) => unblocking.hasError).firstOrNull;
 
     void unblock(String uid) {
-      if (ref.read(SettingsController.unblockUserMutation).isPending) return;
+      final unblocking = SettingsController.unblockUserMutation(uid);
+      if (ref.read(unblocking).isPending) return;
       // A failure shows above the list, from the mutation.
-      SettingsController.unblockUserMutation
+      unblocking
           .run(
             ref,
             (tx) async => tx
                 .get(settingsControllerProvider.notifier)
                 .unblockUser(targetUserId: uid),
           )
+          .then((_) {
+            if (context.mounted) {
+              showCatchNotice(context, l10n.safetyAccountUnblockedMessage);
+            }
+          })
           .ignore();
     }
 
@@ -93,10 +99,10 @@ class BlockedPeopleScreen extends ConsumerWidget {
             SettingsBlockedAccountRow.sample(),
           ],
           sectionsBuilder: (rows) => [
-            if (unblocking.hasError)
+            if (failed != null)
               CatchNotice.inline(
                 tone: CatchNoticeTone.danger,
-                body: mutationErrorMessage(unblocking, l10n: l10n),
+                body: mutationErrorMessage(failed, l10n: l10n),
               ),
             CatchSection(
               children: [

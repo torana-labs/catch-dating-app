@@ -316,13 +316,24 @@ Future<void> showHostRemovedPeople(BuildContext context, String organizerId) {
         final removed = catchAsyncStateFromAsyncValue(
           ref.watch(hostRemovedPeopleProvider(organizerId)),
         );
-        final restoring = ref.watch(HostCustomersController.restoreMutation);
+        // Each person has a restore of their own, so one never stands in for
+        // another.
+        final failed = [
+          for (final person
+              in removed.value?.people ?? const <HostRemovedPerson>[])
+            ref.watch(
+              HostCustomersController.restoreMutation(person.contactId),
+            ),
+        ].where((restoring) => restoring.hasError).firstOrNull;
 
         Future<void> restore(HostRemovedPerson person) async {
-          // The list is read again after each one; until then a second would
-          // go out against the old one.
-          if (removed.isLoading || restoring.isPending) return;
-          await HostCustomersController.restoreMutation.run(
+          final restoring = HostCustomersController.restoreMutation(
+            person.contactId,
+          );
+          // Someone restored stays listed until the list is read again.
+          final state = ref.read(restoring);
+          if (state.isPending || state.isSuccess) return;
+          await restoring.run(
             ref,
             (tx) => tx
                 .get(hostCustomersControllerProvider)
@@ -342,9 +353,9 @@ Future<void> showHostRemovedPeople(BuildContext context, String organizerId) {
         return HostRemovedPeopleSheet(
           removed: removed.value,
           failed: removed.hasError,
-          error: restoring.hasError
+          error: failed != null
               ? mutationErrorMessage(
-                  restoring,
+                  failed,
                   l10n: l10n,
                   context: AppErrorContext.organizer,
                 )
