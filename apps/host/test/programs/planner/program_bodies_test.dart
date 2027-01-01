@@ -389,6 +389,39 @@ void main() {
     expect(suggested, 1);
   });
 
+  testWidgets('on a phone the rooms name the guest being placed and go back', (
+    tester,
+  ) async {
+    String? letGo;
+    await pumpPlannerBody(
+      tester,
+      HostProgramRoomsBody(
+        state: plannerRooms,
+        selectedGuestId: 'priya',
+        onBack: () {},
+        onHotel: (_) {},
+        onSelectGuest: (guest) => letGo = guest.guestId,
+        onPlace: (_) {},
+        onSuggestAll: () {},
+        onHotelDetails: () {},
+        onOpenGuest: (_) {},
+        onRetry: () {},
+      ),
+    );
+    final name = plannerRooms.waiting
+        .firstWhere((guest) => guest.guestId == 'priya')
+        .displayName;
+    expect(
+      find.descendant(
+        of: find.byType(CatchPaneHeader),
+        matching: find.text(name),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.byType(CatchTopBarBackAction));
+    expect(letGo, 'priya');
+  });
+
   testWidgets('trips filter to the ones that need a look', (tester) async {
     HostProgramTripFilter? filter;
     await pumpPlannerBody(

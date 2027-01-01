@@ -26,7 +26,7 @@ class _ButtonSizeSpec {
     paddingY: CatchSpacing.s2,
   );
 
-  /// At the end of a row, in a notice, in a pane's header and in a toolbar.
+  /// At the end of a row, in a notice and in a row of tools.
   static const _ButtonSizeSpec row = _ButtonSizeSpec(
     height: CatchButtonTokens.rowHeight,
     padding: CatchButtonTokens.rowPaddingX,

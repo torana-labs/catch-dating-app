@@ -181,7 +181,6 @@ void main() {
             label: 'Open Razorpay',
             onPressed: null,
             variant: CatchButtonVariant.quiet,
-            size: CatchButtonSize.sm,
             trailing: Icon(CatchIcons.openExternal),
           ),
         ),

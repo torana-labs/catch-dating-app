@@ -1,0 +1,29 @@
+{
+  "id": "catch.button.tool_row",
+  "symbol": "CatchToolRow",
+  "summary": "The row of tools above a list: its order, its filters, which view it shows, picking several. The tools stand 8 apart and go on to the next line where they do not fit.",
+  "states": [
+    "tools",
+    "with-filter-chip",
+    "two-lines"
+  ],
+  "file": "packages/catch_ui/lib/src/patterns/catch_tool_row.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.button",
+    "parentConceptId": "catch.button",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.button"
+  },
+  "level": "L4",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "Tools",
+    "comparedWith": [
+      "catch.button",
+      "catch.search_field",
+      "catch.chip.field"
+    ],
+    "reason": "Search holds its own filter button, so a list with a search field needs no tool for filters. A chip filters with one tap; a tool opens something or changes how the whole list stands."
+  }
+}

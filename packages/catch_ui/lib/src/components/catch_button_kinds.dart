@@ -9,7 +9,7 @@ enum CatchButtonVariant { primary, secondary, quiet, danger, light }
 
 /// How tall a button is, which its place decides: [lg] is 48, on the page, in a
 /// block and in the dock. [sm] is 36, in the fill of a row's button: at the end
-/// of a row, in a notice, in a pane's header and in a toolbar.
+/// of a row, in a notice and in a row of tools.
 ///
 /// Retiring: those pieces draw the small one themselves, so a screen names no
 /// size. `old_ways.json` counts the screens that still do.

@@ -28,12 +28,9 @@ Widget _state(
   ),
 );
 
-final _message = CatchButton(
-  label: 'Message',
-  onPressed: widgetbookNoop,
-  size: CatchButtonSize.sm,
-  leading: Icon(CatchIcons.chat),
-);
+const _message = CatchTopBarAction(label: 'Message', onPressed: widgetbookNoop);
+
+const _export = CatchTopBarAction(label: 'Export', onPressed: widgetbookNoop);
 
 @widgetbook.UseCase(
   name: 'Contract states',
@@ -50,21 +47,31 @@ Widget catchPaneHeaderContractStates(BuildContext context) {
         context,
         label: 'list-pane',
         description: 'The list pane: its title, a muted count and an action.',
-        child: CatchPaneHeader(
+        child: const CatchPaneHeader(
           title: 'People',
           count: 1284,
-          trailing: _message,
+          button: _export,
         ),
       ),
       _state(
         context,
         label: 'detail-pane',
-        description: 'The detail pane: the breadcrumb, a note and actions.',
+        description:
+            'The detail pane: the breadcrumb, a note and its actions, drawn '
+            'as the top bar draws them.',
         child: CatchPaneHeader(
           title: 'Rhea Kapoor',
           kicker: 'People',
           note: 'coming since March',
-          trailing: _message,
+          action: _export,
+          button: _message,
+          actions: [
+            CatchIconAction.toolbar(
+              icon: CatchIcons.chat,
+              tooltip: 'Notes',
+              onPressed: widgetbookNoop,
+            ),
+          ],
         ),
       ),
       _state(
@@ -81,18 +88,16 @@ Widget catchPaneHeaderContractStates(BuildContext context) {
         label: 'aligned-panes',
         description: 'Two panes side by side share one height and hairline.',
         width: WidgetbookPreviewLayout.tabletChromeWidth,
-        child: CatchWorkspaceHeaderLayout(
+        child: const CatchWorkspaceHeaderLayout(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Expanded(
-                child: CatchPaneHeader(title: 'People', count: 1284),
-              ),
+              Expanded(child: CatchPaneHeader(title: 'People', count: 1284)),
               Expanded(
                 child: CatchPaneHeader(
                   title: 'Rhea Kapoor',
                   kicker: 'People',
-                  trailing: _message,
+                  button: _message,
                 ),
               ),
             ],

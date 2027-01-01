@@ -473,16 +473,10 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
                 title: title,
                 kicker: l.eventChatGroupKicker,
                 note: kicker,
-                trailing: CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g8,
-                  align: CatchStackAlign.center,
-                  children: [
-                    if (access != null)
-                      CatchButton(
+                button: access == null
+                    ? null
+                    : CatchTopBarAction(
                         label: l.eventChatSeeEvent,
-                        variant: CatchButtonVariant.secondary,
-                        size: CatchButtonSize.sm,
                         onPressed: () => context.pushNamed(
                           AppConfig.appRole.isHost
                               ? Routes.hostAppEventDetailScreen.name
@@ -493,10 +487,7 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
                           },
                         ),
                       ),
-                    ?people,
-                    ?menu,
-                  ],
-                ),
+                actions: [?people, ?menu],
               ),
             ),
             Expanded(child: body),

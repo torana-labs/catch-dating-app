@@ -77,7 +77,7 @@ void main() {
       expect(button.right, label.right);
       expect(
         button.width,
-        greaterThanOrEqualTo(label.width + CatchButtonTokens.smallPaddingX * 2),
+        greaterThanOrEqualTo(label.width + CatchSpacing.s3 * 2),
       );
     },
   );

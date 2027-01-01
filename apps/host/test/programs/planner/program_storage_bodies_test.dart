@@ -5,6 +5,7 @@ import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_programmes/domain/program_bill_models.dart';
 import 'package:catch_programmes/domain/program_id_models.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -63,16 +64,61 @@ void main() {
     expect(filtered, HostProgramIdFilter.missing);
     await tester.tap(find.byKey(const ValueKey('host-programme-id-accept')));
     expect(decided, ProgramGuestIdDecision.accept);
+    expect(
+      find.byKey(const ValueKey('host-programme-id-failed')),
+      findsNothing,
+    );
     await tester.tap(find.byKey(const ValueKey('host-programme-ids-send')));
     expect(sent, isTrue);
 
     // An accepted ID cannot be decided again; the hotel's look is listed.
     await pumpPlannerBody(tester, body('rajiv'), size: plannerDesktop);
-    decided = null;
-    await tester.tap(find.byKey(const ValueKey('host-programme-id-ask')));
-    expect(decided, isNull);
+    expect(
+      find.byKey(const ValueKey('host-programme-id-accept')),
+      findsNothing,
+    );
+    expect(find.byKey(const ValueKey('host-programme-id-ask')), findsNothing);
     expect(find.text('Front desk'), findsOneWidget);
   });
+
+  testWidgets(
+    'on a phone an open ID goes back to the list, and a decision that '
+    'failed says so above its buttons',
+    (tester) async {
+      ProgramIdTrackerRow? tapped;
+      await pumpPlannerBody(
+        tester,
+        HostProgramIdTrackerBody(
+          status: HostProgramStatus.ready,
+          tracker: plannerIdTracker,
+          filter: HostProgramIdFilter.all,
+          selectedGuestId: 'kamla',
+          decisionFailed: true,
+          onBack: () {},
+          onHotel: (_) {},
+          onFilter: (_) {},
+          onSelect: (row) => tapped = row,
+          onDecide: (_, _) {},
+          onSendToHotels: null,
+          onRemind: () {},
+          onRetry: () {},
+        ),
+        size: plannerPhone,
+      );
+      expect(
+        tester
+            .getRect(find.byKey(const ValueKey('host-programme-id-failed')))
+            .bottom,
+        lessThan(
+          tester
+              .getRect(find.byKey(const ValueKey('host-programme-id-accept')))
+              .top,
+        ),
+      );
+      await tester.tap(find.byType(CatchTopBarBackAction));
+      expect(tapped?.guestId, 'kamla');
+    },
+  );
 
   test('pasted bill lines parse the reference and the rupee amount', () {
     final lines = ProgramBillLineInput.parse(

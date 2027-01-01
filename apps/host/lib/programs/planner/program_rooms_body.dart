@@ -73,6 +73,9 @@ class HostProgramRoomsBody extends StatelessWidget {
     }
     final hotelId = state.hotelId;
     final hotel = state.hotels.where((h) => h.hotelId == hotelId).firstOrNull;
+    final placing = state.waiting
+        .where((guest) => guest.guestId == selectedGuestId)
+        .firstOrNull;
     final list = CatchPane(
       child: CatchPageBody(
         child: CatchStack(
@@ -84,12 +87,10 @@ class HostProgramRoomsBody extends StatelessWidget {
                 label: l10n.hostProgramBackToProgram,
                 onPressed: onBack,
               ),
-              trailing: hotel == null
+              button: hotel == null
                   ? null
-                  : CatchButton(
+                  : CatchTopBarAction(
                       label: l10n.hostProgramRoomsHotelDetails,
-                      variant: CatchButtonVariant.secondary,
-                      size: CatchButtonSize.sm,
                       onPressed: onHotelDetails,
                     ),
             ),
@@ -229,8 +230,9 @@ class HostProgramRoomsBody extends StatelessWidget {
             : _HostProgramRoomsDetail(
                 state: state,
                 hotel: hotel,
-                placing: selectedGuestId != null && !busy,
+                placing: placing,
                 busy: busy,
+                onClose: placing == null ? null : () => onSelectGuest(placing),
                 onPlace: onPlace,
                 onSuggestAll: onSuggestAll,
                 onOpenGuest: onOpenGuest,
@@ -252,6 +254,7 @@ class _HostProgramRoomsDetail extends StatelessWidget {
     required this.hotel,
     required this.placing,
     required this.busy,
+    required this.onClose,
     required this.onPlace,
     required this.onSuggestAll,
     required this.onOpenGuest,
@@ -264,9 +267,12 @@ class _HostProgramRoomsDetail extends StatelessWidget {
   final HostProgramRoomsState state;
   final ProgramHotel hotel;
 
-  /// A waiting guest is selected, so a block tap places them.
-  final bool placing;
+  /// The waiting guest a tap on a free room places.
+  final ProgramUnplacedGuest? placing;
   final bool busy;
+
+  /// Lets go of [placing], which on a phone goes back to the list.
+  final VoidCallback? onClose;
   final ValueChanged<ProgramRoomBlock> onPlace;
   final VoidCallback onSuggestAll;
 
@@ -280,17 +286,12 @@ class _HostProgramRoomsDetail extends StatelessWidget {
       children: [
         CatchPaneHeader(
           title: hotel.name,
-          kicker: l10n.hostProgramSetupHotel,
-          trailing: suggested.isEmpty
+          kicker: placing?.displayName ?? l10n.hostProgramSetupHotel,
+          back: onClose == null
               ? null
-              : CatchButton(
-                  key: const ValueKey<String>('host-programme-rooms-suggest'),
-                  label: l10n.hostProgramRoomsSuggestAll(
-                    count: suggested.length,
-                  ),
-                  leading: CatchIcon(CatchIcons.magic),
-                  size: CatchButtonSize.sm,
-                  onPressed: busy ? null : onSuggestAll,
+              : CatchTopBarBack(
+                  label: l10n.hostProgramRoomsTitle,
+                  onPressed: onClose,
                 ),
         ),
         if (held > 0)
@@ -330,7 +331,7 @@ class _HostProgramRoomsDetail extends StatelessWidget {
             key: ValueKey<String>('host-programme-block-${block.roomBlockId}'),
             state: state,
             block: block,
-            onPlace: placing && block.remainingRooms > 0
+            onPlace: placing != null && !busy && block.remainingRooms > 0
                 ? () => onPlace(block)
                 : null,
             onOpenGuest: onOpenGuest,
@@ -343,6 +344,7 @@ class _HostProgramRoomsDetail extends StatelessWidget {
             body: l10n.hostProgramRoomsSuggestionBody(count: suggested.length),
             actions: [
               CatchNoticeAction(
+                key: const ValueKey<String>('host-programme-rooms-suggest'),
                 label: l10n.hostProgramRoomsPlaceThem,
                 onPressed: busy ? null : onSuggestAll,
               ),

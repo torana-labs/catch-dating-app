@@ -187,14 +187,11 @@ class HostConnectionCard extends StatelessWidget {
                     onPressed: command.running ? null : command.onPressed,
                   ),
                 for (final quiet in quietCommands)
-                  // Without the inset of a filled button, so its words line up
-                  // with the card's when it wraps under one.
-                  CatchButton.text(
+                  CatchButton(
                     key: keyOf(quiet),
                     label: quiet.label,
+                    variant: CatchButtonVariant.quiet,
                     status: statusOf(quiet),
-                    padding: EdgeInsets.zero,
-                    alignment: AlignmentDirectional.centerStart,
                     onPressed: quiet.running ? null : quiet.onPressed,
                   ),
               ],

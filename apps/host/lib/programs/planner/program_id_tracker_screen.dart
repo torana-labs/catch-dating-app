@@ -46,15 +46,19 @@ class _HostProgramIdTrackerScreenState
   String? _hotelId;
   HostProgramIdFilter _filter = HostProgramIdFilter.all;
   late String? _guestId = widget.initialGuestId;
-  bool _busy = false;
+  ProgramGuestIdDecision? _deciding;
+  bool _decisionFailed = false;
 
   Future<void> _decide(
     ProgramIdTrackerRow row,
     ProgramGuestIdDecision decision,
   ) async {
-    final l10n = context.l10n;
+    if (_deciding != null) return;
     final container = ProviderScope.containerOf(context, listen: false);
-    setState(() => _busy = true);
+    setState(() {
+      _deciding = decision;
+      _decisionFailed = false;
+    });
     var ok = true;
     try {
       await ref
@@ -72,14 +76,10 @@ class _HostProgramIdTrackerScreenState
     }
     container.invalidate(programIdTrackerProvider(widget.programId, _hotelId));
     if (!mounted) return;
-    setState(() => _busy = false);
-    if (!ok) {
-      showCatchNotice(
-        context,
-        l10n.hostProgramIdsDecisionFailed,
-        tone: CatchNoticeTone.danger,
-      );
-    }
+    setState(() {
+      _deciding = null;
+      _decisionFailed = !ok;
+    });
   }
 
   Future<void> _sendToHotel(String hotelId, String hotelName) =>
@@ -112,16 +112,18 @@ class _HostProgramIdTrackerScreenState
           tracker: tracker,
           filter: _filter,
           selectedGuestId: _guestId,
-          busy: _busy,
+          deciding: _deciding,
+          decisionFailed: _decisionFailed,
           onBack: () => hostWorkspaceBack(context),
           onHotel: (hotelId) => setState(() {
             _hotelId = hotelId;
             _guestId = null;
           }),
           onFilter: (filter) => setState(() => _filter = filter),
-          onSelect: (row) => setState(
-            () => _guestId = _guestId == row.guestId ? null : row.guestId,
-          ),
+          onSelect: (row) => setState(() {
+            _guestId = _guestId == row.guestId ? null : row.guestId;
+            _decisionFailed = false;
+          }),
           onDecide: (row, decision) => unawaited(_decide(row, decision)),
           onSendToHotels: sendTo == null
               ? null

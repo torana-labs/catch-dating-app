@@ -97,10 +97,7 @@ class HostResponsesQueryBody extends StatelessWidget {
           variant: CatchTextVariant.bodySmall,
           tone: CatchTextTone.secondary,
         ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g8,
-          wrap: true,
+        CatchToolRow(
           children: [
             CatchButton(
               key: const ValueKey<String>('response-query-exit'),
@@ -109,22 +106,20 @@ class HostResponsesQueryBody extends StatelessWidget {
               variant: CatchButtonVariant.quiet,
               onPressed: onExit,
             ),
-            CatchButton(
+            CatchToolButton(
               key: const ValueKey<String>('response-query-sort'),
               label: sortLabel,
-              leading: CatchIcon(CatchIcons.sort),
-              variant: CatchButtonVariant.secondary,
-              size: CatchButtonSize.sm,
+              icon: CatchIcons.sort,
               onPressed: loading ? _wait : onSort,
             ),
-            CatchButton(
+            CatchToolButton(
               key: const ValueKey<String>('response-query-filter'),
-              label: filterCount == 0
-                  ? l10n.hostResponseQueryEditorTitle
+              label: l10n.hostResponseQueryEditorTitle,
+              semanticsLabel: filterCount == 0
+                  ? null
                   : l10n.hostResponseQueryFilterCount(count: filterCount),
-              leading: CatchIcon(CatchIcons.filters),
-              variant: CatchButtonVariant.secondary,
-              size: CatchButtonSize.sm,
+              icon: CatchIcons.filters,
+              count: filterCount,
               onPressed: loading
                   ? _wait
                   : view.catalog.isEmpty
@@ -208,7 +203,6 @@ class HostResponsesQueryBody extends StatelessWidget {
                       CatchButton(
                         key: const ValueKey<String>('response-query-offer'),
                         label: l10n.hostResponseOfferEvent,
-                        size: CatchButtonSize.sm,
                         onPressed: onOffer,
                       ),
                     CatchButton(
@@ -274,22 +268,17 @@ class HostResponsesQueryBody extends StatelessWidget {
             title: l10n.hostFormsResponsesExportTitle,
             dividers: CatchSectionPlacement.none,
             children: [
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                wrap: true,
+              CatchToolRow(
                 children: [
                   for (final format in HostFormExportFormat.values)
-                    CatchButton(
+                    CatchToolButton(
                       key: ValueKey<String>('response-export-${format.name}'),
                       label: exportBusy && export.command?.format == format
                           ? l10n.hostAudiencePreparingExport
                           : format == HostFormExportFormat.csv
                           ? l10n.hostFormExportCsv
                           : l10n.hostFormExportXlsx,
-                      variant: CatchButtonVariant.secondary,
-                      size: CatchButtonSize.sm,
-                      leading: CatchIcon(CatchIcons.download),
+                      icon: CatchIcons.download,
                       onPressed: !counted || exportBusy || exportWaiting
                           ? null
                           : () => onExport!(format),
@@ -301,16 +290,15 @@ class HostResponsesQueryBody extends StatelessWidget {
                       variant: CatchButtonVariant.quiet,
                       onPressed: onRetryExport,
                     ),
-                  if (export.status == HostResponseExportStatus.ready &&
-                      export.receipt?.downloadUrl != null)
-                    CatchButton(
-                      key: const ValueKey<String>('response-export-ready'),
-                      label: l10n.hostFormExportReady,
-                      size: CatchButtonSize.sm,
-                      onPressed: onOpenExport,
-                    ),
                 ],
               ),
+              if (export.status == HostResponseExportStatus.ready &&
+                  export.receipt?.downloadUrl != null)
+                CatchButton(
+                  key: const ValueKey<String>('response-export-ready'),
+                  label: l10n.hostFormExportReady,
+                  onPressed: onOpenExport,
+                ),
               if (switch (export.status) {
                     HostResponseExportStatus.stale =>
                       l10n.hostsHostAudienceRefresh,

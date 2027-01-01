@@ -151,7 +151,7 @@
     "notes": [
       "Every queue and directory header is this record with data; no screen builds its own header row.",
       "Flutter's CatchWorkspaceHeader measures the header inside CatchWorkspaceHeaderLayout; the title, views, filters and position props follow in the Flutter mirror.",
-      "CatchPaneHeader draws the system PaneHeader as data (title, kicker, count, note, back, trailing) inside a CatchWorkspaceHeader; views, filters and position follow."
+      "CatchPaneHeader draws the system PaneHeader as data (title, kicker, count, note, back, actions) inside a CatchWorkspaceHeader; views, filters and position follow."
     ]
   },
   "governance": {

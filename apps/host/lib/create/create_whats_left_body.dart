@@ -109,11 +109,15 @@ class CreateWhatsLeftBody extends StatelessWidget {
             ],
           ),
         if (onDelete case final onDelete?)
-          CatchButton.text(
-            key: const ValueKey<String>('create-delete-draft'),
-            label: l10n.hostCreateDeleteDraft,
-            tone: CatchButtonTone.danger,
-            onPressed: state.working ? null : onDelete,
+          CatchSection(
+            children: [
+              CatchLinkRow(
+                key: const ValueKey<String>('create-delete-draft'),
+                title: l10n.hostCreateDeleteDraft,
+                destructive: true,
+                onTap: state.working ? null : onDelete,
+              ),
+            ],
           ),
       ],
     );

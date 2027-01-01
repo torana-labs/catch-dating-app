@@ -518,7 +518,8 @@ class _ExploreBodyState extends State<ExploreBody> {
                 ),
                 // The see-all link sits under the rows it extends.
                 if (organizers.length > exploreOrganizerPreviewCount)
-                  CatchButton.text(
+                  CatchButton(
+                    variant: CatchButtonVariant.quiet,
                     label: _allOrganizers
                         ? l10n.exploreOrganizersShowFewer
                         : l10n.exploreOrganizersShowAll(
