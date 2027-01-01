@@ -170,10 +170,9 @@
         },
         {
           "symbol": "CatchPrivacyBadge",
-          "disposition": "repair",
-          "target": "CatchBadge.privacy",
-          "preview": "required",
-          "rationale": "Retain the typed trust semantics and localized icon/copy mapping while routing its chrome through the canonical badge grammar."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Retired 2027-01-01: no screen used it. Who can see something is one line of text beside it."
         },
         {
           "symbol": "OrganizerHostRoleBadge",
@@ -1015,9 +1014,9 @@
         },
         {
           "symbol": "CatchPrivacyBadge",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Typed visibility-to-copy/icon mapping delegates paint to CatchBadge.privacy; Variant names its public enum axis."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Retired 2027-01-01: no screen used it. Who can see something is one line of text beside it."
         },
         {
           "symbol": "CatchTicketStatusBadge",

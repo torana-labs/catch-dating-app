@@ -89,9 +89,6 @@ abstract final class CatchMotion {
   static Duration eventSuccessCountdown(int seconds) =>
       Duration(seconds: seconds);
 
-  static Duration eventSuccessPulsePeriod(int milliseconds) =>
-      Duration(milliseconds: milliseconds);
-
   /// The second line's rise: a touch past the first line and back.
   static const Curve launchReelJoinCurve = Cubic(0.5, 0, 0.2, 1.15);
 
@@ -104,7 +101,6 @@ abstract final class CatchMotion {
   static const Curve easeInCubicCurve = Curves.easeInCubic;
   static const Curve easeInOutCurve = Curves.easeInOut;
   static const Curve easeOutBackCurve = Curves.easeOutBack;
-  static const Curve easeOutCubicCurve = Curves.easeOutCubic;
   static const Curve easeOutCurve = Curves.easeOut;
   static const Curve springCurve = GeneratedCatchMotionTokens.springCurve;
 

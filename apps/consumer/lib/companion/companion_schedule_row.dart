@@ -7,15 +7,6 @@ import 'package:material_ui/material_ui.dart';
 /// One round of a guest's schedule: when, then who or where in bold, then
 /// what else helps them find it.
 class CompanionScheduleRow extends StatelessWidget {
-  const CompanionScheduleRow({
-    super.key,
-    required this.round,
-    required this.startsAt,
-    required this.endsAt,
-    required this.title,
-    this.body,
-  });
-
   /// A game: the partner, and in doubles the court and the other side.
   CompanionScheduleRow.game({
     super.key,

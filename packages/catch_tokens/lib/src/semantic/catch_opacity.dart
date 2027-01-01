@@ -107,9 +107,6 @@ abstract final class CatchOpacity {
   /// Frosted white overlay border for icon marks on dark activity imagery.
   static const double lightOverlayBorder = 0.42;
 
-  /// Event Success motif accent line opacity.
-  static const double eventSuccessMotifAccent = 0.34;
-
   /// Portable Event Success marquee asset tint.
   static const double revealCinematicAssetTint = 0.48;
 

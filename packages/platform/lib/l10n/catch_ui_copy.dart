@@ -1,4 +1,3 @@
-import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_ui/catch_ui.dart';
 
@@ -78,16 +77,6 @@ CatchFrameworkErrorCopy catchFrameworkErrorCopy(AppLocalizations l10n) =>
       title: l10n.coreCatchFrameworkErrorViewTextSomethingWentWrong,
       message: l10n.coreCatchFrameworkErrorViewTextThisScreenHitA,
       debugDetailsLabel: l10n.coreCatchFrameworkErrorViewTextDeveloperDetails,
-    );
-
-/// Keeps visibility labels and badge modes paired at the localization boundary.
-CatchPrivacyBadgeCopy catchPrivacyBadgeCopy(AppLocalizations l10n) =>
-    CatchPrivacyBadgeCopy(
-      privateToYouLabel: l10n.coreCatchPrivacyBadgeLabelPrivateToYou,
-      hostCanSeeLabel: l10n.coreCatchPrivacyBadgeLabelHostCanSee,
-      catchPrivateLabel: l10n.coreCatchPrivacyBadgeLabelCatchPrivate(
-        brand: Brand.name,
-      ),
     );
 
 /// Resolves the date picker's fixed toolbar and default-title copy.

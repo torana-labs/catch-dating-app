@@ -323,39 +323,6 @@ Widget catchStatusDotContractStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Contract states',
-  type: CatchPrivacyBadge,
-  path: '[Core primitives]/Status',
-)
-Widget catchPrivacyBadgeContractStates(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'CatchPrivacyBadge',
-    contractId: 'catch.privacy_badge',
-    states: const ['private-to-you', 'catch-private', 'host-visible'],
-    children: [
-      WidgetbookContractStateCard(
-        label: 'private-to-you',
-        child: CatchPrivacyBadge(copy: catchPrivacyBadgeCopy(context.l10n)),
-      ),
-      WidgetbookContractStateCard(
-        label: 'catch-private',
-        child: CatchPrivacyBadge(
-          copy: catchPrivacyBadgeCopy(context.l10n),
-          variant: CatchPrivacyBadgeVariant.catchPrivate,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'host-visible',
-        child: CatchPrivacyBadge(
-          copy: catchPrivacyBadgeCopy(context.l10n),
-          variant: CatchPrivacyBadgeVariant.hostCanSee,
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
   name: 'Floating states',
   type: CatchButton,
   path: '[Core primitives]/Actions',

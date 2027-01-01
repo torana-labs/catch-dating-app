@@ -11977,44 +11977,6 @@
     "x-owner": "marketing",
     "x-surface": "public_profile.quality"
   },
-  "coreCatchPrivacyBadgeLabelPrivateToYou": "Private to you",
-  "@coreCatchPrivacyBadgeLabelPrivateToYou": {
-    "description": "Product copy supplied by packages/platform/lib/l10n/catch_ui_copy.dart (label).",
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "core.widgets.catch_privacy_badge"
-  },
-  "coreCatchPrivacyBadgeLabelHostCanSee": "Host can see",
-  "@coreCatchPrivacyBadgeLabelHostCanSee": {
-    "description": "Product copy supplied by packages/platform/lib/l10n/catch_ui_copy.dart (label).",
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "core.widgets.catch_privacy_badge"
-  },
-  "coreCatchPrivacyBadgeLabelCatchPrivate": "Private",
-  "@coreCatchPrivacyBadgeLabelCatchPrivate": {
-    "description": "Privacy badge on data only the app itself sees, never the host or other guests. The brand name comes from the brand record.",
-    "placeholders": {
-      "brand": {}
-    },
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "core.widgets.catch_privacy_badge"
-  },
-  "eventSuccessEventSuccessLiveRevealCardLabelPodReveal": "Your group",
-  "@eventSuccessEventSuccessLiveRevealCardLabelPodReveal": {
-    "description": "Product copy used by apps/consumer/lib/companion/reveal/event_success_reveal_assignment_kind.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_live_reveal_card"
-  },
-  "eventSuccessEventSuccessLiveRevealCardLabelRotationReveal": "Your partner",
-  "@eventSuccessEventSuccessLiveRevealCardLabelRotationReveal": {
-    "description": "Product copy used by apps/consumer/lib/companion/reveal/event_success_reveal_assignment_kind.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_live_reveal_card"
-  },
   "eventSuccessControlRoomExclusionAlertTitle": "Guests need an introduction",
   "@eventSuccessControlRoomExclusionAlertTitle": {
     "description": "Live Control Room intervention title when checked-in attendees reach the exclusion threshold.",
@@ -14771,8 +14733,6 @@
   "@hostFormsLetInFailed": {"description": "Form page: letting someone in failed.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms"},
   "hostFormsResponseFailed": "That did not save. Try again.",
   "@hostFormsResponseFailed": {"description": "One answer: a review or conversion failed.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms"},
-  "eventSuccessLiveControlStandingsRevealLabel": "Standings",
-  "@eventSuccessLiveControlStandingsRevealLabel": {"description": "Labels the standings reveal mode in the live event control room.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation.event_success_live_reveal_card"},
   "eventSuccessLiveControlPointsValue": "{points, plural, =1{1 pt} other{{points} pts}}",
   "@eventSuccessLiveControlPointsValue": {"description": "Formats a unit score in the published standings.", "placeholders": {"points": {"type": "num"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "event_success.presentation.live_reveal_parts.event_success_live_reveal_widgets"},
   "eventSuccessLiveControlRankValue": "Rank {rank}",
