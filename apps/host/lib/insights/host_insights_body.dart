@@ -92,6 +92,7 @@ class HostInsightsBody extends StatelessWidget {
       asideBuilder: (state) => [
         HostInsightsSourcesSection(state: state),
         HostInsightsNightsSection(
+          showMonths: state.range == HostInsightsRange.ninetyDays,
           nights: state.nights,
           onOpenNight: onOpenNight,
         ),

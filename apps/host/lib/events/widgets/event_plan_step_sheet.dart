@@ -1,7 +1,9 @@
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -18,6 +20,7 @@ class HostEventPlanStepSheet extends StatefulWidget {
     required this.onSave,
     this.onRemove,
     this.saving = false,
+    this.saveError,
   });
 
   /// The step as it is now; a new step's id is already chosen.
@@ -30,6 +33,9 @@ class HostEventPlanStepSheet extends StatefulWidget {
   /// Takes the step out of the plan; null when it cannot be removed.
   final VoidCallback? onRemove;
   final bool saving;
+
+  /// Why the last save did not go through; what was typed stays.
+  final Object? saveError;
 
   @override
   State<HostEventPlanStepSheet> createState() => _HostEventPlanStepSheetState();
@@ -55,6 +61,8 @@ class _HostEventPlanStepSheetState extends State<HostEventPlanStepSheet> {
           : l10n.hostEventsPlanEditStep,
       footer: CatchStack(
         children: [
+          if (widget.saveError case final error?)
+            CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
           CatchButton(
             key: const ValueKey<String>('host-event-plan-step-save'),
             label: l10n.hostEventsPlanStepSave,

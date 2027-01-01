@@ -868,7 +868,7 @@
     "x-surface": "hosts.insights",
     "x-max-chars": 32
   },
-  "hostInsightsSearches": "{count, plural, =1{Shown in 1 search} other{Shown in {count} searches}}",
+  "hostInsightsSearches": "{count, plural, =1{Shown in 1 search on the website} other{Shown in {count} searches on the website}}",
   "@hostInsightsSearches": {
     "description": "Insights row: how many website searches showed the organizer in the period.",
     "placeholders": {
@@ -896,7 +896,7 @@
     "x-surface": "hosts.insights",
     "x-max-chars": 40
   },
-  "hostInsightsLinkClicks": "{count, plural, =1{1 link click} other{{count} link clicks}}",
+  "hostInsightsLinkClicks": "{count, plural, =1{1 tap on your links} other{{count} taps on your links}}",
   "@hostInsightsLinkClicks": {
     "description": "Insights row subtitle: clicks on the organizer page links in the period.",
     "placeholders": {
@@ -1065,6 +1065,22 @@
     "x-owner": "product",
     "x-surface": "hosts.event_report",
     "x-max-chars": 28
+  },
+  "hostEventReportFree": "Free event",
+  "@hostEventReportFree": {
+    "description": "Event report, under the Ticket sales dash or zero: the event had no price.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.event_report",
+    "x-max-chars": 24
+  },
+  "hostEventReportNoFigure": "Not known yet",
+  "@hostEventReportNoFigure": {
+    "description": "Event report, under the Ticket sales dash: the event's sales are not in the report yet.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.event_report",
+    "x-max-chars": 24
   },
   "hostEventReportFirstTime": "first time with you",
   "@hostEventReportFirstTime": {
@@ -1407,7 +1423,7 @@
     "x-surface": "hosts.event_report",
     "x-max-chars": 20
   },
-  "hostEventReportDownloadGuestList": "Guest list and check-ins",
+  "hostEventReportDownloadGuestList": "Guest list",
   "@hostEventReportDownloadGuestList": {
     "description": "Event report export row: the guest list with check-ins.",
     "x-audience": "host",
@@ -1415,7 +1431,7 @@
     "x-surface": "hosts.event_report",
     "x-max-chars": 32
   },
-  "hostEventReportDownloadPayments": "Bookings and payments",
+  "hostEventReportDownloadPayments": "Bookings",
   "@hostEventReportDownloadPayments": {
     "description": "Event report export row: bookings with their payments.",
     "x-audience": "host",
@@ -1423,9 +1439,32 @@
     "x-surface": "hosts.event_report",
     "x-max-chars": 32
   },
-  "hostEventReportDownloadCsv": "CSV",
-  "@hostEventReportDownloadCsv": {
-    "description": "Event report export row value: the file type.",
+  "hostEventReportDownloadAction": "Download",
+  "@hostEventReportDownloadAction": {
+    "description": "Event report export row: the button that downloads the file.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.event_report"
+  },
+  "hostEventReportDownloadActionLabel": "Download {file}",
+  "@hostEventReportDownloadActionLabel": {
+    "description": "Event report export row: what a screen reader says for the download button.",
+    "placeholders": {"file": {"type": "String", "example": "Guest list"}},
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.event_report"
+  },
+  "hostEventReportDownloadGuestListDetail": "CSV with check-ins",
+  "@hostEventReportDownloadGuestListDetail": {
+    "description": "Event report export row, second line: the file type and what the guest list holds.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.event_report",
+    "x-max-chars": 6
+  },
+  "hostEventReportDownloadPaymentsDetail": "CSV with payments",
+  "@hostEventReportDownloadPaymentsDetail": {
+    "description": "Event report export row, second line: the file type and what the bookings file holds.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.event_report",
@@ -23082,6 +23121,8 @@
   "@hostEventsProgramsTitle": {"description": "Events section: the organizer's programs.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsNewProgram": "New program",
   "@hostEventsNewProgram": {"description": "Programs section action.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
+  "hostEventsNewProgramNote": "For a wedding, an offsite or anything with several functions",
+  "@hostEventsNewProgramNote": {"description": "Under the New program row on the Events tab, while the organizer has no program.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsThisWeekTitle": "This week",
   "@hostEventsThisWeekTitle": {"description": "Events section: the coming seven days.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events.series"},
   "hostEventsThisWeekEmpty": "Nothing else this week.",
@@ -28278,7 +28319,7 @@
   "@hostEventsMenuDefaultsNote": {"description": "Organizer tab and team: The Events tab's menu. Text: Events MenuDefaultsNote.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostEventsMenuGuide": "Live event guide",
   "@hostEventsMenuGuide": {"description": "Organizer tab and team: The Events tab's menu. Text: Events MenuGuide.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
-  "hostEventsMenuGuideNote": "The plan each new event starts with",
+  "hostEventsMenuGuideNote": "The steps you follow on the night",
   "@hostEventsMenuGuideNote": {"description": "Organizer tab and team: The Events tab's menu. Text: Events MenuGuideNote.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostEventsMenuRehearse": "Rehearse a night",
   "@hostEventsMenuRehearse": {"description": "Organizer tab and team: The Events tab's menu. Text: Events MenuRehearse.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
