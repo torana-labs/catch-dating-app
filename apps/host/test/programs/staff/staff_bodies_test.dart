@@ -140,6 +140,32 @@ void main() {
         ),
       ),
       (
+        'arrivals',
+        StaffArrivalsBody(
+          state: const StaffArrivalsState.loading(),
+          onMove: (_, _) {},
+          onOpen: (_) {},
+          onRetry: () {},
+        ),
+      ),
+      (
+        'departures',
+        StaffDeparturesBody(
+          status: StaffDeparturesStatus.loading,
+          now: staffDayNow,
+          onRetry: () {},
+        ),
+      ),
+      (
+        'dispatch',
+        StaffDispatchBody(
+          state: const StaffDispatchState.loading(),
+          busy: false,
+          onDispatch: (_) {},
+          onRetry: () {},
+        ),
+      ),
+      (
         'work',
         StaffAssignmentsBody(
           status: StaffAssignmentsStatus.loading,

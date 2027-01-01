@@ -40,10 +40,10 @@ class StaffArrivalsState {
     : this(status: StaffArrivalsStatus.loading);
 
   /// A roster of the usual shape, drawn grey while the real one loads.
-  static const sample = StaffArrivalsState(
+  static final sample = StaffArrivalsState(
     status: StaffArrivalsStatus.content,
-    atCurb: [_sampleArrival, _sampleArrival],
-    landing: [_sampleArrival, _sampleArrival, _sampleArrival],
+    atCurb: [_sampleArrival(1), _sampleArrival(2)],
+    landing: [_sampleArrival(3), _sampleArrival(4), _sampleArrival(5)],
   );
 
   const StaffArrivalsState.error() : this(status: StaffArrivalsStatus.error);
@@ -128,14 +128,15 @@ class StaffArrivalsState {
       landing.fold(0, (sum, arrival) => sum + arrival.row.passengers);
 }
 
-const _sampleArrival = StaffArrival(
+// Each row needs its own id: the page builds its keys from them.
+StaffArrival _sampleArrival(int index) => StaffArrival(
   row: ArrivalsRosterRow(
-    legId: 'loading',
+    legId: 'loading-$index',
     guestId: 'loading',
     partyId: null,
     guestDisplayName: CatchSkeleton.samplePersonName,
     partyLabel: null,
-    partyGuestIds: [],
+    partyGuestIds: const [],
     passengers: 2,
     luggageUnits: 0,
     flightNumber: null,
@@ -150,7 +151,7 @@ const _sampleArrival = StaffArrival(
     claimedByMe: false,
     destinationHotelId: null,
     destinationLabel: CatchSkeleton.sampleLocationText,
-    requiredCapabilities: {},
+    requiredCapabilities: const {},
     dedicatedVehicle: false,
     revision: 0,
   ),
