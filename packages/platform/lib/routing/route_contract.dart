@@ -69,6 +69,7 @@ enum Routes {
   reviewReplyScreen('/reviews/:reviewId/reply', AppRouteAudience.shared),
   settingsScreen('/settings', AppRouteAudience.consumer),
   messagingPermissionsScreen('/settings/whatsapp', AppRouteAudience.consumer),
+  blockedPeopleScreen('/settings/blocked', AppRouteAudience.consumer),
   launchAccessScreen('/settings/launch-access', AppRouteAudience.consumer),
   paymentHistoryScreen('/payment-history', AppRouteAudience.consumer),
   myMembershipsScreen('/memberships', AppRouteAudience.consumer),
