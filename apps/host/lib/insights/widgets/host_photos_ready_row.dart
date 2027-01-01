@@ -11,12 +11,15 @@ class HostPhotosReadyRow extends StatelessWidget {
     super.key,
     required this.notice,
     required this.onTell,
+    this.telling = false,
   });
 
   final EventPhotosReadyNotice notice;
 
-  /// Null while guests are being told.
-  final VoidCallback? onTell;
+  final VoidCallback onTell;
+
+  /// Guests are being told.
+  final bool telling;
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +38,7 @@ class HostPhotosReadyRow extends StatelessWidget {
       support: l10n.hostPhotosReadyBody,
       action: CatchRowEndAction(
         label: l10n.hostPhotosReadySend,
+        busy: telling,
         onPressed: onTell,
       ),
     );

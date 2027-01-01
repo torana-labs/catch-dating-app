@@ -22,7 +22,6 @@ final _variants = <CatchTopBar>[
         icon: CatchIcons.search,
         tooltip: 'Search',
         onPressed: () {},
-        size: GeneratedCatchSizeTokens.controlMd,
       ),
     ],
   ),

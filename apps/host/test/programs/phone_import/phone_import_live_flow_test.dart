@@ -20,6 +20,7 @@ import 'package:catch_programmes/domain/phone_import_batch.dart';
 import 'package:catch_programmes/domain/phone_import_draft.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
@@ -446,10 +447,10 @@ void main() {
     await _tap(tester, 'phone-import-add-${asha.id}');
     await tester.tap(find.text('Add to guest list'));
     await pumpFeatureUi(tester);
-    expect(find.text('Saving…'), findsOneWidget);
+    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
     await _tap(tester, 'phone-import-add-${dad.id}');
-    expect(find.text('Saving…'), findsNWidgets(2));
-    expect(find.text('Add'), findsOneWidget);
+    expect(find.byType(CatchLoadingIndicator), findsNWidgets(2));
+    expect(find.text('Add 1 ready guest'), findsOneWidget);
     for (final answer in answers) {
       answer.complete();
       await pumpFeatureUi(tester);

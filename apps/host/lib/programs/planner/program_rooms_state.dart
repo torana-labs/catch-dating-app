@@ -1,5 +1,6 @@
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 
 /// Rooms at one hotel: the program (for its hotels) and the hotel's room
@@ -61,3 +62,37 @@ class HostProgramRoomsState {
   ProgramRoomBlock? block(String? roomBlockId) =>
       blocks.where((block) => block.roomBlockId == roomBlockId).firstOrNull;
 }
+
+/// The shape of a hotel's rooms while they load, never shown as text.
+final hostProgramRoomsSample = HostProgramRoomsState(
+  program: HostProgramState(
+    status: HostProgramStatus.ready,
+    detail: OrganizerProgramDetail(
+      program: HostProgramState.sample.detail!.program,
+      functions: const [],
+      pickupPoints: const [],
+      hotels: const [
+        ProgramHotel(hotelId: '', name: CatchSkeleton.sampleLocationText),
+      ],
+      counts: const {},
+    ),
+  ),
+  hotelId: '',
+  rooms: ProgramHotelRooms(
+    programId: '',
+    hotelId: '',
+    hotelName: '',
+    accessExpiresAt: null,
+    generatedAt: DateTime(2026),
+    roomBlocks: const [],
+    stays: const [],
+    unplacedGuests: [
+      for (var index = 0; index < 4; index++)
+        ProgramUnplacedGuest(
+          guestId: 'loading-$index',
+          displayName: CatchSkeleton.samplePersonName,
+          suggestedRoomBlockId: null,
+        ),
+    ],
+  ),
+);

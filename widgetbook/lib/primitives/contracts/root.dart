@@ -97,7 +97,6 @@ Widget catchCopyScopeContractStates(BuildContext context) {
             search: CatchSearchFieldCopy(
               searchLabel: 'Rechercher',
               clearTooltip: (label) => 'Effacer $label',
-              closeSearchLabel: 'Fermer la recherche',
               filterLabel: 'Filtrer',
               filterCountLabel: (count) => 'Filtrer, $count',
             ),
@@ -114,6 +113,7 @@ Widget catchCopyScopeContractStates(BuildContext context) {
             chooseTime: 'Choisir une heure',
             chooseSeveral: 'Choisir',
             keepOne: CatchCopy.english.keepOne,
+            pickUpTo: CatchCopy.english.pickUpTo,
             outsideLimits: CatchCopy.english.outsideLimits,
           ),
           child: CatchStack(

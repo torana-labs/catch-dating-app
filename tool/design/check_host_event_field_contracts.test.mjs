@@ -8,42 +8,11 @@ import {
   scanHostEventFieldSource,
 } from "./check_host_event_field_contracts.mjs";
 
-test("flags activity choice fields without itemAccentBuilder", () => {
-  const findings = scanHostEventFieldSource({
-    relativePath:
-      "apps/host/lib/events/event_edit_body.dart",
-    source: [
-      "CatchField<ActivityKind>.choices(",
-      "  values: ActivityKind.values,",
-      "  itemLabelBuilder: (value) => value.label,",
-      ")",
-    ].join("\n"),
-  });
-
-  assert.equal(findings.length, 1);
-  assert.equal(findings[0].rule, "HOST-EVENT-FIELD-001");
-});
-
-test("allows activity choice fields with itemAccentBuilder", () => {
-  const findings = scanHostEventFieldSource({
-    relativePath:
-      "apps/host/lib/events/event_edit_body.dart",
-    source: [
-      "CatchField<PaceLevel>.choices(",
-      "  values: PaceLevel.values,",
-      "  itemAccentBuilder: (_) => activity.accent,",
-      ")",
-    ].join("\n"),
-  });
-
-  assert.equal(findings.length, 0);
-});
-
 test("flags initially open event create fields", () => {
   const findings = scanHostEventFieldSource({
     relativePath:
       "apps/host/lib/events/event_edit_body.dart",
-    source: "CatchField<String>.choices(disclosureMode: CatchFieldMode.localExpanded)",
+    source: "CatchField<String>.control(disclosureMode: CatchFieldMode.localExpanded)",
   });
 
   assert.equal(findings.length, 1);
@@ -55,18 +24,9 @@ test("typed disclosure modes distinguish an expanded seed from interaction-owned
     relativePath: "apps/host/lib/events/event_edit_body.dart",
     source,
   });
-  assert.equal(scan("CatchField.choices(disclosureMode: CatchFieldMode.controlledExpanded)").length, 1);
-  assert.equal(scan("CatchField.choices(disclosureMode: CatchFieldMode.localCollapsed)").length, 0);
-  assert.equal(scan("CatchField.choices(disclosureMode: accordion.isExpanded(id) ? CatchFieldMode.controlledExpanded : CatchFieldMode.controlledCollapsed)").length, 0);
-});
-
-test("commented accent builders cannot satisfy activity color ownership", () => {
-  const findings = scanHostEventFieldSource({
-    relativePath: "apps/host/lib/events/event_edit_body.dart",
-    source: "CatchField<ActivityKind>.choices(// itemAccentBuilder: (_) => accent,\n values: ActivityKind.values)",
-  });
-  assert.equal(findings.length, 1);
-  assert.equal(findings[0].rule, "HOST-EVENT-FIELD-001");
+  assert.equal(scan("CatchField.control(disclosureMode: CatchFieldMode.controlledExpanded)").length, 1);
+  assert.equal(scan("CatchField.control(disclosureMode: CatchFieldMode.localCollapsed)").length, 0);
+  assert.equal(scan("CatchField.control(disclosureMode: accordion.isExpanded(id) ? CatchFieldMode.controlledExpanded : CatchFieldMode.controlledCollapsed)").length, 0);
 });
 
 test("flags event accordions seeded with an expanded field", () => {
@@ -88,7 +48,7 @@ test("repository scan covers the Host app", () => {
   fs.mkdirSync(path.dirname(sourcePath), {recursive: true});
   fs.writeFileSync(
     sourcePath,
-    "CatchField<ActivityKind>.choices(itemAccentBuilder: (_) => accent)",
+    "CatchField.control(disclosureMode: CatchFieldMode.localCollapsed)",
   );
 
   const result = scanHostEventFieldContracts({root});

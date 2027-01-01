@@ -10,10 +10,6 @@ extension _CatchFieldEdit on _CatchFieldState {
     final vertical = outlined
         ? CatchFieldTokens.boxRowVerticalPadding
         : CatchFieldTokens.rowVerticalPadding;
-    final contentInsets = CatchFieldGeometryScope.contentInsetsOf(context);
-    if (contentInsets != null) {
-      return contentInsets.copyWith(top: vertical, bottom: vertical);
-    }
     final containerOwnsGutter =
         CatchFieldGeometryScope.gutterOwnershipOf(context) ==
         CatchFieldGeometryScopeMode.container;

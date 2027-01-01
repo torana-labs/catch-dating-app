@@ -124,9 +124,7 @@ class CatchPrimaryActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent =
-        action.accentColor == null &&
-            action.emphasis == CatchDockActionEmphasis.accent
+    final accent = action.emphasis == CatchDockActionEmphasis.accent
         ? CatchRootScope.maybeOf(context)?.format ?? CatchFormat.games
         : null;
     return CatchButton(
@@ -134,7 +132,6 @@ class CatchPrimaryActionButton extends StatelessWidget {
       label: action.label,
       onPressed: action.pressedWhile(waits),
       fullWidth: true,
-      accentColor: action.accentColor,
       backgroundColor: accent?.accent,
       foregroundColor: accent?.ink,
       status: action.loading

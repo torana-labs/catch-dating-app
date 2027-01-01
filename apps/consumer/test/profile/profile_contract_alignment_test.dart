@@ -63,14 +63,6 @@ List<String> _alignmentIssues<P>(
         '${entry.key}: expected ${entry.value}, found ${contract.path}',
       );
     }
-    if (row case CatchFormTextRow<P>(
-      maxLength: final explicitMax?,
-    ) when contract.maxLength != null && explicitMax > contract.maxLength!) {
-      issues.add(
-        '${entry.key}: explicit maxLength $explicitMax exceeds contract '
-        'maxLength ${contract.maxLength}',
-      );
-    }
   }
   return issues;
 }
@@ -79,6 +71,5 @@ CatchContractFieldConstraints? _contractFor<P>(CatchFormRowDescriptor<P> row) {
   if (row is CatchFormTextRow<P>) return row.contract;
   if (row is CatchFormSingleChoiceRow<P, Object?>) return row.contract;
   if (row is CatchFormMultiChoiceRow<P, Object?>) return row.contract;
-  if (row is CatchFormCustomRow<P>) return row.contract;
   return null;
 }

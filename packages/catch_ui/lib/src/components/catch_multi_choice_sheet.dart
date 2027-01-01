@@ -28,6 +28,7 @@ class CatchMultiChoiceSheet<T extends Object> extends StatefulWidget {
     required this.values,
     required this.onChanged,
     this.needsOne = false,
+    this.max,
   });
 
   final String title;
@@ -38,6 +39,24 @@ class CatchMultiChoiceSheet<T extends Object> extends StatefulWidget {
   /// Whether the last choice stays ticked. The sheet says why once it is tapped.
   final bool needsOne;
 
+  /// The most that can be ticked, said the same way; null takes them all.
+  final int? max;
+
+  /// Why [next] can't take the place of [values], or null where it can.
+  static String? refusal(
+    BuildContext context,
+    Set<Object> values,
+    Set<Object> next, {
+    required bool needsOne,
+    required int? max,
+  }) {
+    final copy = CatchCopyScope.of(context);
+    if (next.isEmpty && needsOne) return copy.keepOne;
+    // One can always be taken out, even while too many are chosen.
+    final full = max != null && next.length > max;
+    return full && next.length > values.length ? copy.pickUpTo(max) : null;
+  }
+
   @override
   State<CatchMultiChoiceSheet<T>> createState() =>
       _CatchMultiChoiceSheetState<T>();
@@ -47,13 +66,19 @@ class _CatchMultiChoiceSheetState<T extends Object>
     extends State<CatchMultiChoiceSheet<T>> {
   late Set<T> _values = widget.values;
   String _query = '';
-  bool _kept = false;
+  String? _refused;
 
   void _tick(T value, bool chosen) {
     final values = chosen ? {..._values, value} : _values.difference({value});
-    final kept = values.isEmpty && widget.needsOne;
-    if (_kept != kept) setState(() => _kept = kept);
-    if (kept) return;
+    final refused = CatchMultiChoiceSheet.refusal(
+      context,
+      _values,
+      values,
+      needsOne: widget.needsOne,
+      max: widget.max,
+    );
+    if (_refused != refused) setState(() => _refused = refused);
+    if (refused != null) return;
     catchSelectionHaptic();
     setState(() => _values = values);
     widget.onChanged(values);
@@ -62,13 +87,14 @@ class _CatchMultiChoiceSheetState<T extends Object>
   @override
   Widget build(BuildContext context) {
     final typed = foldedSearch(_query.trim());
-    final why = _kept
-        ? CatchText(
-            CatchCopyScope.of(context).keepOne,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          )
-        : null;
+    final why = switch (_refused) {
+      final refused? => CatchText(
+        refused,
+        variant: CatchTextVariant.bodySmall,
+        tone: CatchTextTone.secondary,
+      ),
+      null => null,
+    };
     final list = CatchSection(
       empty: CatchCopyScope.of(context).noMatches,
       children: [

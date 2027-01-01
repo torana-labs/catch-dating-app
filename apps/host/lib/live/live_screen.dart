@@ -246,10 +246,7 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
           final views = hostLiveViews(state, expanded: expanded, seats: seats);
           if (views.length < 2) {
             const key = ValueKey<String>('host-live-screen');
-            // The tablet's two panes scroll on their own.
-            return expanded
-                ? CatchScreen.fixed(key: key, topBar: topBar, body: now)
-                : CatchScreen(key: key, topBar: topBar, body: now);
+            return CatchScreen(key: key, topBar: topBar, body: now);
           }
           return CatchViewScreen<HostLiveView>(
             key: const ValueKey<String>('host-live-screen'),
@@ -259,42 +256,26 @@ class _HostLiveScreenState extends ConsumerState<HostLiveScreen> {
             onSelected: _select,
             views: [
               for (final view in views)
-                // The tablet's two panes scroll on their own.
-                if (view == HostLiveView.now && expanded)
-                  CatchScreenView<HostLiveView>.fixed(
-                    value: view,
-                    label: hostLiveViewLabel(
-                      l10n,
-                      view,
-                      outcome: state.outcome,
-                      contests: state.contests,
-                    ),
-                    body: now,
-                    dock: matches?.dock,
-                  )
-                else
-                  CatchScreenView<HostLiveView>(
-                    value: view,
-                    label: hostLiveViewLabel(
-                      l10n,
-                      view,
-                      outcome: state.outcome,
-                      contests: state.contests,
-                    ),
-                    dock: view == HostLiveView.now ? matches?.dock : null,
-                    body: switch (view) {
-                      HostLiveView.now => now,
-                      HostLiveView.scores when matches != null =>
-                        HostMatchesStandingsBody(
-                          state: matches.state,
-                          onRetry: matches.onRetry,
-                        ),
-                      HostLiveView.scores => HostLiveScoresSection(
-                        event: event,
-                      ),
-                      HostLiveView.room => HostLiveRoomSection(event: event),
-                    },
+                CatchScreenView<HostLiveView>(
+                  value: view,
+                  label: hostLiveViewLabel(
+                    l10n,
+                    view,
+                    outcome: state.outcome,
+                    contests: state.contests,
                   ),
+                  dock: view == HostLiveView.now ? matches?.dock : null,
+                  body: switch (view) {
+                    HostLiveView.now => now,
+                    HostLiveView.scores when matches != null =>
+                      HostMatchesStandingsBody(
+                        state: matches.state,
+                        onRetry: matches.onRetry,
+                      ),
+                    HostLiveView.scores => HostLiveScoresSection(event: event),
+                    HostLiveView.room => HostLiveRoomSection(event: event),
+                  },
+                ),
             ],
           );
         },

@@ -20,7 +20,7 @@ class HostTodayUnfinishedRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final day = item.day;
-    return CatchIndexRow(
+    return CatchEventRow(
       key: ValueKey<String>('host-today-unfinished-${item.id}'),
       title: item.name.isEmpty ? l10n.hostEventsDraftUntitled : item.name,
       date: day == null
@@ -33,7 +33,7 @@ class HostTodayUnfinishedRow extends StatelessWidget {
               day: EventFormatters.shortWeekday(day),
               date: '${day.day}',
             ),
-      meta: switch (item) {
+      support: switch (item) {
         HostTodayPhoneDraft() => l10n.hostTodayUnfinishedPhoneDraft,
         HostTodayEventDraft(:final item) when item.detailsConfigured =>
           l10n.hostTodayUnfinishedReady,
@@ -42,7 +42,7 @@ class HostTodayUnfinishedRow extends StatelessWidget {
         HostTodayEventEdit() => l10n.hostTodayUnfinishedEdit,
         HostTodayPhoneContacts() => l10n.hostTodayUnfinishedContacts,
       },
-      progress: switch (item) {
+      meter: switch (item) {
         HostTodayPhoneDraft(:final left, :final total) => CatchIndexRowProgress(
           value: total - left,
           max: total,
@@ -58,20 +58,19 @@ class HostTodayUnfinishedRow extends StatelessWidget {
         HostTodayEventEdit() => null,
       },
       onTap: onTap,
-      end: switch (item) {
-        HostTodayPhoneDraft(:final left) when left > 0 => CatchRowEnd.value(
+      status: switch (item) {
+        HostTodayPhoneDraft(:final left) when left > 0 =>
           l10n.hostTodayUnfinishedLeft(count: left),
+        HostTodayEventEdit(:final edit) => l10n.hostTodayUnfinishedChanges(
+          count: edit.changed.length,
         ),
-        HostTodayEventEdit(:final edit) => CatchRowEnd.value(
-          l10n.hostTodayUnfinishedChanges(count: edit.changed.length),
+        HostTodayWeeklyDates(:final dates) => l10n.hostTodayUnfinishedDates(
+          count: dates.length,
         ),
-        HostTodayWeeklyDates(:final dates) => CatchRowEnd.value(
-          l10n.hostTodayUnfinishedDates(count: dates.length),
+        HostTodayPhoneContacts(:final pile) => l10n.hostTodayUnfinishedLeft(
+          count: pile.left,
         ),
-        HostTodayPhoneContacts(:final pile) => CatchRowEnd.value(
-          l10n.hostTodayUnfinishedLeft(count: pile.left),
-        ),
-        _ => const CatchRowEnd.opens(),
+        _ => null,
       },
     );
   }

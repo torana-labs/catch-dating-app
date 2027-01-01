@@ -87,30 +87,22 @@ class WidgetbookShellWindow extends StatelessWidget {
 
 /// The four host destinations the shell previews draw.
 List<CatchTabBarItem<String>> widgetbookShellItems() => [
-  CatchTabBarItem<String>(
-    id: 'today',
-    icon: CatchIcons.home,
-    label: 'Today',
-    section: 'Work',
-  ),
+  CatchTabBarItem<String>(id: 'today', icon: CatchIcons.home, label: 'Today'),
   CatchTabBarItem<String>(
     id: 'events',
     icon: CatchIcons.event,
     label: 'Events',
-    section: 'Work',
   ),
   CatchTabBarItem<String>(
     id: 'people',
     icon: CatchIcons.people,
     label: 'People',
     badgeCount: 4,
-    section: 'Audience',
   ),
   CatchTabBarItem<String>(
     id: 'organizer',
     icon: CatchIcons.organizer,
     label: 'Organizer',
-    section: 'Audience',
   ),
 ];
 

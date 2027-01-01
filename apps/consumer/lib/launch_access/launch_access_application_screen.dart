@@ -10,7 +10,6 @@ import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -229,7 +228,9 @@ class _LaunchAccessApplicationFormState
 
   void _next() {
     final draft = ref.read(launchAccessControllerProvider);
-    if (!_check(picked: draft.city.trim().isNotEmpty)) {
+    if (!_check(
+      picked: draft.city.trim().isNotEmpty && draft.eventTypes.isNotEmpty,
+    )) {
       return;
     }
     FocusManager.instance.primaryFocus?.unfocus();
@@ -238,7 +239,9 @@ class _LaunchAccessApplicationFormState
 
   Future<void> _submit() async {
     final draft = ref.read(launchAccessControllerProvider);
-    if (!_check(picked: _saysWhy(draft.whyCatch))) {
+    if (!_check(
+      picked: draft.availabilityWindows.isNotEmpty && _saysWhy(draft.whyCatch),
+    )) {
       return;
     }
     _submitted = true;
@@ -311,33 +314,28 @@ class _LaunchAccessApplicationFormState
                       ? [
                           CatchSection(
                             children: [
-                              CatchControlField(
+                              CatchMultiChoiceField<
+                                LaunchAccessAvailabilityWindow
+                              >(
                                 label: l10n
                                     .launchAccessLaunchAccessApplicationScreenLabelBestTimes,
-                                child:
-                                    CatchChoiceInput<
-                                      LaunchAccessAvailabilityWindow
-                                    >.form(
-                                      copy: catchFieldLabelTextCopy(l10n),
-                                      label: null,
-                                      contract: CatchContractConstraints
-                                          .accessApplicationDocumentAvailabilityWindows,
-                                      contractValueBuilder: (value) =>
-                                          value.name,
-                                      values:
-                                          LaunchAccessAvailabilityWindow.values,
-                                      itemLabelBuilder: (value) => value.label,
-                                      selected: draft.availabilityWindows,
-                                      mode: CatchChipMode.multiple,
-                                      onValidate: (_) =>
-                                          draft.availabilityWindows.isEmpty
-                                          ? l10n.launchAccessValidationChooseTime
-                                          : null,
-                                      onChanged: (next) => _edit(
-                                        (form) =>
-                                            form.setAvailabilityWindows(next),
-                                      ),
+                                error:
+                                    _checked &&
+                                        draft.availabilityWindows.isEmpty
+                                    ? l10n.launchAccessValidationChooseTime
+                                    : null,
+                                values: draft.availabilityWindows,
+                                options: [
+                                  for (final window
+                                      in LaunchAccessAvailabilityWindow.values)
+                                    CatchSelectionMenuItem(
+                                      value: window,
+                                      label: window.label,
                                     ),
+                                ],
+                                onChanged: (next) => _edit(
+                                  (form) => form.setAvailabilityWindows(next),
+                                ),
                               ),
                               CatchTextField(
                                 field: _LaunchField.instagram,
@@ -434,25 +432,22 @@ class _LaunchAccessApplicationFormState
                                   _edit((form) => form.setRole(role)),
                             ),
                           ),
-                          CatchControlField(
+                          CatchMultiChoiceField<LaunchAccessEventType>(
                             label: l10n
                                 .launchAccessLaunchAccessApplicationScreenLabelEventsYouWouldShow,
-                            child: CatchChoiceInput<LaunchAccessEventType>.form(
-                              copy: catchFieldLabelTextCopy(l10n),
-                              label: null,
-                              contract: CatchContractConstraints
-                                  .accessApplicationDocumentEventTypes,
-                              contractValueBuilder: (value) => value.name,
-                              values: LaunchAccessEventType.values,
-                              itemLabelBuilder: (value) => value.label,
-                              selected: draft.eventTypes,
-                              mode: CatchChipMode.multiple,
-                              onValidate: (_) => draft.eventTypes.isEmpty
-                                  ? l10n.launchAccessValidationChooseEventType
-                                  : null,
-                              onChanged: (next) =>
-                                  _edit((form) => form.setEventTypes(next)),
-                            ),
+                            error: _checked && draft.eventTypes.isEmpty
+                                ? l10n.launchAccessValidationChooseEventType
+                                : null,
+                            values: draft.eventTypes,
+                            options: [
+                              for (final type in LaunchAccessEventType.values)
+                                CatchSelectionMenuItem(
+                                  value: type,
+                                  label: type.label,
+                                ),
+                            ],
+                            onChanged: (next) =>
+                                _edit((form) => form.setEventTypes(next)),
                           ),
                         ])
                 CatchSkeleton.content(enabled: widget.loading, child: section),

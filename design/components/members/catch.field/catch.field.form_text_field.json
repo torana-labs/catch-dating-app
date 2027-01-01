@@ -2,7 +2,7 @@
   "id": "catch.field.form_text_field",
   "symbol": "CatchFormTextField",
   "file": "packages/catch_ui/lib/src/patterns/catch_form_text_field.dart",
-  "summary": "Text drafts, normalization and validation with list-owned explicit confirmation or on-blur saves.",
+  "summary": "Text drafts, normalization and validation, saved with Done.",
   "states": [
     "ready",
     "editing",
@@ -24,6 +24,6 @@
       "catch.field",
       "catch.field.form_choice_field"
     ],
-    "reason": "Owns a form text draft, normalization and validation under the list-owned explicit or on-blur commit policy. The parent field owns native input and presentation; FormChoiceField edits typed selections."
+    "reason": "Owns a form text draft, normalization and validation, saved with Done. The parent field owns native input and presentation; FormChoiceField edits typed selections."
   }
 }

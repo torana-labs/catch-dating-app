@@ -129,9 +129,6 @@ class HostProgramTripsBody extends StatelessWidget {
               CatchMetricTile.stat(
                 label: l10n.hostProgramTripsNeedsLook,
                 value: '$needsLook',
-                note: needsLook == 0
-                    ? null
-                    : l10n.hostProgramTripsNeedsLookNote,
               ),
               CatchMetricTile.stat(
                 label: l10n.hostProgramTripsVendors,

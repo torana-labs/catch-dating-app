@@ -99,9 +99,7 @@ void _registerControlInteractionTests() {
     tester,
   ) async {
     final controller = TextEditingController(text: 'Saving value');
-    final focusNode = FocusNode();
     addTearDown(controller.dispose);
-    addTearDown(focusNode.dispose);
     var open = true;
     var openChanges = 0;
     var cancelCount = 0;
@@ -113,7 +111,6 @@ void _registerControlInteractionTests() {
             copy: catchFieldCopy(AppLocalizationsEn()),
             title: 'Prompt',
             controller: controller,
-            focusNode: focusNode,
             open: open,
             onOpenChanged: (value) {
               openChanges++;
@@ -130,7 +127,7 @@ void _registerControlInteractionTests() {
       ),
     );
     await tester.pump();
-    expect(focusNode.hasFocus, isTrue);
+    expect(_typing(tester, controller), isTrue);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pump();

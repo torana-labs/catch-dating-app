@@ -105,8 +105,8 @@ class CatchSheet extends StatelessWidget {
     this.glyph,
     this.badge,
     this.badgeTone = CatchBadgeTone.neutral,
-    this.trailing,
-  }) : _sections = null,
+  }) : trailing = null,
+       _sections = null,
        action = null,
        primary = null,
        secondary = null,
@@ -312,7 +312,7 @@ class CatchSheet extends StatelessWidget {
     }
     final badge = this.badge;
     final end = badge == null || badge.isEmpty
-        ? trailing
+        ? null
         : CatchBadge(label: badge, tone: badgeTone);
     final glyph = this.glyph;
     final hasHeader =

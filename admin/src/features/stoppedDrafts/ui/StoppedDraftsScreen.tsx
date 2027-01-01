@@ -86,7 +86,7 @@ export function StoppedDraftsScreen({controller}: {controller: StoppedDraftsCont
         {header}
         <CatchPaneLayout
           main={controller.loadState === "error" ? <CatchEmptyState title="Stopped drafts could not be loaded" message={controller.loadError ?? undefined}
-            actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={controller.retry} />} /> :
+            actions={<CatchButton label="Try again" variant="secondary" onPressed={controller.retry} />} /> :
             <CatchText as="p" tone="secondary" variant="body-small">Loading stopped drafts</CatchText>}
           pattern="feed"
         />

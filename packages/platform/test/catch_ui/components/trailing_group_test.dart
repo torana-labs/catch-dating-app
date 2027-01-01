@@ -9,18 +9,13 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   for (final width in [320.0, 390.0]) {
     for (final scale in [1.0, 2.0]) {
-      for (final kind in [
-        'badge',
-        'wide metadata',
-        'action',
-        'action with chevron',
-      ]) {
+      for (final kind in ['badge', 'wide metadata', 'action']) {
         testWidgets(
           'trailing value and $kind share $width at $scale',
           (tester) async {
             var taps = 0;
             const actionKey = ValueKey('trailing-action');
-            final interactive = kind.startsWith('action');
+            final interactive = kind == 'action';
             final action = switch (kind) {
               'badge' => const CatchBadge(
                 key: actionKey,
@@ -47,14 +42,12 @@ void main() {
                     body: Center(
                       child: SizedBox(
                         width: width,
-                        child: CatchField.nav(
+                        child: CatchField.content(
                           copy: catchFieldCopy(AppLocalizationsEn()),
                           title: 'Event One',
                           body: '12 Jun · Completed\n20 booked · 16 attended',
                           valueText: '₹1,200',
                           actions: action,
-                          showChevron: kind == 'action with chevron',
-                          onTap: () {},
                         ),
                       ),
                     ),
