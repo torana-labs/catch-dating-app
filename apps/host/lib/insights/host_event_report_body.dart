@@ -1,4 +1,5 @@
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_extensions.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/insights/host_event_coach_section.dart';
 import 'package:catch_host_app/insights/host_event_report_state.dart';
@@ -11,10 +12,9 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// The event report in board order: when it was and how it went, the four
-/// stats, the pairs who want to stay in touch, the post-event coach (or why
-/// it is withheld), what guests said, the photos
-/// for guests, the spotlight that brings the guests back to the next event, and the
-/// downloads.
+/// stats, the spotlight that brings the guests back to the next event, the pairs
+/// who want to stay in touch, the post-event coach (or why it is withheld), what
+/// guests said, the photos for guests, and the downloads.
 class HostEventReportBody extends StatelessWidget {
   const HostEventReportBody({
     super.key,
@@ -77,6 +77,52 @@ class HostEventReportBody extends StatelessWidget {
     return CatchPageBody.sections([
       header,
       _HostEventReportStats(state: state),
+      if (next != null && came != null && came > 0)
+        CatchSurface(
+          key: const ValueKey<String>('host-event-report-bring-back'),
+          block: CatchSurfaceBlock.spotlight,
+          color: _spotlightColor(state.format),
+          child: CatchStack(
+            children: [
+              CatchText(
+                next.capacityLimit > 0
+                    ? l10n.hostEventReportNextPlaces(
+                        day: EventFormatters.longWeekday(next.startTime),
+                        places: next.capacityLimit,
+                      )
+                    : EventFormatters.longWeekday(next.startTime),
+                variant: CatchTextVariant.labelKicker,
+                tone: CatchTextTone.secondary,
+              ),
+              CatchText(
+                l10n.hostEventReportBringBackTitle(
+                  count: came,
+                  when: state.tonight ? 'tonight' : 'other',
+                ),
+                variant: CatchTextVariant.displaySm,
+              ),
+              CatchText(l10n.hostEventReportBringBackBody(event: next.title)),
+              CatchStack(
+                direction: CatchStackDirection.row,
+                gap: CatchStackGap.g8,
+                wrap: true,
+                children: [
+                  CatchButton(
+                    label: l10n.hostEventReportInviteAll(count: came),
+                    size: CatchButtonSize.md,
+                    onPressed: onInviteAll,
+                  ),
+                  CatchButton(
+                    label: l10n.hostEventReportChoose,
+                    variant: CatchButtonVariant.quiet,
+                    size: CatchButtonSize.md,
+                    onPressed: onChoose,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       if (stayInTouch != null)
         CatchSurface(
           key: const ValueKey<String>('host-event-report-stay-in-touch'),
@@ -144,52 +190,6 @@ class HostEventReportBody extends StatelessWidget {
           ],
         ),
       ?photos,
-      if (next != null && came != null && came > 0)
-        CatchSurface(
-          key: const ValueKey<String>('host-event-report-bring-back'),
-          block: CatchSurfaceBlock.spotlight,
-          color: _spotlightColor(state.format),
-          child: CatchStack(
-            children: [
-              CatchText(
-                next.capacityLimit > 0
-                    ? l10n.hostEventReportNextPlaces(
-                        day: EventFormatters.longWeekday(next.startTime),
-                        places: next.capacityLimit,
-                      )
-                    : EventFormatters.longWeekday(next.startTime),
-                variant: CatchTextVariant.labelKicker,
-                tone: CatchTextTone.secondary,
-              ),
-              CatchText(
-                l10n.hostEventReportBringBackTitle(
-                  count: came,
-                  when: state.tonight ? 'tonight' : 'other',
-                ),
-                variant: CatchTextVariant.displaySm,
-              ),
-              CatchText(l10n.hostEventReportBringBackBody(event: next.title)),
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                wrap: true,
-                children: [
-                  CatchButton(
-                    label: l10n.hostEventReportInviteAll(count: came),
-                    size: CatchButtonSize.md,
-                    onPressed: onInviteAll,
-                  ),
-                  CatchButton(
-                    label: l10n.hostEventReportChoose,
-                    variant: CatchButtonVariant.quiet,
-                    size: CatchButtonSize.md,
-                    onPressed: onChoose,
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
       CatchSection(
         title: l10n.hostEventReportDownloadsTitle,
         children: [
@@ -253,9 +253,15 @@ class _HostEventReportStats extends StatelessWidget {
             value: state?.ticketSalesMinor,
             currencyCode: state?.currencyCode,
             figure: HostAnalyticsFigure.moneyExact,
-            note: payments == null || payments <= 0
+            note: state == null
                 ? null
-                : l10n.hostEventReportPayments(count: payments),
+                : payments != null && payments > 0
+                ? l10n.hostEventReportPayments(count: payments)
+                : state.event.isFree
+                ? l10n.hostEventReportFree
+                : state.ticketSalesMinor == null
+                ? l10n.hostEventReportNoFigure
+                : null,
           ),
         ]),
         row([
@@ -265,7 +271,6 @@ class _HostEventReportStats extends StatelessWidget {
             note: state?.newFaces == null
                 ? null
                 : l10n.hostEventReportFirstTime,
-            noteTone: CatchMetricTileTone.success,
           ),
           HostAnalyticsMetricTile(
             label: l10n.hostEventReportRating,

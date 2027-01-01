@@ -868,7 +868,7 @@
     "x-surface": "hosts.insights",
     "x-max-chars": 32
   },
-  "hostInsightsSearches": "{count, plural, =1{Shown in 1 search} other{Shown in {count} searches}}",
+  "hostInsightsSearches": "{count, plural, =1{Shown in 1 search on the website} other{Shown in {count} searches on the website}}",
   "@hostInsightsSearches": {
     "description": "Insights row: how many website searches showed the organizer in the period.",
     "placeholders": {
@@ -896,7 +896,7 @@
     "x-surface": "hosts.insights",
     "x-max-chars": 40
   },
-  "hostInsightsLinkClicks": "{count, plural, =1{1 link click} other{{count} link clicks}}",
+  "hostInsightsLinkClicks": "{count, plural, =1{1 tap on your links} other{{count} taps on your links}}",
   "@hostInsightsLinkClicks": {
     "description": "Insights row subtitle: clicks on the organizer page links in the period.",
     "placeholders": {
@@ -1065,6 +1065,22 @@
     "x-owner": "product",
     "x-surface": "hosts.event_report",
     "x-max-chars": 28
+  },
+  "hostEventReportFree": "Free event",
+  "@hostEventReportFree": {
+    "description": "Event report, under the Ticket sales dash or zero: the event had no price.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.event_report",
+    "x-max-chars": 24
+  },
+  "hostEventReportNoFigure": "No figure yet",
+  "@hostEventReportNoFigure": {
+    "description": "Event report, under the Ticket sales dash: the event's sales are not in the report yet.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.event_report",
+    "x-max-chars": 24
   },
   "hostEventReportFirstTime": "first time with you",
   "@hostEventReportFirstTime": {

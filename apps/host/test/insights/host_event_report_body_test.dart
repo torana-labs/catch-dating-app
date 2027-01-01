@@ -1,3 +1,4 @@
+import 'package:catch_events/domain/event_extensions.dart';
 import 'package:catch_formats/domain/event_success_models.dart';
 import 'package:catch_host_app/insights/host_event_report_body.dart';
 import 'package:catch_host_app/insights/host_event_report_state.dart';
@@ -122,13 +123,16 @@ void main() {
 
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
     expect(top('How it went'), lessThan(top('Came')));
-    expect(top('Came'), lessThan(top('11 pairs want to stay in touch')));
+    expect(top('Came'), lessThan(top('Bring tonight’s 26 back')));
+    expect(
+      top('Bring tonight’s 26 back'),
+      lessThan(top('11 pairs want to stay in touch')),
+    );
     expect(
       top('11 pairs want to stay in touch'),
       lessThan(top('What guests said')),
     );
-    expect(top('What guests said'), lessThan(top('Bring tonight’s 26 back')));
-    expect(top('Bring tonight’s 26 back'), lessThan(top('Downloads')));
+    expect(top('What guests said'), lessThan(top('Downloads')));
 
     await tester.tap(find.text('All 14'));
     await tester.tap(find.text('Invite all 26'));
@@ -247,6 +251,11 @@ void main() {
 
     expect(find.text('of 24 booked'), findsOneWidget);
     expect(find.text('—'), findsNWidgets(3));
+    // The dash says why: no price, or no figure in the report yet.
+    expect(
+      find.text(_event.isFree ? 'Free event' : 'No figure yet'),
+      findsOneWidget,
+    );
     expect(find.text('No ratings yet'), findsOneWidget);
     expect(find.text('No reviews yet.'), findsOneWidget);
   });
