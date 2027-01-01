@@ -38,7 +38,7 @@ R6 in `docs/ui_rules.md` names seven rows. Reach for the one that says what the 
 - A paragraph is text in the section, not a row.
 
 ## What you provide
-`title`, `subtitle`, `body` (wrapping text such as a review), `meta` with `metaTone`, `progress`; leading `avatar`, `date`, `icon` + `iconTone`, `marker`, `time` (with or without a marker), `rank` or any `leading`; `badge` after the title, or under it where the two do not fit on one line, so a badge never cuts the title; one `end`, which Flutter requires (in React still `status`, `value`, `trailing` or children, `action`, `chevron`); `density` (compact 10, regular 12 by default, roomy 14); `wrap` (titles wrap instead of ending in …); `childrenSlot` (trailing, or below: chips or a strip of badges under the text); `unread`, `selected`, `done`, `disabled`; `href` or `onPress`.
+`title`, `subtitle`, `body` (wrapping text such as a review), `meta` with `metaTone`, `progress`; leading `avatar`, `date`, `icon` + `iconTone`, `marker`, `time` (beside the title, with the lines under it at full width; before a marker, in a column of its own), `rank` or any `leading`; `badge` after the title, or under it where the two do not fit on one line, so a badge never cuts the title; one `end`, which Flutter requires (in React still `status`, `value`, `trailing` or children, `action`, `chevron`); `density` (compact 10, regular 12 by default, roomy 14); `wrap` (titles wrap instead of ending in …); `childrenSlot` (trailing, or below: chips or a strip of badges under the text); `unread`, `selected`, `done`, `disabled`; `href` or `onPress`.
 
 ## How it adapts
 Icon tiles turn white on a tile; everything flips on night. Rows that link show a chevron unless they have another control.
