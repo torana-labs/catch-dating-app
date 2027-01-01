@@ -177,4 +177,22 @@ void main() {
     expect(container.read(provider).requireValue.running, isNull);
     expect(container.read(provider).requireValue.connections, [_ready]);
   });
+
+  test('trying again keeps what failed until the answer is in', () async {
+    final repository = _Repository()..connections = const [_ready];
+    final container = setUp(repository);
+    await container.read(provider.future);
+    repository.error = StateError('offline');
+    await container.read(provider.notifier).check('kpc_ready');
+    repository.pending = Completer<List<OrganizerKeyConnection>>();
+    final refresh = container.read(provider.notifier).refresh();
+    var state = container.read(provider).requireValue;
+    expect(state.running, HostKeyConnectionCommand.refresh);
+    expect(state.error, isNotNull);
+    repository.pending!.complete(const [_ready]);
+    await refresh;
+    state = container.read(provider).requireValue;
+    expect(state.running, isNull);
+    expect(state.error, isNull);
+  });
 }

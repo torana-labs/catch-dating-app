@@ -43,6 +43,8 @@ void main() {
     await tester.enterText(_input('host-membership-plan-name'), 'Regulars');
     await tester.enterText(_input('host-membership-plan-monthly'), '900');
     await tester.tap(find.text('Early access to bookings'));
+    // A trial is 30 days at most, so this one is not put back.
+    await tester.enterText(_input('host-membership-plan-trial'), '45');
     await _close(tester);
 
     await open();
@@ -51,6 +53,7 @@ void main() {
     await tester.tap(find.text('Save plan'));
     await pumpFeatureUi(tester);
     expect(plans.saved.single.monthlyPriceInPaise, 90000);
+    expect(plans.saved.single.trialDays, 0);
     expect(
       plans.saved.single.benefits,
       contains(isA<HostMembershipEarlyAccess>()),

@@ -47,10 +47,13 @@ final _planLimits = <_PlanField, CatchFieldLimits>{
       .manageHostMembershipPlansCallablePayloadPlanPricesAnnualAmountPaise
       .limits
       .whenGiven,
-  _PlanField.discount: CatchContractConstraints
-      .manageHostMembershipPlansCallablePayloadPlanBenefitsItemsPercentOff
-      .limits
-      .whenGiven,
+  // 0 means no discount, as an empty box does.
+  _PlanField.discount: CatchFieldLimits(
+    min: 0,
+    max: CatchContractConstraints
+        .manageHostMembershipPlansCallablePayloadPlanBenefitsItemsPercentOff
+        .maximum,
+  ),
   // The box holds every perk, one per line, so one perk's length says nothing
   // about it.
   _PlanField.perks: const CatchFieldLimits(),
@@ -65,6 +68,15 @@ final _planLimits = <_PlanField, CatchFieldLimits>{
       .limits
       .whenGiven,
 };
+
+/// What one perk, a line of the box, may hold.
+final _perkLimits = CatchContractConstraints
+    .manageHostMembershipPlansCallablePayloadPlanPerksItems
+    .limits;
+
+/// How many perks the call that saves the plan takes: `maxItems` of `perks` in
+/// its contract, which the generated limits leave out.
+const _mostPerks = 8;
 
 /// Which of the page's three commands was pressed last.
 enum _PlanCommand { save, publish, archive }
@@ -133,7 +145,11 @@ class _HostMembershipPlanScreenState
   int? _typicalTicket;
   bool _didReset = false;
   _PlanCommand _pressed = _PlanCommand.save;
-  late final Map<String, Object?> _saved;
+
+  /// The plan as the server last had it. "Put on sale" saves first, so it can
+  /// be newer than the one this page opened with.
+  late HostMembershipPlan? _plan = widget.plan;
+  late Map<String, Object?> _saved;
 
   Map<String, Object?> get _values => {
     for (final MapEntry(:key, :value) in _texts.entries) key.name: value,
@@ -159,19 +175,20 @@ class _HostMembershipPlanScreenState
       }
       for (final field in _numbers.keys.toList()) {
         if (!values.containsKey(field.name)) continue;
-        switch (values[field.name]) {
-          case final int number:
-            _numbers[field] = number;
-          case null:
-            _numbers[field] = null;
+        final price = field == _PlanField.monthly || field == _PlanField.annual;
+        final number = switch (values[field.name]) {
+          final int number => number,
           // Drafts from before this version kept what was typed, prices in
           // whole units.
-          case final String typed:
-            final number = int.tryParse(typed.trim());
-            final price =
-                field == _PlanField.monthly || field == _PlanField.annual;
-            _numbers[field] = number == null || !price ? number : number * 100;
-        }
+          final String typed => switch (int.tryParse(typed.trim())) {
+            final whole? when price => whole * 100,
+            final whole => whole,
+          },
+          _ => null,
+        };
+        // A box only says what is wrong once it was left, so a number the
+        // plan may not have would keep Save off without a reason.
+        if (_fits(field, number)) _numbers[field] = number;
       }
       if (values['earlyAccess'] case final bool on) _earlyAccess = on;
       if (values['membersOnly'] case final bool on) _membersOnly = on;
@@ -202,26 +219,42 @@ class _HostMembershipPlanScreenState
       memberCap: _numbers[_PlanField.memberCap],
       trialDays: _numbers[_PlanField.trialDays] ?? 0,
       benefits: [
-        if (discount != null) HostMembershipEventDiscount(discount),
+        if (discount != null && discount > 0)
+          HostMembershipEventDiscount(discount),
         if (_earlyAccess) const HostMembershipEarlyAccess(),
         if (_membersOnly) const HostMembershipMembersOnlyAccess(),
       ],
       perks: _texts[_PlanField.perks]!.split('\n'),
       maxUpcomingMemberPricedBookings: _numbers[_PlanField.bookingCap],
-      sortOrder: widget.plan?.sortOrder ?? 0,
+      sortOrder: _plan?.sortOrder ?? 0,
     );
   }
 
-  /// Whether every number is one the plan may have; its field says which
-  /// isn't.
-  bool get _numbersFit => _numbers.entries.every((entry) {
-    final limits = _planLimits[entry.key]!;
-    return switch (entry.value) {
-      null => true,
-      final number =>
-        number >= (limits.min ?? number) && number <= (limits.max ?? number),
-    };
-  });
+  /// Whether [field] may hold [number].
+  bool _fits(_PlanField field, int? number) {
+    final CatchFieldLimits(:min, :max) = _planLimits[field]!;
+    return number == null ||
+        (min == null || number >= min) && (max == null || number <= max);
+  }
+
+  /// Says which perk is too long or that there are too many; null when all of
+  /// them can be saved.
+  String? _perksError(AppLocalizations l10n) {
+    final perks = [
+      for (final line in _texts[_PlanField.perks]!.split('\n'))
+        if (line.trim() case final perk when perk.isNotEmpty) perk,
+    ];
+    for (final perk in perks) {
+      if (perk.length <= _perkLimits.maxLength!) continue;
+      return l10n.coreCatchFormValidationMaxLength(
+        field: '“${perk.characters.take(20)}…”',
+        maxLength: _perkLimits.maxLength!,
+      );
+    }
+    return perks.length > _mostPerks
+        ? l10n.coreCatchFieldAtMost(max: '$_mostPerks')
+        : null;
+  }
 
   /// Closes once the command is done; a refusal says why and keeps the form.
   /// One at a time: a press during another does nothing, since the page closes
@@ -248,16 +281,49 @@ class _HostMembershipPlanScreenState
     }
   }
 
+  Future<void> _putOnSale(
+    HostMembershipsController controller,
+    HostMembershipPlan plan,
+    HostMembershipPlanDraft draft,
+  ) async {
+    final values = _values;
+    if (draftValues != null) {
+      final drop = dropDraft;
+      final saved = await controller.savePlan(draft: draft, existing: plan);
+      // Should the sale fail, the next try starts from what was just saved.
+      if (mounted) {
+        setState(() {
+          _plan = saved ?? plan;
+          _saved = values;
+        });
+      }
+      await drop();
+    }
+    await controller.publishPlan(plan.id);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final plan = widget.plan;
+    final plan = _plan;
     watchDraft('membership-plan/${widget.organizerId}/${plan?.id ?? 'new'}');
     final currency = fieldCurrency(widget.currencyCode);
     final mutation = ref.watch(HostMembershipsController.planMutation);
     bool busy(_PlanCommand command) =>
         mutation.isPending && _pressed == command;
+    final saving = _pressed == _PlanCommand.save;
+    final failed = mutation.hasError
+        ? CatchLocalizedErrorBanner.mutation(
+            mutation: mutation,
+            context: AppErrorContext.payments,
+          )
+        : null;
     final draft = _draft;
+    final perksError = _perksError(l10n);
+    final fits =
+        draft.isValid &&
+        perksError == null &&
+        _numbers.entries.every((entry) => _fits(entry.key, entry.value));
     final hint = hostMembershipPricingHint(
       monthlyPriceInPaise: draft.monthlyPriceInPaise,
       annualPriceInPaise: draft.annualPriceInPaise,
@@ -290,11 +356,12 @@ class _HostMembershipPlanScreenState
                 : l10n.hostMembershipsEditPlan,
           ),
           dock: CatchDock(
+            header: saving ? failed : null,
             primary: CatchDockAction(
               key: const ValueKey<String>('host-membership-plan-save'),
               label: l10n.hostMembershipsSavePlan,
               loading: busy(_PlanCommand.save),
-              onPressed: draft.isValid && _numbersFit
+              onPressed: fits
                   ? () => unawaited(
                       _run(
                         _PlanCommand.save,
@@ -310,11 +377,6 @@ class _HostMembershipPlanScreenState
             child: CatchPageBody.screen(
               lane: CatchPageBodySize.reading,
               children: [
-                if (mutation.hasError)
-                  CatchLocalizedErrorBanner.mutation(
-                    mutation: mutation,
-                    context: AppErrorContext.payments,
-                  ),
                 CatchSection(
                   children: [
                     CatchTextField(
@@ -361,6 +423,7 @@ class _HostMembershipPlanScreenState
                   children: [
                     CatchNumberField(
                       key: const ValueKey('host-membership-plan-discount'),
+                      // No contract: 0 is no discount here, which its limits leave out.
                       field: _PlanField.discount,
                       label: l10n.hostMembershipsDiscount,
                       optional: true,
@@ -372,23 +435,29 @@ class _HostMembershipPlanScreenState
                     CatchSettingRow(
                       title: l10n.membershipsBenefitEarlyAccess,
                       support: l10n.hostMembershipsEarlyAccessBody,
+                      contract: CatchContractConstraints
+                          .manageHostMembershipPlansCallablePayloadPlanBenefitsItemsType,
                       value: _earlyAccess,
                       onChanged: (value) => _edit(() => _earlyAccess = value),
                     ),
                     CatchSettingRow(
                       title: l10n.membershipsBenefitMembersOnly,
                       support: l10n.hostMembershipsMembersOnlyBody,
+                      contract: CatchContractConstraints
+                          .manageHostMembershipPlansCallablePayloadPlanBenefitsItemsType,
                       value: _membersOnly,
                       onChanged: (value) => _edit(() => _membersOnly = value),
                     ),
                     CatchTextField.paragraph(
                       key: const ValueKey('host-membership-plan-perks'),
+                      // No contract: each line is a perk, and _perksError checks them.
                       field: _PlanField.perks,
                       label: l10n.hostMembershipsPerks,
                       optional: true,
                       value: _texts[_PlanField.perks]!,
                       onChanged: (value) => text(_PlanField.perks, value),
                       help: l10n.hostMembershipsPerksHelper,
+                      error: perksError,
                     ),
                   ],
                 ),
@@ -429,6 +498,7 @@ class _HostMembershipPlanScreenState
                       key: const ValueKey(
                         'host-membership-plan-typical-ticket',
                       ),
+                      // No contract: only for the hint below; never saved.
                       label: l10n.hostMembershipsTypicalTicket,
                       currency: currency,
                       optional: true,
@@ -454,6 +524,7 @@ class _HostMembershipPlanScreenState
                       ),
                   ],
                 ),
+                if (!saving) ?failed,
                 if (plan != null &&
                     plan.status != HostMembershipPlanStatus.archived)
                   CatchSection(
@@ -464,12 +535,16 @@ class _HostMembershipPlanScreenState
                           title: l10n.hostMembershipsPublishPlan,
                           support: l10n.hostMembershipsPublishPlanBody,
                           busy: busy(_PlanCommand.publish),
-                          onTap: () => unawaited(
-                            _run(
-                              _PlanCommand.publish,
-                              (c) => c.publishPlan(plan.id),
-                            ),
-                          ),
+                          // What goes on sale is what the page shows, so
+                          // changes are saved first.
+                          onTap: fits
+                              ? () => unawaited(
+                                  _run(
+                                    _PlanCommand.publish,
+                                    (c) => _putOnSale(c, plan, draft),
+                                  ),
+                                )
+                              : null,
                         ),
                       CatchLinkRow(
                         key: const ValueKey('host-membership-plan-archive'),

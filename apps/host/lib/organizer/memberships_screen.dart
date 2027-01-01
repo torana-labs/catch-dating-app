@@ -35,8 +35,9 @@ class OrganizerMembershipsScreen extends ConsumerStatefulWidget {
 
 class _OrganizerMembershipsScreenState
     extends ConsumerState<OrganizerMembershipsScreen> {
-  /// The command sent last from here: the one that runs or that failed.
-  OrganizerMembershipsAction? _sent;
+  /// The command sent last from here, and for whom: the one that runs or that
+  /// failed.
+  ({String organizerId, OrganizerMembershipsAction action})? _sent;
 
   String get organizerId => widget.organizerId;
 
@@ -52,7 +53,7 @@ class _OrganizerMembershipsScreenState
         if (ref.read(HostMembershipsController.programMutation).isPending) {
           return;
         }
-        setState(() => _sent = action);
+        setState(() => _sent = (organizerId: organizerId, action: action));
         unawaited(
           HostMembershipsController.programMutation
               .run(ref, (tx) => tx.get(provider.notifier).runProgram(command))
@@ -94,7 +95,7 @@ class _OrganizerMembershipsScreenState
     final scope = read.scope;
     final organizer = scope?.organizer;
     final command = ref.watch(HostMembershipsController.programMutation);
-    final sent = _sent;
+    final sent = _sent?.organizerId == organizerId ? _sent?.action : null;
     final failed = failedMutationError(command);
     final member = scope == null || organizer == null
         ? null

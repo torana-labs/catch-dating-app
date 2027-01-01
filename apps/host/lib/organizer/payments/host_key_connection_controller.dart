@@ -103,6 +103,11 @@ class HostKeyConnectionController extends _$HostKeyConnectionController {
       HostKeyConnectionState(
         connections: current.connections,
         running: running,
+        // Only the button that sent a new read shows it, so what failed stays
+        // until the answer is in.
+        error: running == HostKeyConnectionCommand.refresh
+            ? current.error
+            : null,
       ),
     );
     try {

@@ -141,28 +141,8 @@ void main() {
   testWidgets('while a plan goes on sale, only its row shows it', (
     tester,
   ) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(520, 4000);
-    addTearDown(tester.view.reset);
     final plans = _Plans()..publishing = Completer<List<HostMembershipPlan>>();
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          hostMembershipAdminRepositoryProvider.overrideWithValue(plans),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.light,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const HostMembershipPlanScreen(
-            organizerId: 'org_fictional_trail_club',
-            currencyCode: 'INR',
-            plan: _draftPlan,
-          ),
-        ),
-      ),
-    );
-    await pumpFeatureUi(tester);
+    await _pumpPlan(tester, plans);
     CatchLinkRow row(String key) =>
         tester.widget(find.byKey(ValueKey<String>(key)));
     await tester.tap(find.text('Put on sale'));
@@ -179,6 +159,103 @@ void main() {
     expect(row('host-membership-plan-publish').busy, isFalse);
     expect(find.byType(CatchNotice), findsOneWidget);
   });
+
+  testWidgets('perks the plan may not have keep Save off and say why; 0 is no '
+      'discount', (tester) async {
+    final plans = _Plans();
+    await _pumpPlan(tester, plans);
+    Finder input(String key) => find.descendant(
+      of: find.byKey(ValueKey<String>(key)),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(
+      input('host-membership-plan-perks'),
+      'Free coffee\n${'Long ' * 30}',
+    );
+    await tester.pump();
+    expect(find.textContaining('must be 120 characters'), findsOneWidget);
+    await tester.tap(find.text('Save plan'));
+    await tester.pump();
+    await tester.enterText(
+      input('host-membership-plan-perks'),
+      List.filled(9, 'Free coffee').join('\n'),
+    );
+    await tester.pump();
+    expect(find.text('Enter 8 or less'), findsOneWidget);
+    await tester.tap(find.text('Save plan'));
+    await tester.pump();
+    expect(plans.saved, isEmpty);
+    await tester.enterText(
+      input('host-membership-plan-perks'),
+      'Free coffee\n\n',
+    );
+    await tester.enterText(input('host-membership-plan-discount'), '0');
+    await tester.pump();
+    await tester.tap(find.text('Save plan'));
+    await pumpFeatureUi(tester);
+    expect(plans.saved.single.benefits, isEmpty);
+  });
+
+  testWidgets('a changed plan is saved before it goes on sale, and a failed '
+      'sale tries again from what was saved', (tester) async {
+    final plans = _Plans()..publishing = Completer<List<HostMembershipPlan>>();
+    await _pumpPlan(tester, plans);
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey('host-membership-plan-monthly')),
+        matching: find.byType(TextField),
+      ),
+      '950',
+    );
+    await tester.pump();
+    await tester.tap(find.text('Put on sale'));
+    // The spinner never settles.
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(plans.sent, ['save', 'publish']);
+    expect(plans.saved.single.monthlyPriceInPaise, 95000);
+    plans.publishing!.completeError(StateError('offline'));
+    await pumpFeatureUi(tester);
+    expect(find.byType(CatchNotice), findsOneWidget);
+    plans.publishing = Completer<List<HostMembershipPlan>>();
+    await tester.tap(find.text('Put on sale'));
+    // The spinner never settles.
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    // Nothing changed since, so it is not saved twice.
+    expect(plans.sent, ['save', 'publish', 'publish']);
+    plans.publishing!.completeError(StateError('offline'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Save plan'));
+    await pumpFeatureUi(tester);
+    expect(plans.revisions, [1, 2]);
+  });
+}
+
+Future<void> _pumpPlan(WidgetTester tester, _Plans plans) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = const Size(520, 4000);
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        hostMembershipAdminRepositoryProvider.overrideWithValue(plans),
+      ],
+      child: MaterialApp(
+        theme: AppTheme.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const HostMembershipPlanScreen(
+          organizerId: 'org_fictional_trail_club',
+          currencyCode: 'INR',
+          plan: _draftPlan,
+        ),
+      ),
+    ),
+  );
+  await pumpFeatureUi(tester);
 }
 
 const _draftPlan = HostMembershipPlan(
@@ -199,10 +276,30 @@ const _draftPlan = HostMembershipPlan(
   revision: 1,
 );
 
+/// What the server answers after a save: the same plan, one revision on.
+final _savedPlan = HostMembershipPlan(
+  id: _draftPlan.id,
+  organizerId: _draftPlan.organizerId,
+  name: _draftPlan.name,
+  description: '',
+  status: HostMembershipPlanStatus.draft,
+  monthlyPriceInPaise: 95000,
+  annualPriceInPaise: null,
+  memberCap: null,
+  activeMemberCount: 0,
+  trialDays: 0,
+  benefits: const [],
+  perks: const [],
+  maxUpcomingMemberPricedBookings: null,
+  sortOrder: 0,
+  revision: 2,
+);
+
 class _Plans extends Fake implements HostMembershipAdminRepository {
   bool fails = false;
   final saved = <HostMembershipPlanDraft>[];
   final sent = <String>[];
+  final revisions = <int?>[];
   Completer<List<HostMembershipPlan>>? publishing;
 
   @override
@@ -250,7 +347,8 @@ class _Plans extends Fake implements HostMembershipAdminRepository {
   }) async {
     saved.add(draft);
     sent.add('save');
+    revisions.add(expectedRevision);
     if (fails) throw StateError('offline');
-    return const [];
+    return [_savedPlan];
   }
 }
