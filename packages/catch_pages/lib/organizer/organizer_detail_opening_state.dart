@@ -15,8 +15,8 @@ OrganizerDetailBodyState organizerDetailOpeningState({
   required AppRole appRole,
   required DateTime now,
 }) {
-  final event = PageEvent(
-    eventId: '',
+  PageEvent event(int index) => PageEvent(
+    eventId: '$index',
     path: '',
     title: CatchSkeleton.sampleRecordTitle,
     activityKind: ActivityKind.openActivity,
@@ -52,7 +52,7 @@ OrganizerDetailBodyState organizerDetailOpeningState({
           OrganizerPagePhoto(url: url),
       ],
       facts: const [fact, fact, fact],
-      upcomingEvents: [event, event, event],
+      upcomingEvents: [for (var index = 0; index < 3; index++) event(index)],
     ),
     appRole: appRole,
     isAuthenticated: true,

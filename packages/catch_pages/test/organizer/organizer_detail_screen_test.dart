@@ -10,6 +10,7 @@ import 'package:catch_pages/organizer/organizer_action_keys.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_pages/organizer/widgets/organizer_detail_body.dart';
+import 'package:catch_pages/organizer/widgets/organizer_events_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_identity_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_rail_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_share_card.dart';
@@ -243,6 +244,8 @@ void main() {
     );
 
     expect(find.byType(CatchLoadingIndicator), findsNothing);
+    expect(tester.takeException(), isNull);
+    expect(find.byType(OrganizerEventsSection), findsOneWidget);
     expect(find.byType(OrganizerNextUpSection), findsOneWidget);
     expect(
       tester
