@@ -261,10 +261,7 @@ void main() {
     );
     expect(find.byType(CatchErrorState), findsNothing);
     expect(find.text('Load more'), findsNothing);
-    expect(
-      find.text('Something went wrong. Please try again.'),
-      findsOneWidget,
-    );
+    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
     await tester.tap(find.text('Try again'));
     expect(tries, 1);
   });
