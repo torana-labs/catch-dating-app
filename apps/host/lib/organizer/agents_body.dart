@@ -90,7 +90,6 @@ class OrganizerAgentsBody extends StatelessWidget {
                   key: const ValueKey<String>('organizer-agents-copy'),
                   label: l10n.hostOrganizerAgentsCopyAddress,
                   variant: CatchButtonVariant.secondary,
-                  size: CatchButtonSize.sm,
                   leading: CatchIcon(CatchIcons.copy),
                   onPressed: onCopyAddress,
                 ),
@@ -164,7 +163,6 @@ class OrganizerAgentsBody extends StatelessWidget {
                                 ),
                               ),
                           variant: CatchButtonVariant.secondary,
-                          size: CatchButtonSize.sm,
                           onPressed: () => onActivity(agent),
                         ),
                         if (limits?.hostToChange(agent) case final host?)
@@ -181,7 +179,6 @@ class OrganizerAgentsBody extends StatelessWidget {
                                   ),
                                 ),
                             variant: CatchButtonVariant.secondary,
-                            size: CatchButtonSize.sm,
                             onPressed: () => onChangeAccess(host),
                           ),
                         CatchButton(
@@ -197,7 +194,6 @@ class OrganizerAgentsBody extends StatelessWidget {
                                 ),
                               ),
                           variant: CatchButtonVariant.secondary,
-                          size: CatchButtonSize.sm,
                           status: state.disconnectingId == agent.id
                               ? CatchButtonStatus.loading
                               : CatchButtonStatus.idle,

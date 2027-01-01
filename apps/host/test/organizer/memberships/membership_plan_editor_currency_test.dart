@@ -118,6 +118,8 @@ void main() {
         ),
         text,
       );
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.pump();
       await tester.pump();
     }
 
@@ -132,12 +134,12 @@ void main() {
 
     await type('host-membership-plan-name', 'Regulars');
     await type('host-membership-plan-monthly', '5');
-    expect(find.text('Enter between ₹10 and ₹15,000.'), findsOneWidget);
+    expect(find.text('Enter between ₹10 and ₹15,000'), findsOneWidget);
     expect(save(), isNull);
 
     await type('host-membership-plan-monthly', '900');
     await type('host-membership-plan-discount', '101');
-    expect(find.text('Enter between 1 and 100.'), findsOneWidget);
+    expect(find.text('Enter between 1 and 100%'), findsOneWidget);
     expect(save(), isNull);
 
     await type('host-membership-plan-discount', '20');

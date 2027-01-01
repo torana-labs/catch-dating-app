@@ -1,7 +1,7 @@
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/event_policy_defaults.dart';
-import 'package:catch_host_app/create/widgets/event_age_range_field.dart';
 import 'package:catch_host_app/create/create_field_limits.dart';
+import 'package:catch_host_app/create/widgets/event_age_range_field.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
@@ -143,7 +143,7 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
                 help: admission.description(l10n),
                 onChanged: (preset) => _emit(
                   (current) => current.copyWith(
-                    admissionPreset: preset,
+                    admissionPreset: preset!,
                     dynamicPricingEnabled:
                         preset == EventAdmissionDefaultPreset.balancedSingles &&
                         current.dynamicPricingEnabled,

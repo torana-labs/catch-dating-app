@@ -279,7 +279,6 @@ class HostMembershipProgramCard extends StatelessWidget {
                 CatchButton(
                   key: const ValueKey<String>('host-memberships-enable'),
                   label: l10n.hostMembershipsEnable,
-                  size: CatchButtonSize.sm,
                   status: pending
                       ? CatchButtonStatus.loading
                       : CatchButtonStatus.idle,

@@ -198,7 +198,6 @@ void main() {
           draft: PageEditDraft.of(
             organizer,
           ).copyWith(formats: {CatchFormat.dinner}),
-          revision: 1,
           isOwner: true,
         ),
       );

@@ -3,7 +3,6 @@ import 'package:catch_host_app/create/widgets/event_age_range_field.dart';
 import 'package:catch_host_app/organizer/edit/organizer_host_defaults_step.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/theme/app_theme.dart';
-import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,17 +15,14 @@ Future<void> _tap(WidgetTester tester, String key) async {
   await tester.pump();
 }
 
-/// Picks how people get in from its list.
-Future<void> _admit(WidgetTester tester, String way) async {
-  await _tap(tester, 'organizer-default-admission');
-  await pumpFeatureUi(tester);
-  await tester.tap(
-    find.descendant(
-      of: find.byType(CatchMenuRow<EventAdmissionDefaultPreset>),
-      matching: find.text(way),
-    ),
-  );
-  await pumpFeatureUi(tester);
+/// Picks how people get in.
+Future<void> _admit(WidgetTester tester, EventAdmissionDefaultPreset way) {
+  tester
+      .widget<CatchChoiceField<EventAdmissionDefaultPreset>>(
+        _key('organizer-default-admission'),
+      )
+      .onChanged!(way);
+  return tester.pump();
 }
 
 /// Types into a box and leaves it.
@@ -107,7 +103,7 @@ void main() {
     await _type(tester, 'policy-max-men', '');
     expect(defaults.maxMen, isNull);
 
-    await _admit(tester, 'Invite');
+    await _admit(tester, EventAdmissionDefaultPreset.inviteOnly);
     expect(_key('policy-separate-caps'), findsNothing);
     expect(_key('policy-max-women'), findsNothing);
   });
@@ -117,7 +113,7 @@ void main() {
   ) async {
     await pump(tester);
     expect(_key('policy-demand-pricing'), findsNothing);
-    await _admit(tester, 'Balanced');
+    await _admit(tester, EventAdmissionDefaultPreset.balancedSingles);
     await _tap(tester, 'policy-demand-pricing');
     expect(defaults.dynamicPricingEnabled, isTrue);
     expect(defaults.dynamicPricingStepInPaise, 25000);
@@ -131,7 +127,7 @@ void main() {
     expect(defaults.dynamicPricingStepInPaise, 30000);
     expect(defaults.dynamicPricingMaxInPaise, 90000);
 
-    await _admit(tester, 'Open');
+    await _admit(tester, EventAdmissionDefaultPreset.openCapacity);
     expect(defaults.dynamicPricingEnabled, isFalse);
   });
 }

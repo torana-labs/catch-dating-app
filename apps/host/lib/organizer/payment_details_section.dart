@@ -71,15 +71,16 @@ class _OrganizerPaymentDetailsSectionState
       if (!_mine || next.isPending) return;
       setState(() {
         _mine = false;
-        _failure = failedMutationError(next);
+        _failure = next.hasError ? failedMutationError(next) : null;
       });
     });
+    final save = ref.watch(HostEventCommands.defaultsMutation);
     final retry = retryDefaultsSave;
     return OrganizerPaymentDetailsSectionList(
       state: ref.watch(hostEventDefaultsControllerProvider(widget.organizerId)),
       marketCurrency: widget.marketCurrency,
-      saving: ref.watch(HostEventCommands.defaultsMutation).isPending,
-      failure: _failure,
+      saving: save.isPending,
+      failure: save.hasError ? _failure : null,
       onChange: (next) => _send(() => saveDefaults(next)),
       onCollectionMethods: (next) => _send(() => saveCollectionMethods(next)),
       onRetryUpdate: retry == null

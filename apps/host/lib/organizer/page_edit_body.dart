@@ -132,7 +132,6 @@ class OrganizerPageEditBody extends StatelessWidget {
                   key: ValueKey<String>('page-edit-retry-${upload.id}'),
                   label: l10n.coreOrderedPhotoPickerActionRetry,
                   variant: CatchButtonVariant.secondary,
-                  size: CatchButtonSize.sm,
                   onPressed: () => whenFree(() => onRetryUpload(upload.id)),
                 ),
                 CatchButton(

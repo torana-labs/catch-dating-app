@@ -7,6 +7,7 @@ import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/events/event_defaults_body.dart';
 import 'package:catch_host_app/events/event_defaults_screen.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
+import 'package:catch_host_app/organizer/payment_details_section.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
@@ -67,6 +68,7 @@ void main() {
     WidgetTester tester,
     _Repository repository, {
     Stream<ManagerEventSetupDefaults>? defaults,
+    Widget screen = const HostEventDefaultsScreen(organizerId: 'club-1'),
   }) => tester.pumpWidget(
     ProviderScope(
       key: UniqueKey(),
@@ -96,7 +98,7 @@ void main() {
             ref.watch(uidProvider);
             return child!;
           },
-          child: const HostEventDefaultsScreen(organizerId: 'club-1'),
+          child: screen,
         ),
       ),
     ),
@@ -220,6 +222,47 @@ void main() {
     expect(find.text(notSure), findsNothing);
     expect(find.text(changedFirst), findsOneWidget);
     expect(await waiting(), isNull);
+  });
+
+  testWidgets('Getting paid says why a detail was not saved, over the details, '
+      'and keeps what was typed', (tester) async {
+    tallWindow(tester);
+    final repository = _Repository(onUpdate: (_, _) => throw turnedDown);
+    await open(
+      tester,
+      repository,
+      screen: const CatchRoot(
+        child: CatchScreen(
+          body: CatchPageBody.screen(
+            child: OrganizerPaymentDetailsSection(organizerId: 'club-1'),
+          ),
+        ),
+      ),
+    );
+    await _settle(tester);
+    await press(tester, 'Show other ways to be paid');
+    final box = find.byKey(const ValueKey('event-defaults-instructions'));
+    await tester.enterText(box, 'Pay at the door');
+    await tester.pump();
+    await press(tester, 'Save');
+    expect(repository.sent, hasLength(1));
+    final failure = find.text(changedFirst);
+    expect(failure, findsOneWidget);
+    final top = tester.getTopLeft(failure).dy;
+    expect(top, lessThan(tester.getTopLeft(box).dy));
+    expect(
+      top,
+      greaterThan(tester.getBottomLeft(find.text('Choose on each event')).dy),
+    );
+    expect(find.text('Pay at the door'), findsOneWidget);
+    expect(find.text('Save'), findsOneWidget);
+
+    // What went wrong with how guests pay stands over that instead.
+    await press(tester, 'Your own instructions');
+    expect(
+      tester.getTopLeft(failure).dy,
+      lessThan(tester.getTopLeft(find.text('Choose on each event')).dy),
+    );
   });
 
   testWidgets('a second change builds on the first before the page reads it', (

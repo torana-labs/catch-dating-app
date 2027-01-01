@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:catch_host_app/organizer/memberships/host_memberships_controller.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
-import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_membership_admin.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
@@ -332,7 +331,9 @@ class _HostMembershipPlanScreenState
                     label: l10n.hostMembershipsMonthlyPrice,
                     currency: currency,
                     // The limits it names are in rupees.
-                    help: widget.currencyCode == 'INR' ? l10n.hostMembershipsPriceHelper : null,
+                    help: widget.currencyCode == 'INR'
+                        ? l10n.hostMembershipsPriceHelper
+                        : null,
                     amount: _numbers[_PlanField.monthly],
                     onChanged: (value) => _number(_PlanField.monthly, value),
                   ),

@@ -66,7 +66,6 @@ class OrganizerPageNotesSection extends StatelessWidget {
           key: const ValueKey<String>('page-notes-add'),
           label: l10n.hostOrganizerPageNoteAdd,
           variant: CatchButtonVariant.secondary,
-          size: CatchButtonSize.sm,
           onPressed: notes.length >= organizerNoteLimit
               ? null
               : () {

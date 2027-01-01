@@ -136,7 +136,7 @@ class OrganizerTeamHostScope extends StatelessWidget {
       return OrganizerTeamScaffold(
         body: CatchPageBody.screen(
           child: CatchEmptyState(
-            icon: CatchIcons.people,
+            icon: CatchIcons.noResults,
             title: context.l10n.hostOrganizerTeamGone,
           ),
         ),

@@ -101,7 +101,6 @@ class OrganizerPageProofBody extends StatelessWidget {
                     key: const ValueKey<String>('page-proof-copy'),
                     label: l10n.hostPageProofCopy,
                     variant: CatchButtonVariant.secondary,
-                    size: CatchButtonSize.sm,
                     leading: CatchIcon(CatchIcons.copy),
                     onPressed: () => onCopy(attempt.proofText),
                   ),
