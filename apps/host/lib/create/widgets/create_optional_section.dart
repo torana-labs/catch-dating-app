@@ -1,4 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -37,20 +36,12 @@ class _CreateOptionalSectionState extends State<CreateOptionalSection> {
   @override
   Widget build(BuildContext context) {
     if (_open) return widget.child;
-    void show() => setState(() => _open = true);
     return CatchSection(
       children: [
-        CatchIndexRow(
+        CatchLinkRow(
           title: widget.title,
-          body: widget.summary,
-          onTap: show,
-          end: CatchRowEnd.action(
-            label: context.l10n.hostCreateChange,
-            semanticLabel: context.l10n.hostCreateChangeGroup(
-              group: widget.title,
-            ),
-            onPressed: show,
-          ),
+          support: widget.summary,
+          onTap: () => setState(() => _open = true),
         ),
       ],
     );

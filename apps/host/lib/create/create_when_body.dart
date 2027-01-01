@@ -3,17 +3,18 @@ import 'dart:math' as math;
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
+import 'package:catch_host_app/create/create_field_limits.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_saved_places.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/maps/map_preview.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
@@ -84,9 +85,11 @@ class CreateWhenBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final copy = catchFieldCopy(context.l10n);
+    final l10n = context.l10n;
+    final copy = catchFieldCopy(l10n);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final draft = state.draft;
+    final problems = state.problems;
     final picked = DateTime.tryParse(draft.eventLocalDate ?? '');
     final days = [
       for (var i = 0; i < createDayRailLength; i++)
@@ -106,301 +109,275 @@ class CreateWhenBody extends StatelessWidget {
     final lat = draft.startingPointLat;
     final lng = draft.startingPointLng;
     final place = draft.meetingPoint;
+    final placed = place != null && lat != null && lng != null;
     final edit = state.edit;
-    final frozen = edit != null && !state.canChange;
+    final locked = state.locked;
     final scheduleLocked = edit?.scheduleLocked ?? false;
-    final onPlace = frozen ? null : this.onPlace;
-    final onPlaceName = this.onPlaceName;
-    final textScale = MediaQuery.textScalerOf(context).scale(1);
-    final placeSave = state.placeSave;
+    final repeats = onRepeat != null && picked != null && state.eventId != null;
+    final placeSave = onSavePlace == null ? null : state.placeSave;
     final offersSaved = state.hasSavedPlaces && onSavedPlaces != null;
-    final offersSave = placeSave != null && onSavePlace != null;
-    return CatchStack(
-      gap: CatchStackGap.g24,
-      children: [
-        if (showTitle)
-          CatchText(
-            context.l10n.hostCreateStepTitle(step: CreateStep.when.name),
-            variant: CatchTextVariant.displaySection,
-          ),
-        if (scheduleLocked)
-          // A saved event's date and times once bookings lock them; the page's
-          // first notice says why.
-          CatchIndexRow(
-            key: const ValueKey<String>('create-locked-schedule'),
-            leading: CatchIcon(CatchIcons.date),
-            title: edit!.event.shortDateLabel,
-            subtitle: edit.event.timeRangeLabel,
-            onTap: null,
-            end: const CatchRowEnd.none(),
-          )
-        else ...[
-          CatchControlField(
-            label: month.format(days.first) == month.format(days.last)
-                ? context.l10n.hostCreateDateSingle(
-                    date: month.format(days.first),
-                  )
-                : context.l10n.hostCreateDateRange(
-                    from: month.format(days.first),
-                    to: month.format(days.last),
-                  ),
-            error: state.problems.contains(CreateProblem.date)
-                ? context.l10n.hostCreateDateNeeded
-                : null,
-            child: CatchStack(
-              gap: CatchStackGap.g8,
+    return CatchFormScope(
+      limits: createFieldLimits,
+      child: CatchSectionList(
+        emptyStateOmitted: true,
+        children: [
+          if (showTitle)
+            CatchText(
+              l10n.hostCreateStepTitle(step: CreateStep.when.name),
+              variant: CatchTextVariant.displaySection,
+            ),
+          if (scheduleLocked)
+            // A saved event's date and times once bookings lock them; the
+            // page's first notice says why.
+            CatchSection(
+              key: const ValueKey<String>('create-locked-schedule'),
               children: [
-                CatchRail(
-                  label: context.l10n.hostCreateDates,
-                  // Days widen with large text; the strip scrolls.
-                  itemWidth: 48 * math.max(1, textScale),
-                  wrap: CatchRailMode.never,
-                  children: [
-                    for (final day in days)
-                      CatchChoiceTile(
-                        key: ValueKey<String>('create-day-${day.day}'),
-                        variant: CatchChoiceTileVariant.day,
-                        contract: CatchContractConstraints
-                            .createPrivateEventSetupCallablePayloadBasicsLocalDate,
-                        title: weekday.format(day),
-                        subtitle: '${day.day}',
-                        selected: picked != null && _sameDay(picked, day),
-                        onTap: () => onDate(day),
-                      ),
-                  ],
+                CatchFactRow(
+                  label: edit!.event.shortDateLabel,
+                  value: edit.event.timeRangeLabel,
                 ),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: CatchButton(
-                    key: const ValueKey<String>('create-pick-date'),
-                    label: context.l10n.hostCreatePickDate,
-                    variant: CatchButtonVariant.quiet,
-                    size: CatchButtonSize.sm,
-                    leading: CatchIcon(CatchIcons.date),
-                    onPressed: onPickDate,
+              ],
+            )
+          else ...[
+            CatchSection(
+              dividers: CatchSectionPlacement.none,
+              children: [
+                CatchControlField(
+                  label: month.format(days.first) == month.format(days.last)
+                      ? l10n.hostCreateDateSingle(
+                          date: month.format(days.first),
+                        )
+                      : l10n.hostCreateDateRange(
+                          from: month.format(days.first),
+                          to: month.format(days.last),
+                        ),
+                  error: problems.contains(CreateProblem.date)
+                      ? l10n.hostCreateDateNeeded
+                      : problems.contains(CreateProblem.schedule)
+                      ? l10n.hostsEventEditInvalidSchedule
+                      : null,
+                  child: CatchStack(
+                    children: [
+                      CatchRail(
+                        label: l10n.hostCreateDates,
+                        // Days widen with large text; the strip scrolls.
+                        itemWidth:
+                            48 *
+                            math.max(
+                              1,
+                              MediaQuery.textScalerOf(context).scale(1),
+                            ),
+                        wrap: CatchRailMode.never,
+                        children: [
+                          for (final day in days)
+                            CatchChoiceTile(
+                              key: ValueKey<String>('create-day-${day.day}'),
+                              variant: CatchChoiceTileVariant.day,
+                              contract: CatchContractConstraints
+                                  .createPrivateEventSetupCallablePayloadBasicsLocalDate,
+                              title: weekday.format(day),
+                              subtitle: '${day.day}',
+                              selected: picked != null && _sameDay(picked, day),
+                              onTap: locked ? null : () => onDate(day),
+                            ),
+                        ],
+                      ),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: CatchButton(
+                          key: const ValueKey<String>('create-pick-date'),
+                          label: l10n.hostCreatePickDate,
+                          variant: CatchButtonVariant.quiet,
+                          leading: CatchIcon(CatchIcons.date),
+                          onPressed: locked ? null : onPickDate,
+                        ),
+                      ),
+                    ],
                   ),
+                ),
+                // Merged, so a screen reader hears each time and opens its
+                // picker from the one control.
+                CatchFieldLanes.paired(
+                  values: [
+                    start ?? l10n.hostCreateStartsEmpty,
+                    end ?? l10n.hostCreateEndsEmpty,
+                  ],
+                  children: [
+                    MergeSemantics(
+                      child: CatchField.input(
+                        key: const ValueKey<String>('create-starts'),
+                        copy: copy,
+                        title: l10n.hostCreateStarts,
+                        inputHint: l10n.hostCreateStartsEmpty,
+                        emptyValueText: l10n.hostCreateStartsEmpty,
+                        contractExemption: _timeExemption,
+                        initialValue: start ?? '',
+                        inputMode: CatchTextInputMode.readOnlyWithoutSelection,
+                        onTap: onStart,
+                        errorText: problems.contains(CreateProblem.start)
+                            ? l10n.hostCreateStartNeeded
+                            : null,
+                        states: {if (locked) WidgetState.disabled},
+                      ),
+                    ),
+                    MergeSemantics(
+                      child: CatchField.input(
+                        key: const ValueKey<String>('create-ends'),
+                        copy: copy,
+                        title: l10n.hostCreateEnds,
+                        inputHint: l10n.hostCreateEndsEmpty,
+                        emptyValueText: l10n.hostCreateEndsEmpty,
+                        contractExemption: _timeExemption,
+                        initialValue: end ?? '',
+                        inputMode: CatchTextInputMode.readOnlyWithoutSelection,
+                        onTap: onEnd,
+                        // The end is measured from the start.
+                        states: {
+                          if (locked || start == null) WidgetState.disabled,
+                        },
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ),
-          if (onRepeat != null && picked != null && state.eventId != null)
-            CatchIndexRow(
-              title: context.l10n.hostCreateRepeatOn(
-                weekday: DateFormat.EEEE(locale).format(picked),
+            if (repeats || ends != null)
+              CatchSection(
+                children: [
+                  if (repeats)
+                    CatchSettingRow(
+                      key: const ValueKey<String>('create-repeat-weekly'),
+                      title: l10n.hostCreateRepeatOn(
+                        weekday: DateFormat.EEEE(locale).format(picked),
+                      ),
+                      support: l10n.hostCreateRepeatBody,
+                      value: state.repeatWeekly,
+                      contractExemption:
+                          'Sets up the weekly series when the event publishes.',
+                      onChanged: onRepeat,
+                    ),
+                  if (ends != null)
+                    CatchSettingRow(
+                      key: const ValueKey<String>('create-multi-day'),
+                      title: l10n.hostCreateMultiDay,
+                      support: l10n.hostCreateMultiDayBody(
+                        days:
+                            BusinessRules.eventMaxDurationMinutes ~/
+                            Duration.minutesPerDay,
+                      ),
+                      value: state.multiDay,
+                      contractExemption:
+                          'Asks for an end date, saved as the event\'s length.',
+                      onChanged: locked ? null : onMultiDay,
+                    ),
+                ],
               ),
-              subtitle: context.l10n.hostCreateRepeatBody,
-              onTap: null,
-              end: CatchRowEnd.control(
-                CatchToggleInput(
-                  key: const ValueKey<String>('create-repeat-weekly'),
-                  value: state.repeatWeekly,
-                  semanticLabel: context.l10n.hostCreateRepeat,
-                  contractExemption:
-                      'Sets up the weekly series when the event publishes.',
-                  onChanged: onRepeat,
-                ),
-              ),
-            ),
-          // Merged, so a screen reader hears each time and opens its picker
-          // from the one control.
-          CatchFieldLanes.paired(
-            values: [
-              start ?? context.l10n.hostCreateStartsEmpty,
-              end ?? context.l10n.hostCreateEndsEmpty,
-            ],
-            children: [
-              MergeSemantics(
-                child: CatchField.input(
-                  key: const ValueKey<String>('create-starts'),
-                  copy: copy,
-                  title: context.l10n.hostCreateStarts,
-                  inputHint: context.l10n.hostCreateStartsEmpty,
-                  emptyValueText: context.l10n.hostCreateStartsEmpty,
-                  contractExemption: _timeExemption,
-                  initialValue: start ?? '',
-                  inputMode: CatchTextInputMode.readOnlyWithoutSelection,
-                  onTap: onStart,
-                  errorText: state.problems.contains(CreateProblem.start)
-                      ? context.l10n.hostCreateStartNeeded
-                      : null,
-                ),
-              ),
-              MergeSemantics(
-                child: CatchField.input(
-                  key: const ValueKey<String>('create-ends'),
-                  copy: copy,
-                  title: context.l10n.hostCreateEnds,
-                  inputHint: context.l10n.hostCreateEndsEmpty,
-                  emptyValueText: context.l10n.hostCreateEndsEmpty,
-                  contractExemption: _timeExemption,
-                  initialValue: end ?? '',
-                  inputMode: CatchTextInputMode.readOnlyWithoutSelection,
-                  onTap: onEnd,
-                  // The end is measured from the start.
-                  states: {if (start == null) WidgetState.disabled},
-                ),
-              ),
-            ],
-          ),
-          if (ends != null) ...[
-            CatchIndexRow(
-              title: context.l10n.hostCreateMultiDay,
-              subtitle: context.l10n.hostCreateMultiDayBody(
-                days:
-                    BusinessRules.eventMaxDurationMinutes ~/
-                    Duration.minutesPerDay,
-              ),
-              onTap: null,
-              end: CatchRowEnd.control(
-                CatchToggleInput(
-                  key: const ValueKey<String>('create-multi-day'),
-                  value: state.multiDay,
-                  semanticLabel: context.l10n.hostCreateMultiDay,
-                  contractExemption:
-                      'Asks for an end date, saved as the event\'s length.',
-                  onChanged: onMultiDay,
-                ),
-              ),
-            ),
-            if (state.multiDay)
-              CatchFieldLanes.single(
-                child: MergeSemantics(
-                  child: CatchField.input(
-                    key: const ValueKey<String>('create-end-date'),
-                    copy: copy,
-                    title: context.l10n.hostCreateEndDateField,
-                    contractExemption: _timeExemption,
-                    initialValue: AppTimeFormatters.weekdayDayMonth(ends.now),
-                    inputMode: CatchTextInputMode.readOnlyWithoutSelection,
-                    onTap: onEndDate,
-                  ),
-                ),
+            if (ends != null && state.multiDay)
+              CatchPickerField(
+                key: const ValueKey<String>('create-end-date'),
+                label: l10n.hostCreateEndDateField,
+                text: AppTimeFormatters.weekdayDayMonth(ends.now),
+                icon: CatchIcons.date,
+                onOpen: locked ? null : onEndDate,
               ),
           ],
-          if (state.problems.contains(CreateProblem.schedule))
-            CatchText(
-              context.l10n.hostsEventEditInvalidSchedule,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.danger,
-            ),
-        ],
-        CatchControlField(
-          label: context.l10n.hostCreateWhere,
-          child: CatchStack(
-            gap: CatchStackGap.g8,
+          CatchSection(
+            dividers: CatchSectionPlacement.none,
             children: [
-              if (place != null && lat != null && lng != null) ...[
+              CatchPickerField(
+                key: const ValueKey<String>('create-place'),
+                label: l10n.hostCreateWhere,
+                // An edit names the place in a field of its own.
+                text: !placed
+                    ? null
+                    : onPlaceName == null
+                    ? [place, ?draft.meetingLocationAddress].join('\n')
+                    : draft.meetingLocationAddress ?? place,
+                placeholder: l10n.hostCreatePickPlace,
+                icon: CatchIcons.location,
+                onOpen: locked ? null : onPlace,
+                error: problems.contains(CreateProblem.place)
+                    ? l10n.hostCreatePlaceNeeded
+                    : null,
+              ),
+              if (placed)
                 AspectRatio(
                   aspectRatio: 21 / 9,
                   child: MapPreview(
                     coordinate: LocationCoordinate(lat, lng),
-                    fallbackLabel: context.l10n.hostCreateOnTheMap(
-                      place: place,
-                    ),
+                    fallbackLabel: l10n.hostCreateOnTheMap(place: place),
                     enableNetworkTiles: enableNetworkTiles,
-                  ),
-                ),
-                CatchIndexRow(
-                  key: const ValueKey<String>('create-place'),
-                  title: onPlaceName == null
-                      ? place
-                      : draft.meetingLocationAddress ?? place,
-                  subtitle: onPlaceName == null
-                      ? draft.meetingLocationAddress
-                      : null,
-                  density: CatchIndexRowSize.compact,
-                  onTap: onPlace,
-                  end: onPlace == null
-                      ? const CatchRowEnd.none()
-                      : const CatchRowEnd.opens(),
-                ),
-              ] else
-                CatchFieldLanes.single(
-                  child: CatchField.action(
-                    key: const ValueKey<String>('create-place'),
-                    copy: copy,
-                    title: context.l10n.hostCreatePickPlace,
-                    icon: CatchIcons.location,
-                    onTap: onPlace,
-                    errorText: state.problems.contains(CreateProblem.place)
-                        ? context.l10n.hostCreatePlaceNeeded
-                        : null,
-                  ),
-                ),
-              if (offersSaved || offersSave)
-                CatchFieldLanes.divided(
-                  children: [
-                    if (offersSaved)
-                      CatchField.action(
-                        key: const ValueKey<String>('create-saved-places'),
-                        copy: copy,
-                        title: context.l10n.hostCreateSavedPlaces,
-                        icon: CatchIcons.bookmark,
-                        onTap: onSavedPlaces,
-                      ),
-                    if (offersSave)
-                      CatchField.action(
-                        key: const ValueKey<String>('create-save-place'),
-                        copy: copy,
-                        title: placeSave == CreatePlaceSave.saved
-                            ? context.l10n.hostCreatePlaceSaved
-                            : context.l10n.hostCreateSavePlace,
-                        titleMaxLines: 3,
-                        icon: placeSave == CreatePlaceSave.saved
-                            ? CatchIcons.success
-                            : CatchIcons.add,
-                        onTap: placeSave == CreatePlaceSave.offered
-                            ? onSavePlace
-                            : null,
-                      ),
-                  ],
-                ),
-              if (onPlaceName != null)
-                CatchFieldLanes.single(
-                  // A newly picked place brings its own name.
-                  key: ValueKey<String>('create-place-name-$lat-$lng'),
-                  child: CatchField.input(
-                    key: CreateEventFormKeys.meetingPoint,
-                    copy: copy,
-                    title: context
-                        .l10n
-                        .hostsEditHostedEventScreenTitleLocationName,
-                    contract: CatchContractConstraints
-                        .updateEventCallablePayloadFieldsMeetingPoint,
-                    initialValue: place ?? '',
-                    placeholder: context
-                        .l10n
-                        .hostsEditHostedEventScreenPlaceholderEGBandstandPromenade,
-                    helperText: context
-                        .l10n
-                        .hostsEditHostedEventScreenHelpertextThisIsWhatAttendees,
-                    states: {if (frozen) WidgetState.disabled},
-                    textCapitalization: TextCapitalization.words,
-                    onChanged: onPlaceName,
-                    errorText: state.problems.contains(CreateProblem.placeName)
-                        ? context.l10n.hostsEditHostedEventScreenBodyRequired
-                        : null,
                   ),
                 ),
             ],
           ),
-        ),
-        CatchFieldLanes.single(
-          child: CatchField.input(
-            key: const ValueKey<String>('create-directions'),
-            copy: copy,
-            title: context.l10n.hostCreateHowToFindYou,
-            contract: CatchContractConstraints
-                .updatePrivateEventDetailsCallablePayloadDetailsVenueValueNotes,
-            titleMaxLines: 2,
-            // At large text the box shows all its words on more lines.
-            maxLines: textScale >= 1.5 ? null : 1,
-            initialValue: draft.locationDetails ?? '',
-            onChanged: onDirections,
-            states: {if (frozen) WidgetState.disabled},
+          if (offersSaved || placeSave != null)
+            CatchSection(
+              more: placeSave == null || placeSave == CreatePlaceSave.saved
+                  ? null
+                  : CatchSectionMore(
+                      key: const ValueKey<String>('create-save-place'),
+                      label: l10n.hostCreateSavePlace,
+                      onPressed: onSavePlace!,
+                      status: placeSave == CreatePlaceSave.saving
+                          ? CatchButtonStatus.loading
+                          : CatchButtonStatus.idle,
+                      error: switch (state.placeSaveError) {
+                        final error? => appErrorMessage(
+                          error,
+                          l10n: l10n,
+                          context: AppErrorContext.event,
+                        ),
+                        null => null,
+                      },
+                    ),
+              children: [
+                if (offersSaved)
+                  CatchLinkRow(
+                    key: const ValueKey<String>('create-saved-places'),
+                    title: l10n.hostCreateSavedPlaces,
+                    onTap: onSavedPlaces,
+                  ),
+                if (placeSave == CreatePlaceSave.saved)
+                  CatchFactRow(
+                    key: const ValueKey<String>('create-save-place'),
+                    label: l10n.hostCreateSavePlace,
+                    value: l10n.hostCreatePlaceSaved,
+                  ),
+              ],
+            ),
+          CatchSection(
+            dividers: CatchSectionPlacement.none,
+            children: [
+              if (onPlaceName != null)
+                CatchTextField(
+                  key: CreateEventFormKeys.meetingPoint,
+                  field: CreateField.placeName,
+                  label: l10n.hostsEditHostedEventScreenTitleLocationName,
+                  help: l10n
+                      .hostsEditHostedEventScreenHelpertextThisIsWhatAttendees,
+                  example: l10n
+                      .hostsEditHostedEventScreenPlaceholderEGBandstandPromenade,
+                  mode: CatchTextFieldMode.name,
+                  value: place ?? '',
+                  onChanged: locked ? null : onPlaceName,
+                  error: problems.contains(CreateProblem.placeName)
+                      ? l10n.sharedValidationRequired
+                      : null,
+                ),
+              CatchTextField.paragraph(
+                key: const ValueKey<String>('create-directions'),
+                field: CreateField.directions,
+                label: l10n.hostCreateHowToFindYou,
+                optional: true,
+                lines: 2,
+                value: draft.locationDetails ?? '',
+                onChanged: locked ? null : onDirections,
+              ),
+            ],
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

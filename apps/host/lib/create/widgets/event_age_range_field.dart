@@ -1,5 +1,4 @@
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,7 +19,6 @@ class EventAgeRangeField extends StatefulWidget {
     required this.maximumContract,
     this.onChangeEnd,
     this.enabled = true,
-    this.initiallyOpen = false,
   });
 
   static const int minimumAge = 18;
@@ -32,7 +30,6 @@ class EventAgeRangeField extends StatefulWidget {
   final CatchContractFieldConstraints maximumContract;
   final EventAgeRangeChanged? onChangeEnd;
   final bool enabled;
-  final bool initiallyOpen;
 
   @override
   State<EventAgeRangeField> createState() => _EventAgeRangeFieldState();
@@ -153,35 +150,26 @@ class _EventAgeRangeFieldState extends State<EventAgeRangeField> {
     final maxLabel = _values.end.round() == EventAgeRangeField.maximumAge
         ? '${EventAgeRangeField.maximumAge}+'
         : _values.end.round().toString();
-    return CatchFieldLanes.single(
-      child: CatchField.control(
-        copy: catchFieldCopy(context.l10n),
-        title: context.l10n.hostsHostOrganizerProfileTitleAgeRange,
-        contract: widget.minimumContract,
-        body: context.l10n.hostsHostOrganizerProfileVisiblecopyMinageMaxage(
-          minAge: minLabel,
-          maxAge: maxLabel,
-        ),
-        disclosureMode: widget.initiallyOpen
-            ? CatchFieldMode.localExpanded
-            : CatchFieldMode.localCollapsed,
-        states: <WidgetState>{if (!widget.enabled) WidgetState.disabled},
-        icon: CatchIcons.birthday,
-        child: CatchRangeInput(
-          key: const ValueKey('event-age-range-slider'),
-          minimumContract: widget.minimumContract,
-          maximumContract: widget.maximumContract,
-          values: _values,
-          min: EventAgeRangeField.minimumAge.toDouble(),
-          max: EventAgeRangeField.maximumAge.toDouble(),
-          divisions:
-              EventAgeRangeField.maximumAge - EventAgeRangeField.minimumAge,
-          minLabel: EventAgeRangeField.minimumAge.toString(),
-          maxLabel: '${EventAgeRangeField.maximumAge}+',
-          semanticValueBuilder: (value) => value.round().toString(),
-          onChanged: widget.enabled ? _handleChanged : null,
-          onChangeEnd: widget.enabled ? _handleChangeEnd : null,
-        ),
+    return CatchControlField(
+      label: context.l10n.hostsHostOrganizerProfileTitleAgeRange,
+      help: context.l10n.hostsHostOrganizerProfileVisiblecopyMinageMaxage(
+        minAge: minLabel,
+        maxAge: maxLabel,
+      ),
+      child: CatchRangeInput(
+        key: const ValueKey('event-age-range-slider'),
+        minimumContract: widget.minimumContract,
+        maximumContract: widget.maximumContract,
+        values: _values,
+        min: EventAgeRangeField.minimumAge.toDouble(),
+        max: EventAgeRangeField.maximumAge.toDouble(),
+        divisions:
+            EventAgeRangeField.maximumAge - EventAgeRangeField.minimumAge,
+        minLabel: EventAgeRangeField.minimumAge.toString(),
+        maxLabel: '${EventAgeRangeField.maximumAge}+',
+        semanticValueBuilder: (value) => value.round().toString(),
+        onChanged: widget.enabled ? _handleChanged : null,
+        onChangeEnd: widget.enabled ? _handleChangeEnd : null,
       ),
     );
   }

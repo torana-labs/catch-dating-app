@@ -1,9 +1,6 @@
 import 'package:catch_bookings/domain/event_attendee.dart';
-import 'package:catch_host_app/create/create_basics_screen.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
-import 'package:catch_host_app/create/create_tickets_screen.dart';
 import 'package:catch_host_app/create/create_whats_left_screen.dart';
-import 'package:catch_host_app/create/create_when_screen.dart';
 import 'package:catch_host_app/door/door_screen.dart';
 import 'package:catch_host_app/events/events_screen.dart';
 import 'package:catch_host_app/live/formats/formats_run_screen.dart';
@@ -262,7 +259,7 @@ void main() {
     await pumpAppShellFrames(tester, frames: 20);
     await tapCatchButton(tester, 'New event');
     await pumpAppShellFrames(tester, frames: 30);
-    expect(find.byType(CreateBasicsScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey('create-step-basics')), findsOneWidget);
     await tester.enterText(
       find.descendant(
         of: find.byKey(const ValueKey('create-name')),
@@ -277,7 +274,7 @@ void main() {
     await tester.tap(find.text('Next'));
     await pumpAppShellFrames(tester, frames: 20);
 
-    expect(find.byType(CreateWhenScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey('create-step-when')), findsOneWidget);
     final tomorrow = DateTime.now().add(const Duration(days: 1));
     await tester.tap(find.byKey(ValueKey('create-day-${tomorrow.day}')));
     await pumpAppShellFrames(tester);
@@ -298,7 +295,7 @@ void main() {
         'updatePrivateEventDetails',
       ]),
     );
-    expect(find.byType(CreateTicketsScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey('create-step-tickets')), findsOneWidget);
 
     // Back walks the steps; Close on the first returns to the Events tab,
     // which reads its drafts again on return: the saved event is a draft.
@@ -308,7 +305,7 @@ void main() {
     await pumpAppShellFrames(tester);
     await tester.tap(findByTooltip('Close'));
     await pumpAppShellFrames(tester, frames: 30);
-    expect(find.byType(CreateBasicsScreen), findsNothing);
+    expect(find.byKey(const ValueKey('create-step-basics')), findsNothing);
     expect(find.text('Drafts'), findsOneWidget);
     await pumpAppShellFrames(tester, frames: 20);
     expect(find.text('Rooftop supper club'), findsWidgets);
@@ -327,7 +324,7 @@ void main() {
     expect(find.text('Rooftop supper club'), findsWidgets);
     await tester.tap(find.byKey(const ValueKey('create-need-format')));
     await pumpAppShellFrames(tester);
-    expect(find.byType(CreateBasicsScreen), findsOneWidget);
+    expect(find.byKey(const ValueKey('create-step-basics')), findsOneWidget);
     expect(find.text('Rooftop supper club'), findsWidgets);
     // The saved event comes from its setup view listener, not a callable.
     expect(

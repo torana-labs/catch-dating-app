@@ -6,7 +6,6 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/organizer_event_venue.dart';
-import 'package:catch_host_app/create/create_basics_screen.dart';
 import 'package:catch_host_app/create/create_controller.dart';
 import 'package:catch_host_app/create/create_draft_keeping.dart';
 import 'package:catch_host_app/create/create_draft_values.dart';
@@ -15,19 +14,17 @@ import 'package:catch_host_app/create/create_event_prefill.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_handlers.dart';
 import 'package:catch_host_app/create/create_plan_body.dart';
-import 'package:catch_host_app/create/create_plan_screen.dart';
 import 'package:catch_host_app/create/create_requirements.dart';
 import 'package:catch_host_app/create/create_saved_places.dart';
 import 'package:catch_host_app/create/create_share_screen.dart';
-import 'package:catch_host_app/create/create_tickets_screen.dart';
 import 'package:catch_host_app/create/create_whats_left_screen.dart';
-import 'package:catch_host_app/create/create_when_screen.dart';
 import 'package:catch_host_app/create/private_event_draft_restore.dart';
 import 'package:catch_host_app/create/saved_venue_controller.dart';
 import 'package:catch_host_app/create/widgets/create_calendar_sheet.dart';
 import 'package:catch_host_app/create/widgets/create_leave_dialog.dart';
 import 'package:catch_host_app/create/widgets/create_plan_step_sheet.dart';
 import 'package:catch_host_app/create/widgets/create_saved_places_sheet.dart';
+import 'package:catch_host_app/create/widgets/create_step_layout.dart';
 import 'package:catch_host_app/create/widgets/event_photo_sheet.dart';
 import 'package:catch_host_app/events/location_picker_screen.dart'
     show LocationPickerResult, LocationPickerScreen;
@@ -39,11 +36,10 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_payments/data/host_organizer_bills_repository.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_share.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -106,6 +102,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
   bool _editingNew = false;
   bool _leaving = false;
   bool _expanded = false;
+  Object? _shareError;
 
   CreateController get _controller =>
       ref.read(createControllerProvider(_args).notifier);
@@ -115,24 +112,6 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = createControllerProvider(_args);
-    ref.listen(provider.select((s) => s.error), (_, error) {
-      if (error != null && mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.event,
-        );
-      }
-    });
-    ref.listen(provider.select((s) => s.publishRefused), (_, refused) {
-      if (refused && mounted) {
-        showCatchNotice(
-          context,
-          context.l10n.hostCreatePublishRefused,
-          tone: CatchNoticeTone.danger,
-        );
-      }
-    });
     ref.listen(provider.select((s) => s.eventId), (previous, eventId) {
       if (previous == null && eventId != null) widget.onSaved?.call(eventId);
     });
@@ -200,16 +179,15 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
       child: CatchRoot(
         child: Builder(
           builder: (context) {
-            if (state.loadingSaved) {
-              return const CatchScreen(
-                body: Center(child: CatchLoadingIndicator()),
-              );
+            if (state.loadingSaved || state.savedError != null) {
+              return CreateWhatsLeftScreen(state: state, handlers: handlers);
             }
             if (state.step == CreateStep.share) {
               return CreateShareScreen(
                 state: state,
                 handlers: handlers,
                 link: _link(state),
+                shareError: _shareError,
               );
             }
             // The editor lists every step and what is left beside the form,
@@ -228,27 +206,12 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
             if (state.showsWhatsLeft) {
               return CreateWhatsLeftScreen(state: state, handlers: handlers);
             }
-            return switch (state.step) {
-              CreateStep.basics => CreateBasicsScreen(
-                state: state,
-                handlers: handlers,
-              ),
-              CreateStep.when => CreateWhenScreen(
-                state: state,
-                handlers: handlers,
-                today: today,
-                calendarSheet: overlay,
-              ),
-              CreateStep.tickets => CreateTicketsScreen(
-                state: state,
-                handlers: handlers,
-              ),
-              CreateStep.plan || CreateStep.share => CreatePlanScreen(
-                state: state,
-                handlers: handlers,
-                stepSheet: overlay,
-              ),
-            };
+            return CreateStepLayout(
+              state: state,
+              handlers: handlers,
+              today: today,
+              overlay: overlay,
+            );
           },
         ),
       ),
@@ -260,14 +223,6 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
   CreateFlowState _withSavedPlaces(CreateFlowState state) {
     if (state.step != CreateStep.when) return state;
     final saving = ref.watch(SavedVenueController.saveMutation);
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        SavedVenueController.saveMutation,
-        SavedVenueController.archiveMutation,
-      ],
-    );
     final venues = catchAsyncStateFromAsyncValue(
       ref.watch(watchOrganizerEventVenuesProvider(widget.organizer.id)),
     ).value;
@@ -282,6 +237,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
           _ => null,
         },
       ),
+      placeSaveError: failedMutationError(saving),
     );
   }
 
@@ -309,6 +265,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
       onRetryPhotos: () => unawaited(controller.retryPhotos()),
       onNeed: controller.openNeed,
       onDeleteDraft: () => unawaited(_deleteDraft()),
+      onRetrySaved: controller.retrySaved,
       onDate: controller.setDate,
       onPickDate: () => setState(() {
         _calendarPick = DateTime.tryParse(state.draft.eventLocalDate ?? '');
@@ -323,7 +280,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
       }),
       onPlace: () => unawaited(_pickPlace(state)),
       onSavedPlaces: () => unawaited(_chooseSavedPlace()),
-      onSavePlace: () => unawaited(_savePlace(state)),
+      onSavePlace: () => _savePlace(state),
       onDirections: (value) =>
           controller.edit((d) => d.copyWith(locationDetails: value)),
       onSellElsewhere: (value) =>
@@ -401,8 +358,10 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
   }
 
   Future<void> _copyLink(CreateFlowState state) async {
-    await ref.read(clipboardControllerProvider).copyText(_link(state));
-    if (!mounted) return;
+    final copied = await _shares(
+      () => ref.read(clipboardControllerProvider).copyText(_link(state)),
+    );
+    if (!copied || !mounted) return;
     ref
         .read(catchNoticeControllerProvider.notifier)
         .show(
@@ -414,8 +373,22 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
         );
   }
 
-  Future<void> _shareLink(CreateFlowState state) =>
-      ref.read(externalShareControllerProvider).shareText(text: _link(state));
+  Future<void> _shareLink(CreateFlowState state) => _shares(
+    () =>
+        ref.read(externalShareControllerProvider).shareText(text: _link(state)),
+  );
+
+  /// Runs [share] and keeps why it failed for the page to say.
+  Future<bool> _shares(Future<void> Function() share) async {
+    setState(() => _shareError = null);
+    try {
+      await share();
+      return true;
+    } on Object catch (error) {
+      if (mounted) setState(() => _shareError = error);
+      return false;
+    }
+  }
 
   /// Says where the draft is. It holds no pictures, so photos the event does
   /// not have yet are named rather than lost without a word.
@@ -439,7 +412,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
   /// Closes Create with the draft kept, asking only when something could not
   /// be.
   Future<void> _leave(CreateFlowState state) async {
-    if (_leaving || state.savingDraft) return;
+    if (_leaving || state.working || state.savingDraft) return;
     final kept = await _controller.keepForLater();
     if (!mounted) return;
     final photosLeft = state.pickedPhotos.isNotEmpty;
@@ -508,6 +481,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
   /// Chooses from the saved places as they are now: a removed one leaves the
   /// open sheet, and the sheet closes after the last.
   Future<void> _chooseSavedPlace() async {
+    SavedVenueController.archiveMutation.reset(ref);
     final provider = watchOrganizerEventVenuesProvider(widget.organizer.id);
     final venue = await showCatchBottomSheet<OrganizerEventVenue>(
       context: context,
@@ -519,49 +493,50 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
               unawaited(Navigator.of(sheetContext).maybePop());
             }
           });
-          final removing = ref
-              .watch(SavedVenueController.archiveMutation)
-              .isPending;
+          final removing = ref.watch(SavedVenueController.archiveMutation);
           return CreateSavedPlacesSheet(
             venues:
                 catchAsyncStateFromAsyncValue(ref.watch(provider)).value ??
                 const [],
-            onRemove: removing
-                ? null
-                : (venue) => unawaited(_removePlace(venue)),
+            error: failedMutationError(removing),
+            onRemove: (venue) {
+              if (!removing.isPending) _removePlace(venue);
+            },
           );
         },
       ),
     );
-    if (venue != null && mounted) _controller.setPlace(venue.meetingLocation);
+    if (venue != null && mounted) _setPlace(venue.meetingLocation);
   }
 
-  Future<void> _removePlace(OrganizerEventVenue venue) async {
+  void _removePlace(OrganizerEventVenue venue) {
     // A place just saved can be offered again once it is off the list.
     SavedVenueController.saveMutation.reset(ref);
-    try {
-      await SavedVenueController.archiveMutation.run(
-        ref,
-        (tx) => tx.get(savedVenueControllerProvider.notifier).archive(venue),
-      );
-    } on Object {
-      // The mutation listener shows the error; the place stays listed.
-    }
+    SavedVenueController.archiveMutation
+        .run(
+          ref,
+          (tx) => tx.get(savedVenueControllerProvider.notifier).archive(venue),
+        )
+        .ignore();
   }
 
-  Future<void> _savePlace(CreateFlowState state) async {
+  void _savePlace(CreateFlowState state) {
     final place = createDraftPlace(state.draft);
-    if (place == null) return;
-    try {
-      await SavedVenueController.saveMutation.run(
-        ref,
-        (tx) => tx
-            .get(savedVenueControllerProvider.notifier)
-            .save(organizerId: widget.organizer.id, meetingLocation: place),
-      );
-    } on Object {
-      // The mutation listener shows the error; the place can be saved again.
-    }
+    if (place == null || state.placeSave == CreatePlaceSave.saving) return;
+    SavedVenueController.saveMutation
+        .run(
+          ref,
+          (tx) => tx
+              .get(savedVenueControllerProvider.notifier)
+              .save(organizerId: widget.organizer.id, meetingLocation: place),
+        )
+        .ignore();
+  }
+
+  void _setPlace(EventMeetingLocation place) {
+    // A failure to keep the last place says nothing about this one.
+    SavedVenueController.saveMutation.reset(ref);
+    _controller.setPlace(place);
   }
 
   Future<void> _pickPlace(CreateFlowState state) async {
@@ -591,7 +566,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     if (result == null || !mounted) return;
     final name = (result.displayName ?? draft.meetingPoint ?? '').trim();
     if (name.isEmpty) return;
-    _controller.setPlace(
+    _setPlace(
       EventMeetingLocation(
         name: name,
         address: result.address,

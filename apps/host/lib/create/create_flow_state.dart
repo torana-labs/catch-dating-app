@@ -198,6 +198,7 @@ class CreateFlowState {
     this.step = CreateStep.basics,
     this.eventId,
     this.loadingSaved = false,
+    this.savedError,
     this.working = false,
     this.savingDraft = false,
     this.uploadingPhotos = false,
@@ -206,8 +207,10 @@ class CreateFlowState {
     this.pickedPhotos = const <CreatePickedPhoto>[],
     this.photosNotAdded = 0,
     this.photoChangeUnsaved = false,
+    this.photoError,
     this.hasSavedPlaces = false,
     this.placeSave,
+    this.placeSaveError,
     this.problems = const <CreateProblem>{},
     this.stillToSet = const <String>[],
     this.publishRefused = false,
@@ -234,6 +237,9 @@ class CreateFlowState {
   /// A saved event is being read before its steps can be edited.
   final bool loadingSaved;
 
+  /// Why that read failed; the steps wait until it is in.
+  final Object? savedError;
+
   /// A setup command is in flight.
   final bool working;
   final bool savingDraft;
@@ -253,12 +259,18 @@ class CreateFlowState {
   /// Moving or removing a photo got no answer and waits for a retry.
   final bool photoChangeUnsaved;
 
+  /// Why the last photo work failed, where the two above don't say it.
+  final Object? photoError;
+
   /// The organizer has saved places to choose from.
   final bool hasSavedPlaces;
 
   /// Where keeping the picked place for next time stands; null offers
   /// nothing.
   final CreatePlaceSave? placeSave;
+
+  /// Why keeping it failed the last time.
+  final Object? placeSaveError;
 
   /// What the current step still needs, shown on its fields.
   final Set<CreateProblem> problems;
@@ -320,8 +332,11 @@ class CreateFlowState {
             ));
   }
 
+  /// A cancelled event shows its fields and takes no change.
+  bool get locked => edit?.cancelled ?? false;
+
   /// Fields can change: false while saving and on a cancelled event.
-  bool get canChange => !working && !(edit?.cancelled ?? false);
+  bool get canChange => !working && !locked;
 
   CreateFormat? get format => CreateFormat.fromActivityKind(draft.activityKind);
   List<EventItineraryItem> get plan => draft.itinerary;
@@ -331,6 +346,8 @@ class CreateFlowState {
     CreateStep? step,
     String? eventId,
     bool? loadingSaved,
+    Object? savedError,
+    bool clearSavedError = false,
     bool? working,
     bool? savingDraft,
     bool? uploadingPhotos,
@@ -339,8 +356,10 @@ class CreateFlowState {
     List<CreatePickedPhoto>? pickedPhotos,
     int? photosNotAdded,
     bool? photoChangeUnsaved,
+    Object? photoError,
     bool? hasSavedPlaces,
     CreatePlaceSave? placeSave,
+    Object? placeSaveError,
     Set<CreateProblem>? problems,
     List<String>? stillToSet,
     bool? publishRefused,
@@ -364,6 +383,7 @@ class CreateFlowState {
     step: step ?? this.step,
     eventId: eventId ?? this.eventId,
     loadingSaved: loadingSaved ?? this.loadingSaved,
+    savedError: clearSavedError ? null : savedError ?? this.savedError,
     working: working ?? this.working,
     savingDraft: savingDraft ?? this.savingDraft,
     uploadingPhotos: uploadingPhotos ?? this.uploadingPhotos,
@@ -372,8 +392,10 @@ class CreateFlowState {
     pickedPhotos: pickedPhotos ?? this.pickedPhotos,
     photosNotAdded: photosNotAdded ?? this.photosNotAdded,
     photoChangeUnsaved: photoChangeUnsaved ?? this.photoChangeUnsaved,
+    photoError: clearError ? null : photoError ?? this.photoError,
     hasSavedPlaces: hasSavedPlaces ?? this.hasSavedPlaces,
     placeSave: placeSave ?? this.placeSave,
+    placeSaveError: placeSaveError ?? this.placeSaveError,
     problems: problems ?? this.problems,
     stillToSet: stillToSet ?? this.stillToSet,
     publishRefused: publishRefused ?? this.publishRefused,

@@ -4,14 +4,15 @@ import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/create/edit_event_screen.dart';
 import 'package:catch_host_app/create/edit_event_state.dart';
+import 'package:catch_host_app/create/widgets/create_route_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
 
 /// The edit route: reads the signed-in host, the organizer and the event,
 /// and opens [EditEventScreen] once the host is on the organizer's team.
@@ -53,25 +54,28 @@ class EditEventRouteScreen extends ConsumerWidget {
       );
     }
     final l10n = context.l10n;
-    final Widget body = switch (state.status) {
+    final data = switch (state.status) {
       EditEventRouteStatus.loading ||
-      EditEventRouteStatus.ready => const CatchLoadingIndicator(),
-      EditEventRouteStatus.error => CatchLocalizedErrorState(
+      EditEventRouteStatus.ready => const CatchData<Object?>.loading(),
+      EditEventRouteStatus.error => catchDataFailed<Object?>(
+        context,
         state.error!,
-        context: AppErrorContext.event,
+        failed: l10n.hostEventsWorkspaceErrorTitle,
+        errorContext: AppErrorContext.event,
         onRetry: () {
           ref.invalidate(watchOrganizerProvider(organizerId));
           ref.invalidate(watchEventProvider(eventId));
         },
       ),
-      EditEventRouteStatus.notFound => CatchEmptyState(
+      EditEventRouteStatus.notFound => createRouteUnavailable(
+        context,
         icon: CatchIcons.eventUnavailable,
         title: l10n.hostsEditHostedEventRouteScreenTitleEventNotFound,
         message: l10n.hostsEditHostedEventRouteScreenMessageThisHostedEventIs,
       ),
-      EditEventRouteStatus.unauthorized ||
-      EditEventRouteStatus.ready => CatchEmptyState(
-        icon: CatchIcons.block,
+      EditEventRouteStatus.unauthorized => createRouteUnavailable(
+        context,
+        icon: CatchIcons.locked,
         title: l10n.hostsEditHostedEventRouteScreenTitleActionUnavailable,
         message: l10n.hostsEditHostedEventRouteScreenMessageYouCanEditOnly,
       ),
@@ -84,7 +88,7 @@ class EditEventRouteScreen extends ConsumerWidget {
           back: CatchTopBarBack(label: l10n.hostEventsBack),
           title: l10n.hostsEditHostedEventScreenTitleEditEvent,
         ),
-        body: CatchPageBody.screen(child: body),
+        body: CreateRouteBody(data: data),
       ),
     );
   }

@@ -1,11 +1,13 @@
 import 'package:catch_events/parts/event_draft_poster.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_preview.dart';
+import 'package:catch_host_app/create/create_requirements.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The desktop editor's step list: numbered rows, the current one selected.
+/// The desktop editor's step list: the step that is open, and a mark on the
+/// ones with nothing left to set.
 class CreateStepRail extends StatelessWidget {
   const CreateStepRail({super.key, required this.state, required this.onStep});
 
@@ -21,23 +23,30 @@ class CreateStepRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchSection(
-      dividers: CatchSectionPlacement.none,
-      children: [
+    final l10n = context.l10n;
+    final waiting = {for (final need in createNeeds(state)) ?need.step};
+    if (state.plan.isEmpty) waiting.add(CreateStep.plan);
+    return CatchTimelineList(
+      copy: CatchTimelineListCopy(
+        done: l10n.hostRequestsStepDone,
+        current: l10n.hostRequestsStepNow,
+        next: l10n.hostRequestsStepNext,
+      ),
+      steps: [
         for (final step in steps)
-          CatchIndexRow(
-            key: ValueKey<String>('create-rail-${step.name}'),
-            leading: CatchMarker.number(step.number),
-            title: context.l10n.hostCreateRailTitle(step: step.name),
+          CatchSectionStep(
+            title: l10n.hostCreateRailTitle(step: step.name),
             subtitle: switch (step) {
-              CreateStep.basics => context.l10n.hostCreateRailNoteBasics,
-              CreateStep.plan => context.l10n.hostCreateRailNotePlan,
+              CreateStep.basics => l10n.hostCreateRailNoteBasics,
+              CreateStep.plan => l10n.hostCreateRailNotePlan,
               _ => null,
             },
-            selected: step == state.step,
-            density: CatchIndexRowSize.compact,
-            end: const CatchRowEnd.opens(),
-            onTap: state.working ? null : () => onStep(step),
+            status: step == state.step
+                ? CatchSectionStepStatus.current
+                : waiting.contains(step)
+                ? CatchSectionStepStatus.next
+                : CatchSectionStepStatus.done,
+            onTap: () => onStep(step),
           ),
       ],
     );
@@ -61,35 +70,34 @@ class CreateEditorPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final preview = CreatePreview.of(context, state);
-    return CatchStack(
+    return CatchSectionList(
+      emptyStateOmitted: true,
       children: [
-        CatchText(
-          context.l10n.hostCreateWhatGuestsSee,
-          variant: CatchTextVariant.labelKicker,
-          tone: CatchTextTone.secondary,
-        ),
-        EventDraftPoster(
-          draft: state.draft,
-          untitled: context.l10n.hostCreateUntitled,
-          formatLabel: preview.formatLabel,
-          when: preview.when,
-          place: preview.place,
-          counts: preview.counts,
-        ),
-        CatchText(
-          context.l10n.hostCreatePreviewNote,
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
+        CatchSection(
+          title: context.l10n.hostCreateWhatGuestsSee,
+          dividers: CatchSectionPlacement.none,
+          footer: CatchText(
+            context.l10n.hostCreatePreviewNote,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
+          children: [
+            EventDraftPoster(
+              draft: state.draft,
+              untitled: context.l10n.hostCreateUntitled,
+              formatLabel: preview.formatLabel,
+              when: preview.when,
+              place: preview.place,
+              counts: preview.counts,
+            ),
+          ],
         ),
         // The plan step lists what is left itself, each opening its field.
-        if (state.step != CreateStep.plan || stillToSet.isEmpty)
-          CatchStack(
-            gap: CatchStackGap.g4,
+        if (state.edit == null &&
+            (state.step != CreateStep.plan || stillToSet.isEmpty))
+          CatchSection(
+            title: context.l10n.hostCreateStillToSet,
             children: [
-              CatchText(
-                context.l10n.hostCreateStillToSet,
-                variant: CatchTextVariant.labelAction,
-              ),
               CatchText(
                 stillToSet.isEmpty
                     ? context.l10n.hostCreateNothingToSet

@@ -57,6 +57,7 @@ class CreateHandlers {
     this.onSavePlace,
     this.onNeed,
     this.onDeleteDraft,
+    this.onRetrySaved,
   });
 
   /// Back a step, or close on the first.
@@ -135,4 +136,7 @@ class CreateHandlers {
 
   /// Deletes a draft that is only on this phone; null leaves it out.
   final VoidCallback? onDeleteDraft;
+
+  /// Reads a saved event again after it failed to load.
+  final VoidCallback? onRetrySaved;
 }

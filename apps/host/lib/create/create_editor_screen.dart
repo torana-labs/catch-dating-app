@@ -3,6 +3,7 @@ import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_handlers.dart';
 import 'package:catch_host_app/create/create_step_form.dart';
 import 'package:catch_host_app/create/widgets/create_editor_rail.dart';
+import 'package:catch_host_app/create/widgets/create_failure_notice.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -36,13 +37,12 @@ class CreateEditorScreen extends StatelessWidget {
   /// Set when the editor changes a saved event.
   final CreateEditHandlers? edit;
 
-  /// Above the form: an edit's scope notice and save error.
+  /// Above the form: an edit's scope notice.
   final Widget? header;
 
   @override
   Widget build(BuildContext context) {
     final step = state.step;
-    final busy = state.working || state.savingDraft;
     final edit = this.edit;
     final header = this.header;
     final stepForm = CreateStepForm(
@@ -55,7 +55,13 @@ class CreateEditorScreen extends StatelessWidget {
     );
     final form = header == null
         ? stepForm
-        : CatchStack(gap: CatchStackGap.g24, children: [header, stepForm]);
+        : CatchSectionList(
+            emptyStateOmitted: true,
+            children: [header, stepForm],
+          );
+    final dock = CreateFailureNotice.isNeeded(state)
+        ? CatchDock.custom(child: CreateFailureNotice(state: state))
+        : null;
     if (edit != null) {
       return CatchScreen(
         key: const ValueKey<String>('edit-event-editor'),
@@ -65,7 +71,7 @@ class CreateEditorScreen extends StatelessWidget {
           back: CatchTopBarBack(
             label: context.l10n.hostCreateClose,
             close: true,
-            onPressed: state.working ? null : handlers.onBack,
+            onPressed: handlers.onBack,
           ),
           button: CatchTopBarAction(
             key: const ValueKey<String>('edit-event-save'),
@@ -76,7 +82,7 @@ class CreateEditorScreen extends StatelessWidget {
                 ? CatchButtonStatus.loading
                 : CatchButtonStatus.idle,
             onPressed:
-                state.canChange &&
+                !state.locked &&
                     !state.uploadingPhotos &&
                     state.edit!.changed.isNotEmpty
                 ? edit.onSave
@@ -86,7 +92,7 @@ class CreateEditorScreen extends StatelessWidget {
               ? null
               : CatchTopBarAction(
                   label: context.l10n.hostEditDiscard,
-                  onPressed: state.working ? null : edit.onDiscard,
+                  onPressed: edit.onDiscard,
                 ),
         ),
         body: CatchPageBody(
@@ -99,6 +105,7 @@ class CreateEditorScreen extends StatelessWidget {
             ],
           ),
         ),
+        dock: dock,
         overlay: overlay,
       );
     }
@@ -116,12 +123,15 @@ class CreateEditorScreen extends StatelessWidget {
         back: CatchTopBarBack(
           label: context.l10n.hostCreateClose,
           close: true,
-          onPressed: state.working ? null : handlers.onBack,
+          onPressed: handlers.onBack,
         ),
         // Closing the editor keeps the draft too.
         action: CatchTopBarAction(
           label: context.l10n.hostCreateFinishLater,
-          onPressed: busy ? null : handlers.onFinishLater,
+          status: state.savingDraft
+              ? CatchButtonStatus.loading
+              : CatchButtonStatus.idle,
+          onPressed: handlers.onFinishLater,
         ),
         button: CatchTopBarAction(
           key: const ValueKey<String>('create-editor-next'),
@@ -129,7 +139,7 @@ class CreateEditorScreen extends StatelessWidget {
           status: state.working
               ? CatchButtonStatus.loading
               : CatchButtonStatus.idle,
-          onPressed: busy ? null : handlers.onNext,
+          onPressed: handlers.onNext,
         ),
       ),
       body: CatchPageBody(
@@ -142,6 +152,7 @@ class CreateEditorScreen extends StatelessWidget {
           ],
         ),
       ),
+      dock: dock,
       overlay: overlay,
     );
   }

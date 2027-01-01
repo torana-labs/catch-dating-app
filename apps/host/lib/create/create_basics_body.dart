@@ -17,8 +17,8 @@ import 'package:flutter/widgets.dart';
 /// shown on the event, folded into one row until the host opens it.
 ///
 /// Photos can be picked before the event exists; see [CreatePhotosSection].
-/// Editing a saved event keeps its format, checks the distance of a moving
-/// event, and adds [trailing] fields under the guest information.
+/// Editing a saved event keeps its format and checks the distance of a moving
+/// event.
 class CreateBasicsBody extends StatelessWidget {
   const CreateBasicsBody({
     super.key,
@@ -38,7 +38,6 @@ class CreateBasicsBody extends StatelessWidget {
     this.onAccessibility,
     this.maxPhotos,
     this.showTitle = false,
-    this.trailing = const <Widget>[],
   });
 
   final CreateFlowState state;
@@ -70,9 +69,6 @@ class CreateBasicsBody extends StatelessWidget {
   /// The desktop editor names the step above the form.
   final bool showTitle;
 
-  /// Fields an edit adds under the description.
-  final List<Widget> trailing;
-
   static const _paces = ['easy', 'moderate', 'fast', 'competitive'];
 
   @override
@@ -88,23 +84,108 @@ class CreateBasicsBody extends StatelessWidget {
         edit == null && draft.activityKind == ActivityKind.openActivity.name;
     return CatchFormScope(
       limits: createFieldLimits,
-      child: CatchStack(
-        gap: CatchStackGap.g24,
+      child: CatchSectionList(
+        emptyStateOmitted: true,
         children: [
           if (showTitle)
             CatchText(
               context.l10n.hostCreateStepTitle(step: CreateStep.basics.name),
               variant: CatchTextVariant.displaySection,
             ),
-          CatchTextField(
-            key: const ValueKey<String>('create-name'),
-            field: CreateField.name,
-            label: context.l10n.hostCreateName,
-            value: draft.name ?? '',
-            onChanged: locked ? null : onName,
-            error: state.problems.contains(CreateProblem.name)
-                ? context.l10n.hostCreateNameNeeded
-                : null,
+          CatchSection(
+            dividers: CatchSectionPlacement.none,
+            children: [
+              CatchTextField(
+                key: const ValueKey<String>('create-name'),
+                field: CreateField.name,
+                label: context.l10n.hostCreateName,
+                value: draft.name ?? '',
+                onChanged: locked ? null : onName,
+                error: state.problems.contains(CreateProblem.name)
+                    ? context.l10n.hostCreateNameNeeded
+                    : null,
+              ),
+              if (edit == null)
+                CatchChoiceField<CreateFormat>(
+                  key: const ValueKey<String>('create-format'),
+                  label: context.l10n.hostCreateFormat,
+                  value: format,
+                  options: [
+                    for (final option in CreateFormat.values)
+                      CatchSelectionMenuItem(
+                        value: option,
+                        label: context.l10n.hostCreateFormatLabel(
+                          format: option.name,
+                        ),
+                        sublabel: context.l10n.hostCreateFormatNote(
+                          format: option.name,
+                        ),
+                      ),
+                  ],
+                  onChanged: (option) => onFormat(option!),
+                  help: format == null
+                      ? null
+                      : context.l10n.hostCreateFormatNote(format: format.name),
+                  error: state.problems.contains(CreateProblem.format)
+                      ? context.l10n.hostCreateFormatNeeded
+                      : null,
+                ),
+              if (ownKind && onKindName != null)
+                CreateKindSection(
+                  draft: draft,
+                  enabled: state.canChange,
+                  onName: onKindName!,
+                  onRunStyle: onRunStyle,
+                  onResult: onResult,
+                ),
+              if (moving) ...[
+                CatchNumberField(
+                  key: const ValueKey<String>('create-distance'),
+                  field: CreateField.distance,
+                  label: context.l10n.hostCreateDistance,
+                  value: num.tryParse(draft.distance ?? ''),
+                  unit: 'km',
+                  decimals: 2,
+                  onChanged: locked
+                      ? null
+                      : (distance) => onDistance(distance?.toString() ?? ''),
+                  error: state.problems.contains(CreateProblem.distance)
+                      ? context.l10n.hostCreateDistanceNeeded
+                      : null,
+                ),
+                CatchChoiceField<String>(
+                  key: const ValueKey<String>('create-pace'),
+                  label: context.l10n.hostCreatePace,
+                  value: draft.paceName,
+                  options: [
+                    for (final pace in _paces)
+                      CatchSelectionMenuItem(
+                        value: pace,
+                        label: context.l10n.hostCreatePaceLabel(pace: pace),
+                      ),
+                  ],
+                  onChanged: locked ? null : (pace) => onPace(pace!),
+                  error: state.problems.contains(CreateProblem.pace)
+                      ? context.l10n.hostCreatePaceNeeded
+                      : null,
+                ),
+              ],
+              CreatePhotosSection(
+                state: state,
+                maxPhotos: maxPhotos,
+                onAdd: onAddPhoto,
+                onPhoto: onPhoto,
+                onRetry: onRetryPhotos,
+              ),
+              CatchTextField.paragraph(
+                key: const ValueKey<String>('create-description'),
+                field: CreateField.description,
+                label: context.l10n.hostCreateWhatsItLike,
+                optional: true,
+                value: draft.description ?? '',
+                onChanged: locked ? null : onDescription,
+              ),
+            ],
           ),
           if (edit != null)
             // A saved event keeps the format it was set up with.
@@ -118,93 +199,7 @@ class CreateBasicsBody extends StatelessWidget {
                       : context.l10n.hostCreateFormatLabel(format: format.name),
                 ),
               ],
-            )
-          else
-            CatchChoiceField<CreateFormat>(
-              key: const ValueKey<String>('create-format'),
-              label: context.l10n.hostCreateFormat,
-              value: format,
-              options: [
-                for (final option in CreateFormat.values)
-                  CatchSelectionMenuItem(
-                    value: option,
-                    label: context.l10n.hostCreateFormatLabel(
-                      format: option.name,
-                    ),
-                    sublabel: context.l10n.hostCreateFormatNote(
-                      format: option.name,
-                    ),
-                  ),
-              ],
-              onChanged: (option) {
-                if (option != null) onFormat(option);
-              },
-              help: format == null
-                  ? null
-                  : context.l10n.hostCreateFormatNote(format: format.name),
-              error: state.problems.contains(CreateProblem.format)
-                  ? context.l10n.hostCreateFormatNeeded
-                  : null,
             ),
-          if (ownKind && onKindName != null)
-            CreateKindSection(
-              draft: draft,
-              enabled: state.canChange,
-              onName: onKindName!,
-              onRunStyle: onRunStyle,
-              onResult: onResult,
-            ),
-          if (moving) ...[
-            CatchNumberField(
-              key: const ValueKey<String>('create-distance'),
-              field: CreateField.distance,
-              label: context.l10n.hostCreateDistance,
-              value: num.tryParse(draft.distance ?? ''),
-              unit: 'km',
-              decimals: 2,
-              onChanged: locked
-                  ? null
-                  : (distance) => onDistance(distance?.toString() ?? ''),
-              error: state.problems.contains(CreateProblem.distance)
-                  ? _distanceError(context.l10n, draft.distance)
-                  : null,
-            ),
-            CatchChoiceField<String>(
-              key: const ValueKey<String>('create-pace'),
-              label: context.l10n.hostCreatePace,
-              value: draft.paceName,
-              options: [
-                for (final pace in _paces)
-                  CatchSelectionMenuItem(
-                    value: pace,
-                    label: context.l10n.hostCreatePaceLabel(pace: pace),
-                  ),
-              ],
-              onChanged: locked
-                  ? null
-                  : (pace) {
-                      if (pace != null) onPace(pace);
-                    },
-              error: state.problems.contains(CreateProblem.pace)
-                  ? context.l10n.hostCreatePaceNeeded
-                  : null,
-            ),
-          ],
-          CreatePhotosSection(
-            state: state,
-            maxPhotos: maxPhotos,
-            onAdd: onAddPhoto,
-            onPhoto: onPhoto,
-            onRetry: onRetryPhotos,
-          ),
-          CatchTextField.paragraph(
-            key: const ValueKey<String>('create-description'),
-            field: CreateField.description,
-            label: context.l10n.hostCreateWhatsItLike,
-            optional: true,
-            value: draft.description ?? '',
-            onChanged: locked ? null : onDescription,
-          ),
           if (onIncluded != null && onAccessibility != null)
             CreateOptionalSection(
               key: const ValueKey<String>('create-guest-details'),
@@ -214,13 +209,10 @@ class CreateBasicsBody extends StatelessWidget {
               open:
                   (draft.included ?? '').isNotEmpty ||
                   (draft.accessibility ?? '').isNotEmpty,
-              child: CatchStack(
-                gap: CatchStackGap.g24,
+              child: CatchSection(
+                title: context.l10n.hostsEventGuestDetailsTitle,
+                dividers: CatchSectionPlacement.none,
                 children: [
-                  CatchText(
-                    context.l10n.hostsEventGuestDetailsTitle,
-                    variant: CatchTextVariant.titleRow,
-                  ),
                   CatchTextField.paragraph(
                     key: CreateEventFormKeys.included,
                     field: CreateField.included,
@@ -245,19 +237,8 @@ class CreateBasicsBody extends StatelessWidget {
                 ],
               ),
             ),
-          ...trailing,
         ],
       ),
     );
   }
-}
-
-/// Why an edited distance cannot be saved.
-String _distanceError(AppLocalizations l10n, String? value) {
-  final text = (value ?? '').trim();
-  if (text.isEmpty) return l10n.hostsEditHostedEventScreenBodyRequired;
-  if (double.tryParse(text) == null) {
-    return l10n.hostsEditHostedEventScreenBodyInvalid;
-  }
-  return l10n.hostsEditHostedEventScreenBodyMustBe0;
 }

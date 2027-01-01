@@ -335,7 +335,7 @@ class CreateController extends _$CreateController
   /// Checks the current step and sends its command, then moves on. On the
   /// plan step this publishes.
   Future<void> next() async {
-    if (state.working) return;
+    if (state.working || state.savingDraft) return;
     final problems = createStepProblems(
       state,
       state.step,
@@ -715,6 +715,8 @@ class CreateController extends _$CreateController
       draft: draft,
       planVisible: planVisible,
       loadingSaved: _detailsLoading || !_savedPolicyRead,
+      savedError: _hydrated ? null : details.error,
+      clearSavedError: _hydrated,
       canAddPhotos: details.canAddPhotos,
       uploadingPhotos: details.uploading,
       photosNotAdded: details.photosNotAdded,
@@ -745,6 +747,22 @@ class CreateController extends _$CreateController
           revision != event.setupRevision,
     );
     return unsent.contains(CreateStep.plan) ? kept.planVisible : null;
+  }
+
+  /// Reads the saved event again after it failed to load.
+  void retrySaved() {
+    final eventId = state.eventId ?? args.initialSavedEventId;
+    if (eventId == null || state.loadingSaved) return;
+    state = state.copyWith(loadingSaved: true, clearSavedError: true);
+    unawaited(
+      ref
+          .read(
+            privateEventDetailsControllerProvider(
+              detailsScope(eventId),
+            ).notifier,
+          )
+          .load(),
+    );
   }
 
   /// Once a resumed event is read whole, it opens on what is left of it. One

@@ -135,13 +135,13 @@ void main() {
       const ValueKey('create-description'),
       'Updated route notes',
     );
-    // Nothing is filled in yet, so the fields are behind the row's button.
+    // Nothing is filled in yet, so the fields are behind the row.
     final change = find.descendant(
       of: find.byKey(
         const ValueKey('create-guest-details'),
         skipOffstage: false,
       ),
-      matching: find.text('Change', skipOffstage: false),
+      matching: find.byType(CatchLinkRow, skipOffstage: false),
       skipOffstage: false,
     );
     await tester.ensureVisible(change);
@@ -351,7 +351,8 @@ void main() {
     await enter(tester, const ValueKey('create-distance'), '');
     await save(tester);
 
-    expect(find.text('Required', skipOffstage: false), findsNWidgets(2));
+    expect(find.text('Required', skipOffstage: false), findsOneWidget);
+    expect(find.text('Set the distance', skipOffstage: false), findsOneWidget);
     expect(repository.updatedEvent, isNull);
   });
 

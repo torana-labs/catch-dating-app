@@ -1,8 +1,10 @@
-import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_extensions.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/event_policy.dart';
+import 'package:catch_host_app/create/create_draft_values.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
 import 'package:catch_host_app/create/create_event_policy_state.dart';
+import 'package:catch_host_app/create/create_field_limits.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_policy_handlers.dart';
 import 'package:catch_host_app/create/create_policy_values.dart';
@@ -11,11 +13,9 @@ import 'package:catch_host_app/create/validators.dart';
 import 'package:catch_host_app/create/widgets/event_age_range_field.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/field_currency.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 /// Who can come and on what terms: the admission format, the invite code,
@@ -63,7 +63,6 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
     final handlers = widget.handlers;
     final edit = state.edit;
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
     if (edit != null && edit.policyLocked) {
       // Guests have booked: what the policy is, and that it is locked.
       final event = edit.event;
@@ -109,210 +108,170 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
       );
     }
     final draft = state.draft;
-    // A new event is priced in the currency the create flow sends.
-    final currency = createCurrencyOf(state);
-    final preset = editAdmissionPreset(draft);
-    final cohortCaps = editCohortCapsEnabled(draft);
-    final frozen = !state.canChange;
-    final disabled = <WidgetState>{if (frozen) WidgetState.disabled};
-    final digits = [FilteringTextInputFormatter.digitsOnly];
+    final locked = state.locked;
     final problems = state.problems;
-    final price = parseMajorCurrencyAmountToMinorUnits(
-      draft.price ?? '',
-      currencyCode: currency,
-    );
+    // A new event is priced in the currency the create flow sends.
+    final currency = fieldCurrency(createCurrencyOf(state));
+    int? minor(String? amount) =>
+        createPriceMinor(amount, currencyCode: currency.code);
+    String major(int? amount) =>
+        minorCurrencyAmountInputText(amount, currencyCode: currency.code);
+    final preset = editAdmissionPreset(draft);
+    final capped = editCohortCapsEnabled(draft);
+    final balanced = preset == EventAdmissionPreset.balancedSingles;
+    final price = minor(draft.price);
     final cancellation = editCancellationPolicy(draft);
-    return CatchSection(
-      footer: CatchText(
-        l10n.hostsEditHostedEventScreenTextEditableUntilTheFirst,
-        variant: CatchTextVariant.bodySmall,
-        tone: CatchTextTone.secondary,
-      ),
+    final priceProblem = problems.contains(CreateProblem.demandPricing);
+    final capProblem = problems.contains(CreateProblem.cohortCaps);
+    return CatchSectionList(
+      emptyStateOmitted: true,
       children: [
-        CatchField<EventAdmissionPreset>.optionCards(
-          copy: copy,
-          title: l10n.hostsEditHostedEventScreenLabelAdmissionFormat,
-          contract: CatchContractConstraints
-              .updateEventCallablePayloadFieldsEventPolicyAdmissionFormat,
-          contractValueBuilder: (value) => switch (value) {
-            EventAdmissionPreset.openCapacity => 'open',
-            EventAdmissionPreset.inviteOnly => 'inviteOnly',
-            EventAdmissionPreset.requestToJoin ||
-            EventAdmissionPreset.requestToJoinMembersExempt => 'manualApproval',
-            EventAdmissionPreset.balancedSingles => 'balancedRatio',
-          },
-          values: EventAdmissionPreset.values,
-          itemTitleBuilder: (value) => value.title(l10n),
-          itemDescriptionBuilder: (value) => value.description(l10n),
-          selected: preset,
-          onChanged: frozen ? null : handlers.onAdmission,
-          icon: CatchIcons.checkIn,
-        ),
-        if (preset == EventAdmissionPreset.inviteOnly)
-          CatchField.input(
-            // An edit's current code arrives after the first frame.
-            key: ValueKey<String>(
-              edit == null
-                  ? 'create-invite-code'
-                  : 'edit-invite-code-${edit.inviteCodeSeed}',
+        CatchSection(
+          dividers: CatchSectionPlacement.none,
+          children: [
+            CatchChoiceField<EventAdmissionPreset>(
+              key: const ValueKey<String>('create-admission'),
+              label: l10n.hostsEditHostedEventScreenLabelAdmissionFormat,
+              value: preset,
+              options: [
+                for (final option in EventAdmissionPreset.values)
+                  CatchSelectionMenuItem(
+                    value: option,
+                    label: option.title(l10n),
+                    sublabel: option.description(l10n),
+                  ),
+              ],
+              onChanged: locked
+                  ? null
+                  : (option) => handlers.onAdmission(option!),
+              help: preset.description(l10n),
             ),
-            copy: copy,
-            title: l10n.hostsEditHostedEventScreenTitleInviteCode,
-            contract: CatchContractConstraints
-                .updateEventCallablePayloadFieldsPrivateAccessInviteCode,
-            initialValue: draft.inviteCode ?? '',
-            placeholder: l10n.hostsEditHostedEventScreenPlaceholderCatchDelhi,
-            helperText: edit?.inviteCodeLoading ?? false
-                ? l10n.hostsEditHostedEventScreenTextLoadingCurrentInviteCode
-                : null,
-            icon: CatchIcons.locked,
-            states: disabled,
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(
-                RegExp(l10n.hostsEditHostedEventScreenVisiblecopyAZaZ09),
+            if (preset == EventAdmissionPreset.inviteOnly)
+              CatchTextField(
+                // An edit's current code arrives after the first frame.
+                key: ValueKey<String>(
+                  edit == null
+                      ? 'create-invite-code'
+                      : 'edit-invite-code-${edit.inviteCodeSeed}',
+                ),
+                field: CreateField.inviteCode,
+                label: l10n.hostsEditHostedEventScreenTitleInviteCode,
+                mode: CatchTextFieldMode.code,
+                example: l10n.hostsEditHostedEventScreenPlaceholderCatchDelhi,
+                help: edit?.inviteCodeLoading ?? false
+                    ? l10n.hostsEditHostedEventScreenTextLoadingCurrentInviteCode
+                    : null,
+                value: draft.inviteCode ?? '',
+                onChanged: locked ? null : handlers.onInviteCode,
+                error: problems.contains(CreateProblem.inviteCode)
+                    ? inviteCodeValidator(draft.inviteCode, l10n)
+                    : null,
+              ),
+          ],
+        ),
+        if (preset == EventAdmissionPreset.openCapacity) ...[
+          CatchSection(
+            children: [
+              CatchSettingRow(
+                key: CreateEventFormKeys.cohortCapsToggle,
+                title: l10n.hostsEditHostedEventScreenTitleCohortCaps,
+                support:
+                    l10n.hostsEditHostedEventScreenBodyOptionallyCapStraightMen,
+                value: capped,
+                contract: CatchContractConstraints
+                    .mobileFormStateEventCohortCapsEnabled,
+                onChanged: locked ? null : handlers.onCohortCaps,
               ),
             ],
-            onChanged: handlers.onInviteCode,
-            errorText: problems.contains(CreateProblem.inviteCode)
-                ? inviteCodeValidator(draft.inviteCode, l10n)
-                : null,
           ),
-        if (preset == EventAdmissionPreset.openCapacity) ...[
-          // The explanation is several lines: the text comes first and the
-          // switch sits on its own row under it, on the same left edge.
-          Padding(
-            key: const ValueKey<String>('policy-cohort-caps'),
-            padding: const EdgeInsets.symmetric(
-              vertical: CatchFieldTokens.rowVerticalPadding,
-            ),
-            child: CatchStack(
-              gap: CatchStackGap.g8,
-              align: CatchStackAlign.start,
+          if (capped)
+            CatchSection(
+              dividers: CatchSectionPlacement.none,
               children: [
-                CatchText(
-                  l10n.hostsEditHostedEventScreenTitleCohortCaps,
-                  variant: CatchTextVariant.titleRow,
+                CatchNumberField(
+                  key: CreateEventFormKeys.maxMen,
+                  field: CreateField.maxMen,
+                  label: l10n.hostsEditHostedEventScreenTitleMaxStraightMen,
+                  optional: true,
+                  value: int.tryParse(draft.maxMen ?? ''),
+                  onChanged: locked
+                      ? null
+                      : (most) => handlers.onMaxMen('${most ?? ''}'),
+                  error: capProblem
+                      ? positiveOptionalValidator(draft.maxMen, l10n)
+                      : null,
                 ),
-                CatchText(
-                  l10n.hostsEditHostedEventScreenBodyOptionallyCapStraightMen,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-                CatchToggleInput(
-                  key: CreateEventFormKeys.cohortCapsToggle,
-                  value: cohortCaps,
-                  contract: CatchContractConstraints
-                      .mobileFormStateEventCohortCapsEnabled,
-                  semanticLabel: l10n.hostsEditHostedEventScreenTitleCohortCaps,
-                  onChanged: frozen ? null : handlers.onCohortCaps,
+                CatchNumberField(
+                  key: CreateEventFormKeys.maxWomen,
+                  field: CreateField.maxWomen,
+                  label: l10n.hostsEditHostedEventScreenTitleMaxStraightWomen,
+                  optional: true,
+                  value: int.tryParse(draft.maxWomen ?? ''),
+                  onChanged: locked
+                      ? null
+                      : (most) => handlers.onMaxWomen('${most ?? ''}'),
+                  error: capProblem
+                      ? positiveOptionalValidator(draft.maxWomen, l10n)
+                      : null,
                 ),
               ],
             ),
-          ),
-          if (cohortCaps) ...[
-            CatchField.input(
-              copy: copy,
-              key: CreateEventFormKeys.maxMen,
-              title: l10n.hostsEditHostedEventScreenTitleMaxStraightMen,
-              contract: CatchContractConstraints
-                  .updateEventCallablePayloadFieldsConstraintsMaxMen,
-              labelMode: CatchFieldLabelTextMode.optional,
-              initialValue: draft.maxMen ?? '',
-              icon: CatchIcons.male,
-              keyboardType: TextInputType.number,
-              inputFormatters: digits,
-              states: disabled,
-              onChanged: handlers.onMaxMen,
-              errorText: problems.contains(CreateProblem.cohortCaps)
-                  ? positiveOptionalValidator(draft.maxMen, l10n)
-                  : null,
-            ),
-            CatchField.input(
-              copy: copy,
-              key: CreateEventFormKeys.maxWomen,
-              title: l10n.hostsEditHostedEventScreenTitleMaxStraightWomen,
-              contract: CatchContractConstraints
-                  .updateEventCallablePayloadFieldsConstraintsMaxWomen,
-              labelMode: CatchFieldLabelTextMode.optional,
-              initialValue: draft.maxWomen ?? '',
-              icon: CatchIcons.female,
-              keyboardType: TextInputType.number,
-              inputFormatters: digits,
-              states: disabled,
-              onChanged: handlers.onMaxWomen,
-              errorText: problems.contains(CreateProblem.cohortCaps)
-                  ? positiveOptionalValidator(draft.maxWomen, l10n)
-                  : null,
-            ),
-          ],
         ],
-        if (preset.requiresReview)
-          CatchField.read(
-            copy: copy,
-            title: preset.title(l10n),
-            body: l10n.hostsEditHostedEventScreenTextRequestsAppearInHost,
-            bodyMaxLines: 3,
-            icon: CatchIcons.checkIn,
-          ),
-        if (preset == EventAdmissionPreset.balancedSingles) ...[
-          CatchField.toggle(
-            copy: copy,
-            key: CreateEventFormKeys.dynamicPricingToggle,
-            title: l10n.hostsEditHostedEventScreenTitleDemandPricing,
-            contract: CatchContractConstraints
-                .mobileFormStateEventDynamicPricingEnabled,
-            body: l10n.hostsEditHostedEventScreenBodyIncreasePriceForThe,
-            // Who pays more, and how much, is never cut off.
-            bodyMaxLines: 12,
-            value: draft.dynamicPricingEnabled,
-            onChanged: frozen ? null : handlers.onDemandPricing,
-          ),
-          if (draft.dynamicPricingEnabled) ...[
-            CatchField.input(
-              copy: copy,
-              key: CreateEventFormKeys.dynamicPricingStep,
-              title: l10n.hostsEditHostedEventScreenTitleStepCurrencycode(
-                currencyCode: currency,
+        if (balanced) ...[
+          CatchSection(
+            children: [
+              CatchSettingRow(
+                key: CreateEventFormKeys.dynamicPricingToggle,
+                title: l10n.hostsEditHostedEventScreenTitleDemandPricing,
+                support: l10n.hostsEditHostedEventScreenBodyIncreasePriceForThe,
+                value: draft.dynamicPricingEnabled,
+                contract: CatchContractConstraints
+                    .mobileFormStateEventDynamicPricingEnabled,
+                onChanged: locked ? null : handlers.onDemandPricing,
               ),
-              contract: CatchContractConstraints
-                  .updateEventCallablePayloadFieldsEventPolicyPricingDemandPricingRulesItemsStepAdjustmentInPaise,
-              initialValue: draft.dynamicPricingStep ?? '',
-              placeholder: '250',
-              icon: CatchIcons.trend,
-              keyboardType: TextInputType.number,
-              inputFormatters: digits,
-              states: disabled,
-              onChanged: handlers.onDemandStep,
-              errorText: problems.contains(CreateProblem.demandPricing)
-                  ? positiveRequiredValidator(draft.dynamicPricingStep, l10n)
-                  : null,
+            ],
+          ),
+          if (draft.dynamicPricingEnabled)
+            CatchSection(
+              dividers: CatchSectionPlacement.none,
+              children: [
+                CatchMoneyField(
+                  key: CreateEventFormKeys.dynamicPricingStep,
+                  field: CreateField.demandStep,
+                  label: l10n.hostCreateDemandStep,
+                  currency: currency,
+                  amount: minor(draft.dynamicPricingStep),
+                  onChanged: locked
+                      ? null
+                      : (amount) => handlers.onDemandStep(major(amount)),
+                  error: priceProblem
+                      ? positiveRequiredValidator(
+                          draft.dynamicPricingStep,
+                          l10n,
+                        )
+                      : null,
+                ),
+                CatchMoneyField(
+                  key: CreateEventFormKeys.dynamicPricingMax,
+                  field: CreateField.demandMax,
+                  label: l10n.hostCreateDemandMax,
+                  currency: currency,
+                  amount: minor(draft.dynamicPricingMax),
+                  onChanged: locked
+                      ? null
+                      : (amount) => handlers.onDemandMax(major(amount)),
+                  error: priceProblem
+                      ? positiveRequiredValidator(draft.dynamicPricingMax, l10n)
+                      : null,
+                ),
+              ],
             ),
-            CatchField.input(
-              copy: copy,
-              key: CreateEventFormKeys.dynamicPricingMax,
-              title: l10n.hostsEditHostedEventScreenTitleMaxCurrencycode(
-                currencyCode: currency,
-              ),
-              contract: CatchContractConstraints
-                  .updateEventCallablePayloadFieldsEventPolicyPricingDemandPricingRulesItemsMaxAdjustmentInPaise,
-              initialValue: draft.dynamicPricingMax ?? '',
-              placeholder: '1500',
-              icon: CatchIcons.pricing,
-              keyboardType: TextInputType.number,
-              inputFormatters: digits,
-              states: disabled,
-              onChanged: handlers.onDemandMax,
-              errorText: problems.contains(CreateProblem.demandPricing)
-                  ? positiveRequiredValidator(draft.dynamicPricingMax, l10n)
-                  : null,
-            ),
-          ],
         ],
         EventAgeRangeField(
           key: CreateEventFormKeys.minAge,
           minAgeController: _minAge,
           maxAgeController: _maxAge,
-          enabled: !frozen,
+          enabled: !locked,
           minimumContract: CatchContractConstraints
               .updateEventCallablePayloadFieldsConstraintsMinAge,
           maximumContract: CatchContractConstraints
@@ -320,21 +279,32 @@ class _EditEventPolicySectionState extends State<EditEventPolicySection> {
           onChangeEnd: handlers.onAgeRange,
         ),
         if (price != null && price > 0)
-          CatchField<EventCancellationPolicyId>.optionCards(
-            copy: copy,
+          CatchSection(
             title: l10n.hostsEditHostedEventScreenLabelCancellationPolicy,
-            contract: CatchContractConstraints
-                .updateEventCallablePayloadFieldsEventPolicyCancellationPolicyId,
-            contractValueBuilder: (value) => value.name,
-            values: EventCancellationPolicyId.values
-                .where((value) => value.isApplicable)
-                .toList(growable: false),
-            itemTitleBuilder: (value) => policyFor(value).title,
-            itemDescriptionBuilder: (value) => policyFor(value).attendeeSummary,
-            selected: cancellation,
-            onChanged: frozen ? null : handlers.onCancellationPolicy,
-            icon: CatchIcons.rules,
+            dividers: CatchSectionPlacement.spaced,
+            children: [
+              for (final option in EventCancellationPolicyId.values)
+                if (option.isApplicable)
+                  CatchChoiceTile(
+                    key: ValueKey<String>('create-cancellation-${option.name}'),
+                    variant: CatchChoiceTileVariant.row,
+                    title: policyFor(option).title,
+                    subtitle: policyFor(option).attendeeSummary,
+                    contract: CatchContractConstraints
+                        .updateEventCallablePayloadFieldsEventPolicyCancellationPolicyId,
+                    contractValue: option.name,
+                    selected: option == cancellation,
+                    onTap: locked
+                        ? null
+                        : () => handlers.onCancellationPolicy(option),
+                  ),
+            ],
           ),
+        CatchText(
+          l10n.hostsEditHostedEventScreenTextEditableUntilTheFirst,
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
+        ),
       ],
     );
   }

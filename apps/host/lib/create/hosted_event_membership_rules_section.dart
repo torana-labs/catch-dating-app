@@ -1,16 +1,15 @@
 import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_host_app/create/create_field_limits.dart';
 import 'package:catch_host_app/create/host_event_membership_rules_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_membership_admin.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart';
 
 /// Event editor rules for paid members: per-plan member price (100% off is
 /// included), an early-access window and a members-only flag. Saved on its
@@ -49,36 +48,22 @@ class HostedEventMembershipRulesEditor extends ConsumerStatefulWidget {
 
 class _HostedEventMembershipRulesEditorState
     extends ConsumerState<HostedEventMembershipRulesEditor> {
-  late final Map<String, TextEditingController> _percentOff = {
+  late final Map<String, int?> _percentOff = {
     for (final plan in widget.rules.plans)
-      plan.planId: TextEditingController(
-        text: switch (widget.rules.overrideFor(plan.planId)) {
-          HostEventMemberPriceOverride(:final percentOff?) => '$percentOff',
-          HostEventMemberPriceOverride(priceInPaise: 0) => '100',
-          _ => '',
-        },
-      ),
+      plan.planId: switch (widget.rules.overrideFor(plan.planId)) {
+        HostEventMemberPriceOverride(:final percentOff?) => percentOff,
+        HostEventMemberPriceOverride(priceInPaise: 0) => 100,
+        _ => null,
+      },
   };
-  late final _earlyAccessHours = TextEditingController(
-    text: widget.rules.earlyAccessHours?.toString(),
-  );
+  late int? _earlyAccessHours = widget.rules.earlyAccessHours;
   late bool _membersOnly = widget.rules.membersOnly;
 
-  @override
-  void dispose() {
-    for (final controller in _percentOff.values) {
-      controller.dispose();
-    }
-    _earlyAccessHours.dispose();
-    super.dispose();
-  }
-
   List<HostEventMemberPriceOverride> get _overrides => [
-    for (final entry in _percentOff.entries)
-      if (int.tryParse(entry.value.text.trim()) case final percent?
-          when percent > 0)
+    for (final MapEntry(key: planId, value: percent) in _percentOff.entries)
+      if (percent != null && percent > 0)
         HostEventMemberPriceOverride.percentOff(
-          planId: entry.key,
+          planId: planId,
           percentOff: percent.clamp(1, 100),
         ),
   ];
@@ -88,108 +73,115 @@ class _HostedEventMembershipRulesEditorState
   bool get _givesMembersOnly =>
       widget.rules.plans.any((plan) => plan.grantsMembersOnlyAccess);
 
-  Future<void> _save() => HostEventMembershipRulesController.saveMutation.run(
-    ref,
-    (tx) => tx
-        .get(
-          hostEventMembershipRulesControllerProvider(
-            widget.rules.eventId,
-          ).notifier,
-        )
-        .save(
-          overrides: _overrides,
-          // Saving either is refused while no plan gives it.
-          earlyAccessHours: _givesEarlyAccess
-              ? int.tryParse(_earlyAccessHours.text.trim())
-              : null,
-          membersOnly: _givesMembersOnly && _membersOnly,
-        ),
-  );
+  void _save() => HostEventMembershipRulesController.saveMutation
+      .run(
+        ref,
+        (tx) => tx
+            .get(
+              hostEventMembershipRulesControllerProvider(
+                widget.rules.eventId,
+              ).notifier,
+            )
+            .save(
+              overrides: _overrides,
+              // Saving either is refused while no plan gives it.
+              earlyAccessHours: _givesEarlyAccess ? _earlyAccessHours : null,
+              membersOnly: _givesMembersOnly && _membersOnly,
+            ),
+      )
+      .ignore();
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final rules = widget.rules;
-    final mutation = ref.watch(HostEventMembershipRulesController.saveMutation);
+    final saving = ref.watch(HostEventMembershipRulesController.saveMutation);
     final opensAt = rules.generalSaleOpensAt;
-    final digits = [FilteringTextInputFormatter.digitsOnly];
-    return CatchStack(
-      children: [
-        if (mutation.hasError)
-          CatchLocalizedErrorBanner.mutation(
-            mutation: mutation,
-            context: AppErrorContext.event,
-          ),
-        CatchSection(
-          key: const ValueKey('hosted-event-membership-rules'),
-          title: l10n.hostMembershipsEventRulesTitle,
-          children: [
-            for (final plan in rules.plans)
-              CatchField.input(
-                copy: catchFieldCopy(l10n),
-                key: ValueKey('membership-rules-percent-${plan.planId}'),
-                title: l10n.hostMembershipsEventRulesPlanDiscount(
-                  planName: plan.name,
+    return CatchFormScope(
+      limits: createFieldLimits,
+      child: CatchSectionList(
+        emptyStateOmitted: true,
+        children: [
+          CatchSection(
+            key: const ValueKey('hosted-event-membership-rules'),
+            title: l10n.hostMembershipsEventRulesTitle,
+            dividers: CatchSectionPlacement.none,
+            children: [
+              for (final plan in rules.plans)
+                CatchNumberField(
+                  key: ValueKey('membership-rules-percent-${plan.planId}'),
+                  field: CreateField.memberDiscount,
+                  label: l10n.hostMembershipsEventRulesPlanDiscount(
+                    planName: plan.name,
+                  ),
+                  help: l10n.hostMembershipsEventRulesDiscountHint,
+                  unit: '%',
+                  optional: true,
+                  value: _percentOff[plan.planId],
+                  onChanged: (percent) => setState(
+                    () => _percentOff[plan.planId] = percent?.toInt(),
+                  ),
                 ),
-                contract: CatchContractConstraints
-                    .manageEventMembershipRulesCallablePayloadMemberPriceOverridesItemsPercentOff,
-                controller: _percentOff[plan.planId],
-                suffixText: '%',
-                inputHint: l10n.hostMembershipsEventRulesDiscountHint,
-                keyboardType: TextInputType.number,
-                inputFormatters: digits,
-                icon: CatchIcons.pricing,
+              CatchNumberField(
+                key: const ValueKey('membership-rules-early-access'),
+                field: CreateField.earlyAccess,
+                label: l10n.hostMembershipsEventRulesEarlyAccess,
+                help: !_givesEarlyAccess
+                    ? l10n.hostMembershipsEventRulesEarlyAccessNoPlan
+                    : opensAt == null
+                    ? l10n.hostMembershipsEventRulesEarlyAccessHelper
+                    : l10n.hostMembershipsEventRulesGeneralSale(
+                        date: EventFormatters.shortDate(opensAt),
+                        time: EventFormatters.time(opensAt),
+                      ),
+                unit: l10n.hostMembershipsEventRulesHoursSuffix,
+                optional: true,
+                value: _earlyAccessHours,
+                onChanged: _givesEarlyAccess
+                    ? (hours) =>
+                          setState(() => _earlyAccessHours = hours?.toInt())
+                    : null,
               ),
-            CatchField.input(
-              copy: catchFieldCopy(l10n),
-              key: const ValueKey('membership-rules-early-access'),
-              title: l10n.hostMembershipsEventRulesEarlyAccess,
-              contract: CatchContractConstraints
-                  .manageEventMembershipRulesCallablePayloadEarlyAccessHours,
-              controller: _earlyAccessHours,
-              states: _givesEarlyAccess
-                  ? const {}
-                  : const {WidgetState.disabled},
-              suffixText: l10n.hostMembershipsEventRulesHoursSuffix,
-              keyboardType: TextInputType.number,
-              inputFormatters: digits,
-              helperText: !_givesEarlyAccess
-                  ? l10n.hostMembershipsEventRulesEarlyAccessNoPlan
-                  : opensAt == null
-                  ? l10n.hostMembershipsEventRulesEarlyAccessHelper
-                  : l10n.hostMembershipsEventRulesGeneralSale(
-                      date: EventFormatters.shortDate(opensAt),
-                      time: EventFormatters.time(opensAt),
-                    ),
-              icon: CatchIcons.timer,
-            ),
-            CatchField.toggle(
-              copy: catchFieldCopy(l10n),
-              key: const ValueKey('membership-rules-members-only'),
-              title: l10n.hostMembershipsEventRulesMembersOnly,
-              body: _givesMembersOnly
-                  ? l10n.hostMembershipsEventRulesMembersOnlyBody
-                  : l10n.hostMembershipsEventRulesMembersOnlyNoPlan,
-              contract: CatchContractConstraints
-                  .manageEventMembershipRulesCallablePayloadMembersOnly,
-              value: _givesMembersOnly && _membersOnly,
-              onChanged: _givesMembersOnly
-                  ? (value) => setState(() => _membersOnly = value)
-                  : null,
-            ),
-            CatchField.action(
-              copy: catchFieldCopy(l10n),
-              key: const ValueKey('membership-rules-save'),
-              title: l10n.hostMembershipsEventRulesSave,
-              icon: CatchIcons.saveChanges,
-              status: mutation.isPending
-                  ? CatchFieldStatus.saving
-                  : CatchFieldStatus.idle,
-              onTap: mutation.isPending ? null : _save,
-            ),
-          ],
-        ),
-      ],
+            ],
+          ),
+          CatchSection(
+            children: [
+              CatchSettingRow(
+                key: const ValueKey('membership-rules-members-only'),
+                title: l10n.hostMembershipsEventRulesMembersOnly,
+                support: _givesMembersOnly
+                    ? l10n.hostMembershipsEventRulesMembersOnlyBody
+                    : l10n.hostMembershipsEventRulesMembersOnlyNoPlan,
+                contract: CatchContractConstraints
+                    .manageEventMembershipRulesCallablePayloadMembersOnly,
+                value: _givesMembersOnly && _membersOnly,
+                onChanged: _givesMembersOnly
+                    ? (value) => setState(() => _membersOnly = value)
+                    : null,
+              ),
+            ],
+          ),
+          CatchStack(
+            children: [
+              if (saving.hasError)
+                CatchLocalizedErrorBanner.mutation(
+                  mutation: saving,
+                  context: AppErrorContext.event,
+                ),
+              CatchButton(
+                key: const ValueKey('membership-rules-save'),
+                label: l10n.hostMembershipsEventRulesSave,
+                variant: CatchButtonVariant.secondary,
+                fullWidth: true,
+                status: saving.isPending
+                    ? CatchButtonStatus.loading
+                    : CatchButtonStatus.idle,
+                onPressed: _save,
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

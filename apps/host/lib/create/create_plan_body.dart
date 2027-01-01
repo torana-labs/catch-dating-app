@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:catch_events/domain/event_itinerary.dart';
-import 'package:catch_events/parts/event_plan_step_row.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
+import 'package:catch_host_app/create/create_requirements.dart';
 import 'package:catch_host_app/create/widgets/create_needs_section.dart';
 import 'package:catch_host_app/create/widgets/create_photos_section.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -53,89 +53,95 @@ class CreatePlanBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final steps = state.plan;
+    final locked = state.locked;
     final start = createMinutes(state.draft.eventLocalStartTime);
-    final frozen = state.edit != null && !state.canChange;
-    return CatchStack(
-      gap: CatchStackGap.g24,
+    return CatchSectionList(
+      emptyStateOmitted: true,
       children: [
         if (showTitle)
           CatchText(
-            context.l10n.hostCreateStepTitle(step: CreateStep.plan.name),
+            l10n.hostCreateStepTitle(step: CreateStep.plan.name),
             variant: CatchTextVariant.displaySection,
           ),
         if (onNeed case final onNeed?) ...[
           if (CreatePhotosRetryRow.isNeeded(state))
             CreatePhotosRetryRow(state: state, onRetry: onRetryPhotos),
-          CreateNeedsSection(state: state, onNeed: onNeed),
+          if (createNeeds(state).isNotEmpty)
+            CreateNeedsSection(state: state, onNeed: onNeed),
         ],
-        CatchText(
-          context.l10n.hostCreatePlanIntro,
-          tone: CatchTextTone.secondary,
-        ),
-        if (steps.isEmpty && !frozen)
+        CatchText(l10n.hostCreatePlanIntro, tone: CatchTextTone.secondary),
+        if (steps.isEmpty && !locked)
           CatchButton(
             key: const ValueKey<String>('create-plan-template'),
-            label: context.l10n.hostCreatePlanUseReady,
+            label: l10n.hostCreatePlanUseReady,
             variant: CatchButtonVariant.secondary,
             fullWidth: true,
             onPressed: onTemplate,
           ),
-        if (steps.isNotEmpty)
+        if (steps.isNotEmpty || !locked)
           CatchSection(
+            // A plan holds at most the event document's number of steps.
+            more: locked || steps.length >= _maxSteps
+                ? null
+                : CatchSectionMore(
+                    key: const ValueKey<String>('create-plan-add'),
+                    label: l10n.hostCreateAddStep,
+                    onPressed: onAdd,
+                  ),
             children: [
-              for (final step in steps)
-                EventPlanStepRow(
-                  key: ValueKey<String>('create-plan-step-${step.id}'),
-                  step: step,
-                  eventStartMinutes: start,
-                  subtitle: switch (step.description) {
-                    final String note when note.isNotEmpty =>
-                      context.l10n.hostCreateStepMinutesNote(
-                        minutes: step.durationMinutes ?? 0,
-                        note: note,
+              if (steps.isNotEmpty)
+                CatchTimelineList(
+                  copy: CatchTimelineListCopy(
+                    done: l10n.hostRequestsStepDone,
+                    current: l10n.hostRequestsStepNow,
+                    next: l10n.hostRequestsStepNext,
+                  ),
+                  steps: [
+                    for (final step in steps)
+                      CatchSectionStep(
+                        title: step.title,
+                        time: start == null
+                            ? null
+                            : _clock(start + step.offsetMinutes),
+                        subtitle: switch (step.description) {
+                          final String note when note.isNotEmpty =>
+                            l10n.hostCreateStepMinutesNote(
+                              minutes: step.durationMinutes ?? 0,
+                              note: note,
+                            ),
+                          _ => l10n.hostCreateStepMinutes(
+                            minutes: step.durationMinutes ?? 0,
+                          ),
+                        },
+                        status: CatchSectionStepStatus.next,
+                        onTap: locked ? null : () => onEdit(step),
                       ),
-                    _ => context.l10n.hostCreateStepMinutes(
-                      minutes: step.durationMinutes ?? 0,
-                    ),
-                  },
-                  onEdit: frozen ? null : () => onEdit(step),
+                  ],
                 ),
             ],
           ),
-        CatchChoiceTile(
-          key: const ValueKey<String>('create-plan-add'),
-          variant: CatchChoiceTileVariant.add,
-          title: context.l10n.hostCreateAddStep,
-          contract: CatchContractConstraints
-              .updatePrivateEventDetailsCallablePayloadDetailsItinerary,
-          // A plan holds at most the event document's number of steps.
-          onTap: frozen || steps.length >= _maxSteps ? null : onAdd,
-        ),
-        if (steps.isNotEmpty && !frozen)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: CatchButton(
-              key: const ValueKey<String>('create-plan-clear'),
-              label: context.l10n.hostCreatePlanClear,
-              variant: CatchButtonVariant.quiet,
-              onPressed: () => unawaited(_clear(context)),
-            ),
-          ),
-        if (onPlanVisible != null)
-          CatchIndexRow(
-            title: context.l10n.hostCreatePlanVisible,
-            subtitle: context.l10n.hostCreatePlanVisibleBody,
-            onTap: null,
-            end: CatchRowEnd.control(
-              CatchToggleInput(
-                key: const ValueKey<String>('create-plan-visible'),
-                value: state.planVisible,
-                semanticLabel: context.l10n.hostCreatePlanVisible,
-                contractExemption: 'An event detail saved when it publishes.',
-                onChanged: onPlanVisible,
-              ),
-            ),
+        if (onPlanVisible != null || (steps.isNotEmpty && !locked))
+          CatchSection(
+            children: [
+              if (onPlanVisible != null)
+                CatchSettingRow(
+                  key: const ValueKey<String>('create-plan-visible'),
+                  title: l10n.hostCreatePlanVisible,
+                  support: l10n.hostCreatePlanVisibleBody,
+                  value: state.planVisible,
+                  contractExemption: 'An event detail saved when it publishes.',
+                  onChanged: onPlanVisible,
+                ),
+              if (steps.isNotEmpty && !locked)
+                CatchLinkRow(
+                  key: const ValueKey<String>('create-plan-clear'),
+                  title: l10n.hostCreatePlanClear,
+                  destructive: true,
+                  onTap: () => unawaited(_clear(context)),
+                ),
+            ],
           ),
         ...trailing,
       ],
@@ -155,6 +161,12 @@ class CreatePlanBody extends StatelessWidget {
     );
     if (clears ?? false) onBlank();
   }
+}
+
+/// Minutes after midnight on a phone's clock face, such as 7:30.
+String _clock(int minutes) {
+  final hour = minutes ~/ 60 % 12;
+  return '${hour == 0 ? 12 : hour}:${'${minutes % 60}'.padLeft(2, '0')}';
 }
 
 final _maxSteps =

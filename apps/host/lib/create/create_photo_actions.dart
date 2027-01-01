@@ -55,7 +55,7 @@ mixin CreatePhotoActions {
       if (!ref.mounted) return;
       state = state.copyWith(pickedPhotos: [...state.pickedPhotos, ...picked]);
     } catch (error) {
-      if (ref.mounted) state = state.copyWith(error: error);
+      if (ref.mounted) state = state.copyWith(photoError: error);
     } finally {
       _pickingPhotos = false;
     }
@@ -98,6 +98,6 @@ mixin CreatePhotoActions {
     final error = details.error;
     final said = details.photosNotAdded > 0 || details.photoChangeUnsaved;
     if (error == null || (said && refusalReason(error) == null)) return;
-    state = state.copyWith(error: error);
+    state = state.copyWith(photoError: error);
   }
 }
