@@ -1025,6 +1025,19 @@
       "for": "hosts",
       "state": "on",
       "code": "apps/host/lib/live/matches"
+    },
+    {
+      "id": "booking-whatsapp-yes",
+      "title": "Guests choose WhatsApp messages about their bookings apart from offers",
+      "for": "guests",
+      "state": "unfinished",
+      "gates": [
+        "callable:grantBookingMessagesPermission"
+      ],
+      "why": "Booking messages on WhatsApp are off, and no screen asks the question yet.",
+      "next": "Ask it in Settings once its words are approved, then remove this entry.",
+      "waitingOn": "engineering",
+      "review": "2027-02-01"
     }
   ]
 }
