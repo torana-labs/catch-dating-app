@@ -47,24 +47,30 @@ class HostSendsBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final history = state.history;
-    Widget sent(List<HostSendSummary> items, {CatchSectionMore? more}) =>
-        CatchSection(
-          title: l10n.hostSendsSentTitle,
-          more: more,
-          children: [
-            for (final send in items)
-              CatchLinkRow(
-                key: ValueKey<String>('host-send-${hostSendKey(send)}'),
-                title: hostSendTitle(l10n, send),
-                support: hostSendSupport(l10n, send),
-                onTap: busy ? null : () => onOpen(send),
-              ),
-          ],
-        );
+    final loading = state.historyStatus == HostSendsReadStatus.loading;
+    final sent = CatchSection(
+      title: l10n.hostSendsSentTitle,
+      more: loading || history == null
+          ? null
+          : hostSendsMore(
+              l10n,
+              key: 'host-sends-more',
+              pages: history,
+              onPressed: onLoadMore,
+            ),
+      children: [
+        for (final send
+            in loading ? _sample : history?.items ?? const <HostSendSummary>[])
+          CatchLinkRow(
+            key: ValueKey<String>('host-send-${hostSendKey(send)}'),
+            title: hostSendTitle(l10n, send),
+            support: hostSendSupport(l10n, send),
+            onTap: busy ? null : () => onOpen(send),
+          ),
+      ],
+    );
     final Widget sends = switch (state.historyStatus) {
-      HostSendsReadStatus.loading => CatchSkeleton.content(
-        child: sent(_sample),
-      ),
+      HostSendsReadStatus.loading => CatchSkeleton.content(child: sent),
       HostSendsReadStatus.error => CatchErrorState(
         title: l10n.hostSendsErrorTitle,
         message: l10n.hostPeopleMessagesErrorBody,
@@ -78,15 +84,7 @@ class HostSendsBody extends StatelessWidget {
         title: l10n.hostSendsEmpty,
         message: l10n.hostSendsEmptyHelp,
       ),
-      HostSendsReadStatus.ready => sent(
-        history!.items,
-        more: hostSendsMore(
-          l10n,
-          key: 'host-sends-more',
-          pages: history,
-          onPressed: onLoadMore,
-        ),
-      ),
+      HostSendsReadStatus.ready => sent,
     };
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,

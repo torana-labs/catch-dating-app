@@ -29,14 +29,14 @@ class HostRemovedPeopleSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final removed = this.removed;
-    Widget list(HostRemovedPeople removed) => CatchStack(
+    final shown = removed ?? hostRemovedPeopleSample;
+    final list = CatchStack(
       gap: CatchStackGap.g16,
       children: [
         CatchSection(
           empty: l10n.hostPeopleRemovedEmpty,
           children: [
-            for (final person in removed.people)
+            for (final person in shown.people)
               CatchPersonRow(
                 key: ValueKey<String>(
                   'host-removed-person-${person.contactId}',
@@ -52,7 +52,7 @@ class HostRemovedPeopleSheet extends StatelessWidget {
               ),
           ],
         ),
-        if (removed.truncated)
+        if (shown.truncated)
           CatchText(
             l10n.hostPeopleRemovedLimit,
             variant: CatchTextVariant.bodyMeta,
@@ -71,8 +71,8 @@ class HostRemovedPeopleSheet extends StatelessWidget {
                     onRetry: onRetry,
                     mode: CatchErrorStateMode.inline,
                   )
-                : CatchSkeleton.content(child: list(hostRemovedPeopleSample))
-          : list(removed),
+                : CatchSkeleton.content(child: list)
+          : list,
     );
   }
 }

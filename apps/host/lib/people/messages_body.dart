@@ -77,11 +77,18 @@ class HostMessagesBody extends StatelessWidget {
           state.moreWhatsapp,
           state.moreSends,
         ].every((more) => more == HostMessagesMore.none);
-    Widget list(HostMessagesState state) => CatchSection(
-      empty: hostMessagesEmpty(l10n, state),
+    final loading =
+        state.status == HostMessagesStatus.loading ||
+        (state.status == HostMessagesStatus.ready &&
+            program != null &&
+            program.error == null &&
+            program.loading);
+    final shown = loading ? hostMessagesSample : state;
+    final list = CatchSection(
+      empty: hostMessagesEmpty(l10n, shown),
       children: [
         for (final (_, row) in [
-          for (final thread in state.threads)
+          for (final thread in shown.threads)
             (
               thread.at,
               MessagingThreadRow(
@@ -100,7 +107,7 @@ class HostMessagesBody extends StatelessWidget {
                 onTap: () => onOpenThread(thread),
               ),
             ),
-          for (final group in state.groups)
+          for (final group in shown.groups)
             (
               group.latest.at,
               HostGroupThreadRow(
@@ -125,9 +132,7 @@ class HostMessagesBody extends StatelessWidget {
       ],
     );
     final Widget threads = switch (state.status) {
-      HostMessagesStatus.loading => CatchSkeleton.content(
-        child: list(hostMessagesSample),
-      ),
+      _ when loading => CatchSkeleton.content(child: list),
       HostMessagesStatus.error => CatchErrorState(
         title: l10n.hostPeopleMessagesErrorTitle,
         message: l10n.hostPeopleMessagesErrorBody,
@@ -144,8 +149,6 @@ class HostMessagesBody extends StatelessWidget {
                 onRetry: onRetry,
                 mode: CatchErrorStateMode.inline,
               )
-            : program.loading
-            ? CatchSkeleton.content(child: list(hostMessagesSample))
             : CatchEmptyState(
                 key: const ValueKey<String>('host-messages-programme'),
                 icon: CatchIcons.chat,
@@ -158,7 +161,7 @@ class HostMessagesBody extends StatelessWidget {
         title: l10n.hostPeopleMessagesEmpty,
         message: l10n.hostPeopleMessagesEmptyBody,
       ),
-      HostMessagesStatus.ready => list(state),
+      _ => list,
     };
     final ready = state.status == HostMessagesStatus.ready && program == null;
     final sections = <Widget>[
