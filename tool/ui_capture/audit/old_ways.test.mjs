@@ -97,3 +97,14 @@ test("the kept list names folders that exist and ways that are whole", () => {
   assert.equal(new Set(config.ways.map(w => w.id)).size, config.ways.length);
   for (const way of config.ways) assert.ok(way.what && (way.old.length || way.text?.length) && Array.isArray(way.new), way.id);
 });
+
+test("a way can ask what a call passes: a label's look, or one answer instead of several", () => {
+  assert.equal(count("final a = CatchText('Pace', variant: CatchTextVariant.labelAction);", "handLabel"), 1);
+  assert.equal(count("final a = CatchText('Pace', variant: CatchTextVariant.bodySmall);", "handLabel"), 0);
+  assert.equal(count("final a = CatchChip.choice(label: 'x', mode: CatchChipMode.single);", "pickOneChip"), 1);
+  assert.equal(count("final a = CatchChip.choice(label: 'x', mode: CatchChipMode.multiple);", "pickOneChip"), 0);
+  assert.equal(count("final a = CatchChoiceInput<int>.form(mode: CatchChipMode.single);", "pickOneChip"), 1);
+  assert.equal(count("final a = CatchField<int>.choices(values: v);", "pickOneChip"), 1, "one is what it picks unless told");
+  assert.equal(count("final a = CatchField<int>.choices(values: v, mode: CatchChipMode.multiple);", "pickOneChip"), 0);
+  assert.equal(count("final a = CatchRowEnd.choice([b, c]);", "rowAnswer"), 1);
+});
