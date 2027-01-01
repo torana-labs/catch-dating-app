@@ -17,8 +17,11 @@ import {renewalTimeZoneFor} from "./renewals";
 import {defaultHostMembershipRuntime, providerFor,
   type HostMembershipRuntime, type MembershipPaymentBinding} from "./runtime";
 
-/** Razorpay renews these by itself until someone ends them. */
-const charged = ["active", "trialing", "past_due"];
+/**
+ * These are charged until someone ends them: Razorpay renews them by itself,
+ * or the member, or the host, can resume a pause at any time.
+ */
+const charged = ["active", "trialing", "past_due", "paused"];
 
 /** One organizer's memberships that renew on one connected account. */
 export interface ConnectionMembers {
@@ -36,8 +39,8 @@ function renewing(db: FirebaseFirestore.Firestore, of: ConnectionMembers,
 }
 
 /**
- * How many members keep being charged on a connection: those already ending
- * and those who paused are not.
+ * How many members are charged on a connection, now or once their pause ends.
+ * Those already ending are not.
  */
 export async function countChargedMembers(db: FirebaseFirestore.Firestore,
   of: ConnectionMembers): Promise<number> {
@@ -71,7 +74,7 @@ export async function endConnectionMemberships(of: ConnectionMembers,
   runtime: HostMembershipRuntime = defaultHostMembershipRuntime,
   sendToDevice?: SendToDevice): Promise<number> {
   const db = runtime.db();
-  const all = renewing(db, of, [...charged, "paused"]);
+  const all = renewing(db, of, charged);
   const deadline = runtime.nowMillis() + budgetMillis;
   let provider: Promise<HostMembershipBillingProvider> | null = null;
   let cursor: string | null = null;

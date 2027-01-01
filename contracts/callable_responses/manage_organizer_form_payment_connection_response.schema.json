@@ -104,7 +104,7 @@
             "type": "boolean"
           },
           "chargedMemberCount": {
-            "description": "Members who keep being charged on this account, also once it is disconnected. Not those already ending or paused.",
+            "description": "Members charged on this account, now or once their pause ends, until someone ends their memberships. Also on a disconnected one.",
             "type": "integer",
             "minimum": 0
           },

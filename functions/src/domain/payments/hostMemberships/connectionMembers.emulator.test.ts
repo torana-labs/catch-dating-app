@@ -202,8 +202,20 @@ emulated("the host sees how many members keep being charged", async () => {
   await join("member-6", {payment: {...hostCollectedPayment,
     bindingId: "rpc_" + "d".repeat(32)}});
   const listed = await host().call({action: "list", connectionId: null});
-  assert.equal(listed.connections[0].chargedMemberCount, 3);
+  assert.equal(listed.connections[0].chargedMemberCount, 4);
 });
+
+emulated("members who paused themselves can be ended on their own",
+  async () => {
+    await join("member-1", {status: "paused"});
+    const h = host();
+    const listed = await h.call({action: "list", connectionId: null});
+    assert.equal(listed.connections[0].chargedMemberCount, 1);
+    const answer = await h.call(end);
+    assert.equal(answer.connections[0].chargedMemberCount, 0);
+    assert.equal(answer.connections[0].status, "disconnected");
+    assert.equal((await membershipOf("member-1")).status, "expired");
+  });
 
 emulated("an older app only disconnects, and members stay", async () => {
   await join("member-1");
