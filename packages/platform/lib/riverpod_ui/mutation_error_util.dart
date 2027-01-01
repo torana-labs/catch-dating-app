@@ -8,7 +8,7 @@ import 'package:flutter_riverpod/experimental/mutation.dart';
 /// Usage:
 /// ```dart
 /// if (mutation.hasError)
-///   CatchBanner.error(message: mutationErrorMessage(mutation)),
+///   CatchNotice.inline(tone: CatchNoticeTone.danger, body: mutationErrorMessage(mutation)),
 /// ```
 ///
 /// Prefer `CatchLocalizedErrorBanner.mutation` for new inline mutation error surfaces.

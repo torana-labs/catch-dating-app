@@ -84,10 +84,12 @@ class HostSendsBody extends StatelessWidget {
             CatchNotice.inline(
               tone: CatchNoticeTone.warning,
               body: l10n.hostPeopleMessagesErrorBody,
-              action: CatchNoticeAction(
-                label: l10n.sharedActionTryAgain,
-                onPressed: onLoadMore,
-              ),
+              actions: [
+                CatchNoticeAction(
+                  label: l10n.sharedActionTryAgain,
+                  onPressed: onLoadMore,
+                ),
+              ],
             )
           else if (history.hasMore)
             CatchButton(
@@ -183,10 +185,12 @@ class HostSendsQueueSection extends StatelessWidget {
           tone: CatchNoticeTone.warning,
           title: l10n.hostManualSendQueueTitle,
           body: l10n.hostPeopleMessagesErrorBody,
-          action: CatchNoticeAction(
-            label: l10n.sharedActionTryAgain,
-            onPressed: onRetry,
-          ),
+          actions: [
+            CatchNoticeAction(
+              label: l10n.sharedActionTryAgain,
+              onPressed: onRetry,
+            ),
+          ],
         );
       case HostSendsReadStatus.ready:
         break;

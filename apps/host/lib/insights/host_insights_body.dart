@@ -78,12 +78,13 @@ class HostInsightsBody extends StatelessWidget {
             key: const ValueKey<String>('host-insights-refresh-failed'),
             body: l10n.hostInsightsRefreshFailed(minutes: refreshFailedMinutes),
             tone: CatchNoticeTone.neutral,
-            action: onRetryRefresh == null
-                ? null
-                : CatchNoticeAction(
-                    label: l10n.sharedActionTryAgain,
-                    onPressed: onRetryRefresh,
-                  ),
+            actions: [
+              if (onRetryRefresh != null)
+                CatchNoticeAction(
+                  label: l10n.sharedActionTryAgain,
+                  onPressed: onRetryRefresh,
+                ),
+            ],
           );
     final bookingsTitle = state.daily
         ? l10n.hostInsightsBookingsEachDay

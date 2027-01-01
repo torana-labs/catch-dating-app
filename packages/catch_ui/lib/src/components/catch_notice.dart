@@ -5,6 +5,7 @@ import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_notice_data.dart';
 import 'package:catch_ui/src/components/catch_notice_tone.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
+import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
@@ -18,24 +19,25 @@ class CatchNotice extends StatelessWidget {
     required this.dismissLabel,
     this.onDismiss,
   }) : _inline = false,
-       _action = null,
-       _footer = null;
+       _actions = const [];
 
-  /// The system Notice: a tinted block in the flow (help, a warning, a
-  /// result) with its icon, an optional [title] and the [body] copy.
+  /// A message in the page about what is around it: help, a warning, a
+  /// result, or why a save failed. The icon comes first, in the tone's deep
+  /// color, then an optional [title] and the [body].
+  ///
   /// [CatchNoticeTone.status] is the system's info tone, in indigo, and
-  /// [CatchNoticeTone.neutral] the grey tile. An [action] draws a quiet small
-  /// button under the copy; a [footer] takes its place for anything more,
-  /// such as a row of two buttons ("Call them", "Tell the planner").
+  /// [CatchNoticeTone.neutral] the grey tile. The notice draws its [actions]
+  /// itself, each as the button a row ends in, so they look the same under
+  /// every message. One or two, the likeliest first.
   CatchNotice.inline({
     super.key,
     required String body,
     String? title,
     CatchNoticeTone tone = CatchNoticeTone.status,
     IconData? icon,
-    CatchNoticeAction? action,
-    Widget? footer,
-  }) : notice = title == null
+    List<CatchNoticeAction> actions = const [],
+  }) : assert(actions.length <= 2, 'A notice takes one or two actions.'),
+       notice = title == null
            ? CatchNoticeData(id: body, title: body, tone: tone, icon: icon)
            : CatchNoticeData(
                id: title,
@@ -46,18 +48,14 @@ class CatchNotice extends StatelessWidget {
              ),
        dismissLabel = '',
        onDismiss = null,
-       // The public argument stays `action`; the field is private.
+       // The public argument stays `actions`; the field is private.
        // ignore: prefer_initializing_formals
-       _action = action,
-       // The public argument stays `footer`; the field is private.
-       // ignore: prefer_initializing_formals
-       _footer = footer,
+       _actions = actions,
        _inline = true;
 
   final CatchNoticeData notice;
   final bool _inline;
-  final CatchNoticeAction? _action;
-  final Widget? _footer;
+  final List<CatchNoticeAction> _actions;
 
   /// Caller-resolved accessibility copy for the optional dismiss control.
   final String dismissLabel;
@@ -248,8 +246,9 @@ class CatchNotice extends StatelessWidget {
             CatchNoticeTone.event ||
             CatchNoticeTone.neutral => CatchIcons.info,
           };
-    final action = _action;
-    final footer = _footer;
+    final actions = _actions;
+    // The clear part of a button's tap target counts as space around it.
+    final slack = CatchButton.rowTargetSlackOf(context);
     final message = notice.message;
     final title = message == null ? null : notice.title;
     final body = message ?? notice.title;
@@ -262,9 +261,11 @@ class CatchNotice extends StatelessWidget {
           borderRadius: BorderRadius.circular(CatchRadius.md),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: CatchSpacing.micro14,
-            vertical: CatchSpacing.s3,
+          padding: EdgeInsets.fromLTRB(
+            CatchSpacing.s4,
+            CatchSpacing.s3,
+            CatchSpacing.s4,
+            actions.isEmpty ? CatchSpacing.s3 : CatchSpacing.s4 - slack,
           ),
           child: DefaultTextStyle.merge(
             style: TextStyle(color: t.ink),
@@ -284,26 +285,37 @@ class CatchNotice extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
-                    spacing: CatchSpacing.micro2,
                     children: [
-                      if (title != null)
+                      if (title != null) ...[
                         CatchText(title, variant: CatchTextVariant.titleRow),
+                        const SizedBox(height: CatchSpacing.micro2),
+                      ],
                       CatchText(body, variant: CatchTextVariant.bodySmall),
-                      if (footer != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: CatchSpacing.s2),
-                          child: footer,
-                        )
-                      else if (action != null)
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: CatchButton(
-                            label: action.label,
-                            onPressed: action.onPressed,
-                            variant: CatchButtonVariant.quiet,
-                            size: CatchButtonSize.sm,
+                      if (actions.isNotEmpty) ...[
+                        SizedBox(height: CatchSpacing.s3 - slack),
+                        // The tint is a box of its own, so its buttons take
+                        // the fill they have on a tile.
+                        CatchRootScope(
+                          data: CatchRootScope.dataOn(
+                            context,
+                            CatchRootScope.groundOf(context).isNight
+                                ? CatchGround.nightTile
+                                : CatchGround.tile,
+                          ),
+                          child: Wrap(
+                            spacing: CatchSpacing.s2,
+                            children: [
+                              for (final action in actions)
+                                CatchButton.row(
+                                  key: action.key,
+                                  label: action.label,
+                                  onPressed: action.onPressed,
+                                  status: action.status,
+                                ),
+                            ],
                           ),
                         ),
+                      ],
                     ],
                   ),
                 ),

@@ -243,10 +243,12 @@ class HostSalesBody extends StatelessWidget {
             key: const ValueKey<String>('host-sales-refunds-unreadable'),
             body: l10n.hostOrganizerRefundsFailed,
             tone: CatchNoticeTone.warning,
-            action: CatchNoticeAction(
-              label: l10n.hostOrganizerRetry,
-              onPressed: () => onAction(HostSalesAction.retryRefunds),
-            ),
+            actions: [
+              CatchNoticeAction(
+                label: l10n.hostOrganizerRetry,
+                onPressed: () => onAction(HostSalesAction.retryRefunds),
+              ),
+            ],
           )
         else if (toMake.isNotEmpty)
           OrganizerRefundsSection(
@@ -273,10 +275,12 @@ class HostSalesBody extends StatelessWidget {
               title: l10n.hostSalesFailed,
               body: l10n.hostSalesFailedBody,
               tone: CatchNoticeTone.warning,
-              action: CatchNoticeAction(
-                label: l10n.hostOrganizerRetry,
-                onPressed: () => onAction(HostSalesAction.retry),
-              ),
+              actions: [
+                CatchNoticeAction(
+                  label: l10n.hostOrganizerRetry,
+                  onPressed: () => onAction(HostSalesAction.retry),
+                ),
+              ],
             ),
           ?breakdown,
           ?memberships,

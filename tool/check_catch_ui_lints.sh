@@ -1101,8 +1101,7 @@ List<Object> allowedFeedback(material.BuildContext context) {
   return [
     SnackBar.new, MaterialBanner.new, messenger.showSnackBar,
     CatchBanner.statuses(), CatchBanner.statuses,
-    const ui.CatchBanner(message: 'Inline'), ui.CatchBanner.new,
-    ui.CatchBanner.error, ui.CatchBanner.errorWithRetry,
+    ui.CatchNotice.inline(body: 'Inline'), ui.CatchNotice.inline,
     const ui.CatchBannerStatusScope(statuses: [], child: material.SizedBox()),
   ];
 }

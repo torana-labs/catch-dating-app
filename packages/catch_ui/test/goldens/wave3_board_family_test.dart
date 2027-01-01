@@ -87,25 +87,12 @@ class _Board extends StatelessWidget {
     ),
     CatchNotice.inline(
       title: 'Kabir landed early',
-      body: 'Flight AI 865 is on the ground. No car is there yet.',
+      body: 'Flight 214 is on the ground. No car is there yet.',
       tone: CatchNoticeTone.warning,
-      footer: const Wrap(
-        spacing: CatchSpacing.s2,
-        children: [
-          CatchButton(
-            label: 'Call them',
-            onPressed: _noop,
-            variant: CatchButtonVariant.secondary,
-            size: CatchButtonSize.sm,
-          ),
-          CatchButton(
-            label: 'Tell the planner',
-            onPressed: _noop,
-            variant: CatchButtonVariant.quiet,
-            size: CatchButtonSize.sm,
-          ),
-        ],
-      ),
+      actions: const [
+        CatchNoticeAction(label: 'Call them', onPressed: _noop),
+        CatchNoticeAction(label: 'Tell the planner', onPressed: _noop),
+      ],
     ),
     const Row(
       spacing: CatchSpacing.s2,

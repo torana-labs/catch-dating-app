@@ -193,10 +193,12 @@ class HostOfferBody extends StatelessWidget {
           CatchNotice.inline(
             body: l10n.hostFormsOfferNeedsSettings,
             tone: CatchNoticeTone.neutral,
-            action: CatchNoticeAction(
-              label: l10n.hostFormsOfferOpenSettings,
-              onPressed: state.busy ? null : onOpenSettings,
-            ),
+            actions: [
+              CatchNoticeAction(
+                label: l10n.hostFormsOfferOpenSettings,
+                onPressed: state.busy ? null : onOpenSettings,
+              ),
+            ],
           ),
         if (state.stage == HostOfferStage.personalLinks)
           CatchSection(
@@ -302,12 +304,13 @@ class HostOfferBody extends StatelessWidget {
                 ? l10n.hostFormsOfferStale
                 : l10n.hostFormsOfferFailed,
             tone: CatchNoticeTone.danger,
-            action: state.canRetry
-                ? CatchNoticeAction(
-                    label: l10n.hostFormsTryAgain,
-                    onPressed: state.busy ? null : onRetry,
-                  )
-                : null,
+            actions: [
+              if (state.canRetry)
+                CatchNoticeAction(
+                  label: l10n.hostFormsTryAgain,
+                  onPressed: state.busy ? null : onRetry,
+                ),
+            ],
           ),
       ],
     );

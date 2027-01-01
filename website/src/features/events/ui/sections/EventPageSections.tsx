@@ -1,10 +1,10 @@
 import {
   CatchAvatar,
   CatchBadge,
-  CatchBanner,
   CatchButton,
   CatchHeroImage,
   CatchIndexRow,
+  CatchNotice,
   CatchSection,
   CatchStack,
   CatchSurface,
@@ -92,7 +92,9 @@ function EventHeading({view, onShare}: {view: EventPageView; onShare?: () => voi
 
 /** An event that is cancelled or over says so before anything else. */
 function EventStatus({status}: {status: NonNullable<EventPageView["status"]>}) {
-  if (status.kind === "cancelled") return <CatchBanner message={status.body ?? undefined} title={status.title} tone="danger" />;
+  if (status.kind === "cancelled") {
+    return <CatchNotice body={status.body ?? status.title} recipe="inline" title={status.body ? status.title : undefined} tone="danger" />;
+  }
   return <CatchSurface><CatchText as="p" variant="title-row">{status.title}</CatchText></CatchSurface>;
 }
 

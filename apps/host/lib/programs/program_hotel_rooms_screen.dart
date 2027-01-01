@@ -554,8 +554,9 @@ class _ProgramStaySheetState extends ConsumerState<ProgramStaySheet> {
               ],
             ),
           if (_error != null)
-            CatchBanner.error(
-              message: appErrorMessage(_error!, l10n: context.l10n),
+            CatchNotice.inline(
+              tone: CatchNoticeTone.danger,
+              body: appErrorMessage(_error!, l10n: context.l10n),
             ),
         ],
       ),

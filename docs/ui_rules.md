@@ -199,6 +199,7 @@ Check: audit `size`, `weight`, `bar20`, `styles`; the raw text style lints.
 | Plain | No box | A page's opening text |
 | Tile | Grey fill, 20 corners (16 on Android), no outline, no shadow | A group of related facts or one task |
 | Nested | A tile inside a tile: 16 corners | One level only |
+| Notice | The pale tint of its tone, 16 corners, its icon first | A message about what is around it: help, a warning, a result, why a save failed |
 | Spotlight | A format color or ink, 24 corners | The one thing that matters most; one per screen |
 | Floating | White with a shadow, 24 corners | Sheet, tab bar, menu, the dock's card on a wide window |
 
@@ -276,8 +277,8 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 ## R7. Controls
 
 - **Buttons.** Height follows the place: 48 on the page, in a block and in the
-  dock; 36 in a row, where it is the row's action: tile fill, no outline,
-  never primary. A top bar draws its own (R3). Corners 10.
+  dock; 36 at the end of a row and in a notice, where it is their action: tile
+  fill, no outline, never primary. A top bar draws its own (R3). Corners 10.
   Kinds: primary (filled), secondary, quiet (text), danger, and light for use
   on color.
 - **The dock** has no surface and no line on a phone. The page scrolls under it
@@ -362,6 +363,12 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
   All three keep the same screen frame and top bar as the loaded screen.
 - Empty is one sentence and one action. A missing value does not change what
   a block looks like.
+- **What went wrong shows where it happened.** A whole page: the failed page. One
+  list or section: its last row, with Try again. A save or a send: a danger
+  notice above the button. One field: the line under it. The whole app, such as
+  being offline: the strip under the top bar.
+- A notice (`CatchNotice.inline`) says one thing, stays as long as it is true
+  and has two buttons at most, which it draws itself.
 - A detail screen whose title loads late is handed the known name when it
   opens, so loading and error never show the parent list's title.
 

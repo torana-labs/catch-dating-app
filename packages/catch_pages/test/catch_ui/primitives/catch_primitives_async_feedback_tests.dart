@@ -407,39 +407,6 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
     },
   );
 
-  testWidgets('CatchBanner renders inline title and tone content', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        const CatchBanner(
-          title: 'Host tip',
-          message: 'Keep the first message short and specific.',
-          tone: CatchBannerTone.warning,
-        ),
-      ),
-    );
-
-    final messageSurfaceFinder = find.byType(CatchBanner);
-    final renderedSurfaceFinder = find.descendant(
-      of: messageSurfaceFinder,
-      matching: find.byType(CatchPaintSurface),
-    );
-    final messageSurface = tester.widget<CatchBanner>(messageSurfaceFinder);
-    final renderedSurface = tester.widget<CatchPaintSurface>(
-      renderedSurfaceFinder,
-    );
-    expect(find.text('Host tip'), findsOneWidget);
-    expect(
-      find.text('Keep the first message short and specific.'),
-      findsOneWidget,
-    );
-    expect(messageSurfaceFinder, findsOneWidget);
-    expect(renderedSurfaceFinder, findsOneWidget);
-    expect(messageSurface.variant, CatchBannerVariant.message);
-    expect(renderedSurface.radius, CatchRadius.md);
-  });
-
   testWidgets('CatchEmptyState defaults to the handoff quiet placeholder', (
     tester,
   ) async {

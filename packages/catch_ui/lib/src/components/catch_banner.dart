@@ -2,114 +2,37 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_banner_status.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_icon_action.dart';
-import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
-import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum CatchBannerTone { primary, success, warning, danger, neutral }
-
-enum CatchBannerVariant { message, error, status, statuses }
-
-/// Persistent feedback with one icon, copy and action renderer.
+/// The strips under a screen's top bar for what holds for the whole app:
+/// offline, practice. Screen layouts place them once, from what
+/// `CatchBannerStatusScope` publishes.
 ///
-/// Body feedback shares spacing, typography and action placement across tones.
-/// [CatchBanner.statuses] renders durable
-/// header context supplied through CatchBannerStatusScope; canonical screen
-/// owners alone place it and consume its publication once.
+/// A message about something on the page is a `CatchNotice.inline`.
 class CatchBanner extends StatelessWidget {
-  const CatchBanner({
-    Key? key,
-    required String message,
-    String? title,
-    IconData? icon,
-    CatchBannerTone tone = CatchBannerTone.primary,
-    List<Widget> actions = const [],
-    Duration duration = CatchMotion.fast,
-  }) : this._(
-         key: key,
-         message: message,
-         title: title,
-         icon: icon,
-         tone: tone,
-         actions: actions,
-         duration: duration,
-       );
-
-  const CatchBanner.error({Key? key, required String message})
-    : this._(
-        key: key,
-        message: message,
-        variant: CatchBannerVariant.error,
-        tone: CatchBannerTone.danger,
-      );
-
-  /// The caller-owned retry label stays required while its callback is absent.
-  const CatchBanner.errorWithRetry({
-    Key? key,
-    required String message,
-    required String retryLabel,
-    required VoidCallback? onRetry,
-  }) : this._(
-         key: key,
-         message: message,
-         retryLabel: retryLabel,
-         onRetry: onRetry,
-         variant: CatchBannerVariant.error,
-         tone: CatchBannerTone.danger,
-       );
-
   /// Full-width, intrinsically measured bands placed by screen layouts.
-  const CatchBanner.statuses({
-    Key? key,
-    required List<CatchBannerStatus> statuses,
-  }) : this._(
-         key: key,
-         variant: CatchBannerVariant.statuses,
-         statuses: statuses,
-       );
+  const CatchBanner.statuses({super.key, required this.statuses})
+    : _status = null;
 
-  const CatchBanner._({
-    super.key,
-    this.message = '',
-    this.title,
-    this.icon,
-    this.tone = CatchBannerTone.primary,
-    this.variant = CatchBannerVariant.message,
-    this.actions = const [],
-    this.duration = CatchMotion.fast,
-    this.onRetry,
-    this.retryLabel,
-    this.statuses = const [],
-    this._status,
-  });
+  const CatchBanner._({required CatchBannerStatus this._status})
+    : statuses = const [];
 
-  final String message;
-  final String? title;
-  final IconData? icon;
-  final CatchBannerTone tone;
-  final CatchBannerVariant variant;
-  final List<Widget> actions;
-  final Duration duration;
-  final VoidCallback? onRetry;
-  final String? retryLabel;
   final List<CatchBannerStatus> statuses;
   final CatchBannerStatus? _status;
 
   @override
   Widget build(BuildContext context) {
-    if (variant == CatchBannerVariant.statuses) {
+    final status = _status;
+    if (status == null) {
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final status in statuses)
-            CatchBanner._(variant: CatchBannerVariant.status, status: status),
+          for (final status in statuses) CatchBanner._(status: status),
         ],
       );
     }
-    final status = _status;
-    if (status == null) return _buildBodyFeedback(context);
     final tokens = CatchTokens.of(context);
     final foreground = _readableAccent(tokens, status.color);
     final rowChildren = <Widget>[
@@ -171,8 +94,6 @@ class CatchBanner extends StatelessWidget {
             horizontal: CatchSpacing.screenPx,
             vertical: CatchSpacing.s2,
           ),
-          // Status bands measure their own width. Inline recipes below
-          // keep intrinsic sizing without a LayoutBuilder.
           child: LayoutBuilder(
             builder: (context, constraints) {
               final stacked =
@@ -212,79 +133,6 @@ class CatchBanner extends StatelessWidget {
               );
             },
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBodyFeedback(BuildContext context) {
-    final tokens = CatchTokens.of(context);
-    final accent = switch (tone) {
-      CatchBannerTone.primary => tokens.primary,
-      CatchBannerTone.success => tokens.success,
-      CatchBannerTone.warning => tokens.warning,
-      CatchBannerTone.danger => tokens.danger,
-      CatchBannerTone.neutral => tokens.ink2,
-    };
-    final hasTitle = title != null && title!.trim().isNotEmpty;
-    final glyph =
-        icon ??
-        switch (tone) {
-          CatchBannerTone.danger => CatchIcons.error,
-          CatchBannerTone.warning => CatchIcons.warning,
-          CatchBannerTone.success => CatchIcons.success,
-          _ => CatchIcons.info,
-        };
-    final feedbackActions = <Widget>[
-      ...actions,
-      if (onRetry != null)
-        CatchButton.text(label: retryLabel!, onPressed: onRetry),
-    ];
-    final bodyStyle = CatchTextStyles.supporting(context, color: tokens.ink2);
-    return Semantics(
-      container: true,
-      liveRegion: variant == CatchBannerVariant.error,
-      child: CatchPaintSurface(
-        radius: CatchRadius.md,
-        padding: const EdgeInsets.all(CatchSpacing.s4),
-        duration: duration,
-        backgroundColor: tone == CatchBannerTone.neutral
-            ? tokens.primarySoft
-            : Color.alphaBlend(
-                accent.withValues(alpha: CatchOpacity.calloutFill),
-                tokens.surface,
-              ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (hasTitle) ...[
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(glyph, color: accent, size: CatchIconSize.md),
-                  const SizedBox(width: CatchSpacing.s2),
-                  Expanded(
-                    child: Text(
-                      title!,
-                      style: CatchTextStyles.cardTitle(context),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: CatchSpacing.s2),
-              Text(message, style: bodyStyle),
-            ] else
-              Text(message, style: bodyStyle),
-            if (feedbackActions.isNotEmpty) ...[
-              const SizedBox(height: CatchSpacing.s4),
-              Wrap(
-                spacing: CatchSpacing.s2,
-                runSpacing: CatchSpacing.s2,
-                children: feedbackActions,
-              ),
-            ],
-          ],
         ),
       ),
     );

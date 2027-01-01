@@ -10,6 +10,7 @@ const read = (relative: string) => fs.readFileSync(fileURLToPath(new URL(relativ
 const notice = read("../../../catch_ui/lib/src/components/catch_notice.dart");
 const errorState = read("../../../catch_ui/lib/src/components/catch_error_state.dart");
 const layout = read("../../../catch_tokens/lib/src/semantic/catch_layout.dart");
+const buttonTokens = read("../../../catch_tokens/lib/src/components/catch_button_tokens.dart");
 const opacity = read("../../../catch_tokens/lib/src/semantic/catch_opacity.dart");
 const iconSize = read("../../../catch_tokens/lib/src/primitives/catch_icon_size.dart");
 const iconRoles = JSON.parse(read("../../../../design/tokens/catch.icons.json")) as {roles: Record<string, {glyph: string}>};
@@ -81,7 +82,7 @@ describe("CatchNotice.inline parity", () => {
   });
 
   it("defaults the glyph by tone to the same icon roles", () => {
-    const defaults = inline.slice(inline.indexOf("notice.hasIcon"), inline.indexOf("final action = _action"));
+    const defaults = inline.slice(inline.indexOf("notice.hasIcon"), inline.indexOf("final actions = _actions"));
     const flutterGlyphs: Record<string, string> = {};
     for (const [, tones, role] of defaults.matchAll(/((?:CatchNoticeTone\.\w+\s*\|\|\s*)*CatchNoticeTone\.\w+) => CatchIcons\.(\w+)/g)) {
       for (const tone of tones.matchAll(/CatchNoticeTone\.(\w+)/g)) flutterGlyphs[tone[1]] = role;
@@ -96,8 +97,8 @@ describe("CatchNotice.inline parity", () => {
   it("keeps the radius, padding, gaps, glyph size and offset", () => {
     expect(inline).toContain("borderRadius: BorderRadius.circular(CatchRadius.md)");
     expect(inlineCss).toContain("border-radius: var(--catch-radius-md);");
-    expect(inline).toMatch(/horizontal: CatchSpacing\.micro14,\s*vertical: CatchSpacing\.s3,/);
-    expect(inlineCss).toContain("padding: var(--catch-space-s3) var(--catch-space-micro14);");
+    expect(inline).toMatch(/EdgeInsets\.fromLTRB\(\s*CatchSpacing\.s4,\s*CatchSpacing\.s3,\s*CatchSpacing\.s4,/);
+    expect(inlineCss).toContain("padding: var(--catch-space-s3) var(--catch-space-s4);");
     expect(inline).toMatch(/crossAxisAlignment: CrossAxisAlignment\.start,\s*spacing: CatchSpacing\.s3,/);
     expect(inlineCss).toContain("align-items: flex-start;\n  gap: var(--catch-space-s3);");
     expect(inline).toContain("padding: const EdgeInsets.only(top: CatchStroke.hairline)");
@@ -106,21 +107,33 @@ describe("CatchNotice.inline parity", () => {
     expect(iconSize).toContain("control = CatchSpacing.s5");
     expect(inlineCss).toContain(`width: ${spacing("s5")}px;`);
     expect(noticeTs).toContain("size={20}");
-    expect(inline).toContain("spacing: CatchSpacing.micro2,");
+    expect(inline).toContain("SizedBox(height: CatchSpacing.micro2)");
     expect(inlineCss).toContain("gap: var(--catch-space-micro2);");
-    expect(inline).toContain("padding: const EdgeInsets.only(top: CatchSpacing.s2)");
-    expect(inlineCss).toContain("padding-top: var(--catch-space-s2);");
   });
 
-  it("keeps the text roles, the footer over the action, the quiet sm action and the danger live region", () => {
+  it("draws every action as the button a row ends in, filled as on a tile", () => {
+    expect(inline).toContain("CatchButton.row(");
+    expect(inline).toMatch(/isNight\s*\? CatchGround\.nightTile\s*: CatchGround\.tile,/);
+    expect(noticeTs).toContain('ground={catchGroundIsNight(ground) ? "night-tile" : "tile"}');
+    expect(noticeTs).toContain('size="sm" status={status} variant="secondary"');
+    // The phone keeps the button's clear tap target inside the space around it.
+    expect(inline).toContain("SizedBox(height: CatchSpacing.s3 - slack)");
+    expect(spacing("micro2") + spacing("micro10")).toBe(spacing("s3"));
+    expect(inline).toContain("actions.isEmpty ? CatchSpacing.s3 : CatchSpacing.s4 - slack,");
+    expect(spacing("s3") + spacing("s1")).toBe(spacing("s4"));
+    expect(inlineCss).toContain("padding: var(--catch-space-micro10) 0 var(--catch-space-s1);");
+    expect(buttonTokens).toContain("rowHeight = CatchSpacing.s9");
+    expect(inlineCss).toContain("--catch-button-sm-height: 36px;");
+    expect(buttonTokens).toContain("rowPaddingX = CatchSpacing.micro14");
+    expect(inlineCss).toContain("--catch-button-sm-pad: var(--catch-space-micro14);");
+    expect(inlineCss).toContain("--catch-button-sm-size: var(--catch-typography-role-label-action-size);");
+  });
+
+  it("keeps the text roles and the danger live region", () => {
     for (const variant of ["titleRow", "bodySmall"]) {
       expect(inline).toContain(`variant: CatchTextVariant.${variant}`);
       expect(noticeTs).toContain(`variant="${kebab(variant)}"`);
     }
-    expect(inline).toMatch(/if \(footer != null\)[\s\S]*else if \(action != null\)/);
-    expect(noticeTs).toMatch(/footer != null \? \([\s\S]*\) : action \?/);
-    expect(inline).toContain("variant: CatchButtonVariant.quiet,\n                            size: CatchButtonSize.sm,");
-    expect(noticeTs).toContain('size="sm" variant="quiet"');
     expect(inline).toContain("liveRegion: notice.tone == CatchNoticeTone.danger");
     expect(noticeTs).toContain('aria-live={tone === "danger" ? "polite" : undefined}');
   });
