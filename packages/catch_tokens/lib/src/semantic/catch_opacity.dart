@@ -104,9 +104,6 @@ abstract final class CatchOpacity {
   /// Animated loading-dot sequence.
   static const List<double> loadingDotAlphas = <double>[0.4, 0.6, 0.8];
 
-  /// Frosted white overlay border for icon marks on dark activity imagery.
-  static const double lightOverlayBorder = 0.42;
-
   /// Event Success motif accent line opacity.
   static const double eventSuccessMotifAccent = 0.34;
 

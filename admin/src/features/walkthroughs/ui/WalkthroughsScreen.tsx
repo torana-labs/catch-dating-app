@@ -82,7 +82,7 @@ function facts(booking: WalkthroughBooking): CatchMetaEntry[] {
     ...(details.whatYouRun ? [{label: "What they run", value: details.whatYouRun, wide: true}] : []),
     ...(booking.confirmed && staffConfirmation ? [{label: "Confirmed", value: [dateTime(staffConfirmation.at), staffConfirmation.note]
       .filter(Boolean).join(" · "), wide: true}] : []),
-    ...(cancellation ? [{label: cancellation.by === "staff" ? "Cancelled by staff" : "Cancelled by the host",
+    ...(cancellation ? [{label: cancellation.by === "staff" ? "Canceled by staff" : "Canceled by the host",
       value: [dateTime(cancellation.at), cancellation.reason].filter(Boolean).join(" · "), wide: true}] : []),
   ];
 }
