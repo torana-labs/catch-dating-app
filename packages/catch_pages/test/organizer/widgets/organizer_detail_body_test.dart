@@ -14,6 +14,7 @@ import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -267,7 +268,7 @@ void main() {
       greaterThan(_top(tester, OrganizerAboutSection)),
     );
     await tester.ensureVisible(find.text('Report or remove'));
-    await tester.pumpAndSettle();
+    await pumpFeatureUi(tester);
     await tester.tap(find.text('Claim this page'));
     await tester.tap(find.text('Report or remove'));
     expect((claims, reports), (1, 1));
