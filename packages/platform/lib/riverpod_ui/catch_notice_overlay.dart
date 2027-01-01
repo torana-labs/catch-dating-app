@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/riverpod_ui/pending_write_observer.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,9 +33,15 @@ class _CatchNoticeOverlayState extends ConsumerState<CatchNoticeOverlay> {
   bool _focused = false;
   bool _accessibleNavigation = false;
 
+  /// The pieces that show a failed read.
+  final _shownFailures = <ValueListenable<bool>>{};
+
   @override
   void dispose() {
     _dismissTimer?.cancel();
+    for (final piece in _shownFailures) {
+      piece.removeListener(_countFailures);
+    }
     _noticeFocus.dispose();
     super.dispose();
   }
@@ -59,6 +67,26 @@ class _CatchNoticeOverlayState extends ConsumerState<CatchNoticeOverlay> {
       }
     });
   }
+
+  bool _hearFailure(CatchFailureShown failure) {
+    if (_shownFailures.add(failure.onScreen)) {
+      failure.onScreen.addListener(_countFailures);
+    }
+    _countFailures();
+    return true;
+  }
+
+  // The pieces come and go while the tree is being built.
+  void _countFailures() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    _shownFailures.removeWhere((piece) {
+      if (!piece.value) piece.removeListener(_countFailures);
+      return !piece.value;
+    });
+    ref
+        .read(failureOnScreenProvider.notifier)
+        .report(shown: _shownFailures.isNotEmpty);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -146,7 +174,10 @@ class _CatchNoticeOverlayState extends ConsumerState<CatchNoticeOverlay> {
         },
         child: Stack(
           children: [
-            widget.child,
+            NotificationListener<CatchFailureShown>(
+              onNotification: _hearFailure,
+              child: widget.child,
+            ),
             if (noticeCard != null)
               Positioned(
                 top: 0,

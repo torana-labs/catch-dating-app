@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_avatar.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
+import 'package:catch_ui/src/components/catch_failure_marker.dart';
 import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_notice_data.dart';
 import 'package:catch_ui/src/components/catch_notice_tone.dart';
@@ -72,7 +73,12 @@ class CatchNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (_inline) return _inlineNotice(context);
+    if (_inline) {
+      return CatchFailureMarker(
+        failed: _actions.any((action) => action.reloads),
+        child: _inlineNotice(context),
+      );
+    }
     final person = notice.person;
     final message = notice.message;
     final actionLabel = notice.actionLabel;
@@ -277,6 +283,11 @@ class CatchNotice extends StatelessWidget {
                           data: CatchRootScope.dataOn(context, tone.ground),
                           child: Wrap(
                             spacing: CatchSpacing.s2,
+                            // At large text a button fills its tap target.
+                            runSpacing: math.max(
+                              0,
+                              CatchSpacing.s2 - slack * 2,
+                            ),
                             children: [
                               for (final action in actions)
                                 CatchButton.row(

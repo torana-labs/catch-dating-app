@@ -4,7 +4,9 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/event_chat_profile.dart';
 import 'package:catch_pages/chat/event_profile_controller.dart';
+import 'package:catch_pages/chat/event_profile_samples.dart';
 import 'package:catch_pages/chat/widgets/event_profile_editor_section.dart';
+import 'package:catch_pages/chat/widgets/event_profile_error_state.dart';
 import 'package:catch_pages/chat/widgets/event_profile_identity_section.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -141,6 +143,17 @@ class _EventProfileScreenState extends ConsumerState<EventProfileScreen>
                   ? CatchAsyncBoundary<EventProfileEditorState>(
                       value: editorValue!,
                       retainDataOn: const {},
+                      loadingBuilder: (_) => CatchSkeleton.content(
+                        child: EventProfileEditorSection(
+                          state: eventProfileEditorSample,
+                          onSave: (_) {},
+                          onChooseCard: (_) {},
+                          onLoadMore: () {},
+                          onReload: () {},
+                        ),
+                      ),
+                      errorBuilder: (_, error, _, onRetry) =>
+                          EventProfileErrorState(error, onRetry: onRetry),
                       onRetry: () =>
                           unawaited(ref.read(editor.notifier).refresh()),
                       builder: (context, state) => EventProfileEditorSection(
@@ -268,6 +281,13 @@ class _EventProfileScreenState extends ConsumerState<EventProfileScreen>
                   : CatchAsyncBoundary<EventParticipantProfile>(
                       value: ref.watch(viewer),
                       retainDataOn: const {},
+                      loadingBuilder: (_) => CatchSkeleton.content(
+                        child: EventProfileIdentitySection(
+                          profile: eventParticipantProfileSample,
+                        ),
+                      ),
+                      errorBuilder: (_, error, _, onRetry) =>
+                          EventProfileErrorState(error, onRetry: onRetry),
                       onRetry: () =>
                           unawaited(ref.read(viewer.notifier).refresh()),
                       builder: (context, value) => EventProfileIdentitySection(

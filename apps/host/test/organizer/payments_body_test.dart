@@ -385,7 +385,7 @@ void main() {
       expect(
         find.descendant(
           of: _card(stripe),
-          matching: find.text(_l10n.hostPageProofFailed),
+          matching: find.text('We couldn’t reach Stripe.'),
         ),
         findsOneWidget,
       );

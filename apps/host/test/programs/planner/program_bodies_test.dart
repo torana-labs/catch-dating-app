@@ -240,7 +240,10 @@ void main() {
     await tester.tap(dev);
     expect(opened, 'dev');
     await tester.tap(
-      find.byKey(const ValueKey('host-program-guests-households')),
+      find.descendant(
+        of: find.byKey(const ValueKey('host-program-guests-layout')),
+        matching: find.text('Households'),
+      ),
     );
     expect(layout, HostProgramGuestLayout.households);
   });
@@ -349,7 +352,7 @@ void main() {
         onRetry: () {},
       ),
     );
-    expect(find.text('The Sharma family'), findsOneWidget);
+    expect(find.text('Kunal Sharma'), findsOneWidget);
     expect(find.text('AI 473 diverted'), findsOneWidget);
     await tester.ensureVisible(
       find.byKey(const ValueKey('host-programme-rooms')),

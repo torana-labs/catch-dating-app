@@ -119,20 +119,17 @@ class StaffDispatchSheet extends StatelessWidget {
             ),
           ),
           if (classes.length > 1)
-            CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g8,
-              wrap: true,
-              children: [
+            CatchChoiceField<String>(
+              key: const ValueKey<String>('staff-dispatch-vehicle'),
+              label: l10n.hostStaffDispatchVehicle,
+              value: classId,
+              options: [
                 for (final choice in classes)
-                  CatchChip.choice(
-                    label: choice.label,
-                    selected: choice.id == classId,
-                    mode: CatchChipMode.single,
-                    size: CatchChipSize.sm,
-                    onPressed: () => onClass(choice.id),
-                  ),
+                  CatchSelectionMenuItem(value: choice.id, label: choice.label),
               ],
+              onChanged: (id) {
+                if (id != null) onClass(id);
+              },
             ),
           if (vendorNote case final note?)
             CatchText(
@@ -141,43 +138,36 @@ class StaffDispatchSheet extends StatelessWidget {
               tone: CatchTextTone.secondary,
             )
           else
-            CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g8,
-              wrap: true,
-              children: [
+            CatchChoiceField<String>(
+              key: const ValueKey<String>('staff-dispatch-vendor'),
+              label: l10n.hostStaffDispatchVendor,
+              optional: true,
+              value: vendorId,
+              options: [
                 for (final choice in vendors)
-                  CatchChip.choice(
-                    label: choice.label,
-                    selected: choice.id == vendorId,
-                    mode: CatchChipMode.single,
-                    size: CatchChipSize.sm,
-                    onPressed: () =>
-                        onVendor(choice.id == vendorId ? null : choice.id),
-                  ),
+                  CatchSelectionMenuItem(value: choice.id, label: choice.label),
               ],
+              onChanged: onVendor,
             ),
-          if (holds.isNotEmpty) ...[
-            CatchText(
-              l10n.hostStaffDispatchHold,
-              variant: CatchTextVariant.labelAction,
+          if (holds.isNotEmpty)
+            CatchControlField(
+              label: l10n.hostStaffDispatchHold,
+              child: CatchStack(
+                direction: CatchStackDirection.row,
+                gap: CatchStackGap.g8,
+                wrap: true,
+                children: [
+                  for (final choice in holds)
+                    CatchChip.choice(
+                      label: choice.label,
+                      selected: held.contains(choice.id),
+                      mode: CatchChipMode.multiple,
+                      size: CatchChipSize.sm,
+                      onPressed: () => onHold(choice.id),
+                    ),
+                ],
+              ),
             ),
-            CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g8,
-              wrap: true,
-              children: [
-                for (final choice in holds)
-                  CatchChip.choice(
-                    label: choice.label,
-                    selected: held.contains(choice.id),
-                    mode: CatchChipMode.multiple,
-                    size: CatchChipSize.sm,
-                    onPressed: () => onHold(choice.id),
-                  ),
-              ],
-            ),
-          ],
         ],
       ),
     );

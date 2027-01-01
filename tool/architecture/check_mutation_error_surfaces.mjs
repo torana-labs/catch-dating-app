@@ -304,7 +304,7 @@ function coveredMutationSurfaces(source, mutationVariables) {
       addCoveredVariable({variableName, mutationVariables, variables, expressions});
     }
     if (
-      new RegExp(`\\bmutationErrorMessage\\s*\\(\\s*${escaped}\\b`, "u").test(
+      new RegExp(`\\b(?:mutationErrorMessage|failedMutationError)\\s*\\(\\s*${escaped}\\b`, "u").test(
         source,
       )
     ) {

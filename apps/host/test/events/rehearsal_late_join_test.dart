@@ -211,7 +211,14 @@ void main() {
         await tester.pump();
       }
 
-      await tap('host-rehearsal-late-join-point-$second');
+      Future<void> pick(String key, Object option) async {
+        await tap(key);
+        await pumpFeatureUi(tester);
+        await tester.tap(find.byKey(ValueKey<Object?>(option)));
+        await pumpFeatureUi(tester);
+      }
+
+      await pick('host-rehearsal-late-join-point', second);
       await tap('host-rehearsal-late-join-later-$second');
       final label = find.byKey(
         ValueKey<String>('host-rehearsal-late-join-label-$second'),
@@ -223,7 +230,10 @@ void main() {
         'Stop 1',
       );
       await tester.pump();
-      await tap('host-rehearsal-late-join-mode-observe');
+      await pick(
+        'host-rehearsal-late-join-mode',
+        HostRehearsalLateJoinMode.observe,
+      );
       await tap('host-rehearsal-late-join-rules');
       await tap('host-rehearsal-late-join-channels');
       await tap('host-rehearsal-late-join-deadline');

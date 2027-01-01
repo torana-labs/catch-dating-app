@@ -80,7 +80,7 @@ class HostSendsBody extends StatelessWidget {
               tone: CatchNoticeTone.warning,
               body: l10n.hostPeopleMessagesErrorBody,
               actions: [
-                CatchNoticeAction(
+                CatchNoticeAction.reload(
                   label: l10n.sharedActionTryAgain,
                   onPressed: onLoadMore,
                 ),
@@ -181,7 +181,7 @@ class HostSendsQueueSection extends StatelessWidget {
           title: l10n.hostManualSendQueueTitle,
           body: l10n.hostPeopleMessagesErrorBody,
           actions: [
-            CatchNoticeAction(
+            CatchNoticeAction.reload(
               label: l10n.sharedActionTryAgain,
               onPressed: onRetry,
             ),

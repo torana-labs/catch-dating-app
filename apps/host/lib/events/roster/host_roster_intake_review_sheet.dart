@@ -143,123 +143,99 @@ class _HostRosterIntakeReviewSheetState
   Widget build(BuildContext context) {
     if (_scopeInvalidated) return const SizedBox.shrink();
     final unresolved = _review.unresolvedRowIds.length;
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        Semantics(
+          liveRegion: true,
+          child: Wrap(
+            spacing: CatchSpacing.s2,
+            runSpacing: CatchSpacing.s2,
+            children: [
+              for (final kind in const [
+                'add',
+                'update',
+                'unchanged',
+                'excluded',
+                'needsReview',
+                'identityConflict',
+              ])
+                CatchBadge(
+                  label: context.l10n.hostsOperationalRosterIntakeCount(
+                    kind: _kindLabel(context, kind, null),
+                    count: _review.counts[kind] ?? 0,
+                  ),
+                  tone: {'needsReview', 'identityConflict'}.contains(kind)
+                      ? CatchBadgeTone.warning
+                      : CatchBadgeTone.neutral,
+                ),
+            ],
+          ),
+        ),
+        if (unresolved > 0)
+          CatchNotice.inline(
+            tone: CatchNoticeTone.danger,
+            body: context.l10n.hostsOperationalRosterIntakeExceptions(
+              count: unresolved,
+            ),
+            actions: [
+              CatchNoticeAction(
+                key: const ValueKey('host-roster-intake-exclude'),
+                label: context.l10n.hostsOperationalRosterIntakeExclude(
+                  count: unresolved,
+                ),
+                onPressed: _excludeUnresolved,
+              ),
+              CatchNoticeAction(
+                key: const ValueKey('host-roster-intake-correct'),
+                label: context.l10n.hostsOperationalRosterIntakeCorrectMapping,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ],
+          ),
+        if (_review.excludedRowIds.isNotEmpty)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: CatchButton(
+              key: const ValueKey('host-roster-intake-restore'),
+              label: context.l10n.hostsOperationalRosterIntakeRestore(
+                count: _review.excludedRowIds.length,
+              ),
+              onPressed: _restoreExcluded,
+              variant: CatchButtonVariant.quiet,
+            ),
+          ),
+        CatchFieldLanes.divided(
+          children: [
+            for (final row in _review.rows)
+              CatchField.read(
+                copy: catchFieldCopy(context.l10n),
+                title: row.displayName.trim().isEmpty
+                    ? context.l10n.hostsOperationalRosterIntakeRow(
+                        row: row.sourceRowNumber,
+                      )
+                    : context.l10n.hostsOperationalRosterIntakeRowIdentity(
+                        name: row.displayName,
+                        row: row.sourceRowNumber,
+                      ),
+                body: _rowBody(context, row),
+                bodyMaxLines: 14,
+              ),
+          ],
+        ),
+      ],
       title: context.l10n.hostsOperationalRosterIntakeReviewTitle,
       subtitle: context.l10n.hostsOperationalRosterIntakeReviewSubtitle(
         fileName: _review.fileName,
       ),
-      footer: CatchButton.sheet(
+      primary: CatchDockAction(
         key: const ValueKey('host-roster-intake-apply'),
-        role: CatchButtonEmphasis.commit,
         label: context.l10n.hostsOperationalRosterIntakeApply,
-        status: _pending ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-        onPressed: _review.eligibleForApply && !_pending ? _apply : null,
+        onPressed: _review.eligibleForApply ? _apply : null,
+        loading: _pending,
       ),
-      child: Semantics(
-        liveRegion: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Wrap(
-              spacing: CatchSpacing.s2,
-              runSpacing: CatchSpacing.s2,
-              children: [
-                for (final kind in const [
-                  'add',
-                  'update',
-                  'unchanged',
-                  'excluded',
-                  'needsReview',
-                  'identityConflict',
-                ])
-                  CatchBadge(
-                    label: context.l10n.hostsOperationalRosterIntakeCount(
-                      kind: _kindLabel(context, kind, null),
-                      count: _review.counts[kind] ?? 0,
-                    ),
-                    tone: {'needsReview', 'identityConflict'}.contains(kind)
-                        ? CatchBadgeTone.warning
-                        : CatchBadgeTone.neutral,
-                  ),
-              ],
-            ),
-            if (unresolved > 0) ...[
-              gapH12,
-              CatchNotice.inline(
-                tone: CatchNoticeTone.danger,
-                body: context.l10n.hostsOperationalRosterIntakeExceptions(
-                  count: unresolved,
-                ),
-              ),
-              gapH8,
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: CatchButton(
-                  key: const ValueKey('host-roster-intake-exclude'),
-                  label: context.l10n.hostsOperationalRosterIntakeExclude(
-                    count: unresolved,
-                  ),
-                  onPressed: _pending ? null : _excludeUnresolved,
-                  variant: CatchButtonVariant.secondary,
-                ),
-              ),
-              gapH8,
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: CatchButton(
-                  key: const ValueKey('host-roster-intake-correct'),
-                  label:
-                      context.l10n.hostsOperationalRosterIntakeCorrectMapping,
-                  onPressed: _pending
-                      ? null
-                      : () => Navigator.of(context).pop(),
-                  variant: CatchButtonVariant.quiet,
-                ),
-              ),
-            ],
-            if (_review.excludedRowIds.isNotEmpty) ...[
-              gapH8,
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: CatchButton(
-                  key: const ValueKey('host-roster-intake-restore'),
-                  label: context.l10n.hostsOperationalRosterIntakeRestore(
-                    count: _review.excludedRowIds.length,
-                  ),
-                  onPressed: _pending ? null : _restoreExcluded,
-                  variant: CatchButtonVariant.quiet,
-                ),
-              ),
-            ],
-            if (_error != null) ...[
-              gapH12,
-              CatchNotice.inline(
-                tone: CatchNoticeTone.danger,
-                body: context.l10n.hostsOperationalRosterIntakeRetry,
-              ),
-            ],
-            gapH12,
-            CatchFieldLanes.divided(
-              children: [
-                for (final row in _review.rows)
-                  CatchField.read(
-                    copy: catchFieldCopy(context.l10n),
-                    title: row.displayName.trim().isEmpty
-                        ? context.l10n.hostsOperationalRosterIntakeRow(
-                            row: row.sourceRowNumber,
-                          )
-                        : context.l10n.hostsOperationalRosterIntakeRowIdentity(
-                            name: row.displayName,
-                            row: row.sourceRowNumber,
-                          ),
-                    body: _rowBody(context, row),
-                    bodyMaxLines: 14,
-                  ),
-              ],
-            ),
-          ],
-        ),
-      ),
+      error: _error == null
+          ? null
+          : context.l10n.hostsOperationalRosterIntakeRetry,
     );
   }
 }

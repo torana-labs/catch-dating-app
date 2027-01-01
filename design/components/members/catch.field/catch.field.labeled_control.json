@@ -1,0 +1,29 @@
+{
+  "id": "catch.field.labeled_control",
+  "symbol": "CatchControlField",
+  "summary": "A label, help and error around a control with a shape of its own, such as a strip of days, a row of choices or a set of photos, placed where a text field has them.",
+  "states": [
+    "rest",
+    "optional",
+    "help",
+    "error"
+  ],
+  "file": "packages/catch_ui/lib/src/components/catch_control_field.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.field"
+  },
+  "level": "L3",
+  "roleNoun": "Field",
+  "naming": {
+    "useCase": "Control",
+    "comparedWith": [
+      "catch.field.picker",
+      "catch.field"
+    ],
+    "reason": "PickerField shows one value in a text field's box. ControlField draws no box: what it holds brings its own shape, and it only lends it the label, help and error of every other field."
+  }
+}
