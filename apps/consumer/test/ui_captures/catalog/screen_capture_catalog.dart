@@ -1028,7 +1028,6 @@ final _crossPathsInvitation = CrossPathsInvitation(
   invalidatedAt: null,
   invalidationReason: null,
   conversationId: null,
-  pairHoldId: null,
 );
 
 class _CaptureBandraDeviceLocation extends DeviceLocation {
