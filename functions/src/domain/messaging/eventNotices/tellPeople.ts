@@ -221,7 +221,7 @@ async function laneFor(db: FirebaseFirestore.Firestore, {event, kind}: News,
     settingOff: settings !== undefined && rule.setting !== null &&
       !allowsPushPreference(settings, rule.setting),
     permission: byWhatsapp ? {whatsapp: await ourWhatsappPermission(
-      (ref) => ref.get(), db, {scope: config.catchWhatsapp!,
+      (ref) => ref.get(), db, {type, scope: config.catchWhatsapp!,
         uid: person.uid, phoneE164: phoneE164!})} : {},
     reachable,
   });

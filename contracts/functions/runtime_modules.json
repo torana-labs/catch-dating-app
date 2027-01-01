@@ -840,6 +840,7 @@
     "AnswerOrganizerApplicationsCallablePayload",
     "SortEventRequestsCallablePayload",
     "AnswerEventRequestsCallablePayload",
+    "GrantBookingMessagesPermissionCallablePayload",
     "PublishEventSeriesCallablePayload"
   ],
   "types": [

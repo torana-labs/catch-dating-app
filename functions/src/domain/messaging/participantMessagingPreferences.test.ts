@@ -16,7 +16,12 @@ import {
 } from "../../platform/contact/contactPermissions";
 import {normalizeFormMessagingDecision} from
   "../forms/organizerFormMessagingConsent";
-import {withdrawParticipantMessagingPermissionHandler as withdraw} from
+import {catchBookingConsentCopyHash} from
+  "../../platform/contact/catchBookingConsent";
+import {CATCH_ENDPOINT_STOPS} from "./catchMessaging/whatsappEndpointStops";
+import {catchEndpointHash, catchStopId} from "./catchMessaging/whatsappReply";
+import {grantBookingMessagesPermissionHandler as grantBookings,
+  withdrawParticipantMessagingPermissionHandler as withdraw} from
   "./participantMessagingPreferences";
 import {catchPermissionViewId} from
   "../profiles/guestMessagingPermissionStore";
@@ -162,8 +167,6 @@ test("purpose grants are visible and sender withdrawal revokes every purpose",
     assert.equal(replay.preference.status, "optedIn");
     assert.equal(replay.preference.purposes?.eventOperations?.status,
       "optedIn");
-    await assert.rejects(withdraw(request({...input("catch"),
-      purpose: "eventOperations"}), h.deps), {code: "invalid-argument"});
   });
 
 test("retry is immutable, payload bound, and cannot overwrite a newer grant",
@@ -271,4 +274,75 @@ test("actual withdrawals fence both grants from an earlier pending checkout",
     assert.equal(organizerRow.status, b.preference.status);
     assert.equal(organizerRow.receiptId, b.preference.receiptId);
     assert.equal(organizerRow.purposes?.eventOperations?.status, "optedOut");
+  });
+
+test("a yes to booking messages is stored for the signed-in number alone",
+  async () => {
+    const h = fixture();
+    const scope = {wabaId: "1", phoneNumberId: "2"};
+    const deps = {...h.deps, whatsappScope: () => scope};
+    const offers = grant("offers-yes");
+    seed(h, "catch", {"whatsapp:marketing": offers});
+    const ask = (data: object = {}, token: object = {phone_number: phone}) =>
+      ({auth: {uid: "person", token}, data: {
+        termsVersion: "catch-booking-whatsapp-v1", expectedReceiptId: null,
+        requestId: "grant-1", ...data}}) as unknown as
+        CallableRequest<unknown>;
+
+    await assert.rejects(grantBookings(ask({}, {}), deps),
+      {code: "failed-precondition"});
+    await assert.rejects(grantBookings(ask({termsVersion: "another"}), deps),
+      {code: "invalid-argument"});
+    await assert.rejects(grantBookings(ask({expectedReceiptId: "offers-yes"}),
+      deps), {code: "aborted"});
+
+    const given = await grantBookings(ask(), deps);
+    assert.equal(validResult(given), true);
+    const receiptId = given.preference.purposes?.eventOperations?.receiptId;
+    assert.deepEqual(given.preference.purposes, {
+      eventOperations: {status: "optedIn", receiptId},
+      marketing: {status: "optedIn", receiptId: "offers-yes"}});
+    const permission = stored(h, "catch")!;
+    assert.equal(validPermission(permission), true);
+    assert.deepEqual(permission.granted,
+      ["whatsapp:eventOperations", "whatsapp:marketing"]);
+    assert.deepEqual(permission.grants["whatsapp:marketing"], offers);
+    assert.equal(permission.grants["whatsapp:eventOperations"]?.endpointE164,
+      phone);
+    const receipt = h.store.records.get(
+      `contactPermissionReceipts/${receiptId}`)!;
+    assert.equal(validReceipt(receipt), true);
+    assert.equal(receipt.purpose, "eventOperations");
+    assert.equal(receipt.consentCopyHash,
+      catchBookingConsentCopyHash("catch-booking-whatsapp-v1"));
+    assert.deepEqual(row(h, "catch")?.preference, given.preference);
+
+    // Turned off on its own: offers stay, and the lost first answer, sent
+    // again, doesn't turn it back on.
+    const off = await withdraw(request({...input("catch", receiptId),
+      purpose: "eventOperations"}), h.deps);
+    assert.equal(off.preference.purposes?.eventOperations?.status, "optedOut");
+    assert.equal(off.preference.purposes?.marketing?.status, "optedIn");
+    const late = await grantBookings(ask(), deps);
+    assert.equal(late.replayed, true);
+    assert.deepEqual(late.preference, off.preference);
+    await assert.rejects(grantBookings(ask({}, {phone_number:
+      "+919000000002"}), deps), {code: "already-exists"});
+
+    // Everything off, then a yes to booking messages: those alone are on.
+    await withdraw(request(input("catch", "offers-yes", "withdraw-all")),
+      h.deps);
+    const current = () => stored(h, "catch")!
+      .grants["whatsapp:eventOperations"]!.receiptId;
+    assert.deepEqual(stored(h, "catch")!.granted, []);
+    await grantBookings(ask({requestId: "grant-2",
+      expectedReceiptId: current()}), deps);
+    assert.deepEqual(stored(h, "catch")!.granted,
+      ["whatsapp:eventOperations"]);
+
+    // A number that sent STOP can't be turned on from here.
+    h.store.records.set(`${CATCH_ENDPOINT_STOPS}/` +
+      catchStopId(scope, catchEndpointHash(phone)), {});
+    await assert.rejects(grantBookings(ask({requestId: "grant-3",
+      expectedReceiptId: current()}), deps), {code: "failed-precondition"});
   });

@@ -287,7 +287,8 @@ test("WhatsApp comes before email only with a yes, and never after a no",
     const phone = "+919800000001";
     const grant = (status: string) => ({senderKind: "catch",
       senderId: "catch", granted: status === "optedIn" ?
-        ["whatsapp:marketing"] : [], grants: {"whatsapp:marketing": {status,
+        ["whatsapp:eventOperations"] : [], grants: {
+        "whatsapp:eventOperations": {status,
         endpointE164: phone, receiptId: null}}});
     const run = async (prepare: (h: ReturnType<typeof setup>) => void) => {
       const h = setup({whatsapp: true});

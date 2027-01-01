@@ -5133,8 +5133,15 @@ Confirmed opt-in requires matching grant evidence. The exact authenticated
 `/settings/whatsapp` route remains available before profile setup.
 `withdrawParticipantMessagingPermission` stops one chosen purpose or the whole
 sender, preserving SMS and other organizers, and writes an immutable
-`participantSettings` receipt. Catch has marketing only; its withdrawal receipts
-have a null source organizer. Sender-wide STOP covers both active and pending
+`participantSettings` receipt. Catch asks two questions of its own:
+`whatsapp:eventOperations`, messages about the person's own bookings, and
+`whatsapp:marketing`, offers. A yes to one is no yes to the other, so the
+booking messages (`transactional/whatsappPermission.ts`) never read the offers
+answer. `grantBookingMessagesPermission` records the booking yes for the phone
+number the person signed in with; its words and version live in
+`platform/contact/catchBookingConsent.ts`. Catch's withdrawal receipts have a
+null source organizer. A yes to booking messages after a sender-wide withdrawal
+allows those alone. Sender-wide STOP covers both active and pending
 purposes. The reviewed receipt is an optimistic fence; fresh and replayed
 withdrawals return the current canonical purpose projection rather than an
 optimistic local state. Decision ordering allows an explicit newer grant after

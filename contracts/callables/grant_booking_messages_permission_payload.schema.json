@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/grant_booking_messages_permission_payload.schema.json",
+  "title": "GrantBookingMessagesPermissionCallablePayload",
+  "description": "A yes to WhatsApp messages about the person's own bookings from Catch's number, for the phone number they signed in with. Not a yes to offers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "termsVersion",
+    "expectedReceiptId",
+    "requestId"
+  ],
+  "properties": {
+    "termsVersion": {
+      "type": "string",
+      "enum": [
+        "catch-booking-whatsapp-v1"
+      ],
+      "description": "The words the person saw (functions/src/platform/contact/catchBookingConsent.ts)."
+    },
+    "expectedReceiptId": {
+      "description": "The receipt of the answer on screen, or null when there is none yet.",
+      "anyOf": [
+        {
+          "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "requestId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    }
+  }
+}
