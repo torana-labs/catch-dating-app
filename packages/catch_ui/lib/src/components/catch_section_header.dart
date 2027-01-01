@@ -82,10 +82,10 @@ class CatchSectionHeader extends StatelessWidget {
                         // first.
                         start: fits
                             ? math.min(
-                                CatchSpacing.s3 * 2,
+                                CatchSpacing.s6,
                                 constraints.maxWidth - titleWidth - endWidth,
                               )
-                            : CatchSpacing.s3 * 2,
+                            : CatchSpacing.s6,
                       ),
                 minimumSize: const Size(0, CatchSpacing.s8),
               );
