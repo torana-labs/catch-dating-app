@@ -40,12 +40,15 @@ List<Object> eventSuccessCompanionProviderOverrides() => [
   eventSuccessLiveEffectsControllerProvider.overrideWith(
     (ref) => NoopEventSuccessLiveEffectsController(),
   ),
-  eventTicketCodeProvider.overrideWith(
-    (ref, eventId) => Future.value(
-      EventTicketQrPayload(eventId: eventId, ticketCode: 'TK-0001-AA'),
-    ),
-  ),
+  eventTicketCodeCapture,
 ];
+
+/// The guest's own signed ticket, which the companion draws as a QR code.
+final eventTicketCodeCapture = eventTicketCodeProvider.overrideWith(
+  (ref, eventId) => Future.value(
+    EventTicketQrPayload(eventId: eventId, ticketCode: 'TK-0001-AA'),
+  ),
+);
 
 /// The companion action a capture shows mid-save. The screen reads each
 /// action's pending flag, so the capture passes the flag straight in.

@@ -12,6 +12,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../support/events/event_membership_rules_fixture.dart';
 import '../../support/events/events_fixtures.dart';
 
 final _event = tonightEvent.copyWith(
@@ -48,6 +49,7 @@ final hostEventEditChangeCaptures = <ScreenCaptureEntry>[
       watchEventPrivateAccessProvider(
         _event.id,
       ).overrideWithValue(const AsyncData(null)),
+      eventWithoutMembershipRules(_event.id),
     ],
     builder: (_) => EditEventScreen(
       organizer: HostOperationsFixtures.primaryOrganizer,
