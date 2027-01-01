@@ -13,9 +13,6 @@
       "referralSource",
       "whyCatch"
     ],
-    "addOrganizerManagerCallablePayload": [
-      "phoneNumber"
-    ],
     "balanceOrganizerApplicationsCallablePayload": [
       "balance.goals.items.people"
     ],
@@ -65,8 +62,6 @@
       "description",
       "hostDefaults.eventPolicy.admissionPreset",
       "hostDefaults.eventPolicy.dynamicPricingEnabled",
-      "hostDefaults.eventPolicy.dynamicPricingMaxInPaise",
-      "hostDefaults.eventPolicy.dynamicPricingStepInPaise",
       "hostDefaults.eventPolicy.maxAge",
       "hostDefaults.eventPolicy.maxMen",
       "hostDefaults.eventPolicy.maxWomen",
@@ -323,9 +318,6 @@
     "sendEventChatMessageCallablePayload": [
       "text"
     ],
-    "sendOrganizerWhatsappTestCallablePayload": [
-      "toE164"
-    ],
     "setCrossPathsEventConsentCallablePayload": [
       "enabled"
     ],
@@ -383,11 +375,9 @@
       "fields.description",
       "fields.email",
       "fields.instagramHandle",
-      "fields.location",
       "fields.name",
       "fields.organizerPhotos",
       "fields.organizerType",
-      "fields.phoneNumber",
       "fields.publicListingEnabled"
     ],
     "updateOrganizerProgramCallablePayload": [

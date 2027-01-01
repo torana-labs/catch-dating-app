@@ -26,10 +26,10 @@ class OrganizerPageNoteScreen extends ConsumerStatefulWidget {
       _OrganizerPageNoteScreenState();
 }
 
-const _noteText = 'text';
+enum _NoteField { text }
 
 final _limits = <Object, CatchFieldLimits>{
-  _noteText: CatchContractConstraints
+  _NoteField.text: CatchContractConstraints
       .manageOrganizerOwnerPageCallablePayloadText
       .limits,
 };
@@ -119,7 +119,7 @@ class _OrganizerPageNoteScreenState
                   limits: _limits,
                   child: CatchTextField.paragraph(
                     key: const ValueKey<String>('page-note-text'),
-                    field: _noteText,
+                    field: _NoteField.text,
                     label: l10n.hostOrganizerPageNoteField,
                     value: _text,
                     example: l10n.hostOrganizerPageNotePlaceholder,

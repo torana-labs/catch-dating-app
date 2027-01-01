@@ -9,10 +9,10 @@ import 'package:material_ui/material_ui.dart';
 /// What the owner is waiting for on the web address screen.
 enum WebAddressTask { add, check, remove }
 
-const _hostname = 'hostname';
+enum _AddressField { hostname }
 
 final _limits = <Object, CatchFieldLimits>{
-  _hostname: CatchContractConstraints
+  _AddressField.hostname: CatchContractConstraints
       .requestOrganizerDomainCallablePayloadHostname
       .limits,
 };
@@ -44,7 +44,7 @@ class WebAddressAddBody extends StatelessWidget {
           limits: _limits,
           child: CatchTextField(
             key: const ValueKey<String>('web-address-field'),
-            field: _hostname,
+            field: _AddressField.hostname,
             label: l10n.hostWebAddressField,
             mode: CatchTextFieldMode.web,
             value: value,

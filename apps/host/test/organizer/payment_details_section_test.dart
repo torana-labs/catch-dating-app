@@ -171,7 +171,7 @@ void main() {
 
     await tester.enterText(input, 'riverside@okbank');
     await tester.pump();
-    final navigator = tester.state<NavigatorState>(find.byType(Navigator).last);
+    final navigator = Navigator.of(tester.element(input));
     navigator.pushReplacement(
       MaterialPageRoute<void>(builder: (_) => const SizedBox()),
     );

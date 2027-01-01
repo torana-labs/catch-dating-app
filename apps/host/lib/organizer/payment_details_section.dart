@@ -312,6 +312,7 @@ class _OrganizerPaymentDetailsSectionListState
                       ? null
                       : (typed) => _submitPayee(context, rail, typed),
                   builder: (typed, onChanged, error) => CatchTextField(
+                    // No contract: saved inside the whole collection methods value.
                     field: _PaymentField.payee,
                     label: rail.payeeLabel!,
                     mode: CatchTextFieldMode.email,
@@ -335,6 +336,7 @@ class _OrganizerPaymentDetailsSectionListState
                       ? null
                       : (typed) => _submitPaymentLink(context, typed),
                   builder: (typed, onChanged, error) => CatchTextField(
+                    // No contract: saved inside the whole collection methods value.
                     field: _PaymentField.link,
                     label: l10n.hostsEventDefaultsPaymentLink,
                     mode: CatchTextFieldMode.web,
@@ -359,6 +361,7 @@ class _OrganizerPaymentDetailsSectionListState
                           ),
                         ),
                   builder: (typed, onChanged, _) => CatchTextField.paragraph(
+                    // No contract: an event default, saved by its own command.
                     field: _PaymentField.instructions,
                     label: l10n.hostsEventDefaultsPaymentInstructions,
                     value: typed,
