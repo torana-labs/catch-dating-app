@@ -69,6 +69,12 @@ export interface AccountDeletionContextSteps {
   ) => Promise<void>;
   /** Organizers: deletes the account's Host profile. */
   queueHostProfileErasure: QueueErasure;
+  /** Organizers: closes those that lose their last person with it. */
+  closeOwnedOrganizers: (params: {
+    db: FirebaseFirestore.Firestore;
+    uid: string;
+    nowMillis: number;
+  }) => Promise<void>;
   /** Organizers: takes the account off every organizer's Host list. */
   removeOrganizerHostIdentity: (
     db: FirebaseFirestore.Firestore,
@@ -87,6 +93,15 @@ export interface AccountDeletionDeps {
   serverTimestamp: () => FirebaseFirestore.FieldValue;
   checkRateLimit?: typeof defaultCheckRateLimit;
   contextSteps: AccountDeletionContextSteps;
+  /**
+   * Refuses the person's own request while an organizer still needs them.
+   * Deletion itself never stops for that, so staff leave it out.
+   */
+  assertMayAsk?: (params: {
+    db: FirebaseFirestore.Firestore;
+    uid: string;
+    nowMillis: number;
+  }) => Promise<void>;
 }
 
 /** Everything but the steps owned by later contexts. */
@@ -114,6 +129,8 @@ export async function requestAccountDeletionHandler(
   await deps.checkRateLimit?.(db, uid, "requestAccountDeletion", {
     maxRequests: 3, windowMs: 60 * 60 * 1000,
   });
+
+  await deps.assertMayAsk?.({db, uid, nowMillis: Date.now()});
 
   const deletedUserRef = db.collection("deletedUsers").doc(uid);
   const now = deps.serverTimestamp();
@@ -169,6 +186,9 @@ export async function requestAccountDeletionHandler(
     bucket: deps.storageBucket(),
     contextSteps: deps.contextSteps,
   });
+  // While the account still owns them.
+  await deps.contextSteps.closeOwnedOrganizers({db, uid,
+    nowMillis: Date.now()});
   await deps.contextSteps.removeOrganizerHostIdentity(db, uid);
   await retainSafetyRecordsForDeletedAccount(db, uid, Date.now());
 

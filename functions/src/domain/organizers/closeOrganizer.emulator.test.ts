@@ -15,7 +15,6 @@ import {requestAccountDeletionHandler, type AccountDeletionDeps} from
   "../safety/accountDeletion";
 import {assertOwnerMayDeleteAccount, closeOrganizerHandler,
   closeOwnedOrganizers, type CloseOrganizerSteps} from "./closeOrganizer";
-import {removeOrganizerHostIdentity} from "./hostIdentityErasure";
 import {updateOrganizerHandler} from "./mutateOrganizer";
 
 // An owner closes an organizer, or deletes the account that owns it, on a
@@ -80,19 +79,20 @@ const mayDelete = () =>
   assertOwnerMayDeleteAccount({db, uid: "owner", nowMillis: now}, steps);
 
 /** The deployed deletion, with this test's clock and no outside services. */
-function deletion(uid = "owner") {
+function deletion({byStaff = false} = {}) {
   const none = async () => undefined;
-  return requestAccountDeletionHandler({auth: {uid}} as
-    CallableRequest<null>, {
-      auth: () => ({deleteUser: none}), firestore: () => db,
-      storageBucket: () => ({file: () => ({delete: none})}),
-      serverTimestamp: () => Timestamp.fromMillis(now),
-      contextSteps: {...accountDeletionContextSteps, endHostMemberships: none,
-        removeOrganizerHostIdentity: async (at: typeof db, id: string) => {
-          await closeOwnedOrganizers({db: at, uid: id, nowMillis: now}, steps);
-          await removeOrganizerHostIdentity(at, id);
-        }},
-    } as unknown as AccountDeletionDeps);
+  const deps = {
+    auth: () => ({deleteUser: none}),
+    firestore: () => db,
+    storageBucket: () => ({file: () => ({delete: none})}),
+    serverTimestamp: () => Timestamp.fromMillis(now),
+    contextSteps: {...accountDeletionContextSteps, endHostMemberships: none,
+      closeOwnedOrganizers: (params: {db: typeof db; uid: string}) =>
+        closeOwnedOrganizers({...params, nowMillis: now}, steps)},
+    ...(byStaff ? {} : {assertMayAsk: mayDelete}),
+  } as unknown as AccountDeletionDeps;
+  return requestAccountDeletionHandler(
+    {auth: {uid: "owner"}} as CallableRequest<null>, deps);
 }
 
 const emulated = (name: string, run: () => Promise<void>) =>
@@ -188,6 +188,8 @@ emulated("an owner alone settles what is open; then deleting closes it",
     await assert.rejects(mayDelete(), {message: "You own Driftwood Bay " +
       "Runners. Cancel its upcoming event first, then you can delete your " +
       "account."});
+    await assert.rejects(deletion(), /Cancel its upcoming event first/u);
+    assert.equal((await db.doc("deletedUsers/owner").get()).exists, false);
     await event("one", {status: "cancelled"});
     await mayDelete();
     assert.deepEqual(await deletion(), {deleted: true});
@@ -215,7 +217,8 @@ emulated("a deletion by staff or already under way is never stopped",
 emulated("staff deleting an owner alone leaves guests their event",
   async () => {
     await event("one");
-    assert.deepEqual(await deletion(), {deleted: true});
+    assert.deepEqual(await deletion({byStaff: true}), {deleted: true});
     assert.equal((await organizer()).status, "active");
+    assert.equal((await organizer()).ownerUserId, null);
     assert.equal((await db.doc("events/one").get()).data()?.status, "active");
   });
