@@ -572,7 +572,7 @@ void _registerEventSuccessCompanionProfilesTests() {
       expect(find.text('You’re not being paired up'), findsOneWidget);
       expect(
         find.text(
-          "The host won’t include you. Turn this back on below to join in.",
+          'The host won’t include you. Turn this back on below to join in.',
         ),
         findsOneWidget,
       );
@@ -628,7 +628,7 @@ void _registerEventSuccessCompanionProfilesTests() {
     expect(find.text('You’re not in a group'), findsOneWidget);
     expect(
       find.text(
-        "The host won’t include you. Turn this back on below to join in.",
+        'The host won’t include you. Turn this back on below to join in.',
       ),
       findsOneWidget,
     );
