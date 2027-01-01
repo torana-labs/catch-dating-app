@@ -5,8 +5,8 @@ import 'package:catch_consumer_app/catches/swipe_keys.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -59,26 +59,30 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
     return state;
   }
 
-  Future<void> _save(FiltersPreferencesState state) async {
+  void _save(FiltersPreferencesState state) {
     final request = state.saveRequest;
-    try {
-      await FiltersController.saveFiltersMutation.run(ref, (tx) async {
-        await tx
-            .get(filtersControllerProvider.notifier)
-            .saveFilters(
-              uid: request.uid,
-              minAgePreference: request.minAgePreference,
-              maxAgePreference: request.maxAgePreference,
-              interestedInGenders: request.interestedInGenderNames,
-            );
-      });
-    } catch (_) {
-      // listenToCatchMutationErrors owns user-facing error display.
+    FiltersController.saveFiltersMutation.run(ref, (tx) async {
+      await tx
+          .get(filtersControllerProvider.notifier)
+          .saveFilters(
+            uid: request.uid,
+            minAgePreference: request.minAgePreference,
+            maxAgePreference: request.maxAgePreference,
+            interestedInGenders: request.interestedInGenderNames,
+          );
+    }).ignore();
+  }
+
+  /// A change to what will be saved takes away why the last save failed.
+  void _edit(VoidCallback change) {
+    setState(change);
+    if (ref.read(FiltersController.saveFiltersMutation).hasError) {
+      FiltersController.saveFiltersMutation.reset(ref);
     }
   }
 
   void _reset(FiltersPreferencesState state) {
-    setState(() {
+    _edit(() {
       _draftAgeRange = state.savedAgeRange;
       _draftInterestedIn = state.savedInterestedIn;
     });
@@ -95,17 +99,13 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
     final l10n = context.l10n;
     final profileAsync = ref.watch(watchUserProfileProvider);
     final profileState = catchAsyncStateFromAsyncValue(profileAsync);
-    final saving = ref.watch(FiltersController.saveFiltersMutation).isPending;
+    final save = ref.watch(FiltersController.saveFiltersMutation);
+    final saving = save.isPending;
     final preferences = _stateFor(user: profileState.value, saving: saving);
 
     ref.listen(FiltersController.saveFiltersMutation, (prev, next) {
       if (prev?.isPending == true && next.isSuccess) _leave();
     });
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [FiltersController.saveFiltersMutation],
-    );
 
     final close = saving ? null : _leave;
     final ready = preferences;
@@ -131,10 +131,12 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
           ),
           dock: profileState.isLoading || ready != null
               ? CatchDock(
-                  secondary: CatchDockAction(
-                    label: l10n.swipesFiltersScreenLabelCancel,
-                    onPressed: close,
-                  ),
+                  header: save.hasError
+                      ? CatchLocalizedErrorBanner.mutation(
+                          mutation: save,
+                          context: AppErrorContext.profile,
+                        )
+                      : null,
                   primary: CatchDockAction(
                     key: SwipeKeys.applyFiltersButton,
                     label: l10n.swipesFiltersScreenLabelApplyFilters,
@@ -168,8 +170,8 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
             _ when ready != null => FiltersBody(
               state: ready.content,
               onAgeRangeChanged: (values) =>
-                  setState(() => _draftAgeRange = values),
-              onGenderToggled: (gender) => setState(() {
+                  _edit(() => _draftAgeRange = values),
+              onGenderToggled: (gender) => _edit(() {
                 final next = {...ready.content.interestedIn};
                 if (!next.add(gender)) next.remove(gender);
                 _draftInterestedIn = next;

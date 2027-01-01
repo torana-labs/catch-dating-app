@@ -83,17 +83,18 @@ class HostResponsesBody extends StatelessWidget {
             wrap: true,
             children: [
               if (onSort != null)
-                CatchChip.filter(
+                CatchButton(
                   key: const ValueKey<String>('host-responses-sort'),
                   label: state.oldestFirst
                       ? l10n.hostApplicationsSortOldest
                       : l10n.hostApplicationsSortNewest,
                   leading: CatchIcon(CatchIcons.sort),
-                  size: CatchChipSize.sm,
+                  variant: CatchButtonVariant.secondary,
+                  size: CatchButtonSize.sm,
                   onPressed: onSort,
                 ),
               if (state.canFilter && onFilters != null)
-                CatchChip.filter(
+                CatchButton(
                   key: const ValueKey<String>('host-responses-filters'),
                   label: state.filterCount == 0
                       ? l10n.hostCustomersFilters
@@ -101,23 +102,26 @@ class HostResponsesBody extends StatelessWidget {
                           count: state.filterCount,
                         ),
                   leading: CatchIcon(CatchIcons.filters),
-                  size: CatchChipSize.sm,
+                  variant: CatchButtonVariant.secondary,
+                  size: CatchButtonSize.sm,
                   onPressed: onFilters,
                 ),
               if (state.filterCount > 0 && onClearFilters != null)
-                CatchChip.filter(
+                CatchButton(
                   key: const ValueKey<String>('host-responses-clear'),
                   label: l10n.hostCustomersClearFilter,
                   leading: CatchIcon(CatchIcons.close),
-                  size: CatchChipSize.sm,
+                  variant: CatchButtonVariant.quiet,
+                  size: CatchButtonSize.sm,
                   onPressed: onClearFilters,
                 ),
               if (onOpenQuery != null)
-                CatchChip.filter(
+                CatchButton(
                   key: const ValueKey<String>('host-responses-query'),
                   label: l10n.hostResponseQueryOpenAnswers,
                   leading: CatchIcon(CatchIcons.magic),
-                  size: CatchChipSize.sm,
+                  variant: CatchButtonVariant.secondary,
+                  size: CatchButtonSize.sm,
                   onPressed: onOpenQuery,
                 ),
             ],
@@ -192,7 +196,7 @@ class HostResponsesBody extends StatelessWidget {
             body: l10n.hostFormsLoadMoreFailed,
             tone: CatchNoticeTone.danger,
             actions: [
-              CatchNoticeAction(
+              CatchNoticeAction.reload(
                 label: l10n.hostFormsTryAgain,
                 onPressed: onLoadMore,
               ),

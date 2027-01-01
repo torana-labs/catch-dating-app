@@ -3,11 +3,7 @@ import 'package:catch_consumer_app/profile/widgets/profile_answer_visibility_sec
 import 'package:catch_consumer_app/profile/widgets/profile_tab_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
-import 'package:catch_profiles/domain/user_profile.dart';
-import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -15,35 +11,6 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import '../../preview_layout_contracts.dart';
 import 'fixtures.dart';
 import 'preview.dart';
-
-@widgetbook.UseCase(
-  name: 'Field row states',
-  type: ProfileFieldRow,
-  path: '[P1 product surfaces]/Profiles/Sections',
-)
-Widget profileFieldRowStates(BuildContext context) {
-  final editState = SelfProfileEditTabState.fromProfile(
-    l10n: context.l10n,
-    user: widgetbookProfileViewer,
-    today: ProfileSurfaceFixtures.now,
-    uploadState: widgetbookProfileIdlePhotoUploadState,
-  );
-  final rows = editState.lifestyleRows;
-
-  return WidgetbookProfileProfileCatalog(
-    title: 'ProfileFieldRow',
-    contractId: 'screen.profile.edit_tab.field_row',
-    children: [
-      WidgetbookProfileStateCard(
-        label: 'descriptor rows',
-        child: WidgetbookProfileSectionFrame(
-          height: CatchLayout.maxContentWidth,
-          child: _ProfileFieldRowCatalog(rows: rows),
-        ),
-      ),
-    ],
-  );
-}
 
 @widgetbook.UseCase(
   name: 'Field row section states',
@@ -160,62 +127,6 @@ Widget profileFieldRowSectionStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Single enum entry adapter states',
-  type: ProfileSingleEnumRow,
-  path: '[P1 product surfaces]/Profiles/Sections',
-)
-Widget profileSingleEnumEntryStates(BuildContext context) {
-  return WidgetbookProfileProfileCatalog(
-    title: 'ProfileSingleEnumRow',
-    contractId: 'screen.profile.edit_tab.single_enum_entry',
-    children: [
-      WidgetbookProfileStateCard(
-        label: 'selected collapsed',
-        child: WidgetbookProfileSectionFrame(
-          height: WidgetbookPreviewLayout.activityArtHeight,
-          child: ProfileSingleEnumRow<EducationLevel>(
-            saver: widgetbookProfileFieldSaver,
-            icon: CatchIcons.education,
-            label: 'Education',
-            contract: CatchContractConstraints.updateUserProfilePatchEducation,
-            contractValue: (value) => value.name,
-            values: EducationLevel.values,
-            value: EducationLevel.masters,
-            fieldName: 'education',
-            patchForValue: (value) => UpdateUserProfilePatch(education: value),
-            isExpanded: false,
-            onTap: () {},
-            onSaved: () {},
-            onCancel: () {},
-          ),
-        ),
-      ),
-      WidgetbookProfileStateCard(
-        label: 'empty expanded',
-        child: WidgetbookProfileSectionFrame(
-          height: WidgetbookPreviewLayout.profileMediumPreviewHeight,
-          child: ProfileSingleEnumRow<EducationLevel>(
-            saver: widgetbookProfileFieldSaver,
-            icon: CatchIcons.education,
-            label: 'Education',
-            contract: CatchContractConstraints.updateUserProfilePatchEducation,
-            contractValue: (value) => value.name,
-            values: EducationLevel.values,
-            value: null,
-            fieldName: 'education',
-            patchForValue: (value) => UpdateUserProfilePatch(education: value),
-            isExpanded: true,
-            onTap: () {},
-            onSaved: () {},
-            onCancel: () {},
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
   name: 'Prompt entry adapter states',
   type: ProfilePromptRow,
   path: '[P1 product surfaces]/Profiles/Sections',
@@ -234,7 +145,7 @@ Widget profilePromptEntryStates(BuildContext context) {
     contractId: 'screen.profile.edit_tab.prompt_entry',
     children: [
       WidgetbookProfileStateCard(
-        label: 'collapsed prompt',
+        label: 'question and answer',
         child: WidgetbookProfileSectionFrame(
           height: WidgetbookPreviewLayout.activityArtHeight,
           child: ProfilePromptRow(
@@ -243,66 +154,11 @@ Widget profilePromptEntryStates(BuildContext context) {
             isExpanded: false,
             onTap: () {},
             onSaved: () {},
-            onCancel: () {},
-          ),
-        ),
-      ),
-      WidgetbookProfileStateCard(
-        label: 'expanded prompt',
-        child: WidgetbookProfileSectionFrame(
-          height: WidgetbookPreviewLayout.wideTicketHeight,
-          child: ProfilePromptRow(
-            saver: widgetbookProfileFieldSaver,
-            slot: slot,
-            isExpanded: true,
-            onTap: () {},
-            onSaved: () {},
-            onCancel: () {},
           ),
         ),
       ),
     ],
   );
-}
-
-class _ProfileFieldRowCatalog extends StatefulWidget {
-  const _ProfileFieldRowCatalog({required this.rows});
-
-  final List<SelfProfileSingleChoiceFieldRowDescriptor> rows;
-
-  @override
-  State<_ProfileFieldRowCatalog> createState() =>
-      _ProfileFieldRowCatalogState();
-}
-
-class _ProfileFieldRowCatalogState extends State<_ProfileFieldRowCatalog> {
-  String? _expandedField;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        for (final row in widget.rows)
-          ProfileFieldRow(
-            saver: widgetbookProfileFieldSaver,
-            descriptor: row,
-            isExpanded: (fieldId) => _expandedField == fieldId,
-            onToggle: (fieldId) {
-              setState(() {
-                _expandedField = _expandedField == fieldId ? null : fieldId;
-              });
-            },
-            onSaved: _collapse,
-            onCancel: _collapse,
-          ),
-      ],
-    );
-  }
-
-  void _collapse() {
-    if (_expandedField == null) return;
-    setState(() => _expandedField = null);
-  }
 }
 
 @widgetbook.UseCase(

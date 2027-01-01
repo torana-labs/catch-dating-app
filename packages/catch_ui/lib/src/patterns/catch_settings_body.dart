@@ -1,10 +1,13 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_link_row.dart';
+import 'package:catch_ui/src/components/catch_notice.dart';
+import 'package:catch_ui/src/components/catch_notice_tone.dart';
 import 'package:catch_ui/src/components/catch_section.dart';
 import 'package:catch_ui/src/components/catch_settings_entry.dart';
 import 'package:catch_ui/src/patterns/catch_page_body.dart';
 import 'package:catch_ui/src/patterns/catch_page_body_size.dart';
+import 'package:catch_ui/src/primitives/catch_stack.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:flutter/widgets.dart';
@@ -30,6 +33,7 @@ class CatchSettingsLeave {
     required this.label,
     required this.onPressed,
     this.busy = false,
+    this.error,
   });
 
   final Key? buttonKey;
@@ -40,6 +44,9 @@ class CatchSettingsLeave {
 
   /// It is leaving: the button loads.
   final bool busy;
+
+  /// Why leaving did not go through, over the button.
+  final String? error;
 }
 
 /// A settings page: groups of rows, then the one button that [leave]s.
@@ -83,16 +90,22 @@ class CatchSettingsBody extends StatelessWidget {
         if (group.rows.isNotEmpty)
           CatchSection(title: group.title, children: group.rows),
       if (leave != null)
-        CatchButton(
-          key: leave.buttonKey,
-          label: leave.label,
-          variant: CatchButtonVariant.secondary,
-          foregroundColor: CatchTokens.of(context).danger,
-          fullWidth: true,
-          status: leave.busy
-              ? CatchButtonStatus.loading
-              : CatchButtonStatus.idle,
-          onPressed: leave.onPressed,
+        CatchStack(
+          children: [
+            if (leave.error case final error?)
+              CatchNotice.inline(body: error, tone: CatchNoticeTone.danger),
+            CatchButton(
+              key: leave.buttonKey,
+              label: leave.label,
+              variant: CatchButtonVariant.secondary,
+              foregroundColor: CatchTokens.of(context).danger,
+              fullWidth: true,
+              status: leave.busy
+                  ? CatchButtonStatus.loading
+                  : CatchButtonStatus.idle,
+              onPressed: leave.onPressed,
+            ),
+          ],
         ),
       if (footnote != null)
         CatchText(

@@ -37,6 +37,7 @@ class _Photos extends Fake implements EventHostPhotosRepository {
   final EventHostPhotoAccess access;
   final List<EventHostPhoto> photos;
   Object? failure;
+  Object? refusal;
   bool hidesReported = false;
   final calls = <String>[];
 
@@ -76,6 +77,7 @@ class _Photos extends Fake implements EventHostPhotosRepository {
     required String reasonCode,
   }) async {
     calls.add('report $photoId $reasonCode');
+    if (refusal case final refusal?) throw refusal;
     return hidesReported;
   }
 }
@@ -186,6 +188,31 @@ void main() {
     expect(photos.calls, ['report photo-1 privacy']);
     expect(find.text('2 of 2'), findsNothing);
   });
+
+  testWidgets(
+    'a report that fails says so under the photo until the next one',
+    (tester) async {
+      final photos = _Photos(EventHostPhotoAccess.guest, [
+        _photo(0, fromGuest: true),
+        _photo(1, fromGuest: true),
+      ])..refusal = StateError('offline');
+      await _pump(tester, photos);
+      await _open(tester, 0);
+      await tester.tap(find.text('Report'));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('I’m in it and don’t want to be'));
+      await pumpFeatureUiFor(tester, const Duration(seconds: 30));
+      final notice = find.descendant(
+        of: find.byType(CatchDock),
+        matching: find.byType(CatchNotice),
+      );
+      expect(notice, findsOneWidget);
+
+      await tester.fling(find.byKey(_viewer), const Offset(-400, 0), 1000);
+      await pumpFeatureUi(tester);
+      expect(notice, findsNothing);
+    },
+  );
 
   testWidgets('the section hides from someone who may not see photos', (
     tester,

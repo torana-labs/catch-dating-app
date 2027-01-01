@@ -1,6 +1,6 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/activity_notification.dart';
-import 'package:intl/intl.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:material_ui/material_ui.dart';
 
 sealed class NotificationsListState {
@@ -76,6 +76,7 @@ final class NotificationDayGroup {
 
 final class NotificationRowDisplay {
   const NotificationRowDisplay({
+    required this.id,
     required this.type,
     required this.title,
     required this.subtitle,
@@ -85,6 +86,7 @@ final class NotificationRowDisplay {
     this.route,
   });
 
+  final String id;
   final ActivityNotificationType type;
   final String title;
   final String subtitle;
@@ -105,6 +107,7 @@ List<NotificationRowDisplay> notificationRowsFromNotifications(
       .where((notification) => notification.isVisibleInActivity)
       .map(
         (notification) => NotificationRowDisplay(
+          id: notification.id,
           type: notification.type,
           title: notification.title,
           subtitle: notification.body,
@@ -193,7 +196,7 @@ String relativeNotificationTime(
   }
   // After a week a date says more than a count of days.
   if (difference.inDays >= 7) {
-    return DateFormat(time.year == now.year ? 'd MMM' : 'd MMM y').format(time);
+    return AppTimeFormatters.pastDate(time, now: now);
   }
   return l10n.dashboardNotificationsListStateVisiblecopyIndaysD(
     inDays: difference.inDays,

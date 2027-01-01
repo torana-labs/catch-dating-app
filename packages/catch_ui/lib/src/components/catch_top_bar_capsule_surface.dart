@@ -5,8 +5,9 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/patterns/catch_screen_title_scope.dart';
 import 'package:flutter/widgets.dart';
 
-/// One floating piece of a phone's top bar: a see-through, blurred capsule
-/// around back, the title or the actions. A single glyph makes it a circle.
+/// The one shape of a top bar's controls: a bordered, see-through capsule
+/// around back, the actions or a pushed phone page's title. A single icon makes
+/// it a circle.
 ///
 /// With a [collapse] it is the title's: the capsule shows as the large title
 /// settles into it, or as the page's own heading goes under the bar. Its
@@ -15,14 +16,10 @@ class CatchTopBarCapsuleSurface extends StatelessWidget {
   const CatchTopBarCapsuleSurface({
     super.key,
     this.collapse,
-    this.extent = CatchTopBarTokens.floatingExtent,
     required this.child,
   });
 
   final CatchScreenCollapse? collapse;
-
-  /// The least it measures each way.
-  final double extent;
   final Widget child;
 
   @override
@@ -30,7 +27,7 @@ class CatchTopBarCapsuleSurface extends StatelessWidget {
     final collapse = this.collapse;
     final tokens = CatchTokens.of(context);
     final solid = MediaQuery.highContrastOf(context);
-    final radius = BorderRadius.circular(CatchTopBarTokens.floatingRadius);
+    final radius = BorderRadius.circular(CatchTopBarTokens.controlRadius);
     return Stack(
       children: [
         Positioned.fill(
@@ -76,7 +73,10 @@ class CatchTopBarCapsuleSurface extends StatelessWidget {
           ),
         ),
         ConstrainedBox(
-          constraints: BoxConstraints(minWidth: extent, minHeight: extent),
+          constraints: const BoxConstraints(
+            minWidth: CatchTopBarTokens.controlExtent,
+            minHeight: CatchTopBarTokens.controlExtent,
+          ),
           child: Center(widthFactor: 1, heightFactor: 1, child: child),
         ),
       ],

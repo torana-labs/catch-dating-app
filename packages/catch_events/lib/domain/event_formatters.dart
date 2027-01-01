@@ -18,7 +18,7 @@ class EventFormatters {
       AppTimeFormatters.longWeekday(dateTime);
 
   static String shortDate(DateTime dateTime) =>
-      AppTimeFormatters.shortDate(dateTime);
+      AppTimeFormatters.weekdayDayMonth(dateTime);
 
   static String longDate(DateTime dateTime) =>
       AppTimeFormatters.longDate(dateTime);

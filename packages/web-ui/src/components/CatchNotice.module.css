@@ -109,14 +109,6 @@ button.notice:focus-visible {
   min-width: 0;
 }
 
-/* The button a row ends in: 36px, label-action. */
-.action,
-.inlineActions {
-  --catch-button-sm-height: 36px;
-  --catch-button-sm-pad: var(--catch-space-micro14);
-  --catch-button-sm-size: var(--catch-typography-role-label-action-size);
-}
-
 .action { margin-inline-start: var(--catch-space-s2); }
 
 .dismiss {

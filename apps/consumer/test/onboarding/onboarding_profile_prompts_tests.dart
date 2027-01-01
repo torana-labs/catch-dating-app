@@ -214,7 +214,7 @@ void _registerProfilePromptsPageTests() {
       tester,
     ) async {
       tester.view.devicePixelRatio = 1.0;
-      tester.view.physicalSize = const Size(1080, 2200);
+      tester.view.physicalSize = const Size(390, 2200);
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       final container = createOnboardingTestContainer();

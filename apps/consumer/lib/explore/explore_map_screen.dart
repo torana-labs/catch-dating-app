@@ -1,11 +1,11 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/explore/event_map_screen.dart' show EventMap;
 import 'package:catch_consumer_app/explore/explore_body.dart';
 import 'package:catch_consumer_app/explore/explore_feed_providers.dart';
 import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
+import 'package:catch_consumer_app/explore/explore_filter_state.dart';
 import 'package:catch_consumer_app/explore/explore_view_model.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
@@ -22,11 +22,9 @@ import 'package:catch_pages/event_map/event_map_view_model.dart'
         ExternalEventMapItem,
         hasEventMapPin,
         hasExternalEventMapPin;
-import 'package:catch_pages/event_map/widgets/map_overlay_top_bar.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -66,6 +64,7 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
   String? _lastMarketId;
   AsyncValue<EventMapViewModel>? _lastMap;
   int _overviewRequest = 0;
+  DeviceLocationFailure? _locationFailure;
 
   @override
   void initState() {
@@ -142,18 +141,10 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
         key: ValueKey<String>('explore-map-sheet-${event.id}'),
         scrim: false,
         overMap: true,
-        // Side by side while both labels fit in half the card; a narrow phone
-        // or large text stacks them.
         footer: CatchStack(
           direction: CatchStackDirection.row,
           gap: CatchStackGap.g8,
           equal: true,
-          minShare: math.max(
-            CatchButton.minimumLabelWidth(context, l10n.exploreMapSeeEvent),
-            CatchButton.minimumLabelWidth(context, l10n.exploreMapDirections) +
-                CatchIconSize.xs +
-                CatchSpacing.micro6,
-          ),
           children: [
             CatchButton(
               key: const ValueKey<String>('explore-map-open'),
@@ -276,6 +267,28 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
         onPressed: changeDistance,
       ),
     );
+    // Why the distance could not be used, over the control that asks for it.
+    final locationNotice = switch (_locationFailure) {
+      final failure? => switch (exploreLocationFailureCopy(l10n, failure)) {
+        (:final message, :final settings) => CatchNotice.inline(
+          key: const ValueKey<String>('explore-map-location-failed'),
+          tone: CatchNoticeTone.danger,
+          body: message,
+          actions: [
+            if (settings)
+              CatchNoticeAction(
+                label: l10n.exploreExploreMapScreenActionOpenSettings,
+                onPressed: () => unawaited(
+                  ref
+                      .read(deviceLocationProvider.notifier)
+                      .openRecoverySettings(),
+                ),
+              ),
+          ],
+        ),
+      },
+      null => null,
+    };
     final emptyState = feed?.isEmpty != true
         ? null
         : CatchEmptyState(
@@ -324,12 +337,25 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
             ],
           );
 
-    const listKey = ValueKey<String>('explore-map-list');
     final wide =
         CatchWindowSize.fromWidth(MediaQuery.sizeOf(context).width) ==
         CatchWindowSize.expanded;
+    final topBar = CatchTopBar(
+      variant: wide ? CatchTopBarVariant.tool : CatchTopBarVariant.subject,
+      title: title,
+      back: CatchTopBarBack(label: l10n.exploreMapBack, onPressed: backToList),
+      button: CatchTopBarAction(
+        key: const ValueKey<String>('explore-map-list'),
+        icon: CatchIcons.list,
+        // Borrowed from Host's stay planner until Explore has its own key:
+        // another task holds the strings file.
+        label: l10n.hostProgramLodgingList,
+        semanticsLabel: l10n.exploreMapShowList,
+        onPressed: backToList,
+      ),
+    );
     final chromePadding = EdgeInsets.only(
-      top: MapOverlayTopBar.coveredExtentOf(context),
+      top: CatchTopBar.floatingExtentOf(context),
       bottom: CatchTabViewportScope.scrollTerminalClearanceOf(
         context,
         extra: CatchSpacing.s4,
@@ -356,7 +382,16 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
                     top: CatchSpacing.s4,
                     bottom: 0,
                   ),
-                  child: distancePill,
+                  child: locationNotice == null
+                      ? distancePill
+                      : SizedBox(
+                          width: CatchLayout.recommendationRailItemMinWidth,
+                          child: CatchStack(
+                            align: CatchStackAlign.end,
+                            gap: CatchStackGap.g8,
+                            children: [distancePill, locationNotice],
+                          ),
+                        ),
                 ),
               ),
               if (emptyState != null)
@@ -365,24 +400,7 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
           )
         : Stack(
             children: [
-              MapOverlayTopBar(
-                title: title,
-                backLabel: l10n.exploreMapBack,
-                onBack: backToList,
-                trailing: CatchTooltip(
-                  message: l10n.exploreMapShowList,
-                  mode: CatchTooltipMode.silent,
-                  child: CatchButton.floating(
-                    key: listKey,
-                    icon: CatchIcons.list,
-                    // Borrowed from Host's stay planner until Explore has its
-                    // own key: another task holds the strings file.
-                    label: l10n.hostProgramLodgingList,
-                    semanticsLabel: l10n.exploreMapShowList,
-                    onPressed: backToList,
-                  ),
-                ),
-              ),
+              Align(alignment: Alignment.topCenter, child: topBar),
               // Never taller than the space under the top controls: a card with
               // large text scrolls inside it.
               Positioned(
@@ -413,6 +431,7 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
                                   setState(() => _overviewRequest += 1),
                               child: CatchIcon(CatchIcons.fitToView),
                             ),
+                          ?locationNotice,
                           // The glyph alone asks for the location; once it is
                           // known the pill always shows the distance a tap
                           // changes.
@@ -493,22 +512,7 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
         body: wide
             ? Column(
                 children: [
-                  CatchTopBar(
-                    variant: CatchTopBarVariant.tool,
-                    title: title,
-                    back: CatchTopBarBack(
-                      label: l10n.exploreMapBack,
-                      onPressed: backToList,
-                    ),
-                    actions: [
-                      CatchIconAction.toolbar(
-                        key: listKey,
-                        icon: CatchIcons.list,
-                        tooltip: l10n.exploreMapShowList,
-                        onPressed: backToList,
-                      ),
-                    ],
-                  ),
+                  topBar,
                   Expanded(child: body),
                 ],
               )
@@ -526,32 +530,11 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
   }
 
   Future<void> _applyDistanceFilter(ExploreDistanceFilter filter) async {
+    setState(() => _locationFailure = null);
     final failure = await ref
         .read(exploreFiltersProvider.notifier)
         .applyDistanceFilter(filter);
-    if (!mounted || failure == null) return;
-    final l10n = context.l10n;
-    final canOpenSettings =
-        failure == DeviceLocationFailure.servicesDisabled ||
-        failure == DeviceLocationFailure.permissionDeniedForever;
-    showCatchNotice(
-      context,
-      switch (failure) {
-        DeviceLocationFailure.servicesDisabled =>
-          l10n.exploreExploreMapScreenMessageLocationServicesDisabled,
-        DeviceLocationFailure.permissionDeniedForever =>
-          l10n.exploreExploreMapScreenMessageLocationPermissionDeniedForever,
-        _ => l10n.exploreExploreMapScreenMessageLocationUnavailable,
-      },
-      actionLabel: canOpenSettings
-          ? l10n.exploreExploreMapScreenActionOpenSettings
-          : null,
-      onAction: canOpenSettings
-          ? () => unawaited(
-              ref.read(deviceLocationProvider.notifier).openRecoverySettings(),
-            )
-          : null,
-    );
+    if (mounted) setState(() => _locationFailure = failure);
   }
 
   void _select(String? id) {

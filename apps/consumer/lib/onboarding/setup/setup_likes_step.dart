@@ -90,49 +90,35 @@ class _SetupLikesStepBodyState extends ConsumerState<SetupLikesStepBody> {
         ),
       ),
       children: [
-        // Two tiles a row on a phone, three once the column has the room.
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final columns = constraints.maxWidth < CatchLayout.maxContentWidth
-                ? 2
-                : 3;
-            final formatRows = <List<SetupFormat>>[
-              for (var i = 0; i < SetupFormat.values.length; i += columns)
-                SetupFormat.values.skip(i).take(columns).toList(),
-            ];
-            return CatchStack(
-              key: OnboardingFormKeys.formats,
-              gap: CatchStackGap.g8,
-              align: CatchStackAlign.stretch,
-              children: [
-                for (final row in formatRows)
-                  CatchStack(
-                    direction: CatchStackDirection.row,
-                    gap: CatchStackGap.g8,
-                    equal: true,
-                    children: [
-                      for (final format in row)
-                        CatchChoiceTile(
-                          variant: CatchChoiceTileVariant.tile,
-                          icon: _formatIcon(format),
-                          title: _formatLabel(l10n, format),
-                          format: _formatColour(format),
-                          contractExemption:
-                              'Formats stay in the setup draft until a profile '
-                              'field holds them.',
-                          selected: _formats.contains(format),
-                          onTap: () => _toggleFormat(format),
-                        ),
-                      // Empty shares keep a short last row at full width.
-                      for (var gap = row.length; gap < columns; gap++)
-                        const SizedBox.shrink(),
-                    ],
-                  ),
-              ],
-            );
-          },
+        CatchStack(
+          key: OnboardingFormKeys.formats,
+          gap: CatchStackGap.g8,
+          align: CatchStackAlign.stretch,
+          children: [
+            // Two tiles a row.
+            for (var i = 0; i < SetupFormat.values.length; i += 2)
+              CatchStack(
+                direction: CatchStackDirection.row,
+                gap: CatchStackGap.g8,
+                equal: true,
+                children: [
+                  for (final format in SetupFormat.values.skip(i).take(2))
+                    CatchChoiceTile(
+                      variant: CatchChoiceTileVariant.tile,
+                      icon: _formatIcon(format),
+                      title: _formatLabel(l10n, format),
+                      format: _formatColour(format),
+                      contractExemption:
+                          'Formats stay in the setup draft until a profile '
+                          'field holds them.',
+                      selected: _formats.contains(format),
+                      onTap: () => _toggleFormat(format),
+                    ),
+                ],
+              ),
+          ],
         ),
-        SetupStepSection(
+        CatchControlField(
           label: l10n.onboardingSetupLikesLabelFree,
           child: CatchStack(
             key: OnboardingFormKeys.freeTimes,

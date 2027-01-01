@@ -1,5 +1,4 @@
 import 'package:catch_connections/domain/swipe.dart';
-import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:flutter/widgets.dart';
 
 /// Presentation model for the flagship profile surface ([ProfileBody]).
@@ -20,7 +19,6 @@ class ProfileView {
     this.heroPhotoUrl,
     this.heroReaction,
     this.kicker,
-    this.kickerActivity,
     this.metaLine,
     this.sections = const <ProfileSectionData>[],
   });
@@ -36,13 +34,10 @@ class ProfileView {
   /// Reaction target for the hero photo (Catches only).
   final ProfileReactionTarget? heroReaction;
 
-  /// Small mono eyebrow over the name, e.g. `WAS AT · SUNDOWNER 5K`.
+  /// One small line over the name, e.g. "Was at · Sundowner 5K".
   final String? kicker;
 
-  /// If set, the kicker + Like adopt this activity's pigment (color = meaning).
-  final ActivityKind? kickerActivity;
-
-  /// Mono meta strip under the name, e.g. `DESIGNER · BANDRA · 2 MUTUAL CLUBS`.
+  /// The line under the name, e.g. "Designer · Bandra".
   final String? metaLine;
 
   /// Ordered body sections (compatibility, prompts, running, photos, details…).

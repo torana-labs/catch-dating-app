@@ -1,4 +1,3 @@
-import 'package:catch_consumer_app/home/notification_route_util.dart';
 import 'package:catch_consumer_app/home/notifications_list_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/activity_notification.dart';
@@ -37,13 +36,17 @@ class ActivitySection extends StatelessWidget {
     required this.state,
     this.showEmptyState = true,
     this.onRetry,
-    this.onOpenRoute,
+    this.onOpen,
+    this.failedId,
   });
 
   final NotificationsListState state;
   final bool showEmptyState;
   final VoidCallback? onRetry;
-  final ValueChanged<String>? onOpenRoute;
+  final ValueChanged<NotificationRowDisplay>? onOpen;
+
+  /// The notification whose page did not open; said over its row.
+  final String? failedId;
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +83,8 @@ class ActivitySection extends StatelessWidget {
             : const SizedBox.shrink(),
       NotificationsContent(:final groups) => NotificationDayList(
         groups: groups,
-        onOpenRoute: onOpenRoute,
+        onOpen: onOpen,
+        failedId: failedId,
       ),
     };
   }
@@ -91,16 +95,19 @@ class NotificationDayList extends StatelessWidget {
   const NotificationDayList({
     super.key,
     required this.groups,
-    this.onOpenRoute,
+    this.onOpen,
+    this.failedId,
   });
 
   final List<NotificationDayGroup> groups;
-  final ValueChanged<String>? onOpenRoute;
+  final ValueChanged<NotificationRowDisplay>? onOpen;
+
+  /// The notification whose page did not open; said over its row.
+  final String? failedId;
 
   @override
   Widget build(BuildContext context) {
-    final open =
-        onOpenRoute ?? (route) => openNotificationRoute(context, route);
+    final open = onOpen;
     return CatchStack(
       gap: CatchStackGap.section,
       children: [
@@ -108,18 +115,25 @@ class NotificationDayList extends StatelessWidget {
           CatchSection(
             title: group.label,
             children: [
-              for (final row in group.rows)
+              for (final row in group.rows) ...[
+                if (row.id == failedId)
+                  CatchNotice.inline(
+                    tone: CatchNoticeTone.danger,
+                    body: context
+                        .l10n
+                        .dashboardNotificationRouteUtilVisiblecopyCouldNotOpenThis,
+                  ),
                 NotificationRow(
                   type: row.type,
                   title: row.title,
                   time: row.timeLabel,
                   body: row.subtitle,
                   unread: row.isUnread,
-                  onTap: switch (row.route) {
-                    final route? => () => open(route),
-                    null => null,
-                  },
+                  onTap: row.route == null || open == null
+                      ? null
+                      : () => open(row),
                 ),
+              ],
             ],
           ),
       ],

@@ -87,7 +87,6 @@ class HostChatScreenState {
     required CatchAsyncState<List<SuvbotActionItem>> suvbotActionsAsync,
     required PublicProfile? profile,
     required OrganizerHostProfile? hostProfile,
-    bool reportUserPending = false,
     bool blockUserPending = false,
     DateTime? now,
   }) {
@@ -139,10 +138,7 @@ class HostChatScreenState {
         if (safetyActionsEnabled) ChatThreadAction.report,
         if (safetyActionsEnabled) ChatThreadAction.block,
       ],
-      disabledThreadActions: {
-        if (reportUserPending) ChatThreadAction.report,
-        if (blockUserPending) ChatThreadAction.block,
-      },
+      disabledThreadActions: {if (blockUserPending) ChatThreadAction.block},
       safetyTargetName: profile?.name ?? 'this person',
       messageOtherName: isSuvbot
           ? StructuredDomainCopy.chatSuvbotTitle

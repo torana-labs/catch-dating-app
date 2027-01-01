@@ -3054,7 +3054,13 @@
           "symbol": "CatchFormChoiceField",
           "disposition": "canonical",
           "preview": "required",
-          "rationale": "Single and multiple choices share one draft, cancellation, pending, save-result and error lifecycle."
+          "rationale": "Several choices share one draft, cancellation, pending, save-result and error lifecycle."
+        },
+        {
+          "symbol": "CatchFormSingleChoiceField",
+          "disposition": "canonical",
+          "preview": "required",
+          "rationale": "One choice is picked from a sheet and saved at once, so it has no draft to share."
         },
         {
           "symbol": "CatchFormTextField",
@@ -3071,14 +3077,14 @@
         {
           "symbol": "CatchFormSingleChoiceRowEditor",
           "disposition": "unify",
-          "target": "CatchFormChoiceField.single",
+          "target": "CatchFormSingleChoiceField",
           "preview": "not-applicable",
           "rationale": "Migrate the list-owned renderer and catalog to the canonical field member; remove the old class and path."
         },
         {
           "symbol": "CatchFormMultiChoiceRowEditor",
           "disposition": "unify",
-          "target": "CatchFormChoiceField.multiple",
+          "target": "CatchFormChoiceField",
           "preview": "not-applicable",
           "rationale": "Migrate the list-owned renderer and catalog to the canonical field member; remove the old class and path."
         },
@@ -3361,7 +3367,7 @@
         {
           "symbol": "CatchFormStepBody",
           "disposition": "unify",
-          "target": "CatchPageBody.formStep",
+          "target": "CatchPageBody.sections",
           "preview": "not-applicable",
           "rationale": "Absorb the same body, scroll or scope responsibility into its canonical owner and remove the redundant Widget."
         },

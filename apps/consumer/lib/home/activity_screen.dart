@@ -14,17 +14,20 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/errors/error_logger.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_safety/data/safety_notice_repository.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ActivityScreen extends ConsumerStatefulWidget {
@@ -35,6 +38,9 @@ class ActivityScreen extends ConsumerStatefulWidget {
 }
 
 class _ActivityScreenState extends ConsumerState<ActivityScreen> {
+  /// The notification whose page did not open, until another is pressed.
+  String? _failedId;
+
   @override
   Widget build(BuildContext context) {
     final uidAsync = ref.watch(uidProvider);
@@ -61,12 +67,6 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
       markAllReadPending: markAllReadMutation.isPending,
     );
 
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [ActivityController.markAllReadMutation],
-      errorContext: AppErrorContext.dashboard,
-    );
     final markAllRead = state.showMarkAllReadAction
         ? CatchTopBarAction(
             label: context
@@ -97,7 +97,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
           errorBuilder: (context, error, _, onRetry) => ActivityScreenBody(
             state: NotificationsAccessError(error: error),
             onRetry: onRetry,
-            onOpenRoute: _openNotificationRoute,
+            onOpen: _openNotification,
           ),
           builder: (context, uid) {
             if (uid == null) {
@@ -118,11 +118,13 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                   ActivityScreenBody(
                     state: NotificationsActivityError(uid: uid, error: error),
                     onRetry: onBoundaryRetry,
-                    onOpenRoute: _openNotificationRoute,
+                    onOpen: _openNotification,
                   ),
               builder: (context, _) => ActivityScreenBody(
                 state: state,
                 notices: notices,
+                error: failedMutationError(markAllReadMutation),
+                failedId: _failedId,
                 onAppeal: (notice) => unawaited(_appeal(notice)),
                 onRetry: state.uid == null
                     ? null
@@ -131,7 +133,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                           watchActivityNotificationsProvider(state.uid!),
                         );
                       },
-                onOpenRoute: _openNotificationRoute,
+                onOpen: _openNotification,
               ),
             );
           },
@@ -183,43 +185,43 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     final actionId = notice.actionId;
     if (actionId == null) return;
     final l10n = context.l10n;
+    SafetyAppealController.appealMutation.reset(ref);
     var text = '';
     final sent = await showCatchBottomSheet<bool>(
       context: context,
       builder: (_) => Consumer(
         builder: (sheetContext, ref, _) {
-          final sending = ref
-              .watch(SafetyAppealController.appealMutation)
-              .isPending;
+          final appeal = ref.watch(SafetyAppealController.appealMutation);
           return StatefulBuilder(
-            builder: (context, setSheetState) => CatchSheet.standard(
-              title: l10n.dashboardActivityAppealTitle,
-              footer: CatchButton.sheet(
-                key: const ValueKey<String>('activity-appeal-send'),
-                label: l10n.dashboardActivityAppealSend,
-                role: CatchButtonEmphasis.commit,
-                onPressed: sending || text.trim().isEmpty
-                    ? null
-                    : () => unawaited(
-                        _sendAppeal(
-                          sheetContext,
-                          actionId: actionId,
-                          text: text,
+            builder: (context, setSheetState) => CatchFormScope(
+              limits: _appealLimits,
+              child: CatchSheet.sections(
+                [
+                  CatchTextField.paragraph(
+                    field: _AppealField.text,
+                    label: l10n.dashboardActivityAppealField,
+                    lines: 4,
+                    value: text,
+                    onChanged: (value) => setSheetState(() => text = value),
+                  ),
+                ],
+                title: l10n.dashboardActivityAppealTitle,
+                error: appeal.hasError
+                    ? mutationErrorMessage(appeal, l10n: l10n)
+                    : null,
+                primary: CatchDockAction(
+                  key: const ValueKey<String>('activity-appeal-send'),
+                  label: l10n.dashboardActivityAppealSend,
+                  loading: appeal.isPending,
+                  onPressed: text.trim().isEmpty
+                      ? null
+                      : () => unawaited(
+                          _sendAppeal(
+                            sheetContext,
+                            actionId: actionId,
+                            text: text,
+                          ),
                         ),
-                      ),
-              ),
-              child: CatchFieldLanes.single(
-                child: CatchField.input(
-                  copy: catchFieldCopy(l10n),
-                  title: l10n.dashboardActivityAppealField,
-                  contractExemption:
-                      'Free text checked by submitSafetyAppeal (1 to 2000).',
-                  autofocus: true,
-                  maxLength: 2000,
-                  minLines: 4,
-                  maxLines: 8,
-                  textCapitalization: TextCapitalization.sentences,
-                  onChanged: (value) => setSheetState(() => text = value),
                 ),
               ),
             ),
@@ -261,20 +263,19 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
           tone: CatchNoticeTone.warning,
         );
         if (sheetContext.mounted) Navigator.of(sheetContext).pop(false);
-      } else {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.dashboard,
-        );
       }
+      // Any other failure stands in the sheet, over its button.
       return;
     }
     if (sheetContext.mounted) Navigator.of(sheetContext).pop(true);
   }
 
-  void _openNotificationRoute(String route) {
-    openNotificationRoute(context, route);
+  Future<void> _openNotification(NotificationRowDisplay row) async {
+    final route = row.route;
+    if (route == null) return;
+    setState(() => _failedId = null);
+    final opened = await openNotificationRoute(context, route);
+    if (mounted && !opened) setState(() => _failedId = row.id);
   }
 }
 
@@ -294,14 +295,23 @@ class ActivityScreenBody extends StatelessWidget {
     super.key,
     required this.state,
     this.onRetry,
-    required this.onOpenRoute,
+    required this.onOpen,
+    this.failedId,
     this.notices = const <SafetyNotice>[],
     this.onAppeal,
+    this.error,
   });
 
   final NotificationsListState state;
+
+  /// Why Mark all read did not go through; it stands under the bar its button
+  /// is in.
+  final Object? error;
   final VoidCallback? onRetry;
-  final ValueChanged<String> onOpenRoute;
+  final ValueChanged<NotificationRowDisplay> onOpen;
+
+  /// The notification whose page did not open.
+  final String? failedId;
 
   /// Safety notices from the team, newest first; none hides the section.
   final List<SafetyNotice> notices;
@@ -312,18 +322,18 @@ class ActivityScreenBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final dates = DateFormat.yMMMd(
-      Localizations.localeOf(context).toLanguageTag(),
-    );
     final appeal = onAppeal;
     final section = ActivitySection.fromState(
       state: state,
       onRetry: onRetry,
-      onOpenRoute: onOpenRoute,
+      onOpen: onOpen,
+      failedId: failedId,
     );
     // A page with nothing but one message shows it in the middle.
     if (notices.isEmpty && state is! NotificationsContent) return section;
     return CatchPageBody.sections([
+      if (error case final error?)
+        CatchLocalizedErrorBanner(error, context: AppErrorContext.dashboard),
       if (notices.isNotEmpty)
         CatchSection(
           key: const ValueKey<String>('activity-safety-notices'),
@@ -338,7 +348,7 @@ class ActivityScreenBody extends StatelessWidget {
                 titleMaxLines: 2,
                 body: notice.body,
                 meta: switch (notice.createdAt) {
-                  final createdAt? => dates.format(createdAt),
+                  final createdAt? => AppTimeFormatters.monthDayYear(createdAt),
                   null => null,
                 },
                 onTap: null,
@@ -355,3 +365,10 @@ class ActivityScreenBody extends StatelessWidget {
     ]);
   }
 }
+
+enum _AppealField { text }
+
+final _appealLimits = <_AppealField, CatchFieldLimits>{
+  _AppealField.text:
+      CatchContractConstraints.submitSafetyAppealCallablePayloadText.limits,
+};

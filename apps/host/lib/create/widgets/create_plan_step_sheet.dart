@@ -1,6 +1,8 @@
 import 'package:catch_events/domain/event_content_validation.dart';
+import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
+import 'package:catch_host_app/create/create_when_body.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -9,7 +11,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// One plan step in a contained sheet: what happens, a note and how long,
+/// One plan step in a sheet: what happens, a note and how long,
 /// with Done, and Remove for a step already in the plan.
 ///
 /// Editing a saved event adds what kind of step it is, when it starts, its
@@ -21,6 +23,7 @@ class CreatePlanStepSheet extends StatefulWidget {
     required this.isNew,
     required this.onDone,
     required this.onRemove,
+    this.event,
     this.onPickPlace,
     this.showRouteDistance = false,
   });
@@ -29,6 +32,10 @@ class CreatePlanStepSheet extends StatefulWidget {
   final bool isNew;
   final ValueChanged<EventItineraryItem> onDone;
   final VoidCallback onRemove;
+
+  /// The saved event the step is in: a step can begin up to its end, and each
+  /// time it can begin shows on the clock.
+  final EventDraft? event;
 
   /// Opens the place picker for the step as edited so far; the screen hands
   /// the step back with its place. Set when editing a saved event, which
@@ -60,39 +67,15 @@ class _CreatePlanStepSheetState extends State<CreatePlanStepSheet> {
     final title = _step.title.trim();
     final detailed = widget.onPickPlace != null;
     final place = _step.location;
-    return CatchSheet.contained(
-      key: const ValueKey<String>('create-plan-step-sheet'),
-      title: widget.isNew
-          ? context.l10n.hostCreateAddStep
-          : context.l10n.hostCreateEditStep,
-      footer: CatchStack(
-        gap: CatchStackGap.g8,
-        children: [
-          CatchButton(
-            key: const ValueKey<String>('create-plan-step-done'),
-            label: context.l10n.hostCreateDone,
-            fullWidth: true,
-            onPressed:
-                title.isEmpty ||
-                    (detailed &&
-                        !isValidEventItinerary([_step.copyWith(title: title)]))
-                ? null
-                : () => widget.onDone(_step.copyWith(title: title)),
-          ),
-          if (!widget.isNew)
-            CatchButton(
-              label: context.l10n.hostCreateRemoveStep,
-              variant: CatchButtonVariant.quiet,
-              fullWidth: true,
-              onPressed: widget.onRemove,
-            ),
-        ],
-      ),
-      child: CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
-          CatchFieldLanes.single(
-            child: CatchField.input(
+    final ready =
+        title.isNotEmpty &&
+        (!detailed || isValidEventItinerary([_step.copyWith(title: title)]));
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          dividers: CatchSectionPlacement.none,
+          children: [
+            CatchField.input(
               key: ValueKey<String>('create-plan-step-title-${_step.id}'),
               copy: copy,
               title: context.l10n.hostCreateStepWhat,
@@ -103,9 +86,7 @@ class _CreatePlanStepSheetState extends State<CreatePlanStepSheet> {
               onChanged: (value) =>
                   setState(() => _step = _step.copyWith(title: value)),
             ),
-          ),
-          CatchFieldLanes.single(
-            child: CatchField.input(
+            CatchField.input(
               key: ValueKey<String>('create-plan-step-note-${_step.id}'),
               copy: copy,
               title: context.l10n.hostCreateStepNote,
@@ -119,84 +100,62 @@ class _CreatePlanStepSheetState extends State<CreatePlanStepSheet> {
                 ),
               ),
             ),
-          ),
-          CatchDurationField(
-            key: const ValueKey<String>('create-plan-step-length'),
-            label: context.l10n.hostCreateStepLength,
-            minutes: _step.durationMinutes ?? 30,
-            steps: _lengths,
-            onChanged: (minutes) => setState(
-              () => _step = _step.copyWith(durationMinutes: minutes),
+            CatchDurationField(
+              key: const ValueKey<String>('create-plan-step-length'),
+              label: context.l10n.hostCreateStepLength,
+              minutes: _step.durationMinutes ?? 30,
+              steps: _lengths,
+              onChanged: (minutes) => setState(
+                () => _step = _step.copyWith(durationMinutes: minutes),
+              ),
             ),
-          ),
-          if (detailed) ...[
-            CatchFieldLanes.single(
-              child: CatchField.stepper(
+            if (detailed) ...[
+              CatchChoiceField<int>(
                 key: CreateEventFormKeys.itineraryOffset,
-                copy: copy,
-                title: context.l10n.hostsEventItineraryFieldOffset,
-                contract: CatchContractConstraints
-                    .createEventCallablePayloadItineraryItemsOffsetMinutes,
+                label: context.l10n.hostsEventItineraryFieldOffset,
                 value: _step.offsetMinutes,
-                min: 0,
-                max: BusinessRules.eventMaxDurationMinutes,
-                step: 5,
-                decreaseSemanticLabel: context.l10n.hostCreateShorter,
-                increaseSemanticLabel: context.l10n.hostCreateLonger,
-                onChanged: (value) => setState(
-                  () => _step = _step.copyWith(offsetMinutes: value.toInt()),
-                ),
-              ),
-            ),
-            CatchStack(
-              gap: CatchStackGap.g8,
-              children: [
-                CatchText(
-                  context.l10n.hostsEventItineraryFieldKind,
-                  variant: CatchTextVariant.labelAction,
-                ),
-                CatchStack(
-                  direction: CatchStackDirection.row,
-                  gap: CatchStackGap.g8,
-                  wrap: true,
-                  children: [
-                    for (final kind in EventItineraryKind.values)
-                      CatchChip.choice(
-                        key: ValueKey<String>(
-                          'create-plan-step-kind-${kind.name}',
+                options: [
+                  for (final minutes in {
+                    ..._starts(
+                      widget.event?.durationMinutes ??
+                          BusinessRules.eventMaxDurationMinutes,
+                    ),
+                    _step.offsetMinutes,
+                  }.toList()..sort())
+                    CatchSelectionMenuItem(
+                      value: minutes,
+                      label: _afterStart(context, minutes),
+                      sublabel: createEndClock(
+                        widget.event?.eventLocalStartTime,
+                        minutes,
+                        Localizations.localeOf(context).toLanguageTag(),
+                        date: DateTime.tryParse(
+                          widget.event?.eventLocalDate ?? '',
                         ),
-                        label: _kindLabel(context, kind),
-                        selected: _step.kind == kind,
-                        mode: CatchChipMode.single,
-                        size: CatchChipSize.sm,
-                        onPressed: () =>
-                            setState(() => _step = _step.copyWith(kind: kind)),
                       ),
-                  ],
+                      searchTerms: ['$minutes'],
+                    ),
+                ],
+                onChanged: (minutes) => setState(
+                  () => _step = _step.copyWith(offsetMinutes: minutes!),
                 ),
-              ],
-            ),
-            CatchIndexRow(
-              key: const ValueKey<String>('create-plan-step-place'),
-              leading: CatchIcon(CatchIcons.location),
-              title: context.l10n.hostsEventItineraryLocationTitle,
-              subtitle:
-                  place?.name ?? context.l10n.hostsEventItineraryLocationEmpty,
-              onTap: _pickPlace,
-              end: const CatchRowEnd.opens(),
-            ),
-            if (place != null)
-              CatchButton(
-                key: const ValueKey<String>('create-plan-step-place-remove'),
-                label: context.l10n.hostsEventItineraryLocationRemove,
-                variant: CatchButtonVariant.quiet,
-                size: CatchButtonSize.sm,
-                onPressed: () =>
-                    setState(() => _step = _step.copyWith(location: null)),
               ),
-            if (widget.showRouteDistance || _step.routeDistanceMeters != null)
-              CatchFieldLanes.single(
-                child: CatchField.input(
+              CatchChoiceField<EventItineraryKind>(
+                key: const ValueKey<String>('create-plan-step-kind'),
+                label: context.l10n.hostsEventItineraryFieldKind,
+                value: _step.kind,
+                options: [
+                  for (final kind in EventItineraryKind.values)
+                    CatchSelectionMenuItem(
+                      value: kind,
+                      label: _kindLabel(context, kind),
+                    ),
+                ],
+                onChanged: (kind) =>
+                    setState(() => _step = _step.copyWith(kind: kind!)),
+              ),
+              if (widget.showRouteDistance || _step.routeDistanceMeters != null)
+                CatchField.input(
                   key: const ValueKey<String>('event-itinerary-route-distance'),
                   copy: copy,
                   title: context.l10n.hostsItineraryRouteDistance,
@@ -213,16 +172,75 @@ class _CreatePlanStepSheetState extends State<CreatePlanStepSheet> {
                     ),
                   ),
                 ),
-              ),
+            ],
           ],
-        ],
+        ),
+        if (detailed)
+          CatchSection(
+            title: context.l10n.hostsEventItineraryLocationTitle,
+            action: place == null
+                ? null
+                : CatchSectionAction(
+                    label: context.l10n.hostsEventItineraryLocationRemove,
+                    onPressed: () =>
+                        setState(() => _step = _step.copyWith(location: null)),
+                  ),
+            children: [
+              CatchLinkRow(
+                key: const ValueKey<String>('create-plan-step-place'),
+                icon: CatchIcons.location,
+                title:
+                    place?.name ??
+                    context.l10n.hostsEventItineraryLocationEmpty,
+                onTap: _pickPlace,
+              ),
+            ],
+          ),
+      ],
+      key: const ValueKey<String>('create-plan-step-sheet'),
+      title: widget.isNew
+          ? context.l10n.hostCreateAddStep
+          : context.l10n.hostCreateEditStep,
+      primary: CatchDockAction(
+        key: const ValueKey<String>('create-plan-step-done'),
+        label: context.l10n.hostCreateDone,
+        onPressed: ready
+            ? () => widget.onDone(_step.copyWith(title: title))
+            : null,
       ),
+      secondary: widget.isNew
+          ? null
+          : CatchDockAction(
+              key: const ValueKey<String>('create-plan-step-remove'),
+              label: context.l10n.hostCreateRemoveStep,
+              destructive: true,
+              onPressed: widget.onRemove,
+            ),
     );
   }
 }
 
 /// In minutes: five at a time while a step is short, then coarser.
 const _lengths = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 480, 600];
+
+/// Minutes after the start a step of an event of [eventMinutes] may begin:
+/// close together in the first hours, where most steps are, then further apart.
+Iterable<int> _starts(int eventMinutes) sync* {
+  for (var minutes = 0; minutes <= eventMinutes;) {
+    yield minutes;
+    minutes += minutes < 180
+        ? 5
+        : minutes < 720
+        ? 15
+        : 60;
+  }
+}
+
+String _afterStart(BuildContext context, int minutes) => minutes == 0
+    ? context.l10n.hostCreateStepAtStart
+    : context.l10n.hostCreateStepAfterStart(
+        length: CatchCopyScope.of(context).duration(minutes),
+      );
 
 String _kindLabel(BuildContext context, EventItineraryKind kind) =>
     switch (kind) {

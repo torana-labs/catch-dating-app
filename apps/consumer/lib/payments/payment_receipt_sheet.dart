@@ -16,6 +16,7 @@ class PaymentReceiptSheet extends StatelessWidget {
     required this.eventTitle,
     this.eventTime,
     this.onHelp,
+    this.helpFailed = false,
   });
 
   final Payment payment;
@@ -27,6 +28,9 @@ class PaymentReceiptSheet extends StatelessWidget {
   final DateTime? eventTime;
   final VoidCallback? onHelp;
 
+  /// The help page did not open, so the sheet says how to reach support.
+  final bool helpFailed;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -35,82 +39,79 @@ class PaymentReceiptSheet extends StatelessWidget {
         payment.signUpFailed ||
         payment.cancellationRefund?.state ==
             PaymentCancellationRefundState.reviewRequired;
-    return CatchSheet.standard(
-      title: eventTitle ?? l10n.coreAppErrorMessageVisiblecopyEventUnavailable,
-      child: CatchStack(
-        gap: CatchStackGap.g24,
-        children: [
-          CatchStack(
-            gap: CatchStackGap.g8,
-            children: [
-              CatchText(
-                EventFormatters.priceInPaise(
-                  payment.amount,
-                  currencyCode: payment.currency,
-                ),
-                variant: CatchTextVariant.displaySm,
-                numeric: true,
+    return CatchSheet.sections(
+      [
+        CatchStack(
+          gap: CatchStackGap.g8,
+          children: [
+            CatchText(
+              EventFormatters.priceInPaise(
+                payment.amount,
+                currencyCode: payment.currency,
               ),
-              CatchText(
-                status.label,
-                variant: CatchTextVariant.titleRow,
-                tone: switch (status.tone) {
-                  CatchBadgeTone.success => CatchTextTone.success,
-                  CatchBadgeTone.warning => CatchTextTone.warning,
-                  CatchBadgeTone.danger => CatchTextTone.danger,
-                  _ => CatchTextTone.secondary,
-                },
-              ),
-              if (status.detail case final detail?)
-                CatchText(
-                  detail,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-            ],
-          ),
-          CatchSection(
-            children: [
-              if (eventTime case final eventTime?)
-                CatchIndexRow(
-                  title: l10n.paymentsReceiptEventDate,
-                  subtitle: AppTimeFormatters.dateTime(eventTime),
-                  density: CatchIndexRowSize.compact,
-                  onTap: null,
-                  end: const CatchRowEnd.none(),
-                ),
-              CatchIndexRow(
-                title: l10n.paymentsPaymentHistoryScreenTitleDate,
-                subtitle: AppTimeFormatters.dateTime(payment.createdAt),
-                density: CatchIndexRowSize.compact,
-                onTap: null,
-                end: const CatchRowEnd.none(),
-              ),
-              CatchIndexRow(
-                title: l10n.paymentsPaymentHistoryScreenTitlePaymentId,
-                subtitle: payment.paymentId,
-                density: CatchIndexRowSize.compact,
-                onTap: null,
-                end: const CatchRowEnd.none(),
-              ),
-              CatchIndexRow(
-                title: l10n.paymentsPaymentHistoryScreenTitleOrderId,
-                subtitle: payment.orderId,
-                density: CatchIndexRowSize.compact,
-                onTap: null,
-                end: const CatchRowEnd.none(),
-              ),
-            ],
-          ),
-          if (needsHelp)
-            CatchButton(
-              label: l10n.paymentsPaymentHistoryScreenLabelGetHelpWithThis,
-              leading: CatchIcon(CatchIcons.help),
-              fullWidth: true,
-              onPressed: onHelp,
+              variant: CatchTextVariant.displaySm,
+              numeric: true,
             ),
-        ],
-      ),
+            CatchText(
+              status.label,
+              variant: CatchTextVariant.titleRow,
+              tone: switch (status.tone) {
+                CatchBadgeTone.success => CatchTextTone.success,
+                CatchBadgeTone.warning => CatchTextTone.warning,
+                CatchBadgeTone.danger => CatchTextTone.danger,
+                _ => CatchTextTone.secondary,
+              },
+            ),
+            if (status.detail case final detail?)
+              CatchText(
+                detail,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+          ],
+        ),
+        CatchSection(
+          children: [
+            if (eventTime case final eventTime?)
+              CatchIndexRow(
+                title: l10n.paymentsReceiptEventDate,
+                subtitle: AppTimeFormatters.dateTime(eventTime),
+                density: CatchIndexRowSize.compact,
+                onTap: null,
+                end: const CatchRowEnd.none(),
+              ),
+            CatchIndexRow(
+              title: l10n.paymentsPaymentHistoryScreenTitleDate,
+              subtitle: AppTimeFormatters.dateTime(payment.createdAt),
+              density: CatchIndexRowSize.compact,
+              onTap: null,
+              end: const CatchRowEnd.none(),
+            ),
+            CatchIndexRow(
+              title: l10n.paymentsPaymentHistoryScreenTitlePaymentId,
+              subtitle: payment.paymentId,
+              density: CatchIndexRowSize.compact,
+              onTap: null,
+              end: const CatchRowEnd.none(),
+            ),
+            CatchIndexRow(
+              title: l10n.paymentsPaymentHistoryScreenTitleOrderId,
+              subtitle: payment.orderId,
+              density: CatchIndexRowSize.compact,
+              onTap: null,
+              end: const CatchRowEnd.none(),
+            ),
+          ],
+        ),
+      ],
+      title: eventTitle ?? l10n.coreAppErrorMessageVisiblecopyEventUnavailable,
+      error: helpFailed ? l10n.paymentsHistorySupportMessage : null,
+      primary: needsHelp
+          ? CatchDockAction(
+              label: l10n.paymentsPaymentHistoryScreenLabelGetHelpWithThis,
+              onPressed: onHelp,
+            )
+          : null,
     );
   }
 }

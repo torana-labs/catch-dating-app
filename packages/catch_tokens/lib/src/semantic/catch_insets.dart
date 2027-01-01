@@ -47,8 +47,10 @@ abstract final class CatchInsets {
   // centralise that rhythm so screens stop tuning their own raw EdgeInsets.
   // The horizontal page gutter stays [CatchSpacing.screenPx] (s5) everywhere.
 
-  /// Default padding for multi-step creation/edit forms.
-  static const EdgeInsets formStepBody = pageBody;
+  /// Space above and below a rail of photos that shares its section with text.
+  static const EdgeInsets railBesideText = EdgeInsets.symmetric(
+    vertical: CatchSpacing.s3,
+  );
 
   /// Default content padding inside cards and bordered panels.
   static const EdgeInsets content = EdgeInsets.all(CatchSpacing.s4);

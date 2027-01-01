@@ -11,8 +11,7 @@ void main() {
       expect(AppTimeFormatters.shortWeekday(dateTime), 'Wed');
       expect(AppTimeFormatters.longWeekday(dateTime), 'Wednesday');
       expect(AppTimeFormatters.weekdayDayMonth(dateTime), 'Wed 23 Apr');
-      expect(AppTimeFormatters.shortDate(dateTime), 'Wed, 23 Apr');
-      expect(AppTimeFormatters.longDate(dateTime), 'Wednesday, 23 Apr');
+      expect(AppTimeFormatters.longDate(dateTime), 'Wednesday 23 Apr');
       expect(AppTimeFormatters.monthDay(dateTime), '23 Apr');
     });
 

@@ -6,10 +6,10 @@ import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_profiles/domain/profile_insights.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The You tab's content: who the guest is, the places that are theirs, and
@@ -168,18 +168,13 @@ class YouIdentity extends StatelessWidget {
           variant: CatchTextVariant.bodySmall,
           tone: CatchTextTone.secondary,
         ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g6,
-          wrap: true,
-          children: [
-            CatchChip.link(
-              key: const ValueKey<String>('you-edit'),
-              label: l10n.youEdit,
-              leading: CatchIcon(CatchIcons.edit),
-              onPressed: onEdit,
-            ),
-          ],
+        CatchButton(
+          key: const ValueKey<String>('you-edit'),
+          label: l10n.youEdit,
+          leading: CatchIcon(CatchIcons.edit),
+          variant: CatchButtonVariant.secondary,
+          size: CatchButtonSize.sm,
+          onPressed: onEdit,
         ),
       ],
     );
@@ -246,7 +241,7 @@ class YouPlaceList extends StatelessWidget {
               lastPayment.amount,
               currencyCode: lastPayment.currency,
             ),
-            date: DateFormat('d MMM').format(lastPayment.createdAt),
+            date: AppTimeFormatters.monthDay(lastPayment.createdAt),
           )
         : state.paymentsLoaded
         ? l10n.youPaymentsNone

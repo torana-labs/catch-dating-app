@@ -36,7 +36,7 @@ checked by eye.
 |---|---|---|---|
 | 1 | Every role has one look: one heading style, one row style per list. | R4, R6 | Audit `rowLook`; headings by eye |
 | 2 | One filled button is in view, and it is the next thing to do. | R7 | Audit `primary2` and `primaryScreen`; the right action by eye |
-| 3 | At most one switcher (tabs, a segmented control or pick-one chips) sits above the content. | R7 | Audit `switchers` |
+| 3 | At most one switcher (tabs or a segmented control) sits above the content. | R7 | Audit `switchers` |
 | 4 | Sections are 28 apart. Everything starts on one of two left edges: 20 on the page, 36 inside a box. | R2 | Audit `gap`, `edge` and `boxEdge` |
 | 5 | Each heading lines up with the text of its rows. | R2 | The `catch_section_adds_no_side_margin` lint and the screen sweep |
 | 6 | The control fits the data. Dates, times, time zones and currencies are picked, never typed. On or off is a switch. | R7 | By eye |
@@ -123,7 +123,12 @@ scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart` a
   the page moves, and with reduced motion the title changes size at once.
 - A chat uses `CatchScreen.thread`, so its messages run under the pieces, and
   passes `identity`: the avatar and the name are one button that opens the
-  person. No separate profile icon.
+  person. No separate profile icon. The avatar is always a circle, for an event
+  or a group too: it fits the round end of its capsule.
+- A bar or a pane's header has one "…" menu, last of its small actions. The
+  menu has sections of up to five: what is the reader's own, then what changes
+  the page for everyone, with the action that cannot be undone last and red.
+  What only some people may do is a section of it, never a second menu.
 - A `step`, `live` or `moment` bar stays still with the small title, and so does
   the bar over a body that scrolls itself and the one-row bar of a wide window.
 - The bar has six kinds, chosen by what the screen is: `tabHome` (a tab's
@@ -144,7 +149,8 @@ scroll-owner lint; `packages/catch_ui/test/patterns/catch_page_body_test.dart` a
   line, and only then is the title shortened.
 - `design/components/guidelines/catch.top_bar.md` describes each kind.
 
-Check: audit `header` and `bar20`; the top bar contract check;
+Check: audit `header` and `bar20`; the top bar contract check; a debug build
+and every test and capture fail on a header with two "…" menus;
 `packages/catch_ui/test/patterns/catch_screen_title_test.dart`.
 
 ## R4. Text
@@ -273,7 +279,7 @@ question, not a new mix.
 | Link | Optional icon | Title, support | Optional value, chevron |
 | Person | Avatar | Name and one badge, support | Chevron, after one short value (a time or an amount) if there is one; or one action; or a checkbox, where several people are picked |
 | Event | Date tile | Title, support, an optional meter as wide as the text | Status word, chevron |
-| Setting | None | Title, support | Switch, stepper or small chips |
+| Setting | None | Title, support | Switch or stepper |
 | Task | Optional status dot | Title, support | Chevron or one action |
 | Fact | None | Label | Value; no tap. With one action (copy, export, open file), the value goes under the label |
 
@@ -284,8 +290,8 @@ question, not a new mix.
 - A row that deletes has its title in the danger ink and no icon, and it is the
   last row of its group.
 - A settings page is titled groups of link, setting and fact rows, and nothing
-  else: a choice with chips or a text box opens from a link row. Leaving (Sign
-  out, Disconnect) is the one button under the groups. In Flutter that is
+  else: a choice or a text box opens from a link row. Leaving (Sign out,
+  Disconnect) is the one button under the groups. In Flutter that is
   `CatchSettingsBody`.
 - A fact about a row goes in its support text ("26 booked · 4 waiting"). The end
   holds one short status or count.
@@ -298,10 +304,13 @@ question, not a new mix.
   loading and a failure to load show. Never a button under the list.
 - One list, one row kind and one density. A list does not mix a tall,
   featured form of a row with a compact one.
+- Titles in one list start at the same place. An event without a date keeps the
+  date tile, with an icon in it (`CatchIndexRowDate.none`).
 - The last row of a list may act on the list itself: bring more of it, or add to
   it. A link that opens the whole list on another page goes beside the heading.
 
 Check: `CatchIndexRow` requires `end:`, so a row without one does not compile;
+the `catch_index_row_keeps_its_date_tile` lint;
 audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 
 ## R7. Controls
@@ -311,24 +320,44 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   fill, no outline, never primary. A top bar draws its own (R3). Corners 10.
   Kinds: primary (filled), secondary, quiet (text), danger, and light for use
   on color.
+- **A button's label never shrinks.** A button that fills its width first gives
+  up some of the space beside the label, down to 12 on each side. A label still
+  too long takes a second line. Buttons side by side stack instead, as soon as
+  one label would not fit on one line, each the full width. `CatchStack` does
+  it: an `equal` row, or a `fit` rail for a short button beside a long one. The
+  `catch_button_row_measures_labels` lint rejects a button stretched by hand.
 - **The dock** has no surface and no line on a phone. The page scrolls under it
   and fades into its own ground above the buttons. One action is full width.
   With two, the secondary is text on the page's start edge and the primary
   sits at the end edge at its label's width. A sheet ends in the same buttons.
 - **One bar at the bottom.** On a phone, a Host page with back or close and its
-  own dock hides the tab bar until you leave it. A tab's first screen keeps the
-  tab bar, and the rail and sidebar never hide.
+  own dock, or a chat with its message box, hides the tab bar until you leave
+  it. A tab's first screen keeps the tab bar, and the rail and sidebar never
+  hide.
+- **The message box** is the last thing in a chat, and nothing sits on it as a
+  card. A choice about the next message is an icon in the box. While it is on, a
+  line above the box says what will happen, with a close to take it back, and it
+  is over once the message is sent.
 - One primary button per block, and none in a row.
 - The action that makes something names it: "New event", "Add person", never
   "New" or "Add" alone. An action few people need, such as an export, goes in
-  the bar's "…" menu.
-- **Chips.** 38 tall pill, `label-action`, no shadow. Chips filter or pick
-  several.
+  the bar's "…" menu (R3). "…" always opens that menu, never anything else.
+- **Chips.** 38 tall pill, `label-action`, no shadow. A chip filters a list or
+  picks several, and does nothing else.
+- **Answers.** An answer about one person or thing, such as Came or Didn't come,
+  is `CatchAnswerInput`: two to four buttons of one width, 36 tall with corners
+  of 10 and 8 apart, in the row button's fill, and the given answer in ink.
+  Pressing the given answer again does something only where the page says so. A
+  label that doesn't fit goes two to a line, or one, before a word is cut.
 - **Switches.** The phone's own, in ink: 51 × 31 on iPhone, 52 × 32 on Android
   and the web. There is no other size.
 - **Fields.** An outlined box with 10 corners. The label sits above in
   `label-action`; the value is `body-input`; hints, errors and counters are
-  `body-meta`.
+  `body-meta`. A control that is no box, such as a strip of days or a row of
+  choices, is a field too: `CatchControlField` gives it the same label, help
+  and error in the same places.
+- **Optional.** A label says "Optional" only in a form where something must be
+  filled in. Where nothing must be, no label says it.
 - **Search.** A search field is a rounded box like every field. A list that can
   be filtered opens its filters from the grey Filter button inside its search
   field: no separate filter icon, no filter row. A wide window that puts the
@@ -344,10 +373,22 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   whatever hides the field it belongs to: a collapsed group or another step.
 - A choice that can't change anymore keeps its chosen option as clear as before.
   Only the options nobody chose fade, and a line says why it is fixed.
-- **One job, one control.** A segmented control switches between views of one
-  list. Chips filter or multi-pick. Choice cards pick one option that needs a
-  sentence of explanation. When the choice is the whole screen, tapping a card
-  goes on at once, with no Next button. A switch turns one thing on.
+- **One job, one control.** What a tap does picks the control:
+
+  | A tap | Control |
+  |---|---|
+  | Filters a list, or picks several | Chips |
+  | Answers for one person or thing: Yes, Maybe, No | Answer buttons (`CatchAnswerInput`) |
+  | Makes something happen | A button, a link beside a heading, a row that opens, or a line in the "…" menu |
+  | Shows another view of one list | Segmented control; under tabs, a button that names the view and opens a menu |
+  | Turns one thing on or off | Switch |
+  | Picks one of two or three short words | Segmented control |
+  | Picks one option that needs a sentence | Choice cards |
+  | Picks one of anything else | A field that opens a list (`CatchChoiceField`) |
+  | Nothing: it only says something | Text, or a badge for a status (R8) |
+
+  In a form a segmented control sits in a `CatchControlField`. When a choice is
+  the whole screen, tapping a card goes on at once, with no Next button.
 - **Peer views.** On a phone, a screen's peer views swipe sideways as well as
   switch by tap. Wide windows switch at once with no swipe. A drag from the
   leading edge of a pushed page always goes back.
@@ -356,7 +397,10 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 
 Check: audit `btnH`, `chipH`, `corner`, `primary2`, `primaryScreen`,
 `switchers` and `controlSize`; the
-hand-built control lints; the type of the frame's `floatingAction` slot; peer
+hand-built control lints, with `catch_more_icon_uses_action_menu` for "…"; the
+type of the frame's `floatingAction` slot; the tab bar by
+`apps/host/test/routing/host_shell_dock_test.dart`; a chat in any frame but
+`CatchScreen.thread` fails in debug builds and tests; peer
 views by `packages/catch_ui/test/patterns/catch_view_screen_test.dart`; where search and
 Filter go, by eye.
 
@@ -415,7 +459,8 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
 - **What went wrong shows where it happened.** A whole page: the failed page. One
   list or section: its last row, with Try again. A save or a send: a danger
   notice above the button. One field: the line under it. The whole app, such as
-  being offline: the strip under the top bar.
+  being offline: the strip under the top bar. It is said once: while a failed
+  read shows on the screen, the strip doesn't repeat it.
 - **While something saves, only its button changes.** The spinner stands where
   the label was, so the button keeps its size. Everything else keeps its look
   and waits: it takes no taps, but the page still scrolls and the back button
@@ -450,14 +495,19 @@ to fit a role.
   everywhere.
 - **Values read as a person says them**: ₹12,499, 1 day, 10 to 15 Dec. Never a
   code, an ID or a list of raw tags.
+- **Dates are day first**, with the month as a word and no comma after the
+  weekday: 12 Dec, Sat 12 Dec, 12 Dec 2026, 12 Dec, 6:30 PM.
+  `AppTimeFormatters` writes them.
 - **Confirmed or verified.** A phone or an email is confirmed when somebody typed
   the code we sent. Verified is only for the badge, where we checked who
   somebody is.
 - Words about consent, privacy, refunds, payments and IDs can carry a promise.
   Make them plainer only if the promise stays the same.
 
-Check: `node tool/copy/check_plain_words.mjs`. It counts the messages that
-still use a word on the list and fails when there are more; the rest by eye.
+Checks: `node tool/copy/check_plain_words.mjs` counts the messages that still
+use a word on the list and fails when there are more;
+`node tool/ui_capture/audit/old_ways.mjs --check` fails on a date a screen puts
+together itself. The rest by eye.
 
 ## R13. Motion
 

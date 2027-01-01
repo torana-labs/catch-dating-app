@@ -41,7 +41,10 @@ class CatchTicket extends StatelessWidget {
     this.codeLabel,
     this.status = CatchTicketStatus.valid,
     this.statusLabel,
-  });
+  }) : assert(
+         code == null || codeLabel != null,
+         'A ticket with a code names it for screen readers.',
+       );
 
   final String title;
   final CatchFormat format;
@@ -59,7 +62,7 @@ class CatchTicket extends StatelessWidget {
   /// The line under the code, such as Show this at the door.
   final String? codeHint;
 
-  /// What a screen reader calls the QR code.
+  /// What a screen reader calls the QR code. A ticket with a [code] needs one.
   final String? codeLabel;
   final CatchTicketStatus status;
 
@@ -80,7 +83,7 @@ class CatchTicket extends StatelessWidget {
         padding: CatchSurfacePadding.none,
         // The format band keeps the tile's corners.
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(CatchRadius.lg),
+          borderRadius: CatchSurface.tileCornersOf(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -143,7 +146,7 @@ class CatchTicket extends StatelessWidget {
                     children: [
                       CatchQrImage(
                         value: codeValue ?? code,
-                        semanticLabel: codeLabel ?? '',
+                        semanticLabel: codeLabel!,
                         size: CatchQrImageSize.md,
                         spent: !valid,
                       ),

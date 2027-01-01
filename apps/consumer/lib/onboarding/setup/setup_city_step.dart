@@ -94,7 +94,7 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
           (l10n.onboardingSetupCityLaunchingSoon, state.soon, true),
         ])
           if (options.isNotEmpty)
-            SetupStepSection(
+            CatchControlField(
               label: label,
               child: CatchStack(
                 gap: CatchStackGap.g8,
@@ -123,7 +123,7 @@ class _SetupCityStepBodyState extends ConsumerState<SetupCityStepBody> {
                 ],
               ),
             ),
-        SetupStepSection(
+        CatchControlField(
           label: l10n.onboardingSetupCityMessages,
           child: CatchSection(
             children: [

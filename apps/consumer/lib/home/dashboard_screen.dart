@@ -24,13 +24,13 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The consumer Home tab: the guest's time axis.
@@ -139,10 +139,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   String _status(BuildContext context, DateTime now, String? city) {
-    final date = DateFormat(
-      'EEEE d MMMM',
-      Localizations.localeOf(context).toLanguageTag(),
-    ).format(now);
+    final date = AppTimeFormatters.longDate(now);
     return city == null
         ? date
         : context.l10n.dashboardHomeKicker(date: date, city: city);

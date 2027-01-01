@@ -26,6 +26,7 @@ class SuvbotDock extends StatelessWidget {
     required this.onAction,
     required this.onTextAction,
     required this.onRetry,
+    this.error,
   });
 
   final CatchAsyncState<List<SuvbotActionItem>> actions;
@@ -34,10 +35,20 @@ class SuvbotDock extends StatelessWidget {
   final SuvbotTextActionCallback onTextAction;
   final VoidCallback onRetry;
 
+  /// Why the last action did not go through.
+  final Object? error;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchDock.custom(
+      header: switch (error) {
+        final error? => CatchLocalizedErrorBanner(
+          error,
+          context: AppErrorContext.chat,
+        ),
+        null => null,
+      },
       child: switch (actions.status) {
         CatchAsyncStatus.data => () {
           final items = actions.value ?? const <SuvbotActionItem>[];

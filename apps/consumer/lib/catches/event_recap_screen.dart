@@ -20,10 +20,11 @@ import 'package:catch_pages/event/photos/event_photos_live_section.dart';
 import 'package:catch_pages/reviews/review_star_copy.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/public_profiles_lookup.dart';
@@ -53,6 +54,7 @@ class EventRecapScreen extends ConsumerStatefulWidget {
 class _EventRecapScreenState extends ConsumerState<EventRecapScreen> {
   final Set<String> _picked = <String>{};
   final Set<String> _pending = <String>{};
+  EventRecapPickFailure? _pickFailure;
   int? _pendingRating;
 
   DateTime get _now => widget.now ?? DateTime.now();
@@ -132,16 +134,8 @@ class _EventRecapScreenState extends ConsumerState<EventRecapScreen> {
     final followMutation = event == null
         ? null
         : OrganizerFollowController.joinMutation(event.organizerId);
-    final followPending =
-        followMutation != null && ref.watch(followMutation).isPending;
-    if (followMutation != null) {
-      listenToCatchMutationErrors(
-        context,
-        ref,
-        mutations: [followMutation],
-        errorContext: AppErrorContext.organizer,
-      );
-    }
+    final follow = followMutation == null ? null : ref.watch(followMutation);
+    final rate = ref.watch(EventRecapController.rateMutation);
 
     return CatchRoot(
       format: state is EventRecapReady ? state.format : null,
@@ -206,7 +200,10 @@ class _EventRecapScreenState extends ConsumerState<EventRecapScreen> {
               },
               extra: next.event,
             ),
-            followPending: followPending,
+            followPending: follow?.isPending ?? false,
+            followError: follow == null ? null : failedMutationError(follow),
+            rateError: failedMutationError(rate),
+            pickFailure: _pickFailure,
             onFollow: () => _follow(ready.organizerId),
             onOpenOrganizer: () => context.pushNamed(
               Routes.organizerDetailScreen.name,
@@ -253,7 +250,10 @@ class _EventRecapScreenState extends ConsumerState<EventRecapScreen> {
 
   void _pick(String attendeeId) {
     if (_picked.contains(attendeeId) || _pending.contains(attendeeId)) return;
-    setState(() => _pending.add(attendeeId));
+    setState(() {
+      _pending.add(attendeeId);
+      _pickFailure = null;
+    });
     unawaited(
       EventRecapController.pickMutation
           .run(ref, (tx) async {
@@ -271,29 +271,24 @@ class _EventRecapScreenState extends ConsumerState<EventRecapScreen> {
             },
             onError: (Object error) {
               if (!mounted) return;
-              setState(() => _pending.remove(attendeeId));
-              showCatchNoticeError(
-                context,
-                error,
-                errorContext: AppErrorContext.swipes,
-                onRetry: () => _pick(attendeeId),
-              );
+              setState(() {
+                _pending.remove(attendeeId);
+                _pickFailure = (
+                  attendeeId: attendeeId,
+                  error: writeFailure(error),
+                );
+              });
             },
           ),
     );
   }
 
   void _follow(String organizerId) {
-    unawaited(
-      OrganizerFollowController.joinMutation(organizerId)
-          .run(ref, (tx) async {
-            await tx
-                .get(organizerFollowControllerProvider.notifier)
-                .join(organizerId);
-          })
-          // listenToCatchMutationErrors in build shows the failure.
-          .then((_) {}, onError: (Object _) {}),
-    );
+    OrganizerFollowController.joinMutation(organizerId).run(ref, (tx) async {
+      await tx
+          .get(organizerFollowControllerProvider.notifier)
+          .join(organizerId);
+    }).ignore();
   }
 
   void _rate(Event event, EventRecapReady state, int rating) {
@@ -312,15 +307,8 @@ class _EventRecapScreenState extends ConsumerState<EventRecapScreen> {
           })
           .then(
             (_) {},
-            onError: (Object error) {
-              if (!mounted) return;
-              setState(() => _pendingRating = null);
-              showCatchNoticeError(
-                context,
-                error,
-                errorContext: AppErrorContext.event,
-                onRetry: () => _rate(event, state, rating),
-              );
+            onError: (Object _) {
+              if (mounted) setState(() => _pendingRating = null);
             },
           ),
     );
@@ -329,6 +317,9 @@ class _EventRecapScreenState extends ConsumerState<EventRecapScreen> {
 
 T? _value<T extends Object>(AsyncValue<T?> value) =>
     catchAsyncStateFromAsyncValue(value).value;
+
+/// Who could not be picked, and why.
+typedef EventRecapPickFailure = ({String attendeeId, Object error});
 
 /// The ready screen, provider-free so captures and tests can pump it.
 class EventRecapReadyBody extends StatelessWidget {
@@ -347,6 +338,9 @@ class EventRecapReadyBody extends StatelessWidget {
     this.photos,
     this.pendingPicks = const <String>{},
     this.followPending = false,
+    this.followError,
+    this.rateError,
+    this.pickFailure,
   });
 
   final EventRecapReady state;
@@ -361,6 +355,13 @@ class EventRecapReadyBody extends StatelessWidget {
   final VoidCallback onFollow;
   final VoidCallback onOpenOrganizer;
   final bool followPending;
+
+  /// Why following the organiser did not go through.
+  final Object? followError;
+
+  /// Why the stars were not saved.
+  final Object? rateError;
+  final EventRecapPickFailure? pickFailure;
 
   /// The event's photos, for guests who checked in.
   final Widget? photos;
@@ -427,6 +428,8 @@ class EventRecapReadyBody extends StatelessWidget {
         CatchStack(
           gap: CatchStackGap.g4,
           children: [
+            if (rateError case final error?)
+              CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
             Semantics(
               label: l10n.afterEventRatingLabel,
               child: CatchRating.input(
@@ -487,7 +490,15 @@ class EventRecapReadyBody extends StatelessWidget {
               ),
             ?instead,
             if (instead == null)
-              for (final row in people.rows)
+              for (final row in people.rows) ...[
+                if (pickFailure case (
+                  :final attendeeId,
+                  :final error,
+                ) when attendeeId == row.attendeeId)
+                  CatchLocalizedErrorBanner(
+                    error,
+                    context: AppErrorContext.swipes,
+                  ),
                 CatchIndexRow(
                   key: SwipeKeys.afterEventPerson(row.attendeeId),
                   leading: CatchAvatar.system(
@@ -511,6 +522,7 @@ class EventRecapReadyBody extends StatelessWidget {
                         : () => onPick(row.attendeeId),
                   ),
                 ),
+              ],
           ],
         ),
         if (next != null)
@@ -531,12 +543,21 @@ class EventRecapReadyBody extends StatelessWidget {
             ),
           ),
         if (organizerName != null && state.following == false)
-          CatchButton(
-            key: SwipeKeys.afterEventFollowOrganizer,
-            label: l10n.afterEventFollowOrganizer(organizer: organizerName),
-            variant: CatchButtonVariant.secondary,
-            onPressed: followPending ? null : onFollow,
-            fullWidth: true,
+          CatchStack(
+            children: [
+              if (followError case final error?)
+                CatchLocalizedErrorBanner(
+                  error,
+                  context: AppErrorContext.organizer,
+                ),
+              CatchButton(
+                key: SwipeKeys.afterEventFollowOrganizer,
+                label: l10n.afterEventFollowOrganizer(organizer: organizerName),
+                variant: CatchButtonVariant.secondary,
+                onPressed: followPending ? null : onFollow,
+                fullWidth: true,
+              ),
+            ],
           )
         else if (next == null)
           CatchButton(

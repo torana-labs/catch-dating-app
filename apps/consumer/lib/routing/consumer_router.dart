@@ -109,6 +109,7 @@ GoRouter consumerGoRouter(Ref ref) {
           profileCompletionOnly:
               state.uri.queryParameters[onboardingIntentQueryParam] ==
               completeProfileIntent,
+          completionReason: profileCompletionReasonFromUri(state.uri),
         ),
       ),
       GoRoute(

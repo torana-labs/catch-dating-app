@@ -15,14 +15,12 @@ class HostFormPaymentsBody extends StatelessWidget {
     super.key,
     required this.state,
     required this.onFilter,
-    required this.onRefresh,
     required this.onOpen,
     required this.onLoadMore,
   });
 
   final HostFormPaymentsViewState state;
   final ValueChanged<HostFormPaymentFilter> onFilter;
-  final VoidCallback onRefresh;
   final ValueChanged<HostFormPaymentRecord> onOpen;
   final VoidCallback onLoadMore;
 
@@ -48,18 +46,6 @@ class HostFormPaymentsBody extends StatelessWidget {
               ),
           ],
           onChanged: onFilter,
-        ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          children: [
-            CatchChip.filter(
-              key: const ValueKey<String>('host-form-payments-refresh'),
-              label: l10n.hostFormPaymentsRefresh,
-              leading: CatchIcon(CatchIcons.refresh),
-              size: CatchChipSize.sm,
-              onPressed: state.loading || state.refreshing ? null : onRefresh,
-            ),
-          ],
         ),
         if (state.loading)
           CatchSkeleton.content(

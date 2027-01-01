@@ -48,7 +48,7 @@ void main() {
     );
     expect(_fieldTitle(tester, 'host-add-customer-note'), 'Private note');
     expect(
-      find.textContaining('does not grant permission to send messages'),
+      find.textContaining('doesn’t give you permission to send them messages'),
       findsOneWidget,
     );
 

@@ -14,15 +14,17 @@ import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_bookings/domain/event_viewer_state.dart';
 import 'package:catch_bookings/domain/weekly_activity_summary.dart';
 import 'package:catch_connections/data/match_repository.dart';
+import 'package:catch_connections/data/swipe_repository.dart';
 import 'package:catch_connections/domain/cross_paths_suggestion.dart';
 import 'package:catch_connections/domain/match.dart';
+import 'package:catch_connections/domain/swipe.dart';
 import 'package:catch_consumer_app/auth/auth_screen.dart';
 import 'package:catch_consumer_app/calendar/calendar_screen.dart';
 import 'package:catch_consumer_app/calendar/saved_events_screen.dart';
 import 'package:catch_consumer_app/catches/event_recap_screen.dart';
 import 'package:catch_consumer_app/catches/event_recap_view_model.dart';
-import 'package:catch_consumer_app/catches/filters_controller.dart';
 import 'package:catch_consumer_app/catches/filters_screen.dart';
+import 'package:catch_consumer_app/catches/swipe_keys.dart';
 import 'package:catch_consumer_app/chats/chat_inbox_screen.dart';
 import 'package:catch_consumer_app/chats/event_chat_directory_controller.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_screen.dart';
@@ -112,9 +114,7 @@ import 'package:catch_pages/onboarding/onboarding_controller.dart';
 import 'package:catch_pages/onboarding/onboarding_step.dart';
 import 'package:catch_pages/onboarding/setup_preferences.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen.dart';
-import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
-import 'package:catch_pages/organizer/widgets/organizer_detail_body.dart';
 import 'package:catch_pages/profile/public_profile_controller.dart';
 import 'package:catch_pages/profile/public_profile_screen.dart';
 import 'package:catch_pages/sign_in/auth_controller.dart';
@@ -129,12 +129,11 @@ import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/device/external_share.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_platform/riverpod_ui/catch_external_share_sheet.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';
 import 'package:catch_profiles/data/onboarding_draft_repository.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
@@ -149,8 +148,11 @@ import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
 import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_reviews/domain/review.dart';
+import 'package:catch_safety/data/safety_notice_repository.dart';
 import 'package:catch_safety/data/safety_repository.dart';
+import 'package:catch_safety/domain/person_report_reason.dart';
 import 'package:catch_safety/parts/block_user_dialog.dart';
+import 'package:catch_safety/parts/person_report_sheet.dart';
 import 'package:catch_test_support/design_fixtures/event_success_companion_fixtures.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/design_fixtures/matches_chat_surface_fixtures.dart';
@@ -183,7 +185,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
         AsyncError,
         AsyncLoading,
         AsyncValue,
-        Consumer,
         ConsumerState,
         ConsumerStatefulWidget,
         ProviderContainer,
@@ -1072,104 +1073,49 @@ final _filtersCaptureProfile = captureViewer.copyWith(
   maxAgePreference: 36,
 );
 
-List<Object> _filtersProviderOverrides({Stream<UserProfile?>? profileStream}) {
+List<Object> _filtersProviderOverrides({
+  Stream<UserProfile?>? profileStream,
+  UserProfileRepository? saves,
+}) {
   return <Object>[
     watchUserProfileProvider.overrideWith(
       (ref) =>
           profileStream ?? Stream<UserProfile?>.value(_filtersCaptureProfile),
     ),
+    if (saves != null) ...[
+      userProfileRepositoryProvider.overrideWithValue(saves),
+      errorLoggerProvider.overrideWithValue(CaptureSilentErrorLogger()),
+    ],
   ];
 }
 
-class _FiltersSaveErrorCapture extends ConsumerStatefulWidget {
-  const _FiltersSaveErrorCapture({required this.child});
-
-  final Widget child;
-
-  @override
-  ConsumerState<_FiltersSaveErrorCapture> createState() =>
-      _FiltersSaveErrorCaptureState();
-}
-
-class _FiltersSaveErrorCaptureState
-    extends ConsumerState<_FiltersSaveErrorCapture> {
-  bool _started = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _started) return;
-      _started = true;
-      unawaited(
-        Future<void>.delayed(Duration.zero, () async {
-          await FiltersController.saveFiltersMutation
-              .run(ref, (_) async => throw StateError('Filter save failed'))
-              .catchError((_) {});
-        }),
-      );
-    });
+/// Widens the ages and asks for women and non-binary people in place of men.
+Future<void> _driveFiltersEdit(WidgetTester tester) async {
+  tester
+      .widget<CatchRangeInput>(find.byKey(SwipeKeys.ageRangeSlider))
+      .onChanged!(const RangeValues(20, 60));
+  await tester.pump();
+  for (final gender in [Gender.man, Gender.woman, Gender.nonBinary]) {
+    final chip = find.byKey(SwipeKeys.genderFilterChip(gender.name));
+    await tester.ensureVisible(chip);
+    await tester.pump();
+    await tester.tap(chip);
+    await tester.pump();
   }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
+  await pumpFeatureUi(tester);
 }
 
-class _FiltersBodyCapture extends StatelessWidget {
-  const _FiltersBodyCapture({
-    required this.ageRange,
-    required this.interestedIn,
-    this.saving = false,
-  });
-
-  final RangeValues ageRange;
-  final Set<Gender> interestedIn;
-  final bool saving;
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchRoot(
-      child: CatchScreen(
-        topBar: CatchTopBar(
-          variant: CatchTopBarVariant.tool,
-          kicker: 'Who you see after an event',
-          title: 'Filters',
-          back: const CatchTopBarBack(close: true, label: 'Close filters'),
-          action: CatchTopBarAction(
-            label: 'Reset',
-            onPressed: saving ? null : _noopFiltersTap,
-          ),
-        ),
-        dock: CatchDock(
-          secondary: CatchDockAction(
-            label: 'Cancel',
-            onPressed: saving ? null : _noopFiltersTap,
-          ),
-          primary: CatchDockAction(
-            label: 'Apply filters',
-            onPressed: saving ? null : _noopFiltersTap,
-            loading: saving,
-          ),
-        ),
-        body: FiltersBody(
-          state: FiltersBodyState(
-            ageRange: ageRange,
-            interestedIn: interestedIn,
-            saving: saving,
-          ),
-          onAgeRangeChanged: _ignoreFiltersRange,
-          onGenderToggled: _ignoreFiltersGender,
-        ),
-      ),
-    );
-  }
+Future<void> _driveFiltersReset(WidgetTester tester) async {
+  await _driveFiltersEdit(tester);
+  await tester.tap(find.text('Reset'));
+  await pumpFeatureUi(tester);
 }
 
-void _noopFiltersTap() {}
-
-void _ignoreFiltersRange(RangeValues _) {}
-
-void _ignoreFiltersGender(Gender _) {}
+Future<void> _driveFiltersSave(WidgetTester tester) async {
+  await tester.tap(find.byKey(SwipeKeys.applyFiltersButton));
+  await tester.pump();
+  await tester.pump();
+}
 
 OrganizerFollow _captureMembership({
   required String organizerId,
@@ -1745,9 +1691,6 @@ class _PublicProfileReportMutationCaptureState
         case _PublicProfileReportMutationMode.success:
           _runSuccess(PublicProfileController.reportUserMutation);
           break;
-        case _PublicProfileReportMutationMode.error:
-          _runError(PublicProfileController.reportUserMutation);
-          break;
       }
     });
   }
@@ -1766,22 +1709,11 @@ class _PublicProfileReportMutationCaptureState
     );
   }
 
-  void _runError(Mutation<void> mutation) {
-    unawaited(
-      mutation
-          .run(ref, (_) async {
-            await Future<void>.delayed(const Duration(milliseconds: 50));
-            throw StateError('report failed');
-          })
-          .catchError((_) {}),
-    );
-  }
-
   @override
   Widget build(BuildContext context) => _publicProfileCapture();
 }
 
-enum _PublicProfileReportMutationMode { pending, blockPending, success, error }
+enum _PublicProfileReportMutationMode { pending, blockPending, success }
 
 Completer<void>? _publicProfileReportPendingCompleter;
 
@@ -1800,8 +1732,9 @@ class _PublicProfileReportSheetCapture extends StatelessWidget {
   Widget build(BuildContext context) {
     return Align(
       alignment: Alignment.bottomCenter,
-      child: PublicProfileReportSheet(
-        profileName: ProfileSurfaceFixtures.targetPublicProfile.name,
+      child: PersonReportSheet(
+        name: ProfileSurfaceFixtures.targetPublicProfile.name,
+        onSend: (_) async => throw StateError('Capture report failed'),
       ),
     );
   }
@@ -2445,92 +2378,34 @@ Widget _organizerDetailScreenCapture({bool includeInitialOrganizer = true}) {
   );
 }
 
-Widget _organizerDetailMutationCapture({
-  required bool isMember,
-  required bool isAuthenticated,
-  bool isMutating = false,
-  Object? mutationError,
-}) {
-  // The page as the route draws it: the Follow section shows the pending
-  // follow, and a failed one raises the route's danger notice.
-  return CatchRoot(
-    child: Consumer(
-      builder: (context, ref, _) => CatchScreen(
-        topBar: CatchTopBar(
-          variant:
-              CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact
-              ? CatchTopBarVariant.subject
-              : CatchTopBarVariant.tool,
-          title: _organizerDetailOrganizer.name,
-          back: const CatchTopBarBack(),
-        ),
-        body: _OrganizerFollowErrorNotice(
-          error: mutationError,
-          child: OrganizerDetailBody(
-            state: OrganizerDetailBodyState.fromPage(
-              page: buildOrganizerPage(
-                _organizerDetailOrganizer,
-                events: _organizerDetailEvents,
-                reviews: _organizerDetailReviews,
-              ),
-              organizer: _organizerDetailOrganizer,
-              userProfile: isAuthenticated ? captureViewer : null,
-              uid: isAuthenticated ? captureViewerUid : null,
-              isMember: isMember,
-              isMutating: isMutating,
-              organizerPushNotificationsEnabled: isMember,
-              isAuthenticated: isAuthenticated,
-            ),
-            now: ref.watch(appClockProvider).now(),
-            // The route disables Follow while one is pending; the rest
-            // stays live.
-            followHandlers: OrganizerFollowHandlers(
-              onFollow: isMutating ? null : () {},
-              onUnfollow: isMutating ? null : () {},
-              onSignIn: () {},
-              onToggleNotifications: () {},
-            ),
-            onEventSelected: (_) {},
-          ),
-        ),
-      ),
-    ),
+/// An organizer nobody follows yet, and what the server makes of a follow in
+/// [repository].
+List<Object> _organizerDetailFollowOverrides(
+  organizer_test.FakeOrganizersRepository repository,
+) => <Object>[
+  ..._organizerDetailProviderOverrides(
+    viewModel: AsyncData(_organizerDetailViewModel(isMember: false)),
+  ),
+  organizersRepositoryProvider.overrideWithValue(repository),
+  errorLoggerProvider.overrideWithValue(CaptureSilentErrorLogger()),
+];
+
+Future<void> _pressFollow(WidgetTester tester) async {
+  final follow = find.widgetWithText(CatchButton, 'Follow');
+  // Scrolls only when the button is below the window, so the cover stays.
+  await Scrollable.ensureVisible(
+    tester.element(follow),
+    alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
   );
+  await tester.pump();
+  await tester.tap(follow);
+  await pumpFeatureUiFor(tester, const Duration(milliseconds: 300));
 }
 
-/// A failed follow as the route reports it: the danger notice the screen's
-/// mutation listener raises, with its retry.
-class _OrganizerFollowErrorNotice extends StatefulWidget {
-  const _OrganizerFollowErrorNotice({required this.error, required this.child});
-
-  final Object? error;
-  final Widget child;
-
+/// Never answers a follow, so it stays under way.
+class _HeldFollowRepository extends organizer_test.FakeOrganizersRepository {
   @override
-  State<_OrganizerFollowErrorNotice> createState() =>
-      _OrganizerFollowErrorNoticeState();
-}
-
-class _OrganizerFollowErrorNoticeState
-    extends State<_OrganizerFollowErrorNotice> {
-  @override
-  void initState() {
-    super.initState();
-    final error = widget.error;
-    if (error == null) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      showCatchNoticeError(
-        context,
-        error,
-        errorContext: AppErrorContext.organizer,
-        onRetry: () {},
-      );
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
+  Future<void> joinOrganizer(String organizerId) => Completer<void>().future;
 }
 
 Uint8List _createOrganizerPngBytes() {
@@ -2823,38 +2698,6 @@ class _HostChatBlockDialogCaptureState
 
   @override
   Widget build(BuildContext context) => widget.child;
-}
-
-class _HostChatReportFailureNoticeCapture extends StatelessWidget {
-  const _HostChatReportFailureNoticeCapture();
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        _hostChatCapture(),
-        const Align(
-          alignment: Alignment.bottomCenter,
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: EdgeInsets.all(CatchSpacing.s3),
-              // The ink toast: night text on an ink spotlight.
-              child: CatchSurface(
-                block: CatchSurfaceBlock.spotlight,
-                color: CatchSurfaceColor.ink,
-                padding: CatchSurfacePadding.md,
-                child: CatchText(
-                  'Unable to submit report. Please try again.',
-                  variant: CatchTextVariant.titleRow,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 class _HostChatSafetyPendingMenuCapture extends StatelessWidget {
@@ -3251,37 +3094,10 @@ class _MatchChatKeyboardInset extends StatelessWidget {
   }
 }
 
-class _MatchChatFeedbackNoticeCapture extends StatelessWidget {
-  const _MatchChatFeedbackNoticeCapture({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        _matchChatCapture(
-          initialDraftText: 'Gallery shortlist first, then coffee after.',
-        ),
-        Align(
-          alignment: Alignment.bottomCenter,
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.all(CatchSpacing.s3),
-              // The ink toast: night text on an ink spotlight.
-              child: CatchSurface(
-                block: CatchSurfaceBlock.spotlight,
-                color: CatchSurfaceColor.ink,
-                padding: CatchSurfacePadding.md,
-                child: CatchText(message, variant: CatchTextVariant.titleRow),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+/// Sends the draft, which the repository refuses.
+Future<void> _driveMatchChatSend(WidgetTester tester) async {
+  await tester.tap(find.bySemanticsLabel('Send message'));
+  await pumpFeatureUi(tester);
 }
 
 class _MatchChatBlockDialogCapture extends StatefulWidget {
@@ -4016,6 +3832,31 @@ Future<void> _driveEventRecapToHostPhotos(WidgetTester tester) async {
   await pumpFeatureUi(tester);
 }
 
+class _CaptureFailingSwipeRepository extends Fake implements SwipeRepository {
+  @override
+  Future<void> recordSwipe({required Swipe swipe}) async =>
+      throw StateError('Capture pick failed');
+}
+
+/// Presses Pick beside the first person, which the repository refuses.
+Future<void> _driveEventRecapPick(WidgetTester tester) async {
+  final pick = find.descendant(
+    of: find.byKey(SwipeKeys.afterEventPerson(_eventRecapProfiles[0].uid)),
+    matching: find.text('Pick'),
+  );
+  await tester.scrollUntilVisible(
+    pick,
+    320,
+    scrollable: findVerticalScrollable(
+      within: find.byKey(const ValueKey('after-event-screen')),
+    ),
+  );
+  await Scrollable.ensureVisible(tester.element(pick), alignment: 0.6);
+  await tester.pump();
+  await tester.tap(pick);
+  await pumpFeatureUi(tester);
+}
+
 final _activityScreenNotifications = UtilitySurfaceFixtures.notifications;
 
 enum _ActivityMarkAllReadCaptureMode { pending, error }
@@ -4037,7 +3878,8 @@ class _ActivityMarkAllReadCaptureState
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _untilFollowed();
       if (!mounted || _started) return;
       _started = true;
       ActivityController.markAllReadMutation.reset(ref);
@@ -4058,46 +3900,19 @@ class _ActivityMarkAllReadCaptureState
   }
 
   void _runError(Mutation<void> mutation) {
-    final error = StateError('Capture mark all read failed');
-    unawaited(
-      mutation.run(ref, (_) async => throw error).catchError((_) {
-        if (!mounted) return;
-        showCatchNoticeError(context, error);
-      }),
-    );
+    mutation
+        .run(ref, (_) async => throw StateError('Capture mark all read failed'))
+        .ignore();
   }
 
   @override
   Widget build(BuildContext context) => const ActivityScreen();
 }
 
-class _ActivityDeepLinkErrorCapture extends StatefulWidget {
-  const _ActivityDeepLinkErrorCapture();
-
-  @override
-  State<_ActivityDeepLinkErrorCapture> createState() =>
-      _ActivityDeepLinkErrorCaptureState();
-}
-
-class _ActivityDeepLinkErrorCaptureState
-    extends State<_ActivityDeepLinkErrorCapture> {
-  bool _shown = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _shown) return;
-      _shown = true;
-      showCatchNoticeError(
-        context,
-        const ExternalActionException('That didn’t open. Try again.'),
-      );
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => const ActivityScreen();
+/// Presses a notification outside a router, so its page cannot open.
+Future<void> _driveNotificationOpen(WidgetTester tester) async {
+  await tester.tap(find.text('Sea Face Social added a new route'));
+  await pumpFeatureUi(tester);
 }
 
 final _paymentHistoryPayments = UtilitySurfaceFixtures.payments;
@@ -4178,9 +3993,13 @@ class _EventPaymentMethodSheetCapture extends StatelessWidget {
 }
 
 class _PaymentReceiptSheetCapture extends StatelessWidget {
-  const _PaymentReceiptSheetCapture({required this.payment});
+  const _PaymentReceiptSheetCapture({
+    required this.payment,
+    this.helpFailed = false,
+  });
 
   final Payment payment;
+  final bool helpFailed;
 
   @override
   Widget build(BuildContext context) {
@@ -4191,43 +4010,11 @@ class _PaymentReceiptSheetCapture extends StatelessWidget {
           payment: payment,
           eventTitle: UtilitySurfaceFixtures.eventTitleForPayment(payment),
           onHelp: payment.signUpFailed ? () {} : null,
+          helpFailed: helpFailed,
         ),
       ),
     );
   }
-}
-
-class _PaymentSupportNoticeCapture extends StatefulWidget {
-  const _PaymentSupportNoticeCapture({required this.payment});
-
-  final Payment payment;
-
-  @override
-  State<_PaymentSupportNoticeCapture> createState() =>
-      _PaymentSupportNoticeCaptureState();
-}
-
-class _PaymentSupportNoticeCaptureState
-    extends State<_PaymentSupportNoticeCapture> {
-  bool _shown = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _shown) return;
-      _shown = true;
-      showCatchNotice(
-        context,
-        'Please contact Catch support for assistance with this booking.',
-        tone: CatchNoticeTone.warning,
-      );
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) =>
-      _PaymentReceiptSheetCapture(payment: widget.payment);
 }
 
 final _settingsBlockedUsers = UtilitySurfaceFixtures.blockedUsers;
@@ -4276,6 +4063,11 @@ Future<void> _driveSettingsHelp(WidgetTester tester) async {
   await tester.pump();
 }
 
+Future<void> _driveSettingsPreference(WidgetTester tester) async {
+  await tester.tap(find.byKey(SettingsKeys.messagesSwitch));
+  await pumpFeatureUi(tester);
+}
+
 Future<void> _resetSettingsHelpLink(WidgetTester tester) async =>
     AppConfig.resetLegalUrlDefinesOverrideForTesting();
 
@@ -4305,8 +4097,6 @@ class _SettingsWithHelpLinkCaptureState
 
 enum _SettingsMutationCaptureMode {
   preferencePending,
-  preferenceError,
-  preferenceOffline,
   deletePending,
   deleteError,
   deleteOffline,
@@ -4335,7 +4125,8 @@ class _SettingsMutationCaptureState
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _untilFollowed();
       if (!mounted || _started) return;
       _started = true;
       _resetMutations();
@@ -4354,18 +4145,6 @@ class _SettingsMutationCaptureState
     switch (widget.mode) {
       case _SettingsMutationCaptureMode.preferencePending:
         _runPending(SettingsController.savePreferenceMutation);
-        break;
-      case _SettingsMutationCaptureMode.preferenceError:
-        _runError(
-          SettingsController.savePreferenceMutation,
-          StateError('Capture preference save failed'),
-        );
-        break;
-      case _SettingsMutationCaptureMode.preferenceOffline:
-        _runError(
-          SettingsController.savePreferenceMutation,
-          obviousOfflineException(),
-        );
         break;
       case _SettingsMutationCaptureMode.deletePending:
         _runPending(SettingsController.requestAccountDeletionMutation);
@@ -4613,11 +4392,13 @@ class _OnboardingCapture extends StatelessWidget {
   const _OnboardingCapture({
     this.mode = _OnboardingCaptureMode.routeDefault,
     this.profileCompletionOnly = false,
+    this.completionReason,
     this.profilePrompts = const <ProfilePromptAnswer>[],
   });
 
   final _OnboardingCaptureMode mode;
   final bool profileCompletionOnly;
+  final ProfileCompletionReason? completionReason;
 
   /// The answers the prompts step opens with, from the capture's profile.
   final List<ProfilePromptAnswer> profilePrompts;
@@ -4627,7 +4408,10 @@ class _OnboardingCapture extends StatelessWidget {
     return _OnboardingCaptureSeeder(
       mode: mode,
       profilePrompts: profilePrompts,
-      child: OnboardingScreen(profileCompletionOnly: profileCompletionOnly),
+      child: OnboardingScreen(
+        profileCompletionOnly: profileCompletionOnly,
+        completionReason: completionReason,
+      ),
     );
   }
 }
@@ -5064,7 +4848,7 @@ Future<void> _driveAuthPhoneValidationError(WidgetTester tester) async {
 }
 
 Future<void> _driveAuthCountryPickerOpen(WidgetTester tester) async {
-  await tester.tap(find.byKey(AuthFormKeys.countryCode));
+  await tester.tap(find.byType(CatchFieldCountryCodePicker));
   await tester.pump();
   await pumpFeatureUiFor(tester, const Duration(milliseconds: 300));
   expect(find.byType(CatchSearchSheet<String>), findsOneWidget);
@@ -5141,6 +4925,20 @@ class _CaptureOnboardingDraftRepository implements OnboardingDraftRepository {
   Future<void> deleteDraft({required String uid}) async {
     _draft = null;
   }
+}
+
+/// Answers the application's first page and opens the second.
+Future<void> _driveLaunchAccessSecondPage(WidgetTester tester) async {
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(LaunchAccessApplicationScreen)),
+  );
+  container.read(launchAccessControllerProvider.notifier)
+    ..setCity('in-mh-mumbai')
+    ..setEventTypes({LaunchAccessEventType.coffee, LaunchAccessEventType.food})
+    ..setAvailabilityWindows({LaunchAccessAvailabilityWindow.weekdayEvenings});
+  await pumpFeatureUiFor(tester, const Duration(milliseconds: 100));
+  await tester.tap(find.text('Next'));
+  await pumpFeatureUiFor(tester, const Duration(milliseconds: 400));
 }
 
 class _LaunchAccessSubmitPendingCapture extends ConsumerStatefulWidget {
@@ -5616,6 +5414,19 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const _OnboardingCapture(
       mode: _OnboardingCaptureMode.photos,
       profileCompletionOnly: true,
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'onboarding_photos_for_review',
+    routeIds: const <String>['onboardingScreen'],
+    device: CaptureDevice.reviewPhone,
+    providerOverrides: _onboardingProviderOverrides(
+      profile: _onboardingCaptureProfileNoPhotos,
+    ),
+    builder: (context) => const _OnboardingCapture(
+      mode: _OnboardingCaptureMode.photos,
+      profileCompletionOnly: true,
+      completionReason: ProfileCompletionReason.review,
     ),
   ),
   ScreenCaptureEntry(
@@ -6728,21 +6539,20 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'club_detail_join_pending',
     routeIds: const <String>['organizerDetailScreen'],
     device: CaptureDevice.reviewTall,
-    builder: (context) => _organizerDetailMutationCapture(
-      isMember: false,
-      isAuthenticated: true,
-      isMutating: true,
-    ),
+    providerOverrides: _organizerDetailFollowOverrides(_HeldFollowRepository()),
+    builder: (context) => _organizerDetailScreenCapture(),
+    drive: _pressFollow,
   ),
   ScreenCaptureEntry(
     id: 'club_detail_mutation_error',
     routeIds: const <String>['organizerDetailScreen'],
     device: CaptureDevice.reviewTall,
-    builder: (context) => _organizerDetailMutationCapture(
-      isMember: false,
-      isAuthenticated: true,
-      mutationError: StateError('Could not join this club.'),
+    providerOverrides: _organizerDetailFollowOverrides(
+      organizer_test.FakeOrganizersRepository()
+        ..joinError = StateError('Could not join this club.'),
     ),
+    builder: (context) => _organizerDetailScreenCapture(),
+    drive: _pressFollow,
   ),
   ScreenCaptureEntry(
     id: 'club_detail_offline',
@@ -7025,37 +6835,42 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'filters_dirty_edit',
     routeIds: const <String>['filtersScreen'],
     device: CaptureDevice.reviewPhone,
-    builder: (context) => const _FiltersBodyCapture(
-      ageRange: RangeValues(20, 60),
-      interestedIn: {Gender.woman, Gender.nonBinary},
-    ),
+    providerOverrides: _filtersProviderOverrides(),
+    builder: (context) => const FiltersScreen(),
+    drive: _driveFiltersEdit,
   ),
   ScreenCaptureEntry(
     id: 'filters_reset_restored',
     routeIds: const <String>['filtersScreen'],
     device: CaptureDevice.reviewPhone,
-    builder: (context) => _FiltersBodyCapture(
-      ageRange: filtersAgeRangeValues(_filtersCaptureProfile),
-      interestedIn: _filtersCaptureProfile.interestedInGenders.toSet(),
-    ),
+    providerOverrides: _filtersProviderOverrides(),
+    builder: (context) => const FiltersScreen(),
+    drive: _driveFiltersReset,
   ),
   ScreenCaptureEntry(
     id: 'filters_save_pending',
     routeIds: const <String>['filtersScreen'],
     device: CaptureDevice.reviewPhone,
-    builder: (context) => const _FiltersBodyCapture(
-      ageRange: RangeValues(25, 34),
-      interestedIn: {Gender.man, Gender.woman},
-      saving: true,
+    providerOverrides: _filtersProviderOverrides(
+      // Never answers, so the save stays under way.
+      saves: _CaptureEditableProfileRepository(profile: _filtersCaptureProfile)
+        ..holdNextUpdate(),
     ),
+    builder: (context) => const FiltersScreen(),
+    drive: _driveFiltersSave,
   ),
   ScreenCaptureEntry(
     id: 'filters_save_error',
     routeIds: const <String>['filtersScreen'],
     device: CaptureDevice.reviewPhone,
-    providerOverrides: _filtersProviderOverrides(),
-    builder: (context) =>
-        const _FiltersSaveErrorCapture(child: FiltersScreen()),
+    providerOverrides: _filtersProviderOverrides(
+      saves: _CaptureEditableProfileRepository(
+        profile: _filtersCaptureProfile,
+        updateError: StateError('Filter save failed'),
+      ),
+    ),
+    builder: (context) => const FiltersScreen(),
+    drive: _driveFiltersSave,
   ),
   ScreenCaptureEntry(
     id: 'filters_text_scale_2',
@@ -7575,6 +7390,41 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const ActivityScreen(),
   ),
   ScreenCaptureEntry(
+    id: 'notifications_appeal_sheet',
+    routeIds: const <String>['notificationsScreen'],
+    device: CaptureDevice.reviewPhone,
+    includeOverlays: true,
+    providerOverrides: [
+      uidProvider.overrideWithValue(const AsyncData(captureViewerUid)),
+      watchActivityNotificationsProvider(
+        captureViewerUid,
+      ).overrideWithValue(const AsyncData([])),
+      watchSignedUpEventCardsProvider(
+        captureViewerUid,
+      ).overrideWithValue(const AsyncData([])),
+      watchSafetyNoticesProvider.overrideWith(
+        (ref, uid) => Stream.value([
+          SafetyNotice(
+            id: 'restricted',
+            kind: SafetyNoticeKind.restriction,
+            title: 'You can’t book for 7 days',
+            body: 'A host reported two missed events.',
+            actionId: 'action-1',
+            appealable: true,
+            createdAt: _captureNow,
+            readAt: null,
+          ),
+        ]),
+      ),
+    ],
+    builder: (context) => const ActivityScreen(),
+    drive: (tester) async {
+      await tester.tap(find.text('Appeal'));
+      await pumpFeatureUiFor(tester, const Duration(milliseconds: 50));
+      await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    },
+  ),
+  ScreenCaptureEntry(
     id: 'notifications_mark_all_read_pending',
     routeIds: const <String>['notificationsScreen'],
     device: CaptureDevice.reviewPhone,
@@ -7621,7 +7471,8 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
         AsyncData(guestEventCardsOf(_dashboardSignedUpEvents)),
       ),
     ],
-    builder: (context) => const _ActivityDeepLinkErrorCapture(),
+    builder: (context) => const ActivityScreen(),
+    drive: _driveNotificationOpen,
   ),
   ScreenCaptureEntry(
     id: 'notifications_uid_loading',
@@ -7766,6 +7617,21 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       eventId: _eventRecapEvent.id,
       initialPhotoId: 'capture-guest-photo-0',
     ),
+  ),
+  ScreenCaptureEntry(
+    id: 'event_recap_pick_failed',
+    routeIds: const <String>['eventRecapScreen'],
+    device: CaptureDevice.reviewPhone,
+    includeOverlays: true,
+    providerOverrides: [
+      ..._eventRecapProviderOverrides(),
+      uidProvider.overrideWithValue(const AsyncData(captureViewerUid)),
+      swipeRepositoryProvider.overrideWithValue(
+        _CaptureFailingSwipeRepository(),
+      ),
+    ],
+    builder: _eventRecapCapture,
+    drive: _driveEventRecapPick,
   ),
   ScreenCaptureEntry(
     id: 'event_recap_loading',
@@ -8553,6 +8419,20 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
+    id: 'event_success_companion_feedback_error',
+    routeIds: const <String>['eventSuccessCompanionScreen'],
+    device: CaptureDevice.iphone17Pro,
+    providerOverrides: eventSuccessCompanionProviderOverrides(),
+    builder: (context) => eventSuccessCompanionCapture(
+      participation: EventSuccessCompanionFixtures.attendedParticipation(),
+      existingFeedback: EventSuccessCompanionFixtures.feedback,
+      now: EventSuccessCompanionFixtures.socialEvent.endTime.add(
+        const Duration(hours: 2),
+      ),
+      mutationMode: EventSuccessCompanionMutationCaptureMode.feedbackError,
+    ),
+  ),
+  ScreenCaptureEntry(
     id: 'event_success_companion_text_scale_2',
     routeIds: const <String>['eventSuccessCompanionScreen'],
     device: CaptureDevice.iphone17Pro,
@@ -8871,18 +8751,10 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     routeIds: const <String>['chatScreen'],
     device: CaptureDevice.iphone17Pro,
     providerOverrides: _matchChatProviderOverrides(),
-    builder: (context) => const _MatchChatFeedbackNoticeCapture(
-      message: 'Unable to send message. Please try again.',
+    builder: (context) => _matchChatCapture(
+      initialDraftText: 'Gallery shortlist first, then coffee after.',
     ),
-  ),
-  ScreenCaptureEntry(
-    id: 'match_chat_report_failure_snackbar',
-    routeIds: const <String>['chatScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _matchChatProviderOverrides(),
-    builder: (context) => const _MatchChatFeedbackNoticeCapture(
-      message: 'Unable to submit report. Please try again.',
-    ),
+    drive: _driveMatchChatSend,
   ),
   ScreenCaptureEntry(
     id: 'match_chat_block_confirm_dialog',
@@ -9078,13 +8950,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => _hostChatCapture(),
   ),
   ScreenCaptureEntry(
-    id: 'host_chat_report_failure_snackbar',
-    routeIds: const <String>['hostChatScreen'],
-    device: CaptureDevice.iphone17Pro,
-    providerOverrides: _hostChatProviderOverrides(),
-    builder: (context) => const _HostChatReportFailureNoticeCapture(),
-  ),
-  ScreenCaptureEntry(
     id: 'host_chat_block_confirm_dialog',
     routeIds: const <String>['hostChatScreen'],
     device: CaptureDevice.iphone17Pro,
@@ -9212,18 +9077,21 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
-    id: 'public_profile_report_failure_snackbar',
-    routeIds: const <String>['publicProfileScreen'],
-    device: CaptureDevice.reviewTall,
-    providerOverrides: _publicProfileProviderOverrides(),
-    builder: (context) => const _PublicProfileReportMutationCapture(
-      mode: _PublicProfileReportMutationMode.error,
-    ),
-  ),
-  ScreenCaptureEntry(
     id: 'public_profile_report_sheet',
     routeIds: const <String>['publicProfileScreen'],
     device: CaptureDevice.reviewPhone,
+    builder: (context) => const _PublicProfileReportSheetCapture(),
+  ),
+  ScreenCaptureEntry(
+    id: 'public_profile_report_failed',
+    routeIds: const <String>['publicProfileScreen'],
+    device: CaptureDevice.reviewPhone,
+    drive: (tester) async {
+      await tester.tap(find.byKey(const ValueKey(PersonReportReason.threats)));
+      await tester.pump();
+      await tester.tap(find.byKey(PersonReportSheet.sendKey));
+      await tester.pump();
+    },
     builder: (context) => const _PublicProfileReportSheetCapture(),
   ),
   ScreenCaptureEntry(
@@ -9354,6 +9222,19 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const LaunchAccessApplicationScreen(),
   ),
   ScreenCaptureEntry(
+    id: 'launch_access_second_page',
+    routeIds: const <String>['launchAccessScreen'],
+    device: CaptureDevice.reviewTall,
+    providerOverrides: [
+      uidProvider.overrideWithValue(const AsyncData(captureViewerUid)),
+      watchLaunchAccessApplicationProvider(
+        captureViewerUid,
+      ).overrideWith((ref) => Stream.value(null)),
+    ],
+    builder: (context) => const LaunchAccessApplicationScreen(),
+    drive: _driveLaunchAccessSecondPage,
+  ),
+  ScreenCaptureEntry(
     id: 'launch_access_loading',
     routeIds: const <String>['launchAccessScreen'],
     device: CaptureDevice.reviewTall,
@@ -9378,6 +9259,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) => const _LaunchAccessSubmitPendingCapture(
       child: LaunchAccessApplicationScreen(),
     ),
+    drive: _driveLaunchAccessSecondPage,
   ),
   ScreenCaptureEntry(
     id: 'launch_access_signed_out',
@@ -9621,19 +9503,33 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'settings_preference_error',
     routeIds: const <String>['settingsScreen'],
     device: CaptureDevice.reviewTall,
-    providerOverrides: _settingsAccountProviderOverrides(),
-    builder: (context) => const _SettingsMutationCapture(
-      mode: _SettingsMutationCaptureMode.preferenceError,
-    ),
+    providerOverrides: [
+      ..._settingsAccountProviderOverrides(),
+      userProfileRepositoryProvider.overrideWithValue(
+        _CaptureEditableProfileRepository(
+          profile: captureViewer,
+          updateError: StateError('Capture preference save failed'),
+        ),
+      ),
+    ],
+    drive: _driveSettingsPreference,
+    builder: (context) => const SettingsScreen(),
   ),
   ScreenCaptureEntry(
     id: 'settings_preference_offline',
     routeIds: const <String>['settingsScreen'],
     device: CaptureDevice.reviewTall,
-    providerOverrides: _settingsAccountProviderOverrides(),
-    builder: (context) => const _SettingsMutationCapture(
-      mode: _SettingsMutationCaptureMode.preferenceOffline,
-    ),
+    providerOverrides: [
+      ..._settingsAccountProviderOverrides(),
+      userProfileRepositoryProvider.overrideWithValue(
+        _CaptureEditableProfileRepository(
+          profile: captureViewer,
+          updateError: obviousOfflineException(),
+        ),
+      ),
+    ],
+    drive: _driveSettingsPreference,
+    builder: (context) => const SettingsScreen(),
   ),
   ScreenCaptureEntry(
     id: 'settings_delete_pending',
@@ -9831,10 +9727,11 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
-    id: 'payment_history_support_snackbar',
+    id: 'payment_history_help_failure',
     routeIds: const <String>['paymentHistoryScreen'],
     device: CaptureDevice.reviewPhone,
-    builder: (context) => _PaymentSupportNoticeCapture(
+    builder: (context) => _PaymentReceiptSheetCapture(
+      helpFailed: true,
       payment: _paymentHistoryPayments.firstWhere(
         (payment) => payment.signUpFailed,
       ),

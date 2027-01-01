@@ -6,13 +6,14 @@ import 'package:catch_pages/profile/public_profile_controller.dart';
 import 'package:catch_pages/profile/public_profile_screen_state.dart';
 import 'package:catch_pages/profile/public_profile_screen_view_model.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
-import 'package:catch_safety/domain/profile_report_reason.dart';
 import 'package:catch_safety/parts/block_user_dialog.dart';
+import 'package:catch_safety/parts/person_report_sheet.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -80,35 +81,26 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
       if (confirmed != true) return;
       if (!context.mounted) return;
 
-      try {
-        await PublicProfileController.blockUserMutation.run(ref, (tx) async {
-          await tx
-              .get(publicProfileControllerProvider.notifier)
-              .blockUser(targetUserId: profile.uid);
-        });
-      } catch (_) {
-        return;
-      }
+      PublicProfileController.blockUserMutation
+          .run(
+            ref,
+            (tx) => tx
+                .get(publicProfileControllerProvider.notifier)
+                .blockUser(targetUserId: profile.uid),
+          )
+          .ignore();
     }
 
-    Future<void> report(PublicProfile profile) async {
-      final reason = await showCatchBottomSheet<ProfileReportReason>(
-        context: context,
-        builder: (_) => PublicProfileReportSheet(profileName: profile.name),
-      );
-      if (reason == null) return;
-      if (!context.mounted) return;
-
-      try {
-        await PublicProfileController.reportUserMutation.run(ref, (tx) async {
-          await tx
-              .get(publicProfileControllerProvider.notifier)
-              .reportUser(targetUserId: profile.uid, reasonCode: reason.code);
-        });
-      } catch (_) {
-        return;
-      }
-    }
+    Future<void> report(PublicProfile profile) => showPersonReportSheet(
+      context,
+      name: profile.name,
+      onSend: (reason) => PublicProfileController.reportUserMutation.run(
+        ref,
+        (tx) => tx
+            .get(publicProfileControllerProvider.notifier)
+            .reportUser(targetUserId: profile.uid, reason: reason),
+      ),
+    );
 
     ref.listen(PublicProfileController.blockUserMutation, (previous, current) {
       if (previous?.isPending == true && current.isSuccess) {
@@ -121,7 +113,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
                 ),
           );
         }
-        Navigator.of(context).maybePop();
+        CatchWorkspaceBackScope.goBack(context);
       }
     });
 
@@ -136,14 +128,8 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
       }
     });
 
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        PublicProfileController.blockUserMutation,
-        PublicProfileController.reportUserMutation,
-      ],
-    );
+    // A report that fails says so in its own sheet.
+    final block = ref.watch(PublicProfileController.blockUserMutation);
     final safety = screenState.enableSafetyActions && profile != null;
     return CatchRoot(
       // The profile scrolls in its own pane, as it does in a card, and every
@@ -179,6 +165,16 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
               ),
           ],
         ),
+        // Block is an icon in the bar, with nothing over it, so what failed
+        // stands at the bottom, in view wherever the profile is scrolled to.
+        dock: block.hasError
+            ? CatchDock.custom(
+                child: CatchLocalizedErrorBanner.mutation(
+                  mutation: block,
+                  context: AppErrorContext.profile,
+                ),
+              )
+            : null,
         body: NotificationListener<ScrollNotification>(
           key: _bodyKey,
           onNotification: _onScroll,
@@ -277,41 +273,6 @@ class PublicProfileBody extends StatelessWidget {
       headerKey: headerKey,
       viewerProfile: viewerProfile?.uid == profile.uid ? null : viewerProfile,
       sharedRunTitle: sharedRunTitle,
-    );
-  }
-}
-
-/// Asks why. Picking a reason closes the sheet with it, which sends the
-/// report.
-class PublicProfileReportSheet extends StatelessWidget {
-  const PublicProfileReportSheet({super.key, required this.profileName});
-
-  final String profileName;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return CatchSelectionSheet<ProfileReportReason?>(
-      title: l10n.publicProfilePublicProfileScreenTitleReportProfilename(
-        profileName: profileName,
-      ),
-      value: null,
-      items: [
-        for (final reason in ProfileReportReason.values)
-          CatchSelectionMenuItem(
-            value: reason,
-            label: switch (reason) {
-              ProfileReportReason.harassment =>
-                l10n.publicProfilePublicProfileScreenLabelHarassmentOrAbuse,
-              ProfileReportReason.fakeProfile =>
-                l10n.publicProfilePublicProfileScreenLabelFakeOrMisleadingProfile,
-              ProfileReportReason.inappropriateContent =>
-                l10n.publicProfilePublicProfileScreenLabelInappropriateContent,
-              ProfileReportReason.other =>
-                l10n.publicProfilePublicProfileScreenLabelOtherSafetyConcern,
-            },
-          ),
-      ],
     );
   }
 }

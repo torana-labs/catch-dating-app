@@ -84,11 +84,15 @@ class OnboardingPhotoSlotIntent {
 class OnboardingPhotosCallbacks {
   const OnboardingPhotosCallbacks({
     required this.onContinue,
+    required this.onLater,
     required this.onSlotTapped,
     required this.onReorderPhoto,
   });
 
   final VoidCallback? onContinue;
+
+  /// Leaves without photos: nothing but staying in touch needs them.
+  final VoidCallback onLater;
   final void Function(OnboardingPhotoSlotIntent intent) onSlotTapped;
   final void Function(int fromIndex, int toIndex) onReorderPhoto;
 }

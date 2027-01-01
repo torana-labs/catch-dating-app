@@ -6,7 +6,8 @@ import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Resolves app errors and retry copy at the caller's localization boundary.
-class CatchLocalizedErrorBanner extends StatelessWidget {
+class CatchLocalizedErrorBanner extends StatelessWidget
+    implements CatchSectionNotice {
   const CatchLocalizedErrorBanner(
     Object error, {
     super.key,

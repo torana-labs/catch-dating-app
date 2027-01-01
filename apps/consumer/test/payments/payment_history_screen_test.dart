@@ -205,7 +205,8 @@ void main() {
       await tester.tap(find.text('How to get help with this booking'));
       await pumpFeatureUi(tester);
 
-      expect(find.byType(PaymentReceiptSheet), findsNothing);
+      // The receipt stays, because support asks for the IDs on it.
+      expect(find.byType(PaymentReceiptSheet), findsOneWidget);
       expect(
         find.text(
           'Contact ${Brand.name} support and give them the payment ID and order ID on this receipt.',

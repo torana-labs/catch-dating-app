@@ -2,6 +2,7 @@ import 'package:catch_bookings/data/event_viewer_state_provider.dart';
 import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_bookings/domain/event_viewer_state.dart';
 import 'package:catch_connections/data/cross_paths_repository.dart';
+import 'package:catch_events/data/event_calendar_links.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/event_policy.dart';
@@ -30,6 +31,7 @@ final _l10n = AppLocalizationsEn();
 void main() {
   final start = DateTime(2030, 6, 6, 7);
   final now = start.subtract(const Duration(days: 2));
+  var calendarOpens = true;
 
   Future<void> open(
     WidgetTester tester, {
@@ -38,6 +40,7 @@ void main() {
     EventParticipation? participation,
     EventPage? page,
     bool hasPage = true,
+    bool isSaved = false,
   }) async {
     await pumpEventsTestApp(
       tester,
@@ -71,12 +74,15 @@ void main() {
               reviews: const [],
               isAuthenticated: true,
               isHost: false,
-              isSaved: false,
+              isSaved: isSaved,
               participation: participation,
             ),
           ),
         ),
         paymentRepositoryProvider.overrideWithValue(FakePaymentRepository()),
+        nativeCalendarLauncherProvider.overrideWithValue(
+          (_) async => calendarOpens,
+        ),
       ],
     );
     await pumpFeatureUi(tester);
@@ -144,6 +150,44 @@ void main() {
     expect(button(_l10n.eventsEventViewerBookingUnavailable), findsOneWidget);
   });
 
+  for (final saved in [false, true]) {
+    testWidgets('an event that is over ${saved ? 'can leave' : 'cannot join'} '
+        'the saved ones', (tester) async {
+      await open(
+        tester,
+        event: buildEvent(startTime: now.subtract(const Duration(days: 1))),
+        viewer: AsyncData(viewerFixture()),
+        isSaved: saved,
+      );
+
+      expect(
+        find.byKey(const ValueKey('event-detail-save')),
+        saved ? findsOneWidget : findsNothing,
+      );
+    });
+  }
+
+  for (final saved in [false, true]) {
+    testWidgets('${saved ? 'a saved' : 'an unsaved'} event shows its own '
+        'bookmark', (tester) async {
+      await open(
+        tester,
+        event: buildEvent(startTime: start),
+        viewer: AsyncData(viewerFixture()),
+        isSaved: saved,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('event-detail-save')),
+          matching: find.byIcon(
+            saved ? CatchIcons.bookmarkSaved : CatchIcons.bookmark,
+          ),
+        ),
+        findsOneWidget,
+      );
+    });
+  }
+
   testWidgets('an offered guest sees what the place costs them', (
     tester,
   ) async {
@@ -184,6 +228,30 @@ void main() {
       find.text(_l10n.eventPageManageTitle, skipOffstage: false),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a calendar that does not open says so at the bottom, until the '
+      'next try', (tester) async {
+    final event = buildEvent(name: 'Sunrise 5K', startTime: start);
+    calendarOpens = false;
+    await open(
+      tester,
+      event: event,
+      viewer: AsyncData(viewerFixture(admission: 'nativeParticipation')),
+      participation: standing(event, EventParticipationStatus.signedUp),
+    );
+    final notice = find.descendant(
+      of: find.byType(CatchDock),
+      matching: find.byType(CatchNotice),
+    );
+    await tester.tap(button(_l10n.eventPageAddToCalendar));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 30));
+    expect(notice, findsOneWidget);
+
+    calendarOpens = true;
+    await tester.tap(button(_l10n.eventPageAddToCalendar));
+    await pumpFeatureUi(tester);
+    expect(notice, findsNothing);
   });
 
   // Every state on a narrow phone and at large text, with long names. The

@@ -217,3 +217,15 @@ class _CompanionArrivalProgressIndicatorState
     );
   }
 }
+
+/// What the guest can do in the companion. A failure of one stands in its card.
+final _companionActions = <Mutation<dynamic>>[
+  EventSuccessController.feedbackMutation,
+  EventSuccessController.compatibilityResponseMutation,
+  EventSuccessController.wingmanRequestMutation,
+  EventSuccessController.firstHelloStartMutation,
+  EventSuccessController.firstHelloCompleteMutation,
+  EventBookingController.selfCheckInMutation,
+  EventSuccessController.microPodsOptOutMutation,
+  EventSuccessController.guidedRotationsOptOutMutation,
+];

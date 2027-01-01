@@ -47,8 +47,9 @@ bool hasShareableChatMessages(List<ChatMessage> messages) {
 }
 
 /// The picture a person can share of their chat, in the event's color: how they
-/// met and the event, the latest messages as plain bubbles with no names,
-/// photos or times, and the brand line. Public for Widgetbook.
+/// met, the latest messages as plain bubbles with no names, photos or times,
+/// and the brand line. It never names the event, because the other person was
+/// there too. Public for Widgetbook.
 class ChatShareCard extends StatelessWidget {
   const ChatShareCard({
     super.key,
@@ -86,7 +87,7 @@ class ChatShareCard extends StatelessWidget {
                   maxLines: 1,
                 ),
                 CatchText(
-                  event?.title ?? context.l10n.chatShareCardTitle,
+                  context.l10n.chatShareCardTitle,
                   variant: CatchTextVariant.displaySection,
                   maxLines: 2,
                 ),

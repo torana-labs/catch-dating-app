@@ -9,8 +9,8 @@ import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -72,19 +72,12 @@ class EventPhotosLiveSection extends ConsumerWidget {
       state: state,
       online: !ref.watch(isObviouslyOfflineProvider),
       extra: state == null ? const [] : extra?.call(state.album) ?? const [],
-      onAdd: () => unawaited(
-        EventPhotosController.addPhotosMutation
-            .run(ref, (tx) => tx.get(provider.notifier).addPhotos())
-            .catchError((Object error) {
-              if (context.mounted) {
-                showCatchNoticeError(
-                  context,
-                  error,
-                  errorContext: AppErrorContext.event,
-                );
-              }
-            }),
+      error: failedMutationError(
+        ref.watch(EventPhotosController.addPhotosMutation),
       ),
+      onAdd: () => EventPhotosController.addPhotosMutation
+          .run(ref, (tx) => tx.get(provider.notifier).addPhotos())
+          .ignore(),
       onOpen: (photo) {
         // An hour into the event the links have run out; the open photo
         // picks up the new ones.

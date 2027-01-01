@@ -14,6 +14,9 @@ part 'event_entry_controller.g.dart';
 class EventEntryController extends _$EventEntryController {
   static final changeMutation = Mutation<void>();
 
+  /// Opening the phone's share sheet with the team's link.
+  static final shareMutation = Mutation<void>();
+
   EventEntryRepository get _entries => ref.read(eventEntryRepositoryProvider);
 
   @override

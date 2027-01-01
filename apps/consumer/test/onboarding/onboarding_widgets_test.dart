@@ -39,9 +39,8 @@ part 'onboarding_profile_prompts_tests.dart';
 final _l10n = AppLocalizationsEn();
 
 /// A step's frame outside the onboarding screen.
-SetupStepFrame _frame(OnboardingStep step) => SetupStepFrame(
+SetupStepFrame _frame(OnboardingStep step) => const SetupStepFrame(
   topBar: OnboardingTopBarState(
-    step: step,
     title: 'Step',
     subtitle: null,
     stepNumber: 1,
@@ -232,6 +231,7 @@ void main() {
         loadingIndices: const {},
       );
       var continueCount = 0;
+      var laterCount = 0;
       OnboardingPhotoSlotIntent? slotIntent;
       (int, int)? reorderIntent;
 
@@ -244,6 +244,7 @@ void main() {
               state: state,
               callbacks: OnboardingPhotosCallbacks(
                 onContinue: () => continueCount += 1,
+                onLater: () => laterCount += 1,
                 onSlotTapped: (intent) => slotIntent = intent,
                 onReorderPhoto: (fromIndex, toIndex) {
                   reorderIntent = (fromIndex, toIndex);
@@ -259,7 +260,11 @@ void main() {
       await tester.tap(find.byKey(PhotoGridKeys.slot(0)));
       await pumpOnboardingUi(tester);
 
+      await tester.tap(find.text('Later'));
+      await pumpOnboardingUi(tester);
+
       expect(continueCount, 1);
+      expect(laterCount, 1);
       expect(slotIntent?.index, 0);
       expect(slotIntent?.photo, isNull);
       expect(slotIntent?.canDelete, isFalse);

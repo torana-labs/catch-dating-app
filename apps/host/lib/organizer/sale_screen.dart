@@ -6,9 +6,9 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opens one payment: what the guest paid, what was refunded, the provider's
@@ -58,59 +58,57 @@ class HostSaleScreen extends StatelessWidget {
           title: sale.guestName ?? l10n.hostSalesGuest,
           status: hostSaleBadge(l10n, sale.status)?.label,
         ),
-        dock: paymentId == null
-            ? null
-            : CatchDock(
-                primary: CatchDockAction(
-                  key: const ValueKey<String>('host-sale-copy-id'),
-                  label: l10n.hostSaleCopyPaymentId,
-                  onPressed: () => unawaited(_copy(context, paymentId)),
-                ),
-              ),
         body: CatchPageBody.screen(
-          child: CatchSection(
-            key: const ValueKey<String>('host-sale-money'),
-            children: [
-              CatchField.read(
-                copy: fieldCopy,
-                title: l10n.hostSalePaid,
-                valueText: money(sale.amountMinor),
-              ),
-              if (sale.refundedMinor > 0)
-                CatchField.read(
-                  copy: fieldCopy,
-                  title: l10n.hostSaleRefunded,
-                  valueText: less(sale.refundedMinor),
+          children: [
+            CatchMetricSection(
+              children: [
+                CatchMetricTile.stat(
+                  label: l10n.hostSaleNet,
+                  value: money(sale.netMinor),
                 ),
-              CatchField.read(
-                copy: fieldCopy,
-                title: l10n.hostSaleFee,
-                valueText: less(sale.providerFeeMinor),
-              ),
-              CatchField.read(
-                copy: fieldCopy,
-                title: l10n.hostSaleNet,
-                emphasis: CatchFieldEmphasis.title,
-                valueText: money(sale.netMinor),
-              ),
-              CatchField.read(
-                copy: fieldCopy,
-                title: l10n.hostSalePaidAt,
-                valueText: DateFormat.yMMMd(
-                  locale,
-                ).add_jm().format(sale.capturedAt),
-                valueMaxLines: 2,
-              ),
-              if (paymentId != null)
+              ],
+            ),
+            CatchSection(
+              key: const ValueKey<String>('host-sale-money'),
+              children: [
                 CatchField.read(
                   copy: fieldCopy,
-                  key: const ValueKey<String>('host-sale-payment-id'),
-                  title: l10n.hostSalePaymentId,
-                  valueText: paymentId,
+                  title: l10n.hostSalePaid,
+                  valueText: money(sale.amountMinor),
+                ),
+                if (sale.refundedMinor > 0)
+                  CatchField.read(
+                    copy: fieldCopy,
+                    title: l10n.hostSaleRefunded,
+                    valueText: less(sale.refundedMinor),
+                  ),
+                CatchField.read(
+                  copy: fieldCopy,
+                  title: l10n.hostSaleFee,
+                  valueText: less(sale.providerFeeMinor),
+                ),
+                CatchField.read(
+                  copy: fieldCopy,
+                  title: l10n.hostSalePaidAt,
+                  valueText: AppTimeFormatters.dateTime(sale.capturedAt),
                   valueMaxLines: 2,
                 ),
-            ],
-          ),
+                if (paymentId != null)
+                  CatchIndexRow(
+                    key: const ValueKey<String>('host-sale-payment-id'),
+                    title: l10n.hostSalePaymentId,
+                    subtitle: paymentId,
+                    end: CatchRowEnd.action(
+                      key: const ValueKey<String>('host-sale-copy-id'),
+                      label: l10n.hostSaleCopy,
+                      semanticLabel: l10n.hostSaleCopyPaymentId,
+                      onPressed: () => unawaited(_copy(context, paymentId)),
+                    ),
+                    onTap: null,
+                  ),
+              ],
+            ),
+          ],
         ),
       ),
     );

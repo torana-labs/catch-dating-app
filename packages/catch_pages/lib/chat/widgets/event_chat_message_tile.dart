@@ -64,30 +64,24 @@ class EventChatMessageTile extends StatelessWidget {
           label: l.eventChatReply,
         ),
       ],
-      // A menu holds five. A host who can also remove the message opens the
-      // sender from the room's people.
-      if (onViewProfile != null &&
-          (enabled || safetyEnabled) &&
-          (onRemove == null || onBlock == null))
+      if (onViewProfile != null && (enabled || safetyEnabled))
         CatchActionMenuItem(
           value: EventChatMessageAction.viewProfile,
           label: l.eventProfileView,
         ),
-      if (onReport != null)
+      // What keeps the room safe stands apart from talking in it.
+      for (final (index, (action, label)) in [
+        if (onReport != null)
+          (EventChatMessageAction.report, l.eventChatReport),
+        if (onBlock != null) (EventChatMessageAction.block, l.eventChatBlock),
+        if (onRemove != null)
+          (EventChatMessageAction.remove, l.eventChatRemove),
+      ].indexed)
         CatchActionMenuItem(
-          value: EventChatMessageAction.report,
-          label: l.eventChatReport,
-        ),
-      if (onBlock != null)
-        CatchActionMenuItem(
-          value: EventChatMessageAction.block,
-          label: l.eventChatBlock,
-        ),
-      if (onRemove != null)
-        CatchActionMenuItem(
-          value: EventChatMessageAction.remove,
-          label: l.eventChatRemove,
-          isDestructive: true,
+          value: action,
+          label: label,
+          startsSection: index == 0,
+          isDestructive: action == EventChatMessageAction.remove,
         ),
     ];
     final footer = <Widget>[
@@ -166,6 +160,8 @@ class EventChatMessageTile extends StatelessWidget {
               },
             )
           : null,
+      // The host's own says so too: it was not an ordinary message.
+      label: announcement && isMe ? l.eventChatAnnouncement : null,
       footer: footer.isEmpty
           ? null
           : CatchStack(

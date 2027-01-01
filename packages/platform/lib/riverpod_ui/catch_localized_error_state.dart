@@ -38,7 +38,8 @@ class CatchLocalizedErrorState extends StatelessWidget {
     );
     return CatchErrorState(
       title: title ?? descriptor.title,
-      message: descriptor.message,
+      // Under the caller's own title the whole sentence says something new.
+      message: title == null ? descriptor.detail : descriptor.message,
       icon: icon ?? descriptor.icon,
       // An explicit caller recovery remains authoritative even when the
       // descriptor cannot infer that this operation is retryable.

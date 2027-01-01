@@ -279,7 +279,28 @@ void main() {
       find.byKey(SettingsKeys.eventRemindersSwitch),
     );
     expect(eventRemindersField.value, isFalse);
-    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+    // Over the switch it is about, and still there later.
+    final notice = find.widgetWithText(
+      CatchNotice,
+      'Something went wrong. Try again.',
+    );
+    await pumpFeatureUiFor(tester, const Duration(seconds: 30));
+    expect(notice, findsOneWidget);
+    final row = find.byKey(SettingsKeys.eventRemindersSwitch);
+    expect(
+      tester.getBottomLeft(notice).dy,
+      lessThanOrEqualTo(tester.getTopLeft(row).dy),
+    );
+    expect(
+      tester.getTopLeft(row).dy - tester.getBottomLeft(notice).dy,
+      lessThan(40),
+    );
+
+    // Another try takes it away.
+    userRepository.throwOnUpdate = false;
+    await tester.tap(row);
+    await pumpFeatureUi(tester);
+    expect(notice, findsNothing);
   });
 
   testWidgets('pending settings write freezes the whole settings surface', (
@@ -384,6 +405,42 @@ void main() {
 
     expect(safetyRepository.unblockedUserId, 'blocked-1');
     expect(find.text('Unblocked.'), findsOneWidget);
+  });
+
+  testWidgets('a failed unblock says so on the page and stays there', (
+    tester,
+  ) async {
+    final container = _settingsContainer(
+      user: buildUser(),
+      safetyRepository: _FakeSettingsSafetyRepository()
+        ..unblockError = StateError('unblock failed'),
+      blockedUsers: [
+        BlockedUser(
+          uid: 'blocked-1',
+          source: 'chat',
+          createdAt: DateTime(2026, 5),
+        ),
+      ],
+      publicProfiles: {
+        'blocked-1': buildPublicProfile(uid: 'blocked-1', name: 'Riya'),
+      },
+    );
+    addTearDown(container.dispose);
+    await _pumpSettings(tester, container, screen: const BlockedPeopleScreen());
+
+    await tester.tap(find.text('Unblock'));
+    await pumpFeatureUi(tester);
+
+    final said = find.widgetWithText(
+      CatchNotice,
+      'Something went wrong. Try again.',
+    );
+    expect(said, findsOneWidget);
+    expect(
+      tester.getBottomLeft(said).dy,
+      lessThan(tester.getTopLeft(find.text('Riya')).dy),
+    );
+    expect(find.text('Unblocked.'), findsNothing);
   });
 
   testWidgets('the blocked people page says when it is empty and when it '
@@ -563,7 +620,7 @@ class _FakeSettingsUserProfileRepository extends Fake
     implements UserProfileRepository {
   _FakeSettingsUserProfileRepository({this.throwOnUpdate = false});
 
-  final bool throwOnUpdate;
+  bool throwOnUpdate;
   String? updatedUid;
   Map<String, dynamic>? updatedFields;
 
@@ -584,6 +641,7 @@ class _FakeSettingsUserProfileRepository extends Fake
 class _FakeSettingsSafetyRepository extends Fake implements SafetyRepository {
   int requestDeletionCallCount = 0;
   String? unblockedUserId;
+  Object? unblockError;
 
   @override
   Future<void> requestAccountDeletion() async {
@@ -592,6 +650,7 @@ class _FakeSettingsSafetyRepository extends Fake implements SafetyRepository {
 
   @override
   Future<void> unblockUser({required String targetUserId}) async {
+    if (unblockError case final error?) throw error;
     unblockedUserId = targetUserId;
   }
 }

@@ -20,6 +20,7 @@ import 'package:catch_pages/chat/chat_screen.dart';
 import 'package:catch_pages/chat/chat_thread_action_controller.dart';
 import 'package:catch_pages/chat/chat_thread_lookup_state.dart';
 import 'package:catch_pages/chat/host_chat_screen_state.dart';
+import 'package:catch_pages/chat/widgets/chat_input.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/error_logger.dart';
@@ -27,6 +28,7 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_safety/data/safety_repository.dart';
+import 'package:catch_safety/parts/person_report_sheet.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
@@ -155,12 +157,20 @@ class FakeSuvbotRepository implements SuvbotRepository {
   }
 }
 
+Future<void> sendReport(WidgetTester tester, String reason) async {
+  await tester.tap(find.text(reason));
+  await pumpFeatureUi(tester);
+  await tester.tap(find.byKey(PersonReportSheet.sendKey));
+  await pumpFeatureUi(tester);
+}
+
 class FakeSafetyRepository extends Fake implements SafetyRepository {
   FakeSafetyRepository({this.failReports = false, this.failBlocks = false});
 
   final bool failReports;
   final bool failBlocks;
-  final reportCalls = <({String targetUserId, String? contextId})>[];
+  final reportCalls =
+      <({String targetUserId, String? contextId, String? reasonCode})>[];
   final blockCalls = <String>[];
 
   @override
@@ -171,7 +181,11 @@ class FakeSafetyRepository extends Fake implements SafetyRepository {
     String? contextId,
     String? notes,
   }) async {
-    reportCalls.add((targetUserId: targetUserId, contextId: contextId));
+    reportCalls.add((
+      targetUserId: targetUserId,
+      contextId: contextId,
+      reasonCode: reasonCode,
+    ));
     if (failReports) {
       throw StateError('report failed');
     }
@@ -201,7 +215,10 @@ class FakeChatSafetyActionRunner implements ChatSafetyActionRunner {
   final blockCalls = <String>[];
 
   @override
-  Future<bool> reportUser({required String targetUserId}) async {
+  Future<bool> reportUser({
+    required String targetUserId,
+    required String targetName,
+  }) async {
     reportCalls.add(targetUserId);
     return !failReports;
   }
@@ -315,7 +332,6 @@ HostChatScreenState _hostChatState({
   required AsyncValue<List<SuvbotActionItem>> suvbotActionsAsync,
   required PublicProfile? profile,
   required OrganizerHostProfile? hostProfile,
-  bool reportUserPending = false,
   bool blockUserPending = false,
   DateTime? now,
 }) {
@@ -327,7 +343,6 @@ HostChatScreenState _hostChatState({
     suvbotActionsAsync: _catchAsyncState(suvbotActionsAsync),
     profile: profile,
     hostProfile: hostProfile,
-    reportUserPending: reportUserPending,
     blockUserPending: blockUserPending,
     now: now,
   );
@@ -851,7 +866,7 @@ void main() {
       expect(state.composerDisabledReason, 'This chat is closed.');
     });
 
-    test('marks safety actions disabled while their mutations are pending', () {
+    test('marks Block disabled while it is pending', () {
       final match = buildMatch(
         user1Id: 'guest-1',
         user2Id: 'host-1',
@@ -867,14 +882,10 @@ void main() {
         suvbotActionsAsync: _emptySuvbotActionsAsync,
         profile: buildPublicProfile(uid: 'guest-1', name: 'Aarav'),
         hostProfile: null,
-        reportUserPending: true,
         blockUserPending: true,
       );
 
-      expect(state.disabledThreadActions, {
-        ChatThreadAction.report,
-        ChatThreadAction.block,
-      });
+      expect(state.disabledThreadActions, {ChatThreadAction.block});
     });
 
     test('resolves typed top-bar action intents', () {
@@ -890,7 +901,7 @@ void main() {
         profile: profile,
         hostProfile: null,
       );
-      final disabledReport = _hostChatState(
+      final disabledBlock = _hostChatState(
         matchId: match.id,
         uid: 'runner-1',
         matchAsync: AsyncData<Match?>(match),
@@ -898,7 +909,7 @@ void main() {
         suvbotActionsAsync: _emptySuvbotActionsAsync,
         profile: profile,
         hostProfile: null,
-        reportUserPending: true,
+        blockUserPending: true,
       );
 
       expect(
@@ -914,12 +925,12 @@ void main() {
       expect(blockIntent?.targetUserId, 'runner-2');
       expect(blockIntent?.targetName, 'Taylor');
       expect(
-        disabledReport.intentForThreadAction(ChatThreadAction.report),
+        disabledBlock.intentForThreadAction(ChatThreadAction.block),
         isNull,
       );
       expect(
-        disabledReport.intentForThreadAction(ChatThreadAction.block)?.type,
-        HostChatActionIntentType.blockUser,
+        disabledBlock.intentForThreadAction(ChatThreadAction.report)?.type,
+        HostChatActionIntentType.reportUser,
       );
     });
 
@@ -1492,31 +1503,42 @@ void main() {
       await pumpFeatureUi(tester);
       await tester.tap(find.text('Report'));
       await pumpFeatureUi(tester);
+      // Opening the sheet sends nothing; a reason and its button do.
+      expect(safetyRepository.reportCalls, isEmpty);
+      await sendReport(tester, 'Threats of violence');
 
       expect(safetyRepository.reportCalls, [
-        (targetUserId: 'runner-2', contextId: 'match-1'),
+        (targetUserId: 'runner-2', contextId: 'match-1', reasonCode: 'threats'),
       ]);
       expect(find.text('Report submitted for Taylor.'), findsOneWidget);
     });
 
-    testWidgets('consumer chat report failures surface snackbar feedback', (
-      tester,
-    ) async {
-      final safetyRepository = FakeSafetyRepository(failReports: true);
+    testWidgets(
+      'a report that fails says so in its sheet and keeps the reason',
+      (tester) async {
+        final safetyRepository = FakeSafetyRepository(failReports: true);
 
-      await pumpConsumerMatchChat(tester, safetyRepository: safetyRepository);
+        await pumpConsumerMatchChat(tester, safetyRepository: safetyRepository);
 
-      await tester.tap(findByTooltip('Chat actions'));
-      await pumpFeatureUi(tester);
-      await tester.tap(find.text('Report'));
-      await pumpFeatureUi(tester);
+        await tester.tap(findByTooltip('Chat actions'));
+        await pumpFeatureUi(tester);
+        await tester.tap(find.text('Report'));
+        await pumpFeatureUi(tester);
+        // Opening the sheet sends nothing; a reason and its button do.
+        expect(safetyRepository.reportCalls, isEmpty);
+        await sendReport(tester, 'Threats of violence');
 
-      expect(safetyRepository.reportCalls, [
-        (targetUserId: 'runner-2', contextId: 'match-1'),
-      ]);
-      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
-      expect(find.text('Report submitted for Taylor.'), findsNothing);
-    });
+        expect(safetyRepository.reportCalls, [
+          (
+            targetUserId: 'runner-2',
+            contextId: 'match-1',
+            reasonCode: 'threats',
+          ),
+        ]);
+        expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+        expect(find.text('Report submitted for Taylor.'), findsNothing);
+      },
+    );
 
     testWidgets('consumer chat block action requires confirmation', (
       tester,
@@ -1754,9 +1776,16 @@ void main() {
 
         await tester.tap(find.text('Report'));
         await pumpFeatureUi(tester);
+        // Opening the sheet sends nothing; a reason and its button do.
+        expect(safetyRepository.reportCalls, isEmpty);
+        await sendReport(tester, 'Threats of violence');
 
         expect(safetyRepository.reportCalls, [
-          (targetUserId: 'guest-1', contextId: 'host-inquiry-1'),
+          (
+            targetUserId: 'guest-1',
+            contextId: 'host-inquiry-1',
+            reasonCode: 'threats',
+          ),
         ]);
         expect(find.text('Report submitted for Aarav.'), findsOneWidget);
 
@@ -1932,9 +1961,16 @@ void main() {
       await pumpFeatureUi(tester);
       await tester.tap(find.text('Report'));
       await pumpFeatureUi(tester);
+      // Opening the sheet sends nothing; a reason and its button do.
+      expect(safetyRepository.reportCalls, isEmpty);
+      await sendReport(tester, 'Threats of violence');
 
       expect(safetyRepository.reportCalls, [
-        (targetUserId: 'guest-1', contextId: 'host-inquiry-1'),
+        (
+          targetUserId: 'guest-1',
+          contextId: 'host-inquiry-1',
+          reasonCode: 'threats',
+        ),
       ]);
       expect(find.text('Something went wrong. Try again.'), findsOneWidget);
     });
@@ -2000,7 +2036,14 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(safetyRepository.blockCalls, ['guest-1']);
-      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+      // Over the composer, and still there later.
+      await pumpFeatureUiFor(tester, const Duration(seconds: 30));
+      final said = find.text('Something went wrong. Try again.');
+      expect(said, findsOneWidget);
+      expect(
+        tester.getBottomLeft(said).dy,
+        lessThan(tester.getTopLeft(find.byType(ChatInput)).dy),
+      );
     });
   });
 

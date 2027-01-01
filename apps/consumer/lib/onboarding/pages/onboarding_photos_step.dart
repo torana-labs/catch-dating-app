@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_consumer_app/onboarding/onboarding_form_keys.dart';
 import 'package:catch_consumer_app/onboarding/pages/onboarding_photos_step_state.dart';
 import 'package:catch_consumer_app/onboarding/shared/setup_step_screen.dart';
 import 'package:catch_consumer_app/profile/shared/photo_grid.dart';
@@ -10,20 +11,18 @@ import 'package:catch_pages/onboarding/onboarding_controller.dart';
 import 'package:catch_pages/onboarding/onboarding_step.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/routing/onboarding_completion_location.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 class OnboardingPhotosBody extends ConsumerWidget {
-  const OnboardingPhotosBody({
-    super.key,
-    required this.frame,
-    this.profileCompletionOnly = false,
-  });
+  const OnboardingPhotosBody({super.key, required this.frame});
 
   final SetupStepFrame frame;
-  final bool profileCompletionOnly;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,6 +47,7 @@ class OnboardingPhotosBody extends ConsumerWidget {
                   .read(onboardingControllerProvider.notifier)
                   .goToStepAndSaveDraft(OnboardingStep.prompts)
             : null,
+        onLater: () => context.go(_afterLater(GoRouterState.of(context).uri)),
         onSlotTapped: (intent) {
           unawaited(
             openProfilePhotoEditor(
@@ -72,6 +72,15 @@ class OnboardingPhotosBody extends ConsumerWidget {
   }
 }
 
+/// Where "Later" goes: back to what the person was doing, or Home when that
+/// page needs the photos and would only send them here again.
+String _afterLater(Uri uri) {
+  final from = sanitizeRouteFrom(uri.queryParameters[routeFromQueryParam]);
+  return from == null || Uri.parse(from).path == Routes.filtersScreen.path
+      ? Routes.dashboardScreen.path
+      : from;
+}
+
 class OnboardingPhotosStep extends StatelessWidget {
   const OnboardingPhotosStep({
     super.key,
@@ -94,6 +103,11 @@ class OnboardingPhotosStep extends StatelessWidget {
         primary: CatchDockAction(
           label: context.l10n.onboardingPhotosPageLabelContinue,
           onPressed: callbacks.onContinue,
+        ),
+        secondary: CatchDockAction(
+          key: OnboardingFormKeys.skip,
+          label: context.l10n.onboardingPhotosLater,
+          onPressed: callbacks.onLater,
         ),
         footer: continueHint == null
             ? null

@@ -10,7 +10,8 @@ import 'package:catch_profiles/data/public_profile_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_safety/data/safety_repository.dart';
-import 'package:catch_safety/domain/profile_report_reason.dart';
+import 'package:catch_safety/domain/person_report_reason.dart';
+import 'package:catch_safety/parts/person_report_sheet.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
@@ -205,8 +206,8 @@ void main() {
 
     expect(find.text('Report Riya'), findsOneWidget);
     expect(
-      find.byType(CatchMenuRow<ProfileReportReason?>),
-      findsNWidgets(ProfileReportReason.values.length),
+      find.byType(CatchMenuRow<PersonReportReason>),
+      findsNWidgets(PersonReportReason.values.length),
     );
     expect(find.text('Harassment or abuse'), findsOneWidget);
   });
@@ -225,7 +226,11 @@ void main() {
 
       await tester.tap(find.text('Report'));
       await pumpFeatureUi(tester);
+      await tester.ensureVisible(find.text('Fake or misleading profile'));
       await tester.tap(find.text('Fake or misleading profile'));
+      await pumpFeatureUi(tester);
+      expect(safetyRepository.reportCalls, isEmpty);
+      await tester.tap(find.byKey(PersonReportSheet.sendKey));
       await pumpFeatureUi(tester);
 
       expect(safetyRepository.reportCalls, [
@@ -235,7 +240,7 @@ void main() {
     },
   );
 
-  testWidgets('PublicProfileScreen surfaces report mutation failures', (
+  testWidgets('PublicProfileScreen keeps a report that fails in its sheet', (
     tester,
   ) async {
     final safetyRepository = _FakePublicProfileSafetyRepository(
@@ -251,7 +256,11 @@ void main() {
 
     await tester.tap(find.text('Report'));
     await pumpFeatureUi(tester);
+    await tester.ensureVisible(find.text('Fake or misleading profile'));
     await tester.tap(find.text('Fake or misleading profile'));
+    await pumpFeatureUi(tester);
+    expect(safetyRepository.reportCalls, isEmpty);
+    await tester.tap(find.byKey(PersonReportSheet.sendKey));
     await pumpFeatureUi(tester);
 
     expect(safetyRepository.reportCalls, [
@@ -281,7 +290,14 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(safetyRepository.blockCalls, ['runner-1']);
-      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+      await pumpFeatureUiFor(tester, const Duration(seconds: 30));
+      expect(
+        find.descendant(
+          of: find.byType(CatchDock),
+          matching: find.text('Something went wrong. Try again.'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('You blocked Riya.'), findsNothing);
     },
   );

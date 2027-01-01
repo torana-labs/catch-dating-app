@@ -1,15 +1,57 @@
 part of 'event_detail_screen.dart';
 
 mixin _EventDetailScreenActions on ConsumerState<EventDetailScreen> {
+  String? _viewedEventId;
+  bool _calendarFailed = false;
+
   /// This page's own address, with every invite it was opened with, so a
   /// detour through sign-in or the profile comes back to the same page.
-  String get _ownLocation => AppDeepLinks.inAppEventPath(
-    organizerId: widget.organizerId,
-    eventId: widget.eventId,
-    inviteCode: widget.inviteCode,
-    inviteLinkId: widget.inviteLinkId,
-    entryId: widget.invitedTo,
+  String _ownLocation({bool opensReview = false}) =>
+      AppDeepLinks.inAppEventPath(
+        organizerId: widget.organizerId,
+        eventId: widget.eventId,
+        inviteCode: widget.inviteCode,
+        inviteLinkId: widget.inviteLinkId,
+        entryId: widget.invitedTo,
+        opensReview: opensReview,
+      );
+
+  bool _finishesProfileFirst(
+    ProfileCompletionReason reason, {
+    required UserProfile? profile,
+    required DateTime now,
+  }) => finishProfileFirst(
+    context,
+    profile: profile,
+    now: now,
+    reason: reason,
+    from: _ownLocation(opensReview: reason == ProfileCompletionReason.review),
   );
+
+  void _writeReview({
+    required Event event,
+    required List<Review> reviews,
+    required UserProfile? reviewer,
+    required DateTime now,
+  }) {
+    if (_finishesProfileFirst(
+          ProfileCompletionReason.review,
+          profile: reviewer,
+          now: now,
+        ) ||
+        reviewer == null) {
+      return;
+    }
+    unawaited(
+      showWriteReviewSheet(
+        context: context,
+        organizerId: event.organizerId,
+        eventId: event.id,
+        reviewer: reviewer,
+        existingReview: _ownReview(reviews, reviewer.uid),
+      ),
+    );
+  }
 
   void _toggleSavedEvent(
     BuildContext context, {
@@ -23,9 +65,9 @@ mixin _EventDetailScreenActions on ConsumerState<EventDetailScreen> {
     if (!isAuthenticated ||
         !eventDetailHasBookingReadyProfile(userProfile, now: now)) {
       if (!isAuthenticated) {
-        _openEventSignIn(context, from: _ownLocation);
+        _openEventSignIn(context, from: _ownLocation());
       } else {
-        _openEventProfileCompletion(context, from: _ownLocation);
+        _openEventProfileCompletion(context, from: _ownLocation());
       }
       return;
     }
@@ -62,24 +104,33 @@ mixin _EventDetailScreenActions on ConsumerState<EventDetailScreen> {
     );
   }
 
+  /// Message was pressed on this page, so what failed is said here.
+  bool _messagedHost = false;
+
   Future<void> _messageHost(
     BuildContext context, {
     required String organizerId,
     required String hostUid,
     required String eventId,
   }) async {
-    final matchId = await OrganizerHostContactController
-        .startConversationMutation
-        .run(
-          ref,
-          (tx) => tx
-              .get(organizerHostContactControllerProvider.notifier)
-              .startConversation(
-                organizerId: organizerId,
-                hostUid: hostUid,
-                eventId: eventId,
-              ),
-        );
+    setState(() => _messagedHost = true);
+    final String matchId;
+    try {
+      matchId = await OrganizerHostContactController.startConversationMutation
+          .run(
+            ref,
+            (tx) => tx
+                .get(organizerHostContactControllerProvider.notifier)
+                .startConversation(
+                  organizerId: organizerId,
+                  hostUid: hostUid,
+                  eventId: eventId,
+                ),
+          );
+    } on Object {
+      // The notice over the host's row says why.
+      return;
+    }
     if (!context.mounted) return;
     unawaited(
       context.pushNamed(
@@ -87,6 +138,119 @@ mixin _EventDetailScreenActions on ConsumerState<EventDetailScreen> {
         pathParameters: {'matchId': matchId},
       ),
     );
+  }
+
+  /// Calendar is an icon in the bar or a button in the status, so a calendar
+  /// that does not open is said in the dock, as a failed save is.
+  Future<void> _addEventToCalendar(
+    Event event,
+    EventCalendarController calendar,
+  ) async {
+    final l10n = context.l10n;
+    setState(() => _calendarFailed = false);
+    var opened = false;
+    try {
+      opened = await calendar.addToCalendar(event);
+    } on Object catch (error, stackTrace) {
+      app_ops.logAppError(
+        ExternalActionException(
+          l10n.eventsEventDetailScreenVisiblecopyFailedToAddEvent,
+          cause: error,
+          stackTrace: stackTrace,
+        ),
+        stackTrace: stackTrace,
+        context: app_ops.AppErrorContext(
+          operation: app_ops.AppOperation.plugin,
+          action: l10n.eventsEventDetailScreenVisiblecopyAddEventToCalendar,
+          resource: l10n.eventsEventDetailScreenVisiblecopyCalendarLink,
+        ),
+        logError: ref.read(errorLoggerProvider),
+      );
+    }
+    if (mounted && !opened) setState(() => _calendarFailed = true);
+  }
+
+  void _openOrganizer(String organizerId, bool isHostApp) => unawaited(
+    context.pushNamed(
+      eventDetailOrganizerRouteFor(isHostApp: isHostApp).name,
+      pathParameters: {'organizerId': organizerId},
+    ),
+  );
+
+  void _openMap(String eventId) => unawaited(
+    context.pushNamed(
+      Routes.eventLocationMapScreen.name,
+      pathParameters: {'eventId': eventId},
+    ),
+  );
+
+  /// An imported event has no page here: it opens where it is sold.
+  void _openEvent(PageEvent other, bool isHostApp) {
+    if (other.soldBy case final seller?) {
+      unawaited(
+        ref.read(externalLinkControllerProvider).openExternal(seller.url),
+      );
+      return;
+    }
+    unawaited(
+      context.pushNamed(
+        isHostApp
+            ? Routes.hostAppEventDetailScreen.name
+            : Routes.eventDetailScreen.name,
+        pathParameters: {
+          'organizerId': widget.organizerId,
+          'eventId': other.eventId,
+        },
+      ),
+    );
+  }
+
+  EventDetailAttribution? get _crossPathsAttribution =>
+      switch (widget.attribution) {
+        final attribution?
+            when attribution.source ==
+                EventDetailAttributionSource.crossPaths =>
+          attribution,
+        _ => null,
+      };
+
+  void _logEventStep(String name, Event event) {
+    // A host looking at their own page is not a guest finding an event.
+    if (AppConfig.appRole.isHost) return;
+    ref
+        .read(appAnalyticsProvider)
+        .logEvent(
+          name,
+          parameters: {
+            AnalyticsParameters.eventId: event.id,
+            AnalyticsParameters.activityKind: event.activityKind.name,
+          },
+        );
+  }
+
+  /// Once for each event this page shows, however often it rebuilds.
+  void _logEventViewed(Event event) {
+    if (_viewedEventId == event.id) return;
+    _viewedEventId = event.id;
+    _logEventStep(AnalyticsEvents.eventViewed, event);
+  }
+
+  void _logCrossPathsBooking(
+    String name,
+    Event event,
+    EventDetailAttribution attribution,
+  ) {
+    ref
+        .read(appAnalyticsProvider)
+        .logEvent(
+          name,
+          parameters: {
+            AnalyticsParameters.eventId: event.id,
+            AnalyticsParameters.surface: 'event_detail',
+            AnalyticsParameters.rankingVersion: attribution.rankingVersion,
+            AnalyticsParameters.reasonCodes: attribution.reasonCodes.join(','),
+          },
+        );
   }
 }
 
@@ -183,45 +347,5 @@ Future<void> _shareEvent(
   );
 }
 
-Future<void> _addEventToCalendar(
-  BuildContext context,
-  Event event,
-  EventCalendarController calendar,
-) async {
-  try {
-    final opened = await calendar.addToCalendar(event);
-    if (!context.mounted || opened) return;
-    showCatchNotice(
-      context,
-      context.l10n.eventsEventDetailScreenVisiblecopyCouldNotOpenCalendar,
-    );
-  } on Object catch (error, stackTrace) {
-    final actionError = ExternalActionException(
-      context.l10n.eventsEventDetailScreenVisiblecopyFailedToAddEvent,
-      cause: error,
-      stackTrace: stackTrace,
-    );
-
-    if (context.mounted) {
-      app_ops.logAppError(
-        actionError,
-        stackTrace: stackTrace,
-        context: app_ops.AppErrorContext(
-          operation: app_ops.AppOperation.plugin,
-          action:
-              context.l10n.eventsEventDetailScreenVisiblecopyAddEventToCalendar,
-          resource: context.l10n.eventsEventDetailScreenVisiblecopyCalendarLink,
-        ),
-        logError: ProviderScope.containerOf(
-          context,
-          listen: false,
-        ).read(errorLoggerProvider),
-      );
-
-      showCatchNotice(
-        context,
-        context.l10n.eventsEventDetailScreenVisiblecopyCouldNotOpenCalendar,
-      );
-    }
-  }
-}
+Review? _ownReview(List<Review> reviews, String uid) =>
+    reviews.where((review) => review.reviewerUserId == uid).firstOrNull;

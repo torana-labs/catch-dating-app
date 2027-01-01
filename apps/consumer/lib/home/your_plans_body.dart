@@ -1,3 +1,4 @@
+import 'package:catch_consumer_app/home/your_plans_day_grid.dart';
 import 'package:catch_consumer_app/home/your_plans_state.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
@@ -98,11 +99,6 @@ class YourPlansBody extends StatelessWidget {
     // seven equal days, then the key to the marks. A booked day carries a
     // filled mark, a saved one a ring; days gone by with nothing booked
     // cannot be picked.
-    // Seven days keep to one line at any text size: large text names them by
-    // one letter.
-    final weekday = MediaQuery.textScalerOf(context).scale(1) >= 1.6
-        ? DateFormat('EEEEE', locale)
-        : DateFormat.E(locale);
     final focus = month ?? day ?? state.next?.localStartTime ?? today;
     final onMonthChanged = this.onMonthChanged;
     final days = monthView && focus != null
@@ -114,15 +110,13 @@ class YourPlansBody extends StatelessWidget {
       gap: CatchStackGap.g8,
       children: [
         if (onMonthViewChanged != null)
-          CatchChoiceInput<bool>.segmented(
+          CatchPageTabBar<bool>.segmented(
             key: const ValueKey<String>('your-plans-range'),
             options: [
               CatchOption(value: false, label: l10n.dashboardPlansTwoWeeks),
               CatchOption(value: true, label: l10n.dashboardPlansMonth),
             ],
             selected: monthView,
-            contractExemption:
-                'Switches what Your plans shows; nothing is saved.',
             onChanged: onMonthViewChanged,
           ),
         if (monthView && focus != null)
@@ -149,7 +143,7 @@ class YourPlansBody extends StatelessWidget {
                       size: GeneratedCatchSizeTokens.controlMd,
                       onPressed: () =>
                           onMonthChanged(DateTime(focus.year, focus.month - 1)),
-                      child: CatchIcon(CatchIcons.back),
+                      child: CatchIcon(CatchIcons.previous),
                     ),
                     CatchIconAction(
                       key: const ValueKey<String>('your-plans-next-month'),
@@ -157,43 +151,18 @@ class YourPlansBody extends StatelessWidget {
                       size: GeneratedCatchSizeTokens.controlMd,
                       onPressed: () =>
                           onMonthChanged(DateTime(focus.year, focus.month + 1)),
-                      child: CatchIcon(CatchIcons.forward),
+                      child: CatchIcon(CatchIcons.next),
                     ),
                   ],
                 ),
             ],
           ),
-        for (var start = 0; start < days.length; start += 7)
-          Row(
-            spacing: CatchSpacing.s1,
-            children: [
-              for (final stripDay in days.skip(start).take(7))
-                Expanded(
-                  child: CatchChoiceTile(
-                    key: ValueKey<String>(
-                      'your-plans-day-${stripDay.date.month}-${stripDay.date.day}',
-                    ),
-                    variant: CatchChoiceTileVariant.day,
-                    contractExemption:
-                        'Narrows Your plans to one day; nothing is saved.',
-                    title: weekday.format(stripDay.date),
-                    subtitle: '${stripDay.date.day}',
-                    trailing: stripDay.booked
-                        ? const CatchMarker(size: CatchMarkerSize.sm)
-                        : stripDay.saved
-                        ? const CatchMarker(
-                            variant: CatchMarkerVariant.ring,
-                            size: CatchMarkerSize.sm,
-                          )
-                        : null,
-                    selected: day != null && _sameDay(day, stripDay.date),
-                    onTap: stripDay.past
-                        ? null
-                        : () => onSelectDay(stripDay.date),
-                  ),
-                ),
-            ],
-          ),
+        YourPlansDayGrid(
+          days: days,
+          selectedDay: day,
+          today: today,
+          onSelectDay: onSelectDay,
+        ),
         CatchStack(
           direction: CatchStackDirection.row,
           gap: CatchStackGap.g6,
@@ -225,7 +194,7 @@ class YourPlansBody extends StatelessWidget {
       for (final events in [booked, saved])
         [
           for (final event in events)
-            CatchIndexRow(
+            CatchEventRow(
               key: ValueKey<String>('your-plans-event-${event.eventId}'),
               date: CatchIndexRowDate(
                 day: EventFormatters.shortWeekday(event.localStartTime),
@@ -233,13 +202,12 @@ class YourPlansBody extends StatelessWidget {
                 format: catchFormatForActivity(event.activityKind),
               ),
               title: event.title,
-              meta: [
+              support: [
                 EventFormatters.time(event.localStartTime),
                 ?organizerNames[event.organizerId],
                 if (event.isCancelled) l10n.dashboardPlansCancelled,
               ].join(' · '),
               onTap: () => onOpenEvent(event),
-              end: const CatchRowEnd.opens(),
             ),
         ],
     ];
@@ -277,7 +245,7 @@ class YourPlansBody extends StatelessWidget {
       ),
     ];
 
-    // "14 nights out since July", with the formats the guest went to most and
+    // "14 events since July", with the formats the guest went to most and
     // what is still to come. It opens nothing, so it carries no picture.
     final nightsOut = state.nightsOut;
     final Widget? insight = nightsOut == null
@@ -329,12 +297,11 @@ class YourPlansSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final row = CatchIndexRow(
+    final row = CatchEventRow(
       title: l10n.dashboardPlansBookedTitle,
-      meta: l10n.dashboardPlansSavedTitle,
+      support: l10n.dashboardPlansSavedTitle,
       date: const CatchIndexRowDate(day: '', date: ''),
       onTap: null,
-      end: const CatchRowEnd.none(),
     );
     return CatchSkeleton.content(
       child: CatchStack(
