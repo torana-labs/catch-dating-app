@@ -10,7 +10,8 @@ import {sendEventChatMessageHandler as send} from "./eventChatMessages";
 import {actOnEventChatMessageHandler as act} from "./eventChatMessageActions";
 import {chatHash} from "./eventChatMessageShared";
 import {listEventChatMessagesHandler as list} from "./listEventChatMessages";
-import {checkRateLimit} from "../../../platform/callables/rateLimit";
+import {checkRateLimit, type RateLimitConfig} from
+  "../../../platform/callables/rateLimit";
 import {blockDocId} from "../../safety/blocking";
 import {reportRateLimit, type ReportingDeps, restrictAfterReport} from
   "../../safety/reporting";
@@ -208,9 +209,9 @@ test("message safety actions enforce authority and replay boundaries",
         });
       await t.test("the sixth report in a minute files nothing", async () => {
         // The real counter, over a day: a minute could end mid-test.
-        const perDay: typeof checkRateLimit = (store, uid, action, limit) =>
-          checkRateLimit(store, uid, action,
-            {...limit, windowMs: 24 * 3600_000});
+        const perDay = ((store: typeof db, uid: string, action: string,
+          limit: RateLimitConfig) => checkRateLimit(store, uid, action,
+          {...limit, windowMs: 24 * 3600_000})) as typeof checkRateLimit;
         const limited = {...deps, rateLimit: perDay};
         const filed = async () => (await db.collection("reports")
           .where("reporterUserId", "==", person).get()).size;
