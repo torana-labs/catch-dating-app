@@ -81,9 +81,7 @@ Future<void> _chooseGuest(WidgetTester tester, String name) async {
   await pumpFeatureUi(tester);
   await tester.tap(
     find.descendant(
-      of: find.byKey(
-        const ValueKey<String>('host-programme-lodging-member-guest'),
-      ),
+      of: find.byType(CatchSelectionSheet<String?>),
       matching: find.text(name),
     ),
   );

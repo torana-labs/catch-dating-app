@@ -114,11 +114,11 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 }
 
 Future<void> _secondFloor(WidgetTester tester) async {
-  await _tap(tester, find.text('Floor'));
+  await _tap(tester, _key('host-programme-lodging-floor'));
   await _tap(
     tester,
     find.descendant(
-      of: _key('host-programme-lodging-floor'),
+      of: find.byType(CatchSelectionSheet<String?>),
       matching: find.textContaining('Hotel Two'),
     ),
   );

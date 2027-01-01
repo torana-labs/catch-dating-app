@@ -69,26 +69,20 @@ class HostProgramLodgingMembershipBody extends StatelessWidget {
         CatchSection(
           dividers: CatchSectionPlacement.none,
           children: [
-            CatchField<String>.choices(
+            CatchChoiceField<String>(
               key: const ValueKey<String>(
                 'host-programme-lodging-member-guest',
               ),
-              copy: copy,
-              title: l10n.hostProgramLodgingGuest,
-              contract: CatchContractConstraints
-                  .programLodgingConfigDocumentPartiesItemsGuestIdsItems,
-              values: catalog
-                  .rows('guests')
-                  .map((g) => requiredString(g, 'id'))
-                  .toList(),
-              selected: {?membership?.guestId},
-              itemLabelBuilder: (id) =>
-                  requiredString(catalog.row('guests', id), 'label'),
-              onSelectionChanged: busy
-                  ? null
-                  : (ids) {
-                      if (ids.firstOrNull case final id?) onChooseGuest(id);
-                    },
+              label: l10n.hostProgramLodgingGuest,
+              value: membership?.guestId,
+              options: [
+                for (final guest in catalog.rows('guests'))
+                  CatchSelectionMenuItem(
+                    value: requiredString(guest, 'id'),
+                    label: requiredString(guest, 'label'),
+                  ),
+              ],
+              onChanged: busy ? null : (id) => onChooseGuest(id!),
             ),
             if (membership != null)
               CatchField<String>.choices(

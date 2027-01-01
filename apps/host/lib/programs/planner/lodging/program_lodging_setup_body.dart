@@ -50,6 +50,9 @@ class HostProgramLodgingSetupBody extends StatefulWidget {
       _HostProgramLodgingSetupBodyState();
 }
 
+/// The choice that starts a new one instead of changing one that is there.
+const _new = '';
+
 class _HostProgramLodgingSetupBodyState
     extends State<HostProgramLodgingSetupBody>
     with _HostProgramLodgingSetupForm {
@@ -61,6 +64,31 @@ class _HostProgramLodgingSetupBodyState
     final catalog = _draft.catalog;
     String label(String key, String id) =>
         catalog.row(key, id)['label']! as String;
+    List<CatchSelectionMenuItem<String>> choices(
+      Iterable<Map<Object?, Object?>> rows,
+      String Function(String id) name,
+    ) => [
+      for (final row in rows)
+        if (requiredString(row, 'id') case final id)
+          CatchSelectionMenuItem(value: id, label: name(id)),
+    ];
+    List<CatchSelectionMenuItem<String>> named(String key) =>
+        choices(catalog.rows(key), (id) => label(key, id));
+    final parties = choices(
+      _draft.rows('parties'),
+      (id) => stringList(
+        _draft.rows('parties').singleWhere((p) => p['id'] == id)['guestIds'],
+      ).map((guest) => label('guests', guest)).join(', '),
+    );
+    final rooms = choices(
+      _draft.rows('inventory'),
+      (id) =>
+          _draft
+                  .rows('labels')
+                  .singleWhere((l) => l['inventoryId'] == id)['roomLabel']
+              as String? ??
+          id,
+    );
     return CatchPageBody.screen(
       children: [
         if (_error ?? widget.error case final error?)
@@ -88,19 +116,11 @@ class _HostProgramLodgingSetupBodyState
           dividers: CatchSectionPlacement.none,
           title: l10n.hostProgramLodgingDemand,
           children: [
-            CatchField<String>.choices(
-              copy: copy,
-              title: l10n.hostProgramLodgingGuest,
-              contract: CatchContractConstraints
-                  .programLodgingConfigDocumentDemandItemsGuestId,
-              values: catalog
-                  .rows('guests')
-                  .map((g) => requiredString(g, 'id'))
-                  .toList(),
-              itemLabelBuilder: (id) => label('guests', id),
-              selected: {?_guest},
-              onSelectionChanged: (v) =>
-                  setState(() => _selectGuest(v.firstOrNull)),
+            CatchChoiceField<String>(
+              label: l10n.hostProgramLodgingGuest,
+              value: _guest,
+              options: named('guests'),
+              onChanged: (v) => setState(() => _selectGuest(v)),
             ),
             CatchField.input(
               copy: copy,
@@ -158,25 +178,18 @@ class _HostProgramLodgingSetupBodyState
           dividers: CatchSectionPlacement.none,
           title: l10n.hostProgramLodgingParties,
           children: [
-            CatchField<String>.choices(
-              copy: copy,
-              title: l10n.hostProgramLodgingParty,
-              contract: CatchContractConstraints
-                  .programLodgingConfigDocumentPartiesItemsId,
-              values: _draft
-                  .rows('parties')
-                  .map((p) => requiredString(p, 'id'))
-                  .toList(),
-              selected: {?_party},
-              allowEmptySelection: true,
-              emptyValueText: l10n.hostProgramLodgingAdd,
-              itemLabelBuilder: (id) => stringList(
-                _draft
-                    .rows('parties')
-                    .singleWhere((p) => p['id'] == id)['guestIds'],
-              ).map((g) => label('guests', g)).join(', '),
-              onSelectionChanged: (v) => setState(() {
-                _party = v.firstOrNull;
+            CatchChoiceField<String>(
+              label: l10n.hostProgramLodgingParty,
+              value: _party ?? _new,
+              options: [
+                CatchSelectionMenuItem(
+                  value: _new,
+                  label: l10n.hostProgramLodgingAdd,
+                ),
+                ...parties,
+              ],
+              onChanged: (v) => setState(() {
+                _party = v == _new ? null : v;
                 final selected = _draft
                     .rows('parties')
                     .where((p) => p['id'] == _party);
@@ -233,42 +246,19 @@ class _HostProgramLodgingSetupBodyState
               controller: _partyType,
               contractExemption: exemption,
             ),
-            CatchField<String>.choices(
-              copy: copy,
-              title: l10n.hostProgramLodgingPinHotel,
-              contract: CatchContractConstraints
-                  .programLodgingConfigDocumentRoomsItemsHotelId,
-              allowEmptySelection: true,
-              values: catalog
-                  .rows('hotels')
-                  .map((h) => requiredString(h, 'id'))
-                  .toList(),
-              selected: {?_pinHotel},
-              itemLabelBuilder: (id) => label('hotels', id),
-              onSelectionChanged: (v) =>
-                  setState(() => _pinHotel = v.firstOrNull),
+            CatchChoiceField<String>(
+              label: l10n.hostProgramLodgingPinHotel,
+              value: _pinHotel,
+              options: named('hotels'),
+              optional: true,
+              onChanged: (v) => setState(() => _pinHotel = v),
             ),
-            CatchField<String>.choices(
-              copy: copy,
-              title: l10n.hostProgramLodgingPinRoom,
-              contract: CatchContractConstraints
-                  .programLodgingConfigDocumentInventoryItemsId,
-              allowEmptySelection: true,
-              values: _draft
-                  .rows('inventory')
-                  .map((u) => requiredString(u, 'id'))
-                  .toList(),
-              selected: {?_pinRoom},
-              itemLabelBuilder: (id) =>
-                  _draft
-                          .rows('labels')
-                          .singleWhere(
-                            (l) => l['inventoryId'] == id,
-                          )['roomLabel']
-                      as String? ??
-                  id,
-              onSelectionChanged: (v) =>
-                  setState(() => _pinRoom = v.firstOrNull),
+            CatchChoiceField<String>(
+              label: l10n.hostProgramLodgingPinRoom,
+              value: _pinRoom,
+              options: rooms,
+              optional: true,
+              onChanged: (v) => setState(() => _pinRoom = v),
             ),
             CatchField.input(
               copy: copy,
@@ -312,42 +302,25 @@ class _HostProgramLodgingSetupBodyState
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
             ),
-            CatchField<String>.choices(
-              copy: copy,
-              title: l10n.hostProgramLodgingInventory,
-              contract: CatchContractConstraints
-                  .programLodgingConfigDocumentInventoryItemsId,
-              allowEmptySelection: true,
-              values: _draft
-                  .rows('inventory')
-                  .map((u) => requiredString(u, 'id'))
-                  .toList(),
-              selected: {?_unit},
-              emptyValueText: l10n.hostProgramLodgingAdd,
-              itemLabelBuilder: (id) =>
-                  _draft
-                          .rows('labels')
-                          .singleWhere(
-                            (l) => l['inventoryId'] == id,
-                          )['roomLabel']
-                      as String? ??
-                  id,
-              onSelectionChanged: (v) =>
-                  setState(() => _selectUnit(v.firstOrNull)),
+            CatchChoiceField<String>(
+              label: l10n.hostProgramLodgingInventory,
+              value: _unit ?? _new,
+              options: [
+                CatchSelectionMenuItem(
+                  value: _new,
+                  label: l10n.hostProgramLodgingAdd,
+                ),
+                ...rooms,
+              ],
+              onChanged: (v) =>
+                  setState(() => _selectUnit(v == _new ? null : v)),
             ),
-            CatchField<String>.choices(
-              copy: copy,
-              title: l10n.hostProgramLodgingContract,
-              contract: CatchContractConstraints
-                  .programLodgingConfigDocumentInventoryItemsContractId,
-              values: catalog
-                  .rows('contracts')
-                  .map((c) => requiredString(c, 'id'))
-                  .toList(),
-              selected: {?_contract},
-              itemLabelBuilder: (id) => label('contracts', id),
-              onSelectionChanged: (v) => setState(() {
-                _contract = v.firstOrNull;
+            CatchChoiceField<String>(
+              label: l10n.hostProgramLodgingContract,
+              value: _contract,
+              options: named('contracts'),
+              onChanged: (v) => setState(() {
+                _contract = v;
                 if (_contract != null && _unit == null) {
                   final block = catalog.row('contracts', _contract!);
                   _inventoryArrival.text = catalog.calendarDate(
@@ -501,19 +474,12 @@ class _HostProgramLodgingSetupBodyState
           dividers: CatchSectionPlacement.none,
           title: l10n.hostProgramLodgingNesting,
           children: [
-            CatchField<String>.choices(
-              copy: copy,
-              title: l10n.hostProgramLodgingGroup,
-              contract: CatchContractConstraints
-                  .programLodgingConfigDocumentGroupParentsItemsId,
-              values: catalog
-                  .rows('groups')
-                  .map((g) => requiredString(g, 'id'))
-                  .toList(),
-              selected: {?_group},
-              itemLabelBuilder: (id) => label('groups', id),
-              onSelectionChanged: (v) => setState(() {
-                _group = v.firstOrNull;
+            CatchChoiceField<String>(
+              label: l10n.hostProgramLodgingGroup,
+              value: _group,
+              options: named('groups'),
+              onChanged: (v) => setState(() {
+                _group = v;
                 final existing = _draft
                     .rows('groupParents')
                     .where((g) => g['id'] == _group);
@@ -569,44 +535,17 @@ class _HostProgramLodgingSetupBodyState
                 },
                 onChanged: (v) => setState(() => _stay = v),
               ),
-              CatchField<String>.choices(
-                copy: copy,
-                title: l10n.hostProgramLodgingParty,
-                contract: CatchContractConstraints
-                    .programLodgingConfigDocumentPartiesItemsId,
-                values: _draft
-                    .rows('parties')
-                    .map((p) => requiredString(p, 'id'))
-                    .toList(),
-                selected: {?_adoptParty},
-                itemLabelBuilder: (id) => stringList(
-                  _draft
-                      .rows('parties')
-                      .singleWhere((p) => p['id'] == id)['guestIds'],
-                ).map((g) => label('guests', g)).join(', '),
-                onSelectionChanged: (v) =>
-                    setState(() => _adoptParty = v.firstOrNull),
+              CatchChoiceField<String>(
+                label: l10n.hostProgramLodgingParty,
+                value: _adoptParty,
+                options: parties,
+                onChanged: (v) => setState(() => _adoptParty = v),
               ),
-              CatchField<String>.choices(
-                copy: copy,
-                title: l10n.hostProgramLodgingInventory,
-                contract: CatchContractConstraints
-                    .programLodgingConfigDocumentInventoryItemsId,
-                values: _draft
-                    .rows('inventory')
-                    .map((u) => requiredString(u, 'id'))
-                    .toList(),
-                selected: {?_adoptUnit},
-                itemLabelBuilder: (id) =>
-                    _draft
-                            .rows('labels')
-                            .singleWhere(
-                              (l) => l['inventoryId'] == id,
-                            )['roomLabel']
-                        as String? ??
-                    id,
-                onSelectionChanged: (v) =>
-                    setState(() => _adoptUnit = v.firstOrNull),
+              CatchChoiceField<String>(
+                label: l10n.hostProgramLodgingInventory,
+                value: _adoptUnit,
+                options: rooms,
+                onChanged: (v) => setState(() => _adoptUnit = v),
               ),
               CatchButton(
                 label: l10n.hostProgramLodgingAdopt,
