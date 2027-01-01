@@ -1,15 +1,20 @@
 import 'package:intl/intl.dart';
 
+/// The ways the apps write a date or a time: day first, the month as a word,
+/// no comma after the weekday.
 abstract final class AppTimeFormatters {
   static final DateFormat _month = DateFormat('MMM');
   static final DateFormat _monthLong = DateFormat('MMMM');
   static final DateFormat _weekdayShort = DateFormat('E');
   static final DateFormat _weekdayLong = DateFormat('EEEE');
   static final DateFormat _weekdayDayMonth = DateFormat('EEE d MMM');
-  static final DateFormat _shortDate = DateFormat('E, d MMM');
-  static final DateFormat _longDate = DateFormat('EEEE, d MMM');
+  static final DateFormat _longDate = DateFormat('EEEE d MMM');
   static final DateFormat _monthDay = DateFormat('d MMM');
+  static final DateFormat _monthDayLong = DateFormat('d MMMM');
+  static final DateFormat _monthDayTime = DateFormat('d MMM, h:mm a');
+  static final DateFormat _monthDayYear = DateFormat('d MMM y');
   static final DateFormat _timeOfDay = DateFormat('h:mm a');
+  static final DateFormat _clock = DateFormat('h:mm');
   static final DateFormat _dateTime = DateFormat('d MMM yyyy · h:mm a');
 
   static String shortMonth(DateTime dateTime) => _month.format(dateTime);
@@ -21,16 +26,32 @@ abstract final class AppTimeFormatters {
 
   static String longWeekday(DateTime dateTime) => _weekdayLong.format(dateTime);
 
+  /// Sat 12 Dec
   static String weekdayDayMonth(DateTime dateTime) =>
       _weekdayDayMonth.format(dateTime);
 
-  static String shortDate(DateTime dateTime) => _shortDate.format(dateTime);
-
+  /// Saturday 12 Dec
   static String longDate(DateTime dateTime) => _longDate.format(dateTime);
 
+  /// 12 Dec
   static String monthDay(DateTime dateTime) => _monthDay.format(dateTime);
 
+  /// 12 December
+  static String monthDayLong(DateTime dateTime) =>
+      _monthDayLong.format(dateTime);
+
+  /// 12 Dec, 6:30 PM
+  static String monthDayTime(DateTime dateTime) =>
+      _monthDayTime.format(dateTime);
+
+  /// 12 Dec 2026
+  static String monthDayYear(DateTime dateTime) =>
+      _monthDayYear.format(dateTime);
+
   static String time(DateTime dateTime) => _timeOfDay.format(dateTime);
+
+  /// 6:30, for the narrow time column of a row.
+  static String clock(DateTime dateTime) => _clock.format(dateTime);
 
   static String chatTimestamp(DateTime? dateTime, {DateTime? now}) {
     if (dateTime == null) return '';
@@ -57,5 +78,12 @@ abstract final class AppTimeFormatters {
     return monthDay(dateTime);
   }
 
+  /// 12 Dec, and 12 Dec 2025 once that was another year.
+  static String pastDate(DateTime dateTime, {DateTime? now}) =>
+      dateTime.year == (now ?? DateTime.now()).year
+      ? monthDay(dateTime)
+      : monthDayYear(dateTime);
+
+  /// 12 Dec 2026 · 6:30 PM
   static String dateTime(DateTime dateTime) => _dateTime.format(dateTime);
 }

@@ -1,6 +1,6 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/activity_notification.dart';
-import 'package:intl/intl.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:material_ui/material_ui.dart';
 
 sealed class NotificationsListState {
@@ -193,7 +193,7 @@ String relativeNotificationTime(
   }
   // After a week a date says more than a count of days.
   if (difference.inDays >= 7) {
-    return DateFormat(time.year == now.year ? 'd MMM' : 'd MMM y').format(time);
+    return AppTimeFormatters.pastDate(time, now: now);
   }
   return l10n.dashboardNotificationsListStateVisiblecopyIndaysD(
     inDays: difference.inDays,

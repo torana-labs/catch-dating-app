@@ -171,7 +171,7 @@ class EventRecapNextState {
   final String eventId;
   final String organizerId;
 
-  /// "Next · Tue, 3 Nov".
+  /// "Next · Tue 3 Nov".
   final String kicker;
   final String title;
   final Event event;

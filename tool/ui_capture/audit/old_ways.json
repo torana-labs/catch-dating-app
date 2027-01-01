@@ -44,6 +44,13 @@
       "old": ["CatchTopBar*"], "new": [],
       "folders": ["apps/host/test/ui_captures", "apps/consumer/test/ui_captures", "packages/catch_test_support/lib/ui_captures"],
       "most": 0, "instead": "Open the page itself, with its reads and saves overridden, and press what the picture needs in `drive`."
+    },
+    {
+      "id": "handDate", "what": "A date or time a screen puts in an order of its own",
+      "old": [], "new": [],
+      "folders": ["apps/host/lib", "apps/consumer/lib", "packages/*/lib"],
+      "text": ["\\bDateFormat\\s*\\.\\s*y?M{1,4}(?:E{3,4})?d\\b", "(?<!\\bstatic final DateFormat \\w+ = )\\bDateFormat\\s*\\("],
+      "most": 0, "instead": "Write it with AppTimeFormatters: every date in the apps is day first, such as Sat 12 Dec or 12 Dec 2026."
     }
   ]
 }

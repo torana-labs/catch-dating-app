@@ -363,7 +363,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen>
               contractValueBuilder: (event) => event.id,
               values: events,
               itemLabelBuilder: (event) =>
-                  '${event.title} · ${AppTimeFormatters.shortDate(event.startTime)}',
+                  '${event.title} · ${AppTimeFormatters.weekdayDayMonth(event.startTime)}',
               value: event,
               hintText: l10n.hostsHostAudienceChooseEvent,
               helperText: l10n.hostsHostAudienceLinkedEventHelp,

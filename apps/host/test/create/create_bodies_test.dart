@@ -546,7 +546,7 @@ void main() {
           startsAt: starts,
         ): l10n.hostCreatePayoutNoticeScheduled(
           days: 30,
-          date: 'Nov 3, 2026',
+          date: '3 Nov 2026',
         ),
         // Nothing about free days once it has ended, with no trial, with
         // terms that are not set, or when the trial is not known.

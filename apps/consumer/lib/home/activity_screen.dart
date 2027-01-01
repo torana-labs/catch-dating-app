@@ -22,11 +22,11 @@ import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_safety/data/safety_notice_repository.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ActivityScreen extends ConsumerStatefulWidget {
@@ -309,10 +309,6 @@ class ActivityScreenBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final dates = DateFormat(
-      'd MMM y',
-      Localizations.localeOf(context).toLanguageTag(),
-    );
     final appeal = onAppeal;
     final section = ActivitySection.fromState(
       state: state,
@@ -336,7 +332,7 @@ class ActivityScreenBody extends StatelessWidget {
                 titleMaxLines: 2,
                 body: notice.body,
                 meta: switch (notice.createdAt) {
-                  final createdAt? => dates.format(createdAt),
+                  final createdAt? => AppTimeFormatters.monthDayYear(createdAt),
                   null => null,
                 },
                 onTap: null,

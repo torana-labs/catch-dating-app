@@ -5,9 +5,9 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/agent_approval.dart';
 import 'package:catch_organizers/domain/agent_connection.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 /// What the member's agents ask them to approve, then the organizer's
 /// connected agents, a row each: its name, who connected it and when, when it
@@ -208,10 +208,9 @@ class OrganizerAgentsBody extends StatelessWidget {
   /// do.
   List<String> _facts(BuildContext context, AgentConnection agent) {
     final l10n = context.l10n;
-    final day = DateFormat.yMMMd(
-      Localizations.localeOf(context).toLanguageTag(),
+    final connected = AppTimeFormatters.monthDayYear(
+      agent.connectedAt.toLocal(),
     );
-    final connected = day.format(agent.connectedAt.toLocal());
     final limits = state.limits;
     return [
       if (agent.mine)
@@ -251,9 +250,7 @@ String organizerAgentLastActive(
       days: activity.count,
     ),
     OrganizerAgentActivity.date => l10n.hostOrganizerAgentsActiveOn(
-      date: DateFormat.yMMMd(
-        Localizations.localeOf(context).toLanguageTag(),
-      ).format(agent.lastActiveAt.toLocal()),
+      date: AppTimeFormatters.monthDayYear(agent.lastActiveAt.toLocal()),
     ),
   };
 }

@@ -56,6 +56,13 @@ test("a control switched off by hand while something saves counts, one that wait
   assert.equal(count("CatchButton(onPressed: save, status: busy ? a : b);", "handBusy"), 0);
 });
 
+test("a date in an order of its own counts, one the shared helper writes does not", () => {
+  assert.equal(count("final day = DateFormat.yMMMd(locale).format(at);", "handDate"), 1);
+  assert.equal(count("final day = DateFormat(pattern, locale).format(at);", "handDate"), 1);
+  assert.equal(count("static final DateFormat _day = DateFormat('d MMM');", "handDate"), 0);
+  assert.equal(count("final month = DateFormat.yMMMM(locale).format(at); AppTimeFormatters.monthDay(at);", "handDate"), 0);
+});
+
 test("a way with a limit fails above it and asks to lower it below", () => {
   const way = {id: "x", what: "Old", instead: "Use new", most: 2};
   const at = old => checkLimits([{counts: {x: {old, new: 0}}}], [way, {id: "free", what: "No limit"}]);

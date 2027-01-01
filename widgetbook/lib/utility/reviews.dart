@@ -262,7 +262,7 @@ Widget reviewHistoryItemStates(BuildContext context) {
         child: ReviewHistoryRow(
           row: ReviewsHistoryRow(
             review: editableReview,
-            contextLabel: 'Sunday Sea Face Crew · Jun 22',
+            contextLabel: 'Sunday Sea Face Crew · 22 Jun',
             editEventId: editableReview.eventId,
           ),
           onEditReview: _noopReviewHistoryEdit,
@@ -393,7 +393,7 @@ List<ReviewsHistoryRow> _reviewHistoryRows() {
   return [
     ReviewsHistoryRow(
       review: editableReview,
-      contextLabel: 'Sunday Sea Face Crew · Jun 22',
+      contextLabel: 'Sunday Sea Face Crew · 22 Jun',
       editEventId: editableReview.eventId,
     ),
     ReviewsHistoryRow(

@@ -495,14 +495,19 @@ to fit a role.
   everywhere.
 - **Values read as a person says them**: ₹12,499, 1 day, 10 to 15 Dec. Never a
   code, an ID or a list of raw tags.
+- **Dates are day first**, with the month as a word and no comma after the
+  weekday: 12 Dec, Sat 12 Dec, 12 Dec 2026, 12 Dec, 6:30 PM.
+  `AppTimeFormatters` writes them.
 - **Confirmed or verified.** A phone or an email is confirmed when somebody typed
   the code we sent. Verified is only for the badge, where we checked who
   somebody is.
 - Words about consent, privacy, refunds, payments and IDs can carry a promise.
   Make them plainer only if the promise stays the same.
 
-Check: `node tool/copy/check_plain_words.mjs`. It counts the messages that
-still use a word on the list and fails when there are more; the rest by eye.
+Checks: `node tool/copy/check_plain_words.mjs` counts the messages that still
+use a word on the list and fails when there are more;
+`node tool/ui_capture/audit/old_ways.mjs --check` fails on a date a screen puts
+together itself. The rest by eye.
 
 ## R13. Motion
 

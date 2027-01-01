@@ -79,9 +79,18 @@ function dartFiles(dir) {
   }).sort();
 }
 
-/** The folders a pattern list names; `dir/*` is every folder in `dir`, and `dir` for the files beside them. */
+/**
+ * The folders a pattern list names. `dir/*` is every folder in `dir`, and
+ * `dir` for the files beside them; `dir/*\/lib` is the `lib` of each of them.
+ */
 export function expandFolders(patterns, root = repoRoot) {
   return patterns.flatMap(pattern => {
+    const [parent, inner] = pattern.split("/*/");
+    if (inner) {
+      if (!fs.existsSync(path.join(root, parent))) return [];
+      const each = fs.readdirSync(path.join(root, parent)).sort().map(name => `${parent}/${name}/${inner}`);
+      return each.filter(name => fs.existsSync(path.join(root, name))).map(name => ({name, deep: true}));
+    }
     if (!pattern.endsWith("/*")) return fs.existsSync(path.join(root, pattern)) ? [{name: pattern, deep: true}] : [];
     const dir = pattern.slice(0, -2);
     if (!fs.existsSync(path.join(root, dir))) return [];

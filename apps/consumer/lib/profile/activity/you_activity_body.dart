@@ -2,8 +2,8 @@ import 'package:catch_consumer_app/profile/activity/you_activity_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Your activity's content: the range chips, then the guest's events, profile
@@ -62,10 +62,10 @@ class YouActivityBody extends StatelessWidget {
         ),
       ],
     );
-    final format = switch (state.range.period) {
-      YouActivityPeriod.day => DateFormat('EEE'),
-      YouActivityPeriod.month => DateFormat('MMM'),
-      YouActivityPeriod.week => DateFormat('d MMM'),
+    final dateOf = switch (state.range.period) {
+      YouActivityPeriod.day => AppTimeFormatters.shortWeekday,
+      YouActivityPeriod.month => AppTimeFormatters.shortMonth,
+      YouActivityPeriod.week => AppTimeFormatters.monthDay,
     };
     final tip = switch (state.tip) {
       YouActivityTip.firstEvent => (
@@ -113,10 +113,7 @@ class YouActivityBody extends StatelessWidget {
                   label: l10n.youActivityChartLabel,
                   bars: [
                     for (final (start, count) in state.eventsByPeriod)
-                      CatchBarIndicatorBar(
-                        label: format.format(start),
-                        value: count,
-                      ),
+                      CatchBarIndicatorBar(label: dateOf(start), value: count),
                   ],
                 ),
               ],

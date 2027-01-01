@@ -91,7 +91,7 @@ void main() {
       onRestore: (_) {},
       onRetry: () {},
     ),
-    'a chat': const SizedBox(height: 600, child: ChatLoadingBody()),
+    'a chat': const ChatLoadingBody(),
     'the People tab': HostPeopleScopeBody(
       organizer: const HostPeopleOrganizer(scope: HostPeopleScope.loading),
       onRetry: () {},
@@ -100,7 +100,7 @@ void main() {
   };
   for (final MapEntry(key: name, value: page) in pages.entries) {
     testWidgets('$name loads as its own shapes', (tester) async {
-      await pumpPeopleBody(tester, page);
+      await pumpPeopleBody(tester, page, thread: page is ChatLoadingBody);
       expect(tester.takeException(), isNull);
       expect(find.byType(CatchSkeleton), findsWidgets);
       expect(find.byType(CatchLoadingIndicator), findsNothing);

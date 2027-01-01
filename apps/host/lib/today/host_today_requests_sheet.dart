@@ -11,11 +11,11 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 /// Opens the requests queue over Today, on the first person waiting at
 /// [focus] when given.
@@ -381,7 +381,7 @@ class HostTodayRequestDetailBody extends StatelessWidget {
             ),
             CatchIndexRow(
               title: l10n.hostRequestsFactWhen,
-              subtitle: _timeLabel(l10n, row.eventStart),
+              subtitle: AppTimeFormatters.monthDayTime(row.eventStart),
               onTap: null,
               end: const CatchRowEnd.none(),
             ),
@@ -426,7 +426,9 @@ class HostTodayRequestDetailBody extends StatelessWidget {
                   title: request
                       ? l10n.hostRequestsAskedStep(event: row.eventName)
                       : l10n.hostRequestsWaitlistStep(event: row.eventName),
-                  meta: askedAt == null ? null : _dayLabel(l10n, askedAt),
+                  meta: askedAt == null
+                      ? null
+                      : AppTimeFormatters.monthDay(askedAt),
                   status: CatchSectionStepStatus.current,
                   tone: CatchSectionStepTone.warning,
                 ),
@@ -454,7 +456,7 @@ class HostTodayRequestDetailBody extends StatelessWidget {
           : CatchDockAction(
               label: liveOffer && offerExpiresAt != null
                   ? l10n.hostRequestsOffered(
-                      date: _timeLabel(l10n, offerExpiresAt),
+                      date: AppTimeFormatters.monthDayTime(offerExpiresAt),
                     )
                   : l10n.hostRequestsOffer,
               loading: deciding,
@@ -479,7 +481,9 @@ String hostTodayRequestName(AppLocalizations l10n, HostRequest row) =>
 String _subtitleOf(AppLocalizations l10n, HostRequest row, DateTime now) {
   final offerExpiresAt = row.offerExpiresAt;
   if (offerExpiresAt != null && row.hasLiveOfferAt(now)) {
-    return l10n.hostRequestsOffered(date: _timeLabel(l10n, offerExpiresAt));
+    return l10n.hostRequestsOffered(
+      date: AppTimeFormatters.monthDayTime(offerExpiresAt),
+    );
   }
   final position = row.waitlistPosition;
   if (row.kind == HostRequestKind.waitlist && position != null) {
@@ -496,12 +500,6 @@ String _subtitleOf(AppLocalizations l10n, HostRequest row, DateTime now) {
       ? history
       : l10n.hostRequestsAsked(
           history: history,
-          date: _dayLabel(l10n, askedAt),
+          date: AppTimeFormatters.monthDay(askedAt),
         );
 }
-
-String _dayLabel(AppLocalizations l10n, DateTime date) =>
-    DateFormat.MMMd(l10n.localeName).format(date);
-
-String _timeLabel(AppLocalizations l10n, DateTime date) =>
-    DateFormat.MMMd(l10n.localeName).add_jm().format(date);
