@@ -88,6 +88,7 @@ class HostMembership {
     this.memberPricedBookings = 0,
     this.billing = HostMembershipBilling.subscription,
     this.prepaidAtPeriodEnd,
+    this.endedByOrganizer = false,
     this.provider,
   });
 
@@ -143,6 +144,13 @@ class HostMembership {
                 'atPeriodEnd',
               ),
             ),
+      // Mirrors `endedByOrganizer` in
+      // `functions/src/domain/payments/hostMemberships/stateMachine.ts`.
+      endedByOrganizer: switch (prepaid) {
+        {'atPeriodEnd': 'expire', 'lastPaymentId': null} =>
+          map['cancelAtPeriodEnd'] == true,
+        _ => false,
+      },
       // A provider this app does not know reads as none, so its copy falls
       // back to neutral words instead of naming the wrong one.
       provider: provider == null
@@ -181,6 +189,10 @@ class HostMembership {
 
   /// Prepaid billing only: what happens when the paid period ends.
   final HostMembershipPrepaidAtPeriodEnd? prepaidAtPeriodEnd;
+
+  /// Whether the organizer ended it and only the days already paid for are
+  /// left, so the member can't undo it.
+  final bool endedByOrganizer;
 
   /// The payments catalog provider the membership is paid through; null
   /// when the document names none or one this app does not know.
@@ -256,7 +268,8 @@ class HostMembership {
         HostMembershipAction.pause,
       if (cancelable && !cancelAtPeriodEnd)
         HostMembershipAction.cancelAtPeriodEnd,
-      if (status != HostMembershipStatus.paused &&
+      if (!endedByOrganizer &&
+          status != HostMembershipStatus.paused &&
           status != HostMembershipStatus.expired &&
           (cancelAtPeriodEnd || pausing))
         HostMembershipAction.resume,

@@ -81,6 +81,24 @@ void main() {
         {HostMembershipAction.resume},
       );
       // A pause at the period end can be undone, or turned into a cancel.
+      // The organizer ended it: only the paid days are left, and the server
+      // refuses to resume it.
+      final ended = HostMembership.fromMap(testMembershipId, {
+        ...membershipMap(
+          status: 'canceling',
+          cancelAtPeriodEnd: true,
+          prepaidAtPeriodEnd: 'expire',
+        ),
+        'prepaid': const {
+          'lastPaymentId': null,
+          'atPeriodEnd': 'expire',
+          'remindedPeriodEndMillis': null,
+        },
+      });
+      expect(ended.endedByOrganizer, isTrue);
+      expect(ended.availableActions, isEmpty);
+      expect(ended.renewalAt(DateTime(2026)), HostMembershipRenewal.none);
+
       expect(testMembership(prepaidAtPeriodEnd: 'pause').availableActions, {
         HostMembershipAction.cancelAtPeriodEnd,
         HostMembershipAction.resume,
