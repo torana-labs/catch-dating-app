@@ -203,16 +203,9 @@ class _HostGuestListColumnsSheetState extends State<HostGuestListColumnsSheet> {
         ),
         if (ready + needsReview + left > 0)
           CatchSection(
-            footer: preview.sampleNames.isEmpty
-                ? null
-                : CatchText(
-                    preview.sampleNames.join(' · '),
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
-                  ),
             children: [
-              CatchText(
-                [
+              CatchFactRow(
+                label: [
                   context.l10n.hostsOperationalRosterPreviewCount(count: ready),
                   if (needsReview > 0)
                     context.l10n.hostsOperationalRosterNeedsReviewCount(
@@ -223,6 +216,9 @@ class _HostGuestListColumnsSheetState extends State<HostGuestListColumnsSheet> {
                       count: left,
                     ),
                 ].join(' · '),
+                value: preview.sampleNames.isEmpty
+                    ? null
+                    : preview.sampleNames.join('\n'),
               ),
             ],
           ),

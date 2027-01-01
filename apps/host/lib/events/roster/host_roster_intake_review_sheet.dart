@@ -193,19 +193,17 @@ class _HostRosterIntakeReviewSheetState
               ),
             ],
           ),
-        if (_review.excludedRowIds.isNotEmpty)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: CatchButton(
-              key: const ValueKey('host-roster-intake-restore'),
-              label: context.l10n.hostsOperationalRosterIntakeRestore(
-                count: _review.excludedRowIds.length,
-              ),
-              onPressed: _restoreExcluded,
-              variant: CatchButtonVariant.quiet,
-            ),
-          ),
         CatchSection(
+          footer: _review.excludedRowIds.isEmpty
+              ? null
+              : CatchButton(
+                  key: const ValueKey('host-roster-intake-restore'),
+                  label: context.l10n.hostsOperationalRosterIntakeRestore(
+                    count: _review.excludedRowIds.length,
+                  ),
+                  onPressed: _restoreExcluded,
+                  variant: CatchButtonVariant.quiet,
+                ),
           children: [
             for (final row in _review.rows)
               CatchFactRow(

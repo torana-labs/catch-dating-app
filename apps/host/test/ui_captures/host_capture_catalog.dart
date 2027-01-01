@@ -235,6 +235,7 @@ import 'entries/host_formats_rules_first_time_fragment.dart';
 import 'entries/host_formats_rules_phone.dart';
 import 'entries/host_groups_back_run.dart';
 import 'entries/host_groups_back_trek.dart';
+import 'entries/host_guest_list_sheets.dart';
 import 'entries/host_home_dashboard.dart';
 import 'entries/host_insights_phone.dart';
 import 'entries/host_live_console.dart';
@@ -2559,6 +2560,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...hostProgramSheetCaptures,
   ...hostAssistanceSheetCaptures,
   ...hostAssistanceSetupCaptures,
+  ...hostGuestListSheetCaptures,
   ...hostRehearsalSheetCaptures,
   ScreenCaptureEntry(
     id: 'host_programme_phone',

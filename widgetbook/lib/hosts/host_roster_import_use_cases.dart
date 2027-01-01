@@ -13,6 +13,7 @@ import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 import '../preview_layout_contracts.dart';
 
 const _headers = ['Guest', 'Email', 'Ticket'];
+
 @widgetbook.UseCase(
   name: 'Adds, updates, and identity conflicts',
   type: HostRosterIntakeReviewSheet,
