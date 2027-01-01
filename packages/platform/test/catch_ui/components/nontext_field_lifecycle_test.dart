@@ -66,7 +66,7 @@ Future<void> _change(WidgetTester t) async {
   await t.tap(find.text('Two'));
   await t.pump();
   // Long enough for the sheet to close; a save may still be turning.
-  await pumpFeatureUiFor(t, const Duration(seconds: 1));
+  await pumpFeatureUiFor(t, const Duration(milliseconds: 500));
 }
 
 Future<void> _end(WidgetTester t) async {

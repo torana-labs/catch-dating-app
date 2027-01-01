@@ -31,7 +31,7 @@ void main() {
               child: Column(
                 children: [
                   SizedBox(
-                    width: 48,
+                    width: 48 * scale,
                     child: CatchChoiceTile(
                       title: 'Wed',
                       subtitle: '27',
