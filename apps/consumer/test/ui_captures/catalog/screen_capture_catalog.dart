@@ -190,7 +190,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart'
         ProviderContainer,
         ProviderScope;
 import 'package:flutter_test/flutter_test.dart'
-    show Fake, Finder, WidgetTester, expect, find, findsOneWidget;
+    show Fake, WidgetTester, expect, find, findsOneWidget;
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -1446,14 +1446,29 @@ class _CaptureEditableProfileRepository extends Fake
 
 Future<void> _driveProfileInlineSavePending(WidgetTester tester) async {
   _profileInlineSavePendingRepository.holdNextUpdate();
-  await _openProfileCaptureField(tester, 'Education');
-  // The choices open over a moment; a press before that hits nothing.
-  await pumpFeatureUiFor(tester, const Duration(milliseconds: 600));
-  final choice = _profileCaptureChip(EducationLevel.values.first.label);
-  await Scrollable.ensureVisible(tester.element(choice), alignment: 0.5);
-  await tester.tap(choice);
+  final row = find.byWidgetPredicate(
+    (widget) => widget is CatchField && widget.title == 'Education',
+  );
+  await tester.dragUntilVisible(
+    row,
+    find.byKey(const ValueKey('profile-edit-screen')),
+    const Offset(0, -300),
+  );
+  // To the middle, clear of the top bar that floats over the page.
+  await Scrollable.ensureVisible(tester.element(row), alignment: 0.5);
   await tester.pump();
-  _tapProfileCaptureDone(tester);
+  await tester.tap(row);
+  await tester.pump();
+  await pumpFeatureUiFor(tester, const Duration(milliseconds: 600));
+  // Picking saves and closes the list; the row spins meanwhile.
+  await tester.tap(
+    find.descendant(
+      of: find.byType(CatchSheet),
+      matching: find.text(EducationLevel.values.first.label),
+    ),
+  );
+  await tester.pump();
+  await pumpFeatureUiFor(tester, const Duration(seconds: 1));
 }
 
 Future<void> _cleanupProfileInlineSavePending(WidgetTester tester) async {
@@ -1494,35 +1509,6 @@ Future<void> _driveProfileInlineSaveError(WidgetTester tester) async {
   FocusManager.instance.primaryFocus?.unfocus();
   await tester.pump();
   await tester.pump();
-}
-
-Future<void> _openProfileCaptureField(WidgetTester tester, String label) async {
-  final field = _profileCaptureInfoTile(label);
-  await tester.dragUntilVisible(
-    field,
-    find.byKey(const ValueKey('profile-edit-screen')),
-    const Offset(0, -300),
-  );
-  // To the middle, clear of the top bar that floats over the page.
-  await Scrollable.ensureVisible(tester.element(field), alignment: 0.5);
-  await tester.pump();
-  await tester.tap(field);
-  await tester.pump();
-}
-
-Finder _profileCaptureInfoTile(String label) => find.byWidgetPredicate(
-  (widget) =>
-      widget is CatchField &&
-      widget.title == label &&
-      widget.variant == CatchFieldVariant.row,
-);
-
-Finder _profileCaptureChip(String label) =>
-    find.widgetWithText(CatchChip, label);
-
-void _tapProfileCaptureDone(WidgetTester tester) {
-  final doneButton = find.widgetWithText(CatchButton, 'Done');
-  tester.widget<CatchButton>(doneButton).onPressed?.call();
 }
 
 class _CaptureFailingImageUploadRepository extends Fake
