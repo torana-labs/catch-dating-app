@@ -221,23 +221,12 @@ class _CreatePlanStepSheetState extends State<CreatePlanStepSheet> {
   }
 }
 
-/// The lengths a plan step is offered, in minutes: five at a time while it is
-/// short, then coarser.
-const planStepLengths = [
-  5,
-  10,
-  15,
-  20,
-  30,
-  45,
-  60,
-  90,
-  120,
-  180,
-  240,
-  360,
-  480,
-  600,
+/// The lengths a plan step is offered, in minutes: every five up to an hour,
+/// every fifteen up to three, then whole hours up to twelve.
+final planStepLengths = [
+  for (var minutes = 5; minutes <= 60; minutes += 5) minutes,
+  for (var minutes = 75; minutes <= 180; minutes += 15) minutes,
+  for (var hours = 4; hours <= 12; hours++) hours * 60,
 ];
 
 /// Minutes after the start a step of an event of [eventMinutes] may begin:

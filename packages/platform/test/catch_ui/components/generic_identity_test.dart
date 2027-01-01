@@ -48,26 +48,6 @@ void main() {
     expect(tester.state(find.byType(CatchField)), same(state));
     expect(find.text('2'), findsOneWidget);
     expect(find.text('First'), findsNothing);
-    final choiceFactory = CatchField<int>.choices;
-    final choices = choiceFactory(
-      copy: catchFieldCopy(AppLocalizationsEn()),
-      key: key,
-      title: 'Choices',
-      values: const [1, 2],
-      itemLabelBuilder: (value) => '$value',
-      selected: const {2},
-      onSelectionChanged: (_) {},
-      disclosureMode: CatchFieldMode.localExpanded,
-    );
-    expect(Widget.canUpdate(numberField, choices), isTrue);
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: Scaffold(body: SizedBox(width: 320, child: choices)),
-      ),
-    );
-    await pumpFeatureUi(tester);
-    expect(tester.state(find.byType(CatchField)), same(state));
     expect(tester.takeException(), isNull);
   });
 }

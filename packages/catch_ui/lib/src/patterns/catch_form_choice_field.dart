@@ -1,5 +1,4 @@
 import 'package:catch_ui/catch_ui.dart';
-import 'package:catch_ui/src/components/catch_contract_field_policy.dart';
 import 'package:catch_ui/src/patterns/catch_form_list.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';

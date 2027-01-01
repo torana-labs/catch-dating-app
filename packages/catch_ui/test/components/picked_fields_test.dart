@@ -266,6 +266,32 @@ void main() {
     expect(picked, [1440]);
   });
 
+  testWidgets('many lengths scroll, open at the chosen one, without a search', (
+    tester,
+  ) async {
+    _useWindow(tester, const Size(390, 500));
+    await tester.pumpWidget(
+      _app(
+        CatchDurationField(
+          label: 'How long',
+          minutes: 720,
+          steps: [for (var hours = 1; hours <= 20; hours++) hours * 60],
+          onChanged: (_) {},
+        ),
+      ),
+    );
+    await tester.tap(find.byType(CatchDurationField));
+    await pumpUi(tester);
+    expect(find.byType(CatchSearchField), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byType(CatchSelectionSheet<int?>),
+        matching: find.text('12 hours').hitTestable(),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('it takes the room a text field does, so a list stays even', (
     tester,
   ) async {

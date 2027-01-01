@@ -33,6 +33,7 @@ class CatchChoiceField<T extends Object> extends StatefulWidget
     this.optional = false,
     this.placeholder,
     this.pinned = const [],
+    this.ordered = false,
   });
 
   /// The longest list that is read rather than searched.
@@ -55,6 +56,11 @@ class CatchChoiceField<T extends Object> extends StatefulWidget
   /// The few most people want from a list that is searched.
   final List<T> pinned;
 
+  /// The options run from small to large, such as lengths of time. People find
+  /// theirs by scrolling, so a long list opens at the chosen one, not with a
+  /// search.
+  final bool ordered;
+
   @override
   State<CatchChoiceField<T>> createState() => _CatchChoiceFieldState<T>();
 }
@@ -64,7 +70,8 @@ class _CatchChoiceFieldState<T extends Object>
   final _menu = MenuController();
   bool _open = false;
 
-  bool get _searches => widget.options.length > CatchChoiceField.searchFrom;
+  bool get _long => widget.options.length > CatchChoiceField.searchFrom;
+  bool get _searches => _long && !widget.ordered;
 
   void _pick(T? picked) {
     if (picked != null && picked != widget.value) {
@@ -103,8 +110,7 @@ class _CatchChoiceFieldState<T extends Object>
         .firstOrNull;
     // A phone and a long list open a sheet; the menu under the box stays shut.
     final sheet =
-        _searches ||
-        CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
+        _long || CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
     return CatchMenu<T>.anchored(
       controller: _menu,
       items: [
