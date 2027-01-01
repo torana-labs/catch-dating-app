@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:catch_host_app/programs/planner/program_controller.dart';
-import 'package:catch_host_app/programs/planner/program_create_body.dart';
 import 'package:catch_host_app/programs/planner/program_message_body.dart';
 import 'package:catch_host_app/programs/planner/program_messages_body.dart';
 import 'package:catch_host_app/programs/planner/program_planner_commands_controller.dart';
@@ -111,32 +110,6 @@ class _HostProgramMessageScreenState
           : ProgramMessageAudience.coming,
       template: template,
       name: '',
-    );
-  }
-
-  Future<void> _pickDate(ProgramMessageDraft draft) async {
-    final l10n = context.l10n;
-    final day = await showCatchBottomSheet<DateTime>(
-      context: context,
-      builder: (_) => HostProgramDaySheet(
-        title: l10n.hostProgramMessageSendOn,
-        today: ref.read(appClockProvider).now(),
-        value: draft.scheduledAt,
-      ),
-    );
-    if (day == null || !mounted) return;
-    setState(
-      () => _draft = ProgramMessageDraft(
-        anchorKind: draft.anchorKind,
-        anchorId: draft.anchorId,
-        offsetMinutes: draft.offsetMinutes,
-        // Date messages go at 10 AM on the chosen day.
-        scheduledAt: DateTime(day.year, day.month, day.day, 10),
-        audience: draft.audience,
-        template: draft.template,
-        name: draft.name,
-        audienceFunctionId: draft.audienceFunctionId,
-      ),
     );
   }
 
@@ -312,7 +285,7 @@ class _HostProgramMessageScreenState
                 hasSender: sender != null || senderRead.isLoading,
                 error: _error,
                 onChanged: (next) => setState(() => _draft = next),
-                onPickDate: () => unawaited(_pickDate(draft)),
+                today: ref.watch(appClockProvider).now(),
               ),
       ),
     );

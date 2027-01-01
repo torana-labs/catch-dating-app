@@ -1,6 +1,6 @@
 import 'package:catch_host_app/programs/planner/program_messages_body.dart';
+import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_message_models.dart';
@@ -31,7 +31,7 @@ class HostProgramMessageBody extends StatelessWidget {
     required this.hostName,
     required this.hasSender,
     required this.onChanged,
-    required this.onPickDate,
+    required this.today,
     this.error,
   });
 
@@ -52,7 +52,7 @@ class HostProgramMessageBody extends StatelessWidget {
   /// Whether the organiser has an active WhatsApp sender.
   final bool hasSender;
   final ValueChanged<ProgramMessageDraft> onChanged;
-  final VoidCallback onPickDate;
+  final DateTime today;
   final String? error;
 
   ProgramMessageDraft _with({
@@ -61,13 +61,14 @@ class HostProgramMessageBody extends StatelessWidget {
     String? audienceFunctionId,
     bool clearAnchor = false,
     int? offsetMinutes,
+    DateTime? scheduledAt,
     ProgramMessageAudience? audience,
     ProgramMessageTemplate? template,
   }) => ProgramMessageDraft(
     anchorKind: anchorKind ?? draft.anchorKind,
     anchorId: clearAnchor ? null : anchorId ?? draft.anchorId,
     offsetMinutes: offsetMinutes ?? draft.offsetMinutes,
-    scheduledAt: draft.scheduledAt,
+    scheduledAt: scheduledAt ?? draft.scheduledAt,
     audience: audience ?? draft.audience,
     template: template ?? draft.template,
     name: draft.name,
@@ -79,9 +80,13 @@ class HostProgramMessageBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final copy = catchFieldCopy(l10n);
-    final functionIds = [for (final function in functions) function.functionId];
-    final flightIds = [for (final (id, _) in flights) id];
+    final functionOptions = [
+      for (final function in functions)
+        CatchSelectionMenuItem(
+          value: function.functionId,
+          label: function.name,
+        ),
+    ];
     final tiedToFunction =
         draft.anchorKind == ProgramMessageAnchorKind.function;
     return CatchPageBody.screen(
@@ -102,9 +107,10 @@ class HostProgramMessageBody extends StatelessWidget {
           title: l10n.hostProgramMessageWhen,
           dividers: CatchSectionPlacement.spaced,
           children: [
-            CatchPageTabBar<ProgramMessageAnchorKind>.segmented(
-              selected: draft.anchorKind,
+            CatchChoiceField<ProgramMessageAnchorKind>(
+              key: const ValueKey<String>('host-programme-message-tie'),
               label: l10n.hostProgramMessageTiedToLabel,
+              value: draft.anchorKind,
               onChanged: (kind) => onChanged(
                 _with(
                   anchorKind: kind,
@@ -113,7 +119,7 @@ class HostProgramMessageBody extends StatelessWidget {
                   // be saved without being shown.
                   offsetMinutes:
                       hostProgramMessageOffsetsFor(
-                        kind,
+                        kind!,
                       ).contains(draft.offsetMinutes)
                       ? null
                       : hostProgramMessageOffsetsFor(kind).first,
@@ -124,7 +130,7 @@ class HostProgramMessageBody extends StatelessWidget {
                   if (kind != ProgramMessageAnchorKind.deadline ||
                       hasReplyBy ||
                       draft.anchorKind == kind)
-                    CatchOption(
+                    CatchSelectionMenuItem(
                       value: kind,
                       label: switch (kind) {
                         ProgramMessageAnchorKind.function =>
@@ -140,32 +146,22 @@ class HostProgramMessageBody extends StatelessWidget {
               ],
             ),
             if (tiedToFunction)
-              CatchField.select(
+              CatchChoiceField<String>(
                 key: const ValueKey<String>('host-programme-message-function'),
-                copy: copy,
-                title: l10n.hostProgramMessageFunction,
-                contractExemption: 'A function of this programme.',
-                values: functionIds,
-                value: functionIds.contains(draft.anchorId)
-                    ? draft.anchorId
-                    : null,
-                itemLabelBuilder: (id) => functions
-                    .firstWhere((function) => function.functionId == id)
-                    .name,
+                label: l10n.hostProgramMessageFunction,
+                value: draft.anchorId,
+                options: functionOptions,
                 onChanged: (id) => onChanged(_with(anchorId: id)),
               ),
             if (draft.anchorKind == ProgramMessageAnchorKind.flight)
-              CatchField.select(
+              CatchChoiceField<String>(
                 key: const ValueKey<String>('host-programme-message-flight'),
-                copy: copy,
-                title: l10n.hostProgramMessageFlight,
-                contractExemption: 'An inbound leg of this programme.',
-                values: flightIds,
-                value: flightIds.contains(draft.anchorId)
-                    ? draft.anchorId
-                    : null,
-                itemLabelBuilder: (id) =>
-                    flights.firstWhere((flight) => flight.$1 == id).$2,
+                label: l10n.hostProgramMessageFlight,
+                value: draft.anchorId,
+                options: [
+                  for (final (id, label) in flights)
+                    CatchSelectionMenuItem(value: id, label: label),
+                ],
                 onChanged: (id) => onChanged(_with(anchorId: id)),
               ),
             if (draft.anchorKind == ProgramMessageAnchorKind.flight)
@@ -178,17 +174,25 @@ class HostProgramMessageBody extends StatelessWidget {
                   onRetry: onRetryFlights,
                 ),
             if (draft.anchorKind == ProgramMessageAnchorKind.date)
-              CatchIndexRow(
+              CatchDateField(
                 key: const ValueKey<String>('host-programme-message-date'),
-                icon: CatchIcons.date,
-                title: l10n.hostProgramMessageSendOn,
-                end: CatchRowEnd.value(
-                  draft.scheduledAt == null
-                      ? l10n.hostProgramCreatePick
-                      : '${AppTimeFormatters.weekdayDayMonth(draft.scheduledAt!)}'
-                            ' · ${AppTimeFormatters.time(draft.scheduledAt!)}',
+                label: l10n.hostProgramMessageSendOn,
+                value: draft.scheduledAt,
+                note: switch (draft.scheduledAt) {
+                  final at? => AppTimeFormatters.time(at),
+                  null => null,
+                },
+                first: switch (draft.scheduledAt) {
+                  final at? when at.isBefore(today) => at,
+                  _ => today,
+                },
+                last: programLastPickableDay(today),
+                // Date messages go at 10 AM on the chosen day.
+                onChanged: (day) => onChanged(
+                  _with(
+                    scheduledAt: DateTime(day!.year, day.month, day.day, 10),
+                  ),
                 ),
-                onTap: onPickDate,
               )
             else
               CatchChoiceField<int>(
@@ -237,36 +241,36 @@ class HostProgramMessageBody extends StatelessWidget {
                 selected: draft.audience == audience,
                 onTap: () => onChanged(_with(audience: audience)),
               ),
-            if (!tiedToFunction && draft.goesToFunctionGuests)
-              CatchField.select(
-                key: const ValueKey<String>('host-programme-message-guests-of'),
-                copy: copy,
-                title: l10n.hostProgramMessageFunction,
-                contractExemption: 'A function of this programme.',
-                values: functionIds,
-                value: functionIds.contains(draft.guestsFunctionId)
-                    ? draft.guestsFunctionId
-                    : null,
-                itemLabelBuilder: (id) => functions
-                    .firstWhere((function) => function.functionId == id)
-                    .name,
-                onChanged: (id) => onChanged(_with(audienceFunctionId: id)),
-              ),
           ],
         ),
+        if (!tiedToFunction && draft.goesToFunctionGuests)
+          CatchSection(
+            dividers: CatchSectionPlacement.none,
+            children: [
+              CatchChoiceField<String>(
+                key: const ValueKey<String>('host-programme-message-guests-of'),
+                label: l10n.hostProgramMessageFunction,
+                value: draft.guestsFunctionId,
+                options: functionOptions,
+                onChanged: (id) => onChanged(_with(audienceFunctionId: id)),
+              ),
+            ],
+          ),
         CatchSection(
           title: l10n.hostProgramMessageWhat,
           dividers: CatchSectionPlacement.spaced,
           children: [
-            CatchField.select(
+            CatchChoiceField<ProgramMessageTemplate>(
               key: const ValueKey<String>('host-programme-message-template'),
-              copy: copy,
-              title: l10n.hostProgramMessageTemplate,
-              contractExemption: 'A WhatsApp template for programmes.',
-              values: ProgramMessageTemplate.values,
+              label: l10n.hostProgramMessageTemplate,
               value: draft.template,
-              itemLabelBuilder: (template) =>
-                  hostProgramMessageTemplateLabel(l10n, template),
+              options: [
+                for (final template in ProgramMessageTemplate.values)
+                  CatchSelectionMenuItem(
+                    value: template,
+                    label: hostProgramMessageTemplateLabel(l10n, template),
+                  ),
+              ],
               onChanged: (template) => onChanged(_with(template: template)),
             ),
             CatchMessagePreview(

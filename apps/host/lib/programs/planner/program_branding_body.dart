@@ -8,8 +8,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// How it looks (RbProgBranding): the credit line, the colour, the cover
-/// photo, a preview of the guest page and whether the credit shows.
+/// How it looks (RbProgBranding): a preview of the guest page, the colour,
+/// the cover photo, and the credit line with whether it shows.
 class HostProgramBrandingBody extends StatelessWidget {
   const HostProgramBrandingBody({
     super.key,
@@ -22,6 +22,7 @@ class HostProgramBrandingBody extends StatelessWidget {
     this.coverUrl,
     this.uploadingCover = false,
     this.error,
+    this.coverError,
   });
 
   final OrganizerProgramSettings program;
@@ -39,6 +40,9 @@ class HostProgramBrandingBody extends StatelessWidget {
   final bool uploadingCover;
   final String? error;
 
+  /// Why the photo picked last was not uploaded, over the button.
+  final String? coverError;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -51,71 +55,8 @@ class HostProgramBrandingBody extends StatelessWidget {
             icon: CatchIcons.error,
             body: error!,
           ),
-        CatchFieldLanes.single(
-          child: CatchField.input(
-            key: const ValueKey<String>('host-programme-branding-credit'),
-            copy: catchFieldCopy(l10n),
-            title: l10n.hostProgramBrandingShownAs,
-            helperText: l10n.hostProgramBrandingShownAsHelp,
-            contract: CatchContractConstraints
-                .updateOrganizerProgramCallablePayloadBrandingCreditLine,
-            initialValue: credit ?? '',
-            maxLength: 120,
-            textCapitalization: TextCapitalization.words,
-            onChanged: (value) => onChanged(
-              value.trim().isEmpty
-                  ? branding.copyWith(clearCredit: true)
-                  : branding.copyWith(creditLine: value.trim()),
-            ),
-          ),
-        ),
-        CatchSection(
-          children: [
-            CatchChoiceField<ProgramBrandColor>(
-              key: const ValueKey<String>('host-programme-branding-color'),
-              label: l10n.hostProgramBrandingColour,
-              value: branding.color,
-              options: [
-                for (final color in ProgramBrandColor.values)
-                  CatchSelectionMenuItem(
-                    value: color,
-                    label: hostProgramBrandColorLabel(l10n, color),
-                    format: programBrandFormat(color),
-                  ),
-              ],
-              onChanged: (color) => onChanged(branding.copyWith(color: color)),
-            ),
-          ],
-        ),
-        CatchSection(
-          title: l10n.hostProgramBrandingCover,
-          dividers: CatchSectionPlacement.none,
-          children: [
-            CatchNetworkImage(
-              coverUrl ?? '',
-              aspect: 16 / 9,
-              corner: CatchNetworkImageSize.lg,
-              placeholder: CatchNetworkImageColor.tile,
-              semanticLabel: branding.coverImagePath == null
-                  ? l10n.hostProgramBrandingNoCover
-                  : l10n.hostProgramBrandingHasCover,
-            ),
-            CatchButton(
-              key: const ValueKey<String>('host-programme-branding-cover'),
-              label: l10n.hostProgramBrandingChangeCover,
-              variant: CatchButtonVariant.secondary,
-              size: CatchButtonSize.sm,
-              leading: CatchIcon(CatchIcons.addPhoto),
-              status: uploadingCover
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
-              onPressed: uploadingCover ? null : onChangeCover,
-            ),
-          ],
-        ),
         CatchSection(
           title: l10n.hostProgramBrandingPreview,
-          note: l10n.hostProgramBrandingPreviewNote,
           dividers: CatchSectionPlacement.none,
           children: [
             // What guests see, in the guests' voice.
@@ -148,24 +89,81 @@ class HostProgramBrandingBody extends StatelessWidget {
           ],
         ),
         CatchSection(
-          title: l10n.hostProgramBrandingCredit,
           children: [
-            CatchIndexRow(
-              title: l10n.hostProgramBrandingShowCredit,
-              onTap: null,
-              density: CatchIndexRowSize.roomy,
-              end: CatchRowEnd.control(
-                CatchToggleInput(
-                  key: const ValueKey<String>('host-programme-branding-show'),
-                  value: showCredit,
-                  semanticLabel: l10n.hostProgramBrandingShowCredit,
-                  contractExemption:
-                      'Controls presence of the optional branding.creditLine string; it is not a persisted boolean.',
-                  onChanged: onShowCredit,
-                ),
-              ),
+            CatchChoiceField<ProgramBrandColor>(
+              key: const ValueKey<String>('host-programme-branding-color'),
+              label: l10n.hostProgramBrandingColour,
+              value: branding.color,
+              options: [
+                for (final color in ProgramBrandColor.values)
+                  CatchSelectionMenuItem(
+                    value: color,
+                    label: hostProgramBrandColorLabel(l10n, color),
+                    format: programBrandFormat(color),
+                  ),
+              ],
+              onChanged: (color) => onChanged(branding.copyWith(color: color)),
             ),
           ],
+        ),
+        CatchSection(
+          title: l10n.hostProgramBrandingCover,
+          dividers: CatchSectionPlacement.none,
+          children: [
+            CatchNetworkImage(
+              coverUrl ?? '',
+              aspect: 16 / 9,
+              corner: CatchNetworkImageSize.lg,
+              placeholder: CatchNetworkImageColor.tile,
+              semanticLabel: branding.coverImagePath == null
+                  ? l10n.hostProgramBrandingNoCover
+                  : l10n.hostProgramBrandingHasCover,
+            ),
+            if (coverError case final error?)
+              CatchNotice.inline(tone: CatchNoticeTone.danger, body: error),
+            CatchButton(
+              key: const ValueKey<String>('host-programme-branding-cover'),
+              label: l10n.hostProgramBrandingChangeCover,
+              variant: CatchButtonVariant.secondary,
+              size: CatchButtonSize.sm,
+              leading: CatchIcon(CatchIcons.addPhoto),
+              status: uploadingCover
+                  ? CatchButtonStatus.loading
+                  : CatchButtonStatus.idle,
+              onPressed: uploadingCover ? null : onChangeCover,
+            ),
+          ],
+        ),
+        CatchSection(
+          title: l10n.hostProgramBrandingCredit,
+          children: [
+            CatchSettingRow(
+              key: const ValueKey<String>('host-programme-branding-show'),
+              title: l10n.hostProgramBrandingShowCredit,
+              value: showCredit,
+              contractExemption:
+                  'Controls presence of the optional branding.creditLine string; it is not a persisted boolean.',
+              onChanged: onShowCredit,
+            ),
+          ],
+        ),
+        CatchFieldLanes.single(
+          child: CatchField.input(
+            key: const ValueKey<String>('host-programme-branding-credit'),
+            copy: catchFieldCopy(l10n),
+            title: l10n.hostProgramBrandingShownAs,
+            helperText: l10n.hostProgramBrandingShownAsHelp,
+            contract: CatchContractConstraints
+                .updateOrganizerProgramCallablePayloadBrandingCreditLine,
+            initialValue: credit ?? '',
+            maxLength: 120,
+            textCapitalization: TextCapitalization.words,
+            onChanged: (value) => onChanged(
+              value.trim().isEmpty
+                  ? branding.copyWith(clearCredit: true)
+                  : branding.copyWith(creditLine: value.trim()),
+            ),
+          ),
         ),
       ],
     );

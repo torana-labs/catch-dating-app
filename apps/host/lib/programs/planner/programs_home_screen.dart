@@ -69,6 +69,9 @@ class _HostProgramsHomeScreenState
     final page = catchAsyncStateFromAsyncValue(
       ref.watch(organizerProgramRowsStreamProvider(organizerId)),
     );
+    final createLabel = plannerRoot
+        ? l10n.hostPlannerNavigationNewWedding
+        : l10n.hostProgramsHomeNew;
     void create() => context.pushNamed(
       Routes.hostCreateProgramScreen.name,
       pathParameters: {'organizerId': organizerId},
@@ -85,12 +88,7 @@ class _HostProgramsHomeScreenState
           title: plannerRoot
               ? l10n.hostPlannerNavigationWeddings
               : l10n.hostProgramsHomeTitle,
-          button: CatchTopBarAction(
-            label: plannerRoot
-                ? l10n.hostPlannerNavigationNewWedding
-                : l10n.hostProgramsHomeNew,
-            onPressed: create,
-          ),
+          button: CatchTopBarAction(label: createLabel, onPressed: create),
         ),
         body: HostProgramsHomeBody(
           status: page.error != null
@@ -106,6 +104,8 @@ class _HostProgramsHomeScreenState
           ),
           restoringId: _restoringId,
           onRestore: (row) => unawaited(_restore(row)),
+          createLabel: createLabel,
+          onCreate: create,
           onRetry: () =>
               ref.invalidate(organizerProgramRowsStreamProvider(organizerId)),
         ),

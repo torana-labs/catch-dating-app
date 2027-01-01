@@ -2,10 +2,10 @@ import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 
-/// A household's answer for one function as the grid's badge: "4/4" when
-/// everyone invited is coming, "3/4" when some are, "Maybe", "?" for no
-/// reply and "–" when nobody there was invited. A missing reply has a dashed
-/// edge: it is still waiting.
+/// A household's answer for one function as a badge in the wide table: "4/4"
+/// when everyone invited is coming, "3/4" when some are, "Maybe", "No reply"
+/// and "–" when nobody there was invited. Only a missing reply has the dashed
+/// edge of something still waiting: it is the one the host has to ask for.
 CatchBadge programCellBadge(AppLocalizations l10n, HostProgramCell cell) {
   final count = l10n.hostProgramCellCount(
     coming: cell.coming,
@@ -15,7 +15,7 @@ CatchBadge programCellBadge(AppLocalizations l10n, HostProgramCell cell) {
     HostProgramCellKind.everyone => CatchBadge(
       label: count,
       tone: CatchBadgeTone.success,
-      semanticLabel: l10n.hostProgramKeyEveryone,
+      semanticLabel: l10n.staffGuestsComing,
     ),
     HostProgramCellKind.some => CatchBadge(
       label: count,
@@ -27,9 +27,8 @@ CatchBadge programCellBadge(AppLocalizations l10n, HostProgramCell cell) {
       semanticLabel: l10n.hostProgramKeyMaybe,
     ),
     HostProgramCellKind.noReply => CatchBadge(
-      label: l10n.hostProgramCellNoReply,
+      label: l10n.hostProgramKeyNoReply,
       emphasis: CatchBadgeEmphasis.outline,
-      semanticLabel: l10n.hostProgramKeyNoReply,
     ),
     HostProgramCellKind.none => CatchBadge(
       label: count,
@@ -42,7 +41,7 @@ CatchBadge programCellBadge(AppLocalizations l10n, HostProgramCell cell) {
   };
 }
 
-/// One guest's answer for one function as a badge: Yes, Maybe, No, "?" or
+/// One guest's answer for one function as a badge: Yes, Maybe, No, No reply or
 /// "–".
 CatchBadge programReplyBadge(AppLocalizations l10n, HostProgramReply reply) =>
     switch (reply) {
@@ -53,9 +52,8 @@ CatchBadge programReplyBadge(AppLocalizations l10n, HostProgramReply reply) =>
       HostProgramReply.maybe => CatchBadge(label: l10n.hostProgramCellMaybe),
       HostProgramReply.declined => CatchBadge(label: l10n.hostProgramReplyNo),
       HostProgramReply.noReply => CatchBadge(
-        label: l10n.hostProgramCellNoReply,
+        label: l10n.hostProgramKeyNoReply,
         emphasis: CatchBadgeEmphasis.outline,
-        semanticLabel: l10n.hostProgramKeyNoReply,
       ),
       HostProgramReply.notInvited => CatchBadge(
         label: l10n.hostProgramCellNotInvited,

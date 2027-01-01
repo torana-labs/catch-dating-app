@@ -111,13 +111,22 @@ void main() {
         hasSender: true,
         hasReplyBy: hasReplyBy,
         onChanged: (draft) => changed = draft,
-        onPickDate: () {},
+        today: plannerNow,
       ),
     );
+    final tie = find.byKey(const ValueKey('host-programme-message-tie'));
     await pump(hasReplyBy: false);
+    await tester.tap(tie);
+    await pumpFeatureUi(tester);
+    expect(find.text('A flight'), findsOneWidget);
     expect(find.text('Reply by'), findsNothing);
+    await tester.tap(find.text('A flight'));
+    await pumpFeatureUi(tester);
     await pump(hasReplyBy: true);
+    await tester.tap(tie);
+    await pumpFeatureUi(tester);
     await tester.tap(find.text('Reply by'));
+    await pumpFeatureUi(tester);
     expect(changed?.anchorKind, ProgramMessageAnchorKind.deadline);
     expect(programDeadlineMessageOffsets, contains(changed?.offsetMinutes));
   });
@@ -170,7 +179,7 @@ void main() {
         hostName: 'Aditi and Kabir',
         hasSender: true,
         onChanged: (draft) => changed = draft,
-        onPickDate: () {},
+        today: plannerNow,
       ),
     );
     await pump(
@@ -189,7 +198,10 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('goes out even at night'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('host-programme-message-tie')));
+    await pumpFeatureUi(tester);
     await tester.tap(find.text('A flight'));
+    await pumpFeatureUi(tester);
     // The guests stay the Sangeet's.
     expect(changed?.guestsFunctionId, 'sangeet');
     await pump(changed!);
@@ -246,7 +258,7 @@ void main() {
     );
     expect(find.text('Next: The itinerary, on 5 December'), findsOneWidget);
     expect(find.text('2 planned'), findsOneWidget);
-    await tester.tap(find.text('See all'));
+    await tester.tap(find.text('Next: The itinerary, on 5 December'));
     expect(seeAll, 1);
   });
 
@@ -271,7 +283,7 @@ void main() {
         hostName: 'Aditi and Kabir',
         hasSender: false,
         onChanged: (draft) => changed = draft,
-        onPickDate: () {},
+        today: plannerNow,
       ),
     );
     expect(
@@ -311,7 +323,14 @@ void main() {
     );
     expect(find.text('Checked in: 184 of 266'), findsOneWidget);
     expect(find.text('Dinner opens'), findsOneWidget);
-    expect(find.text('2 open'), findsOneWidget);
+    expect(find.text('82 still to come'), findsOneWidget);
+    // The morning's function is over.
+    expect(find.text('Haldi'), findsNothing);
+    // What needs an answer stands before the travel counts.
+    expect(
+      tester.getTopLeft(find.text('Needs you')).dy,
+      lessThan(tester.getTopLeft(find.text('Travel and hotels')).dy),
+    );
     expect(
       find.text('A car has waited 20 minutes at the airport'),
       findsNothing,
@@ -320,6 +339,52 @@ void main() {
     expect(actions, [ProgramAlertAction.claim]);
     await tester.tap(find.text('All alerts'));
     expect(all, 1);
+  });
+
+  testWidgets('a failed answer is said over its alert, and goes with it', (
+    tester,
+  ) async {
+    Future<void> pump(String failed) => pumpPlannerBody(
+      tester,
+      HostProgramLiveBoardBody(
+        status: HostProgramStatus.ready,
+        board: staffLiveBoard(),
+        failedAlertId: failed,
+        onRetry: () {},
+        onAction: (_, _) {},
+        onAllAlerts: () {},
+      ),
+    );
+    final failure = find.byKey(const ValueKey('host-programme-alert-failure'));
+    await pump(staffLiveBoard().open.last.alertId);
+    expect(failure, findsOneWidget);
+    // Someone else has settled that alert since.
+    await pump('settled');
+    expect(failure, findsNothing);
+  });
+
+  testWidgets('a photo that did not upload says so at its button', (
+    tester,
+  ) async {
+    await pumpPlannerBody(
+      tester,
+      HostProgramBrandingBody(
+        program: plannerBrandedProgram,
+        branding: plannerBrandedProgram.branding,
+        showCredit: true,
+        coverError: 'It did not upload',
+        onChanged: (_) {},
+        onShowCredit: (_) {},
+        onChangeCover: () {},
+      ),
+    );
+    final button = find.byKey(const ValueKey('host-programme-branding-cover'));
+    final said = tester.getRect(find.text('It did not upload'));
+    expect(said.bottom, lessThan(tester.getRect(button).top));
+    expect(
+      said.top,
+      greaterThan(tester.getRect(find.text('Cover photo')).bottom),
+    );
   });
 
   test('branding reads its default and the stored look', () {
@@ -378,7 +443,7 @@ void main() {
     expect(cover, isTrue);
   });
 
-  testWidgets('the planner home totals guests and opens a programme', (
+  testWidgets('the planner home says how each programme stands and opens it', (
     tester,
   ) async {
     String? opened;
@@ -388,15 +453,39 @@ void main() {
         status: HostProgramsHomeStatus.ready,
         programs: plannerOverview,
         now: plannerNow,
+        createLabel: 'New program',
+        onCreate: () {},
         onOpen: (row) => opened = row.programId,
         onRetry: () {},
       ),
     );
-    expect(find.text('552'), findsOneWidget);
-    expect(find.text('312 guests · 196 flying in'), findsOneWidget);
+    expect(
+      find.text('312 guests · 72% replied · 196 flying in'),
+      findsOneWidget,
+    );
     expect(find.text('In 45 days'), findsOneWidget);
     await tester.tap(find.text('Sana and Imran’s wedding'));
     expect(opened, 'sana-imran');
+  });
+
+  testWidgets('with no programmes the home offers to start one', (
+    tester,
+  ) async {
+    var created = 0;
+    await pumpPlannerBody(
+      tester,
+      HostProgramsHomeBody(
+        status: HostProgramsHomeStatus.ready,
+        programs: const [],
+        now: plannerNow,
+        createLabel: 'New program',
+        onCreate: () => created++,
+        onOpen: (_) {},
+        onRetry: () {},
+      ),
+    );
+    await tester.tap(find.text('New program'));
+    expect(created, 1);
   });
 
   testWidgets('the events row shows guests, flights and replies', (

@@ -2,14 +2,13 @@ import 'dart:async';
 
 import 'package:catch_host_app/programs/planner/program_commands.dart';
 import 'package:catch_host_app/programs/planner/program_controller.dart';
-import 'package:catch_host_app/programs/planner/program_create_body.dart';
 import 'package:catch_host_app/programs/planner/program_details_body.dart';
+import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/routing/route_contract.dart';
-import 'package:catch_programmes/domain/program_calendar.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -37,61 +36,6 @@ class _HostProgramDetailsScreenState
   OrganizerProgramSettings? _opened;
   HostProgramDetailsDraft? _draft;
   bool _saving = false;
-
-  Future<void> _pickDay({required bool first}) async {
-    final draft = _draft!;
-    final l10n = context.l10n;
-    final now = programCalendarDateAtInstant(
-      ref.read(appClockProvider).now(),
-      draft.timezone,
-    );
-    final today = DateTime(now.year, now.month, now.day);
-    final day = await showCatchBottomSheet<DateTime>(
-      context: context,
-      builder: (_) => HostProgramDaySheet(
-        title: first
-            ? l10n.hostProgramCreateFirstDay
-            : l10n.hostProgramCreateLastDay,
-        today: today,
-        value: first ? draft.first : draft.last,
-        // A program under way keeps the day it began.
-        min: first
-            ? (draft.first.isBefore(today) ? draft.first : today)
-            : draft.first,
-      ),
-    );
-    if (day == null || !mounted) return;
-    setState(
-      () => _draft = first
-          ? _draft!.copyWith(first: day)
-          : _draft!.copyWith(last: day),
-    );
-  }
-
-  Future<void> _pickReplyBy() async {
-    final draft = _draft!;
-    final l10n = context.l10n;
-    final now = programCalendarDateAtInstant(
-      ref.read(appClockProvider).now(),
-      draft.timezone,
-    );
-    final today = DateTime(now.year, now.month, now.day);
-    final day = await showCatchBottomSheet<DateTime>(
-      context: context,
-      builder: (_) => HostProgramDaySheet(
-        title: l10n.hostProgramDetailsReplyBy,
-        today: today,
-        value: draft.replyBy,
-        // A date that has passed stays pickable.
-        min: switch (draft.replyBy) {
-          final set? when set.isBefore(today) => set,
-          _ => today,
-        },
-      ),
-    );
-    if (day == null || !mounted) return;
-    setState(() => _draft = _draft!.withReplyBy(day));
-  }
 
   Future<void> _save() async {
     final program = _opened!;
@@ -177,9 +121,10 @@ class _HostProgramDetailsScreenState
                 saved: saved!,
                 draft: draft,
                 onChanged: (next) => setState(() => _draft = next),
-                onFirstDay: () => unawaited(_pickDay(first: true)),
-                onLastDay: () => unawaited(_pickDay(first: false)),
-                onReplyBy: () => unawaited(_pickReplyBy()),
+                today: programLocalDay(
+                  ref.watch(appClockProvider).now(),
+                  draft.timezone,
+                ),
               ),
       ),
     );

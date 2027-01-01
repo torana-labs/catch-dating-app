@@ -1,7 +1,6 @@
 import 'package:catch_audience/parts/host_event_guest_row.dart';
 import 'package:catch_bookings/parts/host_event_close_out_row.dart';
 import 'package:catch_host_app/events/widgets/events_programs_section.dart';
-import 'package:catch_host_app/programs/planner/parts/program_household_reply_row.dart';
 import 'package:catch_host_app/programs/planner/program_body.dart';
 import 'package:catch_host_app/programs/planner/program_guests_body.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
@@ -19,8 +18,6 @@ void main() {
   final cases = <(Type, WidgetBuilder, int)>[
     (StaffDispatchCarCard, staffDispatchCarCardUseCase, 1),
     (StaffHotelTripCard, staffHotelTripCardUseCase, 1),
-    (ProgramReplyKeyRow, programReplyKeyRowUseCase, 1),
-    (ProgramGridHeader, programGridHeaderUseCase, 1),
     (HostProgramSpotlightHeader, hostProgramSpotlightHeaderUseCase, 1),
     (HostProgramGuestFilterTabBar, hostProgramGuestFilterTabBarUseCase, 1),
     (HostProgramStateBody, hostProgramStateBodyUseCase, 2),

@@ -3,7 +3,6 @@ import 'package:catch_audience/parts/host_event_guest_row.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_bookings/parts/host_event_close_out_row.dart';
 import 'package:catch_host_app/events/widgets/events_programs_section.dart';
-import 'package:catch_host_app/programs/planner/parts/program_household_reply_row.dart';
 import 'package:catch_host_app/programs/planner/program_body.dart';
 import 'package:catch_host_app/programs/planner/program_guests_body.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
@@ -146,27 +145,6 @@ Widget staffHotelTripCardUseCase(BuildContext context) => CatchStack(
       now: _now,
       rooms: const {'Neha Mehra': '214'},
       onArrived: widgetbookNoop,
-    ),
-  ],
-);
-
-@widgetbook.UseCase(
-  name: 'Reply key',
-  type: ProgramReplyKeyRow,
-  path: _programsPath,
-)
-Widget programReplyKeyRowUseCase(BuildContext context) =>
-    const CatchStack(children: [ProgramReplyKeyRow()]);
-
-@widgetbook.UseCase(
-  name: 'Function names over the grid',
-  type: ProgramGridHeader,
-  path: _programsPath,
-)
-Widget programGridHeaderUseCase(BuildContext context) => const CatchStack(
-  children: [
-    ProgramGridHeader(
-      names: ['Mehendi', 'Sangeet', 'Haldi', 'Wedding', 'Reception'],
     ),
   ],
 );
