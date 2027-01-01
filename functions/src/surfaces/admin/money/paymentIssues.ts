@@ -38,6 +38,8 @@ import {publicPaymentLedger} from
   "../../../domain/payments/publicEventPayments";
 import {cancelPaidEventAdmission} from
   "../../../domain/bookings/eventCheckout/eventPaymentCancellation";
+import {duplicatePayment, recordDuplicatePaymentRefund} from
+  "../../../domain/bookings/duplicatePayments";
 import {pastDeletionRefunds, startPastDeletionRefund,
   type PastDeletionRefund} from
   "../../../domain/bookings/pastDeletionRefunds";
@@ -335,13 +337,14 @@ export async function openIssues(db: FirebaseFirestore.Firestore,
         .where("commission.overCapWithheldMinor", ">", 0).limit(200).get(),
     ]);
   const issues = [...checkouts.flat(),
-    ...[...signUpFailed.docs, ...refundFailed.docs, ...refundsDue.docs,
-      ...blocked.docs].map((doc) => {
+    ...[...signUpFailed.docs, ...refundFailed.docs, ...refundsDue.docs]
+      .map((doc) => nativeIssue(doc.id, doc.data(), nowMillis)),
+    ...await Promise.all(blocked.docs.map((doc) => {
       const source = checkoutSources.find((entry) =>
         entry === doc.get("purpose"));
       return source ? checkoutIssue(source, doc.id, doc.data(), nowMillis) :
-        nativeIssue(doc.id, doc.data(), nowMillis);
-    }),
+        blockedAppIssue(db, doc, nowMillis);
+    })),
     ...pastDeletions.map(pastDeletionIssue),
     ...bills.docs.map((doc) => billIssue(doc.data() as OrganizerBillDocument,
       nowMillis)),
@@ -357,8 +360,8 @@ export async function openIssues(db: FirebaseFirestore.Firestore,
     .map((snap) => [snap.get("issueId") as string,
       snap.data() as MoneyIssueResolutionDocument]));
   // A record that moved on after being closed is a new issue.
-  const open = unique.filter((issue) =>
-    resolved.get(issue.issueId)?.statusAtResolution !== issue.status);
+  const open = await withEventNames(db, unique.filter((issue) =>
+    resolved.get(issue.issueId)?.statusAtResolution !== issue.status));
   const organizerIds = [...new Set(open.flatMap((issue) =>
     issue.organizerId && !issue.organizerName ? [issue.organizerId] : []))];
   const organizers = organizerIds.length ? await db.getAll(...organizerIds
@@ -369,6 +372,46 @@ export async function openIssues(db: FirebaseFirestore.Firestore,
   return open.map((issue) => ({...issue, organizerName: issue.organizerName ??
     (issue.organizerId ? names.get(issue.organizerId) ?? null : null)}))
     .sort((a, b) => a.waitingSinceMillis - b.waitingSinceMillis);
+}
+
+/**
+ * An in-app payment that blocks an account deletion. When its booking was
+ * paid for twice, only the extra payment is shown, and staff can record that
+ * they gave it back. Any other one needs a closer look first.
+ */
+async function blockedAppIssue(db: FirebaseFirestore.Firestore,
+  doc: FirebaseFirestore.QueryDocumentSnapshot, nowMillis: number):
+  Promise<Issue | null> {
+  const issue = nativeIssue(doc.id, doc.data(), nowMillis);
+  if (issue?.title !== deletionBlockedTitle) return issue;
+  const duplicate = await duplicatePayment(db, doc.id,
+    doc.data() as PaymentDocument);
+  if (!duplicate) return issue;
+  return duplicate.ownsBooking ? null : {...issue, canRecordRefund: true};
+}
+
+/** Names the event, and its organizer, where a payment only keeps its id. */
+async function withEventNames(db: FirebaseFirestore.Firestore,
+  issues: Issue[]): Promise<Issue[]> {
+  const unnamed = (issue: Issue) => issue.eventId !== null &&
+    issue.subtitle.endsWith(` · ${issue.eventId}`);
+  const ids = [...new Set(issues.filter(unnamed)
+    .map((issue) => issue.eventId!))];
+  if (!ids.length) return issues;
+  const events = new Map((await db.getAll(...ids.map((id) =>
+    db.collection("events").doc(id)))).map((snap) => [snap.id, snap]));
+  return issues.map((issue) => {
+    const event = unnamed(issue) ? events.get(issue.eventId!) : undefined;
+    if (!event?.exists) return issue;
+    const name = event.get("name");
+    const organizerId = event.get("organizerId");
+    return {...issue,
+      subtitle: typeof name === "string" && name ?
+        `${issue.subtitle.slice(0, -issue.eventId!.length)}${name}`
+          .slice(0, 200) : issue.subtitle,
+      organizerId: issue.organizerId ??
+        (typeof organizerId === "string" ? organizerId : null)};
+  });
 }
 
 function counts(issues: Issue[]): Result["counts"] {
@@ -547,15 +590,17 @@ async function adminManagePaymentIssuesWork(
     } else if (data.action === "recordRefund") {
       if (!issue.canRecordRefund) {
         throw new HttpsError("failed-precondition",
-          "Only a website, offer or membership payment waiting for a " +
-          "refund can be recorded as refunded.");
+          "Only a payment waiting for a refund can be recorded as refunded.");
       }
       if (!data.note?.trim()) {
         throw new HttpsError("invalid-argument",
-          "Say how the organizer refunded the guest.");
+          issue.source === "payments" ? "Say how the guest was refunded." :
+            "Say how the organizer refunded the guest.");
       }
-      statusAfter = await deps.recordRefund(db, source, issue.targetId,
-        actor.uid);
+      // An app booking paid for twice: the extra payment was given back.
+      statusAfter = issue.source === "payments" ?
+        await recordDuplicatePaymentRefund(db, issue.targetId, deps.now()) :
+        await deps.recordRefund(db, source, issue.targetId, actor.uid);
       outcome = {issueId: issue.issueId, result: "refunded", statusAfter};
       action = "recordedRefund";
     } else {
