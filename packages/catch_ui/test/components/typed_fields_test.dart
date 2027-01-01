@@ -301,6 +301,25 @@ void main() {
       }
     });
 
+    testWidgets('a plate turns into capitals as it is typed, uncorrected', (
+      tester,
+    ) async {
+      final typed = <String>[];
+      await tester.pumpWidget(
+        _app(
+          CatchTextField(
+            label: 'Number plate',
+            value: '',
+            mode: CatchTextFieldMode.capitals,
+            onChanged: typed.add,
+          ),
+        ),
+      );
+      await tester.enterText(find.byType(TextField), 'rj 27 ta 4512');
+      expect(typed.single, 'RJ 27 TA 4512');
+      expect(_box(tester).autocorrect, isFalse);
+    });
+
     testWidgets('its job sets the keyboard, the capitals and the sign', (
       tester,
     ) async {
@@ -340,6 +359,12 @@ void main() {
           TextInputType.text,
           TextCapitalization.none,
           '@',
+        ),
+        (
+          CatchTextFieldMode.capitals,
+          TextInputType.text,
+          TextCapitalization.characters,
+          null,
         ),
       ]) {
         await tester.pumpWidget(

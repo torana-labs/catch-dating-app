@@ -1,8 +1,6 @@
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 /// A choice in the dispatch sheet: a vehicle class, a vendor or a party to
@@ -47,7 +45,7 @@ class StaffDispatchSheet extends StatelessWidget {
 
   /// Vendor, people and destination: "Lantern Lane Travels · 6 guests to the Haveli".
   final String summary;
-  final TextEditingController plate;
+  final String plate;
   final ValueChanged<String> onPlateChanged;
   final List<StaffDispatchChoice> classes;
   final String classId;
@@ -99,19 +97,14 @@ class StaffDispatchSheet extends StatelessWidget {
         children: [
           if (error case final message?)
             CatchNotice.inline(tone: CatchNoticeTone.danger, body: message),
-          CatchFieldLanes.single(
-            child: CatchField.input(
-              key: const ValueKey<String>('staff-dispatch-plate'),
-              copy: catchFieldCopy(l10n),
-              title: l10n.hostStaffDispatchPlate,
-              placeholder: l10n.hostStaffDispatchPlateHint,
-              contractExemption:
-                  'The dispatch command validates the plate; no field constraint is generated for it.',
-              controller: plate,
-              onChanged: onPlateChanged,
-              keyboardType: TextInputType.visiblePassword,
-              textCapitalization: TextCapitalization.characters,
-            ),
+          CatchTextField(
+            // No contract: the dispatch command checks the plate itself.
+            key: const ValueKey<String>('staff-dispatch-plate'),
+            label: l10n.hostStaffDispatchPlate,
+            example: l10n.hostStaffDispatchPlateHint,
+            mode: CatchTextFieldMode.capitals,
+            value: plate,
+            onChanged: onPlateChanged,
           ),
           if (classes.length > 1)
             CatchStack(
