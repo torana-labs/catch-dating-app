@@ -1603,7 +1603,7 @@
     "x-surface": "auth.phone",
     "x-max-chars": 24
   },
-  "authSearchCountryHint": "Search countries",
+  "authSearchCountryHint": "Search country",
   "@authSearchCountryHint": {
     "description": "Search hint in the country-code picker.",
     "x-audience": "shared",
@@ -26349,7 +26349,7 @@
   "@hostProgramMessagePreviewCar": {"description": "Template preview: car ready.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramMessagePreviewReply": "Please tell us who is coming so we can plan for you.",
   "@hostProgramMessagePreviewReply": {"description": "Template preview: RSVP reminder.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
-  "hostProgramMessageQuietTitle": "When messages go out",
+  "hostProgramMessageQuietTitle": "Quiet hours and consent",
   "@hostProgramMessageQuietTitle": {"description": "Message page notice title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramMessageQuietBody": "Messages wait until morning during quiet hours, and only go to guests who agreed to WhatsApp.",
   "@hostProgramMessageQuietBody": {"description": "Message page notice body.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
