@@ -1930,7 +1930,7 @@ function buildCandidates() {
         "MatchTesterSheet",
         "PaymentReceiptSheet",
         "WriteReviewSheet",
-        "PublicProfileReportSheet",
+        "PersonReportSheet",
       ],
     },
     {
