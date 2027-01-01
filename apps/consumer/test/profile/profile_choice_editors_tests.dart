@@ -491,39 +491,40 @@ void _registerProfileChoiceEditorsTests() {
     expect(_catchChip(EducationLevel.highSchool.label), findsNothing);
   });
 
-  testWidgets('languages can clear the last value, without saying it is optional', (
-    tester,
-  ) async {
-    final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(
-      name: 'Suvrat Garg',
-    ).copyWith(languages: const [Language.english]);
-    await _pumpEditableProfileTab(tester, user, repository);
+  testWidgets(
+    'languages can clear the last value, without saying it is optional',
+    (tester) async {
+      final repository = FakeProfileEditUserProfileRepository();
+      final user = buildUser(
+        name: 'Suvrat Garg',
+      ).copyWith(languages: const [Language.english]);
+      await _pumpEditableProfileTab(tester, user, repository);
 
-    final languagesTile = _profileInfoTile('Languages');
-    await _dragProfileTabUntilVisible(tester, languagesTile);
-    await tester.tap(languagesTile);
-    await _pumpProfileSheet(tester);
+      final languagesTile = _profileInfoTile('Languages');
+      await _dragProfileTabUntilVisible(tester, languagesTile);
+      await tester.tap(languagesTile);
+      await _pumpProfileSheet(tester);
 
-    expect(
-      find.descendant(
-        of: languagesTile,
-        matching: find.textContaining('Optional'),
-      ),
-      findsNothing,
-    );
-    await tester.tap(_catchChip(Language.english.label));
-    await _pumpProfileSheet(tester);
-    expect(
-      tester.widget<CatchChip>(_catchChip(Language.english.label)).selected,
-      isFalse,
-    );
+      expect(
+        find.descendant(
+          of: languagesTile,
+          matching: find.textContaining('Optional'),
+        ),
+        findsNothing,
+      );
+      await tester.tap(_catchChip(Language.english.label));
+      await _pumpProfileSheet(tester);
+      expect(
+        tester.widget<CatchChip>(_catchChip(Language.english.label)).selected,
+        isFalse,
+      );
 
-    await _tapInlineDone(tester);
-    await _pumpProfileSheet(tester);
+      await _tapInlineDone(tester);
+      await _pumpProfileSheet(tester);
 
-    expect(repository.updatedFields, {'languages': <String>[]});
-  });
+      expect(repository.updatedFields, {'languages': <String>[]});
+    },
+  );
 
   testWidgets('single-choice empty draft does not show stale saved value', (
     tester,
