@@ -42,35 +42,38 @@ class HostFormatsRulesBody extends StatelessWidget {
       },
       sample: HostFormatsRulesState.sample,
       sectionsBuilder: (state) {
-    return [
-        CatchSection(
-          title: l10n.hostFormatsRulesAnswers,
-          action: state.canAdd
-              ? CatchSectionAction(label: l10n.hostFormatsRulesAdd, onPressed: onAdd)
-              : null,
-          empty: state.canAdd
-              ? l10n.hostFormatsRulesNone
-              : l10n.hostFormatsRulesNoQuestions,
-          children: [
-            for (final rule in state.rules)
-              FormatsRuleRow(
-                key: ValueKey<String>('formats-rule-${rule.rule.featureId}'),
-                rule: rule.rule,
-                question: rule.question,
-                formTitle: rule.formTitle,
-                coverage: rule.coverage,
-                rosterCount: state.rosterCount,
-                onTap: () => onOpen(rule),
-              ),
-          ],
-        ),
-        CatchNotice.inline(
-          title: l10n.hostFormatsConsentTitle,
-          body: l10n.hostFormatsConsentBody,
-          tone: CatchNoticeTone.neutral,
-          icon: CatchIcons.protected,
-        ),
-      ];
+        return [
+          CatchSection(
+            title: l10n.hostFormatsRulesAnswers,
+            action: state.canAdd
+                ? CatchSectionAction(
+                    label: l10n.hostFormatsRulesAdd,
+                    onPressed: onAdd,
+                  )
+                : null,
+            empty: state.canAdd
+                ? l10n.hostFormatsRulesNone
+                : l10n.hostFormatsRulesNoQuestions,
+            children: [
+              for (final rule in state.rules)
+                FormatsRuleRow(
+                  key: ValueKey<String>('formats-rule-${rule.rule.featureId}'),
+                  rule: rule.rule,
+                  question: rule.question,
+                  formTitle: rule.formTitle,
+                  coverage: rule.coverage,
+                  rosterCount: state.rosterCount,
+                  onTap: () => onOpen(rule),
+                ),
+            ],
+          ),
+          CatchNotice.inline(
+            title: l10n.hostFormatsConsentTitle,
+            body: l10n.hostFormatsConsentBody,
+            tone: CatchNoticeTone.neutral,
+            icon: CatchIcons.protected,
+          ),
+        ];
       },
     );
   }

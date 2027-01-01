@@ -176,48 +176,46 @@ class HostLiveScoreEntrySection extends StatelessWidget {
           : null,
       children: [
         for (final side in sides)
-                  CatchIndexRow(
-                    key: ValueKey<String>('host-live-scores-${side.id}'),
-                    title: side.label,
-                    subtitle: switch ((side.courtIndex, side.total)) {
-                      (final court?, _) => l10n.hostFormatsCourt(
-                        number: court + 1,
+          CatchIndexRow(
+            key: ValueKey<String>('host-live-scores-${side.id}'),
+            title: side.label,
+            subtitle: switch ((side.courtIndex, side.total)) {
+              (final court?, _) => l10n.hostFormatsCourt(number: court + 1),
+              (_, final total?) when !places && !finishes =>
+                l10n.hostLiveScoresSoFar(total: numbers.format(total)),
+              _ => null,
+            },
+            onTap: null,
+            density: CatchIndexRowSize.compact,
+            end: CatchRowEnd.control(
+              finishes
+                  ? CatchToggleInput(
+                      value: state.valueFor(entered, side.id) == 1,
+                      contractExemption:
+                          'Saved with its round, not as a field.',
+                      semanticLabel: l10n.hostLiveFinishersToggle(
+                        team: side.label,
                       ),
-                      (_, final total?) when !places && !finishes =>
-                        l10n.hostLiveScoresSoFar(total: numbers.format(total)),
-                      _ => null,
-                    },
-                    onTap: null,
-                    density: CatchIndexRowSize.compact,
-                    end: CatchRowEnd.control(
-                      finishes
-                          ? CatchToggleInput(
-                              value: state.valueFor(entered, side.id) == 1,
-                              contractExemption:
-                                  'Saved with its round, not as a field.',
-                              semanticLabel: l10n.hostLiveFinishersToggle(
-                                team: side.label,
-                              ),
-                              onChanged: onEnter == null
-                                  ? null
-                                  : (done) => onEnter(side.id, done ? 1 : 0),
-                            )
-                          : CatchStepper(
-                              value: state.valueFor(entered, side.id),
-                              min: places ? 1 : 0,
-                              max: places ? sides.length : HostLiveScoresBody.maxPoints,
-                              enabled: onEnter != null,
-                              decreaseSemanticLabel: places
-                                  ? l10n.hostLivePlacesHigher(team: side.label)
-                                  : l10n.hostLiveScoresFewer(team: side.label),
-                              increaseSemanticLabel: places
-                                  ? l10n.hostLivePlacesLower(team: side.label)
-                                  : l10n.hostLiveScoresMore(team: side.label),
-                              onChanged: (value) =>
-                                  onEnter?.call(side.id, value.toInt()),
-                            ),
+                      onChanged: onEnter == null
+                          ? null
+                          : (done) => onEnter(side.id, done ? 1 : 0),
+                    )
+                  : CatchStepper(
+                      value: state.valueFor(entered, side.id),
+                      min: places ? 1 : 0,
+                      max: places ? sides.length : HostLiveScoresBody.maxPoints,
+                      enabled: onEnter != null,
+                      decreaseSemanticLabel: places
+                          ? l10n.hostLivePlacesHigher(team: side.label)
+                          : l10n.hostLiveScoresFewer(team: side.label),
+                      increaseSemanticLabel: places
+                          ? l10n.hostLivePlacesLower(team: side.label)
+                          : l10n.hostLiveScoresMore(team: side.label),
+                      onChanged: (value) =>
+                          onEnter?.call(side.id, value.toInt()),
                     ),
-                  ),
+            ),
+          ),
       ],
     );
   }

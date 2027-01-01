@@ -61,13 +61,13 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
       sample: HostFormatsCourtsSetupState.sample,
       lane: CatchPageBodySize.reading,
       sectionsBuilder: (state) {
-    final editable = state.editable;
-    final rounds = state.roundsFor(draft.minutes);
-    final playing = state.playingFor(draft.courts);
-    final out = state.players - playing;
-    final courtTime = state.courtTimeFor(draft);
-    return [
-        CatchSection(
+        final editable = state.editable;
+        final rounds = state.roundsFor(draft.minutes);
+        final playing = state.playingFor(draft.courts);
+        final out = state.players - playing;
+        final courtTime = state.courtTimeFor(draft);
+        return [
+          CatchSection(
             children: [
               CatchIndexRow(
                 title: l10n.hostFormatsCourtsCourts,
@@ -118,112 +118,113 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
               ),
             ],
           ),
-        CatchSection(
-          key: const ValueKey<String>('formats-setup-preview'),
-          title: l10n.hostFormatsPreview,
-          note: state.players > 0
-              ? out > 0
-                    ? l10n.hostFormatsCourtsSplit(
-                        players: state.players,
-                        courts: draft.courts,
-                        playing: playing,
-                        out: out,
-                      )
-                    : l10n.hostFormatsCourtsEveryonePlays(
-                        players: state.players,
-                        courts: draft.courts,
-                      )
-              : null,
-          footer: state.previewed
-              ? null
-              : CatchText(
-                  l10n.hostFormatsPreviewNone,
-                  variant: CatchTextVariant.bodyMeta,
-                  tone: CatchTextTone.secondary,
+          CatchSection(
+            key: const ValueKey<String>('formats-setup-preview'),
+            title: l10n.hostFormatsPreview,
+            note: state.players > 0
+                ? out > 0
+                      ? l10n.hostFormatsCourtsSplit(
+                          players: state.players,
+                          courts: draft.courts,
+                          playing: playing,
+                          out: out,
+                        )
+                      : l10n.hostFormatsCourtsEveryonePlays(
+                          players: state.players,
+                          courts: draft.courts,
+                        )
+                : null,
+            footer: state.previewed
+                ? null
+                : CatchText(
+                    l10n.hostFormatsPreviewNone,
+                    variant: CatchTextVariant.bodyMeta,
+                    tone: CatchTextTone.secondary,
+                  ),
+            children: [
+              if (courtTime != null)
+                CatchIndexRow(
+                  key: const ValueKey<String>('formats-setup-court-time'),
+                  // The note above says how many sit out.
+                  title: l10n.hostFormatsCourtsFairTime(
+                    minutes: courtTime.aboutMinutes,
+                    bench: 0,
+                  ),
+                  subtitle: l10n.hostFormatsCourtsFairRange(
+                    min: courtTime.minMinutes,
+                    max: courtTime.maxMinutes,
+                    rounds: courtTime.rounds,
+                  ),
+                  titleMaxLines: 2,
+                  onTap: null,
+                  end: const CatchRowEnd.none(),
                 ),
-          children: [
-            if (courtTime != null)
+              if (state.previewed) ...[
+                CatchFactRow(
+                  label: l10n.hostFormatsPreviewPartners,
+                  value: '${state.newPartners}',
+                ),
+                CatchFactRow(
+                  label: l10n.hostFormatsPreviewRounds,
+                  value: '${state.roundsPlayed}',
+                ),
+                CatchFactRow(
+                  label: l10n.hostFormatsStatRepeats,
+                  value: '${state.repeatPartners}',
+                ),
+              ],
+            ],
+          ),
+          CatchSection(
+            title: l10n.hostFormatsAimTitle,
+            dividers: CatchSectionPlacement.spaced,
+            children: [
+              for (final aim in HostFormatsCourtsAim.values)
+                CatchChoiceTile(
+                  key: ValueKey<String>('formats-setup-aim-${aim.name}'),
+                  variant: CatchChoiceTileVariant.row,
+                  title: switch (aim) {
+                    HostFormatsCourtsAim.meetMany =>
+                      l10n.hostFormatsAimMeetMany,
+                    HostFormatsCourtsAim.closeGames =>
+                      l10n.hostFormatsAimCloseGames,
+                  },
+                  subtitle: switch (aim) {
+                    HostFormatsCourtsAim.meetMany =>
+                      l10n.hostFormatsAimMeetManyNote,
+                    HostFormatsCourtsAim.closeGames =>
+                      l10n.hostFormatsAimCloseGamesNote,
+                  },
+                  contract: CatchContractConstraints
+                      .eventSuccessPlanDocumentStructureConfigClusterActivityAttributes,
+                  selected: draft.aim == aim,
+                  onTap: editable
+                      ? () => onDraft(draft.copyWith(aim: aim))
+                      : null,
+                ),
+            ],
+          ),
+          CatchSection(
+            title: l10n.hostFormatsUseAnswers,
+            action: CatchSectionAction.opens(
+              label: l10n.hostFormatsAllRules,
+              onPressed: onRules,
+            ),
+            children: [
               CatchIndexRow(
-                key: const ValueKey<String>('formats-setup-court-time'),
-                // The note above says how many sit out.
-                title: l10n.hostFormatsCourtsFairTime(
-                  minutes: courtTime.aboutMinutes,
-                  bench: 0,
-                ),
-                subtitle: l10n.hostFormatsCourtsFairRange(
-                  min: courtTime.minMinutes,
-                  max: courtTime.maxMinutes,
-                  rounds: courtTime.rounds,
-                ),
-                titleMaxLines: 2,
-                onTap: null,
-                end: const CatchRowEnd.none(),
-              ),
-            if (state.previewed) ...[
-              CatchFactRow(
-                label: l10n.hostFormatsPreviewPartners,
-                value: '${state.newPartners}',
-              ),
-              CatchFactRow(
-                label: l10n.hostFormatsPreviewRounds,
-                value: '${state.roundsPlayed}',
-              ),
-              CatchFactRow(
-                label: l10n.hostFormatsStatRepeats,
-                value: '${state.repeatPartners}',
+                key: const ValueKey<String>('formats-setup-rules'),
+                title: l10n.hostFormatsUseAnswersRow,
+                subtitle: l10n.hostFormatsUseAnswersNote,
+                icon: CatchIcons.forms,
+                onTap: onRules,
+                density: CatchIndexRowSize.roomy,
+                end: const CatchRowEnd.opens(),
               ),
             ],
-          ],
-        ),
-        CatchSection(
-          title: l10n.hostFormatsAimTitle,
-          dividers: CatchSectionPlacement.spaced,
-          children: [
-            for (final aim in HostFormatsCourtsAim.values)
-              CatchChoiceTile(
-                key: ValueKey<String>('formats-setup-aim-${aim.name}'),
-                variant: CatchChoiceTileVariant.row,
-                title: switch (aim) {
-                  HostFormatsCourtsAim.meetMany => l10n.hostFormatsAimMeetMany,
-                  HostFormatsCourtsAim.closeGames =>
-                    l10n.hostFormatsAimCloseGames,
-                },
-                subtitle: switch (aim) {
-                  HostFormatsCourtsAim.meetMany =>
-                    l10n.hostFormatsAimMeetManyNote,
-                  HostFormatsCourtsAim.closeGames =>
-                    l10n.hostFormatsAimCloseGamesNote,
-                },
-                contract: CatchContractConstraints
-                    .eventSuccessPlanDocumentStructureConfigClusterActivityAttributes,
-                selected: draft.aim == aim,
-                onTap: editable
-                    ? () => onDraft(draft.copyWith(aim: aim))
-                    : null,
-              ),
-          ],
-        ),
-        CatchSection(
-          title: l10n.hostFormatsUseAnswers,
-          action: CatchSectionAction.opens(
-            label: l10n.hostFormatsAllRules,
-            onPressed: onRules,
           ),
-          children: [
-            CatchIndexRow(
-              key: const ValueKey<String>('formats-setup-rules'),
-              title: l10n.hostFormatsUseAnswersRow,
-              subtitle: l10n.hostFormatsUseAnswersNote,
-              icon: CatchIcons.forms,
-              onTap: onRules,
-              density: CatchIndexRowSize.roomy,
-              end: const CatchRowEnd.opens(),
-            ),
-          ],
-        ),
-        if (ruleResults.isNotEmpty)
-          HostFormatsRuleResultsSection(results: ruleResults),
-      ];
+          if (ruleResults.isNotEmpty)
+            HostFormatsRuleResultsSection(results: ruleResults),
+        ];
       },
     );
   }
