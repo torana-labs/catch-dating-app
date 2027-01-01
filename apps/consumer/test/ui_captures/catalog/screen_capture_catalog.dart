@@ -7187,6 +7187,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'explore_cross_paths_person',
     routeIds: const <String>['exploreScreen'],
     device: CaptureDevice.reviewTall,
+    precache: const <ImageProvider<Object>>[_profilePortraitAssetImage],
     providerOverrides: _exploreProviderOverrides(
       crossPathsSuggestions: [_exploreCrossPathsSuggestion],
     ),
@@ -7197,6 +7198,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'explore_cross_paths_profile_preview',
     routeIds: const <String>['exploreScreen'],
     device: CaptureDevice.reviewTall,
+    precache: const <ImageProvider<Object>>[_profilePortraitAssetImage],
     builder: (context) => Scaffold(
       body: Align(
         alignment: Alignment.bottomCenter,
