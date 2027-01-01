@@ -64,7 +64,9 @@ Check: audit `brandFont`.
 ## R2. Page
 
 - White page. Content starts 20 from each side.
-- 28 between sections. 12 between things inside a section.
+- 28 between sections. 12 between things inside a section. The page sets the
+  28 itself (`CatchPageBody.sections`): a screen lists its sections and passes
+  no gap.
 - In Host on a phone the first thing on a page starts 16 below what is seen
   above it, the title or the view switcher.
 - One thing scrolls the page: the screen frame. `docs/app_architecture.md`

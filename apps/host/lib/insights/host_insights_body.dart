@@ -4,7 +4,6 @@ import 'package:catch_insights/parts/host_analytics_metric_tile.dart';
 import 'package:catch_insights/parts/host_analytics_night_row.dart';
 import 'package:catch_insights/parts/host_analytics_source_meter.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -63,12 +62,7 @@ class HostInsightsBody extends StatelessWidget {
       ],
     );
     if (state.status == HostInsightsStatus.loading) {
-      return CatchPageBody(
-        child: CatchStack(
-          gap: CatchStackGap.section,
-          children: [period, const _HostInsightsLoading()],
-        ),
-      );
+      return CatchPageBody.sections([period, const _HostInsightsLoading()]);
     }
 
     final refreshFailedMinutes = state.refreshFailedMinutes;
@@ -197,36 +191,9 @@ class HostInsightsBody extends StatelessWidget {
       null => null,
     };
 
-    if (CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded) {
-      return CatchPageBody(
-        child: CatchPaneLayout(
-          pattern: CatchPaneLayoutMode.feed,
-          children: [
-            CatchStack(
-              gap: CatchStackGap.g28,
-              children: [period, ?refreshFailed, ?stats, bookings],
-            ),
-            CatchStack(
-              gap: CatchStackGap.g28,
-              children: [?sources, nights, ?all],
-            ),
-          ],
-        ),
-      );
-    }
-    return CatchPageBody(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
-          period,
-          ?refreshFailed,
-          ?stats,
-          bookings,
-          ?sources,
-          nights,
-          ?all,
-        ],
-      ),
+    return CatchPageBody.sections(
+      [period, ?refreshFailed, ?stats, bookings],
+      aside: [?sources, nights, ?all],
     );
   }
 }
