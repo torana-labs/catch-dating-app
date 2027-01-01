@@ -143,69 +143,6 @@ void main() {
         });
       }
 
-      for (final variant in CatchChoiceInputVariant.values) {
-        testWidgets('$variant choices retain targets at $scale $platform', (
-          tester,
-        ) async {
-          debugDefaultTargetPlatformOverride = platform;
-          addTearDown(() => debugDefaultTargetPlatformOverride = null);
-          var selected = 1;
-          await _pump(
-            tester,
-            SizedBox(
-              width: 280,
-              child: CatchChoiceInput<int>.segmented(
-                variant: variant,
-                selected: 1,
-                options: const [
-                  CatchOption(value: 1, label: 'Upcoming'),
-                  CatchOption(
-                    value: 2,
-                    label: 'Historical events',
-                    semanticLabel: 'Show historical events',
-                  ),
-                ],
-                onChanged: (value) => selected = value,
-              ),
-            ),
-            scale: scale,
-          );
-          final items = find.byType(CatchChoiceButton<int>);
-          for (final item in items.evaluate()) {
-            final size = tester.getSize(find.byWidget(item.widget));
-            expect(
-              size.height,
-              greaterThanOrEqualTo(
-                CatchPlatformTokens.minimumInteractiveExtent,
-              ),
-            );
-            expect(
-              size.width,
-              greaterThanOrEqualTo(
-                CatchPlatformTokens.minimumInteractiveExtent,
-              ),
-            );
-          }
-          _expectReadable(tester);
-          final last = items.last;
-          await tester.ensureVisible(last);
-          final actionNodes = _tapNodes(tester.getSemantics(last));
-          expect(actionNodes, isNotEmpty);
-          for (final node in actionNodes) {
-            expect(
-              node.rect.height,
-              greaterThanOrEqualTo(
-                CatchPlatformTokens.minimumInteractiveExtent,
-              ),
-            );
-          }
-          await tester.tap(last);
-          expect(selected, 2);
-          expect(tester.takeException(), isNull);
-          debugDefaultTargetPlatformOverride = null;
-        });
-      }
-
       testWidgets('buttons and chips reflow meaning at $scale $platform', (
         tester,
       ) async {
@@ -531,9 +468,7 @@ void main() {
     _expectReadable(tester);
   });
 
-  testWidgets('primary options and search respect reduced motion', (
-    tester,
-  ) async {
+  testWidgets('search respects reduced motion', (tester) async {
     await _pump(
       tester,
       SizedBox(
@@ -541,14 +476,6 @@ void main() {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CatchChoiceInput<int>.segmented(
-              selected: 0,
-              onChanged: (_) {},
-              options: const [
-                CatchOption(value: 0, label: 'Now'),
-                CatchOption(value: 1, label: 'Later'),
-              ],
-            ),
             CatchSearchField.expanding(
               copy: catchSearchFieldCopy(AppLocalizationsEn()),
               status: CatchSearchFieldStatus.collapsed,

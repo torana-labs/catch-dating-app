@@ -87,7 +87,7 @@ class CatchFieldBoxLayout extends StatelessWidget {
     final label = this.label?.trim();
     final labelText = label == null || label.isEmpty
         ? null
-        : CatchFieldLabelText.inline(
+        : CatchFieldLabelText(
             copy: copy,
             label: label,
             style: CatchTextStyles.supporting(

@@ -171,7 +171,7 @@ export type {CatchChipAccent, CatchChipKind, CatchChipMode, CatchChipProps, Catc
 export {CatchChoiceInput} from "./components/CatchChoiceInput";
 export {CatchSearchField} from "./components/CatchSearchField";
 export type {CatchSearchFieldCopy, CatchSearchFieldProps} from "./components/CatchSearchField";
-export type {CatchChoiceInputProps, CatchChoiceInputVariant, CatchOption} from "./components/CatchChoiceInput";
+export type {CatchChoiceInputProps} from "./components/CatchChoiceInput";
 export * from "./artwork";
 export type {EventBackdropImageProps} from "./components/EventBackdropImage";
 export {MapPreview} from "./components/MapPreview";

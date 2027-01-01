@@ -112,7 +112,6 @@ void main() {
         (tester) async {
           debugDefaultTargetPlatformOverride = platform;
           addTearDown(() => debugDefaultTargetPlatformOverride = null);
-          var selected = false;
           var commanded = false;
           var opened = false;
           await tester.pumpWidget(
@@ -140,17 +139,6 @@ void main() {
                               ),
                               onTap: () => opened = true,
                               end: const CatchRowEnd.opens(),
-                            ),
-                            Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: CatchChoiceInput<int>.segmented(
-                                options: const [
-                                  CatchOption(value: 1, label: 'Returning 148'),
-                                ],
-                                selected: 1,
-                                variant: CatchChoiceInputVariant.summary,
-                                onChanged: (_) => selected = true,
-                              ),
                             ),
                             CatchButton.command(
                               label: 'Sort: Most recently attended',
@@ -181,15 +169,8 @@ void main() {
             tester.getSize(find.byType(CatchButton)).height,
             greaterThanOrEqualTo(CatchPlatformTokens.minimumInteractiveExtent),
           );
-          expect(
-            tester.getSize(find.byType(CatchChoiceButton<int>)).height,
-            greaterThanOrEqualTo(CatchPlatformTokens.minimumInteractiveExtent),
-          );
           await tester.tap(find.text('Ananya Rao with a longer family name'));
           expect(opened, isTrue);
-          await tester.ensureVisible(find.text('Returning 148'));
-          await tester.tap(find.text('Returning 148'));
-          expect(selected, isTrue);
           await tester.ensureVisible(find.text('Sort: Most recently attended'));
           await tester.tap(find.text('Sort: Most recently attended'));
           expect(commanded, isTrue);
@@ -199,38 +180,4 @@ void main() {
       );
     }
   }
-
-  testWidgets('unselected summary scope supports keyboard selection', (
-    tester,
-  ) async {
-    var chosen = false;
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: Scaffold(
-          body: CatchChoiceInput<int>.segmented(
-            options: const [
-              CatchOption(value: 1, label: 'All 214'),
-              CatchOption(value: 2, label: 'Returning 148'),
-            ],
-            selected: null,
-            variant: CatchChoiceInputVariant.summary,
-            onChanged: (_) => chosen = true,
-          ),
-        ),
-      ),
-    );
-    expect(
-      tester
-          .widgetList<CatchChoiceButton<int>>(
-            find.byType(CatchChoiceButton<int>),
-          )
-          .every((option) => !option.selected),
-      isTrue,
-    );
-    expect(tester.takeException(), isNull);
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    expect(chosen, isTrue);
-  });
 }

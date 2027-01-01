@@ -105,7 +105,7 @@ class CatchFieldContentRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          CatchFieldLabelText.inline(
+          CatchFieldLabelText(
             copy: labelCopy,
             label: title.trim(),
             style: CatchTextStyles.fieldRowTitle(
@@ -233,7 +233,7 @@ class CatchFieldContentRow extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Flexible(
-                            child: CatchFieldLabelText.inline(
+                            child: CatchFieldLabelText(
                               copy: labelCopy,
                               label: labelText!,
                               style: effectiveLabelStyle,
@@ -250,7 +250,7 @@ class CatchFieldContentRow extends StatelessWidget {
                           ),
                         ],
                       )
-                    : CatchFieldLabelText.inline(
+                    : CatchFieldLabelText(
                         copy: labelCopy,
                         label: labelText!,
                         style: effectiveLabelStyle,

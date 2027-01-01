@@ -30,11 +30,6 @@ void main() {
         Scaffold(
           body: Column(
             children: [
-              CatchFieldLabelText(
-                copy: catchFieldLabelTextCopy(AppLocalizationsEn()),
-                label: 'Distance',
-                size: CatchFieldLabelTextSize.lg,
-              ),
               _TestPickerTile(
                 icon: CatchIcons.date,
                 value: null,
@@ -60,7 +55,6 @@ void main() {
         ),
       );
 
-      expect(find.text('Distance'), findsOneWidget);
       expect(find.text('Select a date'), findsOneWidget);
       expect(find.text('23/04/2026'), findsOneWidget);
       expect(find.text('75 min'), findsOneWidget);

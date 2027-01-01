@@ -85,23 +85,8 @@ Widget catchBadgeContractStates(BuildContext context) {
       'live',
       'privacy',
       'truncated',
-      'optional-field',
     ],
     children: [
-      WidgetbookContractStateCard(
-        label: 'optional-field / default and error',
-        child: WidgetbookContractWrap(
-          children: [
-            CatchBadge.optional(
-              label: context.l10n.coreCatchFormFieldLabelTextOptional,
-            ),
-            CatchBadge.optional(
-              label: context.l10n.coreCatchFormFieldLabelTextOptional,
-              hasError: true,
-            ),
-          ],
-        ),
-      ),
       const WidgetbookContractStateCard(
         label: 'metadata / on a page and in a grey box',
         child: WidgetbookContractWrap(

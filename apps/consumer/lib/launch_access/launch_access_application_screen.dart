@@ -178,6 +178,8 @@ class _LaunchAccessApplicationFormState
 
   /// The first page asks what the city needs to know, the second the rest.
   bool _second = false;
+  bool _asked = false;
+  bool _submitted = false;
 
   @override
   void initState() {
@@ -221,13 +223,23 @@ class _LaunchAccessApplicationFormState
   }
 
   void _next() {
-    if (!_formKey.currentState!.validate()) return;
+    setState(() => _asked = true);
+    final complete = ref
+        .read(launchAccessControllerProvider)
+        .eventTypes
+        .isNotEmpty;
+    if (!_formKey.currentState!.validate() || !complete) return;
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _second = true);
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
+    setState(() => _submitted = true);
+    final complete = ref
+        .read(launchAccessControllerProvider)
+        .availabilityWindows
+        .isNotEmpty;
+    if (!_formKey.currentState!.validate() || !complete) return;
     try {
       await LaunchAccessController.submitMutation.run(ref, (tx) async {
         await tx.get(launchAccessControllerProvider.notifier).submit();
@@ -297,40 +309,28 @@ class _LaunchAccessApplicationFormState
               ? [
                   CatchSection(
                     children: [
-                      CatchControlField(
+                      CatchMultiChoiceField<LaunchAccessAvailabilityWindow>(
                         label: context
                             .l10n
                             .launchAccessLaunchAccessApplicationScreenLabelBestTimes,
-                        child:
-                            CatchChoiceInput<
-                              LaunchAccessAvailabilityWindow
-                            >.form(
-                              copy: catchFieldLabelTextCopy(context.l10n),
-                              label: null,
-                              contract: CatchContractConstraints
-                                  .accessApplicationDocumentAvailabilityWindows,
-                              values: LaunchAccessAvailabilityWindow.values,
-                              selected: draft.availabilityWindows,
-                              onValidate: (_) =>
-                                  draft.availabilityWindows.isEmpty
-                                  ? context
-                                        .l10n
-                                        .launchAccessValidationChooseTime
-                                  : null,
-                              onChanged: (next) {
-                                LaunchAccessController.submitMutation.reset(
-                                  ref,
-                                );
-                                ref
-                                    .read(
-                                      launchAccessControllerProvider.notifier,
-                                    )
-                                    .setAvailabilityWindows(next);
-                              },
-                              mode: CatchChipMode.multiple,
-                              itemLabelBuilder: (value) => value.label,
-                              contractValueBuilder: (value) => value.name,
+                        error: _submitted && draft.availabilityWindows.isEmpty
+                            ? context.l10n.launchAccessValidationChooseTime
+                            : null,
+                        values: draft.availabilityWindows,
+                        options: [
+                          for (final window
+                              in LaunchAccessAvailabilityWindow.values)
+                            CatchSelectionMenuItem(
+                              value: window,
+                              label: window.label,
                             ),
+                        ],
+                        onChanged: (next) {
+                          LaunchAccessController.submitMutation.reset(ref);
+                          ref
+                              .read(launchAccessControllerProvider.notifier)
+                              .setAvailabilityWindows(next);
+                        },
                       ),
 
                       CatchField.input(
@@ -479,30 +479,24 @@ class _LaunchAccessApplicationFormState
                       },
                     ),
                   ),
-                  CatchControlField(
+                  CatchMultiChoiceField<LaunchAccessEventType>(
                     label: context
                         .l10n
                         .launchAccessLaunchAccessApplicationScreenLabelEventsYouWouldShow,
-                    child: CatchChoiceInput<LaunchAccessEventType>.form(
-                      copy: catchFieldLabelTextCopy(context.l10n),
-                      label: null,
-                      contract: CatchContractConstraints
-                          .accessApplicationDocumentEventTypes,
-                      values: LaunchAccessEventType.values,
-                      selected: draft.eventTypes,
-                      onValidate: (_) => draft.eventTypes.isEmpty
-                          ? context.l10n.launchAccessValidationChooseEventType
-                          : null,
-                      onChanged: (next) {
-                        LaunchAccessController.submitMutation.reset(ref);
-                        ref
-                            .read(launchAccessControllerProvider.notifier)
-                            .setEventTypes(next);
-                      },
-                      mode: CatchChipMode.multiple,
-                      itemLabelBuilder: (value) => value.label,
-                      contractValueBuilder: (value) => value.name,
-                    ),
+                    error: _asked && draft.eventTypes.isEmpty
+                        ? context.l10n.launchAccessValidationChooseEventType
+                        : null,
+                    values: draft.eventTypes,
+                    options: [
+                      for (final type in LaunchAccessEventType.values)
+                        CatchSelectionMenuItem(value: type, label: type.label),
+                    ],
+                    onChanged: (next) {
+                      LaunchAccessController.submitMutation.reset(ref);
+                      ref
+                          .read(launchAccessControllerProvider.notifier)
+                          .setEventTypes(next);
+                    },
                   ),
                 ],
         ),

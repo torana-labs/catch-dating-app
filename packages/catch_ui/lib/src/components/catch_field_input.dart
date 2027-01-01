@@ -539,7 +539,7 @@ class CatchFieldInput extends StatelessWidget {
           children: [
             if (effectiveShowLabel &&
                 !_useFloatingLabel(effectiveVariant, effectiveShowLabel)) ...[
-              CatchFieldLabelText.inline(
+              CatchFieldLabelText(
                 copy: copy.label,
                 label: _title ?? '',
                 style: CatchFieldContentRow.captionStyle(
