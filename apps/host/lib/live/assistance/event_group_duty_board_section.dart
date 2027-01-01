@@ -1,9 +1,10 @@
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_group_staff_copy.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_sweep_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_visit_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_visit_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_assistance_accountability.dart';
 import 'package:catch_live/domain/event_assistance_group_progress.dart';
 import 'package:catch_live/domain/event_assistance_group_staff.dart';
 import 'package:catch_live/domain/event_group_duties.dart';
@@ -31,13 +32,14 @@ class EventGroupDutyBoardSection extends StatelessWidget {
     final l10n = context.l10n;
     final label = group.label ?? l10n.eventAssistanceMovementEveryone;
     final checkpoint = group.checkpoint;
-    final sweeps = group.guests.any((guest) => guest.visit != null);
-    return CatchStack(
-      gap: CatchStackGap.g24,
+    final visited = [
+      for (final guest in group.guests)
+        if (guest.visit != null) guest,
+    ];
+    final sweeps = visited.isNotEmpty;
+    return CatchSection(
+      title: label,
       children: [
-        CatchSection(
-          title: label,
-          children: [
             CatchStack(
               children: [
                 CatchText(
@@ -86,37 +88,52 @@ class EventGroupDutyBoardSection extends StatelessWidget {
                   ),
               ],
             ),
-          ],
-        ),
         if (sweeps)
-          EventAssistanceSweepSection(
-            inGroup: true,
-            guests: [
-              for (final guest in group.guests)
-                if (guest.visit case final visit?)
-                  EventAssistanceSweepGuest(
-                    id: guest.attendeeId,
-                    name: guest.displayName,
-                    disposition: visit.disposition,
-                  ),
+          CatchStack(
+            gap: CatchStackGap.g2,
+            children: [
+              CatchText(
+                l10n.eventSuccessAccountabilityTitle,
+                variant: CatchTextVariant.titleRow,
+              ),
+              CatchText(
+                l10n.eventSuccessAccountabilityProgress(
+                  resolved: group.guests
+                      .where(
+                        (guest) => switch (guest.visit?.disposition) {
+                          null || AssistanceVisitDisposition.unresolved =>
+                            false,
+                          _ => true,
+                        },
+                      )
+                      .length,
+                  total: visited.length,
+                ),
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+                numeric: true,
+              ),
             ],
-            onReview:
-                group.allows(AssistanceGroupPermission.resolveAccountability)
-                ? (id) => _review(context, id)
-                : null,
           )
         else
-          CatchSection(
-            title: l10n.staffGroupsGuests(count: group.guests.length),
-            children: [
-              for (final guest in group.guests)
-                CatchIndexRow(
-                  key: ValueKey('duty.guest.${guest.attendeeId}'),
-                  title: guest.displayName,
-                  onTap: null,
-                  end: const CatchRowEnd.none(),
-                ),
-            ],
+          CatchText(
+            l10n.staffGroupsGuests(count: group.guests.length),
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
+        for (final guest in sweeps ? visited : group.guests)
+          CatchPersonRow(
+            key: ValueKey('duty.guest.${guest.attendeeId}'),
+            name: guest.displayName,
+            support: switch (guest.visit) {
+              final visit? => assistanceVisitLabel(l10n, visit.disposition),
+              null => null,
+            },
+            onTap:
+                guest.visit != null &&
+                    group.allows(AssistanceGroupPermission.resolveAccountability)
+                ? () => _review(context, guest.attendeeId)
+                : null,
           ),
       ],
     );

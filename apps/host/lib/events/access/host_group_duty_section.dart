@@ -74,86 +74,91 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
     final now = ref.watch(appClockProvider).now();
     final window = AssistanceGroupDutyWindow(event.endTime);
     final groups = _groups(l10n, event);
-    return CatchSection(
+    Widget row(EventGroupStaffDuty duty) => CatchPersonRow(
+      key: ValueKey('group-duty.${duty.uid}.${duty.groupId}'),
+      name: duty.displayName,
+      support: [
+        _label(l10n, groups, duty.groupId),
+        assistanceGroupDutyLabel(l10n, duty.duty),
+        _ends(l10n, duty, now),
+      ].join(' · '),
+      action: CatchRowEndAction(
+        label: l10n.hostEventRehearsalStaffRemove,
+        onPressed: saving.isPending
+            ? null
+            : () =>
+                  unawaited(_remove(duty, _label(l10n, groups, duty.groupId))),
+      ),
+    );
+    Widget section(List<Widget> rows) => CatchSection(
       title: l10n.hostGroupDutiesTitle,
       children: [
-        CatchStack(
-          children: [
-            CatchText(
-              l10n.hostGroupDutiesBody,
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-            if (saving.hasError)
-              CatchLocalizedErrorBanner(
-                (saving as MutationError<void>).error,
-                context: AppErrorContext.event,
-              ),
-            CatchAsyncBoundary<List<EventGroupStaffDuty>>(
-              value: ref.watch(staff),
-              errorContext: AppErrorContext.event,
-              onRetry: () => ref.invalidate(staff),
-              loadingBuilder: (_) => const CatchLoadingIndicator(),
-              builder: (context, duties) => duties.isEmpty
-                  ? const SizedBox.shrink()
-                  : CatchSection(
-                      children: [
-                        for (final duty in duties)
-                          CatchIndexRow(
-                            key: ValueKey(
-                              'group-duty.${duty.uid}.${duty.groupId}',
-                            ),
-                            title: duty.displayName,
-                            subtitle:
-                                '${_label(l10n, groups, duty.groupId)} · '
-                                '${assistanceGroupDutyLabel(l10n, duty.duty)}',
-                            body: _ends(l10n, duty, now),
-                            onTap: null,
-                            end: CatchRowEnd.action(
-                              label: l10n.hostEventRehearsalStaffRemove,
-                              onPressed: saving.isPending
-                                  ? null
-                                  : () => unawaited(
-                                      _remove(
-                                        duty,
-                                        _label(l10n, groups, duty.groupId),
-                                      ),
-                                    ),
-                            ),
-                          ),
-                      ],
-                    ),
-            ),
-            if (window.closedAt(now))
-              CatchText(
-                l10n.hostGroupDutiesEnded,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              )
-            else if (now.isBefore(window.opensAt))
-              CatchText(
-                l10n.hostGroupDutiesTooEarly(
-                  date: AppTimeFormatters.dateTime(window.opensAt),
-                ),
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-              )
-            else
-              CatchButton(
-                key: const ValueKey('group-duty.add'),
-                label: l10n.hostGroupDutiesAdd,
-                leading: CatchIcon(CatchIcons.addPerson),
-                variant: CatchButtonVariant.secondary,
-                fullWidth: true,
-                status: saving.isPending
-                    ? CatchButtonStatus.loading
-                    : CatchButtonStatus.idle,
-                onPressed: saving.isPending
-                    ? null
-                    : () => unawaited(_add(event, groups, window.endsAt)),
-              ),
-          ],
+        CatchText(
+          l10n.hostGroupDutiesBody,
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
         ),
+        ...rows,
+      ],
+    );
+    return CatchStack(
+      gap: CatchStackGap.g12,
+      children: [
+        CatchAsyncBoundary<List<EventGroupStaffDuty>>(
+          value: ref.watch(staff),
+          errorContext: AppErrorContext.event,
+          onRetry: () => ref.invalidate(staff),
+          loadingBuilder: (_) => section([
+            CatchSkeleton.content(child: row(_sample(now))),
+          ]),
+          errorBuilder: (_, error, _, onRetry) => CatchStack(
+            gap: CatchStackGap.g12,
+            children: [
+              section(const []),
+              CatchLocalizedErrorBanner(
+                error,
+                context: AppErrorContext.event,
+                onRetry: onRetry,
+              ),
+            ],
+          ),
+          builder: (_, duties) => section([
+            for (final duty in duties) row(duty),
+          ]),
+        ),
+        if (saving.hasError)
+          CatchLocalizedErrorBanner(
+            (saving as MutationError<void>).error,
+            context: AppErrorContext.event,
+          ),
+        if (window.closedAt(now))
+          CatchText(
+            l10n.hostGroupDutiesEnded,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          )
+        else if (now.isBefore(window.opensAt))
+          CatchText(
+            l10n.hostGroupDutiesTooEarly(
+              date: AppTimeFormatters.dateTime(window.opensAt),
+            ),
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          )
+        else
+          CatchButton(
+            key: const ValueKey('group-duty.add'),
+            label: l10n.hostGroupDutiesAdd,
+            leading: CatchIcon(CatchIcons.addPerson),
+            variant: CatchButtonVariant.secondary,
+            fullWidth: true,
+            status: saving.isPending
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            onPressed: saving.isPending
+                ? null
+                : () => unawaited(_add(event, groups, window.endsAt)),
+          ),
       ],
     );
   }
@@ -249,10 +254,23 @@ String _label(
     groups.where((group) => group.id == groupId).firstOrNull?.label ??
     l10n.hostEventRehearsalStaffFormerGroup;
 
+/// One person of the usual shape, drawn grey while the list loads.
+EventGroupStaffDuty _sample(DateTime now) => EventGroupStaffDuty(
+  uid: 'loading',
+  displayName: CatchSkeleton.samplePersonName,
+  groupId: 'loading',
+  duty: AssistanceGroupDuty.lead,
+  expiresAt: now.millisecondsSinceEpoch + 1,
+);
+
 String _ends(AppLocalizations l10n, EventGroupStaffDuty duty, DateTime now) {
   final end = DateTime.fromMillisecondsSinceEpoch(duty.expiresAt);
   return end.isAfter(now)
-      ? l10n.hostGroupDutiesUntil(date: AppTimeFormatters.dateTime(end))
+      ? l10n.hostsEventStaffExpires(
+          date:
+              '${AppTimeFormatters.weekdayDayMonth(end)}, '
+              '${AppTimeFormatters.time(end)}',
+        )
       : l10n.hostEventRehearsalStaffExpired;
 }
 

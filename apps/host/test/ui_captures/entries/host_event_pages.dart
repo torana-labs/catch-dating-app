@@ -324,22 +324,6 @@ List<Object> _runDoor() {
   ];
 }
 
-final _doorStaffField = find.byKey(
-  const ValueKey<String>('host_event_staff_access_field'),
-);
-
-/// The staff list loads only once its field is open.
-Future<void> _openDoorStaff(WidgetTester tester) async {
-  await tester.tap(_doorStaffField);
-  await pumpFeatureUi(tester);
-}
-
-/// The same with the list still waiting, whose spinner never settles.
-Future<void> _openWaitingDoorStaff(WidgetTester tester) async {
-  await tester.tap(_doorStaffField);
-  await pumpUntilFound(tester, find.byType(CatchLoadingIndicator));
-}
-
 // ---- Close-out ------------------------------------------------------------
 
 HostEventCloseOutState _closeOutState({required bool allChecked}) =>
@@ -617,15 +601,6 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     builder: (context) => const HostEventDoorScreen(request: _request),
   ),
   ScreenCaptureEntry(
-    id: 'host_event_door_access_staff',
-    routeIds: const <String>['hostEventDoorAccessScreen'],
-    device: CaptureDevice.claudePhone390,
-    disableAnimations: true,
-    providerOverrides: _door(() async => _doorStaff()),
-    drive: _openDoorStaff,
-    builder: (context) => const HostEventDoorScreen(request: _request),
-  ),
-  ScreenCaptureEntry(
     id: 'host_event_door_access_staff_empty',
     routeIds: const <String>['hostEventDoorAccessScreen'],
     device: CaptureDevice.claudePhone390,
@@ -634,7 +609,6 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
       () async =>
           HostEventStaffList(eventId: _request.eventId, members: const []),
     ),
-    drive: _openDoorStaff,
     builder: (context) => const HostEventDoorScreen(request: _request),
   ),
   ScreenCaptureEntry(
@@ -643,7 +617,6 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
     providerOverrides: _door(() => Completer<HostEventStaffList>().future),
-    drive: _openWaitingDoorStaff,
     builder: (context) => const HostEventDoorScreen(request: _request),
   ),
   ScreenCaptureEntry(
@@ -654,7 +627,6 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     providerOverrides: _door(
       () async => throw StateError('Door staff could not load'),
     ),
-    drive: _openDoorStaff,
     builder: (context) => const HostEventDoorScreen(request: _request),
   ),
   ScreenCaptureEntry(
