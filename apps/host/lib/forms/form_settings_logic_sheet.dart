@@ -207,14 +207,15 @@ class _HostFormLogicRuleSheetState extends State<HostFormLogicRuleSheet> {
             else if (needsValue && source.kind == HostFormQuestionKind.number)
               CatchNumberField(
                 key: ValueKey<String>('logic-value-$_sourceId'),
+                // No contract: any number a guest could type.
                 label: l10n.hostFormRuleValue,
                 value: _expectedNumber,
                 decimals: 3,
                 onChanged: (value) => setState(() => _expectedNumber = value),
               )
             else if (needsValue)
-              // No contract: an expected answer is any text a guest could type.
               CatchTextField(
+                // No contract: any text a guest could type.
                 key: ValueKey<String>('logic-value-$_sourceId'),
                 label: l10n.hostFormRuleValue,
                 value: _expectedText,

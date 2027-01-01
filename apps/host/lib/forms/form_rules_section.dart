@@ -42,7 +42,6 @@ final _ruleLimits = <Object, CatchFieldLimits>{
   _Rule.maxFiles: CatchContractConstraints
       .organizerFormDraftDocumentDefinitionSectionsItemsQuestionsItemsValidationMaxFileCount
       .limits,
-  // The contract counts bytes: at most 25 MB.
   _Rule.maxFileSize: const CatchFieldLimits(min: 1, max: 25),
   _Rule.customError: CatchContractConstraints
       .organizerFormDraftDocumentDefinitionSectionsItemsQuestionsItemsValidationCustomError
@@ -183,6 +182,7 @@ class HostFormRulesSection extends StatelessWidget {
               ),
               CatchNumberField(
                 key: const ValueKey<String>('host-form-rule-max-file-size'),
+                // No contract: the record counts bytes, at most 25 MB of them.
                 field: _Rule.maxFileSize,
                 label: l10n.hostFormMaximumFileMegabytes,
                 unit: 'MB',
