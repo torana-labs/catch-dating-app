@@ -26,7 +26,7 @@
     {
       "id": "leavingErrors", "what": "A failure said in a message that leaves by itself after a few seconds",
       "old": ["showCatchNoticeError", "listenToCatchMutationErrors", "showCatchNotice"], "danger": ["showCatchNotice"], "new": [],
-      "most": 138, "instead": "Say it where it happened and let it stay: a CatchNotice.inline in the danger tone above the button that failed."
+      "most": 131, "instead": "Say it where it happened and let it stay: a CatchNotice.inline in the danger tone above the button that failed."
     },
     {
       "id": "handBusy", "what": "A screen switches a control off by hand while something saves",
