@@ -24,6 +24,7 @@ class _Room extends RoomFixtureController {
     required this.roomStatus,
     this.sends = true,
     this.mine = const [],
+    this.sending,
   });
 
   final bool host;
@@ -34,8 +35,10 @@ class _Room extends RoomFixtureController {
 
   /// The kinds of the viewer's own messages already in the room.
   final List<String> mine;
+
+  /// Holds every send until it completes.
+  final Completer<void>? sending;
   final sent = <(String, bool)>[];
-  Completer<void>? sending;
   final moves = <EventChatAction>[];
 
   @override
@@ -113,6 +116,7 @@ Future<_Room> _pump(
   String roomStatus = 'open',
   bool sends = true,
   List<String> mine = const [],
+  Completer<void>? sending,
   bool embedded = false,
 }) async {
   tester.view.devicePixelRatio = 1;
@@ -125,6 +129,7 @@ Future<_Room> _pump(
     roomStatus: roomStatus,
     sends: sends,
     mine: mine,
+    sending: sending,
   );
   await tester.pumpWidget(
     ProviderScope(
@@ -276,13 +281,13 @@ void main() {
   testWidgets('what was sent leaves the box, whatever it now replies to', (
     tester,
   ) async {
-    final room = await _pump(tester, mine: ['message']);
+    final sending = Completer<void>();
+    await _pump(tester, mine: ['message'], sending: sending);
     EventChatPageBody page() => tester.widget(find.byType(EventChatPageBody));
-    room.sending = Completer<void>();
     await _write(tester, 'See you soon');
     page().onReply('mine-0');
     await tester.pump();
-    room.sending!.complete();
+    sending.complete();
     await pumpFeatureUi(tester);
 
     expect(page().draft.text, isEmpty);
@@ -293,14 +298,14 @@ void main() {
   testWidgets('words added while a message is sent are all that is left', (
     tester,
   ) async {
-    final room = await _pump(tester);
-    room.sending = Completer<void>();
+    final sending = Completer<void>();
+    await _pump(tester, sending: sending);
     await _write(tester, 'See you soon');
     await tester.enterText(
       find.byType(CatchTextInput),
       'See you soon Bring a friend',
     );
-    room.sending!.complete();
+    sending.complete();
     await pumpFeatureUi(tester);
     expect(find.text('Bring a friend'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
