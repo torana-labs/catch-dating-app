@@ -279,7 +279,7 @@ Future<void> removeHostPerson(
   try {
     await _run(
       container,
-      HostCustomersController.removeMutation,
+      HostCustomersController.removeMutation(detail.contactId),
       (customers) => customers.removeCustomer(
         key: (
           actorUid: uid,

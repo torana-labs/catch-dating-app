@@ -38,6 +38,9 @@ class _HostPeopleDuplicatesScreenState
   HostDuplicatesFilter _view = HostDuplicatesFilter.open;
   HostDuplicateAttempt? _attempt;
 
+  /// The merge whose Undo was pressed last.
+  String? _undoing;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -57,9 +60,12 @@ class _HostPeopleDuplicatesScreenState
         body: HostPeopleDuplicatesBody(
           state: state,
           attempt: _attempt,
-          undoError: failedMutationError(
-            ref.watch(HostDuplicateCommands.undoMutation),
-          ),
+          undoError: switch (_undoing) {
+            final receipt? => failedMutationError(
+              ref.watch(HostDuplicateCommands.undoMutation(receipt)),
+            ),
+            null => null,
+          },
           onView: (view) => setState(() {
             _view = view;
             if (_attempt?.error != null) _attempt = null;
@@ -122,6 +128,7 @@ class _HostPeopleDuplicatesScreenState
           onAction: () {
             // The person page keeps Undo merge once this page is closed.
             if (!mounted) return;
+            setState(() => _undoing = receipt.receiptId);
             unawaited(
               undoHostMerge(
                 context,
@@ -219,7 +226,7 @@ Future<void> undoHostMerge(
   // Captured before any await: the screen may close while the write runs.
   final container = ProviderScope.containerOf(context, listen: false);
   try {
-    await HostDuplicateCommands.undoMutation.run(
+    await HostDuplicateCommands.undoMutation(mergeReceiptId).run(
       container,
       (tx) => tx
           .get(hostDuplicateCommandsProvider)

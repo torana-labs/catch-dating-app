@@ -17,6 +17,7 @@ import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_host_app/people/widgets/person_menu.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -46,6 +47,15 @@ class _Contacts extends Fake implements HostContactsRepository {
   Future<void> _answer() async {
     if (gate case final gate?) await gate.future;
     if (failure case final failure?) throw failure;
+  }
+
+  @override
+  Future<String> startContactConversation({
+    required String organizerId,
+    required String contactId,
+  }) async {
+    await _answer();
+    return 'thread-1';
   }
 
   @override
@@ -161,6 +171,9 @@ const _addedByHandWithoutPhone = HostAudienceContact(
   sourceCoverage: HostAudienceSourceCoverage.exact,
   revision: 4,
 );
+
+/// What the page says went wrong, where it was pressed.
+final _failure = find.byType(CatchLocalizedErrorBanner);
 
 Future<void> _pumpApp(
   WidgetTester tester,
@@ -665,7 +678,7 @@ void main() {
       expect(contacts.changes, hasLength(1));
       expect(find.byType(HostPersonScreen), findsOneWidget);
       expect(find.text('Rhea Kapoor is removed from People'), findsNothing);
-      expect(find.byType(CatchNotice), findsOneWidget);
+      expect(_failure, findsOneWidget);
     });
   });
 
@@ -736,5 +749,51 @@ void main() {
     expect(contacts.changes.single['hidden'], isTrue);
     expect(find.text('Rhea Kapoor is removed from People'), findsOneWidget);
     expect(_key('host-person-edit-note'), findsNothing);
+  });
+
+  testWidgets('a conversation that could not open says why until the next '
+      'try', (tester) async {
+    final contacts = await _openPerson(tester);
+    contacts.failure = _refusal('permission-denied', 'denied');
+    await tester.tap(find.text('Message'));
+    await pumpFeatureUi(tester);
+    expect(_failure, findsOneWidget);
+    await pumpFeatureUiFor(tester, const Duration(minutes: 1));
+    expect(_failure, findsOneWidget);
+
+    contacts.gate = Completer();
+    await tester.tap(find.text('Message'));
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 100));
+    expect(_failure, findsNothing);
+    contacts.gate!.complete();
+    await pumpFeatureUi(tester);
+  });
+
+  testWidgets('beside the list, what went wrong with one person is not said '
+      'about the next', (tester) async {
+    final contacts = _Contacts();
+    await _pumpApp(
+      tester,
+      const HostPeopleScreen(initialContactId: 'rk'),
+      size: peopleDesktop,
+      overrides: [
+        ...hostPeopleCaptureOverrides(),
+        hostPersonControllerProvider(
+          _org,
+          'as',
+        ).overrideWithValue(personState()),
+        appClockProvider.overrideWithValue(AppClock.custom(() => peopleNow)),
+        hostContactsRepositoryProvider.overrideWithValue(contacts),
+        uidProvider.overrideWithValue(const AsyncData('manager-1')),
+      ],
+    );
+    contacts.failure = _refusal('permission-denied', 'denied');
+    await tester.tap(find.text('Message'));
+    await pumpFeatureUi(tester);
+    expect(_failure, findsOneWidget);
+
+    await tester.tap(find.text('Aanya Sharma'));
+    await pumpFeatureUi(tester);
+    expect(_failure, findsNothing);
   });
 }

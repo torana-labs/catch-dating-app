@@ -15,9 +15,8 @@ import 'package:catch_host_app/people/widgets/person_menu.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/first_value_read.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,10 +24,8 @@ import 'package:material_ui/material_ui.dart';
 /// One person on a phone: who they are, their stats, the team's notes and
 /// tags, and their nights with the organizer.
 ///
-/// It watches [hostPersonControllerProvider] and turns the body's callbacks
-/// into the existing contact commands: start a conversation, set the tags,
-/// edit the note and undo a merge into the person. [HostPersonMenu] has the
-/// rest.
+/// [HostPersonPageBody] has the page, [HostPersonPageMenu] the rest of what the
+/// host can do with the person.
 class HostPersonScreen extends ConsumerWidget {
   const HostPersonScreen({
     super.key,
@@ -44,96 +41,136 @@ class HostPersonScreen extends ConsumerWidget {
   final VoidCallback? onBack;
 
   @override
+  Widget build(BuildContext context, WidgetRef ref) => CatchRoot(
+    child: CatchScreen(
+      key: const ValueKey<String>('host-person-screen'),
+      topBar: CatchTopBar(
+        variant: CatchTopBarVariant.tool,
+        back: CatchTopBarBack(
+          label: context.l10n.hostPeopleBackToPeople,
+          onPressed: onBack,
+        ),
+        actions: [
+          // A person this account may not read has nothing to act on.
+          if (ref
+                  .watch(hostPersonControllerProvider(organizerId, contactId))
+                  .status !=
+              HostPersonStatus.error)
+            HostPersonPageMenu(
+              organizerId: organizerId,
+              contactId: contactId,
+              onRemoved: () {
+                // They may have left, or opened something over this page.
+                if (!context.mounted ||
+                    ModalRoute.isCurrentOf(context) != true) {
+                  return;
+                }
+                if (onBack case final back?) return back();
+                hostWorkspaceDone(context);
+              },
+            ),
+        ],
+      ),
+      body: HostPersonPageBody(organizerId: organizerId, contactId: contactId),
+    ),
+  );
+}
+
+/// A person's page, on a phone or as the pane beside the People list: it
+/// watches what the page reads and saves, and turns the body's callbacks into
+/// the existing contact commands. What did not go through stands on the page,
+/// for this person only.
+class HostPersonPageBody extends ConsumerWidget {
+  const HostPersonPageBody({
+    super.key,
+    required this.organizerId,
+    required this.contactId,
+    this.onRemoved,
+  });
+
+  final String organizerId;
+  final String contactId;
+
+  /// Draws the pane, with the person's menu in its header: what to do once
+  /// they are removed.
+  final VoidCallback? onRemoved;
+
+  @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
     final state = ref.watch(
       hostPersonControllerProvider(organizerId, contactId),
     );
-    final messaging = ref.watch(HostPeopleCommands.messageMutation).isPending;
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [
-        HostPeopleCommands.messageMutation,
-        HostDuplicateCommands.undoMutation,
-        HostCustomersController.removeMutation,
-      ],
-      errorContext: AppErrorContext.organizer,
-    );
-    final undoing = ref.watch(HostDuplicateCommands.undoMutation).isPending;
-    final removing = ref
-        .watch(HostCustomersController.removeMutation)
-        .isPending;
     final detail = state.detail;
-    final contacts =
-        detail == null ||
-        ref.watch(
-          hostCanProvider(detail.organizerId, OrganizerPermission.contacts),
-        );
-    return CatchRoot(
-      child: CatchScreen(
-        key: const ValueKey<String>('host-person-screen'),
-        topBar: CatchTopBar(
-          variant: CatchTopBarVariant.tool,
-          back: CatchTopBarBack(
-            label: l10n.hostPeopleBackToPeople,
-            onPressed: onBack,
-          ),
-          actions: [
-            // A person this account may not read has nothing to act on.
-            if (state.status != HostPersonStatus.error)
-              HostPersonMenu(
-                detail: detail,
-                contacts: contacts,
-                removing: removing,
-                onRemoved: () {
-                  // They may have left, or opened something over this page.
-                  if (!context.mounted ||
-                      ModalRoute.isCurrentOf(context) != true) {
-                    return;
-                  }
-                  if (onBack case final back?) return back();
-                  hostWorkspaceDone(context);
-                },
-              ),
-          ],
+    // A new try of one thing takes down the failure of another.
+    keepNewestMutationFailure(ref, [
+      HostPeopleCommands.messageMutation(contactId),
+      HostCustomersController.removeMutation(contactId),
+      for (final merge in state.merges)
+        HostDuplicateCommands.undoMutation(merge.mergeReceiptId),
+    ]);
+    final reads = ref.read(hostPersonReadActionsProvider);
+    return HostPersonBody(
+      state: state,
+      pane: onRemoved != null,
+      attempts: ref.watch(hostPersonAttemptsProvider(organizerId, contactId)),
+      menu: switch (onRemoved) {
+        final onRemoved? => HostPersonPageMenu(
+          organizerId: organizerId,
+          contactId: contactId,
+          onRemoved: onRemoved,
         ),
-        body: CatchPageBody(
-          child: HostPersonBody(
-            state: state,
-            messaging: messaging,
-            undoing: undoing,
-            onEditNote: detail == null
-                ? null
-                : (note) =>
-                      unawaited(editHostPersonNote(context, detail, note)),
-            onUndoMerge: (merge) => unawaited(
-              confirmUndoHostMerge(
-                context,
-                organizerId: organizerId,
-                merge: merge,
-              ),
-            ),
-            onMessage: () => unawaited(
-              messageHostPerson(
-                context,
-                organizerId: organizerId,
-                contactId: contactId,
-              ),
-            ),
-            onAddTag: () {
-              if (detail == null) return;
-              unawaited(addHostPersonTag(context, detail));
-            },
-            onRetryHistory: () => ref
-                .read(hostPersonReadActionsProvider)
-                .retryHostPersonHistory(organizerId, contactId),
-            onRetry: () => ref
-                .read(hostPersonReadActionsProvider)
-                .refreshHostPerson(organizerId, contactId),
-          ),
+        null => null,
+      },
+      onEditNote: detail == null
+          ? null
+          : (note) => unawaited(editHostPersonNote(context, detail, note)),
+      onUndoMerge: (merge) => unawaited(
+        confirmUndoHostMerge(context, organizerId: organizerId, merge: merge),
+      ),
+      onMessage: () => unawaited(
+        messageHostPerson(
+          context,
+          organizerId: organizerId,
+          contactId: contactId,
         ),
       ),
+      onAddTag: () {
+        if (detail == null) return;
+        unawaited(addHostPersonTag(context, detail));
+      },
+      onRetryHistory: () =>
+          reads.retryHostPersonHistory(organizerId, contactId),
+      onRetry: () => reads.refreshHostPerson(organizerId, contactId),
+    );
+  }
+}
+
+/// [HostPersonMenu] for a person's page or pane.
+class HostPersonPageMenu extends ConsumerWidget {
+  const HostPersonPageMenu({
+    super.key,
+    required this.organizerId,
+    required this.contactId,
+    required this.onRemoved,
+  });
+
+  final String organizerId;
+  final String contactId;
+  final VoidCallback onRemoved;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return HostPersonMenu(
+      detail: ref
+          .watch(hostPersonControllerProvider(organizerId, contactId))
+          .detail,
+      contacts: ref.watch(
+        hostCanProvider(organizerId, OrganizerPermission.contacts),
+      ),
+      removing: ref
+          .watch(hostPersonAttemptsProvider(organizerId, contactId))
+          .removing,
+      onRemoved: onRemoved,
     );
   }
 }
@@ -148,7 +185,7 @@ Future<void> messageHostPerson(
   // Captured before any await: the screen may close while the write runs.
   final container = ProviderScope.containerOf(context, listen: false);
   try {
-    final matchId = await HostPeopleCommands.messageMutation.run(
+    final matchId = await HostPeopleCommands.messageMutation(contactId).run(
       container,
       (tx) => tx
           .get(hostPeopleCommandsProvider)
@@ -169,6 +206,6 @@ Future<void> messageHostPerson(
           : HostInboxScope.event(eventIds.last),
     );
   } on Object {
-    // The mutation is watched for errors, which the screen shows.
+    // Their page shows why, from the mutation.
   }
 }
