@@ -17,6 +17,7 @@ import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_safety/parts/block_user_dialog.dart';
+import 'package:catch_safety/parts/person_report_sheet.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -423,32 +424,40 @@ class _HostConversationScreenState extends ConsumerState<HostConversationScreen>
       );
       return;
     }
+    if (action == HostConversationAction.report) {
+      // The sheet asks why, sends it and keeps its own failure.
+      final sent = await showPersonReportSheet(
+        context,
+        name: name,
+        onSend: (reason) => ref
+            .read(chatControllerProvider.notifier)
+            .reportUser(
+              targetUserId: personUid,
+              matchId: conversationId,
+              reason: reason,
+            ),
+      );
+      if (sent && mounted) {
+        showCatchNotice(
+          context,
+          context
+              .l10n
+              .publicProfilePublicProfileScreenVisiblecopyReportSubmitted,
+        );
+      }
+      return;
+    }
     setState(() => _acting = true);
     try {
-      if (action == HostConversationAction.block) {
-        if (await showBlockUserDialog(context: context, name: name) != true ||
-            !mounted) {
-          return;
-        }
-        // provider-graph: ownership-widget-async:_HostConversationScreenState._act:await:chatControllerProvider.blockUser watch CAT156 -- Carried from the inbox person menu: the shared chat controller owns the block; this method only holds the local busy flag and leaves the conversation once it succeeds.
-        await ref
-            .read(chatControllerProvider.notifier)
-            .blockUser(targetUserId: personUid);
-        if (mounted) widget.onBack();
-      } else {
-        // provider-graph: ownership-widget-async:_HostConversationScreenState._act:await:chatControllerProvider.reportUser watch CAT156 -- Carried from the inbox person menu: the shared chat controller owns the report; this method only holds the local busy flag and confirms it was sent.
-        await ref
-            .read(chatControllerProvider.notifier)
-            .reportUser(targetUserId: personUid, matchId: conversationId);
-        if (mounted) {
-          showCatchNotice(
-            context,
-            context
-                .l10n
-                .publicProfilePublicProfileScreenVisiblecopyReportSubmitted,
-          );
-        }
+      if (await showBlockUserDialog(context: context, name: name) != true ||
+          !mounted) {
+        return;
       }
+      // provider-graph: ownership-widget-async:_HostConversationScreenState._act:await:chatControllerProvider.blockUser watch CAT156 -- Carried from the inbox person menu: the shared chat controller owns the block; this method only holds the local busy flag and leaves the conversation once it succeeds.
+      await ref
+          .read(chatControllerProvider.notifier)
+          .blockUser(targetUserId: personUid);
+      if (mounted) widget.onBack();
     } on Object catch (error) {
       if (mounted) {
         showCatchNoticeError(
