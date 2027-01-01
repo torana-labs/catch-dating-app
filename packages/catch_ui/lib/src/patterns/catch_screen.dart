@@ -483,7 +483,11 @@ class _CatchScreenState extends State<CatchScreen>
                 fill: widget.fill,
                 onRefresh: widget.onRefresh,
                 titleCard: widget.titleCard,
-                child: widget.body,
+                // While the dock saves, the page takes no taps but scrolls.
+                child: AbsorbPointer(
+                  absorbing: dock?.isBusy ?? false,
+                  child: widget.body,
+                ),
               );
         final overBody =
             dock != null && dock.placementOf(context) == CatchDockPlacement.bar;

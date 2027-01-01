@@ -71,6 +71,9 @@ class CatchDock extends StatefulWidget {
   /// [CatchDock.custom]: the controls in place of the actions.
   final Widget? child;
 
+  /// Whether one of its actions is being done. The page over it then waits.
+  bool get isBusy => CatchActionRow.isBusy(primary, secondary);
+
   /// [placement] resolved against the CatchRoot size class.
   CatchDockPlacement placementOf(BuildContext context) =>
       placement != CatchDockPlacement.auto

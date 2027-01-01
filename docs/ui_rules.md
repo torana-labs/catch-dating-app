@@ -497,6 +497,7 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
   the label was, so the button keeps its size. Everything else keeps its look
   and waits: it takes no taps, but the page still scrolls and the back button
   works. Fading says "you can't change this", so a moment's wait fades nothing.
+  A `CatchScreen` does this by itself while an action of its dock is `loading`.
 - A notice (`CatchNotice.inline`) says one thing, stays as long as it is true
   and has two buttons at most, which it draws itself.
 - A message over the page (`CatchNotice`) tells what just happened, such as
