@@ -184,7 +184,7 @@ void main() {
         supportsPaidBookings: false,
       );
 
-      expect(unsupported.label, 'Paid booking unavailable');
+      expect(unsupported.label, 'You can’t pay for this right now');
       expect(unsupported.primaryAction, EventDetailBookingDockAction.none);
       expect(unsupported.leadingKind, EventDetailBookingDockLeadingKind.price);
       expect(unsupported.isPrimaryActionEnabled, false);

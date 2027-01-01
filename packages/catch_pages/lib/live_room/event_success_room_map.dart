@@ -559,7 +559,7 @@ class _EventSuccessSelectedPlacementCard extends StatelessWidget {
                     ? CatchBadgeTone.warning
                     : confirmed
                     ? CatchBadgeTone.success
-                    : CatchBadgeTone.brand,
+                    : CatchBadgeTone.neutral,
               ),
               gapH4,
               CatchText(

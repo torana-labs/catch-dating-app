@@ -68,7 +68,6 @@ dependencies:
   image_picker: ^1.2.4
   intl: ^0.20.2
   lottie: ^3.8.2
-  qr_flutter: ^4.1.0
   razorpay_flutter: ^1.4.7
   riverpod_annotation: ^4.0.8
 

@@ -286,7 +286,7 @@ only. Tracking is in em, so it scales with the size.
 | `title-bar` | 17px | 1.3 | 700 | 0 | Card, sheet and panel titles |
 | `title-row` | 16px | 1.35 | 600 | 0 | List row titles and names |
 | `title-top-bar` | 20px | 1.25 | 600 | −0.01em | Every top bar's title |
-| `label-button` | 15px | 1.3 | 600 | 0 | Large and medium button labels |
+| `label-button` | 15px | 1.3 | 600 | 0 | Large and medium button labels, the title of a message over the page and of the strip |
 | `label-action` | 14px | 1.3 | 600 | 0 | Small buttons, chips, text links |
 | `label-kicker` | 13px | 1.35 | 600 | 0 | Kickers, field labels, small grey labels |
 | `label-top-bar-context` | 13px | 1.35 | 600 | 0 | A pushed top bar's context line (reads label-kicker's values) |
@@ -347,8 +347,7 @@ updates disclosure and save-status alignment.
 Ordinary rows are `CatchIndexRow`s in a `CatchSection`: people, events,
 records and conversations alike. A row a person types in or switches is a
 `CatchField`. Record text has natural height. Status moves below content at
-enlarged text sizes. `CatchBadge.status` is a passive rounded rectangle
-with readable categorical tones. `CatchChoiceInput.segmentedVariant.summary` is a tappable
+enlarged text sizes. `CatchChoiceInput.segmentedVariant.summary` is a tappable
 rounded rectangle with selected semantics; `CatchButton.command` owns the paired
 sort/filter action treatment. Color communicates positive, attention, or affinity
 meaning and does not introduce a brand accent. These recipes supersede the
@@ -460,8 +459,8 @@ Three surfaces stack. The page is `ground`, white by day. A block on it is a
 `tile`, grey with `radius-lg` corners. Anything inside a tile is `nested`, white
 again with `radius-md` corners; `CatchSurface` sets it automatically. Only
 floating things cast shadows: `shadow-float` (popovers, the booking card, pinned
-bars), `shadow-sheet` (bottom sheets and docks over content) and `shadow-dialog`
-(dialogs and toasts).
+bars, a message over the page), `shadow-sheet` (bottom sheets and docks over
+content) and `shadow-dialog` (dialogs).
 
 | Radius | Value | Use |
 | --- | --- | --- |
@@ -500,12 +499,14 @@ secondary, ghost, quiet, accent and danger. Secondary carries a `stroke-control`
 - **R11** says that loading, empty and failed states keep the loaded screen's
   frame, and that a missing value does not change what a block looks like.
 
-`CatchBanner` body feedback uses the same padding, heading/body rhythm and
-below-copy action placement for neutral, primary, success, warning and danger.
-Tone changes pigment and glyph, not layout. Durable screen status bands retain
-their dedicated geometry.
-For inline empty content or body feedback, an icon accompanies the heading and
-never reserves a column beside the whole paragraph. Message-only empty and feedback states omit decorative icons.
+A message in a page is `CatchNotice.inline`: the pale tint of its tone, its icon
+first, then the words and at most two buttons, which the notice draws itself.
+Tone changes color and icon, not layout. A message over the page (`CatchNotice`)
+is white with a shadow, its tone in a round icon. The strip under a top bar
+(§7.2) is the notice from edge to edge. All three take their colors, icon and
+buttons from `CatchNoticeTone`.
+For inline empty content, an icon accompanies the heading and never reserves a
+column beside the whole paragraph. Message-only empty states omit decorative icons.
 The parent section list owns inter-module spacing through CatchGaps.section;
 modules own internal spacing. Do not combine a zero-gap list with adjoining
 self-contained modules without an explicit parent-owned section boundary.
@@ -513,7 +514,8 @@ self-contained modules without an explicit parent-owned section boundary.
 Goldens record a reviewed result, not design authority. Approve fresh renders
 against the rulebook before updating baselines. Regression tests verify full-width
 copy, matching geometry across semantic tones, action state and report spacing
-in packages/catch_ui/test/primitives/surface_composition_test.dart.
+in `packages/catch_ui/test/primitives/surface_composition_test.dart` and
+`packages/catch_ui/test/components/catch_notice_inline_test.dart`.
 
 ### 7.1.1 Semantic line system — how an earned line looks
 
@@ -548,17 +550,17 @@ still uses named `CatchStroke` roles instead of feature-local literals.
 
 ### 7.2 Geometry is owned by the primitive
 
-Persistent offline/rehearsal context uses `CatchBanner.statuses`: full-width,
-square-edged bands with a shared icon, label-over-detail and trailing action
-anatomy. The screen owner places them **below the complete primary tab rail**,
+What holds for the whole app, such as being offline, uses `CatchBanner.statuses`:
+full-width, square-edged strips in the pale tint of their tone, with an icon,
+a title over one line of detail, and the button a row ends in. The screen owner places them **below the complete primary tab rail**,
 or below the title when there are no tabs; they never split title from tabs.
 Tabs and strips stay pinned together as the title scrolls away. Regular body
 content begins 16 pt after the last strip. Strips share 20 pt side gutters,
-a 64 pt minimum band height and 44 pt action targets; wrapping content may grow
-the band. At large text or narrow widths, actions reflow below the text.
+a 64 pt minimum height and 44 pt action targets; wrapping content may grow
+the strip. At large text or narrow widths, actions reflow below the text.
 These are durable context, not floating `CatchNotice` notifications or local
-mutation errors. Existing semantic palettes and localized copy remain in use;
-neither fixture sync timestamps nor unimplemented global Retry actions ship.
+mutation errors. Neither fixture sync timestamps nor unimplemented global
+Retry actions ship.
 
 When a component family has shared placement geometry, the canonical primitive
 owns that geometry along with safe-area, platform, focus, and disabled/loading
@@ -567,12 +569,11 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
 
 - Notice identity is supplied by its feature adapter through `CatchNoticeData`:
   localized title/message, semantic tone, optional icon, optional
-  `CatchPersonAvatarItem`, and an optional theme-derived `accentColor`. A person
-  replaces the status glyph and reuses `CatchAvatar` for circular photos
-  and initials fallback. The shared notice still owns typography, icon/avatar
-  extent, spacing, surface and tint derivation. Do not create separate visual
-  match/message widgets merely to change copy, identity or color. A color
-  override does not waive contrast review in both themes.
+  `CatchPersonAvatarItem`. A person replaces the icon and reuses `CatchAvatar`
+  for circular photos and initials fallback. The tone alone decides the colors,
+  and the icon when the caller names none. The shared notice owns typography,
+  icon/avatar extent, spacing and surface. Do not create separate visual
+  match/message widgets merely to change copy, identity or color.
   `CatchNoticeData.arrival` makes the whole card the open target with no visible
   Open/Dismiss buttons; swipe up or sideways dismisses it, as do Escape and the
   accessibility dismiss action. A downward drag does not open.
@@ -823,8 +824,11 @@ that detaches the explanation from the options it describes.
   enlarge phone components. The canonical Host contract lives in
   [`app_architecture.md#host-adaptive-workspace-specification`](app_architecture.md#host-adaptive-workspace-specification).
 - **Motion:** route motion through `CatchMotion` and
-  `package:catch_ui/catch_ui.dart`. Use `catchSelectionHaptic()` for
-  discrete choices, `catchTransitionHaptic()` for map/sheet state changes,
+  `package:catch_ui/catch_ui.dart`. The kit's controls call
+  `catchSelectionHaptic()` themselves when a finger changes a choice that
+  stays on screen ([ui_rules.md, R13](ui_rules.md#r13-motion)); a screen calls
+  it only for a choice the kit does not draw, such as a map pin. Use
+  `catchTransitionHaptic()` for map/sheet state changes,
   `CatchRevealViewport` for calm card-to-detail routes, and
   `CatchHeroViewport` for hero flights. Avoid
   raw `Duration(...)`, ad-hoc `Hero`, and direct `HapticFeedback` in product UI

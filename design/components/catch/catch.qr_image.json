@@ -1,0 +1,153 @@
+{
+  "id": "catch.qr_image",
+  "name": "CatchQrImage",
+  "status": "active",
+  "kind": "primitive",
+  "tier": "T2",
+  "aliases": [
+    "CatchQrCode",
+    "QrCode",
+    "QrTile",
+    "ScanCode"
+  ],
+  "summary": "A code to scan, in ink on a white square with 16 corners and its own quiet zone. White on every ground, at night too.",
+  "dart": {
+    "symbol": "CatchQrImage",
+    "file": "packages/catch_ui/lib/src/components/catch_qr_image.dart",
+    "constructors": [
+      "CatchQrImage"
+    ]
+  },
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "Canonical states are exercised through the generated Widgetbook contract."
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/QrImage",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "QrImage",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string",
+        "notes": "What a scanner reads, usually a link."
+      },
+      {
+        "name": "semanticLabel",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string",
+        "notes": "What the code is for."
+      },
+      {
+        "name": "size",
+        "type": "enum",
+        "required": false,
+        "default": "lg",
+        "dartType": "CatchQrImageSize",
+        "tsType": "CatchQrImageSize",
+        "values": [
+          "md",
+          "lg"
+        ],
+        "notes": "md in a ticket, lg where someone holds a phone up to the screen."
+      },
+      {
+        "name": "spent",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "notes": "Fades a code that no longer works."
+      }
+    ],
+    "states": [
+      "large",
+      "medium",
+      "spent",
+      "night"
+    ],
+    "slots": [],
+    "tokens": [
+      "radius.md"
+    ],
+    "dartRoles": [
+      "CatchQrImageSize",
+      "CatchRadius.md"
+    ],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Use it wherever a code is drawn. It needs no box around it.",
+      "The caller builds the value and names what the code is for."
+    ]
+  },
+  "governance": {
+    "role": "atom",
+    "canonicalFamily": "catch.qr_image",
+    "publicApi": true,
+    "stateOwnership": "none",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "none",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.qr_image"
+  },
+  "level": "L3",
+  "roleNoun": "Image",
+  "naming": {
+    "useCase": "Qr",
+    "comparedWith": [
+      "catch.detail_media",
+      "catch.graded_image",
+      "catch.network_image",
+      "catch.organizer_poster"
+    ],
+    "reason": "Draws a code from a value. The compared pieces load, tint or frame a photograph that someone else made."
+  },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_qr_code",
+      "reason": "The website's own code: the same ink on white with a quiet zone, at website sizes, with a choice of error correction and a floor of 3px a module for long links. Its API differs and no app size exists there, so it stays a website part until the two are joined."
+    },
+    {
+      "entry": "website:shared_event_backdrop_image",
+      "reason": "Draws an event's activity artwork. catch.qr_image draws a code to scan from a value."
+    }
+  ]
+}

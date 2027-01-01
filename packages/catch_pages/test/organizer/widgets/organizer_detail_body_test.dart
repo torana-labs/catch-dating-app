@@ -146,7 +146,7 @@ void main() {
     expect(find.byType(OrganizerPhotosSection), findsNothing);
     expect(find.byType(OrganizerReviewsSection), findsNothing);
     // What's next always says something.
-    expect(find.text('Nothing on the calendar yet'), findsOneWidget);
+    expect(find.text('No dates coming up right now'), findsOneWidget);
   });
 
   testWidgets('notes come after the later dates, with when they went up', (

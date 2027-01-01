@@ -57,7 +57,6 @@
   border-color: var(--catch-theme-line2);
   background: color-mix(in srgb, var(--catch-theme-ink)
     calc(var(--catch-field-active-tint-alpha) * 100%), var(--catch-theme-surface));
-  box-shadow: var(--catch-elevation-field-active);
 }
 
 .field:has(.control:focus-visible) {

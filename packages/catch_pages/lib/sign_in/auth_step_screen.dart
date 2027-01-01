@@ -78,7 +78,6 @@ class _AuthPhoneNumberFieldState extends State<AuthPhoneNumberField> {
     final country = PhoneCountryCodePicker(
       countryCode: widget.countryCode,
       enabled: widget.enabled,
-      embedded: true,
       onChanged: widget.onCountryChanged,
     );
     final input = Semantics(

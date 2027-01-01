@@ -68,30 +68,6 @@ class HostProgramFunctionBody extends StatelessWidget {
           function: function,
           replies: replies,
         ),
-        if (replies != null && replies.invited > 0)
-          CatchMeter(
-            variant: CatchMeterVariant.stack,
-            value: replies.coming,
-            max: replies.invited,
-            label: l10n.hostProgramFunctionMeter(name: function.name),
-            showLabel: true,
-            parts: [
-              CatchMeterPart(
-                label: l10n.hostProgramFunctionComing,
-                value: replies.coming,
-              ),
-              CatchMeterPart(
-                label: l10n.hostProgramFunctionMaybe,
-                value: replies.maybe,
-                color: CatchMeterPartColor.games,
-              ),
-              CatchMeterPart(
-                label: l10n.hostProgramFunctionNoReply,
-                value: replies.noReply,
-                color: CatchMeterPartColor.muted,
-              ),
-            ],
-          ),
         CatchSection(
           title: l10n.hostProgramFunctionInvitedTitle,
           note: l10n.hostProgramFunctionInvitedNote,

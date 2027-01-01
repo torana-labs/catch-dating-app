@@ -157,13 +157,13 @@ void main() {
     expect(find.text('Asha Menon'), findsOneWidget);
     expect(find.textContaining('Easy pace · Pacer'), findsOneWidget);
 
-    await tester.tap(find.text('Remove duty'));
+    await tester.tap(find.text('Remove'));
     await pumpFeatureUi(tester);
     expect(staff.saved, isEmpty);
     await tester.tap(
       find.descendant(
         of: find.byType(Dialog),
-        matching: find.widgetWithText(CatchButton, 'Remove duty'),
+        matching: find.widgetWithText(CatchButton, 'Remove'),
       ),
     );
     await pumpFeatureUi(tester);

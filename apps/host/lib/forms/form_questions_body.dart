@@ -100,21 +100,24 @@ class HostFormQuestionsBody extends StatelessWidget {
             title: l10n.hostFormConflictTitle,
             body: l10n.hostFormConflictBody,
             tone: CatchNoticeTone.warning,
-            action: onReload == null
-                ? null
-                : CatchNoticeAction(
-                    label: l10n.hostFormReload,
-                    onPressed: onReload!,
-                  ),
+            actions: [
+              if (onReload != null)
+                CatchNoticeAction(
+                  label: l10n.hostFormReload,
+                  onPressed: onReload!,
+                ),
+            ],
           )
         else if (state.save == HostFormQuestionsSave.failed)
           CatchNotice.inline(
             body: l10n.hostFormsQuestionsSaveFailed,
             tone: CatchNoticeTone.danger,
-            action: CatchNoticeAction(
-              label: l10n.hostFormsTryAgain,
-              onPressed: onRetrySave,
-            ),
+            actions: [
+              CatchNoticeAction(
+                label: l10n.hostFormsTryAgain,
+                onPressed: onRetrySave,
+              ),
+            ],
           ),
         if (issues.isNotEmpty)
           CatchNotice.inline(

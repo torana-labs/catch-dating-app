@@ -199,7 +199,7 @@ function ClaimChecks({evidence}: {evidence: ClaimEvidence}) {
       ) : null}
       <CatchSection title="Checks" dividers="none">
         {claimChecks(evidence).map((check) => <CatchIndexRow key={check.title} title={check.title} titleVariant="body-small" subtitle={check.detail}
-          trailing={<CatchBadge recipe="status" tone={check.passed ? "success" : "warning"} label={check.passed ? "Fine" : "Check this"} />} />)}
+          trailing={<CatchBadge tone={check.passed ? "success" : "warning"} label={check.passed ? "Fine" : "Check this"} />} />)}
       </CatchSection>
     </>
   );
@@ -474,7 +474,7 @@ function DuplicateCheck({review}: {review: ListingReview}) {
     <CatchSection title="Possible duplicate organizer" note={`Compared with ${scope}`} dividers="none">
       <CatchIndexRow title={`${brand.name} may already list this organizer`} titleVariant="body-small"
         subtitle={`Open each match. If one is this organizer, close this listing and update that one instead.${truncated}`}
-        trailing={<CatchBadge recipe="status" tone="warning" label="Check" />} />
+        trailing={<CatchBadge tone="warning" label="Check" />} />
       {check.candidates.map((candidate) => <CatchIndexRow key={candidate.organizerId} titleVariant="body-small"
         title={candidate.name ?? candidate.organizerId}
         href={`/organizers/${encodeURIComponent(candidate.organizerId)}`}

@@ -121,7 +121,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Sitting out'), findsOneWidget);
-    expect(find.text('Mix in the common area.'), findsOneWidget);
+    expect(find.text('You sit this one out'), findsOneWidget);
+    expect(find.text('Mingle with the others'), findsOneWidget);
   });
 }

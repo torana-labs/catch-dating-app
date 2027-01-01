@@ -55,12 +55,13 @@ interaction/layout primitives live in `catch_ui/src/primitives`.
 Shared component and pattern widgets live in `catch_ui/src/components` and
 `catch_ui/src/patterns`; domain and provider adapters remain app-owned.
 
-`CatchBanner.statuses` (`packages/catch_ui/lib/src/components/catch_banner.dart`) owns durable
-offline/rehearsal header anatomy, wrapping and 44 pt actions.
+`CatchBanner.statuses` (`packages/catch_ui/lib/src/components/catch_banner.dart`) owns the
+strips for what holds for the whole app, such as being offline: their anatomy,
+wrapping and 44 pt actions.
 `CatchBannerStatusScope` publishes context without rendering it; canonical
 screen owners consume it once below the complete title/tab header, preserve
 the 16 pt standard body start and clear it for nested content. Features pass
-`CatchBannerStatus` and `CatchBannerAction`, not a renderer or padding.
+`CatchBannerStatus` and `CatchNoticeAction`, not a renderer or padding.
 `CatchNoticeOverlay` now renders only the queued transient notice, never the
 persistent context stack.
 

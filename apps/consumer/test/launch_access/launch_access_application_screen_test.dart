@@ -2,6 +2,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/launch_access_repository.dart';
 import 'package:catch_consumer_app/launch_access/launch_access_application_screen.dart';
 import 'package:catch_consumer_app/launch_access/launch_access_controller.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -32,7 +33,7 @@ void main() {
     expect(find.byType(CatchScreen), findsOneWidget);
     expect(findByTooltip('Back'), findsOneWidget);
     expect(find.byType(CatchSkeleton), findsWidgets);
-    expect(find.text('Join the next city drop'), findsNothing);
+    expect(find.text('Apply to join ${Brand.name} in your city'), findsNothing);
   });
 
   testWidgets('launch access form uses CatchField toggle for host interest', (
@@ -60,7 +61,10 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('Join the next city drop'), findsOneWidget);
+    expect(
+      find.text('Apply to join ${Brand.name} in your city'),
+      findsOneWidget,
+    );
     expect(_fieldToggle('I might host'), findsOneWidget);
     expect(container.read(launchAccessControllerProvider).wantsToHost, isFalse);
 

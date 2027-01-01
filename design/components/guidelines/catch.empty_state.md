@@ -9,7 +9,7 @@ Say what will appear and how to get it. Errors say what to try.
 `kind` (empty, error, offline, no-results, done for a cleared queue), `icon`, `title`, `body`, `action`.
 
 ## How it adapts
-Works on white and on tiles.
+Works on white and on tiles. In the apps an empty and a failed state share one layout: the icon in a grey circle, the title at 17, a sentence at 15 in the quieter ink, and one large button. Only a failure's icon is red.
 
 ## States and motion
 Static.

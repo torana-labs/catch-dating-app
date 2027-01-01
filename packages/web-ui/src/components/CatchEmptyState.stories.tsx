@@ -32,7 +32,6 @@ function States() {
       <State label="stacked"><CatchEmptyState icon={calendar} message="New runs show up here as soon as they're announced." title="No upcoming runs" /></State>
       <State label="inline"><CatchEmptyState icon={calendar} message="Past events and photos appear after the first run." title="Nothing here yet" variant="inline" /></State>
       <State label="surface"><CatchEmptyState icon={calendar} message="Reviews from people who booked appear here." surface title="No reviews yet" /></State>
-      <State label="bubble-icon"><CatchEmptyState icon={calendar} iconVariant="bubble" title="You're all caught up" /></State>
       <State label="with-action">
         <CatchEmptyState actions={[<StoryCta key="follow" label="Get notified" primary />, <StoryCta key="ig" label="See Instagram" />]}
           icon={calendar} message="Follow to hear about the next one." title="No upcoming runs" />

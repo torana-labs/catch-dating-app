@@ -109,7 +109,10 @@ class _OrganizerHostAccessFormState
           ),
           dock: CatchDock(
             header: _failed
-                ? CatchBanner.error(message: l10n.hostOrganizerAccessFailed)
+                ? CatchNotice.inline(
+                    tone: CatchNoticeTone.danger,
+                    body: l10n.hostOrganizerAccessFailed,
+                  )
                 : null,
             primary: CatchDockAction(
               key: const ValueKey<String>('organizer-access-save'),

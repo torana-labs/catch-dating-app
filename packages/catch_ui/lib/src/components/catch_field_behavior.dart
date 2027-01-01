@@ -137,7 +137,16 @@ extension _CatchFieldBehavior on _CatchFieldState {
     final text = _controller.text;
     final field = _fieldKey.currentState;
     if (field != null && field.value != text) {
-      field.didChange(text);
+      if (SchedulerBinding.instance.schedulerPhase ==
+          SchedulerPhase.persistentCallbacks) {
+        // A new value from above arrives while the page builds, and the form
+        // round the field can't be told until that is done.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _syncFieldValue();
+        });
+      } else {
+        field.didChange(text);
+      }
     }
     final isEmpty = text.isEmpty;
     final needsParentRebuild = isEmpty != _inputWasEmpty;

@@ -81,9 +81,7 @@ class _EventSuccessAttendeeRevealSurfaceState
         title: rotations
             ? l10n.eventSuccessEventSuccessCompanionLiveCardsTextTimedRotationsPausedFor
             : l10n.eventSuccessEventSuccessCompanionLiveCardsTextStarterGroupsPausedFor,
-        body: rotations
-            ? l10n.companionRotationsPausedBody
-            : l10n.eventSuccessEventSuccessCompanionLiveCardsTextYouWonTBe,
+        body: l10n.eventSuccessEventSuccessCompanionLiveCardsTextYouWonTBe,
       );
     }
     final waiting = CompanionMomentSurface(
@@ -237,11 +235,11 @@ class _EventSuccessAttendeeRevealSurfaceState
       final label =
           eventSuccessRevealGroupSlotForRound(assignment, round)?.unitLabel ??
           assignment.label;
-      return 'Clue: $label is ready, but the names unlock together.';
+      return 'You’re in $label. The names come next.';
     }
     final slot = eventSuccessRevealSlotForRound(assignment, round);
     return slot == null
-        ? 'Clue: the next pairing is ready.'
-        : 'Clue: ${eventSuccessRevealCompatibilityLabel(slot.compatibility).toLowerCase()}.';
+        ? 'Your next partner is ready.'
+        : eventSuccessRevealCompatibilityExplanation(slot.compatibility);
   }
 }

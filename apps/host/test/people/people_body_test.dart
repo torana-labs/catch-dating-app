@@ -83,7 +83,7 @@ void main() {
         loadMoreError: StateError('offline'),
       ),
     );
-    expect(find.textContaining('could not be loaded'), findsOneWidget);
+    expect(find.textContaining('couldn’t load more'), findsOneWidget);
     expect(find.text('Rhea Kapoor'), findsOneWidget);
     await tester.ensureVisible(find.text('Show more'));
     await tester.tap(find.text('Show more'));

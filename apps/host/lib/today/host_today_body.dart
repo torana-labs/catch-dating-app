@@ -387,7 +387,7 @@ List<HostTodayStat> hostTodayVisibleStats(
   ].take(2).toList();
 }
 
-/// The stats two to a row, in equal widths; four stats make two rows.
+/// Today's numbers.
 class _HostTodayStatRow extends StatelessWidget {
   const _HostTodayStatRow({required this.stats});
 
@@ -403,29 +403,20 @@ class _HostTodayStatRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchStack(
+    return CatchMetricSection(
       children: [
-        for (var start = 0; start < stats.length; start += 2)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
-            children: [
-              for (final stat in stats.skip(start).take(2))
-                HostAnalyticsMetricTile(
-                  label: switch (stat.kind) {
-                    HostTodayStatKind.bookings => l10n.hostTodayStatBookings,
-                    HostTodayStatKind.ticketSales =>
-                      l10n.hostTodayStatTicketSales,
-                    HostTodayStatKind.cameBack => l10n.hostInsightsCameBack,
-                    HostTodayStatKind.followers =>
-                      l10n.hostOrganizerStatFollowers,
-                  },
-                  value: stat.value,
-                  previousValue: stat.previousValue,
-                  currencyCode: stat.currencyCode,
-                  figure: stat.figure,
-                ),
-            ],
+        for (final stat in stats)
+          HostAnalyticsMetricTile(
+            label: switch (stat.kind) {
+              HostTodayStatKind.bookings => l10n.hostTodayStatBookings,
+              HostTodayStatKind.ticketSales => l10n.hostTodayStatTicketSales,
+              HostTodayStatKind.cameBack => l10n.hostInsightsCameBack,
+              HostTodayStatKind.followers => l10n.hostOrganizerStatFollowers,
+            },
+            value: stat.value,
+            previousValue: stat.previousValue,
+            currencyCode: stat.currencyCode,
+            figure: stat.figure,
           ),
       ],
     );

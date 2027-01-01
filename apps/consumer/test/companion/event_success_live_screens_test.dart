@@ -160,7 +160,8 @@ EventSuccessAssignment _rotationAssignment({
     uid: uid,
     moduleId: EventSuccessModuleCatalog.guidedRotations.id,
     label: 'Guided rotations',
-    displayTitle: '$roundCount guided rotation${roundCount == 1 ? '' : 's'}',
+    displayTitle:
+        '$roundCount ${roundCount == 1 ? 'round' : 'rounds'} with a partner',
     displaySubtitle: '15-minute pairings during the event.',
     peerUids: [peerUid],
     rotationSlots: [

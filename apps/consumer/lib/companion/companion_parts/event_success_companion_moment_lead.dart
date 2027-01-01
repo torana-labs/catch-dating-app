@@ -95,7 +95,7 @@ class CompanionMomentLead {
       return CompanionMomentLead(
         title: l10n
             .eventSuccessEventSuccessCompanionLiveCardsTextTimedRotationsPausedFor,
-        body: l10n.companionRotationsPausedBody,
+        body: l10n.eventSuccessEventSuccessCompanionLiveCardsTextYouWonTBe,
       );
     }
     if (assignment == null) {

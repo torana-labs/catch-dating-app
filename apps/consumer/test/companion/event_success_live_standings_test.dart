@@ -52,7 +52,7 @@ void main() {
       ),
     );
     expect(find.text('Team A'), findsNothing);
-    expect(find.text('Everyone sees it at the same time.'), findsOneWidget);
+    expect(find.text('Everyone sees it at the same moment.'), findsOneWidget);
 
     await pump(
       basePlan.copyWith(

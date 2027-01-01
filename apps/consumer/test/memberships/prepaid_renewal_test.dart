@@ -400,7 +400,7 @@ void main() {
       await pumpFeatureUi(tester);
       expect(harness.functions.payloads, hasLength(1));
       expect(harness.opened, isEmpty);
-      expect(find.byType(CatchBanner), findsOneWidget);
+      expect(find.byType(CatchNotice), findsOneWidget);
       expect(find.byKey(_pendingKey), findsNothing);
       expect(_button(tester, _renewKey).onPressed, isNotNull);
     });

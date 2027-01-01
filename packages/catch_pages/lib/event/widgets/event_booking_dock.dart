@@ -97,7 +97,8 @@ class EventBookingDock extends StatelessWidget {
     final footnote = this.footnote;
     final header = [
       ?upsell,
-      if (error != null) CatchBanner.error(message: error),
+      if (error != null)
+        CatchNotice.inline(tone: CatchNoticeTone.danger, body: error),
       if (note != null)
         CatchText(
           note,

@@ -275,6 +275,11 @@
       "notes": "Direct companion live reveal countdown moment."
     },
     {
+      "id": "event_success_companion_live_reveal_partner",
+      "status": "captured",
+      "notes": "Direct companion reveal of the guest's partner, for an event that keeps no scores."
+    },
+    {
       "id": "event_success_companion_live_reveal_unlocked",
       "status": "captured",
       "notes": "Direct companion unlocked live reveal moment."
@@ -605,6 +610,7 @@
         "EventSuccessCompanionScreen/Screen states"
       ],
       "captureIds": [
+        "event_success_companion_live_reveal_partner",
         "event_success_companion_live_reveal_unlocked"
       ]
     },

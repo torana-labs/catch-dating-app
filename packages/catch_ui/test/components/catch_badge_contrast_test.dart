@@ -39,14 +39,18 @@ void main() {
         tester,
       ) async {
         final badges = <CatchBadge>[
-          for (final tone in CatchBadgeTone.values) ...[
-            CatchBadge(label: 'standard $tone', tone: tone),
-            CatchBadge.functional(label: 'functional $tone', tone: tone),
-          ],
-          CatchBadge.privacy(label: 'privacy', icon: CatchIcons.locked),
+          for (final tone in CatchBadgeTone.values)
+            for (final emphasis in [
+              CatchBadgeEmphasis.soft,
+              CatchBadgeEmphasis.solid,
+            ])
+              CatchBadge(
+                label: '${emphasis.name} ${tone.name}',
+                tone: tone,
+                emphasis: emphasis,
+              ),
           const CatchBadge.optional(label: 'optional'),
           const CatchBadge.optional(label: 'optional error', hasError: true),
-          const CatchBadge.solid(label: 'solid'),
           const CatchBadge.live(label: 'live'),
         ];
         await tester.pumpWidget(

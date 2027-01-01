@@ -222,7 +222,7 @@ void main() {
         permission: _permission(HostAudiencePermissionStatus.unknown),
       ),
     );
-    expect(_in('whatsapp-any', 'Not on record'), findsOneWidget);
+    expect(_in('whatsapp-any', 'We don’t know'), findsOneWidget);
     expect(find.textContaining('Agreed'), findsNothing);
     expect(find.textContaining('Said no'), findsNothing);
   });
@@ -250,7 +250,7 @@ void main() {
       ),
     );
     expect(
-      _in('whatsapp-marketing', 'No record of how they answered'),
+      _in('whatsapp-marketing', 'We don’t know how they answered'),
       findsOneWidget,
     );
     expect(

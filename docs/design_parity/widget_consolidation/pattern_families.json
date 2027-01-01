@@ -2888,7 +2888,7 @@
       "qualityReference": "CatchNotice",
       "decisionSource": "owner-delegated:2026-09-08 semantic consolidation",
       "acceptedVisualDelta": [
-        "Preserve notice tone blending exactly with named CatchOpacity.noticeFill, noticeIconFill and noticeBorder tokens; retain person identity, icons, safe-area placement, entry motion, queue ordering and replacement identity checks.",
+        "A notice over the page is the floating block of docs/ui_rules.md R5, with its tone in the icon circle; on 2027-01-01 this replaced the blended tone fill, icon fill and outline of 2026-09-08. Retain person identity, icons, safe-area placement, entry motion, queue ordering and replacement identity checks.",
         "Allow complete title/message wrapping and place long actions below the content when measured widths do not fit. Use the canonical plain icon action for dismiss feedback with the existing 48-point allocation and glyph.",
         "Use one notice leaf and common interaction-aware expiry for ordinary and arrival notices. Supply a Flutter Overlay ancestor for dismiss tooltips and F6/Shift+F6 transfer between the notice and prior route focus without stealing focus."
       ],

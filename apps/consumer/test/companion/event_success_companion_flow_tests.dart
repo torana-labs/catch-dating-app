@@ -78,7 +78,7 @@ void _registerEventSuccessCompanionFlowTests() {
       await tester.pump();
 
       await tester.scrollUntilVisible(
-        find.text('Ask the host for an intro'),
+        find.text('Want to meet someone here?'),
         400,
         scrollable: verticalScroll(EventSuccessCompanionKeys.scrollView),
       );
@@ -86,11 +86,11 @@ void _registerEventSuccessCompanionFlowTests() {
       expect(find.text('Rhea'), findsOneWidget);
 
       await tester.scrollUntilVisible(
-        find.text('Ask host'),
+        find.text('Ask'),
         200,
         scrollable: verticalScroll(EventSuccessCompanionKeys.scrollView),
       );
-      await tester.tap(find.text('Ask host'));
+      await tester.tap(find.text('Ask'));
       await pumpFeatureUi(tester);
 
       final request = await firestore
@@ -101,8 +101,8 @@ void _registerEventSuccessCompanionFlowTests() {
       expect(request.data()?['status'], 'active');
       expect(request.data()?['hostVisibleConsent'], isTrue);
       // The person asked for carries the way to take it back.
-      expect(find.text('Withdraw'), findsOneWidget);
-      expect(find.text('Ask host'), findsNothing);
+      expect(find.text('Cancel'), findsOneWidget);
+      expect(find.text('Ask'), findsNothing);
     },
   );
 
@@ -157,7 +157,7 @@ void _registerEventSuccessCompanionFlowTests() {
       await tester.pump();
 
       await tester.scrollUntilVisible(
-        find.text('Ask the host for an intro'),
+        find.text('Want to meet someone here?'),
         400,
         scrollable: verticalScroll(EventSuccessCompanionKeys.scrollView),
       );
@@ -243,15 +243,12 @@ void _registerEventSuccessCompanionFlowTests() {
     expect(find.text(event.title), findsOneWidget);
     expect(find.textContaining(event.locationName), findsOneWidget);
     expect(find.textContaining(plan.playbook.title), findsNothing);
-    expect(find.text('Event companion'), findsOneWidget);
-    expect(
-      find.text('Timed partner rotations as the event unfolds.'),
-      findsOneWidget,
-    );
-    expect(find.text('Social prompt'), findsNothing);
-    expect(find.text('Conversation cues'), findsNothing);
-    expect(find.text('Rotation reveal'), findsNothing);
-    expect(find.text('Waiting for the host reveal'), findsNothing);
+    expect(find.text('Event guide'), findsOneWidget);
+    expect(find.text('You’ll get a new partner every round.'), findsOneWidget);
+    expect(find.text('Something to talk about'), findsNothing);
+    expect(find.text('Things you could ask'), findsNothing);
+    expect(find.text('Your partner'), findsNothing);
+    expect(find.text('Waiting for the host'), findsNothing);
     expect(find.textContaining('Rhea'), findsNothing);
   });
 
@@ -325,7 +322,7 @@ void _registerEventSuccessCompanionFlowTests() {
 
     expect(find.text(prompt), findsNothing);
     expect(find.text('You can skip any prompt.'), findsNothing);
-    expect(find.text('The host is running the room'), findsOneWidget);
+    expect(find.text('The host is leading this part'), findsOneWidget);
   });
 
   testWidgets('companion screen shows assigned First Hello mission', (
@@ -411,7 +408,7 @@ void _registerEventSuccessCompanionFlowTests() {
 
     await tester.tap(find.text('Playful energy'));
     await tester.pump();
-    await tester.tap(find.widgetWithText(CatchButton, 'Complete check-in'));
+    await tester.tap(find.widgetWithText(CatchButton, 'Check in'));
     await tester.pump();
 
     expect(completedMission, same(mission));
@@ -468,7 +465,7 @@ void _registerEventSuccessCompanionFlowTests() {
 
     await tester.tap(find.widgetWithText(CatchButton, 'Start First Hello'));
     await tester.pump();
-    await tester.tap(find.widgetWithText(CatchButton, 'Use normal check-in'));
+    await tester.tap(find.widgetWithText(CatchButton, 'Check in without it'));
     await tester.pump();
 
     expect(startCalls, 1);
@@ -546,11 +543,11 @@ void _registerEventSuccessCompanionFlowTests() {
       findsOneWidget,
     );
     expect(find.text('A few quick questions'), findsOneWidget);
-    expect(find.text('Can guide pairings'), findsOneWidget);
+    expect(find.text('May affect who you meet'), findsOneWidget);
 
     await tester.tap(find.text('Playful competition'));
     await tester.pump();
-    await tester.tap(find.text('Save clues'));
+    await tester.tap(find.text('Save answers'));
     await pumpFeatureUi(tester);
 
     final saved = await firestore
@@ -620,8 +617,8 @@ void _registerEventSuccessCompanionFlowTests() {
     await pumpFeatureUi(tester);
 
     expect(find.text('A few quick questions'), findsOneWidget);
-    expect(find.text('Can guide pairings'), findsOneWidget);
-    expect(find.text('The host is running the room'), findsNothing);
+    expect(find.text('May affect who you meet'), findsOneWidget);
+    expect(find.text('The host is leading this part'), findsNothing);
   });
 
   // The second question set is one whose answers the default set does not
@@ -701,7 +698,7 @@ void _registerEventSuccessCompanionFlowTests() {
 
       await tester.tap(find.text(answer));
       await pumpFeatureUi(tester);
-      await tester.tap(find.text('Save clues'));
+      await tester.tap(find.text('Save answers'));
       await pumpFeatureUi(tester);
 
       final saved = await firestore
@@ -772,12 +769,12 @@ void _registerEventSuccessCompanionFlowTests() {
     clock.add(start.add(const Duration(minutes: 30)));
     await tester.pump();
     await tester.pump();
-    expect(find.text('Suggested first-message openers'), findsNothing);
+    expect(find.text('First messages you could send'), findsNothing);
 
     clock.add(start.add(const Duration(hours: 2)));
     await tester.pump();
     await tester.pump();
-    expect(find.text('Suggested first-message openers'), findsOneWidget);
+    expect(find.text('First messages you could send'), findsOneWidget);
     expect(find.textContaining('compare routes'), findsOneWidget);
   });
 
@@ -822,7 +819,7 @@ void _registerEventSuccessCompanionFlowTests() {
       await tester.pump();
 
       expect(find.byType(CatchScreen), findsOneWidget);
-      expect(find.text('Event companion'), findsOneWidget);
+      expect(find.text('Event guide'), findsOneWidget);
       expect(find.byType(EventSuccessCompanionLoadingPageBody), findsOneWidget);
       expect(find.byType(CatchSkeleton), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
@@ -856,9 +853,9 @@ void _registerEventSuccessCompanionFlowTests() {
 
     await tester.pump();
 
-    expect(find.text('Event companion'), findsOneWidget);
+    expect(find.text('Event guide'), findsOneWidget);
     expect(find.byType(EventSuccessCompanionLoadingPageBody), findsOneWidget);
-    expect(find.text('Sign in required'), findsNothing);
+    expect(find.text('Sign in to see this'), findsNothing);
   });
 
   testWidgets('companion route shows auth errors before signed-out copy', (
@@ -890,7 +887,7 @@ void _registerEventSuccessCompanionFlowTests() {
 
     await tester.pump();
 
-    expect(find.text('Sign in problem'), findsOneWidget);
-    expect(find.text('Sign in required'), findsNothing);
+    expect(find.text('We couldn’t check your sign-in'), findsOneWidget);
+    expect(find.text('Sign in to see this'), findsNothing);
   });
 }

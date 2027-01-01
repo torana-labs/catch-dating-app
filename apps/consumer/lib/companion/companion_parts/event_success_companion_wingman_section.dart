@@ -82,7 +82,8 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
                   CatchIndexRow(
                     title: l10n.companionRequestedRow,
                     end: CatchRowEnd.action(
-                      label: l10n
+                      label: l10n.companionRequestCancel,
+                      semanticLabel: l10n
                           .eventSuccessEventSuccessCompanionWingmanLabelWithdraw,
                       onPressed: withdrawing ? null : _withdrawRequest,
                     ),
@@ -98,7 +99,8 @@ class _WingmanRequestSectionState extends State<WingmanRequestSection> {
                     title: candidate.name,
                     end: candidate.uid == requestedTargetUid
                         ? CatchRowEnd.action(
-                            label: l10n
+                            label: l10n.companionRequestCancel,
+                            semanticLabel: l10n
                                 .eventSuccessEventSuccessCompanionWingmanLabelWithdraw,
                             onPressed: withdrawing ? null : _withdrawRequest,
                           )

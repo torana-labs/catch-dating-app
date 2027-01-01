@@ -103,6 +103,9 @@ Widget catchCopyScopeContractStates(BuildContext context) {
             ),
             datePicker: CatchCopy.english.datePicker,
             timePicker: CatchCopy.english.timePicker,
+            fewer: CatchCopy.english.fewer,
+            more: CatchCopy.english.more,
+            noName: CatchCopy.english.noName,
           ),
           child: CatchStack(
             children: [

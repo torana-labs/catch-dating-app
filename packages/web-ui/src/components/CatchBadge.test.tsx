@@ -1,82 +1,51 @@
 import {cleanup, render, screen} from "@testing-library/react";
+import type {ReactNode} from "react";
 import {afterEach, describe, expect, it} from "vitest";
 import {CatchBadge} from "./CatchBadge";
+import {CatchRoot} from "./CatchRoot";
+import {CatchSurface} from "./CatchSurface";
 
 afterEach(cleanup);
 
-const badgeOf = (label: string) => screen.getByText(label).closest("[data-recipe]") as HTMLElement;
+const badgeOf = (label: string) => screen.getByText(label).closest("[data-on]") as HTMLElement;
 
 describe("CatchBadge", () => {
-  it("renders authored copy as a small neutral badge by default", () => {
-    render(<CatchBadge label="Source-backed" />);
-
-    const badge = badgeOf("Source-backed");
-    expect(badge.dataset.recipe).toBe("standard");
-    expect(badge.dataset.tone).toBe("neutral");
-    expect(badge.dataset.size).toBe("sm");
-    expect(badge.hasAttribute("data-functional")).toBe(false);
-    expect(badge.getAttribute("role")).toBeNull();
-  });
-
-  it("marks functional recipes for uppercase mono type without changing the copy", () => {
-    render(<CatchBadge recipe="functional" tone="success" label="Ready" />);
-
-    const badge = badgeOf("Ready");
-    expect(badge.hasAttribute("data-functional")).toBe(true);
-    expect(badge.dataset.tone).toBe("success");
-    expect(screen.getByText("Ready").textContent).toBe("Ready");
-  });
-
-  it("takes the website's soft source tones", () => {
+  it("says a plain fact unless it is given a meaning", () => {
     render(
       <>
-        <CatchBadge label="On Catch" tone="coral" />
-        <CatchBadge label="Luma" tone="indigo" />
+        <CatchBadge label="Free" />
+        <CatchBadge label="Sold out" tone="danger" />
       </>,
     );
 
-    expect(badgeOf("On Catch").dataset.tone).toBe("coral");
-    expect(badgeOf("Luma").dataset.tone).toBe("indigo");
+    expect(badgeOf("Free").dataset.tone).toBe("neutral");
+    expect(badgeOf("Free").getAttribute("role")).toBeNull();
+    expect(badgeOf("Sold out").dataset.tone).toBe("danger");
   });
 
-  it("fixes the size and tone each constructor fixes", () => {
-    render(
-      <>
-        <CatchBadge recipe="onDark" size="sm" tone="danger" label="On dark" />
-        <CatchBadge recipe="solid" label="Solid" />
-        <CatchBadge recipe="status" size="action" tone="warning" label="Waiting" />
-      </>,
-    );
+  it("has one text role", () => {
+    render(<CatchBadge label="Sold out" tone="danger" />);
 
-    expect(badgeOf("On dark").dataset.size).toBe("md");
-    expect(badgeOf("On dark").dataset.tone).toBe("neutral");
-    expect(badgeOf("Solid").dataset.size).toBe("md");
-    expect(badgeOf("Waiting").dataset.size).toBe("sm");
-    expect(badgeOf("Waiting").dataset.tone).toBe("warning");
+    expect(screen.getByText("Sold out").dataset.variant).toBe("label-badge");
   });
 
-  it("draws the live dot and hides decorative icons from assistive tech", () => {
-    render(
-      <>
-        <CatchBadge recipe="live" label="Live now" icon={<svg data-testid="ignored" />} />
-        <CatchBadge label="Verified" icon={<svg data-testid="check" />} />
-      </>,
-    );
+  it("knows what it sits on, so a neutral badge never disappears", () => {
+    const on = (block: ReactNode) => {
+      render(<CatchRoot size="expanded">{block}</CatchRoot>);
+      const {on: ground} = badgeOf("Free").dataset;
+      cleanup();
+      return ground;
+    };
+    const badge = <CatchBadge label="Free" />;
 
-    expect(badgeOf("Live now").querySelector("[aria-hidden='true']")).not.toBeNull();
-    expect(screen.queryByTestId("ignored")).toBeNull();
+    expect(on(badge)).toBe("ground");
+    expect(on(<CatchSurface block="tile">{badge}</CatchSurface>)).toBe("tile");
+    expect(on(<CatchSurface block="spotlight" color="run">{badge}</CatchSurface>)).toBe("colour");
+  });
+
+  it("hides its decorative icon from assistive tech", () => {
+    render(<CatchBadge icon={<svg data-testid="check" />} label="Collected" tone="success" />);
+
     expect(screen.getByTestId("check").parentElement?.getAttribute("aria-hidden")).toBe("true");
-  });
-
-  it("shows the optional annotation's validation feedback", () => {
-    render(
-      <>
-        <CatchBadge recipe="optional" label="Optional" />
-        <CatchBadge recipe="optional" hasError label="Still optional" />
-      </>,
-    );
-
-    expect(badgeOf("Optional").dataset.tone).toBe("neutral");
-    expect(badgeOf("Still optional").dataset.tone).toBe("danger");
   });
 });

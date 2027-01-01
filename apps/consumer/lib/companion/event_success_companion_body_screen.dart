@@ -163,12 +163,12 @@ class _EventSuccessCompanionScreenState
         lateArrivalResolution.targetRoundIndex >
             plan.publishedRotationRoundIndex) {
       addMomentContent(
-        CatchBanner(
+        CatchNotice.inline(
           icon: CatchIcons.time,
           title: context
               .l10n
               .eventSuccessEventSuccessCompanionBodyScreenTitleLateArrival,
-          message: lateArrivalResolution.reason,
+          body: lateArrivalResolution.reason,
         ),
         momentKey: screenState.transitionKey('late-arrival'),
       );

@@ -1145,9 +1145,10 @@ Screen composition is a closed family, not a per-feature assembly exercise:
   tabs) draws `CatchViewScreen`, which switches each view's body in place
   under one top bar and keeps each view's scroll position. The body picks its
   `CatchPageBody` recipe, which owns the readable lane and gutters.
-- A section-composed page puts `CatchSectionList.responsive` in
-  `CatchPageBody.screen`; the screen frame scrolls
-  it. Navigation depth uses `CatchNavigationViewport`
+- A section-composed page lists its sections in `CatchPageBody.sections`,
+  which spaces them, with a second column's in `aside`; the screen frame
+  scrolls it. Older pages still put `CatchSectionList.responsive` in
+  `CatchPageBody.screen`. Navigation depth uses `CatchNavigationViewport`
   with route-owned ordered levels; expanded layouts retain the entire path in
   a horizontally scrollable strip with pointer/keyboard resizing. Compact
   layouts show the active pane without changing the navigation destination.
@@ -1226,8 +1227,8 @@ interaction verification remain separate responsibilities; see
 Persistent context uses `CatchBannerStatus`, not queued notices.
 `AppRouterRoot` publishes honest connectivity context through `CatchBannerStatusScope`
 above the navigator for both apps, including pushed routes. A route may add
-local context by wrapping its screen in its own `CatchBannerStatusScope`
-(rehearsal before offline). `CatchScreen` consumes that scope once, shows the
+local context by wrapping its screen in its own `CatchBannerStatusScope`.
+`CatchScreen` consumes that scope once, shows the
 banner under its top bar and clears the scope for nested content. Standard
 body spacing remains 16 pt after the banner. Standalone/step-flow surfaces with owned safe areas place
 context above their body; explicitly edge-owned workspace canvases still
@@ -1623,9 +1624,8 @@ Use semantic inset contracts for repeated shells:
 - `CatchInsets.pageHorizontal` when a page or list owns only its horizontal
   gutters.
 - `CatchInsets.formStepBody` for create and edit form steps.
-- `CatchInsets.content*`, `CatchInsets.tile*`, and
-  `CatchInsets.compactControlContent` for card, tile, list, pill, chip, and
-  compact-control internals.
+- `CatchInsets.content*` and `CatchInsets.tile*` for card, tile and list
+  internals.
 
 When sibling surfaces must align, define one named inset near the owning widget
 or primitive and reuse it. Do not scatter equivalent anonymous `EdgeInsets`
@@ -2195,9 +2195,10 @@ delivery channels:
   their distinct meaning and layout.
 - `CatchErrorBackButton` is the canonical route-exit action when retry would
   be dishonest or impossible.
-- `CatchBanner.error` is the persistent inline mutation/form error channel.
+- A danger `CatchNotice.inline` above the button is the persistent channel for a
+  save, a send or a form that failed.
 - `CatchLocalizedErrorBanner.mutation` is the persistent Riverpod mutation recipe
-  on the app-localized banner. Callers retain the mutation subscription; the
+  on that notice, with app-localized copy. Callers retain the mutation subscription; the
   recipe renders only its error state through the same copy/recovery boundary.
 - `listenToCatchMutationErrors` subscribes during the owning Consumer build,
   in the branch that owns the action. It preserves keyed mutation handles,
@@ -2425,7 +2426,8 @@ including aliases, tear-offs, state publishers, clearing/hiding methods, and
 `MaterialApp.scaffoldMessengerKey`. There is no production owner exemption.
 Deterministic probes cover Host, Consumer, shared/core code, aliases and
 lookalike non-Flutter types. Keep field validation beside its field, section/load
-failures beside their section, persistent mutation errors in `CatchBanner`, and
+failures beside their section, persistent mutation errors in a danger
+`CatchNotice.inline` above the button, and
 framework crash fallbacks in `CatchFrameworkErrorState`.
 
 Foreground match/message delivery has three owners shared by Host and Consumer:
@@ -3560,11 +3562,12 @@ qualifier today.
 - **Slots.** `leading`, `trailing`, `title`, `subtitle`, `kicker`, `meta`,
   `body`, `footer`, `actions`, `media`, `mediaOverlay`, `child`, `children`,
   `navigation`, `topBar`, `titleCard`, `dock`, `floatingAction`, `overlay`,
-  `header`, `summary`, `next`; builders end in `Builder`; callbacks start with
-  `on`. The last nine are the design system's own slot names for the app frame
-  (2026-11-04; `floatingAction` 2026-12-24; `titleCard` 2026-12-30): an app
+  `header`, `summary`, `next`, `aside`; builders end in `Builder`; callbacks start
+  with `on`. The last ten are the design system's own slot names for the app frame
+  (2026-11-04; `floatingAction` 2026-12-24; `titleCard` 2026-12-30; `aside` 2026-12-31): an app
   shell's `navigation` and `overlay`, a screen's `topBar`, `titleCard`, `dock`,
-  `floatingAction` and `overlay`, navigation's `header`, and a dock's `summary` and `next`.
+  `floatingAction` and `overlay`, navigation's `header`, a dock's `summary` and `next`,
+  and a page's `aside`, its second column on a wide window.
 - **State objects.** `<Surface>State` (provider-free), `<Surface>ViewModel`
   (provider-owned composition), `<Surface>Controller` (mutations/flows), as
   contracted elsewhere in this document.

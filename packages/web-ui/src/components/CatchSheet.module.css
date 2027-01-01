@@ -1,9 +1,9 @@
 /*
- * Flutter CatchSheet: a floating surface with a 26px top radius, 10px top,
- * 22px side and 26px bottom padding (at least 16px above the safe area), a
- * 40 by 4px line2 grabber 16px above the header, a titleL title with its
- * bodyM ink2 subtitle 6px under it (bodyS 2px under a branded 44px ink glyph
- * tile), 12px to the trailing slot, 18px to the body and 16px to a footer.
+ * Flutter CatchSheet: a floating surface with the radius of a floating block,
+ * 10px top, the page's side and 26px bottom padding (at least 16px above the safe area), a
+ * 40 by 4px line2 grabber 16px above the header, a title-bar title with
+ * its body-small ink2 subtitle 2px under it (beside a 44px ink glyph tile where
+ * the sheet has one), 12px to the trailing slot, 18px to the body and 16px to a footer.
  * Bounded recipes stop at 90% of the viewport and scroll inside; a pinned
  * footer stays below the scroll. The web sheet sits on the viewport's bottom
  * edge, so its bottom corners are square, and it is at most 600px wide.
@@ -69,12 +69,11 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--catch-space-micro6);
+  gap: var(--catch-space-micro2);
   min-width: 0;
 }
 
 .heading > * { margin: 0; }
-.header[data-branded] .heading { gap: var(--catch-space-micro2); }
 
 .glyph {
   display: inline-flex;
@@ -103,5 +102,5 @@
 .footer { margin-top: var(--catch-space-s4); }
 
 .pinnedFooter {
-  padding: var(--catch-space-s4) 22px max(26px, calc(env(safe-area-inset-bottom) + var(--catch-space-s4)));
+  padding: var(--catch-space-s4) var(--catch-layout-page-gutter) max(26px, calc(env(safe-area-inset-bottom) + var(--catch-space-s4)));
 }

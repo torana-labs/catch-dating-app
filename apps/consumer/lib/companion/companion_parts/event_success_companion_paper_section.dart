@@ -80,7 +80,7 @@ class CompanionPaperNavigationRow extends StatelessWidget {
     final activeStep = (plan.activeStepIndex + 1).clamp(1, totalSteps);
     final stepLabel = context.l10n
         .eventSuccessEventSuccessCompanionSharedTextPadleftTotalsteps(
-          padLeft: activeStep.toString().padLeft(2, '0'),
+          padLeft: activeStep,
           totalSteps: totalSteps,
         );
     return CatchStack(
@@ -201,12 +201,10 @@ class CompanionPaperTicket extends StatelessWidget {
               return CatchStack(
                 align: CatchStackAlign.center,
                 children: [
-                  QrImageView(
+                  CatchQrImage(
                     key: const ValueKey<String>('event-ticket-code-qr'),
-                    data: ticket.encode(),
-                    size: CatchLayout.eventSuccessVenueQrExtent,
-                    backgroundColor: CatchTokens.editorialWhite,
-                    semanticsLabel: l10n.eventTicketCodeQrLabel,
+                    value: ticket.encode(),
+                    semanticLabel: l10n.eventTicketCodeQrLabel,
                   ),
                   CatchText(
                     l10n.eventTicketCodeHint,
@@ -294,7 +292,7 @@ class CompanionPaperTicketText extends StatelessWidget {
     final capacity = event.capacityLimit;
     final label = context.l10n
         .eventSuccessEventSuccessCompanionSharedLabelAdmitOneNoPadleft(
-          padLeft: booked.toString().padLeft(2, '0'),
+          padLeft: booked,
           capacity: capacity,
         );
     return CompanionPaperTicketRow(

@@ -40,7 +40,7 @@ void main() {
         12500,
         'Partially refunded',
       ),
-      (PaymentCancellationRefundState.complete, 0, 0, 'Booking cancelled'),
+      (PaymentCancellationRefundState.complete, 0, 0, 'Booking canceled'),
       (
         PaymentCancellationRefundState.reviewRequired,
         25000,
@@ -111,7 +111,9 @@ void main() {
       expect(find.text('Payments and refunds'), findsOneWidget);
       expect(find.text('Booking failed'), findsOneWidget);
       expect(
-        find.text('No spot was reserved. Refund may still be pending.'),
+        find.text(
+          'You don’t have a place. Your refund may still be on its way.',
+        ),
         findsOneWidget,
       );
     });
@@ -136,7 +138,7 @@ void main() {
 
       expect(find.text('Refunded'), findsOneWidget);
       expect(
-        find.text('Booking failed, but your payment was refunded.'),
+        find.text('Your booking didn’t go through. Your payment was refunded.'),
         findsOneWidget,
       );
     });
@@ -206,7 +208,7 @@ void main() {
       expect(find.byType(PaymentReceiptSheet), findsNothing);
       expect(
         find.text(
-          'Contact ${Brand.name} support and include the payment and order IDs shown on this receipt.',
+          'Contact ${Brand.name} support and give them the payment ID and order ID on this receipt.',
         ),
         findsOneWidget,
       );
@@ -328,7 +330,7 @@ void main() {
         );
 
         expect(find.text(resolvedEvent.title), findsOneWidget);
-        expect(find.text('Event unavailable'), findsOneWidget);
+        expect(find.text('Event name missing'), findsOneWidget);
         expect(find.text('Event booking'), findsNothing);
       },
     );
@@ -355,8 +357,10 @@ void main() {
         settle: false,
       );
 
-      expect(find.byType(PaymentHistorySkeleton), findsOneWidget);
-      expect(find.text('Event unavailable'), findsNothing);
+      // The row holds its place and says nothing about the event yet.
+      expect(find.byType(PaymentHistoryRowTile), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Payment for')), findsNothing);
+      expect(find.text('Event name missing'), findsNothing);
 
       final resolvedEvent = buildEvent(id: 'event-loading');
       events.add([resolvedEvent]);
@@ -382,7 +386,7 @@ void main() {
         eventStream: Stream.error(StateError('event titles failed')),
       );
 
-      expect(find.text('Event unavailable'), findsOneWidget);
+      expect(find.text('Event name missing'), findsOneWidget);
       expect(find.text('Some event names didn’t load.'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
       expect(

@@ -51,6 +51,18 @@ class HostSetupPaymentsBody extends StatelessWidget {
   /// Why the last connect request failed.
   final String? error;
 
+  /// Skipping is only offered while nothing is connected or on its way.
+  bool get _offersSkip => switch (status) {
+    HostSetupPayoutStatus.loading ||
+    HostSetupPayoutStatus.connecting ||
+    HostSetupPayoutStatus.connected => false,
+    HostSetupPayoutStatus.notConnected ||
+    HostSetupPayoutStatus.needsReconnect ||
+    HostSetupPayoutStatus.unavailable ||
+    HostSetupPayoutStatus.connectLater ||
+    HostSetupPayoutStatus.notInApp => true,
+  };
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -148,10 +160,11 @@ class HostSetupPaymentsBody extends StatelessWidget {
             ),
           ],
         ),
-        CatchNotice.inline(
-          body: l10n.hostOnboardingPaymentsFreeNotice,
-          tone: CatchNoticeTone.neutral,
-        ),
+        if (_offersSkip)
+          CatchNotice.inline(
+            body: l10n.hostOnboardingPaymentsFreeNotice,
+            tone: CatchNoticeTone.neutral,
+          ),
       ],
     );
   }
