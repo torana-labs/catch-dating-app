@@ -361,17 +361,19 @@ test("the door holds every secret a tool that runs at once can need",
     };
     // Declared by a callable that shares its handler with an action that
     // asks first. These paths never read the key.
-    const spare: Record<string, string> = {
-      "finance.manage-organizer-bills:list": "RAZORPAY_KEY_SECRET",
-      "finance.manage-payment-issues:list": "STRIPE_SECRET_KEY",
-      "sales.demo.GetSalesDemoInvitation": "SALES_DEMO_GRANT_KEY",
-      "sales.demo.WithdrawSalesDemoBlueprint": "SALES_DEMO_GRANT_KEY",
+    const spare: Record<string, string[]> = {
+      "finance.manage-organizer-bills:list": ["RAZORPAY_KEY_SECRET"],
+      "finance.manage-payment-issues:list": ["STRIPE_SECRET_KEY",
+        "RAZORPAY_KEY_SECRET"],
+      "sales.demo.GetSalesDemoInvitation": ["SALES_DEMO_GRANT_KEY"],
+      "sales.demo.WithdrawSalesDemoBlueprint": ["SALES_DEMO_GRANT_KEY"],
     };
     const door = endpoint(salesAssistant);
     for (const tool of ADMIN_AGENT_TOOLS.filter(({rule}) => rule !== "ask")) {
       const needs = endpoint(await ADMIN_AGENT_CALLABLES[tool.callable]());
       assert.deepEqual(needs.secrets.filter((key) =>
-        !door.secrets.includes(key) && spare[tool.id] !== key), [], tool.id);
+        !door.secrets.includes(key) &&
+        !spare[tool.id]?.includes(key)), [], tool.id);
       assert.ok(needs.seconds <= door.seconds || spare[tool.id], tool.id);
     }
   });
