@@ -7,7 +7,7 @@ import 'package:catch_consumer_app/home/activity_screen.dart';
 import 'package:catch_consumer_app/home/dashboard_full_view_model.dart';
 import 'package:catch_consumer_app/home/dashboard_home_body.dart';
 import 'package:catch_consumer_app/home/dashboard_screen.dart';
-import 'package:catch_consumer_app/home/widgets/activity_section.dart';
+import 'package:catch_consumer_app/home/widgets/notification_row.dart';
 import 'package:catch_discovery/data/event_discovery_repository.dart';
 import 'package:catch_discovery/data/explore_recommendations_repository.dart';
 import 'package:catch_events/data/event_repository.dart';

@@ -12,6 +12,7 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_test_support/design_fixtures/catches_surface_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/contract_preview.dart';
@@ -40,7 +41,7 @@ class WidgetbookCatchesRecapReadyBodyPreview extends StatelessWidget {
     return Scaffold(
       backgroundColor: CatchTokens.of(context).bg,
       body: EventRecapReadyBody(
-        state: ready,
+        data: CatchData.ready(ready),
         onRate: _ignoreInt,
         onOpenChat: _ignore,
         onFilters: _ignore,

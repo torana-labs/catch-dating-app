@@ -53,8 +53,8 @@
         "symbol": "NotificationsListState"
       },
       {
-        "file": "apps/consumer/lib/home/widgets/activity_section.dart",
-        "symbol": "ActivitySection"
+        "file": "apps/consumer/lib/home/activity_screen.dart",
+        "symbol": "ActivityScreenBody"
       },
       {
         "file": "packages/catch_messaging/lib/data/activity_notification_repository.dart",
@@ -71,7 +71,7 @@
         "symbol": "ActivityNotificationRepository"
       }
     ],
-    "notes": "notificationsScreen is the ActivityScreen nested under the Dashboard shell route. It watches uidProvider and activity notifications at the route edge, resolves a NotificationsListState with injected clock/grouping, delegates provider-free body rendering to ActivitySection, and keeps mark-all-read plus route-opening side effects in the route/controller boundary."
+    "notes": "notificationsScreen is the ActivityScreen nested under the Dashboard shell route. It watches uidProvider and activity notifications at the route edge, resolves a NotificationsListState with injected clock/grouping, delegates provider-free body rendering to ActivityScreenBody, and keeps mark-all-read plus route-opening side effects in the route/controller boundary."
   },
   "designRefs": [
     {
@@ -170,7 +170,7 @@
       "id": "uid_loading",
       "kind": "loading",
       "status": "captured",
-      "source": "uidProvider loading renders the Activity route's notification-row skeleton through ActivityScreenSkeleton.",
+      "source": "uidProvider loading renders the Activity route's notification-row skeleton through ActivityScreenBody.",
       "captureIds": [
         "notifications_uid_loading"
       ],
@@ -183,7 +183,7 @@
       "id": "uid_error",
       "kind": "error",
       "status": "captured",
-      "source": "uidProvider failure renders CatchErrorState with AppErrorContext.auth and an identity retry instead of ActivitySignedOutEmptyState.",
+      "source": "uidProvider failure renders CatchErrorState with AppErrorContext.auth and an identity retry instead of the signed-out empty state.",
       "captureIds": [
         "notifications_uid_error"
       ],
@@ -199,7 +199,7 @@
       "id": "signed_out",
       "kind": "permission",
       "status": "captured",
-      "source": "A successfully resolved null uid alone renders ActivitySignedOutEmptyState; uidProvider failures use the separate uid_error state.",
+      "source": "A successfully resolved null uid alone renders the signed-out empty state; uidProvider failures use the separate uid_error state.",
       "captureIds": [
         "notifications_signed_out"
       ],
@@ -212,7 +212,7 @@
       "id": "activity_loading",
       "kind": "loading",
       "status": "captured",
-      "source": "ActivityScreenSkeleton renders grey rows while watchActivityNotificationsProvider is loading.",
+      "source": "ActivityScreenBody renders grey rows while watchActivityNotificationsProvider is loading.",
       "captureIds": [
         "notifications_activity_loading"
       ],
@@ -261,7 +261,7 @@
       "nextAction": "Notifications Activity now has a manifest-registered design reference, deterministic populated/mutation/deep-link capture set, and route-state adapter.",
       "previewIds": [
         "ActivityScreen/Screen states",
-        "ActivitySection/Section states"
+        "NotificationRow/Row states"
       ]
     },
     {
@@ -274,7 +274,7 @@
       ],
       "nextAction": "Add Widgetbook row states for unread/read, long copy, divider, and each notification type.",
       "previewIds": [
-        "ActivitySection/Section states",
+        "NotificationRow/Row states",
         "NotificationRow/Row states"
       ]
     },
@@ -299,7 +299,7 @@
       "id": "row_navigation_targets",
       "kind": "populated",
       "status": "tested",
-      "source": "NotificationsListState derives chat, event detail, or club detail paths from matchId, eventId+organizerId, or organizerId before ActivitySection renders provider-free rows.",
+      "source": "NotificationsListState derives chat, event detail, or club detail paths from matchId, eventId+organizerId, or organizerId before ActivityScreenBody renders provider-free rows.",
       "tests": [
         "apps/consumer/test/home/dashboard_screen_test.dart"
       ],
@@ -335,7 +335,7 @@
       "nextAction": "Review text-scale capture before strict visual comparison.",
       "previewIds": [
         "ActivityScreen/Screen states",
-        "ActivitySection/Section states",
+        "NotificationRow/Row states",
         "NotificationRow/Row states"
       ]
     },
@@ -350,7 +350,7 @@
       "nextAction": "Review reduced-motion capture before strict visual comparison.",
       "previewIds": [
         "ActivityScreen/Screen states",
-        "ActivitySection/Section states",
+        "NotificationRow/Row states",
         "NotificationRow/Row states"
       ]
     },
@@ -365,13 +365,13 @@
       "nextAction": "Keep paired light/dark outputs stable before strict visual comparison.",
       "previewIds": [
         "ActivityScreen/Screen states",
-        "ActivitySection/Section states",
+        "NotificationRow/Row states",
         "NotificationRow/Row states"
       ]
     }
   ],
   "composition": {
-    "currentLayout": "ActivityScreen watches uid/activity providers at the route edge, builds NotificationsListState with an injected clock, owns mark-all-read and row-route side effects, and composes ActivitySection for provider-free body rendering.",
+    "currentLayout": "ActivityScreen watches uid/activity providers at the route edge, builds NotificationsListState with an injected clock, owns mark-all-read and row-route side effects, and composes ActivityScreenBody for provider-free body rendering.",
     "targetLayout": "Continue using NotificationsListState as the route adapter while future visual parity edits adjust only provider-free sections, rows, and references.",
     "sections": [
       {
@@ -408,13 +408,13 @@
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "ActivitySection"
+          "ActivityScreenBody"
         ],
         "flutter": {
-          "file": "apps/consumer/lib/home/widgets/activity_section.dart",
-          "symbol": "ActivitySection"
+          "file": "apps/consumer/lib/home/activity_screen.dart",
+          "symbol": "ActivityScreenBody"
         },
-        "currentOwner": "ActivitySection",
+        "currentOwner": "ActivityScreenBody",
         "targetOwner": "provider-free activity body state section",
         "dependencies": [
           "catch.surface"
@@ -425,9 +425,9 @@
           "empty_activity",
           "notifications_activity"
         ],
-        "migration": "Closed for the route path: ActivitySection receives the day groups, the open callback, and the row that failed to open; ActivityScreen's boundaries own loading, error, and empty.",
+        "migration": "Closed for the route path: ActivityScreenBody receives the day groups, the open callback, and the row that failed to open; ActivityScreen's boundaries own loading, error, and empty.",
         "previewIds": [
-          "ActivitySection/Section states"
+          "NotificationRow/Row states"
         ]
       },
       {
@@ -436,13 +436,13 @@
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "ActivitySection"
+          "ActivityScreenBody"
         ],
         "flutter": {
-          "file": "apps/consumer/lib/home/widgets/activity_section.dart",
-          "symbol": "ActivitySection"
+          "file": "apps/consumer/lib/home/activity_screen.dart",
+          "symbol": "ActivityScreenBody"
         },
-        "currentOwner": "NotificationsListState + ActivitySection",
+        "currentOwner": "NotificationsListState + ActivityScreenBody",
         "targetOwner": "provider-free notification day groups",
         "dependencies": [
           "catch.surface"
@@ -454,7 +454,7 @@
         ],
         "migration": "Closed: grouping labels and relative time are derived from an injected clock before provider-free day groups render.",
         "previewIds": [
-          "ActivitySection/Section states"
+          "NotificationRow/Row states"
         ]
       },
       {
@@ -466,7 +466,7 @@
           "NotificationRow"
         ],
         "flutter": {
-          "file": "apps/consumer/lib/home/widgets/activity_section.dart",
+          "file": "apps/consumer/lib/home/widgets/notification_row.dart",
           "symbol": "NotificationRow"
         },
         "currentOwner": "NotificationRow",
@@ -490,7 +490,7 @@
     {
       "id": "DP-NOTIFICATIONS-001",
       "status": "closed",
-      "nextAction": "Widgetbook now covers ActivityScreen, ActivitySection, and NotificationRow loading, empty, error, read/unread, long-copy, row-route, and addon-driven text scale, reduced motion, and light/dark states."
+      "nextAction": "Widgetbook now covers ActivityScreen, ActivityScreenBody, and NotificationRow loading, empty, error, read/unread, long-copy, row-route, and addon-driven text scale, reduced motion, and light/dark states."
     },
     {
       "id": "DP-NOTIFICATIONS-002",
@@ -500,7 +500,7 @@
     {
       "id": "DP-NOTIFICATIONS-003",
       "status": "closed",
-      "nextAction": "Closed by NotificationsListState adapter with injected clock/grouping, explicit unread action lifecycle, row route intents, and provider-free ActivitySection composition."
+      "nextAction": "Closed by NotificationsListState adapter with injected clock/grouping, explicit unread action lifecycle, row route intents, and provider-free ActivityScreenBody composition."
     },
     {
       "id": "DP-NOTIFICATIONS-004",

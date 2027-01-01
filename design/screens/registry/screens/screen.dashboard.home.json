@@ -485,8 +485,7 @@
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
-          "DashboardHomeBody",
-          "DashboardHomeSkeleton"
+          "DashboardHomeBody"
         ],
         "flutter": {
           "file": "apps/consumer/lib/home/dashboard_home_body.dart",
@@ -518,8 +517,7 @@
         ],
         "migration": "Complete. One composition of registered components.",
         "previewIds": [
-          "DashboardHomeBody/Home body states",
-          "DashboardHomeSkeleton/Home loading"
+          "DashboardHomeBody/Home body states"
         ]
       },
       {
@@ -529,8 +527,7 @@
         "layer": "section",
         "claudeComponents": [
           "YourPlansScreen",
-          "YourPlansBody",
-          "YourPlansSkeleton"
+          "YourPlansBody"
         ],
         "flutter": {
           "file": "apps/consumer/lib/home/your_plans_body.dart",
@@ -553,7 +550,6 @@
         "migration": "Pushed imperatively until the routing work gives it a route; the calendar-sync toggle awaits a backend setting.",
         "previewIds": [
           "YourPlansBody/Your plans states",
-          "YourPlansSkeleton/Your plans loading",
           "YourPlansScreen/Your plans screen"
         ]
       }

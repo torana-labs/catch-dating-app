@@ -422,10 +422,10 @@
         ],
         "flutter": {
           "file": "apps/consumer/lib/home/your_plans_body.dart",
-          "symbol": "YourPlansSkeleton"
+          "symbol": "YourPlansBody"
         },
-        "currentOwner": "YourPlansBody + YourPlansSkeleton",
-        "targetOwner": "YourPlansBody + YourPlansSkeleton",
+        "currentOwner": "YourPlansBody",
+        "targetOwner": "YourPlansBody",
         "dependencies": [
           "catch.skeleton",
           "catch.section"

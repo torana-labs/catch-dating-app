@@ -1544,7 +1544,6 @@ function buildCandidates() {
       tags: ["feedback", "loading"],
       names: [
         "CatchSkeleton",
-        "ActivitySectionSkeleton",
         "EventAgendaSliverSkeleton",
         "FiltersContentSkeleton",
         "ProfileSurfaceSkeleton",
@@ -1746,7 +1745,7 @@ function buildCandidates() {
       tags: ["sections", "layout"],
       names: [
         "CatchSection",
-        "ActivitySection",
+        "ActivityScreenBody",
         "HostSettingsSection",
         "HostAnalyticsSection",
         "EventSuccessHostSection",

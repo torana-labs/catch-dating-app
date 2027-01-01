@@ -7,10 +7,6 @@ import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-void _ignoreAgeRange(RangeValues _) {}
-
-void _ignoreGender(Gender _) {}
-
 /// Who someone sees after an event: an age range and the genders to show.
 ///
 /// Every gender stays a separate choice, so a person can pick any mix of
@@ -18,94 +14,87 @@ void _ignoreGender(Gender _) {}
 class FiltersBody extends StatelessWidget {
   const FiltersBody({
     super.key,
-    required this.state,
+    required this.data,
     required this.onAgeRangeChanged,
     required this.onGenderToggled,
-  }) : _loading = false;
+  });
 
-  /// The real controls, as the loading shape.
-  const FiltersBody.loading({super.key})
-    : state = const FiltersBodyState(
-        ageRange: RangeValues(18, 40),
-        interestedIn: {},
-      ),
-      onAgeRangeChanged = _ignoreAgeRange,
-      onGenderToggled = _ignoreGender,
-      _loading = true;
-
-  final FiltersBodyState state;
+  final CatchData<FiltersBodyState> data;
   final ValueChanged<RangeValues> onAgeRangeChanged;
   final ValueChanged<Gender> onGenderToggled;
-  final bool _loading;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final FiltersBodyState(:ageRange, :interestedIn) = state;
-    final body = CatchPageBody.screen(
+    return CatchDataBody<FiltersBodyState>(
+      data: data,
+      sample: FiltersBodyState.sample,
       lane: CatchPageBodySize.reading,
-      children: [
-        CatchSection(
-          title: l10n.swipesFiltersScreenTitleAge,
-          children: [
-            CatchStack(
-              children: [
-                CatchText(
-                  l10n.swipesFiltersScreenVisiblecopyRoundFormatpreferredmatchage(
-                    round: ageRange.start.round(),
-                    formatPreferredMatchAge: formatPreferredMatchAge(
-                      ageRange.end.round(),
+      sectionsBuilder: (state) {
+        final FiltersBodyState(:ageRange, :interestedIn) = state;
+        return [
+          CatchSection(
+            title: l10n.swipesFiltersScreenTitleAge,
+            children: [
+              CatchStack(
+                children: [
+                  CatchText(
+                    l10n.swipesFiltersScreenVisiblecopyRoundFormatpreferredmatchage(
+                      round: ageRange.start.round(),
+                      formatPreferredMatchAge: formatPreferredMatchAge(
+                        ageRange.end.round(),
+                      ),
                     ),
+                    variant: CatchTextVariant.sectionTitle,
+                    numeric: true,
                   ),
-                  variant: CatchTextVariant.sectionTitle,
-                  numeric: true,
-                ),
-                CatchRangeInput(
-                  key: SwipeKeys.ageRangeSlider,
-                  minimumContract: CatchContractConstraints
-                      .updateUserProfilePatchMinAgePreference,
-                  maximumContract: CatchContractConstraints
-                      .updateUserProfilePatchMaxAgePreference,
-                  min: minimumProfileAge.toDouble(),
-                  max: preferredMatchAgeOpenEndedDisplayAge.toDouble(),
-                  divisions:
-                      preferredMatchAgeOpenEndedDisplayAge - minimumProfileAge,
-                  values: ageRange,
-                  onChanged: onAgeRangeChanged,
-                ),
-              ],
-            ),
-          ],
-        ),
-        CatchSection(
-          title: l10n.swipesFiltersScreenTitleShowMe,
-          dividers: CatchSectionPlacement.none,
-          children: [
-            Wrap(
-              spacing: CatchSpacing.s2,
-              runSpacing: CatchSpacing.s2,
-              children: [
-                for (final gender in Gender.values)
-                  CatchChip.selectable(
-                    key: SwipeKeys.genderFilterChip(gender.name),
-                    contract: CatchContractConstraints
-                        .updateUserProfilePatchInterestedInGenders,
-                    contractValue: gender.name,
-                    label: gender.label,
-                    selected: interestedIn.contains(gender),
-                    onChanged: (_) => onGenderToggled(gender),
+                  CatchRangeInput(
+                    key: SwipeKeys.ageRangeSlider,
+                    minimumContract: CatchContractConstraints
+                        .updateUserProfilePatchMinAgePreference,
+                    maximumContract: CatchContractConstraints
+                        .updateUserProfilePatchMaxAgePreference,
+                    min: minimumProfileAge.toDouble(),
+                    max: preferredMatchAgeOpenEndedDisplayAge.toDouble(),
+                    divisions:
+                        preferredMatchAgeOpenEndedDisplayAge -
+                        minimumProfileAge,
+                    values: ageRange,
+                    onChanged: onAgeRangeChanged,
                   ),
-              ],
-            ),
-          ],
-        ),
-        CatchText(
-          l10n.swipesFiltersScreenNotePrivate,
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),
-      ],
+                ],
+              ),
+            ],
+          ),
+          CatchSection(
+            title: l10n.swipesFiltersScreenTitleShowMe,
+            dividers: CatchSectionPlacement.none,
+            children: [
+              Wrap(
+                spacing: CatchSpacing.s2,
+                runSpacing: CatchSpacing.s2,
+                children: [
+                  for (final gender in Gender.values)
+                    CatchChip.selectable(
+                      key: SwipeKeys.genderFilterChip(gender.name),
+                      contract: CatchContractConstraints
+                          .updateUserProfilePatchInterestedInGenders,
+                      contractValue: gender.name,
+                      label: gender.label,
+                      selected: interestedIn.contains(gender),
+                      onChanged: (_) => onGenderToggled(gender),
+                    ),
+                ],
+              ),
+            ],
+          ),
+          CatchText(
+            l10n.swipesFiltersScreenNotePrivate,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
+        ];
+      },
     );
-    return _loading ? CatchSkeleton.content(child: body) : body;
   }
 }

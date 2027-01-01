@@ -2584,38 +2584,38 @@
   },
   "dashboardActivitySectionTitleNoActivityYet": "No notifications yet",
   "@dashboardActivitySectionTitleNoActivityYet": {
-    "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.activity_section"
+    "x-surface": "dashboard.activity"
   },
   "dashboardActivitySectionMessageSignInAndBook": "Sign in to see your bookings and reminders here.",
   "@dashboardActivitySectionMessageSignInAndBook": {
-    "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.activity_section"
+    "x-surface": "dashboard.activity"
   },
   "dashboardActivitySectionTitleActivityUnavailable": "Your notifications didn’t load",
   "@dashboardActivitySectionTitleActivityUnavailable": {
-    "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.activity_section"
+    "x-surface": "dashboard.activity"
   },
   "dashboardActivitySectionTitleNoNewActivity": "Nothing new",
   "@dashboardActivitySectionTitleNoNewActivity": {
-    "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (title).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.activity_section"
+    "x-surface": "dashboard.activity"
   },
   "dashboardActivitySectionMessageNewCatchesBookingsAnd": "Bookings, reminders and new connections show up here.",
   "@dashboardActivitySectionMessageNewCatchesBookingsAnd": {
-    "description": "Product copy used by apps/consumer/lib/home/widgets/activity_section.dart (message).",
+    "description": "Product copy used by apps/consumer/lib/home/activity_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
-    "x-surface": "dashboard.presentation.widgets.activity_section"
+    "x-surface": "dashboard.activity"
   },
   "eventSuccessEventSuccessCompanionScreenTitleEventCompanion": "Event guide",
   "@eventSuccessEventSuccessCompanionScreenTitleEventCompanion": {
@@ -5859,6 +5859,8 @@
     "x-owner": "product",
     "x-surface": "swipes.presentation.event_recap_screen"
   },
+  "swipesFiltersScreenFailed": "Your filters didn’t load",
+  "@swipesFiltersScreenFailed": {"description": "Title when the filters page failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "catches.filters"},
   "swipesFiltersScreenTitleFilters": "Filters",
   "@swipesFiltersScreenTitleFilters": {
     "description": "Product copy used by apps/consumer/lib/catches/filters_screen.dart (title).",
@@ -25474,6 +25476,8 @@
   "@afterEventPeopleCount": {"description": "How many people are listed to pick from.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventPicksClosed": "Picks have closed",
   "@afterEventPicksClosed": {"description": "Picking closed 24 hours after the event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
+  "afterEventFailed": "This event didn’t load",
+  "@afterEventFailed": {"description": "Title when the page after an event failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "catches.after_event"},
   "afterEventPeopleFailed": "The people there didn’t load",
   "@afterEventPeopleFailed": {"description": "After an event: title when the list of people to pick failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.after_event"},
   "afterEventPicksOpenUntil": "Picks open until {day}, {time}",

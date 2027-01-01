@@ -56,6 +56,12 @@ class FiltersPreferencesState {
 class FiltersBodyState {
   const FiltersBodyState({required this.ageRange, required this.interestedIn});
 
+  /// Stand-in choices for the page while it loads.
+  static const sample = FiltersBodyState(
+    ageRange: RangeValues(18, 40),
+    interestedIn: {},
+  );
+
   final RangeValues ageRange;
   final Set<Gender> interestedIn;
 }
