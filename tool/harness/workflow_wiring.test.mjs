@@ -2325,7 +2325,7 @@ test("no Flutter CI step only warns", () => {
       assert.equal(step["continue-on-error"], undefined, `${id}: ${step.name}`);
     }
   }
-  const names = jobs["analyze-and-test"].steps.map((step) => step.name);
+  const names = jobs["analysis-gates"].steps.map((step) => step.name);
   for (const name of ["New widget inventory gate", "Form and schema constraint alignment", "Localization catalog and getter usage",
     "Public surface behavior matrix", "Check cross-stack component lexicon", "Organizer nomenclature",
     "Icon roles and icon-family references", "Design token drift check", "Backend error boundary gate",
