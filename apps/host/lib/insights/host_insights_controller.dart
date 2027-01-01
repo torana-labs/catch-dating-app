@@ -1,7 +1,6 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
-import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/data/event_participation_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';

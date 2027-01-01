@@ -88,160 +88,170 @@ class HostEventReportBody extends StatelessWidget {
         ],
       ),
       lane: CatchPageBodySize.reading,
-      sectionsBuilder: (state) => _sections(l10n, state),
-    );
-  }
-
-  List<Widget> _sections(AppLocalizations l10n, HostEventReportState state) {
-    final came = state.came;
-    final stayInTouch = state.stayInTouch;
-    final next = state.nextEvent;
-    final coach = state.coach;
-    return [
-      _HostEventReportStats(state: state),
-      if (next != null && came != null && came > 0)
-        CatchSurface(
-          key: const ValueKey<String>('host-event-report-bring-back'),
-          block: CatchSurfaceBlock.spotlight,
-          color: _spotlightColor(state.format),
-          child: CatchStack(
-            children: [
-              CatchText(
-                next.capacityLimit > 0
-                    ? l10n.hostEventReportNextPlaces(
-                        day: EventFormatters.longWeekday(next.startTime),
-                        places: next.capacityLimit,
-                      )
-                    : EventFormatters.longWeekday(next.startTime),
-                variant: CatchTextVariant.labelKicker,
-                tone: CatchTextTone.secondary,
-              ),
-              CatchText(
-                l10n.hostEventReportBringBackTitle(
-                  count: came,
-                  when: state.tonight ? 'tonight' : 'other',
-                ),
-                variant: CatchTextVariant.displaySm,
-              ),
-              CatchText(l10n.hostEventReportBringBackBody(event: next.title)),
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                wrap: true,
+      sectionsBuilder: (state) {
+        final came = state.came;
+        final stayInTouch = state.stayInTouch;
+        final next = state.nextEvent;
+        final coach = state.coach;
+        return [
+          _HostEventReportStats(state: state),
+          if (next != null && came != null && came > 0)
+            CatchSurface(
+              key: const ValueKey<String>('host-event-report-bring-back'),
+              block: CatchSurfaceBlock.spotlight,
+              color: _spotlightColor(state.format),
+              child: CatchStack(
                 children: [
-                  CatchButton(
-                    label: l10n.hostEventReportInviteAll(count: came),
-                    onPressed: onInviteAll,
+                  CatchText(
+                    next.capacityLimit > 0
+                        ? l10n.hostEventReportNextPlaces(
+                            day: EventFormatters.longWeekday(next.startTime),
+                            places: next.capacityLimit,
+                          )
+                        : EventFormatters.longWeekday(next.startTime),
+                    variant: CatchTextVariant.labelKicker,
+                    tone: CatchTextTone.secondary,
                   ),
-                  CatchButton(
-                    label: l10n.hostEventReportChoose,
-                    variant: CatchButtonVariant.quiet,
-                    onPressed: onChoose,
+                  CatchText(
+                    l10n.hostEventReportBringBackTitle(
+                      count: came,
+                      when: state.tonight ? 'tonight' : 'other',
+                    ),
+                    variant: CatchTextVariant.displaySm,
+                  ),
+                  CatchText(
+                    l10n.hostEventReportBringBackBody(event: next.title),
+                  ),
+                  CatchStack(
+                    direction: CatchStackDirection.row,
+                    gap: CatchStackGap.g8,
+                    wrap: true,
+                    children: [
+                      CatchButton(
+                        label: l10n.hostEventReportInviteAll(count: came),
+                        onPressed: onInviteAll,
+                      ),
+                      CatchButton(
+                        label: l10n.hostEventReportChoose,
+                        variant: CatchButtonVariant.quiet,
+                        onPressed: onChoose,
+                      ),
+                    ],
                   ),
                 ],
               ),
+            ),
+          if (stayInTouch != null)
+            CatchSection(
+              key: const ValueKey<String>('host-event-report-stay-in-touch'),
+              children: [
+                CatchFactRow(
+                  label: l10n.hostEventReportStayInTouchTitle(
+                    count: stayInTouch,
+                  ),
+                  value: l10n.hostEventReportStayInTouchBody,
+                ),
+              ],
+            ),
+          if (coach != null)
+            HostEventCoachSection(brief: coach)
+          else if (state.coachWithheld case final withheld?)
+            HostEventCoachSection(withheld: withheld),
+          if (coach != null && coach.strengths.isNotEmpty)
+            CatchSection(
+              title: l10n.eventSuccessEventSuccessFeatureBlocksTextWorkingWell,
+              children: [
+                for (final strength in coach.strengths.take(4))
+                  CatchText(strength),
+              ],
+            ),
+          if (coach != null && coach.recommendations.isNotEmpty)
+            CatchSection(
+              title:
+                  l10n.eventSuccessEventSuccessFeatureBlocksTextImproveNextTime,
+              children: [
+                for (final recommendation in coach.recommendations.take(4))
+                  CatchFactRow(
+                    key: ValueKey<String>(
+                      'host-event-coach-${recommendation.id}',
+                    ),
+                    label: recommendation.title,
+                    value: recommendation.rationale,
+                  ),
+              ],
+            ),
+          if (state.reviews case final reviews?)
+            CatchSection(
+              title: l10n.hostEventReportReviewsTitle,
+              action: state.reviewCount > reviews.length
+                  ? CatchSectionAction.opens(
+                      label: l10n.hostEventReportAllReviews(
+                        count: state.reviewCount,
+                      ),
+                      onPressed: onAllReviews,
+                    )
+                  : null,
+              empty: l10n.hostEventReportReviewsEmpty,
+              children: [
+                for (final review in reviews)
+                  HostEventReviewRow(
+                    key: ValueKey<String>(
+                      'host-event-report-review-${review.id}',
+                    ),
+                    name: review.reviewerName,
+                    rating: review.rating,
+                    comment: review.comment,
+                    anonymous: review.isAnonymous,
+                    bookedOnCatch: review.source == 'catchEvent',
+                    onTap: onReview == null ? null : () => onReview!(review),
+                  ),
+              ],
+            ),
+          if (state.status == HostEventReportStatus.content) ?photos,
+          CatchSection(
+            title: l10n.hostEventReportDownloadsTitle,
+            children: [
+              if (downloadError case final error?)
+                CatchLocalizedErrorBanner(
+                  error,
+                  key: const ValueKey<String>(
+                    'host-event-report-download-error',
+                  ),
+                  context: AppErrorContext.event,
+                ),
+              for (final (download, file, detail) in downloads.map(
+                (download) => switch (download) {
+                  HostEventReportDownload.guestList => (
+                    download,
+                    l10n.hostEventReportDownloadGuestList,
+                    l10n.hostEventReportDownloadGuestListDetail,
+                  ),
+                  HostEventReportDownload.payments => (
+                    download,
+                    l10n.hostEventReportDownloadPayments,
+                    l10n.hostEventReportDownloadPaymentsDetail,
+                  ),
+                },
+              ))
+                CatchFactRow(
+                  label: file,
+                  value: detail,
+                  action: CatchRowEndAction(
+                    key: ValueKey<String>(
+                      'host-event-report-download-${download.name}',
+                    ),
+                    label: l10n.hostEventReportDownloadAction,
+                    semanticLabel: l10n.hostEventReportDownloadActionLabel(
+                      file: file,
+                    ),
+                    onPressed: () => onDownload(download),
+                  ),
+                ),
             ],
           ),
-        ),
-      if (stayInTouch != null)
-        CatchSection(
-          key: const ValueKey<String>('host-event-report-stay-in-touch'),
-          children: [
-            CatchFactRow(
-              label: l10n.hostEventReportStayInTouchTitle(count: stayInTouch),
-              value: l10n.hostEventReportStayInTouchBody,
-            ),
-          ],
-        ),
-      if (coach != null)
-        HostEventCoachSection(brief: coach)
-      else if (state.coachWithheld case final withheld?)
-        HostEventCoachSection(withheld: withheld),
-      if (coach != null && coach.strengths.isNotEmpty)
-        CatchSection(
-          title: l10n.eventSuccessEventSuccessFeatureBlocksTextWorkingWell,
-          children: [
-            for (final strength in coach.strengths.take(4)) CatchText(strength),
-          ],
-        ),
-      if (coach != null && coach.recommendations.isNotEmpty)
-        CatchSection(
-          title: l10n.eventSuccessEventSuccessFeatureBlocksTextImproveNextTime,
-          children: [
-            for (final recommendation in coach.recommendations.take(4))
-              CatchFactRow(
-                key: ValueKey<String>('host-event-coach-${recommendation.id}'),
-                label: recommendation.title,
-                value: recommendation.rationale,
-              ),
-          ],
-        ),
-      if (state.reviews case final reviews?)
-        CatchSection(
-          title: l10n.hostEventReportReviewsTitle,
-          action: state.reviewCount > reviews.length
-              ? CatchSectionAction.opens(
-                  label: l10n.hostEventReportAllReviews(
-                    count: state.reviewCount,
-                  ),
-                  onPressed: onAllReviews,
-                )
-              : null,
-          empty: l10n.hostEventReportReviewsEmpty,
-          children: [
-            for (final review in reviews)
-              HostEventReviewRow(
-                key: ValueKey<String>('host-event-report-review-${review.id}'),
-                name: review.reviewerName,
-                rating: review.rating,
-                comment: review.comment,
-                anonymous: review.isAnonymous,
-                bookedOnCatch: review.source == 'catchEvent',
-                onTap: onReview == null ? null : () => onReview!(review),
-              ),
-          ],
-        ),
-      if (state.status == HostEventReportStatus.content) ?photos,
-      CatchSection(
-        title: l10n.hostEventReportDownloadsTitle,
-        children: [
-          if (downloadError case final error?)
-            CatchLocalizedErrorBanner(
-              error,
-              key: const ValueKey<String>('host-event-report-download-error'),
-              context: AppErrorContext.event,
-            ),
-          for (final (download, file, detail) in downloads.map(
-            (download) => switch (download) {
-              HostEventReportDownload.guestList => (
-                download,
-                l10n.hostEventReportDownloadGuestList,
-                l10n.hostEventReportDownloadGuestListDetail,
-              ),
-              HostEventReportDownload.payments => (
-                download,
-                l10n.hostEventReportDownloadPayments,
-                l10n.hostEventReportDownloadPaymentsDetail,
-              ),
-            },
-          ))
-            CatchFactRow(
-              label: file,
-              value: detail,
-              action: CatchRowEndAction(
-                key: ValueKey<String>(
-                  'host-event-report-download-${download.name}',
-                ),
-                label: l10n.hostEventReportDownloadAction,
-                semanticLabel: l10n.hostEventReportDownloadActionLabel(
-                  file: file,
-                ),
-                onPressed: () => onDownload(download),
-              ),
-            ),
-        ],
-      ),
-    ];
+        ];
+      },
+    );
   }
 }
 

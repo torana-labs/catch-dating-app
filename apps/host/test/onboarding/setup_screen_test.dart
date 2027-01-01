@@ -41,12 +41,12 @@ void main() {
     await tester.pump();
     // While it is made nothing is changed or sent twice, and going back
     // leads to a step that waits too.
-    await tester.tap(find.text('Social runs'), warnIfMissed: false);
-    await tester.tap(find.text('Next'), warnIfMissed: false);
+    await tester.tapAt(tester.getCenter(find.text('Social runs')));
+    await tester.tapAt(tester.getCenter(find.text('Next')));
     expect(_setup(tester).formats, isNot(contains(HostSetupFormat.run)));
     await tester.tap(find.bySemanticsLabel('Back'));
     await tester.pump();
-    await tester.tap(find.text('Next'), warnIfMissed: false);
+    await tester.tapAt(tester.getCenter(find.text('Next')));
     await tester.pump();
     expect(find.text('Start your page'), findsOneWidget);
     expect(tries, hasLength(1));
@@ -71,7 +71,7 @@ void main() {
 
     // The page exists without its logo, and the next step keeps saying so.
     expect(find.text('Getting paid'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 30));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 30));
     expect(find.textContaining('the logo wasn’t added'), findsOneWidget);
   });
 
@@ -87,7 +87,7 @@ void main() {
     final connect = find.byKey(const ValueKey<String>('host-setup-connect'));
     await tester.tap(connect);
     await tester.pump();
-    await tester.tap(connect, warnIfMissed: false);
+    await tester.tapAt(tester.getCenter(connect));
     expect(payments.asked, ['connect']);
 
     // Nobody has to wait for the provider.
@@ -162,9 +162,8 @@ void main() {
     await tester.pump();
     await tester.tap(find.bySemanticsLabel('Back'));
     await tester.pump();
-    await tester.tap(
-      find.text('None of these, start a new page'),
-      warnIfMissed: false,
+    await tester.tapAt(
+      tester.getCenter(find.text('None of these, start a new page')),
     );
     await tester.pump();
     expect(find.text('Is this you?'), findsOneWidget);

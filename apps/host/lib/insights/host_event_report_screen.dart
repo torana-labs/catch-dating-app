@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_events/domain/event_extensions.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/events/host_event_manage_controller.dart';
 import 'package:catch_host_app/insights/host_event_report_body.dart';

@@ -292,11 +292,12 @@ void main() {
     );
 
     expect(find.byType(CatchSkeleton), findsWidgets);
-    await tester.tap(
-      find.byKey(
-        const ValueKey<String>('host-event-report-download-guestList'),
+    await tester.tapAt(
+      tester.getCenter(
+        find.byKey(
+          const ValueKey<String>('host-event-report-download-guestList'),
+        ),
       ),
-      warnIfMissed: false,
     );
     expect(calls.downloads, isEmpty);
   });
