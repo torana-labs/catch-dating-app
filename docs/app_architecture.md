@@ -5517,7 +5517,7 @@ class CalendarEventSummary {
 Reference files:
 
 - `packages/catch_ui/lib/src/patterns/catch_form_row_descriptor.dart`
-- `packages/catch_ui/lib/src/patterns/catch_form_list.dart` and the `CatchFormTextField` and `CatchFormChoiceField` members
+- `packages/catch_ui/lib/src/patterns/catch_form_list.dart` and the `CatchFormTextField`, `CatchFormChoiceField` and `CatchFormSingleChoiceField` members
 - `apps/consumer/lib/profile/self_profile_edit_tab_state.dart`
 - `apps/consumer/lib/profile/widgets/profile_tab_body.dart`
 - `apps/host/lib/organizer/page_edit_body.dart`
@@ -5539,8 +5539,9 @@ The descriptor family is shared, provider-free data. Its generic visitor retains
 each choice row's item type; the form list owns all row construction, schema
 assertions and editor keys inside `build`. Descriptors have no rendering methods.
 
-`CatchFormChoiceField.single` and `.multiple` share selection draft, save and
-error handling. `CatchFormTextField` retains text normalization and validation. These are public members of the field concept, constructed by
+`CatchFormChoiceField` drafts several choices in the row and saves them with
+Done. `CatchFormSingleChoiceField` opens its list in a sheet and saves a pick at
+once; a save that fails brings the saved choice back. `CatchFormTextField` retains text normalization and validation. These are public members of the field concept, constructed by
 the form list. The list accepts `onSave` and `errorTextBuilder`; persistence
 and localized error interpretation remain caller-owned.
 

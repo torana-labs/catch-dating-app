@@ -20,7 +20,7 @@
       "old": ["CatchChip.choice", "CatchChoiceInput", "CatchChoiceInput.form", "CatchField.choices"],
       "says": {"CatchChip.choice": "\\bCatchChipMode\\.single\\b", "CatchChoiceInput*": "\\bCatchChipMode\\.single\\b", "CatchField.choices": "^(?![^]*\\bCatchChipMode\\.multiple\\b)"},
       "new": ["CatchChoiceField"],
-      "most": 16, "instead": "A chip filters a list or picks several. Pick one from two or three short words in a segmented control, from cards when each needs a sentence, and from a CatchChoiceField otherwise."
+      "most": 13, "instead": "A chip filters a list or picks several. Pick one from two or three short words in a segmented control, from cards when each needs a sentence, and from a CatchChoiceField otherwise."
     },
     {
       "id": "rowAnswer", "what": "A row that is answered with chips",

@@ -15,98 +15,57 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets(
-    'uses compact canonical chrome and the shared staged prompt selector',
-    (tester) async {
-      final profile = ProfileSurfaceFixtures.viewer;
-      final photos = profile.effectiveProfilePhotos;
-      final currentPrompt = photos.first.prompt!;
-      final usedPrompt = photos[1].prompt!;
-      final repository = _PhotoEditorProfileRepository(profile);
+  testWidgets('picks the photo prompt from a list and saves with the page', (
+    tester,
+  ) async {
+    final profile = ProfileSurfaceFixtures.viewer;
+    final photos = profile.effectiveProfilePhotos;
+    final currentPrompt = photos.first.prompt!;
+    final usedPrompt = photos[1].prompt!;
+    final otherPrompt = photoPromptCatalog.firstWhere(
+      (definition) =>
+          !photos.any((photo) => photo.prompt?.promptId == definition.id),
+    );
+    final repository = _PhotoEditorProfileRepository(profile);
 
-      await _pumpEditor(
-        tester,
-        repository: repository,
-        profile: profile,
-        photo: photos.first,
-      );
+    await _pumpEditor(
+      tester,
+      repository: repository,
+      profile: profile,
+      photo: photos.first,
+    );
 
-      expect(find.byType(CatchTopBar), findsOneWidget);
-      expect(find.text(currentPrompt.displayPrompt), findsOneWidget);
+    expect(find.byType(CatchTopBar), findsOneWidget);
+    final field = find.byKey(const ValueKey('profile-photo-prompt-field'));
+    Finder inField(String text) =>
+        find.descendant(of: field, matching: find.text(text));
+    Finder inList(String text) =>
+        find.descendant(of: find.byType(CatchSheet), matching: find.text(text));
+    expect(inField(currentPrompt.displayPrompt), findsOneWidget);
 
-      const fieldKey = ValueKey('profile-photo-prompt-field');
-      await tester.ensureVisible(find.byKey(fieldKey));
-      await tester.tap(find.byKey(fieldKey));
-      await _pumpFieldMotion(tester);
+    await tester.ensureVisible(field);
+    await tester.tap(inField(currentPrompt.displayPrompt));
+    await _pumpFieldMotion(tester);
+    expect(inList(currentPrompt.displayPrompt), findsOneWidget);
+    expect(inList(usedPrompt.displayPrompt), findsNothing);
 
-      expect(
-        find.byKey(
-          ValueKey('catch-field-choice-${currentPrompt.displayPrompt}'),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(ValueKey('catch-field-choice-${usedPrompt.displayPrompt}')),
-        findsNothing,
-      );
+    await tester.tap(inList(otherPrompt.title));
+    await _pumpFieldMotion(tester);
+    expect(inField(otherPrompt.title), findsOneWidget);
+    expect(repository.updatedProfilePhotos, isEmpty);
 
-      const noPromptKey = ValueKey('catch-field-choice-No prompt');
-      await tester.ensureVisible(find.byKey(noPromptKey));
-      await tester.tap(find.byKey(noPromptKey));
-      await tester.pump();
+    await tester.tap(
+      find.descendant(of: field, matching: find.byType(IconButton)),
+    );
+    await tester.pump();
+    expect(inField('No prompt'), findsOneWidget);
 
-      expect(
-        tester
-            .widget<CatchButton>(
-              find.widgetWithText(CatchButton, 'Save changes'),
-            )
-            .onPressed,
-        isNull,
-      );
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('catch-field-cancel')),
-      );
-      await tester.tap(find.byKey(const ValueKey('catch-field-cancel')));
-      await _pumpFieldMotion(tester);
-
-      expect(
-        find.descendant(
-          of: find.byKey(fieldKey),
-          matching: find.text(currentPrompt.displayPrompt),
-        ),
-        findsOneWidget,
-      );
-
-      await tester.tap(find.byKey(fieldKey));
-      await _pumpFieldMotion(tester);
-      await tester.ensureVisible(find.byKey(noPromptKey));
-      await tester.tap(find.byKey(noPromptKey));
-      await tester.pump();
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('catch-field-done')),
-      );
-      await tester.tap(find.byKey(const ValueKey('catch-field-done')));
-      await _pumpFieldMotion(tester);
-
-      expect(
-        tester
-            .widget<CatchButton>(
-              find.widgetWithText(CatchButton, 'Save changes'),
-            )
-            .onPressed,
-        isNotNull,
-      );
-
-      expect(
-        find.descendant(
-          of: find.byKey(fieldKey),
-          matching: find.text('No prompt'),
-        ),
-        findsOneWidget,
-      );
-      expect(repository.updatedProfilePhotos, isEmpty);
-    },
-  );
+    await tester.ensureVisible(find.text('Save changes'));
+    await tester.tap(find.text('Save changes'));
+    await tester.pump();
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 100));
+    expect(repository.updatedProfilePhotos.single.first.prompt, isNull);
+  });
 
   testWidgets('preserves an unchanged unknown prompt and its caption on save', (
     tester,

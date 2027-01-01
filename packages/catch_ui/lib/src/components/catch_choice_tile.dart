@@ -386,7 +386,8 @@ class _CatchChoiceTileState extends State<CatchChoiceTile> {
       CatchChoiceTileVariant.day => ConstrainedBox(
         constraints: const BoxConstraints(minHeight: CatchSpacing.s16),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.micro6),
+          // Text that fills the height still keeps off the edge.
+          padding: const EdgeInsets.all(CatchSpacing.micro6),
           child: Center(child: copy),
         ),
       ),

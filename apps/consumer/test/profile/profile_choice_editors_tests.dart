@@ -33,18 +33,17 @@ void _registerProfileChoiceEditorsTests() {
     tester.widget<ProfileInlinePromptEntryEditor>(promptEditor).onTap();
     await tester.pump();
     await _pumpProfileSheet(tester);
-    expect(tester.widget<CatchField>(_promptQuestionField(2)).open, isTrue);
-    expect(_catchChip(_perfectRunPromptTitle), findsNothing);
-    expect(_catchChip(usedPrompt.title), findsNothing);
-    expect(_catchChip(favoriteRoute.title), findsOneWidget);
+    await tester.ensureVisible(_promptQuestionField(2));
+    await tester.tap(_promptQuestionField(2));
+    await _pumpProfileSheet(tester);
+    expect(_inList(_perfectRunPromptTitle), findsNothing);
+    expect(_inList(usedPrompt.title), findsNothing);
 
-    await tester.tap(_catchChip(favoriteRoute.title));
+    await tester.tap(_inList(favoriteRoute.title));
     await _pumpProfileSheet(tester);
 
-    expect(
-      tester.widget<CatchField>(_promptQuestionField(2)).body,
-      favoriteRoute.title,
-    );
+    // A new prompt is saved with its first answer, never before it.
+    expect(_promptQuestion(tester, 2), favoriteRoute.id);
     expect(repository.updatedFields, isNull);
 
     tester
@@ -57,12 +56,6 @@ void _registerProfileChoiceEditorsTests() {
       'Sunday loops with a view.',
     );
     await _blurPromptAnswer(tester, index: 2);
-    await _pumpProfileSheet(tester);
-
-    expect(repository.updateHistory, isEmpty);
-    expect(find.byKey(const ValueKey('catch-field-done')), findsOneWidget);
-
-    await _tapInlineDone(tester);
     await _pumpProfileSheet(tester);
 
     expect(promptEditor, findsOneWidget);
@@ -315,183 +308,122 @@ void _registerProfileChoiceEditorsTests() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'clearable single-choice inline editors open with no selected chip',
-    (tester) async {
-      final repository = FakeProfileEditUserProfileRepository();
-      final user = buildUser(name: 'Suvrat Garg');
-      await _pumpEditableProfileTab(tester, user, repository);
-
-      for (final field in _nullableSingleChoiceFields) {
-        final tile = _profileInfoTile(field.tileLabel);
-        await _dragProfileTabUntilVisible(tester, tile);
-        await tester.tap(tile);
-        await _pumpProfileSheet(tester);
-
-        final firstChip = tester.widget<CatchChip>(
-          _catchChip(field.firstLabel),
-        );
-        expect(firstChip.selected, isFalse, reason: field.tileLabel);
-
-        await _tapInlineCancel(tester);
-        await _pumpProfileSheet(tester);
-      }
-    },
-  );
-
-  testWidgets('nullable drinking inline editor does not preselect Never', (
+  testWidgets('an unanswered choice opens its list with nothing chosen', (
     tester,
   ) async {
     final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(name: 'Suvrat Garg');
-    await _pumpEditableProfileTab(tester, user, repository);
-
-    final drinkingTile = _profileInfoTile('Drinking');
-    await _dragProfileTabUntilVisible(tester, drinkingTile);
-    await tester.tap(drinkingTile);
-    await _pumpProfileSheet(tester);
-
-    final neverChip = tester.widget<CatchChip>(
-      _catchChip(DrinkingHabit.never.label),
+    await _pumpEditableProfileTab(
+      tester,
+      buildUser(name: 'Asha Rao'),
+      repository,
     );
-    expect(neverChip.selected, isFalse);
-  });
 
-  testWidgets('inline chip editors do not repeat the field label', (
-    tester,
-  ) async {
-    final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(name: 'Suvrat Garg');
-    await _pumpEditableProfileTab(tester, user, repository);
-
-    final childrenTile = _profileInfoTile('Children');
-    await _dragProfileTabUntilVisible(tester, childrenTile);
-    await tester.tap(childrenTile);
-    await _pumpProfileSheet(tester);
-
-    // The open editor names the field once; the "Profile answers guests see"
-    // switch below carries the same label on its own row.
-    final visibilitySwitch = find.byKey(
-      const ValueKey('profile-answer-visibility-children'),
-    );
-    expect(
-      find.text('Children').evaluate().length -
-          find
-              .descendant(of: visibilitySwitch, matching: find.text('Children'))
-              .evaluate()
-              .length,
-      1,
-    );
-    expect(_catchChip(ChildrenStatus.dontHave.label), findsOneWidget);
-  });
-
-  testWidgets('ProfileSingleEnumRow renders through the inline editor', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _profileWidgetHarness(
-        ProfileSingleEnumRow<EducationLevel>(
-          saver: _unusedProfileSaver,
-          icon: CatchIcons.education,
-          label: 'Education',
-          contract: CatchContractConstraints.updateUserProfilePatchEducation,
-          contractValue: (value) => value.name,
-          values: EducationLevel.values,
-          value: EducationLevel.masters,
-          fieldName: 'education',
-          patchForValue: (value) => UpdateUserProfilePatch(education: value),
-          isExpanded: false,
-          onTap: () {},
-          onSaved: () {},
-          onCancel: () {},
+    for (final (id, label) in _unansweredChoices) {
+      await _openChoice(tester, id);
+      expect(_inList(label), findsOneWidget, reason: id);
+      expect(
+        find.descendant(
+          of: find.byType(CatchSheet),
+          matching: find.byIcon(CatchIcons.check),
         ),
-      ),
+        findsNothing,
+        reason: id,
+      );
+      expect(_inList('Clear'), findsNothing, reason: id);
+      Navigator.of(tester.element(find.byType(CatchSheet))).pop();
+      await _pumpProfileSheet(tester);
+    }
+    expect(repository.updatedFields, isNull);
+  });
+
+  testWidgets('a picked answer saves at once and shows in its row', (
+    tester,
+  ) async {
+    final repository = FakeProfileEditUserProfileRepository()
+      ..updateCompleter = Completer<void>();
+    await _pumpEditableProfileTab(
+      tester,
+      buildUser(name: 'Asha Rao'),
+      repository,
     );
 
-    expect(find.byType(ProfileSingleEnumRow<EducationLevel>), findsOneWidget);
+    final picked = EducationLevel.values.first;
+    await _openChoice(tester, 'education');
+    await tester.tap(_inList(picked.label));
+    await tester.pump();
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+
+    expect(find.byType(CatchSheet), findsNothing);
+    expect(repository.updatedFields, {'education': picked.name});
+    final row = _choiceRow('education');
     expect(
-      find.byType(ProfileInlineSingleChoiceEntryEditor<EducationLevel>),
+      find.descendant(of: row, matching: find.text(picked.label)),
       findsOneWidget,
     );
-    expect(find.text('Education'), findsOneWidget);
-    expect(find.text(EducationLevel.masters.label), findsOneWidget);
-  });
-
-  testWidgets('single-choice chip saves only after Done', (tester) async {
-    final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(name: 'Suvrat Garg');
-    await _pumpEditableProfileTab(tester, user, repository);
-
-    final educationTile = _profileInfoTile('Education');
-    await _dragProfileTabUntilVisible(tester, educationTile);
-    await tester.tap(educationTile);
-    await _pumpProfileSheet(tester);
-    await tester.tap(_catchChip(EducationLevel.values.first.label));
-    await _pumpProfileSheet(tester);
-
-    expect(repository.updatedFields, isNull);
-    expect(
-      tester
-          .widget<CatchChip>(_catchChip(EducationLevel.values.first.label))
-          .selected,
-      isTrue,
+    final spinner = find.descendant(
+      of: row,
+      matching: find.byKey(const ValueKey('catch-field-spinner')),
     );
+    expect(spinner, findsOneWidget);
 
-    await _tapInlineDone(tester);
+    repository.updateCompleter!.complete();
     await _pumpProfileSheet(tester);
-
-    expect(repository.updatedFields, {
-      'education': EducationLevel.values.first.name,
-    });
-    expect(_catchChip(EducationLevel.values.first.label), findsNothing);
+    expect(spinner, findsNothing);
   });
 
-  testWidgets('single-choice chip can be deselected and saved as null', (
-    tester,
-  ) async {
+  testWidgets('an answer can be cleared from its list', (tester) async {
     final repository = FakeProfileEditUserProfileRepository();
     final user = buildUser(
-      name: 'Suvrat Garg',
+      name: 'Asha Rao',
     ).copyWith(education: EducationLevel.highSchool);
     await _pumpEditableProfileTab(tester, user, repository);
 
-    final educationTile = _profileInfoTile('Education');
-    await _dragProfileTabUntilVisible(tester, educationTile);
-    await tester.tap(educationTile);
-    await _pumpProfileSheet(tester);
-
-    expect(
-      find.descendant(
-        of: educationTile,
-        matching: find.textContaining('Optional'),
-      ),
-      findsNothing,
-    );
-    expect(_catchChip(EducationLevel.highSchool.label), findsOneWidget);
-    expect(
-      tester
-          .widget<CatchChip>(_catchChip(EducationLevel.highSchool.label))
-          .selected,
-      isTrue,
-    );
-
-    await tester.tap(_catchChip(EducationLevel.highSchool.label));
-    await _pumpProfileSheet(tester);
-
-    expect(find.text('Add education'), findsWidgets);
-    expect(_catchChip(EducationLevel.highSchool.label), findsOneWidget);
-    expect(
-      tester
-          .widget<CatchChip>(_catchChip(EducationLevel.highSchool.label))
-          .selected,
-      isFalse,
-    );
-
-    await _tapInlineDone(tester);
+    await _openChoice(tester, 'education');
+    await tester.tap(_inList('Clear'));
     await _pumpProfileSheet(tester);
 
     expect(repository.updatedFields, {'education': null});
-    expect(_catchChip(EducationLevel.highSchool.label), findsNothing);
+    await pumpFeatureUiFor(tester, CatchFieldTokens.savedStatusHold * 2);
+    final row = _choiceRow('education');
+    expect(
+      find.descendant(of: row, matching: find.text('Add education')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: row,
+        matching: find.text(EducationLevel.highSchool.label),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('an answer that fails to save goes back and says why', (
+    tester,
+  ) async {
+    final repository = FakeProfileEditUserProfileRepository()
+      ..updateError = StateError('Save failed');
+    final user = buildUser(
+      name: 'Asha Rao',
+    ).copyWith(education: EducationLevel.masters);
+    await _pumpEditableProfileTab(tester, user, repository);
+
+    await _openChoice(tester, 'education');
+    await tester.tap(_inList(EducationLevel.highSchool.label));
+    await _pumpProfileSheet(tester);
+
+    final row = _choiceRow('education');
+    for (final text in [
+      EducationLevel.masters.label,
+      'Something went wrong. Try again.',
+    ]) {
+      expect(
+        find.descendant(of: row, matching: find.text(text)),
+        findsOneWidget,
+        reason: text,
+      );
+    }
+    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
   });
 
   testWidgets(
@@ -528,36 +460,6 @@ void _registerProfileChoiceEditorsTests() {
       expect(repository.updatedFields, {'languages': <String>[]});
     },
   );
-
-  testWidgets('single-choice empty draft does not show stale saved value', (
-    tester,
-  ) async {
-    final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(
-      name: 'Suvrat Garg',
-    ).copyWith(relationshipGoal: RelationshipGoal.relationship);
-    await _pumpEditableProfileTab(tester, user, repository);
-
-    final lookingForTile = _profileInfoTile('Looking for');
-    await _dragProfileTabUntilVisible(tester, lookingForTile);
-    await tester.tap(lookingForTile);
-    await _pumpProfileSheet(tester);
-
-    expect(_catchChip(RelationshipGoal.relationship.label), findsOneWidget);
-
-    await tester.tap(_catchChip(RelationshipGoal.relationship.label));
-    await _pumpProfileSheet(tester);
-
-    final relationshipTexts = find.text(RelationshipGoal.relationship.label);
-    expect(relationshipTexts, findsOneWidget);
-    expect(find.text('Add looking for'), findsWidgets);
-    expect(
-      tester
-          .widget<CatchChip>(_catchChip(RelationshipGoal.relationship.label))
-          .selected,
-      isFalse,
-    );
-  });
 
   testWidgets('multi-choice selected chips move into the row value slot', (
     tester,
@@ -598,121 +500,6 @@ void _registerProfileChoiceEditorsTests() {
     );
     expect(repository.updatedFields, isNull);
   });
-
-  testWidgets('single-choice save shows pending state before closing', (
-    tester,
-  ) async {
-    final repository = FakeProfileEditUserProfileRepository()
-      ..updateCompleter = Completer<void>();
-    final user = buildUser(name: 'Suvrat Garg');
-    await _pumpEditableProfileTab(tester, user, repository);
-
-    final educationTile = _profileInfoTile('Education');
-    await _dragProfileTabUntilVisible(tester, educationTile);
-    await tester.tap(educationTile);
-    await _pumpProfileSheet(tester);
-    await tester.tap(_catchChip(EducationLevel.values.first.label));
-    await _pumpProfileSheet(tester);
-
-    expect(repository.updatedFields, isNull);
-
-    await _tapInlineDone(tester);
-    await tester.pump();
-
-    expect(repository.updatedFields, {
-      'education': EducationLevel.values.first.name,
-    });
-    expect(_loadingCatchButtonCount(tester), 1);
-    expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is CatchLoadingIndicator &&
-            widget.variant == CatchLoadingIndicatorVariant.inline,
-      ),
-      findsOneWidget,
-    );
-    expect(
-      tester
-          .widget<CatchChip>(_catchChip(EducationLevel.values.first.label))
-          .enabled,
-      isFalse,
-    );
-
-    repository.updateCompleter!.complete();
-    await _pumpProfileSheet(tester);
-
-    expect(_catchChip(EducationLevel.values.first.label), findsNothing);
-  });
-
-  testWidgets(
-    'failed single-choice save clears pending selection and keeps editor open',
-    (tester) async {
-      final repository = FakeProfileEditUserProfileRepository()
-        ..updateError = StateError('Save failed');
-      final user = buildUser(name: 'Suvrat Garg');
-      await _pumpEditableProfileTab(tester, user, repository);
-
-      final educationTile = _profileInfoTile('Education');
-      await _dragProfileTabUntilVisible(tester, educationTile);
-      await tester.tap(educationTile);
-      await _pumpProfileSheet(tester);
-      await tester.tap(_catchChip(EducationLevel.values.first.label));
-      await _tapInlineDone(tester);
-      await _pumpProfileSheet(tester);
-
-      expect(repository.updatedFields, {
-        'education': EducationLevel.values.first.name,
-      });
-      expect(find.text('Something went wrong. Try again.'), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(
-        tester
-            .widget<CatchChip>(_catchChip(EducationLevel.values.first.label))
-            .selected,
-        isTrue,
-      );
-    },
-  );
-
-  testWidgets(
-    'failed single-choice editors do not leak selection to another field',
-    (tester) async {
-      final repository = FakeProfileEditUserProfileRepository()
-        ..updateError = StateError('Save failed');
-      final user = buildUser(name: 'Suvrat Garg');
-      await _pumpEditableProfileTab(tester, user, repository);
-
-      final educationTile = _profileInfoTile('Education');
-      await _dragProfileTabUntilVisible(tester, educationTile);
-      await tester.tap(educationTile);
-      await _pumpProfileSheet(tester);
-      await tester.tap(_catchChip(EducationLevel.values.first.label));
-      await _tapInlineDone(tester);
-      await _pumpProfileSheet(tester);
-
-      expect(
-        tester
-            .widget<CatchChip>(_catchChip(EducationLevel.values.first.label))
-            .selected,
-        isTrue,
-      );
-
-      await tester.tap(educationTile);
-      await _pumpProfileSheet(tester);
-
-      final drinkingTile = _profileInfoTile('Drinking');
-      await _dragProfileTabUntilVisible(tester, drinkingTile);
-      await tester.tap(drinkingTile);
-      await _pumpProfileSheet(tester);
-
-      expect(
-        tester
-            .widget<CatchChip>(_catchChip(DrinkingHabit.never.label))
-            .selected,
-        isFalse,
-      );
-    },
-  );
 
   testWidgets('a prompt answer that did not save can be tried again', (
     tester,

@@ -19,6 +19,46 @@ Widget _app(Widget child, {double scale = 1}) => MaterialApp(
 );
 
 void main() {
+  for (final (scale, grows) in [(1.0, false), (2.0, true)]) {
+    testWidgets('a day keeps its text off the edge at $scale text', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+            child: CatchRoot(
+              child: Column(
+                children: [
+                  SizedBox(
+                    width: 48 * scale,
+                    child: CatchChoiceTile(
+                      title: 'Wed',
+                      subtitle: '27',
+                      trailing: const CatchMarker(size: CatchMarkerSize.sm),
+                      variant: CatchChoiceTileVariant.day,
+                      onTap: () {},
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      final tile = tester.getRect(find.byType(CatchChoiceTile));
+      expect(tile.height, grows ? greaterThan(64) : 64);
+      expect(
+        tester.getRect(find.text('Wed')).top - tile.top,
+        greaterThanOrEqualTo(CatchSpacing.micro6),
+      );
+      expect(
+        tile.bottom - tester.getRect(find.byType(CatchMarker)).bottom,
+        greaterThanOrEqualTo(CatchSpacing.micro6),
+      );
+    });
+  }
+
   testWidgets(
     'one checked target includes copy, keyboard action and disabled state',
     (tester) async {
