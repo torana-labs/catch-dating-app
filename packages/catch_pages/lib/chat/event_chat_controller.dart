@@ -9,6 +9,7 @@ import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_messaging/domain/event_chat_timing.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_safety/domain/person_report_reason.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_chat_controller.g.dart';
@@ -492,7 +493,7 @@ class EventChatController extends _$EventChatController {
     EventChatMessage reviewed,
     EventChatSafetyAction action, {
     required String reviewedUid,
-    EventChatReportReason? reason,
+    PersonReportReason? reason,
   }) async {
     final current = state.asData?.value;
     if (current == null ||
@@ -522,14 +523,14 @@ class EventChatController extends _$EventChatController {
         'messageAction',
         message.messageId,
         action.name,
-        reason?.name,
+        reason?.code,
       ]),
       (repository, requestId) => repository.actOnMessage(
         current.uid,
         eventId,
         message.messageId,
         action,
-        reason,
+        reason?.code,
         requestId,
       ),
     );

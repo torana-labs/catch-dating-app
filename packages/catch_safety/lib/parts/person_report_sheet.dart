@@ -11,11 +11,18 @@ import 'package:material_ui/material_ui.dart';
 Future<bool> showPersonReportSheet(
   BuildContext context, {
   required String name,
+  String? title,
+  String? body,
   required Future<void> Function(PersonReportReason reason) onSend,
 }) async =>
     await showCatchBottomSheet<bool>(
       context: context,
-      builder: (_) => PersonReportSheet(name: name, onSend: onSend),
+      builder: (_) => PersonReportSheet(
+        name: name,
+        title: title,
+        body: body,
+        onSend: onSend,
+      ),
     ) ??
     false;
 
@@ -28,6 +35,8 @@ class PersonReportSheet extends StatefulWidget {
   const PersonReportSheet({
     super.key,
     required this.name,
+    this.title,
+    this.body,
     required this.onSend,
   });
 
@@ -35,6 +44,10 @@ class PersonReportSheet extends StatefulWidget {
   static const sendKey = ValueKey<String>('person_report_sheet.send');
 
   final String name;
+
+  /// Own words when what is reported is one message of [name].
+  final String? title;
+  final String? body;
   final Future<void> Function(PersonReportReason reason) onSend;
 
   @override
@@ -101,8 +114,8 @@ class _PersonReportSheetState extends State<PersonReportSheet> {
               ],
             ),
         ],
-        title: l10n.personReportTitle(name: widget.name),
-        subtitle: l10n.personReportBody(name: widget.name),
+        title: widget.title ?? l10n.personReportTitle(name: widget.name),
+        subtitle: widget.body ?? l10n.personReportBody(name: widget.name),
         primary: CatchDockAction(
           key: PersonReportSheet.sendKey,
           label: l10n.personReportSend,

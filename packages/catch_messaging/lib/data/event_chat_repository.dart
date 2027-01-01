@@ -220,21 +220,46 @@ class EventChatRepository {
     String eventId,
     String messageId,
     EventChatSafetyAction action,
-    EventChatReportReason? reason,
+    String? reasonCode,
     String requestId,
   ) async {
-    await _call(
+    Future<void> send(String? code) => _call(
       'actOnEventChatMessage',
       ActOnEventChatMessageCallableRequest(
         expectedUid: uid,
         eventId: eventId,
         messageId: messageId,
         action: action.name,
-        reasonCode: reason?.name,
+        reasonCode: code,
         requestId: requestId,
       ).toJson(),
     );
+    try {
+      await send(reasonCode);
+    } on AppException catch (error) {
+      final earlier = _earlierReportCodes[reasonCode];
+      if (earlier == null ||
+          backendCallableErrorIdentity(error)?.code != 'invalid-argument') {
+        rethrow;
+      }
+      await send(earlier);
+    }
   }
+
+  /// A server from before the one list of reasons turns these down; it gets the
+  /// closest of the four it knows, so that the report still arrives.
+  static const _earlierReportCodes = {
+    'assault': 'harassment',
+    'stalking': 'harassment',
+    'threats': 'harassment',
+    'intimate_images': 'inappropriate',
+    'minor': 'other',
+    'fraud': 'spam',
+    'unwanted_contact': 'harassment',
+    'hate': 'harassment',
+    'fake_profile': 'other',
+    'inappropriate_content': 'inappropriate',
+  };
 
   Future<int> typing(
     String uid,

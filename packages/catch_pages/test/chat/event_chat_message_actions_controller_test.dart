@@ -7,6 +7,7 @@ import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_pages/chat/event_chat_controller.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:catch_safety/domain/person_report_reason.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'event_chat_controller_test.dart' as fixtures;
@@ -19,7 +20,7 @@ class ActionRepository extends fixtures.Repository {
           String uid,
           String messageId,
           EventChatSafetyAction action,
-          EventChatReportReason? reason,
+          String? reason,
           String requestId,
           Completer<void> pending,
         })
@@ -31,7 +32,7 @@ class ActionRepository extends fixtures.Repository {
     String eventId,
     String messageId,
     EventChatSafetyAction action,
-    EventChatReportReason? reason,
+    String? reason,
     String requestId,
   ) {
     final pending = Completer<void>();
@@ -108,7 +109,7 @@ void main() {
           message,
           EventChatSafetyAction.block,
           reviewedUid: 'person',
-          reason: EventChatReportReason.spam,
+          reason: PersonReportReason.spam,
         ),
         false,
       );
@@ -142,7 +143,7 @@ void main() {
         message,
         EventChatSafetyAction.report,
         reviewedUid: 'person',
-        reason: EventChatReportReason.spam,
+        reason: PersonReportReason.stalking,
       );
       final first = report();
       expect(await report(), false);
@@ -155,7 +156,7 @@ void main() {
         repository.actions.last.requestId,
         repository.actions.first.requestId,
       );
-      expect(repository.actions.last.reason, EventChatReportReason.spam);
+      expect(repository.actions.last.reason, 'stalking');
       repository.actions.last.pending.complete();
       expect(await retry, true);
     },
@@ -198,7 +199,7 @@ void main() {
         reviewed,
         EventChatSafetyAction.report,
         reviewedUid: 'person',
-        reason: EventChatReportReason.other,
+        reason: PersonReportReason.other,
       ),
       false,
     );

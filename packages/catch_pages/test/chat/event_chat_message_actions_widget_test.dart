@@ -9,6 +9,8 @@ import 'package:catch_pages/chat/event_chat_controller.dart';
 import 'package:catch_pages/chat/event_chat_screen.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_safety/domain/person_report_reason.dart';
+import 'package:catch_safety/parts/person_report_sheet.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
@@ -24,9 +26,12 @@ import 'event_chat_participants_widget_test.dart' show RoomFixtureController;
 class SafetyFixture extends RoomFixtureController {
   SafetyFixture({this.manage = true});
 
+  /// How many reports fail before one goes out.
+  int failures = 0;
+
   /// A host (true) or a member of the room.
   final bool manage;
-  final calls = <(EventChatSafetyAction, EventChatReportReason?, String)>[];
+  final calls = <(EventChatSafetyAction, PersonReportReason?, String)>[];
   @override
   Future<EventChatState> build(String eventId) async {
     final base = await super.build(eventId);
@@ -62,9 +67,13 @@ class SafetyFixture extends RoomFixtureController {
     EventChatMessage message,
     EventChatSafetyAction action, {
     required String reviewedUid,
-    EventChatReportReason? reason,
+    PersonReportReason? reason,
   }) async {
     calls.add((action, reason, reviewedUid));
+    if (failures-- > 0) {
+      state = AsyncError(StateError('No answer'), StackTrace.empty);
+      return false;
+    }
     return true;
   }
 }
@@ -128,6 +137,13 @@ Future<SafetyFixture> pumpSafety(
   return fixture;
 }
 
+Future<void> pickReason(WidgetTester tester, PersonReportReason reason) async {
+  final row = find.byKey(ValueKey<PersonReportReason>(reason));
+  await tester.ensureVisible(row);
+  await tester.tap(row);
+  await tester.pump();
+}
+
 void main() {
   setUpAll(loadCatchTestFonts);
   for (final dark in [false, true]) {
@@ -154,18 +170,43 @@ void main() {
         );
         expect(tester.takeException(), isNull);
         await capture(tester, 'report-${dark ? 'dark' : 'light'}-$scale');
-        final spam = find.text('Spam or scam');
-        await tester.ensureVisible(spam);
-        await tester.tap(spam);
+        await pickReason(tester, PersonReportReason.stalking);
+        expect(fixture.calls, isEmpty);
+        await tester.tap(find.byKey(PersonReportSheet.sendKey));
         await pumpFeatureUi(tester);
         expect(fixture.calls, [
-          (EventChatSafetyAction.report, EventChatReportReason.spam, 'maya'),
+          (EventChatSafetyAction.report, PersonReportReason.stalking, 'maya'),
         ]);
         expect(find.text('Report sent to ${Brand.name}.'), findsOneWidget);
         await tester.pumpWidget(const SizedBox.shrink());
       });
     }
   }
+  testWidgets('a report that fails stays open and goes out again', (
+    tester,
+  ) async {
+    final fixture = await pumpSafety(tester);
+    fixture.failures = 1;
+    await tester.tap(findByTooltip('Message actions'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Report message'));
+    await pumpFeatureUi(tester);
+    await pickReason(tester, PersonReportReason.threats);
+    await tester.tap(find.byKey(PersonReportSheet.sendKey));
+    await pumpFeatureUi(tester);
+    expect(find.byType(PersonReportSheet), findsOneWidget);
+    expect(find.text('Report sent to ${Brand.name}.'), findsNothing);
+    await tester.tap(find.byKey(PersonReportSheet.sendKey));
+    await pumpFeatureUi(tester);
+    expect(find.byType(PersonReportSheet), findsNothing);
+    expect(find.text('Report sent to ${Brand.name}.'), findsOneWidget);
+    expect(fixture.calls.map((call) => call.$2), [
+      PersonReportReason.threats,
+      PersonReportReason.threats,
+    ]);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('a member can block; cancelling writes nothing', (tester) async {
     final fixture = await pumpSafety(tester, manage: false);
     await tester.tap(findByTooltip('Message actions'));

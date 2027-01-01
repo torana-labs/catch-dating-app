@@ -15,6 +15,7 @@ import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/time/time_formatters.dart';
+import 'package:catch_safety/parts/person_report_sheet.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -256,73 +257,74 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     EventChatSafetyAction action,
   ) async {
     final l = context.l10n;
-    EventChatReportReason? reason;
     if (action == EventChatSafetyAction.report) {
-      reason = await showCatchSelectionSheet<EventChatReportReason?>(
-        context: context,
-        title: l.eventChatReport,
-        subtitle: l.eventChatReportDisclosure,
-        value: null,
-        items: [
-          CatchSelectionMenuItem(
-            value: EventChatReportReason.harassment,
-            label: l.eventChatReportHarassment,
-          ),
-          CatchSelectionMenuItem(
-            value: EventChatReportReason.spam,
-            label: l.eventChatReportSpam,
-          ),
-          CatchSelectionMenuItem(
-            value: EventChatReportReason.inappropriate,
-            label: l.eventChatReportInappropriate,
-          ),
-          CatchSelectionMenuItem(
-            value: EventChatReportReason.other,
-            label: l.eventChatReportOther,
-          ),
-        ],
-      );
-      if (reason == null) return;
-    } else {
-      final confirmed = await showCatchConfirmDialog(
-        context: context,
-        copy: catchDialogCopy(l),
-        title: action == EventChatSafetyAction.block
-            ? l.eventChatBlock
-            : l.eventChatRemove,
-        message: action == EventChatSafetyAction.block
-            ? l.eventChatBlockDisclosure
-            : l.eventChatRemoveDisclosure,
-        confirmLabel: action == EventChatSafetyAction.block
-            ? l.eventChatBlock
-            : l.eventChatRemove,
-        danger: true,
-      );
-      if (confirmed != true) return;
+      return _reportMessage(reviewed, message);
     }
+    final confirmed = await showCatchConfirmDialog(
+      context: context,
+      copy: catchDialogCopy(l),
+      title: action == EventChatSafetyAction.block
+          ? l.eventChatBlock
+          : l.eventChatRemove,
+      message: action == EventChatSafetyAction.block
+          ? l.eventChatBlockDisclosure
+          : l.eventChatRemoveDisclosure,
+      confirmLabel: action == EventChatSafetyAction.block
+          ? l.eventChatBlock
+          : l.eventChatRemove,
+      danger: true,
+    );
+    if (confirmed != true) return;
     if (!mounted || ref.read(uidProvider).asData?.value != reviewed.uid) return;
     final saved = await _controller.actOnMessage(
       message,
       action,
       reviewedUid: reviewed.uid,
-      reason: reason,
     );
     if (!mounted ||
         ref.read(uidProvider).asData?.value != reviewed.uid ||
         !saved) {
       return;
     }
-    if (action != EventChatSafetyAction.report) {
-      setState(() {
-        _replyId = null;
-        _reactionId = null;
-      });
-    }
-    showCatchNotice(context, switch (action) {
-      EventChatSafetyAction.report => l.eventChatReported,
-      EventChatSafetyAction.block => l.eventChatBlocked,
-      EventChatSafetyAction.remove => l.eventChatRemoved,
+    setState(() {
+      _replyId = null;
+      _reactionId = null;
     });
+    showCatchNotice(
+      context,
+      action == EventChatSafetyAction.block
+          ? l.eventChatBlocked
+          : l.eventChatRemoved,
+    );
+  }
+
+  Future<void> _reportMessage(
+    EventChatState reviewed,
+    EventChatMessage message,
+  ) async {
+    final l = context.l10n;
+    final sent = await showPersonReportSheet(
+      context,
+      name: message.senderName ?? '',
+      title: l.eventChatReport,
+      body: l.eventChatReportDisclosure,
+      onSend: (reason) async {
+        final room = eventChatControllerProvider(widget.eventId);
+        // A failed try leaves the room without its messages; read them again
+        // before the same report goes out once more.
+        if (ref.read(room).hasError) await _controller.refresh();
+        final saved = await _controller.actOnMessage(
+          message,
+          EventChatSafetyAction.report,
+          reviewedUid: reviewed.uid,
+          reason: reason,
+        );
+        if (!saved) {
+          throw ref.read(room).error ?? StateError('The message changed.');
+        }
+      },
+    );
+    if (sent && mounted) showCatchNotice(context, l.eventChatReported);
   }
 
   /// The event chat route's query, passed on to the screens it opens; none

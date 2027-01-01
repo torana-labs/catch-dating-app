@@ -16,8 +16,6 @@ enum EventChatAction {
 
 enum EventChatSafetyAction { report, block, remove }
 
-enum EventChatReportReason { harassment, spam, inappropriate, other }
-
 enum EventChatReaction {
   like('👍'),
   love('❤️'),
