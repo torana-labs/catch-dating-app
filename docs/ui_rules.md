@@ -232,8 +232,10 @@ start, its text, and exactly one end:
   No button repeats what the tap does.
 - **Value**: a count, an amount, a time or a status; then a chevron if the row
   also opens.
-- **Action**: one quiet chip for something other than opening the row (check
+- **Action**: one small button for something other than opening the row (check
   in, let in, collect). At most 12 characters, and no chevron.
+  A row has a button only for what the page is for. Undo, remove and revoke
+  come after a tap on the row, or in its menu.
 - **Control**: a switch, checkbox or stepper.
 
 In Flutter the end is `CatchIndexRow.end`. Text never loses room to the end: a
@@ -250,15 +252,20 @@ question, not a new mix.
 | Event | Date tile | Title, support, an optional meter as wide as the text | Status word, chevron |
 | Setting | None | Title, support | Switch, stepper or small chips |
 | Task | Status dot | Title, support | Chevron or one action |
-| Fact | None | Label | Value; no tap |
+| Fact | None | Label | Value; no tap. With one action (copy, export, open file), the value goes under the label |
 
 - The title is `title-row` and the support line `body-meta`; Host has its own
   sizes (R4). The support line wraps to two
   lines, and is not cut with "…" at 390 wide.
 - Lines appear only between the rows of one list.
+- A row that deletes has its title in the danger ink and no icon, and it is the
+  last row of its group.
 - A fact about a row goes in its support text ("26 booked · 4 waiting"). The end
   holds one short status or count.
 - Several tasks of one kind are one row with a count that opens the list.
+- A list that has more ends in one row that brings it, inside the list's box:
+  `CatchSection.more`. It says what comes ("Show 12 more"), and it is where
+  loading and a failure to load show. Never a button under the list.
 - One list, one row kind and one density. A list does not mix a tall,
   featured form of a row with a compact one.
 - The last row of a list may act on the list itself: bring more of it, or add to
@@ -270,7 +277,7 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 ## R7. Controls
 
 - **Buttons.** Height follows the place: 48 on the page, in a block and in the
-  dock; 36 in a row, where it is the row's action chip: tile fill, no outline,
+  dock; 36 in a row, where it is the row's action: tile fill, no outline,
   never primary. A top bar draws its own (R3). Corners 10.
   Kinds: primary (filled), secondary, quiet (text), danger, and light for use
   on color.
@@ -312,7 +319,7 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 - **Peer views.** On a phone, a screen's peer views swipe sideways as well as
   switch by tap. Wide windows switch at once with no swipe. A drag from the
   leading edge of a pushed page always goes back.
-- Painted size and tap area are different things: a 36 chip still has a 44
+- Painted size and tap area are different things: a 36 button still has a 44
   tap area.
 
 Check: audit `btnH`, `chipH`, `corner`, `primary2`, `primaryScreen`,
