@@ -322,7 +322,7 @@ void main() {
       );
 
       expect(moment.kind, EventSuccessAttendeeMomentKind.conversationCues);
-      expect(moment.activeStep?.title, 'Cool down and chat');
+      expect(moment.activeStep?.title, 'Cooldown social mission');
     });
 
     test('keeps idle reveal steps as context until countdown starts', () {
@@ -387,9 +387,9 @@ void main() {
       );
 
       expect(runtime.runOfShowSteps.map((step) => step.title), [
-        'Check in and find your pace group',
-        'Run in pace groups',
-        'Last call for introductions',
+        'Check in and pace sort',
+        'Run in pace pods',
+        'Host-help last call',
       ]);
     });
 
@@ -406,7 +406,7 @@ void main() {
       );
 
       expect(runtime.runOfShowSteps.map((step) => step.title), [
-        'Last call for introductions',
+        'Host-help last call',
       ]);
     });
 

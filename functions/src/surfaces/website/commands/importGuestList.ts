@@ -674,7 +674,7 @@ function summaryLines(params: {
   }
   if (counts.skipped > 0) {
     lines.push(`${counts.skipped} row${counts.skipped === 1 ? "" : "s"} ` +
-      "skipped (no name, or a canceled or failed booking).");
+      "skipped (no name, or a cancelled or failed booking).");
   }
   if (params.truncatedCount > 0) {
     lines.push(`Only the first 250 guests were read; ${

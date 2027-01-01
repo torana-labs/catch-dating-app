@@ -45,8 +45,8 @@ export const notificationCopyEn = {
     "owner": "product"
   },
   "eventCancelled": {
-    "title": "Event canceled",
-    "body": "Your {eventLabel} from {locationName} has been canceled.",
+    "title": "Event cancelled",
+    "body": "Your {eventLabel} from {locationName} has been cancelled.",
     "audience": "consumer",
     "owner": "product"
   },
@@ -63,8 +63,8 @@ export const notificationCopyEn = {
     "owner": "product"
   },
   "eventCompanionReady": {
-    "title": "Your event guide is ready",
-    "body": "Open the guide for your {eventLabel} from {locationName}.",
+    "title": "Your event companion is ready",
+    "body": "Open the live guide for your {eventLabel} from {locationName}.",
     "audience": "consumer",
     "owner": "product"
   },

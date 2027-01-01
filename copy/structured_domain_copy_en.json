@@ -223,15 +223,15 @@
       "description": "Event Success library copy for socialRun.rationale."
     },
     "library.socialRun.title.2": {
-      "value": "Check in and find your pace group",
+      "value": "Check in and pace sort",
       "description": "Event Success library copy for socialRun.title."
     },
     "library.socialRun.hostInstruction.1": {
-      "value": "Scan people in and check their pace groups.",
+      "value": "Scan arrivals and confirm pace groups.",
       "description": "Event Success library copy for socialRun.hostInstruction."
     },
     "library.socialRun.attendeeExperience.1": {
-      "value": "Arrive, check in and see your pace group.",
+      "value": "Arrive, check in, and see your pace pod.",
       "description": "Event Success library copy for socialRun.attendeeExperience."
     },
     "library.socialRun.title.3": {
@@ -239,47 +239,47 @@
       "description": "Event Success library copy for socialRun.title."
     },
     "library.socialRun.hostInstruction.2": {
-      "value": "Share the route and a safety note, and say that talking is welcome.",
+      "value": "Name the route, safety note, and social permission.",
       "description": "Event Success library copy for socialRun.hostInstruction."
     },
     "library.socialRun.attendeeExperience.2": {
-      "value": "Hear the plan. Talking is welcome.",
+      "value": "Know what is happening and that talking is welcome.",
       "description": "Event Success library copy for socialRun.attendeeExperience."
     },
     "library.socialRun.title.4": {
-      "value": "Run in pace groups",
+      "value": "Run in pace pods",
       "description": "Event Success library copy for socialRun.title."
     },
     "library.socialRun.hostInstruction.3": {
-      "value": "Keep the groups together, and phones away during the run.",
+      "value": "Keep pods visible and avoid mid-event phone use.",
       "description": "Event Success library copy for socialRun.hostInstruction."
     },
     "library.socialRun.attendeeExperience.3": {
-      "value": "Run with a small group at your pace.",
+      "value": "Event with a small group that matches your pace.",
       "description": "Event Success library copy for socialRun.attendeeExperience."
     },
     "library.socialRun.title.5": {
-      "value": "Cool down and chat",
+      "value": "Cooldown social mission",
       "description": "Event Success library copy for socialRun.title."
     },
     "library.socialRun.hostInstruction.4": {
-      "value": "Offer one thing to talk about before coffee, or before people leave.",
+      "value": "Offer one optional prompt before coffee or dispersal.",
       "description": "Event Success library copy for socialRun.hostInstruction."
     },
     "library.socialRun.attendeeExperience.4": {
-      "value": "Talk to one more person before you go.",
+      "value": "Get a natural reason to speak to one more person.",
       "description": "Event Success library copy for socialRun.attendeeExperience."
     },
     "library.socialRun.title.6": {
-      "value": "Last call for introductions",
+      "value": "Host-help last call",
       "description": "Event Success library copy for socialRun.title."
     },
     "library.socialRun.hostInstruction.5": {
-      "value": "Tell people you can introduce them to someone.",
+      "value": "Invite checked-in attendees to ask for help with one natural introduction.",
       "description": "Event Success library copy for socialRun.hostInstruction."
     },
     "library.socialRun.attendeeExperience.5": {
-      "value": "Ask the host to introduce you while there’s still time.",
+      "value": "Ask the host for help while there is still time to be introduced.",
       "description": "Event Success library copy for socialRun.attendeeExperience."
     },
     "library.socialRun.antiPatterns.1": {
@@ -335,27 +335,27 @@
       "description": "Event Success library copy for pickleball.rationale."
     },
     "library.pickleball.title.2": {
-      "value": "Check in and confirm your level",
+      "value": "Check in and skill confirm",
       "description": "Event Success library copy for pickleball.title."
     },
     "library.pickleball.hostInstruction.1": {
-      "value": "Check courts, arrivals and help for beginners.",
+      "value": "Confirm courts, arrivals, and beginner support.",
       "description": "Event Success library copy for pickleball.hostInstruction."
     },
     "library.pickleball.attendeeExperience.1": {
-      "value": "See your first court and partner.",
+      "value": "Know your first court and partner.",
       "description": "Event Success library copy for pickleball.attendeeExperience."
     },
     "library.pickleball.title.3": {
-      "value": "Rules and first round",
+      "value": "Rules and first rotation",
       "description": "Event Success library copy for pickleball.title."
     },
     "library.pickleball.hostInstruction.2": {
-      "value": "Explain how long rounds are and how to play fair.",
+      "value": "Explain rotation timing and sportsmanship norms.",
       "description": "Event Success library copy for pickleball.hostInstruction."
     },
     "library.pickleball.attendeeExperience.2": {
-      "value": "Hear the rules and find your first partner.",
+      "value": "Start with a clear partner assignment.",
       "description": "Event Success library copy for pickleball.attendeeExperience."
     },
     "library.pickleball.title.4": {
@@ -363,23 +363,23 @@
       "description": "Event Success library copy for pickleball.title."
     },
     "library.pickleball.hostInstruction.3": {
-      "value": "Start each round on time and share sitting out fairly.",
+      "value": "Advance rotations and handle sit-outs fairly.",
       "description": "Event Success library copy for pickleball.hostInstruction."
     },
     "library.pickleball.attendeeExperience.3": {
-      "value": "Play with several people at your level.",
+      "value": "Play with several people at a matched skill level.",
       "description": "Event Success library copy for pickleball.attendeeExperience."
     },
     "library.pickleball.title.5": {
-      "value": "Last game and goodbye",
+      "value": "Final rally and wrap",
       "description": "Event Success library copy for pickleball.title."
     },
     "library.pickleball.hostInstruction.4": {
-      "value": "End with something easy to talk about.",
+      "value": "Close with a low-pressure social prompt.",
       "description": "Event Success library copy for pickleball.hostInstruction."
     },
     "library.pickleball.attendeeExperience.4": {
-      "value": "Talk to people off the court before you go.",
+      "value": "Get one more chance to talk off court.",
       "description": "Event Success library copy for pickleball.attendeeExperience."
     },
     "library.pickleball.antiPatterns.1": {
@@ -423,39 +423,39 @@
       "description": "Event Success library copy for pubQuiz.rationale."
     },
     "library.pubQuiz.title.2": {
-      "value": "Check in and get your team",
+      "value": "Check in and team assignment",
       "description": "Event Success library copy for pubQuiz.title."
     },
     "library.pubQuiz.hostInstruction.1": {
-      "value": "Make mixed teams and give each person a small job.",
+      "value": "Assign mixed teams and name one lightweight role per person.",
       "description": "Event Success library copy for pubQuiz.hostInstruction."
     },
     "library.pubQuiz.attendeeExperience.1": {
-      "value": "Find your team’s table.",
+      "value": "Join a table with a reason to contribute.",
       "description": "Event Success library copy for pubQuiz.attendeeExperience."
     },
     "library.pubQuiz.title.3": {
-      "value": "Quiz rounds",
+      "value": "Quiz rounds with role prompts",
       "description": "Event Success library copy for pubQuiz.title."
     },
     "library.pubQuiz.hostInstruction.2": {
-      "value": "Give people things to talk about between rounds, not during questions.",
+      "value": "Use prompts between rounds, not during questions.",
       "description": "Event Success library copy for pubQuiz.hostInstruction."
     },
     "library.pubQuiz.attendeeExperience.2": {
-      "value": "Play the quiz with your team.",
+      "value": "Talk through trivia without forced pairing rounds.",
       "description": "Event Success library copy for pubQuiz.attendeeExperience."
     },
     "library.pubQuiz.title.4": {
-      "value": "Last call for introductions",
+      "value": "Host-help last call",
       "description": "Event Success library copy for pubQuiz.title."
     },
     "library.pubQuiz.hostInstruction.3": {
-      "value": "Offer to introduce people before they leave.",
+      "value": "Offer to help with one introduction before people leave.",
       "description": "Event Success library copy for pubQuiz.hostInstruction."
     },
     "library.pubQuiz.attendeeExperience.3": {
-      "value": "Ask the host to introduce you before people leave.",
+      "value": "Ask the host for help while the room is still together.",
       "description": "Event Success library copy for pubQuiz.attendeeExperience."
     },
     "library.pubQuiz.antiPatterns.1": {
@@ -499,51 +499,51 @@
       "description": "Event Success library copy for dinner.rationale."
     },
     "library.dinner.title.2": {
-      "value": "Check in and find your table",
+      "value": "Check in and seating reveal",
       "description": "Event Success library copy for dinner.title."
     },
     "library.dinner.hostInstruction.1": {
-      "value": "Check people in and send them to their first table.",
+      "value": "Confirm arrivals and send attendees to their first table.",
       "description": "Event Success library copy for dinner.hostInstruction."
     },
     "library.dinner.attendeeExperience.1": {
-      "value": "See your first table and who to start with.",
+      "value": "Know the first table and who to start with.",
       "description": "Event Success library copy for dinner.attendeeExperience."
     },
     "library.dinner.title.3": {
-      "value": "Welcome and first question",
+      "value": "Welcome and table prompt",
       "description": "Event Success library copy for dinner.title."
     },
     "library.dinner.hostInstruction.2": {
-      "value": "Welcome everyone and give each table one easy question.",
+      "value": "Set the tone and give one easy table prompt.",
       "description": "Event Success library copy for dinner.hostInstruction."
     },
     "library.dinner.attendeeExperience.2": {
-      "value": "Your table gets an easy first question.",
+      "value": "Have a natural first line at the table.",
       "description": "Event Success library copy for dinner.attendeeExperience."
     },
     "library.dinner.title.4": {
-      "value": "Change tables",
+      "value": "Course or seat change",
       "description": "Event Success library copy for dinner.title."
     },
     "library.dinner.hostInstruction.3": {
-      "value": "Only move people when a course or seat change is planned.",
+      "value": "Only rotate when the dinner format has a planned course or seat-change moment.",
       "description": "Event Success library copy for dinner.hostInstruction."
     },
     "library.dinner.attendeeExperience.3": {
-      "value": "Move to a new table and meet new people.",
+      "value": "Meet a new table without managing logistics.",
       "description": "Event Success library copy for dinner.attendeeExperience."
     },
     "library.dinner.title.5": {
-      "value": "Last call for introductions",
+      "value": "Wrap and host help",
       "description": "Event Success library copy for dinner.title."
     },
     "library.dinner.hostInstruction.4": {
-      "value": "Offer to introduce people before they leave.",
+      "value": "Offer help with one introduction before people leave the table format.",
       "description": "Event Success library copy for dinner.hostInstruction."
     },
     "library.dinner.attendeeExperience.4": {
-      "value": "Ask the host to introduce you to someone before you go.",
+      "value": "Ask the host for help with a natural introduction before leaving.",
       "description": "Event Success library copy for dinner.attendeeExperience."
     },
     "library.dinner.antiPatterns.1": {
@@ -603,11 +603,11 @@
       "description": "Event Success library copy for barCrawl.title."
     },
     "library.barCrawl.hostInstruction.1": {
-      "value": "Check guests in and send each one to say hello to someone new.",
+      "value": "Check guests in and send each one to say hello to someone they have not met.",
       "description": "Event Success library copy for barCrawl.hostInstruction."
     },
     "library.barCrawl.attendeeExperience.1": {
-      "value": "Meet one person and check each other in.",
+      "value": "Meet one person, check each other in, and start the night in a mixed group.",
       "description": "Event Success library copy for barCrawl.attendeeExperience."
     },
     "library.barCrawl.title.3": {
@@ -615,11 +615,11 @@
       "description": "Event Success library copy for barCrawl.title."
     },
     "library.barCrawl.hostInstruction.2": {
-      "value": "Share the stops, where to meet if anyone falls behind, and how to stay safe.",
+      "value": "Share the stops, the meeting point if anyone falls behind, and safety expectations.",
       "description": "Event Success library copy for barCrawl.hostInstruction."
     },
     "library.barCrawl.attendeeExperience.2": {
-      "value": "Hear the route and how to find the group.",
+      "value": "Know the route and how to find the group.",
       "description": "Event Success library copy for barCrawl.attendeeExperience."
     },
     "library.barCrawl.title.4": {
@@ -627,11 +627,11 @@
       "description": "Event Success library copy for barCrawl.title."
     },
     "library.barCrawl.hostInstruction.3": {
-      "value": "Let the place do the work, and keep phones away.",
+      "value": "Let the venue carry the conversation; keep phones away.",
       "description": "Event Success library copy for barCrawl.hostInstruction."
     },
     "library.barCrawl.attendeeExperience.3": {
-      "value": "Put your phone away and talk with the group.",
+      "value": "Talk with the group without checking your phone.",
       "description": "Event Success library copy for barCrawl.attendeeExperience."
     },
     "library.barCrawl.title.5": {
@@ -639,23 +639,23 @@
       "description": "Event Success library copy for barCrawl.title."
     },
     "library.barCrawl.hostInstruction.4": {
-      "value": "Mark who came along and who left, then move on.",
+      "value": "Mark who left with the group and who departed, then move on.",
       "description": "Event Success library copy for barCrawl.hostInstruction."
     },
     "library.barCrawl.attendeeExperience.4": {
-      "value": "Get one easy question for the walk.",
+      "value": "Get one easy prompt for the walk to the next stop.",
       "description": "Event Success library copy for barCrawl.attendeeExperience."
     },
     "library.barCrawl.title.6": {
-      "value": "Last stop",
+      "value": "Last stop and sweep",
       "description": "Event Success library copy for barCrawl.title."
     },
     "library.barCrawl.hostInstruction.5": {
-      "value": "Offer one introduction, then mark every guest as back or gone before the group breaks up.",
+      "value": "Offer one introduction, then mark every guest returned or departed before the group scatters.",
       "description": "Event Success library copy for barCrawl.hostInstruction."
     },
     "library.barCrawl.attendeeExperience.5": {
-      "value": "Ask the host to introduce you to someone before the night ends.",
+      "value": "Ask the host for help with one introduction before the night ends.",
       "description": "Event Success library copy for barCrawl.attendeeExperience."
     },
     "library.barCrawl.antiPatterns.1": {
@@ -711,11 +711,11 @@
       "description": "Event Success library copy for hostLedSocial.title."
     },
     "library.hostLedSocial.hostInstruction.1": {
-      "value": "Check people in and make it easy to come in.",
+      "value": "Confirm arrivals and keep the room easy to enter.",
       "description": "Event Success library copy for hostLedSocial.hostInstruction."
     },
     "library.hostLedSocial.attendeeExperience.1": {
-      "value": "Arrive and check in.",
+      "value": "Arrive and know the host has you checked in.",
       "description": "Event Success library copy for hostLedSocial.attendeeExperience."
     },
     "library.hostLedSocial.title.3": {
@@ -723,35 +723,35 @@
       "description": "Event Success library copy for hostLedSocial.title."
     },
     "library.hostLedSocial.hostInstruction.2": {
-      "value": "Explain the plan and how to stay safe, and say that talking is welcome.",
+      "value": "Explain the format, safety expectations, and social permission.",
       "description": "Event Success library copy for hostLedSocial.hostInstruction."
     },
     "library.hostLedSocial.attendeeExperience.2": {
-      "value": "Hear the plan. Talking is welcome.",
+      "value": "Know what is happening and that talking is welcome.",
       "description": "Event Success library copy for hostLedSocial.attendeeExperience."
     },
     "library.hostLedSocial.title.4": {
-      "value": "A break to talk",
+      "value": "Prompted pause",
       "description": "Event Success library copy for hostLedSocial.title."
     },
     "library.hostLedSocial.hostInstruction.3": {
-      "value": "Give people one thing to talk about in a break, not during the activity.",
+      "value": "Use one prompt at a natural pause, not during the core activity.",
       "description": "Event Success library copy for hostLedSocial.hostInstruction."
     },
     "library.hostLedSocial.attendeeExperience.3": {
-      "value": "Get one easy way to start a conversation.",
+      "value": "Get one easy reason to start another conversation.",
       "description": "Event Success library copy for hostLedSocial.attendeeExperience."
     },
     "library.hostLedSocial.title.5": {
-      "value": "Last call for introductions",
+      "value": "Host-help last call",
       "description": "Event Success library copy for hostLedSocial.title."
     },
     "library.hostLedSocial.hostInstruction.4": {
-      "value": "Offer to introduce people before they leave.",
+      "value": "Offer to help attendees make one introduction before the room disperses.",
       "description": "Event Success library copy for hostLedSocial.hostInstruction."
     },
     "library.hostLedSocial.attendeeExperience.4": {
-      "value": "Ask the host to introduce you to someone from the event.",
+      "value": "Ask the host for help with a specific person from the event.",
       "description": "Event Success library copy for hostLedSocial.attendeeExperience."
     },
     "library.hostLedSocial.antiPatterns.1": {
@@ -807,47 +807,47 @@
       "description": "Event Success library copy for algorithmicMixer.title."
     },
     "library.algorithmicMixer.hostInstruction.1": {
-      "value": "Ask things that help people start talking.",
+      "value": "Use questions that set up conversation, not permanence.",
       "description": "Event Success library copy for algorithmicMixer.hostInstruction."
     },
     "library.algorithmicMixer.attendeeExperience.1": {
-      "value": "Answer a few questions before you arrive.",
+      "value": "Answer a few prompts before arrival.",
       "description": "Event Success library copy for algorithmicMixer.attendeeExperience."
     },
     "library.algorithmicMixer.title.3": {
-      "value": "Check in and get a hint",
+      "value": "Check in and clue card",
       "description": "Event Success library copy for algorithmicMixer.title."
     },
     "library.algorithmicMixer.hostInstruction.2": {
-      "value": "Check people in and give out the first hint.",
+      "value": "Confirm attendance and issue first clue.",
       "description": "Event Success library copy for algorithmicMixer.hostInstruction."
     },
     "library.algorithmicMixer.attendeeExperience.2": {
-      "value": "Check in and get a hint about who to look for.",
+      "value": "Enter with a playful search prompt.",
       "description": "Event Success library copy for algorithmicMixer.attendeeExperience."
     },
     "library.algorithmicMixer.title.4": {
-      "value": "Rounds, then suggestions",
+      "value": "Rounds and reveal",
       "description": "Event Success library copy for algorithmicMixer.title."
     },
     "library.algorithmicMixer.hostInstruction.3": {
-      "value": "Run two or three rounds before you show any suggested matches.",
+      "value": "Run two or three rounds before any match reveal.",
       "description": "Event Success library copy for algorithmicMixer.hostInstruction."
     },
     "library.algorithmicMixer.attendeeExperience.3": {
-      "value": "Meet people first, then see who we suggest.",
+      "value": "Meet people before seeing suggested matches.",
       "description": "Event Success library copy for algorithmicMixer.attendeeExperience."
     },
     "library.algorithmicMixer.title.5": {
-      "value": "Introductions and first messages",
+      "value": "Host-help and openers",
       "description": "Event Success library copy for algorithmicMixer.title."
     },
     "library.algorithmicMixer.hostInstruction.4": {
-      "value": "Use people’s answers to start conversations, and offer to introduce people.",
+      "value": "Use compatibility as conversation context and offer help with one introduction.",
       "description": "Event Success library copy for algorithmicMixer.hostInstruction."
     },
     "library.algorithmicMixer.attendeeExperience.4": {
-      "value": "Ask the host to introduce you, and get ideas for what to say.",
+      "value": "Ask for host help while the room is live, then use shared context after matching.",
       "description": "Event Success library copy for algorithmicMixer.attendeeExperience."
     },
     "library.algorithmicMixer.antiPatterns.1": {

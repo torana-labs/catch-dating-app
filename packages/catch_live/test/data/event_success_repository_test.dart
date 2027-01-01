@@ -505,7 +505,7 @@ void main() {
           moduleId: EventSuccessModuleCatalog.microPods.id,
           label: 'Pod A',
           displayTitle: 'Pod A',
-          displaySubtitle: '4 people in this group.',
+          displaySubtitle: '4 people in this event pod.',
           peerUids: const ['runner-2', 'runner-3', 'runner-4'],
           groupRotationSlots: [
             EventSuccessGroupRotationSlot(
@@ -553,7 +553,7 @@ void main() {
           uid: 'runner-1',
           moduleId: EventSuccessModuleCatalog.guidedRotations.id,
           label: 'Guided rotations',
-          displayTitle: '2 rounds with a partner',
+          displayTitle: '2 guided rotations',
           displaySubtitle: '15-minute pairings during the event.',
           peerUids: const ['runner-2'],
           rotationSlots: [
@@ -582,7 +582,7 @@ void main() {
             .watchRotationAssignmentsForEvent(eventId: 'event-1')
             .first;
 
-        expect(savedForUser?.displayTitle, '2 rounds with a partner');
+        expect(savedForUser?.displayTitle, '2 guided rotations');
         expect(savedForUser?.rotationSlots.single.peerUid, 'runner-2');
         expect(savedForEvent.single.uid, 'runner-1');
       },

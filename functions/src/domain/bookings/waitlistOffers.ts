@@ -876,7 +876,7 @@ function assertEventCanReceiveOffers(
   if (event.status === "cancelled") {
     throw new HttpsError(
       "failed-precondition",
-      "This event was canceled, so nobody can take a place."
+      "This event has been cancelled."
     );
   }
   if (event.startTime.toMillis() <= nowMillis) {

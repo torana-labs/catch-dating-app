@@ -123,8 +123,7 @@ export async function connectOrganizerLumaProviderHandler(
     db, data.organizerId, data.eventId, "luma"
   );
   if (event.status === "cancelled") {
-    throw new HttpsError("failed-precondition",
-      "This event was canceled, so you can't connect it to Luma.");
+    throw new HttpsError("failed-precondition", "This event is cancelled.");
   }
 
   let calendar;
@@ -249,8 +248,7 @@ export async function listOrganizerLumaEventsHandler(
     db, data.organizerId, data.eventId, "luma"
   );
   if (event.status === "cancelled") {
-    throw new HttpsError("failed-precondition",
-      "This event was canceled, so you can't connect it to Luma.");
+    throw new HttpsError("failed-precondition", "This event is cancelled.");
   }
   try {
     const provider = deps.luma();

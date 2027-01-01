@@ -369,7 +369,7 @@ test("pickleball defaults to profile-free coverage schedules", async () => {
   const manOne = firestore.get(
     "eventSuccessAssignments/event-1_guided_rotations_man-1"
   );
-  assert.equal(manOne?.displayTitle, "3 rounds with a partner");
+  assert.equal(manOne?.displayTitle, "3 guided rotations");
   assert.deepEqual(manOne?.peerUids, ["man-2", "woman-1", "woman-2"]);
   const slots = manOne?.rotationSlots as Array<Record<string, unknown>>;
   assert.equal(slots.length, 3);
@@ -829,7 +829,7 @@ test("honors saved allow-exhausted rotation repeat policy", async () => {
   const assignment = firestore.get(
     "eventSuccessAssignments/event-1_guided_rotations_man-1"
   );
-  assert.equal(assignment?.displayTitle, "2 rounds with a partner");
+  assert.equal(assignment?.displayTitle, "2 guided rotations");
   assert.deepEqual(assignment?.rotationFairness, {
     assignedRoundCount: 2,
     sitOutRoundCount: 0,

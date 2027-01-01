@@ -25,7 +25,7 @@ void main() {
       'moduleId': 'micro_pods',
       'label': 'Pod A',
       'displayTitle': 'Pod A',
-      'displaySubtitle': '4 people in this group.',
+      'displaySubtitle': '4 people in this event pod.',
       'peerUids': ['runner-2', 'runner-3', 'runner-4'],
       'unitKind': 'tables',
       'unitIndex': 0,
