@@ -51,9 +51,9 @@ void main() {
 
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
     expect(find.text('Ticketing plan'), findsOneWidget);
-    expect(find.text('Due November 15'), findsOneWidget);
-    expect(top('Your plan'), lessThan(top('Due November 15')));
-    expect(top('Due November 15'), lessThan(top('All bills')));
+    expect(find.text('Due 15 November'), findsOneWidget);
+    expect(top('Your plan'), lessThan(top('Due 15 November')));
+    expect(top('Due 15 November'), lessThan(top('All bills')));
     expect(find.text('Due'), findsOneWidget);
     expect(find.text('Paid'), findsOneWidget);
     expect(find.text('Free'), findsOneWidget);
@@ -111,7 +111,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Tools-only plan until Jan 8, 2027'), findsOneWidget);
+    expect(find.text('Tools-only plan until 8 Jan 2027'), findsOneWidget);
     expect(find.text('No bills yet'), findsOneWidget);
   });
 
@@ -175,7 +175,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Free trial ends on Nov 19, 2026'), findsOneWidget);
+      expect(find.text('Free trial ends on 19 Nov 2026'), findsOneWidget);
       expect(find.text('12 days left'), findsOneWidget);
     });
 
@@ -193,7 +193,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Your free trial ended on Oct 1, 2026'), findsOneWidget);
+      expect(find.text('Your free trial ended on 1 Oct 2026'), findsOneWidget);
     });
 
     testWidgets('before the first event the trial waits for it', (

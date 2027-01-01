@@ -61,12 +61,12 @@ Widget catchLinkRowContractStates(BuildContext context) =>
   path: '[Core primitives]/Rows',
 )
 Widget catchSettingRowContractStates(BuildContext context) =>
-    const WidgetbookContractFrame(
+    WidgetbookContractFrame(
       title: 'One thing that is on or off',
       contractId: 'catch.index_row.setting',
-      states: ['on', 'off', 'locked'],
+      states: const ['on', 'off', 'locked', 'large-text'],
       children: [
-        CatchSection(
+        const CatchSection(
           title: 'Notifications',
           children: [
             CatchSettingRow(
@@ -90,6 +90,21 @@ Widget catchSettingRowContractStates(BuildContext context) =>
               contractExemption: 'Story.',
             ),
           ],
+        ),
+        // Beside the switch "recommendations" would break, so it drops.
+        MediaQuery.withClampedTextScaling(
+          minScaleFactor: 2,
+          child: const CatchSection(
+            title: 'Large text',
+            children: [
+              CatchSettingRow(
+                title: 'Event recommendations',
+                value: true,
+                onChanged: _ignore,
+                contractExemption: 'Story.',
+              ),
+            ],
+          ),
         ),
       ],
     );

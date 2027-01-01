@@ -44,10 +44,10 @@ Widget formChoiceFieldStates(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Typed rows and commit modes',
-  type: CatchFormChoiceRow,
+  type: CatchFormSingleChoiceField,
   path: '[Core patterns]/Form rows',
 )
-Widget formChoiceRowStates(BuildContext context) =>
+Widget formSingleChoiceFieldStates(BuildContext context) =>
     formDescriptorStates(context);
 
 class _FormDescriptorFields extends StatefulWidget {

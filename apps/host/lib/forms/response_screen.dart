@@ -177,7 +177,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
               ? null
               : l10n.hostFormsResponseKicker(
                   form: response.formTitle,
-                  ago: hostFormAgo(response.submittedAt, DateTime.now()),
+                  ago: hostFormAgo(l10n, response.submittedAt, DateTime.now()),
                 ),
           back: CatchTopBarBack(label: l10n.hostFormsBack),
           actions: [

@@ -94,7 +94,8 @@ export async function createEventRosterHandoffHandler(
   }
   const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
   if (event.status === "cancelled") {
-    throw new HttpsError("failed-precondition", "This event is cancelled.");
+    throw new HttpsError("failed-precondition",
+      "This event was canceled, so you can't add guests.");
   }
   const organizerSnap = await eventOrganizerRef(db, event).get();
   const organizer = requireEventOrganizer(organizerSnap, event);

@@ -85,6 +85,25 @@ void main() {
     expect(find.textContaining('L'), findsNothing);
   });
 
+  testWidgets('a night row names the month in a long period', (tester) async {
+    for (final (showMonth, day) in [(false, 'Wed'), (true, 'Oct')]) {
+      await _pump(
+        tester,
+        HostAnalyticsNightRow(
+          showMonth: showMonth,
+          night: HostAnalyticsNight(
+            eventId: 'full',
+            title: 'Long Table Supper',
+            startTime: DateTime(2026, 10, 21, 20),
+            booked: 14,
+          ),
+        ),
+      );
+      expect(find.text(day), findsOneWidget);
+      expect(find.text('21'), findsOneWidget);
+    }
+  });
+
   testWidgets('a night row says Full in success, or its fill', (tester) async {
     await _pump(
       tester,
@@ -123,7 +142,7 @@ void main() {
     final open = tester.widget<CatchIndexRow>(
       find.widgetWithText(CatchIndexRow, 'Open Mic'),
     );
-    expect((open.end as CatchRowEndValue).text, isNull);
+    expect(open.end, isNot(isA<CatchRowEndValue>()));
     expect(open.progress, isNull);
     expect(open.meta, '9 booked');
   });

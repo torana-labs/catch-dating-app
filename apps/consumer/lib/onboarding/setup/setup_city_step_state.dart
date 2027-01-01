@@ -85,6 +85,12 @@ class SetupCityState {
   final bool isSaving;
   final String? saveErrorMessage;
 
+  /// The cities with events today, then the ones still to come.
+  List<SetupCityOption> get open =>
+      options.where((option) => option.live).toList();
+  List<SetupCityOption> get soon =>
+      options.where((option) => !option.live).toList();
+
   bool get hasPick => selected != null || somewhereElse;
 
   /// Whether the pick has events today; drives the finishing action's words.

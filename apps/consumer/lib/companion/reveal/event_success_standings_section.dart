@@ -20,8 +20,6 @@ class EventSuccessStandingsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchSection(
-      title:
-          l10n.eventSuccessEventSuccessLiveRevealWidgetsTitleUnlockedTogether,
       children: [
         for (final entry in entries)
           CatchIndexRow(

@@ -4,7 +4,9 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/event_page.dart';
 import 'package:catch_pages/event/event_page_state.dart';
 import 'package:catch_pages/reviews/review_keys.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/maps/map_preview.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -256,7 +258,8 @@ class _EventStatusSectionState extends State<EventStatusSection> {
   }
 }
 
-/// Who hosts it, when and where: one row each, once on the page. The price
+/// Who hosts it, when, where and how many are going: one row each, once on
+/// the page. The price
 /// joins them only when no booking bar carries it.
 class EventFactsSection extends StatelessWidget {
   const EventFactsSection({
@@ -266,6 +269,8 @@ class EventFactsSection extends StatelessWidget {
     required this.onOpenOrganizer,
     required this.onOpenMap,
     required this.onMessage,
+    this.messagePending = false,
+    this.messageFailure,
   });
 
   final EventPageState state;
@@ -273,6 +278,10 @@ class EventFactsSection extends StatelessWidget {
   final VoidCallback onOpenOrganizer;
   final VoidCallback? onOpenMap;
   final VoidCallback? onMessage;
+  final bool messagePending;
+
+  /// Why the chat with the host could not be opened.
+  final Object? messageFailure;
 
   @override
   Widget build(BuildContext context) {
@@ -281,6 +290,8 @@ class EventFactsSection extends StatelessWidget {
     final message = onMessage;
     return CatchSection(
       children: [
+        if (messageFailure case final error?)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
         CatchIndexRow(
           leading: CatchAvatar(
             size: CatchAvatarSize.md.extent,
@@ -301,7 +312,7 @@ class EventFactsSection extends StatelessWidget {
               ? const CatchRowEnd.opens()
               : CatchRowEnd.action(
                   label: l10n.organizerPageMessageHost,
-                  onPressed: message,
+                  onPressed: messagePending ? null : message,
                 ),
           onTap: onOpenOrganizer,
         ),
@@ -322,6 +333,15 @@ class EventFactsSection extends StatelessWidget {
               : const CatchRowEnd.opens(),
           onTap: onOpenMap,
         ),
+        // How many, and nobody by name.
+        if (state.goingCount case final count? when !state.isOver)
+          CatchIndexRow(
+            icon: CatchIcons.people,
+            title: l10n.eventPageGoingTitle(count: count),
+            subtitle: l10n.eventPageGoingNote,
+            end: const CatchRowEnd.none(),
+            onTap: null,
+          ),
         if (showsPrice)
           CatchIndexRow(
             icon: CatchIcons.ticket,
@@ -565,21 +585,6 @@ class EventGoodToKnowSection extends StatelessWidget {
   );
 }
 
-/// How many are going. The page names nobody.
-class EventGoingSection extends StatelessWidget {
-  const EventGoingSection({super.key, required this.count});
-
-  final int count;
-
-  @override
-  Widget build(BuildContext context) => CatchSection(
-    title: context.l10n.eventPageGoingTitle(count: count),
-    children: [
-      CatchText(context.l10n.eventPageGoingNote, tone: CatchTextTone.secondary),
-    ],
-  );
-}
-
 class EventPageReviewsSection extends StatelessWidget {
   const EventPageReviewsSection({
     super.key,
@@ -609,6 +614,14 @@ class EventPageReviewsSection extends StatelessWidget {
             ),
             body: review.body,
             meta: review.meta,
+            footer: switch (review.reply) {
+              final reply? => CatchText(
+                reply,
+                variant: CatchTextVariant.bodySmall,
+                tone: CatchTextTone.secondary,
+              ),
+              null => null,
+            },
             density: CatchIndexRowSize.roomy,
             end: CatchRowEnd.value(review.rating),
             onTap: switch (review.review) {
@@ -636,16 +649,15 @@ class EventMoreSection extends StatelessWidget {
     title: context.l10n.eventPageMoreTitle,
     children: [
       for (final EventPageMoreEvent(:event, :detail, :format) in events.take(3))
-        CatchIndexRow(
+        CatchEventRow(
           date: CatchIndexRowDate(
             day: EventFormatters.shortMonth(event.localStartTime),
             date: '${event.localStartTime.day}',
             format: format,
           ),
           title: event.title,
-          titleMaxLines: 2,
-          subtitle: detail,
-          end: CatchRowEnd.value(event.priceLabel),
+          support: detail,
+          status: event.priceLabel,
           onTap: () => onOpenEvent(event),
         ),
     ],

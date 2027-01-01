@@ -6,7 +6,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// A staff member's jobs in board order: the job on now as the spotlight
-/// with its one button, the next function as a tile, Later, the other pages
+/// with its one button, the next function, Later, the other pages
 /// this person may open and the line on what they can see and until when.
 class StaffJobsBody extends StatelessWidget {
   const StaffJobsBody({
@@ -25,55 +25,50 @@ class StaffJobsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    switch (state.status) {
-      case StaffJobsStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
-      case StaffJobsStatus.error:
-        return CatchPageBody.screen(
-          child: CatchErrorState(
+    return CatchDataBody<StaffJobsState>(
+      data: switch (state.status) {
+        StaffJobsStatus.loading => const CatchData.loading(),
+        StaffJobsStatus.error => CatchData.failed(
+          CatchErrorState(
             title: l10n.hostStaffJobsErrorTitle,
             message: l10n.hostStaffJobsErrorBody,
             retryLabel: l10n.hostStaffTryAgain,
             onRetry: onRetry,
           ),
-        );
-      case StaffJobsStatus.content:
-        break;
-    }
-    if (state.isEmpty) {
-      return CatchPageBody.screen(
-        child: CatchEmptyState(
-          icon: CatchIcons.locked,
-          title: l10n.hostStaffJobsEmptyTitle,
-          message: l10n.hostStaffJobsEmptyBody,
         ),
-      );
-    }
-    final now = state.now ?? DateTime.now();
-    final next = state.next;
-    final endsAt = state.accessEndsAt;
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
+        StaffJobsStatus.content when state.isEmpty => CatchData.empty(
+          CatchEmptyState(
+            icon: CatchIcons.event,
+            title: l10n.hostStaffJobsEmptyTitle,
+            message: l10n.hostStaffJobsEmptyBody,
+          ),
+        ),
+        StaffJobsStatus.content => CatchData.ready(state),
+      },
+      sample: StaffJobsState.sample,
+      sectionsBuilder: (state) => [
         if (state.savedAt case final savedAt?)
           StaffSnapshotNotice(savedAt: savedAt),
         if (state.onNow case final job?)
           _StaffJobSpotlight(job: job, onOpen: () => onOpen(job)),
-        if (next != null && next.function != null)
-          CatchSurface(
-            child: CatchIndexRow(
-              key: ValueKey<String>('staff-job-next-${next.placeId}'),
-              title: _place(next),
-              subtitle: [
-                _when(l10n, next, now),
-                staffJobRole(l10n, next.kind),
-              ].join(' · '),
-              meta: l10n.hostStaffJobsNextMeta(
-                count: next.function!.expectedCount,
+        if (state.next case final next? when next.function != null)
+          CatchSection(
+            title: l10n.hostStaffJobsNext,
+            children: [
+              CatchIndexRow(
+                key: ValueKey<String>('staff-job-next-${next.placeId}'),
+                title: _place(next),
+                subtitle: [
+                  _when(l10n, next, state.now),
+                  staffJobRole(l10n, next.kind),
+                ].join(' · '),
+                meta: l10n.hostStaffJobsNextMeta(
+                  count: next.function!.expectedCount,
+                ),
+                end: const CatchRowEnd.opens(),
+                onTap: () => onOpen(next),
               ),
-              end: const CatchRowEnd.opens(),
-              onTap: () => onOpen(next),
-            ),
+            ],
           ),
         if (state.later.isNotEmpty)
           CatchSection(
@@ -85,7 +80,9 @@ class StaffJobsBody extends StatelessWidget {
                     'staff-job-${job.kind.name}-${job.placeId}',
                   ),
                   title: _place(job),
-                  subtitle: job.function == null ? null : _when(l10n, job, now),
+                  subtitle: job.function == null
+                      ? null
+                      : _when(l10n, job, state.now),
                   end: CatchRowEnd.value(staffJobRole(l10n, job.kind)),
                   onTap: () => onOpen(job),
                 ),
@@ -106,11 +103,12 @@ class StaffJobsBody extends StatelessWidget {
             ],
           ),
         CatchText(
-          endsAt == null
-              ? l10n.hostStaffJobsScope
-              : l10n.hostStaffJobsScopeEnds(
-                  date: AppTimeFormatters.longDate(endsAt.toLocal()),
-                ),
+          switch (state.accessEndsAt) {
+            null => l10n.hostStaffJobsScope,
+            final endsAt => l10n.hostStaffJobsScopeEnds(
+              date: AppTimeFormatters.longDate(endsAt.toLocal()),
+            ),
+          },
           variant: CatchTextVariant.bodySmall,
           tone: CatchTextTone.secondary,
         ),
@@ -133,10 +131,10 @@ String _place(StaffJob job) => switch (job.function?.venueName) {
   null => job.title,
 };
 
-String _when(AppLocalizations l10n, StaffJob job, DateTime now) {
+String _when(AppLocalizations l10n, StaffJob job, DateTime? now) {
   final function = job.function!;
   final start = function.startsAt.toLocal();
-  final local = now.toLocal();
+  final local = (now ?? DateTime.now()).toLocal();
   final range = l10n.hostStaffTimeRange(
     start: AppTimeFormatters.time(start),
     end: AppTimeFormatters.time(function.endsAt.toLocal()),
@@ -169,7 +167,7 @@ IconData _linkIcon(StaffJobLink link) => switch (link) {
   StaffJobLink.guests => CatchIcons.people,
   StaffJobLink.importList => CatchIcons.upload,
   StaffJobLink.phoneImport => CatchIcons.addPerson,
-  StaffJobLink.trips => CatchIcons.receipt,
+  StaffJobLink.trips => CatchIcons.taxi,
   StaffJobLink.counts => CatchIcons.review,
   StaffJobLink.attendance => CatchIcons.review,
 };

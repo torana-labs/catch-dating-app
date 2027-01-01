@@ -47,6 +47,34 @@ void main() {
     expect(find.byType(SingleChildScrollView), findsOneWidget);
   });
 
+  testWidgets('wrapped cards fill their row', (tester) async {
+    tester.view.physicalSize = const Size(1600, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      host(
+        CatchRail(
+          label: 'Near you',
+          itemWidth: 280,
+          wrap: CatchRailMode.always,
+          children: [
+            for (var index = 0; index < 5; index += 1)
+              SizedBox(key: ValueKey<int>(index), height: 80),
+          ],
+        ),
+        width: 1000,
+      ),
+    );
+
+    Rect item(int index) => tester.getRect(find.byKey(ValueKey<int>(index)));
+    final rail = tester.getRect(find.byType(CatchRail));
+    expect(item(0).left, rail.left);
+    expect(item(2).right, moreOrLessEquals(rail.right));
+    expect(item(2).top, item(0).top);
+    expect(item(3).top, greaterThan(item(0).bottom));
+    expect(item(4).width, item(0).width);
+  });
+
   group('the edge', () {
     Future<Rect> pump(
       WidgetTester tester,

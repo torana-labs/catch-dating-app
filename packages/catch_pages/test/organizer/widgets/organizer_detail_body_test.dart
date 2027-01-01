@@ -10,9 +10,11 @@ import 'package:catch_pages/organizer/widgets/organizer_events_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_identity_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_notes_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_rail_section.dart';
+import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -234,11 +236,11 @@ void main() {
           ),
         ),
       );
-      expect(find.text('Women-led'), findsNWidgets(labels));
+      expect(find.textContaining('Women-led'), findsNWidgets(labels));
     }
   });
 
-  testWidgets('an unclaimed page says so once, with both ways out', (
+  testWidgets('an unclaimed page says so first and ends with the ways out', (
     tester,
   ) async {
     var claims = 0;
@@ -261,13 +263,43 @@ void main() {
       find.text('3 waiting for the next event'.replaceAll(' ', '\u00A0')),
       findsOneWidget,
     );
+    expect(
+      _top(tester, OrganizerClaimSection),
+      greaterThan(_top(tester, OrganizerAboutSection)),
+    );
+    await tester.ensureVisible(find.text('Report or remove'));
+    await pumpFeatureUi(tester);
     await tester.tap(find.text('Claim this page'));
     await tester.tap(find.text('Report or remove'));
     expect((claims, reports), (1, 1));
 
     await _pump(tester, _state());
+    expect(find.byType(OrganizerClaimSection), findsNothing);
     expect(find.text('Claim this page'), findsNothing);
     expect(find.text('Report or remove'), findsNothing);
+  });
+
+  testWidgets('the Host app says whose view it is, above the name', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      OrganizerDetailBodyState.fromPage(
+        page: buildOrganizerPage(_organizer(), events: _events()),
+        organizer: _organizer(),
+        appRole: AppRole.host,
+        isPreview: true,
+        now: _now,
+      ),
+    );
+    expect(find.text('What guests see'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('What guests see')).dy,
+      lessThan(tester.getTopLeft(find.text(_organizer().name).first).dy),
+    );
+
+    await _pump(tester, _state());
+    expect(find.text('What guests see'), findsNothing);
   });
 
   testWidgets('their links come first and Instagram is not listed twice', (
@@ -316,6 +348,15 @@ void main() {
     expect(rows, isNot(contains('Last month’s tickets')));
     expect(rows, isNot(contains('Instagram')));
     expect(find.text('chat.example/lantern'), findsOneWidget);
+
+    expect(
+      tester
+          .widget<CatchIndexRow>(
+            find.widgetWithText(CatchIndexRow, 'Follow our Instagram'),
+          )
+          .icon,
+      CatchIcons.link,
+    );
 
     await tester.tap(find.text('Join the community'));
     expect(opened, ['chat']);
@@ -374,7 +415,7 @@ void main() {
   });
 
   testWidgets(
-    'a desktop puts Follow beside who they are and a wide rail at the start',
+    'a desktop puts what a guest does in a rail beside what they are like',
     (tester) async {
       await _pump(
         tester,
@@ -387,15 +428,18 @@ void main() {
       final follow = tester.getRect(find.byType(OrganizerFollowSection));
       final nextUp = tester.getRect(find.byType(OrganizerNextUpSection));
       final events = tester.getRect(find.byType(OrganizerEventsSection));
-      expect(follow.left, greaterThan(identity.right));
-      expect(follow.width, GeneratedCatchLayoutTokens.stackRailWide);
-      expect(nextUp.left, identity.left);
-      expect(nextUp.top, greaterThan(identity.bottom));
-      expect(nextUp.width, GeneratedCatchLayoutTokens.stackRailWide);
-      expect(events.left, greaterThan(nextUp.right));
-      expect(events.top, nextUp.top);
+      final about = tester.getRect(find.byType(OrganizerAboutSection));
+      // Follow, the next date and the later ones, one under another.
+      for (final part in [follow, nextUp, events]) {
+        expect(part.left, identity.left);
+        expect(part.width, GeneratedCatchLayoutTokens.stackRailWide);
+      }
+      expect(follow.top, greaterThan(identity.bottom));
+      expect(nextUp.top, greaterThan(follow.bottom));
+      expect(events.top, greaterThan(nextUp.bottom));
+      expect(about.left, greaterThan(follow.right));
       expect(
-        events.right - nextUp.left,
+        about.right - nextUp.left,
         lessThanOrEqualTo(GeneratedCatchWebsiteTokens.profileContentMax),
       );
     },

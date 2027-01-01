@@ -69,22 +69,14 @@ void main() {
     expect(find.text('Delhi').hitTestable(), findsOneWidget);
 
     await tester.tap(find.text('Delhi'));
-    await tester.tap(find.byKey(const ValueKey('catch-field-done')));
-    await tester.pump();
+    await _pumpFieldMotion(tester);
     expect(savedPatch?.value, 'Delhi');
     expect(find.byKey(const ValueKey('catch-field-spinner')), findsOneWidget);
 
     pendingSave.complete(true);
     await tester.pump();
     await _pumpFieldMotion(tester);
-    expect(
-      find
-          .byWidgetPredicate(
-            (widget) => widget is CatchChip && widget.mode != null,
-          )
-          .hitTestable(),
-      findsNothing,
-    );
+    expect(find.byKey(const ValueKey('catch-field-spinner')), findsNothing);
 
     await tester.tap(find.text('Custom'));
     await _pumpFieldMotion(tester);

@@ -36,7 +36,7 @@ checked by eye.
 |---|---|---|---|
 | 1 | Every role has one look: one heading style, one row style per list. | R4, R6 | Audit `rowLook`; headings by eye |
 | 2 | One filled button is in view, and it is the next thing to do. | R7 | Audit `primary2` and `primaryScreen`; the right action by eye |
-| 3 | At most one switcher (tabs, a segmented control or pick-one chips) sits above the content. | R7 | Audit `switchers` |
+| 3 | At most one switcher (tabs or a segmented control) sits above the content. | R7 | Audit `switchers` |
 | 4 | Sections are 28 apart. Everything starts on one of two left edges: 20 on the page, 36 inside a box. | R2 | Audit `gap`, `edge` and `boxEdge` |
 | 5 | Each heading lines up with the text of its rows. | R2 | The `catch_section_adds_no_side_margin` lint and the screen sweep |
 | 6 | The control fits the data. Dates, times, time zones and currencies are picked, never typed. On or off is a switch. | R7 | By eye |
@@ -279,7 +279,7 @@ question, not a new mix.
 | Link | Optional icon | Title, support | Optional value, chevron |
 | Person | Avatar | Name and one badge, support | Chevron, after one short value (a time or an amount) if there is one; or one action; or a checkbox, where several people are picked |
 | Event | Date tile | Title, support, an optional meter as wide as the text | Status word, chevron |
-| Setting | None | Title, support | Switch, stepper or small chips |
+| Setting | None | Title, support | Switch or stepper |
 | Task | Optional status dot | Title, support | Chevron or one action |
 | Fact | None | Label | Value; no tap. With one action (copy, export, open file), the value goes under the label |
 
@@ -290,8 +290,8 @@ question, not a new mix.
 - A row that deletes has its title in the danger ink and no icon, and it is the
   last row of its group.
 - A settings page is titled groups of link, setting and fact rows, and nothing
-  else: a choice with chips or a text box opens from a link row. Leaving (Sign
-  out, Disconnect) is the one button under the groups. In Flutter that is
+  else: a choice or a text box opens from a link row. Leaving (Sign out,
+  Disconnect) is the one button under the groups. In Flutter that is
   `CatchSettingsBody`.
 - A fact about a row goes in its support text ("26 booked · 4 waiting"). The end
   holds one short status or count.
@@ -342,13 +342,22 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
 - The action that makes something names it: "New event", "Add person", never
   "New" or "Add" alone. An action few people need, such as an export, goes in
   the bar's "…" menu (R3). "…" always opens that menu, never anything else.
-- **Chips.** 38 tall pill, `label-action`, no shadow. Chips filter or pick
-  several.
+- **Chips.** 38 tall pill, `label-action`, no shadow. A chip filters a list or
+  picks several, and does nothing else.
+- **Answers.** An answer about one person or thing, such as Came or Didn't come,
+  is `CatchAnswerInput`: two to four buttons of one width, 36 tall with corners
+  of 10 and 8 apart, in the row button's fill, and the given answer in ink.
+  Pressing the given answer again does something only where the page says so. A
+  label that doesn't fit goes two to a line, or one, before a word is cut.
 - **Switches.** The phone's own, in ink: 51 × 31 on iPhone, 52 × 32 on Android
   and the web. There is no other size.
 - **Fields.** An outlined box with 10 corners. The label sits above in
   `label-action`; the value is `body-input`; hints, errors and counters are
-  `body-meta`.
+  `body-meta`. A control that is no box, such as a strip of days or a row of
+  choices, is a field too: `CatchControlField` gives it the same label, help
+  and error in the same places.
+- **Optional.** A label says "Optional" only in a form where something must be
+  filled in. Where nothing must be, no label says it.
 - **Search.** A search field is a rounded box like every field. A list that can
   be filtered opens its filters from the grey Filter button inside its search
   field: no separate filter icon, no filter row. A wide window that puts the
@@ -364,10 +373,22 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   whatever hides the field it belongs to: a collapsed group or another step.
 - A choice that can't change anymore keeps its chosen option as clear as before.
   Only the options nobody chose fade, and a line says why it is fixed.
-- **One job, one control.** A segmented control switches between views of one
-  list. Chips filter or multi-pick. Choice cards pick one option that needs a
-  sentence of explanation. When the choice is the whole screen, tapping a card
-  goes on at once, with no Next button. A switch turns one thing on.
+- **One job, one control.** What a tap does picks the control:
+
+  | A tap | Control |
+  |---|---|
+  | Filters a list, or picks several | Chips |
+  | Answers for one person or thing: Yes, Maybe, No | Answer buttons (`CatchAnswerInput`) |
+  | Makes something happen | A button, a link beside a heading, a row that opens, or a line in the "…" menu |
+  | Shows another view of one list | Segmented control; under tabs, a button that names the view and opens a menu |
+  | Turns one thing on or off | Switch |
+  | Picks one of two or three short words | Segmented control |
+  | Picks one option that needs a sentence | Choice cards |
+  | Picks one of anything else | A field that opens a list (`CatchChoiceField`) |
+  | Nothing: it only says something | Text, or a badge for a status (R8) |
+
+  In a form a segmented control sits in a `CatchControlField`. When a choice is
+  the whole screen, tapping a card goes on at once, with no Next button.
 - **Peer views.** On a phone, a screen's peer views swipe sideways as well as
   switch by tap. Wide windows switch at once with no swipe. A drag from the
   leading edge of a pushed page always goes back.
@@ -438,7 +459,8 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
 - **What went wrong shows where it happened.** A whole page: the failed page. One
   list or section: its last row, with Try again. A save or a send: a danger
   notice above the button. One field: the line under it. The whole app, such as
-  being offline: the strip under the top bar.
+  being offline: the strip under the top bar. It is said once: while a failed
+  read shows on the screen, the strip doesn't repeat it.
 - **While something saves, only its button changes.** The spinner stands where
   the label was, so the button keeps its size. Everything else keeps its look
   and waits: it takes no taps, but the page still scrolls and the back button
@@ -473,14 +495,19 @@ to fit a role.
   everywhere.
 - **Values read as a person says them**: ₹12,499, 1 day, 10 to 15 Dec. Never a
   code, an ID or a list of raw tags.
+- **Dates are day first**, with the month as a word and no comma after the
+  weekday: 12 Dec, Sat 12 Dec, 12 Dec 2026, 12 Dec, 6:30 PM.
+  `AppTimeFormatters` writes them.
 - **Confirmed or verified.** A phone or an email is confirmed when somebody typed
   the code we sent. Verified is only for the badge, where we checked who
   somebody is.
 - Words about consent, privacy, refunds, payments and IDs can carry a promise.
   Make them plainer only if the promise stays the same.
 
-Check: `node tool/copy/check_plain_words.mjs`. It counts the messages that
-still use a word on the list and fails when there are more; the rest by eye.
+Checks: `node tool/copy/check_plain_words.mjs` counts the messages that still
+use a word on the list and fails when there are more;
+`node tool/ui_capture/audit/old_ways.mjs --check` fails on a date a screen puts
+together itself. The rest by eye.
 
 ## R13. Motion
 

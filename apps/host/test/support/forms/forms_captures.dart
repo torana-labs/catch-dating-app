@@ -336,7 +336,10 @@ Widget hostResponseCapture([HostResponseStory story = hostRunResponseStory]) =>
       topBar: (l10n) => CatchTopBar(
         variant: CatchTopBarVariant.tool,
         title: story.name,
-        kicker: l10n.hostFormsResponseKicker(form: story.form, ago: '2d'),
+        kicker: l10n.hostFormsResponseKicker(
+          form: story.form,
+          ago: '2 days ago',
+        ),
         back: CatchTopBarBack(label: l10n.hostFormsBack, onPressed: () {}),
         action: CatchTopBarAction(
           label: l10n.hostFormsResponseMessage,
@@ -370,7 +373,9 @@ Widget hostResponseCapture([HostResponseStory story = hostRunResponseStory]) =>
       ),
     );
 
-Widget hostOfferCapture() {
+/// An offer with its payment request. With [requestFailed] the request could
+/// not be sent, which its section says.
+Widget hostOfferCapture({bool requestFailed = false}) {
   final events = [
     HostOfferEvent(
       id: 'n8',
@@ -403,8 +408,9 @@ Widget hostOfferCapture() {
               'Hi Tara! There’s a place for you on the Sunday 15 Nov run. '
               'The offer is open until Friday at 9 PM. Book here: ${Brand.webDomain}/o/4fk2',
           canOpenWhatsapp: true,
-          paymentRequest: const HostOfferRequestView(
-            request: HostOfferPaymentRequest(
+          paymentRequest: HostOfferRequestView(
+            failed: requestFailed,
+            request: const HostOfferPaymentRequest(
               lanes: {
                 HostPaymentRequestLane.email: HostPaymentRequestStatus.ready,
                 HostPaymentRequestLane.whatsapp: HostPaymentRequestStatus.ready,

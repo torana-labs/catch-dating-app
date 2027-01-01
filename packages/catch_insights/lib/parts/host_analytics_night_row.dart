@@ -58,9 +58,18 @@ class HostAnalyticsNight {
 /// booked and the rating, Full (in success) or the fill percentage, and the
 /// fill meter.
 class HostAnalyticsNightRow extends StatelessWidget {
-  const HostAnalyticsNightRow({super.key, required this.night, this.onTap});
+  const HostAnalyticsNightRow({
+    super.key,
+    required this.night,
+    this.showMonth = false,
+    this.onTap,
+  });
 
   final HostAnalyticsNight night;
+
+  /// Names the month over the day instead of the weekday, for a period that
+  /// spans several months.
+  final bool showMonth;
   final VoidCallback? onTap;
 
   @override
@@ -77,31 +86,29 @@ class HostAnalyticsNightRow extends StatelessWidget {
             capacity: capacity,
           );
     final rating = night.rating;
-    return CatchIndexRow(
+    return CatchEventRow(
       title: night.title,
       onTap: onTap,
       date: CatchIndexRowDate(
-        day: DateFormat.E(
+        day: (showMonth ? DateFormat.MMM : DateFormat.E)(
           Localizations.localeOf(context).toLanguageTag(),
         ).format(start),
         date: '${start.day}',
         format: night.format,
       ),
-      meta: rating == null || rating <= 0
+      support: rating == null || rating <= 0
           ? booked
           : l10n.hostInsightsNightRated(
               booked: booked,
               rating: rating.toStringAsFixed(1),
             ),
-      end: CatchRowEnd.value(
-        fill == null
-            ? null
-            : full
-            ? l10n.hostTodayWeekFull
-            : l10n.hostInsightsNightFill(percent: fill),
-        tone: full ? CatchIndexRowTone.success : CatchIndexRowTone.neutral,
-      ),
-      progress: capacity == null || capacity <= 0
+      status: fill == null
+          ? null
+          : full
+          ? l10n.hostTodayWeekFull
+          : l10n.hostInsightsNightFill(percent: fill),
+      statusTone: full ? CatchIndexRowTone.success : CatchIndexRowTone.neutral,
+      meter: capacity == null || capacity <= 0
           ? null
           : CatchIndexRowProgress(
               value: night.booked.clamp(0, capacity),

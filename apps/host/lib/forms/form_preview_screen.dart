@@ -27,9 +27,7 @@ class HostFormPreviewScreen extends ConsumerWidget {
     final value = catchAsyncStateFromAsyncValue(ref.watch(provider));
     final definition = value.value?.editor.definition;
     final Widget body;
-    if (definition != null) {
-      body = HostFormPreviewBody(definition: definition);
-    } else if (value.hasError) {
+    if (definition == null && value.hasError) {
       body = CatchPageBody.screen(
         child: CatchLocalizedErrorState(
           value.error!,
@@ -38,7 +36,7 @@ class HostFormPreviewScreen extends ConsumerWidget {
         ),
       );
     } else {
-      body = const CatchPageBody.screen(child: CatchLoadingIndicator());
+      body = HostFormPreviewBody(definition: definition);
     }
     return CatchRoot(
       child: CatchScreen(

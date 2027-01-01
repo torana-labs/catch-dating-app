@@ -152,7 +152,6 @@ class HostProgramTravelBody extends StatelessWidget {
                 badge: day == busiest
                     ? CatchIndexRowBadge(
                         label: l10n.hostProgramTravelBusiestBadge,
-                        tone: CatchBadgeTone.warning,
                       )
                     : null,
                 end: CatchRowEnd.value(

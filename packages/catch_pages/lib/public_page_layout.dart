@@ -10,7 +10,7 @@ enum EventPageSection {
   /// How the event stands for this reader: booked, waitlisted, ended or cancelled.
   status,
 
-  /// Who hosts it, when and where: a row each.
+  /// Who hosts it, when, where, and how many are going: a row each.
   facts,
 
   /// What a guest with a place can open or change.
@@ -30,9 +30,6 @@ enum EventPageSection {
 
   /// What is included, what to bring, access, cancelling and joining: a row each.
   goodToKnow,
-
-  /// How many are going.
-  going,
 
   /// The organizer's latest reviews.
   reviews,
@@ -61,7 +58,6 @@ class EventPageLayout {
       EventPageSection.plan,
       EventPageSection.gettingThere,
       EventPageSection.goodToKnow,
-      EventPageSection.going,
       EventPageSection.reviews,
       EventPageSection.more,
     ],
@@ -75,8 +71,8 @@ class EventPageLayout {
     ],
     body: [
       EventPageSection.yourBooking,
-      EventPageSection.more,
       EventPageSection.description,
+      EventPageSection.more,
       EventPageSection.reviews,
     ],
   );

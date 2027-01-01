@@ -11,6 +11,11 @@ abstract final class CatchLayout {
   /// Center full-bleed page bodies in a width-clamped [ConstrainedBox].
   static const double maxContentWidth = 600;
 
+  /// One step of a flow on a wide window: the reading lane with the phone's
+  /// margins on both sides.
+  static const double stepColumnWidth =
+      maxContentWidth + pageBodyHorizontalGutters;
+
   /// A leaf remains usable before another navigation ancestor is revealed.
   static const double workspaceDetailMinWidth = 360;
 
@@ -78,8 +83,6 @@ abstract final class CatchLayout {
       CatchIconSize.sm + CatchSpacing.micro2;
   static const double personPolaroidRadius = CatchSpacing.micro6;
   static const double personPolaroidMediaRadius = CatchSpacing.micro3;
-  static const double photoSlotDeleteExtent = CatchSpacing.s7;
-  static const double photoSlotDeleteControlInset = 34.0;
   // Shared roster board (design-system components/hosting/RosterBoard).
 
   static const int actionMenuMaxItems = 5;
@@ -133,6 +136,9 @@ abstract final class CatchLayout {
   static const double iosPickerToolbarHeight = 52.0;
   static const double iosPickerTitleSidePadding = 96.0;
   static const double noticeMaxWidth = 520.0;
+
+  /// A card floating over a map keeps a phone's width, so the map leads.
+  static const double mapCardMaxWidth = 380.0;
   static const double noticeIconExtent = CatchSpacing.s9;
 
   /// Available strip width (after page gutters) needed for inline actions.
@@ -242,8 +248,6 @@ abstract final class CatchLayout {
   static const double eventActivityStampExtent = 42.0;
   static const double eventActivityStampIconSize = 22.0;
   static const double recommendationRailItemMinWidth = 280.0;
-  static const double eventInfoTileExtent = 44.0;
-  static const double afterglowBeatSlideOffset = 14.0;
   static const double chatBubbleMaxWidthFraction = 0.78;
   static const double chatBubbleMaxWidth = 520.0;
   static const double chatShareCardWidth = 360.0;

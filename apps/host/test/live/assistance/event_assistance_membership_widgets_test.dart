@@ -132,7 +132,7 @@ void main() {
           await tap(practice ? 'Easy' : 'Easy pace');
           expect(live.writes, isEmpty);
           expect(rehearsal.writes, isEmpty);
-          await tap('Confirm group action');
+          await tap('Save');
           expect(find.text('Put in a group'), findsNothing);
           final Object frozen = practice
               ? rehearsal.writes.single.change
@@ -181,7 +181,7 @@ void main() {
             live.confirm();
           }
           await pumpFeatureUi(tester);
-          expect(find.text('Group action confirmed.'), findsOneWidget);
+          expect(find.text('Saved.'), findsOneWidget);
           expect(find.text(practice ? 'Easy' : 'Easy pace'), findsOneWidget);
           expect(find.text('Save it again'), findsNothing);
           auth.add(null);
