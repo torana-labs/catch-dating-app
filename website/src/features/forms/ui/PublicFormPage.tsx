@@ -438,6 +438,8 @@ function QuestionStage({controller}: {controller: Controller}) {
     <>
       <FormHead body={definition.description} title={definition.title} />
       <FormProgress current={controller.sectionIndex + 1} total={controller.visibleSections.length + 1} />
+      {/* News about the form goes before its questions; what stopped the guest, by the button. */}
+      {controller.status.message && controller.status.tone !== "is-error" ? <StatusLine status={controller.status} /> : null}
       <AnswerReuseSection controller={controller} />
       <CatchStack aria-labelledby="public-form-section-title" as="section" gap={20}>
         <CatchStack gap={4}>
@@ -475,7 +477,7 @@ function QuestionStage({controller}: {controller: Controller}) {
         <CatchButton label={finalSection ? publicFormsCopy.review : publicFormsCopy.next}
           onPressed={controller.uploadInProgress || controller.reusePending ? null : () => void controller.nextSection()} />
       </Actions>
-      {controller.phoneFailed ? null : <StatusLine status={controller.status} />}
+      {controller.phoneFailed || controller.status.tone !== "is-error" ? null : <StatusLine status={controller.status} />}
       <StatusLine status={controller.saveState === "saving" ? {message: publicFormsCopy.saveStatus, tone: ""} :
         controller.saveError ? {message: controller.saveError, tone: "is-error"} :
           {message: controller.saveState === "saved" ? publicFormsCopy.savedStatus : "", tone: ""}} />
@@ -935,6 +937,8 @@ function ReviewStage({controller}: {controller: Controller}) {
   const questions = controller.visibleSections.flatMap((section) => section.questions);
   const offer = controller.form?.messagingOffer;
   const v2 = offer?.termsVersion === "form-whatsapp-v2";
+  // What is being sent can't change under way.
+  const locked = controller.pending;
   return (
     <>
       <FormHead body={publicFormsCopy.reviewBody} kicker={publicFormsCopy.reviewKicker} title={publicFormsCopy.reviewTitle} />
@@ -959,7 +963,7 @@ function ReviewStage({controller}: {controller: Controller}) {
       <CatchSurface aria-labelledby="public-form-consent-title" as="section" block="tile">
         <CatchText as="h2" id="public-form-consent-title" variant="label-action">{publicFormsCopy.consentHeading}</CatchText>
         <CatchText tone="secondary" variant="body-small">{definition.consent.retentionCopy}</CatchText>
-        <CatchCheckboxInput label={definition.consent.consentCopy} onChanged={(checked) => controller.updateConsent(checked)}
+        <CatchCheckboxInput label={definition.consent.consentCopy} onChanged={locked ? null : (checked) => controller.updateConsent(checked)}
           value={controller.consentAccepted} />
         {controller.consentMissing ? (
           <CatchText role="alert" tone="danger" variant="body-small">{publicFormsCopy.consentMissing}</CatchText>
@@ -979,7 +983,7 @@ function ReviewStage({controller}: {controller: Controller}) {
             const label = offer[scope];
             return label ? (
               <CatchCheckboxInput key={scope} label={label}
-                onChanged={v2 && !controller.messagingEndpointAvailable ? null :
+                onChanged={locked || (v2 && !controller.messagingEndpointAvailable) ? null :
                   (checked) => controller.updateMessagingChoice(scope, checked)}
                 value={controller.messagingChoices[scope] ?? false} />
             ) : null;
@@ -988,14 +992,14 @@ function ReviewStage({controller}: {controller: Controller}) {
       ) : null}
       {questions.some((question) => shapesGroups(question) && !groupingNeedsOwnYes(question)) ? (
         <CatchCheckboxInput label={publicFormsCopy.groupingOptOut}
-          onChanged={(checked) => controller.updateGroupingOptOut(checked)}
+          onChanged={locked ? null : (checked) => controller.updateGroupingOptOut(checked)}
           value={controller.groupingChoices.optedOut} />
       ) : null}
       <CatchStack gap={4}>
         <CatchButton fill label={controller.pending ? publicFormsCopy.submitting :
           definition.payment ? publicFormsCopy.paymentContinue : publicFormsCopy.submit}
         onPressed={() => void controller.submit()} status={controller.pending ? "loading" : "idle"} />
-        <CatchButton fill label={publicFormsCopy.previous} onPressed={() => {
+        <CatchButton fill label={publicFormsCopy.previous} onPressed={locked ? null : () => {
           controller.setSectionIndex(controller.visibleSections.length - 1);
           controller.setStage("form");
         }} variant="quiet" />

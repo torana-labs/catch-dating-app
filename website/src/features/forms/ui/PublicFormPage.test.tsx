@@ -258,6 +258,25 @@ describe("public form that can't go on", () => {
   });
 });
 
+describe("public form review", () => {
+  it("lets nothing change while it is being sent", () => {
+    const section = {title: "Details", questions: [{...city, usedForGrouping: true, canonicalFieldId: null,
+      privacyClass: "organizerCustom"}]};
+    usePublicFormController.mockReturnValue({stage: "review", pending: true,
+      form: {organizer: {name: "Neemwood Run Club"}, messagingOffer: {termsVersion: "form-whatsapp-v1",
+        organizerWhatsapp: "Organizer WhatsApp"}, definition: {sections: [section], payment: null,
+        consent: {consentCopy: "Share my answers", retentionCopy: "Kept"}}},
+      visibleSections: [section], answers: {}, uploads: {}, consentAccepted: true,
+      messagingChoices: {organizerWhatsapp: true}, groupingChoices: {optedOut: false, allowedQuestionIds: []},
+      status: {message: "", tone: ""}});
+    render(<MemoryRouter><PublicFormPage /></MemoryRouter>);
+    const boxes = screen.getAllByRole("checkbox") as HTMLInputElement[];
+    expect(boxes).toHaveLength(3);
+    expect(boxes.every((box) => box.disabled)).toBe(true);
+    expect((screen.getByRole("button", {name: "Back"}) as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
 describe("public form payment", () => {
   it("offers recovery on a closed form without implying a new submission", () => {
     const recoverPayment = vi.fn();
