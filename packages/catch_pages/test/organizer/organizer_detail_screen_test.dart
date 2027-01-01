@@ -561,6 +561,38 @@ void main() {
     expect(find.textContaining('Chat '), findsOneWidget);
   });
 
+  // The page says it, so the app does not also report it as a crash.
+  testWidgets('a message that fails is said once and stays on the page', (
+    tester,
+  ) async {
+    final organizer = buildOrganizer(
+      hostProfiles: const [
+        OrganizerHostProfile(uid: 'host-2', displayName: 'Co Host'),
+      ],
+    );
+    await _pumpRouted(
+      tester,
+      overrides: _overrides(
+        organizerId: organizer.id,
+        repository: FakeOrganizersRepository()
+          ..conversationError = StateError('message failed'),
+        userProfile: buildSocialReadyUser(),
+        viewModel: AsyncData(
+          _viewModel(organizer: organizer, userProfile: buildSocialReadyUser()),
+        ),
+      ),
+    );
+    final message = find.text('Message');
+    await tester.scrollUntilVisible(message, 300);
+    await tester.tap(message);
+    await pumpFeatureUi(tester);
+
+    expect(find.text(_error), findsOneWidget);
+    expect(find.textContaining('Chat '), findsNothing);
+    expect(tester.takeException(), isNull);
+    await pumpFeatureUiFor(tester, const Duration(seconds: 10));
+  });
+
   testWidgets('messaging a host with an unfinished profile opens it first', (
     tester,
   ) async {

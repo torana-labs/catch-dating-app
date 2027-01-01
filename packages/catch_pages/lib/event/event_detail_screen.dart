@@ -48,6 +48,7 @@ import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
 import 'package:catch_platform/routing/onboarding_completion_location.dart';
@@ -237,6 +238,9 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       );
       final saveMutation = ref.watch(
         EventDetailController.toggleSavedEventMutation,
+      );
+      final messaging = ref.watch(
+        OrganizerHostContactController.startConversationMutation,
       );
       final share = ref.watch(externalShareControllerProvider);
       final calendar = ref.watch(eventCalendarControllerProvider);
@@ -507,6 +511,8 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         onRespondToReview: socialState.reviews.canRespond
             ? (Review review) => unawaited(openReviewReply(context, review))
             : null,
+        messagePending: messaging.isPending,
+        messageFailure: _messagedHost ? failedMutationError(messaging) : null,
         onMessageHost:
             !hostState.canMessage || hostUid == null || hostOrganizerId == null
             ? null

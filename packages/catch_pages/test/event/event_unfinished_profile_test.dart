@@ -19,6 +19,8 @@ import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/event_page_fixture.dart';
 import 'package:catch_test_support/event_viewer_state_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/organizers_test_helpers.dart'
+    show FakeOrganizersRepository;
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter/widgets.dart';
@@ -36,6 +38,7 @@ void main() {
     WidgetTester tester, {
     required UserProfile profile,
     bool opensReview = false,
+    Object? messageError,
   }) async {
     final event = buildEvent(startTime: start);
     final now = event.endTime.add(const Duration(hours: 1));
@@ -95,6 +98,9 @@ void main() {
           ),
         ),
         paymentRepositoryProvider.overrideWithValue(FakePaymentRepository()),
+        organizersRepositoryProvider.overrideWithValue(
+          FakeOrganizersRepository()..conversationError = messageError,
+        ),
       ],
     );
     await pumpFeatureUi(tester);
@@ -151,5 +157,37 @@ void main() {
     await open(tester, profile: buildUser(), opensReview: true);
     expect(find.byType(WriteReviewSheet), findsNothing);
     expect(find.byType(EventDetailBody), findsOneWidget);
+  });
+
+  // The page says it, so the app does not also report it as a crash.
+  testWidgets('a message that fails is said over the host and stays', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      profile: buildSocialReadyUser(),
+      messageError: StateError('message failed'),
+    );
+    final message = find.text('Message');
+    await tester.scrollUntilVisible(
+      message,
+      300,
+      scrollable: findVerticalScrollable(
+        within: find.byType(EventDetailScreen),
+      ),
+    );
+    await tester.tap(message);
+    await pumpFeatureUi(tester);
+
+    final said = find.text('Something went wrong. Try again.');
+    expect(said, findsOneWidget);
+    expect(
+      tester.getBottomLeft(said).dy,
+      lessThan(tester.getTopLeft(message).dy),
+      reason: 'it stands over the row that was pressed',
+    );
+    expect(tester.takeException(), isNull);
+    await pumpFeatureUiFor(tester, const Duration(seconds: 10));
+    expect(said, findsOneWidget, reason: 'it stays');
   });
 }

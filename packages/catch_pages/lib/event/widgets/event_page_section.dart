@@ -4,7 +4,9 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/event_page.dart';
 import 'package:catch_pages/event/event_page_state.dart';
 import 'package:catch_pages/reviews/review_keys.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/maps/map_preview.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -266,6 +268,8 @@ class EventFactsSection extends StatelessWidget {
     required this.onOpenOrganizer,
     required this.onOpenMap,
     required this.onMessage,
+    this.messagePending = false,
+    this.messageFailure,
   });
 
   final EventPageState state;
@@ -273,6 +277,10 @@ class EventFactsSection extends StatelessWidget {
   final VoidCallback onOpenOrganizer;
   final VoidCallback? onOpenMap;
   final VoidCallback? onMessage;
+  final bool messagePending;
+
+  /// Why the chat with the host could not be opened.
+  final Object? messageFailure;
 
   @override
   Widget build(BuildContext context) {
@@ -281,6 +289,8 @@ class EventFactsSection extends StatelessWidget {
     final message = onMessage;
     return CatchSection(
       children: [
+        if (messageFailure case final error?)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
         CatchIndexRow(
           leading: CatchAvatar(
             size: CatchAvatarSize.md.extent,
@@ -301,7 +311,7 @@ class EventFactsSection extends StatelessWidget {
               ? const CatchRowEnd.opens()
               : CatchRowEnd.action(
                   label: l10n.organizerPageMessageHost,
-                  onPressed: message,
+                  onPressed: messagePending ? null : message,
                 ),
           onTap: onOpenOrganizer,
         ),

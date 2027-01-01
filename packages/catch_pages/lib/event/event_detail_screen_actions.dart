@@ -103,24 +103,33 @@ mixin _EventDetailScreenActions on ConsumerState<EventDetailScreen> {
     );
   }
 
+  /// Message was pressed on this page, so what failed is said here.
+  bool _messagedHost = false;
+
   Future<void> _messageHost(
     BuildContext context, {
     required String organizerId,
     required String hostUid,
     required String eventId,
   }) async {
-    final matchId = await OrganizerHostContactController
-        .startConversationMutation
-        .run(
-          ref,
-          (tx) => tx
-              .get(organizerHostContactControllerProvider.notifier)
-              .startConversation(
-                organizerId: organizerId,
-                hostUid: hostUid,
-                eventId: eventId,
-              ),
-        );
+    setState(() => _messagedHost = true);
+    final String matchId;
+    try {
+      matchId = await OrganizerHostContactController.startConversationMutation
+          .run(
+            ref,
+            (tx) => tx
+                .get(organizerHostContactControllerProvider.notifier)
+                .startConversation(
+                  organizerId: organizerId,
+                  hostUid: hostUid,
+                  eventId: eventId,
+                ),
+          );
+    } on Object {
+      // The notice over the host's row says why.
+      return;
+    }
     if (!context.mounted) return;
     unawaited(
       context.pushNamed(
