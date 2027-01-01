@@ -75,7 +75,7 @@ part 'companion_parts/event_success_companion_moment_lead.dart';
 part 'companion_parts/event_success_companion_motion_viewport.dart';
 part 'companion_parts/event_success_companion_paper_section.dart';
 part 'companion_parts/event_success_companion_questionnaire_section.dart';
-part 'companion_parts/event_success_companion_scaffold.dart';
+part 'companion_parts/event_success_companion_route_state.dart';
 part 'companion_parts/event_success_companion_shared.dart';
 part 'companion_parts/event_success_companion_stage_card.dart';
 part 'companion_parts/event_success_companion_stage_viewport.dart';
@@ -85,6 +85,121 @@ part 'event_success_companion_body_screen.dart';
 abstract final class EventSuccessCompanionKeys {
   static const scrollView = ValueKey<String>(
     'event_success.companion.scroll_view',
+  );
+}
+
+bool _companionCanPop(BuildContext context) =>
+    Navigator.maybeOf(context)?.canPop() ?? false;
+
+void _popCompanion(BuildContext context) {
+  Navigator.maybeOf(context)?.maybePop();
+}
+
+/// The companion's frame on every state: a night tool screen whose top bar
+/// names the event (or the companion while it loads) and goes back when
+/// there is somewhere to go back to. The frame scrolls the body, except on
+/// the [fixed] stage, whose motion fills the frame behind a [CatchPane].
+/// [EventSuccessCompanionKeys.scrollView] marks the frame, so a test finds
+/// the companion's page scroll in it whichever owns it.
+class CompanionScaffold extends StatelessWidget {
+  const CompanionScaffold({
+    super.key,
+    required this.body,
+    this.title,
+    this.place,
+    this.dock,
+    this.format,
+    this.fixed = false,
+  });
+
+  final Widget body;
+
+  /// The body fills the frame and scrolls itself in a [CatchPane].
+  final bool fixed;
+
+  /// The event's format colour, for the spotlight and meters.
+  final CatchFormat? format;
+
+  /// The event's title; null names the companion itself, for a body whose own
+  /// heading is the event.
+  final String? title;
+
+  /// Where the event is, under its title.
+  final String? place;
+  final CatchDock? dock;
+
+  @override
+  Widget build(BuildContext context) {
+    final canPop = _companionCanPop(context);
+    final topBar = CatchTopBar(
+      variant: CatchTopBarVariant.tool,
+      title:
+          title ??
+          context
+              .l10n
+              .eventSuccessEventSuccessCompanionScreenTitleEventCompanion,
+      status: place,
+      back: canPop
+          ? CatchTopBarBack(
+              label: context
+                  .l10n
+                  .eventSuccessEventSuccessCompanionSharedMessageBack,
+              onPressed: () => _popCompanion(context),
+            )
+          : null,
+    );
+    return CatchRoot(
+      theme: CatchThemeMode.night,
+      format: format,
+      child: fixed
+          ? CatchScreen.fixed(
+              key: EventSuccessCompanionKeys.scrollView,
+              topBar: topBar,
+              dock: dock,
+              body: body,
+            )
+          : CatchScreen(
+              key: EventSuccessCompanionKeys.scrollView,
+              topBar: topBar,
+              dock: dock,
+              body: body,
+            ),
+    );
+  }
+}
+
+/// Where a guest goes when there is no guide to show: to sign in and back, to
+/// the event, or to other events when it is gone.
+void continueFromCompanion(
+  BuildContext context,
+  EventSuccessCompanionRouteReason reason,
+  Event? event,
+) {
+  if (event == null) {
+    context.goNamed(Routes.exploreScreen.name);
+    return;
+  }
+  final pathParameters = {
+    'organizerId': event.organizerId,
+    'eventId': event.id,
+  };
+  if (reason == EventSuccessCompanionRouteReason.signedOut) {
+    context.go(
+      Uri(
+        path: Routes.authScreen.path,
+        queryParameters: {
+          'from': context.namedLocation(
+            Routes.eventSuccessCompanionScreen.name,
+            pathParameters: pathParameters,
+          ),
+        },
+      ).toString(),
+    );
+    return;
+  }
+  context.goNamed(
+    Routes.eventDetailScreen.name,
+    pathParameters: pathParameters,
   );
 }
 
@@ -647,6 +762,8 @@ class _CompanionRouteGate extends StatelessWidget {
       reason: state.message!.reason,
       title: state.message!.title,
       message: state.message!.message,
+      onContinue: () =>
+          continueFromCompanion(context, state.message!.reason, state.event),
       event: state.event,
     ),
     EventSuccessCompanionRouteStatus.error => CompanionErrorState(

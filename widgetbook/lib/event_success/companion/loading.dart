@@ -5,6 +5,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
+import '../../support/contract_preview.dart';
 import '../../support/page_preview.dart';
 import 'preview.dart';
 
@@ -94,6 +95,7 @@ Widget companionEmptyStateStates(BuildContext context) {
             reason: EventSuccessCompanionRouteReason.noBooking,
             title: 'No booking for this event',
             message: 'Book a spot to open the live guide.',
+            onContinue: widgetbookNoop,
           ),
         ),
       ),

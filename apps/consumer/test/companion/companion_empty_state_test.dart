@@ -49,10 +49,12 @@ void main() {
         routes: [
           GoRoute(
             path: '/start',
-            builder: (_, _) => CompanionEmptyState(
+            builder: (context, _) => CompanionEmptyState(
               reason: reason,
               title: 'Title',
               message: 'Message',
+              onContinue: () =>
+                  continueFromCompanion(context, reason, known ? event : null),
               event: known ? event : null,
             ),
           ),

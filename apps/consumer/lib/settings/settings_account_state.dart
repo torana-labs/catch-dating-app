@@ -35,9 +35,6 @@ final class SettingsProfileState {
   /// Null until the account is known.
   final String? phoneNumber;
   final Object? error;
-
-  bool get isError => status == SettingsProfileStatus.error;
-  bool get isMissing => status == SettingsProfileStatus.missing;
 }
 
 final class SettingsPreferenceValues {

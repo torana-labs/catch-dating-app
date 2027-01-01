@@ -188,6 +188,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
     VoidCallback? open(String routeName) =>
         operationPending ? null : () => context.pushNamed(routeName);
+    void retryAccount() => ref.invalidate(watchUserProfileProvider);
+
     return PopScope(
       canPop: !operationPending,
       child: CatchRoot(
@@ -208,7 +210,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 actions: [
                   CatchNoticeAction(
                     label: l10n.coreCatchErrorBannerLabelTryAgain,
-                    onPressed: () => ref.invalidate(watchUserProfileProvider),
+                    onPressed: retryAccount,
                   ),
                 ],
               ),
