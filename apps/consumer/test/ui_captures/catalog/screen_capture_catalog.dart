@@ -1093,6 +1093,7 @@ Future<void> _driveFiltersEdit(WidgetTester tester) async {
   for (final gender in [Gender.man, Gender.woman, Gender.nonBinary]) {
     final chip = find.byKey(SwipeKeys.genderFilterChip(gender.name));
     await tester.ensureVisible(chip);
+    await tester.pump();
     await tester.tap(chip);
     await tester.pump();
   }

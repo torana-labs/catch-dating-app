@@ -70,6 +70,7 @@ final hostApplicationSortCaptures = <ScreenCaptureEntry>[
       ]) {
         final target = find.byKey(ValueKey<String>(key));
         await tester.ensureVisible(target);
+        await tester.pump();
         await tester.tap(target);
         await pumpFeatureUi(tester);
       }
