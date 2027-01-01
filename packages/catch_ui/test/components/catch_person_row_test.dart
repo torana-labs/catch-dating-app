@@ -67,7 +67,7 @@ void main() {
     tester,
   ) async {
     await _pump(tester, const [
-      CatchPersonRow(name: null),
+      CatchPersonRow(key: ValueKey('unknown'), name: null),
       CatchPersonRow(name: ' '),
       CatchPersonRow(name: 'Asha Rao'),
     ]);
@@ -75,7 +75,14 @@ void main() {
     expect(find.byIcon(CatchIcons.person), findsNWidgets(2));
     expect(find.text('NN'), findsNothing);
     expect(
-      tester.getTopLeft(find.text('No name').first).dx,
+      tester
+          .getTopLeft(
+            find.descendant(
+              of: find.byKey(const ValueKey('unknown')),
+              matching: find.text('No name'),
+            ),
+          )
+          .dx,
       tester.getTopLeft(find.text('Asha Rao')).dx,
     );
   });

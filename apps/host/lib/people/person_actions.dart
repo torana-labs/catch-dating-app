@@ -289,8 +289,7 @@ Future<void> showHostRemovedPeople(BuildContext context, String organizerId) {
             showCatchNotice(
               context,
               context.l10n.hostPeopleRestored(
-                name:
-                    person.displayName ?? context.l10n.sharedPersonNoName,
+                name: person.displayName ?? context.l10n.sharedPersonNoName,
               ),
               tone: CatchNoticeTone.success,
             );
