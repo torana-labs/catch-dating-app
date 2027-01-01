@@ -103,10 +103,6 @@ class HostSetupController extends _$HostSetupController {
     ),
   );
 
-  /// "Not me": setup starts a new page, as when nothing was found.
-  void dismissClaim() =>
-      state = state.copyWith(claim: const HostSetupClaim(dismissed: true));
-
   void _editClaim(HostSetupClaim Function(HostSetupClaim) edit) {
     if (state.organizerId != null || state.claim.requestId != null) return;
     state = state.copyWith(claim: edit(state.claim));

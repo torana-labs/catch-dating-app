@@ -1,5 +1,8 @@
 import 'package:catch_host_app/onboarding/setup_claim_body.dart';
+import 'package:catch_host_app/onboarding/setup_find_body.dart';
+import 'package:catch_host_app/onboarding/setup_state.dart';
 import 'package:catch_organizers/domain/claimable_organizer.dart';
+import 'package:catch_organizers/domain/organizer_draft.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -49,14 +52,18 @@ Widget _phone(Widget body) => SizedBox(
 
 @widgetbook.UseCase(
   name: 'Two pages found, one already claimed',
-  type: HostSetupFoundBody,
+  type: HostSetupFindBody,
   path: _path,
 )
 Widget hostSetupFoundStates(BuildContext context) => _phone(
-  HostSetupFoundBody(
+  HostSetupFindBody(
+    state: HostSetupState(draft: OrganizerDraft(savedAt: DateTime(2026))),
+    cities: const [],
+    onNameChanged: (_) {},
+    onCityChanged: (_) {},
+    onAreaChanged: (_) {},
     candidates: const [_found, _pending],
     onClaim: (_) {},
-    onNotMe: () {},
   ),
 );
 

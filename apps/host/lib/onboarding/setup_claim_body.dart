@@ -5,58 +5,7 @@ import 'package:catch_platform/schema_contracts/generated/field_constraints.g.da
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Setup step one when Catch found pages for the number: "Is this you?".
-/// Each page shows its name, city, logo and why it was found; "This is me"
-/// claims it and "None of these" starts a new page instead.
-class HostSetupFoundBody extends StatelessWidget {
-  const HostSetupFoundBody({
-    super.key,
-    required this.candidates,
-    required this.onClaim,
-    required this.onNotMe,
-  });
-
-  final List<ClaimableOrganizer> candidates;
-  final ValueChanged<ClaimableOrganizer> onClaim;
-  final VoidCallback onNotMe;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return CatchPageBody.sections([
-      CatchText(l10n.hostOnboardingFoundLead, tone: CatchTextTone.secondary),
-      CatchSection(
-        children: [
-          for (final candidate in candidates)
-            CatchPersonRow(
-              key: ValueKey<String>(
-                'host-setup-found-${candidate.organizerId}',
-              ),
-              name: candidate.prefill.name ?? candidate.organizerId,
-              imageUrl: candidate.prefill.photoUrl,
-              support: [
-                ?candidate.prefill.cityName,
-                ?candidate.prefill.categoryLabel,
-                if (candidate.claimPending) l10n.hostOnboardingFoundPending,
-                for (final source in candidate.sources)
-                  hostSetupClaimSourceLabel(l10n, source),
-              ].join(' · '),
-              onTap: () => onClaim(candidate),
-            ),
-        ],
-      ),
-      CatchButton(
-        key: const ValueKey<String>('host-setup-found-not-me'),
-        label: l10n.hostOnboardingFoundNotMe,
-        variant: CatchButtonVariant.secondary,
-        onPressed: onNotMe,
-        fullWidth: true,
-      ),
-    ], lane: CatchPageBodySize.reading);
-  }
-}
-
-/// The claim form for the page "This is me" picked: the claimant's name and
+/// The claim form for the found page a host picked: the claimant's name and
 /// role. Catch's team reviews the claim before handing the page over.
 class HostSetupClaimFormBody extends StatelessWidget {
   const HostSetupClaimFormBody({
