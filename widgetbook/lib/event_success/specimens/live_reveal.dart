@@ -39,7 +39,7 @@ Widget eventSuccessStrictEventSuccessLiveRevealAttendeeCard(
       plan: EventSuccessCompanionFixtures.revealUnlockedPlan,
       kind: EventSuccessRevealAssignmentKind.rotations,
       color: CatchSurfaceColor.courts,
-      kicker: 'Shared reveal',
+      event: EventSuccessCompanionFixtures.racketEvent,
       assignment: EventSuccessCompanionFixtures.rotationAssignment,
       peerProfiles: EventSuccessCompanionFixtures.peers,
       peersLoading: false,

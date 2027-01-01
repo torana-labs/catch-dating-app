@@ -36,9 +36,6 @@ class BlockedPeopleScreen extends ConsumerWidget {
       blockedUsers: blocked,
       blockedProfiles: profiles,
     );
-    final unblocking = ref
-        .watch(SettingsController.unblockUserMutation)
-        .isPending;
     ref.listen(SettingsController.unblockUserMutation, (previous, current) {
       if (previous?.isPending == true && current.isSuccess) {
         showCatchNotice(context, l10n.safetyAccountUnblockedMessage);
@@ -122,7 +119,7 @@ class BlockedPeopleScreen extends ConsumerWidget {
                     onTap: null,
                     end: CatchRowEnd.action(
                       label: l10n.safetySettingsScreenLabelUnblock,
-                      onPressed: unblocking ? null : () => unblock(row.uid),
+                      onPressed: () => unblock(row.uid),
                     ),
                   ),
               ],

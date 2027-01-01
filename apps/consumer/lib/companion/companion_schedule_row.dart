@@ -1,8 +1,10 @@
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 
 /// One round of a guest's schedule: when, then who or where in bold, then
 /// what else helps them find it.
@@ -10,6 +12,7 @@ class CompanionScheduleRow extends StatelessWidget {
   /// A game: the partner, and in doubles the court and the other side.
   CompanionScheduleRow.game({
     super.key,
+    required this.event,
     required EventSuccessRotationSlot slot,
     required Map<String, PublicProfile> profilesByUid,
     required AppLocalizations l10n,
@@ -22,6 +25,7 @@ class CompanionScheduleRow extends StatelessWidget {
   /// A round at a table or in an area, with the people there.
   CompanionScheduleRow.group({
     super.key,
+    required this.event,
     required EventSuccessGroupRotationSlot slot,
     required Map<String, PublicProfile> profilesByUid,
   }) : round = slot.label,
@@ -36,6 +40,7 @@ class CompanionScheduleRow extends StatelessWidget {
   /// A round the guest sits out.
   CompanionScheduleRow.bench({
     super.key,
+    required this.event,
     required EventSuccessSitOutSlot slot,
     required AppLocalizations l10n,
   }) : round = slot.label,
@@ -44,6 +49,7 @@ class CompanionScheduleRow extends StatelessWidget {
        title = l10n.companionBenchTitle,
        body = l10n.companionBenchBody;
 
+  final Event event;
   final String round;
   final DateTime startsAt;
   final DateTime endsAt;
@@ -58,7 +64,8 @@ class CompanionScheduleRow extends StatelessWidget {
       children: [
         CatchText(
           companionRoundTime(
-            context,
+            context.l10n,
+            event,
             round: round,
             startsAt: startsAt,
             endsAt: endsAt,
@@ -73,19 +80,21 @@ class CompanionScheduleRow extends StatelessWidget {
   }
 }
 
-/// A round and when it runs, such as "Round 1 · 7:00 PM-7:20 PM".
+/// A round and when it runs, in the event's own time, such as
+/// "Round 1 · 7:00 PM–7:20 PM".
 String companionRoundTime(
-  BuildContext context, {
+  AppLocalizations l10n,
+  Event event, {
   required String round,
   required DateTime startsAt,
   required DateTime endsAt,
-}) => context.l10n.companionRoundTime(
+}) => l10n.companionRoundTime(
   round: round,
-  time: context.l10n
-      .eventSuccessEventSuccessCompanionLiveCardsVisiblecopyFormatFormat2(
-        format: TimeOfDay.fromDateTime(startsAt).format(context),
-        format2: TimeOfDay.fromDateTime(endsAt).format(context),
-      ),
+  time: EventFormatters.timeRange(
+    event.localTime(startsAt),
+    event.localTime(endsAt),
+    separator: '–',
+  ),
 );
 
 String companionGameTitle(

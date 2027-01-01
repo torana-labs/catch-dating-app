@@ -2017,6 +2017,14 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_banner"
   },
+  "coreCatchSearchNoMatches": "No matches",
+  "@coreCatchSearchNoMatches": {"description": "Shown in a list being searched when nothing matches.", "x-audience": "shared", "x-owner": "product", "x-surface": "core.search_sheet"},
+  "coreDurationDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@coreDurationDays": {"description": "A length of time in whole days.", "placeholders": {"count": {"type": "int"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "core.duration"},
+  "coreDurationHours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@coreDurationHours": {"description": "A length of time in whole hours.", "placeholders": {"count": {"type": "int"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "core.duration"},
+  "coreDurationMinutes": "{count} min",
+  "@coreDurationMinutes": {"description": "A length of time that is not whole hours, or under an hour.", "placeholders": {"count": {"type": "int"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "core.duration"},
   "coreCatchStepperFewer": "Fewer {label}",
   "@coreCatchStepperFewer": {"description": "Screen reader label of a stepper's minus button; label is what it counts, such as places.", "placeholders": {"label": {"type": "String"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "core.stepper"},
   "coreCatchStepperMore": "More {label}",
@@ -3060,7 +3068,7 @@
     "x-owner": "product",
     "x-surface": "events.presentation.location_picker_screen"
   },
-  "eventsLocationPickerScreenPlaceholderSearchForAMeeting": "Search for a meeting point",
+  "eventsLocationPickerScreenPlaceholderSearchForAMeeting": "Search places",
   "@eventsLocationPickerScreenPlaceholderSearchForAMeeting": {
     "description": "Product copy used by apps/host/lib/events/location_picker_screen.dart (placeholder).",
     "x-audience": "consumer",
@@ -7528,90 +7536,6 @@
     "x-owner": "product",
     "x-surface": "event_success"
   },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyBeforeArrival": "Before arrival",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyBeforeArrival": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyArrivalCue": "Arrival cue",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyArrivalCue": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyFirstHello": "First Hello",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyFirstHello": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyMatchClues": "Conversation questions",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyMatchClues": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyLiveNow": "Live now",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyLiveNow": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyLivePrompt": "Live prompt",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyLivePrompt": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyConversationCues": "Conversation cues",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyConversationCues": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourNextGroup": "Your next group",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourNextGroup": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyHostHelp": "Host help",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyHostHelp": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyAfterglow": "Recap",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyAfterglow": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyWrapped": "Wrapped",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyWrapped": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyBooked": "Booked",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyBooked": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
   "eventSuccessEventSuccessCompanionArrivalMissionLabelCompleteCheckIn": "Check in",
   "@eventSuccessEventSuccessCompanionArrivalMissionLabelCompleteCheckIn": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_arrival_mission.dart (label).",
@@ -10956,17 +10880,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
   },
-  "eventSuccessEventSuccessCompanionLiveCardsVisiblecopyFormatFormat2": "{format}-{format2}",
-  "@eventSuccessEventSuccessCompanionLiveCardsVisiblecopyFormatFormat2": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (visibleCopy).",
-    "placeholders": {
-      "format": {},
-      "format2": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
-  },
   "eventSuccessEventSuccessCompanionLiveCardsVisiblecopyPartner": "Partner",
   "@eventSuccessEventSuccessCompanionLiveCardsVisiblecopyPartner": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (visibleCopy).",
@@ -11207,13 +11120,6 @@
   },
   "eventSuccessEventSuccessCompanionScreenStateVisiblecopyOnlyYourOwnAssignment": "You only see your own group here.",
   "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyOnlyYourOwnAssignment": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopySharedReveal": "Everyone at once",
-  "@eventSuccessEventSuccessCompanionScreenStateVisiblecopySharedReveal": {
     "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
@@ -11640,34 +11546,6 @@
   },
   "publicProfilePublicProfileScreenVisiblecopyReportSubmitted": "Report sent to Outmore.",
   "@publicProfilePublicProfileScreenVisiblecopyReportSubmitted": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
-  },
-  "publicProfilePublicProfileScreenVisiblecopyHarassmentOrAbuse": "harassment_or_abuse",
-  "@publicProfilePublicProfileScreenVisiblecopyHarassmentOrAbuse": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
-  },
-  "publicProfilePublicProfileScreenVisiblecopyFakeOrMisleadingProfile": "fake_or_misleading_profile",
-  "@publicProfilePublicProfileScreenVisiblecopyFakeOrMisleadingProfile": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
-  },
-  "publicProfilePublicProfileScreenVisiblecopyInappropriateContent": "inappropriate_content",
-  "@publicProfilePublicProfileScreenVisiblecopyInappropriateContent": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
-  },
-  "publicProfilePublicProfileScreenVisiblecopyOther": "other",
-  "@publicProfilePublicProfileScreenVisiblecopyOther": {
     "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
@@ -14989,8 +14867,6 @@
   "@hostFiltersResetAll": {"description": "Clears every selected filter category.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation"},
   "hostCustomersWhatsappOpenFailed": "WhatsApp didn’t open on this device.",
   "@hostCustomersWhatsappOpenFailed": {"description": "Failure shown when the personal WhatsApp handoff cannot launch.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.customers"},
-  "hostSheetClose": "Close",
-  "@hostSheetClose": {"description": "Dismiss a sheet whose selections already apply immediately.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation"},
   "hostCustomersSort": "Sort",
   "@hostCustomersSort": {"description": "Customers directory sort menu group label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.customers"},
   "eventSuccessAccountabilityTitle": "Is everyone back?",
@@ -23373,8 +23249,6 @@
   "@hostMessagesFilter": {"description": "Button at the end of the Messages search field; opens the filters.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostMessagesFilterOn": "{count, plural, =1{Filter, 1 on} other{Filter, {count} on}}",
   "@hostMessagesFilterOn": {"description": "Screen-reader label for the Filter button while filters are on.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
-  "hostMessagesFilterTitle": "Filter messages",
-  "@hostMessagesFilterTitle": {"description": "Title of the Messages filter sheet.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostMessagesFilterAll": "All messages",
   "@hostMessagesFilterAll": {"description": "Filter choice: every conversation.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostMessagesFilterUnread": "Unread · {count}",
@@ -25679,8 +25553,8 @@
   "@hostCreateStepWhat": {"description": "Create plan step sheet title field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateStepNote": "Note",
   "@hostCreateStepNote": {"description": "Create plan step sheet note field.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
-  "hostCreateMinutes": "Minutes",
-  "@hostCreateMinutes": {"description": "Create plan step sheet duration title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
+  "hostCreateStepLength": "How long",
+  "@hostCreateStepLength": {"description": "Create plan step sheet: how long the step takes, picked from a list.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateShorter": "Shorter",
   "@hostCreateShorter": {"description": "Create plan step duration decrease semantic label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.create"},
   "hostCreateLonger": "Longer",

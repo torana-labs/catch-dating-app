@@ -9,7 +9,7 @@ class CompanionMomentSurface extends StatelessWidget {
   const CompanionMomentSurface({
     super.key,
     required this.color,
-    required this.kicker,
+    this.kicker,
     required this.title,
     this.titleVariant = CatchTextVariant.displayLg,
     this.body,
@@ -19,8 +19,9 @@ class CompanionMomentSurface extends StatelessWidget {
 
   final CatchSurfaceColor color;
 
-  /// The moment's name, on one line above the title.
-  final String kicker;
+  /// A fact the title leaves out, on one line above it: the stage of a live
+  /// step, "Question 2 of 5", or a round and its time. Never the moment's name.
+  final String? kicker;
   final String title;
 
   /// A title that is a whole sentence, such as a prompt, takes a smaller one.
@@ -43,7 +44,8 @@ class CompanionMomentSurface extends StatelessWidget {
           CatchStack(
             gap: CatchStackGap.g6,
             children: [
-              CatchText(kicker, variant: CatchTextVariant.labelKicker),
+              if (kicker case final kicker?)
+                CatchText(kicker, variant: CatchTextVariant.labelKicker),
               CatchText(title, variant: titleVariant),
               if (body case final body?) CatchText(body),
             ],

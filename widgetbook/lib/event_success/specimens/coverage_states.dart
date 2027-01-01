@@ -18,7 +18,7 @@ class LiveRevealCoverageStates extends StatelessWidget {
       children: [
         EventSuccessAttendeeRevealSurface(
           color: CatchSurfaceColor.courts,
-          kicker: 'Shared reveal',
+          event: EventSuccessCompanionFixtures.racketEvent,
           plan: EventSuccessCompanionFixtures.revealUnlockedPlan,
           kind: EventSuccessRevealAssignmentKind.rotations,
           assignment: EventSuccessCompanionFixtures.rotationAssignment,

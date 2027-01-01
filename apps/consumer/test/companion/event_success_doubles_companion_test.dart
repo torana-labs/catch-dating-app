@@ -3,7 +3,7 @@ import 'package:catch_consumer_app/companion/companion_schedule_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_test_support/events_test_helpers.dart'
-    show buildPublicProfile;
+    show buildEvent, buildPublicProfile;
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -92,6 +92,7 @@ void main() {
       tester,
       Builder(
         builder: (context) => CompanionScheduleRow.game(
+          event: buildEvent(),
           slot: _doublesSlot(0),
           profilesByUid: {
             for (final (uid, name) in const [
@@ -110,11 +111,35 @@ void main() {
     expect(find.text('Court 2, against Nikhil and Zoya'), findsOneWidget);
   });
 
+  testWidgets('a round runs in the time of the event, not of the phone', (
+    tester,
+  ) async {
+    final event = buildEvent().copyWith(eventTimezone: 'America/New_York');
+    final startsAt = DateTime.utc(2026, 6, 1, 23);
+    await _pump(
+      tester,
+      Builder(
+        builder: (context) => CatchText(
+          companionRoundTime(
+            context.l10n,
+            event,
+            round: 'Round 1',
+            startsAt: startsAt,
+            endsAt: startsAt.add(const Duration(minutes: 20)),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Round 1 · 7:00 PM–7:20 PM'), findsOneWidget);
+  });
+
   testWidgets('the bench says to mix in the common area', (tester) async {
     await _pump(
       tester,
       Builder(
         builder: (context) => CompanionScheduleRow.bench(
+          event: buildEvent(),
           slot: _bench(1, note: EventSuccessBenchNote.commonArea),
           l10n: context.l10n,
         ),

@@ -83,7 +83,7 @@ function OfferSheet({offer: c, organizerName, onClose}: {
     if (await c.offer({partnerUid, nextAction, reason, reviewAt: iso(reviewAt), expiresAt: iso(expiresAt)})) onClose();
   };
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title="Offer to a referral partner" subtitle={organizerName}
+    <CatchSheet open onClose={onClose} title="Offer to a referral partner" subtitle={organizerName}
       footer={c.ticket ? <CatchButton label="Retry the same offer" variant="secondary" onPressed={operationPending ? null : () => void c.retry()} /> :
         <CatchButton label={c.busy ? "Offering" : "Offer"} onPressed={ready ? () => void submit() : null} />}>
       <CatchStack gap={12}>
@@ -126,7 +126,7 @@ function RevokeSheet({controller: c, access, organizerName, onClose}: {
     if (await c.revoke(scope, reason)) onClose();
   };
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={`Revoke ${name}`} subtitle={organizerName}
+    <CatchSheet open onClose={onClose} title={`Revoke ${name}`} subtitle={organizerName}
       footer={c.ticket ? <CatchButton label="Retry the same revoke" variant="secondary" onPressed={operationPending ? null : () => void c.retry()} /> :
         <CatchButton label={c.busy ? "Revoking" : scope === "host" ? "Revoke this host" : "Revoke their partner account"}
           variant="danger" onPressed={ready ? () => void submit() : null} />}>

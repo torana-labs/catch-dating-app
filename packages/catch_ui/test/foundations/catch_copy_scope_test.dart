@@ -25,6 +25,8 @@ final _french = CatchCopy(
   timePicker: CatchCopy.english.timePicker,
   fewer: CatchCopy.english.fewer,
   more: CatchCopy.english.more,
+  noMatches: CatchCopy.english.noMatches,
+  duration: CatchCopy.english.duration,
   noName: 'Sans nom',
 );
 

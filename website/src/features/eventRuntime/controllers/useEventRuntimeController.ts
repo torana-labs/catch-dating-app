@@ -88,6 +88,8 @@ export function useEventRuntimeController(
   const recaptchaContainerId = `event-runtime-recaptcha-${reactId.replace(/:/gu, "")}`;
   const verificationRef = useRef<PublicEventPhoneVerification | null>(null);
   const userRef = useRef<User | null>(null);
+  /** The live answers the server last had, by name. */
+  const savedAnswersRef = useRef<Record<string, string>>({});
   const loadingRef = useRef<Promise<void> | null>(null);
   const attendeeLinkEventIdRef = useRef<string | null>(null);
   const hostHelpRequestIdRef = useRef<string | null>(null);
@@ -247,7 +249,7 @@ export function useEventRuntimeController(
       loadingRef.current = null;
       userRef.current = nextUser;
       setUser(nextUser);
-      setBootstrap(null); setLiveState(emptyLiveState);
+      setBootstrap(null); setLiveState(emptyLiveState); savedAnswersRef.current = {};
       setWingmanCandidates([]); setWingmanCandidatesFailed(false); setWingmanTargetUid("");
       setQuestionAnswers({}); setSelectedConversationUids([]);
       setDisplayName(""); setGender(null); setInterestedInGenders([]);
@@ -324,19 +326,32 @@ export function useEventRuntimeController(
     }, (next) => {
       if (disposed || !currentSession(epoch)) return;
       setLiveState(next);
-      setWingmanTargetUid(next.wingmanTargetUid ?? "");
-      if (next.feedback) {
+      // This runs at every change at the event, and again every 15 seconds. Only an answer that
+      // is new on the server may replace what the guest is choosing or typing now.
+      const isNew = (name: string, answer: unknown) => {
+        const text = JSON.stringify(answer);
+        if (savedAnswersRef.current[name] === text) return false;
+        savedAnswersRef.current[name] = text;
+        return true;
+      };
+      if (next.wingmanTargetUid && isNew("wingman", next.wingmanTargetUid)) {
+        setWingmanTargetUid(next.wingmanTargetUid);
+      }
+      if (next.feedback && isNew("feedback", next.feedback)) {
         setWelcomeRating(next.feedback.welcomeRating);
         setStructureRating(next.feedback.structureRating);
         setMetNewPeopleCount(next.feedback.metNewPeopleCount);
         setSafetyConcern(next.feedback.safetyConcern);
         setPrivateNote(next.feedback.privateNote ?? "");
       }
-      setQuestionAnswers((current) => answerMapForIds(
-        questionnaire.questions,
-        next.compatibilityAnswerIds,
-        current
-      ));
+      if (next.compatibilityAnswerIds.length &&
+          isNew("questions", [questionnaire.questions.map((question) => question.id), next.compatibilityAnswerIds])) {
+        setQuestionAnswers((current) => answerMapForIds(
+          questionnaire.questions,
+          next.compatibilityAnswerIds,
+          current
+        ));
+      }
     }, (error) => {
       if (!disposed) setStatus({message: eventRuntimeError(error), tone: "is-error"});
     }).then((stop) => {
@@ -759,8 +774,9 @@ export function useEventRuntimeController(
   async function withdrawWingmanRequest() {
     const participant = bootstrap?.participant;
     if (!participant || pending) return;
-    await runAction(async () => {
+    await runAction(async (current) => {
       await withdrawEventRuntimeWingmanRequest({eventId: participant.eventId});
+      if (current()) setWingmanTargetUid("");
     }).catch(() => undefined);
   }
 

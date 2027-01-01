@@ -348,9 +348,7 @@ void _registerProfileEditingPromptsTests() {
       return tester.getRect(overlays.at(activeIndex));
     }
 
-    Rect promptSurfaceRect() => tester.getRect(
-      find.descendant(of: card, matching: find.byType(CatchSurface)),
-    );
+    Rect promptSurfaceRect() => tester.getRect(card);
 
     // The open question's highlight stays inside the prompt's tile.
     void expectHighlightInsideTile() {
