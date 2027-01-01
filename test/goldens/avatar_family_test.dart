@@ -51,7 +51,7 @@ void main() {
           ..._avatars(),
           const CatchAvatar(size: 56, name: 'W', initials: 'W'),
           const CatchAvatar(size: 56, name: 'Accented', initials: 'ÅÉ'),
-          const CatchAvatar(size: 56, name: 'Long', initials: 'CATCH'),
+          const CatchAvatar(size: 56, name: 'Long', initials: 'OUTMORE'),
         ].indexed) {
           const frameKey = ValueKey('avatar-frame');
           await tester.pumpWidget(

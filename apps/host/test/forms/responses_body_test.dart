@@ -27,7 +27,7 @@ Future<void> _pumpResponses(
 );
 
 void main() {
-  group('Responses', () {
+  group('Answers', () {
     testWidgets('an application form shows the review filter and one row '
         'per answer, with no switcher of its own', (tester) async {
       final filters = <HostResponsesFilter>[];
@@ -96,7 +96,7 @@ void main() {
       );
 
       expect(find.text('Reviewing'), findsNothing);
-      expect(find.text('No responses yet'), findsOneWidget);
+      expect(find.text('No answers yet'), findsOneWidget);
     });
 
     testWidgets('Results counts each question', (tester) async {

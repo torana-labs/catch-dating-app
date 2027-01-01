@@ -136,7 +136,7 @@ void main() {
               : live.writes.single.result;
           first.completeError(const NetworkException('unavailable', 'Offline'));
           await pumpFeatureUi(tester);
-          expect(find.text('Retry this observation'), findsOneWidget);
+          expect(find.text('Save it again'), findsOneWidget);
           final container = ProviderScope.containerOf(rootContext);
           if (practice) {
             container
@@ -154,9 +154,9 @@ void main() {
           await pumpFeatureUi(tester);
           await tap('Done');
           await tap('Open visit');
-          expect(find.text('Retry this observation'), findsOneWidget);
+          expect(find.text('Save it again'), findsOneWidget);
           expect(find.text('Mark left the event'), findsNothing);
-          await tap('Retry this observation');
+          await tap('Save it again');
           expect(
             practice ? rehearsal.writes.last.change : live.writes.last.change,
             same(frozen),
@@ -166,7 +166,7 @@ void main() {
                 const NetworkException('resource-exhausted', 'Try again later'),
               );
           await pumpFeatureUi(tester);
-          await tap('Retry this observation');
+          await tap('Save it again');
           expect(
             practice ? rehearsal.writes.last.change : live.writes.last.change,
             same(frozen),
@@ -184,7 +184,7 @@ void main() {
             findsOneWidget,
           );
           expect(find.text('Returned'), findsOneWidget);
-          expect(find.text('Retry this observation'), findsNothing);
+          expect(find.text('Save it again'), findsNothing);
           auth.add(null);
           await pumpFeatureUi(tester);
           expect(find.text('Asha Menon'), findsNothing);

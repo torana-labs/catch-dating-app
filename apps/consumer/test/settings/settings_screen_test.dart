@@ -277,10 +277,7 @@ void main() {
       find.byKey(SettingsKeys.eventRemindersSwitch),
     );
     expect(eventRemindersField.value, isFalse);
-    expect(
-      find.text('Something went wrong. Please try again.'),
-      findsOneWidget,
-    );
+    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
   });
 
   testWidgets('pending settings write freezes the whole settings surface', (
@@ -376,7 +373,7 @@ void main() {
     await _pumpSettings(tester, container);
 
     expect(find.text('Riya'), findsOneWidget);
-    expect(find.text('chat'), findsOneWidget);
+    expect(find.text('Blocked from a chat'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.byKey(SettingsKeys.unblockButton('blocked-1')),
@@ -391,7 +388,7 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(safetyRepository.unblockedUserId, 'blocked-1');
-    expect(find.text('Account unblocked.'), findsOneWidget);
+    expect(find.text('Unblocked.'), findsOneWidget);
   });
 
   testWidgets('account section keeps the phone and sign out, not records', (
@@ -414,7 +411,7 @@ void main() {
     for (final title in [
       'Payments and refunds',
       '${Brand.name} Host',
-      'Review history',
+      'Your reviews',
       'My memberships',
       'Email',
       'Who can see you',

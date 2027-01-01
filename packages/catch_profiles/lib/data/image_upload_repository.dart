@@ -638,7 +638,7 @@ class ImageUploadRepository {
 
   static StorageException _cancelledUpload(BackendErrorContext context) =>
       StorageException(
-        'Upload was cancelled.',
+        'Upload was canceled.',
         code: 'canceled',
         context: context,
       );

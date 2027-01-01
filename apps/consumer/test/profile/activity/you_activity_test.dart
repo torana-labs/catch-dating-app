@@ -193,7 +193,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Still coming in'), findsOneWidget);
+    expect(find.text('After your next event'), findsOneWidget);
     expect(find.textContaining('From'), findsNothing);
   });
 
@@ -204,7 +204,7 @@ void main() {
     );
 
     expect(find.byKey(const ValueKey('you-activity-empty')), findsOneWidget);
-    expect(find.text('No nights out in this range'), findsOneWidget);
+    expect(find.text('No nights out to show'), findsOneWidget);
     expect(find.byKey(const ValueKey('you-activity-ranges')), findsOneWidget);
   });
 
