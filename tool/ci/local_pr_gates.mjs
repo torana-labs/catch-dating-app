@@ -26,14 +26,15 @@
 // with its Dart code, gallery page and web story, when one of those changed: a
 // change that sends "affected" to the full matrix would leave them to CI. When
 // app or package code changed it also finds code no app uses, such as a kit
-// piece no screen draws yet. "operations" runs that platform's own checks when
-// it, a contract or a list generated from one changed: the affected plan
-// leaves them to its CI job. "web" runs the unit tests and types of each web
-// surface whose code changed. The last job, "pictures", compares the kit's,
-// the design sheet's, the apps' and the gallery's pictures with the committed
-// ones, and opens every gallery preview, when what they draw changed: CI
-// compares pictures only after the merge. Lock files the pub gets rewrite are
-// put back afterwards: CI runs those steps too but never checks them.
+// piece no screen draws yet, and when the kit's code changed it runs the tests
+// that read the source. "operations" runs that platform's own checks when it,
+// a contract or a list generated from one changed: the affected plan leaves
+// them to its CI job. "web" runs the unit tests and types of each web surface
+// whose code changed. The last job, "pictures", compares the kit's, the design
+// sheet's, the apps' and the gallery's pictures with the committed ones, and
+// opens every gallery preview, when what they draw changed: CI compares
+// pictures only after the merge. Lock files the pub gets rewrite are put back
+// afterwards: CI runs those steps too but never checks them.
 import {spawnSync} from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -154,8 +155,11 @@ const KIT_CHECKS = [
 // A kit piece goes unused when the kit adds it or when an app stops drawing it.
 const APP_CODE_PATHS = ["':(glob)apps/*/lib/**/*.dart'", "':(glob)packages/*/lib/**/*.dart'"];
 const UNUSED_CHECK = "audit:unused-dart";
+// The tests at the repository root that read the source, such as the names a
+// kit component may use. CI's test shards run them; no component check does.
+const SOURCE_TEST_FOLDERS = ["test/architecture", "test/tool", "test/tooling"];
 
-/** The component-record checks, when a record or what it describes changed, then the unused-code check. */
+/** The component-record checks, when a record or what it describes changed, then the unused-code check and the source tests. */
 export function kitPlan(workflowText) {
   if (!workflowText.includes("npm run web:shared-ui-adoption:check")) {
     throw new Error("React surface validation no longer runs web:shared-ui-adoption. Update tool/ci/local_pr_gates.mjs.");
@@ -178,6 +182,16 @@ export function kitPlan(workflowText) {
       "  echo 'No app or package code changed.'",
       "else",
       `  node tool/run.mjs check ${UNUSED_CHECK}`,
+      "fi",
+    ].join("\n"),
+  }, {
+    label: "The source tests accept the kit",
+    independent: true,
+    command: [
+      `if git diff --quiet origin/main -- packages/catch_ui/lib ${SOURCE_TEST_FOLDERS.join(" ")}; then`,
+      "  echo 'No kit code or source test changed.'",
+      "else",
+      `  flutter test --concurrency=4 --exclude-tags=golden ${SOURCE_TEST_FOLDERS.join(" ")}`,
       "fi",
     ].join("\n"),
   }];
