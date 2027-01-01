@@ -478,11 +478,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   }
                 },
                 locationFailure: locationFailure,
-                onOpenSettings: () => unawaited(
-                  ref
-                      .read(deviceLocationProvider.notifier)
-                      .openRecoverySettings(),
-                ),
+                onOpenSettings: () {
+                  _openLocationSettings();
+                  setSheetState(() => locationFailure = null);
+                },
                 onToggleJoinedOnly: showJoined
                     ? notifier.toggleJoinedOnly
                     : null,

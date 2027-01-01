@@ -35,10 +35,9 @@ class HostProgramTripFilter {
   int get hashCode => Object.hash(vendor, needsLook);
 }
 
-/// A trip that was voided or cancelled, or is still on the road after its
+/// A trip that was cancelled, or is still on the road after its
 /// expected arrival.
 bool programTripNeedsLook(ProgramTripSummary trip, DateTime now) =>
-    trip.status == TransportTripStatus.voided ||
     trip.status == TransportTripStatus.cancelled ||
     (trip.status == TransportTripStatus.enRoute &&
         (trip.estimatedArriveAt?.isBefore(now) ?? false));
