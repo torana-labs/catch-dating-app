@@ -347,8 +347,7 @@ updates disclosure and save-status alignment.
 Ordinary rows are `CatchIndexRow`s in a `CatchSection`: people, events,
 records and conversations alike. A row a person types in or switches is a
 `CatchField`. Record text has natural height. Status moves below content at
-enlarged text sizes. `CatchChoiceInput.segmentedVariant.summary` is a tappable
-rounded rectangle with selected semantics; `CatchButton.command` owns the paired
+enlarged text sizes. `CatchButton.command` owns the
 sort/filter action treatment. Color communicates positive, attention, or affinity
 meaning and does not introduce a brand accent. These recipes supersede the
 feature-local Audience preview typography and palette.
@@ -611,7 +610,7 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
 - Screen hierarchy follows one control per level. Shell destinations express
   product-level navigation; `CatchViewScreen` switches peer views within one
   destination. A small fixed set of terse,
-  mutually-exclusive filters uses `CatchChoiceInput.segmented`; longer, numerous, or
+  mutually-exclusive filters uses `CatchPageTabBar.segmented`; longer, numerous, or
   dynamic mutually-exclusive filters open `CatchMenu.anchored` or a selection sheet so
   options do not disappear beyond the viewport. Selectable chips express
   independent binary or multi-select values, not scalar scope or lifecycle

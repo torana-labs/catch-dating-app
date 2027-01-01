@@ -303,7 +303,7 @@
           "submit_application",
           "accessibility"
         ],
-        "migration": "Keep the form on shared CatchField and CatchChoiceInput.form primitives; do not reintroduce a client-only launch gate or local snapshot authority."
+        "migration": "Keep the form on the shared field and choice controls; do not reintroduce a client-only launch gate or local snapshot authority."
       }
     ]
   },

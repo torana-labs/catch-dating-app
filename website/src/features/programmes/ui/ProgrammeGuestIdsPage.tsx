@@ -1,10 +1,10 @@
 import {
   CatchBadge,
   CatchButton,
-  CatchChoiceInput,
   CatchFilePickerButton,
   CatchIcon,
   CatchIndexRow,
+  CatchPageTabBar,
   CatchStack,
   CatchSurface,
   CatchText,
@@ -108,12 +108,10 @@ function MemberEditor({member, draft, setKind, choose, save}: {
         trailing={<MemberBadge member={member} />} wrap />
       <CatchStack gap={6}>
         <CatchText tone="secondary" variant="label-action">{copy.kindLabel}</CatchText>
-        <CatchChoiceInput<GuestIdKind>
-          onChanged={disabled ? null : setKind}
+        <CatchPageTabBar answer label={copy.kindLabel}
+          onChanged={(value) => {const kind = guestIdKinds.find((entry) => entry === value); if (kind && !disabled) setKind(kind);}}
           options={guestIdKinds.map((kind) => ({value: kind, label: copy.kinds[kind]}))}
-          recipe="segmented"
-          selected={draft.kind}
-        />
+          selected={draft.kind} />
       </CatchStack>
       <CatchStack direction="row" equal gap={8}>
         <CatchFilePickerButton accept={accept} label={draft.front ? copy.chosen(copy.front) : copy.front}

@@ -2340,12 +2340,6 @@
           "rationale": "Production option groups also edit typed broadcast audiences and event-action settings; they do not establish a second selection concept. Segmented is a named recipe with scalar convenience arguments over the canonical set-valued selection callback and cardinality algorithm."
         },
         {
-          "symbol": "CatchChoiceButton",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Segmented target anatomy preserves selected semantics, label anchors, optional own underline and operational/summary paint. It is owned by the input concept and has no separate group-selection policy."
-        },
-        {
           "symbol": "CatchOptionGroup",
           "disposition": "unify",
           "target": "CatchChoiceInput",
@@ -2355,7 +2349,7 @@
         {
           "symbol": "CatchOptionGroupItem",
           "disposition": "unify",
-          "target": "CatchChoiceButton",
+          "target": "CatchChoiceInput",
           "preview": "not-applicable",
           "rationale": "Name the input target by the closed Button role; production direct-item composition remains forbidden by the existing seeded scanner."
         }

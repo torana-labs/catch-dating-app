@@ -6,6 +6,8 @@ import {CatchChoiceTile} from "./CatchChoiceTile";
 import styles from "./CatchChoiceInput.module.css";
 
 interface CheckedProps<T> {
+  /** The group's accessible name. */
+  label?: string;
   values: readonly T[];
   itemLabelBuilder: (value: T) => string;
   selected: ReadonlySet<T>;
@@ -49,7 +51,7 @@ export function CatchChoiceInput<T>(props: CatchChoiceInputProps<T>) {
     } else { const wasSelected = next.has(value); next.clear(); if (!wasSelected || !allowEmpty) next.add(value); }
     props.onChanged(next);
   }
-  return <div className={props.recipe === "described" ? styles.described : styles.choices}
+  return <div aria-label={props.label} className={props.recipe === "described" ? styles.described : styles.choices}
     role={mode === "single" ? "radiogroup" : "group"} onKeyDown={navigate}>
     {props.values.map((value, index) => props.recipe === "described"
       ? <CatchChoiceTile key={index} title={props.itemLabelBuilder(value)} subtitle={props.itemSubtitleBuilder(value)}

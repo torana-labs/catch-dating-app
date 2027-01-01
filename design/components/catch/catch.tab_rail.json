@@ -146,7 +146,7 @@
       "catch.chip.field"
     ],
     "notes": [
-      "Use for app-bar bottom tabs. Use CatchChoiceInput.segmented directly for inline scope controls that are not PreferredSizeWidget app-bar bottoms.",
+      "Use for app-bar bottom tabs. Use CatchPageTabBar.segmented directly for inline scope controls that are not PreferredSizeWidget app-bar bottoms.",
       "preferredSize is the size's own height at one line of ordinary text. The track grows with its words: they are one size, a label that does not fit takes a second line, and where that would cut a word an even number of items stands two to a line, otherwise one to a line.",
       "CatchPageTabBar.segmented is the system Segmented; a count rides on each CatchOption. On compact windows CatchViewScreen hands it a position, and the pill follows the swiped body; selected stays the committed value."
     ]

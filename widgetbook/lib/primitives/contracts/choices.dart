@@ -158,12 +158,6 @@ Widget catchChipContractStates(BuildContext context) {
 )
 Widget catchChoiceInputContractStates(BuildContext context) {
   const values = ['English', 'Hindi', 'Tamil', 'Marathi'];
-  final t = CatchTokens.of(context);
-  const options = [
-    CatchOption(value: 'all', label: 'All'),
-    CatchOption(value: 'going', label: 'Going'),
-    CatchOption(value: 'hosting', label: 'Hosting'),
-  ];
   return WidgetbookContractFrame(
     title: 'CatchChoiceInput',
     contractId: 'catch.chip.field',
@@ -176,7 +170,6 @@ Widget catchChoiceInputContractStates(BuildContext context) {
       'allow-empty-selection',
       'retain-final-selection',
       'wrapped',
-      'label-free',
       'described-selected',
       'described-unselected',
       'described-disabled',
@@ -238,7 +231,6 @@ Widget catchChoiceInputContractStates(BuildContext context) {
               'Refunds step down as the event approaches.',
         ),
       ),
-
     ],
   );
 }
