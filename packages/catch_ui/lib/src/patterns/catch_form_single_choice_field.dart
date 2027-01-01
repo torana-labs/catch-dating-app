@@ -104,27 +104,21 @@ class _CatchFormSingleChoiceFieldState<P, T>
     final CatchFormSingleChoiceField(:descriptor, :scope) = widget;
     final value = _value;
     final error = _saveState.error;
-    final empty = scope.fieldCopy.emptyValueText(descriptor.label);
-    if (value == null &&
-        error == null &&
-        _saveState.status == CatchFieldStatus.idle) {
-      return CatchField.add(
-        copy: scope.fieldCopy,
-        icon: descriptor.icon,
-        title: empty,
-        onTap: _open,
-      );
-    }
-    return CatchField.nav(
+    // The row of every other field of the list. It never opens in place, so it
+    // has nothing in its drawer.
+    return CatchField<T>.control(
       copy: scope.fieldCopy,
       icon: descriptor.icon,
       title: descriptor.label,
       body: value == null ? null : descriptor.itemLabel(value),
       bodyMaxLines: 4,
-      placeholder: empty,
+      addable: true,
+      tone: value == null ? CatchFieldTone.primary : CatchFieldTone.normal,
+      disclosureMode: CatchFieldMode.controlledCollapsed,
+      onOpenChanged: (_) => _open(),
       status: _saveState.status,
       error: error == null ? null : widget.errorTextBuilder(context, error),
-      onTap: _open,
+      child: const SizedBox.shrink(),
     );
   }
 }
