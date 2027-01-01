@@ -68,7 +68,7 @@ function Stage({controller: c}: {controller: JudgeScoringController}) {
   switch (c.phase) {
     case "loading": return <CatchSkeleton count={4} label={copy.loading} shape="rows" />;
     case "signedOut": return <Head body={copy.signInBody} title={copy.signInTitle}>
-      <SignInButton label={copy.signIn} size="md" variant="primary" />
+      <SignInButton label={copy.signIn} variant="primary" />
     </Head>;
     case "notJudge": return <Head body={copy.notJudgeBody(c.phone)} title={copy.notJudgeTitle}>
       <CatchButton label={copy.checkAgain} onPressed={c.retry} />
@@ -102,11 +102,11 @@ function Sheet({controller, board, sheet}: {controller: JudgeScoringController; 
       ) : open && open.mark !== null && !sheet.revealed ? (
         <CatchStack align="start" gap={12}>
           <CatchText role="status" variant="body">{open.unsent ? copy.unsent(open.mark) : copy.saved(open.mark)}</CatchText>
-          <CatchButton label={copy.change} onPressed={() => setPicked(open.entryId)} size="sm" variant="secondary" />
+          <CatchButton label={copy.change} onPressed={() => setPicked(open.entryId)} variant="secondary" />
         </CatchStack>
       ) : null}
       {picked && sheet.onStage && picked !== sheet.onStage.entryId ? (
-        <CatchStack align="start"><CatchButton label={copy.back} onPressed={() => setPicked(null)} size="sm" variant="quiet" /></CatchStack>
+        <CatchStack align="start"><CatchButton label={copy.back} onPressed={() => setPicked(null)} variant="quiet" /></CatchStack>
       ) : null}
       <Marked board={board} onPick={sheet.revealed ? null : setPicked} turns={sheet.begun.filter((turn) => turn !== open || sheet.revealed)} />
       <UpNext board={board} />

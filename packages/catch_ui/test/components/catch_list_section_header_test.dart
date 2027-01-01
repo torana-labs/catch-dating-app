@@ -28,6 +28,35 @@ Future<void> _pump(
 }
 
 void main() {
+  testWidgets('a section action being done keeps its place and takes no taps', (
+    tester,
+  ) async {
+    var taps = 0;
+    for (final scale in [1.0, 2.0]) {
+      Future<Rect> show({required bool busy}) async {
+        await _pump(
+          tester,
+          CatchSection(
+            title: 'Plans',
+            action: CatchSectionAction(
+              label: 'Refresh',
+              busy: busy,
+              onPressed: () => taps++,
+            ),
+            children: const [SizedBox(height: 20)],
+          ),
+          scale: scale,
+        );
+        return tester.getRect(find.byType(CatchButton));
+      }
+
+      final resting = await show(busy: false);
+      expect(await show(busy: true), resting, reason: '$scale');
+      await tester.tap(find.byType(CatchButton));
+      expect(taps, 0);
+    }
+  });
+
   for (final scale in [1.0, 2.0]) {
     testWidgets('a note stands under a title that has an action, at $scale', (
       tester,

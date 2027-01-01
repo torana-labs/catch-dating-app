@@ -49,60 +49,48 @@ class _HostMatchesScoreSheetState extends State<HostMatchesScoreSheet> {
     final contest = widget.contest;
     final reports = contest.reports;
     final send = widget.send;
-    final under = [
-      ?board.placeOf(contest),
-      contestPart(l10n, board, contest),
-    ].join(' · ');
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        if (reports.isNotEmpty)
+          CatchSection(
+            children: [
+              for (final report in reports)
+                CatchText(
+                  l10n.hostMatchesSentBy(
+                    score: contestScore(report.scores),
+                    name: board.entry(report.entryId)?.name ?? '',
+                  ),
+                ),
+            ],
+          ),
+        EventContestScoreSection(board: board, contest: contest, entry: _entry),
+        HostMatchesAbsentSection(board: board, contest: contest),
+        if (send != null && send.refused)
+          CatchButton(
+            label: l10n.hostMatchesScoreForget,
+            variant: CatchButtonVariant.secondary,
+            fullWidth: true,
+            onPressed: () => _pop(HostMatchesForgot(send)),
+          )
+        else if (!contest.status.isAhead)
+          CatchButton(
+            key: const ValueKey<String>('host-matches-reopen'),
+            label: l10n.hostMatchesScoreReopen,
+            variant: CatchButtonVariant.secondary,
+            fullWidth: true,
+            onPressed: () => _pop(const HostMatchesReopened()),
+          ),
+      ],
       title: _entered == null
           ? l10n.hostMatchesScoreEnter
           : l10n.hostMatchesScoreTitle,
-      subtitle: under,
-      footer: CatchButton.sheet(
-        role: CatchButtonEmphasis.commit,
+      subtitle: [
+        ?board.placeOf(contest),
+        contestPart(l10n, board, contest),
+      ].join(' · '),
+      primary: CatchDockAction(
         label: l10n.hostMatchesScoreConfirm,
         onPressed: _confirm,
-      ),
-      child: CatchStack(
-        gap: CatchStackGap.g20,
-        children: [
-          if (reports.isNotEmpty)
-            CatchSection(
-              children: [
-                for (final report in reports)
-                  CatchIndexRow(
-                    title: l10n.hostMatchesSentBy(
-                      score: contestScore(report.scores),
-                      name: board.entry(report.entryId)?.name ?? '',
-                    ),
-                    titleMaxLines: 3,
-                    onTap: null,
-                    end: const CatchRowEnd.none(),
-                  ),
-              ],
-            ),
-          EventContestScoreSection(
-            board: board,
-            contest: contest,
-            entry: _entry,
-          ),
-          HostMatchesAbsentSection(board: board, contest: contest),
-          if (send != null && send.refused)
-            CatchButton(
-              label: l10n.hostMatchesScoreForget,
-              variant: CatchButtonVariant.secondary,
-              fullWidth: true,
-              onPressed: () => _pop(HostMatchesForgot(send)),
-            )
-          else if (!contest.status.isAhead)
-            CatchButton(
-              key: const ValueKey<String>('host-matches-reopen'),
-              label: l10n.hostMatchesScoreReopen,
-              variant: CatchButtonVariant.secondary,
-              fullWidth: true,
-              onPressed: () => _pop(const HostMatchesReopened()),
-            ),
-        ],
       ),
     );
   }

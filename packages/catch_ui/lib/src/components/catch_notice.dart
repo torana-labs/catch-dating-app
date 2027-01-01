@@ -162,7 +162,6 @@ class CatchNotice extends StatelessWidget
                           size: CatchLayout.noticeIconExtent,
                           name: person.name,
                           imageUrl: person.imageUrl,
-                          initials: person.initials,
                         )
                       else
                         DecoratedBox(

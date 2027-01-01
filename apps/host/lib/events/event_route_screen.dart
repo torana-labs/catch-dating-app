@@ -89,83 +89,40 @@ class HostEventManageRouteScreen extends ConsumerWidget {
         ref.invalidate(watchOrganizerProvider(organizerId));
         ref.invalidate(watchEventProvider(eventId));
       },
-      loadingBuilder: (_) => CatchRoot(
-        child: CatchScreen(
-          topBar: CatchTopBar(
-            variant: CatchTopBarVariant.tool,
-            title: context.l10n.hostsHostEventManageRouteScreenTitleManageEvent,
-            back: CatchTopBarBack(label: context.l10n.hostEventsBack),
-          ),
-          body: const CatchPageBody.screen(child: CatchLoadingIndicator()),
-        ),
-      ),
-      errorBuilder: (_, error, _, onBoundaryRetry) => CatchRoot(
-        child: CatchScreen(
-          topBar: CatchTopBar(
-            variant: CatchTopBarVariant.tool,
-            title: context.l10n.hostsHostEventManageRouteScreenTitleManageEvent,
-            back: CatchTopBarBack(label: context.l10n.hostEventsBack),
-          ),
-          body: CatchPageBody.screen(
+      loadingBuilder: (_) =>
+          const HostEventRouteStateScaffold(child: CatchLoadingIndicator()),
+      errorBuilder: (_, error, _, onBoundaryRetry) =>
+          HostEventRouteStateScaffold(
             child: CatchLocalizedErrorState(
               error,
               context: AppErrorContext.event,
               onRetry: onBoundaryRetry,
             ),
           ),
-        ),
-      ),
       builder: (context, routeData) {
         final uid = routeData.uid;
         final organizer = routeData.organizer;
         final event = routeData.event;
         if (organizer == null || event == null) {
-          return CatchRoot(
-            child: CatchScreen(
-              topBar: CatchTopBar(
-                variant: CatchTopBarVariant.tool,
-                title: context
-                    .l10n
-                    .hostsHostEventManageRouteScreenTitleManageEvent,
-                back: CatchTopBarBack(label: context.l10n.hostEventsBack),
-              ),
-              body: CatchPageBody.screen(
-                child: CatchErrorState(
-                  title: context
-                      .l10n
-                      .hostsHostEventManageRouteScreenTitleEventNotFound,
-                  message: context
-                      .l10n
-                      .hostsHostEventManageRouteScreenMessageThisHostedEventIs,
-                  actions: const [CatchErrorBackButton()],
-                ),
-              ),
+          return HostEventRouteStateScaffold(
+            child: CatchEmptyState(
+              icon: CatchIcons.noResults,
+              title: context
+                  .l10n
+                  .hostsHostEventManageRouteScreenTitleEventNotFound,
+              actions: const [CatchErrorBackButton()],
             ),
           );
         }
 
         if (uid == null || !organizer.isHostedBy(uid)) {
-          return CatchRoot(
-            child: CatchScreen(
-              topBar: CatchTopBar(
-                variant: CatchTopBarVariant.tool,
-                title: context
-                    .l10n
-                    .hostsHostEventManageRouteScreenTitleManageEvent,
-                back: CatchTopBarBack(label: context.l10n.hostEventsBack),
-              ),
-              body: CatchPageBody.screen(
-                child: CatchErrorState(
-                  title: context
-                      .l10n
-                      .hostsHostEventManageRouteScreenTitleActionUnavailable,
-                  message: context
-                      .l10n
-                      .hostsHostEventManageRouteScreenMessageYouCanManageOnly,
-                  icon: CatchIcons.block,
-                  actions: const [CatchErrorBackButton()],
-                ),
-              ),
+          return HostEventRouteStateScaffold(
+            child: CatchEmptyState(
+              icon: CatchIcons.locked,
+              title: context
+                  .l10n
+                  .hostsHostEventManageRouteScreenTitleActionUnavailable,
+              actions: const [CatchErrorBackButton()],
             ),
           );
         }
@@ -227,6 +184,26 @@ class HostEventManageRouteScreen extends ConsumerWidget {
       },
     );
   }
+}
+
+/// The event link while it is read, after that failed, or when there is no
+/// event here for this host: one thing under the page's bar.
+class HostEventRouteStateScaffold extends StatelessWidget {
+  const HostEventRouteStateScaffold({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => CatchRoot(
+    child: CatchScreen(
+      topBar: CatchTopBar(
+        variant: CatchTopBarVariant.tool,
+        title: context.l10n.hostsHostEventManageRouteScreenTitleManageEvent,
+        back: CatchTopBarBack(label: context.l10n.hostEventsBack),
+      ),
+      body: CatchPageBody.screen(child: child),
+    ),
+  );
 }
 
 AsyncValue<_HostEventManageRouteData> _hostEventManageRouteData({

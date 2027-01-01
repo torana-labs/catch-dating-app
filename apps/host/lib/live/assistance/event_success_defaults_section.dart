@@ -83,19 +83,21 @@ class EventSuccessDefaultsSection extends StatelessWidget {
             eventFormat: format,
             targetAttendeeCount: draft.targetAttendeeCount,
             attendeePrompt: normalized.attendeePrompt,
-            showResetToRecommended: !_matchesRecommendedSetup(
-              normalized,
-              format,
-              targetAttendeeCount,
-            ),
-            onResetToRecommended: () => onChanged(
-              (current) => EventSuccessDefaults.recommendedForFormat(
-                format,
-                enabled: current.enabled,
-                targetAttendeeCount: targetAttendeeCount,
-                attendeePrompt: current.attendeePrompt,
-              ),
-            ),
+            onResetToRecommended:
+                _matchesRecommendedSetup(
+                  normalized,
+                  format,
+                  targetAttendeeCount,
+                )
+                ? null
+                : () => onChanged(
+                    (current) => EventSuccessDefaults.recommendedForFormat(
+                      format,
+                      enabled: current.enabled,
+                      targetAttendeeCount: targetAttendeeCount,
+                      attendeePrompt: current.attendeePrompt,
+                    ),
+                  ),
             onChanged: updateDraft,
             onAttendeePromptChanged: (value) {
               final trimmed = value.trim();

@@ -61,7 +61,7 @@ class _AccordionFields extends StatefulWidget {
 }
 
 class _AccordionFieldsState extends State<_AccordionFields> {
-  final _controller = CatchAccordionController(initialExpanded: 'Timing');
+  final _controller = CatchAccordionController()..toggle('Timing');
 
   @override
   void dispose() {
@@ -320,23 +320,6 @@ Widget fieldLaneStates(BuildContext context) => WidgetbookCatalogFrame(
         copy: catchFieldCopy(context.l10n),
         title: 'Single lane',
         body: 'One independent row',
-      ),
-    ),
-    CatchFieldLanes.custom(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          CatchField.read(
-            copy: catchFieldCopy(context.l10n),
-            title: 'Custom lane',
-            body: 'Specialized layout',
-          ),
-          SizedBox(height: CatchSpacing.s4),
-          CatchFieldSupportRow(
-            text: 'Caller-owned spacing between controls',
-            color: CatchTokens.of(context).ink2,
-          ),
-        ],
       ),
     ),
     CatchFieldLanes.divided(

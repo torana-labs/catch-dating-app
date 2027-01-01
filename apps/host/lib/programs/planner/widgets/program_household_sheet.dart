@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -67,7 +69,9 @@ class _HostProgramHouseholdSheetState extends State<HostProgramHouseholdSheet> {
     ...widget.household?.memberGuestIds ?? widget.memberGuestIds,
   };
   late String? _contact = widget.household?.contactGuestId;
-  late final Set<String> _first = {..._members};
+
+  /// Its people who are on the guest list, before anything changes here.
+  late final Set<String> _first = {for (final guest in _chosen) guest.guestId};
   String _query = '';
 
   static const _shown = 20;
@@ -116,8 +120,12 @@ class _HostProgramHouseholdSheetState extends State<HostProgramHouseholdSheet> {
     final matches =
         [
           for (final guest in widget.guests)
-            if (query.isEmpty ||
-                guest.displayName.toLowerCase().contains(query))
+            if (query.isNotEmpty
+                ? guest.displayName.toLowerCase().contains(query)
+                // A household shows its own people until someone searches.
+                : _first.isEmpty ||
+                      _first.contains(guest.guestId) ||
+                      _members.contains(guest.guestId))
               guest,
         ]..sort((a, b) {
           final order = rank(a).compareTo(rank(b));
@@ -127,9 +135,10 @@ class _HostProgramHouseholdSheetState extends State<HostProgramHouseholdSheet> {
                   b.displayName.toLowerCase(),
                 );
         });
-    final limit = query.isEmpty && _first.length > _shown
-        ? _first.length
-        : _shown;
+    final limit = query.isEmpty && _first.isNotEmpty ? matches.length : _shown;
+    final shown = math.min(matches.length, limit);
+    final more =
+        (query.isEmpty ? widget.guests.length : matches.length) - shown;
     final contactId = _contactId;
     return CatchFormScope(
       limits: _householdLimits,
@@ -165,17 +174,15 @@ class _HostProgramHouseholdSheetState extends State<HostProgramHouseholdSheet> {
           ),
           CatchSection(
             title: l10n.hostProgramHouseholdPeople(count: chosen.length),
-            footer: matches.length > limit
+            footer: more > 0
                 ? CatchText(
-                    l10n.hostProgramHouseholdMore(
-                      count: matches.length - limit,
-                    ),
+                    l10n.hostProgramHouseholdMore(count: more),
                     variant: CatchTextVariant.bodyMeta,
                     tone: CatchTextTone.secondary,
                   )
                 : null,
             children: [
-              if (widget.guests.length > 8)
+              if (widget.guests.length > 8 || more > 0 || query.isNotEmpty)
                 CatchSearchField(
                   key: const ValueKey<String>('host-program-household-search'),
                   value: _query,

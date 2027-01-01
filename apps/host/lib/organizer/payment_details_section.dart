@@ -411,7 +411,8 @@ class _OrganizerPaymentDetailsSectionListState
       barrierDismissible: false,
     );
     if (!context.mounted || confirmed != true) return;
-    save(methods.withPaymentLink(PaymentLink.on(trimmed)));
+    // A co-host may have changed the other method while this was open.
+    save(state.collectionMethods.withPaymentLink(PaymentLink.on(trimmed)));
   }
 
   /// Reads the organizer's own payment QR and saves the text inside it.
@@ -471,7 +472,8 @@ class _OrganizerPaymentDetailsSectionListState
       barrierDismissible: false,
     );
     if (!context.mounted || confirmed != true) return;
-    save(methods.withLocalTransfer(next));
+    // A co-host may have changed the other method while this was open.
+    save(state.collectionMethods.withLocalTransfer(next));
   }
 
   CatchTextInputMode get _inputMode => onChange == null

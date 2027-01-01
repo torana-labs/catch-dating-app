@@ -1,12 +1,13 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_request_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_form.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_request_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_request_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_roster_section.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_visits_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_history_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_history_sheet.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_people_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_checkpoint_request_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_checkpoint_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_checkpoint_visit_sheet.dart';
@@ -30,7 +31,7 @@ import 'event_departure_preview_repositories.dart';
 const _path = '[P1 product surfaces]/Event Success assistance';
 @widgetbook.UseCase(
   name: 'Shared checkpoint observations',
-  type: EventAssistanceCheckpointSection,
+  type: EventAssistanceCheckpointForm,
   path: _path,
 )
 Widget assistanceCheckpointForm(BuildContext context) =>
@@ -81,7 +82,7 @@ Widget assistancePracticeCheckpointHistory(BuildContext context) =>
 
 @widgetbook.UseCase(
   name: 'Shared checkpoint reporter and closeout',
-  type: EventAssistanceCheckpointRequestSection,
+  type: EventAssistanceCheckpointRequestForm,
   path: _path,
 )
 Widget assistanceCheckpointRequest(BuildContext context) =>
@@ -115,6 +116,14 @@ Widget assistanceCheckpointVisits(BuildContext context) =>
 )
 Widget assistancePracticeCheckpointVisit(BuildContext context) =>
     const _CheckpointPreview(surface: _Surface.practiceVisit);
+
+@widgetbook.UseCase(
+  name: 'Guests to go through, with a search',
+  type: EventAssistancePeopleSection,
+  path: _path,
+)
+Widget assistancePeople(BuildContext context) =>
+    const _CheckpointPreview(surface: _Surface.practiceReport);
 
 enum _Surface {
   liveReport,

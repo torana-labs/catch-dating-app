@@ -23,7 +23,6 @@ Widget catchMetaRowContractStates(BuildContext context) {
     states: const [
       'default',
       'semantic-icon',
-      'semantic-label',
       'truncated',
       'rtl',
       'large-text',
@@ -39,15 +38,6 @@ Widget catchMetaRowContractStates(BuildContext context) {
           icon: CatchIcons.activity,
           label: 'Social run',
           color: t.success,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'semantic-label',
-        child: CatchMetaRow(
-          icon: CatchIcons.info,
-          label: 'Host confirmation required',
-          color: t.warning,
-          labelColor: t.warning,
         ),
       ),
       WidgetbookContractStateCard(
@@ -282,22 +272,8 @@ Widget catchStatusDotContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchStatusIndicator',
     contractId: 'catch.badge.status_dot',
-    states: const [
-      'default',
-      'success',
-      'warning',
-      'danger',
-      'bordered',
-      'spoken-status',
-    ],
+    states: const ['default', 'success', 'warning', 'danger'],
     children: [
-      WidgetbookContractStateCard(
-        label: 'spoken-status / localized new-match semantics',
-        child: CatchStatusIndicator(
-          size: CatchSpacing.s2,
-          semanticsLabel: 'New connection',
-        ),
-      ),
       WidgetbookContractStateCard(
         label: 'tones',
         child: WidgetbookContractWrap(
@@ -307,14 +283,6 @@ Widget catchStatusDotContractStates(BuildContext context) {
             CatchStatusIndicator(color: t.warning),
             CatchStatusIndicator(color: t.danger),
           ],
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'bordered',
-        child: CatchStatusIndicator(
-          color: t.primary,
-          size: 10,
-          borderColor: t.surface,
         ),
       ),
     ],

@@ -1,3 +1,4 @@
+import {dayKey, weekdayIndex} from "@catch/web-data/dates";
 import {homeFormats} from "@content/homePage";
 import type {HomeFormat, HomeOrganizer, HomePlan} from "./homeTypes";
 
@@ -47,12 +48,8 @@ const matches = (query: string, ...fields: string[]) => {
 const formatName = (format: HomeFormat) => homeFormats.find((item) => item.format === format)?.name ?? "";
 
 /** The calendar day ("2026-10-29") and weekday (0 is Sunday) of an instant in a time zone. */
-function localDay(instant: number, timezone: string) {
-  const parts = new Intl.DateTimeFormat("en-CA", {year: "numeric", month: "2-digit", day: "2-digit", weekday: "short", timeZone: timezone})
-    .formatToParts(new Date(instant));
-  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value ?? "";
-  return {date: `${part("year")}-${part("month")}-${part("day")}`, weekday: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(part("weekday"))};
-}
+const localDay = (instant: number, timezone: string) =>
+  ({date: dayKey(instant, timezone), weekday: weekdayIndex(instant, timezone)});
 
 const day = 24 * 60 * 60 * 1000;
 

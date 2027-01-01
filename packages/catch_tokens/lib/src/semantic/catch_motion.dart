@@ -18,6 +18,9 @@ abstract final class CatchMotion {
   static const Duration calendarScroll =
       GeneratedCatchMotionTokens.calendarScroll;
   static const Duration searchDebounce = Duration(milliseconds: 300);
+
+  /// How long typing rests before it is saved.
+  static const Duration saveDebounce = Duration(milliseconds: 600);
   static const Duration eventSuccessActionDebounce = Duration(
     milliseconds: 500,
   );

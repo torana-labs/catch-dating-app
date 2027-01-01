@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:catch_forms/data/host_application_repository.dart';
 import 'package:catch_host_app/forms/host_applications_controller.dart';
 import 'package:catch_host_app/forms/response_screen.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -68,7 +71,7 @@ void main() {
     );
     expect(find.text('Community membership'), findsOneWidget);
     expect(find.text('Not a community member'), findsOneWidget);
-    await tap(tester, find.widgetWithText(CatchButton, 'Add'));
+    await tap(tester, find.text('Make a member'));
     expect(find.text('Make a community member'), findsOneWidget);
     await decide(tester, 'Make a member');
     final call = controller.calls.single;
@@ -81,6 +84,59 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a decision that fails keeps the reason and says why', (
+    tester,
+  ) async {
+    final controller = await pump(
+      tester,
+      _detail(HostApplicationReviewStatus.approved, _membership()),
+    );
+    controller.fails = true;
+    await tap(tester, find.text('Make a member'));
+    await decide(tester, 'Make a member');
+    final sheet = find.byType(BottomSheet);
+    expect(
+      find.descendant(of: sheet, matching: find.text('Ran with us all season')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: sheet, matching: find.byType(CatchNotice)),
+      findsOneWidget,
+    );
+    controller.fails = false;
+    await tap(
+      tester,
+      find.descendant(of: sheet, matching: find.text('Make a member')),
+    );
+    expect(sheet, findsNothing);
+    expect(controller.calls, hasLength(2));
+  });
+
+  testWidgets('a decision is confirmed even when its sheet was closed', (
+    tester,
+  ) async {
+    final controller = await pump(
+      tester,
+      _detail(HostApplicationReviewStatus.approved, _membership()),
+    );
+    final answer = controller.answer = Completer<void>();
+    await tap(tester, find.text('Make a member'));
+    await decide(tester, 'Make a member');
+    await tester.binding.handlePopRoute();
+    await pumpFeatureUi(tester);
+    await tap(tester, find.text('Make a member'));
+    expect(find.byType(BottomSheet), findsNothing);
+    answer.complete();
+    await pumpFeatureUi(tester);
+    expect(controller.calls, hasLength(1));
+    expect(
+      ProviderScope.containerOf(
+        tester.element(find.byType(HostResponseScreen)),
+      ).read(catchNoticeControllerProvider).current?.title,
+      'Now a community member.',
+    );
+  });
+
   testWidgets('a member can have their membership removed', (tester) async {
     final controller = await pump(
       tester,
@@ -90,7 +146,7 @@ void main() {
       ),
     );
     expect(find.text('Community member'), findsOneWidget);
-    await tap(tester, find.text('Remove'));
+    await tap(tester, find.text('Remove membership'));
     expect(find.text('Remove community membership'), findsOneWidget);
     await decide(tester, 'Remove membership');
     final call = controller.calls.single;
@@ -109,7 +165,7 @@ void main() {
       find.text('Approve their application first to make them a member.'),
       findsOneWidget,
     );
-    expect(find.widgetWithText(CatchButton, 'Add'), findsNothing);
+    expect(find.text('Make a member'), findsNothing);
   });
 
   testWidgets('an application without a membership shows none', (tester) async {
@@ -220,6 +276,8 @@ typedef _Decision = ({
 
 class _MembershipController extends Fake implements HostApplicationsController {
   final calls = <_Decision>[];
+  bool fails = false;
+  Completer<void>? answer;
 
   @override
   Future<HostCommunityMembershipDecision> decideCommunityMembership({
@@ -238,6 +296,8 @@ class _MembershipController extends Fake implements HostApplicationsController {
       reason: reason,
       requestId: requestId,
     ));
+    await answer?.future;
+    if (fails) throw StateError('offline');
     final grant = action == HostCommunityMembershipAction.grant;
     return HostCommunityMembershipDecision(
       membershipId: 'ocm_${'a' * 64}',

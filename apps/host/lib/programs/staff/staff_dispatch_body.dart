@@ -6,50 +6,28 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// The dispatcher's desk in board order: the line on how cars are
-/// suggested, the parties the plan could not place, then each suggested car
-/// with its parties and Dispatch.
+/// suggested, then each suggested car with its parties and Send it. A car that is sent stays where it was until
+/// the person asks for the list again.
 class StaffDispatchBody extends StatelessWidget {
   const StaffDispatchBody({
     super.key,
     required this.state,
-    required this.busy,
+    required this.onUpdate,
     required this.onDispatch,
     required this.onRetry,
-    this.notices,
   });
 
   final StaffDispatchState state;
 
-  /// A command is on its way; Dispatch waits.
-  final bool busy;
   final ValueChanged<TransportGroupSuggestion> onDispatch;
+
+  /// Puts the cars in the plan's order, without the ones that left.
+  final VoidCallback onUpdate;
   final VoidCallback onRetry;
-  final Widget? notices;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final unplaced = state.unplaced.isEmpty
-        ? null
-        : CatchNotice.inline(
-            key: const ValueKey<String>('staff-dispatch-unplaced'),
-            tone: CatchNoticeTone.warning,
-            icon: CatchIcons.warning,
-            title: l10n.hostStaffDispatchUnplacedTitle(
-              count: state.unplaced.length,
-            ),
-            body: {
-              for (final reason in state.unplaced)
-                switch (reason) {
-                  TransportUnassignedReason.missingTime =>
-                    l10n.hostStaffDispatchReasonTime,
-                  TransportUnassignedReason.noSuitableVehicle =>
-                    l10n.hostStaffDispatchReasonVehicle,
-                  TransportUnassignedReason.missingScope =>
-                    l10n.hostStaffDispatchReasonScope,
-                },
-            }.join(' '),
-          );
     return CatchDataBody<StaffDispatchState>(
       data: switch (state.status) {
         StaffDispatchStatus.loading => const CatchData.loading(),
@@ -71,25 +49,69 @@ class StaffDispatchBody extends StatelessWidget {
         StaffDispatchStatus.content => CatchData.ready(state),
       },
       sample: StaffDispatchState.sample,
-      header: notices == null && unplaced == null
-          ? null
-          : CatchStack(children: [?notices, ?unplaced]),
-      sectionsBuilder: (state) => [
-        CatchText(l10n.hostStaffDispatchIntro, tone: CatchTextTone.secondary),
-        CatchStack(
-          children: [
-            for (final car in state.cars)
-              StaffDispatchCarCard(
-                group: car.group,
-                parties: car.parties,
-                seats: car.seats,
-                onDispatch: busy || car.sent
-                    ? null
-                    : () => onDispatch(car.group),
+      sectionsBuilder: (state) {
+        final next = state.cars
+            .where(
+              (car) =>
+                  car.stage == StaffDispatchCarStage.open &&
+                  car.group.readiness == TransportGroupReadiness.ready,
+            )
+            .firstOrNull;
+        return [
+          CatchSection(
+            title: l10n.hostStaffDispatchCount(count: state.toSend),
+            action: CatchSectionAction(
+              label: l10n.hostStaffListUpdate,
+              onPressed: state.moved ? onUpdate : null,
+            ),
+            children: [
+              CatchText(
+                l10n.hostStaffDispatchIntro,
+                tone: CatchTextTone.secondary,
               ),
-          ],
-        ),
-      ],
+            ],
+          ),
+          for (final car in state.cars)
+            StaffDispatchCarCard(
+              group: car.group,
+              parties: car.parties,
+              seats: car.seats,
+              stage: car.stage,
+              next: car == next,
+              onDispatch: () => onDispatch(car.group),
+            ),
+        ];
+      },
+    );
+  }
+}
+
+/// The parties the plan has no car for, and why. It stands over the page's
+/// foot, where it moves no car as it comes.
+class StaffUnplacedNotice extends StatelessWidget {
+  const StaffUnplacedNotice({super.key, required this.reasons});
+
+  /// Why each party was left out.
+  final List<TransportUnassignedReason> reasons;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return CatchNotice.inline(
+      tone: CatchNoticeTone.warning,
+      icon: CatchIcons.warning,
+      title: l10n.hostStaffDispatchUnplacedTitle(count: reasons.length),
+      body: {
+        for (final reason in reasons)
+          switch (reason) {
+            TransportUnassignedReason.missingTime =>
+              l10n.hostStaffDispatchReasonTime,
+            TransportUnassignedReason.noSuitableVehicle =>
+              l10n.hostStaffDispatchReasonVehicle,
+            TransportUnassignedReason.missingScope =>
+              l10n.hostStaffDispatchReasonScope,
+          },
+      }.join(' '),
     );
   }
 }

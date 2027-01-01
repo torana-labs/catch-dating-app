@@ -1,3 +1,4 @@
+import {monthDay} from "@catch/web-data/dates";
 import {formatHomeMicros} from "@catch/web-data/money";
 import type {
   GetOrganizerMessageChargesCallablePayload,
@@ -65,7 +66,6 @@ export function parseMessageCharges(value: unknown): MessageCharges | null {
 /** The price of one message: ₹0.115. */
 export const messageRate = (micros: number): string => formatHomeMicros(micros);
 
-const barDay = new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short", timeZone: "Asia/Kolkata"});
 const mostBars = 6;
 
 /**
@@ -80,7 +80,7 @@ export function chargeBars(charges: MessageCharges): {label: string; value: numb
   const days = Math.max(1, Math.ceil((toMillis - first) / dayMillis));
   const span = Math.ceil(days / mostBars) * dayMillis;
   const bars = Array.from({length: Math.ceil(days * dayMillis / span)}, (_, index) =>
-    ({label: barDay.format(first + index * span), value: 0}));
+    ({label: monthDay(first + index * span, "Asia/Kolkata"), value: 0}));
   for (const row of byDay) {
     const bar = bars[Math.floor((dayStart(row.day) - first) / span)];
     if (bar) bar.value += row.count;

@@ -263,6 +263,23 @@ void main() {
       expect(find.text('Asha and Vir’s wedding is restored'), findsOneWidget);
     });
 
+    testWidgets('two restored one after the other both come back', (
+      tester,
+    ) async {
+      final writes = await _pumpHome(tester, [
+        mine,
+        _archived('mira-jay', 'Mira and Jay’s wedding'),
+      ]);
+      writes.gate = Completer();
+      await tester.tap(restore.first);
+      await tester.pump();
+      await tester.tap(restore.last);
+      await tester.pump();
+      expect(writes.restored.map((sent) => sent.$1), ['asha-vir', 'mira-jay']);
+      writes.gate!.complete();
+      await pumpFeatureUi(tester);
+    });
+
     testWidgets('a refusal says so and Restore can be tried again', (
       tester,
     ) async {
@@ -377,8 +394,6 @@ void main() {
 
       await _pumpTeam(tester, invites: null);
       expect(find.text('Couldn’t check for invites'), findsOneWidget);
-      // How many people and invites there are is not known then.
-      expect(find.text('—'), findsNWidgets(2));
     });
 
     testWidgets('someone who has not joined shows as invited', (tester) async {

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:catch_account/data/authenticated_session.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_pending_help.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
@@ -24,19 +25,10 @@ final class _RehearsalHelpReview {
   RehearsalHelpScope get scope => rehearsalHelpScope(session.snapshot, request);
 }
 
-enum RehearsalHelpEditorPhase {
-  choosing,
-  submitting,
-  retryRequired,
-  refreshRequired,
-  saved,
-}
-
 sealed class RehearsalHelpEditorState {
   const RehearsalHelpEditorState();
   bool get canDismiss => switch (this) {
-    RehearsalHelpForm(:final phase) =>
-      phase != RehearsalHelpEditorPhase.submitting,
+    RehearsalHelpForm(:final phase) => phase != EventAssistancePhase.submitting,
     RehearsalHelpIdle() || RehearsalHelpFormUnavailable() => true,
   };
 }
@@ -53,7 +45,7 @@ final class RehearsalHelpFormUnavailable extends RehearsalHelpEditorState {
 final class RehearsalHelpForm extends RehearsalHelpEditorState {
   const RehearsalHelpForm._(
     this._review, {
-    this.phase = RehearsalHelpEditorPhase.choosing,
+    this.phase = EventAssistancePhase.ready,
     this.change,
     this.result,
     this.error,
@@ -61,21 +53,20 @@ final class RehearsalHelpForm extends RehearsalHelpEditorState {
   final _RehearsalHelpReview _review;
   RehearsalAssistanceReview get review => _review.session;
   RehearsalOpenHelpCase get request => _review.request;
-  final RehearsalHelpEditorPhase phase;
+  final EventAssistancePhase phase;
   AssistanceCaseDecision? get decision =>
       (change?.command as RehearsalResolveAssistance?)?.decision;
   final RehearsalAssistanceChange? change;
   final EventRehearsalBootstrap? result;
   final Object? error;
-  bool get canSelect =>
-      phase == RehearsalHelpEditorPhase.choosing && review.isCurrent;
+  bool get canSelect => phase == EventAssistancePhase.ready && review.isCurrent;
   bool get canSubmit => canSelect && change != null;
-  bool get canRetry => phase == RehearsalHelpEditorPhase.retryRequired;
+  bool get canRetry => phase == EventAssistancePhase.retryRequired;
   bool get canReload =>
-      phase == RehearsalHelpEditorPhase.choosing ||
-      phase == RehearsalHelpEditorPhase.refreshRequired;
+      phase == EventAssistancePhase.ready ||
+      phase == EventAssistancePhase.refreshRequired;
   RehearsalHelpForm _after(
-    RehearsalHelpEditorPhase phase, {
+    EventAssistancePhase phase, {
     required RehearsalAssistanceChange change,
     EventRehearsalBootstrap? result,
     Object? error,
@@ -272,7 +263,7 @@ class EventRehearsalHelpController extends _$EventRehearsalHelpController {
     _inFlight = tracked;
     _pending = change;
     _retainPending(form.review.account);
-    state = form._after(RehearsalHelpEditorPhase.submitting, change: change);
+    state = form._after(EventAssistancePhase.submitting, change: change);
     unawaited(
       _apply(form, change, epoch)
           .then(
@@ -349,11 +340,7 @@ class EventRehearsalHelpController extends _$EventRehearsalHelpController {
       _clearPending();
       _refresh();
       _publish(
-        form._after(
-          RehearsalHelpEditorPhase.saved,
-          change: change,
-          result: result,
-        ),
+        form._after(EventAssistancePhase.saved, change: change, result: result),
       );
       return result;
     } catch (error) {
@@ -378,8 +365,8 @@ class EventRehearsalHelpController extends _$EventRehearsalHelpController {
         _publish(
           form._after(
             definitive
-                ? RehearsalHelpEditorPhase.refreshRequired
-                : RehearsalHelpEditorPhase.retryRequired,
+                ? EventAssistancePhase.refreshRequired
+                : EventAssistancePhase.retryRequired,
             change: change,
             error: error,
           ),

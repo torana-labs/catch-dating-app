@@ -5,7 +5,7 @@ import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_forms/domain/forms/host_form_payment_record.dart';
 import 'package:catch_host_app/forms/form_payments_body.dart';
 import 'package:catch_host_app/forms/form_payments_screen.dart';
-import 'package:catch_host_app/forms/form_payments_state.dart';
+import 'package:catch_host_app/forms/host_form_payments_controller.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -19,6 +19,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../support/forms/forms_fixtures.dart';
 
 HostFormPaymentRecord _record(HostFormPaymentStatus status) =>
     HostFormPaymentRecord(
@@ -202,26 +204,20 @@ void main() {
   testWidgets('older payments are one tap away in the list, also after they '
       'did not load', (tester) async {
     var asked = 0;
-    Future<void> pump({Object? error}) => tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Material(
-          child: SingleChildScrollView(
-            child: HostFormPaymentsBody(
-              state: HostFormPaymentsViewState(
-                filter: HostFormPaymentFilter.all,
-                items: [_record(HostFormPaymentStatus.captured)],
-                hasMore: true,
-                loadMoreError: error,
-              ),
-              onFilter: (_) {},
-              onOpen: (_) {},
-              onLoadMore: () => asked += 1,
-            ),
+    Future<void> pump({Object? error}) => pumpFormsBody(
+      tester,
+      HostFormPaymentsBody(
+        data: CatchData.ready(
+          HostFormPaymentsState(
+            items: [_record(HostFormPaymentStatus.captured)],
+            hasMore: true,
+            loadMoreError: error,
           ),
         ),
+        filter: HostFormPaymentFilter.all,
+        onFilter: (_) {},
+        onOpen: (_) {},
+        onLoadMore: () => asked += 1,
       ),
     );
     await pump();

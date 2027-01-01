@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_membership_provider.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_live/data/event_assistance_membership_repository.dart';
 import 'package:catch_live/domain/event_assistance_membership.dart';
 import 'package:catch_live/domain/event_assistance_membership_change.dart';
@@ -13,18 +14,10 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_membership_controller.g.dart';
 
-enum MembershipPhase {
-  ready,
-  submitting,
-  retryRequired,
-  refreshRequired,
-  saved,
-}
-
 sealed class MembershipEditorState {
   const MembershipEditorState();
   bool get canDismiss => switch (this) {
-    MembershipForm(:final phase) => phase != MembershipPhase.submitting,
+    MembershipForm(:final phase) => phase != EventAssistancePhase.submitting,
     MembershipIdle() || MembershipUnavailable() => true,
   };
 }
@@ -41,25 +34,25 @@ final class MembershipUnavailable extends MembershipEditorState {
 final class MembershipForm extends MembershipEditorState {
   const MembershipForm._(
     this._review, {
-    this.phase = MembershipPhase.ready,
+    this.phase = EventAssistancePhase.ready,
     this.change,
     this.result,
     this.error,
   });
   final EventAssistanceMembershipSession _review;
   EventAssistanceMembershipSession get review => _review;
-  final MembershipPhase phase;
+  final EventAssistancePhase phase;
   final EventAssistanceMembershipChange? change;
   final EventAssistanceMembershipResult? result;
   final Object? error;
-  bool get canSelect => phase == MembershipPhase.ready;
+  bool get canSelect => phase == EventAssistancePhase.ready;
   bool get canSubmit => canSelect && change != null;
-  bool get canRetry => phase == MembershipPhase.retryRequired;
+  bool get canRetry => phase == EventAssistancePhase.retryRequired;
   bool get canReload =>
-      phase == MembershipPhase.ready ||
-      phase == MembershipPhase.refreshRequired;
+      phase == EventAssistancePhase.ready ||
+      phase == EventAssistancePhase.refreshRequired;
   MembershipForm _after(
-    MembershipPhase phase, {
+    EventAssistancePhase phase, {
     required EventAssistanceMembershipChange change,
     EventAssistanceMembershipResult? result,
     Object? error,
@@ -217,7 +210,7 @@ class EventAssistanceMembershipController
     _inFlight = tracked;
     _pending = change;
     _retainPending(form.review.account);
-    state = form._after(MembershipPhase.submitting, change: change);
+    state = form._after(EventAssistancePhase.submitting, change: change);
     unawaited(
       _apply(form, change, epoch)
           .then(
@@ -298,7 +291,7 @@ class EventAssistanceMembershipController
       _clearPending();
       _refresh(form.review.account);
       _publish(
-        form._after(MembershipPhase.saved, change: change, result: result),
+        form._after(EventAssistancePhase.saved, change: change, result: result),
       );
       return result;
     } catch (error) {
@@ -323,8 +316,8 @@ class EventAssistanceMembershipController
         _publish(
           form._after(
             definitive
-                ? MembershipPhase.refreshRequired
-                : MembershipPhase.retryRequired,
+                ? EventAssistancePhase.refreshRequired
+                : EventAssistancePhase.retryRequired,
             change: change,
             error: error,
           ),

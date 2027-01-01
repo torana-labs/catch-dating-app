@@ -14,6 +14,7 @@ import 'package:catch_programmes/data/program_access_repository.dart';
 import 'package:catch_programmes/domain/program_access_view.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -134,7 +135,9 @@ void main() {
       expect(functions.detachPayloads, hasLength(1));
       expect(functions.previews, 1);
       expect(find.text('Take them out of their group?'), findsOneWidget);
-      expect(container.read(catchNoticeControllerProvider).notices, isNotEmpty);
+      await pumpFeatureUiFor(tester, const Duration(seconds: 20));
+      expect(_danger, findsOneWidget);
+      expect(container.read(catchNoticeControllerProvider).notices, isEmpty);
     });
 
     testWidgets('without the coordinator duty the row only explains', (
@@ -194,7 +197,9 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(find.text('+91 99000 02222'), findsOneWidget);
-      expect(container.read(catchNoticeControllerProvider).notices, isNotEmpty);
+      await pumpFeatureUiFor(tester, const Duration(seconds: 20));
+      expect(_danger, findsOneWidget);
+      expect(container.read(catchNoticeControllerProvider).notices, isEmpty);
 
       functions.settleFails = false;
       await tester.tap(find.text('Save'));
@@ -275,6 +280,12 @@ class _RosterFile implements HostRosterFileService {
     ),
   );
 }
+
+/// What went wrong, on the page or in its sheet.
+final _danger = find.byWidgetPredicate(
+  (widget) =>
+      widget is CatchNotice && widget.notice.tone == CatchNoticeTone.danger,
+);
 
 /// The callables the screen runs: the guest list check, blocked by a party
 /// until the journey is detached, the detach itself, and the guests whose

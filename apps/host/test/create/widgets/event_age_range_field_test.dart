@@ -26,7 +26,6 @@ void main() {
                 .createEventCallablePayloadConstraintsMinAge,
             maximumContract: CatchContractConstraints
                 .createEventCallablePayloadConstraintsMaxAge,
-            initiallyOpen: true,
             onChangeEnd: (minAge, maxAge) =>
                 committed = (minAge: minAge, maxAge: maxAge),
           ),

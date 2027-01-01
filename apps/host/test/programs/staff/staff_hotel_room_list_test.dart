@@ -194,9 +194,11 @@ void main() {
       expect(find.byType(CatchSearchField), findsNothing);
     });
 
-    testWidgets('loading spins; an error offers Try again', (tester) async {
+    testWidgets('loading draws the rooms in grey; an error offers Try again', (
+      tester,
+    ) async {
       await _pumpBody(tester, const StaffHotelRoomListState.loading());
-      expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+      expect(find.byType(CatchSkeleton), findsWidgets);
       var retried = 0;
       await _pumpBody(
         tester,

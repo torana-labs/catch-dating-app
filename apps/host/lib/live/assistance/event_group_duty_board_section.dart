@@ -1,7 +1,8 @@
 import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_group_staff_copy.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_visit_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_people_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_visit_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_visit_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_accountability.dart';
@@ -37,29 +38,34 @@ class EventGroupDutyBoardSection extends StatelessWidget {
         if (guest.visit != null) guest,
     ];
     final sweeps = visited.isNotEmpty;
-    return CatchSection(
-      title: label,
+    final destination = group.progress.destinations.isEmpty
+        ? null
+        : _destination(l10n, group.progress);
+    final leaves =
+        destination != null &&
+        group.allows(AssistanceGroupPermission.confirmDeparture);
+    final until = l10n.staffGroupsUntil(
+      duty: assistanceGroupDutyLabel(l10n, group.duty),
+      time: AppTimeFormatters.time(
+        DateTime.fromMillisecondsSinceEpoch(group.validUntil),
+      ),
+    );
+    return CatchStack(
+      gap: CatchStackGap.section,
       children: [
-        CatchStack(
+        CatchSection(
+          title: label,
+          footer: CatchText(
+            leaves || destination == null ? until : '$destination\n$until',
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
           children: [
-            CatchText(
-              l10n.staffGroupsUntil(
-                duty: assistanceGroupDutyLabel(l10n, group.duty),
-                time: AppTimeFormatters.time(
-                  DateTime.fromMillisecondsSinceEpoch(group.validUntil),
-                ),
-              ),
-              variant: CatchTextVariant.bodySmall,
-              tone: CatchTextTone.secondary,
-            ),
-            if (group.progress.destinations.isNotEmpty)
-              CatchText(_destination(l10n, group.progress)),
-            if (group.progress.destinations.isNotEmpty &&
-                group.allows(AssistanceGroupPermission.confirmDeparture))
-              CatchButton(
-                label: l10n.eventAssistanceDepartureTitle,
-                fullWidth: true,
-                onPressed: () => showCatchBottomSheet<void>(
+            if (leaves)
+              CatchLinkRow(
+                title: l10n.eventAssistanceDepartureTitle,
+                support: destination,
+                onTap: () => showCatchBottomSheet<void>(
                   context: context,
                   builder: (_) => EventAssistanceDepartureSheet(
                     scope: group.scope,
@@ -74,11 +80,9 @@ class EventGroupDutyBoardSection extends StatelessWidget {
               ),
             if (checkpoint != null &&
                 group.allows(AssistanceGroupPermission.recordCheckpoint))
-              CatchButton(
-                label: l10n.eventAssistanceCheckpointTitle,
-                variant: CatchButtonVariant.secondary,
-                fullWidth: true,
-                onPressed: () => showCatchBottomSheet<void>(
+              CatchLinkRow(
+                title: l10n.eventAssistanceCheckpointTitle,
+                onTap: () => showCatchBottomSheet<void>(
                   context: context,
                   builder: (_) => EventAssistanceCheckpointSheet(
                     scope: checkpoint.scope,
@@ -88,55 +92,50 @@ class EventGroupDutyBoardSection extends StatelessWidget {
               ),
           ],
         ),
-        if (sweeps)
-          CatchStack(
-            gap: CatchStackGap.g2,
-            children: [
-              CatchText(
-                l10n.eventSuccessAccountabilityTitle,
-                variant: CatchTextVariant.titleRow,
-              ),
-              CatchText(
-                l10n.eventSuccessAccountabilityProgress(
-                  resolved: group.guests
+        EventAssistancePeopleSection(
+          title: sweeps
+              ? l10n.eventSuccessAccountabilityTitle
+              : group.guests.isEmpty
+              ? null
+              : l10n.staffGroupsGuests(count: group.guests.length),
+          note: sweeps
+              ? l10n.eventSuccessAccountabilityProgress(
+                  resolved: visited
                       .where(
-                        (guest) => switch (guest.visit?.disposition) {
-                          null ||
-                          AssistanceVisitDisposition.unresolved => false,
-                          _ => true,
-                        },
+                        (guest) =>
+                            guest.visit!.disposition !=
+                            AssistanceVisitDisposition.unresolved,
                       )
                       .length,
                   total: visited.length,
+                )
+              : null,
+          empty: l10n.staffGroupsGuests(count: 0),
+          people: [
+            for (final guest in sweeps ? visited : group.guests)
+              (
+                name: guest.displayName,
+                row: CatchPersonRow(
+                  key: ValueKey('duty.guest.${guest.attendeeId}'),
+                  name: guest.displayName,
+                  support: switch (guest.visit) {
+                    final visit? => assistanceVisitLabel(
+                      l10n,
+                      visit.disposition,
+                    ),
+                    null => null,
+                  },
+                  onTap:
+                      guest.visit != null &&
+                          group.allows(
+                            AssistanceGroupPermission.resolveAccountability,
+                          )
+                      ? () => _review(context, guest.attendeeId)
+                      : null,
                 ),
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-                numeric: true,
               ),
-            ],
-          )
-        else
-          CatchText(
-            l10n.staffGroupsGuests(count: group.guests.length),
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-        for (final guest in sweeps ? visited : group.guests)
-          CatchPersonRow(
-            key: ValueKey('duty.guest.${guest.attendeeId}'),
-            name: guest.displayName,
-            support: switch (guest.visit) {
-              final visit? => assistanceVisitLabel(l10n, visit.disposition),
-              null => null,
-            },
-            onTap:
-                guest.visit != null &&
-                    group.allows(
-                      AssistanceGroupPermission.resolveAccountability,
-                    )
-                ? () => _review(context, guest.attendeeId)
-                : null,
-          ),
+          ],
+        ),
       ],
     );
   }

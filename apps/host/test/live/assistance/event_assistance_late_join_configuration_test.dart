@@ -8,6 +8,7 @@ import 'package:catch_live/domain/event_assistance_late_join_template.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,11 +48,15 @@ void main() {
         await pumpFeatureUi(tester);
       }
 
-      await tap(find.byKey(const ValueKey('lateJoin.customize')));
+      await tap(find.text('Change'));
       await tap(find.byKey(const ValueKey('lateJoin.destination')));
       await tap(find.text('Wherever the group is heading').hitTestable());
-      await tap(find.byKey(const ValueKey('lateJoin.maximum')));
-      await tap(find.bySemanticsLabel('More').hitTestable());
+      await tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('lateJoin.maximum')),
+          matching: find.byIcon(CatchIcons.add),
+        ),
+      );
       await tap(find.byKey(const ValueKey('lateJoin.unanswered')));
       await tap(find.text('Ask a host to check').hitTestable());
       await tap(find.byKey(const ValueKey('lateJoin.mode')));

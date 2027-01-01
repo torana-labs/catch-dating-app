@@ -209,6 +209,7 @@ Widget hostRehearsalLateJoinMessageUseCase(BuildContext context) {
       attempts: guest.assistanceDelivery!.attempts,
       conflicting: false,
       held: false,
+      busy: false,
       onSend: (_) {},
       onReport: (_, _) {},
     ),

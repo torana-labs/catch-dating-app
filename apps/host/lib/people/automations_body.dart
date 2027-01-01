@@ -93,17 +93,15 @@ class HostAutomationsBody extends StatelessWidget {
       },
       sample: hostAutomationsSample,
       sectionsBuilder: (state) => [
-        if (error != null && !isUnconfirmedWrite(error))
-          CatchLocalizedErrorBanner(
-            error,
-            context: AppErrorContext.organizer,
-            onRetry: retry,
-          )
-        else if (retry != null)
+        if (retry != null)
           HostEventDefaultsPendingNotice(
             key: const ValueKey<String>('host-automations-unresolved'),
             onRetry: saving ? null : retry,
-          ),
+            // The notice already says that it may have gone through.
+            error: error == null || isUnconfirmedWrite(error) ? null : error,
+          )
+        else if (error != null)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.organizer),
         CatchSection(
           title: l10n.hostPeopleAutomationsAroundTitle,
           empty: l10n.hostPeopleAutomationsEmpty,

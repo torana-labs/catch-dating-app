@@ -28,12 +28,11 @@ class HostFormPreviewScreen extends ConsumerWidget {
     final definition = value.value?.editor.definition;
     final Widget body;
     if (definition == null && value.hasError) {
-      body = CatchPageBody.screen(
-        child: CatchLocalizedErrorState(
-          value.error!,
-          context: AppErrorContext.forms,
-          onRetry: ref.read(provider.notifier).reload,
-        ),
+      body = CatchLocalizedErrorState(
+        value.error!,
+        title: l10n.hostFormLoadFailed,
+        context: AppErrorContext.forms,
+        onRetry: ref.read(provider.notifier).reload,
       );
     } else {
       body = HostFormPreviewBody(definition: definition);

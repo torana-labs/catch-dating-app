@@ -1,7 +1,9 @@
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/media/ordered_photo_grid.dart';
 import 'package:catch_platform/media/ordered_photo_picker.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -37,10 +39,9 @@ class CreatePhotosSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final edit = state.edit;
-    final busy = state.uploadingPhotos || state.working;
     // No event yet: photos are picked and kept on the phone.
     final waiting = edit == null && state.eventId == null;
-    final open = (waiting || state.canAddPhotos) && !busy;
+    final open = (waiting || state.canAddPhotos) && !state.uploadingPhotos;
     final onPhoto = open ? this.onPhoto : null;
     return CatchControlField(
       label: l10n.hostCreatePhotos,
@@ -48,7 +49,6 @@ class CreatePhotosSection extends StatelessWidget {
           ? l10n.hostCreatePhotosHelp
           : null,
       child: CatchStack(
-        gap: CatchStackGap.g8,
         children: [
           OrderedPhotoGrid(
             photos: [
@@ -74,6 +74,8 @@ class CreatePhotosSection extends StatelessWidget {
           ),
           if (CreatePhotosRetryRow.isNeeded(state))
             CreatePhotosRetryRow(state: state, onRetry: onRetry),
+          if (state.photoError case final error?)
+            CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
         ],
       ),
     );
@@ -109,7 +111,7 @@ class CreatePhotosRetryRow extends StatelessWidget {
       actions: [
         CatchNoticeAction(
           label: context.l10n.coreOrderedPhotoPickerActionRetry,
-          onPressed: state.uploadingPhotos || state.working ? null : onRetry,
+          onPressed: onRetry,
         ),
       ],
     );

@@ -55,6 +55,7 @@ class CatchLinkRow extends StatelessWidget implements CatchSettingsEntry {
     final held = onTap == null && value != null && !busy;
     final row = CatchIndexRow(
       title: title,
+      titleMaxLines: 12,
       titleStyle: destructive
           ? CatchTextVariant.titleRow
                 .style(

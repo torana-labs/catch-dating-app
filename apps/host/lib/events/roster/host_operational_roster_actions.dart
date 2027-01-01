@@ -3,6 +3,25 @@ part of 'host_operational_roster_section.dart';
 extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
   static const _rosterIntakeJournal = HostRosterIntakeDraftJournal();
 
+  /// Takes the one running place for [action]; false while another runs.
+  bool _start(HostGuestIntakeAction action) {
+    if (_busy != null) return false;
+    _setLocalState(() {
+      _busy = action;
+      _failure = null;
+    });
+    return true;
+  }
+
+  void _stop(HostGuestIntakeAction action) {
+    if (mounted && _busy == action) _setLocalState(() => _busy = null);
+  }
+
+  void _fail(HostGuestIntakeAction action, Object error) {
+    if (!mounted) return;
+    _setLocalState(() => _failure = (action: action, error: error));
+  }
+
   /// The booking source's listener, for an event that books on a site this app
   /// knows. Any other list comes in through the rows above it. A setup whose
   /// connection view is missing or incomplete shows the error state.
@@ -52,6 +71,7 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
   );
 
   Future<void> _connectLuma() async {
+    if (_busy != null) return;
     final input = await showCatchBottomSheet<HostLumaConnectionInput>(
       context: context,
       builder: (context) => HostLumaConnectionSheet(
@@ -61,10 +81,7 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
       ),
     );
     if (input == null || !mounted) return;
-    _setLocalState(() {
-      _providerMutationPending = true;
-      _mutationError = null;
-    });
+    if (!_start(HostGuestIntakeAction.connecting)) return;
     try {
       await ref
           .read(hostOperationalRosterControllerProvider)
@@ -80,20 +97,16 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
         context.l10n.hostsOperationalRosterProviderConnected,
       );
     } catch (error) {
-      if (mounted) _setLocalState(() => _mutationError = error);
+      _fail(HostGuestIntakeAction.connecting, error);
     } finally {
-      if (mounted) _setLocalState(() => _providerMutationPending = false);
+      _stop(HostGuestIntakeAction.connecting);
     }
   }
 
   Future<void> _syncProvider() async {
-    if (_providerMutationPending) return;
+    if (!_start(HostGuestIntakeAction.syncing)) return;
     final operationId = _providerSyncOperationId ??=
         _newProviderSyncOperationId();
-    _setLocalState(() {
-      _providerMutationPending = true;
-      _mutationError = null;
-    });
     try {
       final result = await ref
           .read(hostOperationalRosterControllerProvider)
@@ -113,9 +126,9 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
         ),
       );
     } catch (error) {
-      if (mounted) _setLocalState(() => _mutationError = error);
+      _fail(HostGuestIntakeAction.syncing, error);
     } finally {
-      if (mounted) _setLocalState(() => _providerMutationPending = false);
+      _stop(HostGuestIntakeAction.syncing);
     }
   }
 
@@ -125,7 +138,7 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
         .asData
         ?.value
         .mappedConnection;
-    if (connection == null || _providerMutationPending) return;
+    if (connection == null || _busy != null) return;
     final confirmed = await showCatchConfirmDialog(
       copy: catchDialogCopy(context.l10n),
       context: context,
@@ -135,10 +148,7 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
       danger: true,
     );
     if (confirmed != true || !mounted) return;
-    _setLocalState(() {
-      _providerMutationPending = true;
-      _mutationError = null;
-    });
+    if (!_start(HostGuestIntakeAction.disconnecting)) return;
     try {
       await ref
           .read(hostOperationalRosterControllerProvider)
@@ -148,13 +158,14 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
             connectionId: connection.connectionId,
           );
     } catch (error) {
-      if (mounted) _setLocalState(() => _mutationError = error);
+      _fail(HostGuestIntakeAction.disconnecting, error);
     } finally {
-      if (mounted) _setLocalState(() => _providerMutationPending = false);
+      _stop(HostGuestIntakeAction.disconnecting);
     }
   }
 
   Future<void> _pickRoster() async {
+    if (_busy != null) return;
     final operation = ++_importGeneration;
     final eventId = widget.eventId;
     final organizerId = widget.organizerId;
@@ -166,10 +177,7 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
         widget.eventId == eventId &&
         widget.organizerId == organizerId &&
         ref.read(uidProvider).asData?.value == accountId;
-    _setLocalState(() {
-      _importing = true;
-      _mutationError = null;
-    });
+    _start(HostGuestIntakeAction.importing);
     try {
       // The file goes to guests.import-list as it is: the server reads it
       // and holds its rows in the review session the review sheet opens
@@ -222,18 +230,11 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
         accountId: accountId,
         applied: applied,
       );
-    } on HostRosterImportException catch (error) {
-      if (sameScope() && mounted) {
-        showCatchNotice(
-          context,
-          hostRosterImportIssueCopy(context, error.issue),
-        );
-      }
     } catch (error) {
-      if (sameScope() && mounted) showCatchNoticeError(context, error);
+      if (sameScope()) _fail(HostGuestIntakeAction.importing, error);
     } finally {
-      if (mounted && operation == _importGeneration) {
-        _setLocalState(() => _importing = false);
+      if (operation == _importGeneration) {
+        _stop(HostGuestIntakeAction.importing);
       }
     }
   }
@@ -270,22 +271,19 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
   }
 
   Future<void> _resumeRosterIntake() async {
-    final operation = ++_importGeneration;
     final sessionId = _savedRosterIntakeSessionId;
     final eventId = widget.eventId;
     final organizerId = widget.organizerId;
     final accountId = ref.read(uidProvider).asData?.value;
-    if (sessionId == null || accountId == null) return;
+    if (sessionId == null || accountId == null || _busy != null) return;
+    final operation = ++_importGeneration;
     bool sameScope() =>
         mounted &&
         _importGeneration == operation &&
         widget.eventId == eventId &&
         widget.organizerId == organizerId &&
         ref.read(uidProvider).asData?.value == accountId;
-    _setLocalState(() {
-      _importing = true;
-      _mutationError = null;
-    });
+    _start(HostGuestIntakeAction.resuming);
     try {
       final review = await ref
           .read(hostOperationalRosterControllerProvider)
@@ -300,10 +298,10 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
         applied: applied,
       );
     } catch (error) {
-      if (sameScope() && mounted) showCatchNoticeError(context, error);
+      if (sameScope()) _fail(HostGuestIntakeAction.resuming, error);
     } finally {
-      if (mounted && operation == _importGeneration) {
-        _setLocalState(() => _importing = false);
+      if (operation == _importGeneration) {
+        _stop(HostGuestIntakeAction.resuming);
       }
     }
   }
@@ -365,11 +363,12 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
   }
 
   /// Adds one guest by hand. Opens again with what was typed and the [problem]
-  /// when the guest could not be added.
+  /// (the server's code, or the error) when the guest could not be added.
   Future<void> _showManualGuest({
     EventAttendeeImportRow? typed,
-    String? problem,
+    Object? problem,
   }) async {
+    if (_busy != null) return;
     final scopeGeneration = _importGeneration;
     final eventId = widget.eventId;
     final organizerId = widget.organizerId;
@@ -389,11 +388,8 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
       return;
     }
     final operation = ++_importGeneration;
-    _setLocalState(() {
-      _importing = true;
-      _mutationError = null;
-    });
-    String? refused;
+    _start(HostGuestIntakeAction.addingGuest);
+    Object? refused;
     try {
       refused = await _importRows(
         generation: operation,
@@ -405,16 +401,10 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
         rows: [row],
       );
     } catch (error) {
-      if (mounted &&
-          _importGeneration == operation &&
-          widget.eventId == eventId &&
-          widget.organizerId == organizerId &&
-          ref.read(uidProvider).asData?.value == accountId) {
-        showCatchNoticeError(context, error);
-      }
+      refused = error;
     } finally {
-      if (mounted && operation == _importGeneration) {
-        _setLocalState(() => _importing = false);
+      if (operation == _importGeneration) {
+        _stop(HostGuestIntakeAction.addingGuest);
       }
     }
     if (refused != null && mounted && operation == _importGeneration) {
@@ -423,10 +413,7 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
   }
 
   Future<void> _showRosterHandoff() async {
-    _setLocalState(() {
-      _creatingHandoff = true;
-      _mutationError = null;
-    });
+    if (!_start(HostGuestIntakeAction.forwarding)) return;
     try {
       final instructions = await ref
           .read(hostOperationalRosterControllerProvider)
@@ -440,10 +427,12 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
               ref.read(clipboardControllerProvider).copyText(value),
         ),
       );
+      // What was forwarded meanwhile can be checked from here.
+      if (mounted) unawaited(_loadRosterIntakeDraft());
     } catch (error) {
-      if (mounted) showCatchNoticeError(context, error);
+      _fail(HostGuestIntakeAction.forwarding, error);
     } finally {
-      if (mounted) _setLocalState(() => _creatingHandoff = false);
+      _stop(HostGuestIntakeAction.forwarding);
     }
   }
 
@@ -467,28 +456,23 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
     final importKey = format == EventAttendeeImportFormat.manual
         ? _newImportKey()
         : hostRosterImportKey(format: format, rows: rows, fileName: fileName);
-    try {
-      final result = await ref
-          .read(hostOperationalRosterControllerProvider)
-          .importAttendees(
-            eventId: eventId,
-            importKey: importKey,
-            fileName: fileName,
-            format: format,
-            rows: rows,
-          );
-      if (!sameScope() || !mounted) return null;
-      if (result.errors.isNotEmpty) return result.errors.first.code;
-      showCatchNotice(
-        context,
-        context.l10n.hostsOperationalRosterManualAdded(
-          name: rows.first.displayName,
-        ),
-      );
-      return null;
-    } catch (error) {
-      if (sameScope()) _setLocalState(() => _mutationError = error);
-      rethrow;
-    }
+    final result = await ref
+        .read(hostOperationalRosterControllerProvider)
+        .importAttendees(
+          eventId: eventId,
+          importKey: importKey,
+          fileName: fileName,
+          format: format,
+          rows: rows,
+        );
+    if (!sameScope() || !mounted) return null;
+    if (result.errors.isNotEmpty) return result.errors.first.code;
+    showCatchNotice(
+      context,
+      context.l10n.hostsOperationalRosterManualAdded(
+        name: rows.first.displayName,
+      ),
+    );
+    return null;
   }
 }

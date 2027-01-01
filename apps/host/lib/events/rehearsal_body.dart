@@ -6,7 +6,7 @@ import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// A rehearsal in board order: the practice badge, what it is, the plan's
+/// A rehearsal in board order: what it is, the plan's
 /// steps with the one to practise now, and Open the practice door and End
 /// rehearsal.
 class HostRehearsalBody extends StatelessWidget {
@@ -34,31 +34,27 @@ class HostRehearsalBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    switch (state.status) {
-      case HostRehearsalStatus.loading:
-        return const CatchPageBody.screen(child: CatchLoadingIndicator());
-      case HostRehearsalStatus.error:
-        return CatchPageBody.screen(
-          child: CatchErrorState(
+    return CatchDataBody<HostRehearsalState>(
+      data: switch (state.status) {
+        HostRehearsalStatus.loading => const CatchData.loading(),
+        HostRehearsalStatus.error => CatchData.failed(
+          CatchErrorState(
             title: l10n.hostEventsRehearsalErrorTitle,
             message: l10n.hostEventsErrorBody,
             retryLabel: l10n.hostEventsRetry,
             onRetry: onRetry,
           ),
-        );
-      case HostRehearsalStatus.running || HostRehearsalStatus.ended:
-        break;
-    }
-    final ended = state.status == HostRehearsalStatus.ended;
-    return CatchPageBody.screen(
-      child: CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
-          CatchStack(
-            direction: CatchStackDirection.row,
-            wrap: true,
-            children: [CatchBadge(label: l10n.hostEventsRehearsalBadge)],
-          ),
+        ),
+        HostRehearsalStatus.running ||
+        HostRehearsalStatus.ended => CatchData.ready(state),
+      },
+      sample: const HostRehearsalState(
+        status: HostRehearsalStatus.running,
+        guests: 12,
+      ),
+      sectionsBuilder: (state) {
+        final ended = state.status == HostRehearsalStatus.ended;
+        return [
           CatchStack(
             gap: CatchStackGap.g8,
             children: [
@@ -104,12 +100,15 @@ class HostRehearsalBody extends StatelessWidget {
                   label: l10n.hostEventsRehearsalEnd,
                   variant: CatchButtonVariant.secondary,
                   fullWidth: true,
-                  onPressed: ending ? null : onEnd,
+                  status: ending
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  onPressed: onEnd,
                 ),
               ],
             ),
-        ],
-      ),
+        ];
+      },
     );
   }
 }

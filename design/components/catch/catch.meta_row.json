@@ -61,26 +61,11 @@
         "tsType": "string"
       },
       {
-        "name": "labelColor",
-        "type": "color",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string"
-      },
-      {
         "name": "entries",
         "type": "list",
         "tsType": "CatchMetaEntry[]",
         "required": false,
         "notes": "Web only: the facts, each with a label, value, tone, href and width."
-      },
-      {
-        "name": "maxLines",
-        "type": "number",
-        "dartType": "int",
-        "tsType": "number",
-        "required": false,
-        "default": 1
       },
       {
         "name": "recipe",
@@ -106,7 +91,6 @@
     "states": [
       "default",
       "semantic-icon",
-      "semantic-label",
       "truncated",
       "rtl",
       "large-text"

@@ -51,17 +51,6 @@
         "type": "widget",
         "dartType": "Widget",
         "required": true
-      },
-      {
-        "name": "variant",
-        "type": "enum",
-        "dartType": "CatchRevealViewportVariant",
-        "required": false,
-        "default": "content",
-        "values": [
-          "content",
-          "stationaryMedia"
-        ]
       }
     ],
     "states": [

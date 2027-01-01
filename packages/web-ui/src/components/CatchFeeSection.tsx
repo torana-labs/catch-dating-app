@@ -102,7 +102,7 @@ export function CatchFeeSection({
         <div className={styles.foot}>
           <CatchText as="p" variant="body">{foot.text}</CatchText>
           {foot.action ? (
-            <CatchButton href={foot.action.href} label={foot.action.label} newTab={foot.action.newTab} onPressed={foot.action.onPressed} size="sm"
+            <CatchButton href={foot.action.href} label={foot.action.label} newTab={foot.action.newTab} onPressed={foot.action.onPressed}
               variant={foot.action.variant ?? "secondary"} />
           ) : null}
         </div>

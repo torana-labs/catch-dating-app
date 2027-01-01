@@ -78,7 +78,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ?.where((membership) => membership.isCurrent)
           .length,
       lastPayment: payments == null ? null : youLastPayment(payments),
-      paymentsLoaded: payments != null,
+      noPayments: payments != null && !payments.any(youPaid),
       quality: switch (profile.previewProfile) {
         final preview? => profileQualitySummary(preview),
         null => null,

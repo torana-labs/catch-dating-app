@@ -4157,7 +4157,9 @@ class _SettingsMutationCaptureState
   void _resetMutations() {
     SettingsController.savePreferenceMutation.reset(ref);
     SettingsController.requestAccountDeletionMutation.reset(ref);
-    SettingsController.unblockUserMutation.reset(ref);
+    SettingsController.unblockUserMutation(
+      _settingsBlockedUsers.first.uid,
+    ).reset(ref);
     AuthSessionController.signOutMutation.reset(ref);
   }
 
@@ -4197,17 +4199,25 @@ class _SettingsMutationCaptureState
         );
         break;
       case _SettingsMutationCaptureMode.unblockPending:
-        _runPending(SettingsController.unblockUserMutation);
+        _runPending(
+          SettingsController.unblockUserMutation(
+            _settingsBlockedUsers.first.uid,
+          ),
+        );
         break;
       case _SettingsMutationCaptureMode.unblockError:
         _runError(
-          SettingsController.unblockUserMutation,
+          SettingsController.unblockUserMutation(
+            _settingsBlockedUsers.first.uid,
+          ),
           StateError('Capture unblock failed'),
         );
         break;
       case _SettingsMutationCaptureMode.unblockOffline:
         _runError(
-          SettingsController.unblockUserMutation,
+          SettingsController.unblockUserMutation(
+            _settingsBlockedUsers.first.uid,
+          ),
           obviousOfflineException(),
         );
         break;

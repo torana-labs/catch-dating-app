@@ -13,13 +13,12 @@
     "DistanceRing",
     "MapRadius"
   ],
-  "summary": "Map radius annotation with fixed or available-space ring geometry, a wrapping label bounded to the ring width, and a shared label-only recipe for native geographic circles.",
+  "summary": "The ring that shows how far a distance reaches, over a map drawn without a map provider: a fixed diameter, or the space there is.",
   "dart": {
     "symbol": "CatchDistanceOverlay",
     "file": "packages/catch_ui/lib/src/components/catch_distance_overlay.dart",
     "constructors": [
-      "CatchDistanceOverlay",
-      "CatchDistanceOverlay.label"
+      "CatchDistanceOverlay"
     ]
   },
   "design": {
@@ -47,58 +46,25 @@
         "dartType": "double"
       },
       {
-        "name": "label",
-        "type": "string",
-        "required": false,
-        "dartType": "String?"
-      },
-      {
-        "name": "onTap",
-        "type": "callback",
-        "required": false,
-        "dartType": "VoidCallback?"
-      },
-      {
         "name": "fitAvailable",
         "type": "bool",
         "required": false,
         "dartType": "bool"
-      },
-      {
-        "name": "semanticLabel",
-        "type": "string",
-        "required": false,
-        "dartType": "String?"
-      },
-      {
-        "name": "semanticHint",
-        "type": "string",
-        "required": false,
-        "dartType": "String?"
       }
     ],
     "states": [
-      "ring-only",
-      "with-label",
-      "tappable-label",
+      "ring",
       "custom-size",
-      "long-label"
+      "fitted"
     ],
     "slots": [],
     "tokens": [
-      "space.s1",
-      "space.s2",
-      "radius.pill",
-      "theme.light.color.ink",
-      "theme.light.color.surface"
+      "theme.light.color.ink"
     ],
     "dartRoles": [
       "CatchLayout.distanceRingDefaultSize",
       "CatchLayout.distanceRingStrokeWidth",
-      "CatchElevation.iconButtonFloat",
-      "CatchTextStyles.control",
-      "CatchPlatformTokens.minimumInteractiveExtent",
-      "CatchSurface"
+      "CatchOpacity.distanceRing"
     ],
     "goldens": [],
     "members": [],
@@ -119,11 +85,7 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "Use for Flutter-rendered radius visuals; native map overlays remain platform-specific but should match this visual grammar.",
-      "Preserve caller-provided label casing and readable control typography; do not recreate the former tiny uppercase mono treatment.",
-      "Use CatchDistanceOverlay.label when native geographic geometry owns the circle and projects its label. Both recipes share one label renderer; passive labels are annotations, not disabled actions.",
-      "Ring labels wrap within the resolved diameter at large text sizes; label-only annotations respect their map caller's width constraints.",
-      "The label is a floating pill like a map's other controls: surface fill, soft shadow, no outline."
+      "Use it over a map drawn without a map provider; a native map draws its own circle in metres."
     ]
   },
   "governance": {
@@ -133,7 +95,7 @@
     "stateOwnership": "local-ui-only",
     "asyncOwnership": "none",
     "layoutOwnership": "internal-only",
-    "actionOwnership": "callbacks-only",
+    "actionOwnership": "none",
     "allowedDependencyLevel": "tokens-and-primitives",
     "reviewPolicy": "contract-page-canonical",
     "conceptRole": "concept",
@@ -147,6 +109,6 @@
       "catch.detail_media.scrim",
       "catch.celebration_overlay"
     ],
-    "reason": "Annotates a map radius and its edge label. MediaOverlay only paints photo readability; CelebrationOverlay plays over a whole screen for a moment. Native maps own geographic circle geometry and use the label recipe. The label shares CatchSurface interaction, but remains a passive annotation when no action is supplied; a general Button owns command hierarchy and disabled/busy states."
+    "reason": "Draws the ring of a map radius. MediaOverlay only paints photo readability; CelebrationOverlay plays over a whole screen for a moment. Native maps own geographic circle geometry."
   }
 }

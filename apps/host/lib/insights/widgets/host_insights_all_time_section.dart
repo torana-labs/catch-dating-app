@@ -26,10 +26,10 @@ class HostInsightsAllTimeSection extends StatelessWidget {
     return CatchSection(
       title: l10n.hostsHostAnalyticsLabelAllTime,
       children: [
-        CatchIndexRow(
+        CatchLinkRow(
           key: const ValueKey<String>('host-insights-rating'),
           title: l10n.hostInsightsRating,
-          subtitle: (all.toAnswer ?? 0) == 0
+          support: (all.toAnswer ?? 0) == 0
               ? l10n.hostInsightsRatingReviews(count: all.reviewCount)
               : l10n.hostInsightsRatingToAnswer(
                   reviews: l10n.hostInsightsRatingReviews(
@@ -37,30 +37,26 @@ class HostInsightsAllTimeSection extends StatelessWidget {
                   ),
                   count: all.toAnswer ?? 0,
                 ),
-          end: switch (all.rating) {
-            final rating? => CatchRowEnd.value(
-              NumberFormat('0.0', locale).format(rating),
-            ),
-            null => const CatchRowEnd.opens(),
+          value: switch (all.rating) {
+            final rating? => NumberFormat('0.0', locale).format(rating),
+            null => null,
           },
           onTap: onOpenReviews,
         ),
-        CatchIndexRow(
-          title: l10n.hostOrganizerStatFollowers,
-          end: CatchRowEnd.value(allTimeCount(all.followers)),
-          onTap: null,
+        CatchFactRow(
+          label: l10n.hostOrganizerStatFollowers,
+          value: allTimeCount(all.followers),
         ),
-        CatchIndexRow(
-          title: l10n.hostsHostOrganizerLabelEventsHosted,
-          end: CatchRowEnd.value(allTimeCount(all.eventsHosted)),
-          onTap: null,
+        CatchFactRow(
+          label: l10n.hostsHostOrganizerLabelEventsHosted,
+          value: allTimeCount(all.eventsHosted),
         ),
         if (all.showsCameBack)
-          CatchIndexRow(
+          CatchLinkRow(
             key: const ValueKey<String>('host-insights-came-back'),
             title: l10n.hostInsightsCameBackAllTime,
-            subtitle: l10n.hostInsightsCameBackAllTimeNote,
-            end: CatchRowEnd.value(allTimeCount(all.cameBack)),
+            support: l10n.hostInsightsCameBackAllTimeNote,
+            value: allTimeCount(all.cameBack),
             onTap: onOpenCameBack,
           ),
       ],

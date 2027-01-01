@@ -17,7 +17,6 @@ class CatchPaintSurface extends StatelessWidget {
     this.tone = CatchSurfaceTone.surface,
     this.emphasis = CatchSurfaceEmphasis.flat,
     this.padding,
-    this.margin,
     this.width,
     this.height,
     this.radius = CatchRadius.lg,
@@ -25,7 +24,6 @@ class CatchPaintSurface extends StatelessWidget {
     this.borderRole,
     this.borderSpec,
     this.backgroundColor,
-    this.gradient,
     this.boxShadow,
     this.clipBehavior = Clip.none,
     this.onTap,
@@ -37,7 +35,6 @@ class CatchPaintSurface extends StatelessWidget {
   final CatchSurfaceTone tone;
   final CatchSurfaceEmphasis emphasis;
   final EdgeInsetsGeometry? padding;
-  final EdgeInsetsGeometry? margin;
   final double? width;
   final double? height;
   final double radius;
@@ -50,7 +47,6 @@ class CatchPaintSurface extends StatelessWidget {
   final CatchBorderSpec? borderSpec;
 
   final Color? backgroundColor;
-  final Gradient? gradient;
   final List<BoxShadow>? boxShadow;
   final Clip clipBehavior;
   final VoidCallback? onTap;
@@ -80,11 +76,9 @@ class CatchPaintSurface extends StatelessWidget {
       curve: CatchMotion.standardCurve,
       width: width,
       height: height,
-      margin: margin,
       clipBehavior: clipBehavior,
       decoration: BoxDecoration(
-        color: gradient == null ? backgroundColor ?? _color(t) : null,
-        gradient: gradient,
+        color: backgroundColor ?? _color(t),
         borderRadius: effectiveBorderRadius,
         boxShadow: boxShadow ?? _shadows,
       ),
@@ -108,8 +102,6 @@ class CatchPaintSurface extends StatelessWidget {
   Color _color(CatchTokens t) {
     return switch (tone) {
       CatchSurfaceTone.surface => t.surface,
-      CatchSurfaceTone.raised => t.raised,
-      CatchSurfaceTone.primarySoft => t.primarySoft,
       CatchSurfaceTone.transparent => Colors.transparent,
     };
   }
@@ -118,7 +110,6 @@ class CatchPaintSurface extends StatelessWidget {
     return switch (emphasis) {
       CatchSurfaceEmphasis.flat => CatchElevation.none,
       CatchSurfaceEmphasis.subtle => CatchElevation.card,
-      CatchSurfaceEmphasis.raised => CatchElevation.raised,
       CatchSurfaceEmphasis.floating => CatchElevation.overlay,
     };
   }

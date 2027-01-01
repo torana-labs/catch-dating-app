@@ -5,7 +5,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,7 +21,9 @@ class OrganizerHelpScreen extends ConsumerStatefulWidget {
 }
 
 class _OrganizerHelpScreenState extends ConsumerState<OrganizerHelpScreen> {
-  bool _opening = false;
+  /// The link that is opening, and the last one that didn't open.
+  String? _opening;
+  String? _failed;
 
   @override
   Widget build(BuildContext context) {
@@ -61,53 +62,56 @@ class _OrganizerHelpScreenState extends ConsumerState<OrganizerHelpScreen> {
           title: l10n.hostOrganizerRowHelp,
           back: CatchTopBarBack(label: l10n.hostOrganizerBack),
         ),
-        body: CatchPageBody.screen(
-          gap: CatchPageBodyGap.tight,
-          children: [
-            CatchSection(
-              container: CatchSectionVariant.menu,
-              empty: l10n.hostOrganizerHelpEmpty,
-              footer: version == null
-                  ? null
-                  : CatchText(
-                      l10n.hostOrganizerHelpVersion(version: version),
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.secondary,
-                    ),
-              children: [
-                for (final link in links)
-                  CatchIndexRow(
-                    key: ValueKey<String>('help-row-${link.id}'),
-                    title: link.title,
-                    subtitle: link.note,
-                    end: const CatchRowEnd.opens(),
-                    onTap: _opening ? null : () => unawaited(_open(link.url)),
+        body: CatchPageBody.sections([
+          CatchSection(
+            empty: l10n.hostOrganizerHelpEmpty,
+            footer: version == null
+                ? null
+                : CatchText(
+                    l10n.hostOrganizerHelpVersion(version: version),
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
                   ),
+            children: [
+              for (final (:id, :title, :note, :url) in links) ...[
+                if (id == _failed)
+                  CatchNotice.inline(
+                    body: l10n.safetySettingsScreenExternalLinkOpenFailed,
+                    tone: CatchNoticeTone.danger,
+                  ),
+                CatchLinkRow(
+                  key: ValueKey<String>('help-row-$id'),
+                  title: title,
+                  support: note,
+                  busy: id == _opening,
+                  onTap: _opening == null
+                      ? () => unawaited(_open(id, url))
+                      : null,
+                ),
               ],
-            ),
-          ],
-        ),
+            ],
+          ),
+        ]),
       ),
     );
   }
 
-  Future<void> _open(Uri uri) async {
-    if (_opening) return;
-    setState(() => _opening = true);
+  Future<void> _open(String id, Uri uri) async {
+    setState(() {
+      _opening = id;
+      _failed = null;
+    });
     var opened = false;
     try {
-      // provider-graph: ownership-widget-async:_OrganizerHelpScreenState._open:await:externalLinkControllerProvider.openExternal watch CAT156 -- Opening an external link through the platform link controller; the widget holds only a local opening flag to stop double taps. Mechanical launcher feedback.
+      // provider-graph: ownership-widget-async:_OrganizerHelpScreenState._open:await:externalLinkControllerProvider.openExternal watch CAT156 -- Opening an external link through the platform link controller; the widget holds only which link is opening, so its row can't be tapped twice. Mechanical launcher feedback.
       opened = await ref.read(externalLinkControllerProvider).openExternal(uri);
     } on Object {
-      // The notice below is the visible result of a failed launch.
-    } finally {
-      if (mounted) setState(() => _opening = false);
+      // The notice over the row is the visible result of a failed launch.
     }
-    if (!opened && mounted) {
-      showCatchNotice(
-        context,
-        context.l10n.safetySettingsScreenExternalLinkOpenFailed,
-      );
-    }
+    if (!mounted) return;
+    setState(() {
+      _opening = null;
+      _failed = opened ? null : id;
+    });
   }
 }

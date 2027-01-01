@@ -1139,7 +1139,7 @@ Screen composition is a closed family, not a per-feature assembly exercise:
   `CatchScreen.fullBleed` for a map, splash or welcome. It is the only
   production location allowed to instantiate Material `Scaffold`. It
   centralizes page surface, keyboard resize, safe areas, the primary scroll
-  view, the status banner under the top bar, and clearance above a floating
+  view, the clear space under the top bar, and clearance above a floating
   bottom bar, without forcing unlike routes into one visual form.
 - A root shell destination draws `CatchScreen` with a `tabHome` top bar. A
   destination with peer views (People with Messages and Forms, an event's
@@ -1248,14 +1248,14 @@ Persistent context uses `CatchBannerStatus`, not queued notices.
 `AppRouterRoot` publishes honest connectivity context through `CatchBannerStatusScope`
 above the navigator for both apps, including pushed routes. A route may add
 local context by wrapping its screen in its own `CatchBannerStatusScope`.
-`CatchScreen` consumes that scope once, shows the
-banner under its top bar and clears the scope for nested content. Standard
-body spacing remains 16 pt after the banner. Standalone/step-flow surfaces with owned safe areas place
+`CatchTopBar` reads that scope and draws it as its last line; `CatchScreen`
+draws it only where there is no bar, and clears the scope for nested content.
+Standard body spacing remains 16 pt after the line. Standalone/step-flow surfaces with owned safe areas place
 context above their body; explicitly edge-owned workspace canvases still
 delegate header composition to their semantic owner.
 
-`CatchBanner.statuses` owns full-width paint, common icon/label/detail/action
-lanes, wrapping and touch targets. It does not read providers, position an
+`CatchBanner.statuses` owns the line's icon, words, link, wrapping and touch
+target, and paints no ground of its own. It does not read providers, position an
 overlay, dismiss itself or infer retry/sync behavior. The resolved
 `catch_status_strip_is_layout_owned` lint prohibits feature construction
 (including aliases and constructor tear-offs); features supply data instead.
@@ -1666,7 +1666,7 @@ remain in `packages/platform/lib/theme` until their Phase 3 disposition.
 | Semantic layout role | `package:catch_tokens/catch_tokens.dart` or a shared primitive | `CatchGaps.section`, `CatchInsets.pageBody`, `CatchLayout.maxContentWidth` | A value describes a repeated relationship or viewport/content contract. |
 | Expressive palette role | `ActivityPalette` / `CatchTokens` theme extensions | activity swatches, functional status colors, photo grade overlays | Color communicates activity, state, or theme meaning rather than decoration. |
 | Component contract | Owning component or primitive | profile tab body padding, ticket geometry, control shell sizing | A value is tied to one component family and should not become a global token yet. |
-| Sanctioned art | Painter/canvas owner with a narrow comment | graded image grain, activity artwork, map-pin canvas colors pending policy | Raw values are part of deliberate illustration/canvas output and are not layout tokens. |
+| Sanctioned art | Painter/canvas owner with a narrow comment | activity artwork, map-pin canvas colors pending policy | Raw values are part of deliberate illustration/canvas output and are not layout tokens. |
 
 Do not add a new token namespace just because one raw value exists. Add a
 primitive token when the value belongs to the global scale; add a semantic role
@@ -2457,7 +2457,7 @@ notices. F6 or Shift+F6 transfers focus between notice controls and the prior
 route focus; showing a notice never steals keyboard focus. Text wraps and
 long actions move below the content when their measured widths do not fit.
 Arrival cards never consume header/body layout space. They sit
-above title, tabs and persistent status strips, including on pushed routes.
+above title, tabs and the bar's last line, including on pushed routes.
 `catch_notice_host_is_app_owned` rejects route-local hosts and
 `catch_notification_delivery_is_service_owned` rejects raw foreground SDK
 subscriptions outside `FcmService`; both rules resolve aliases/tear-offs.
@@ -3299,16 +3299,15 @@ provider-free; `hostTodayController` composes the listeners and the cached
 host report; the event and attention bindings live in the events and
 insights `parts/`). `apps/host/lib/create` is the second: `CreateScreen` owns the
 create session (`createController`, keyed by the screen's `CreateFlowArgs`),
-the pickers, the contained sheets and navigation, and renders one step screen
-per step on phones (`CreateBasicsScreen`, `CreateWhenScreen`,
-`CreateTicketsScreen`, `CreatePlanScreen`, `CreateShareScreen`, each a
-`CreateStepLayout` with the step top bar and the bar dock) or
+the pickers, the sheets over a step and navigation, and renders one
+`CreateStepLayout` per step on phones (the step top bar, the step's form and
+the bar dock), then `CreateShareScreen`, or
 `CreateEditorScreen` (the editor pane layout with the step list and the live
 poster) on expanded windows. The bodies take `CreateFlowState` and
 `CreateHandlers` and watch nothing; the draft is the form, and every write is
 a progressive-setup command (create, basics update, details, preferences,
 publication) through the setup controllers, which follow their listeners.
-The draft poster and the plan step row live in the events `parts/`. The
+The draft poster lives in the events `parts/`. The
 folders move into `apps/host` unchanged with the router.
 
 #### Phase library shims reach zero
@@ -5299,8 +5298,9 @@ Root titles use `CatchTopBar.screen`, with the platform `headline` role, optiona
 `bodyS`, and leading/action/search slots in the canonical renderer.
 The former `CatchScreenHeader` renderer is retired.
 
-Preferred size and paint use the same scaled line budgets. At text scale 1.5
-or greater titles and subtitles may use two lines and actions reflow underneath.
+Preferred size and paint use the same scaled line budgets. At text scale 1.3
+or greater a title may use four lines, under its actions where they leave it too
+little room.
 Feature screens must not compensate with their own line counts or heights.
 The scaffold passes its actual constrained width to `preferredSizeFor`; a wider
 window MediaQuery must not make a narrow route reserve fewer title lines.

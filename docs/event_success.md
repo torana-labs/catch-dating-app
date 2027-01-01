@@ -1910,7 +1910,7 @@ unconfirmed request; throttling does not prove an earlier save failed.
 
 The live runtime opens one guest's `EventAssistanceVisitSheet` from the
 checkpoint request sheet. Rehearsal shows `EventAssistanceSweepSection`
-and `EventAssistanceVisitSection` through synthetic adapters. Both show the current
+and `EventAssistanceVisitForm` through synthetic adapters. Both show the current
 recorded result, explicit returned/departed/unmarked actions, saving, unconfirmed
 retry, changed-review and saved states. Dismissal preserves the pending owner;
 account changes remove the private review. Checkpoint-scoped reads include a clear

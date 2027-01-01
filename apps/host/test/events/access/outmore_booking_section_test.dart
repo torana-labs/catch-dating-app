@@ -287,16 +287,39 @@ void main() {
     await tester.tap(_switch);
     await tester.pump();
     expect(value(), isTrue);
-    // One change at a time.
-    await tester.tap(_switch);
-    await tester.pump();
-    expect(saves, hasLength(1));
-    expect(value(), isTrue);
 
     saves.single.completeError(StateError('offline'));
     await pumpFeatureUi(tester);
     expect(value(), isFalse);
     expect(find.byType(CatchLocalizedErrorBanner), findsOneWidget);
+  });
+
+  testWidgets('a change of mind while the first is saved is kept', (
+    tester,
+  ) async {
+    final asked = <bool>[];
+    final saves = <Completer<void>>[];
+    await _pump(
+      tester,
+      _event(),
+      onChanged: (on) {
+        asked.add(on);
+        saves.add(Completer<void>());
+        return saves.last.future;
+      },
+    );
+    await tester.tap(_switch);
+    await tester.pump();
+    await tester.tap(_switch);
+    await tester.pump();
+    expect(asked, [true, false]);
+    expect(tester.widget<CatchSettingRow>(_switch).value, isFalse);
+
+    for (final save in saves) {
+      save.complete();
+    }
+    await pumpFeatureUi(tester);
+    expect(tester.widget<CatchSettingRow>(_switch).value, isFalse);
   });
 
   testWidgets('booking that is open can be closed, whatever changed since', (

@@ -1,13 +1,17 @@
 part of 'host_operational_roster_section.dart';
 
+enum _GuestField { name, email }
+
+/// Adds one guest by hand: a name, and a phone number, an email and places
+/// when the host has them. It closes with the guest to add.
 class HostManualAttendeeSheet extends StatefulWidget {
   const HostManualAttendeeSheet({super.key, this.typed, this.problem});
 
   /// What was typed before, when that guest could not be added.
   final EventAttendeeImportRow? typed;
 
-  /// The code of why that guest could not be added.
-  final String? problem;
+  /// Why that guest could not be added: the server's code, or the error.
+  final Object? problem;
 
   @override
   State<HostManualAttendeeSheet> createState() =>
@@ -15,103 +19,112 @@ class HostManualAttendeeSheet extends StatefulWidget {
 }
 
 class _HostManualAttendeeSheetState extends State<HostManualAttendeeSheet> {
-  late final _nameController = TextEditingController(
-    text: widget.typed?.displayName,
-  );
-  late final _phoneController = TextEditingController(
-    text: widget.typed?.phone,
-  );
-  late final _emailController = TextEditingController(
-    text: widget.typed?.email,
-  );
-  var _showNameError = false;
+  late var _name = widget.typed?.displayName ?? '';
+  late var _email = widget.typed?.email ?? '';
+  late var _phone = switch (widget.typed?.phone) {
+    null => (dialCode: defaultCountryMarket.dialCode, number: ''),
+    final typed =>
+      splitPhoneNumber(typed) ??
+          (dialCode: defaultCountryMarket.dialCode, number: typed),
+  };
   late var _places = widget.typed?.partySize ?? 1;
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _phoneController.dispose();
-    _emailController.dispose();
-    super.dispose();
-  }
+  var _checked = false;
 
   @override
   Widget build(BuildContext context) {
-    return CatchSheet.sections(
-      [
-        CatchFieldLanes.divided(
-          children: [
-            CatchField.input(
-              copy: catchFieldCopy(context.l10n),
-              title: context.l10n.hostsOperationalRosterFieldName,
-              contract: CatchContractConstraints
-                  .importEventAttendeesCallablePayloadRowsItemsDisplayName,
-              controller: _nameController,
-              errorText: _showNameError
-                  ? context.l10n.hostsOperationalRosterManualNameRequired
-                  : null,
-            ),
-            CatchField.input(
-              copy: catchFieldCopy(context.l10n),
-              title: context.l10n.hostsOperationalRosterFieldPhone,
-              contract: CatchContractConstraints
-                  .importEventAttendeesCallablePayloadRowsItemsPhone,
-              controller: _phoneController,
-              keyboardType: TextInputType.phone,
-            ),
-            CatchField.input(
-              copy: catchFieldCopy(context.l10n),
-              title: context.l10n.hostsOperationalRosterFieldEmail,
-              contract: CatchContractConstraints
-                  .importEventAttendeesCallablePayloadRowsItemsEmail,
-              controller: _emailController,
-              keyboardType: TextInputType.emailAddress,
-            ),
-            CatchStepperField(
-              title: context.l10n.hostsOperationalRosterFieldPlaces,
-              contract: CatchContractConstraints
-                  .importEventAttendeesCallablePayloadRowsItemsPartySize,
-              value: _places,
-              min: 1,
-              max: 20,
-              onChanged: (value) => setState(() => _places = value.toInt()),
-              decreaseSemanticLabel:
-                  context.l10n.hostsOperationalRosterPlacesFewer,
-              increaseSemanticLabel:
-                  context.l10n.hostsOperationalRosterPlacesMore,
-            ),
-          ],
-        ),
-      ],
-      title: context.l10n.hostsOperationalRosterManualTitle,
-      subtitle: context.l10n.hostsOperationalRosterManualSubtitle,
-      primary: CatchDockAction(
-        label: context.l10n.hostsOperationalRosterManualSave,
-        onPressed: _submit,
-      ),
-      error: switch (widget.problem) {
-        null => null,
-        'invalid-phone' || 'shared-phone-identity' =>
-          context.l10n.hostsOperationalRosterManualPhoneProblem,
-        'invalid-email' =>
-          context.l10n.hostsOperationalRosterManualEmailProblem,
-        _ => context.l10n.hostsOperationalRosterManualProblem,
+    final l10n = context.l10n;
+    return CatchFormScope(
+      limits: {
+        _GuestField.name: CatchContractConstraints
+            .importEventAttendeesCallablePayloadRowsItemsDisplayName
+            .limits,
+        _GuestField.email: CatchContractConstraints
+            .importEventAttendeesCallablePayloadRowsItemsEmail
+            .limits,
       },
+      child: CatchSheet.sections(
+        [
+          CatchStack(
+            children: [
+              CatchTextField(
+                field: _GuestField.name,
+                label: l10n.hostsOperationalRosterFieldName,
+                mode: CatchTextFieldMode.name,
+                value: _name,
+                error: _checked && _name.trim().isEmpty
+                    ? l10n.hostsOperationalRosterManualNameRequired
+                    : null,
+                onChanged: (value) => setState(() => _name = value),
+              ),
+              PhoneNumberField(
+                // No contract: the import reads the whole number.
+                label: l10n.hostsOperationalRosterFieldPhone,
+                optional: true,
+                value: _phone,
+                error: _checked && !programPhoneReady(_wholePhone)
+                    ? l10n.hostsOperationalRosterManualPhoneProblem
+                    : null,
+                onChanged: (value) => setState(() => _phone = value),
+              ),
+              CatchTextField(
+                field: _GuestField.email,
+                label: l10n.hostsOperationalRosterFieldEmail,
+                mode: CatchTextFieldMode.email,
+                optional: true,
+                value: _email,
+                onChanged: (value) => setState(() => _email = value),
+              ),
+              CatchStepperField(
+                title: l10n.hostsOperationalRosterFieldPlaces,
+                contract: CatchContractConstraints
+                    .importEventAttendeesCallablePayloadRowsItemsPartySize,
+                value: _places,
+                min: 1,
+                max: 20,
+                onChanged: (value) => setState(() => _places = value),
+                decreaseSemanticLabel: l10n.hostsOperationalRosterPlacesFewer,
+                increaseSemanticLabel: l10n.hostsOperationalRosterPlacesMore,
+              ),
+            ],
+          ),
+        ],
+        title: l10n.hostsOperationalRosterManualTitle,
+        subtitle: l10n.hostsOperationalRosterManualSubtitle,
+        primary: CatchDockAction(
+          label: l10n.hostsOperationalRosterManualSave,
+          onPressed: _submit,
+        ),
+        error: switch (widget.problem) {
+          null => null,
+          'invalid-phone' || 'shared-phone-identity' =>
+            l10n.hostsOperationalRosterManualPhoneProblem,
+          'invalid-email' => l10n.hostsOperationalRosterManualEmailProblem,
+          String() => l10n.hostsOperationalRosterManualProblem,
+          final error => appErrorMessage(
+            error,
+            l10n: l10n,
+            context: AppErrorContext.event,
+          ),
+        },
+      ),
     );
   }
 
+  String get _wholePhone =>
+      programPhoneNumber(dialCode: _phone.dialCode, typed: _phone.number);
+
   void _submit() {
-    final name = _nameController.text.trim();
-    if (name.isEmpty) {
-      setState(() => _showNameError = true);
+    final name = _name.trim();
+    if (name.isEmpty || !programPhoneReady(_wholePhone)) {
+      setState(() => _checked = true);
       return;
     }
     Navigator.of(context).pop(
       EventAttendeeImportRow(
         rowId: 'manual',
         displayName: name,
-        phone: _nullableText(_phoneController.text),
-        email: _nullableText(_emailController.text),
+        phone: _nullableText(_wholePhone),
+        email: _nullableText(_email),
         partySize: _places,
         status: EventAttendeeStatus.registered,
       ),

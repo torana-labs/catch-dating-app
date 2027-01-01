@@ -219,42 +219,57 @@ void main() {
         color: CatchTokens.editorialBlack,
       ),
       'a live marker': const CatchMarker(live: true),
-      'a ring that empties': const CatchCountdownIndicator(
-        seconds: 30,
-        variant: CatchCountdownIndicatorVariant.ring,
-      ),
       'a loading shimmer': CatchSkeleton.content(
         child: Text(CatchSkeleton.samplePersonName),
       ),
     };
 
     moving.forEach((name, widget) {
-      testWidgets(name, (tester) async {
-        tester.view.devicePixelRatio = 1;
-        tester.view.physicalSize = const Size(400, 800);
-        addTearDown(tester.view.reset);
-        await tester.pumpWidget(
-          MaterialApp(
-            home: CatchRoot(
-              theme: CatchThemeMode.day,
-              child: CatchScreen(
-                topBar: _topBar,
-                body: Column(children: [widget, const Text('Guest 0')]),
-              ),
-            ),
-          ),
-        );
-        await pumpUiFor(tester, const Duration(milliseconds: 500));
-        final painted = await _painted(() async {
-          for (var frame = 0; frame < 10; frame++) {
-            await pumpUiFor(tester, const Duration(milliseconds: 100));
-          }
-        });
-        expect(tester.binding.hasScheduledFrame, isTrue, reason: 'It moves.');
-        expect(painted, isEmpty);
-      });
+      testWidgets(name, (tester) => _expectPaintsAlone(tester, widget));
+    });
+
+    // It starts at half a second and stops before the next figure, whose text
+    // lays the page out once.
+    testWidgets('a countdown, between two figures', (tester) async {
+      await _expectPaintsAlone(
+        tester,
+        const CatchCountdownIndicator(seconds: 30),
+        frames: 4,
+      );
+      expect(find.text('30'), findsOneWidget);
     });
   });
+}
+
+/// [widget] moves for [frames] tenths of a second, and the text under it is
+/// never painted again.
+Future<void> _expectPaintsAlone(
+  WidgetTester tester,
+  Widget widget, {
+  int frames = 10,
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = const Size(400, 800);
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      home: CatchRoot(
+        theme: CatchThemeMode.day,
+        child: CatchScreen(
+          topBar: _topBar,
+          body: Column(children: [widget, const Text('Guest 0')]),
+        ),
+      ),
+    ),
+  );
+  await pumpUiFor(tester, const Duration(milliseconds: 500));
+  final painted = await _painted(() async {
+    for (var frame = 0; frame < frames; frame++) {
+      await pumpUiFor(tester, const Duration(milliseconds: 100));
+    }
+  });
+  expect(tester.binding.hasScheduledFrame, isTrue, reason: 'It moves.');
+  expect(painted, isEmpty);
 }
 
 const _copy = CatchFieldCopy(

@@ -1,8 +1,9 @@
+import 'package:catch_host_app/events/access/staff_phone.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_group_staff_copy.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_group_staff.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
+import 'package:catch_platform/forms/phone_number_field.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,7 +21,11 @@ class HostGroupDutySheet extends StatefulWidget {
     super.key,
     required this.groups,
     required this.paceGroups,
+    this.dialCode,
   });
+
+  /// The country code to start on; null starts on the default one.
+  final String? dialCode;
 
   final List<({String id, String label})> groups;
 
@@ -32,16 +37,13 @@ class HostGroupDutySheet extends StatefulWidget {
 }
 
 class _HostGroupDutySheetState extends State<HostGroupDutySheet> {
-  final _phoneController = TextEditingController();
+  late PhoneParts _phone = (
+    dialCode: widget.dialCode ?? defaultCountryMarket.dialCode,
+    number: '',
+  );
   late String _groupId = widget.groups.first.id;
   var _duty = AssistanceGroupDuty.lead;
   var _showPhoneError = false;
-
-  @override
-  void dispose() {
-    _phoneController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,41 +51,41 @@ class _HostGroupDutySheetState extends State<HostGroupDutySheet> {
     return CatchSheet.sections(
       [
         CatchSection(
+          dividers: CatchSectionPlacement.none,
           children: [
-            CatchField.input(
-              copy: catchFieldCopy(l10n),
-              title: l10n.hostsEventStaffPhone,
-              contract: CatchContractConstraints
-                  .grantEventStaffCallablePayloadPhoneNumber,
-              controller: _phoneController,
-              keyboardType: TextInputType.phone,
-              helperText: l10n.hostGroupDutiesPhoneHelp,
-              errorText: _showPhoneError
-                  ? l10n.hostsEventStaffPhoneRequired
-                  : null,
+            PhoneNumberField(
+              // No contract: staffPhoneNumber checks the whole number.
+              label: l10n.hostsEventStaffPhone,
+              value: _phone,
+              help: l10n.hostGroupDutiesPhoneHelp,
+              error: _showPhoneError ? l10n.hostsEventStaffPhoneRequired : null,
+              onChanged: (phone) => setState(() => _phone = phone),
             ),
             if (widget.groups.length > 1)
-              CatchField<String>.select(
-                copy: catchFieldCopy(l10n),
-                title: l10n.hostEventRehearsalStaffGroup,
-                contractExemption:
-                    "One of the event's own groups; the server checks it again.",
-                values: [for (final group in widget.groups) group.id],
+              CatchChoiceField<String>(
+                label: l10n.hostEventRehearsalStaffGroup,
                 value: _groupId,
-                itemLabelBuilder: (id) =>
-                    widget.groups.firstWhere((group) => group.id == id).label,
-                onChanged: (id) => setState(() => _groupId = id ?? _groupId),
+                options: [
+                  for (final group in widget.groups)
+                    CatchSelectionMenuItem(value: group.id, label: group.label),
+                ],
+                onChanged: (id) => setState(() => _groupId = id!),
               ),
-            CatchField<AssistanceGroupDuty>.select(
-              copy: catchFieldCopy(l10n),
-              title: l10n.hostEventRehearsalStaffDuty,
-              contractExemption:
-                  'One of the fixed group duties; the server checks it again.',
-              values: assistanceGroupDutiesFor(paceGroup: widget.paceGroups),
+            CatchChoiceField<AssistanceGroupDuty>(
+              label: l10n.hostEventRehearsalStaffDuty,
               value: _duty,
-              itemLabelBuilder: (duty) => assistanceGroupDutyLabel(l10n, duty),
-              helperText: assistanceGroupDutyBody(l10n, _duty),
-              onChanged: (duty) => setState(() => _duty = duty ?? _duty),
+              options: [
+                for (final duty in assistanceGroupDutiesFor(
+                  paceGroup: widget.paceGroups,
+                ))
+                  CatchSelectionMenuItem(
+                    value: duty,
+                    label: assistanceGroupDutyLabel(l10n, duty),
+                    sublabel: assistanceGroupDutyBody(l10n, duty),
+                  ),
+              ],
+              help: assistanceGroupDutyBody(l10n, _duty),
+              onChanged: (duty) => setState(() => _duty = duty!),
             ),
           ],
         ),
@@ -98,8 +100,8 @@ class _HostGroupDutySheetState extends State<HostGroupDutySheet> {
   }
 
   void _submit() {
-    final phone = _phoneController.text.trim();
-    if (phone.length < 8) {
+    final phone = staffPhoneNumber(_phone);
+    if (phone == null) {
       setState(() => _showPhoneError = true);
       return;
     }

@@ -45,8 +45,7 @@ class _OutmoreBookingSectionState extends State<OutmoreBookingSection> {
   @override
   void didUpdateWidget(OutmoreBookingSection oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (_isOpen(widget.event) != _isOpen(oldWidget.event) ||
-        widget.mutation.hasError) {
+    if (_isOpen(widget.event) == _picked || widget.mutation.hasError) {
       _picked = null;
     }
   }
@@ -94,7 +93,6 @@ class _OutmoreBookingSectionState extends State<OutmoreBookingSection> {
                 'Booking is opened and closed by its own command, which reads '
                 'the event for the mode.',
             onChanged: (on) {
-              if (mutation.isPending) return;
               setState(() => _picked = on);
               widget.onChanged(on);
             },

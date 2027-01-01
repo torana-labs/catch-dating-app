@@ -84,7 +84,7 @@ function PickStep({controller, focus}: {controller: WalkthroughBookingController
 
 function UpcomingLink({managePath}: {managePath: string | null}) {
   if (walkthroughManagePageLive && managePath) {
-    return <CatchStack align="start"><CatchButton href={managePath} label={copy.done.manage} size="sm" variant="secondary" /></CatchStack>;
+    return <CatchStack align="start"><CatchButton href={managePath} label={copy.done.manage} variant="secondary" /></CatchStack>;
   }
   return <CatchText as="p" tone="secondary" variant="body-small">{copy.done.changeOnWhatsapp}</CatchText>;
 }
@@ -110,7 +110,7 @@ function DetailsStep({controller, focus}: {controller: WalkthroughBookingControl
             subtitle={local && controller.timeZone ? fill(copy.localTime, {local, zone: controller.timeZone}) : undefined} />
         </CatchSection>
         <CatchStack align="start">
-          <CatchButton label={copy.changeTime} onPressed={controller.busy ? null : controller.changeTime} size="sm" variant="quiet" />
+          <CatchButton label={copy.changeTime} onPressed={controller.busy ? null : controller.changeTime} variant="quiet" />
         </CatchStack>
       </CatchStack>
       <CatchForm aria-label={copy.details.title} noValidate onSubmit={controller.submitDetails} pending={controller.busy}>
@@ -179,7 +179,7 @@ function WalkthroughBooking({form, fallback}: {form: PlaybookLeadForm; fallback:
       <CatchStack gap={12}>
         <CatchStack align="start" gap={8} role="status">
           <CatchText as="p" variant="body">{unavailableText(stage.reason)}</CatchText>
-          {stage.reason === "loadFailed" ? <CatchButton label={copy.retry} onPressed={controller.load} size="sm" variant="secondary" /> : null}
+          {stage.reason === "loadFailed" ? <CatchButton label={copy.retry} onPressed={controller.load} variant="secondary" /> : null}
         </CatchStack>
         {fallback}
       </CatchStack>

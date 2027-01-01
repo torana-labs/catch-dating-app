@@ -19,6 +19,17 @@ describe("CatchButton", () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
+  it("draws a quiet button as words without a box, except where it fills its width or ends a row", () => {
+    render(<>
+      <CatchButton label="Alone" onPressed={() => undefined} variant="quiet" />
+      <CatchButton fullWidth label="Wide" onPressed={() => undefined} variant="quiet" />
+      <CatchButton label="Boxed" onPressed={() => undefined} variant="secondary" />
+      <CatchIndexRow title="Web address" trailing={<CatchButton label="Row" onPressed={() => undefined} variant="quiet" />} />
+    </>);
+    expect(["Alone", "Wide", "Boxed", "Row"].map((name) => screen.getByRole("button", {name}).dataset.bare))
+      .toEqual(["true", undefined, undefined, undefined]);
+  });
+
   it("disables a null action and keeps a loading button focusable but inert", () => {
     const pressed = vi.fn();
     render(<><CatchButton label="Book" onPressed={null} /><CatchButton label="Booking" onPressed={pressed} status="loading" /></>);
@@ -90,7 +101,7 @@ describe("CatchButton at the end of a row", () => {
       <CatchTable columns={[{key: "name", label: "Host"}, {key: "id", label: "Actions", render: () => open("Open the line")}]} label="Hosts" rows={[{id: "a", name: "Night Owls"}]} />
     </>);
     for (const name of ["Copy", "Open the row", "Open the line"]) {
-      expect(screen.getByRole("button", {name}).dataset, name).toMatchObject({place: "row", size: "sm", variant: "secondary"});
+      expect(screen.getByRole("button", {name}).dataset, name).toMatchObject({size: "sm", variant: "secondary"});
     }
   });
 
@@ -99,9 +110,8 @@ describe("CatchButton at the end of a row", () => {
       <CatchIndexRow title="Terms" trailing={<CatchButton label="Read" onPressed={() => undefined} recipe="text" />} />
       <CatchButton label="Save" onPressed={() => undefined} />
     </>);
-    expect(screen.getByRole("button", {name: "Read"}).dataset.place).toBeUndefined();
+    expect(screen.getByRole("button", {name: "Read"}).dataset).toMatchObject({recipe: "text"});
     expect(screen.getByRole("button", {name: "Save"}).dataset).toMatchObject({size: "lg"});
-    expect(screen.getByRole("button", {name: "Save"}).dataset.place).toBeUndefined();
   });
 });
 

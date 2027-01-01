@@ -14,11 +14,12 @@ import styles from "./CatchButton.module.css";
  */
 export type CatchButtonVariant = "primary" | "secondary" | "ghost" | "quiet" | "accent" | "danger" | "light";
 /**
- * lg 48px (the default), md 40px, sm 32px. The apps have two heights, 48 and
- * 36; the web's pages are still to follow. At the end of a row and in a notice
- * the button is 36px whatever its caller names.
+ * The place decides the height (R7 in docs/ui_rules.md). lg, the default, is
+ * 48px: on the page, in a block and in the dock. sm is 36px and never primary:
+ * in a row of tools or under a row. At the end of a row and in a notice the
+ * button is sm whatever its caller names.
  */
-export type CatchButtonSize = "sm" | "md" | "lg";
+export type CatchButtonSize = "sm" | "lg";
 export type CatchButtonStatus = "idle" | "loading";
 /** The text recipe's label color. */
 export type CatchButtonTone = "primary" | "neutral" | "danger";
@@ -175,6 +176,9 @@ export function CatchButton(props: CatchButtonProps) {
       break;
   }
 
+  // A quiet button is words without a box: they start where the content starts.
+  const bare = recipe === "default" && variant === "quiet" && !fullWidth && !rowEnd;
+
   const content = (
     <>
       <span className={styles.content}>
@@ -199,10 +203,10 @@ export function CatchButton(props: CatchButtonProps) {
     // The dots hide the label, so a loading button keeps its name explicitly.
     "aria-label": ariaLabel ?? (loading ? props.label : undefined),
     className: styles.button,
+    "data-bare": bare || undefined,
     "data-full-width": fullWidth || undefined,
     "data-loading": loading || undefined,
     "data-on": ground,
-    "data-place": rowEnd ? "row" : undefined,
     "data-recipe": recipe,
     "data-size": size,
     "data-tone": props.recipe === "text" ? props.tone ?? "primary" : undefined,

@@ -1,10 +1,12 @@
 import 'package:catch_forms/data/host_forms_repository.dart';
 import 'package:catch_forms/data/host_response_query_repository.dart';
+import 'package:catch_forms/domain/forms/host_form_export.dart';
 import 'package:catch_forms/domain/forms/host_response_query.dart';
 import 'package:catch_host_app/forms/host_form_response_query_controller.dart';
 import 'package:catch_host_app/forms/host_response_export_controller.dart';
 import 'package:catch_host_app/forms/responses_query_body.dart';
 import 'package:catch_host_app/forms/responses_query_editor.dart';
+import 'package:catch_host_app/forms/responses_state.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
@@ -16,12 +18,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const _ascending = 'asc';
 
-/// Filter by answers on one published version of a form: the manager
-/// response query, read page by page through the query callable, with the
-/// answer-condition editor, sorting by when it arrived or by a sortable
-/// question, choosing up to 25 people for an event offer, and exporting
-/// what the filter matches as CSV or Excel through the journalled export
-/// command (an unfinished export is picked up again on return).
+/// Filter by answers on one published version of a form, as a page over the
+/// form's answers: the manager response query, read page by page through the
+/// query callable, with the answer-condition editor, sorting by when it
+/// arrived or by a sortable question, picking up to 25 people for an event
+/// offer, and exporting what the filter matches as CSV or Excel from the "…"
+/// menu through the journalled export command (an unfinished export is picked
+/// up again on return).
 ///
 /// The query starts on the version's submitted answers, newest first.
 class HostResponsesQueryWorkspace extends ConsumerStatefulWidget {
@@ -34,6 +37,7 @@ class HostResponsesQueryWorkspace extends ConsumerStatefulWidget {
     required this.onExit,
     required this.onOpenResponse,
     this.onOffer,
+    this.formTitle,
     this.now,
   });
 
@@ -49,6 +53,9 @@ class HostResponsesQueryWorkspace extends ConsumerStatefulWidget {
   /// Opens the event offer for the people chosen in [controller].
   final ValueChanged<HostResponseQueryController>? onOffer;
 
+  /// Whose answers these are, over the page's title.
+  final String? formTitle;
+
   /// A fixed clock for previews and tests; null reads the device clock.
   final DateTime? now;
 
@@ -62,6 +69,9 @@ class _HostResponsesQueryWorkspaceState
   late HostResponseQueryController _query;
   late HostResponseExportController _export;
   late HostResponseQueryRequest _request;
+
+  /// The rows are ticks, for an offer to everyone picked.
+  bool _picking = false;
 
   @override
   void initState() {
@@ -197,39 +207,122 @@ class _HostResponsesQueryWorkspaceState
     ),
   );
 
+  void _leave() {
+    _query.clearSelection();
+    widget.onExit();
+  }
+
+  /// Why no file can be asked for right now; null when one can.
+  String? _exportWaits(AppLocalizations l10n) => switch (_query.view.status) {
+    HostResponseQueryStatus.idle ||
+    HostResponseQueryStatus.loading => l10n.hostResponseQueryLoading,
+    HostResponseQueryStatus.ready ||
+    HostResponseQueryStatus.empty => switch (_export.view.status) {
+      HostResponseExportStatus.recovering ||
+      HostResponseExportStatus.preparing => l10n.hostAudiencePreparingExport,
+      HostResponseExportStatus.pending ||
+      HostResponseExportStatus.stale => l10n.hostFormExportWaits,
+      _ => null,
+    },
+    HostResponseQueryStatus.permissionLost =>
+      l10n.hostResponseQueryPermissionLost,
+    _ => l10n.hostFormsResponsesLoadFailed,
+  };
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final view = _query.view;
     final onOffer = widget.onOffer;
-    return HostResponsesQueryBody(
-      view: _query.view,
-      version: int.tryParse(widget.versionId.split('_v').last) ?? 0,
-      sortLabel: _sortLabel(l10n, _request.sort),
-      filterCount: _request.predicate?.conditionCount ?? 0,
-      now: widget.now ?? DateTime.now(),
-      onExit: () {
-        _query.clearSelection();
-        widget.onExit();
+    // A download lists how to reach everyone in it.
+    final exports = ref.watch(
+      hostCanProvider(widget.organizerId, OrganizerPermission.contacts),
+    );
+    final exportWaits = _exportWaits(l10n);
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
       },
-      onSort: _chooseSort,
-      onFilter: _openFilter,
-      onClearFilter: () => _apply(clearPredicate: true),
-      onRefresh: () => _query.apply(_request),
-      onOpen: widget.onOpenResponse,
-      onToggle: _query.toggleSelection,
-      onClearSelection: _query.clearSelection,
-      onLoadMore: _query.loadMore,
-      export: _export.view,
-      onOffer: onOffer == null ? null : () => onOffer(_query),
-      // A download lists how to reach everyone in it.
-      onExport:
-          ref.watch(
-            hostCanProvider(widget.organizerId, OrganizerPermission.contacts),
-          )
-          ? _export.start
-          : null,
-      onRetryExport: _export.retryPending,
-      onOpenExport: _export.openReady,
+      child: CatchRoot(
+        child: CatchScreen(
+          topBar: CatchTopBar(
+            variant: CatchTopBarVariant.tool,
+            title: l10n.hostResponseQueryOpenAnswers,
+            kicker: widget.formTitle,
+            back: CatchTopBarBack(label: l10n.hostFormsBack, onPressed: _leave),
+            actions: [
+              if (exports)
+                CatchActionMenu<HostFormExportFormat>(
+                  key: const ValueKey<String>('response-query-menu'),
+                  tooltip: l10n.hostFormsResponsesExportTitle,
+                  variant: CatchIconActionVariant.plain,
+                  items: [
+                    for (final format in HostFormExportFormat.values)
+                      CatchActionMenuItem(
+                        value: format,
+                        label: format == HostFormExportFormat.csv
+                            ? l10n.hostFormExportCsv
+                            : l10n.hostFormExportXlsx,
+                        sublabel: exportWaits,
+                        enabled: exportWaits == null,
+                        icon: CatchIcons.download,
+                      ),
+                  ],
+                  onSelected: _export.start,
+                ),
+            ],
+          ),
+          // The picks stay while an answer is read in between.
+          dock: onOffer == null || !_picking && view.selectedIds.isEmpty
+              ? null
+              : CatchDock(
+                  header: CatchText(
+                    l10n.hostResponseQuerySelected(
+                      count: view.selectedIds.length,
+                    ),
+                    key: const ValueKey<String>('response-query-selected'),
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
+                  secondary: view.selectedIds.isEmpty
+                      ? null
+                      : CatchDockAction(
+                          key: const ValueKey<String>('response-query-unpick'),
+                          label: l10n.hostMessagesFilterClear,
+                          onPressed: _query.clearSelection,
+                        ),
+                  primary: CatchDockAction(
+                    key: const ValueKey<String>('response-query-offer'),
+                    label: l10n.hostResponseOfferEvent,
+                    onPressed: view.canActOnSelection
+                        ? () => onOffer(_query)
+                        : null,
+                  ),
+                ),
+          body: HostResponsesQueryBody(
+            view: view,
+            version: HostResponsesVersion.numberOf(widget.versionId),
+            sortLabel: _sortLabel(l10n, _request.sort),
+            filterCount: _request.predicate?.conditionCount ?? 0,
+            now: widget.now ?? DateTime.now(),
+            onSort: _chooseSort,
+            onFilter: _openFilter,
+            onRefresh: () => _query.apply(_request),
+            onOpen: widget.onOpenResponse,
+            onToggle: _query.toggleSelection,
+            onLoadMore: _query.loadMore,
+            picking: _picking,
+            onPicking: onOffer == null
+                ? null
+                : () => setState(() => _picking = !_picking),
+            export: exports ? _export.view : null,
+            onExport: _export.start,
+            onRetryExport: _export.retryPending,
+            onOpenExport: _export.openReady,
+          ),
+        ),
+      ),
     );
   }
 }

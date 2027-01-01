@@ -73,7 +73,7 @@ function StartStep({controller, form}: {controller: PastSalesToolController; for
             <CatchText as="p" id={fileLabelId} variant="title-row">{form.label}</CatchText>
             <CatchStack align="start">
               <CatchFilePickerButton accept={pastSalesAccept} label={state.file ? copy.changeFile : copy.chooseFile}
-                onChanged={state.busy ? null : flow.chooseFile} size="md" />
+                onChanged={state.busy ? null : flow.chooseFile} />
             </CatchStack>
             {state.file ? <CatchText as="p" variant="body">{fill(copy.chosenFile, {name: state.file.name})}</CatchText> : null}
             {fileError ? (

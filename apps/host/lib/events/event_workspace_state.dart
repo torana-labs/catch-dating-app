@@ -21,7 +21,6 @@ class HostEventWorkspaceState {
     this.plan = const CatchAsyncState<int>.loading(),
     this.door = const CatchAsyncState<List<String>>.loading(),
     this.ticketSalesMinor,
-    this.ticketsSold,
     this.arrivalReady,
     this.error,
   });
@@ -50,9 +49,6 @@ class HostEventWorkspaceState {
   /// Ticket sales from the cached host report, in minor units; null when
   /// the report has not counted them.
   final num? ticketSalesMinor;
-
-  /// Places booked, from the setup view's facts; null before they exist.
-  final int? ticketsSold;
 
   /// Whether the arrival message is armed; null before the facts exist.
   final bool? arrivalReady;

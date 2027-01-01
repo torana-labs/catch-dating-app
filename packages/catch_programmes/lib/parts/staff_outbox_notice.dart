@@ -42,12 +42,12 @@ class StaffOutboxNotice extends StatelessWidget {
         CatchNoticeAction(
           label: l10n.hostStaffOutboxSend,
           status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-          onPressed: busy ? null : onSync,
+          onPressed: onSync,
         ),
         if (review > 0)
           CatchNoticeAction(
             label: l10n.hostStaffOutboxLook,
-            onPressed: busy ? null : onReview,
+            onPressed: onReview,
           ),
       ],
     );

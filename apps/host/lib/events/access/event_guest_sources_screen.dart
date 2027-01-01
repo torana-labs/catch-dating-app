@@ -10,7 +10,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_awaited_body.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -21,9 +20,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// Where an event's guests come from, for events booked here or elsewhere:
 /// booking in the apps ([OutmoreBookingSection], `configureEventRegistration`),
-/// the guests the host adds ([HostGuestIntakeField], with the Luma event it
+/// the guests the host adds ([HostOperationalRosterSection], with the Luma event it
 /// may keep up with), and the check-in link and QR for an event run elsewhere
-/// ([HostEventCheckInQrSection], `createEventVenueSession`).
+/// ([HostEventCheckInQrSheet], `createEventVenueSession`).
 class HostEventGuestSourcesScreen extends ConsumerWidget {
   const HostEventGuestSourcesScreen({super.key, required this.request});
 
@@ -32,6 +31,9 @@ class HostEventGuestSourcesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    // Kept while the page is open: it knows the revision its last change left,
+    // for the next one made before the event is read again.
+    ref.watch(hostEventBookingControllerProvider);
 
     // Opens or closes booking; the section shows the error.
     void setRegistration(Event event, bool on) {
@@ -42,7 +44,7 @@ class HostEventGuestSourcesScreen extends ConsumerWidget {
                 .get(hostEventBookingControllerProvider.notifier)
                 .setPublicRegistration(event: event, enabled: on),
           )
-          .then<void>((_) {}, onError: (Object _) {});
+          .ignore();
     }
 
     void fix(Event event, OutmoreBookingFix fix) {
@@ -100,7 +102,7 @@ class HostEventGuestSourcesScreen extends ConsumerWidget {
                   onChanged: (on) => setRegistration(event, on),
                   onFix: (page) => fix(event, page),
                 ),
-                HostGuestIntakeField(
+                HostOperationalRosterSection(
                   eventId: event.id,
                   organizerId: event.organizerId,
                   bookingProvider: event.eventOrigin?.provider,
@@ -110,19 +112,19 @@ class HostEventGuestSourcesScreen extends ConsumerWidget {
                 if (event.isExternalCompanion && event.hasWebRuntime)
                   CatchSection(
                     children: [
-                      CatchField.control(
-                        copy: catchFieldCopy(l10n),
+                      CatchLinkRow(
+                        key: const ValueKey<String>('host-event-check-in-qr'),
                         title: l10n.hostsHostEventAttendancePanelTitleCheckInQr,
-                        body: l10n.hostsHostEventAttendancePanelBodyCheckInQr,
-                        icon: CatchIcons.qrCode,
-                        contractExemption:
-                            'Disclosure-only public runtime URL and QR; '
-                            'no editable value is submitted or persisted.',
-                        child: HostEventCheckInQrSection(event: event),
+                        support:
+                            l10n.hostsHostEventAttendancePanelBodyCheckInQr,
+                        onTap: () => showCatchBottomSheet<void>(
+                          context: context,
+                          builder: (_) => HostEventCheckInQrSheet(event: event),
+                        ),
                       ),
                     ],
                   ),
-              ]),
+              ], lane: CatchPageBodySize.reading),
       ),
     );
   }

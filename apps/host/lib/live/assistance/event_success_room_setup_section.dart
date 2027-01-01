@@ -1,8 +1,11 @@
+import 'dart:async';
+
+import 'package:catch_host_app/live/assistance/event_assistance_review_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_success_layout.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -37,60 +40,53 @@ class EventSuccessRoomSetupSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final title = l10n.hostsEventSuccessStepRoomLayoutTitle;
     if (usesWholeGroup) {
       return CatchSection(
+        title: title,
         children: [
-          CatchField.content(
-            copy: catchFieldCopy(context.l10n),
-            title: context.l10n.hostsEventSuccessStepRoomLayoutWholeGroupTitle,
-            body: context.l10n.hostsEventSuccessStepRoomLayoutWholeGroupBody,
+          CatchFactRow(
+            label: l10n.hostsEventSuccessStepRoomLayoutWholeGroupTitle,
+            value: l10n.hostsEventSuccessStepRoomLayoutWholeGroupBody,
           ),
         ],
       );
     }
-
-    final layouts = layoutsState.value ?? const <EventSuccessLayout>[];
+    final layouts = layoutsState.value;
+    if (layouts == null && layoutsState.isLoading) {
+      return EventAssistanceLoadingSection(title: title);
+    }
     return CatchSection(
-      title: context.l10n.hostsEventSuccessStepRoomLayoutTitle,
+      title: title,
       footer: CatchText(
-        context.l10n.hostsEventSuccessStepRoomLayoutSubtitle,
+        l10n.hostsEventSuccessStepRoomLayoutSubtitle,
         variant: CatchTextVariant.bodySmall,
         tone: CatchTextTone.secondary,
       ),
       children: [
-        if (layoutsState.isLoading)
-          CatchField.content(
-            copy: catchFieldCopy(context.l10n),
-            title: context.l10n.eventSuccessRoomSetupLoadingTitle,
-            body: context.l10n.eventSuccessRoomSetupLoadingBody,
-          ),
-        if (layoutsState.hasError)
-          CatchLocalizedErrorBanner(
-            layoutsState.error!,
-            context: AppErrorContext.event,
-          ),
-        for (final layout in layouts)
-          CatchField.nav(
-            copy: catchFieldCopy(context.l10n),
+        if (saveError ?? layoutsState.error case final error?)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
+        for (final layout in layouts ?? const <EventSuccessLayout>[])
+          CatchChoiceRow(
+            key: ValueKey('room.layout.${layout.layoutId}'),
+            contractExemption:
+                'One of the saved layouts, which the server checks by its id.',
             title: layout.label,
-            body: context.l10n.hostsEventSuccessStepRoomLayoutUnitCount(
+            support: l10n.hostsEventSuccessStepRoomLayoutUnitCount(
               count: layout.units.length,
             ),
-            valueText: selectedLayoutId == layout.layoutId
-                ? context.l10n.hostsEventSuccessStepRoomLayoutSelected
-                : null,
-            showChevron: false,
+            selected: layout.layoutId == selectedLayoutId,
             onTap: enabled ? () => onSelected(layout.layoutId) : null,
           ),
-        CatchField.add(
-          copy: catchFieldCopy(context.l10n),
-          title: context.l10n.hostsEventSuccessStepRoomLayoutCreate,
-          onTap: enabled && !isSavingLayout
-              ? () => _createLayout(context)
-              : null,
-        ),
-        if (saveError != null)
-          CatchLocalizedErrorBanner(saveError!, context: AppErrorContext.event),
+        if (enabled)
+          CatchLinkRow(
+            key: const ValueKey('room.layout.add'),
+            title: l10n.hostsEventSuccessStepRoomLayoutCreate,
+            onTap: () {
+              if (!isSavingLayout) unawaited(_createLayout(context));
+            },
+          ),
       ],
     );
   }
@@ -107,6 +103,8 @@ class EventSuccessRoomSetupSection extends StatelessWidget {
   }
 }
 
+enum _LayoutField { name }
+
 class _EventSuccessLayoutAuthorSheet extends StatefulWidget {
   const _EventSuccessLayoutAuthorSheet();
 
@@ -117,18 +115,12 @@ class _EventSuccessLayoutAuthorSheet extends StatefulWidget {
 
 class _EventSuccessLayoutAuthorSheetState
     extends State<_EventSuccessLayoutAuthorSheet> {
-  final _labelController = TextEditingController();
+  String _label = '';
   var _shape = EventSuccessLayoutShape.round;
   var _unitCount = 6;
   var _unitCapacity = 4;
   var _columnCount = 3;
   String? _labelError;
-
-  @override
-  void dispose() {
-    _labelController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -138,102 +130,96 @@ class _EventSuccessLayoutAuthorSheetState
         .upsertEventSuccessLayoutCallablePayloadUnitsItemsCapacity;
     final gridContract = CatchContractConstraints
         .upsertEventSuccessLayoutCallablePayloadUnitsItemsGridX;
-    final minUnits = unitListContract.minItems ?? 1;
-    final maxUnits = unitListContract.maxItems ?? 200;
-    final minCapacity = capacityContract.minimum ?? 1;
-    final maxCapacity = capacityContract.maximum ?? 1000;
-    final maxColumns = (gridContract.maximum ?? 199) + 1;
-    return CatchSheet.standard(
-      title: context.l10n.hostsEventSuccessStepRoomLayoutAuthorTitle,
-      subtitle: context.l10n.hostsEventSuccessStepRoomLayoutAuthorSubtitle,
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
+    final l10n = context.l10n;
+    return CatchFormScope(
+      limits: {
+        _LayoutField.name: CatchContractConstraints
+            .upsertEventSuccessLayoutCallablePayloadLabel
+            .limits,
+      },
+      child: CatchSheet.sections(
+        [
           CatchSection(
             children: [
-              CatchField.input(
-                copy: catchFieldCopy(context.l10n),
-                title: context.l10n.hostsEventSuccessStepRoomLayoutName,
-                contract: CatchContractConstraints
-                    .upsertEventSuccessLayoutCallablePayloadLabel,
-                controller: _labelController,
+              CatchTextField(
+                field: _LayoutField.name,
+                label: l10n.hostsEventSuccessStepRoomLayoutName,
+                value: _label,
                 error: _labelError,
-                onChanged: (_) {
-                  if (_labelError != null) {
-                    setState(() => _labelError = null);
-                  }
-                },
+                onChanged: (value) => setState(() {
+                  _label = value;
+                  _labelError = null;
+                }),
               ),
-              CatchField<EventSuccessLayoutShape>.select(
-                copy: catchFieldCopy(context.l10n),
-                title: context.l10n.hostsEventSuccessStepRoomLayoutShape,
-                contract: CatchContractConstraints
-                    .upsertEventSuccessLayoutCallablePayloadUnitsItemsShape,
-                contractValueBuilder: (shape) => shape.wireName,
-                values: EventSuccessLayoutShape.values,
-                itemLabelBuilder: (shape) => _shapeLabel(context, shape),
+              CatchChoiceField<EventSuccessLayoutShape>(
+                label: l10n.hostsEventSuccessStepRoomLayoutShape,
                 value: _shape,
-                onChanged: (shape) {
-                  if (shape != null) setState(() => _shape = shape);
-                },
+                options: [
+                  for (final shape in EventSuccessLayoutShape.values)
+                    CatchSelectionMenuItem(
+                      value: shape,
+                      label: _shapeLabel(context, shape),
+                    ),
+                ],
+                onChanged: (shape) => setState(() => _shape = shape!),
               ),
               CatchStepperField(
-                title: context.l10n.hostsEventSuccessStepRoomLayoutUnits,
+                title: l10n.hostsEventSuccessStepRoomLayoutUnits,
                 contract: unitListContract,
                 value: _unitCount,
-                min: minUnits,
-                max: maxUnits,
+                min: unitListContract.minItems ?? 1,
+                max: unitListContract.maxItems ?? 200,
                 decreaseSemanticLabel:
-                    context.l10n.hostsEventSuccessStepRoomLayoutDecreaseUnits,
+                    l10n.hostsEventSuccessStepRoomLayoutDecreaseUnits,
                 increaseSemanticLabel:
-                    context.l10n.hostsEventSuccessStepRoomLayoutIncreaseUnits,
+                    l10n.hostsEventSuccessStepRoomLayoutIncreaseUnits,
                 onChanged: (value) => setState(() {
-                  _unitCount = value.toInt();
-                  if (_columnCount > _unitCount) _columnCount = _unitCount;
+                  _unitCount = value;
+                  if (_columnCount > value) _columnCount = value;
                 }),
               ),
               CatchStepperField(
-                title: context.l10n.hostsEventSuccessStepRoomLayoutCapacity,
+                title: l10n.hostsEventSuccessStepRoomLayoutCapacity,
                 contract: capacityContract,
                 value: _unitCapacity,
-                min: minCapacity.toInt(),
-                max: maxCapacity.toInt(),
-                decreaseSemanticLabel: context
-                    .l10n
-                    .hostsEventSuccessStepRoomLayoutDecreaseCapacity,
-                increaseSemanticLabel: context
-                    .l10n
-                    .hostsEventSuccessStepRoomLayoutIncreaseCapacity,
-                onChanged: (value) =>
-                    setState(() => _unitCapacity = value.toInt()),
+                min: capacityContract.minimum?.toInt() ?? 1,
+                max: capacityContract.maximum?.toInt() ?? 1000,
+                decreaseSemanticLabel:
+                    l10n.hostsEventSuccessStepRoomLayoutDecreaseCapacity,
+                increaseSemanticLabel:
+                    l10n.hostsEventSuccessStepRoomLayoutIncreaseCapacity,
+                onChanged: (value) => setState(() => _unitCapacity = value),
               ),
               CatchStepperField(
-                title: context.l10n.hostsEventSuccessStepRoomLayoutColumns,
+                title: l10n.hostsEventSuccessStepRoomLayoutColumns,
                 contract: gridContract,
                 value: _columnCount,
                 min: 1,
-                max: maxColumns.clamp(1, _unitCount).toInt(),
+                max: ((gridContract.maximum?.toInt() ?? 199) + 1).clamp(
+                  1,
+                  _unitCount,
+                ),
                 decreaseSemanticLabel:
-                    context.l10n.hostsEventSuccessStepRoomLayoutDecreaseColumns,
+                    l10n.hostsEventSuccessStepRoomLayoutDecreaseColumns,
                 increaseSemanticLabel:
-                    context.l10n.hostsEventSuccessStepRoomLayoutIncreaseColumns,
-                onChanged: (value) =>
-                    setState(() => _columnCount = value.toInt()),
+                    l10n.hostsEventSuccessStepRoomLayoutIncreaseColumns,
+                onChanged: (value) => setState(() => _columnCount = value),
               ),
             ],
           ),
-          CatchButton(
-            label: context.l10n.hostsEventSuccessStepRoomLayoutSave,
-            fullWidth: true,
-            onPressed: _save,
-          ),
         ],
+        title: l10n.hostsEventSuccessStepRoomLayoutAuthorTitle,
+        subtitle: l10n.hostsEventSuccessStepRoomLayoutAuthorSubtitle,
+        primary: CatchDockAction(
+          label: l10n.hostsEventSuccessStepRoomLayoutSave,
+          onPressed: _save,
+        ),
       ),
     );
   }
 
   void _save() {
-    final label = _labelController.text.trim();
+    final label = _label.trim();
     if (label.isEmpty) {
       setState(
         () => _labelError =

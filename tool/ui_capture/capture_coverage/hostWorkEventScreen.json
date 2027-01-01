@@ -7,7 +7,8 @@
     "host_work_event_groups",
     "host_work_event_cancelled",
     "host_work_event_loading",
-    "host_work_event_error"
+    "host_work_event_error",
+    "host_assistance_group_lead_board"
   ],
   "reason": "The route's own screen has deterministic captures with full data and in its error and loading states. The staff work list opens its own door screen, limited to the grant. No empty state: the page shows one record or one set of settings."
 }

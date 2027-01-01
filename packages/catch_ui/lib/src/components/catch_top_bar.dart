@@ -4,6 +4,8 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_action_menu.dart';
 import 'package:catch_ui/src/components/catch_avatar.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
+import 'package:catch_ui/src/components/catch_banner.dart';
+import 'package:catch_ui/src/components/catch_banner_status_scope.dart';
 import 'package:catch_ui/src/components/catch_search_field.dart';
 import 'package:catch_ui/src/components/catch_top_bar_back_action.dart';
 import 'package:catch_ui/src/components/catch_top_bar_capsule_surface.dart';
@@ -57,7 +59,8 @@ enum CatchTopBarVariant { tabHome, tool, subject, step, live, moment }
 ///   event, form or program, never the organizer) above the title; [status]
 ///   reads under it; [step] adds the position and a segmented meter; [live]
 ///   leads the trailing items with the live badge; [navigation] holds a
-///   screen's view switcher under the titles.
+///   screen's view switcher under the titles. What holds for the whole app,
+///   such as being offline, is the last line of every bar (`CatchBanner`).
 ///
 /// On medium and expanded windows every bar but a moment is one 56 px row:
 /// the kicker or step becomes a muted breadcrumb before the title and the
@@ -170,11 +173,7 @@ class CatchTopBar extends StatelessWidget {
     final sizeClass = CatchRootScope.sizeClassOf(context);
     final scrolled = CatchScreenScope.scrolledOf(context);
     final safeTop = MediaQuery.paddingOf(context).top;
-    final gutter = switch (sizeClass) {
-      CatchWindowSize.compact => GeneratedCatchLayoutTokens.gutterCompact,
-      CatchWindowSize.medium => GeneratedCatchLayoutTokens.gutterMedium,
-      CatchWindowSize.expanded => GeneratedCatchLayoutTokens.gutterExpanded,
-    };
+    final gutter = CatchRootScope.gutterOf(context);
     final moment = variant == CatchTopBarVariant.moment;
     final wide = shapeOf(context) != CatchWindowSize.compact && !moment;
     // How the title moves on a page that scrolls under this bar; null for a
@@ -186,6 +185,9 @@ class CatchTopBar extends StatelessWidget {
     final titled = CatchScreenScope.maybeOf(context)?.titled ?? false;
     final hero = variant == CatchTopBarVariant.subject;
     final overMedia = hero && !titled;
+    // A line of text needs the bar's ground, even over a hero.
+    final statuses = CatchBannerStatusScope.of(context);
+    final clear = moment || overMedia && statuses.isEmpty;
     // Over a body that scrolls itself the title is always small.
     final settled = scope?.settled ?? false;
     // A page under its hero has a heading to wait for; a full-screen map none.
@@ -279,13 +281,15 @@ class CatchTopBar extends StatelessWidget {
     );
     final trailingRows = trailing.rows;
 
-    // Under enlarged text a pushed title may take a second line and the bar
-    // grows to fit it. A tab's own title and the live console keep one, as does
-    // a bar over a title card, which already shows the title whole.
+    // Under enlarged text a title takes more lines and the bar grows to fit it.
+    // The live console's keeps one, as do the wordmark and the title of a bar
+    // over a title card, which already shows it whole. A title still hidden
+    // over a hero makes no room.
     final titleWraps =
+        !titleWaits &&
         !(carded && collapse != null) &&
-        (variant == CatchTopBarVariant.tool ||
-            variant == CatchTopBarVariant.subject) &&
+        variant != CatchTopBarVariant.live &&
+        subBrand == null &&
         MediaQuery.textScalerOf(context).scale(1) >=
             CatchTopBarTokens.titleWrapTextScale;
     Widget? titleText = title == null
@@ -298,7 +302,9 @@ class CatchTopBar extends StatelessWidget {
                 ? CatchText(
                     title,
                     variant: titleRole,
-                    maxLines: titleWraps ? 2 : 1,
+                    maxLines: titleWraps
+                        ? CatchTopBarTokens.largeTextTitleLines
+                        : 1,
                     fitWords: titleWraps,
                   )
                 : CatchWordmark(
@@ -361,7 +367,7 @@ class CatchTopBar extends StatelessWidget {
     if (wide) {
       // The wide row stands its title line on a one-line bar title's
       // baseline, centred in the row, so titles in neighbouring panes and the
-      // sidebar's brand share one line. The breadcrumb gives way first.
+      // sidebar's brand share one line.
       double? rowHeight;
       double? rowBaseline;
       if (!titleWraps) {
@@ -384,17 +390,44 @@ class CatchTopBar extends StatelessWidget {
       }
       titles = LayoutBuilder(
         builder: (context, constraints) {
+          // The title gives way last: a breadcrumb with no room for a word
+          // beside it is left out.
+          const gap = CatchTopBarTokens.breadcrumbGap;
+          const crumb = CatchTextVariant.labelTopBarContext;
+          final room = math.max(
+            0.0,
+            constraints.maxWidth - (statusText == null ? 0 : gap),
+          );
+          final separator = trailing.textWidth('/', crumb) + gap * 2;
+          final crumbWidth = contextLine == null
+              ? 0.0
+              : trailing.textWidth(contextLine, crumb);
+          final crumbed =
+              contextLine != null &&
+                  // A step's position stands nowhere else on a wide window.
+                  step != null ||
+              contextLine != null &&
+                  room -
+                          separator -
+                          (title == null
+                              ? 0
+                              : trailing.textWidth(title, titleRole)) >=
+                      math.min(
+                            crumbWidth,
+                            CatchTopBarTokens.breadcrumbMinWidth,
+                          ) *
+                          (statusText == null ? 1 : 2);
           final row = Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
-            spacing: CatchTopBarTokens.breadcrumbGap,
+            spacing: gap,
             children: [
-              if (contextText != null) ...[
+              if (crumbed && contextText != null) ...[
                 Flexible(child: contextText),
                 const ExcludeSemantics(
                   child: CatchText(
                     '/',
-                    variant: CatchTextVariant.labelTopBarContext,
+                    variant: crumb,
                     tone: CatchTextTone.tertiary,
                   ),
                 ),
@@ -402,10 +435,12 @@ class CatchTopBar extends StatelessWidget {
               if (titleText != null)
                 ConstrainedBox(
                   constraints: BoxConstraints(
-                    maxWidth: contextText == null
-                        ? constraints.maxWidth
-                        : constraints.maxWidth *
-                              CatchLayout.topBarTrailingMaxRatio,
+                    maxWidth: math.max(
+                      0,
+                      room -
+                          (crumbed ? separator : 0) -
+                          (step == null ? 0 : crumbWidth),
+                    ),
                   ),
                   child: titleText,
                 ),
@@ -562,7 +597,8 @@ class CatchTopBar extends StatelessWidget {
         ),
     ];
     // The first way that leaves the title whole, else the narrowest.
-    final row = title == null || trailingRows.length == 1
+    final row =
+        title == null || trailingRows.length == 1 && (wide || !titleWraps)
         ? rows.first
         : LayoutBuilder(
             builder: (_, constraints) {
@@ -584,14 +620,13 @@ class CatchTopBar extends StatelessWidget {
                 (fit) => extentOf(fit, titleWidth) <= constraints.maxWidth,
               );
               if (fitting >= 0) return rows[fitting];
-              // At large text the actions can leave no room for even one word
-              // of the title, which then takes a line of its own under them.
-              final word = title
-                  .split(' ')
-                  .map((word) => trailing.textWidth(word, titleRole))
-                  .reduce(math.max);
+              // At large text a title that would take more than two lines
+              // beside the actions has a line of its own under them.
+              final beside =
+                  constraints.maxWidth - extentOf(trailing.fits.last, 0);
               if (!titleWraps ||
-                  extentOf(trailing.fits.last, word) <= constraints.maxWidth) {
+                  leading == null && trailingRows.last.isEmpty ||
+                  trailing.linesOf(title, titleRole, beside) <= 2) {
                 return rows[trailingRows.length - 1];
               }
               return Column(
@@ -639,32 +674,51 @@ class CatchTopBar extends StatelessWidget {
               ),
             ],
           );
-    final padding = EdgeInsets.fromLTRB(
-      gutter,
-      safeTop + (wide ? 0 : CatchTopBarTokens.compactPaddingTop),
-      gutter,
-      wide ? 0 : CatchTopBarTokens.compactPaddingBottom,
-    );
-
     final navigation = this.navigation;
-    final bar = navigation == null
-        ? Padding(padding: padding, child: content)
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(padding: padding, child: content),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  gutter,
-                  0,
-                  gutter,
-                  CatchTopBarTokens.navigationPaddingBottom,
-                ),
-                child: navigation,
-              ),
-            ],
-          );
+    final end = navigation == null
+        ? CatchTopBarTokens.compactPaddingBottom
+        : CatchTopBarTokens.navigationPaddingBottom;
+    // The clear part of a link's tap target counts as space around its line.
+    final around = statuses.any((status) => status.action != null)
+        ? math.max(0.0, end - CatchBanner.targetSlackOf(context))
+        : end;
+    // Always a column, so a line that comes or goes moves nothing else.
+    final bar = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(
+            gutter,
+            safeTop + (wide ? 0 : CatchTopBarTokens.compactPaddingTop),
+            gutter,
+            wide
+                ? navigation != null || statuses.isEmpty
+                      ? 0
+                      // The row is taller than its controls already.
+                      : math.max(
+                          0,
+                          around -
+                              (CatchTopBarTokens.wideRowHeight -
+                                      CatchTopBarTokens.controlExtent) /
+                                  2,
+                        )
+                : navigation == null
+                ? around
+                : CatchTopBarTokens.compactPaddingBottom,
+          ),
+          child: content,
+        ),
+        for (final line in [
+          ?navigation,
+          if (statuses.isNotEmpty) CatchBanner.statuses(statuses: statuses),
+        ])
+          Padding(
+            padding: EdgeInsets.fromLTRB(gutter, 0, gutter, around),
+            child: line,
+          ),
+      ],
+    );
     // A wide row's titles split their leading evenly, as on the design
     // canvas, whatever their ancestors set, so bars in neighbouring panes
     // match. Compact bars keep what they inherit.
@@ -687,11 +741,12 @@ class CatchTopBar extends StatelessWidget {
                       child: CatchTopBarFadeSurface(
                         collapse: scope.collapse,
                         overHero: hero,
-                        // A view switcher stands on solid ground: only the
-                        // edge fades.
-                        overlap: navigation == null
+                        // A view switcher and a line of text stand on solid
+                        // ground: only the edge fades.
+                        always: hero && statuses.isNotEmpty,
+                        overlap: navigation == null && statuses.isEmpty
                             ? CatchTopBarTokens.fadeOverlap
-                            : CatchTopBarTokens.navigationPaddingBottom,
+                            : end,
                       ),
                     ),
                     bar,
@@ -712,9 +767,7 @@ class CatchTopBar extends StatelessWidget {
                 ),
               )
             : DecoratedBox(
-                decoration: BoxDecoration(
-                  color: moment || overMedia ? null : tokens.ground,
-                ),
+                decoration: BoxDecoration(color: clear ? null : tokens.ground),
                 position: DecorationPosition.background,
                 child: DecoratedBox(
                   // The hairline paints inside the bar, so it never moves the

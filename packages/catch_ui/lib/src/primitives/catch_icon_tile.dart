@@ -41,9 +41,9 @@ class CatchIconTile extends StatelessWidget {
   const CatchIconTile.error({
     super.key,
     this.icon,
-    this.size = CatchLayout.errorIconExtent,
     this.iconSize = CatchLayout.errorIconSize,
   }) : variant = CatchIconTileVariant.error,
+       size = CatchLayout.errorIconExtent,
        iconColor = null,
        backgroundColor = null,
        radius = CatchRadius.sm;

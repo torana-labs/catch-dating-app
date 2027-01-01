@@ -185,7 +185,6 @@ class _HostProgramRoomBlockSheetState extends State<HostProgramRoomBlockSheet> {
                           label: group.label,
                           selected: _groupIds.contains(group.groupId),
                           mode: CatchChipMode.multiple,
-                          size: CatchChipSize.sm,
                           onPressed: () => setState(
                             () => _groupIds.contains(group.groupId)
                                 ? _groupIds.remove(group.groupId)

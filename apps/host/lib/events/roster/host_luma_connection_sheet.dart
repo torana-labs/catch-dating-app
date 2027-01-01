@@ -87,6 +87,7 @@ class _HostLumaConnectionSheetState extends State<HostLumaConnectionSheet> {
   }
 
   Future<void> _verifyAndChoose() async {
+    if (_loading) return;
     final apiKey = _apiKeyController.text.trim();
     if (apiKey.length < 16) {
       setState(() => _showErrors = true);
@@ -142,16 +143,15 @@ class HostLumaEventChoiceSheet extends StatelessWidget {
         else ...[
           if (choices.truncated)
             CatchNotice.inline(
-              tone: CatchNoticeTone.danger,
+              tone: CatchNoticeTone.neutral,
               body: context.l10n.hostsOperationalRosterProviderEventsTruncated,
             ),
           CatchSection(
             children: [
               for (final event in choices.events)
-                CatchField.nav(
-                  copy: catchFieldCopy(context.l10n),
+                CatchLinkRow(
                   title: event.name,
-                  body: AppTimeFormatters.dateTime(event.startAt.toLocal()),
+                  support: AppTimeFormatters.dateTime(event.startAt.toLocal()),
                   onTap: () => Navigator.of(context).pop(event),
                 ),
             ],

@@ -27,7 +27,7 @@ void main() {
     late StateSetter rebuild;
     final saves = <List<int>>[];
     Completer<bool>? pending;
-    final accordion = CatchAccordionController(initialExpanded: 'choice');
+    final accordion = CatchAccordionController()..toggle('choice');
     addTearDown(accordion.dispose);
     await tester.pumpWidget(
       _app(

@@ -2,7 +2,8 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:catch_host_app/live/assistance/event_assistance_membership_copy.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_membership_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_membership_form.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_membership.dart';
 import 'package:catch_live/domain/event_assistance_membership_change.dart';
@@ -43,12 +44,13 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: CatchSheet.standard(
-              title: 'Asha',
-              child: EventAssistanceMembershipSection(
+            body: Align(
+              alignment: Alignment.bottomCenter,
+              child: EventAssistanceMembershipForm(
+                guestName: 'Asha',
                 facts: view.facts,
                 handoverReview: view.handoverReview,
-                phase: EventAssistanceMembershipPhase.ready,
+                phase: EventAssistancePhase.ready,
                 actorUid: 'host-1',
                 onDecide: (_) => fail('No receiver was identified.'),
                 onDone: () {},
@@ -145,16 +147,14 @@ void main() {
                 return Scaffold(
                   body: Align(
                     alignment: Alignment.bottomCenter,
-                    child: CatchSheet.standard(
-                      title: 'Asha',
-                      child: EventAssistanceMembershipSection(
-                        facts: view.facts,
-                        handoverReview: view.handoverReview,
-                        phase: EventAssistanceMembershipPhase.ready,
-                        actorUid: actor,
-                        onDecide: submitted.add,
-                        onDone: () {},
-                      ),
+                    child: EventAssistanceMembershipForm(
+                      guestName: 'Asha',
+                      facts: view.facts,
+                      handoverReview: view.handoverReview,
+                      phase: EventAssistancePhase.ready,
+                      actorUid: actor,
+                      onDecide: submitted.add,
+                      onDone: () {},
                     ),
                   ),
                 );

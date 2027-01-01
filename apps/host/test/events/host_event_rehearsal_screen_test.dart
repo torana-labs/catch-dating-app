@@ -57,7 +57,6 @@ void main() {
     expect(topBar.title, 'Dress rehearsal');
     expect(topBar.variant, CatchTopBarVariant.tool);
     expect(find.byType(CatchPageBody), findsOneWidget);
-    expect(find.text('Practice · nothing is sent or charged'), findsOneWidget);
     expect(
       find.text('Your real event and guests don’t change.'),
       findsOneWidget,
@@ -243,13 +242,56 @@ void main() {
     await tester.pump();
 
     expect(find.textContaining('Start the practice event'), findsOneWidget);
-    await tester.tap(find.text('Try it'));
-    expect(appliedCount, 0);
+    expect(find.text('Try it'), findsNothing);
 
     await tester.pumpWidget(_app(simulator(EventRehearsalStatus.running)));
     await tester.pump();
     await tester.tap(find.text('Try it'));
     expect(appliedCount, 1);
+  });
+
+  testWidgets('a setup that does not save stays open with what was changed', (
+    tester,
+  ) async {
+    final saved = <EventRehearsalSetup>[];
+    var works = false;
+    await tester.pumpWidget(
+      _app(
+        Scaffold(
+          body: EventRehearsalSetupSection(
+            session: _bootstrap(status: EventRehearsalStatus.ready).session,
+            onSave: (_, setup, _, _) async {
+              saved.add(setup);
+              return works;
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('practice.setup')));
+    await pumpFeatureUi(tester);
+    final title = find.descendant(
+      of: find.byKey(const ValueKey('practice.details.title')),
+      matching: find.byType(TextField),
+    );
+    final save = find.byKey(const ValueKey('practice.setup.save'));
+    await tester.ensureVisible(title);
+    await tester.enterText(title, '');
+    await tester.tap(save);
+    await pumpFeatureUi(tester);
+    expect(saved, isEmpty);
+
+    await tester.enterText(title, 'Rooftop practice');
+    await tester.tap(save);
+    await pumpFeatureUi(tester);
+    expect(saved.single.title, 'Rooftop practice');
+    expect(save, findsOneWidget);
+
+    works = true;
+    await tester.tap(save);
+    await pumpFeatureUi(tester);
+    expect(saved, hasLength(2));
+    expect(save, findsNothing);
   });
 }
 

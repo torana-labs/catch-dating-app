@@ -1,3 +1,4 @@
+import {monthDayLong} from "@catch/web-data/dates";
 import {citiesPageCopy as copy} from "@content/citiesPage";
 import {interpolateContent as fill} from "@content/interpolate";
 import {countryName, websiteCities} from "@content/markets";
@@ -20,8 +21,7 @@ export interface CitiesPageRow {
 function launchNote(city: HomeCity) {
   const launchDate = websiteCities.find((item) => item.slug === city.slug)?.launchDate;
   if (!launchDate) return copy.soon;
-  const date = new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "long", timeZone: "UTC"}).format(new Date(`${launchDate}T00:00:00Z`));
-  return fill(copy.opens, {date});
+  return fill(copy.opens, {date: monthDayLong(launchDate, "UTC")});
 }
 
 /**

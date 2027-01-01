@@ -1,7 +1,7 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_assistance_case.dart';
 import 'package:catch_live/domain/event_assistance_case_managers.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 
 String helpCategoryLabel(
   AppLocalizations l10n,
@@ -40,11 +40,31 @@ String helpAssignmentLabel(
   ),
 };
 
-String helpReceivedLabel(BuildContext context, int at) {
-  final local = MaterialLocalizations.of(context);
+String helpReceivedLabel(AppLocalizations l10n, int at) {
   final date = DateTime.fromMillisecondsSinceEpoch(at);
-  return context.l10n.eventAssistanceHelpReceived(
-    date: local.formatMediumDate(date),
-    time: local.formatTimeOfDay(TimeOfDay.fromDateTime(date)),
+  return l10n.eventAssistanceHelpReceived(
+    date: AppTimeFormatters.weekdayDayMonth(date),
+    time: AppTimeFormatters.time(date),
   );
 }
+
+/// Who helps with a request, without a label of its own.
+String helpOwnerLabel(
+  AppLocalizations l10n,
+  AssistanceCaseAssignment assignment,
+  AssistanceCaseManagerOptions? options,
+) => switch (assignment) {
+  AssistanceCaseAssigned(
+    authority: AssistanceCaseAssignmentAuthority.current,
+    :final managerUid,
+  ) =>
+    helpManagerName(l10n, options, managerUid),
+  _ => helpAssignmentLabel(l10n, assignment, options),
+};
+
+String helpResolutionLabel(
+  AppLocalizations l10n,
+  AssistanceCaseResolutionOutcome outcome,
+) => outcome == AssistanceCaseResolutionOutcome.resolved
+    ? l10n.eventAssistanceHelpResolved
+    : l10n.eventAssistanceHelpDeclined;

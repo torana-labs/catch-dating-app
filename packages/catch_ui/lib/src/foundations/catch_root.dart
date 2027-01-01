@@ -108,6 +108,16 @@ class CatchRootScope extends InheritedWidget {
   static CatchWindowSize paneClassOf(BuildContext context) =>
       maybeOf(context)?.paneClass ?? sizeClassOf(context);
 
+  /// The side margin of a page and of its top bar and dock, from the width of
+  /// its pane or window: 20 on a phone, 32 on a medium one and 48 on an
+  /// expanded one.
+  static double gutterOf(BuildContext context) =>
+      switch (paneClassOf(context)) {
+        CatchWindowSize.compact => GeneratedCatchLayoutTokens.gutterCompact,
+        CatchWindowSize.medium => GeneratedCatchLayoutTokens.gutterMedium,
+        CatchWindowSize.expanded => GeneratedCatchLayoutTokens.gutterExpanded,
+      };
+
   /// The register text speaks in: the nearest scope's, or the app's default
   /// ([CatchRoot.defaultRegister]) outside every root, as in a dialog.
   static CatchRegister registerOf(BuildContext context) =>

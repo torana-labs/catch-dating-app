@@ -15,7 +15,7 @@ Widget catchQrImageContractStates(BuildContext context) =>
     const WidgetbookContractFrame(
       title: 'CatchQrImage',
       contractId: 'catch.qr_image',
-      states: ['large', 'medium', 'spent', 'night'],
+      states: ['large', 'medium', 'night'],
       children: [
         WidgetbookContractStateCard(
           label: 'large',
@@ -27,15 +27,6 @@ Widget catchQrImageContractStates(BuildContext context) =>
             value: _link,
             semanticLabel: 'Ticket code',
             size: CatchQrImageSize.md,
-          ),
-        ),
-        WidgetbookContractStateCard(
-          label: 'spent',
-          child: CatchQrImage(
-            value: _link,
-            semanticLabel: 'Used ticket code',
-            size: CatchQrImageSize.md,
-            spent: true,
           ),
         ),
         WidgetbookContractStateCard(

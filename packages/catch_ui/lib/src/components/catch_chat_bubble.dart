@@ -18,23 +18,13 @@ enum CatchChatBubbleStatus { sending, sent, failed, read }
 
 /// Who wrote a message in a group chat: the [name] drawn over the first
 /// bubble of a run (with a caller-localized [note] such as "host" after it)
-/// and the avatar beside it, from [imageUrl] or the [initials] on a palette
-/// [color].
+/// and the initials of the avatar beside it.
 @immutable
 class CatchChatAuthor {
-  const CatchChatAuthor({
-    required this.name,
-    this.note,
-    this.imageUrl,
-    this.initials,
-    this.color,
-  });
+  const CatchChatAuthor({required this.name, this.note});
 
   final String name;
   final String? note;
-  final String? imageUrl;
-  final String? initials;
-  final CatchAvatarColor? color;
 }
 
 /// The system ChatMessage: one message in a group or one-to-one chat.
@@ -232,9 +222,6 @@ class CatchChatBubble extends StatelessWidget {
                                 : CatchAvatar.system(
                                     size: CatchAvatarSize.sm,
                                     name: author.name,
-                                    imageUrl: author.imageUrl,
-                                    initials: author.initials,
-                                    color: author.color,
                                   )),
                 ),
               if (mine) ?trailing,

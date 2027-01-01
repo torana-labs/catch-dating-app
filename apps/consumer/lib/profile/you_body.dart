@@ -241,7 +241,7 @@ class YouPlaceList extends StatelessWidget {
             ),
             date: AppTimeFormatters.monthDay(lastPayment.createdAt),
           )
-        : state.paymentsLoaded
+        : state.noPayments
         ? l10n.youPaymentsNone
         : null;
     final rows = <(YouDestination, String, String?)>[

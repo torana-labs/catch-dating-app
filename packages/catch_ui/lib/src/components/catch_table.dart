@@ -190,25 +190,27 @@ class CatchTableRow extends StatelessWidget {
             ],
           )
         else
-          CatchText(
-            cell.text,
-            variant: CatchTextVariant.bodySmall,
-            tone: switch (cell.tone) {
-              null => CatchTextTone.primary,
-              CatchTableCellTone.secondary => CatchTextTone.secondary,
-              CatchTableCellTone.success => CatchTextTone.success,
-              CatchTableCellTone.warning => CatchTextTone.warning,
-              CatchTableCellTone.danger => CatchTextTone.danger,
-            },
-            numeric: cell.variant == CatchTableCellVariant.number,
+          Semantics(
             // A figure alone says nothing without its column.
-            semanticsLabel:
+            label:
                 cell.variant == CatchTableCellVariant.number &&
                     index < columns.length
-                ? '${columns[index].label}: ${cell.text}'
+                ? columns[index].label
                 : null,
-            maxLines: 2,
-            fitWords: true,
+            child: CatchText(
+              cell.text,
+              variant: CatchTextVariant.bodySmall,
+              tone: switch (cell.tone) {
+                null => CatchTextTone.primary,
+                CatchTableCellTone.secondary => CatchTextTone.secondary,
+                CatchTableCellTone.success => CatchTextTone.success,
+                CatchTableCellTone.warning => CatchTextTone.warning,
+                CatchTableCellTone.danger => CatchTextTone.danger,
+              },
+              numeric: cell.variant == CatchTableCellVariant.number,
+              maxLines: 2,
+              fitWords: true,
+            ),
           ),
     ];
     final row = Padding(

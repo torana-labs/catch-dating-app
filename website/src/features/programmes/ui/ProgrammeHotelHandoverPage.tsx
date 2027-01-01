@@ -1,3 +1,4 @@
+import {weekdayDayMonth, weekdayDayMonthTime} from "@catch/web-data/dates";
 import {CatchButton, CatchIndexRow, CatchMetricTile, CatchSection, CatchStack, CatchSurface, CatchTable, CatchText, type CatchTableColumn} from "@catch/web-ui";
 import {getProgramHotelHandover} from "../../../shared/firebase/firebase";
 import {programmeHotelHandoverCopy as copy} from "../../../content/programmes";
@@ -10,7 +11,7 @@ import {
   type HandoverRoom,
   type HotelHandoverView,
 } from "../model/programmeHotelHandoverModel";
-import {programmeDay, programmeDayTime, type ProgrammeLinkCredential, type ProgrammeLinkScreen} from "../model/programmeLinkModel";
+import {type ProgrammeLinkCredential, type ProgrammeLinkScreen} from "../model/programmeLinkModel";
 import {useProgrammeLinkRead} from "../controllers/useProgrammeLinkRead";
 
 export function ProgrammeHotelHandoverPage({credential}: {credential: ProgrammeLinkCredential | null}) {
@@ -37,7 +38,7 @@ const columns: readonly CatchTableColumn<RoomRow>[] = [
     render: (row) => (
       <CatchStack direction="row" gap={4} wrap>
         {roomIdLinks(row.source).map((link) => (
-          <CatchButton href={link.href} key={link.key} label={link.label} newTab size="sm" variant="quiet" />
+          <CatchButton href={link.href} key={link.key} label={link.label} newTab variant="quiet" />
         ))}
       </CatchStack>
     ),
@@ -52,8 +53,8 @@ function rowsOf(view: HotelHandoverView): RoomRow[] {
       room: room.roomLabel ?? copy.noRoom,
       guests: {title: room.guests.map((guest) => guest.displayName).join(", ")},
       arrives: {
-        title: room.arrivesAtMillis === null ? "" : programmeDayTime(room.arrivesAtMillis, view.timezone),
-        subtitle: room.departsAtMillis === null ? undefined : copy.departs(programmeDay(room.departsAtMillis, view.timezone)),
+        title: room.arrivesAtMillis === null ? "" : weekdayDayMonthTime(room.arrivesAtMillis, view.timezone),
+        subtitle: room.departsAtMillis === null ? undefined : copy.departs(weekdayDayMonth(room.departsAtMillis, view.timezone)),
       },
       ids: {label: copy.idsOf(count.accepted, count.total), tone: count.tone},
       source: room,
@@ -85,7 +86,7 @@ export function ProgrammeHotelHandoverView({screen, refresh, refreshing, downloa
             <CatchText tone="secondary" variant="label-kicker">{copy.kicker(view.organizerName, view.programTitle)}</CatchText>
             <CatchText as="h1" variant="display-lg">{copy.title}</CatchText>
             <CatchText tone="secondary" variant="body-lead">
-              {copy.lead(view.counts.guests, view.counts.rooms, programmeDay(view.expiresAtMillis, view.timezone))}
+              {copy.lead(view.counts.guests, view.counts.rooms, weekdayDayMonth(view.expiresAtMillis, view.timezone))}
             </CatchText>
             <CatchStack align="start">
               <CatchButton label={copy.download} leadingIcon="download" onPressed={() => download(view)} variant="secondary" />
