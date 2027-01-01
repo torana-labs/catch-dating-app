@@ -155,7 +155,7 @@ class _OrganizerPaymentDetailsSectionListState
               tone: CatchNoticeTone.warning,
               body: l10n.hostPaymentDetailsFailed,
               actions: [
-                CatchNoticeAction(
+                CatchNoticeAction.reload(
                   label: l10n.hostOrganizerRetry,
                   onPressed: widget.onRetry,
                 ),

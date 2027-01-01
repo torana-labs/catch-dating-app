@@ -41,59 +41,52 @@ class _HostSeriesDatesSheetState extends State<HostSeriesDatesSheet> {
         if (!_held.contains(date.eventId)) date.eventId,
     ];
     final failed = state.failed;
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          children: [
+            for (final date in widget.dates)
+              HostSeriesDateRow(
+                key: ValueKey<String>('host-series-${date.eventId}'),
+                date: date,
+                outcome: state.outcomes[date.eventId],
+                on: !_held.contains(date.eventId),
+                onChanged: state.done
+                    ? null
+                    : (on) => setState(
+                        () => on
+                            ? _held.remove(date.eventId)
+                            : _held.add(date.eventId),
+                      ),
+              ),
+          ],
+        ),
+      ],
       title: state.done
           ? l10n.hostSeriesDone(count: state.published)
           : l10n.hostSeriesTitle,
       subtitle: state.done ? null : l10n.hostSeriesBody,
-      footer: CatchStack(
-        gap: CatchStackGap.g8,
-        children: [
-          if (!state.done)
-            CatchButton(
+      primary: state.done
+          ? failed.isEmpty
+                ? null
+                : CatchDockAction(
+                    key: const ValueKey<String>('host-series-retry'),
+                    label: l10n.hostSeriesRetry,
+                    onPressed: () => widget.onPublish(failed),
+                  )
+          : CatchDockAction(
               key: const ValueKey<String>('host-series-publish'),
               label: l10n.hostSeriesPublish(count: going.length),
-              fullWidth: true,
-              status: state.sending
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
+              loading: state.sending,
               onPressed: going.isEmpty ? null : () => widget.onPublish(going),
             ),
-          if (state.done && failed.isNotEmpty)
-            CatchButton(
-              key: const ValueKey<String>('host-series-retry'),
-              label: l10n.hostSeriesRetry,
-              variant: CatchButtonVariant.secondary,
-              fullWidth: true,
-              onPressed: () => widget.onPublish(failed),
-            ),
-          if (state.done)
-            CatchButton(
+      secondary: state.done
+          ? CatchDockAction(
               key: const ValueKey<String>('host-series-done'),
               label: l10n.hostSeriesClose,
-              fullWidth: true,
               onPressed: widget.onDone,
-            ),
-        ],
-      ),
-      child: CatchSection(
-        children: [
-          for (final date in widget.dates)
-            HostSeriesDateRow(
-              key: ValueKey<String>('host-series-${date.eventId}'),
-              date: date,
-              outcome: state.outcomes[date.eventId],
-              on: !_held.contains(date.eventId),
-              onChanged: state.sending || state.done
-                  ? null
-                  : (on) => setState(
-                      () => on
-                          ? _held.remove(date.eventId)
-                          : _held.add(date.eventId),
-                    ),
-            ),
-        ],
-      ),
+            )
+          : null,
     );
   }
 }
@@ -112,7 +105,7 @@ class HostSeriesDateRow extends StatelessWidget {
   final bool on;
   final EventSeriesDateOutcome? outcome;
 
-  /// Null while they go out, and after.
+  /// Null once they went out.
   final ValueChanged<bool>? onChanged;
 
   @override

@@ -36,7 +36,7 @@ List<Widget> organizerAgentApprovals(
         body: l10n.hostOrganizerAgentsApprovalsLoadFailed,
         tone: CatchNoticeTone.danger,
         actions: [
-          CatchNoticeAction(
+          CatchNoticeAction.reload(
             label: l10n.sharedActionTryAgain,
             onPressed: onRetry,
           ),
