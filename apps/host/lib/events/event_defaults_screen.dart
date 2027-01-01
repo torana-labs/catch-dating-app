@@ -13,6 +13,7 @@ import 'package:catch_host_app/forms/offer_settings_state.dart';
 import 'package:catch_host_app/organizer/event_policy_section.dart';
 import 'package:catch_host_app/organizer/locked_body.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
@@ -126,7 +127,7 @@ class _HostEventDefaultsScreenState
       if (!saved) _leaving = false;
       return;
     }
-    if (_leaving) Navigator.of(context).pop();
+    if (_leaving) hostWorkspaceDone(context);
   }
 
   /// The defaults as the server now has them: a change made here is in, so

@@ -328,7 +328,7 @@ Future<_Server> _open(WidgetTester tester, {bool pushed = false}) async {
   if (pushed) {
     unawaited(
       tester
-          .state<NavigatorState>(find.byType(Navigator).first)
+          .state<NavigatorState>(find.byType(Navigator))
           .push(
             MaterialPageRoute<void>(
               builder: (_) =>

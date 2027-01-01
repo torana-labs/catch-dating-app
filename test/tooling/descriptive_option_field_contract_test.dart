@@ -80,14 +80,10 @@ void main() {
       RegExp(
         r'CatchField<[^>]+>\.optionCards',
       ).allMatches(productionSource).length,
-      // Ten selectors were migrated; the EventAdmissionPreset and
-      // EventCancellationPolicyId ones left with the legacy host screens in
-      // #1598 (the type checks above still forbid their choices form), and one
-      // became its own screen with the Organizer tab's event defaults. Two more
-      // became a CatchChoiceField and CatchChoiceTiles in the event editor,
-      // checked below.
-      greaterThanOrEqualTo(5),
-      reason: 'The approved migration covers five live production selectors.',
+      // The others became fields of their own; the checks above and below hold
+      // those to the same explanations.
+      greaterThanOrEqualTo(3),
+      reason: 'The other three explanatory selectors stay option cards.',
     );
     expect(
       repoFile(

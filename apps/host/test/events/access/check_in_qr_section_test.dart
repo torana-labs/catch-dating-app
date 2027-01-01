@@ -85,7 +85,7 @@ void main() {
       signedInUid: 'host-1',
     );
     await tester.pump();
-    expect(find.textContaining('10 minutes before the start'), findsOneWidget);
+    expect(find.textContaining('The code shows here from'), findsOneWidget);
     expect(find.text('Share the guest link'), findsOneWidget);
     expect(asked, isFalse);
 

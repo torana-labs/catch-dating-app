@@ -115,7 +115,6 @@ class _HostEventCheckInQrSheetState
               CatchText(
                 l10n.hostEventsCheckInQrOpens(
                   when: AppTimeFormatters.dateTime(_opensAt.toLocal()),
-                  minutes: BusinessRules.eventSelfCheckInWindowBeforeMinutes,
                 ),
                 align: TextAlign.center,
                 tone: CatchTextTone.secondary,
