@@ -147,7 +147,11 @@ void main() {
 
         expect(find.text('We’re no longer holding this place'), findsOneWidget);
         expect(
-          find.text('Your booking: Not booked · Their booking: Booked'),
+          find.text(
+            viewerIsRequester
+                ? 'Your booking: Not booked · Their booking: Booked'
+                : 'Your booking: Booked · Their booking: Not booked',
+          ),
           findsOneWidget,
         );
         expect(find.text('Finish booking'), findsNothing);
