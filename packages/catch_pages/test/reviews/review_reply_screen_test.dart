@@ -207,7 +207,7 @@ void main() {
     );
 
     expect(find.text('Rhea K.'), findsOneWidget);
-    expect(find.text('★★★★☆'), findsOneWidget);
+    expect(find.text('4 stars'), findsOneWidget);
     expect(find.text('Booked on ${Brand.name}'), findsOneWidget);
     expect(find.text('Hidden Name'), findsNothing);
     expect(find.text('A guest'), findsOneWidget);
