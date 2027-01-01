@@ -94,14 +94,12 @@ class HostProgramBrandingBody extends StatelessWidget {
                               'A colour of the program branding.',
                           title: hostProgramBrandColorLabel(l10n, color),
                           format: programBrandFormat(color),
-                          // Filled with the color once picked; a dot shows it before.
-                          trailing: branding.color == color
-                              ? null
-                              : CatchMarker(
-                                  size: CatchMarkerSize.lg,
-                                  tone: CatchMarkerTone.format,
-                                  format: programBrandFormat(color),
-                                ),
+                          // The tile takes its color once picked; the dot shows it before.
+                          trailing: CatchMarker(
+                            size: CatchMarkerSize.lg,
+                            tone: CatchMarkerTone.format,
+                            format: programBrandFormat(color),
+                          ),
                           selected: branding.color == color,
                           onTap: () =>
                               onChanged(branding.copyWith(color: color)),
