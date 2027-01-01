@@ -153,7 +153,7 @@ class _CatchFormRowListState<P> extends State<CatchFormList<P>> {
   }
 
   CatchFormRowScope<P> _scopeFor(CatchFormRowDescriptor<P> row) {
-    final key = row.accordionKey;
+    final key = row.id;
     return CatchFormRowScope<P>(
       fieldCopy: widget.fieldCopy,
       isExpanded: _accordion.isExpanded(key),

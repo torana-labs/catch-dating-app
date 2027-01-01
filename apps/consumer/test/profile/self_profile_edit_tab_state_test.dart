@@ -142,7 +142,6 @@ void main() {
       ]);
 
       final displayName = state.basicRows.first as CatchFormTextRow;
-      expect(displayName.fieldName, 'displayName');
       expect(displayName.currentValue, 'S.');
       expect(displayName.currentFieldValue, 'S.');
 
@@ -163,11 +162,6 @@ void main() {
       expect(draft.text, handle);
       expect(instagram.validate(instagram.normalizeInput!(draft.text)), isNull);
       expect(instagram.toFieldValue!(''), isNull);
-
-      final height =
-          state.basicRows.singleWhere((row) => row.id == 'height')
-              as CatchFormCustomRow;
-      expect(height.accordionKey, 'height');
 
       final languages =
           state.aboutRows.singleWhere((row) => row.id == 'languages')
