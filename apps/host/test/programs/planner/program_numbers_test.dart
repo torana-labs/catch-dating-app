@@ -202,7 +202,7 @@ void main() {
           program: plannerState,
           value: hostProgramAttendanceSample,
         ),
-        failure: 'No connection',
+        exportFailure: 'No connection',
         exporting: true,
         onExport: () {},
         onArchive: null,

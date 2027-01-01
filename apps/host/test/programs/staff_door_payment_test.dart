@@ -43,7 +43,7 @@ class _Payments extends Fake implements DoorPaymentRepository {
   }
 }
 
-ProgramDoorView _view() {
+ProgramDoorView _view(ProgramFunctionAttendanceStatus? shah) {
   final view = staffDoorView();
   return ProgramDoorView(
     programId: view.programId,
@@ -53,12 +53,19 @@ ProgramDoorView _view() {
     accessExpiresAt: view.accessExpiresAt,
     function: view.function,
     counts: view.counts,
-    guests: view.guests,
+    guests: [
+      for (final guest in view.guests)
+        guest.guestId == 'shah' && shah != null ? guest.at(shah) : guest,
+    ],
     journal: view.journal,
   );
 }
 
-Future<_Payments> _pump(WidgetTester tester, {required String market}) async {
+Future<_Payments> _pump(
+  WidgetTester tester, {
+  required String market,
+  ProgramFunctionAttendanceStatus? shah,
+}) async {
   tester.view.physicalSize = const Size(390, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -76,7 +83,7 @@ Future<_Payments> _pump(WidgetTester tester, {required String market}) async {
           staffSangeetId,
         ).overrideWithValue(
           AsyncData((
-            value: _view(),
+            value: _view(shah),
             snapshotAt: null,
             snapshotExpiresAt: null,
           )),
@@ -186,6 +193,27 @@ void main() {
       find.byKey(const ValueKey<String>('staff-door-guest-sheet')),
       findsNothing,
     );
+  });
+
+  testWidgets('a party marked as not coming is checked in before its number '
+      'changes', (tester) async {
+    final payments = await _pump(
+      tester,
+      market: 'np-p3-kathmandu',
+      shah: ProgramFunctionAttendanceStatus.noShow,
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('staff-door-guest-shah')),
+    );
+    await pumpFeatureUi(tester);
+    await tester.tap(find.byTooltip('One more'));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey<String>('staff-door-check-in')));
+    await pumpFeatureUi(tester);
+    expect(payments.door, [
+      ('shah', 'checkIn', null),
+      ('shah', 'partySizeAdjust', 3),
+    ]);
   });
 }
 

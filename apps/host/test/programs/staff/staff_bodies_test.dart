@@ -485,39 +485,58 @@ void main() {
     expect(moves, [StaffArrivalMove.release]);
   });
 
-  test('a party is out only once its flight has landed', () {
-    bool canBeOut({
+  test('"They’re out" comes first once a party is due, and is never gone', () {
+    final now = DateTime(2026, 12, 11, 12);
+    ArrivalsRosterRow party({
       String? flight = '6E 2134',
       TravelLegFlightStatus status = TravelLegFlightStatus.scheduled,
-      TimingUnavailableReason? unavailable,
-    }) => staffArrivalMoves(
-      staffArrival(
-        'rao',
-        'The Rao family',
-        3,
-        flight: flight,
-        flightStatus: status,
-        unavailable: unavailable,
-        readiness: TravelLegReadiness.expected,
-      ),
-    ).contains(StaffArrivalMove.ready);
-    for (final status in TravelLegFlightStatus.values) {
-      expect(
-        canBeOut(status: status),
-        status == TravelLegFlightStatus.landed ||
-            status == TravelLegFlightStatus.unknown,
-        reason: status.name,
-      );
-    }
-    // A car or a train has no flight to wait for.
-    expect(canBeOut(flight: null), isTrue);
-    expect(
-      canBeOut(
-        status: TravelLegFlightStatus.unknown,
-        unavailable: TimingUnavailableReason.cancelled,
-      ),
-      isFalse,
+      Duration curb = const Duration(hours: 1),
+    }) => staffArrival(
+      'rao',
+      'The Rao family',
+      3,
+      flight: flight,
+      flightStatus: status,
+      readiness: TravelLegReadiness.expected,
+      curbAt: now.add(curb),
     );
+    for (final (row, due) in [
+      (party(), false),
+      (party(status: TravelLegFlightStatus.cancelled), false),
+      (party(status: TravelLegFlightStatus.landed), true),
+      // A car or a train has no flight to wait for.
+      (party(flight: null), true),
+      // Nobody follows this flight, so its time has to do.
+      (party(curb: const Duration(minutes: -5)), true),
+    ]) {
+      final moves = staffArrivalMoves(row, now: now);
+      expect(moves.first == StaffArrivalMove.ready, due);
+      expect(moves, contains(StaffArrivalMove.ready));
+    }
+  });
+
+  testWidgets('the row of a party still in the air offers to take it', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      StaffArrivalRow(
+        row: staffArrival(
+          'rao',
+          'The Rao family',
+          3,
+          flight: '6E 2134',
+          flightStatus: TravelLegFlightStatus.enroute,
+          readiness: TravelLegReadiness.expected,
+          curbAt: DateTime(2026, 12, 11, 13),
+          mine: true,
+        ),
+        now: DateTime(2026, 12, 11, 12),
+        onMove: (_) {},
+        onOpen: () {},
+      ),
+    );
+    expect(find.text('They’re out'), findsNothing);
   });
 
   test('a saved row waits until the page shows its change', () {

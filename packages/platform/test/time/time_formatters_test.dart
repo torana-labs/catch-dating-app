@@ -14,6 +14,7 @@ void main() {
         final nine = DateTime(2026, 12, 12, 9);
         expect(span(nine, DateTime(2026, 12, 12, 9, 20)), '9:00 to 9:20 AM');
         expect(span(nine, DateTime(2026, 12, 12, 13)), '9:00 AM to 1:00 PM');
+        expect(span(nine, DateTime(2026, 12, 13, 8)), '9:00 AM to 8:00 AM');
         final late = DateTime(2026, 12, 12, 20);
         expect(span(late, DateTime(2026, 12, 13, 1)), '8:00 PM to 1:00 AM');
         expect(

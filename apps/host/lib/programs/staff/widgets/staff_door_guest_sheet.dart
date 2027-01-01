@@ -65,7 +65,9 @@ class _StaffDoorGuestSheetState extends State<StaffDoorGuestSheet> {
       ? CatchButtonStatus.loading
       : CatchButtonStatus.idle;
 
-  late int _party = widget.guest.partySize ?? 1;
+  /// The number chosen here; until then it follows the guest.
+  int? _chosen;
+  int get _party => _chosen ?? widget.guest.partySize ?? 1;
 
   @override
   Widget build(BuildContext context) {
@@ -84,7 +86,7 @@ class _StaffDoorGuestSheetState extends State<StaffDoorGuestSheet> {
             field: _Field.party,
             decreaseSemanticLabel: l10n.hostStaffDoorFewer,
             increaseSemanticLabel: l10n.hostStaffDoorMore,
-            onChanged: (party) => setState(() => _party = party),
+            onChanged: (party) => setState(() => _chosen = party),
           ),
           CatchStack(
             children: [

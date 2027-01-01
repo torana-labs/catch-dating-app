@@ -34,7 +34,8 @@ class _HostProgramAttendanceScreenState
     extends ConsumerState<HostProgramAttendanceScreen> {
   bool _exporting = false;
   bool _archiving = false;
-  String? _failure;
+  String? _exportFailure;
+  String? _archiveFailure;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +58,8 @@ class _HostProgramAttendanceScreenState
           state: state,
           exporting: _exporting,
           archiving: _archiving,
-          failure: _failure,
+          exportFailure: _exportFailure,
+          archiveFailure: _archiveFailure,
           onExport: () => unawaited(_export(state.program.program?.title)),
           onArchive: program == null || program.status == ProgramStatus.archived
               ? null
@@ -78,7 +80,7 @@ class _HostProgramAttendanceScreenState
     final logger = ref.read(errorLoggerProvider);
     setState(() {
       _exporting = true;
-      _failure = null;
+      _exportFailure = null;
     });
     try {
       await ref
@@ -98,7 +100,7 @@ class _HostProgramAttendanceScreenState
       logger.logError(error, stackTrace, reason: 'export programme attendance');
       if (mounted) {
         setState(
-          () => _failure = appErrorMessage(
+          () => _exportFailure = appErrorMessage(
             error,
             l10n: l10n,
             context: AppErrorContext.event,
@@ -128,7 +130,7 @@ class _HostProgramAttendanceScreenState
       reason: 'archive a programme',
       done: l10n.hostProgramAttendanceArchived,
       onFailed: (message) {
-        if (mounted) setState(() => _failure = message);
+        if (mounted) setState(() => _archiveFailure = message);
       },
       run: (controller) => controller.archiveProgram(
         programId: widget.programId,

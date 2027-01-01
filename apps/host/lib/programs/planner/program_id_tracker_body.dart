@@ -207,7 +207,9 @@ class HostProgramIdTrackerBody extends StatelessWidget {
                       title: left.name,
                       body: left.message,
                     ),
-                for (final row in tracker.rows.where(filter.matches))
+                for (final row in tracker.rows.where(
+                  (row) => ready == null || filter.matches(row),
+                ))
                   CatchPersonRow(
                     key: ValueKey<String>('host-programme-id-${row.guestId}'),
                     name: row.displayName,

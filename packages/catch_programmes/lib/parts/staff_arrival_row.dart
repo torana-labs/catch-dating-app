@@ -18,36 +18,44 @@ String staffArrivalWireAction(StaffArrivalMove move) => switch (move) {
   StaffArrivalMove.disrupted => 'markDisrupted',
 };
 
-/// Whether the party can be out: its flight has landed, or nobody follows one
-/// for them. A flight still on its way, diverted or canceled says no.
-bool _canBeOut(ArrivalsRosterRow row) =>
+/// Whether the party is likely out by now: its flight landed, nobody follows
+/// one for them, or the time they were due at the curb has passed.
+bool staffArrivalDue(ArrivalsRosterRow row, {DateTime? now}) =>
     row.flightNumber == null ||
     switch (row.flightStatus) {
       TravelLegFlightStatus.landed => true,
-      TravelLegFlightStatus.unknown =>
-        row.unavailableReason != TimingUnavailableReason.diverted &&
-            row.unavailableReason != TimingUnavailableReason.cancelled,
-      _ => false,
+      TravelLegFlightStatus.diverted ||
+      TravelLegFlightStatus.cancelled => false,
+      _ => row.curbAt?.isBefore(now ?? DateTime.now()) ?? false,
     };
 
-/// The moves a party allows right now, most useful first.
-List<StaffArrivalMove> staffArrivalMoves(ArrivalsRosterRow row) => [
-  // A party with a problem isn't out yet: someone takes it first.
-  if (row.readiness == TravelLegReadiness.disrupted &&
-      row.claimedByDisplay == null)
-    StaffArrivalMove.claim,
-  if (_canBeOut(row) &&
-      (row.readiness == TravelLegReadiness.expected ||
-          row.readiness == TravelLegReadiness.disrupted))
-    StaffArrivalMove.ready,
-  if (row.readiness != TravelLegReadiness.disrupted &&
-      row.claimedByDisplay == null)
-    StaffArrivalMove.claim,
-  if (row.claimedByMe) StaffArrivalMove.release,
-  if (row.readiness != TravelLegReadiness.disrupted &&
-      row.readiness != TravelLegReadiness.arrived)
-    StaffArrivalMove.disrupted,
-];
+/// The moves a party allows right now, most useful first. Who stands at the
+/// curb knows better than a flight's last news, so "They're out" is always
+/// there; it only comes later in the list for a party that is not due.
+List<StaffArrivalMove> staffArrivalMoves(
+  ArrivalsRosterRow row, {
+  DateTime? now,
+}) {
+  final due = staffArrivalDue(row, now: now);
+  final waits =
+      row.readiness == TravelLegReadiness.expected ||
+      row.readiness == TravelLegReadiness.disrupted;
+  return [
+    // A party with a problem isn't out yet: someone takes it first.
+    if (row.readiness == TravelLegReadiness.disrupted &&
+        row.claimedByDisplay == null)
+      StaffArrivalMove.claim,
+    if (waits && due) StaffArrivalMove.ready,
+    if (row.readiness != TravelLegReadiness.disrupted &&
+        row.claimedByDisplay == null)
+      StaffArrivalMove.claim,
+    if (waits && !due) StaffArrivalMove.ready,
+    if (row.claimedByMe) StaffArrivalMove.release,
+    if (row.readiness != TravelLegReadiness.disrupted &&
+        row.readiness != TravelLegReadiness.arrived)
+      StaffArrivalMove.disrupted,
+  ];
+}
 
 /// The label a greeter reads for [move].
 String staffArrivalMoveLabel(AppLocalizations l10n, StaffArrivalMove move) =>
@@ -120,9 +128,13 @@ class StaffArrivalRow extends StatelessWidget {
     this.queued,
     this.blocked = false,
     this.busy = false,
+    this.now,
   });
 
   final ArrivalsRosterRow row;
+
+  /// Replaces the phone's clock, which says who is due.
+  final DateTime? now;
 
   /// The latest change this phone holds for the party, if any.
   final ProgramOperationOutboxStatus? queued;
@@ -138,7 +150,13 @@ class StaffArrivalRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final move = staffArrivalMoves(row).firstOrNull;
+    // The row offers "They're out" only to who is due; the sheet always does.
+    final move = staffArrivalMoves(row, now: now)
+        .where(
+          (move) =>
+              move != StaffArrivalMove.ready || staffArrivalDue(row, now: now),
+        )
+        .firstOrNull;
     final status = staffArrivalFlightStatus(l10n, row);
     final left =
         row.readiness == TravelLegReadiness.dispatched ||

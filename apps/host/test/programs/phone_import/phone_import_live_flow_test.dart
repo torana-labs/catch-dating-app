@@ -450,6 +450,7 @@ void main() {
     expect(find.byType(CatchLoadingIndicator), findsOneWidget);
     await _tap(tester, 'phone-import-add-${dad.id}');
     expect(find.byType(CatchLoadingIndicator), findsNWidgets(2));
+    expect(find.text('Add 1 ready guest'), findsOneWidget);
     for (final answer in answers) {
       answer.complete();
       await pumpFeatureUi(tester);

@@ -58,7 +58,8 @@ abstract final class AppTimeFormatters {
     if (!end.isBefore(nextNoon) || end.difference(start).inHours >= 24) {
       return '${time(start)} to ${monthDayTime(end)}';
     }
-    final sameHalf = (start.hour < 12) == (end.hour < 12);
+    final sameHalf =
+        start.day == end.day && (start.hour < 12) == (end.hour < 12);
     return '${sameHalf ? clock(start) : time(start)} to ${time(end)}';
   }
 
