@@ -115,7 +115,7 @@ void main() {
           final row = find.byKey(ValueKey('checkpoint.history.$revision'));
           await tap(row);
           expect(find.byType(EventAssistanceCheckpointSection), findsOneWidget);
-          expect(find.text('From departure $revision'), findsOneWidget);
+          expect(find.text('From trip $revision'), findsOneWidget);
           final roster = practice
               ? rehearsal.snapshot.movementReview!.checkpoint!.availability
                     as AssistanceCheckpointRoster
@@ -161,15 +161,15 @@ void main() {
                 const NetworkException('unavailable', 'Unknown result'),
               );
           await pumpFeatureUi(tester);
-          expect(find.text('Retry this report'), findsOneWidget);
+          expect(find.text('Save it again'), findsOneWidget);
           await tap(find.text('Done'));
           Navigator.of(root).pop();
           await pumpFeatureUi(tester);
           await tap(find.text('Open movement history'));
           await tap(row);
-          expect(find.text('Retry this report'), findsOneWidget);
+          expect(find.text('Save it again'), findsOneWidget);
           expect(find.text('1 of 2 guests observed'), findsOneWidget);
-          await tap(find.text('Retry this report'));
+          await tap(find.text('Save it again'));
           expect(
             practice ? rehearsal.writes.last.change : live.writes.last.change,
             same(frozen),
@@ -181,9 +181,7 @@ void main() {
           }
           await pumpFeatureUi(tester);
           expect(
-            find.text(
-              'Checkpoint report saved. The latest recorded observations are shown above.',
-            ),
+            find.text('Saved. The latest is shown above.'),
             findsOneWidget,
           );
           expect(find.text('1 of 2 guests observed'), findsOneWidget);

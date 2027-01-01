@@ -31,7 +31,7 @@ void main() {
     );
 
     expect(
-      find.textContaining('${Brand.name} has no page of yours yet'),
+      find.textContaining('This is where guests find you'),
       findsOneWidget,
     );
     expect(find.text('Where you run things'), findsOneWidget);

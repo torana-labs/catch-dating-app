@@ -109,7 +109,7 @@ void main() {
     expect(find.text('Ticket sales'), findsOneWidget);
     expect(find.text('Bookings each week'), findsOneWidget);
     expect(find.text('29 Sep'), findsOneWidget);
-    expect(find.text('Where visitors came from'), findsOneWidget);
+    expect(find.text('How people find you'), findsOneWidget);
     expect(find.text('Instagram · 61%'), findsOneWidget);
     expect(find.text('Other places · 6%'), findsOneWidget);
     expect(find.text('Your page had 3,412 visits'), findsOneWidget);
@@ -122,14 +122,8 @@ void main() {
     double top(String text) => tester.getTopLeft(find.text(text)).dy;
     expect(top('30 days'), lessThan(top('312')));
     expect(top('312'), lessThan(top('Bookings each week')));
-    expect(
-      top('Bookings each week'),
-      lessThan(top('Where visitors came from')),
-    );
-    expect(
-      top('Where visitors came from'),
-      lessThan(top('Your fullest nights')),
-    );
+    expect(top('Bookings each week'), lessThan(top('How people find you')));
+    expect(top('How people find you'), lessThan(top('Your fullest nights')));
 
     await tester.tap(find.text('90 days'));
     expect(calls.ranges, [HostInsightsRange.ninetyDays]);
@@ -265,7 +259,7 @@ void main() {
 
     expect(find.text('No bookings in this period.'), findsOneWidget);
     expect(find.text('No events in this period yet.'), findsOneWidget);
-    expect(find.text('Where visitors came from'), findsNothing);
+    expect(find.text('How people find you'), findsNothing);
     expect(find.byType(CatchMetricTile), findsNothing);
   });
 

@@ -258,15 +258,15 @@ String _revealHeroHeadline(
   if (plan.revealStatus == EventSuccessRevealStatus.revealed) {
     if (moment.assignmentModuleId ==
         EventSuccessModuleCatalog.guidedRotations.id) {
-      return 'Your rotation just unlocked.';
+      return 'Your partners are ready.';
     }
-    return 'Your group just unlocked.';
+    return 'Your group is ready.';
   }
   if (moment.assignmentModuleId ==
       EventSuccessModuleCatalog.guidedRotations.id) {
-    return 'A rotation reveal is in motion.';
+    return 'Your next partner is coming up.';
   }
-  return 'A group reveal is in motion.';
+  return 'Your group is coming up.';
 }
 
 EventSuccessLiveEffectKind _revealHeroEffect(EventSuccessPlan plan) {
@@ -282,13 +282,13 @@ String _heroOrientationLine({
   required bool eventEnded,
 }) {
   if (attended && eventEnded) {
-    return 'Thanks for coming. A quick feedback prompt is below.';
+    return 'Thanks for coming.';
   }
   if (attended) {
-    return 'You\'re in. Watch this screen for prompts and partner reveals.';
+    return 'You’re in.';
   }
   if (showSelfCheckIn) {
-    return 'Glad you\'re coming. Check in when you arrive.';
+    return 'Glad you’re coming. Check in when you get there.';
   }
-  return 'Glad you\'re coming. We\'ll guide you here once check-in opens.';
+  return 'Glad you’re coming. Come back here when check-in opens.';
 }

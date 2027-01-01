@@ -19,10 +19,7 @@ void _registerProfilePromptsPageTests() {
         expect(complete.answeredCount, maxProfilePromptAnswers);
         expect(complete.canContinue, isTrue);
         expect(complete.canSubmit, isFalse);
-        expect(
-          complete.progressLabel,
-          '$maxProfilePromptAnswers / $maxProfilePromptAnswers prompts answered',
-        );
+        expect(complete.progressLabel, 'All $maxProfilePromptAnswers answered');
         expect(complete.hasCompleteError, isTrue);
         expect(
           complete.availablePromptIds(1),
@@ -102,9 +99,7 @@ void _registerProfilePromptsPageTests() {
       await pumpOnboardingUi(tester);
 
       expect(
-        find.text(
-          '$maxProfilePromptAnswers / $maxProfilePromptAnswers prompts answered',
-        ),
+        find.text('All $maxProfilePromptAnswers answered'),
         findsOneWidget,
       );
       expect(find.text('Could not save prompts.'), findsOneWidget);
