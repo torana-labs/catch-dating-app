@@ -498,7 +498,9 @@ class _OrganizerMomentEditScreenState
                   // A switch sits in a box, outlined fields don't.
                   if (_audienceKind ==
                       OrganizerMomentAudienceKind.eventParticipants)
-                    CatchSection(children: [CatchField.toggle(
+                    CatchSection(
+                      children: [
+                        CatchField.toggle(
                           copy: catchFieldCopy(l),
                           title: l.hostMomentSignedUpOnly,
                           contractExemption:
@@ -507,7 +509,9 @@ class _OrganizerMomentEditScreenState
                           onChanged: _busy
                               ? null
                               : (v) => _edit(() => _participantsSignedUp = v),
-                        ),],),
+                        ),
+                      ],
+                    ),
                   CatchSection(
                     title: l.hostMomentActionSection,
                     children: [

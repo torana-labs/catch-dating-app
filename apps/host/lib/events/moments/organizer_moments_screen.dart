@@ -80,10 +80,11 @@ class _OrganizerMomentsScreenState
           ],
         ),
         body: CatchAsyncBoundary<OrganizerMomentsState>(
-            value: momentsAsync,
-            onRetry: () => ref.invalidate(_provider),
-            initialLoadTimeout: null,
-            loadingBuilder: (_) => CatchPageBody.sections([CatchSkeleton.content(
+          value: momentsAsync,
+          onRetry: () => ref.invalidate(_provider),
+          initialLoadTimeout: null,
+          loadingBuilder: (_) => CatchPageBody.sections([
+            CatchSkeleton.content(
               child: CatchSection(
                 title: l.hostMomentsTitle,
                 children: [
@@ -98,29 +99,31 @@ class _OrganizerMomentsScreenState
                     ),
                 ],
               ),
-            ),], lane: CatchPageBodySize.reading),
-            errorBuilder: (_, error, _, onBoundaryRetry) =>
-                CatchLocalizedErrorState(
-                  error,
-                  context: AppErrorContext.event,
-                  onRetry: onBoundaryRetry,
-                ),
-            builder: (context, state) {
-              if (state.moments.isEmpty) {
-                return CatchEmptyState(
-                  icon: CatchIcons.magic,
-                  title: l.hostMomentsEmptyTitle,
-                  message: l.hostMomentsEmptyBody,
-                  actions: [
-                    CatchButton(
-                      key: const ValueKey('moment-create-first'),
-                      label: l.hostMomentsNew,
-                      onPressed: () => _startEdit(null),
-                    ),
-                  ],
-                );
-              }
-              return CatchPageBody.sections([CatchSection(
+            ),
+          ], lane: CatchPageBodySize.reading),
+          errorBuilder: (_, error, _, onBoundaryRetry) =>
+              CatchLocalizedErrorState(
+                error,
+                context: AppErrorContext.event,
+                onRetry: onBoundaryRetry,
+              ),
+          builder: (context, state) {
+            if (state.moments.isEmpty) {
+              return CatchEmptyState(
+                icon: CatchIcons.magic,
+                title: l.hostMomentsEmptyTitle,
+                message: l.hostMomentsEmptyBody,
+                actions: [
+                  CatchButton(
+                    key: const ValueKey('moment-create-first'),
+                    label: l.hostMomentsNew,
+                    onPressed: () => _startEdit(null),
+                  ),
+                ],
+              );
+            }
+            return CatchPageBody.sections([
+              CatchSection(
                 title: l.hostMomentsTitle,
                 children: [
                   for (final moment in state.moments)
@@ -135,9 +138,10 @@ class _OrganizerMomentsScreenState
                       onTap: () => _startEdit(moment),
                     ),
                 ],
-              ),], lane: CatchPageBodySize.reading);
-            },
-          ),
+              ),
+            ], lane: CatchPageBodySize.reading);
+          },
+        ),
       ),
     );
   }
