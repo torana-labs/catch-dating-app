@@ -67,7 +67,7 @@ HostProviderSetup _setup({
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('guest intake listens to provider setup once it opens', (
+  testWidgets('the booking source is read once, and kept up to date', (
     tester,
   ) async {
     final setups = StreamController<HostProviderSetup>.broadcast();
@@ -91,12 +91,6 @@ void main() {
         ),
       ),
     );
-    await pumpFeatureUi(tester);
-    expect(listens, 0);
-
-    await tester.tap(
-      find.byKey(const ValueKey<String>('host_event_guest_intake_field')),
-    );
     // The setup is loading: its indicator animates until the first delivery.
     await tester.pump();
     expect(listens, 1);
@@ -105,7 +99,7 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.text('Sunday Club'), findsOneWidget);
 
-    // A later delivery updates the open door without another read.
+    // A later delivery updates the rows without another read.
     setups.add(_setup(coverage: HostProviderSetupCoverage.missing));
     await pumpFeatureUi(tester);
     expect(find.text('Sunday Club'), findsNothing);

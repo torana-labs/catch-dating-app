@@ -3,23 +3,16 @@ part of 'host_operational_roster_section.dart';
 extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
   static const _rosterIntakeJournal = HostRosterIntakeDraftJournal();
 
-  bool get _showsProviderSource {
-    final provider = widget.bookingProvider;
-    return provider != null &&
-        provider != ExternalBookingProvider.catchPlatform;
-  }
-
-  /// Starts the provider setup listener the first time the field opens.
-  void _openProviderSetup() {
-    if (!_providerSetupRequested) {
-      _setLocalState(() => _providerSetupRequested = true);
-    }
-  }
-
-  /// The provider setup listener, once requested. A setup whose connection
-  /// view is missing or incomplete shows the boundary's error state.
+  /// The booking source's listener, for an event that books on a site this app
+  /// knows. Any other list comes in through the rows above it. A setup whose
+  /// connection view is missing or incomplete shows the error state.
   AsyncValue<HostProviderSetup>? _watchProviderSetup() {
-    if (!_providerSetupRequested || !_showsProviderSource) return null;
+    if (widget.bookingProvider
+        case null ||
+            ExternalBookingProvider.catchPlatform ||
+            ExternalBookingProvider.generic) {
+      return null;
+    }
     final provider = hostProviderSetupProvider(
       widget.organizerId,
       widget.eventId,
