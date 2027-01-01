@@ -2,6 +2,7 @@ import 'package:catch_events/domain/event_meeting_location.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_events/domain/organizer_event_venue.dart';
 import 'package:catch_host_app/events/event_defaults_body.dart';
+import 'package:catch_host_app/events/event_defaults_price_field.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_host_app/events/offer_validity_text.dart';
 import 'package:catch_kernel/country_markets.dart';
@@ -215,10 +216,10 @@ void main() {
     final saved = <ManagerEventSetupPreferences>[];
     await _pump(tester, onChange: saved.add, canPrice: false);
     expect(find.text('Needs “Change how you get paid”'), findsOneWidget);
-    final price = tester.widget<CatchStepper>(
+    final price = tester.widget<HostEventDefaultPriceField>(
       find.byKey(const ValueKey<String>('host-event-defaults-price')),
     );
-    expect(price.enabled, isFalse);
+    expect(price.onSave, isNull);
     final places = tester.widget<CatchStepper>(
       find.byKey(const ValueKey<String>('host-event-defaults-places')),
     );

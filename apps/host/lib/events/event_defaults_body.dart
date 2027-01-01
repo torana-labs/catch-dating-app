@@ -3,6 +3,7 @@ import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_events/domain/organizer_event_venue.dart';
 import 'package:catch_host_app/events/event_defaults_changes.dart';
 import 'package:catch_host_app/events/event_defaults_pending_notice.dart';
+import 'package:catch_host_app/events/event_defaults_price_field.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_host_app/events/offer_validity_text.dart';
 import 'package:catch_kernel/business_rules.dart';
@@ -133,8 +134,6 @@ class HostEventDefaultsBody extends StatelessWidget {
         // The starting price is in the defaults' currency; the organizer's market
         // currency stands in until one is set.
         final currency = preferences.currency ?? marketCurrency;
-        final factor = currencyDefinitionForCode(currency).minorUnitFactor;
-        int minorOf(num price) => (price * factor).round();
         final refunds = preferences.refundPolicy ?? fallbackRefund;
         final copy = catchFieldCopy(l10n);
         final venueId = preferences.preferredVenueId;
@@ -165,31 +164,16 @@ class HostEventDefaultsBody extends StatelessWidget {
           CatchSection(
             title: context.l10n.hostEventSettingsTickets,
             children: [
-              CatchIndexRow(
-                title: context.l10n.hostEventSettingsStartingPrice,
-                subtitle: canPrice ? null : l10n.hostEventDefaultsPriceLocked,
-                onTap: null,
-                end: CatchRowEnd.control(
-                  CatchStepper(
-                    key: const ValueKey<String>('host-event-defaults-price'),
-                    value: (preferences.startingPriceMinor ?? 0) / factor,
-                    min: 0,
-                    max: 1000000,
-                    step: 50,
-                    valueLabelBuilder: (value) => EventFormatters.priceInPaise(
-                      minorOf(value),
-                      currencyCode: currency,
-                    ),
-                    decreaseSemanticLabel:
-                        context.l10n.hostEventSettingsLowerPrice,
-                    increaseSemanticLabel:
-                        context.l10n.hostEventSettingsRaisePrice,
-                    enabled: canPrice && change != null,
-                    onChanged: (value) => change?.call(
-                      preferences.copyWith(startingPriceMinor: minorOf(value)),
-                    ),
-                  ),
-                ),
+              HostEventDefaultPriceField(
+                key: const ValueKey<String>('host-event-defaults-price'),
+                amount: preferences.startingPriceMinor,
+                currency: currency,
+                help: canPrice ? null : l10n.hostEventDefaultsPriceLocked,
+                onSave: !canPrice || change == null
+                    ? null
+                    : (amount) => change(
+                        preferences.copyWith(startingPriceMinor: amount),
+                      ),
               ),
               CatchIndexRow(
                 title: context.l10n.hostEventSettingsPlaces,
