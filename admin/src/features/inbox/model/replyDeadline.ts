@@ -4,7 +4,7 @@ const HOUR = 60 * 60 * 1000;
 
 export interface ReplyDeadline {
   at: number;
-  /** India time: "Mon, 26 Oct, 6:00 pm". */
+  /** India time: "Mon 26 Oct, 6:00 PM". */
   text: string;
   overdue: boolean;
   /** Under two hours left. */

@@ -34,7 +34,7 @@ export function shortDate(millis: number): string {
   return monthDay(millis, india);
 }
 
-/** A date with its weekday in India time: Fri, 1 Nov. */
+/** A date with its weekday in India time: Fri 1 Nov. */
 export function dayDate(millis: number): string {
   return weekdayDayMonth(millis, india);
 }

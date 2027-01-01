@@ -15,8 +15,8 @@ routes, screens and page copy ([docs/web_surface_architecture.md](../../docs/web
 - `@catch/web-data/dates` writes every date and time a person reads, in the
   apps' forms and under the apps' names (`AppTimeFormatters`): "Sat 12 Dec",
   "12 Dec, 6:30 PM". Each function takes the time zone it reads in.
-  `src/dates.examples.json` is the list of forms. ESLint refuses a date the
-  website writes another way (`oneWayToWriteDates` in
+  `src/dates.examples.json` is the list of forms. ESLint refuses a date
+  either app writes another way (`oneWayToWriteDates` in
   `packages/web-config/lint/eslint.mjs`).
 - `@catch/web-data/errors` turns a failed request into words for the person:
   strict for the public (`publicErrorText`), looser for staff (`staffErrorText`),
