@@ -6,8 +6,8 @@ import 'package:catch_messaging/domain/event_chat_profile.dart';
 import 'package:catch_pages/chat/event_profile_controller.dart';
 import 'package:catch_pages/chat/event_profile_samples.dart';
 import 'package:catch_pages/chat/widgets/event_profile_editor_section.dart';
+import 'package:catch_pages/chat/widgets/event_profile_error_state.dart';
 import 'package:catch_pages/chat/widgets/event_profile_identity_section.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -153,7 +153,7 @@ class _EventProfileScreenState extends ConsumerState<EventProfileScreen>
                         ),
                       ),
                       errorBuilder: (_, error, _, onRetry) =>
-                          _EventProfileNotLoaded(error, onRetry: onRetry),
+                          EventProfileErrorState(error, onRetry: onRetry),
                       onRetry: () =>
                           unawaited(ref.read(editor.notifier).refresh()),
                       builder: (context, state) => EventProfileEditorSection(
@@ -287,7 +287,7 @@ class _EventProfileScreenState extends ConsumerState<EventProfileScreen>
                         ),
                       ),
                       errorBuilder: (_, error, _, onRetry) =>
-                          _EventProfileNotLoaded(error, onRetry: onRetry),
+                          EventProfileErrorState(error, onRetry: onRetry),
                       onRetry: () =>
                           unawaited(ref.read(viewer.notifier).refresh()),
                       builder: (context, value) => EventProfileIdentitySection(
@@ -299,26 +299,6 @@ class _EventProfileScreenState extends ConsumerState<EventProfileScreen>
           ),
         ),
       ),
-    );
-  }
-}
-
-/// An event profile that could not be read, and the way to try again.
-class _EventProfileNotLoaded extends StatelessWidget {
-  const _EventProfileNotLoaded(this.error, {required this.onRetry});
-
-  final Object error;
-  final VoidCallback? onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final words = appErrorDescriptor(error, l10n: context.l10n);
-    return CatchErrorState(
-      title: context.l10n.eventProfileNotLoaded,
-      message: words.message,
-      icon: words.icon,
-      retryLabel: words.retryLabel,
-      onRetry: onRetry,
     );
   }
 }

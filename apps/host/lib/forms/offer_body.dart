@@ -139,7 +139,7 @@ class HostOfferBody extends StatelessWidget {
               ),
         sample: hostOfferEventsSample,
         sectionsBuilder: (events) => [
-          HostOfferEventChoices(events: events, onChoose: onChoose),
+          HostOfferEventPicker(events: events, onChoose: onChoose),
         ],
       );
     }
@@ -161,7 +161,7 @@ class HostOfferBody extends StatelessWidget {
                 size: CatchButtonSize.sm,
                 onPressed: state.busy ? null : onChangeEvent,
               ),
-            HostOfferEventChoices(
+            HostOfferEventPicker(
               events: state.events,
               selectedId: event?.id,
               busy: state.busy,
@@ -337,8 +337,8 @@ class HostOfferBody extends StatelessWidget {
 }
 
 /// The events an offer can be for, one of them chosen.
-class HostOfferEventChoices extends StatelessWidget {
-  const HostOfferEventChoices({
+class HostOfferEventPicker extends StatelessWidget {
+  const HostOfferEventPicker({
     super.key,
     required this.events,
     required this.onChoose,

@@ -79,25 +79,6 @@ class HostOfferSettingsModeSection extends StatelessWidget {
   }
 }
 
-/// The ways to pay as grey shapes, while the event's settings are read.
-class HostOfferSettingsLoadingBody extends StatelessWidget {
-  const HostOfferSettingsLoadingBody({super.key});
-
-  @override
-  Widget build(BuildContext context) => CatchPageBody.sections([
-    CatchSkeleton.content(
-      child: HostOfferSettingsModeSection(
-        mode: null,
-        expanded: true,
-        editable: true,
-        checkoutAvailable: true,
-        onSelected: (_) {},
-        onChange: () {},
-      ),
-    ),
-  ]);
-}
-
 /// The fields the chosen mode needs: amount and currency for a paid mode,
 /// how long an offer is held, the page link and its reuse confirmation,
 /// the payment instructions and the offer message. The page owns every

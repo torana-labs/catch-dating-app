@@ -1,6 +1,6 @@
 import 'package:catch_host_app/forms/form_automations_body.dart';
 import 'package:catch_host_app/forms/form_preview_body.dart';
-import 'package:catch_host_app/forms/offer_settings_section.dart';
+import 'package:catch_host_app/forms/offer_settings_loading_body.dart';
 import 'package:catch_host_app/forms/response_body.dart';
 import 'package:catch_host_app/forms/response_state.dart';
 import 'package:catch_ui/catch_ui.dart';

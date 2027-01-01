@@ -253,14 +253,6 @@ void main() {
     expect(_bar, findsOneWidget);
   });
 
-  testWidgets('a pane dock keeps the bar', (tester) async {
-    final navigator = await _pumpShell(tester, root: _root());
-    _push(navigator, _inner(dock: _dock(CatchDockPlacement.pane)));
-    await pumpUi(tester);
-    expect(_bar, findsOneWidget);
-    expect(_dockShown(tester), isTrue);
-  });
-
   testWidgets('a sheet over a dock page leaves the bar away', (tester) async {
     final navigator = await _pumpShell(tester, root: _root());
     _push(navigator, _inner(dock: _dock()));

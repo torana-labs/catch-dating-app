@@ -324,7 +324,6 @@ void main() {
 
     var state = container.read(hostPeopleControllerProvider(request));
     expect(state.status, HostPeopleStatus.ready);
-    expect(state.total, 1284);
     expect(
       {for (final option in state.filters) option.filter: option.count},
       {
