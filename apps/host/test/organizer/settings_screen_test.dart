@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_host_app/organizer/settings_screen.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/host_profile_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
@@ -118,8 +119,8 @@ void main() {
     await _openDeletion(tester);
     expect(
       find.text(
-        'You own Driftwood Bay Runners. In Outmore Host, hand it to someone '
-        'on your team or close it. Then you can delete your account.',
+        'You own Driftwood Bay Runners. In ${Brand.storesHostAppName}, hand it '
+        'to someone on your team or close it. Then you can delete your account.',
       ),
       findsOneWidget,
     );
