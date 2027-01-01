@@ -55,12 +55,6 @@ abstract final class CatchTextStyles {
         : CatchTokens.of(context).ink2,
   ).copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w500);
 
-  static TextStyle supportingStrong(BuildContext context, {Color? color}) =>
-      supporting(
-        context,
-        color: color ?? CatchTokens.of(context).ink,
-      ).copyWith(fontWeight: FontWeight.w500);
-
   /// An icon set as a character of a line of text, so the line cannot break
   /// before it. The ink comes from the text around it.
   static TextStyle iconGlyph(IconData icon, {double? size}) => TextStyle(

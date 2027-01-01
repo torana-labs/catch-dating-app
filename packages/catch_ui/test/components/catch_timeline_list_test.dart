@@ -1,4 +1,5 @@
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,7 +37,7 @@ void main() {
     expect(find.text('Hidden from search'), findsOneWidget);
     expect(find.text('Thu 31 Oct'), findsOneWidget);
     expect(
-      find.byKey(const ValueKey('catch-timeline-list-line')),
+      find.byKey(const ValueKey('catch-index-row-timeline-line')),
       findsNWidgets(_steps.length - 1),
     );
   });
@@ -51,4 +52,53 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('^Next: Run your')), findsOneWidget);
     handle.dispose();
   });
+
+  testWidgets('a step with a tap opens, and says its time out loud', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final opened = <String>[];
+    await tester.pumpWidget(
+      _app(
+        CatchTimelineList(
+          copy: _copy,
+          steps: [
+            CatchSectionStep(
+              time: '7:30',
+              title: 'Doors and hellos',
+              status: CatchSectionStepStatus.done,
+              onTap: () => opened.add('doors'),
+            ),
+            const CatchSectionStep(
+              time: '8:00',
+              title: 'Quiz rounds',
+              status: CatchSectionStepStatus.current,
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.tap(find.text('Doors and hellos'));
+    await tester.tap(find.text('Quiz rounds'));
+    expect(opened, ['doors']);
+    expect(find.byIcon(CatchIcons.disclosure), findsOneWidget);
+    expect(find.bySemanticsLabel('Now: Quiz rounds, 8:00'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Quiz rounds')).dx,
+      tester.getTopLeft(find.text('Doors and hellos')).dx,
+    );
+    handle.dispose();
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('all its steps share one box, on Android too', (tester) async {
+    for (final list in const [
+      CatchTimelineList(steps: _steps, copy: _copy),
+      CatchSection(
+        children: [CatchTimelineList(steps: _steps, copy: _copy)],
+      ),
+    ]) {
+      await tester.pumpWidget(_app(list));
+      expect(find.byType(CatchSectionSurface), findsOneWidget);
+    }
+  }, variant: TargetPlatformVariant.mobile());
 }
