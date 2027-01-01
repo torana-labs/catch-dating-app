@@ -161,7 +161,8 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     final organizerState = _catchAsyncState(
       ref.watch(fetchOrganizerProvider(widget.organizerId)),
     );
-    final notFound = CatchErrorState(
+    final notFound = CatchEmptyState(
+      icon: CatchIcons.noResults,
       title: isHostApp
           ? l10n.pagePreviewUnavailableTitle
           : l10n.eventsEventDetailScreenTitleEventNotFound,
