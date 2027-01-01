@@ -10,7 +10,7 @@ import 'package:catch_pages/chat/event_profile_controller.dart';
 import 'package:catch_pages/chat/event_profile_screen.dart';
 import 'package:catch_pages/chat/widgets/event_chat_message_tile.dart';
 import 'package:catch_pages/chat/widgets/event_profile_answer_field.dart';
-import 'package:catch_pages/chat/widgets/event_profile_editor_section.dart';
+import 'package:catch_pages/chat/widgets/event_profile_editor_body.dart';
 import 'package:catch_pages/chat/widgets/event_profile_identity_section.dart';
 import 'package:catch_pages/chat/widgets/event_profile_photo_field.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -189,7 +189,7 @@ void main() {
         );
         await pumpProfile(
           tester,
-          EventProfileIdentitySection(profile: participant(withPhoto: true)),
+          _SharedProfile(profile: participant(withPhoto: true)),
           dark: dark,
           scale: scale,
         );
@@ -567,7 +567,7 @@ void main() {
   ) async {
     await pumpProfile(
       tester,
-      EventProfileIdentitySection(
+      _SharedProfile(
         profile: EventParticipantProfile(
           eventId: 'event',
           participantUid: 'sara',
@@ -599,9 +599,9 @@ void main() {
   ) async {
     await pumpProfile(
       tester,
-      EventProfileIdentitySection(profile: participant(photoOnly: true)),
+      _SharedProfile(profile: participant(photoOnly: true)),
     );
-    expect(find.byType(CatchEmptyState), findsNothing);
+    expect(find.text('Only their name is shared'), findsNothing);
     expect(tester.takeException(), isNull);
   });
   testWidgets(
@@ -645,16 +645,28 @@ Finder toggle(String label) => find.byWidgetPredicate(
   (widget) => widget is CatchToggleInput && widget.semanticLabel == label,
 );
 
-EventProfileEditorSection editor(
+EventProfileEditorBody editor(
   EventProfileEditorState state, {
   ValueChanged<EventProfileSelection?>? onSave,
-}) => EventProfileEditorSection(
-  state: state,
-  onSave: onSave ?? (_) {},
-  onChooseCard: (_) {},
+}) => EventProfileEditorBody(
+  data: CatchData.ready(state),
+  onSave: (_, selection) => onSave?.call(selection),
+  onChooseCard: (_, _) {},
   onLoadMore: () {},
   onReload: () {},
 );
+
+/// What someone shares, as the page shows it.
+class _SharedProfile extends StatelessWidget {
+  const _SharedProfile({required this.profile});
+
+  final EventParticipantProfile profile;
+
+  @override
+  Widget build(BuildContext context) =>
+      CatchPageBody.sections(eventProfileSections(context, profile));
+}
+
 Future<void> pumpProfile(
   WidgetTester tester,
   Widget child, {
@@ -686,10 +698,12 @@ Future<void> pumpProfile(
               title: 'Event profile',
               back: CatchTopBarBack(),
             ),
-            body: CatchPageBody.screen(
-              lane: CatchPageBodySize.reading,
-              child: child,
-            ),
+            body: child is EventProfileEditorBody || child is _SharedProfile
+                ? child
+                : CatchPageBody.screen(
+                    lane: CatchPageBodySize.reading,
+                    child: child,
+                  ),
           ),
         ),
       ),

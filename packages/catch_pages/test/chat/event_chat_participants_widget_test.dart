@@ -57,6 +57,25 @@ class FixtureController extends EventChatParticipantsController {
   void setForeground(bool value) {}
 }
 
+/// A room its host manages, with one guest in it.
+class _ManagedController extends FixtureController {
+  static final managed = <String>[];
+
+  @override
+  Future<EventChatParticipantsState> build(String eventId) async =>
+      EventChatParticipantsState(
+        uid: 'maya',
+        access: (await RoomFixtureController().build(eventId)).access,
+        page: fixture().page,
+      );
+
+  @override
+  Future<bool> manageMember(EventChatParticipant person, String action) async {
+    managed.add('${person.uid}/$action');
+    return true;
+  }
+}
+
 class RoomFixtureController extends EventChatController {
   @override
   Future<EventChatState> build(String eventId) async => EventChatState(
@@ -477,7 +496,7 @@ void main() {
             state: state,
             onOpen: opened.add,
             onLoadMore: () {},
-            onManage: (person, action) => managed.add('${person.uid}/$action'),
+            onManage: (person) => managed.add(person.uid),
           ),
         ),
       ),
@@ -486,11 +505,42 @@ void main() {
     expect(find.textContaining('Removed from room'), findsOneWidget);
     await tester.tap(find.text('Sara RSVP Demo'));
     expect(opened, isEmpty);
-    await tester.tap(findByTooltip('Member actions'));
-    await pumpFeatureUi(tester);
-    await tester.tap(find.text('Allow rejoin'));
-    expect(managed, ['sara/reinstate']);
+    expect(managed, ['sara']);
     expect(tester.takeException(), isNull);
+  });
+  testWidgets('a host removes someone from the sheet their row opens', (
+    tester,
+  ) async {
+    _ManagedController.managed.clear();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          uidProvider.overrideWith((_) => Stream.value('maya')),
+          eventChatParticipantsControllerProvider(
+            'event',
+          ).overrideWith(_ManagedController.new),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const EventChatParticipantsScreen(eventId: 'event'),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Sara RSVP Demo'));
+    await pumpFeatureUi(tester);
+    expect(find.text('View event profile'), findsOneWidget);
+    expect(find.text('Ban from room'), findsOneWidget);
+    expect(find.text('Allow rejoin'), findsNothing);
+
+    await tester.tap(find.text('Remove from room'));
+    await pumpFeatureUi(tester);
+    expect(_ManagedController.managed, isEmpty);
+    await tester.tap(find.widgetWithText(CatchButton, 'Remove from room'));
+    await pumpFeatureUi(tester);
+    expect(_ManagedController.managed, ['sara/remove']);
   });
   testWidgets(
     'empty filtered page preserves continuation instead of declaring the room empty',

@@ -1770,13 +1770,6 @@
     "x-owner": "product",
     "x-surface": "chats.presentation.chat_screen"
   },
-  "chatsChatScreenCatcherrorstateReloadMessages": "Try again",
-  "@chatsChatScreenCatcherrorstateReloadMessages": {
-    "description": "Product copy used by packages/catch_pages/lib/chat/chat_screen.dart (CatchErrorState).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.chat_screen"
-  },
   "chatsChatInputBarMessageSendAnImage": "Send an image",
   "@chatsChatInputBarMessageSendAnImage": {
     "description": "Product copy used by packages/catch_pages/lib/event/widgets/chat_input_bar.dart (message).",
@@ -1811,20 +1804,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "chats.presentation.widgets.chat_input_bar"
-  },
-  "chatsChatMessageListTitleMessagesUnavailable": "These messages didn’t load",
-  "@chatsChatMessageListTitleMessagesUnavailable": {
-    "description": "Product copy used by packages/catch_pages/lib/chat/widgets/chat_message_list.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.chat_message_list"
-  },
-  "chatsChatMessageListMessageUnableToLoadMessages": "Try again in a moment.",
-  "@chatsChatMessageListMessageUnableToLoadMessages": {
-    "description": "Product copy used by packages/catch_pages/lib/chat/widgets/chat_message_list.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.chat_message_list"
   },
   "chatsChatMessageListTitleSayHi": "Say hi",
   "@chatsChatMessageListTitleSayHi": {"description": "Title of a chat nobody has written in yet.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.widgets.message_list"},
@@ -11960,6 +11939,8 @@
   "@chatsEmptyStateNoCatchesTitle": {"description": "Consumer inbox empty-state title before a mutual Outmore.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox.widgets.chats_empty_state"},
   "chatsEmptyStateNoCatchesMessage": "A chat opens here when you and someone you met pick each other.",
   "@chatsEmptyStateNoCatchesMessage": {"description": "Consumer inbox empty-state guidance before a mutual Outmore.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox.widgets.chats_empty_state"},
+  "chatsFailed": "Your chats didn’t load",
+  "@chatsFailed": {"description": "Title when the People view of Chats could not load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.chats_list_screen"},
   "chatsEmptyStateNoSearchResultsTitle": "No chats match your search",
   "@chatsEmptyStateNoSearchResultsTitle": {"description": "Consumer chat-search empty-state title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox.widgets.chats_empty_state"},
   "chatsEmptyStateNoSearchResultsMessage": "Try another name or clear the search.",
@@ -19257,7 +19238,6 @@
   "eventChatReinstateMember": "Allow rejoin",
   "eventChatMemberRemoved": "Removed from room",
   "eventChatMemberBanned": "Banned from room",
-  "eventChatMemberActions": "Member actions",
   "eventChatRemoveMemberDisclosure": "They will lose access to this room until a host allows them to rejoin. Their event booking is unchanged.",
   "eventChatBanMemberDisclosure": "They cannot access or rejoin this room until a host allows them to rejoin. Their event booking is unchanged.",
   "eventChatReinstateMemberDisclosure": "They can choose to join again if they still have event admission. This does not join them automatically.",
@@ -19366,7 +19346,6 @@
   "@eventChatReinstateMember": {"description": "Manager allows a removed member to rejoin.", "x-audience": "host", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},
   "@eventChatMemberRemoved": {"description": "Removed member status.", "x-audience": "host", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},
   "@eventChatMemberBanned": {"description": "Banned member status.", "x-audience": "host", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},
-  "@eventChatMemberActions": {"description": "Manager room member action menu tooltip.", "x-audience": "host", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},
   "@eventChatRemoveMemberDisclosure": {"description": "Manager room removal confirmation.", "x-audience": "host", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},
   "@eventChatBanMemberDisclosure": {"description": "Manager room ban confirmation.", "x-audience": "host", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},
   "@eventChatReinstateMemberDisclosure": {"description": "Manager room reinstatement confirmation.", "x-audience": "host", "x-owner": "product", "x-surface": "chats.presentation.event_chat"},
@@ -25648,6 +25627,8 @@
   "@reviewReplyFailed": {"description": "Reply to a review: the reply was not saved.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
   "reviewReplyGoneTitle": "This review is gone",
   "@reviewReplyGoneTitle": {"description": "Reply to a review: the review was removed.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
+  "reviewReplyNotLoaded": "This review didn’t load",
+  "@reviewReplyNotLoaded": {"description": "Title when the review a host wants to answer could not load.", "x-audience": "host", "x-owner": "product", "x-surface": "reviews.review_reply_screen"},
   "reviewReplyGoneBody": "The guest may have deleted it.",
   "@reviewReplyGoneBody": {"description": "Reply to a review: the review was removed, body.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.insights"},
   "hostLiveScoresStopCountdown": "Stop the countdown",
@@ -26020,6 +26001,8 @@
   "@eventChatReplyQuote": {"description": "Event group conversation: the quoted message a reply answers, with its author.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.event_chat", "placeholders": {"name": {"type": "String"}, "text": {"type": "String"}}},
   "eventChatsEmptyTitle": "No event groups yet",
   "@eventChatsEmptyTitle": {"description": "Chats tab, Groups view: empty-state title before the guest is in any event chat.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox"},
+  "eventChatsFailed": "Your event groups didn’t load",
+  "@eventChatsFailed": {"description": "Title when the Groups view of Chats could not load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox"},
   "swipesFiltersScreenKickerAfterEvent": "Who you see after an event",
   "@swipesFiltersScreenKickerAfterEvent": {"description": "Filters top bar: kicker over the Filters title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.filters_screen"},
   "swipesFiltersScreenTitleShowMe": "Show me",

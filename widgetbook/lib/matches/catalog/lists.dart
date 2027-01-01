@@ -1,6 +1,8 @@
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/inbox/widgets/chat_conversations_list.dart';
 import 'package:catch_pages/inbox/widgets/chats_empty_state.dart';
 import 'package:catch_platform/app_config.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -55,28 +57,30 @@ Widget chatConversationsListStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Empty states',
-  type: ChatsEmptyState,
+  type: CatchEmptyState,
   path: '[P1 product surfaces]/Matches and chat/Components',
 )
 Widget chatsEmptyStateVariants(BuildContext context) {
   return WidgetbookMatchesAppRoleBoundary(
     role: AppRole.consumer,
     child: WidgetbookPageCatalogFrame(
-      title: 'ChatsEmptyState',
+      title: 'Chats empty states',
       contractId: 'component.messaging.chats_empty_state',
-      children: const [
+      children: [
         WidgetbookPageStateCard(
           label: 'no conversations',
           child: WidgetbookMatchesPrimitiveReviewFrame(
             height: WidgetbookPreviewLayout.profileSectionPreviewHeight,
-            child: ChatsEmptyState(),
+            child: Builder(builder: (context) => chatsEmptyState(context.l10n)),
           ),
         ),
         WidgetbookPageStateCard(
           label: 'search empty',
           child: WidgetbookMatchesPrimitiveReviewFrame(
             height: WidgetbookPreviewLayout.profileSectionPreviewHeight,
-            child: ChatsEmptyState.noSearchResults(),
+            child: Builder(
+              builder: (context) => chatsNoSearchResultsState(context.l10n),
+            ),
           ),
         ),
       ],

@@ -1,12 +1,12 @@
 import 'dart:async';
 
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/suvbot_action_item.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/phone_number_field.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
-import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -95,7 +95,6 @@ class _SuvbotDockState extends State<SuvbotDock> {
           final check = actions.where((action) => action.id == _check);
           return CatchStack(
             direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
             equal: true,
             children: [
               for (final action in check)
@@ -127,7 +126,14 @@ class _SuvbotDockState extends State<SuvbotDock> {
             ],
           );
         }(),
-        CatchAsyncStatus.loading => const CatchLoadingIndicator(),
+        // The one control every list has, already on its way.
+        CatchAsyncStatus.loading => CatchButton(
+          label: l10n.chatsSuvbotActionBarTextSuvbotControls,
+          variant: CatchButtonVariant.secondary,
+          fullWidth: true,
+          status: CatchButtonStatus.loading,
+          onPressed: () {},
+        ),
         CatchAsyncStatus.error => CatchLocalizedErrorBanner(
           widget.actions.error!,
           title: l10n.chatsSuvbotControlsFailed,
@@ -182,30 +188,18 @@ class MatchTesterSheet extends StatefulWidget {
 }
 
 class _MatchTesterSheetState extends State<MatchTesterSheet> {
-  final _controller = TextEditingController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+  PhoneParts _phone = (dialCode: defaultCountryMarket.dialCode, number: '');
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchSheet.sections(
       [
-        CatchFieldLanes.single(
-          child: CatchField.input(
-            copy: catchFieldCopy(l10n),
-            title: l10n.chatsSuvbotActionBarTitlePhoneNumber,
-            contract:
-                CatchContractConstraints.mobileFormStateSuvbotTesterPhoneNumber,
-            controller: _controller,
-            keyboardType: TextInputType.phone,
-            autofocus: true,
-            placeholder: '+919999999999',
-          ),
+        PhoneNumberField(
+          label: l10n.chatsSuvbotActionBarTitlePhoneNumber,
+          value: _phone,
+          autofocus: true,
+          onChanged: (phone) => setState(() => _phone = phone),
         ),
       ],
       title: l10n.chatsSuvbotActionBarTextMatchTester,
@@ -219,7 +213,7 @@ class _MatchTesterSheetState extends State<MatchTesterSheet> {
   }
 
   void _submit() {
-    final value = _controller.text.trim();
-    if (value.isNotEmpty) Navigator.of(context).pop(value);
+    final (:dialCode, :number) = _phone;
+    if (number.isNotEmpty) Navigator.of(context).pop('$dialCode$number');
   }
 }

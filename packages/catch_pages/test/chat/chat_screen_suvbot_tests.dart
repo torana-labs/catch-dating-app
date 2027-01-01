@@ -109,7 +109,7 @@ void _registerChatScreenSuvbotTests() {
       await tester.tap(find.text('Mutual pick tester'));
       await pumpFeatureUi(tester);
       expect(find.byType(TextField), findsOneWidget);
-      await tester.enterText(find.byType(TextField), '+919999999999');
+      await tester.enterText(find.byType(TextField), '9999999999');
       await tester.tap(find.text('Create a mutual pick'));
       await pumpFeatureUi(tester);
 

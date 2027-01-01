@@ -9,8 +9,8 @@ import 'package:catch_pages/reviews/write_review_controller.dart';
 import 'package:catch_platform/drafts/form_draft_keeping.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
@@ -139,75 +139,77 @@ class _ReviewReplyScreenState extends ConsumerState<ReviewReplyScreen>
                         : () => unawaited(_post(message)),
                   ),
                 ),
-          body: review != null && reply != null
-              ? CatchPageBody.screen(
-                  child: CatchStack(
-                    gap: CatchStackGap.section,
-                    children: [
-                      CatchSection(
-                        children: [
-                          HostEventReviewRow(
-                            name: review.reviewerName,
-                            rating: review.rating,
-                            comment: review.comment,
-                            anonymous: review.isAnonymous,
-                            bookedOnCatch: review.source == 'catchEvent',
-                          ),
-                        ],
+          body: CatchFormScope(
+            limits: _replyLimits,
+            child: CatchDataBody<(Review, String)>(
+              data: review != null && reply != null
+                  ? CatchData.ready((review, reply))
+                  : read.hasError
+                  ? catchDataFailed(
+                      context,
+                      read.error!,
+                      failed: l10n.reviewReplyNotLoaded,
+                      errorContext: AppErrorContext.event,
+                      onRetry: () =>
+                          ref.invalidate(watchReviewProvider(widget.reviewId)),
+                    )
+                  : read.isLoading
+                  ? const CatchData.loading()
+                  : CatchData.empty(
+                      CatchEmptyState(
+                        title: l10n.reviewReplyGoneTitle,
+                        message: l10n.reviewReplyGoneBody,
                       ),
-                      CatchFormScope(
-                        limits: _replyLimits,
-                        child: CatchTextField.paragraph(
-                          key: ReviewKeys.ownerResponseField,
-                          field: _ReplyField.message,
-                          label: l10n.reviewReplyField,
-                          help: l10n.reviewReplyNote,
-                          example: l10n
-                              .reviewsReviewsSectionPlaceholderThankTheAttendeeOr,
-                          lines: 4,
-                          value: reply,
-                          onChanged: (text) {
-                            setState(() => _reply = text);
-                            keepDraft();
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              : read.hasError
-              ? CatchLocalizedErrorState(
-                  read.error!,
-                  context: AppErrorContext.event,
-                  onRetry: () =>
-                      ref.invalidate(watchReviewProvider(widget.reviewId)),
-                )
-              : read.isLoading
-              ? const CatchPageBody.screen(
-                  child: CatchSkeleton.content(
-                    child: CatchSection(
-                      children: [
-                        HostEventReviewRow(
-                          name: CatchSkeleton.samplePersonName,
-                          rating: 5,
-                          comment:
-                              '${CatchSkeleton.sampleDescriptionText} '
-                              '${CatchSkeleton.sampleSupportingText}',
-                          bookedOnCatch: true,
-                        ),
-                      ],
                     ),
-                  ),
-                )
-              : CatchEmptyState(
-                  title: l10n.reviewReplyGoneTitle,
-                  message: l10n.reviewReplyGoneBody,
+              sample: (_sampleReview, ''),
+              sectionsBuilder: (shown) => [
+                CatchSection(
+                  children: [
+                    HostEventReviewRow(
+                      name: shown.$1.reviewerName,
+                      rating: shown.$1.rating,
+                      comment: shown.$1.comment,
+                      anonymous: shown.$1.isAnonymous,
+                      bookedOnCatch: shown.$1.source == 'catchEvent',
+                    ),
+                  ],
                 ),
+                CatchTextField.paragraph(
+                  key: ReviewKeys.ownerResponseField,
+                  field: _ReplyField.message,
+                  label: l10n.reviewReplyField,
+                  help: l10n.reviewReplyNote,
+                  example:
+                      l10n.reviewsReviewsSectionPlaceholderThankTheAttendeeOr,
+                  lines: 4,
+                  value: shown.$2,
+                  onChanged: (text) {
+                    setState(() => _reply = text);
+                    keepDraft();
+                  },
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 }
+
+/// A made-up review of the usual shape, loaded as grey shapes.
+final _sampleReview = Review(
+  id: '',
+  organizerId: '',
+  reviewerUserId: '',
+  reviewerName: CatchSkeleton.samplePersonName,
+  rating: 5,
+  comment:
+      '${CatchSkeleton.sampleDescriptionText} '
+      '${CatchSkeleton.sampleSupportingText}',
+  createdAt: DateTime(2027),
+  updatedAt: DateTime(2027),
+);
 
 enum _ReplyField { message }
 
