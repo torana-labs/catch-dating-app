@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_bookings/data/event_attendee_repository.dart';
+import 'package:catch_bookings/data/host_attendance_outbox.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_host_app/door/door_screen.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_controller.dart';
@@ -8,7 +9,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,12 +17,9 @@ import 'package:riverpod/misc.dart' show Override;
 
 import '../ui_captures/shared/door_capture.dart';
 
-/// Attendance as the server would take it: each change comes back through
-/// the attendee stream, unless the test makes it fail.
+/// The attendance path on a fake: it records each change, or fails as the
+/// test chose.
 class _Roster extends Fake implements HostOperationalRosterController {
-  _Roster(this.attendees);
-
-  final StreamController<List<EventAttendee>> attendees;
   final calls = <(String, bool)>[];
   Object? failure;
   Object? flushFailure;
@@ -78,7 +75,7 @@ Future<_Door> _pump(WidgetTester tester, {required bool devIn}) async {
   final connection = StreamController<List<ConnectivityResult>>.broadcast();
   addTearDown(attendees.close);
   addTearDown(connection.close);
-  final roster = _Roster(attendees);
+  final roster = _Roster();
   final guests = watchEventAttendeesProvider(doorEvent.id);
   await tester.pumpWidget(
     ProviderScope(
@@ -107,7 +104,7 @@ Future<_Door> _pump(WidgetTester tester, {required bool devIn}) async {
 }
 
 Future<void> _openDev(WidgetTester tester) async {
-  await tester.tap(find.text('In').first);
+  await tester.tap(find.text('In'));
   await pumpFeatureUi(tester);
   await tester.tap(find.text('Dev Patel'));
   await pumpFeatureUi(tester);

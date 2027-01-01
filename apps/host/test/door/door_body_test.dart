@@ -159,10 +159,10 @@ void main() {
   ) async {
     await _pump(
       tester,
-      DoorState(
+      const DoorState(
         status: DoorStatus.content,
         filter: DoorFilter.asked,
-        guests: const [
+        guests: [
           HostDoorGuest(
             attendeeId: 'zm',
             name: 'Zoya Merchant',

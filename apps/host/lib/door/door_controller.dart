@@ -131,9 +131,7 @@ class DoorSession extends _$DoorSession {
   /// in the list on screen.
   Future<void> act(HostDoorGuest guest) async {
     final uid = guest.userId;
-    state = state.copyWith(
-      kept: {...state.kept, guest.attendeeId: guest},
-    );
+    state = state.copyWith(kept: {...state.kept, guest.attendeeId: guest});
     try {
       await switch (guest.status) {
         HostDoorGuestStatus.arriving => toggleAttendance(guest.attendeeId),

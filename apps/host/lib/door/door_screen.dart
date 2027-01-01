@@ -327,10 +327,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     if (!mounted) return;
     switch (choice) {
       case DoorGuestChoice.undo:
-        await _guard(
-          () => _session.undo(guest.attendeeId),
-          guest.attendeeId,
-        );
+        await _guard(() => _session.undo(guest.attendeeId), guest.attendeeId);
       case DoorGuestChoice.pay when event != null:
         await _recordPayment(guest, event);
       case DoorGuestChoice.pay || null:
