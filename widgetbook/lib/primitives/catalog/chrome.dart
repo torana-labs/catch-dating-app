@@ -85,6 +85,7 @@ Widget catchPageTabBarAppBarStates(BuildContext context) {
           'words that would be cut stand one under another',
           ['Everyone', 'Not checked in', 'Came'],
         ),
+        ('four stand two by two', ['Arriving', 'In', 'Waitlist', 'Asked']),
       ])
         WidgetbookCatalogStateCard(
           label: 'large text: $state',

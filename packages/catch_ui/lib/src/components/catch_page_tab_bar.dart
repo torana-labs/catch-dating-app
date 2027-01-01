@@ -25,8 +25,9 @@ enum CatchPageTabBarSize {
 /// when [fill] is false. Moving around the app belongs to CatchTabBar.
 ///
 /// All its words are one size. Where they don't fit side by side, as at large
-/// text, a label takes a second line between its words, and where that would
-/// still cut a word the items stand one under another at full width.
+/// text, a label takes a second line between its words. Where that would still
+/// cut a word, an even number of items stands two to a line, and otherwise one
+/// to a line.
 class CatchPageTabBar<T> extends StatelessWidget implements CatchPrimaryRail {
   /// The system Segmented control.
   const CatchPageTabBar.segmented({
@@ -222,12 +223,12 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth - _inset * 2;
-          final (:widths, :stacked, :wraps, height: itemHeight) = _arrange(
+          final (:widths, :perLine, :wraps, height: itemHeight) = _arrange(
             context,
             width: width,
             oneLine: oneLine,
           );
-          final rows = stacked ? options.length : 1;
+          final rows = (options.length / perLine).ceil();
           // A parent of fixed height still wins.
           final height = constraints.constrainHeight(
             itemHeight * rows + _inset * 2,
@@ -243,14 +244,15 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
           // Each item's place, measured from the reading side.
           final places = [
             for (var at = 0; at < options.length; at++)
-              stacked
-                  ? Rect.fromLTWH(0, extent * at, width, extent)
-                  : Rect.fromLTWH(
-                      widths.take(at).fold<double>(0, (sum, w) => sum + w),
-                      0,
-                      widths[at],
-                      extent,
-                    ),
+              Rect.fromLTWH(
+                widths
+                    .skip(at - at % perLine)
+                    .take(at % perLine)
+                    .fold<double>(0, (sum, w) => sum + w),
+                extent * (at ~/ perLine),
+                widths[at],
+                extent,
+              ),
           ];
 
           Widget pillAt(double at) {
@@ -258,7 +260,7 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
             final to = at.ceil().clamp(0, options.length - 1);
             final between = at - from;
             final on = Rect.lerp(places[from], places[to], between)!;
-            final labels = Stack(
+            Widget labelsInked(int Function(int item) inked) => Stack(
               children: [
                 for (final (i, place) in places.indexed)
                   PositionedDirectional(
@@ -266,10 +268,12 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
                     top: place.top,
                     width: place.width,
                     height: place.height,
-                    child: item(i, inked: at.round(), wraps: wraps),
+                    child: item(i, inked: inked(i), wraps: wraps),
                   ),
               ],
             );
+            final labels = labelsInked((_) => at.round());
+            final resting = between < _settled || between > 1 - _settled;
             return Stack(
               fit: StackFit.expand,
               children: [
@@ -293,13 +297,26 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
                 // part of it the pill covers, so neither is ever light
                 // on the track or dark on the pill. At rest the labels
                 // draw as they always have.
-                if (between < _settled || between > 1 - _settled)
+                if (resting)
                   labels
-                else
+                else if (perLine > 1 && rows > 1) ...[
+                  // The pill moves across and down at once here, so the part
+                  // it covers is drawn again in the pill's own ink.
+                  labelsInked((_) => -1),
+                  ClipRect(
+                    clipper: _PillClipper(
+                      on,
+                      direction: Directionality.of(context),
+                    ),
+                    child: ExcludeSemantics(
+                      child: IgnorePointer(child: labelsInked((item) => item)),
+                    ),
+                  ),
+                ] else
                   ShaderMask(
                     blendMode: BlendMode.srcIn,
                     shaderCallback: (bounds) {
-                      final (leading, covered, whole) = stacked
+                      final (leading, covered, whole) = perLine == 1
                           ? (on.top, on.height, bounds.height)
                           : (
                               switch (Directionality.of(context)) {
@@ -312,10 +329,10 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
                       final from = (leading / whole).clamp(0.0, 1.0);
                       final to = ((leading + covered) / whole).clamp(0.0, 1.0);
                       return LinearGradient(
-                        begin: stacked
+                        begin: perLine == 1
                             ? Alignment.topCenter
                             : Alignment.centerLeft,
-                        end: stacked
+                        end: perLine == 1
                             ? Alignment.bottomCenter
                             : Alignment.centerRight,
                         colors: [
@@ -361,52 +378,55 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
 
   /// How the filled track holds its items in [width]. On one line each keeps
   /// at least its own width and shares the rest equally. Else every item takes
-  /// an equal share, its label on two lines at most, and where that would cut
-  /// a word or need a third line they stand one under another.
-  ({List<double> widths, bool stacked, bool wraps, double height}) _arrange(
+  /// an equal share, its label on two lines at most. Where that would cut a
+  /// word or need a third line an even number stands two to a line, so none is
+  /// left alone on one, and otherwise they stand one to a line.
+  ({List<double> widths, int perLine, bool wraps, double height}) _arrange(
     BuildContext context, {
     required double width,
     required double oneLine,
   }) {
+    final count = options.length;
     final natural = [
       for (final option in options)
         _chromeWidth(context, option) + _label(context, option.label).width,
     ];
     final total = natural.fold<double>(0, (sum, w) => sum + w);
     if (total <= width) {
-      final share = (width - total) / options.length;
+      final share = (width - total) / count;
       return (
         widths: [for (final w in natural) w + share],
-        stacked: false,
+        perLine: count,
         wraps: false,
         height: oneLine,
       );
     }
-    double tallest(double itemWidth) => options
-        .map(
-          (option) =>
-              _label(
-                context,
-                option.label,
-                maxWidth: itemWidth - _chromeWidth(context, option),
-              ).height +
-              CatchSpacing.s2,
-        )
-        .fold(oneLine, math.max);
-    final share = width / options.length;
-    final stacked = options.any((option) {
-      final label = _label(
-        context,
-        option.label,
-        maxWidth: share - _chromeWidth(context, option),
-      );
-      return label.cutsWord || label.lines > 2;
-    });
+    List<({double height, int lines, bool cutsWord, double width})> labelsIn(
+      double itemWidth,
+    ) => [
+      for (final option in options)
+        _label(
+          context,
+          option.label,
+          maxWidth: itemWidth - _chromeWidth(context, option),
+        ),
+    ];
+    bool fits(int perLine) => labelsIn(
+      width / perLine,
+    ).every((label) => !label.cutsWord && label.lines <= 2);
+    final perLine = fits(count)
+        ? count
+        : count > 2 && count.isEven && fits(2)
+        ? 2
+        : 1;
+    final share = width / perLine;
     return (
-      widths: [for (final _ in options) stacked ? width : share],
-      stacked: stacked,
+      widths: [for (final _ in options) share],
+      perLine: perLine,
       wraps: true,
-      height: tallest(stacked ? width : share),
+      height: labelsIn(
+        share,
+      ).map((label) => label.height + CatchSpacing.s2).fold(oneLine, math.max),
     );
   }
 
@@ -450,14 +470,40 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
       locale: Localizations.maybeLocaleOf(context),
-    )..layout(maxWidth: math.max(0, maxWidth));
+    )..layout();
+    // Read before it wraps: a word already broken no longer reports its width.
+    final longestWord = painter.minIntrinsicWidth;
+    painter.layout(maxWidth: math.max(0, maxWidth));
     final measured = (
       width: painter.width,
       height: painter.height,
       lines: painter.computeLineMetrics().length,
-      cutsWord: painter.minIntrinsicWidth > maxWidth,
+      cutsWord: longestWord > maxWidth,
     );
     painter.dispose();
     return measured;
   }
+}
+
+/// The part of the track its pill covers, as the reading side measures it.
+class _PillClipper extends CustomClipper<Rect> {
+  const _PillClipper(this.pill, {required this.direction});
+
+  final Rect pill;
+  final TextDirection direction;
+
+  @override
+  Rect getClip(Size size) => switch (direction) {
+    TextDirection.ltr => pill,
+    TextDirection.rtl => Rect.fromLTRB(
+      size.width - pill.right,
+      pill.top,
+      size.width - pill.left,
+      pill.bottom,
+    ),
+  };
+
+  @override
+  bool shouldReclip(_PillClipper oldClipper) =>
+      oldClipper.pill != pill || oldClipper.direction != direction;
 }
