@@ -216,10 +216,8 @@ void main() {
     expect(find.text('Check-in'), findsOneWidget);
     expect(find.text('Picked someone'), findsOneWidget);
     final recommendation = samplePostEventBrief.recommendations.first;
-    await tester.ensureVisible(
-      find.byKey(ValueKey<String>('host-event-coach-${recommendation.id}')),
-    );
     expect(find.text(recommendation.title), findsOneWidget);
+    expect(find.text(recommendation.rationale), findsOneWidget);
   });
 
   testWidgets('below the group-size floor the coach shows only why', (
