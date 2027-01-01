@@ -7975,13 +7975,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_live"
   },
-  "eventSuccessEventSuccessHostOverridesLabelEditGroups": "Edit groups",
-  "@eventSuccessEventSuccessHostOverridesLabelEditGroups": {
-    "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (label).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
   "eventSuccessEventSuccessHostOverridesTitleEditGroups": "Edit groups",
   "@eventSuccessEventSuccessHostOverridesTitleEditGroups": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_group_override_sheet.dart (title).",
