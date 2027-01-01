@@ -86,18 +86,22 @@ class EventAssistanceHelpQueueSection extends StatelessWidget {
     );
   }
 
-  /// Two lines at most: what they need and who is on it, then since when.
+  /// What they need and who is on it, since when, and why a host can only read
+  /// the request.
   String _about(AppLocalizations l10n, EventAssistanceHelpItem row) {
     final need = helpCategoryLabel(l10n, row.category);
     final owner = row.resolution == null ? row.assignment : null;
     return [
-      if (row.displayName == null)
-        l10n.eventAssistanceHelpUnknownGuest
-      else if (owner == null)
+      if (row.displayName == null) l10n.eventAssistanceHelpUnknownGuest,
+      if (owner == null)
         need
       else
         '$need · ${helpAssignmentLabel(l10n, owner, options)}',
       helpReceivedLabel(l10n, row.receivedAt),
+      if (row.assignment == null)
+        row.sourceChanged
+            ? l10n.eventAssistanceHelpSourceChanged
+            : l10n.eventAssistanceHelpLegacy,
     ].join('\n');
   }
 }

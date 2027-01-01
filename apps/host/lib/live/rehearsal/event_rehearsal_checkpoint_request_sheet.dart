@@ -38,7 +38,8 @@ class EventRehearsalCheckpointRequestSheet extends ConsumerWidget {
         !sameReport &&
         candidate != null &&
         (candidate.phase == EventAssistancePhase.submitting ||
-            candidate.canRetry);
+            candidate.canRetry ||
+            candidate.canReload && candidate.error != null);
     final form = sameReport ? candidate : null;
     Future<void> reviewGuest(String id, String name) async {
       await showCatchBottomSheet<void>(
@@ -65,7 +66,8 @@ class EventRehearsalCheckpointRequestSheet extends ConsumerWidget {
 
     if (pendingOther) {
       final visit =
-          command is RehearsalResolveCheckpointVisit &&
+          !candidate.canReload &&
+              command is RehearsalResolveCheckpointVisit &&
               command.selectedRevision == selection.progressRevision
           ? command
           : null;
@@ -74,10 +76,14 @@ class EventRehearsalCheckpointRequestSheet extends ConsumerWidget {
         actionKey: visit == null
             ? null
             : const ValueKey('checkpoint.visit.pending'),
-        actionLabel: visit == null
+        actionLabel: candidate.canReload
+            ? context.l10n.eventAssistanceVisitReload
+            : visit == null
             ? context.l10n.eventAssistanceGroupRetry
             : context.l10n.eventAssistanceCheckpointVisitReview,
-        onAction: !candidate.canRetry
+        onAction: candidate.canReload
+            ? controller.reload
+            : !candidate.canRetry
             ? null
             : visit == null
             // The editor keeps the outcome, failure included, in its state.
@@ -92,6 +98,8 @@ class EventRehearsalCheckpointRequestSheet extends ConsumerWidget {
                       .displayName,
                 ),
               ),
+        phase: candidate.phase,
+        error: candidate.error,
         canDismiss: state.canDismiss,
       );
     }

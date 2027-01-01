@@ -67,12 +67,18 @@ class EventAssistanceDecisionSheet extends StatelessWidget {
     final l10n = context.l10n;
     final error = this.error;
     final save = this.save;
+    final reason = error == null
+        ? null
+        : appErrorMessage(error, l10n: l10n, context: AppErrorContext.event);
     final closed = phase == EventAssistancePhase.ready && readOnly != null;
-    // One message at a time: what failed says more than that something changed,
-    // and while nobody knows whether it was saved, that is the message.
+    // One message at a time: what failed says more than that something changed.
+    // While nobody knows whether it was saved, that comes first, then why.
     final (message, tone) = switch (phase) {
       EventAssistancePhase.retryRequired => (
-        unconfirmed ?? l10n.eventAssistanceVisitUnconfirmed,
+        [
+          unconfirmed ?? l10n.eventAssistanceVisitUnconfirmed,
+          ?reason,
+        ].join(' '),
         CatchNoticeTone.warning,
       ),
       EventAssistancePhase.refreshRequired when error == null => (
@@ -111,9 +117,7 @@ class EventAssistanceDecisionSheet extends StatelessWidget {
           : fact == null
           ? null
           : CatchSectionAction.fact(fact!),
-      error: error == null || phase == EventAssistancePhase.retryRequired
-          ? null
-          : appErrorMessage(error, l10n: l10n, context: AppErrorContext.event),
+      error: phase == EventAssistancePhase.retryRequired ? null : reason,
       primary: switch (phase) {
         EventAssistancePhase.ready => closed ? null : save,
         EventAssistancePhase.submitting => CatchDockAction(

@@ -162,6 +162,7 @@ void main() {
             findsOneWidget,
           );
           expect(find.textContaining('You’re talking to them'), findsWidgets);
+          expect(find.textContaining('May have arrived'), findsWidgets);
           await tap(find.text('Done'));
           expect(find.text('Check this was saved'), findsNothing);
           if (practice) {

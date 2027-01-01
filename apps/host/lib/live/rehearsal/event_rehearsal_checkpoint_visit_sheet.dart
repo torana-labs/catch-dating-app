@@ -39,7 +39,8 @@ class EventRehearsalCheckpointVisitSheet extends ConsumerWidget {
         !sameVisit &&
         candidate != null &&
         (candidate.phase == EventAssistancePhase.submitting ||
-            candidate.canRetry);
+            candidate.canRetry ||
+            candidate.canReload && candidate.error != null);
     final form = sameVisit ? candidate : null;
     void reload() {
       if (form != null) {
@@ -52,6 +53,12 @@ class EventRehearsalCheckpointVisitSheet extends ConsumerWidget {
     if (pendingOther) {
       return EventRehearsalPendingSheet(
         title: guestName,
+        actionLabel: candidate.canReload
+            ? context.l10n.eventAssistanceVisitReload
+            : null,
+        onAction: candidate.canReload ? controller.reload : null,
+        phase: candidate.phase,
+        error: candidate.error,
         canDismiss: state.canDismiss,
       );
     }

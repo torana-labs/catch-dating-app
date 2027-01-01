@@ -63,6 +63,6 @@ class EventAssistanceCheckpointVisitsSection extends StatelessWidget {
     AssistanceCheckpointDispositionUnavailable(:final reason) =>
       reason == AssistanceCheckpointDispositionUnavailableReason.beforeDeparture
           ? l10n.eventAssistanceCheckpointVisitBeforeDeparture
-          : l10n.eventAssistanceVisitChanged,
+          : l10n.eventAssistanceCheckpointVisitChanged,
   };
 }
