@@ -76,13 +76,17 @@ class PaymentReceiptSheet extends StatelessWidget {
                 onTap: null,
                 end: const CatchRowEnd.none(),
               ),
-            CatchIndexRow(
-              title: l10n.paymentsPaymentHistoryScreenTitleDate,
-              subtitle: AppTimeFormatters.dateTime(payment.createdAt),
-              density: CatchIndexRowSize.compact,
-              onTap: null,
-              end: const CatchRowEnd.none(),
-            ),
+            if (payment.status != PaymentStatus.pending &&
+                payment.status != PaymentStatus.failed)
+              CatchIndexRow(
+                title: l10n.paymentsPaymentHistoryScreenTitleDate,
+                subtitle: AppTimeFormatters.dateTime(
+                  payment.completedAt ?? payment.createdAt,
+                ),
+                density: CatchIndexRowSize.compact,
+                onTap: null,
+                end: const CatchRowEnd.none(),
+              ),
             CatchIndexRow(
               title: l10n.paymentsPaymentHistoryScreenTitlePaymentId,
               subtitle: payment.paymentId,

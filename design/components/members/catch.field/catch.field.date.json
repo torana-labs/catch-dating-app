@@ -1,0 +1,28 @@
+{
+  "id": "catch.field.date",
+  "symbol": "CatchDateField",
+  "summary": "A day people pick. It shows the date as they say it, opens the phone's own date picker, and can only report a day in its range.",
+  "states": [
+    "empty",
+    "filled",
+    "locked"
+  ],
+  "file": "packages/catch_ui/lib/src/components/catch_date_field.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.field",
+    "parentConceptId": "catch.field",
+    "qualifier": "variant",
+    "decisionRef": "contract-family:catch.field"
+  },
+  "level": "L3",
+  "roleNoun": "Field",
+  "naming": {
+    "useCase": "Date",
+    "comparedWith": [
+      "catch.field.picker",
+      "catch.field.time"
+    ],
+    "reason": "PickerField knows no values. DateField owns the date's wording, range and picker, so a screen passes a day and hears a day. TimeField owns the clock."
+  }
+}

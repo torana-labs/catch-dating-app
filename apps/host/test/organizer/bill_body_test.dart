@@ -115,6 +115,26 @@ void main() {
     expect(find.text('No bills yet'), findsOneWidget);
   });
 
+  testWidgets('a bill says what it is for, and why it is free', (tester) async {
+    Future<void> show(HostOrganizerBill bill) => _pump(
+      tester,
+      OrganizerBillState(currencyCode: 'INR', now: organizerNow, bills: [bill]),
+    );
+    await show(organizerBill(toolsOnly: true));
+    expect(find.textContaining('in sales'), findsNothing);
+    expect(find.text('Tools-only plan'), findsWidgets);
+    await show(organizerBill(salesMinor: 0, hasMessageCharges: true));
+    expect(find.textContaining('On ₹0'), findsNothing);
+    expect(find.textContaining('WhatsApp messages'), findsOneWidget);
+
+    const free = HostOrganizerBillStatus.free;
+    await show(organizerBill(status: free, trialWaivedMinor: 740000));
+    expect(find.text('Free trial'), findsOneWidget);
+    await show(organizerBill(status: free));
+    expect(find.text('Free trial'), findsNothing);
+    expect(find.text('Nothing to pay'), findsWidgets);
+  });
+
   testWidgets('only a bill to pay stands out', (tester) async {
     CatchSurface card() =>
         tester.widget(find.byKey(const ValueKey('payments-bill')));

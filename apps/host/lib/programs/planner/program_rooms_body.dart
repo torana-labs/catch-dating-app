@@ -100,10 +100,7 @@ class HostProgramRoomsBody extends StatelessWidget {
                 title: l10n.hostProgramRoomsNoHotel,
               )
             else ...[
-              CatchStack(
-                direction: CatchStackDirection.row,
-                equal: true,
-                minShare: 96,
+              CatchMetricSection(
                 children: [
                   CatchMetricTile.stat(
                     label: l10n.hostProgramRoomsHeld,
@@ -120,16 +117,16 @@ class HostProgramRoomsBody extends StatelessWidget {
                 ],
               ),
               if (state.hotels.length > 1)
-                CatchPageTabBar<String>.segmented(
-                  selected: hotel.hotelId,
+                CatchRail(
                   label: l10n.hostProgramRoomsHotels,
-                  size: CatchPageTabBarSize.sm,
-                  onChanged: onHotel,
-                  options: [
+                  children: [
                     for (final option in state.hotels)
-                      CatchOption<String>(
-                        value: option.hotelId,
+                      CatchChip.selectable(
                         label: option.name,
+                        selected: option.hotelId == hotel.hotelId,
+                        contractExemption:
+                            'Which hotel the page shows; nothing is stored.',
+                        onChanged: (_) => onHotel(option.hotelId),
                       ),
                   ],
                 ),

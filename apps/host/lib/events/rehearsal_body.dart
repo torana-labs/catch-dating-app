@@ -57,12 +57,7 @@ class HostRehearsalBody extends StatelessWidget {
           CatchStack(
             direction: CatchStackDirection.row,
             wrap: true,
-            children: [
-              CatchBadge(
-                label: l10n.hostEventsRehearsalBadge,
-                tone: CatchBadgeTone.warning,
-              ),
-            ],
+            children: [CatchBadge(label: l10n.hostEventsRehearsalBadge)],
           ),
           CatchStack(
             gap: CatchStackGap.g8,

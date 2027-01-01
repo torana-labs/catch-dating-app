@@ -1,0 +1,29 @@
+{
+  "id": "catch.tab_rail.pages",
+  "symbol": "CatchPageRail",
+  "file": "packages/catch_ui/lib/src/components/catch_page_rail.dart",
+  "summary": "The pages of one screen as words: each page's name and count, the open one in full ink over a line that follows the finger.",
+  "states": [
+    "pages",
+    "pages-counts",
+    "pages-scroll",
+    "pages-swiped"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.chip.field",
+    "parentConceptId": "catch.chip.field",
+    "qualifier": "variant",
+    "decisionRef": "concept-boundary:option-group-tab-rail"
+  },
+  "level": "L3",
+  "roleNoun": "Rail",
+  "naming": {
+    "useCase": "Page",
+    "comparedWith": [
+      "catch.rail",
+      "catch.chip.field"
+    ],
+    "reason": "What CatchPageTabBar.pages draws, and only that builds it. CatchRail holds cards that scroll sideways; CatchPageTabBar.segmented sets one value in a pill track."
+  }
+}

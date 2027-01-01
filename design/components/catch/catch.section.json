@@ -71,7 +71,7 @@
         "required": false,
         "dartType": "String?",
         "tsType": "string",
-        "notes": "A fact at the end of the title line, as CatchSectionAction.fact says it. It drops under a title it would squeeze, and reads there as supporting text."
+        "notes": "A fact at the end of the title line, as CatchSectionAction.fact says it. It drops under a title it would squeeze, and stands there too beside an action, and reads there as supporting text."
       },
       {
         "name": "action",
@@ -79,7 +79,7 @@
         "required": false,
         "dartType": "CatchSectionAction?",
         "tsType": "CatchSectionAction",
-        "notes": "The one thing at the end of the title line, in one size. CatchSectionAction.opens goes somewhere and ends in a chevron; the plain one acts in place; .fact is only read. What can be tapped is ink, what can't is grey. It wins over note."
+        "notes": "The one thing at the end of the title line, in one size. CatchSectionAction.opens goes somewhere and ends in a chevron; the plain one acts in place; .fact is only read. What can be tapped is ink, what can't is grey. A note then stands under the title."
       },
       {
         "name": "dividers",
@@ -169,6 +169,7 @@
       "keyboard-focus",
       "tile",
       "link",
+      "link-busy",
       "system-timeline",
       "system-columns",
       "system-kicker"

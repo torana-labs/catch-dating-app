@@ -125,9 +125,8 @@ Widget hostSalesBodyPreview(BuildContext context) => _frame(
 Widget hostSalesBodyLoadingPreview(BuildContext context) => _frame(_state());
 
 @widgetbook.UseCase(name: 'Part refunded', type: HostSaleScreen, path: _path)
-Widget hostSaleScreenPreview(BuildContext context) => WidgetbookHostDeviceFrame(
-  child: HostSaleScreen(sale: _sales[1], currencyCode: 'INR'),
-);
+Widget hostSaleScreenPreview(BuildContext context) =>
+    WidgetbookHostDeviceFrame(child: HostSaleScreen(sale: _sales[1]));
 
 @widgetbook.UseCase(name: 'Signed out', type: HostSalesScreen, path: _path)
 Widget hostSalesScreenPreview(BuildContext context) => ProviderScope(

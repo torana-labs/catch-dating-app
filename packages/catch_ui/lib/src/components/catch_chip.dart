@@ -16,9 +16,8 @@ enum _CatchChipVariant { selectable, choice, removable, filter }
 /// - [CatchChip.filter] is a plain action chip with no selected state, such
 ///   as "Add a tag". The system toggling filter chip is [CatchChip.choice]
 ///   with [CatchChipMode.multiple].
-/// - [CatchChip.selectable] is a parent-owned independent binary choice or one
-///   member of a multi-select set. Scalar scope, lifecycle, and mode rows use
-///   `CatchChoiceInput` or a selection sheet instead.
+/// - [CatchChip.selectable] filters a list, or is one of several things that can
+///   be picked. A count says how many it leaves.
 /// - [CatchChip.choice] is a checked member of a form or disclosure input.
 /// - [CatchChip.removable] exposes one removal action across the whole chip.
 class CatchChip extends StatefulWidget {
@@ -52,11 +51,13 @@ class CatchChip extends StatefulWidget {
     bool enabled = true,
     Widget? leading,
     Color? accent,
+    int? count,
     String? semanticsLabel,
   }) : this._(
          key: key,
          variant: _CatchChipVariant.selectable,
          label: label,
+         count: count,
          leading: leading,
          selected: selected,
          onChanged: onChanged,

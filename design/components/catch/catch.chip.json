@@ -245,7 +245,7 @@
         "type": "number",
         "required": false,
         "dartType": "int?",
-        "notes": "CatchChip.choice: a muted number after the label.",
+        "notes": "CatchChip.choice and CatchChip.selectable: a muted number after the label.",
         "tsType": "number"
       }
     ],

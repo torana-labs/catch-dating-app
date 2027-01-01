@@ -97,21 +97,22 @@ class _Choices extends StatelessWidget {
                 ),
             ],
           ),
-          const CatchStack(
-            gap: CatchStackGap.g8,
+          const CatchSection(
+            title: 'Who can book',
             children: [
-              CatchChoiceTile(
+              CatchChoiceRow(
                 title: 'Anyone can book',
-                subtitle: 'Paid places are confirmed straight away',
+                support: 'Paid places are confirmed straight away',
                 selected: true,
+                contractExemption: 'A kit picture.',
                 onTap: _noop,
-                variant: CatchChoiceTileVariant.row,
               ),
-              CatchChoiceTile(
+              CatchChoiceRow(
                 title: 'You approve each request',
-                subtitle: 'They pay once you let them in',
+                support: 'They pay once you let them in',
+                selected: false,
+                contractExemption: 'A kit picture.',
                 onTap: _noop,
-                variant: CatchChoiceTileVariant.row,
               ),
             ],
           ),

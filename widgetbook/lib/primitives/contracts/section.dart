@@ -33,6 +33,7 @@ Widget catchSectionContractStates(BuildContext context) {
       'keyboard-focus',
       'tile',
       'link',
+      'link-busy',
     ],
     children: [
       for (final (label, description, section) in [
@@ -210,6 +211,7 @@ Widget catchSectionContractStates(BuildContext context) {
           'A link to the full list is gray with a chevron, like the rows.',
           CatchSection(
             title: 'This week',
+            note: 'With an action, the note stands under the title',
             action: const CatchSectionAction.opens(
               label: 'All events',
               onPressed: widgetbookNoop,
@@ -220,6 +222,25 @@ Widget catchSectionContractStates(BuildContext context) {
                 subtitle: '8:00 PM · 14 of 14 booked',
                 onTap: widgetbookNoop,
                 end: const CatchRowEnd.value('Full'),
+              ),
+            ],
+          ),
+        ),
+        (
+          'link-busy',
+          'While a link that acts here is being done, a spinner takes its place.',
+          CatchSection(
+            title: 'This week',
+            action: const CatchSectionAction(
+              label: 'Refresh',
+              busy: true,
+              onPressed: widgetbookNoop,
+            ),
+            children: [
+              CatchIndexRow(
+                title: 'Long table supper',
+                onTap: widgetbookNoop,
+                end: const CatchRowEnd.opens(),
               ),
             ],
           ),

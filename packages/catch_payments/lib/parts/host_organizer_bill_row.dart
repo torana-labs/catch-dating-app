@@ -54,7 +54,10 @@ class HostOrganizerBillRow extends StatelessWidget {
     final details = bill.status == HostOrganizerBillStatus.free
         ? bill.refundCreditAppliedMinor > 0
               ? l10n.hostOrganizerBillCoveredByRefundCredit
-              : l10n.hostOrganizerBillTrial
+              : bill.trialWaivedMinor > 0
+              ? l10n.hostOrganizerBillTrial
+              // Free for another reason, such as a referral reward.
+              : l10n.hostOrganizerBillSpotlightSettled
         : bill.toolsOnly
         ? l10n.hostOrganizerBillToolsOnly
         : bill.capped

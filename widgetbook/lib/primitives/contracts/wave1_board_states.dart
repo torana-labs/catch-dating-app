@@ -383,20 +383,8 @@ Widget catchChoiceTileBoardStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchChoiceTile',
     contractId: 'catch.option_card',
-    states: const ['row', 'tile', 'day', 'trailing', 'add', 'format'],
+    states: const ['tile', 'day', 'trailing', 'add', 'format'],
     children: [
-      _state(
-        context,
-        label: 'row',
-        description: 'Who can come: the radio at the end.',
-        child: const CatchChoiceTile(
-          title: 'Anyone can book',
-          subtitle: 'Paid places are confirmed straight away',
-          selected: true,
-          onTap: widgetbookNoop,
-          variant: CatchChoiceTileVariant.row,
-        ),
-      ),
       _state(
         context,
         label: 'tile',
@@ -441,7 +429,7 @@ Widget catchChoiceTileBoardStates(BuildContext context) {
       _state(
         context,
         label: 'trailing',
-        description: 'A mark under a date, before a radio, after corner meta.',
+        description: 'A mark under a date and after corner meta.',
         child: CatchStack(
           gap: CatchStackGap.g12,
           children: [
@@ -469,13 +457,6 @@ Widget catchChoiceTileBoardStates(BuildContext context) {
                           ),
                   ),
               ],
-            ),
-            const CatchChoiceTile(
-              title: 'Members first',
-              subtitle: 'Opens to everyone a day later',
-              onTap: widgetbookNoop,
-              variant: CatchChoiceTileVariant.row,
-              trailing: CatchMarker(size: CatchMarkerSize.sm),
             ),
             const SizedBox(
               width: GeneratedCatchSpacingTokens.s28,

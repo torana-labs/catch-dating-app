@@ -25,7 +25,6 @@ Widget catchFieldContractStates(BuildContext context) {
     savingSemanticLabel: resolved.savingSemanticLabel,
     savedSemanticLabel: resolved.savedSemanticLabel,
     emptyValueText: resolved.emptyValueText,
-    selectPlaceholder: resolved.selectPlaceholder,
     clearTooltip: resolved.clearTooltip,
   );
   Widget fieldState({

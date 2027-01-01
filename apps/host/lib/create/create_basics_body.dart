@@ -134,6 +134,7 @@ class CreateBasicsBody extends StatelessWidget {
                     sublabel: context.l10n.hostCreateFormatNote(
                       format: option.name,
                     ),
+                    format: option.tint,
                   ),
               ],
               onChanged: (option) {
@@ -166,7 +167,7 @@ class CreateBasicsBody extends StatelessWidget {
                   ? null
                   : (distance) => onDistance(distance?.toString() ?? ''),
               error: state.problems.contains(CreateProblem.distance)
-                  ? _distanceError(context.l10n, draft.distance)
+                  ? _distanceError(context, draft.distance)
                   : null,
             ),
             CatchChoiceField<String>(
@@ -253,11 +254,11 @@ class CreateBasicsBody extends StatelessWidget {
 }
 
 /// Why an edited distance cannot be saved.
-String _distanceError(AppLocalizations l10n, String? value) {
-  final text = (value ?? '').trim();
-  if (text.isEmpty) return l10n.hostsEditHostedEventScreenBodyRequired;
-  if (double.tryParse(text) == null) {
-    return l10n.hostsEditHostedEventScreenBodyInvalid;
-  }
-  return l10n.hostsEditHostedEventScreenBodyMustBe0;
+String? _distanceError(BuildContext context, String? value) {
+  final l10n = context.l10n;
+  final distance = num.tryParse((value ?? '').trim());
+  if (distance == null) return l10n.hostsEditHostedEventScreenBodyRequired;
+  if (distance <= 0) return l10n.hostsEditHostedEventScreenBodyMustBe0;
+  final max = createFieldLimits[CreateField.distance]!.max;
+  return CatchCopyScope.of(context).outsideLimits(null, '$max km');
 }

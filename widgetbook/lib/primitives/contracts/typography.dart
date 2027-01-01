@@ -25,6 +25,8 @@ Widget catchIndexRowContractStates(BuildContext context) {
       'date',
       'progress',
       'action',
+      'action-busy',
+      'answer',
     ],
     children: [
       WidgetbookContractStateCard(
@@ -127,6 +129,38 @@ Widget catchIndexRowContractStates(BuildContext context) {
           density: CatchIndexRowSize.roomy,
           onTap: null,
           end: CatchRowEnd.action(label: 'Review', onPressed: widgetbookNoop),
+        ),
+      ),
+      const WidgetbookContractStateCard(
+        label: 'action-busy',
+        description: 'The pressed button works; the rest of the row stays.',
+        child: CatchIndexRow(
+          title: 'Ishaan Rao',
+          subtitle: 'Asked to join tonight',
+          onTap: widgetbookNoop,
+          end: CatchRowEnd.action(
+            label: 'Remove',
+            busy: true,
+            onPressed: widgetbookNoop,
+          ),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'answer',
+        description: 'Two to four buttons that answer the row in place.',
+        child: CatchIndexRow(
+          title: 'Leela Shah',
+          subtitle: 'Booked, not checked in',
+          density: CatchIndexRowSize.compact,
+          onTap: null,
+          end: CatchRowEnd.answer(
+            options: const [
+              CatchOption(value: true, label: 'Came'),
+              CatchOption(value: false, label: 'Didn’t come'),
+            ],
+            value: true,
+            onChanged: (_) {},
+          ),
         ),
       ),
     ],

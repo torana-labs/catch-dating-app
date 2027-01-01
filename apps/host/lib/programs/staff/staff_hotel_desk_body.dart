@@ -90,9 +90,7 @@ class StaffHotelDeskBody extends StatelessWidget {
                 ),
             ],
           ),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
+          CatchMetricSection(
             children: [
               CatchMetricTile.stat(
                 label: l10n.hostStaffHotelStatCheckedIn,

@@ -6,9 +6,10 @@ import 'package:catch_ui/src/components/catch_index_row_parts.dart';
 import 'package:catch_ui/src/components/catch_option.dart';
 import 'package:catch_ui/src/components/catch_stepper.dart';
 import 'package:catch_ui/src/components/catch_toggle_input.dart';
+import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/widgets.dart';
 
-/// The one thing at the end of a [CatchIndexRow], from a closed list of five.
+/// The one thing at the end of a [CatchIndexRow], from a closed list of six.
 ///
 /// The caller says what the row ends in; the row draws it and decides the
 /// chevron. A row that needs something else at its end gives that thing its
@@ -39,11 +40,13 @@ sealed class CatchRowEnd {
 
   /// One small button for something other than opening the row: check in, let
   /// in, collect. The row may still open on tap; it then shows no chevron.
+  /// While it is being done, [busy] puts a spinner in the label's place.
   const factory CatchRowEnd.action({
     Key? key,
     required String label,
     required VoidCallback? onPressed,
     String? semanticLabel,
+    bool busy,
   }) = CatchRowEndAction;
 
   /// A switch, checkbox or stepper, or one plain icon: a row's own menu, or
@@ -68,6 +71,11 @@ sealed class CatchRowEnd {
       optionKeyBuilder: optionKeyBuilder,
     ),
   );
+
+  /// The ring of one answer to a question, which `CatchChoiceRow` ends in.
+  /// Product code builds that row.
+  @internal
+  const factory CatchRowEnd.ring({required bool chosen}) = CatchRowEndRing;
 }
 
 final class CatchRowEndNone extends CatchRowEnd {
@@ -111,6 +119,7 @@ final class CatchRowEndAction extends CatchRowEnd {
     required this.label,
     required this.onPressed,
     this.semanticLabel,
+    this.busy = false,
   }) : assert(
          label.length <= maxLabelLength,
          "A row action's label is at most 12 characters.",
@@ -127,6 +136,16 @@ final class CatchRowEndAction extends CatchRowEnd {
 
   /// The button's full words for a screen reader; null reads [label].
   final String? semanticLabel;
+
+  /// It is being done: the button keeps its size and takes no taps, and the
+  /// rest of the row stays as it is.
+  final bool busy;
+}
+
+final class CatchRowEndRing extends CatchRowEnd {
+  const CatchRowEndRing({required this.chosen});
+
+  final bool chosen;
 }
 
 final class CatchRowEndControl extends CatchRowEnd {

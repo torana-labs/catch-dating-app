@@ -190,6 +190,11 @@
       "notes": "Explore route active filter rail state."
     },
     {
+      "id": "explore_filter_sheet",
+      "status": "captured",
+      "notes": "The filter sheet: distance, activity and area as fields, organizers as chips."
+    },
+    {
       "id": "explore_text_scale_2",
       "status": "captured",
       "notes": "Explore route full-screen text scale 2.0 review state."

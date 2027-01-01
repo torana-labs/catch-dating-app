@@ -9,15 +9,15 @@ part of 'event_publish_controller.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// The publication screen, read through the event's setup view listener:
-/// its name, whether it is published and listed, whether it can be, its
-/// guest settings, its saved booking choice and its setup revision.
+/// its name, whether it is published and listed, its guest settings, its saved
+/// booking choice, why any of them cannot change, and its setup revision.
 
 @ProviderFor(hostEventPublishController)
 final hostEventPublishControllerProvider = HostEventPublishControllerFamily._();
 
 /// The publication screen, read through the event's setup view listener:
-/// its name, whether it is published and listed, whether it can be, its
-/// guest settings, its saved booking choice and its setup revision.
+/// its name, whether it is published and listed, its guest settings, its saved
+/// booking choice, why any of them cannot change, and its setup revision.
 
 final class HostEventPublishControllerProvider
     extends
@@ -28,8 +28,8 @@ final class HostEventPublishControllerProvider
         >
     with $Provider<HostEventPublishState> {
   /// The publication screen, read through the event's setup view listener:
-  /// its name, whether it is published and listed, whether it can be, its
-  /// guest settings, its saved booking choice and its setup revision.
+  /// its name, whether it is published and listed, its guest settings, its saved
+  /// booking choice, why any of them cannot change, and its setup revision.
   HostEventPublishControllerProvider._({
     required HostEventPublishControllerFamily super.from,
     required HostEventRequest super.argument,
@@ -84,11 +84,11 @@ final class HostEventPublishControllerProvider
 }
 
 String _$hostEventPublishControllerHash() =>
-    r'8012d11079828862679004d7b212be9757f88d2e';
+    r'dc34795843269a0c12019c2c5483b1b716ed6700';
 
 /// The publication screen, read through the event's setup view listener:
-/// its name, whether it is published and listed, whether it can be, its
-/// guest settings, its saved booking choice and its setup revision.
+/// its name, whether it is published and listed, its guest settings, its saved
+/// booking choice, why any of them cannot change, and its setup revision.
 
 final class HostEventPublishControllerFamily extends $Family
     with $FunctionalFamilyOverride<HostEventPublishState, HostEventRequest> {
@@ -102,8 +102,8 @@ final class HostEventPublishControllerFamily extends $Family
       );
 
   /// The publication screen, read through the event's setup view listener:
-  /// its name, whether it is published and listed, whether it can be, its
-  /// guest settings, its saved booking choice and its setup revision.
+  /// its name, whether it is published and listed, its guest settings, its saved
+  /// booking choice, why any of them cannot change, and its setup revision.
 
   HostEventPublishControllerProvider call(HostEventRequest request) =>
       HostEventPublishControllerProvider._(argument: request, from: this);

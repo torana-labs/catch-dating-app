@@ -12,17 +12,17 @@ class HostRemovedPeopleSheet extends StatelessWidget {
     super.key,
     required this.removed,
     required this.failed,
-    required this.restoring,
     required this.onRestore,
     required this.onRetry,
+    this.error,
   });
 
   /// Null while the list is read, or when it could not be.
   final HostRemovedPeople? removed;
   final bool failed;
 
-  /// A person is being restored; nobody else can be until it is saved.
-  final bool restoring;
+  /// Why the last person could not be restored.
+  final String? error;
   final ValueChanged<HostRemovedPerson> onRestore;
   final VoidCallback onRetry;
 
@@ -30,48 +30,51 @@ class HostRemovedPeopleSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final shown = removed ?? hostRemovedPeopleSample;
-    final list = CatchStack(
-      gap: CatchStackGap.g16,
+    final list = CatchSection(
+      empty: l10n.hostPeopleRemovedEmpty,
+      footer: shown.truncated
+          ? CatchText(
+              l10n.hostPeopleRemovedLimit,
+              variant: CatchTextVariant.bodyMeta,
+              tone: CatchTextTone.secondary,
+            )
+          : null,
       children: [
-        CatchSection(
-          empty: l10n.hostPeopleRemovedEmpty,
-          children: [
-            for (final person in shown.people)
-              CatchPersonRow(
-                key: ValueKey<String>(
-                  'host-removed-person-${person.contactId}',
-                ),
-                name: person.displayName,
-                support: l10n.hostPeopleRemovedOn(
-                  date: AppTimeFormatters.weekdayDayMonth(person.removedAt),
-                ),
-                action: CatchRowEndAction(
-                  label: l10n.hostPeopleRestore,
-                  onPressed: restoring ? null : () => onRestore(person),
-                ),
-              ),
-          ],
-        ),
-        if (shown.truncated)
-          CatchText(
-            l10n.hostPeopleRemovedLimit,
-            variant: CatchTextVariant.bodyMeta,
-            tone: CatchTextTone.secondary,
+        for (final person in shown.people)
+          CatchPersonRow(
+            key: ValueKey<String>('host-removed-person-${person.contactId}'),
+            name: person.displayName,
+            support: l10n.hostPeopleRemovedOn(
+              date: AppTimeFormatters.weekdayDayMonth(person.removedAt),
+            ),
+            action: CatchRowEndAction(
+              label: l10n.hostPeopleRestore,
+              onPressed: () => onRestore(person),
+            ),
           ),
       ],
     );
-    return CatchSheet.sections([
-      removed == null
-          ? failed
-                ? CatchErrorState(
-                    title: l10n.hostPeopleRemovedErrorTitle,
-                    message: l10n.hostPeoplePersonErrorBody,
-                    retryLabel: l10n.hostPeopleRetry,
-                    onRetry: onRetry,
-                    mode: CatchErrorStateMode.inline,
-                  )
-                : CatchSkeleton.content(child: list)
-          : list,
-    ], title: l10n.hostPeopleRemovedTitle);
+    return CatchSheet.sections(
+      [
+        if (removed != null)
+          list
+        else if (failed)
+          CatchErrorState(
+            title: l10n.hostPeopleRemovedErrorTitle,
+            message: l10n.hostPeoplePersonErrorBody,
+            retryLabel: l10n.hostPeopleRetry,
+            onRetry: onRetry,
+            mode: CatchErrorStateMode.inline,
+          )
+        else
+          CatchSkeleton.content(child: list),
+      ],
+      title: l10n.hostPeopleRemovedTitle,
+      error: error,
+      secondary: CatchDockAction(
+        label: l10n.hostMessagesFilterDone,
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+    );
   }
 }
