@@ -122,6 +122,10 @@ void main() {
       notice.top,
       greaterThan(tester.getTopLeft(find.text(_mine.name)).dy),
     );
+    expect(
+      notice.bottom,
+      lessThanOrEqualTo(tester.getTopLeft(find.text(_l10n.eventEntryShare)).dy),
+    );
   });
 
   testWidgets('an invited guest joins, and coming alone needs nothing', (
