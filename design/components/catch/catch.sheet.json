@@ -297,9 +297,9 @@
       "CatchBadge",
       "CatchButton",
       "CatchSurface",
-      "CatchTextStyles.titleL",
-      "CatchTextStyles.bodyM",
-      "CatchElevation.overlay"
+      "CatchElevation.overlay",
+      "CatchTextVariant.titleBar",
+      "CatchTextVariant.bodySmall"
     ],
     "goldens": [
       "sheet_calendar_board",
