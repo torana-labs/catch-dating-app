@@ -197,7 +197,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             true;
       },
       closeAfterBlock: () {
-        if (mounted) Navigator.of(context).pop();
+        if (mounted) CatchWorkspaceBackScope.goBack(context);
       },
     );
   }

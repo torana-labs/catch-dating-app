@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_host_app/organizer/host_profile_controller.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/host_profile.dart';
 import 'package:catch_platform/drafts/form_draft_keeping.dart';
@@ -126,7 +127,7 @@ class _HostProfileEditScreenState extends ConsumerState<HostProfileEditScreen>
     final saving = ref.watch(HostProfileController.saveProfileMutation);
     ref.listen(HostProfileController.saveProfileMutation, (previous, next) {
       if ((previous?.isPending ?? false) && next.isSuccess) {
-        Navigator.of(context).pop();
+        hostWorkspaceDone(context);
       }
     });
     final states = {if (saving.isPending) WidgetState.disabled};

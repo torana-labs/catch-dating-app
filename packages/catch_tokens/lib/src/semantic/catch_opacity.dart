@@ -87,8 +87,6 @@ abstract final class CatchOpacity {
   static const double distanceRingLabelFill = 0.94;
 
   static const double mapUserLocationStroke = 0.92;
-  static const double locationPickerTopChromeFill = 0.94;
-  static const double mapOverlayChromeFill = 0.92;
 
   /// Low-contrast inset treatment for boundaries between sibling field/list
   /// rows. Outer section rules keep the full `line` token.

@@ -2,6 +2,9 @@
   "id": "catch.index_row",
   "enforcement": {
     "code": "catch_no_raw_material_control",
+    "codes": [
+      "catch_index_row_keeps_its_date_tile"
+    ],
     "vehicle": "plugin",
     "replaces": [
       "ListTile"
@@ -168,7 +171,7 @@
         "required": false,
         "dartType": "CatchIndexRowDate?",
         "tsType": "DateTileProps",
-        "notes": "day, date and an optional CatchFormat tint: the system's DateTile."
+        "notes": "day, date and an optional CatchFormat tint: the system's DateTile. Flutter's CatchIndexRowDate.none draws the same tile with an icon, for a row that has no date yet in a list of dated ones, so every title starts at the same place."
       },
       {
         "name": "meta",

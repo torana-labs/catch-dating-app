@@ -114,7 +114,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
                 ),
           );
         }
-        Navigator.of(context).maybePop();
+        CatchWorkspaceBackScope.goBack(context);
       }
     });
 

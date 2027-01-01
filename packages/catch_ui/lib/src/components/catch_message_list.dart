@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_field_visibility_scope.dart';
+import 'package:catch_ui/src/patterns/catch_screen.dart';
 import 'package:catch_ui/src/patterns/catch_tab_viewport_scope.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -79,6 +80,11 @@ class CatchMessageList<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    assert(
+      CatchScreen.framesThread(context),
+      "On a phone a conversation's screen is a CatchScreen.thread: any other "
+      "frame leaves its composer under the shell's bottom bar.",
+    );
     final header = this.header;
     final count = messages.length;
     return ListView.builder(

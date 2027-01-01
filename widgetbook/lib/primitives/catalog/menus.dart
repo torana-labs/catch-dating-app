@@ -51,6 +51,40 @@ Widget catchActionMenuCatalogStates(BuildContext context) {
         ),
       ),
       WidgetbookCatalogStateCard(
+        label: 'sections',
+        description:
+            "The reader's own actions, then the host's, with the one that "
+            'cannot be undone last.',
+        child: CatchActionMenu<String>(
+          tooltip: 'Chat actions',
+          onSelected: widgetbookIgnoreString,
+          items: [
+            CatchActionMenuItem(
+              value: 'profile',
+              label: 'My event profile',
+              icon: CatchIcons.person,
+            ),
+            CatchActionMenuItem(
+              value: 'mute',
+              label: 'Mute',
+              icon: CatchIcons.notificationsOff,
+            ),
+            CatchActionMenuItem(
+              value: 'schedule',
+              label: 'Set hours',
+              icon: CatchIcons.time,
+              startsSection: true,
+            ),
+            CatchActionMenuItem(
+              value: 'archive',
+              label: 'Archive chat',
+              icon: CatchIcons.delete,
+              isDestructive: true,
+            ),
+          ],
+        ),
+      ),
+      WidgetbookCatalogStateCard(
         label: 'disabled trigger',
         child: CatchActionMenu<String>(
           tooltip: 'No actions',
