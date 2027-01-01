@@ -374,7 +374,6 @@
       "theme.light.color.primary"
     ],
     "dartRoles": [
-      "CatchTextStyles.titleL",
       "CatchTextStyles.supporting",
       "CatchText",
       "CatchButton",

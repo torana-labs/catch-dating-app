@@ -112,20 +112,23 @@ void runScreenCaptures(
   }
 }
 
-/// One test per marketing capture in [captures]: it draws the capture as the
+/// One test for each of the marketing [captureIds]: it draws the capture as the
 /// website's export does, in the light theme the website uses, and fails when
 /// the screen shows one of the app's error states. The export refuses the same
 /// pictures; this finds them on the change that broke the fixture.
+///
+/// [findCapture] is the one the export uses, so both draw the same screen.
 void testMarketingCapturesShowNoErrors(
-  Map<String, ScreenCaptureEntry Function()> captures,
+  Iterable<String> captureIds,
+  ScreenCaptureEntry Function(String id) findCapture,
 ) {
   late final Directory output;
   setUpAll(() => output = Directory.systemTemp.createTempSync('captures-'));
   tearDownAll(() => output.deleteSync(recursive: true));
 
-  for (final id in captures.keys) {
+  for (final id in captureIds) {
     testWidgets('$id shows no error state', (tester) async {
-      final entry = captures[id]!();
+      final entry = findCapture(id);
       expect(entry.marketingFixtureKeys, isNotEmpty);
       await captureCatchWidget(
         tester,

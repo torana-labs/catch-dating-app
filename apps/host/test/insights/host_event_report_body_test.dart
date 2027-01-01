@@ -116,7 +116,7 @@ void main() {
     expect(find.text('from 14 guests'), findsOneWidget);
     expect(find.text('11 pairs want to stay in touch'), findsOneWidget);
     expect(find.text('Booked on ${Brand.name}'), findsNWidgets(2));
-    expect(find.text('★★★★☆'), findsOneWidget);
+    expect(find.text('4 stars'), findsOneWidget);
     expect(find.text('Bring tonight’s 26 back'), findsOneWidget);
     expect(find.text('Next Tuesday · 30 places'), findsOneWidget);
 

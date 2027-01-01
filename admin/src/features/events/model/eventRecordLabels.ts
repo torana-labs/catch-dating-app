@@ -44,7 +44,7 @@ export function eventStatusLabel(
   case "full": return {text: "Full", tone: "neutral"};
   case "draft": return {text: "Draft", tone: null};
   case "needsCheck": return {text: "Needs a check", tone: "warning"};
-  case "cancelled": return {text: "Cancelled", tone: "danger"};
+  case "cancelled": return {text: "Canceled", tone: "danger"};
   case "removed": return {text: "Taken down", tone: null};
   }
 }

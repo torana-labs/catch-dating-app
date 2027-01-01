@@ -467,14 +467,14 @@ Widget catchBannerContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchBanner.statuses',
     contractId: 'catch.banner',
-    states: const ['offline', 'incomplete', 'stacked', 'empty'],
+    states: const ['offline', 'with-action', 'stacked', 'empty'],
     children: [
       WidgetbookContractStateCard(
         label: 'offline',
         child: CatchBanner.statuses(statuses: [offline]),
       ),
       WidgetbookContractStateCard(
-        label: 'incomplete',
+        label: 'with-action',
         child: CatchBanner.statuses(statuses: [incomplete]),
       ),
       WidgetbookContractStateCard(
