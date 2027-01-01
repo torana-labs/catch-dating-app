@@ -86,6 +86,7 @@ import 'package:catch_host_app/live/rehearsal/event_rehearsal_entry_view_model.d
 import 'package:catch_host_app/live/rehearsal/host_event_rehearsal_start_screen.dart';
 import 'package:catch_host_app/onboarding/create_organizer_controller.dart';
 import 'package:catch_host_app/onboarding/create_organizer_draft_controller.dart';
+import 'package:catch_host_app/onboarding/host_landing.dart';
 import 'package:catch_host_app/onboarding/setup_state.dart';
 import 'package:catch_host_app/organizer/edit/host_organizer_edit_controller.dart';
 import 'package:catch_host_app/organizer/host_profile_controller.dart';
@@ -3299,10 +3300,14 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     id: 'host_home_empty_clubs',
     routeIds: const <String>['hostHomeScreen'],
     device: CaptureDevice.reviewTall,
-    providerOverrides: hostOperationsProviderOverrides(
-      hostedOrganizers: const <Organizer>[],
-      ownedOrganizers: const <Organizer>[],
-    ),
+    providerOverrides: [
+      ...hostOperationsProviderOverrides(
+        hostedOrganizers: const <Organizer>[],
+        ownedOrganizers: const <Organizer>[],
+      ),
+      // They came back from the landing, so Today no longer sends them there.
+      hostLandingRoutedProvider.overrideWithBuild((ref, notifier) => true),
+    ],
     builder: (context) =>
         const AppRoleCapture(role: AppRole.host, child: HostTodayScreen()),
   ),
