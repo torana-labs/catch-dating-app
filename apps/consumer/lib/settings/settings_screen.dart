@@ -363,7 +363,6 @@ class SettingsAccountSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchSection(
-      container: CatchSectionVariant.menu,
       title: l10n.safetySettingsScreenTitleAccount,
       children: [
         if (profile.isError)
@@ -432,7 +431,6 @@ class SettingsHelpSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchSection(
-      container: CatchSectionVariant.menu,
       title: l10n.settingsHelpTitle,
       children: [
         if (showHelp)

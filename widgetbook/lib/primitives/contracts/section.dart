@@ -32,7 +32,6 @@ Widget catchSectionContractStates(BuildContext context) {
       'long-copy',
       'keyboard-focus',
       'tile',
-      'menu',
       'link',
     ],
     children: [
@@ -197,37 +196,11 @@ Widget catchSectionContractStates(BuildContext context) {
           'One small form that repeats down a page, and nothing else.',
           CatchStack(
             children: [
-              CatchSection(
-                container: CatchSectionVariant.tile,
-                title: 'Guest 1',
-                children: fields(),
+              CatchSurface(
+                child: CatchSection(title: 'Guest 1', children: fields()),
               ),
-              CatchSection(
-                container: CatchSectionVariant.tile,
-                title: 'Guest 2',
-                children: fields(),
-              ),
-            ],
-          ),
-        ),
-        (
-          'menu',
-          'A fixed set of doors, boxed. The heading lines up with their text.',
-          CatchSection(
-            container: CatchSectionVariant.menu,
-            title: 'Money',
-            children: [
-              CatchIndexRow(
-                title: 'Getting paid',
-                subtitle: 'How ticket money reaches you',
-                onTap: widgetbookNoop,
-                end: const CatchRowEnd.value('Connected'),
-              ),
-              CatchIndexRow(
-                title: 'Sales',
-                subtitle: 'Payments and refunds',
-                onTap: widgetbookNoop,
-                end: const CatchRowEnd.opens(),
+              CatchSurface(
+                child: CatchSection(title: 'Guest 2', children: fields()),
               ),
             ],
           ),

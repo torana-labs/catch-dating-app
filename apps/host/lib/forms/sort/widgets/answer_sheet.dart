@@ -84,7 +84,6 @@ class _HostAnswerSheetState extends State<HostAnswerSheet> {
     ].join(', ');
     return CatchSheet.standard(
       title: l10n.hostAnswerTitle,
-      pinFooter: true,
       footer: CatchButton(
         key: const ValueKey<String>('host-answer-send'),
         label: l10n.hostAnswerSend(count: going.length),
@@ -204,7 +203,6 @@ class HostAnswerResultSheet extends StatelessWidget {
           ? l10n.hostAnswerDone
           : l10n.hostAnswerDoneExcept(count: left.length),
       subtitle: sent.isEmpty ? null : sent,
-      pinFooter: true,
       footer: answer.sending
           ? null
           : CatchStack(

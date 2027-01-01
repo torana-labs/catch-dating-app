@@ -971,10 +971,9 @@ document the map-pin palette as a sanctioned expressive-art exception here.
 
 ## Host bottom-sheet composition
 
-`CatchSheet.standard` and `.filter` own the modal surface, heading inset, body gap, scrolling,
-keyboard clearance and bottom safe region. Short sheets fit their content; long
-sheets use the shared viewport cap. Choices align with the heading through
-`CatchMenuRow.sheet`, wrap their labels, and show a trailing selection mark.
+R2 in `docs/ui_rules.md` owns how a sheet is laid out, and `CatchSheet.sections`
+draws it. Choices align with the heading through `CatchMenuRow.sheet`, wrap
+their labels, and show a trailing selection mark.
 Single-choice sort and membership menus use those rows. People and Forms filters
 use wrapping `CatchChoiceInput` chips in multiple mode inside titled sections.
 Selected chips include a checkmark. Choices within a category are OR; nonempty
@@ -987,29 +986,25 @@ conditions. Reset all clears the editable form scope and answers. Supported answ
 and active-question limits come from the request contract.
 
 Selections apply immediately and remain visible when the sheet reopens. These
-filters have Reset all in the header and a full-width Close action using
-`CatchSheet.filter` so dismissal remains visible while the
-choices scroll. Ordinary filter sheets have no instructional subtitle or filter-logic
-explanation. The filter constructor does not expose subtitle or footer styling.
-Counts belong in the directory summary rather than changing a
-chip's width.
+filters have Reset all beside the title and one outlined Done, which stays in
+view while the choices scroll. They have no instructional subtitle or
+filter-logic explanation. Counts belong in the directory summary rather than
+changing a chip's width.
 
 A sheet groups its content with the same `CatchSection` as a page. The sheet
-sets the side margin; never add a card because the content is in a sheet. Keep
-different interaction contracts visible: choices apply on tap, Close dismisses
-immediate filters, and
-Save/Send confirms an editor through a full-width footer action.
+sets the side margin and the gap between sections; never add a card because the
+content is in a sheet. Keep different interaction contracts visible: choices
+apply on tap, Done dismisses immediate filters, and Save or Send confirms an
+editor.
 
 Titled chip groups are a `CatchSection` whose child is the chip `Wrap`. The
-section owns the space between its title and the first chip, and
-`CatchSectionList` or `CatchStack` owns the gap between groups. Do not build a
+section owns the space between its title and the first chip. Do not build a
 separate filter heading style.
 
-Footer emphasis follows purpose through `CatchButton.sheet`: `dismiss` and
-`alternative` are outlined secondary actions; `commit` is filled primary.
-Width is independent of emphasis. Close and Start a fresh event are secondary;
-Save, Apply and Publish are commit actions. Filters apply immediately and Close
-only dismisses, so they must not suggest an additional commit.
+The button of a sheet follows its purpose. `primary` is what the sheet is for:
+Save, Apply, Publish. `secondary` is the other way out: Cancel, Remove, Start a
+fresh event. Filters apply immediately and Done only dismisses, so they have a
+`secondary` alone and must not suggest an additional commit.
 
 Create event keeps what the host types on their phone as they go, so leaving
 never asks whether to save. Finish later and Close both keep the draft and say
