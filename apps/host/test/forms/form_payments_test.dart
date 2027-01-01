@@ -7,6 +7,7 @@ import 'package:catch_host_app/forms/form_payments_body.dart';
 import 'package:catch_host_app/forms/form_payments_screen.dart';
 import 'package:catch_host_app/forms/form_payments_state.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
+import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
@@ -230,7 +231,10 @@ void main() {
     expect(asked, 1);
 
     await pump(error: 'offline');
-    expect(find.text('More could not be loaded.'), findsOneWidget);
+    expect(
+      find.text(AppLocalizationsEn().hostFormsLoadMoreFailed),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Try again'));
     expect(asked, 2);
   });
