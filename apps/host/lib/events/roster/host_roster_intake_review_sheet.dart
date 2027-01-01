@@ -144,38 +144,29 @@ class _HostRosterIntakeReviewSheetState
   Widget build(BuildContext context) {
     if (_scopeInvalidated) return const SizedBox.shrink();
     final unresolved = _review.unresolvedRowIds.length;
+    final counts = [
+      for (final (kind, count) in [
+        for (final kind in const ['add', 'update', 'unchanged', 'excluded'])
+          (kind, _review.counts[kind] ?? 0),
+        (
+          'needsReview',
+          (_review.counts['needsReview'] ?? 0) +
+              (_review.counts['identityConflict'] ?? 0),
+        ),
+      ])
+        if (count > 0)
+          context.l10n.hostsOperationalRosterIntakeCount(
+            kind: _kindLabel(context, kind),
+            count: count,
+          ),
+    ].join(' · ');
     return CatchSheet.sections(
       [
         CatchStack(
           gap: CatchStackGap.g8,
           align: CatchStackAlign.start,
           children: [
-            Semantics(
-              liveRegion: true,
-              child: CatchText(
-                [
-                  for (final (kind, count) in [
-                    for (final kind in const [
-                      'add',
-                      'update',
-                      'unchanged',
-                      'excluded',
-                    ])
-                      (kind, _review.counts[kind] ?? 0),
-                    (
-                      'needsReview',
-                      (_review.counts['needsReview'] ?? 0) +
-                          (_review.counts['identityConflict'] ?? 0),
-                    ),
-                  ])
-                    if (count > 0)
-                      context.l10n.hostsOperationalRosterIntakeCount(
-                        kind: _kindLabel(context, kind),
-                        count: count,
-                      ),
-                ].join(' · '),
-              ),
-            ),
+            Semantics(liveRegion: true, child: CatchText(counts)),
             if (_review.excludedRowIds.isNotEmpty)
               CatchButton(
                 key: const ValueKey('host-roster-intake-restore'),
