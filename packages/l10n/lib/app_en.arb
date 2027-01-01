@@ -23818,8 +23818,6 @@
   "@hostPeopleAutomationsWhatsapp": {"description": "Row that opens the WhatsApp setup.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleAutomationsWhatsappNote": "You pay what WhatsApp charges, nothing added, on your Outmore bill.",
   "@hostPeopleAutomationsWhatsappNote": {"description": "Row note while no WhatsApp number is connected.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
-  "hostPeopleAutomationsWhatsappSection": "WhatsApp",
-  "@hostPeopleAutomationsWhatsappSection": {"description": "Automatic messages section holding the WhatsApp row.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleAutomationsSentCount": "{count} sent this month by messages you added",
   "@hostPeopleAutomationsSentCount": {"description": "WhatsApp row note: how many messages the organizer's own rules sent this month. count is formatted, and may read \"At least 100\".", "placeholders": {"count": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleAutomationsAroundTitle": "Around each event",
