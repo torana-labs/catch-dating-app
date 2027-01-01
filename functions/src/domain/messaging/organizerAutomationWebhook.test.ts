@@ -131,7 +131,7 @@ test("delivery pins DNS addresses and rejects redirects", async () => {
   ];
   await assert.rejects(
     deliverOrganizerAutomationWebhook(params, deps),
-    /public addresses/,
+    /That web address isn’t reachable from the internet/u,
   );
   assert.equal(calls, 2);
 });

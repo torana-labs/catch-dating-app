@@ -137,7 +137,8 @@ export async function completeOrganizerWhatsappConnectionHandler(
   const previous = existing.data() as
     OrganizerSenderConnectionDocument | undefined;
   if (previous && previous.organizerId !== data.organizerId) {
-    throw new HttpsError("already-exists", "Sender connection id collision.");
+    throw new HttpsError("already-exists",
+      "This number couldn’t be connected. Try again.");
   }
   const now = deps.now();
   const connection: OrganizerSenderConnectionDocument = {
@@ -664,7 +665,8 @@ function providerReady(): boolean {
 function assertProviderConfigured(): void {
   if (!providerReady()) {
     throw new HttpsError(
-      "failed-precondition", "WhatsApp provider setup is not configured."
+      "failed-precondition",
+      "WhatsApp can’t be connected yet. Contact support."
     );
   }
 }

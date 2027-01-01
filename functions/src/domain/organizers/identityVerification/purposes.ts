@@ -140,7 +140,7 @@ const importVerification: VerificationPurpose = {
   assertEligible: (organizer, uid) => {
     if (!awaitingImportVerification(organizer, uid)) {
       throw new HttpsError("failed-precondition",
-        "This page has no imported identity waiting to be verified.",
+        "This page isn’t waiting to be verified.",
         {reason: "import_verification_not_needed"});
     }
   },

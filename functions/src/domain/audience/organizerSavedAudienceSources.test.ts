@@ -94,7 +94,7 @@ test("private questions, invented values and foreign source references fail",
       {...answer, questionId: "detail"}, {...answer, value: "invented"},
       {...answer, formId: "other"}, {...attendance, eventId: "other"}]) {
       await assert.rejects(assertSavedAudienceSources(db.asFirestore(), "org-1",
-        definition(predicate)), /unavailable|published version/);
+        definition(predicate)), /unavailable|can’t be used as a filter/u);
     }
     db.docs["organizerFormVersions/v1"].organizerId = "other";
     await assert.rejects(assertSavedAudienceSources(db.asFirestore(), "org-1",
