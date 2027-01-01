@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
@@ -124,6 +126,31 @@ void main() {
       );
     });
   }
+
+  testWidgets('nothing is saved for a host who is being removed', (
+    tester,
+  ) async {
+    final repository = await pumpOrganizerTeam(
+      tester,
+      at: teamHostPath,
+      access: _doorOnly,
+    );
+    final answer = Completer<void>();
+    repository.teamWait = answer.future;
+    await tapTeam(tester, 'Create and edit events');
+    final remove = find.byKey(const ValueKey('organizer-access-remove'));
+    await tester.ensureVisible(remove);
+    await tester.tap(remove);
+    await pumpFeatureUi(tester);
+    await tester.tap(inTeamDialog('Remove'));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    await tester.tap(_save);
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
+    answer.complete();
+    await pumpFeatureUi(tester);
+    expect(repository.removedHostUid, organizerHostUid);
+    expect(repository.permissionChanges, isEmpty);
+  });
 
   testWidgets('hosts from before permissions are pointed out, and saving '
       'without a change settles them', (tester) async {

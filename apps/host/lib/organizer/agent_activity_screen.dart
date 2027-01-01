@@ -62,7 +62,7 @@ class OrganizerAgentActivityScreen extends ConsumerWidget {
       final value = catchAsyncStateFromAsyncValue(ref.watch(provider));
       final log = value.value;
       final error = value.error;
-      final more = ref.watch(organizerAgentActivityMoreMutation);
+      final more = ref.watch(organizerAgentActivityMoreMutation(connectionId));
       body = OrganizerAgentActivityBody(
         data: log != null
             ? CatchData.ready(log)
@@ -84,7 +84,7 @@ class OrganizerAgentActivityScreen extends ConsumerWidget {
               )
             : null,
         onMore: () => unawaited(
-          organizerAgentActivityMoreMutation
+          organizerAgentActivityMoreMutation(connectionId)
               .run(ref, (tx) => tx.get(provider.notifier).loadMore())
               // The row says why and stays, from the mutation.
               .catchError((Object _) {}),

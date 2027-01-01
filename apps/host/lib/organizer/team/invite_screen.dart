@@ -55,7 +55,8 @@ class _OrganizerInviteFormState extends ConsumerState<OrganizerInviteForm> {
     final l10n = context.l10n;
     final dialCode = marketForCityName(widget.organizer.location).dialCode;
     final phone = _typed ?? (dialCode: dialCode, number: '');
-    final ready = organizerInvitePhoneReady(phone.number);
+    final number = organizerInvitePhone(phone.number, dialCode: phone.dialCode);
+    final ready = organizerInvitePhoneReady(number);
     return OrganizerAccessScope(
       unsaved: (phone.number.isNotEmpty || _can.isNotEmpty) && !_sending,
       child: CatchRoot(
@@ -86,7 +87,7 @@ class _OrganizerInviteFormState extends ConsumerState<OrganizerInviteForm> {
               key: const ValueKey<String>('organizer-invite-add'),
               label: l10n.hostOrganizerInviteAdd,
               loading: _sending,
-              onPressed: ready ? () => unawaited(_add(phone)) : null,
+              onPressed: ready ? () => unawaited(_add(number)) : null,
             ),
           ),
           body: AbsorbPointer(
@@ -96,9 +97,6 @@ class _OrganizerInviteFormState extends ConsumerState<OrganizerInviteForm> {
                 // No contract: a phone field knows its country's length itself.
                 key: const ValueKey<String>('organizer-invite-phone'),
                 label: l10n.hostOrganizerInvitePhone,
-                help: _can.isEmpty
-                    ? l10n.hostOrganizerInviteOffNote
-                    : l10n.hostOrganizerInviteOnNote,
                 value: phone,
                 onChanged: (phone) => setState(() {
                   _typed = phone;
@@ -108,6 +106,9 @@ class _OrganizerInviteFormState extends ConsumerState<OrganizerInviteForm> {
               ...organizerAccessSections(
                 context,
                 can: _can,
+                help: _can.isEmpty
+                    ? l10n.hostOrganizerInviteOffNote
+                    : l10n.hostOrganizerInviteOnNote,
                 onChanged: (next) => setState(() => _can = next),
               ),
             ]),
@@ -117,7 +118,7 @@ class _OrganizerInviteFormState extends ConsumerState<OrganizerInviteForm> {
     );
   }
 
-  Future<void> _add(PhoneParts phone) async {
+  Future<void> _add(String number) async {
     if (_sending) return;
     final l10n = context.l10n;
     setState(() {
@@ -140,10 +141,7 @@ class _OrganizerInviteFormState extends ConsumerState<OrganizerInviteForm> {
             .get(hostTeamManagementControllerProvider.notifier)
             .addHostByPhone(
               organizerId: widget.organizer.id,
-              phoneNumber: organizerInvitePhone(
-                phone.number,
-                dialCode: phone.dialCode,
-              ),
+              phoneNumber: number,
               permissions: _can,
             ),
       );

@@ -65,7 +65,7 @@ class _OrganizerMessagingScreenState
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: _refresh);
+    _lifecycle = AppLifecycleListener(onResume: _readAgain);
   }
 
   @override
@@ -139,6 +139,12 @@ class _OrganizerMessagingScreenState
     );
   }
 
+  /// What stands now says more than why the last command failed.
+  void _readAgain() {
+    if (mounted && _running == null) setState(() => _failure = null);
+    _refresh();
+  }
+
   void _refresh() {
     if (mounted) ref.invalidate(hostMessagingSetupProvider(widget.organizerId));
   }
@@ -171,7 +177,7 @@ class _OrganizerMessagingScreenState
 
     switch (action) {
       case OrganizerMessagingAction.refresh:
-        _refresh();
+        _readAgain();
       case OrganizerMessagingAction.connect:
         if (setup == null) return;
         final webApp = AppConfig.hostWebAppUrl;

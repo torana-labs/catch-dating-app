@@ -22,6 +22,7 @@ import 'package:catch_host_app/people/sends/sends_sheets_body.dart';
 import 'package:catch_host_app/people/widgets/people_text_sheet.dart';
 import 'package:catch_host_app/people/widgets/person_call_sheet.dart';
 import 'package:catch_host_app/people/widgets/person_details_sheet.dart';
+import 'package:catch_host_app/people/widgets/person_tags_sheet.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -88,6 +89,14 @@ final hostSheetCaptures = <ScreenCaptureEntry>[
         fieldTitle: 'Note',
         saveLabel: 'Save',
         lines: 4,
+      ),
+    ),
+    (
+      'person_tags',
+      _people,
+      () => HostPersonTagsSheet(
+        tags: const ['Regular', 'Brings friends', 'Helps set up'],
+        onSave: (_) async {},
       ),
     ),
     ('person_call', _people, () => HostPersonCallSheet(onSave: (_) async {})),

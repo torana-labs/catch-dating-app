@@ -30,9 +30,6 @@ class OrganizerPageNotesScreen extends ConsumerStatefulWidget {
 
 class _OrganizerPageNotesScreenState
     extends ConsumerState<OrganizerPageNotesScreen> {
-  /// The note changed last.
-  String? _changed;
-
   @override
   Widget build(BuildContext context) {
     final initialOrganizerId = widget.initialOrganizerId;
@@ -49,7 +46,6 @@ class _OrganizerPageNotesScreenState
               OrganizerTabRequest(organizer: organizer, uid: scope.uid),
             ),
           );
-    final change = ref.watch(OrganizerPageNotesController.changeMutation);
     final Widget body;
     if (organizer == null || member == null) {
       body = HostOrganizerScopeBody(
@@ -63,14 +59,29 @@ class _OrganizerPageNotesScreenState
         permission: OrganizerPermission.page,
       );
     } else {
+      final notes = organizerNotesInOrder(organizer.notes);
+      String? changing;
+      final errors = <String, Object>{};
+      keepNewestMutationFailure(ref, [
+        for (final note in notes)
+          OrganizerPageNotesController.changeMutation(note.id),
+      ]);
+      for (final note in notes) {
+        final change = ref.watch(
+          OrganizerPageNotesController.changeMutation(note.id),
+        );
+        if (change.isPending) changing = note.id;
+        if (failedMutationError(change) case final error?) {
+          errors[note.id] = error;
+        }
+      }
       body = AbsorbPointer(
-        absorbing: change.isPending,
+        absorbing: changing != null,
         child: CatchPageBody.sections([
           OrganizerPageNotesSection(
-            notes: organizerNotesInOrder(organizer.notes),
-            changed: _changed,
-            changing: change.isPending,
-            error: failedMutationError(change),
+            notes: notes,
+            changing: changing,
+            errors: errors,
             onNote: (note) => unawaited(_options(organizer, note)),
           ),
           CatchButton(
@@ -144,9 +155,8 @@ class _OrganizerPageNotesScreenState
       ], title: l10n.hostOrganizerPageNoteOptions),
     );
     if (action == null || !mounted) return;
-    setState(() => _changed = note.id);
     try {
-      await OrganizerPageNotesController.changeMutation.run(ref, (tx) {
+      await OrganizerPageNotesController.changeMutation(note.id).run(ref, (tx) {
         final notes = tx.get(organizerPageNotesControllerProvider.notifier);
         return action == _NoteAction.remove
             ? notes.remove(organizerId: organizer.id, noteId: note.id)

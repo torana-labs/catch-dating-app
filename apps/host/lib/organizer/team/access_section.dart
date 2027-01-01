@@ -14,6 +14,7 @@ List<Widget> organizerAccessSections(
   BuildContext context, {
   required Set<OrganizerPermission> can,
   required ValueChanged<Set<OrganizerPermission>> onChanged,
+  String? help,
 }) {
   final l10n = context.l10n;
   final picks = [
@@ -24,6 +25,7 @@ List<Widget> organizerAccessSections(
   return [
     CatchControlField(
       label: l10n.hostOrganizerAccessPicks,
+      help: help,
       child: CatchAnswerInput<Set<OrganizerPermission>>(
         options: [
           for (final (label, pick) in picks)

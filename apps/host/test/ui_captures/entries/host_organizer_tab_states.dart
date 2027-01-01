@@ -9,13 +9,16 @@ import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_state.dart';
 import 'package:catch_host_app/organizer/page_notes_screen.dart';
 import 'package:catch_host_app/organizer/sales_screen.dart';
+import 'package:catch_host_app/organizer/web_address_screen.dart';
 import 'package:catch_host_app/people/people_screen.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_organizers/data/organizer_journey_repository.dart';
+import 'package:catch_organizers/data/organizer_web_address_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_journey.dart';
 import 'package:catch_organizers/domain/organizer_note.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
+import 'package:catch_organizers/domain/organizer_web_address.dart';
 import 'package:catch_payments/data/host_organizer_bills_repository.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
@@ -164,6 +167,37 @@ final _notes = [
   ),
 ];
 
+final _webAddress = OrganizerWebAddress(
+  hostname: 'www.example-events.com',
+  registrableDomain: 'example-events.com',
+  status: WebAddressStatus.waiting,
+  generation: 1,
+  problem: WebAddressProblem.ownershipMissing,
+  addBy: DateTime(2027, 1, 5),
+  records: const [
+    WebAddressRecord(
+      type: WebAddressRecordType.cname,
+      name: 'www.example-events.com',
+      value: 'addresses.example.net',
+    ),
+    WebAddressRecord(
+      type: WebAddressRecordType.txt,
+      name: '_domain-verify.www.example-events.com',
+      value: 'domain-verification=0123456789abcdef0123456789abcdef',
+    ),
+  ],
+);
+
+class _WebAddresses extends Fake implements OrganizerWebAddressRepository {
+  _WebAddresses(this.address);
+
+  final OrganizerWebAddress? address;
+
+  @override
+  Future<WebAddressStanding> read(String organizerId) async =>
+      WebAddressStanding(available: true, canManage: true, address: address);
+}
+
 List<Object> _withNotes(List<OrganizerNote> notes) => [
   ..._with(),
   hostOrganizerScopeProvider(organizerId: _id).overrideWithValue((
@@ -283,6 +317,21 @@ final hostOrganizerTabStateCaptures = <ScreenCaptureEntry>[
     providerOverrides: _withNotes(const []),
     builder: (context) => OrganizerPageNotesScreen(initialOrganizerId: _id),
   ),
+  // The organizer's own web address, before one is added and while its
+  // settings are missing.
+  for (final (id, address) in [('new', null), ('waiting', _webAddress)])
+    ScreenCaptureEntry(
+      id: 'host_organizer_web_address_$id',
+      routeIds: const <String>['hostOrganizerScreen'],
+      device: CaptureDevice.claudePhone390,
+      providerOverrides: [
+        ..._with(),
+        organizerWebAddressRepositoryProvider.overrideWithValue(
+          _WebAddresses(address),
+        ),
+      ],
+      builder: (context) => OrganizerWebAddressScreen(initialOrganizerId: _id),
+    ),
   // Edit page before it can be shown, and as a host who is not the owner.
   ScreenCaptureEntry(
     id: 'host_organizer_page_edit_first',

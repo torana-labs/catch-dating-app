@@ -12,21 +12,19 @@ class OrganizerPageNotesSection extends StatelessWidget {
     super.key,
     required this.notes,
     required this.onNote,
-    this.changed,
-    this.changing = false,
-    this.error,
+    this.changing,
+    this.errors = const {},
   });
 
   /// In the page's order.
   final List<OrganizerNote> notes;
   final ValueChanged<OrganizerNote> onNote;
 
-  /// The note whose change is on its way, or went wrong.
-  final String? changed;
-  final bool changing;
+  /// The note whose change is on its way.
+  final String? changing;
 
-  /// Why the last change did not go through.
-  final Object? error;
+  /// Why a note's last change did not go through, by its id.
+  final Map<String, Object> errors;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +39,7 @@ class OrganizerPageNotesSection extends StatelessWidget {
       footer: help,
       children: [
         for (final note in notes) ...[
-          if (error case final error? when note.id == changed)
+          if (errors[note.id] case final error?)
             CatchLocalizedErrorBanner(
               error,
               context: AppErrorContext.organizer,
@@ -50,7 +48,7 @@ class OrganizerPageNotesSection extends StatelessWidget {
             key: ValueKey<String>('page-notes-${note.id}'),
             title: note.text,
             support: organizerNoteDetail(note, l10n),
-            busy: changing && note.id == changed,
+            busy: note.id == changing,
             onTap: () => onNote(note),
           ),
         ],

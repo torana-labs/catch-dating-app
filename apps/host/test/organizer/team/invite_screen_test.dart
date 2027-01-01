@@ -52,6 +52,9 @@ void main() {
       ('9190000015', '+91', '+919190000015'),
       ('12015550123', '+1', '+12015550123'),
       ('(90000) 00015', '+91', '+919000000015'),
+      ('090000 00015', '+91', '+919000000015'),
+      // Brazil's area code 55 is not its country code again.
+      ('55 99999 0001', '+55', '+5555999990001'),
     ]) {
       expect(organizerInvitePhone(typed, dialCode: code), sent, reason: typed);
     }
@@ -84,7 +87,15 @@ void main() {
       organizerInvitePhone('+44 7700 900123', dialCode: '+91'),
       '+447700900123',
     );
-    expect(organizerInvitePhoneReady('123'), isFalse);
+    expect(organizerInvitePhoneReady('+91123'), isFalse);
+    expect(organizerInvitePhoneReady('+6591230001'), isTrue);
+    expect(
+      organizerInvitePhoneReady(
+        organizerInvitePhone('447700900123', dialCode: '+91'),
+      ),
+      isFalse,
+      reason: 'a foreign number is never sent as an Indian one',
+    );
   });
 
   testWidgets('fits a narrow phone with large text', (tester) async {

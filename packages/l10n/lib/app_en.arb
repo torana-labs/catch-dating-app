@@ -26524,7 +26524,7 @@
   "@hostWhatsappTestSheetBody": {"description": "Host WhatsApp and Payments connection: hostWhatsappTestSheetBody.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostWhatsappTestPhone": "Your phone number",
   "@hostWhatsappTestPhone": {"description": "Host WhatsApp and Payments connection: hostWhatsappTestPhone.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
-  "hostWhatsappTestPhoneHelp": "Include the country code. Don’t use the number you connected.",
+  "hostWhatsappTestPhoneHelp": "Don’t use the number you connected.",
   "@hostWhatsappTestPhoneHelp": {"description": "Host WhatsApp and Payments connection: hostWhatsappTestPhoneHelp.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},
   "hostWhatsappTestSubmit": "Send test",
   "@hostWhatsappTestSubmit": {"description": "Host WhatsApp and Payments connection: hostWhatsappTestSubmit.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.organizer"},

@@ -17,6 +17,7 @@ import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -74,6 +75,12 @@ class _OrganizerHostAccessFormState
   /// From the tap on Save until its answer, the question included.
   bool _saving = false;
 
+  /// By host, so one on its way for someone else never shows here.
+  Mutation<void> get _removal =>
+      HostTeamManagementController.removeHostMutation(widget.host.uid);
+  Mutation<void> get _handover =>
+      HostTeamManagementController.transferOwnershipMutation(widget.host.uid);
+
   Set<OrganizerPermission> get _stored =>
       widget.access.hostCan(widget.host.uid);
 
@@ -84,14 +91,9 @@ class _OrganizerHostAccessFormState
     final name = organizerFirstName(host.displayName);
     final can = _picked ?? _stored;
     final changed = !setEquals(can, _stored);
-    final removal = ref.watch(HostTeamManagementController.removeHostMutation);
-    final handover = ref.watch(
-      HostTeamManagementController.transferOwnershipMutation,
-    );
-    keepNewestMutationFailure(ref, [
-      HostTeamManagementController.removeHostMutation,
-      HostTeamManagementController.transferOwnershipMutation,
-    ]);
+    final removal = ref.watch(_removal);
+    final handover = ref.watch(_handover);
+    keepNewestMutationFailure(ref, [_removal, _handover]);
     final busy = _saving || removal.isPending || handover.isPending;
     return OrganizerAccessScope(
       unsaved: changed && !busy,
@@ -195,7 +197,12 @@ class _OrganizerHostAccessFormState
   }
 
   Future<void> _save(Set<OrganizerPermission> can) async {
-    if (_saving) return;
+    // The button stands outside the body, which takes no taps meanwhile.
+    if (_saving ||
+        ref.read(_removal).isPending ||
+        ref.read(_handover).isPending) {
+      return;
+    }
     final l10n = context.l10n;
     final name = organizerFirstName(widget.host.displayName);
     setState(() {
@@ -258,7 +265,7 @@ class _OrganizerHostAccessFormState
       return;
     }
     await _leaveAfter(
-      () => HostTeamManagementController.transferOwnershipMutation.run(
+      () => _handover.run(
         ref,
         (tx) => tx
             .get(hostTeamManagementControllerProvider.notifier)
@@ -281,7 +288,7 @@ class _OrganizerHostAccessFormState
       return;
     }
     await _leaveAfter(
-      () => HostTeamManagementController.removeHostMutation.run(
+      () => _removal.run(
         ref,
         (tx) => tx
             .get(hostTeamManagementControllerProvider.notifier)

@@ -39,6 +39,11 @@ class _OrganizerPageProofSheetState
     final provider = organizerPageProofControllerProvider(widget.organizerId);
     final controller = ref.read(provider.notifier);
 
+    void start(OrganizerProofMethod method) {
+      setState(() => _failure = null);
+      unawaited(controller.start(method));
+    }
+
     Future<void> copy(String code) async {
       setState(() => _failure = null);
       try {
@@ -83,9 +88,15 @@ class _OrganizerPageProofSheetState
     final (next, otherWay) = _actions(
       l10n,
       state,
-      onStart: (method) => unawaited(controller.start(method)),
-      onCheck: () => unawaited(controller.check()),
-      onChooseAgain: controller.chooseAgain,
+      onStart: start,
+      onCheck: () {
+        setState(() => _failure = null);
+        unawaited(controller.check());
+      },
+      onChooseAgain: () {
+        setState(() => _failure = null);
+        controller.chooseAgain();
+      },
       onOpenInstagram: (handle) => unawaited(openInstagram(handle)),
     );
     return CatchSheet.sections(
@@ -96,7 +107,7 @@ class _OrganizerPageProofSheetState
           errorContext: AppErrorContext.organizer,
           builder: (context, state) => OrganizerPageProofBody(
             state: state,
-            onStart: (method) => unawaited(controller.start(method)),
+            onStart: start,
             onCopy: (code) => unawaited(copy(code)),
           ),
         ),

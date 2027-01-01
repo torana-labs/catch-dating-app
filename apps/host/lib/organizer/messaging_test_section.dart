@@ -36,8 +36,6 @@ class OrganizerMessagingTestSection extends StatefulWidget {
 
 class _OrganizerMessagingTestSectionState
     extends State<OrganizerMessagingTestSection> {
-  static final _e164 = RegExp(r'^\+[1-9][0-9]{7,14}$');
-
   PhoneParts? _typed;
 
   @override
@@ -45,7 +43,7 @@ class _OrganizerMessagingTestSectionState
     final l10n = context.l10n;
     final phone = _typed ?? (dialCode: widget.dialCode, number: '');
     final number = organizerInvitePhone(phone.number, dialCode: phone.dialCode);
-    final ready = phone.number.isNotEmpty && _e164.hasMatch(number);
+    final ready = organizerInvitePhoneReady(number);
     void send() => widget.onSend(number);
     return CatchStack(
       children: [
