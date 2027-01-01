@@ -2614,7 +2614,8 @@ dart tool/audit/frontend_error_candidates.dart --check
 
 Both scanners use stable buckets: `mustMigrate`, `review`, `verified`,
 `intentional`, `fixture`, and `migrated`. The frontend check fails on any
-`mustMigrate` or `review` finding; there is no list of exceptions. The scanner
+`mustMigrate` or `review` finding; there is no list of exceptions. It reads both
+apps, `packages/platform` and every `packages/catch_*` package. The scanner
 is not proof by itself; it gives a single source of truth for what still needs
 migration and what was intentionally retained.
 
