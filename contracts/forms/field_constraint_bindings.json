@@ -51,13 +51,8 @@
       "constraints.minAge",
       "eventFormat.activityDetails.publicDetails.accessibility",
       "eventFormat.activityDetails.publicDetails.included",
-      "eventFormat.activityDetails.routePlan.groupStrategy",
-      "eventFormat.activityDetails.routePlan.liveTrackingPolicy.mode",
-      "eventFormat.activityDetails.routePlan.movementMode",
       "eventFormat.activityDetails.routePlan.paceGroups",
       "eventFormat.activityDetails.routePlan.roleKinds",
-      "eventFormat.activityDetails.routePlan.routeShape",
-      "eventFormat.activityDetails.routePlan.stopCadence",
       "eventFormat.activityDetails.routePlan.stopKinds",
       "itinerary.items.routeDistanceMeters"
     ],
@@ -79,7 +74,6 @@
       "hostDefaults.eventPolicy.maxWomen",
       "hostDefaults.eventPolicy.minAge",
       "hostDefaults.eventSuccess.enabled",
-      "hostDefaults.primaryActivityKind",
       "name"
     ],
     "createOrganizerContactCallablePayload": [
@@ -117,12 +111,10 @@
       "displayName"
     ],
     "eventAssistanceLateJoinInput": [
-      "policy.destination.lateEntry",
       "policy.destination.permittedCheckpointIds",
       "policy.destination.permittedStopIds",
       "policy.maxMessagesPerEpisode",
-      "policy.minimumMinutesBetweenMessages",
-      "policy.unanswered"
+      "policy.minimumMinutesBetweenMessages"
     ],
     "eventDocument": [
       "itinerary",
@@ -152,12 +144,8 @@
       "questionnaireConfig.customQuestions.items.prompt",
       "questionnaireConfig.customTitle",
       "questionnaireConfig.templateId",
-      "structureConfig.arrivalGroupPolicy",
       "structureConfig.clusterActivityAttributes",
       "structureConfig.maxPairMeetings",
-      "structureConfig.revealCountdownSeconds",
-      "structureConfig.rotationIntervalMinutes",
-      "structureConfig.rotationRepeatStrategy",
       "structureConfig.unitCount",
       "structureConfig.unitKind",
       "structureConfig.unitSize",
@@ -226,7 +214,6 @@
       "eventCohortCapsEnabled",
       "eventDurationMinutes",
       "eventDynamicPricingEnabled",
-      "eventSuccessAttributeObjective",
       "eventSuccessLiveCardIncluded",
       "eventSuccessModuleSelected",
       "eventSuccessQuestionnaireMode",
@@ -269,9 +256,6 @@
       "definition.sections.items.questions.items.privacyClass",
       "definition.sections.items.questions.items.validation.patternPreset"
     ],
-    "organizerFormVersionDocument": [
-      "definition.sections.items.questions.items.options"
-    ],
     "overrideEventSuccessGroupsCallablePayload": [
       "rounds.items.groups.items.label",
       "rounds.items.groups.items.participantUids.items"
@@ -304,15 +288,8 @@
       "unavailableReason"
     ],
     "programLodgingConfigDocument": [
-      "demand.items.guestId",
-      "groupParents.items.id",
       "groupParents.items.parentIds.items",
-      "inventory.items.contractId",
-      "inventory.items.id",
       "parties.items.guestIds.items",
-      "parties.items.id",
-      "rooms.items.floor",
-      "rooms.items.hotelId",
       "rooms.items.resourceIds.items"
     ],
     "programTransportPlanCallableResponse": [

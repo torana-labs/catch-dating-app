@@ -1,6 +1,7 @@
 import 'package:catch_events/domain/event_policy_defaults.dart';
 import 'package:catch_host_app/create/widgets/event_age_range_field.dart';
 import 'package:catch_host_app/organizer/edit/organizer_host_defaults_step.dart';
+import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -39,12 +40,13 @@ void main() {
       findsWidgets,
     );
     expect(find.byType(CatchPaintSurface, skipOffstage: false), findsWidgets);
-    final activityField = tester.widget<CatchField>(
-      find.byWidgetPredicate(
-        (widget) => widget is CatchField && widget.title == 'Default activity',
+    expect(
+      find.descendant(
+        of: find.byType(CatchChoiceField<ActivityKind>),
+        matching: find.text('Social run'),
       ),
+      findsOneWidget,
     );
-    expect(activityField.body, 'Social run');
     expect(find.byType(EventAgeRangeField), findsOneWidget);
     expect(
       find.byWidgetPredicate(

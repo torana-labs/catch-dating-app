@@ -117,28 +117,26 @@ class EventAssistanceLateJoinRulesSection extends StatelessWidget {
           ),
         ),
         CatchFieldLanes.single(
-          child: CatchField<LateJoinUnansweredRule>.choices(
-            copy: catchFieldCopy(l10n),
+          child: CatchChoiceField<LateJoinUnansweredRule>(
             key: const ValueKey('lateJoin.unanswered'),
-            title: l10n.eventAssistanceLateJoinUnanswered,
-            body: l10n.eventAssistanceLateJoinUnansweredBody,
-            contract: CatchContractConstraints
-                .eventAssistanceLateJoinInputPolicyUnanswered,
-            contractValueBuilder: (v) => v.name,
-            values: LateJoinUnansweredRule.values,
-            selected: {rules.unanswered},
-            itemLabelBuilder: (v) => switch (v) {
-              LateJoinUnansweredRule.keepUnknownUntilCutoff =>
-                l10n.eventAssistanceLateJoinKeepUnknown,
-              LateJoinUnansweredRule.hostReviewAtDeadline =>
-                l10n.eventAssistanceLateJoinHostReview,
-            },
-            states: states,
-            onSelectionChanged: enabled
-                ? (v) {
-                    if (v.isNotEmpty) {
-                      onChanged(rules.copyWith(unanswered: v.single));
-                    }
+            label: l10n.eventAssistanceLateJoinUnanswered,
+            value: rules.unanswered,
+            options: [
+              for (final v in LateJoinUnansweredRule.values)
+                CatchSelectionMenuItem(
+                  value: v,
+                  label: switch (v) {
+                    LateJoinUnansweredRule.keepUnknownUntilCutoff =>
+                      l10n.eventAssistanceLateJoinKeepUnknown,
+                    LateJoinUnansweredRule.hostReviewAtDeadline =>
+                      l10n.eventAssistanceLateJoinHostReview,
+                  },
+                ),
+            ],
+            help: l10n.eventAssistanceLateJoinUnansweredBody,
+            onChanged: enabled
+                ? (picked) {
+                    onChanged(rules.copyWith(unanswered: picked!));
                   }
                 : null,
           ),

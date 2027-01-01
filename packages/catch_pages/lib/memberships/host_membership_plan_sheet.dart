@@ -232,23 +232,28 @@ class _HostMembershipJoinSheetState
           CatchSection(
             children: [
               if (plan.intervals.length > 1)
-                CatchField<HostMembershipInterval>.choices(
-                  copy: catchFieldCopy(l10n),
-                  title: l10n.membershipsJoinBillingTitle,
-                  contract: CatchContractConstraints
-                      .manageHostMembershipCheckoutCallablePayloadInterval,
-                  contractValueBuilder: (interval) => interval.name,
-                  values: plan.intervals,
-                  itemLabelBuilder: (interval) =>
-                      intervalPrice(plan.priceFor(interval)!, interval),
-                  selected: {_interval},
-                  onSelectionChanged: checkout == null
-                      ? (selection) {
-                          if (selection.isEmpty) return;
-                          setState(() => _interval = selection.first);
-                        }
-                      : null,
-                  icon: CatchIcons.payment,
+                CatchControlField(
+                  label: l10n.membershipsJoinBillingTitle,
+                  child: CatchStack(
+                    gap: CatchStackGap.g8,
+                    children: [
+                      for (final interval in plan.intervals)
+                        CatchChoiceTile(
+                          variant: CatchChoiceTileVariant.row,
+                          title: intervalPrice(
+                            plan.priceFor(interval)!,
+                            interval,
+                          ),
+                          contract: CatchContractConstraints
+                              .manageHostMembershipCheckoutCallablePayloadInterval,
+                          contractValue: interval.name,
+                          selected: _interval == interval,
+                          onTap: checkout == null
+                              ? () => setState(() => _interval = interval)
+                              : null,
+                        ),
+                    ],
+                  ),
                 )
               else
                 CatchField.read(
