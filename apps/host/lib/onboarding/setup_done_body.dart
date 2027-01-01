@@ -64,7 +64,6 @@ class HostSetupDoneBody extends StatelessWidget {
         ),
         CatchSection(
           title: l10n.hostOnboardingDoneNextTitle,
-          // Boxed by name: this page speaks in the guest app's look.
           children: [
             for (final (index, step) in HostSetupNextStep.values.indexed)
               CatchIndexRow(

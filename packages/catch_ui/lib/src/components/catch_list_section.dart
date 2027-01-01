@@ -108,7 +108,6 @@ class CatchListSection extends StatelessWidget {
     this.empty,
     this.timeline = false,
     this.columns,
-    this.container = CatchSectionVariant.plain,
     this.footer,
   }) : assert(columns == null || columns == 2 || columns == 3);
 
@@ -129,7 +128,6 @@ class CatchListSection extends StatelessWidget {
   final String? empty;
   final bool timeline;
   final int? columns;
-  final CatchSectionVariant container;
   final Widget? footer;
 
   @override

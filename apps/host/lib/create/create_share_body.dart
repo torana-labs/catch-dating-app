@@ -89,7 +89,6 @@ class CreateShareBody extends StatelessWidget {
             ],
           ),
         ),
-        // Boxed by name: this page speaks in the guest app's look.
         CatchSection(
           children: [
             CatchIndexRow(
