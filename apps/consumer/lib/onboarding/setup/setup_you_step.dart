@@ -196,11 +196,8 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
                       ? CatchFieldLabelTextMode.visible
                       : CatchFieldLabelTextMode.optional,
                   title: l10n.onboardingSetupYouLabelBirthday,
-                  // The page says whether it needs a birthday, not the draft.
-                  contract: CatchContractConstraints
-                      .mobileFormStateOnboardingDateOfBirthText
-                      .limits
-                      .constraints,
+                  contractExemption:
+                      'The date picker writes this; the page checks the day.',
                   controller: _dateController,
                   inputMode: CatchTextInputMode.readOnly,
                   onTap: () => _pickDate(state.datePickerRequest),

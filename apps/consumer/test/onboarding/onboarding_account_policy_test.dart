@@ -403,49 +403,55 @@ void main() {
     },
   );
 
-  testWidgets(
-    'age-only event form saves birthday and omits name and matching questions',
-    (tester) async {
-      final profiles = FakeOnboardingUserProfileRepository(
-        currentUser: buildUser().copyWith(
-          dateOfBirth: null,
-          gender: null,
-          interestedInGenders: [],
-          profileComplete: false,
-        ),
-      );
-      final container = (await tester.runAsync(
-        () => accountContainer(profiles),
-      ))!;
-      final controller = container.read(onboardingControllerProvider.notifier);
-      await controller.initStep(
-        profileCompletionOnly: true,
-        eventRequirements: ['ageRestricted'],
-      );
-      final draft = container.read(onboardingControllerProvider);
-      controller.setNameDob(
-        firstName: draft.firstName,
-        lastName: draft.lastName,
-        phoneNumber: draft.phoneNumber,
-        countryCode: draft.countryCode,
-        dateOfBirth: DateTime(2014),
-      );
-      await pumpOnboardingPage(
-        tester,
-        container: container,
-        child: SetupYouStepBody(
-          frame: testFrame(OnboardingStep.you),
-          completionOnly: true,
-          eventRequirements: const ['ageRestricted'],
-        ),
-      );
-      await tester.tap(find.byKey(OnboardingFormKeys.next));
-      await pumpOnboardingUi(tester);
-      expect(profiles.lastPatch!.keys, ['dateOfBirth']);
-      expect(find.text('Please select your gender'), findsNothing);
-      expect(find.text('First name'), findsNothing);
-    },
-  );
+  // One and two digits for the day: the page checks the day, not its text.
+  for (final birthday in [DateTime(2014, 1, 3), DateTime(2014, 10, 21)]) {
+    testWidgets(
+      'age-only event form saves a birthday on day ${birthday.day} and omits '
+      'name and matching questions',
+      (tester) async {
+        final profiles = FakeOnboardingUserProfileRepository(
+          currentUser: buildUser().copyWith(
+            dateOfBirth: null,
+            gender: null,
+            interestedInGenders: [],
+            profileComplete: false,
+          ),
+        );
+        final container = (await tester.runAsync(
+          () => accountContainer(profiles),
+        ))!;
+        final controller = container.read(
+          onboardingControllerProvider.notifier,
+        );
+        await controller.initStep(
+          profileCompletionOnly: true,
+          eventRequirements: ['ageRestricted'],
+        );
+        final draft = container.read(onboardingControllerProvider);
+        controller.setNameDob(
+          firstName: draft.firstName,
+          lastName: draft.lastName,
+          phoneNumber: draft.phoneNumber,
+          countryCode: draft.countryCode,
+          dateOfBirth: birthday,
+        );
+        await pumpOnboardingPage(
+          tester,
+          container: container,
+          child: SetupYouStepBody(
+            frame: testFrame(OnboardingStep.you),
+            completionOnly: true,
+            eventRequirements: const ['ageRestricted'],
+          ),
+        );
+        await tester.tap(find.byKey(OnboardingFormKeys.next));
+        await pumpOnboardingUi(tester);
+        expect(profiles.lastPatch!.keys, ['dateOfBirth']);
+        expect(find.text('Please select your gender'), findsNothing);
+        expect(find.text('First name'), findsNothing);
+      },
+    );
+  }
 
   testWidgets('account save disables controls and shows retryable errors', (
     tester,
