@@ -112,7 +112,7 @@ export async function upsertEventSuccessLayoutHandler(
       ) {
         throw new HttpsError(
           "failed-precondition",
-          "Layout identity mismatch."
+          "This room layout couldn’t be opened. Contact support."
         );
       }
     }

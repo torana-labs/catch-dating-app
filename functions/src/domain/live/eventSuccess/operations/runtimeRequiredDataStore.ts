@@ -154,7 +154,8 @@ export class EventRuntimeRequiredDataStore {
       if (fields.length !== payload.fieldIds.length || fields.some((field) =>
         state.completedFieldIds.includes(field))) {
         throw new HttpsError("failed-precondition",
-          "Only current missing event fields can be requested.");
+          "This guest has already answered that. Refresh to see what’s " +
+            "still missing.");
       }
       const nextRevision = (state.request?.revision ?? 0) + 1;
       const now = Timestamp.fromMillis(state.now);

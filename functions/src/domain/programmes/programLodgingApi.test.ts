@@ -298,7 +298,7 @@ test("ordinary review rejects changed immutable approved content",
     const h = await approvedManualSetup();
     h.fake.updateDoc(`programLodgingProposals/${h.manual.proposal.id}`, {
       proposal: {...h.manual.proposal, placements: []}});
-    await assert.rejects(h.preview(), /content does not match its identity/);
+    await assert.rejects(h.preview(), /This room plan couldn’t be read/u);
   });
 
 test("ordinary review rechecks duty after reading approved proposal",
@@ -562,7 +562,7 @@ test("membership review fails closed for malformed/foreign/altered pointers",
             assertionId: h.assertionPath.split("/")[1]}],
           membershipSuggestions: []});
       }
-      await assert.rejects(h.read(), /reconciliation/);
+      await assert.rejects(h.read(), /This guest’s details couldn’t be read/u);
     }
   });
 
@@ -571,7 +571,7 @@ test("membership writes reject foreign groups and expiry after evidence reads",
     const h = membershipSetup();
     h.fake.updateDoc("programGuestGroups/friends", {organizerId: "foreign"});
     await assert.rejects(h.call({action: "decideMembership", guestId: "guest-1",
-      expectedRevision: 1, groupIds: ["friends"]}), /reconciliation/);
+      expectedRevision: 1, groupIds: ["friends"]}), /doesn’t belong to this program/u);
     assert.deepEqual(h.fake.getDoc("programGuests/guest-1")!.groupIds, []);
     const e = membershipSetup();
     const expiry = now.toMillis() + 100;
