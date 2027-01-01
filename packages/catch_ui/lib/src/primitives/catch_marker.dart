@@ -91,6 +91,9 @@ class CatchMarker extends StatefulWidget implements CatchRowLead {
   }
 
   @override
+  double? get leadExtent => null;
+
+  @override
   State<CatchMarker> createState() => _CatchMarkerState();
 }
 
@@ -132,9 +135,6 @@ class _CatchMarkerState extends State<CatchMarker>
     _pulse?.dispose();
     super.dispose();
   }
-
-  @override
-  double? get leadExtent => null;
 
   @override
   Widget build(BuildContext context) {

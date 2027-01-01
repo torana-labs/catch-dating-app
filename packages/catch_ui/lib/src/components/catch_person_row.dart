@@ -120,7 +120,9 @@ class CatchPersonRow extends StatelessWidget {
           label: second.label,
           semanticsLabel: second.semanticLabel,
           variant: CatchButtonVariant.quiet,
-          loading: second.busy,
+          status: second.busy
+              ? CatchButtonStatus.loading
+              : CatchButtonStatus.idle,
           onPressed: second.onPressed,
         ),
         null => null,

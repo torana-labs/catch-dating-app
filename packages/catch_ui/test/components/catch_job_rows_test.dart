@@ -317,7 +317,7 @@ void main() {
       const CatchFactRow(label: 'Where', value: address, support: 'Gate 2'),
     );
     expect(find.text('$address\nGate 2'), findsOneWidget);
-  });
+  }, variant: _iOS);
 
   testWidgets('a count row changes its number within its limits', (
     tester,
