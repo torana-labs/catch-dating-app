@@ -322,13 +322,7 @@ export {CatchAdaptiveSheet} from "./components/CatchAdaptiveSheet";
 export {useCatchAdaptiveSheetAnchor} from "./components/catchAdaptiveSheetAnchor";
 export type {CatchAdaptiveSheetProps, CatchAdaptiveSheetSurface, CatchAdaptiveSheetWide} from "./components/CatchAdaptiveSheet";
 export {CatchSheet} from "./components/CatchSheet";
-export type {
-  CatchSheetDefaultProps,
-  CatchSheetFilterProps,
-  CatchSheetMode,
-  CatchSheetProps,
-  CatchSheetStandardProps,
-} from "./components/CatchSheet";
+export type {CatchSheetProps} from "./components/CatchSheet";
 export {CatchStepList} from "./components/CatchStepList";
 export type {CatchStepListProps, CatchStepRowData} from "./components/CatchStepList";
 export {CatchStepper} from "./components/CatchStepper";
@@ -453,6 +447,10 @@ export {
   /** @public The design canvas draws with it. */
   CatchGroundProvider,
 } from "./components/CatchGroundProvider";
+export {
+  /** @internal A part that draws its own grey box tells its children with it. */
+  CatchGroundScope,
+} from "./components/CatchGroundScope";
 export {
   /** @public The design canvas draws with it. */
   CatchIconTile,

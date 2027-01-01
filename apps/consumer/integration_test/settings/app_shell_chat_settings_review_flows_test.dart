@@ -147,7 +147,7 @@ void main() {
     await tester.pump();
     await tester.tap(_youRow('reviews'));
     await pumpAppShellFrames(tester);
-    expect(find.text('Review history'), findsOneWidget);
+    expect(find.text('Your reviews'), findsOneWidget);
     expect(find.text('No reviews yet'), findsOneWidget);
   });
 
@@ -353,7 +353,7 @@ void main() {
       await pumpAppShellFrames(tester);
 
       expect(safetyRepository.unblockedUserId, 'blocked-1');
-      expect(find.text('Account unblocked.'), findsOneWidget);
+      expect(find.text('Unblocked.'), findsOneWidget);
     },
   );
 

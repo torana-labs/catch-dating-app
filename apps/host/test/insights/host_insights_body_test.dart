@@ -290,7 +290,7 @@ void main() {
       greaterThan(bookings.right),
     );
     expect(
-      tester.getTopLeft(find.text('Where visitors came from')).dy,
+      tester.getTopLeft(find.text('How people find you')).dy,
       lessThan(bookings.top),
     );
   });

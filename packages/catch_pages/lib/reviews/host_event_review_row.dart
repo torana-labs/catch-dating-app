@@ -4,7 +4,8 @@ import 'package:flutter/widgets.dart';
 
 /// A guest review as a system list row: the reviewer (or "A guest" when
 /// anonymous), the stars, what they wrote and, for a review from a Catch
-/// booking, "Booked on Catch" in the success tone.
+/// booking, "Booked on Catch" in the success tone. The stars are words, as on
+/// the guest's event page: no Catch font has a star.
 class HostEventReviewRow extends StatelessWidget {
   const HostEventReviewRow({
     super.key,
@@ -34,7 +35,7 @@ class HostEventReviewRow extends StatelessWidget {
     return CatchIndexRow(
       title: title,
       onTap: onTap,
-      end: CatchRowEnd.value('${'★' * stars}${'☆' * (5 - stars)}'),
+      end: CatchRowEnd.value(l10n.eventPageReviewStars(rating: stars)),
       semanticLabel: l10n.hostEventReportReviewSemantics(
         name: title,
         rating: stars,

@@ -44,7 +44,7 @@ const purposeOptions: Array<{label: string; value: MessagingBudgetPurpose}> = [
   {label: "Joining update", value: "joiningUpdate"},
   {label: "Joining instructions", value: "joiningInstructions"},
   {label: "Plan changed", value: "planChanged"},
-  {label: "Event cancelled", value: "eventCancelled"},
+  {label: "Event canceled", value: "eventCancelled"},
   {label: "Event finished", value: "eventFinished"},
   {label: "Guest requirement", value: "guestRequirement"},
   {label: "Assignment changed", value: "assignmentChanged"},

@@ -2175,7 +2175,7 @@ packages/catch_ui/lib/src/primitives/catch_text_variant.dart|catch_no_raw_letter
 packages/catch_ui/lib/src/components/catch_probe.dart|catch_no_raw_letter_spacing|1|const style = TextStyle(letterSpacing: 1);
 packages/catch_ui/lib/src/components/catch_slider_input.dart|catch_no_raw_button_control|0|Widget slide() => Slider(value: 0, onChanged: (_) {});
 packages/catch_ui/lib/src/components/catch_probe.dart|catch_no_raw_button_control|1|Widget slide() => Slider(value: 0, onChanged: (_) {});
-packages/catch_ui/lib/src/components/catch_checkbox_input.dart|catch_no_raw_material_control|0|Widget tick() => CheckboxListTile(value: false, onChanged: (_) {});
+packages/catch_ui/lib/src/components/catch_checkbox_input.dart|catch_no_raw_material_control|0|Widget tick() => Column(children: [Checkbox(value: false, onChanged: (_) {}), CheckboxListTile(value: false, onChanged: (_) {})]);
 packages/catch_ui/lib/src/components/catch_probe.dart|catch_no_raw_material_control|1|Widget tick() => CheckboxListTile(value: false, onChanged: (_) {});
 packages/catch_ui/lib/src/components/catch_dialog.dart|catch_no_raw_material_control|0|Widget ask() => const CupertinoAlertDialog();
 packages/catch_ui/lib/src/components/catch_probe.dart|catch_no_raw_material_control|2|Widget ask() => const Column(children: [CupertinoAlertDialog(), AlertDialog()]);

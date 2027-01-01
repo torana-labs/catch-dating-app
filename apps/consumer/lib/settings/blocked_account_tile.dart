@@ -31,7 +31,6 @@ class SettingsPrivacySection extends StatelessWidget {
     final unblocking = state.mutations.unblocking;
     final count = blocked.count;
     return CatchSection(
-      container: CatchSectionVariant.menu,
       title: l10n.safetySettingsScreenTitlePrivacySafety,
       children: [
         CatchSettingRow(

@@ -521,7 +521,7 @@ function ListingApprovalSheet({controller, requestId, review, canApprove, onClos
   const markets = [{value: "", label: "Choose a launch market"},
     ...launchMarkets.map((market) => ({value: market.id as string, label: market.label as string}))];
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={`Review ${review.listing.name ?? "listing"}`} subtitle="Inbox"
+    <CatchSheet open onClose={onClose} title={`Review ${review.listing.name ?? "listing"}`} subtitle="Inbox"
       footer={canApprove ? <CatchButton label={controller.isApproving ? "Publishing" : "Approve and publish unclaimed"}
         onPressed={ready && !controller.isApproving ? () => void controller.approveListing({
           listingWorkItemId: review.listingWorkItemId, contentHash: review.listing.contentHash, name: name.trim(), publicSlug, marketId,
@@ -607,7 +607,7 @@ function FillInSheet({controller, item, title, name: startName, onSubmit, onClos
     if (done) onClose();
   };
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={title} subtitle={controller.leadsOnly ? "Website leads" : "Inbox"}
+    <CatchSheet open onClose={onClose} title={title} subtitle={controller.leadsOnly ? "Website leads" : "Inbox"}
       footer={<CatchButton label={controller.isFillingIn ? "Saving" : "Build a new listing"}
         onPressed={ready && !controller.isFillingIn ? () => void submit() : null} />}>
       <CatchStack gap={12}>
@@ -640,7 +640,7 @@ function EventPublishSheet({controller, intakeRequestId, review, onClose}: {
   const reasons = eventCheckReasons(event);
   const request = blocked ? null : listingEventPublishRequest(event, intakeRequestId, form);
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={title} subtitle={organizer.name ?? "Inbox"}
+    <CatchSheet open onClose={onClose} title={title} subtitle={organizer.name ?? "Inbox"}
       footer={blocked ? undefined : <CatchButton label={controller.isPublishingEvent ? "Publishing" : "Publish on the organizer's page"}
         onPressed={request && !controller.isPublishingEvent ? () => void controller.publishEvent(request, title) : null} />}>
       <CatchStack gap={28}>
