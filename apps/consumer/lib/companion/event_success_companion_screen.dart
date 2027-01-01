@@ -62,7 +62,6 @@ import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lottie/lottie.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 
 part 'companion_parts/event_success_companion_afterglow_card.dart';
 part 'companion_parts/event_success_companion_arrival_card.dart';
