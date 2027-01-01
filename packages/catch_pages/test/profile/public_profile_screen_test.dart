@@ -102,7 +102,7 @@ void main() {
     );
     await pumpFeatureUi(tester);
 
-    expect(find.text('How others see you'), findsOneWidget);
+    expect(find.text('Profile preview'), findsOneWidget);
     expect(find.byKey(const ValueKey('public-profile-block')), findsNothing);
     expect(find.text('Report'), findsNothing);
     await tester.tap(find.text('Edit'));
@@ -119,10 +119,25 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(find.byType(CatchEmptyState), findsOneWidget);
-      expect(find.text('This profile isn’t here'), findsOneWidget);
-      expect(find.text('It’s no longer on ${Brand.name}.'), findsOneWidget);
+      expect(
+        find.text('This profile is no longer on ${Brand.name}'),
+        findsOneWidget,
+      );
     },
   );
+
+  testWidgets('a profile that is gone leads back', (tester) async {
+    await _pumpPublicProfile(
+      tester,
+      targetStream: Stream<PublicProfile?>.value(null),
+      includePreviousRoute: true,
+    );
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Go back'));
+    await pumpFeatureUi(tester);
+
+    expect(find.text('Previous route'), findsOneWidget);
+  });
 
   testWidgets('PublicProfileScreen shows branded error state on load failure', (
     tester,

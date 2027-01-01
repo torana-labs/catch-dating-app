@@ -5457,7 +5457,7 @@
   },
   "publicProfileOwnEdit": "Edit",
   "@publicProfileOwnEdit": {"description": "Button on your own public profile that opens profile editing.", "x-audience": "consumer", "x-owner": "product", "x-surface": "public_profile.presentation.public_profile_screen"},
-  "publicProfileOwnTitle": "How others see you",
+  "publicProfileOwnTitle": "Profile preview",
   "@publicProfileOwnTitle": {"description": "Title of your own public profile.", "x-audience": "consumer", "x-owner": "product", "x-surface": "public_profile.presentation.public_profile_screen"},
   "publicProfilePublicProfileScreenLabelBlock": "Block",
   "@publicProfilePublicProfileScreenLabelBlock": {
@@ -5466,20 +5466,15 @@
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
-  "publicProfilePublicProfileScreenTitleProfileUnavailable": "This profile isn’t here",
+  "publicProfilePublicProfileScreenTitleProfileUnavailable": "This profile is no longer on Outmore",
   "@publicProfilePublicProfileScreenTitleProfileUnavailable": {
     "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
-  "publicProfilePublicProfileScreenMessageThisProfileIsNo": "It’s no longer on Outmore.",
-  "@publicProfilePublicProfileScreenMessageThisProfileIsNo": {
-    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "public_profile.presentation.public_profile_screen"
-  },
+  "publicProfileGoBack": "Go back",
+  "@publicProfileGoBack": {"description": "Button on a profile that is gone; returns to the page before.", "x-audience": "consumer", "x-owner": "product", "x-surface": "public_profile.presentation.public_profile_screen"},
   "publicProfilePublicProfileScreenLabelHarassmentOrAbuse": "Harassment or abuse",
   "@publicProfilePublicProfileScreenLabelHarassmentOrAbuse": {
     "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (label).",
@@ -20278,6 +20273,8 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.form_profiles"
   },
+  "formProfileSaveHint": "Confirm your details above to save them",
+  "@formProfileSaveHint": {"description": "Line under the save button while the guest has not confirmed the details yet.", "x-audience": "consumer", "x-owner": "product", "x-surface": "user_profile.presentation.form_profile_review_screen"},
   "formProfileSaved": "Your reviewed details have been saved.",
   "@formProfileSaved": {
     "description": "Participant form profile review copy.",
