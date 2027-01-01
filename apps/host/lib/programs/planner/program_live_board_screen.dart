@@ -38,7 +38,6 @@ class _HostProgramLiveBoardScreenState
   String? _failed;
 
   Future<void> _act(ProgramLiveAlert alert, ProgramAlertAction action) async {
-    final l10n = context.l10n;
     setState(() {
       _busy = alert.alertId;
       _failed = null;
@@ -49,7 +48,7 @@ class _HostProgramLiveBoardScreenState
     if (!mounted) return;
     setState(() {
       _busy = null;
-      _failed = ok ? null : l10n.hostStaffAlertsActionFailed;
+      _failed = ok ? null : alert.alertId;
     });
   }
 
@@ -89,7 +88,7 @@ class _HostProgramLiveBoardScreenState
           status: hostProgramStatusOf(board),
           board: loaded,
           busyAlertId: _busy,
-          alertError: _failed,
+          failedAlertId: _failed,
           onAction: (alert, action) => unawaited(_act(alert, action)),
           onAllAlerts: () => context.pushNamed(
             Routes.hostWorkAttentionScreen.name,

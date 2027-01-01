@@ -10,7 +10,7 @@ import 'package:flutter/widgets.dart';
 
 /// The guest list on an expanded window: People or Households and the reply
 /// filter over one table (the name, one badge column per function, side and
-/// groups), the reply key, then the guest groups. Households also offers
+/// groups), then the guest groups. Households also offers
 /// the ones worth making and lists the guests who have none.
 class HostProgramGuestsDesktopBody extends StatelessWidget {
   const HostProgramGuestsDesktopBody({

@@ -7,8 +7,7 @@ import 'package:flutter/widgets.dart';
 /// Where the planner home is: reading, showing, or unable to read.
 enum HostProgramsHomeStatus { loading, ready, error }
 
-/// The planner home (RbProgHome): totals across the organiser's
-/// programs, one row per program with its replies bar, then the archived
+/// The planner home (RbProgHome): one row per program, then the archived
 /// ones, each with Restore for its creator while its details still exist.
 class HostProgramsHomeBody extends StatelessWidget {
   const HostProgramsHomeBody({
@@ -17,6 +16,7 @@ class HostProgramsHomeBody extends StatelessWidget {
     required this.programs,
     required this.now,
     required this.onOpen,
+    required this.createLabel,
     required this.onCreate,
     required this.onRetry,
     this.onRestore,
@@ -27,6 +27,9 @@ class HostProgramsHomeBody extends StatelessWidget {
   final List<OrganizerProgramListRow> programs;
   final DateTime now;
   final ValueChanged<OrganizerProgramListRow> onOpen;
+
+  /// What the bar calls starting one, which the empty page says too.
+  final String createLabel;
   final VoidCallback onCreate;
   final VoidCallback onRetry;
 
@@ -56,9 +59,7 @@ class HostProgramsHomeBody extends StatelessWidget {
             icon: CatchIcons.date,
             title: l10n.hostProgramsHomeEmpty,
             message: l10n.hostProgramsHomeEmptyBody,
-            actions: [
-              CatchButton(label: l10n.hostProgramsHomeNew, onPressed: onCreate),
-            ],
+            actions: [CatchButton(label: createLabel, onPressed: onCreate)],
           ),
         ),
         HostProgramsHomeStatus.ready => CatchData.ready(programs),

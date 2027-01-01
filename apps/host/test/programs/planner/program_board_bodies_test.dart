@@ -329,6 +329,52 @@ void main() {
     expect(all, 1);
   });
 
+  testWidgets('a failed answer is said over its alert, and goes with it', (
+    tester,
+  ) async {
+    Future<void> pump(String failed) => pumpPlannerBody(
+      tester,
+      HostProgramLiveBoardBody(
+        status: HostProgramStatus.ready,
+        board: staffLiveBoard(),
+        failedAlertId: failed,
+        onRetry: () {},
+        onAction: (_, _) {},
+        onAllAlerts: () {},
+      ),
+    );
+    final failure = find.byKey(const ValueKey('host-programme-alert-failure'));
+    await pump(staffLiveBoard().open.last.alertId);
+    expect(failure, findsOneWidget);
+    // Someone else has settled that alert since.
+    await pump('settled');
+    expect(failure, findsNothing);
+  });
+
+  testWidgets('a photo that did not upload says so at its button', (
+    tester,
+  ) async {
+    await pumpPlannerBody(
+      tester,
+      HostProgramBrandingBody(
+        program: plannerBrandedProgram,
+        branding: plannerBrandedProgram.branding,
+        showCredit: true,
+        coverError: 'It did not upload',
+        onChanged: (_) {},
+        onShowCredit: (_) {},
+        onChangeCover: () {},
+      ),
+    );
+    final button = find.byKey(const ValueKey('host-programme-branding-cover'));
+    final said = tester.getRect(find.text('It did not upload'));
+    expect(said.bottom, lessThan(tester.getRect(button).top));
+    expect(
+      said.top,
+      greaterThan(tester.getRect(find.text('Cover photo')).bottom),
+    );
+  });
+
   test('branding reads its default and the stored look', () {
     expect(ProgramBranding.fromMap(null).color, ProgramBrandColor.rani);
     expect(plannerBrandedProgram.branding.color, ProgramBrandColor.marigold);
@@ -390,6 +436,7 @@ void main() {
         status: HostProgramsHomeStatus.ready,
         programs: plannerOverview,
         now: plannerNow,
+        createLabel: 'New program',
         onCreate: () {},
         onOpen: (row) => opened = row.programId,
         onRetry: () {},
@@ -414,6 +461,7 @@ void main() {
         status: HostProgramsHomeStatus.ready,
         programs: const [],
         now: plannerNow,
+        createLabel: 'New program',
         onCreate: () => created++,
         onOpen: (_) {},
         onRetry: () {},

@@ -98,6 +98,7 @@ class HostProgramHouseholdBody extends StatelessWidget {
                 support: programReplyLine(
                   l10n,
                   names: [for (final function in functions) function.name],
+                  all: true,
                   replies: [
                     for (final function in functions)
                       state.reply(member, function),

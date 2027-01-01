@@ -37,12 +37,13 @@ class _HostProgramBrandingScreenState
   bool _saving = false;
   bool _uploadingCover = false;
   String? _error;
+  String? _coverError;
 
   Future<void> _changeCover(OrganizerProgramSettings program) async {
     final l10n = context.l10n;
     setState(() {
       _uploadingCover = true;
-      _error = null;
+      _coverError = null;
     });
     try {
       final asset = await ref
@@ -60,7 +61,7 @@ class _HostProgramBrandingScreenState
       }
     } on Object {
       if (mounted) {
-        setState(() => _error = l10n.hostProgramBrandingCoverFailed);
+        setState(() => _coverError = l10n.hostProgramBrandingCoverFailed);
       }
     } finally {
       if (mounted) setState(() => _uploadingCover = false);
@@ -150,6 +151,7 @@ class _HostProgramBrandingScreenState
                 branding: _branding ?? program.branding,
                 showCredit: _showCredit ?? program.branding.creditLine != null,
                 error: _error,
+                coverError: _coverError,
                 coverUrl: coverUrl,
                 uploadingCover: _uploadingCover,
                 onChangeCover: () => unawaited(_changeCover(program)),

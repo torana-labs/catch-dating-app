@@ -241,13 +241,8 @@ class HostProgramSpotlightHeader extends StatelessWidget {
     final households = state.count('households');
     final flying = state.count('inboundLegs');
     final who = [
-      if (guests > 0 && households > 0)
-        l10n.hostProgramGuestsInHouseholds(
-          guests: l10n.hostProgramGuestCount(count: guests),
-          households: l10n.hostProgramHouseholdCount(count: households),
-        )
-      else if (guests > 0)
-        l10n.hostProgramGuestCount(count: guests),
+      if (guests > 0) l10n.hostProgramGuestCount(count: guests),
+      if (households > 0) l10n.hostProgramHouseholdCount(count: households),
       if (flying > 0) l10n.hostEventsProgramFlying(count: flying),
     ].join(' · ');
     return CatchSurface(

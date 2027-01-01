@@ -22,7 +22,7 @@ class HostProgramLiveBoardBody extends StatelessWidget {
     required this.onAction,
     required this.onAllAlerts,
     this.busyAlertId,
-    this.alertError,
+    this.failedAlertId,
   });
 
   final HostProgramStatus status;
@@ -32,8 +32,8 @@ class HostProgramLiveBoardBody extends StatelessWidget {
   final VoidCallback onAllAlerts;
   final String? busyAlertId;
 
-  /// What an answer to an alert did not do, over the alerts.
-  final String? alertError;
+  /// The alert whose answer did not go through, while it is still open.
+  final String? failedAlertId;
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +64,9 @@ class HostProgramLiveBoardBody extends StatelessWidget {
           HostProgramLiveSurface(function: now, at: board.generatedAt)
         else
           CatchSection(
-            empty: l10n.hostProgramLiveNothingOn,
+            empty: board.tonight.isEmpty
+                ? l10n.hostProgramLiveNothingOn
+                : l10n.hostProgramLiveAllOver,
             children: const [],
           ),
         // What waits for an answer comes before what is only to read.
@@ -79,19 +81,20 @@ class HostProgramLiveBoardBody extends StatelessWidget {
               : null,
           empty: l10n.hostStaffAlertsEmpty,
           children: [
-            if (alertError case final error?)
-              CatchNotice.inline(
-                key: const ValueKey<String>('host-programme-alert-failure'),
-                tone: CatchNoticeTone.danger,
-                body: error,
-              ),
-            for (final alert in board.open.take(hostProgramLiveAlertLimit))
+            for (final alert in board.open.take(hostProgramLiveAlertLimit)) ...[
+              if (alert.alertId == failedAlertId)
+                CatchNotice.inline(
+                  key: const ValueKey<String>('host-programme-alert-failure'),
+                  tone: CatchNoticeTone.danger,
+                  body: l10n.hostStaffAlertsActionFailed,
+                ),
               StaffLiveAlertRow(
                 key: ValueKey<String>('host-programme-alert-${alert.alertId}'),
                 alert: alert,
                 busy: busyAlertId == alert.alertId,
                 onAction: (action) => onAction(alert, action),
               ),
+            ],
           ],
         ),
       ],

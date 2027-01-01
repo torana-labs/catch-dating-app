@@ -131,11 +131,11 @@ class HostProgramFunctionBody extends StatelessWidget {
             children: [
               CatchFactRow(
                 label: l10n.hostProgramFunctionCheckIn,
-                value: !function.checkInEnabled
-                    ? l10n.hostProgramOff
-                    : checkedIn > 0
+                value: checkedIn > 0
                     ? l10n.hostProgramFunctionCheckedIn(count: checkedIn)
-                    : l10n.hostProgramOn,
+                    : function.checkInEnabled
+                    ? l10n.hostProgramOn
+                    : l10n.hostProgramOff,
               ),
               if (function.dressCode case final wear? when wear.isNotEmpty)
                 CatchFactRow(
@@ -157,7 +157,6 @@ class HostProgramFunctionBody extends StatelessWidget {
                   key: const ValueKey<String>('host-programme-function-cancel'),
                   title: l10n.hostProgramFunctionCancel(name: function.name),
                   destructive: true,
-                  busy: busy,
                   onTap: busy ? null : onCancel,
                 ),
               ],

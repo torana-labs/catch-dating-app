@@ -10,7 +10,7 @@ import 'package:flutter/widgets.dart';
 
 /// The guest list on a phone in board order: how many guests, Add guests,
 /// People or Households and the reply filter, then every person, or every
-/// household with the reply key and the ones worth making, and the guest
+/// household and the ones worth making, and the guest
 /// groups with their hotels. With nobody on it, Add guests is the only
 /// thing to do.
 class HostProgramGuestsBody extends StatelessWidget {
@@ -142,7 +142,7 @@ class HostProgramGuestsBody extends StatelessWidget {
                     ),
                     if (household.groups.isNotEmpty)
                       household.groups.join(' · '),
-                  ].join('\n'),
+                  ].where((line) => line.isNotEmpty).join('\n'),
                   onTap: () => onOpenHousehold(household),
                 ),
             ],
@@ -243,7 +243,7 @@ class ProgramPersonRow extends StatelessWidget {
           replies: person.replies,
         ),
         if (about.isNotEmpty) about.join(' · '),
-      ].join('\n'),
+      ].where((line) => line.isNotEmpty).join('\n'),
       onTap: onTap,
     );
   }

@@ -26,11 +26,15 @@ class HostProgramCell {
     required this.kind,
     required this.coming,
     required this.invited,
+    this.noReply = 0,
   });
 
   final HostProgramCellKind kind;
   final int coming;
   final int invited;
+
+  /// How many of those invited have not answered.
+  final int noReply;
 }
 
 /// One household with its members, the side and groups it belongs to, and
@@ -167,7 +171,7 @@ class HostProgramState {
         timezone: 'Asia/Kolkata',
         status: ProgramStatus.active,
         startsAt: DateTime(2026),
-        endsAt: DateTime(2026, 1, 2),
+        endsAt: DateTime(2026, 1, 3),
         capabilities: const [],
         revision: 0,
       ),
@@ -176,8 +180,9 @@ class HostProgramState {
           OrganizerFunctionDetail(
             functionId: 'loading-$index',
             name: CatchSkeleton.sampleMetadataText,
-            startsAt: DateTime(2026, 1, 1 + index ~/ 2, 12 + index),
-            endsAt: DateTime(2026, 1, 1 + index ~/ 2, 14 + index),
+            // Far enough apart that the schedule finds nothing to warn about.
+            startsAt: DateTime(2026, 1, 1 + index ~/ 2, 10 + index % 2 * 8),
+            endsAt: DateTime(2026, 1, 1 + index ~/ 2, 12 + index % 2 * 8),
             venueName: CatchSkeleton.sampleLocationText,
             status: ProgramFunctionStatus.scheduled,
             invitationMode: 'allGuests',
@@ -348,6 +353,7 @@ class HostProgramState {
                 : HostProgramCellKind.none,
             coming: coming,
             invited: invited,
+            noReply: pending,
           ),
         );
       }

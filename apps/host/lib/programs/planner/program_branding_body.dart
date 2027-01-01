@@ -8,8 +8,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// How it looks (RbProgBranding): the credit line, the colour, the cover
-/// photo, a preview of the guest page and whether the credit shows.
+/// How it looks (RbProgBranding): a preview of the guest page, the colour,
+/// the cover photo, and the credit line with whether it shows.
 class HostProgramBrandingBody extends StatelessWidget {
   const HostProgramBrandingBody({
     super.key,
@@ -22,6 +22,7 @@ class HostProgramBrandingBody extends StatelessWidget {
     this.coverUrl,
     this.uploadingCover = false,
     this.error,
+    this.coverError,
   });
 
   final OrganizerProgramSettings program;
@@ -38,6 +39,9 @@ class HostProgramBrandingBody extends StatelessWidget {
   final String? coverUrl;
   final bool uploadingCover;
   final String? error;
+
+  /// Why the photo picked last was not uploaded, over the button.
+  final String? coverError;
 
   @override
   Widget build(BuildContext context) {
@@ -141,6 +145,8 @@ class HostProgramBrandingBody extends StatelessWidget {
                   ? l10n.hostProgramBrandingNoCover
                   : l10n.hostProgramBrandingHasCover,
             ),
+            if (coverError case final error?)
+              CatchNotice.inline(tone: CatchNoticeTone.danger, body: error),
             CatchButton(
               key: const ValueKey<String>('host-programme-branding-cover'),
               label: l10n.hostProgramBrandingChangeCover,

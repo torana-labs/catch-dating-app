@@ -37,7 +37,7 @@ void main() {
     );
     // The name is in the bar above.
     expect(find.text('Aditi and Kabir’s wedding'), findsNothing);
-    expect(find.textContaining('guests in'), findsOneWidget);
+    expect(find.textContaining('312 guests · 118 households'), findsOneWidget);
     expect(find.text('Sat 12 Dec'), findsOneWidget);
     expect(find.text('9 of 14 guests coming · 3 not replied'), findsOneWidget);
     await tester.tap(find.text('Sangeet'));
@@ -95,7 +95,10 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     expect(find.byType(CatchSkeleton), findsWidgets);
-    await tester.tapAt(tester.getCenter(find.byType(HostProgramBody)));
+    expect(find.text('Check your schedule'), findsNothing);
+    final row = find.byKey(const ValueKey('host-programme-function-loading-0'));
+    expect(row, findsOneWidget);
+    await tester.tapAt(tester.getCenter(row));
   });
 
   testWidgets('the workspace shows the error with Try again', (tester) async {
