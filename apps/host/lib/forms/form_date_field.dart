@@ -37,12 +37,15 @@ class HostFormDateField extends StatelessWidget with CatchOutlinedField {
 
   Future<void> _pick(BuildContext context) async {
     final now = DateTime.now();
+    final day = value?.toLocal() ?? now;
+    final first = DateTime(1900);
+    final last = DateTime(now.year + 100, 12, 31);
     final picked = await showCatchDatePicker(
       context: context,
       title: label,
-      initialDate: value?.toLocal() ?? now,
-      firstDate: DateTime(now.year - 100),
-      lastDate: DateTime(now.year + 10, 12, 31),
+      initialDate: day,
+      firstDate: day.isBefore(first) ? day : first,
+      lastDate: day.isAfter(last) ? day : last,
     );
     if (picked != null) {
       onChanged(DateTime(picked.year, picked.month, picked.day));

@@ -87,7 +87,7 @@ class HostFormSettingsBody extends StatelessWidget {
     required this.accountId,
     required this.state,
     required this.editor,
-    this.showIssues = true,
+    this.showNotice = true,
   });
 
   final String organizerId;
@@ -100,8 +100,8 @@ class HostFormSettingsBody extends StatelessWidget {
   final HostFormEditorState? state;
   final HostFormEditorController editor;
 
-  /// False while the dock says what stops the form publishing.
-  final bool showIssues;
+  /// False while the dock says what went wrong with a press on its button.
+  final bool showNotice;
 
   @override
   Widget build(BuildContext context) {
@@ -120,12 +120,10 @@ class HostFormSettingsBody extends StatelessWidget {
           final phoneVerified =
               definition.identityPolicy == HostFormIdentityPolicy.phoneVerified;
           return [
-            if (state != null)
-              HostFormSettingsNotice(
-                state: state,
-                editor: editor,
-                showIssues: showIssues,
-              ),
+            if (state != null &&
+                showNotice &&
+                HostFormSettingsNotice.isNeeded(state))
+              HostFormSettingsNotice(state: state, editor: editor),
             CatchSection(
               title: l10n.hostAudienceFormDetails,
               children: [
@@ -134,6 +132,7 @@ class HostFormSettingsBody extends StatelessWidget {
                   field: _FormField.title,
                   label: l10n.hostFormTitleLabel,
                   value: definition.title,
+                  error: hostFormMissing(l10n, definition.title),
                   onChanged: (value) => editor.updateMetadata(title: value),
                 ),
                 CatchTextField.paragraph(
@@ -246,6 +245,7 @@ class HostFormSettingsBody extends StatelessWidget {
                   field: _FormField.consentCopy,
                   label: l10n.hostFormConsentCopy,
                   value: definition.consentCopy,
+                  error: hostFormMissing(l10n, definition.consentCopy),
                   onChanged: (value) =>
                       editor.updateMetadata(consentCopy: value),
                 ),
@@ -254,6 +254,7 @@ class HostFormSettingsBody extends StatelessWidget {
                   field: _FormField.consentVersion,
                   label: l10n.hostFormConsentVersion,
                   value: definition.consentVersion,
+                  error: hostFormMissing(l10n, definition.consentVersion),
                   onChanged: (value) =>
                       editor.updateMetadata(consentVersion: value),
                 ),
@@ -262,6 +263,7 @@ class HostFormSettingsBody extends StatelessWidget {
                   field: _FormField.retentionCopy,
                   label: l10n.hostFormRetentionCopy,
                   value: definition.retentionCopy,
+                  error: hostFormMissing(l10n, definition.retentionCopy),
                   onChanged: (value) =>
                       editor.updateMetadata(retentionCopy: value),
                 ),
@@ -283,12 +285,17 @@ class HostFormSettingsNotice extends StatelessWidget {
     super.key,
     required this.state,
     required this.editor,
-    this.showIssues = true,
   });
+
+  /// Whether there is anything to say: a draft that is not saved, or one that
+  /// can't be published yet.
+  static bool isNeeded(HostFormEditorState state) =>
+      state.saveState == HostFormSaveState.conflict ||
+      state.saveState == HostFormSaveState.failed ||
+      state.editor.validationIssues.isNotEmpty;
 
   final HostFormEditorState state;
   final HostFormEditorController editor;
-  final bool showIssues;
 
   @override
   Widget build(BuildContext context) {
@@ -296,18 +303,7 @@ class HostFormSettingsNotice extends StatelessWidget {
     final issues = state.editor.validationIssues;
     final notices = [
       if (state.saveState == HostFormSaveState.conflict)
-        CatchNotice.inline(
-          key: const ValueKey<String>('host-form-settings-conflict'),
-          title: l10n.hostFormConflictTitle,
-          body: l10n.hostFormConflictBody,
-          tone: CatchNoticeTone.warning,
-          actions: [
-            CatchNoticeAction(
-              label: l10n.hostFormReload,
-              onPressed: () => unawaited(editor.reload()),
-            ),
-          ],
-        )
+        HostFormConflictNotice(onReload: editor.reload)
       else if (state.saveState == HostFormSaveState.failed)
         CatchNotice.inline(
           key: const ValueKey<String>('host-form-settings-save-failed'),
@@ -325,7 +321,7 @@ class HostFormSettingsNotice extends StatelessWidget {
             ),
           ],
         ),
-      if (showIssues && issues.isNotEmpty)
+      if (issues.isNotEmpty)
         CatchNotice.inline(
           key: const ValueKey<String>('host-form-settings-validation'),
           title: l10n.hostFormValidationTitle(count: issues.length),
@@ -335,9 +331,29 @@ class HostFormSettingsNotice extends StatelessWidget {
               : CatchNoticeTone.warning,
         ),
     ];
-    if (notices.isEmpty) return const SizedBox.shrink();
     return CatchStack(children: notices);
   }
+}
+
+/// The form changed somewhere else, with the way to read it again.
+class HostFormConflictNotice extends StatelessWidget {
+  const HostFormConflictNotice({super.key, required this.onReload});
+
+  final VoidCallback onReload;
+
+  @override
+  Widget build(BuildContext context) => CatchNotice.inline(
+    key: const ValueKey<String>('host-form-conflict'),
+    title: context.l10n.hostFormConflictTitle,
+    body: context.l10n.hostFormConflictBody,
+    tone: CatchNoticeTone.warning,
+    actions: [
+      CatchNoticeAction(
+        label: context.l10n.hostFormReload,
+        onPressed: onReload,
+      ),
+    ],
+  );
 }
 
 /// The WhatsApp updates the form offers; the organizer and Catch choices
@@ -515,6 +531,7 @@ class HostFormCompletionSection extends StatelessWidget {
           field: _FormField.completionTitle,
           label: l10n.hostFormCompletionTitleLabel,
           value: definition.completionTitle,
+          error: hostFormMissing(l10n, definition.completionTitle),
           onChanged: (value) => editor.updateMetadata(completionTitle: value),
         ),
         CatchTextField.paragraph(
@@ -563,6 +580,9 @@ class HostFormCompletionSection extends StatelessWidget {
             label: l10n.hostFormCompletionUrl,
             mode: CatchTextFieldMode.web,
             value: definition.completionActionUrl ?? '',
+            error: definition.completionLinkFits
+                ? null
+                : l10n.hostsEventDefaultsInvalidReusablePage,
             onChanged: (value) => editor.updateMetadata(
               completionActionUrl: value.trim(),
               clearCompletionActionUrl: value.trim().isEmpty,

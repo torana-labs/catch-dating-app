@@ -98,9 +98,7 @@ class HostFormEditorController extends _$HostFormEditorController
 
   /// The field last typed in; null after any other edit.
   String? _typed;
-  @override
   final List<HostFormDefinition> _undoStack = [];
-  @override
   final List<HostFormDefinition> _redoStack = [];
 
   @override
@@ -111,8 +109,7 @@ class HostFormEditorController extends _$HostFormEditorController
     _generation++;
     _targetMutationAccountId = null;
     _editorAccountId = null;
-    _undoStack.clear();
-    _redoStack.clear();
+    _forgetEdits();
     // Watching the UID rebuilds the editor when the signed-in account changes.
     final accountId = _watchedAccountId();
     if (accountId == null) throw StateError('The Host account is not ready.');
@@ -607,6 +604,13 @@ class HostFormEditorController extends _$HostFormEditorController
       );
       return false;
     }
+  }
+
+  @override
+  void _forgetEdits() {
+    _undoStack.clear();
+    _redoStack.clear();
+    _typed = null;
   }
 
   @override

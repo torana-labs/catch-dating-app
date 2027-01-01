@@ -1,6 +1,7 @@
 import 'package:catch_forms/domain/forms/host_form_question.dart';
 import 'package:catch_forms/parts/host_form_labels.dart';
 import 'package:catch_host_app/forms/form_question_sheet.dart';
+import 'package:catch_host_app/forms/host_form_copy.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
@@ -149,6 +150,7 @@ class HostFormSectionSheet extends StatelessWidget {
                 field: 'title',
                 label: l10n.hostFormSectionTitleLabel,
                 value: title,
+                error: hostFormMissing(l10n, title),
                 onChanged: onTitleChanged,
               ),
             ],

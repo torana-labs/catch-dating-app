@@ -3,6 +3,7 @@ import 'package:catch_forms/parts/host_form_labels.dart';
 import 'package:catch_host_app/forms/form_question_sheet.dart';
 import 'package:catch_host_app/forms/form_questions_state.dart';
 import 'package:catch_host_app/forms/form_samples.dart';
+import 'package:catch_host_app/forms/form_settings_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -20,6 +21,7 @@ class HostFormQuestionsBody extends StatelessWidget {
     required this.onEditSection,
     required this.onAddSection,
     required this.onReload,
+    this.showConflict = true,
   });
 
   final HostFormQuestionsState state;
@@ -34,6 +36,9 @@ class HostFormQuestionsBody extends StatelessWidget {
 
   /// Reads the form again after it changed elsewhere.
   final VoidCallback onReload;
+
+  /// False while the dock says it, after a press on Save.
+  final bool showConflict;
 
   @override
   Widget build(BuildContext context) {
@@ -53,19 +58,8 @@ class HostFormQuestionsBody extends StatelessWidget {
         questions: HostFormQuestionsState.slots(hostFormPreviewSample),
       ),
       sectionsBuilder: (state) => [
-        if (state.save == HostFormQuestionsSave.conflict)
-          CatchNotice.inline(
-            key: const ValueKey<String>('host-forms-questions-conflict'),
-            title: l10n.hostFormConflictTitle,
-            body: l10n.hostFormConflictBody,
-            tone: CatchNoticeTone.warning,
-            actions: [
-              CatchNoticeAction(
-                label: l10n.hostFormReload,
-                onPressed: onReload,
-              ),
-            ],
-          ),
+        if (showConflict && state.save == HostFormQuestionsSave.conflict)
+          HostFormConflictNotice(onReload: onReload),
         if (state.issues case [final first, ...])
           CatchNotice.inline(
             key: const ValueKey<String>('host-forms-questions-issues'),

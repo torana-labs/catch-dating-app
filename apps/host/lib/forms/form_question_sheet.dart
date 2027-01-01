@@ -162,6 +162,7 @@ class HostFormQuestionSheet extends StatelessWidget {
                 field: _QuestionField.label,
                 label: l10n.hostFormsQuestionWording,
                 value: question.label,
+                error: hostFormMissing(l10n, question.label),
                 onChanged: (value) => editor.updateQuestion(
                   sectionIndex,
                   questionIndex,
@@ -498,6 +499,7 @@ class HostFormChoiceField extends StatelessWidget with CatchOutlinedField {
             field: _QuestionField.option,
             label: l10n.hostFormsQuestionChoice(number: number),
             value: value,
+            error: hostFormMissing(l10n, value),
             onChanged: onChanged,
           ),
         ),

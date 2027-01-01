@@ -110,36 +110,90 @@ void main() {
     },
   );
 
-  test('typing in one field is one step to undo', () async {
-    final container = ProviderContainer(
-      overrides: [
-        uidProvider.overrideWith((ref) => Stream.value('host-one')),
-        firebaseAuthProvider.overrideWithValue(_Auth('host-one')),
-        hostFormsRepositoryProvider.overrideWithValue(_TargetRepository()),
-      ],
-    );
-    addTearDown(container.dispose);
-    addTearDown(container.listen(uidProvider, (_, _) {}).close);
-    await container.read(uidProvider.future);
+  group('Typing into the draft', () {
+    late _TargetRepository repository;
+    late ProviderContainer container;
     final provider = hostFormEditorControllerProvider('org', 'form');
-    addTearDown(container.listen(provider, (_, _) {}).close);
-    await container.read(provider.future);
-    final editor = container.read(provider.notifier);
-    HostFormDefinition draft() =>
-        container.read(provider).requireValue.editor.definition;
+    HostFormEditorController editor() => container.read(provider.notifier);
+    HostFormEditorState now() => container.read(provider).requireValue;
+    HostFormDefinition draft() => now().editor.definition;
 
-    for (final text in ['S', 'Su', 'Sun']) {
-      editor.updateMetadata(title: text);
-    }
-    editor
-      ..updateMetadata(description: 'A')
-      ..updateMetadata(description: 'A run');
-    editor.undo();
-    expect(draft().title, 'Sun');
-    expect(draft().description, isNull);
-    editor.undo();
-    expect(draft().title, 'Community intake');
-    expect(container.read(provider).requireValue.canUndo, isFalse);
+    setUp(() async {
+      repository = _TargetRepository();
+      container = ProviderContainer(
+        overrides: [
+          uidProvider.overrideWith((ref) => Stream.value('host-one')),
+          firebaseAuthProvider.overrideWithValue(_Auth('host-one')),
+          hostFormsRepositoryProvider.overrideWithValue(repository),
+        ],
+      );
+      addTearDown(container.dispose);
+      addTearDown(container.listen(uidProvider, (_, _) {}).close);
+      await container.read(uidProvider.future);
+      addTearDown(container.listen(provider, (_, _) {}).close);
+      await container.read(provider.future);
+    });
+
+    test('one field is one step to undo', () {
+      for (final text in ['S', 'Su', 'Sun']) {
+        editor().updateMetadata(title: text);
+      }
+      editor()
+        ..updateMetadata(description: 'A')
+        ..updateMetadata(description: 'A run')
+        ..undo();
+      expect(draft().title, 'Sun');
+      expect(draft().description, isNull);
+      editor().undo();
+      expect(draft().title, 'Community intake');
+      expect(now().canUndo, isFalse);
+    });
+
+    test(
+      'the same field can be undone again after the form is read anew',
+      () async {
+        editor().updateMetadata(title: 'Sun');
+        await editor().reload();
+        expect(now().canUndo, isFalse);
+        editor().updateMetadata(title: 'Moon');
+        expect(now().canUndo, isTrue);
+        editor().undo();
+        expect(draft().title, 'Community intake');
+      },
+    );
+
+    test(
+      'a save leaves out the outer spaces, and the field keeps them',
+      () async {
+        editor().updateMetadata(title: '  Sunday Social  ');
+        expect(await editor().saveNow(), isTrue);
+        expect(repository.saved!.title, 'Sunday Social');
+        expect(draft().title, '  Sunday Social  ');
+      },
+    );
+
+    test(
+      'the draft waits while a needed text or the link is half typed',
+      () async {
+        const pause = Duration(milliseconds: 400);
+        editor().updateMetadata(title: '');
+        await Future<void>.delayed(pause);
+        editor()
+          ..updateMetadata(title: 'Sunday Social')
+          ..updateMetadata(
+            completionAction: HostFormCompletionAction.externalUrl,
+            completionActionUrl: 'www',
+          );
+        await Future<void>.delayed(pause);
+        expect(repository.saves, 0);
+        expect(now().saveState, HostFormSaveState.dirty);
+
+        editor().updateMetadata(completionActionUrl: 'https://example.com');
+        await Future<void>.delayed(pause);
+        expect(repository.saves, 1);
+        expect(now().saveState, HostFormSaveState.saved);
+      },
+    );
   });
 
   test(
@@ -303,6 +357,7 @@ class _User extends Fake implements User {
 class _TargetRepository extends Fake implements HostFormsRepository {
   int saves = 0;
   int reads = 0;
+  HostFormDefinition? saved;
   Completer<void>? pendingSave;
 
   @override
@@ -326,6 +381,7 @@ class _TargetRepository extends Fake implements HostFormsRepository {
     required HostFormDefinition definition,
   }) async {
     saves++;
+    saved = definition;
     if (pendingSave case final pending?) await pending.future;
     return HostFormEditor(
       form: HostFormSummary.fromMap(_summary),

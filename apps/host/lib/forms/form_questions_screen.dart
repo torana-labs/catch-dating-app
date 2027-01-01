@@ -3,6 +3,7 @@ import 'package:catch_host_app/forms/form_question_sheet.dart';
 import 'package:catch_host_app/forms/form_questions_body.dart';
 import 'package:catch_host_app/forms/form_questions_state.dart';
 import 'package:catch_host_app/forms/form_section_sheet.dart';
+import 'package:catch_host_app/forms/form_settings_body.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -41,6 +42,9 @@ class HostFormQuestionsScreen extends ConsumerStatefulWidget {
 
 class _HostFormQuestionsScreenState
     extends ConsumerState<HostFormQuestionsScreen> {
+  /// Save was pressed and the draft is still not saved.
+  bool _unsaved = false;
+
   HostFormEditorController get _editor => ref.read(
     hostFormEditorControllerProvider(
       widget.organizerId,
@@ -100,6 +104,7 @@ class _HostFormQuestionsScreenState
             ),
             onAddSection: _editor.addSection,
             onReload: _editor.reload,
+            showConflict: !_unsaved,
           );
     return CatchRoot(
       child: CatchScreen(
@@ -139,12 +144,15 @@ class _HostFormQuestionsScreenState
         dock: editor == null
             ? null
             : CatchDock(
-                header: state.save == HostFormQuestionsSave.failed
-                    ? CatchNotice.inline(
-                        body: l10n.hostFormsQuestionsSaveFailed,
-                        tone: CatchNoticeTone.danger,
-                      )
-                    : null,
+                header: switch (state.save) {
+                  HostFormQuestionsSave.failed => CatchNotice.inline(
+                    body: l10n.hostFormsQuestionsSaveFailed,
+                    tone: CatchNoticeTone.danger,
+                  ),
+                  HostFormQuestionsSave.conflict when _unsaved =>
+                    HostFormConflictNotice(onReload: _editor.reload),
+                  _ => null,
+                },
                 primary: CatchDockAction(
                   label: l10n.hostFormsQuestionsSave,
                   loading: state.save == HostFormQuestionsSave.saving,
@@ -189,9 +197,9 @@ class _HostFormQuestionsScreenState
 
   Future<void> _save() async {
     final saved = await _editor.saveNow();
-    if (saved && mounted) {
-      showCatchNotice(context, context.l10n.hostFormsQuestionsSaved);
-    }
+    if (!mounted) return;
+    setState(() => _unsaved = !saved);
+    if (saved) showCatchNotice(context, context.l10n.hostFormsQuestionsSaved);
   }
 
   void _discard() {

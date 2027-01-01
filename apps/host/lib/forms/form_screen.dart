@@ -50,7 +50,9 @@ class HostFormScreen extends ConsumerStatefulWidget {
 }
 
 class _HostFormScreenState extends ConsumerState<HostFormScreen> {
-  String? _publishFailure;
+  /// Why the last publish stopped, and the draft it was: once that changes or
+  /// goes live, the reason is out of date.
+  ({String why, int revision})? _publishFailure;
 
   @override
   Widget build(BuildContext context) {
@@ -127,7 +129,12 @@ class _HostFormScreenState extends ConsumerState<HostFormScreen> {
             waitingPending: waitingValue?.value == null,
             lettingIn: lettingIn,
             letInFailures: letInFailures,
-            publishFailure: _publishFailure,
+            publishFailure:
+                editor.editor.form.status == HostFormLifecycleStatus.draft &&
+                    editor.editor.form.draftRevision ==
+                        _publishFailure?.revision
+                ? _publishFailure?.why
+                : null,
             busy: editor.operationInProgress,
             versionLine: versionId == null
                 ? null
@@ -273,11 +280,19 @@ class _HostFormScreenState extends ConsumerState<HostFormScreen> {
       showCatchNotice(context, l10n.hostFormsPublished);
       return;
     }
-    final error = ref.read(provider).asData?.value.error;
+    final editor = ref.read(provider).asData?.value;
+    if (editor == null) return;
     setState(
-      () => _publishFailure = error == null
-          ? l10n.hostFormsPublishBlocked
-          : appErrorMessage(error, l10n: l10n, context: AppErrorContext.forms),
+      () => _publishFailure = (
+        why: editor.error == null
+            ? l10n.hostFormsPublishBlocked
+            : appErrorMessage(
+                editor.error!,
+                l10n: l10n,
+                context: AppErrorContext.forms,
+              ),
+        revision: editor.editor.form.draftRevision,
+      ),
     );
   }
 }

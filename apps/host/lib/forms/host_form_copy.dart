@@ -242,3 +242,8 @@ String hostFormPurposeLabel(BuildContext context, HostFormPurpose purpose) =>
       HostFormPurpose.feedback => context.l10n.hostFormsPurposeFeedback,
       HostFormPurpose.survey => context.l10n.hostFormsPurposeSurvey,
     };
+
+/// What to say of a [text] the form needs while it is empty. The draft waits
+/// for it before it is saved.
+String? hostFormMissing(AppLocalizations l10n, String text) =>
+    text.trim().isEmpty ? l10n.sharedValidationRequired : null;

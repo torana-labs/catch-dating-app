@@ -66,12 +66,22 @@ class _HostFormSettingsScreenState
         ? value.value
         : null;
     final form = editor?.editor.form;
-    final issues = editor?.editor.validationIssues ?? const [];
-    // A draft that could not be saved says so on the page.
-    final failed =
-        _failed &&
-        editor?.saveState != HostFormSaveState.failed &&
-        editor?.saveState != HostFormSaveState.conflict;
+    // Why the last press went nowhere stands over the button, not on a page
+    // that may be scrolled far from it.
+    final Widget? failure;
+    if (!_failed || editor == null) {
+      failure = null;
+    } else if (editor.error == null ||
+        editor.saveState != HostFormSaveState.saved) {
+      failure = HostFormSettingsNotice.isNeeded(editor)
+          ? HostFormSettingsNotice(state: editor, editor: notifier)
+          : null;
+    } else {
+      failure = CatchLocalizedErrorBanner(
+        editor.error!,
+        context: AppErrorContext.forms,
+      );
+    }
     return CatchRoot(
       child: CatchScreen(
         key: const ValueKey<String>('host-form-settings-screen'),
@@ -122,27 +132,12 @@ class _HostFormSettingsScreenState
                 accountId: uid,
                 state: editor,
                 editor: notifier,
-                showIssues: !failed || editor?.error != null,
+                showNotice: failure is! HostFormSettingsNotice,
               ),
         dock: editor == null || form!.status == HostFormLifecycleStatus.archived
             ? null
             : CatchDock(
-                header: !failed
-                    ? null
-                    : editor.error != null
-                    ? CatchLocalizedErrorBanner(
-                        editor.error!,
-                        context: AppErrorContext.forms,
-                      )
-                    : issues.isEmpty
-                    ? null
-                    : CatchNotice.inline(
-                        title: l10n.hostFormValidationTitle(
-                          count: issues.length,
-                        ),
-                        body: issues.first.message,
-                        tone: CatchNoticeTone.danger,
-                      ),
+                header: failure,
                 primary: CatchDockAction(
                   label: form.status == HostFormLifecycleStatus.published
                       ? l10n.hostFormReviewPublishChanges

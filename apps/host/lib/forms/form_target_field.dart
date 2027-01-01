@@ -178,7 +178,11 @@ class _HostFormTargetFieldState extends ConsumerState<HostFormTargetField> {
       help: widget.hasPublishedVersion
           ? l10n.hostFormTargetPublishedNotice
           : null,
-      error: eventId != null && targets.bindingUnavailable(eventId)
+      error: eventId == null || event != null
+          ? null
+          : targets.hasLoadFailure
+          ? l10n.hostFormTargetLoadFailed
+          : targets.bindingUnavailable(eventId)
           ? l10n.hostFormTargetUnavailable
           : null,
       onOpen: kind == HostFormTargetKind.campaign

@@ -1,8 +1,11 @@
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_forms/domain/forms/host_form_definition.dart';
+import 'package:catch_forms/domain/forms/host_form_editor.dart';
 import 'package:catch_forms/domain/forms/host_form_question.dart';
 import 'package:catch_forms/domain/forms/host_form_section.dart';
 import 'package:catch_host_app/forms/form_question_sheet.dart';
 import 'package:catch_host_app/forms/form_questions_body.dart';
+import 'package:catch_host_app/forms/form_questions_screen.dart';
 import 'package:catch_host_app/forms/form_questions_state.dart';
 import 'package:catch_host_app/forms/form_section_sheet.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
@@ -10,6 +13,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,7 +23,7 @@ import '../support/forms/forms_fixtures.dart';
 class _Editor extends Fake implements HostFormEditorController {
   final updates = <Map<String, Object?>>[];
   final choices = <(int, String?)>[];
-  var addedChoices = 0;
+  final addedChoices = <(int, int)>[];
 
   @override
   void updateOption(
@@ -30,7 +34,8 @@ class _Editor extends Fake implements HostFormEditorController {
   }) => choices.add((optionIndex, label));
 
   @override
-  void addOption(int sectionIndex, int questionIndex) => addedChoices++;
+  void addOption(int sectionIndex, int questionIndex) =>
+      addedChoices.add((sectionIndex, questionIndex));
   final moves = <(int, int, int)>[];
   final sectionMoves = <(String, int)>[];
   final removed = <(int, int)>[];
@@ -84,6 +89,53 @@ class _Editor extends Fake implements HostFormEditorController {
   void removeQuestion(int sectionIndex, int questionIndex) =>
       removed.add((sectionIndex, questionIndex));
 }
+
+/// An editor whose draft can't be saved.
+class _StuckEditor extends HostFormEditorController {
+  _StuckEditor(this._stuck);
+
+  final HostFormSaveState _stuck;
+
+  @override
+  bool editorBoundTo(String? accountId) => true;
+
+  @override
+  Future<HostFormEditorState> build(String organizerId, String formId) async =>
+      HostFormEditorState(
+        editor: HostFormEditor(
+          form: formSummary(),
+          definition: _definition(),
+          validationIssues: const [],
+        ),
+        saveState: _stuck,
+      );
+
+  @override
+  Future<bool> saveNow() async => false;
+}
+
+Future<void> _pumpStuck(WidgetTester tester, HostFormSaveState stuck) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        uidProvider.overrideWith((ref) => Stream.value('host')),
+        hostFormEditorControllerProvider(
+          'org',
+          'form',
+        ).overrideWith(() => _StuckEditor(stuck)),
+      ],
+      child: const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: HostFormQuestionsScreen(organizerId: 'org', formId: 'form'),
+      ),
+    ),
+  );
+  await pumpFeatureUi(tester);
+}
+
+Finder _inDock(Finder finder) =>
+    find.descendant(of: find.byType(CatchDock), matching: finder);
 
 HostFormDefinition _definition() {
   final base = HostFormDefinition.fromMap(const {
@@ -192,6 +244,27 @@ Future<_Editor> _pumpSheet(
 
 void main() {
   setUpAll(loadCatchTestFonts);
+
+  testWidgets('questions that are not saved say so over Save', (tester) async {
+    await _pumpStuck(tester, HostFormSaveState.failed);
+    expect(
+      _inDock(find.textContaining('Your questions weren’t saved')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a form changed elsewhere says so once, over Save after a '
+      'press', (tester) async {
+    await _pumpStuck(tester, HostFormSaveState.conflict);
+    final notice = find.byKey(const ValueKey('host-form-conflict'));
+    expect(notice, findsOneWidget);
+    expect(_inDock(notice), findsNothing);
+    await tester.tap(find.text('Save questions'));
+    await pumpFeatureUi(tester);
+    expect(notice, findsOneWidget);
+    expect(_inDock(notice), findsOneWidget);
+  });
+
   group('Question settings', () {
     testWidgets('a text question offers its answer type, help text, profile '
         'use, place, length and format rules and the advanced choices', (
@@ -266,6 +339,26 @@ void main() {
         );
       },
     );
+
+    testWidgets('an emptied question stays open and says what it needs', (
+      tester,
+    ) async {
+      final base = _definition();
+      await _pumpSheet(
+        tester,
+        section: 0,
+        question: 0,
+        definition: base.replaceSection(
+          0,
+          base.sections.first.replaceQuestion(0, formQuestion('name', '')),
+        ),
+      );
+      expect(find.text('Required'), findsNWidgets(2));
+      expect(
+        find.byKey(const ValueKey('host-form-question-label-name')),
+        findsOneWidget,
+      );
+    });
 
     testWidgets('a question that can shape groups has a switch for it', (
       tester,
@@ -407,7 +500,7 @@ void main() {
       );
       await tester.tap(find.text('Add a choice'));
       expect(editor.choices, [(1, 'Fast')]);
-      expect(editor.addedChoices, 1);
+      expect(editor.addedChoices, [(0, 0)]);
     });
 
     testWidgets('each choice has a Remove that names it', (tester) async {

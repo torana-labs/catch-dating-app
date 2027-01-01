@@ -142,6 +142,27 @@ void main() {
     expect(failure, findsNothing);
   });
 
+  testWidgets('a draft that is not saved says so once, over the button after '
+      'a press', (tester) async {
+    final controller = await _pump(tester);
+    controller
+      ..refusal = StateError('offline')
+      ..saveRefused = true;
+    await tester.tap(find.text('Review & publish'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.byKey(const ValueKey('host-form-review-publish')));
+    await pumpFeatureUi(tester);
+
+    final failure = find.byKey(
+      const ValueKey('host-form-settings-save-failed'),
+    );
+    expect(failure, findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(CatchDock), matching: failure),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('the menu pauses a published form', (tester) async {
     final controller = await _pump(tester, published: true);
 
@@ -306,6 +327,7 @@ class _Recorded {
   final List<String> metadataTitles = [];
   final List<HostFormLifecycleAction> lifecycle = [];
   bool published = false;
+  bool saveRefused = false;
 
   /// Why publishing fails; null lets it through.
   Object? refusal;
@@ -404,7 +426,11 @@ class _SettingsEditor extends HostFormEditorController {
   Future<bool> publish() async {
     final refusal = _recorded.refusal;
     state = AsyncData(
-      state.requireValue.copyWith(error: refusal, clearError: refusal == null),
+      state.requireValue.copyWith(
+        saveState: _recorded.saveRefused ? HostFormSaveState.failed : null,
+        error: refusal,
+        clearError: refusal == null,
+      ),
     );
     return _recorded.published = refusal == null;
   }

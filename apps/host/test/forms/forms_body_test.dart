@@ -416,9 +416,8 @@ void main() {
         tester,
         HostFormShareBody(url: null, onShare: shared.add),
       );
-      await tester.tap(
-        find.byKey(const ValueKey('host-form-share-apps')),
-        warnIfMissed: false,
+      await tester.tapAt(
+        tester.getCenter(find.byKey(const ValueKey('host-form-share-apps'))),
       );
       expect(shared, isEmpty);
       expect(find.byType(CatchSkeleton), findsWidgets);
