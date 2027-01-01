@@ -15,8 +15,9 @@ void _registerCatchPrimitivesErrorAsyncTests() {
       ),
     );
 
+    // The title says it once; the sentence that only adds the button goes.
     expect(find.text('Something went wrong'), findsOneWidget);
-    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+    expect(find.text('Something went wrong. Try again.'), findsNothing);
     expect(find.byType(CatchErrorState), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
     expect(find.textContaining('StackTrace'), findsNothing);
@@ -155,7 +156,7 @@ void _registerCatchPrimitivesErrorAsyncTests() {
     );
 
     expect(find.bySubtype<CatchErrorState>(), findsOneWidget);
-    expect(find.text('Something went wrong. Try again.'), findsOneWidget);
+    expect(find.text('Something went wrong'), findsOneWidget);
   });
 
   testWidgets('CatchAsyncBoundary supports context-aware state builders', (
@@ -528,7 +529,8 @@ void _registerCatchPrimitivesErrorAsyncTests() {
     await tester.tap(find.text('Delete'));
     await pumpFeatureUi(tester);
 
-    expect(find.text('Something went wrong'), findsOneWidget);
+    // A message that leaves, with no button, is one whole sentence.
+    expect(find.text('Something went wrong'), findsNothing);
     expect(find.text('Something went wrong. Try again.'), findsOneWidget);
     expect(find.byType(CatchNotice), findsOneWidget);
   });
