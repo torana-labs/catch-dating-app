@@ -177,7 +177,9 @@ class _FormProfileReviewPageBodyState extends State<FormProfileReviewPageBody> {
 
   void _save() {
     if (widget.busy) return;
-    final valid = _form.currentState!.validate() && _draft.missing(now: DateTime.now()).isEmpty;
+    final valid =
+        _form.currentState!.validate() &&
+        _draft.missing(now: DateTime.now()).isEmpty;
     setState(() => _showErrors = !valid);
     if (!valid) return;
     // Retain the key on retry. Any edit starts a new payload-bound request.

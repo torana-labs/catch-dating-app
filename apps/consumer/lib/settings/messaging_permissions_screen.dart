@@ -61,6 +61,19 @@ class MessagingPermissionsPageBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final error = state.error;
+    final failure = error == null
+        ? null
+        : CatchNotice.inline(
+            tone: CatchNoticeTone.danger,
+            body: appErrorMessage(error, l10n: l10n),
+            actions: [
+              CatchNoticeAction(
+                label: l10n.messagingPermissionsRefresh,
+                onPressed: onRefresh,
+              ),
+            ],
+          );
     return CatchStack(
       gap: CatchStackGap.section,
       children: [
@@ -75,7 +88,7 @@ class MessagingPermissionsPageBody extends StatelessWidget {
                 ? null
                 : CatchStack(
                     children: [
-                      ?_failure(l10n, permission),
+                      if (state.failedKey == permission.key) ?failure,
                       CatchButton(
                         key: ValueKey('withdraw-${permission.key}'),
                         label: l10n.messagingPermissionsStop,
@@ -106,7 +119,9 @@ class MessagingPermissionsPageBody extends StatelessWidget {
               ),
               for (final purpose in MessagingPermissionPurpose.values)
                 if (permission.purposes[purpose] case final decision?) ...[
-                  ?_failure(l10n, permission, purpose),
+                  if (state.failedKey ==
+                      MessagingPermissionsState.keyFor(permission, purpose))
+                    ?failure,
                   CatchFactRow(
                     key: ValueKey('${permission.key}-${purpose.name}'),
                     label: switch (purpose) {
@@ -145,7 +160,7 @@ class MessagingPermissionsPageBody extends StatelessWidget {
                 ],
             ],
           ),
-        if (state.failedKey == null) ?_notice(l10n),
+        if (state.failedKey == null) ?failure,
         if (state.page.nextCursor != null)
           CatchButton(
             label: l10n.formProfilesLoadMore,
@@ -160,29 +175,6 @@ class MessagingPermissionsPageBody extends StatelessWidget {
       ],
     );
   }
-
-  /// Why stopping [permission], or its one [purpose], did not go through.
-  CatchNotice? _failure(
-    AppLocalizations l10n,
-    MessagingPermission permission, [
-    MessagingPermissionPurpose? purpose,
-  ]) => state.failedKey == MessagingPermissionsState.keyFor(permission, purpose)
-      ? _notice(l10n)
-      : null;
-
-  CatchNotice? _notice(AppLocalizations l10n) => switch (state.error) {
-    null => null,
-    final error => CatchNotice.inline(
-      tone: CatchNoticeTone.danger,
-      body: appErrorMessage(error, l10n: l10n),
-      actions: [
-        CatchNoticeAction(
-          label: l10n.messagingPermissionsRefresh,
-          onPressed: onRefresh,
-        ),
-      ],
-    ),
-  };
 }
 
 String _statusText(AppLocalizations l10n, MessagingPermissionStatus status) =>

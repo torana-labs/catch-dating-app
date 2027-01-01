@@ -102,6 +102,7 @@ class FormProfileValueField extends StatelessWidget with CatchOutlinedField {
       limits: {key: draft.needs(key) ? limits.needed : limits.whenGiven},
       child: key == 'height'
           ? CatchNumberField(
+              // No contract: the limits above are looked up by the key at run time.
               key: fieldValueKey,
               field: key,
               label: label,
@@ -109,6 +110,7 @@ class FormProfileValueField extends StatelessWidget with CatchOutlinedField {
               onChanged: (height) => onChanged(height?.toInt()),
             )
           : CatchTextField(
+              // No contract: the limits above are looked up by the key at run time.
               key: fieldValueKey,
               field: key,
               label: label,
