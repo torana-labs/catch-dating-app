@@ -63,8 +63,8 @@
       "owner": "product"
     },
     "eventCompanionReady": {
-      "title": "Your event companion is ready",
-      "body": "Open the live guide for your {eventLabel} from {locationName}.",
+      "title": "Your event guide is ready",
+      "body": "Open the guide for your {eventLabel} from {locationName}.",
       "audience": "consumer",
       "owner": "product"
     },
