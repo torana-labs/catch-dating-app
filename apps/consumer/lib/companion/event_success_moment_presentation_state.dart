@@ -13,7 +13,7 @@ class EventSuccessMomentPresentation {
     this.stageLabel,
     required this.headline,
     required this.body,
-    required this.privacyLine,
+    this.privacyLine,
     required this.icon,
     required this.choreography,
     this.effectKind,
@@ -27,7 +27,9 @@ class EventSuccessMomentPresentation {
   final String? stageLabel;
   final String headline;
   final String body;
-  final String privacyLine;
+
+  /// Who can see what the moment shows. Null when it shows nothing personal.
+  final String? privacyLine;
   final IconData icon;
   final EventSuccessMomentPresentationContract choreography;
   final EventSuccessLiveEffectKind? effectKind;
@@ -100,8 +102,6 @@ class EventSuccessMomentPresentation {
               ? l10n.eventSuccessEventSuccessCompanionScreenStateBodyPhoneAway
               : step?.attendeeExperience ??
                     l10n.eventSuccessEventSuccessCompanionScreenStateBodyTheHostIsPacing,
-          privacyLine: l10n
-              .eventSuccessEventSuccessCompanionScreenStateVisiblecopyEveryoneSeesTheSame,
           icon: CatchIcons.location,
           choreography: choreography,
           // Phones are away: no haptic, sound or ambient bed until the next
@@ -111,19 +111,18 @@ class EventSuccessMomentPresentation {
               : EventSuccessLiveEffectKind.stepChange,
           ambientBed: moment.phoneAway ? EventSuccessAmbientBed.silent : null,
         ),
-      EventSuccessAttendeeMomentKind.socialPrompt => EventSuccessMomentPresentation(
-        stageLabel: step?.stage.label,
-        headline: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopyAFreshPromptJust,
-        body:
-            step?.attendeeExperience ??
-            l10n.eventSuccessEventSuccessCompanionScreenStateBodyUseItIfThe,
-        privacyLine: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopyPromptsAreSharedGuidance,
-        icon: CatchIcons.chat,
-        choreography: choreography,
-        effectKind: EventSuccessLiveEffectKind.stepChange,
-      ),
+      EventSuccessAttendeeMomentKind.socialPrompt =>
+        EventSuccessMomentPresentation(
+          stageLabel: step?.stage.label,
+          headline: l10n
+              .eventSuccessEventSuccessCompanionScreenStateVisiblecopyAFreshPromptJust,
+          body:
+              step?.attendeeExperience ??
+              l10n.eventSuccessEventSuccessCompanionScreenStateBodyUseItIfThe,
+          icon: CatchIcons.chat,
+          choreography: choreography,
+          effectKind: EventSuccessLiveEffectKind.stepChange,
+        ),
       EventSuccessAttendeeMomentKind.conversationCues =>
         EventSuccessMomentPresentation(
           stageLabel: step?.stage.label,
@@ -132,8 +131,6 @@ class EventSuccessMomentPresentation {
           body:
               step?.attendeeExperience ??
               l10n.eventSuccessEventSuccessCompanionScreenStateBodyTheseAreLightNudges,
-          privacyLine: l10n
-              .eventSuccessEventSuccessCompanionScreenStateVisiblecopyConversationCuesAreSuggestions,
           icon: CatchIcons.conversations,
           choreography: choreography,
           effectKind: EventSuccessLiveEffectKind.stepChange,
@@ -149,7 +146,7 @@ class EventSuccessMomentPresentation {
         effectKind: EventSuccessLiveEffectKind.stepChange,
       ),
       EventSuccessAttendeeMomentKind.liveReveal => EventSuccessMomentPresentation(
-        headline: _revealHeroHeadline(moment, plan),
+        headline: _revealHeroHeadline(l10n, moment),
         body: l10n
             .eventSuccessEventSuccessCompanionScreenStateBodyTheHostControlsThe,
         privacyLine: l10n
@@ -177,7 +174,7 @@ class EventSuccessMomentPresentation {
         body: l10n
             .eventSuccessEventSuccessCompanionScreenStateBodyKeepTheUsefulParts,
         privacyLine: l10n
-            .eventSuccessEventSuccessCompanionScreenStateVisiblecopyThisRecapIsPrivate,
+            .eventSuccessEventSuccessCompanionFeedbackTextThisIsPrivateFirst,
         icon: CatchIcons.night,
         choreography: choreography,
         effectKind: EventSuccessLiveEffectKind.guideComplete,
@@ -215,22 +212,11 @@ EventSuccessAmbientBed _eventSuccessAmbientBedForId(String id) => switch (id) {
 };
 
 String _revealHeroHeadline(
+  AppLocalizations l10n,
   EventSuccessAttendeeMoment moment,
-  EventSuccessPlan plan,
-) {
-  if (plan.revealStatus == EventSuccessRevealStatus.revealed) {
-    if (moment.assignmentModuleId ==
-        EventSuccessModuleCatalog.guidedRotations.id) {
-      return 'Your partners are ready.';
-    }
-    return 'Your group is ready.';
-  }
-  if (moment.assignmentModuleId ==
-      EventSuccessModuleCatalog.guidedRotations.id) {
-    return 'Your next partner is coming up.';
-  }
-  return 'Your group is coming up.';
-}
+) => moment.assignmentModuleId == EventSuccessModuleCatalog.guidedRotations.id
+    ? l10n.companionRevealNextPartner
+    : l10n.companionRevealNextGroup;
 
 EventSuccessLiveEffectKind _revealHeroEffect(EventSuccessPlan plan) {
   if (plan.revealStatus == EventSuccessRevealStatus.revealed) {
@@ -244,14 +230,8 @@ String _heroOrientationLine({
   required bool showSelfCheckIn,
   required bool eventEnded,
 }) {
-  if (attended && eventEnded) {
-    return 'Thanks for coming.';
-  }
-  if (attended) {
-    return 'You’re in.';
-  }
-  if (showSelfCheckIn) {
-    return 'Glad you’re coming. Check in when you get there.';
-  }
-  return 'Glad you’re coming. Come back here when check-in opens.';
+  if (attended && eventEnded) return 'Thanks for coming';
+  if (attended) return 'You’re in';
+  if (showSelfCheckIn) return 'Check in when you get there';
+  return 'Come back here when check-in opens';
 }

@@ -25,6 +25,8 @@ class ProgramJournalRecoverySheet extends ConsumerStatefulWidget {
 
 class _ProgramJournalRecoverySheetState
     extends ConsumerState<ProgramJournalRecoverySheet> {
+  /// On the button, whose place a tablet opens the share panel from.
+  final _exportKey = GlobalKey();
   bool _exporting = false;
   Object? _error;
 
@@ -34,13 +36,13 @@ class _ProgramJournalRecoverySheetState
     return uid.isSettledData && uid.value == widget.accountId;
   }
 
-  Future<void> _export(BuildContext buttonContext) async {
+  Future<void> _export() async {
     if (_exporting || !_current) return;
-    final box = buttonContext.findRenderObject() as RenderBox?;
+    final box = _exportKey.currentContext?.findRenderObject() as RenderBox?;
     final origin = box == null
         ? null
         : box.localToGlobal(Offset.zero) & box.size;
-    final subject = context.l10n.programsRecoveryTitle;
+    final subject = context.l10n.programsRecoverySubject;
     setState(() {
       _exporting = true;
       _error = null;
@@ -70,40 +72,22 @@ class _ProgramJournalRecoverySheetState
   Widget build(BuildContext context) {
     final uid = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
     final current = uid.isSettledData && uid.value == widget.accountId;
-    return CatchSheet.standard(
-      footer: Builder(
-        builder: (buttonContext) => CatchButton.sheet(
-          role: CatchButtonEmphasis.commit,
-
-          label: context.l10n.programsRecoveryExport,
-          status: _exporting
-              ? CatchButtonStatus.loading
-              : CatchButtonStatus.idle,
-          onPressed: current && !_exporting
-              ? () => _export(buttonContext)
-              : null,
-        ),
-      ),
-      title: context.l10n.programsRecoveryTitle,
-      subtitle: context.l10n.programsRecoveryBody,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (!current)
-            CatchNotice.inline(
-              tone: CatchNoticeTone.danger,
-              body: appErrorMessage(
-                const SignInRequiredException('export saved operations'),
-                l10n: context.l10n,
-              ),
-            ),
-          if (current && _error != null)
-            CatchNotice.inline(
-              tone: CatchNoticeTone.danger,
-              body: appErrorMessage(_error!, l10n: context.l10n),
-            ),
-        ],
+    final l10n = context.l10n;
+    final error = current
+        ? _error
+        : const SignInRequiredException('export saved operations');
+    return CatchSheet.sections(
+      [
+        CatchSection(children: [CatchText(l10n.programsRecoveryNote)]),
+      ],
+      title: l10n.programsRecoveryTitle,
+      subtitle: l10n.programsRecoveryBody,
+      error: error == null ? null : appErrorMessage(error, l10n: l10n),
+      primary: CatchDockAction(
+        key: _exportKey,
+        label: l10n.programsRecoveryExport,
+        loading: _exporting,
+        onPressed: current ? _export : null,
       ),
     );
   }
@@ -146,71 +130,58 @@ class ProgramOperationReviewSheet extends ConsumerWidget {
                   .toList() ??
               <ProgramOperationOutboxEntry>[]
         : <ProgramOperationOutboxEntry>[];
-    return CatchSheet.standard(
-      title: context.l10n.programsOperationsReviewTitle,
-      subtitle: context.l10n.programsOperationsReviewBody,
-      child: CatchStack(
-        children: [
-          if (entries.isEmpty)
-            CatchText(
-              context.l10n.programsOperationsReviewEmpty,
-              variant: CatchTextVariant.bodyLead,
-            ),
-          for (final entry in entries)
-            CatchSurface(
-              padding: CatchSurfacePadding.md,
-              child: CatchStack(
-                gap: CatchStackGap.g4,
-                children: [
-                  CatchText(
-                    _operationLabel(context, entry),
-                    variant: CatchTextVariant.titleRow,
-                  ),
-                  CatchText(
-                    AppTimeFormatters.dateTime(entry.createdAt),
-                    variant: CatchTextVariant.bodyMeta,
-                    tone: CatchTextTone.secondary,
-                  ),
-                  CatchText(
-                    (entry.kind == ProgramOperationKind.dispatch
-                            ? (entry.payload['legIds']! as List).map(
-                                (id) =>
-                                    names[id] ??
-                                    context
-                                        .l10n
-                                        .programsOperationsGuestUnavailable,
-                              )
-                            : [
-                                names[entry.payload['legId']] ??
-                                    context
-                                        .l10n
-                                        .programsOperationsGuestUnavailable,
-                              ])
-                        .join(', '),
-                  ),
-                  CatchButton(
-                    label: context.l10n.programsOperationsDismiss,
-                    variant: CatchButtonVariant.secondary,
-                    onPressed: operations?.busy != false
-                        ? null
-                        : () => ref
-                              .read(
-                                programOperationsControllerProvider(
-                                  programId,
-                                  accountId,
-                                ).notifier,
-                              )
-                              .dismissReview(entry.clientOperationId),
-                  ),
-                ],
+    final l10n = context.l10n;
+    String nameOf(Object? legId) =>
+        names[legId] ?? l10n.programsOperationsGuestUnavailable;
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          empty: l10n.programsOperationsReviewEmpty,
+          footer: entries.isEmpty
+              ? null
+              : CatchText(
+                  l10n.programsOperationsReviewNote,
+                  variant: CatchTextVariant.bodyMeta,
+                  tone: CatchTextTone.secondary,
+                ),
+          children: [
+            for (final entry in entries)
+              CatchTaskRow.action(
+                key: ValueKey<String>(
+                  'program-operation-${entry.clientOperationId}',
+                ),
+                title: _operationLabel(context, entry),
+                support: [
+                  if (entry.kind == ProgramOperationKind.dispatch)
+                    (entry.payload['legIds']! as List).map(nameOf).join(', ')
+                  else
+                    nameOf(entry.payload['legId']),
+                  AppTimeFormatters.dateTime(entry.createdAt),
+                ].join(' · '),
+                action: CatchRowEndAction(
+                  label: l10n.programsOperationsDismiss,
+                  onPressed: () => ref
+                      .read(
+                        programOperationsControllerProvider(
+                          programId,
+                          accountId,
+                        ).notifier,
+                      )
+                      .dismissReview(entry.clientOperationId),
+                ),
               ),
-            ),
-          if (operations?.error case final error?)
-            CatchNotice.inline(
-              tone: CatchNoticeTone.danger,
-              body: appErrorMessage(error, l10n: context.l10n),
-            ),
-        ],
+          ],
+        ),
+      ],
+      title: l10n.programsOperationsReviewTitle,
+      subtitle: entries.isEmpty ? null : l10n.programsOperationsReviewBody,
+      error: switch (operations?.error) {
+        final error? => appErrorMessage(error, l10n: l10n),
+        null => null,
+      },
+      secondary: CatchDockAction(
+        label: l10n.programsOperationsReviewDone,
+        onPressed: () => Navigator.of(context).pop(),
       ),
     );
   }

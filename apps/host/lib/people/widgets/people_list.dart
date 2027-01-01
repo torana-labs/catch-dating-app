@@ -37,32 +37,47 @@ class HostPeopleList extends StatelessWidget {
       kicker,
       if (state.filtersOn > 0) hostPeopleFiltersLabel(l10n, state),
     ].join(' · ');
-    Widget rows(HostPeopleState state) => CatchSection(
+    if (state.status == HostPeopleStatus.error) {
+      return CatchErrorState(
+        title: l10n.hostPeopleErrorTitle,
+        message: l10n.hostPeopleErrorBody,
+        retryLabel: l10n.hostPeopleRetry,
+        onRetry: onRetry,
+        mode: CatchErrorStateMode.inline,
+      );
+    }
+    // Filters matched on the rows as they arrive may need several pages
+    // before the first match.
+    final loading =
+        state.status == HostPeopleStatus.loading ||
+        (state.people.isEmpty && state.loadingMore);
+    final shown = loading ? hostPeopleSample : state;
+    final section = CatchSection(
       kicker: heading,
-      empty: state.canLoadMore && state.filtersOn > 0
+      empty: shown.canLoadMore && shown.filtersOn > 0
           ? l10n.hostPeopleEmptySoFar
-          : state.search.trim().isNotEmpty
+          : shown.search.trim().isNotEmpty
           ? l10n.hostPeopleEmptySearch
-          : state.filtersOn > 0
+          : shown.filtersOn > 0
           ? l10n.hostPeopleEmptyFilters
           : l10n.hostPeopleEmpty,
-      more: state.canLoadMore
+      more: shown.canLoadMore
           ? CatchSectionMore(
               key: const ValueKey<String>('host-people-more'),
-              label: state.loadMoreError == null
+              label: shown.loadMoreError == null
                   ? l10n.hostPeopleShowMore
                   : l10n.hostPeopleRetry,
-              status: state.loadingMore
+              status: shown.loadingMore
                   ? CatchButtonStatus.loading
                   : CatchButtonStatus.idle,
-              error: state.loadMoreError == null
+              error: shown.loadMoreError == null
                   ? null
                   : l10n.hostPeopleMoreError,
               onPressed: onLoadMore,
             )
           : null,
       children: [
-        for (final contact in state.people)
+        for (final contact in shown.people)
           PeoplePersonRow(
             key: ValueKey<String>('host-people-row-${contact.contactId}'),
             contact: contact,
@@ -71,21 +86,6 @@ class HostPeopleList extends StatelessWidget {
           ),
       ],
     );
-    final loading = CatchSkeleton.content(child: rows(hostPeopleSample));
-    return switch (state.status) {
-      HostPeopleStatus.loading => loading,
-      HostPeopleStatus.error => CatchErrorState(
-        title: l10n.hostPeopleErrorTitle,
-        message: l10n.hostPeopleErrorBody,
-        retryLabel: l10n.hostPeopleRetry,
-        onRetry: onRetry,
-        mode: CatchErrorStateMode.inline,
-      ),
-      // Filters matched on the rows as they arrive may need several pages
-      // before the first match.
-      HostPeopleStatus.ready when state.people.isEmpty && state.loadingMore =>
-        loading,
-      HostPeopleStatus.ready => rows(state),
-    };
+    return loading ? CatchSkeleton.content(child: section) : section;
   }
 }

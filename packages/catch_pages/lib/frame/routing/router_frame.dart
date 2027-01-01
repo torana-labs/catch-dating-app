@@ -430,6 +430,7 @@ bool _isOwnAccountRoute(String path) =>
     path == Routes.matchesListScreen.path ||
     path == Routes.settingsScreen.path ||
     path == Routes.messagingPermissionsScreen.path ||
+    path == Routes.blockedPeopleScreen.path ||
     path == Routes.formProfilesScreen.path ||
     RegExp(r'^/you/forms/[^/]+$').hasMatch(path) ||
     RegExp(

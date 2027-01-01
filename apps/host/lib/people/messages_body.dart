@@ -199,7 +199,7 @@ class HostMessagesBody extends StatelessWidget {
           body: l10n.hostInboxPartialSources,
           actions: [
             if (state.partialFailed)
-              CatchNoticeAction(
+              CatchNoticeAction.reload(
                 label: l10n.sharedActionTryAgain,
                 onPressed: onRetry,
               ),

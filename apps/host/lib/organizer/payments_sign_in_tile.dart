@@ -69,7 +69,7 @@ class PaymentsSignInTile extends StatelessWidget {
               ),
               tone: CatchNoticeTone.warning,
               actions: [
-                CatchNoticeAction(
+                CatchNoticeAction.reload(
                   label: l10n.hostOrganizerRetry,
                   onPressed: () => send(HostPaymentConnectionAction.retry),
                 ),
