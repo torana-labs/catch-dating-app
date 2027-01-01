@@ -64,7 +64,7 @@
         "packages/catch_pages/lib/**",
         "apps/*/lib/**"
       ],
-      "instruction": "Screen, page and body side gutters belong to CatchPageBody, CatchSectionList, CatchSection, a CatchInsets role or another documented layout primitive. Do not rebuild one from CatchSpacing.screenPx or CatchSpacing.s5. catch_screen_gutter_uses_semantic_insets reports a named page, body or screen padding rebuilt that way, and catch_prefer_semantic_insets reports EdgeInsets composed inline from CatchSpacing."
+      "instruction": "Screen, page and body side gutters belong to CatchPageBody, CatchSection, a CatchInsets role or another documented layout primitive. Do not rebuild one from CatchSpacing.screenPx or CatchSpacing.s5. catch_screen_gutter_uses_semantic_insets reports a named page, body or screen padding rebuilt that way, and catch_prefer_semantic_insets reports EdgeInsets composed inline from CatchSpacing."
     },
     {
       "id": "ASYNC-LOADING-PRESENTATION-001",

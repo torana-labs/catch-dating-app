@@ -8,6 +8,7 @@
     "locked",
     "shared-width",
     "two-lines",
+    "reactions",
     "row-end"
   ],
   "file": "packages/catch_ui/lib/src/components/catch_answer_input.dart",

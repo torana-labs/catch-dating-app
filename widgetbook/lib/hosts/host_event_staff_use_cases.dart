@@ -1,6 +1,8 @@
 import 'package:catch_host_app/events/access/host_event_staff_grant_sheet.dart';
 import 'package:catch_host_app/events/access/host_event_staff_section.dart';
 import 'package:catch_organizers/data/host_event_staff_repository.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/page_preview.dart';
@@ -18,6 +20,9 @@ Widget hostEventStaffSectionState(BuildContext context) =>
     WidgetbookFixtureScope(
       overrides: [
         hostEventStaffRepositoryProvider.overrideWithValue(_DoorStaff()),
+        watchOrganizerProvider(
+          'organizer-preview',
+        ).overrideWithValue(const AsyncData(null)),
       ],
       child: const WidgetbookScrollCatalogFrame(
         title: 'HostEventStaffSection',

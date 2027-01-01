@@ -12,6 +12,7 @@ import 'package:catch_host_app/forms/offer_settings_state.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,34 +58,14 @@ class _HostOfferSettingsEditorState
   bool _choosing = false;
   bool _hydrated = false;
   bool _reuseAttested = false;
-  bool _validityCustom = false;
   int? _validityMinutes;
-  // The text drawers commit on Done; Cancel restores the committed text.
-  String? _openEditor;
-  String _committedMessage = '';
-  String _committedInstructions = '';
-  String? _instructionsError;
+  String _pageUrl = '';
+  String _instructions = '';
+  String _message = '';
 
   /// In [_currency]'s smallest coin.
   int? _amount;
   late String _currency = widget.marketCurrency;
-  final _pageUrl = TextEditingController();
-  final _instructions = TextEditingController();
-  final _message = TextEditingController();
-  final _customValidity = TextEditingController();
-
-  @override
-  void dispose() {
-    for (final controller in [
-      _pageUrl,
-      _instructions,
-      _message,
-      _customValidity,
-    ]) {
-      controller.dispose();
-    }
-    super.dispose();
-  }
 
   bool get _isPaid => _mode != null && _mode != HostOfferSettingsMode.free;
 
@@ -112,20 +93,14 @@ class _HostOfferSettingsEditorState
     if (amount is int && amount > 0) _amount = amount;
     _currency = resolved['currency'] as String? ?? widget.marketCurrency;
     final validity = resolved['offerValidityMinutes'];
-    if (validity is int) {
-      _validityMinutes = validity;
-      _validityCustom = !hostOfferValidityChoices.contains(validity);
-      if (_validityCustom) _customValidity.text = '$validity';
-    }
+    if (validity is int) _validityMinutes = validity;
     final link = resolved['paymentLink'];
     if (link is Map && link['url'] is String) {
-      _pageUrl.text = link['url'] as String;
+      _pageUrl = link['url'] as String;
       _reuseAttested = true;
     }
-    _instructions.text = resolved['paymentInstructions'] as String? ?? '';
-    _committedInstructions = _instructions.text;
-    _message.text = resolved['offerMessageTemplate'] as String? ?? '';
-    _committedMessage = _message.text;
+    _instructions = resolved['paymentInstructions'] as String? ?? '';
+    _message = resolved['offerMessageTemplate'] as String? ?? '';
     _hydrated = true;
   }
 
@@ -135,7 +110,9 @@ class _HostOfferSettingsEditorState
     if (!_hydrated || !_snapshot.canEdit) return;
     final current = _snapshot.editorIntents;
     final amount = _amount;
-    final pageUrl = _pageUrl.text.trim();
+    final pageUrl = _pageUrl.trim();
+    final instructions = _instructions.trim();
+    final message = _message.trim();
     _controller.stage(
       PrivateEventPreferenceIntents(
         usualDurationMinutes: current.usualDurationMinutes,
@@ -144,9 +121,9 @@ class _HostOfferSettingsEditorState
         offerValidityMinutes: _validityMinutes != null
             ? EventSetupValue.set(_validityMinutes!)
             : const EventSetupValue.clear(),
-        offerMessageTemplate: _committedMessage.isEmpty
+        offerMessageTemplate: message.isEmpty
             ? const EventSetupValue.clear()
-            : EventSetupValue.set(_committedMessage),
+            : EventSetupValue.set(message),
         expectedAmountMinor: switch (_mode) {
           HostOfferSettingsMode.free => const EventSetupValue.set(0),
           null => current.expectedAmountMinor,
@@ -163,8 +140,8 @@ class _HostOfferSettingsEditorState
         },
         paymentInstructions:
             _mode == HostOfferSettingsMode.manualInstructions &&
-                _committedInstructions.isNotEmpty
-            ? EventSetupValue.set(_committedInstructions)
+                instructions.isNotEmpty
+            ? EventSetupValue.set(instructions)
             : const EventSetupValue.clear(),
         paymentLink:
             _mode == HostOfferSettingsMode.reusablePage &&
@@ -207,7 +184,7 @@ class _HostOfferSettingsEditorState
         blockers.add(l10n.hostOfferPaymentSetAmount);
       }
       if (_mode == HostOfferSettingsMode.reusablePage) {
-        final page = _pageUrl.text.trim();
+        final page = _pageUrl.trim();
         if (page.isEmpty) {
           blockers.add(l10n.hostOfferPaymentSetPage);
         } else if (!isCanonicalPublicPaymentPageUrl(page)) {
@@ -217,7 +194,7 @@ class _HostOfferSettingsEditorState
         }
       }
       if (_mode == HostOfferSettingsMode.manualInstructions &&
-          _committedInstructions.trim().isEmpty) {
+          _instructions.trim().isEmpty) {
         blockers.add(l10n.hostOfferPaymentSetInstructions);
       }
     }
@@ -311,190 +288,125 @@ class _HostOfferSettingsEditorState
                   l10n: l10n,
                   context: AppErrorContext.event,
                 ),
-                retryLabel: l10n.hostFormsTryAgain,
+                retryLabel: l10n.sharedActionTryAgain,
                 onRetry: () => unawaited(_controller.load()),
               )
-            : CatchPageBody.screen(
-                child: CatchStack(
-                  gap: CatchStackGap.g24,
-                  children: [
-                    if (snapshot.hasPending)
-                      CatchNotice.inline(
-                        key: const ValueKey('offer-payment-pending'),
-                        title: l10n.hostsEventPreferencePending,
-                        body: l10n.hostsEventPreferencePendingBody,
-                        icon: CatchIcons.time,
-                        actions: [
-                          CatchNoticeAction(
-                            label: l10n.hostsEventPreferenceRetry,
-                            onPressed: snapshot.saving
-                                ? null
-                                : () => unawaited(_controller.retryPending()),
-                          ),
-                        ],
-                      ),
-                    if (snapshot.error case final error?)
-                      CatchNotice.inline(
-                        body: appErrorMessage(
-                          error,
-                          l10n: l10n,
-                          context: AppErrorContext.event,
-                        ),
-                        tone: CatchNoticeTone.danger,
-                      ),
-                    HostOfferSettingsModeSection(
-                      mode: _mode,
-                      expanded: _choosing,
-                      editable: editable,
-                      checkoutAvailable: widget.checkoutAvailable,
-                      onSelected: (mode) {
-                        setState(() {
-                          _mode = mode;
-                          _choosing = false;
-                          _openEditor = null;
-                          _instructionsError = null;
-                        });
-                        _stage();
-                      },
-                      onChange: () => setState(() => _choosing = true),
-                    ),
-                    if (_mode case final mode?) ...[
-                      HostOfferSettingsDetailsSection(
-                        mode: mode,
-                        editable: editable,
-                        amount: _amount,
-                        currency: _currency,
-                        onAmount: (amount) {
-                          setState(() => _amount = amount);
-                          _stage();
-                        },
-                        onCurrency: (currency) {
-                          // The number stays; what it counts changes.
-                          final amount = _amount;
-                          setState(() {
-                            _amount = amount == null
-                                ? null
-                                : (currencyMajorUnits(amount, _currency) *
-                                          currencyDefinitionForCode(
-                                            currency,
-                                          ).minorUnitFactor)
-                                      .round();
-                            _currency = currency;
-                          });
-                          _stage();
-                        },
-                        customValidity: _customValidity,
-                        pageUrl: _pageUrl,
-                        instructions: _instructions,
-                        message: _message,
-                        validityCustom: _validityCustom,
-                        validityMinutes: _validityMinutes,
-                        reuseAttested: _reuseAttested,
-                        expiryMillis: _expiryMillis,
-                        openEditor: _openEditor,
-                        instructionsError: _instructionsError,
-                        onFieldChanged: _stage,
-                        onValidity: ({required custom, minutes}) {
-                          setState(() {
-                            _validityCustom = custom;
-                            _validityMinutes = custom
-                                ? int.tryParse(_customValidity.text.trim())
-                                : minutes;
-                          });
-                          _stage();
-                        },
-                        onValidityMinutes: (text) {
-                          _validityMinutes = int.tryParse(text.trim());
-                          _stage();
-                        },
-                        onReuseAttested: (value) {
-                          setState(() => _reuseAttested = value);
-                          _stage();
-                        },
-                        onInstructionsOpen: (open) {
-                          if (editable) {
-                            setState(
-                              () => _openEditor = open ? 'instructions' : null,
-                            );
-                          }
-                        },
-                        onInstructionsCancel: () => setState(() {
-                          _instructions.text = _committedInstructions;
-                          _instructionsError = null;
-                          _openEditor = null;
-                        }),
-                        onInstructionsSubmit: () {
-                          if (_instructions.text.trim().isEmpty) {
-                            setState(
-                              () => _instructionsError =
-                                  l10n.hostsEventPreferenceInvalidValue,
-                            );
-                            return;
-                          }
-                          setState(() {
-                            _committedInstructions = _instructions.text.trim();
-                            _instructionsError = null;
-                            _openEditor = null;
-                          });
-                          _stage();
-                        },
-                        onInstructionsChanged: (_) {
-                          if (_instructionsError != null) {
-                            setState(() => _instructionsError = null);
-                          }
-                        },
-                        onMessageOpen: (open) {
-                          if (editable) {
-                            setState(
-                              () => _openEditor = open ? 'message' : null,
-                            );
-                          }
-                        },
-                        onMessageCancel: () => setState(() {
-                          _message.text = _committedMessage;
-                          _openEditor = null;
-                        }),
-                        onMessageSubmit: () {
-                          setState(() {
-                            _committedMessage = _message.text.trim();
-                            _openEditor = null;
-                          });
-                          _stage();
-                        },
-                      ),
-                      if (mode == HostOfferSettingsMode.personalRequest)
-                        CatchNotice.inline(
-                          title: l10n.hostsEventDefaultsPersonalRequest,
-                          body: l10n.hostOfferPaymentRequestLinksBody,
-                          icon: CatchIcons.link,
-                        ),
-                      HostOfferSettingsConfirmationNotice(mode: mode),
-                      CatchText(
-                        l10n.hostsEventPreferenceProviderHint,
-                        variant: CatchTextVariant.bodySmall,
-                        tone: CatchTextTone.secondary,
+            : CatchPageBody.sections(lane: CatchPageBodySize.reading, [
+                if (snapshot.hasPending)
+                  CatchNotice.inline(
+                    key: const ValueKey('offer-payment-pending'),
+                    title: l10n.hostsEventPreferencePending,
+                    body: l10n.hostsEventPreferencePendingBody,
+                    icon: CatchIcons.time,
+                    actions: [
+                      CatchNoticeAction(
+                        label: l10n.hostsEventPreferenceRetry,
+                        onPressed: () => unawaited(_controller.retryPending()),
                       ),
                     ],
-                    CatchText(
-                      l10n.hostsEventPreferencePublishedHint,
-                      variant: CatchTextVariant.bodySmall,
-                      tone: CatchTextTone.secondary,
-                    ),
-                  ],
+                  ),
+                HostOfferSettingsModeSection(
+                  mode: _mode,
+                  expanded: _choosing,
+                  editable: editable,
+                  checkoutAvailable: widget.checkoutAvailable,
+                  onSelected: (mode) {
+                    setState(() {
+                      _mode = mode;
+                      _choosing = false;
+                    });
+                    _stage();
+                  },
+                  onChange: () => setState(() => _choosing = true),
                 ),
-              ),
+                if (_mode case final mode?) ...[
+                  HostOfferSettingsDetailsSection(
+                    mode: mode,
+                    editable: editable,
+                    amount: _amount,
+                    currency: _currency,
+                    onAmount: (amount) {
+                      setState(() => _amount = amount);
+                      _stage();
+                    },
+                    onCurrency: (currency) {
+                      // The number stays; what it counts changes.
+                      final amount = _amount;
+                      setState(() {
+                        _amount = amount == null
+                            ? null
+                            : (currencyMajorUnits(amount, _currency) *
+                                      currencyDefinitionForCode(
+                                        currency,
+                                      ).minorUnitFactor)
+                                  .round();
+                        _currency = currency;
+                      });
+                      _stage();
+                    },
+                    pageUrl: _pageUrl,
+                    instructions: _instructions,
+                    message: _message,
+                    validityMinutes: _validityMinutes,
+                    reuseAttested: _reuseAttested,
+                    expiryMillis: _expiryMillis,
+                    onPageUrl: (url) {
+                      setState(() => _pageUrl = url);
+                      _stage();
+                    },
+                    onValidity: (minutes) {
+                      setState(() => _validityMinutes = minutes);
+                      _stage();
+                    },
+                    onReuseAttested: (value) {
+                      setState(() => _reuseAttested = value);
+                      _stage();
+                    },
+                    onInstructions: (text) {
+                      setState(() => _instructions = text);
+                      _stage();
+                    },
+                    onMessage: (text) {
+                      setState(() => _message = text);
+                      _stage();
+                    },
+                  ),
+                  if (mode == HostOfferSettingsMode.personalRequest)
+                    CatchNotice.inline(
+                      title: l10n.hostsEventDefaultsPersonalRequest,
+                      body: l10n.hostOfferPaymentRequestLinksBody,
+                      icon: CatchIcons.link,
+                    ),
+                  HostOfferSettingsConfirmationNotice(mode: mode),
+                  CatchText(
+                    l10n.hostsEventPreferenceProviderHint,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
+                ],
+                CatchText(
+                  l10n.hostsEventPreferencePublishedHint,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                ),
+              ]),
         dock: unread != null
             ? null
             : CatchDock(
-                header: CatchText(
-                  blockers.isEmpty ? _summary(l10n) : blockers.first,
-                  key: const ValueKey('offer-payment-dock-line'),
-                  variant: CatchTextVariant.labelAction,
-                  tone: blockers.isEmpty
-                      ? CatchTextTone.inherit
-                      : CatchTextTone.secondary,
-                  maxLines: 2,
-                ),
+                header: snapshot.error != null
+                    ? CatchLocalizedErrorBanner(
+                        snapshot.error!,
+                        context: AppErrorContext.event,
+                      )
+                    : CatchText(
+                        blockers.isEmpty ? _summary(l10n) : blockers.first,
+                        key: const ValueKey('offer-payment-dock-line'),
+                        variant: CatchTextVariant.labelAction,
+                        tone: blockers.isEmpty
+                            ? CatchTextTone.inherit
+                            : CatchTextTone.secondary,
+                        maxLines: 2,
+                      ),
                 primary: CatchDockAction(
                   label: l10n.hostOfferPaymentSave,
                   loading: saving,

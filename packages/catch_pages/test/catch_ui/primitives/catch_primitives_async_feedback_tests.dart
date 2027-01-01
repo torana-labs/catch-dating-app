@@ -332,14 +332,6 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
                 body: 'pay_123',
               ),
               gapH12,
-              gapH12,
-              const CatchGradedImage(
-                enabled: false,
-                child: SizedBox.square(
-                  dimension: 12,
-                  child: ColoredBox(color: Colors.red),
-                ),
-              ),
             ],
           ),
         ),
@@ -390,7 +382,6 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
           CatchPaintSurface(
             width: 180,
             padding: const EdgeInsets.all(16),
-            tone: CatchSurfaceTone.raised,
             borderRole: CatchBorderRole.boundary,
             onTap: () => tapped = true,
             child: const Text('Surface content'),
@@ -623,21 +614,20 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
     expect(find.textContaining('Bad state: boom'), findsOneWidget);
   });
 
-  testWidgets('CatchErrorDetailsAccordion renders expanded details', (
-    tester,
-  ) async {
+  testWidgets('CatchErrorDetailsAccordion opens its details', (tester) async {
     await tester.pumpWidget(
       _wrap(
         CatchErrorDetailsAccordion(
           label: AppLocalizationsEn()
               .coreCatchFrameworkErrorViewTextDeveloperDetails,
           details: 'debug exception details',
-          initiallyExpanded: true,
         ),
       ),
     );
 
-    expect(find.text('Developer details'), findsOneWidget);
+    expect(find.text('debug exception details'), findsNothing);
+    await tester.tap(find.text('Developer details'));
+    await pumpFeatureUi(tester);
     expect(find.text('debug exception details'), findsOneWidget);
   });
 

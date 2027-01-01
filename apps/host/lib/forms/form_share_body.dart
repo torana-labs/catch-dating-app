@@ -2,95 +2,97 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Where the form can go: on WhatsApp, as a story, or embedded in a site.
-enum HostFormShareTarget { whatsapp, story, embed }
+/// What the host can do with the form's link: copy it or the code that embeds
+/// the form, send it on WhatsApp, or hand it to another app.
+enum HostFormShareTarget { link, embed, whatsapp, apps }
 
-/// Sharing a form in board order: the link tile with Copy, then WhatsApp,
-/// Story and Embed.
+/// Sharing a form: its link and its embed code, each with Copy, then the two
+/// ways to send the link on.
 class HostFormShareBody extends StatelessWidget {
   const HostFormShareBody({
     super.key,
     required this.url,
-    required this.onCopy,
     required this.onShare,
+    this.failure,
   });
 
   /// The form's public link; null while it is read.
   final String? url;
-  final VoidCallback onCopy;
   final ValueChanged<HostFormShareTarget> onShare;
+
+  /// What the last press could not do, and why in the host's words.
+  final (HostFormShareTarget, String)? failure;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final url = this.url;
-    final link = CatchSurface(
-      child: CatchStack(
-        direction: CatchStackDirection.row,
-        justify: CatchStackJustify.between,
-        align: CatchStackAlign.center,
-        children: [
-          Expanded(
-            child: CatchStack(
-              gap: CatchStackGap.g2,
-              children: [
-                CatchText(
-                  l10n.hostFormsShareLink,
-                  variant: CatchTextVariant.labelKicker,
-                  tone: CatchTextTone.secondary,
-                ),
-                CatchText(
-                  url == null ? l10n.hostFormsShareLinkLoading : _display(url),
-                  variant: CatchTextVariant.titleRow,
-                  maxLines: 2,
-                ),
-              ],
+    return CatchDataBody<String>(
+      data: switch (url) {
+        null => const CatchData.loading(),
+        final url => CatchData.ready(url),
+      },
+      sample: CatchSkeleton.sampleDescriptionText,
+      sectionsBuilder: (url) {
+        final rows = {
+          HostFormShareTarget.link: CatchFactRow(
+            label: l10n.hostFormsShareLink,
+            value: _display(url),
+            action: CatchRowEndAction(
+              key: const ValueKey<String>('host-form-share-link'),
+              label: l10n.hostFormsShareCopy,
+              semanticLabel: l10n.hostFormsShareCopyLink,
+              onPressed: () => onShare(HostFormShareTarget.link),
             ),
           ),
-          CatchButton(
-            key: const ValueKey<String>('host-form-share-copy'),
-            label: l10n.hostFormsShareCopy,
-            variant: CatchButtonVariant.secondary,
-            size: CatchButtonSize.sm,
-            leading: CatchIcon(CatchIcons.copy),
-            onPressed: url == null ? null : onCopy,
+          HostFormShareTarget.embed: CatchFactRow(
+            label: l10n.hostFormsShareEmbed,
+            value: l10n.hostFormsShareEmbedHelp,
+            action: CatchRowEndAction(
+              key: const ValueKey<String>('host-form-share-embed'),
+              label: l10n.hostFormsShareCopy,
+              semanticLabel: l10n.hostFormsShareCopyEmbed,
+              onPressed: () => onShare(HostFormShareTarget.embed),
+            ),
           ),
-        ],
-      ),
-    );
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        if (url == null) CatchSkeleton.content(child: link) else link,
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g8,
-          equal: true,
-          children: [
-            for (final target in HostFormShareTarget.values)
-              CatchButton(
-                key: ValueKey<String>('host-form-share-${target.name}'),
-                label: switch (target) {
-                  HostFormShareTarget.whatsapp => l10n.hostFormsShareWhatsapp,
-                  HostFormShareTarget.story => l10n.hostFormsShareStory,
-                  HostFormShareTarget.embed => l10n.hostFormsShareEmbed,
-                },
-                leading: CatchIcon(switch (target) {
-                  HostFormShareTarget.whatsapp => CatchIcons.send,
-                  HostFormShareTarget.story => CatchIcons.share,
-                  HostFormShareTarget.embed => CatchIcons.link,
-                }),
-                variant: CatchButtonVariant.secondary,
-                fullWidth: true,
-                onPressed: url == null ? null : () => onShare(target),
-              ),
-          ],
-        ),
-      ],
+          HostFormShareTarget.whatsapp: CatchLinkRow(
+            key: const ValueKey<String>('host-form-share-whatsapp'),
+            title: l10n.hostFormsShareWhatsapp,
+            icon: CatchIcons.chat,
+            onTap: () => onShare(HostFormShareTarget.whatsapp),
+          ),
+          HostFormShareTarget.apps: CatchLinkRow(
+            key: const ValueKey<String>('host-form-share-apps'),
+            title: l10n.hostFormsShareApps,
+            icon: CatchIcons.share,
+            onTap: () => onShare(HostFormShareTarget.apps),
+          ),
+        };
+        return [
+          for (final group in const [
+            [HostFormShareTarget.link, HostFormShareTarget.embed],
+            [HostFormShareTarget.whatsapp, HostFormShareTarget.apps],
+          ])
+            CatchSection(
+              children: [
+                for (final target in group) ...[
+                  if (failure case (
+                    final failed,
+                    final reason,
+                  ) when failed == target)
+                    CatchNotice.inline(
+                      body: reason,
+                      tone: CatchNoticeTone.danger,
+                    ),
+                  rows[target]!,
+                ],
+              ],
+            ),
+        ];
+      },
     );
   }
 
-  /// The link without its scheme or trailing slash, as the board shows it.
+  /// The link without its scheme or trailing slash, as people read it.
   static String _display(String url) => url
       .replaceFirst(RegExp('^https?://'), '')
       .replaceFirst(RegExp(r'/$'), '');

@@ -19,26 +19,42 @@ Future<void> showHostBlockedGuestsSheet(
     context: context,
     builder: (_) => Consumer(
       builder: (context, ref, _) {
-        ref.listen(HostGuestSafetyCommands.letBackMutation, (previous, now) {
-          if (previous?.isPending == true && now.isSuccess) {
-            showCatchNotice(context, l10n.hostEventsGuestsLetBackDone);
-          }
-        });
         final blocks = ref.watch(organizerGuestBlocksProvider(organizerId));
-        final lettingBack = ref.watch(HostGuestSafetyCommands.letBackMutation);
+        // Each guest has an unblock of their own, so one never stands in for
+        // another.
+        final lettingBack = {
+          for (final block in blocks.value ?? const <OrganizerGuestBlock>[])
+            block.uid: ref.watch(
+              HostGuestSafetyCommands.letBackMutation(block.uid),
+            ),
+        };
+        final failed = lettingBack.values
+            .where((lettingBack) => lettingBack.hasError)
+            .firstOrNull;
 
         void letBack(String uid) {
-          if (ref.read(HostGuestSafetyCommands.letBackMutation).isPending) {
-            return;
+          final mutation = HostGuestSafetyCommands.letBackMutation(uid);
+          if (ref.read(mutation).isPending) return;
+          // A failure shows in the sheet, from the mutation, until the next
+          // try.
+          for (final MapEntry(key: other, value: state)
+              in lettingBack.entries) {
+            if (state.hasError) {
+              HostGuestSafetyCommands.letBackMutation(other).reset(ref);
+            }
           }
-          // A failure shows in the sheet, from the mutation.
-          HostGuestSafetyCommands.letBackMutation
+          mutation
               .run(
                 ref,
                 (tx) => tx
                     .get(hostGuestSafetyCommandsProvider.notifier)
                     .letBack(organizerId: organizerId, uid: uid),
               )
+              .then((_) {
+                if (context.mounted) {
+                  showCatchNotice(context, l10n.hostEventsGuestsLetBackDone);
+                }
+              })
               .ignore();
         }
 
@@ -61,7 +77,9 @@ Future<void> showHostBlockedGuestsSheet(
                       },
                       action: CatchRowEndAction(
                         label: l10n.safetySettingsScreenLabelUnblock,
-                        onPressed: () => letBack(block.uid),
+                        onPressed: lettingBack[block.uid]?.isPending ?? false
+                            ? null
+                            : () => letBack(block.uid),
                       ),
                     ),
                 ],
@@ -89,9 +107,9 @@ Future<void> showHostBlockedGuestsSheet(
             ),
           ],
           title: l10n.hostEventsGuestsBlockedLink,
-          error: lettingBack.hasError
+          error: failed != null
               ? mutationErrorMessage(
-                  lettingBack,
+                  failed,
                   l10n: l10n,
                   context: AppErrorContext.event,
                 )

@@ -122,4 +122,26 @@ void main() {
     expect(sent.single[0], 'Sandpiper Kitchen');
     expect(sent.single[2], 'Change of plan: stop 4 is now Sandpiper Kitchen.');
   });
+
+  testWidgets('a message that was not sent says so in its sheet, and the sheet '
+      'stays', (tester) async {
+    final state = _changed();
+    final sent = <String>[];
+    await _pump(
+      tester,
+      HostFormatsCrawlMoveSheet(
+        from: null,
+        to: state.stops[1],
+        host: 'Night Shift Socials',
+        leave: HostFormatsLeave.now,
+        onLeave: (_) {},
+        onSend: sent.add,
+        error: StateError('offline'),
+      ),
+    );
+    final sheet = tester.widget<CatchSheet>(find.byType(CatchSheet));
+    expect(find.text(sheet.error!), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('formats-crawl-send')));
+    expect(sent, hasLength(1));
+  });
 }

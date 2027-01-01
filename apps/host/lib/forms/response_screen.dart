@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_forms/data/host_application_repository.dart';
 import 'package:catch_forms/domain/forms/host_form_conversion.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
@@ -25,6 +27,7 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -75,8 +78,17 @@ class HostResponseScreen extends ConsumerStatefulWidget {
 }
 
 class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
-  final _note = TextEditingController();
+  String _note = '';
   int? _noteRevision;
+
+  /// Why the last try to message them or to step on went nowhere.
+  String? _failure;
+
+  /// The file that did not open at the last try, by its address.
+  String? _fileFailure;
+
+  /// The review being saved is Not now, not the main button's.
+  bool _declining = false;
 
   /// A step is opening the next answer; a second tap waits for it.
   bool _stepping = false;
@@ -86,12 +98,6 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
     responseId: widget.responseId,
     applicationId: widget.applicationId,
   );
-
-  @override
-  void dispose() {
-    _note.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -105,29 +111,54 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
     final conversion = ref.watch(
       hostFormConversionMutation(_conversionKey(detail)),
     );
-    final membership = ref.watch(
-      hostFormMembershipMutation(_reviewKey(detail)),
-    );
-    final busy =
-        review.isPending || conversion.isPending || membership.isPending;
-    final failed =
-        review.hasError || conversion.hasError || membership.hasError;
+    final busy = review.isPending || conversion.isPending;
+    final unsaved = review.hasError
+        ? review
+        : conversion.hasError
+        ? conversion
+        : null;
+    final failure =
+        _failure ??
+        (unsaved == null
+            ? null
+            : mutationErrorMessage(
+                unsaved,
+                l10n: l10n,
+                context: AppErrorContext.applications,
+              ));
     if (application != null && _noteRevision != application.revision) {
       _noteRevision = application.revision;
-      _note.text = application.reviewNote ?? '';
+      _note = application.reviewNote ?? '';
     }
     final state = detail == null
         ? const HostResponseState.loading()
-        : _state(l10n, detail, busy: busy, failed: failed);
+        : _state(l10n, detail);
+    final response = detail?.response?.response;
+    final primary = state.primary;
+    final queue = widget.queue;
+    final sort = queue?.sortTab == null
+        ? null
+        : ref.watch(hostApplicationSortControllerProvider(queue!.request));
+    final sorting =
+        sort != null &&
+        application != null &&
+        detail!.canReview &&
+        _waiting.contains(application.reviewStatus);
+    final notice = failure == null
+        ? null
+        : CatchNotice.inline(body: failure, tone: CatchNoticeTone.danger);
     final body = value.hasError && detail == null
         ? CatchLocalizedErrorState(
             value.error!,
+            title: l10n.hostFormsResponseLoadFailed,
             context: AppErrorContext.formResponses,
             onRetry: _retry,
           )
         : HostResponseBody(
             state: state,
             note: _note,
+            onNote: (note) => setState(() => _note = note),
+            failure: sorting || state.primary != null ? null : failure,
             onOpenFile: _openFile,
             onMembership: detail == null
                 ? null
@@ -152,17 +183,6 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
               null => null,
             },
           );
-    final response = detail?.response?.response;
-    final primary = state.primary;
-    final queue = widget.queue;
-    final sort = queue?.sortTab == null
-        ? null
-        : ref.watch(hostApplicationSortControllerProvider(queue!.request));
-    final sorting =
-        sort != null &&
-        application != null &&
-        detail!.canReview &&
-        _waiting.contains(application.reviewStatus);
     final neighbours = queue == null
         ? (previous: false, next: false)
         : _neighbours(queue);
@@ -210,6 +230,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
         body: body,
         dock: sorting
             ? CatchDock.custom(
+                header: notice,
                 child: HostPileChoiceRow(
                   pile: sort.moves.containsKey(application.applicationId)
                       ? sort.moves[application.applicationId]
@@ -222,6 +243,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
             : detail == null || primary == null
             ? null
             : CatchDock(
+                header: notice,
                 primary: CatchDockAction(
                   label: switch (primary) {
                     HostResponsePrimary.offer => l10n.hostFormsResponseOffer,
@@ -230,18 +252,25 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
                     HostResponsePrimary.continueOffer =>
                       l10n.hostFormsResponseContinueOffer,
                   },
-                  loading: review.isPending || conversion.isPending,
-                  onPressed: busy ? null : () => _primary(primary, detail),
+                  loading:
+                      conversion.isPending || review.isPending && !_declining,
+                  onPressed: () {
+                    if (!busy) unawaited(_primary(primary, detail));
+                  },
                 ),
                 secondary: state.canDecline
                     ? CatchDockAction(
                         label: l10n.hostFormsReviewNotNow,
-                        onPressed: busy
-                            ? null
-                            : () => _review(
-                                detail.application!,
-                                HostApplicationReviewStatus.declined,
-                              ),
+                        loading: review.isPending && _declining,
+                        onPressed: () {
+                          if (busy) return;
+                          unawaited(
+                            _review(
+                              detail.application!,
+                              HostApplicationReviewStatus.declined,
+                            ),
+                          );
+                        },
                       )
                     : null,
               ),
@@ -318,10 +347,12 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
       _openStep(queue, page.inboxEntries, target);
     } on Object catch (error) {
       if (mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.formResponses,
+        setState(
+          () => _failure = appErrorMessage(
+            error,
+            l10n: context.l10n,
+            context: AppErrorContext.formResponses,
+          ),
         );
       }
     } finally {
@@ -366,7 +397,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
     HostApplicationDetail application,
     HostApplicationPile pile,
   ) async {
-    final note = _note.text.trim();
+    final note = _note.trim();
     final changed = note != (application.reviewNote ?? '');
     setState(() => _stepping = true);
     final saved = moveHostApplications(
@@ -408,10 +439,8 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
 
   HostResponseState _state(
     AppLocalizations l10n,
-    HostResponseReviewDetail detail, {
-    required bool busy,
-    required bool failed,
-  }) {
+    HostResponseReviewDetail detail,
+  ) {
     final response = detail.response;
     final application = detail.application;
     final identity = response?.response.identity;
@@ -486,15 +515,15 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
             ),
       membership: switch (detail.communityMembership) {
         null => null,
-        final membership => HostResponseMembership(
-          state: membership.state,
+        final current => HostResponseMembership(
+          state: current.state,
           action: detail.canRevokeMembership
               ? HostCommunityMembershipAction.revoke
               : detail.canGrantMembership
               ? HostCommunityMembershipAction.grant
               : null,
           needsApproval:
-              !membership.isMember &&
+              !current.isMember &&
               application?.reviewStatus != HostApplicationReviewStatus.approved,
         ),
       },
@@ -504,8 +533,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
           detail.canReview &&
           application!.reviewStatus != HostApplicationReviewStatus.declined,
       canMessage: email != null || phone != null,
-      busy: busy,
-      failed: failed,
+      fileFailure: _fileFailure,
     );
   }
 
@@ -599,7 +627,11 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
     HostApplicationDetail application,
     HostApplicationReviewStatus status,
   ) async {
-    final note = _note.text;
+    final note = _note;
+    setState(() {
+      _failure = null;
+      _declining = status == HostApplicationReviewStatus.declined;
+    });
     try {
       await hostFormReviewMutation(application.applicationId).run(
         ref,
@@ -618,14 +650,8 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
         showCatchNotice(context, context.l10n.hostFormsResponseReviewed);
       }
       return true;
-    } on Object catch (error) {
-      if (mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.applications,
-        );
-      }
+    } on Object {
+      // The dock says why until the next try.
       return false;
     }
   }
@@ -637,10 +663,17 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
   ) async {
     final application = detail.application;
     final membership = detail.communityMembership;
-    if (application == null || membership == null) return;
+    if (application == null ||
+        membership == null ||
+        // The sheet was swiped away while this saved.
+        ref
+            .read(hostFormMembershipMutation(application.applicationId))
+            .isPending) {
+      return;
+    }
     final l10n = context.l10n;
     final grant = action == HostCommunityMembershipAction.grant;
-    final reason = await showCatchBottomSheet<String>(
+    await showCatchBottomSheet<String>(
       context: context,
       builder: (_) => HostPeopleTextSheet(
         title: grant
@@ -653,46 +686,39 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
             : l10n.hostFormsMembershipRevokeSave,
         maxLength: 2000,
         lines: 3,
+        onSave: (reason) async {
+          await hostFormMembershipMutation(application.applicationId).run(
+            ref,
+            (tx) => tx
+                .get(hostApplicationsControllerProvider)
+                .decideCommunityMembership(
+                  organizerId: widget.organizerId,
+                  application: application,
+                  membership: membership,
+                  action: action,
+                  reason: reason,
+                  requestId:
+                      'membership_${DateTime.now().microsecondsSinceEpoch}',
+                ),
+          );
+          // Said even when the sheet was swiped away meanwhile.
+          if (!mounted) return;
+          _reload();
+          showCatchNotice(
+            context,
+            grant
+                ? l10n.hostFormsMembershipGranted
+                : l10n.hostFormsMembershipRevokedNotice,
+          );
+        },
       ),
     );
-    if (reason == null || !mounted) return;
-    try {
-      await hostFormMembershipMutation(application.applicationId).run(
-        ref,
-        (tx) => tx
-            .get(hostApplicationsControllerProvider)
-            .decideCommunityMembership(
-              organizerId: widget.organizerId,
-              application: application,
-              membership: membership,
-              action: action,
-              reason: reason,
-              requestId: 'membership_${DateTime.now().microsecondsSinceEpoch}',
-            ),
-      );
-      _reload();
-      if (mounted) {
-        showCatchNotice(
-          context,
-          grant
-              ? l10n.hostFormsMembershipGranted
-              : l10n.hostFormsMembershipRevokedNotice,
-        );
-      }
-    } on Object catch (error) {
-      if (mounted) {
-        showCatchNoticeError(
-          context,
-          error,
-          errorContext: AppErrorContext.applications,
-        );
-      }
-    }
   }
 
   Future<void> _addToPeople(HostFormResponseDetail response) async {
     final responseId = response.response.responseId;
     final blocked = context.l10n.hostFormsResponseAddBlocked;
+    setState(() => _failure = null);
     try {
       await hostFormConversionMutation(responseId).run(ref, (tx) async {
         final controller = tx.get(hostFormsControllerProvider);
@@ -715,8 +741,8 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
       if (mounted) {
         showCatchNotice(context, context.l10n.hostFormsResponseAdded);
       }
-    } on Object catch (error) {
-      if (mounted) showCatchNoticeError(context, error);
+    } on Object {
+      // The dock says why until the next try.
     }
   }
 
@@ -733,37 +759,32 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
     final phone = identity?.phoneE164 ?? detail.application?.outreach.phoneE164;
     final email = identity?.email ?? detail.application?.outreach.email;
     final links = ref.read(externalLinkControllerProvider);
+    final digits = phone?.replaceAll(RegExp(r'[^0-9]'), '');
+    setState(() => _failure = null);
+    var opened = false;
     try {
-      final digits = phone?.replaceAll(RegExp(r'[^0-9]'), '');
-      final opened = digits != null && digits.isNotEmpty
+      opened = digits != null && digits.isNotEmpty
           ? await links.openExternal(Uri.https('wa.me', '/$digits'))
-          : email != null
-          ? await links.open(Uri(scheme: 'mailto', path: email))
-          : false;
-      if (!opened && mounted) {
-        showCatchNoticeError(
-          context,
-          StateError(context.l10n.hostFormsResponseMessageFailed),
-        );
-      }
-    } on Object catch (error) {
-      if (mounted) showCatchNoticeError(context, error);
+          : email != null &&
+                await links.open(Uri(scheme: 'mailto', path: email));
+    } on Object {
+      opened = false;
+    }
+    if (!opened && mounted) {
+      setState(() => _failure = context.l10n.hostFormsResponseMessageFailed);
     }
   }
 
   Future<void> _openFile(HostFormAssetDownload file) async {
+    setState(() => _fileFailure = null);
+    var opened = false;
     try {
-      final opened = await ref
+      opened = await ref
           .read(externalLinkControllerProvider)
           .open(Uri.parse(file.downloadUrl));
-      if (!opened && mounted) {
-        showCatchNoticeError(
-          context,
-          StateError(context.l10n.hostFormsResponseFileFailed),
-        );
-      }
-    } on Object catch (error) {
-      if (mounted) showCatchNoticeError(context, error);
+    } on Object {
+      opened = false;
     }
+    if (!opened && mounted) setState(() => _fileFailure = file.downloadUrl);
   }
 }

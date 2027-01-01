@@ -1,6 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_action_row.dart';
-import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_dock_action.dart';
 import 'package:catch_ui/src/foundations/catch_after_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
@@ -145,14 +144,9 @@ class _CatchDockState extends State<CatchDock> {
   @override
   Widget build(BuildContext context) {
     final CatchDock(:primary, :secondary, :summary, :child) = widget;
-    final tokens = CatchTokens.of(context);
     final place = widget.placementOf(context);
     final safeBottom = MediaQuery.paddingOf(context).bottom;
-    final gutter = switch (CatchRootScope.sizeClassOf(context)) {
-      CatchWindowSize.compact => GeneratedCatchLayoutTokens.gutterCompact,
-      CatchWindowSize.medium => GeneratedCatchLayoutTokens.gutterMedium,
-      CatchWindowSize.expanded => GeneratedCatchLayoutTokens.gutterExpanded,
-    };
+    final gutter = CatchRootScope.gutterOf(context);
     final screen = _observed ?? CatchScreenScope.maybeOf(context);
     // The page's own ground, or nothing until the page reports it: the
     // scaffold behind the dock then shows through, which is the same colour.
@@ -199,24 +193,19 @@ class _CatchDockState extends State<CatchDock> {
               ?header,
               if (primaryButton == null)
                 ?child
+              else if (summary == null)
+                CatchActionRow(
+                  primary: primary,
+                  secondary: secondary,
+                  stacked: true,
+                )
               else ...[
-                if (summary != null)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      end: CatchSpacing.s2,
-                    ),
-                    child: summary,
-                  )
-                else if (secondary != null)
-                  CatchButton(
-                    key: secondary.key,
-                    label: secondary.label,
-                    onPressed: secondary.onPressed,
-                    variant: CatchButtonVariant.quiet,
-                    foregroundColor: secondary.destructive
-                        ? tokens.danger
-                        : null,
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    end: CatchSpacing.s2,
                   ),
+                  child: summary,
+                ),
                 primaryButton,
               ],
               ?footer,

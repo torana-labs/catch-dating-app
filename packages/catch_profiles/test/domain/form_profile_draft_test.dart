@@ -20,6 +20,35 @@ void main() {
     draft.select(field, false);
     expect(draft.selected, isEmpty);
   });
+  test('the basics and a picked answer are needed, an adult birthday too', () {
+    final now = DateTime(2026, 9, 22);
+    final job = FormProfileField(
+      questionId: 'job',
+      destination: FormProfileDestination.catchProfile,
+      canonicalFieldId: 'occupation',
+      label: 'What do you do?',
+      kind: 'shortText',
+      value: '  ',
+    );
+    final draft = FormProfileDraft(
+      reviewFixture(
+        current: {
+          'displayName': 'Sara',
+          'dateOfBirth': '2010-01-01',
+          'gender': 'woman',
+        },
+        fields: [job],
+      ),
+    );
+    expect(draft.missing(now: now), ['dateOfBirth']);
+    draft
+      ..edit('dateOfBirth', '2008-09-22')
+      ..select(job, true);
+    expect(draft.missing(now: now), ['occupation']);
+    draft.edit('occupation', ' Founder ');
+    expect(draft.missing(now: now), isEmpty);
+    expect(draft.request('request').profile['occupation'], 'Founder');
+  });
   test(
     'fractional heights are not silently changed into a different answer',
     () {

@@ -23,8 +23,6 @@ Widget catchInternalPaintSurfaceContract(BuildContext context) {
     contractId: 'catch.surface.paint',
     states: const [
       'surface',
-      'raised',
-      'primary-soft',
       'transparent',
       'tappable',
       'semantic-border',
@@ -35,14 +33,6 @@ Widget catchInternalPaintSurfaceContract(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'surface',
         child: _SurfaceSpec(tone: CatchSurfaceTone.surface),
-      ),
-      WidgetbookContractStateCard(
-        label: 'raised',
-        child: _SurfaceSpec(tone: CatchSurfaceTone.raised),
-      ),
-      WidgetbookContractStateCard(
-        label: 'primary-soft',
-        child: _SurfaceSpec(tone: CatchSurfaceTone.primarySoft),
       ),
       WidgetbookContractStateCard(
         label: 'transparent',
@@ -90,10 +80,6 @@ Widget catchInternalPaintSurfaceContract(BuildContext context) {
         child: const WidgetbookContractWrap(
           children: [
             _SurfaceSpec(label: 'Card', emphasis: CatchSurfaceEmphasis.subtle),
-            _SurfaceSpec(
-              label: 'Raised',
-              emphasis: CatchSurfaceEmphasis.raised,
-            ),
             _SurfaceSpec(
               label: 'Overlay',
               emphasis: CatchSurfaceEmphasis.floating,
@@ -210,37 +196,43 @@ Widget catchMotionViewportContractStates(BuildContext context) {
       'reduced-motion',
     ],
     children: [
-      for (final pose in const [
-        ('initial', CatchRevealViewportVariant.content, 0.0, false),
-        ('mid-transition', CatchRevealViewportVariant.content, 0.5, false),
-        ('settled', CatchRevealViewportVariant.content, 1.0, false),
-        ('mid-reveal', CatchRevealViewportVariant.stationaryMedia, 0.5, false),
-        ('reduced-motion', CatchRevealViewportVariant.content, 0.0, true),
+      for (final (label, stationary, progress, reduced) in const [
+        ('initial', false, 0.0, false),
+        ('mid-transition', false, 0.5, false),
+        ('settled', false, 1.0, false),
+        ('mid-reveal', true, 0.5, false),
+        ('reduced-motion', false, 0.0, true),
       ])
         WidgetbookContractStateCard(
-          label: pose.$1,
+          label: label,
           child: MediaQuery(
-            data: MediaQuery.of(context).copyWith(disableAnimations: pose.$4),
+            data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
             child: SizedBox(
               height: WidgetbookPreviewLayout.revealStageHeight,
               width: double.infinity,
-              child: CatchRevealViewport(
-                variant: pose.$2,
-                animation: AlwaysStoppedAnimation<double>(pose.$3),
-                child: CatchSurface(
-                  child: CatchText(
-                    'Route content',
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.primary,
-                  ),
-                ),
-              ),
+              child: stationary
+                  ? CatchRevealViewport.stationary(
+                      animation: AlwaysStoppedAnimation<double>(progress),
+                      child: _routeContent,
+                    )
+                  : CatchRevealViewport(
+                      animation: AlwaysStoppedAnimation<double>(progress),
+                      child: _routeContent,
+                    ),
             ),
           ),
         ),
     ],
   );
 }
+
+const _routeContent = CatchSurface(
+  child: CatchText(
+    'Route content',
+    variant: CatchTextVariant.bodySmall,
+    tone: CatchTextTone.primary,
+  ),
+);
 
 class _SurfaceSpec extends StatelessWidget {
   const _SurfaceSpec({

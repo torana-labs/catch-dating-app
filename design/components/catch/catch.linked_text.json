@@ -2,7 +2,7 @@
   "id": "catch.linked_text",
   "verification": {
     "vehicle": "widgetbook-contract",
-    "reason": "A linked line, a line whose links have nothing to open, a centered line and night render in the generated Widgetbook contract; catch_linked_text_test pins the template split, the link style and the taps."
+    "reason": "A linked line, a line whose links have nothing to open, and night render in the generated Widgetbook contract; catch_linked_text_test pins the template split, the link style and the taps."
   },
   "name": "CatchLinkedText",
   "status": "active",
@@ -46,25 +46,11 @@
         "dartType": "List<CatchLinkedTextPart>",
         "tsType": "readonly CatchLinkedTextPart[]",
         "notes": "The runs in reading order. CatchLinkedTextPart.fill splits a localized template around its link marks."
-      },
-      {
-        "name": "align",
-        "type": "enum",
-        "required": false,
-        "dartType": "TextAlign?",
-        "tsType": "\"start\" | \"center\" | \"end\"",
-        "values": [
-          "start",
-          "center",
-          "end"
-        ],
-        "notes": "Null follows the text direction."
       }
     ],
     "states": [
       "linked",
       "unlinked",
-      "centered",
       "night"
     ],
     "slots": [],

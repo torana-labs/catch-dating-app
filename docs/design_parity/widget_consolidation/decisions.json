@@ -8075,11 +8075,15 @@
       "clusterId": "pattern-family:section-list-placement-recipes",
       "patternFamilyId": "section-list-placement-recipes",
       "decision": "absorb-into-existing",
-      "canonicalSymbol": "CatchSectionList",
+      "canonicalSymbol": "CatchStack",
       "members": [
         {
-          "name": "CatchSectionList",
+          "name": "CatchStack",
           "action": "keep"
+        },
+        {
+          "name": "CatchSectionList",
+          "action": "absorb"
         },
         {
           "name": "CatchSectionStack",
@@ -8098,9 +8102,9 @@
           "action": "absorb"
         }
       ],
-      "rationale": "Five public section-list Widgets become one const component. Plain and inset sequences share spacing; sliver preserves detail insets; responsive preserves complete-section ordering and field interaction policy; page delegates to the existing scroll, gutter and terminal-clearance owners. Every constructor explicitly requires an empty policy. Four obsolete Widget files are deleted and all callers migrate.",
+      "rationale": "A page lists its sections in CatchPageBody.sections; anywhere else CatchStack with the section gap spaces them. Nothing set the section list's empty state or its lanes.",
       "decidedBy": "owner-delegated -> codex",
-      "date": "2026-09-09",
+      "date": "2027-01-01",
       "status": "implemented"
     },
     {

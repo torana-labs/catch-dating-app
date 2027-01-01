@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:catch_host_app/events/rehearsal_late_join_form.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_message_section.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_state.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_review_sheet.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_runtime_limits_section.dart'
     show chooseRuntimeTime;
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_editor.dart';
@@ -150,15 +152,15 @@ class _HostRehearsalLateJoinSheetState
       final error = pageState.error;
       sections = [
         if (error == null)
-          const CatchLoadingIndicator()
+          const EventAssistanceLoadingSection()
         else
           CatchLocalizedErrorBanner(error, onRetry: _reloadReview),
       ];
     } else if (plan == null || choices == null || selection == null) {
       sections = [
-        CatchText(
-          l10n.hostEventRehearsalStaffReadOnly,
-          tone: CatchTextTone.secondary,
+        CatchNotice.inline(
+          body: l10n.hostEventRehearsalStaffReadOnly,
+          tone: CatchNoticeTone.neutral,
         ),
       ];
     } else {
@@ -168,11 +170,11 @@ class _HostRehearsalLateJoinSheetState
       void choose(HostRehearsalLateJoinChoices next) =>
           setState(() => _choices = next);
       final message = actor.assistanceMessage;
-      final settled =
-          fresh != null &&
-          (form == null ||
-              form.phase == RehearsalAssistancePhase.choosing ||
-              form.phase == RehearsalAssistancePhase.applied);
+      final sending = form?.phase == RehearsalAssistancePhase.submitting;
+      // A change without a clear answer comes first; the directions say so.
+      final unanswered =
+          form?.phase == RehearsalAssistancePhase.retryRequired ||
+          form?.phase == RehearsalAssistancePhase.refreshRequired;
       final directions = HostRehearsalLateJoinForm(
         view: plan.view,
         onGroup: (id) => choose(choices.copyWith(groupId: id)),
@@ -238,7 +240,8 @@ class _HostRehearsalLateJoinSheetState
             attempts: actor.assistanceDelivery?.attempts ?? const [],
             conflicting: actor.assistanceDelivery?.conflictingEvidence ?? false,
             held: _held(form),
-            onSend: settled
+            busy: sending,
+            onSend: fresh != null && !unanswered
                 ? (outcome) => _command(
                     fresh,
                     (editor) => editor.select(
@@ -250,7 +253,7 @@ class _HostRehearsalLateJoinSheetState
                     ),
                   )
                 : null,
-            onReport: settled
+            onReport: fresh != null && !unanswered
                 ? (attemptId, outcome) => _command(
                     fresh,
                     (editor) => editor.select(
@@ -272,7 +275,6 @@ class _HostRehearsalLateJoinSheetState
         sections,
         title: actor?.displayName ?? l10n.hostRehearsalLateJoinTitle,
         subtitle: actor == null ? null : l10n.hostRehearsalLateJoinTitle,
-        action: CatchSectionAction.fact(l10n.hostEventRehearsalBadge),
         error: switch (_startError) {
           null => null,
           final error => appErrorMessage(error, l10n: l10n),
@@ -451,8 +453,8 @@ class _HostRehearsalLateJoinSheetState
     final pending =
         state is RehearsalSettingsForm &&
         {
-          RehearsalSettingsPhase.submitting,
-          RehearsalSettingsPhase.retryRequired,
+          EventAssistancePhase.submitting,
+          EventAssistancePhase.retryRequired,
         }.contains(state.phase);
     if (!pending) {
       ref.read(settings.notifier).close();

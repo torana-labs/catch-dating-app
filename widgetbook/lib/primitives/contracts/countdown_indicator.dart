@@ -7,7 +7,7 @@ import 'package:widgetbook_workspace/primitives/contracts/shell_preview.dart';
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 // Seconds counting down to a reveal on the guest phone. Tickers are off in
-// these previews, so each state holds its first frame.
+// this preview, so it holds its first frame.
 
 Widget _state(
   BuildContext context, {
@@ -36,7 +36,7 @@ Widget catchCountdownIndicatorContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchCountdownIndicator',
     contractId: 'catch.countdown_indicator',
-    states: const ['text', 'ring', 'done'],
+    states: const ['text'],
     children: [
       _state(
         context,
@@ -44,30 +44,6 @@ Widget catchCountdownIndicatorContractStates(BuildContext context) {
         description: 'Big figures over the label.',
         child: const Center(
           child: CatchCountdownIndicator(seconds: 10, label: 'Tables in'),
-        ),
-      ),
-      _state(
-        context,
-        label: 'ring',
-        description: 'The figures inside a ring in the event colour.',
-        child: const Center(
-          child: CatchCountdownIndicator(
-            seconds: 10,
-            label: 'Tables in',
-            variant: CatchCountdownIndicatorVariant.ring,
-          ),
-        ),
-      ),
-      _state(
-        context,
-        label: 'done',
-        description: 'At zero it calls onDone once; the caller moves on.',
-        child: const Center(
-          child: CatchCountdownIndicator(
-            seconds: 1,
-            label: 'Revealing',
-            onDone: widgetbookNoop,
-          ),
         ),
       ),
     ],

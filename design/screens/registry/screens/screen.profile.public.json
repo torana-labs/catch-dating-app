@@ -259,7 +259,7 @@
       "status": "captured",
       "source": "Viewer profile is passed to ProfileSurface unless viewing own profile, enabling compatibility/shared-context rendering without exposing exact location. The public_profile_member fixture also passes shared-event context so the surface can render event-aware profile insight labels.",
       "tests": [
-        "packages/catch_pages/test/profile/profile_surface/profile_card_content_test.dart",
+        "packages/catch_pages/test/profile/profile_surface/profile_view_mapper_test.dart",
         "packages/catch_pages/test/onboarding/user_profile_domain_test.dart"
       ],
       "previewIds": [

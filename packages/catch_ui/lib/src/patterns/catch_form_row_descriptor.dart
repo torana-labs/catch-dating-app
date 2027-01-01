@@ -25,8 +25,6 @@ sealed class CatchFormRowDescriptor<P> {
   final IconData icon;
   final String label;
 
-  String get accordionKey => id;
-
   /// Dispatches without erasing a choice row's item type or producing UI.
   R accept<R>(CatchFormRowVisitor<P, R> visitor);
 }
@@ -55,7 +53,6 @@ final class CatchFormTextRow<P> extends CatchFormRowDescriptor<P> {
     required this.currentValue,
     required this.validationCopy,
     required this.patchForValue,
-    this.fieldName,
     this.currentFieldValue,
     this.emptyValueText,
     this.placeholder,
@@ -78,7 +75,6 @@ final class CatchFormTextRow<P> extends CatchFormRowDescriptor<P> {
   final String currentValue;
   final CatchFormValidationCopy validationCopy;
   final Object? currentFieldValue;
-  final String? fieldName;
   final String? emptyValueText;
   final String? placeholder;
   final String? inputHint;
@@ -129,7 +125,6 @@ final class CatchFormSingleChoiceRow<P, T> extends CatchFormRowDescriptor<P> {
     required this.itemLabel,
     required this.value,
     required this.patchForValue,
-    this.fieldName,
     this.emptyValueText,
     this.contractValue,
     this.contract,
@@ -138,16 +133,12 @@ final class CatchFormSingleChoiceRow<P, T> extends CatchFormRowDescriptor<P> {
   final List<T> values;
   final String Function(T value) itemLabel;
   final T? value;
-  final String? fieldName;
 
   /// What the row says while nothing is chosen, such as "Do you smoke?".
   final String? emptyValueText;
   final String Function(T value)? contractValue;
   final CatchContractFieldConstraints? contract;
   final P Function(T? value) patchForValue;
-
-  @override
-  String get accordionKey => fieldName ?? id;
 
   @override
   R accept<R>(CatchFormRowVisitor<P, R> visitor) =>
@@ -164,7 +155,6 @@ final class CatchFormMultiChoiceRow<P, T> extends CatchFormRowDescriptor<P> {
     required this.itemLabel,
     required this.selected,
     required this.patchForValues,
-    this.fieldName,
     this.emptyValueText,
     this.helperText,
     this.itemAccent,
@@ -178,7 +168,6 @@ final class CatchFormMultiChoiceRow<P, T> extends CatchFormRowDescriptor<P> {
   final List<T> values;
   final String Function(T value) itemLabel;
   final List<T> selected;
-  final String? fieldName;
   final String? emptyValueText;
   final String? helperText;
   final Color? Function(T item)? itemAccent;
@@ -188,9 +177,6 @@ final class CatchFormMultiChoiceRow<P, T> extends CatchFormRowDescriptor<P> {
   final bool showOptionalLabel;
   final CatchContractFieldConstraints? contract;
   final P Function(List<T> values) patchForValues;
-
-  @override
-  String get accordionKey => fieldName ?? id;
 
   @override
   R accept<R>(CatchFormRowVisitor<P, R> visitor) =>
@@ -203,16 +189,11 @@ final class CatchFormCustomRow<P> extends CatchFormRowDescriptor<P> {
     required super.icon,
     required super.label,
     required this.build,
-    this.fieldName,
     this.contract,
   });
 
-  final String? fieldName;
   final CatchContractFieldConstraints? contract;
   final Widget Function(BuildContext context, CatchFormRowScope<P> scope) build;
-
-  @override
-  String get accordionKey => fieldName ?? id;
 
   @override
   R accept<R>(CatchFormRowVisitor<P, R> visitor) => visitor.custom(this);

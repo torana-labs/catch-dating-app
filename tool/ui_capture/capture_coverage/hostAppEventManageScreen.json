@@ -3,6 +3,13 @@
   "status": "captured",
   "priority": "P1",
   "captureIds": [
+    "host_matches_board",
+    "host_matches_standings",
+    "host_matches_turns",
+    "host_matches_turns_marks",
+    "host_matches_no_courts",
+    "host_matches_loading",
+    "host_matches_error",
     "host_event_changes_waiting",
     "host_event_requests",
     "host_event_requests_picking",
@@ -68,7 +75,15 @@
     "host_rules_teams",
     "host_report_run",
     "host_report_courts",
-    "host_report_supper"
+    "host_report_supper",
+    "host_assistance_change_groups_sheet",
+    "host_assistance_change_pairs_sheet",
+    "host_assistance_moving_event_tools",
+    "host_assistance_help_queue_sheet",
+    "host_assistance_help_sheet",
+    "host_assistance_delivery_queue_sheet",
+    "host_assistance_delivery_sheet",
+    "host_assistance_messages_sheet"
   ],
   "reason": "Every host event link opens the rebuilt screens through this route: the event workspace, guest lists, live console, run and crawl boards, and report each have deterministic captures, and the route itself has loading, error, offline, not-found and unauthorized captures on its live section. No empty page of its own: each section draws its own empty line."
 }

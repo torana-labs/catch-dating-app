@@ -27,7 +27,7 @@ describe("CatchChip Dart parity", () => {
     expect(css).toContain("--catch-chip-check-size: 12px;");
   });
   it("uses the native text roles and token padding instead of surface typography", () => {
-    expect(dart).toMatch(/CatchTextStyles\.(labelL|titleS)\(context, color: foreground\)/);
+    expect(dart).toContain("CatchTextVariant.labelAction");
     expect(ts).toContain('variant="label-action"');
     expect(css).toContain("padding: var(--catch-space-s2) var(--catch-space-micro14)");
     expect(css).toContain("padding: var(--catch-space-micro10) var(--catch-space-s4)");

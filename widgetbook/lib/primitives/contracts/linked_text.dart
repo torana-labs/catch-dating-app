@@ -21,7 +21,7 @@ Widget catchLinkedTextContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchLinkedText',
     contractId: 'catch.linked_text',
-    states: const ['linked', 'unlinked', 'centered', 'night'],
+    states: const ['linked', 'unlinked', 'night'],
     children: [
       WidgetbookContractStateCard(
         label: 'linked',
@@ -37,16 +37,6 @@ Widget catchLinkedTextContractStates(BuildContext context) {
             'address, reads as plain text.',
         child: _Sample(
           child: CatchLinkedText(parts: _termsLine(linked: false)),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'centered',
-        description: 'Under a centered form, the line centers with it.',
-        child: _Sample(
-          child: CatchLinkedText(
-            parts: _termsLine(linked: true),
-            align: TextAlign.center,
-          ),
         ),
       ),
       WidgetbookContractStateCard(

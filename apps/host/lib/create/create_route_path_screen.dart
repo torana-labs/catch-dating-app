@@ -99,7 +99,6 @@ class _CreateRoutePathScreenState extends State<CreateRoutePathScreen> {
           placement: CatchDockPlacement.bar,
           header: CatchStack(
             direction: CatchStackDirection.row,
-            gap: CatchStackGap.g8,
             align: CatchStackAlign.center,
             children: [
               Expanded(
@@ -113,16 +112,14 @@ class _CreateRoutePathScreenState extends State<CreateRoutePathScreen> {
                   tone: CatchTextTone.secondary,
                 ),
               ),
-              CatchButton(
+              CatchButton.text(
                 key: const ValueKey<String>('create-route-path-undo'),
                 label: l10n.hostsRoutePathBuilderUndo,
-                variant: CatchButtonVariant.quiet,
                 onPressed: empty ? null : () => setState(_path.removeLast),
               ),
-              CatchButton(
+              CatchButton.text(
                 key: const ValueKey<String>('create-route-path-clear'),
                 label: l10n.hostsRoutePathBuilderClear,
-                variant: CatchButtonVariant.quiet,
                 onPressed: empty ? null : () => setState(_path.clear),
               ),
             ],

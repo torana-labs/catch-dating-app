@@ -2,8 +2,11 @@ import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/parts/host_form_labels.dart';
 import 'package:catch_forms/parts/host_form_response_row.dart';
+import 'package:catch_host_app/forms/form_samples.dart';
 import 'package:catch_host_app/forms/form_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -42,154 +45,139 @@ class HostFormDetailBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final form = state.form;
-    if (state.status == HostFormStatus.loading || form == null) {
-      return CatchPageBody.screen(
-        gap: CatchPageBodyGap.tight,
-        children: [
-          CatchSkeleton.content(
-            child: CatchSection(
+    return CatchDataBody<HostFormState>(
+      data: state.status == HostFormStatus.loading || state.form == null
+          ? const CatchData.loading()
+          : CatchData.ready(state),
+      sample: hostFormSample,
+      sectionsBuilder: (state) {
+        final answers = state.form!.submittedResponseCount;
+        final consequences = state.consequences;
+        return [
+          if (state.publishFailure case final failure?)
+            CatchNotice.inline(
+              key: const ValueKey<String>('host-form-publish-failed'),
+              body: failure,
+              tone: CatchNoticeTone.danger,
+            ),
+          if (state.analytics case final analytics?)
+            CatchMetricSection(
               children: [
-                for (var index = 0; index < 3; index++)
-                  const CatchIndexRow(
-                    title: CatchSkeleton.samplePersonName,
-                    subtitle: CatchSkeleton.sampleSupportingText,
-                    end: CatchRowEnd.none(),
-                    onTap: null,
+                CatchMetricTile.stat(
+                  label: l10n.hostFormsStatOpened,
+                  value: '${analytics.opens}',
+                ),
+                CatchMetricTile.stat(
+                  label: l10n.hostFormsStatStarted,
+                  value: '${analytics.starts}',
+                  note: analytics.opens == 0
+                      ? null
+                      : l10n.hostFormsStatOfOpens(
+                          percent: (analytics.starts * 100 / analytics.opens)
+                              .round(),
+                        ),
+                ),
+                CatchMetricTile.stat(
+                  label: l10n.hostFormsStatSent,
+                  value: '${analytics.submissions}',
+                  note: l10n.hostFormsStatFinished(
+                    percent: (analytics.completionRate * 100).round(),
                   ),
+                ),
               ],
             ),
-          ),
-        ],
-      );
-    }
-    final analytics = state.analytics;
-    final consequences = state.consequences;
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        if (analytics != null)
-          CatchMetricSection(
+          CatchSection(
+            title: l10n.hostFormsWaitingTitle,
+            note: state.waiting.isEmpty
+                ? null
+                : l10n.hostFormsWaitingNote(count: state.waiting.length),
+            empty: state.waitingPending ? null : l10n.hostFormsWaitingEmpty,
             children: [
-              CatchMetricTile.stat(
-                label: l10n.hostFormsStatOpened,
-                value: '${analytics.opens}',
-              ),
-              CatchMetricTile.stat(
-                label: l10n.hostFormsStatStarted,
-                value: '${analytics.starts}',
-                note: analytics.opens == 0
-                    ? null
-                    : l10n.hostFormsStatOfOpens(
-                        percent: (analytics.starts * 100 / analytics.opens)
-                            .round(),
-                      ),
-              ),
-              CatchMetricTile.stat(
-                label: l10n.hostFormsStatSent,
-                value: '${analytics.submissions}',
-                note: l10n.hostFormsStatFinished(
-                  percent: (analytics.completionRate * 100).round(),
+              for (final entry in state.waiting.take(_waitingShown)) ...[
+                if (state.letInFailures[entry.application?.applicationId]
+                    case final failure?)
+                  CatchLocalizedErrorBanner(
+                    failure,
+                    context: AppErrorContext.applications,
+                  ),
+                HostFormResponseRow(
+                  key: ValueKey<String>('host-form-waiting-${entry.entryId}'),
+                  entry: entry,
+                  now: now,
+                  onTap: () => onOpenResponse(entry),
+                  action: CatchRowEndAction(
+                    label: l10n.hostFormsLetIn,
+                    onPressed:
+                        state.lettingIn.contains(
+                          entry.application?.applicationId,
+                        )
+                        ? null
+                        : () => onLetIn(entry),
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
-        if (state.letInFailed)
-          CatchNotice.inline(
-            body: l10n.hostFormsLetInFailed,
-            tone: CatchNoticeTone.danger,
-          ),
-        CatchSection(
-          title: l10n.hostFormsWaitingTitle,
-          note: state.waiting.isEmpty
-              ? null
-              : l10n.hostFormsWaitingNote(count: state.waiting.length),
-          empty: state.waitingPending ? null : l10n.hostFormsWaitingEmpty,
-          children: [
-            for (final entry in state.waiting.take(_waitingShown))
-              HostFormResponseRow(
-                key: ValueKey<String>('host-form-waiting-${entry.entryId}'),
-                entry: entry,
-                now: now,
-                onTap: () => onOpenResponse(entry),
-                action: CatchRowEndAction(
-                  label: l10n.hostFormsLetIn,
-                  onPressed:
-                      state.lettingIn.contains(entry.application?.applicationId)
-                      ? null
-                      : () => onLetIn(entry),
+          if (state.latest case final latest?)
+            CatchSection(
+              key: const ValueKey<String>('host-form-latest'),
+              title: l10n.hostAudienceLatestResponse,
+              children: [
+                HostFormResponseRow(
+                  entry: latest,
+                  now: now,
+                  onTap: () => onOpenResponse(latest),
                 ),
-              ),
-            if (form.submittedResponseCount > 0)
-              CatchIndexRow(
-                key: const ValueKey<String>('host-form-see-all'),
-                title: l10n.hostFormsSeeAllAnswers(
-                  count: form.submittedResponseCount,
-                ),
-                onTap: onSeeAll,
-                density: CatchIndexRowSize.compact,
-                end: const CatchRowEnd.opens(),
-              ),
-          ],
-        ),
-        if (state.latest case final latest?)
-          CatchSection(
-            key: const ValueKey<String>('host-form-latest'),
-            title: l10n.hostAudienceLatestResponse,
-            children: [
-              HostFormResponseRow(
-                entry: latest,
-                now: now,
-                onTap: () => onOpenResponse(latest),
-              ),
-            ],
-          ),
-        if (onResults != null || onPayments != null)
+              ],
+            ),
           CatchSection(
             children: [
-              if (onResults != null)
-                CatchIndexRow(
+              if (answers > 0)
+                CatchLinkRow(
+                  key: const ValueKey<String>('host-form-see-all'),
+                  title: l10n.hostFormsResponsesTitle,
+                  value: '$answers',
+                  onTap: onSeeAll,
+                ),
+              if (onResults case final onResults?)
+                CatchLinkRow(
                   key: const ValueKey<String>('host-form-results'),
                   title: l10n.hostFormsAnalyticsAction,
-                  icon: CatchIcons.insights,
                   onTap: onResults,
-                  density: CatchIndexRowSize.compact,
-                  end: const CatchRowEnd.opens(),
                 ),
-              if (onPayments != null)
-                CatchIndexRow(
+              if (onPayments case final onPayments?)
+                CatchLinkRow(
                   key: const ValueKey<String>('host-form-payments'),
                   title: l10n.hostFormPaymentsTitle,
-                  icon: CatchIcons.receipt,
                   onTap: onPayments,
-                  density: CatchIndexRowSize.compact,
-                  end: const CatchRowEnd.opens(),
                 ),
             ],
           ),
-        CatchSection(
-          title: l10n.hostFormsThenTitle,
-          action: CatchSectionAction(
-            label: l10n.hostFormsThenChange,
-            onPressed: onChangeConsequences,
+          CatchSection(
+            title: l10n.hostFormsThenTitle,
+            action: CatchSectionAction.opens(
+              label: l10n.hostFormsThenChange,
+              onPressed: onChangeConsequences,
+            ),
+            empty: l10n.hostFormsThenEmpty,
+            children: [
+              if (consequences.isNotEmpty)
+                CatchStepList(
+                  steps: [
+                    for (final kind in consequences)
+                      CatchStepRowData(
+                        title: hostFormConsequenceText(l10n, kind),
+                      ),
+                  ],
+                ),
+            ],
           ),
-          empty: l10n.hostFormsThenEmpty,
-          children: [
-            for (final (index, kind) in consequences.indexed)
-              CatchIndexRow(
-                title: hostFormConsequenceText(l10n, kind),
-                onTap: null,
-                end: const CatchRowEnd.none(),
-                density: CatchIndexRowSize.compact,
-                leading: CatchMarker.number(index + 1),
-              ),
-          ],
-        ),
-      ],
+        ];
+      },
     );
   }
 
-  /// The waiting rows the page shows before See all.
+  /// The waiting rows the page shows; every answer is one row below.
   static const _waitingShown = 3;
 }
 
@@ -239,7 +227,7 @@ class HostFormTitleCard extends StatelessWidget {
             status: state.busy
                 ? CatchButtonStatus.loading
                 : CatchButtonStatus.idle,
-            onPressed: state.busy ? null : onPublish,
+            onPressed: onPublish,
           )
         else
           CatchButton(

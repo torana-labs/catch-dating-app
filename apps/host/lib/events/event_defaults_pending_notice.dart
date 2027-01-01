@@ -9,11 +9,15 @@ class HostEventDefaultsPendingNotice extends StatelessWidget {
   const HostEventDefaultsPendingNotice({
     super.key,
     required this.onRetry,
+    this.sending = false,
     this.error,
   });
 
-  /// Sends the same save again; null while it is on its way.
+  /// Sends the same save again.
   final VoidCallback? onRetry;
+
+  /// It is on its way again.
+  final bool sending;
 
   /// Why the last try failed; null before one did, as after the app was closed.
   final Object? error;
@@ -34,6 +38,7 @@ class HostEventDefaultsPendingNotice extends StatelessWidget {
       CatchNoticeAction(
         label: context.l10n.hostsEventDefaultsRetryUpdate,
         onPressed: onRetry,
+        status: sending ? CatchButtonStatus.loading : CatchButtonStatus.idle,
       ),
     ],
   );

@@ -1,6 +1,5 @@
 import 'package:catch_host_app/programs/planner/parts/program_guest_groups_section.dart';
-import 'package:catch_host_app/programs/planner/parts/program_guest_reply_row.dart';
-import 'package:catch_host_app/programs/planner/parts/program_household_reply_row.dart';
+import 'package:catch_host_app/programs/planner/parts/program_reply_line.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -10,7 +9,7 @@ import 'package:flutter/widgets.dart';
 
 /// The guest list on a phone in board order: how many guests, Add guests,
 /// People or Households and the reply filter, then every person, or every
-/// household with the reply key and the ones worth making, and the guest
+/// household and the ones worth making, and the guest
 /// groups with their hotels. With nobody on it, Add guests is the only
 /// thing to do.
 class HostProgramGuestsBody extends StatelessWidget {
@@ -76,8 +75,15 @@ class HostProgramGuestsBody extends StatelessWidget {
             icon: CatchIcons.people,
             title: l10n.programsGuestsEmptyTitle,
             message: add == null ? null : l10n.hostProgramGuestsEmptyMessage,
+            actions: [
+              if (onAddGuests != null)
+                CatchButton(
+                  key: const ValueKey<String>('host-programme-guests-add'),
+                  label: l10n.hostProgramAddGuests,
+                  onPressed: onAddGuests,
+                ),
+            ],
           ),
-          ?add,
         ],
       );
     }
@@ -104,79 +110,140 @@ class HostProgramGuestsBody extends StatelessWidget {
             state: state,
             onNewHousehold: onNewHousehold,
           ),
-        CatchSectionColumnsLayout(
-          labels: names,
-          builder: (context, hasRoom) => CatchStack(
-            gap: CatchStackGap.g16,
+        if (byHousehold) ...[
+          CatchSection(
+            title: l10n.hostProgramGuestsHouseholds,
+            action: switch (onNewHousehold) {
+              final create? => CatchSectionAction(
+                label: l10n.hostProgramHouseholdNew,
+                onPressed: () => create(null),
+              ),
+              null => null,
+            },
+            empty: state.households.isEmpty
+                ? l10n.hostProgramHouseholdsEmpty
+                : l10n.hostProgramGuestsFilterEmpty,
             children: [
-              if (byHousehold) ...[
-                if (functions.isNotEmpty && hasRoom) const ProgramReplyKeyRow(),
-                CatchSection(
-                  title: l10n.hostProgramGuestsHouseholds,
-                  action: switch (onNewHousehold) {
-                    final create? => CatchSectionAction(
-                      label: l10n.hostProgramHouseholdNew,
-                      onPressed: () => create(null),
-                    ),
-                    null => null,
-                  },
-                  empty: state.households.isEmpty
-                      ? l10n.hostProgramHouseholdsEmpty
-                      : l10n.hostProgramGuestsFilterEmpty,
-                  children: [
-                    if (state.filtered(filter).isNotEmpty &&
-                        functions.isNotEmpty &&
-                        hasRoom)
-                      ProgramGridHeader(names: names),
-                    for (final household in state.filtered(filter))
-                      ProgramHouseholdReplyRow(
-                        key: ValueKey<String>(
-                          'host-programme-household-${household.id}',
-                        ),
-                        household: household,
-                        names: hasRoom ? null : names,
-                        onTap: () => onOpenHousehold(household),
-                      ),
-                  ],
-                ),
-                if (state.unaffiliated case final guests when guests.isNotEmpty)
-                  ProgramNoHouseholdSection(
-                    state: state,
-                    guests: guests,
-                    names: hasRoom ? null : names,
-                    onEditGuest: onOpenGuest,
+              for (final household in state.filtered(filter))
+                CatchLinkRow(
+                  key: ValueKey<String>(
+                    'host-programme-household-${household.id}',
                   ),
-              ] else
-                CatchSection(
-                  empty: l10n.hostProgramGuestsFilterEmpty,
-                  children: [
-                    if (state.filteredPeople(filter).isNotEmpty &&
-                        functions.isNotEmpty &&
-                        hasRoom)
-                      ProgramGridHeader(names: names),
-                    for (final person in state.filteredPeople(filter))
-                      ProgramGuestReplyRow(
-                        key: ValueKey<String>(
-                          'host-programme-guest-${person.guest.guestId}',
-                        ),
-                        person: person,
-                        names: hasRoom ? null : names,
-                        onTap: switch (onOpenGuest) {
-                          final open? => () => open(person.guest),
-                          null => null,
-                        },
-                      ),
-                  ],
+                  title: household.label,
+                  value: l10n.hostProgramGuestCount(
+                    count: household.members.length,
+                  ),
+                  support: [
+                    programHouseholdReplyLine(
+                      l10n,
+                      names: names,
+                      cells: household.cells,
+                    ),
+                    if (household.groups.isNotEmpty)
+                      household.groups.join(' · '),
+                  ].where((line) => line.isNotEmpty).join('\n'),
+                  onTap: () => onOpenHousehold(household),
                 ),
             ],
           ),
-        ),
+          if (state.unaffiliated.isNotEmpty)
+            ProgramNoHouseholdSection(state: state, onOpenGuest: onOpenGuest),
+        ] else
+          CatchSection(
+            empty: l10n.hostProgramGuestsFilterEmpty,
+            children: [
+              for (final person in state.filteredPeople(filter))
+                ProgramPersonRow(
+                  key: ValueKey<String>(
+                    'host-programme-guest-${person.guest.guestId}',
+                  ),
+                  person: person,
+                  functions: names,
+                  onTap: switch (onOpenGuest) {
+                    final open? => () => open(person.guest),
+                    null => null,
+                  },
+                ),
+            ],
+          ),
         ProgramGuestGroupsSection(
           groups: groups,
           hotels: state.detail?.hotels ?? const <ProgramHotel>[],
           onEditGroup: onEditGroup,
         ),
       ],
+    );
+  }
+}
+
+/// The people who are in no household.
+class ProgramNoHouseholdSection extends StatelessWidget {
+  const ProgramNoHouseholdSection({
+    super.key,
+    required this.state,
+    required this.onOpenGuest,
+  });
+
+  final HostProgramState state;
+  final ValueChanged<ProgramGuestRow>? onOpenGuest;
+
+  @override
+  Widget build(BuildContext context) {
+    final people = [
+      for (final person in state.people)
+        if (person.household == null) person,
+    ];
+    return CatchSection(
+      key: const ValueKey<String>('host-programme-no-household'),
+      title: context.l10n.programsGuestsNoHousehold,
+      children: [
+        for (final person in people)
+          ProgramPersonRow(
+            key: ValueKey<String>(
+              'host-programme-guest-${person.guest.guestId}',
+            ),
+            person: person,
+            functions: [for (final function in state.functions) function.name],
+            onTap: switch (onOpenGuest) {
+              final open? => () => open(person.guest),
+              null => null,
+            },
+          ),
+      ],
+    );
+  }
+}
+
+/// One person on the guest list: what they answered, in words, then their
+/// household and groups.
+class ProgramPersonRow extends StatelessWidget {
+  const ProgramPersonRow({
+    super.key,
+    required this.person,
+    required this.functions,
+    required this.onTap,
+  });
+
+  final HostProgramPerson person;
+
+  /// The functions' names, in the order of the person's replies.
+  final List<String> functions;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final about = [?person.household, ...person.groups];
+    return CatchPersonRow(
+      name: person.guest.displayName,
+      support: [
+        programReplyLine(
+          context.l10n,
+          names: functions,
+          replies: person.replies,
+        ),
+        if (about.isNotEmpty) about.join(' · '),
+      ].where((line) => line.isNotEmpty).join('\n'),
+      onTap: onTap,
     );
   }
 }
@@ -239,7 +306,6 @@ class HostProgramGuestFilterTabBar extends StatelessWidget {
             },
             selected: waiting,
             mode: CatchChipMode.multiple,
-            size: CatchChipSize.sm,
             onPressed: () => onFilter(
               waiting
                   ? HostProgramGuestFilter.all

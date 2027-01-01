@@ -125,19 +125,23 @@ class PaymentHistoryBody extends StatelessWidget {
   List<PaymentHistoryRow> refunds,
 ) {
   if (refunds.isEmpty) return null;
-  final currency = refunds.first.payment.currency;
-  final sameCurrency = refunds.every((r) => r.payment.currency == currency);
-  final outstanding = [
-    for (final row in refunds)
-      if (row.payment.cancellationRefund case final refund?)
-        refund.targetAmountMinor - refund.confirmedAmountMinor,
-  ];
-  final single = refunds.length == 1 || !sameCurrency;
-  final amount = EventFormatters.priceInPaise(
-    single ? outstanding.first : outstanding.fold(0, (a, b) => a + b),
-    currencyCode: currency,
-  );
-  if (!single) {
+  // Different currencies never add up, so each one gets its own total.
+  final totals = <String, int>{};
+  for (final row in refunds) {
+    if (row.payment.cancellationRefund case final refund?) {
+      final due = refund.targetAmountMinor - refund.confirmedAmountMinor;
+      totals.update(
+        row.payment.currency,
+        (total) => total + due,
+        ifAbsent: () => due,
+      );
+    }
+  }
+  final amount = [
+    for (final MapEntry(key: currency, value: total) in totals.entries)
+      EventFormatters.priceInPaise(total, currencyCode: currency),
+  ].join(' · ');
+  if (refunds.length > 1) {
     return (
       title: l10n.paymentsHistoryRefundsOnTheirWay(amount: amount),
       body: l10n.paymentsHistoryRefundsOnTheirWayBody,

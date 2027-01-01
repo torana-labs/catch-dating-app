@@ -232,9 +232,16 @@ void main() {
       tester,
       stateFor(
         status: status,
-        yourBooking: const EventPageYourBooking(chat: EventPageChat.failed),
+        yourBooking: const EventPageYourBooking(
+          chat: EventPageChat.failed,
+          canLeave: true,
+        ),
       ),
       onRetryChat: () => retried += 1,
+    );
+    expect(
+      tester.getTopLeft(find.byType(CatchNotice)).dy,
+      greaterThan(tester.getTopLeft(find.text(l10n.eventPageManageTitle)).dy),
     );
     await tester.tap(find.text(l10n.eventPageChatRetry));
     expect(retried, 1);

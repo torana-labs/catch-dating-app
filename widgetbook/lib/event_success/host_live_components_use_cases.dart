@@ -21,7 +21,6 @@ Widget previewSpatialAttendeeRow(BuildContext context) =>
           unitLabel: 'Table 1',
           profile: null,
           selected: true,
-          pending: false,
           canDrag: false,
           onSelect: (_) async {},
         ),

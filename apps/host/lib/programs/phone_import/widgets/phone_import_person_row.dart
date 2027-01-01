@@ -11,13 +11,17 @@ class PhoneImportPersonRow extends StatelessWidget {
     super.key,
     required this.entry,
     required this.sharedPhone,
+    required this.sending,
     required this.onOpen,
     this.onAdd,
   });
 
   final PhoneImportEntry entry;
   final bool sharedPhone;
-  final VoidCallback? onOpen;
+
+  /// On the way to the guest list, so nothing about them changes now.
+  final bool sending;
+  final VoidCallback onOpen;
   final VoidCallback? onAdd;
 
   @override
@@ -28,13 +32,15 @@ class PhoneImportPersonRow extends StatelessWidget {
     return CatchPersonRow(
       name: name,
       support: _meta(l10n),
-      onTap: onOpen,
+      onTap: sending ? null : onOpen,
       action: entry.stage == PhoneImportEntryStage.ready && onAdd != null
           ? CatchRowEndAction(
               key: ValueKey<String>('phone-import-add-${entry.id}'),
-              label: l10n.phoneImportAdd,
+              label: sending
+                  ? l10n.coreCatchFieldLabelSaving
+                  : l10n.phoneImportAdd,
               semanticLabel: l10n.phoneImportAddNamed(name: name),
-              onPressed: onAdd,
+              onPressed: sending ? null : onAdd,
             )
           : null,
     );

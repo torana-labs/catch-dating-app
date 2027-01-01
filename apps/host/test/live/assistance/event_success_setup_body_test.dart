@@ -70,16 +70,12 @@ void main() {
       ),
     );
 
-    expect(_field('Format'), findsOneWidget);
+    expect(find.text('Format'), findsOneWidget);
     expect(find.text('Pickleball'), findsOneWidget);
     expect(find.text('Customize'), findsOneWidget);
     expect(_section('Before the event'), findsNothing);
     expect(_section('When people arrive'), findsNothing);
     expect(_section('During the event'), findsNothing);
-    expect(
-      tester.getTopLeft(_field('Format')).dy,
-      lessThan(tester.getTopLeft(_field('Your goal for the event')).dy),
-    );
 
     await tester.tap(find.text('Customize'));
     await tester.pump();
@@ -108,20 +104,12 @@ void main() {
       expect(_field(title), findsNothing);
     }
 
-    expect(
-      find.ancestor(
-        of: _list('Switch partners every'),
-        matching: find.byKey(const ValueKey('eventSuccessRotationConfig')),
-      ),
-      findsOneWidget,
-    );
     expect(_picked('Switch partners every', '15 min'), findsOneWidget);
     expect(_picked('Reveal countdown', '10s'), findsOneWidget);
     expect(
       _fieldToggle(EventSuccessModuleCatalog.liveReveal.title),
       findsOneWidget,
     );
-    expect(find.byType(ExpansionTile), findsNothing);
 
     await _tapToggle(tester, EventSuccessModuleCatalog.liveReveal.title);
     await tester.pump();
@@ -164,19 +152,6 @@ void main() {
     );
     expect(draftChanges, 2);
 
-    await _openField(tester, 'Who people talked to');
-    expect(_choice('Ask everyone to choose', selected: true), findsOneWidget);
-    await _tapChoice(tester, 'Pick people from their group');
-    await tester.pump();
-    expect(
-      draft.conversationGraphConsentMode,
-      EventSuccessConversationGraphConsentMode.optOut,
-    );
-    expect(
-      _choice('Pick people from their group', selected: true),
-      findsOneWidget,
-    );
-
     await _pick(tester, 'Switch partners every', '20 min');
     expect(draft.structureConfig.rotationIntervalMinutes, 20);
     expect(_picked('Switch partners every', '20 min'), findsOneWidget);
@@ -187,20 +162,11 @@ void main() {
     expect(draft.structureConfig.revealCountdownSeconds, 15);
     expect(_picked('Reveal countdown', '15s'), findsOneWidget);
 
-    expect(_field('How the room is grouped'), findsNothing);
-    expect(_field('Group people into'), findsOneWidget);
-    expect(_field('Conversation questions'), findsOneWidget);
-    expect(
-      find.ancestor(
-        of: _field('Conversation questions'),
-        matching: find.byType(CatchSection),
-      ),
-      findsOneWidget,
-    );
-    await _openField(tester, 'Conversation questions');
+    expect(_section('How the room is grouped'), findsOneWidget);
+    expect(_section('Conversation questions'), findsOneWidget);
     expect(_choice('Hints only', selected: true), findsOneWidget);
 
-    _invokeChoiceInField(tester, 'Conversation questions', 'Hints and pairing');
+    await _tapChoice(tester, 'Hints and pairing');
     await tester.pump();
     expect(
       draft.isModuleSelected(
@@ -211,7 +177,7 @@ void main() {
     expect(draft.compatibilityAffectsRanking, isTrue);
     expect(_choice('Hints and pairing', selected: true), findsOneWidget);
 
-    _invokeChoiceInField(tester, 'Conversation questions', 'Off');
+    await _tapChoice(tester, 'Off');
     await tester.pump();
     expect(
       draft.isModuleSelected(
@@ -221,6 +187,48 @@ void main() {
     );
     expect(draft.compatibilityAffectsRanking, isFalse);
     expect(_choice('Off', selected: true), findsOneWidget);
+  });
+
+  testWidgets('an emptied goal is asked for and the last one stays', (
+    tester,
+  ) async {
+    var draft = EventSuccessHostDraft.fromFormat(
+      EventFormatSnapshot.fromActivityKind(ActivityKind.pickleball),
+      targetAttendeeCount: 16,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: StatefulBuilder(
+              builder: (context, setState) => EventSuccessSetupBody(
+                draft: draft,
+                eventFormat: EventFormatSnapshot.fromActivityKind(
+                  ActivityKind.pickleball,
+                ),
+                targetAttendeeCount: 16,
+                attendeePrompt: null,
+                onChanged: (update) => setState(() => draft = update(draft)),
+                onAttendeePromptChanged: (_) {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final goal = find.descendant(
+      of: find.byKey(const ValueKey('eventSuccessGoal')),
+      matching: find.byType(TextField),
+    );
+    final before = draft.hostGoal;
+    await tester.enterText(goal, 'Everyone plays twice');
+    await tester.pump();
+    expect(draft.hostGoal, 'Everyone plays twice');
+    await tester.enterText(goal, '');
+    await tester.pump();
+    expect(draft.hostGoal, before);
+    expect(find.textContaining('Add a goal'), findsOneWidget);
   });
 
   testWidgets(
@@ -270,13 +278,12 @@ void main() {
         ),
       );
 
-      expect(_field('Format'), findsOneWidget);
+      expect(find.text('Format'), findsOneWidget);
       expect(_section('During the event'), findsNothing);
       await tester.tap(find.text('Customize'));
       await tester.pump();
 
       expect(find.text('How the room is grouped'), findsNothing);
-      expect(_field('Group people into'), findsNothing);
       expect(_list('Switch partners every'), findsNothing);
       expect(tester.takeException(), isNull);
     },
@@ -305,18 +312,6 @@ Future<void> _tapChoice(WidgetTester tester, String label) async {
   _invokeChoiceWidget(tester, finder);
 }
 
-void _invokeChoiceInField(
-  WidgetTester tester,
-  String fieldTitle,
-  String label,
-) {
-  final choice = find.descendant(
-    of: _field(fieldTitle),
-    matching: _choice(label),
-  );
-  _invokeChoiceWidget(tester, choice);
-}
-
 void _invokeChoiceWidget(WidgetTester tester, Finder finder) {
   final widget = tester.widgetList<Widget>(finder).last;
   if (widget case final CatchChip chip) {
@@ -324,16 +319,6 @@ void _invokeChoiceWidget(WidgetTester tester, Finder finder) {
   } else if (widget case final CatchChoiceRow card) {
     card.onTap!();
   }
-}
-
-Future<void> _openField(WidgetTester tester, String title) async {
-  final field = find.byWidgetPredicate(
-    (widget) => widget is CatchField && widget.title == title,
-  );
-  await tester.ensureVisible(field.last);
-  await tester.tap(field.last);
-  await tester.pump(kThemeAnimationDuration);
-  await tester.pump();
 }
 
 Future<void> _tapToggle(WidgetTester tester, String label) async {
@@ -349,15 +334,15 @@ Finder _fieldToggle(String label) {
 
 Finder _field(String label) {
   return find.byWidgetPredicate(
-    (widget) =>
-        widget is CatchField && widget.title == label ||
-        widget is CatchChoiceField && widget.label == label,
+    (widget) => widget is CatchSettingRow && widget.title == label,
   );
 }
 
 Finder _section(String title) {
   return find.byWidgetPredicate(
-    (widget) => widget is CatchSection && widget.title == title,
+    (widget) =>
+        widget is CatchSection &&
+        (widget.title == title || widget.kicker == title),
   );
 }
 

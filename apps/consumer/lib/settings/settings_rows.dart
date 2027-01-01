@@ -25,7 +25,6 @@ List<CatchSettingsEntry> settingsNotificationRows(
   AppLocalizations l10n,
   SettingsAccountState state, {
   required SettingsSavePreference onSave,
-  required bool saving,
   required VoidCallback? onOpenWhatsApp,
 }) {
   final switches =
@@ -74,7 +73,7 @@ List<CatchSettingsEntry> settingsNotificationRows(
           SettingsPreference.newCatches,
         ),
       ];
-  final locked = saving || state.profile.status != SettingsProfileStatus.loaded;
+  final locked = state.profile.status != SettingsProfileStatus.loaded;
   return [
     CatchLinkRow(
       key: SettingsKeys.whatsAppRow,
@@ -103,11 +102,10 @@ List<CatchSettingsEntry> settingsPrivacyRows(
   AppLocalizations l10n,
   SettingsAccountState state, {
   required SettingsSavePreference onSave,
-  required bool saving,
   required VoidCallback? onOpenFilters,
   required VoidCallback? onOpenBlocked,
 }) {
-  final locked = saving || state.profile.status != SettingsProfileStatus.loaded;
+  final locked = state.profile.status != SettingsProfileStatus.loaded;
   return [
     if (_showsSwitches(state))
       CatchSettingRow(

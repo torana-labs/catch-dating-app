@@ -99,10 +99,18 @@ void main() {
     await open('Doors open');
     await tester.enterText(_input('moment-name'), 'Tell the whole door');
     await tester.tap(
-      find.byKey(const ValueKey<String>('moment-audience-duty')),
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('moment-audience-duty')),
+        matching: find.byType(CatchPickerField),
+      ),
     );
     await pumpFeatureUi(tester);
-    await tester.tap(find.widgetWithText(CatchMenuRow<Object?>, 'Event lead'));
+    await tester.tap(
+      find.descendant(
+        of: find.byWidgetPredicate((widget) => widget is CatchMenuRow),
+        matching: find.text('Event lead'),
+      ),
+    );
     await pumpFeatureUi(tester);
     await _close(tester);
 

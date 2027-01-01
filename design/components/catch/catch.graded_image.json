@@ -46,19 +46,10 @@
         "required": true,
         "dartType": "Widget",
         "tsType": "ReactNode"
-      },
-      {
-        "name": "enabled",
-        "type": "bool",
-        "required": false,
-        "default": true,
-        "dartType": "bool",
-        "tsType": "boolean"
       }
     ],
     "states": [
-      "enabled",
-      "disabled",
+      "graded",
       "light-image",
       "dark-image"
     ],
@@ -123,7 +114,7 @@
     "comparedWith": [
       "catch.network_image"
     ],
-    "reason": "Owns reversible display-time color grading of a supplied image child, with a raw-image bypass and deterministic optional grain. NetworkImage owns source loading and decoding; this treatment does not load, decode or cache a source."
+    "reason": "Owns reversible display-time color grading of a supplied image child. NetworkImage owns source loading and decoding; this treatment does not load, decode or cache a source."
   },
   "surfaceComparisons": [
     {

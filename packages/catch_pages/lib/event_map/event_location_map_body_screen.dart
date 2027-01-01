@@ -15,11 +15,15 @@ class EventLocationMapScreen extends StatelessWidget {
     required this.state,
     required this.onGetDirections,
     this.directionsPending = false,
+    this.directionsFailed = false,
   });
 
   final EventLocationMapState state;
   final VoidCallback? onGetDirections;
   final bool directionsPending;
+
+  /// The maps app did not open; said over the button.
+  final bool directionsFailed;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +46,11 @@ class EventLocationMapScreen extends StatelessWidget {
             message:
                 l10n.eventsEventLocationMapBodyScreenMessageThisEventDoesNot,
             actions: [
+              if (directionsFailed)
+                CatchNotice.inline(
+                  tone: CatchNoticeTone.danger,
+                  body: l10n.eventsEventLocationMapDirectionsOpenFailed,
+                ),
               if (place.isNotEmpty)
                 CatchButton(
                   label:
@@ -78,6 +87,7 @@ class EventLocationMapScreen extends StatelessWidget {
         address: address,
         notes: state.locationNotes,
         directionsPending: directionsPending,
+        directionsFailed: directionsFailed,
         onGetDirections: onGetDirections,
       ),
     );
@@ -93,19 +103,23 @@ class EventLocationMapCard extends StatelessWidget {
     this.address,
     this.notes,
     this.directionsPending = false,
+    this.directionsFailed = false,
     this.onGetDirections,
   });
 
   final String name;
   final String? address;
   final String? notes;
-  final bool directionsPending;
+  final bool directionsPending, directionsFailed;
   final VoidCallback? onGetDirections;
 
   @override
   Widget build(BuildContext context) => EventMapCard(
     title: name,
     lines: [?address, ?notes],
+    failure: directionsFailed
+        ? context.l10n.eventsEventLocationMapDirectionsOpenFailed
+        : null,
     actions: [
       CatchButton(
         label: context.l10n.eventsEventLocationMapBodyScreenLabelGetDirections,

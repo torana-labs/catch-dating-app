@@ -13,12 +13,6 @@ enum HostOfferSettingsMode {
   manualInstructions,
 }
 
-/// The validity choices, in hours as minutes; Custom opens a minutes field.
-const hostOfferValidityChoices = <int>[1440, 2880, 4320];
-
-/// The Custom validity choice, which is not a duration.
-const hostOfferCustomValidity = -1;
-
 /// The offer fields this page manages; the review leaves anything else on
 /// the event's settings alone.
 const hostOfferManagedFields = <String>{

@@ -69,14 +69,13 @@
         "name": "accent",
         "type": "color",
         "required": false,
-        "dartType": "Color?",
-        "tsType": "string"
+        "tsType": "string",
+        "notes": "Web only: the colour of the numbers, nodes and tags; Flutter takes primary."
       }
     ],
     "states": [
       "numbered-trace",
       "titles-only",
-      "accented",
       "long-copy",
       "timed"
     ],

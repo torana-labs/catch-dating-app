@@ -30,11 +30,6 @@ void main() {
                 color: CatchTokens.of(context).primary,
               ),
               const CatchTicketDivider(),
-              CatchTicketDivider(
-                height: 32,
-                notchRadius: 20,
-                lineColor: CatchTokens.of(context).primary,
-              ),
             ],
           ),
         ),

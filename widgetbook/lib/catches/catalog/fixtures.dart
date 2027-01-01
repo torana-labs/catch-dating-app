@@ -1,10 +1,8 @@
-import 'package:catch_connections/domain/swipe.dart';
 import 'package:catch_consumer_app/catches/event_recap_screen.dart';
 import 'package:catch_consumer_app/catches/event_recap_screen_state.dart';
 import 'package:catch_consumer_app/catches/event_recap_view_model.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_pages/profile/profile_surface/profile_card_content.dart';
 import 'package:catch_pages/profile/profile_surface/profile_view.dart';
 import 'package:catch_pages/profile/profile_surface/profile_view_mapper.dart';
 import 'package:catch_platform/catch_async_state.dart';
@@ -111,21 +109,11 @@ EventRecapViewModel widgetbookCatchesRecapViewModel({
 }
 
 ProfileView widgetbookCatchesProfileView(BuildContext context) {
-  final profile = CatchesSurfaceFixtures.candidates.first;
-  final content = ProfileCardContent.fromProfile(
-    profile,
+  return profileViewFromPublicProfile(
+    CatchesSurfaceFixtures.candidates.first,
     l10n: context.l10n,
     viewerProfile: CatchesSurfaceFixtures.viewer,
     sharedRunTitle: CatchesSurfaceFixtures.openWindowEvent().title,
-  );
-
-  return profileViewFromCardContent(
-    content,
-    l10n: context.l10n,
-    name: profile.name,
-    age: profile.age,
-    kicker: 'Was at · ${CatchesSurfaceFixtures.openWindowEvent().title}',
-    metaLine: profile.city,
   );
 }
 
@@ -134,11 +122,6 @@ T widgetbookCatchesProfileSection<T extends ProfileSectionData>(
 ) {
   return widgetbookCatchesProfileView(context).sections.whereType<T>().first;
 }
-
-Future<void> widgetbookCatchesNoopReaction(
-  ProfileReactionTarget target,
-  String? comment,
-) async {}
 
 NetworkException widgetbookCatchesOfflineException({required String action}) {
   return obviousOfflineException(

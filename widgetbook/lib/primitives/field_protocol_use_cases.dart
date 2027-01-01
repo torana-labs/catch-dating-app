@@ -5,7 +5,6 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/preview_layout_contracts.dart';
-import 'package:widgetbook_workspace/primitives/viewport_layout_use_cases.dart';
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
 @widgetbook.UseCase(
@@ -62,7 +61,7 @@ class _AccordionFields extends StatefulWidget {
 }
 
 class _AccordionFieldsState extends State<_AccordionFields> {
-  final _controller = CatchAccordionController(initialExpanded: 'Timing');
+  final _controller = CatchAccordionController()..toggle('Timing');
 
   @override
   void dispose() {
@@ -199,51 +198,11 @@ Widget dividedFieldInteractionStates(BuildContext context) =>
             tone: CatchTextTone.primary,
           ),
           CatchPageBody.screen(
-            padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.s4),
+            pt: 0,
+            pb: 0,
             child: CatchDividedFieldInteractionScope(
               interaction: interaction,
               child: CatchSection(children: [_openField(context)]),
-            ),
-          ),
-        ],
-      ],
-    );
-
-@widgetbook.UseCase(
-  name: 'Compact and split section defaults',
-  type: CatchResponsiveFieldInteractionPolicy,
-  path: '[Core primitives]/Field protocols',
-)
-Widget responsiveFieldInteractionStates(BuildContext context) =>
-    WidgetbookCatalogFrame(
-      title: 'Responsive field policy',
-      catalogId: 'catch.field.responsive_interaction_policy',
-      children: [
-        for (final width in [360.0, 760.0]) ...[
-          CatchText(
-            width < 660 ? 'Single column' : 'Split panes',
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.primary,
-          ),
-          WidgetbookLayoutViewport(
-            size: Size(width, width < 660 ? 560 : 280),
-            child: CatchPageBody.screen(
-              child: CatchSectionList.responsive(
-                emptyStateOmitted: true,
-                mode: CatchSectionListMode.adaptiveTwoColumn,
-                fieldInteractionPolicy:
-                    const CatchResponsiveFieldInteractionPolicy(),
-                items: [
-                  for (final lane in [
-                    CatchSectionListPlacement.primary,
-                    CatchSectionListPlacement.secondary,
-                  ])
-                    CatchSectionListItem(
-                      lane: lane,
-                      child: CatchSection(children: [_openField(context)]),
-                    ),
-                ],
-              ),
             ),
           ),
         ],
@@ -361,23 +320,6 @@ Widget fieldLaneStates(BuildContext context) => WidgetbookCatalogFrame(
         copy: catchFieldCopy(context.l10n),
         title: 'Single lane',
         body: 'One independent row',
-      ),
-    ),
-    CatchFieldLanes.custom(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          CatchField.read(
-            copy: catchFieldCopy(context.l10n),
-            title: 'Custom lane',
-            body: 'Specialized layout',
-          ),
-          SizedBox(height: CatchSpacing.s4),
-          CatchFieldSupportRow(
-            text: 'Caller-owned spacing between controls',
-            color: CatchTokens.of(context).ink2,
-          ),
-        ],
       ),
     ),
     CatchFieldLanes.divided(

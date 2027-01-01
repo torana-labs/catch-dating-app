@@ -7,7 +7,6 @@ import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart'
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/program_asset_upload.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
@@ -38,10 +37,14 @@ class _HostProgramBrandingScreenState
   bool _saving = false;
   bool _uploadingCover = false;
   String? _error;
+  String? _coverError;
 
   Future<void> _changeCover(OrganizerProgramSettings program) async {
     final l10n = context.l10n;
-    setState(() => _uploadingCover = true);
+    setState(() {
+      _uploadingCover = true;
+      _coverError = null;
+    });
     try {
       final asset = await ref
           .read(programAssetUploaderProvider)
@@ -58,11 +61,7 @@ class _HostProgramBrandingScreenState
       }
     } on Object {
       if (mounted) {
-        showCatchNotice(
-          context,
-          l10n.hostProgramBrandingCoverFailed,
-          tone: CatchNoticeTone.danger,
-        );
+        setState(() => _coverError = l10n.hostProgramBrandingCoverFailed);
       }
     } finally {
       if (mounted) setState(() => _uploadingCover = false);
@@ -152,6 +151,7 @@ class _HostProgramBrandingScreenState
                 branding: _branding ?? program.branding,
                 showCredit: _showCredit ?? program.branding.creditLine != null,
                 error: _error,
+                coverError: _coverError,
                 coverUrl: coverUrl,
                 uploadingCover: _uploadingCover,
                 onChangeCover: () => unawaited(_changeCover(program)),

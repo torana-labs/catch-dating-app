@@ -48,8 +48,7 @@ class CatchTitleCardFigure {
 /// form takes no card; its bar's title starts large instead.
 ///
 /// The parts read in one order: context line, title with its [meta], [line],
-/// [body], [figure], [actions], then [children], which are rows of a section
-/// and draw as one.
+/// [body], [figure], [actions].
 class CatchTitleCard extends StatelessWidget {
   const CatchTitleCard({
     super.key,
@@ -58,7 +57,6 @@ class CatchTitleCard extends StatelessWidget {
     this.body,
     this.figure,
     this.actions = const <CatchButton>[],
-    this.children = const <Widget>[],
   });
 
   /// Where the page's subject stands: "Live", "Waiting".
@@ -73,9 +71,6 @@ class CatchTitleCard extends StatelessWidget {
 
   /// Up to two buttons, the main one first.
   final List<CatchButton> actions;
-
-  /// Facts that belong to the title, as rows.
-  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
@@ -145,7 +140,7 @@ class CatchTitleCard extends StatelessWidget {
           children: actions,
         ),
     ];
-    if (parts.isEmpty && children.isEmpty) return const SizedBox.shrink();
+    if (parts.isEmpty) return const SizedBox.shrink();
     final compact =
         CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
     return CatchPageBody.screen(
@@ -159,18 +154,15 @@ class CatchTitleCard extends StatelessWidget {
       ),
       child: CatchSection(
         children: [
-          if (parts.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: CatchTitleCardTokens.paddingY,
-              ),
-              // Marked as a row's text, so the box adds no room of its own and
-              // a line under it starts where the title does.
-              child: CatchRowTextLayout(
-                child: CatchStack(gap: CatchStackGap.g16, children: parts),
-              ),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: CatchTitleCardTokens.paddingY,
             ),
-          ...children,
+            // Marked as a row's text, so the box adds no room of its own.
+            child: CatchRowTextLayout(
+              child: CatchStack(gap: CatchStackGap.g16, children: parts),
+            ),
+          ),
         ],
       ),
     );

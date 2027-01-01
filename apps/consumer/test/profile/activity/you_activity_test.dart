@@ -96,7 +96,12 @@ void main() {
       MaterialApp(
         theme: AppTheme.light,
         home: Scaffold(
-          body: YouActivityBody(state: state, onRange: (_) {}, onRetry: () {}),
+          body: YouActivityBody(
+            state: state,
+            onRange: (_) {},
+            onRetry: () {},
+            onFindEvents: () {},
+          ),
         ),
       ),
     );
@@ -170,7 +175,7 @@ void main() {
     expect(find.text('Profile views'), findsOneWidget);
     expect(find.text('14'), findsOneWidget);
     expect(find.text('From 9 people'), findsOneWidget);
-    expect(find.text('Chats started'), findsOneWidget);
+    expect(find.text('Chats'), findsOneWidget);
     expect(find.text('Events by week'), findsOneWidget);
     expect(find.byType(CatchBarIndicator), findsOneWidget);
     expect(find.text('Keep showing up'), findsOneWidget);

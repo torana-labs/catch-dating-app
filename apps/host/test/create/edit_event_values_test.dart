@@ -457,15 +457,37 @@ void main() {
       CreateProblem.price,
       CreateProblem.capacity,
     });
-    expect(
-      problems(
-        () => draft.copyWith(
-          admissionPreset: EventAdmissionPreset.inviteOnly.name,
-          inviteCode: 'abc',
+    // The server takes letters, numbers, dashes and underscores only.
+    for (final code in ['abc', 'HARBOUR 26', 'HARBOUR!']) {
+      expect(
+        problems(
+          () => draft.copyWith(
+            admissionPreset: EventAdmissionPreset.inviteOnly.name,
+            inviteCode: code,
+          ),
         ),
-      ),
-      {CreateProblem.inviteCode},
-    );
+        {CreateProblem.inviteCode},
+        reason: code,
+      );
+    }
+    for (final (step, most, asked) in [
+      ('250.50', '0.50', isEmpty),
+      ('0', '500', {CreateProblem.demandPricing}),
+      ('250', '', {CreateProblem.demandPricing}),
+    ]) {
+      expect(
+        problems(
+          () => draft.copyWith(
+            admissionPreset: EventAdmissionPreset.balancedSingles.name,
+            dynamicPricingEnabled: true,
+            dynamicPricingStep: step,
+            dynamicPricingMax: most,
+          ),
+        ),
+        asked,
+        reason: '$step, $most',
+      );
+    }
     expect(
       problems(
         () => draft.copyWith(

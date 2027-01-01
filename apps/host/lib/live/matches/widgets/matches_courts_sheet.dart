@@ -19,34 +19,28 @@ class _HostMatchesCourtsSheetState extends State<HostMatchesCourtsSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchStepperField(
+          title: l10n.hostMatchesCourts,
+          value: _courts,
+          min: 1,
+          max: HostMatchesCourtsSheet.most,
+          // No contract: the plan keeps the number with its courts' names.
+          contractExemption: 'The plan keeps it with the names of the courts.',
+          decreaseSemanticLabel: l10n.hostRunFewer(
+            setting: l10n.hostMatchesCourts,
+          ),
+          increaseSemanticLabel: l10n.hostRunMore(
+            setting: l10n.hostMatchesCourts,
+          ),
+          onChanged: (value) => setState(() => _courts = value),
+        ),
+      ],
       title: l10n.hostMatchesCourtsTitle,
-      footer: CatchButton.sheet(
-        role: CatchButtonEmphasis.commit,
+      primary: CatchDockAction(
         label: l10n.hostMatchesCourtsSave,
         onPressed: () => Navigator.of(context).pop(_courts),
-      ),
-      child: CatchSection(
-        children: [
-          CatchIndexRow(
-            title: l10n.hostMatchesCourts,
-            onTap: null,
-            end: CatchRowEnd.control(
-              CatchStepper(
-                value: _courts,
-                min: 1,
-                max: HostMatchesCourtsSheet.most,
-                decreaseSemanticLabel: l10n.hostRunFewer(
-                  setting: l10n.hostMatchesCourts,
-                ),
-                increaseSemanticLabel: l10n.hostRunMore(
-                  setting: l10n.hostMatchesCourts,
-                ),
-                onChanged: (value) => setState(() => _courts = value.toInt()),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

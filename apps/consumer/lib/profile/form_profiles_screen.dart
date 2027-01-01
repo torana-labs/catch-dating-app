@@ -32,6 +32,7 @@ class FormProfilesScreen extends ConsumerWidget {
           forms: catchAsyncStateFromAsyncValue(
             ref.watch(formProfilesControllerProvider),
           ),
+          onFindEvents: () => context.go(Routes.exploreScreen.path),
           onOpen: (id) => context.pushNamed(
             Routes.formProfileReviewScreen.name,
             pathParameters: {'responseId': id},
@@ -53,12 +54,14 @@ class FormProfilesBody extends StatelessWidget {
     super.key,
     required this.forms,
     required this.onOpen,
+    required this.onFindEvents,
     required this.onLoadMore,
     required this.onRetry,
   });
 
   final CatchAsyncState<FormProfilesState> forms;
   final ValueChanged<String> onOpen;
+  final VoidCallback onFindEvents;
   final VoidCallback onLoadMore;
   final VoidCallback onRetry;
 
@@ -87,6 +90,12 @@ class FormProfilesBody extends StatelessWidget {
         icon: CatchIcons.forms,
         title: l10n.formProfilesEmptyTitle,
         message: l10n.formProfilesEmptyBody,
+        actions: [
+          CatchButton(
+            label: l10n.sharedActionFindEvents,
+            onPressed: onFindEvents,
+          ),
+        ],
       );
     }
     final rows = [...page.items]
@@ -141,33 +150,21 @@ class FormProfileRowTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final reviewed = row.claimedAt != null;
-    return CatchIndexRow(
+    return CatchLinkRow(
       key: ValueKey<String>('form-profile-${row.responseId}'),
       title: row.formTitle,
-      titleMaxLines: 2,
-      // The organiser and date sit in the meta line, which wraps at large
-      // text where a subtitle would cut off.
-      meta: l10n.formProfilesRowSubtitle(
-        organizer: row.organizerName ?? l10n.formProfilesOrganizerFallback,
-        date: AppTimeFormatters.pastDate(row.submittedAt.toLocal()),
-      ),
-      footer: !reviewed
-          ? null
-          : CatchText(
-              row.cardFieldCount > 0
-                  ? l10n.formProfilesSavedAnswers(count: row.cardFieldCount)
-                  : l10n.formProfilesNoCardAnswers,
-              variant: CatchTextVariant.bodyMeta,
-              tone: CatchTextTone.secondary,
-            ),
-      badge: reviewed
-          ? null
-          : CatchIndexRowBadge(
-              label: l10n.formProfilesToReview,
-              tone: CatchBadgeTone.warning,
-            ),
+      support: [
+        l10n.formProfilesRowSubtitle(
+          organizer: row.organizerName ?? l10n.formProfilesOrganizerFallback,
+          date: AppTimeFormatters.pastDate(row.submittedAt.toLocal()),
+        ),
+        if (reviewed)
+          row.cardFieldCount > 0
+              ? l10n.formProfilesSavedAnswers(count: row.cardFieldCount)
+              : l10n.formProfilesNoCardAnswers,
+      ].join('\n'),
+      value: reviewed ? null : l10n.formProfilesToReview,
       onTap: onTap,
-      end: const CatchRowEnd.opens(),
     );
   }
 }
@@ -183,11 +180,10 @@ class FormProfilesSkeleton extends StatelessWidget {
       child: CatchSection(
         children: [
           for (var index = 0; index < 4; index++)
-            CatchIndexRow(
+            CatchLinkRow(
               title: l10n.formProfilesTitle,
-              subtitle: l10n.formProfilesOrganizerFallback,
+              support: l10n.formProfilesOrganizerFallback,
               onTap: null,
-              end: const CatchRowEnd.none(),
             ),
         ],
       ),

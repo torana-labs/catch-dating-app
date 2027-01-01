@@ -31,7 +31,7 @@ List<GroupOverrideRoundDraft> _groupRotationRoundDraftsFromAssignments(
             key,
             () => GroupOverrideUnitDraft(
               label: slot.unitLabel,
-              memberUids: <String?>[...memberUids],
+              memberUids: [...memberUids],
             ),
           );
     }
@@ -63,7 +63,7 @@ List<GroupOverrideUnitDraft> _staticGroupDraftsFromAssignments(
     for (final entry in entries)
       GroupOverrideUnitDraft(
         label: entry.key,
-        memberUids: <String?>[...(entry.value.toList()..sort())],
+        memberUids: entry.value.toList()..sort(),
       ),
   ];
 }
@@ -73,11 +73,24 @@ final class GroupOverrideRoundDraft {
 
   final int roundIndex;
   final List<GroupOverrideUnitDraft> groups;
+
+  /// The group [uid] is in, if any.
+  GroupOverrideUnitDraft? groupOf(String uid) =>
+      groups.where((group) => group.memberUids.contains(uid)).firstOrNull;
+
+  /// Puts [uid] in [group], or in none. A guest is in one group a round, so
+  /// they leave the one they were in.
+  void move(String uid, GroupOverrideUnitDraft? group) {
+    for (final other in groups) {
+      other.memberUids.remove(uid);
+    }
+    group?.memberUids.add(uid);
+  }
 }
 
 final class GroupOverrideUnitDraft {
   GroupOverrideUnitDraft({required this.label, required this.memberUids});
 
   String label;
-  final List<String?> memberUids;
+  final List<String> memberUids;
 }

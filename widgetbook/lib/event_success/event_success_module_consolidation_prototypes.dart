@@ -99,8 +99,8 @@ class _EventSuccessModuleConsolidationPrototypeState
                 status: 'Owner review only · not wired to production',
               ),
               gapH20,
-              CatchSectionList(
-                emptyStateOmitted: true,
+              CatchStack(
+                gap: CatchStackGap.section,
                 children: [
                   CatchSection(
                     title: 'How people mix',

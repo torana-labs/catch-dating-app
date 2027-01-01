@@ -1,5 +1,4 @@
 import 'package:catch_formats/domain/event_run_settings.dart';
-import 'package:catch_host_app/live/assistance/widgets/event_run_settings_editor.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
@@ -52,14 +51,16 @@ class HostEventGuestOptionsSection extends StatelessWidget {
       children: [
         for (final message in EventRunMessage.values)
           if (offered.contains(message))
-            EventRunSwitchRow(
+            CatchSettingRow(
               key: ValueKey<String>('host-event-tell-${message.name}'),
+              contractExemption:
+                  'Saved in the guest options the callable checks.',
               title: switch (message) {
                 EventRunMessage.start => l10n.hostGuestOptionsStart,
                 EventRunMessage.upNext => l10n.hostGuestOptionsUpNext,
                 EventRunMessage.results => l10n.hostGuestOptionsResults,
               },
-              subtitle: switch (message) {
+              support: switch (message) {
                 EventRunMessage.start => l10n.hostGuestOptionsStartBody,
                 EventRunMessage.upNext => l10n.hostGuestOptionsUpNextBody,
                 EventRunMessage.results => l10n.hostGuestOptionsResultsBody,
@@ -72,10 +73,11 @@ class HostEventGuestOptionsSection extends StatelessWidget {
                       guestPhotos: guestPhotos,
                     ),
             ),
-        EventRunSwitchRow(
+        CatchSettingRow(
           key: const ValueKey<String>('host-event-guest-photos'),
+          contractExemption: 'Saved in the guest options the callable checks.',
           title: l10n.hostGuestOptionsPhotos,
-          subtitle: l10n.hostGuestOptionsPhotosBody,
+          support: l10n.hostGuestOptionsPhotosBody,
           value: guestPhotos,
           onChanged: onChanged == null
               ? null

@@ -2,11 +2,14 @@ import 'dart:async';
 
 import 'package:catch_connections/domain/match.dart';
 import 'package:catch_platform/app_config.dart';
+import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_platform/cache/cache_policy.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/cursor_page.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
+import 'package:catch_platform/firebase/listener_first_value.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -29,11 +32,12 @@ class MatchPageCursor {
 }
 
 class MatchRepository {
-  const MatchRepository(this._db);
+  const MatchRepository(this._db, this._clock);
 
   static const _collectionPath = 'matches';
 
   final FirebaseFirestore _db;
+  final AppClock _clock;
 
   CollectionReference<Match> get _matchesRef => _db
       .collection(_collectionPath)
@@ -208,9 +212,13 @@ class MatchRepository {
 
   Stream<Match?> watchMatch({required String matchId}) =>
       withBackendErrorStream(
-        () => _matchRef(
-          matchId,
-        ).snapshots().map((doc) => doc.exists ? doc.data() : null),
+        () => _matchRef(matchId)
+            .snapshots()
+            // Without a connection a chat this phone has not read yet is
+            // missing from the cache, which does not mean it is gone.
+            .where((doc) => doc.exists || !doc.metadata.isFromCache)
+            .firstValueWithin(CachePolicies.listener.firstLoad, clock: _clock)
+            .map((doc) => doc.data()),
         context: const BackendErrorContext(
           service: BackendService.firestore,
           action: 'watch match',
@@ -302,8 +310,10 @@ List<Match> collapseMatchesByOtherUser(List<Match> matches, String uid) {
 DateTime _chatSortTime(Match match) => match.lastMessageAt ?? match.createdAt;
 
 @riverpod
-MatchRepository matchRepository(Ref ref) =>
-    MatchRepository(ref.watch(firebaseFirestoreProvider));
+MatchRepository matchRepository(Ref ref) => MatchRepository(
+  ref.watch(firebaseFirestoreProvider),
+  ref.watch(appClockProvider),
+);
 
 @riverpod
 Stream<List<Match>> watchMatchesForUser(Ref ref, String uid) =>

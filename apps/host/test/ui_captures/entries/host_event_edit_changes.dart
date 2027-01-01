@@ -82,8 +82,7 @@ Widget _plannedEditor() => EditEventScreen(
 );
 
 /// Opens a plan step's sheet over the editor by pressing [key].
-Future<void> _openPlanStep(WidgetTester tester, String key) async {
-  final target = find.byKey(ValueKey<String>(key));
+Future<void> _openPlanStep(WidgetTester tester, Finder target) async {
   await tester.ensureVisible(target);
   await tester.pump();
   await tester.tap(target);
@@ -100,7 +99,8 @@ final hostEventEditChangeCaptures = <ScreenCaptureEntry>[
     disableAnimations: true,
     providerOverrides: _editorOverrides(),
     builder: (_) => _plannedEditor(),
-    drive: (tester) => _openPlanStep(tester, 'create-plan-step-break'),
+    drive: (tester) =>
+        _openPlanStep(tester, find.text('Drinks on the terrace')),
   ),
   ScreenCaptureEntry(
     id: 'edit_hosted_event_new_plan_step',
@@ -109,7 +109,10 @@ final hostEventEditChangeCaptures = <ScreenCaptureEntry>[
     disableAnimations: true,
     providerOverrides: _editorOverrides(),
     builder: (_) => _plannedEditor(),
-    drive: (tester) => _openPlanStep(tester, 'create-plan-add'),
+    drive: (tester) => _openPlanStep(
+      tester,
+      find.byKey(const ValueKey<String>('create-plan-add')),
+    ),
   ),
   ScreenCaptureEntry(
     id: 'edit_hosted_event_changes',

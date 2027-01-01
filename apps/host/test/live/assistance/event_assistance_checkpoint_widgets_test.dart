@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_checkpoint_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_history_section.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_departure_history_sheet.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_departure_history_sheet.dart';
@@ -114,8 +114,8 @@ void main() {
           final revision = practice ? 1 : checkpointUiScope.progressRevision;
           final row = find.byKey(ValueKey('checkpoint.history.$revision'));
           await tap(row);
-          expect(find.byType(EventAssistanceCheckpointSection), findsOneWidget);
-          expect(find.text('From trip $revision'), findsOneWidget);
+          expect(find.byType(EventAssistanceCheckpointForm), findsOneWidget);
+          expect(find.textContaining('From trip $revision'), findsOneWidget);
           final roster = practice
               ? rehearsal.snapshot.movementReview!.checkpoint!.availability
                     as AssistanceCheckpointRoster
@@ -180,17 +180,17 @@ void main() {
             live.confirm();
           }
           await pumpFeatureUi(tester);
-          expect(
-            find.text('Saved. The latest is shown above.'),
-            findsOneWidget,
-          );
+          expect(find.text('Saved.'), findsOneWidget);
           expect(find.text('1 of 2 guests seen'), findsOneWidget);
           await tap(find.text('Done'));
-          expect(find.text('Last check: 1 of 2 guests seen'), findsOneWidget);
+          expect(
+            find.textContaining('Last check: 1 of 2 guests seen'),
+            findsOneWidget,
+          );
           await tap(row);
           auth.add(null);
           await pumpFeatureUi(tester);
-          expect(find.byType(EventAssistanceCheckpointSection), findsNothing);
+          expect(find.byType(EventAssistanceCheckpointForm), findsNothing);
           expect(tester.takeException(), isNull);
         },
       );

@@ -491,6 +491,27 @@ class HostAnalyticsReport {
   /// An event report's coach figures; null on organizer reports and for an
   /// event with no scorecard yet.
   final HostEventCoach? eventCoach;
+
+  /// The [id] figure, or null when the report doesn't know it. Money in
+  /// several currencies is not known either: the server sends 0 then, marked
+  /// as partial.
+  HostAnalyticsMetricCard? metric(String id) {
+    final card = summaryCards.where((card) => card.id == id).firstOrNull;
+    return switch (card?.status) {
+      null || HostAnalyticsMetricStatus.missing => null,
+      HostAnalyticsMetricStatus.partial
+          when card!.unit == HostAnalyticsMetricUnit.moneyMinor =>
+        null,
+      _ => card,
+    };
+  }
+
+  /// The currency of the report's money: the one its events sold in, or the
+  /// organizer's [market] currency when they don't say.
+  String moneyCurrency({required String market}) {
+    final sold = {for (final event in topEvents) event.currency};
+    return sold.length == 1 ? sold.single : market;
+  }
 }
 
 class HostAnalyticsRepository {

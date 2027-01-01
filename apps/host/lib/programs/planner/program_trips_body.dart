@@ -1,6 +1,5 @@
 import 'package:catch_host_app/programs/planner/program_reports_state.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
-import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -42,8 +41,8 @@ bool programTripNeedsLook(ProgramTripSummary trip, DateTime now) =>
     (trip.status == TransportTripStatus.enRoute &&
         (trip.estimatedArriveAt?.isBefore(now) ?? false));
 
-/// The trip ledger in board order: four numbers, the filters with Export
-/// for the vendors, and the trips as a table.
+/// The trip ledger in board order: four numbers, the filters, and the trips: a
+/// table where there is room for its columns, rows on a phone.
 class HostProgramTripsBody extends StatelessWidget {
   const HostProgramTripsBody({
     super.key,
@@ -51,194 +50,211 @@ class HostProgramTripsBody extends StatelessWidget {
     required this.now,
     required this.filter,
     required this.onFilter,
-    required this.onExport,
     required this.onOpenTrip,
     required this.onRetry,
-    this.exporting = false,
+    this.failure,
   });
 
   final HostProgramReport<ProgramTripList> state;
   final DateTime now;
   final HostProgramTripFilter filter;
   final ValueChanged<HostProgramTripFilter> onFilter;
-  final VoidCallback onExport;
   final ValueChanged<ProgramTripSummary> onOpenTrip;
   final VoidCallback onRetry;
-  final bool exporting;
+
+  /// Why the last change to a trip, or the link for its driver, failed.
+  final ({String tripId, String message})? failure;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final list = state.value;
-    if (state.status != HostProgramStatus.ready || list == null) {
-      return HostProgramStateBody(status: state.status, onRetry: onRetry);
-    }
-    final trips = list.trips;
-    final vendors = <String, int>{};
-    for (final trip in trips) {
-      final name = trip.vendorName;
-      if (name != null) vendors[name] = (vendors[name] ?? 0) + 1;
-    }
-    final needsLook = trips.where((t) => programTripNeedsLook(t, now)).length;
-    final people = trips
-        .where((t) => t.status != TransportTripStatus.voided)
-        .fold(0, (sum, t) => sum + t.passengerCount);
-    final shown = trips.where((t) => filter.matches(t, now)).toList();
-    final filters = [
-      (
-        const HostProgramTripFilter.all(),
-        l10n.hostProgramGuestsAll,
-        trips.length,
-      ),
-      (
-        const HostProgramTripFilter.needsLook(),
-        l10n.hostProgramTripsNeedsLook,
-        needsLook,
-      ),
-      for (final entry in vendors.entries)
-        (HostProgramTripFilter.vendor(entry.key), entry.key, entry.value),
-    ];
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        CatchMetricSection(
-          children: [
-            CatchMetricTile.stat(
-              label: l10n.hostProgramTripsTrips,
-              value: '${trips.length}',
-            ),
-            CatchMetricTile.stat(
-              label: l10n.hostProgramTripsPeople,
-              value: '$people',
-            ),
-            CatchMetricTile.stat(
-              label: l10n.hostProgramTripsNeedsLook,
-              value: '$needsLook',
-              note: needsLook == 0 ? null : l10n.hostProgramTripsNeedsLookNote,
-              noteTone: CatchMetricTileTone.warning,
-            ),
-            CatchMetricTile.stat(
-              label: l10n.hostProgramTripsVendors,
-              value: '${vendors.length}',
-            ),
-          ],
+    return CatchDataBody<ProgramTripList>(
+      data: switch (state.status) {
+        HostProgramStatus.error => CatchData.failed(
+          CatchErrorState(
+            title: l10n.hostProgramPageErrorTitle,
+            message: l10n.hostProgramErrorBody,
+            retryLabel: l10n.hostProgramRetry,
+            onRetry: onRetry,
+          ),
         ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          justify: CatchStackJustify.between,
-          align: CatchStackAlign.center,
-          wrap: true,
-          children: [
-            CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g6,
-              wrap: true,
-              children: [
-                for (final (value, label, count) in filters)
-                  CatchChip.choice(
-                    label: label,
-                    count: count,
-                    selected: filter == value,
-                    mode: CatchChipMode.single,
-                    size: CatchChipSize.sm,
-                    onPressed: () => onFilter(value),
-                  ),
-              ],
+        HostProgramStatus.ready when list != null && list.trips.isEmpty =>
+          CatchData.empty(
+            CatchEmptyState(
+              icon: CatchIcons.taxi,
+              title: l10n.hostProgramTripsNone,
+              message: l10n.hostProgramTripsNoneBody,
             ),
-            CatchButton(
-              key: const ValueKey<String>('host-programme-trips-export'),
-              label: l10n.hostProgramTripsExport,
-              variant: CatchButtonVariant.secondary,
-              leading: CatchIcon(CatchIcons.download),
-              status: exporting
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
-              onPressed: exporting || trips.isEmpty ? null : onExport,
-            ),
-          ],
-        ),
-        // Six columns leave a phone about four letters each, so there a trip is
-        // a row.
-        if (CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact)
-          CatchSection(
+          ),
+        HostProgramStatus.ready when list != null => CatchData.ready(list),
+        _ => const CatchData.loading(),
+      },
+      sample: hostProgramTripsSample,
+      sectionsBuilder: (list) {
+        final trips = list.trips;
+        final vendors = <String, int>{};
+        for (final trip in trips) {
+          final name = trip.vendorName;
+          if (name != null) vendors[name] = (vendors[name] ?? 0) + 1;
+        }
+        final needsLook = trips
+            .where((t) => programTripNeedsLook(t, now))
+            .length;
+        final people = trips
+            .where((t) => t.status != TransportTripStatus.voided)
+            .fold(0, (sum, t) => sum + t.passengerCount);
+        final shown = trips.where((t) => filter.matches(t, now)).toList();
+        final failure = this.failure;
+        final notice = failure == null
+            ? null
+            : CatchNotice.inline(
+                key: const ValueKey<String>('host-programme-trip-failure'),
+                tone: CatchNoticeTone.danger,
+                body: failure.message,
+              );
+        final compact =
+            CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
+        return [
+          CatchMetricSection(
             children: [
-              for (final trip in shown)
-                CatchIndexRow(
-                  key: ValueKey<String>('host-programme-trip-${trip.tripId}'),
-                  title: trip.vendorName ?? l10n.hostProgramTripsNoVendor,
-                  subtitle: [
-                    AppTimeFormatters.time(trip.departedAt),
-                    trip.destinationLabel,
-                    l10n.hostProgramGuestCount(count: trip.passengerCount),
-                  ].join(' · '),
-                  meta: trip.plateDisplay,
-                  end: CatchRowEnd.valueBadge(
-                    programTripRowBadge(l10n, trip, now),
-                  ),
-                  onTap: () => onOpenTrip(trip),
-                ),
+              CatchMetricTile.stat(
+                label: l10n.hostProgramTripsTrips,
+                value: '${trips.length}',
+              ),
+              CatchMetricTile.stat(
+                label: l10n.hostProgramTripsPeople,
+                value: '$people',
+              ),
+              CatchMetricTile.stat(
+                label: l10n.hostProgramTripsNeedsLook,
+                value: '$needsLook',
+                note: needsLook == 0
+                    ? null
+                    : l10n.hostProgramTripsNeedsLookNote,
+              ),
+              CatchMetricTile.stat(
+                label: l10n.hostProgramTripsVendors,
+                value: '${vendors.length}',
+              ),
             ],
-          )
-        else
-          CatchSurface(
-            block: CatchSurfaceBlock.floating,
-            child: CatchTable(
-              label: l10n.hostProgramTravelTrips,
-              columns: [
-                CatchTableColumn(label: l10n.hostProgramTripsColumnTrip),
-                CatchTableColumn(label: l10n.hostProgramTripsColumnLeft),
-                CatchTableColumn(
-                  label: l10n.hostProgramTripsColumnVendor,
-                  variant: CatchTableColumnVariant.title,
-                  flex: 2,
-                ),
-                CatchTableColumn(
-                  label: l10n.hostProgramTripsColumnRoute,
-                  flex: 2,
-                ),
-                CatchTableColumn(
-                  label: l10n.hostProgramTripsColumnPeople,
-                  variant: CatchTableColumnVariant.number,
-                ),
-                CatchTableColumn(
-                  label: l10n.hostProgramTripsColumnState,
-                  variant: CatchTableColumnVariant.badge,
-                ),
-              ],
-              children: [
-                for (final trip in shown)
-                  CatchTableRow.cells(
-                    key: ValueKey<String>('host-programme-trip-${trip.tripId}'),
-                    onTap: () => onOpenTrip(trip),
-                    cells: [
-                      CatchTableCell.text(
-                        trip.tripId.length > 8
-                            ? trip.tripId.substring(0, 8)
-                            : trip.tripId,
+          ),
+          CatchStack(
+            children: [
+              CatchRail(
+                label: l10n.hostProgramTravelTrips,
+                children: [
+                  for (final (value, label, count) in [
+                    (
+                      const HostProgramTripFilter.all(),
+                      l10n.hostProgramGuestsAll,
+                      trips.length,
+                    ),
+                    (
+                      const HostProgramTripFilter.needsLook(),
+                      l10n.hostProgramTripsNeedsLook,
+                      needsLook,
+                    ),
+                    for (final entry in vendors.entries)
+                      (
+                        HostProgramTripFilter.vendor(entry.key),
+                        entry.key,
+                        entry.value,
                       ),
-                      CatchTableCell.text(
-                        AppTimeFormatters.time(trip.departedAt),
-                        tone: CatchTableCellTone.secondary,
+                  ])
+                    CatchChip.selectable(
+                      label: label,
+                      count: count,
+                      selected: filter == value,
+                      contractExemption:
+                          'A filter of this list; nothing is stored.',
+                      onChanged: (_) => onFilter(value),
+                    ),
+                ],
+              ),
+              // Five columns leave a phone about five letters each, so there a
+              // trip is a row.
+              if (compact || shown.isEmpty)
+                CatchSection(
+                  empty: l10n.hostProgramTripsEmpty,
+                  children: [
+                    for (final trip in shown) ...[
+                      if (trip.tripId == failure?.tripId) ?notice,
+                      CatchLinkRow(
+                        key: ValueKey<String>(
+                          'host-programme-trip-${trip.tripId}',
+                        ),
+                        title: trip.vendorName ?? l10n.hostProgramTripsNoVendor,
+                        support: [
+                          AppTimeFormatters.time(trip.departedAt),
+                          trip.destinationLabel,
+                          l10n.hostProgramGuestCount(
+                            count: trip.passengerCount,
+                          ),
+                          trip.plateDisplay,
+                        ].join(' · '),
+                        value: programTripBadge(l10n, trip, now).label,
+                        onTap: () => onOpenTrip(trip),
                       ),
-                      CatchTableCell.title(
-                        trip.vendorName ?? l10n.hostProgramTripsNoVendor,
-                        subtitle: trip.plateDisplay,
+                    ],
+                  ],
+                )
+              else ...[
+                ?notice,
+                CatchSurface(
+                  child: CatchTable(
+                    label: l10n.hostProgramTravelTrips,
+                    columns: [
+                      CatchTableColumn(
+                        label: l10n.hostProgramTripsColumnVendor,
+                        variant: CatchTableColumnVariant.title,
+                        flex: 2,
                       ),
-                      CatchTableCell.text(trip.destinationLabel),
-                      CatchTableCell.number(trip.passengerCount),
-                      CatchTableCell.badge(programTripBadge(l10n, trip, now)),
+                      CatchTableColumn(label: l10n.hostProgramTripsColumnLeft),
+                      CatchTableColumn(
+                        label: l10n.hostProgramTripsColumnRoute,
+                        flex: 2,
+                      ),
+                      CatchTableColumn(
+                        label: l10n.hostProgramTripsColumnPeople,
+                        variant: CatchTableColumnVariant.number,
+                      ),
+                      CatchTableColumn(
+                        label: l10n.hostProgramTripsColumnState,
+                        variant: CatchTableColumnVariant.badge,
+                      ),
+                    ],
+                    children: [
+                      for (final trip in shown)
+                        CatchTableRow.cells(
+                          key: ValueKey<String>(
+                            'host-programme-trip-${trip.tripId}',
+                          ),
+                          onTap: () => onOpenTrip(trip),
+                          cells: [
+                            CatchTableCell.title(
+                              trip.vendorName ?? l10n.hostProgramTripsNoVendor,
+                              subtitle: trip.plateDisplay,
+                            ),
+                            CatchTableCell.text(
+                              AppTimeFormatters.time(trip.departedAt),
+                              tone: CatchTableCellTone.secondary,
+                            ),
+                            CatchTableCell.text(trip.destinationLabel),
+                            CatchTableCell.number(trip.passengerCount),
+                            CatchTableCell.badge(
+                              programTripBadge(l10n, trip, now),
+                            ),
+                          ],
+                        ),
                     ],
                   ),
+                ),
               ],
-            ),
+            ],
           ),
-        if (shown.isEmpty)
-          CatchText(
-            l10n.hostProgramTripsEmpty,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-      ],
+        ];
+      },
     );
   }
 }
@@ -275,12 +291,31 @@ CatchBadgeTone programTripStatusTone(TransportTripStatus status) =>
       TransportTripStatus.voided => CatchBadgeTone.neutral,
     };
 
-/// [programTripBadge] as a row draws it.
-CatchIndexRowBadge programTripRowBadge(
-  AppLocalizations l10n,
-  ProgramTripSummary trip,
-  DateTime now,
-) {
-  final badge = programTripBadge(l10n, trip, now);
-  return CatchIndexRowBadge(label: badge.label, tone: badge.tone);
-}
+/// The shape of the ledger while it loads, never shown as text.
+final hostProgramTripsSample = ProgramTripList(
+  programId: '',
+  accessExpiresAt: null,
+  trips: [
+    for (var trip = 1; trip <= 4; trip++)
+      ProgramTripSummary(
+        tripId: '$trip',
+        pickupPointId: '',
+        destinationHotelId: null,
+        destinationLabel: CatchSkeleton.sampleLocationText,
+        vehicleClassId: '',
+        vehicleClassLabel: '',
+        manifestSource: TransportManifestSource.dispatchSnapshot,
+        plateDisplay: CatchSkeleton.sampleMetadataText,
+        vendorId: null,
+        vendorName: CatchSkeleton.sampleRecordTitle,
+        status: TransportTripStatus.arrived,
+        passengerCount: 4,
+        departedAt: DateTime(2026),
+        arrivedAt: null,
+        estimatedArriveAt: null,
+        voidReason: null,
+        guestNames: const [],
+        revision: 0,
+      ),
+  ],
+);

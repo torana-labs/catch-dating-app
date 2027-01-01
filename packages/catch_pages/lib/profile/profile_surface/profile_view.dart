@@ -1,23 +1,18 @@
-import 'package:catch_connections/domain/swipe.dart';
 import 'package:flutter/widgets.dart';
 
 /// Presentation model for the flagship profile surface ([ProfileBody]).
 ///
 /// Pure and fixture-friendly so the surface can be golden-tested without a real
 /// `PublicProfile`. The real data is mapped on at integration time via
-/// `profileViewFromCardContent` (see `profile_view_mapper.dart`).
+/// `profileViewFromPublicProfile` (see `profile_view_mapper.dart`).
 ///
 /// A profile is a photo hero plus an ordered list of [ProfileSectionData]s.
-/// Every section that the Catches flow lets you react to carries a
-/// [ProfileReactionTarget]; in read-only modes (preview / public profile) the
-/// surface is handed a null `onReact` and the reaction affordances disappear.
 @immutable
 class ProfileView {
   const ProfileView({
     required this.name,
     required this.age,
     this.heroPhotoUrl,
-    this.heroReaction,
     this.kicker,
     this.metaLine,
     this.sections = const <ProfileSectionData>[],
@@ -31,9 +26,6 @@ class ProfileView {
   /// system image fallback.
   final String? heroPhotoUrl;
 
-  /// Reaction target for the hero photo (Catches only).
-  final ProfileReactionTarget? heroReaction;
-
   /// One small line over the name, e.g. "Was at · Sundowner 5K".
   final String? kicker;
 
@@ -44,13 +36,10 @@ class ProfileView {
   final List<ProfileSectionData> sections;
 }
 
-/// One body block. [reaction] is non-null only where the Catches flow allows a
-/// like/comment; the surface renders [ProfileReactionAction] for it when the
-/// surface itself is reactable (`onReact != null`).
+/// One body block.
 @immutable
 sealed class ProfileSectionData {
-  const ProfileSectionData({this.reaction});
-  final ProfileReactionTarget? reaction;
+  const ProfileSectionData();
 }
 
 /// "What you have in common" — compatibility reasons + confidence signals.
@@ -59,7 +48,6 @@ class ProfileCompatibilitySectionData extends ProfileSectionData {
     required this.title,
     required this.reasons,
     this.confidence = const <String>[],
-    super.reaction,
   });
 
   final String title;
@@ -72,7 +60,6 @@ class ProfilePromptSectionData extends ProfileSectionData {
   const ProfilePromptSectionData({
     required this.question,
     required this.answer,
-    super.reaction,
   });
 
   final String question;
@@ -81,32 +68,20 @@ class ProfilePromptSectionData extends ProfileSectionData {
 
 /// A standalone profile photo, optionally with its photo prompt caption.
 class ProfilePhotoSectionData extends ProfileSectionData {
-  const ProfilePhotoSectionData({
-    required this.imageUrl,
-    this.caption,
-    super.reaction,
-  });
+  const ProfilePhotoSectionData({required this.imageUrl, this.caption});
 
   /// A network URL or a bundled asset path.
   final String? imageUrl;
   final String? caption;
 }
 
-/// A titled group of icon + text facts (details, lifestyle).
+/// A titled group of facts (details, lifestyle).
 class ProfileFactsSectionData extends ProfileSectionData {
-  const ProfileFactsSectionData({
-    required this.title,
-    required this.facts,
-    super.reaction,
-  });
+  const ProfileFactsSectionData({required this.title, required this.facts});
 
   final String title;
   final List<ProfileFact> facts;
 }
 
-@immutable
-class ProfileFact {
-  const ProfileFact({required this.icon, required this.text});
-  final IconData icon;
-  final String text;
-}
+/// What was asked and what they answered: "Height", "178 cm".
+typedef ProfileFact = ({String label, String value});

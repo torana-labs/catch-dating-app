@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:catch_account/account.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_formats/formats.dart';
 import 'package:catch_host_app/live/live_body.dart';
+import 'package:catch_host_app/live/live_controller.dart';
 import 'package:catch_host_app/live/live_night_alerts_controller.dart';
 import 'package:catch_host_app/live/live_night_alerts_state.dart';
 import 'package:catch_host_app/live/live_screen.dart';
 import 'package:catch_host_app/live/live_state.dart';
+import 'package:catch_host_app/live/matches/matches_body.dart';
 import 'package:catch_host_app/live/matches/matches_controller.dart';
 import 'package:catch_host_app/live/matches/matches_state.dart';
 import 'package:catch_host_app/live/matches/widgets/matches_score_sheet.dart';
@@ -16,6 +20,7 @@ import 'package:catch_live/domain/event_contest_board.dart';
 import 'package:catch_live/domain/event_contest_unsent.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
@@ -35,6 +40,12 @@ class _Contests extends Fake implements EventContestRepository {
   final calls = <String>[];
   int leftOut = 0;
   String? token;
+
+  /// What the server answers instead of saving; null saves.
+  Object? refuses;
+
+  /// Holds every answer back until it completes.
+  Completer<void>? slow;
 
   @override
   Future<EventContestsSaved> manage(
@@ -58,6 +69,8 @@ class _Contests extends Fake implements EventContestRepository {
         if (withoutAllMarks ?? false) 'without all marks',
       ].join(' '),
     );
+    await slow?.future;
+    if (refuses case final error?) throw error;
     return EventContestsSaved(minutesOver: 0, leftOut: leftOut);
   }
 
@@ -67,7 +80,10 @@ class _Contests extends Fake implements EventContestRepository {
     required String contestId,
     required List<String> sideEntryIds,
     required List<int> scores,
-  }) async => calls.add('record $contestId ${scores.join('-')}');
+  }) async {
+    calls.add('record $contestId ${scores.join('-')}');
+    await slow?.future;
+  }
 
   @override
   Future<String?> screenLink(
@@ -88,6 +104,22 @@ class _Clipboard extends Fake implements ClipboardController {
 
   @override
   Future<void> copyText(String text) async => copied.add(text);
+}
+
+/// The matches on the live page, which a test can move on.
+final _shownMatches = NotifierProvider<_ShownMatches, HostMatchesState>(
+  () => throw UnimplementedError(),
+);
+
+class _ShownMatches extends Notifier<HostMatchesState> {
+  _ShownMatches(this.first);
+
+  final HostMatchesState first;
+
+  @override
+  HostMatchesState build() => first;
+
+  void moveOn(HostMatchesState next) => state = next;
 }
 
 void main() {
@@ -127,7 +159,13 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          ...contestsOverrides(shown, matches, live: live),
+          hostLiveControllerProvider(
+            shown,
+          ).overrideWithValue(live ?? contestsLiveState()),
+          hostMatchesControllerProvider(
+            shown,
+          ).overrideWith((ref) => ref.watch(_shownMatches)),
+          _shownMatches.overrideWith(() => _ShownMatches(matches)),
           hostLiveNightAlertsProvider(
             shown,
             hostLiveAlertMinute(contestFixtureNow),
@@ -307,6 +345,92 @@ void main() {
     }
   });
 
+  testWidgets('what the server refused is said where it was asked for, until '
+      'the next try', (tester) async {
+    contests.refuses = const NetworkException('unavailable', 'offline');
+    await pump(tester, matchesBoardState());
+    final failure = find.textContaining('Something went wrong');
+
+    await tap(tester, key('host-matches-dock'));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 30));
+    expect(
+      find.ancestor(of: failure, matching: find.byType(CatchDock)),
+      findsOneWidget,
+    );
+
+    // A no-show asked for on the board answers there, and only there.
+    await tap(
+      tester,
+      find.descendant(
+        of: key('host-matches-missing-otters'),
+        matching: find.text('No-show'),
+      ),
+    );
+    await tap(tester, dialogButton('Mark no-show'));
+    expect(
+      find.ancestor(
+        of: failure,
+        matching: find.byType(HostMatchesMissingSection),
+      ),
+      findsOneWidget,
+    );
+    // Over the row it is about.
+    expect(
+      tester.getBottomLeft(failure).dy,
+      lessThan(tester.getTopLeft(key('host-matches-missing-otters')).dy),
+    );
+
+    contests.refuses = null;
+    await tap(tester, key('host-matches-dock'));
+    expect(failure, findsNothing);
+  });
+
+  testWidgets('why the dock failed goes when the board moves on', (
+    tester,
+  ) async {
+    contests.refuses = const NetworkException('unavailable', 'offline');
+    await pump(tester, matchesBoardState());
+    final failure = find.textContaining('Something went wrong');
+    await tap(tester, key('host-matches-dock'));
+    await pumpFeatureUiFor(tester, const Duration(seconds: 30));
+    expect(failure, findsOneWidget);
+
+    ProviderScope.containerOf(tester.element(find.byType(HostLiveScreen)))
+        .read(_shownMatches.notifier)
+        .moveOn(matchesBoardState(board: matchBoard(shown: false)));
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 400));
+    expect(find.text('Call the next match'), findsNothing);
+    expect(failure, findsNothing);
+  });
+
+  testWidgets('a score on its way leaves the rest of the board to use', (
+    tester,
+  ) async {
+    contests.slow = Completer<void>();
+    final state = matchesBoardState();
+    await pump(tester, state);
+    await tap(tester, checkScore);
+    await tap(tester, find.text('Confirm score'));
+    await tap(tester, key('host-matches-dock'));
+    expect(contests.calls, [
+      'record pool-ducks-thunder 7-11',
+      'call ${state.next!.contest.id} ${state.next!.place.id}',
+    ]);
+    // A second call waits for the first.
+    await tester.tapAt(tester.getCenter(key('host-matches-dock')));
+    await tester.pump();
+    expect(contests.calls, hasLength(2));
+    contests.slow!.complete();
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 400));
+  });
+
+  testWidgets('the rest of a long list is one tap away', (tester) async {
+    await pump(tester, matchesBoardState());
+    final more = find.text('Show 3 more');
+    await tap(tester, more);
+    expect(more, findsNothing);
+  });
+
   testWidgets('results wait for a yes that names the missing marks', (
     tester,
   ) async {
@@ -339,9 +463,21 @@ void main() {
     expect(clipboard.copied.last, endsWith('/judge/event-1/'));
   });
 
+  testWidgets('a mark says how many marks it comes from', (tester) async {
+    await pump(
+      tester,
+      turnsBoardState(),
+      event: turnsEvent,
+      view: HostLiveView.scores,
+    );
+    expect(find.text('8.5 from 1 mark'), findsOneWidget);
+    expect(find.text('7.5 from 2 marks'), findsOneWidget);
+  });
+
   for (final (name, size, scale) in const [
     ('a small phone', Size(320, 3200), 1.0),
     ('large text', Size(390, 3600), 1.3),
+    ('double text', Size(390, 6000), 2.0),
     ('a tablet', Size(1194, 1400), 1.0),
   ]) {
     testWidgets('everything fits $name', (tester) async {

@@ -168,6 +168,66 @@ void main() {
       expect(saved.last.selectedQuestionIds, ['occupation']);
     },
   );
+  testWidgets('a missing basic is named where it is, and nothing is sent', (
+    tester,
+  ) async {
+    final saved = <ClaimParticipantFormProfileCallableRequest>[];
+    await _pump(
+      tester,
+      FormProfileReviewPageBody(
+        review: reviewFixture(
+          current: {'displayName': 'Sara Demo', 'dateOfBirth': '1994-06-15'},
+        ),
+        onSave: saved.add,
+        onReload: () {},
+      ),
+    );
+    expect(find.textContaining('15 Jun 1994'), findsOneWidget);
+    await _toggle(tester, 'confirm-form-profile');
+    await tester.tap(find.text('Save these details'));
+    await pumpFeatureUi(tester);
+    expect(saved, isEmpty);
+    final gender = tester.widget<CatchChoiceField<String>>(
+      find.byKey(const ValueKey('edit-gender')),
+    );
+    expect(gender.error, isNotNull);
+  });
+  testWidgets('a wrong answer says what is wrong in its own words', (
+    tester,
+  ) async {
+    final saved = <ClaimParticipantFormProfileCallableRequest>[];
+    await _pump(
+      tester,
+      FormProfileReviewPageBody(
+        review: reviewFixture(
+          current: {
+            'displayName': 'Sara Demo',
+            'dateOfBirth': '2020-06-15',
+            'gender': 'woman',
+          },
+          fields: _review().fields,
+        ),
+        onSave: saved.add,
+        onReload: () {},
+      ),
+    );
+    await _toggle(tester, 'use-occupation');
+    await tester.enterText(
+      find.descendant(
+        of: find.byKey(const ValueKey('edit-occupation')),
+        matching: find.byType(EditableText),
+      ),
+      '',
+    );
+    FocusManager.instance.primaryFocus?.unfocus();
+    await pumpFeatureUi(tester);
+    await _toggle(tester, 'confirm-form-profile');
+    await tester.tap(find.text('Save these details'));
+    await pumpFeatureUi(tester);
+    expect(saved, isEmpty);
+    expect(find.text('Enter a valid value.'), findsOneWidget);
+    expect(find.textContaining('is required'), findsNothing);
+  });
   for (final (answer, message) in [
     ('1994-02-31', 'Enter a valid value.'),
     ('2024-06-15', 'You must be 18 or older.'),
@@ -318,6 +378,7 @@ Widget _formsScreen(
   body: FormProfilesBody(
     forms: forms,
     onOpen: onOpen ?? (_) {},
+    onFindEvents: () {},
     onLoadMore: onLoadMore ?? () {},
     onRetry: () {},
   ),

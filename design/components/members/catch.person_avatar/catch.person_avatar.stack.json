@@ -2,11 +2,10 @@
   "id": "catch.person_avatar.stack",
   "symbol": "CatchAvatarRow",
   "file": "packages/catch_ui/lib/src/components/catch_avatar_row.dart",
-  "summary": "Overlapping avatar row with bounded identity slots, veiled identities and caller-formatted overflow.",
+  "summary": "Overlapping avatar row with bounded identity slots and caller-formatted overflow.",
   "states": [
     "two-avatars",
     "overflow-count",
-    "veiled",
     "empty",
     "count-only",
     "overflow-hidden"

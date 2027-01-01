@@ -201,10 +201,7 @@ void main() {
     );
     expect(
       englishLabel.style?.fontWeight,
-      CatchTextStyles.titleS(
-        tester.element(find.byType(CatchField)),
-        color: CatchTokens.of(tester.element(find.byType(CatchField))).ink,
-      ).fontWeight,
+      CatchTextVariant.labelAction.style(CatchWindowSize.compact).fontWeight,
     );
     expect(englishLabel.style?.color, CatchTokens.editorialLight.primaryInk);
     final fieldRect = tester.getRect(find.byType(CatchField));

@@ -1,5 +1,5 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_delivery_decision_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_delivery_form.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_delivery_sheet.dart';
 import 'package:catch_live/data/event_assistance_deliveries_repository.dart';
 import 'package:catch_platform/errors/app_exception.dart';
@@ -61,7 +61,7 @@ void main() {
       repository.readError = const PermissionException('Access removed.');
       repository.deliverToListeners();
       await pumpFeatureUi(tester);
-      expect(find.byType(EventAssistanceDeliveryDecisionSection), findsNothing);
+      expect(find.byType(EventAssistanceDeliveryForm), findsNothing);
       expect(find.text('Alex Morgan'), findsNothing);
       expect(repository.writes.length, 1);
       expect(tester.takeException(), isNull);

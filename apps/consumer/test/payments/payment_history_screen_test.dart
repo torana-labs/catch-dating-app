@@ -282,7 +282,8 @@ void main() {
       await tester.tap(find.text('How to get help with this booking'));
       await pumpFeatureUi(tester);
 
-      expect(find.byType(PaymentReceiptSheet), findsNothing);
+      // The receipt stays, because support asks for the IDs on it.
+      expect(find.byType(PaymentReceiptSheet), findsOneWidget);
       expect(
         find.text(
           'Contact ${Brand.name} support and give them the payment ID and order ID on this receipt.',
@@ -298,7 +299,8 @@ void main() {
         'CATCH_HELP_URL': 'https://example.com/help',
       });
       addTearDown(AppConfig.resetLegalUrlDefinesOverrideForTesting);
-      Uri? opened;
+      final opened = <Uri>[];
+      final opening = Completer<void>();
       await _pumpPaymentHistory(
         tester,
         payments: [
@@ -313,7 +315,8 @@ void main() {
         ],
         events: {'event-5': buildEvent(id: 'event-5')},
         launchUrl: (uri, {mode = LaunchMode.platformDefault}) async {
-          opened = uri;
+          opened.add(uri);
+          await opening.future;
           return true;
         },
       );
@@ -324,9 +327,13 @@ void main() {
       await tester.ensureVisible(help);
       await tester.pump();
       await tester.tap(help);
+      await tester.tap(help);
+      opening.complete();
       await pumpFeatureUi(tester);
 
-      expect(opened, Uri.parse('https://example.com/help'));
+      // A second tap opens nothing more and leaves the page under the sheet.
+      expect(opened, [Uri.parse('https://example.com/help')]);
+      expect(find.byType(PaymentHistoryScreen), findsOneWidget);
       expect(
         find.textContaining('Contact ${Brand.name} support'),
         findsNothing,
@@ -500,6 +507,36 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('refund on its way'), findsOneWidget);
+    });
+
+    testWidgets('adds up refunds per currency and leaves none out', (
+      tester,
+    ) async {
+      Payment refunding(String id, String currency, int due) =>
+          _payment(
+            id: id,
+            orderId: 'order-$id',
+            eventId: 'event-1',
+            status: PaymentStatus.completed,
+            createdAt: DateTime(2025, 4, 8),
+          ).copyWith(
+            currency: currency,
+            cancellationRefund: PaymentCancellationRefund(
+              state: PaymentCancellationRefundState.pending,
+              targetAmountMinor: due,
+              confirmedAmountMinor: 0,
+            ),
+          );
+      await _pumpPaymentHistory(
+        tester,
+        payments: [
+          refunding('a', 'INR', 50000),
+          refunding('b', 'USD', 1200),
+          refunding('c', 'INR', 25000),
+        ],
+        events: {'event-1': buildEvent()},
+      );
+      expect(find.text(r'₹750 · $12 in refunds on their way'), findsOneWidget);
     });
   });
 }

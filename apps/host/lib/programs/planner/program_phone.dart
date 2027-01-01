@@ -13,7 +13,8 @@ bool programPhoneReady(String phone) =>
     );
 
 /// The number typed after [dialCode], with the code in front once. A pasted
-/// Indian number may repeat the code or start with the trunk zero; both go.
+/// number may repeat the code, and an Indian one may start with the trunk zero;
+/// both go. Only India and +1 have a fixed length to tell a repeated code by.
 String programPhoneNumber({required String dialCode, required String typed}) {
   var digits = typed.replaceAll(RegExp(r'\D'), '');
   if (digits.isEmpty) return '';
@@ -23,6 +24,10 @@ String programPhoneNumber({required String dialCode, required String typed}) {
     } else if (digits.length == 11 && digits.startsWith('0')) {
       digits = digits.substring(1);
     }
+  } else if (dialCode == '+1' &&
+      digits.length == 11 &&
+      digits.startsWith('1')) {
+    digits = digits.substring(1);
   }
   return '$dialCode$digits';
 }

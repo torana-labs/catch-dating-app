@@ -12,7 +12,7 @@ A row has named parts in fixed places: an optional leading part, the text, and e
 | `none` | Nothing | The row is not tappable |
 | `opens` | A chevron, always; a spinner while `busy` | Tapping the row opens something |
 | `value` | A count, an amount, a time or a status, then a chevron if the row also opens. It sits on the title's line at the title's size, in the quieter ink | The row says one short thing |
-| `action` | One small button, no chevron | Something other than opening the row: check in, let in, collect |
+| `action` | One small button, no chevron | Something other than opening the row: check in, let in, collect. While it is being done, `busy` puts a spinner in the label's place |
 | `control` | A kit switch, checkbox or stepper, or one plain icon: a menu or a clearing cross | The row is a setting, or has a menu of its own |
 | `answer` | Two to four answer buttons (`CatchAnswerInput`) | The row is answered in place: came or didn't; yes, maybe or no |
 

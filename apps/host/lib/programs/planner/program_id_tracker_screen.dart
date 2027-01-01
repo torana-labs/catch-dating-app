@@ -45,22 +45,21 @@ class _HostProgramIdTrackerScreenState
   String? _hotelId;
   HostProgramIdFilter _filter = HostProgramIdFilter.all;
   late String? _guestId = widget.initialGuestId;
-
-  /// The decision on its way for each guest, and who had one that failed, by
-  /// name: the host may have opened somebody else by the time it is known.
   final _deciding = <String, ProgramGuestIdDecision>{};
-  final _failed = <String, String>{};
+  ({String? hotelId, String message})? _linkFailure;
+  final _notDecided = <String, HostProgramIdNotDecided>{};
 
   Future<void> _decide(
     ProgramIdTrackerRow row,
     ProgramGuestIdDecision decision,
   ) async {
-    final guestId = row.guestId;
-    if (_deciding.containsKey(guestId)) return;
+    final l10n = context.l10n;
     final container = ProviderScope.containerOf(context, listen: false);
+    // Another guest's ID is another decision, and never waits for this one.
+    if (_deciding.containsKey(row.guestId)) return;
     setState(() {
-      _deciding[guestId] = decision;
-      _failed.remove(guestId);
+      _deciding[row.guestId] = decision;
+      _notDecided.remove(row.guestId);
     });
     var ok = true;
     try {
@@ -77,12 +76,25 @@ class _HostProgramIdTrackerScreenState
     } on Object {
       ok = false;
     }
-    container.invalidate(programIdTrackerProvider(widget.programId, _hotelId));
+    final read = programIdTrackerProvider(widget.programId, _hotelId);
+    container.invalidate(read);
     if (!mounted) return;
-    setState(() {
-      _deciding.remove(guestId);
-      if (!ok) _failed[guestId] = row.displayName;
-    });
+    if (!ok) {
+      setState(
+        () => _notDecided[row.guestId] = (
+          guestId: row.guestId,
+          name: row.displayName,
+          message: l10n.hostProgramIdsDecisionFailed,
+        ),
+      );
+    }
+    // The buttons wait for the ID as it is now: the old one would be refused.
+    try {
+      await ref.read(read.future);
+    } on Object {
+      // The page says itself that it did not load.
+    }
+    if (mounted) setState(() => _deciding.remove(row.guestId));
   }
 
   Future<void> _sendToHotel(String hotelId, String hotelName) =>
@@ -93,6 +105,14 @@ class _HostProgramIdTrackerScreenState
         subjectId: hotelId,
         subject: context.l10n.hostProgramIdsLinkSubject(hotel: hotelName),
         failed: context.l10n.hostProgramIdsSendFailed,
+        onFailed: (message) {
+          if (!mounted) return;
+          setState(
+            () => _linkFailure = message == null
+                ? null
+                : (hotelId: _hotelId, message: message),
+          );
+        },
       );
 
   @override
@@ -116,16 +136,17 @@ class _HostProgramIdTrackerScreenState
           filter: _filter,
           selectedGuestId: _guestId,
           deciding: _deciding,
-          failed: _failed,
+          linkFailure: _linkFailure?.hotelId == _hotelId
+              ? _linkFailure?.message
+              : null,
+          notDecided: [..._notDecided.values],
           onBack: () => hostWorkspaceBack(context),
           onHotel: (hotelId) => setState(() {
             _hotelId = hotelId;
             _guestId = null;
           }),
           onFilter: (filter) => setState(() => _filter = filter),
-          onSelect: (row) => setState(
-            () => _guestId = _guestId == row.guestId ? null : row.guestId,
-          ),
+          onSelect: (row) => setState(() => _guestId = row?.guestId),
           onDecide: (row, decision) => unawaited(_decide(row, decision)),
           onSendToHotels: sendTo == null
               ? null

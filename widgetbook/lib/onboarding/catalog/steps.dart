@@ -71,7 +71,7 @@ Widget onboardingProfilePromptsStepStates(BuildContext context) {
               selectedPromptIds: promptIds,
               answerTexts: answers,
               isCompleting: false,
-              completeErrorMessage: null,
+              completeError: null,
             ),
             controllers: OnboardingProfilePromptsTextControllers(
               answers: [

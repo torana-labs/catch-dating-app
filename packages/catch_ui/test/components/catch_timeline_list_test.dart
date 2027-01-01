@@ -53,6 +53,14 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('a plan still being made says no status', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(_app(const CatchTimelineList(steps: _steps)));
+    expect(find.bySemanticsLabel(RegExp('^Your page')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Done')), findsNothing);
+    handle.dispose();
+  });
+
   testWidgets('a step with a tap opens, and says its time out loud', (
     tester,
   ) async {

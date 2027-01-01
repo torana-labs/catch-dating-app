@@ -14,11 +14,15 @@ class CatchTopBarFadeSurface extends StatelessWidget {
     super.key,
     required this.collapse,
     this.overHero = false,
+    this.always = false,
     this.overlap = CatchTopBarTokens.fadeOverlap,
   });
 
   final CatchScreenCollapse collapse;
   final bool overHero;
+
+  /// Whether it shows from the start, under a bar that holds text.
+  final bool always;
 
   /// How much of the bar the fade runs over; the rest above it is solid.
   final double overlap;
@@ -29,6 +33,7 @@ class CatchTopBarFadeSurface extends StatelessWidget {
       collapse: collapse,
       ground: CatchTokens.of(context).ground,
       overHero: overHero,
+      always: always,
       overlap: overlap,
       solid: MediaQuery.highContrastOf(context),
     ),
@@ -41,6 +46,7 @@ class _FadePainter extends CustomPainter {
     required this.collapse,
     required this.ground,
     required this.overHero,
+    required this.always,
     required this.overlap,
     required this.solid,
   }) : super(repaint: collapse);
@@ -48,12 +54,17 @@ class _FadePainter extends CustomPainter {
   final CatchScreenCollapse collapse;
   final Color ground;
   final bool overHero;
+  final bool always;
   final double overlap;
   final bool solid;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final shown = overHero ? collapse.offHero : collapse.ground;
+    final shown = always
+        ? 1.0
+        : overHero
+        ? collapse.offHero
+        : collapse.ground;
     if (shown == 0) return;
     final color = ground.withValues(alpha: ground.a * shown);
     final height = size.height + (solid ? 0 : CatchTopBarTokens.fadeTail);
@@ -82,6 +93,7 @@ class _FadePainter extends CustomPainter {
       collapse != old.collapse ||
       ground != old.ground ||
       overHero != old.overHero ||
+      always != old.always ||
       overlap != old.overlap ||
       solid != old.solid;
 }

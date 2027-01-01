@@ -4,8 +4,6 @@
   "summary": "Internal filled-box renderer the catch_ui components draw themselves with (tone, shadow preset, radius, semantic border, tap); never exported, so screens compose with the system block.",
   "states": [
     "surface",
-    "raised",
-    "primary-soft",
     "transparent",
     "tappable",
     "semantic-border",

@@ -1,5 +1,4 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/components/catch_badge.dart';
 import 'package:catch_ui/src/components/catch_qr_image.dart';
 import 'package:catch_ui/src/components/catch_ticket_divider.dart';
 import 'package:catch_ui/src/primitives/catch_stack.dart';
@@ -17,13 +16,9 @@ class CatchTicketFact {
   final String value;
 }
 
-/// Whether the ticket still admits its guest.
-enum CatchTicketStatus { valid, used, refunded }
-
 /// The guest's own ticket, as `@catch/web-ui` draws `CatchTicket`: the event
 /// in its format colour, its facts, a perforation, then the code to show at
-/// the door as a QR beside the guest and the code text. A used or refunded
-/// ticket fades its code and carries a badge.
+/// the door as a QR beside the guest and the code text.
 ///
 /// Every string comes from the caller; the ticket owns only its drawing.
 class CatchTicket extends StatelessWidget {
@@ -39,8 +34,6 @@ class CatchTicket extends StatelessWidget {
     this.guest,
     this.codeHint,
     this.codeLabel,
-    this.status = CatchTicketStatus.valid,
-    this.statusLabel,
   }) : assert(
          code == null || codeLabel != null,
          'A ticket with a code names it for screen readers.',
@@ -64,19 +57,13 @@ class CatchTicket extends StatelessWidget {
 
   /// What a screen reader calls the QR code. A ticket with a [code] needs one.
   final String? codeLabel;
-  final CatchTicketStatus status;
-
-  /// The badge for a used or refunded ticket.
-  final String? statusLabel;
 
   @override
   Widget build(BuildContext context) {
     final code = this.code;
     final guest = this.guest;
     final codeHint = this.codeHint;
-    final statusLabel = this.statusLabel;
     final kicker = [?organiser, ?formatLabel].join(' · ');
-    final valid = status == CatchTicketStatus.valid;
     return Semantics(
       container: true,
       child: CatchSurface(
@@ -148,7 +135,6 @@ class CatchTicket extends StatelessWidget {
                         value: codeValue ?? code,
                         semanticLabel: codeLabel!,
                         size: CatchQrImageSize.md,
-                        spent: !valid,
                       ),
                       Expanded(
                         child: CatchStack(
@@ -163,9 +149,6 @@ class CatchTicket extends StatelessWidget {
                             CatchText(
                               code,
                               variant: CatchTextVariant.labelCode,
-                              tone: valid
-                                  ? CatchTextTone.primary
-                                  : CatchTextTone.secondary,
                               maxLines: 1,
                             ),
                             if (codeHint != null)
@@ -181,24 +164,6 @@ class CatchTicket extends StatelessWidget {
                   ),
                 ),
               ],
-              if (!valid && statusLabel != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    CatchSpacing.s4,
-                    0,
-                    CatchSpacing.s4,
-                    CatchSpacing.s4,
-                  ),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: CatchBadge(
-                      label: statusLabel,
-                      tone: status == CatchTicketStatus.used
-                          ? CatchBadgeTone.neutral
-                          : CatchBadgeTone.danger,
-                    ),
-                  ),
-                ),
             ],
           ),
         ),

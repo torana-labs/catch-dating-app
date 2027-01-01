@@ -30,7 +30,9 @@ class IncludeMeField extends StatelessWidget {
           value: included,
           contract: CatchContractConstraints
               .mobileFormStateEventSuccessLiveCardIncluded,
-          onChanged: busy ? null : onChanged,
+          onChanged: (included) {
+            if (!busy) onChanged(included);
+          },
         ),
       ],
     );

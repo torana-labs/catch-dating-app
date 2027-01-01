@@ -8,7 +8,6 @@ import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/program_bill_models.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -38,39 +37,37 @@ class HostProgramReconcileScreen extends ConsumerStatefulWidget {
 
 class _HostProgramReconcileScreenState
     extends ConsumerState<HostProgramReconcileScreen> {
-  final _invoice = TextEditingController();
-  final _lines = TextEditingController();
-  final _note = TextEditingController();
-  bool _editing = false;
-  bool _busy = false;
-  bool _noteSeeded = false;
+  String _invoice = '';
+  String _lines = '';
 
-  @override
-  void dispose() {
-    _invoice.dispose();
-    _lines.dispose();
-    _note.dispose();
-    super.dispose();
-  }
+  /// What the planner wrote; null until then, and the stored note shows.
+  String? _note;
+  bool _editing = false;
+  bool _linesMissing = false;
+  bool _noteMissing = false;
+  bool _failed = false;
+
+  /// The step that is being saved.
+  ProgramBillAction? _running;
 
   Future<bool> _run(
     ProgramVendorBillView view,
     ProgramBillAction action,
   ) async {
-    final l10n = context.l10n;
+    if (_running != null) return false;
     final lines = action == ProgramBillAction.check
-        ? ProgramBillLineInput.parse(_lines.text)
+        ? ProgramBillLineInput.parse(_lines)
         : null;
     if (lines != null && lines.isEmpty) {
-      showCatchNotice(
-        context,
-        l10n.hostProgramBillLinesEmpty,
-        tone: CatchNoticeTone.danger,
-      );
+      setState(() => _linesMissing = true);
       return false;
     }
+    final invoice = _invoice.trim();
     final container = ProviderScope.containerOf(context, listen: false);
-    setState(() => _busy = true);
+    setState(() {
+      _running = action;
+      _failed = false;
+    });
     var ok = true;
     try {
       await ref
@@ -83,13 +80,9 @@ class _HostProgramReconcileScreenState
             requestId:
                 'bill-${DateTime.now().microsecondsSinceEpoch}-'
                 '${_random.nextInt(1 << 30)}',
-            invoiceNumber: _invoice.text.trim().isEmpty
-                ? null
-                : _invoice.text.trim(),
+            invoiceNumber: invoice.isEmpty ? null : invoice,
             lines: lines,
-            note: action == ProgramBillAction.question
-                ? _note.text.trim()
-                : null,
+            note: action == ProgramBillAction.question ? _note?.trim() : null,
           );
     } on Object {
       ok = false;
@@ -99,27 +92,18 @@ class _HostProgramReconcileScreenState
     );
     if (!mounted) return ok;
     setState(() {
-      _busy = false;
+      _running = null;
+      _failed = !ok;
       if (ok && action == ProgramBillAction.check) _editing = false;
     });
-    if (!ok) {
-      showCatchNotice(
-        context,
-        l10n.hostProgramBillFailed,
-        tone: CatchNoticeTone.danger,
-      );
-    }
     return ok;
   }
 
   Future<void> _question(ProgramVendorBillView view) async {
     final l10n = context.l10n;
-    if (_note.text.trim().isEmpty) {
-      showCatchNotice(
-        context,
-        l10n.hostProgramBillNoteEmpty,
-        tone: CatchNoticeTone.danger,
-      );
+    final note = (_note ??= view.bill?.note ?? '').trim();
+    if (note.isEmpty) {
+      setState(() => _noteMissing = true);
       return;
     }
     final box = context.findRenderObject() as RenderBox?;
@@ -129,7 +113,7 @@ class _HostProgramReconcileScreenState
     final questions = view.bill?.toQuestion ?? const <ProgramBillLine>[];
     String money(int minor) => hostProgramMoney(minor, view.currency);
     final text = [
-      _note.text.trim(),
+      note,
       '',
       for (final line in questions)
         '• ${line.reference}: ${money(line.billedMinor)}',
@@ -153,11 +137,18 @@ class _HostProgramReconcileScreenState
       ),
     );
     final view = read.value?.value;
-    if (!_noteSeeded && view != null) {
-      // The stored note seeds the field once; later edits are the planner's.
-      _noteSeeded = true;
-      _note.text = view.bill?.note ?? '';
-    }
+    final bill = _editing ? null : view?.bill;
+    final questions = bill?.toQuestion.length ?? 0;
+    final approve = bill == null
+        ? null
+        : CatchDockAction(
+            key: const ValueKey<String>('host-bill-approve'),
+            label: l10n.hostProgramBillApprove(
+              amount: hostProgramMoney(bill.recordedMinor, view!.currency),
+            ),
+            loading: _running == ProgramBillAction.approve,
+            onPressed: () => unawaited(_run(view, ProgramBillAction.approve)),
+          );
     return CatchRoot(
       format: ref.watch(hostProgramFormatProvider(widget.programId)),
       child: CatchScreen(
@@ -171,18 +162,71 @@ class _HostProgramReconcileScreenState
           status: hostProgramStatusOf(read),
           view: view,
           editing: _editing,
-          busy: _busy,
-          invoiceController: _invoice,
-          linesController: _lines,
-          noteController: _note,
-          onCheck: () => unawaited(_run(view!, ProgramBillAction.check)),
-          onNewBill: () => setState(() => _editing = true),
-          onQuestion: () => unawaited(_question(view!)),
-          onApprove: () => unawaited(_run(view!, ProgramBillAction.approve)),
+          invoice: _invoice,
+          lines: _lines,
+          note: _note ?? view?.bill?.note ?? '',
+          linesError: _linesMissing ? l10n.hostProgramBillLinesEmpty : null,
+          noteError: _noteMissing ? l10n.hostProgramBillNoteEmpty : null,
+          onInvoice: (value) => setState(() => _invoice = value),
+          onLines: (value) => setState(() {
+            _lines = value;
+            _linesMissing = false;
+          }),
+          onNote: (value) => setState(() {
+            _note = value;
+            _noteMissing = false;
+          }),
+          onNewBill: () {
+            if (_running != null) return;
+            setState(() {
+              _editing = true;
+              _failed = false;
+            });
+          },
           onRetry: () => ref.invalidate(
             programVendorBillViewProvider(widget.programId, widget.vendorId),
           ),
         ),
+        dock: view == null || bill?.status == ProgramBillStatus.approved
+            ? null
+            : CatchDock(
+                header: _failed
+                    ? CatchNotice.inline(
+                        tone: CatchNoticeTone.danger,
+                        body: l10n.hostProgramBillFailed,
+                      )
+                    : null,
+                primary: bill == null
+                    ? CatchDockAction(
+                        key: const ValueKey<String>('host-bill-check'),
+                        label: l10n.hostProgramBillCheckButton,
+                        loading: _running == ProgramBillAction.check,
+                        onPressed: () =>
+                            unawaited(_run(view, ProgramBillAction.check)),
+                      )
+                    : questions == 0
+                    ? approve!
+                    : CatchDockAction(
+                        key: const ValueKey<String>('host-bill-question'),
+                        label: l10n.hostProgramBillSendQuestions(
+                          count: questions,
+                        ),
+                        loading: _running == ProgramBillAction.question,
+                        onPressed: () => unawaited(_question(view)),
+                      ),
+                secondary: bill != null
+                    ? (questions == 0 ? null : approve)
+                    : view.bill == null
+                    ? null
+                    : CatchDockAction(
+                        key: const ValueKey<String>('host-bill-cancel'),
+                        label: l10n.hostProgramCreateCancel,
+                        onPressed: () => setState(() {
+                          _editing = false;
+                          _failed = false;
+                        }),
+                      ),
+              ),
       ),
     );
   }

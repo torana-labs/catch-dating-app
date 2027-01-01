@@ -72,7 +72,7 @@ final class EventAssistanceParticipationEditorProvider
 }
 
 String _$eventAssistanceParticipationEditorHash() =>
-    r'abfdfbdc68e3bd62c59465f496f9eee033a37a15';
+    r'729ba870fc45c3fa6ca1ba19c7cf3980c4a52a5b';
 
 /// One guest owns one pending participation decision across review refresh and closure.
 

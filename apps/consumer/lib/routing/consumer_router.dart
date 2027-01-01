@@ -349,6 +349,10 @@ GoRouter consumerGoRouter(Ref ref) {
                     name: Routes.chatScreen.name,
                     parentNavigatorKey: keys.root,
                     builder: (context, state) => ChatScreen(
+                      // A page per chat: a draft to one person never opens in another's.
+                      key: ValueKey<String>(
+                        'chat-${state.pathParameters['matchId']}',
+                      ),
                       matchId: state.pathParameters['matchId']!,
                       otherProfile: switch (state.extra) {
                         final PublicProfile p => p,
@@ -419,8 +423,10 @@ List<GoRoute> _eventChatRoutes() => [
   GoRoute(
     path: Routes.eventChatScreen.path,
     name: Routes.eventChatScreen.name,
-    builder: (context, state) =>
-        EventChatScreen(eventId: state.pathParameters['eventId']!),
+    builder: (context, state) => EventChatScreen(
+      key: ValueKey<String>('event-chat-${state.pathParameters['eventId']}'),
+      eventId: state.pathParameters['eventId']!,
+    ),
   ),
   GoRoute(
     path: Routes.eventParticipantProfileScreen.path,

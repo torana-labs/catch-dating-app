@@ -108,6 +108,7 @@ class HostSale {
     required this.itemName,
     required this.guestName,
     required this.providerPaymentId,
+    this.refundPendingMinor = 0,
   });
 
   /// The view as the server writes it; throws on any other shape.
@@ -147,6 +148,11 @@ class HostSale {
       itemName: text('itemName'),
       guestName: text('guestName'),
       providerPaymentId: text('providerPaymentId'),
+      // Absent from servers that don't send it and when nothing is owed.
+      refundPendingMinor: switch (data['refundPendingMinor']) {
+        final int value when value > 0 => value,
+        _ => 0,
+      },
     );
   }
 
@@ -177,6 +183,9 @@ class HostSale {
   /// The provider's payment id, as the organizer's own dashboard shows it.
   final String? providerPaymentId;
 
+  /// Owed back to the guest and not returned yet; not in [refundedMinor].
+  final int refundPendingMinor;
+
   @override
   bool operator ==(Object other) =>
       other is HostSale &&
@@ -193,7 +202,8 @@ class HostSale {
       other.eventId == eventId &&
       other.itemName == itemName &&
       other.guestName == guestName &&
-      other.providerPaymentId == providerPaymentId;
+      other.providerPaymentId == providerPaymentId &&
+      other.refundPendingMinor == refundPendingMinor;
 
   @override
   int get hashCode => Object.hash(
@@ -211,6 +221,7 @@ class HostSale {
     itemName,
     guestName,
     providerPaymentId,
+    refundPendingMinor,
   );
 }
 

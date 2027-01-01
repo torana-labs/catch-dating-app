@@ -8,7 +8,6 @@ class FiltersPreferencesState {
     required this.savedAgeRange,
     required this.savedInterestedIn,
     required this.content,
-    required this.resetEnabled,
     required this.applyEnabled,
   });
 
@@ -23,7 +22,6 @@ class FiltersPreferencesState {
     final content = FiltersBodyState(
       ageRange: draftAgeRange ?? savedAgeRange,
       interestedIn: draftInterestedIn ?? savedInterestedIn,
-      saving: saving,
     );
 
     return FiltersPreferencesState(
@@ -31,7 +29,6 @@ class FiltersPreferencesState {
       savedAgeRange: savedAgeRange,
       savedInterestedIn: savedInterestedIn,
       content: content,
-      resetEnabled: !saving,
       applyEnabled: !saving,
     );
   }
@@ -40,7 +37,6 @@ class FiltersPreferencesState {
   final RangeValues savedAgeRange;
   final Set<Gender> savedInterestedIn;
   final FiltersBodyState content;
-  final bool resetEnabled;
   final bool applyEnabled;
 
   FiltersSaveRequest get saveRequest {
@@ -58,15 +54,10 @@ class FiltersPreferencesState {
 }
 
 class FiltersBodyState {
-  const FiltersBodyState({
-    required this.ageRange,
-    required this.interestedIn,
-    required this.saving,
-  });
+  const FiltersBodyState({required this.ageRange, required this.interestedIn});
 
   final RangeValues ageRange;
   final Set<Gender> interestedIn;
-  final bool saving;
 }
 
 class FiltersSaveRequest {

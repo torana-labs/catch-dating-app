@@ -25,7 +25,20 @@ class CatchAnswerInput<T extends Object> extends StatelessWidget {
     required this.onChanged,
     this.onGivenPressed,
     this.optionKeyBuilder,
-  });
+  }) : _reactions = false;
+
+  /// A reaction to one message: up to six emoji, each as wide as it needs, and
+  /// the reader's own filled. They flow onto the next line.
+  const CatchAnswerInput.reactions({
+    super.key,
+    required this.options,
+    required this.value,
+    required this.onChanged,
+    this.onGivenPressed,
+    this.optionKeyBuilder,
+  }) : _reactions = true;
+
+  final bool _reactions;
 
   /// The answers. An option's `semanticLabel` is what a screen reader says,
   /// such as "Put Asha in Maybe" for "Maybe".
@@ -52,7 +65,9 @@ class CatchAnswerInput<T extends Object> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     assert(
-      options.length >= 2 && options.length <= 4,
+      _reactions
+          ? options.length <= 6
+          : options.length >= 2 && options.length <= 4,
       'A question has two to four answers; more are a CatchChoiceField.',
     );
     return LayoutBuilder(
@@ -77,13 +92,15 @@ class CatchAnswerInput<T extends Object> extends StatelessWidget {
             : word + edges <= share(2)
             ? 2
             : 1;
-        final natural = math.max(
+        double natural(double label) => math.max(
           CatchPlatformTokens.minimumInteractiveExtent,
           label + CatchButtonTokens.rowPaddingX * 2,
         );
-        final width = constraints.hasTightWidth
+        final width = _reactions
+            ? full
+            : constraints.hasTightWidth
             ? share(perLine)
-            : math.min(natural, share(perLine));
+            : math.min(natural(label), share(perLine));
         final faceHeight = !wraps
             ? CatchButtonTokens.rowHeight
             : options
@@ -114,7 +131,9 @@ class CatchAnswerInput<T extends Object> extends StatelessWidget {
             children: [
               for (final option in options)
                 SizedBox(
-                  width: width,
+                  width: _reactions
+                      ? natural(_labelSize(context, option.label).width)
+                      : width,
                   child: Semantics(
                     container: true,
                     button: true,

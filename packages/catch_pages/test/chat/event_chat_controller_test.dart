@@ -6,6 +6,7 @@ import 'package:catch_messaging/data/event_chat_signals.dart';
 import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_messaging/domain/event_chat_timing.dart';
 import 'package:catch_pages/chat/event_chat_controller.dart';
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/chats/event_chat_fixtures.dart'
     show roomAccess;
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -192,12 +193,18 @@ void main() {
     expect(repository.sends, hasLength(1));
     repository.sends.last.$4.completeError(StateError('connection lost'));
     expect(await first, false);
-    expect(container.read(provider).hasError, true);
+    // The chat stays, and says why until the next try.
+    final kept = container.read(provider).requireValue;
+    expect(kept.messages.single.text, 'Initial');
+    expect(kept.failure, isA<StateError>());
     await controller.refresh();
+    expect(container.read(provider).requireValue.failure, isA<StateError>());
     final retry = controller.send('Hello', reviewedUid: 'person');
     expect(repository.sends.last.$3, repository.sends.first.$3);
     repository.sends.last.$4.complete();
+    expect(container.read(provider).requireValue.sending, true);
     expect(await retry, true);
+    expect(container.read(provider).requireValue.failure, isNull);
     expect(repository.sends.last.$1, 'Hello');
   });
 
@@ -222,6 +229,77 @@ void main() {
       expect(state.canSend, false);
     },
   );
+
+  test('a refusal reads the chat again, a lost connection does not', () async {
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    Future<void> fail(Object error) async {
+      final sent = controller.send('Hello', reviewedUid: 'person');
+      repository.sends.last.$4.completeError(error);
+      expect(await sent, false);
+      await flushTestEventQueue();
+    }
+
+    final reads = repository.cursors.length;
+    await fail(const NetworkException('offline', 'No connection.'));
+    expect(repository.cursors, hasLength(reads));
+    expect(container.read(provider).requireValue.messages, isNotEmpty);
+
+    repository.available = roomAccess(admitted: false);
+    await fail(const PermissionException('No access.'));
+    final closed = container.read(provider).requireValue;
+    expect(closed.messages, isEmpty);
+    expect(closed.failure, isA<PermissionException>());
+  });
+
+  test('a send that fails in the background shows no messages', () async {
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    final sent = controller.send('Hello', reviewedUid: 'person');
+    controller.setForeground(false);
+    repository.sends.last.$4.completeError(StateError('connection lost'));
+    expect(await sent, false);
+    expect(container.read(provider).asData, isNull);
+    // Coming back says so, over the messages read again.
+    controller.setForeground(true);
+    await flushTestEventQueue();
+    final back = container.read(provider).requireValue;
+    expect(back.failure, isA<StateError>());
+    expect(back.messages, isNotEmpty);
+  });
+
+  test('what changes while a message is on its way is read', () async {
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    final sent = controller.send('Hello', reviewedUid: 'person');
+    // Taken out of the chat meanwhile, and then the connection is lost.
+    repository.available = roomAccess(admitted: false);
+    await controller.refresh();
+    expect(container.read(provider).requireValue.messages, isEmpty);
+    expect(container.read(provider).requireValue.sending, true);
+    repository.sends.last.$4.completeError(
+      const NetworkException('offline', 'No connection.'),
+    );
+    expect(await sent, false);
+    final left = container.read(provider).requireValue;
+    expect(left.messages, isEmpty);
+    expect(left.busy, false);
+  });
+
+  test('a look at another page keeps the message on its way', () async {
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    final sent = controller.send('Hello', reviewedUid: 'person');
+    controller
+      ..setForeground(false)
+      ..setForeground(true);
+    await flushTestEventQueue();
+    expect(container.read(provider).requireValue.sending, true);
+    repository.sends.last.$4.complete();
+    expect(await sent, true);
+    final done = container.read(provider).requireValue;
+    expect((done.busy, done.failure), (false, null));
+  });
 
   test('late read cannot restore content after backgrounding', () async {
     await container.read(provider.future);

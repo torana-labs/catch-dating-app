@@ -43,7 +43,7 @@ describe("CatchMenu parity", () => {
   });
 
   it("draws Flutter's floating panel inside the viewport inset", () => {
-    expect(menu).toContain("radius: CatchRadius.xl,\n      borderRole: CatchBorderRole.boundary,");
+    expect(menu).toContain("radius: CatchRadius.xl,");
     expect(css).toContain("border-radius: var(--catch-radius-xl);");
     expect(layout).toContain("menuViewportInset = CatchSpacing.s4");
     expect(placement).toContain("export const catchAnchoredViewportInset = 16;");
