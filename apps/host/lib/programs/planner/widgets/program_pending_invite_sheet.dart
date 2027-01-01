@@ -16,43 +16,33 @@ class HostProgramPendingInviteSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchSheet.standard(
+    return CatchSheet.sections(
+      [
+        CatchSection(
+          children: [
+            CatchFactRow(
+              label: l10n.hostProgramTeamJob,
+              value: [
+                for (final duty in invite.duties) programDutyLabel(l10n, duty),
+              ].join(', '),
+            ),
+          ],
+        ),
+      ],
       title: invite.name,
-      footer: CatchButton.sheet(
+      subtitle: l10n.hostProgramTeamInvitePending(number: invite.phone),
+      primary: CatchDockAction(
         key: const ValueKey<String>('host-programme-invite-share'),
         label: l10n.hostProgramTeamInviteShare,
-        role: CatchButtonEmphasis.commit,
         onPressed: () =>
             Navigator.of(context).pop(HostProgramPendingInviteAction.share),
       ),
-      child: CatchStack(
-        align: CatchStackAlign.start,
-        gap: CatchStackGap.g24,
-        children: [
-          CatchStack(
-            align: CatchStackAlign.start,
-            gap: CatchStackGap.g4,
-            children: [
-              CatchText(
-                [for (final duty in invite.duties) programDutyLabel(l10n, duty)]
-                    .join(' · '),
-                variant: CatchTextVariant.labelAction,
-              ),
-              CatchText(
-                l10n.hostProgramTeamInvitePending(number: invite.phone),
-                tone: CatchTextTone.secondary,
-              ),
-            ],
-          ),
-          CatchButton(
-            key: const ValueKey<String>('host-programme-invite-cancel'),
-            label: l10n.hostProgramTeamInviteCancel,
-            variant: CatchButtonVariant.danger,
-            onPressed: () => Navigator.of(
-              context,
-            ).pop(HostProgramPendingInviteAction.cancel),
-          ),
-        ],
+      secondary: CatchDockAction(
+        key: const ValueKey<String>('host-programme-invite-cancel'),
+        label: l10n.hostProgramTeamInviteCancel,
+        destructive: true,
+        onPressed: () =>
+            Navigator.of(context).pop(HostProgramPendingInviteAction.cancel),
       ),
     );
   }

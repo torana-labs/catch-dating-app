@@ -328,7 +328,11 @@ audit `rowLook` and the fit findings on row second lines; the row kinds by eye.
   and the web. There is no other size.
 - **Fields.** An outlined box with 10 corners. The label sits above in
   `label-action`; the value is `body-input`; hints, errors and counters are
-  `body-meta`.
+  `body-meta`. A control that is no box, such as a strip of days or a row of
+  choices, is a field too: `CatchControlField` gives it the same label, help
+  and error in the same places.
+- **Optional.** A label says "Optional" only in a form where something must be
+  filled in. Where nothing must be, no label says it.
 - **Search.** A search field is a rounded box like every field. A list that can
   be filtered opens its filters from the grey Filter button inside its search
   field: no separate filter icon, no filter row. A wide window that puts the
@@ -415,7 +419,8 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
 - **What went wrong shows where it happened.** A whole page: the failed page. One
   list or section: its last row, with Try again. A save or a send: a danger
   notice above the button. One field: the line under it. The whole app, such as
-  being offline: the strip under the top bar.
+  being offline: the strip under the top bar. It is said once: while a failed
+  read shows on the screen, the strip doesn't repeat it.
 - **While something saves, only its button changes.** The spinner stands where
   the label was, so the button keeps its size. Everything else keeps its look
   and waits: it takes no taps, but the page still scrolls and the back button
