@@ -81,7 +81,10 @@ void main() {
   });
 
   testWidgets('an invite needs a name and a whole number', (tester) async {
-    await pumpPlannerBody(tester, const HostProgramInviteSheet());
+    await pumpPlannerBody(
+      tester,
+      HostProgramInviteSheet(onSave: (_) async => null),
+    );
     expect(tester.takeException(), isNull);
     expect(find.byType(ProgramPhoneField), findsOneWidget);
   });

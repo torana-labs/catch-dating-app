@@ -31,16 +31,11 @@ class HostProgramAlertBody extends StatelessWidget {
     return CatchPageBody.screen(
       children: [
         if (error case final error?)
-          CatchNotice.inline(
-            tone: CatchNoticeTone.danger,
-            icon: CatchIcons.warning,
-            body: error,
-          ),
+          CatchNotice.inline(tone: CatchNoticeTone.danger, body: error),
         if (nobodyGetsIt && duty != null)
           CatchNotice.inline(
             key: const ValueKey<String>('host-programme-alert-nobody'),
             tone: CatchNoticeTone.warning,
-            icon: CatchIcons.error,
             body: l10n.hostProgramAlertNobody(
               duty: programDutyLabel(l10n, duty),
             ),

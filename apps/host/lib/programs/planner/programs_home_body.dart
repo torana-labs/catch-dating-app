@@ -21,6 +21,7 @@ class HostProgramsHomeBody extends StatelessWidget {
     required this.onRetry,
     this.onRestore,
     this.restoringIds = const {},
+    this.failed = const {},
   });
 
   final HostProgramsHomeStatus status;
@@ -38,6 +39,9 @@ class HostProgramsHomeBody extends StatelessWidget {
 
   /// The programs being restored; their buttons wait.
   final Set<String> restoringIds;
+
+  /// Why a program could not be brought back, by program.
+  final Map<String, String> failed;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +96,9 @@ class HostProgramsHomeBody extends StatelessWidget {
             CatchSection(
               title: title,
               children: [
-                for (final row in rows)
+                for (final row in rows) ...[
+                  if (failed[row.programId] case final why?)
+                    CatchNotice.inline(tone: CatchNoticeTone.danger, body: why),
                   HostProgramsHomeRow(
                     key: ValueKey<String>(
                       'host-programmes-home-${row.programId}',
@@ -105,6 +111,7 @@ class HostProgramsHomeBody extends StatelessWidget {
                         ? () => restore(row)
                         : null,
                   ),
+                ],
               ],
             ),
       ],
@@ -170,25 +177,23 @@ class HostProgramsHomeRow extends StatelessWidget {
         onTap: onTap,
       );
     }
-    // It opens, and has the one button: the event row takes only the first.
-    return CatchIndexRow(
+    return CatchTaskRow.action(
       title: program.title,
-      onTap: onTap,
-      date: date,
-      meta: [
+      support: [
         if (program.anonymizeAt case final until?)
           l10n.hostProgramsHomeRestoreBy(
             date: AppTimeFormatters.weekdayDayMonth(until),
           ),
         if (support.isNotEmpty) support,
       ].join('\n'),
-      end: CatchRowEnd.action(
+      action: CatchRowEndAction(
         key: ValueKey<String>(
           'host-programmes-home-restore-${program.programId}',
         ),
         label: l10n.hostProgramsHomeRestore,
         semanticLabel: l10n.hostProgramsHomeRestoreNamed(name: program.title),
-        onPressed: restoring ? null : onRestore,
+        busy: restoring,
+        onPressed: onRestore,
       ),
     );
   }

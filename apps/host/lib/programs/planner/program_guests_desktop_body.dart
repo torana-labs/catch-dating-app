@@ -56,146 +56,152 @@ class HostProgramGuestsDesktopBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (state.guestsStatus != HostProgramStatus.ready) {
-      return HostProgramStateBody(status: state.guestsStatus, onRetry: onRetry);
-    }
-    final functions = state.functions;
-    final people = state.people;
-    final households = state.households;
-    final byHousehold = layout == HostProgramGuestLayout.households;
-    if (people.isEmpty) {
-      return CatchPageBody.screen(
-        child: CatchEmptyState(
-          icon: CatchIcons.people,
-          title: l10n.programsGuestsEmptyTitle,
-          message: onAddGuests == null
-              ? null
-              : l10n.hostProgramGuestsEmptyMessage,
-        ),
-      );
-    }
-    return CatchPageBody.screen(
-      gap: CatchPageBodyGap.tight,
-      children: [
-        HostProgramGuestFilterTabBar(
-          state: state,
-          layout: layout,
-          onLayout: onLayout,
-          filter: filter,
-          onFilter: onFilter,
-        ),
-        if (byHousehold)
-          ProgramHouseholdSuggestionsSection(
+    return CatchDataBody<HostProgramState>(
+      data: hostProgramData(
+        l10n,
+        status: state.guestsStatus,
+        value: state,
+        onRetry: onRetry,
+        empty: state.guests?.guests.isEmpty ?? false
+            ? CatchEmptyState(
+                icon: CatchIcons.people,
+                title: l10n.programsGuestsEmptyTitle,
+                message: onAddGuests == null
+                    ? null
+                    : l10n.hostProgramGuestsEmptyMessage,
+              )
+            : null,
+      ),
+      sample: HostProgramState.sample,
+      sectionsBuilder: (state) {
+        final functions = state.functions;
+        final households = state.households;
+        final byHousehold = layout == HostProgramGuestLayout.households;
+        return [
+          HostProgramGuestFilterTabBar(
             state: state,
-            onNewHousehold: onNewHousehold,
+            layout: layout,
+            onLayout: onLayout,
+            filter: filter,
+            onFilter: onFilter,
           ),
-        if (byHousehold && onNewHousehold != null)
-          CatchButton(
-            key: const ValueKey<String>('host-program-household-new'),
-            label: l10n.hostProgramHouseholdNew,
-            variant: CatchButtonVariant.secondary,
-            onPressed: () => onNewHousehold!(null),
-          ),
-        if (!byHousehold || households.isNotEmpty)
-          CatchSurface(
-            block: CatchSurfaceBlock.floating,
-            child: CatchTable(
-              label: byHousehold
-                  ? l10n.hostProgramGuestsHouseholds
-                  : l10n.hostProgramGuestsPeople,
-              columns: [
-                CatchTableColumn(
-                  label: byHousehold
-                      ? l10n.hostProgramGuestsColumnHousehold
-                      : l10n.hostProgramGuestsColumnGuest,
-                  variant: CatchTableColumnVariant.title,
-                  flex: 4,
-                ),
-                byHousehold
-                    ? CatchTableColumn(
-                        label: l10n.hostProgramStatGuests,
-                        variant: CatchTableColumnVariant.number,
-                        flex: 2,
-                      )
-                    : CatchTableColumn(
-                        label: l10n.hostProgramGuestsColumnHousehold,
-                        flex: 3,
-                      ),
-                for (final function in functions)
+          if (byHousehold &&
+              onNewHousehold != null &&
+              state.householdSuggestions.isNotEmpty)
+            ProgramHouseholdSuggestionsSection(
+              state: state,
+              onNewHousehold: onNewHousehold,
+            ),
+          if (byHousehold && onNewHousehold != null)
+            CatchButton(
+              key: const ValueKey<String>('host-program-household-new'),
+              label: l10n.hostProgramHouseholdNew,
+              variant: CatchButtonVariant.secondary,
+              onPressed: () => onNewHousehold!(null),
+            ),
+          if (!byHousehold || households.isNotEmpty)
+            CatchSurface(
+              block: CatchSurfaceBlock.floating,
+              child: CatchTable(
+                label: byHousehold
+                    ? l10n.hostProgramGuestsHouseholds
+                    : l10n.hostProgramGuestsPeople,
+                columns: [
                   CatchTableColumn(
-                    label: function.name,
-                    variant: CatchTableColumnVariant.badge,
-                    // Wide enough for "No reply" from a small tablet on.
-                    flex: 2,
+                    label: byHousehold
+                        ? l10n.hostProgramGuestsColumnHousehold
+                        : l10n.hostProgramGuestsColumnGuest,
+                    variant: CatchTableColumnVariant.title,
+                    flex: 4,
                   ),
-                CatchTableColumn(
-                  label: l10n.hostProgramGuestsColumnGroups,
-                  flex: 4,
-                ),
-              ],
-              children: [
-                if (byHousehold)
-                  for (final household in state.filtered(filter))
-                    CatchTableRow.cells(
-                      key: ValueKey<String>(
-                        'host-programme-row-${household.id}',
-                      ),
-                      onTap: () => onOpenHousehold(household),
-                      cells: [
-                        CatchTableCell.title(household.label),
-                        CatchTableCell.number(household.members.length),
-                        for (final cell in household.cells)
-                          CatchTableCell.badge(programCellBadge(l10n, cell)),
-                        CatchTableCell.text(
-                          household.groups.join(' · '),
-                          tone: CatchTableCellTone.secondary,
+                  byHousehold
+                      ? CatchTableColumn(
+                          label: l10n.hostProgramStatGuests,
+                          variant: CatchTableColumnVariant.number,
+                          flex: 2,
+                        )
+                      : CatchTableColumn(
+                          label: l10n.hostProgramGuestsColumnHousehold,
+                          flex: 3,
                         ),
-                      ],
-                    )
-                else
-                  for (final person in state.filteredPeople(filter))
-                    CatchTableRow.cells(
-                      key: ValueKey<String>(
-                        'host-programme-guest-${person.guest.guestId}',
-                      ),
-                      onTap: switch (onOpenGuest) {
-                        final open? => () => open(person.guest),
-                        null => null,
-                      },
-                      cells: [
-                        CatchTableCell.title(person.guest.displayName),
-                        CatchTableCell.text(
-                          person.household ?? '',
-                          tone: CatchTableCellTone.secondary,
-                        ),
-                        for (final reply in person.replies)
-                          CatchTableCell.badge(programReplyBadge(l10n, reply)),
-                        CatchTableCell.text(
-                          person.groups.join(' · '),
-                          tone: CatchTableCellTone.secondary,
-                        ),
-                      ],
+                  for (final function in functions)
+                    CatchTableColumn(
+                      label: function.name,
+                      variant: CatchTableColumnVariant.badge,
+                      // Wide enough for "No reply" from a small tablet on.
+                      flex: 2,
                     ),
-              ],
+                  CatchTableColumn(
+                    label: l10n.hostProgramGuestsColumnGroups,
+                    flex: 4,
+                  ),
+                ],
+                children: [
+                  if (byHousehold)
+                    for (final household in state.filtered(filter))
+                      CatchTableRow.cells(
+                        key: ValueKey<String>(
+                          'host-programme-row-${household.id}',
+                        ),
+                        onTap: () => onOpenHousehold(household),
+                        cells: [
+                          CatchTableCell.title(household.label),
+                          CatchTableCell.number(household.members.length),
+                          for (final cell in household.cells)
+                            CatchTableCell.badge(programCellBadge(l10n, cell)),
+                          CatchTableCell.text(
+                            household.groups.join(' · '),
+                            tone: CatchTableCellTone.secondary,
+                          ),
+                        ],
+                      )
+                  else
+                    for (final person in state.filteredPeople(filter))
+                      CatchTableRow.cells(
+                        key: ValueKey<String>(
+                          'host-programme-guest-${person.guest.guestId}',
+                        ),
+                        onTap: switch (onOpenGuest) {
+                          final open? => () => open(person.guest),
+                          null => null,
+                        },
+                        cells: [
+                          CatchTableCell.title(person.guest.displayName),
+                          CatchTableCell.text(
+                            person.household ?? '',
+                            tone: CatchTableCellTone.secondary,
+                          ),
+                          for (final reply in person.replies)
+                            CatchTableCell.badge(
+                              programReplyBadge(l10n, reply),
+                            ),
+                          CatchTableCell.text(
+                            person.groups.join(' · '),
+                            tone: CatchTableCellTone.secondary,
+                          ),
+                        ],
+                      ),
+                ],
+              ),
             ),
-          ),
-        if (byHousehold && households.isNotEmpty)
-          CatchText(
-            l10n.hostProgramGuestsShowing(
-              shown: state.filtered(filter).length,
-              total: households.length,
+          if (byHousehold && households.isNotEmpty)
+            CatchText(
+              l10n.hostProgramGuestsShowing(
+                shown: state.filtered(filter).length,
+                total: households.length,
+              ),
+              variant: CatchTextVariant.bodyMeta,
+              tone: CatchTextTone.secondary,
             ),
-            variant: CatchTextVariant.bodyMeta,
-            tone: CatchTextTone.secondary,
+          if (byHousehold && state.unaffiliated.isNotEmpty)
+            ProgramNoHouseholdSection(state: state, onOpenGuest: onOpenGuest),
+          ProgramGuestGroupsSection(
+            groups: groups,
+            hotels: state.detail?.hotels ?? const <ProgramHotel>[],
+            onEditGroup: onEditGroup,
           ),
-        if (byHousehold && state.unaffiliated.isNotEmpty)
-          ProgramNoHouseholdSection(state: state, onOpenGuest: onOpenGuest),
-        ProgramGuestGroupsSection(
-          groups: groups,
-          hotels: state.detail?.hotels ?? const <ProgramHotel>[],
-          onEditGroup: onEditGroup,
-        ),
-      ],
+        ];
+      },
     );
   }
 }

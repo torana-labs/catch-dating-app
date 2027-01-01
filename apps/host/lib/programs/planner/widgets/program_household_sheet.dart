@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:catch_host_app/programs/planner/widgets/program_sheet_saving.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -28,12 +30,13 @@ const hostProgramHouseholdLimit = 50;
 
 /// New household, or changing one: its name, who is in it, and which of
 /// them gets its link. Choosing someone from another household moves them.
-/// Save returns a [HostProgramHouseholdDraft]; nothing is written here.
+/// [onSave] writes it while the sheet stays open.
 class HostProgramHouseholdSheet extends StatefulWidget {
   const HostProgramHouseholdSheet({
     super.key,
     required this.guests,
     required this.households,
+    required this.onSave,
     this.household,
     this.label = '',
     this.memberGuestIds = const [],
@@ -50,6 +53,9 @@ class HostProgramHouseholdSheet extends StatefulWidget {
   final String label;
   final List<String> memberGuestIds;
 
+  /// Saves what the sheet holds, and answers null or why it failed.
+  final Future<String?> Function(HostProgramHouseholdDraft draft) onSave;
+
   @override
   State<HostProgramHouseholdSheet> createState() =>
       _HostProgramHouseholdSheetState();
@@ -63,7 +69,8 @@ final _householdLimits = <Object, CatchFieldLimits>{
       .limits,
 };
 
-class _HostProgramHouseholdSheetState extends State<HostProgramHouseholdSheet> {
+class _HostProgramHouseholdSheetState extends State<HostProgramHouseholdSheet>
+    with HostProgramSheetSaving {
   late String _label = widget.household?.label ?? widget.label;
   late final Set<String> _members = {
     ...widget.household?.memberGuestIds ?? widget.memberGuestIds,
@@ -93,13 +100,14 @@ class _HostProgramHouseholdSheetState extends State<HostProgramHouseholdSheet> {
         ?.guestId;
   }
 
-  void _save() => Navigator.of(context).pop(
-    HostProgramHouseholdDraft(
+  void _save() {
+    final draft = HostProgramHouseholdDraft(
       label: _label.trim(),
       memberGuestIds: [for (final guest in _chosen) guest.guestId],
       contactGuestId: _contactId,
-    ),
-  );
+    );
+    unawaited(save(draft, () => widget.onSave(draft)));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -226,9 +234,11 @@ class _HostProgramHouseholdSheetState extends State<HostProgramHouseholdSheet> {
         title: widget.household == null
             ? l10n.hostProgramHouseholdNew
             : l10n.hostProgramHouseholdEdit,
+        error: saveError,
         primary: CatchDockAction(
           key: const ValueKey<String>('host-program-household-save'),
           label: l10n.programsWorkspaceFunctionSave,
+          loading: saving,
           onPressed: _label.trim().isEmpty || chosen.isEmpty ? null : _save,
         ),
       ),

@@ -226,6 +226,7 @@ Widget hostProgramGuestSheetStates(BuildContext context) {
             guest: _guestPage.guests.first,
             households: _guestPage.households,
             groups: _guestPage.groups,
+            onSave: (_) async => null,
           ),
         ),
       ),
@@ -249,6 +250,7 @@ Widget hostProgramHouseholdSheetStates(BuildContext context) {
           child: HostProgramHouseholdSheet(
             guests: _guestPage.guests,
             households: _guestPage.households,
+            onSave: (_) async => null,
           ),
         ),
       ),
@@ -260,6 +262,7 @@ Widget hostProgramHouseholdSheetStates(BuildContext context) {
               guests: _guestPage.guests,
               households: _guestPage.households,
               household: _guestPage.households.first,
+              onSave: (_) async => null,
             ),
           ),
         ),
@@ -379,7 +382,12 @@ Widget hostProgramGroupSheetStates(BuildContext context) {
     children: [
       WidgetbookPageStateCard(
         label: 'new group',
-        child: _DialogFrame(child: HostProgramGroupSheet(hotels: _hotels)),
+        child: _DialogFrame(
+          child: HostProgramGroupSheet(
+            hotels: _hotels,
+            onSave: (_) async => null,
+          ),
+        ),
       ),
       if (_guestPage.groups.isNotEmpty)
         WidgetbookPageStateCard(
@@ -388,6 +396,7 @@ Widget hostProgramGroupSheetStates(BuildContext context) {
             child: HostProgramGroupSheet(
               hotels: _hotels,
               group: _guestPage.groups.first,
+              onSave: (_) async => null,
             ),
           ),
         ),

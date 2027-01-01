@@ -1,5 +1,6 @@
 import 'package:catch_host_app/programs/planner/parts/program_function_row.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_message_models.dart';
@@ -50,20 +51,13 @@ class HostProgramBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchDataBody<HostProgramState>(
-      data: switch (state.status) {
-        HostProgramStatus.ready when state.program != null => CatchData.ready(
-          state,
-        ),
-        HostProgramStatus.error => CatchData.failed(
-          CatchErrorState(
-            title: l10n.hostProgramErrorTitle,
-            message: l10n.hostProgramErrorBody,
-            retryLabel: l10n.hostProgramRetry,
-            onRetry: onRetry,
-          ),
-        ),
-        _ => const CatchData.loading(),
-      },
+      data: hostProgramData(
+        l10n,
+        status: state.status,
+        value: state.program == null ? null : state,
+        onRetry: onRetry,
+        errorTitle: l10n.hostProgramErrorTitle,
+      ),
       sample: HostProgramState.sample,
       sectionsBuilder: (state) {
         final program = state.program!;
@@ -249,7 +243,6 @@ class HostProgramSpotlightHeader extends StatelessWidget {
       block: CatchSurfaceBlock.spotlight,
       color: programBrandSurface(program.branding.color),
       child: CatchStack(
-        gap: CatchStackGap.g6,
         children: [
           CatchText(
             soon == null ? kind : '$dates · $kind',

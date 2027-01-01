@@ -7,7 +7,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_message_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -75,142 +74,162 @@ class _HostProgramMessagesBodyState extends State<HostProgramMessagesBody> {
       :repliesOpen,
       messages: loaded,
     ) = widget;
-    if (status != HostProgramStatus.ready || loaded == null) {
-      return HostProgramStateBody(status: status, onRetry: widget.onRetry);
-    }
-    final ready = programReadyMessages(loaded, functions, now, hotels: hotels);
-    final hidden = _all
-        ? 0
-        : math.max(0, ready.length - HostProgramMessagesBody.shown);
-    final offerLateAlert =
-        !loaded.hasAlert(ProgramAlertTrigger.lateArrivalAtHotel) &&
-        functions.any((function) => function.endsAt.isAfter(now));
-    return CatchPageBody.screen(
-      children: [
-        CatchText(l10n.hostProgramMessagesIntro, tone: CatchTextTone.secondary),
-        CatchSection(
-          timeline: true,
-          dividers: CatchSectionPlacement.none,
-          empty: l10n.hostProgramMessagesEmpty,
-          children: [
-            for (final message in loaded.messages)
-              HostProgramMessageRow(
-                key: ValueKey<String>(
-                  'host-programme-message-${message.momentId}',
-                ),
-                message: message,
-                functions: functions,
-                onTap: () => widget.onOpen(message),
-              ),
-          ],
-        ),
-        CatchButton(
-          key: const ValueKey<String>('host-programme-message-plan'),
-          label: l10n.hostProgramMessagesPlan,
-          variant: CatchButtonVariant.secondary,
-          leading: CatchIcon(CatchIcons.add),
-          fullWidth: true,
-          onPressed: onPlan,
-        ),
-        if (onPlan != null && (ready.isNotEmpty || offerLateAlert))
+    return CatchDataBody<ProgramPlannedMessages>(
+      data: hostProgramData(
+        l10n,
+        status: status,
+        value: loaded,
+        onRetry: widget.onRetry,
+      ),
+      sample: hostProgramMessagesSample,
+      sectionsBuilder: (loaded) {
+        final ready = programReadyMessages(
+          loaded,
+          functions,
+          now,
+          hotels: hotels,
+        );
+        final hidden = _all
+            ? 0
+            : math.max(0, ready.length - HostProgramMessagesBody.shown);
+        final offerLateAlert =
+            !loaded.hasAlert(ProgramAlertTrigger.lateArrivalAtHotel) &&
+            functions.any((function) => function.endsAt.isAfter(now));
+        return [
+          CatchText(
+            l10n.hostProgramMessagesIntro,
+            tone: CatchTextTone.secondary,
+          ),
           CatchSection(
-            key: const ValueKey<String>('host-programme-messages-ready'),
-            title: l10n.hostProgramMessagesReady,
-            note: l10n.hostProgramMessagesReadyNote,
-            more: hidden == 0
-                ? null
-                : CatchSectionMore(
-                    label: l10n.hostProgramMessagesReadyMore(count: hidden),
-                    onPressed: () => setState(() => _all = true),
-                  ),
+            empty: l10n.hostProgramMessagesEmpty,
             children: [
-              for (final message in ready.take(ready.length - hidden))
-                CatchLinkRow(
-                  title: message.function == null
-                      ? l10n.hostProgramMessageNameReply
-                      : hostProgramMessageName(
-                          l10n,
-                          message.template,
-                          message.function,
-                        ),
-                  support: message.function == null
-                      ? !repliesOpen
-                            ? l10n.hostProgramMessagePickDate
-                            : hostProgramMessageOffsetLabel(
-                                l10n,
-                                hostProgramReplyReminderOffset,
-                              )
-                      : hostProgramMessageOffsetLabel(
-                          l10n,
-                          message.template.leadMinutes,
-                        ),
-                  onTap: () => widget.onReadyMade(message),
-                ),
-              if (offerLateAlert)
-                CatchLinkRow(
-                  key: const ValueKey<String>('host-programme-alert-late'),
-                  title: l10n.hostProgramAlertLateName,
-                  support: l10n.hostProgramAlertLateRow,
-                  onTap: widget.onLateArrivals,
+              if (loaded.messages.isNotEmpty)
+                CatchTimelineList(
+                  steps: [
+                    for (final message in loaded.messages)
+                      hostProgramMessageStep(
+                        l10n,
+                        message,
+                        functions,
+                        onTap: () => widget.onOpen(message),
+                      ),
+                  ],
                 ),
             ],
           ),
-      ],
+          CatchButton(
+            key: const ValueKey<String>('host-programme-message-plan'),
+            label: l10n.hostProgramMessagesPlan,
+            variant: CatchButtonVariant.secondary,
+            leading: CatchIcon(CatchIcons.add),
+            fullWidth: true,
+            onPressed: onPlan,
+          ),
+          if (onPlan != null && (ready.isNotEmpty || offerLateAlert))
+            CatchSection(
+              key: const ValueKey<String>('host-programme-messages-ready'),
+              title: l10n.hostProgramMessagesReady,
+              note: l10n.hostProgramMessagesReadyNote,
+              more: hidden == 0
+                  ? null
+                  : CatchSectionMore(
+                      label: l10n.hostProgramMessagesReadyMore(count: hidden),
+                      onPressed: () => setState(() => _all = true),
+                    ),
+              children: [
+                for (final message in ready.take(ready.length - hidden))
+                  CatchLinkRow(
+                    title: message.function == null
+                        ? l10n.hostProgramMessageNameReply
+                        : hostProgramMessageName(
+                            l10n,
+                            message.template,
+                            message.function,
+                          ),
+                    support: message.function == null
+                        ? !repliesOpen
+                              ? l10n.hostProgramMessagePickDate
+                              : hostProgramMessageOffsetLabel(
+                                  l10n,
+                                  hostProgramReplyReminderOffset,
+                                )
+                        : hostProgramMessageOffsetLabel(
+                            l10n,
+                            message.template.leadMinutes,
+                          ),
+                    onTap: () => widget.onReadyMade(message),
+                  ),
+                if (offerLateAlert)
+                  CatchLinkRow(
+                    key: const ValueKey<String>('host-programme-alert-late'),
+                    title: l10n.hostProgramAlertLateName,
+                    support: l10n.hostProgramAlertLateRow,
+                    onTap: widget.onLateArrivals,
+                  ),
+              ],
+            ),
+        ];
+      },
     );
   }
 }
 
 /// One planned message: its name, when it goes and to whom, and in a word how
-/// it stands. Only the next one has color.
-class HostProgramMessageRow extends StatelessWidget {
-  const HostProgramMessageRow({
-    super.key,
-    required this.message,
-    required this.functions,
-    required this.onTap,
-  });
+/// it stands.
+CatchSectionStep hostProgramMessageStep(
+  AppLocalizations l10n,
+  ProgramPlannedMessage message,
+  List<OrganizerFunctionDetail> functions, {
+  VoidCallback? onTap,
+}) => CatchSectionStep(
+  title: message.name,
+  subtitle: [
+    switch (message.when) {
+      final date? => AppTimeFormatters.weekdayDayMonth(date),
+      null => hostProgramMessageTie(l10n, message, functions),
+    },
+    message.sentCount > 0
+        ? l10n.hostProgramMessagesSent(count: message.sentCount)
+        : switch (message.alert) {
+            final alert? => hostProgramAlertAudience(l10n, alert),
+            null => hostProgramMessageAudienceLabel(l10n, message.audience),
+          },
+  ].join('\n'),
+  meta: hostProgramMessageStateLabel(l10n, message.state),
+  status: switch (message.state) {
+    ProgramMessageState.sent ||
+    ProgramMessageState.done => CatchSectionStepStatus.done,
+    ProgramMessageState.next ||
+    ProgramMessageState.paused => CatchSectionStepStatus.current,
+    _ => CatchSectionStepStatus.next,
+  },
+  tone: message.state == ProgramMessageState.paused
+      ? CatchSectionStepTone.warning
+      : CatchSectionStepTone.neutral,
+  onTap: onTap,
+);
 
-  final ProgramPlannedMessage message;
-  final List<OrganizerFunctionDetail> functions;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final when = message.when;
-    // The page is drawn in the program's colour.
-    final format =
-        CatchRootScope.maybeOf(context)?.format ?? CatchFormat.nightsOut;
-    return CatchIndexRow(
-      title: message.name,
-      onTap: onTap,
-      end: CatchRowEnd.value(hostProgramMessageStateLabel(l10n, message.state)),
-      // Every message keeps its place on the timeline: a ring for one still
-      // to go, the program colour for the next, a muted dot once sent.
-      leading: switch (message.state) {
-        ProgramMessageState.next => CatchMarker(
-          tone: CatchMarkerTone.format,
-          format: format,
-        ),
-        ProgramMessageState.sent || ProgramMessageState.done =>
-          const CatchMarker(tone: CatchMarkerTone.muted),
-        ProgramMessageState.paused => const CatchMarker(
-          tone: CatchMarkerTone.warning,
-        ),
-        _ => const CatchMarker(variant: CatchMarkerVariant.ring),
-      },
-      subtitle: when == null
-          ? hostProgramMessageTie(l10n, message, functions)
-          : AppTimeFormatters.weekdayDayMonth(when),
-      meta: message.sentCount > 0
-          ? l10n.hostProgramMessagesSent(count: message.sentCount)
-          : switch (message.alert) {
-              final alert? => hostProgramAlertAudience(l10n, alert),
-              null => hostProgramMessageAudienceLabel(l10n, message.audience),
-            },
-    );
-  }
-}
+/// The shape of the page while it loads, never shown as text.
+final hostProgramMessagesSample = ProgramPlannedMessages(
+  messages: [
+    for (var index = 0; index < 4; index++)
+      ProgramPlannedMessage(
+        momentId: 'loading-$index',
+        name: CatchSkeleton.sampleMetadataText,
+        revision: 0,
+        anchorKind: ProgramMessageAnchorKind.date,
+        anchorId: null,
+        state: ProgramMessageState.planned,
+        sentCount: 0,
+        nextRunAt: null,
+        scheduledAt: DateTime(2026),
+        offsetMinutes: null,
+        audience: ProgramMessageAudience.everyone,
+        audienceFunctionId: null,
+        template: ProgramMessageTemplate.functionStarting,
+      ),
+  ],
+);
 
 String hostProgramMessageStateLabel(
   AppLocalizations l10n,

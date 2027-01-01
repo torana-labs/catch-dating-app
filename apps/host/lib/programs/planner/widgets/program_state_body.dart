@@ -72,3 +72,26 @@ class HostProgramStateBody extends StatelessWidget {
     );
   }
 }
+
+/// What a program page hands its `CatchDataBody`: [value] once it is read, its
+/// shape until then, [empty] where there is nothing, or what could not be read.
+CatchData<T> hostProgramData<T extends Object>(
+  AppLocalizations l10n, {
+  required HostProgramStatus status,
+  required T? value,
+  required VoidCallback onRetry,
+  String? errorTitle,
+  CatchEmptyState? empty,
+}) => switch (status) {
+  HostProgramStatus.error => CatchData.failed(
+    CatchErrorState(
+      title: errorTitle ?? l10n.hostProgramPageErrorTitle,
+      message: l10n.hostProgramErrorBody,
+      retryLabel: l10n.hostProgramRetry,
+      onRetry: onRetry,
+    ),
+  ),
+  HostProgramStatus.ready when empty != null => CatchData.empty(empty),
+  HostProgramStatus.ready when value != null => CatchData.ready(value),
+  _ => const CatchData.loading(),
+};

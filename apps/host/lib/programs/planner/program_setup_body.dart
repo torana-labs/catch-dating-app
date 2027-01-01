@@ -57,6 +57,7 @@ class HostProgramSetupBody extends StatelessWidget {
     required this.onChanged,
     this.onPickPlace,
     this.vendors,
+    this.error,
   });
 
   final HostProgramSetupKind kind;
@@ -72,6 +73,9 @@ class HostProgramSetupBody extends StatelessWidget {
   /// The vendors already on the program (vendor page only); null until they
   /// are read.
   final List<ProgramVendorOption>? vendors;
+
+  /// Why the last save did not go through.
+  final String? error;
 
   @override
   Widget build(BuildContext context) {
@@ -212,6 +216,8 @@ class HostProgramSetupBody extends StatelessWidget {
       limits: _setupLimits,
       child: CatchPageBody.screen(
         children: [
+          if (error case final error?)
+            CatchNotice.inline(tone: CatchNoticeTone.danger, body: error),
           CatchSection(dividers: CatchSectionPlacement.none, children: fields),
           if (vendors case final vendors?
               when kind == HostProgramSetupKind.vendor)

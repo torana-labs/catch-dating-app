@@ -1,5 +1,5 @@
 import 'package:catch_host_app/programs/planner/program_reports_state.dart';
-import 'package:catch_host_app/programs/planner/program_state.dart';
+import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -24,26 +24,19 @@ class HostProgramShareBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return CatchDataBody<HostProgramShareState>(
-      data: switch (state.status) {
-        HostProgramStatus.error => CatchData.failed(
-          CatchErrorState(
-            title: l10n.hostProgramPageErrorTitle,
-            message: l10n.hostProgramErrorBody,
-            retryLabel: l10n.hostProgramRetry,
-            onRetry: onRetry,
-          ),
-        ),
-        HostProgramStatus.ready when state.counts?.guestCount == 0 =>
-          CatchData.empty(
-            CatchEmptyState(
-              icon: CatchIcons.people,
-              title: l10n.programsGuestsEmptyTitle,
-              message: l10n.hostProgramShareEmptyBody,
-            ),
-          ),
-        HostProgramStatus.ready => CatchData.ready(state),
-        _ => const CatchData.loading(),
-      },
+      data: hostProgramData(
+        l10n,
+        status: state.status,
+        value: state,
+        onRetry: onRetry,
+        empty: state.counts?.guestCount == 0
+            ? CatchEmptyState(
+                icon: CatchIcons.people,
+                title: l10n.programsGuestsEmptyTitle,
+                message: l10n.hostProgramShareEmptyBody,
+              )
+            : null,
+      ),
       sample: hostProgramShareSample,
       sectionsBuilder: (state) {
         final counts = state.counts!;
@@ -96,28 +89,18 @@ class HostProgramShareBody extends StatelessWidget {
                   : null,
               children: [
                 for (final function in functions)
-                  CatchIndexRow(
+                  CatchFactRow(
                     key: ValueKey<String>(
                       'host-programme-share-${function.functionId}',
                     ),
-                    title: state.functionName(function.functionId),
-                    subtitle: [
-                      l10n.hostProgramShareComingLine(
-                        coming: function.rsvpAttending,
-                        invited: function.invitedCount,
-                      ),
-                      if (function.rsvpMaybe > 0)
-                        l10n.hostProgramShareMaybe(count: function.rsvpMaybe),
-                    ].join(' · '),
-                    progress: function.invitedCount == 0
-                        ? null
-                        : CatchIndexRowProgress(
-                            value: function.rsvpAttending,
-                            max: function.invitedCount,
-                            label: state.functionName(function.functionId),
-                          ),
-                    onTap: null,
-                    end: const CatchRowEnd.none(),
+                    label: state.functionName(function.functionId),
+                    value: l10n.hostProgramShareComingLine(
+                      coming: function.rsvpAttending,
+                      invited: function.invitedCount,
+                    ),
+                    support: function.rsvpMaybe > 0
+                        ? l10n.hostProgramShareMaybe(count: function.rsvpMaybe)
+                        : null,
                   ),
               ],
             ),

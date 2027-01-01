@@ -123,6 +123,7 @@ class HostProgramDetailsBody extends StatelessWidget {
     required this.draft,
     required this.onChanged,
     required this.today,
+    this.error,
   });
 
   final HostProgramDetailsDraft saved;
@@ -131,6 +132,9 @@ class HostProgramDetailsBody extends StatelessWidget {
 
   /// The day it is where the program is.
   final DateTime today;
+
+  /// Why the last save did not go through.
+  final String? error;
 
   @override
   Widget build(BuildContext context) {
@@ -141,6 +145,8 @@ class HostProgramDetailsBody extends StatelessWidget {
       limits: _detailsLimits,
       child: CatchPageBody.screen(
         children: [
+          if (error case final error?)
+            CatchNotice.inline(tone: CatchNoticeTone.danger, body: error),
           CatchSection(
             dividers: CatchSectionPlacement.none,
             children: [

@@ -7,7 +7,6 @@ import 'package:catch_host_app/programs/planner/widgets/program_group_sheet.dart
 import 'package:catch_host_app/programs/planner/widgets/program_guest_sheet.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_household_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_programmes/data/program_setup_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -90,31 +89,35 @@ Future<void> editHostProgramGuest(
 }) async {
   // Captured before any await: the screen may close while the write runs.
   final container = ProviderScope.containerOf(context, listen: false);
-  final draft = await showCatchBottomSheet<HostProgramGuestDraft>(
+  await showCatchBottomSheet<HostProgramGuestDraft>(
     context: context,
-    builder: (_) => HostProgramGuestSheet(
+    builder: (sheet) => HostProgramGuestSheet(
       guest: guest,
       households: households,
       groups: groups,
+      onSave: (draft) async {
+        final error = await runHostProgramSheetCommand(
+          context,
+          sheet,
+          container: container,
+          programId: programId,
+          reason: 'save a program guest',
+          run: (controller) => controller.updateGuest(
+            programId: programId,
+            guest: guest,
+            displayName: draft.displayName,
+            phoneE164: draft.phoneE164,
+            backupPhoneE164: draft.backupPhoneE164,
+            email: draft.email,
+            householdId: draft.householdId,
+            groupIds: draft.groupIds,
+          ),
+        );
+        if (error == null) _refreshGuestLists(container, programId);
+        return error;
+      },
     ),
   );
-  if (draft == null || !draft.changes(guest) || !context.mounted) return;
-  final saved = await runHostProgramCommand(
-    context,
-    programId: programId,
-    reason: 'save a program guest',
-    run: (controller) => controller.updateGuest(
-      programId: programId,
-      guest: guest,
-      displayName: draft.displayName,
-      phoneE164: draft.phoneE164,
-      backupPhoneE164: draft.backupPhoneE164,
-      email: draft.email,
-      householdId: draft.householdId,
-      groupIds: draft.groupIds,
-    ),
-  );
-  if (saved) _refreshGuestLists(container, programId);
 }
 
 /// Opens [household], or a new one started from [suggestion], and saves it
@@ -129,9 +132,9 @@ Future<void> editHostProgramHousehold(
   // Captured before any await: the screen may close while the write runs.
   final container = ProviderScope.containerOf(context, listen: false);
   final l10n = context.l10n;
-  final draft = await showCatchBottomSheet<HostProgramHouseholdDraft>(
+  await showCatchBottomSheet<HostProgramHouseholdDraft>(
     context: context,
-    builder: (_) => HostProgramHouseholdSheet(
+    builder: (sheet) => HostProgramHouseholdSheet(
       guests: page.guests,
       households: page.households,
       household: household,
@@ -143,23 +146,27 @@ Future<void> editHostProgramHousehold(
         for (final guest in suggestion?.guests ?? const <ProgramGuestRow>[])
           guest.guestId,
       ],
+      onSave: (draft) async {
+        final error = await runHostProgramSheetCommand(
+          context,
+          sheet,
+          container: container,
+          programId: programId,
+          reason: 'save a program household',
+          run: (controller) => controller.upsertHousehold(
+            programId: programId,
+            householdId: household?.householdId,
+            expectedRevision: household?.revision,
+            label: draft.label,
+            memberGuestIds: draft.memberGuestIds,
+            contactGuestId: draft.contactGuestId,
+          ),
+        );
+        if (error == null) _refreshGuestLists(container, programId);
+        return error;
+      },
     ),
   );
-  if (draft == null || !context.mounted) return;
-  final saved = await runHostProgramCommand(
-    context,
-    programId: programId,
-    reason: 'save a program household',
-    run: (controller) => controller.upsertHousehold(
-      programId: programId,
-      householdId: household?.householdId,
-      expectedRevision: household?.revision,
-      label: draft.label,
-      memberGuestIds: draft.memberGuestIds,
-      contactGuestId: draft.contactGuestId,
-    ),
-  );
-  if (saved) _refreshGuestLists(container, programId);
 }
 
 /// Opens the group sheet for [group] (null for a new one) and saves it with
@@ -173,51 +180,44 @@ Future<void> editHostProgramGroup(
 }) async {
   // Captured before any await: the screen may close while the write runs.
   final container = ProviderScope.containerOf(context, listen: false);
-  final decision = await showCatchBottomSheet<HostProgramGroupDecision>(
+  await showCatchBottomSheet<HostProgramGroupDecision>(
     context: context,
-    builder: (_) => HostProgramGroupSheet(hotels: hotels, group: group),
-  );
-  if (decision == null || !context.mounted) return;
-  if (decision.delete) {
-    if (group == null) return;
-    final l10n = context.l10n;
-    final confirmed = await showCatchConfirmDialog(
-      context: context,
-      copy: catchDialogCopy(l10n),
-      title: l10n.programsGuestsGroupDeleteTitle,
-      message: l10n.programsGuestsGroupDeleteMessage(label: group.label),
-      confirmLabel: l10n.programsGuestsGroupDelete,
-      danger: true,
-    );
-    if (confirmed != true || !context.mounted) return;
-    final deleted = await runHostProgramCommand(
-      context,
-      programId: programId,
-      reason: 'delete a programme guest group',
-      run: (controller) => controller.deleteGuestGroup(
-        programId: programId,
-        groupId: group.groupId,
-        expectedRevision: group.revision,
-      ),
-    );
-    if (deleted) _refreshGuestLists(container, programId);
-    return;
-  }
-  final saved = await runHostProgramCommand(
-    context,
-    programId: programId,
-    reason: 'save a programme guest group',
-    run: (controller) => controller.upsertGuestGroup(
-      programId: programId,
-      label: decision.label!,
-      dimension: decision.dimension!,
-      groupId: group?.groupId,
-      expectedRevision: group?.revision,
-      hotelId: decision.hotelId == group?.hotelId ? null : decision.hotelId,
-      clearHotel: group?.hotelId != null && decision.hotelId == null,
+    builder: (sheet) => HostProgramGroupSheet(
+      hotels: hotels,
+      group: group,
+      onSave: (decision) async {
+        final error = await runHostProgramSheetCommand(
+          context,
+          sheet,
+          container: container,
+          programId: programId,
+          reason: decision.delete
+              ? 'delete a programme guest group'
+              : 'save a programme guest group',
+          run: (controller) => decision.delete
+              ? controller.deleteGuestGroup(
+                  programId: programId,
+                  groupId: group!.groupId,
+                  expectedRevision: group.revision,
+                )
+              : controller.upsertGuestGroup(
+                  programId: programId,
+                  label: decision.label!,
+                  dimension: decision.dimension!,
+                  groupId: group?.groupId,
+                  expectedRevision: group?.revision,
+                  hotelId: decision.hotelId == group?.hotelId
+                      ? null
+                      : decision.hotelId,
+                  clearHotel:
+                      group?.hotelId != null && decision.hotelId == null,
+                ),
+        );
+        if (error == null) _refreshGuestLists(container, programId);
+        return error;
+      },
     ),
   );
-  if (saved) _refreshGuestLists(container, programId);
 }
 
 /// Opens [guest]'s answers for [answers] and records each change with
@@ -244,8 +244,9 @@ Future<bool> editHostProgramAnswers(
           guestName: guest.displayName,
           household: household,
           answers: answers,
-          onAnswer: (functionId, reply) => runHostProgramCommand(
-            sheetContext.mounted ? sheetContext : context,
+          onAnswer: (functionId, reply) => runHostProgramSheetCommand(
+            context,
+            sheetContext,
             container: container,
             programId: programId,
             reason: 'record a guest answer',

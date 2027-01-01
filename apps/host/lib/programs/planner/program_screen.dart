@@ -16,7 +16,6 @@ import 'package:catch_host_app/programs/planner/program_web_link.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_invite_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
@@ -180,11 +179,6 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
   );
 
   Future<void> _invite(OrganizerProgramSettings program) async {
-    final invite = await showCatchBottomSheet<HostProgramInvite>(
-      context: context,
-      builder: (_) => const HostProgramInviteSheet(),
-    );
-    if (invite == null || !mounted) return;
     final now = ref.read(appClockProvider).now();
     final latest = now.add(const Duration(days: 14));
     final after = program.endsAt.add(const Duration(days: 1));
@@ -192,35 +186,55 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
         ? after
         : latest;
     final programId = _programId;
-    final ok = await runHostProgramCommand(
-      context,
-      programId: programId,
-      reason: 'invite programme staff',
-      done: context.l10n.hostProgramTeamInvited(name: invite.name),
-      run: (controller) => controller.inviteStaff(
-        programId: programId,
-        phoneNumber: invite.phone,
-        displayName: invite.name,
-        expiresAt: expiresAt,
-        duties: [
-          ProgramDutyAssignment(
-            duty: invite.duty,
-            pickupPointIds: const {},
-            hotelIds: const {},
-            functionIds: const {},
+    final l10n = context.l10n;
+    // Kept: the invite goes out even if the page is closed by then.
+    final container = ProviderScope.containerOf(context, listen: false);
+    final invite = await showCatchBottomSheet<HostProgramInvite>(
+      context: context,
+      builder: (sheet) => HostProgramInviteSheet(
+        onSave: (invite) => runHostProgramSheetCommand(
+          context,
+          sheet,
+          container: container,
+          programId: programId,
+          reason: 'invite programme staff',
+          done: l10n.hostProgramTeamInvited(name: invite.name),
+          run: (controller) => controller.inviteStaff(
+            programId: programId,
+            phoneNumber: invite.phone,
+            displayName: invite.name,
             expiresAt: expiresAt,
+            duties: [
+              ProgramDutyAssignment(
+                duty: invite.duty,
+                pickupPointIds: const {},
+                hotelIds: const {},
+                functionIds: const {},
+                expiresAt: expiresAt,
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
-    if (!ok || !mounted) return;
+    if (invite == null || !mounted) return;
     // Nothing else tells them: the planner sends it from their own phone.
     await shareHostProgramInvite(
       context,
       programTitle: program.title,
       phone: invite.phone,
+      onFailed: _reportInvite(invite.phone),
     );
   }
+
+  /// Keeps why sharing or canceling an invite failed, for its row in Team.
+  ({String phone, String why})? _inviteFailed;
+  ValueChanged<String?> _reportInvite(String phone) => (why) {
+    if (!mounted) return;
+    setState(
+      () => _inviteFailed = why == null ? null : (phone: phone, why: why),
+    );
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -351,7 +365,11 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
                       ? null
                       : () => unawaited(_invite(program)),
                 ),
-                body: HostProgramTeamViewBody(programId: programId),
+                body: HostProgramTeamViewBody(
+                  programId: programId,
+                  failed: _inviteFailed,
+                  onInviteFailed: _reportInvite,
+                ),
               ),
             ],
           );
@@ -554,51 +572,40 @@ class HostProgramTravelViewBody extends ConsumerWidget {
 /// The program's Team view (RbProgTeam): everyone working the program,
 /// by job.
 ///
-/// Remove runs `revokeProgramStaff`; the header's Invite (on the program
+/// A person opens in a sheet, whose Remove runs `revokeProgramStaff`; the header's Invite (on the program
 /// screen) runs `inviteProgramStaff`. An archived program reads only.
-class HostProgramTeamViewBody extends ConsumerStatefulWidget {
-  const HostProgramTeamViewBody({super.key, required this.programId});
+class HostProgramTeamViewBody extends ConsumerWidget {
+  const HostProgramTeamViewBody({
+    super.key,
+    required this.programId,
+    required this.failed,
+    required this.onInviteFailed,
+  });
 
   final String programId;
 
-  @override
-  ConsumerState<HostProgramTeamViewBody> createState() =>
-      _HostProgramTeamViewBodyState();
-}
+  /// The invite whose sharing or canceling failed, and why.
+  final ({String phone, String why})? failed;
 
-class _HostProgramTeamViewBodyState
-    extends ConsumerState<HostProgramTeamViewBody> {
-  Future<void> _remove(ProgramStaffMember member) async {
-    final programId = widget.programId;
-    final l10n = context.l10n;
-    final confirmed = await showCatchConfirmDialog(
-      context: context,
-      copy: catchDialogCopy(l10n),
-      title: l10n.hostProgramTeamRemoveTitle(name: member.displayName),
-      message: l10n.hostProgramTeamRemoveBody,
-      confirmLabel: l10n.hostProgramTeamRemove,
-      danger: true,
-    );
-    if (confirmed != true || !mounted) return;
-    final container = ProviderScope.containerOf(context, listen: false);
-    final ok = await runHostProgramCommand(
-      context,
-      programId: programId,
-      reason: 'remove programme staff',
-      run: (controller) =>
-          controller.revokeStaff(programId: programId, member: member),
-    );
-    if (ok) refreshHostProgramIn(container, programId);
-  }
+  /// Where the failures of one invite, by its phone number, are kept.
+  final ValueChanged<String?> Function(String phone) onInviteFailed;
 
   @override
-  Widget build(BuildContext context) {
-    final programId = widget.programId;
+  Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(hostProgramTeamControllerProvider(programId));
     final archived = state.program.program?.status == ProgramStatus.archived;
     return HostProgramTeamBody(
       state: state,
-      onRemove: archived ? null : (member) => unawaited(_remove(member)),
+      failed: failed,
+      onMember: archived
+          ? null
+          : (member) => unawaited(
+              openHostProgramStaffMember(
+                context,
+                programId: programId,
+                member: member,
+              ),
+            ),
       onInvite: archived
           ? null
           : (invite) => unawaited(
@@ -607,6 +614,7 @@ class _HostProgramTeamViewBodyState
                 programId: programId,
                 programTitle: state.program.program?.title ?? '',
                 invite: invite,
+                onFailed: onInviteFailed(invite.phone),
               ),
             ),
       onRetry: () => ref

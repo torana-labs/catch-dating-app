@@ -37,9 +37,9 @@ class HostProgramAnswersSheet extends StatefulWidget {
   final String? household;
   final List<HostProgramAnswer> answers;
 
-  /// Records [reply] for the function; completes with false when the write
-  /// failed, so the sheet keeps the old answer.
-  final Future<bool> Function(String functionId, HostProgramReply reply)
+  /// Records [reply] for the function; answers null, or why the write
+  /// failed: the sheet then keeps the old answer and says so.
+  final Future<String?> Function(String functionId, HostProgramReply reply)
   onAnswer;
 
   /// Opens the guest's name, phone, household and groups; null hides it.
@@ -61,21 +61,29 @@ class _HostProgramAnswersSheetState extends State<HostProgramAnswersSheet> {
 
   /// Functions save side by side. For one of them the next answer waits for
   /// the one before, so the last one picked is the one that stays.
-  final Map<String, WritesInTurn<bool>> _saves = {};
+  final Map<String, WritesInTurn<String?>> _saves = {};
+
+  /// Why the last answer for a function was not recorded.
+  final Map<String, String> _failed = {};
 
   Future<void> _choose(String functionId, HostProgramReply reply) async {
     if ((_picked[functionId]?.reply ?? _replies[functionId]) == reply) return;
     final pick = ++_picks;
-    setState(() => _picked[functionId] = (pick: pick, reply: reply));
+    setState(() {
+      _picked[functionId] = (pick: pick, reply: reply);
+      _failed.remove(functionId);
+    });
     // Taken now: an answer that waits still goes out if the sheet is closed.
     final onAnswer = widget.onAnswer;
-    final saved = await _saves
-        .putIfAbsent(functionId, WritesInTurn<bool>.new)
+    final error = await _saves
+        .putIfAbsent(functionId, WritesInTurn<String?>.new)
         .run(() => onAnswer(functionId, reply), action: reply);
     if (!mounted) return;
     setState(() {
-      if (saved) _replies[functionId] = reply;
-      if (_picked[functionId]?.pick == pick) _picked.remove(functionId);
+      if (error == null) _replies[functionId] = reply;
+      if (_picked[functionId]?.pick != pick) return;
+      _picked.remove(functionId);
+      if (error != null) _failed[functionId] = error;
     });
   }
 
@@ -92,6 +100,7 @@ class _HostProgramAnswersSheetState extends State<HostProgramAnswersSheet> {
                   'host-programme-answer-${answer.functionId}',
                 ),
                 label: answer.name,
+                error: _failed[answer.functionId],
                 child: CatchAnswerInput<HostProgramReply>(
                   options: [
                     for (final reply in hostProgramAnswerChoices)

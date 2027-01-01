@@ -33,6 +33,8 @@ void main() {
                       context: context,
                       builder: (_) => HostProgramStarterScheduleSheet(
                         program: plannerState.program!,
+                        onAdd: (drafts) async =>
+                            (added: drafts.length, error: null),
                       ),
                     ),
               ),

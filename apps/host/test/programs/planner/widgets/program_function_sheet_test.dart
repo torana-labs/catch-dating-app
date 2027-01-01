@@ -52,6 +52,7 @@ void main() {
                         program: plannerState.program!,
                         function: function,
                         onPickVenue: onPickVenue,
+                        onSave: (_) async => null,
                       ),
                     ),
               ),
