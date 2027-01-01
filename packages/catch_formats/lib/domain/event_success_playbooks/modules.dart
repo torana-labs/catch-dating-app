@@ -248,7 +248,8 @@ abstract final class EventSuccessModuleCatalog {
     stage: EventSuccessStage.after,
     hostConfigurable: false,
     attendeePromise: 'Feedback is specific and private.',
-    hostPromise: 'Separates welcome, balance, structure, safety, and rapport.',
+    hostPromise:
+        'Separates welcome, balance, structure, safety, and rapport.',
     setupSteps: [
       'Ask short dimension-level questions after the event.',
       'Use private summaries before drawing public conclusions.',
