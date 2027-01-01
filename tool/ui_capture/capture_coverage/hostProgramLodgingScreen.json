@@ -7,6 +7,7 @@
     "host_programme_rooms_desktop",
     "host_programme_rooms_loading",
     "host_programme_rooms_error",
-    "host_programme_rooms_empty"
+    "host_programme_rooms_empty",
+    "host_program_room_block_sheet"
   ]
 }

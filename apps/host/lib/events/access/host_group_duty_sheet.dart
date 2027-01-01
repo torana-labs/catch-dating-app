@@ -48,7 +48,7 @@ class _HostGroupDutySheetState extends State<HostGroupDutySheet> {
     final l10n = context.l10n;
     return CatchSheet.sections(
       [
-        CatchFieldLanes.divided(
+        CatchSection(
           children: [
             CatchField.input(
               copy: catchFieldCopy(l10n),

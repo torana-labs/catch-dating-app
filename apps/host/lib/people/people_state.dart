@@ -160,10 +160,4 @@ class HostPeopleState {
 
   bool _offers(HostAudienceSegment segment) =>
       more.contains(segment) || (moreCounts[segment] ?? 0) > 0;
-
-  /// Everyone in the directory, for the pane header and the search hint.
-  int? get total => filters
-      .where((option) => option.filter == HostPeopleFilter.everyone)
-      .firstOrNull
-      ?.count;
 }

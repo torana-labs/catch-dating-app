@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_account/data/force_update_provider.dart';
+import 'package:catch_consumer_app/settings/blocked_people_screen.dart';
 import 'package:catch_consumer_app/settings/settings_keys.dart';
 import 'package:catch_consumer_app/settings/settings_screen.dart';
 import 'package:catch_kernel/brand.dart';
@@ -39,22 +40,20 @@ void main() {
         );
         addTearDown(container.dispose);
         await _pumpSettings(tester, container);
-        expect(
-          tester
-              .widget<CatchSettingRow>(
-                find.byKey(SettingsKeys.eventRemindersSwitch),
-              )
-              .onChanged,
-          isNull,
-        );
-        expect(
-          tester
-              .widget<CatchSettingRow>(
-                find.byKey(SettingsKeys.showInCrossPathsSwitch),
-              )
-              .onChanged,
-          isNull,
-        );
+        // Locked while the account loads; left out when there is none to read.
+        for (final key in [
+          SettingsKeys.eventRemindersSwitch,
+          SettingsKeys.showInCrossPathsSwitch,
+        ]) {
+          if (entry.key == 'loading') {
+            expect(
+              tester.widget<CatchSettingRow>(find.byKey(key)).onChanged,
+              isNull,
+            );
+          } else {
+            expect(find.byKey(key), findsNothing);
+          }
+        }
         expect(
           tester
               .widget<CatchButton>(find.byKey(SettingsKeys.signOutButton))
@@ -156,7 +155,8 @@ void main() {
 
     await _pumpSettings(tester, container);
 
-    expect(find.text('Loading'), findsOneWidget);
+    // Empty, and in its place, until the number is known.
+    expect(find.byKey(SettingsKeys.phoneRow), findsOneWidget);
     expect(
       find.descendant(
         of: find.byKey(SettingsKeys.blockedRow),
@@ -166,29 +166,7 @@ void main() {
     );
   });
 
-  testWidgets('renders blocked accounts row skeleton while loading', (
-    tester,
-  ) async {
-    final container = _settingsContainer(
-      user: buildUser(),
-      blockedUsers: const [],
-      blockedUsersStream: const Stream.empty(),
-    );
-    addTearDown(container.dispose);
-
-    await _pumpSettings(tester, container);
-
-    expect(find.byType(CatchSkeleton), findsWidgets);
-    expect(
-      find.descendant(
-        of: find.byKey(SettingsKeys.blockedRow),
-        matching: find.text('None'),
-      ),
-      findsNothing,
-    );
-  });
-
-  testWidgets('renders profile provider errors through inline error state', (
+  testWidgets('an account that did not load is said once, over the rest', (
     tester,
   ) async {
     final container = _settingsContainer(
@@ -200,8 +178,32 @@ void main() {
 
     await _pumpSettings(tester, container);
 
-    expect(find.text('Unavailable'), findsOneWidget);
-    expect(find.bySubtype<CatchErrorState>(), findsOneWidget);
+    final failed = find.textContaining('We couldn’t load your account');
+    expect(failed, findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+    expect(find.byKey(SettingsKeys.phoneRow), findsNothing);
+    expect(
+      tester.getTopLeft(failed).dy,
+      lessThan(tester.getTopLeft(find.byKey(SettingsKeys.whatsAppRow)).dy),
+    );
+  });
+
+  testWidgets('a guest with no profile yet sees how to set it up first', (
+    tester,
+  ) async {
+    final container = _settingsContainer(
+      user: buildUser(),
+      profileStream: Stream.value(null),
+      blockedUsers: const [],
+    );
+    addTearDown(container.dispose);
+
+    await _pumpSettings(tester, container);
+
+    expect(
+      tester.getTopLeft(find.byKey(SettingsKeys.setupRow)).dy,
+      lessThan(tester.getTopLeft(find.byKey(SettingsKeys.whatsAppRow)).dy),
+    );
   });
 
   testWidgets('preference switches write through SettingsController', (
@@ -330,14 +332,7 @@ void main() {
       isNull,
     );
     expect(
-      tester
-          .widget<CatchButton>(
-            find.descendant(
-              of: find.byKey(SettingsKeys.unblockButton('blocked-1')),
-              matching: find.byType(CatchButton),
-            ),
-          )
-          .onPressed,
+      tester.widget<CatchLinkRow>(find.byKey(SettingsKeys.blockedRow)).onTap,
       isNull,
     );
     expect(
@@ -370,7 +365,7 @@ void main() {
     );
     addTearDown(container.dispose);
 
-    await _pumpSettings(tester, container);
+    await _pumpSettings(tester, container, screen: const BlockedPeopleScreen());
 
     expect(find.text('Riya'), findsOneWidget);
     expect(find.text('Blocked from a chat'), findsOneWidget);
@@ -389,6 +384,31 @@ void main() {
 
     expect(safetyRepository.unblockedUserId, 'blocked-1');
     expect(find.text('Unblocked.'), findsOneWidget);
+  });
+
+  testWidgets('the blocked people page says when it is empty and when it '
+      'failed', (tester) async {
+    for (final (stream, text) in [
+      (Stream.value(const <BlockedUser>[]), 'You haven’t blocked anyone'),
+      (
+        Stream<List<BlockedUser>>.error(StateError('blocked failed')),
+        'We couldn’t load the people you blocked',
+      ),
+    ]) {
+      final container = _settingsContainer(
+        user: buildUser(),
+        blockedUsers: const [],
+        blockedUsersStream: stream,
+      );
+      await _pumpSettings(
+        tester,
+        container,
+        screen: const BlockedPeopleScreen(),
+      );
+      expect(find.text(text), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      container.dispose();
+    }
   });
 
   testWidgets('account section keeps the phone and sign out, not records', (
@@ -505,8 +525,9 @@ ProviderContainer _settingsContainer({
 
 Future<void> _pumpSettings(
   WidgetTester tester,
-  ProviderContainer container,
-) async {
+  ProviderContainer container, {
+  Widget screen = const SettingsScreen(),
+}) async {
   tester.view.devicePixelRatio = 1.0;
   tester.view.physicalSize = const Size(390, 1400);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -518,7 +539,7 @@ Future<void> _pumpSettings(
       child: MaterialApp(
         theme: AppTheme.light,
         builder: catchNoticeOverlayBuilder,
-        home: const _SettingsTestPrimer(child: SettingsScreen()),
+        home: _SettingsTestPrimer(child: screen),
       ),
     ),
   );
