@@ -59,10 +59,11 @@ Widget catchPhotoTileContractStates(BuildContext context) {
         label: 'photo',
         child: _tile(
           const CatchPhotoGridTile(
-            label: 'Edit photo 1 · My Sunday long run',
+            label: 'Edit photo 1',
             photoUrl: _photo,
             onPress: _noop,
             badge: 'MAIN',
+            caption: 'My Sunday long run',
             onDelete: _noop,
             deleteLabel: 'Delete photo 1',
           ),

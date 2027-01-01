@@ -1,10 +1,8 @@
 import 'package:catch_consumer_app/profile/shared/photo_grid.dart';
 import 'package:catch_consumer_app/profile/shared/photo_grid_keys.dart';
-import 'package:catch_consumer_app/profile/shared/photo_slot_tile.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/domain/profile_photo.dart';
 import 'package:catch_profiles/domain/profile_photo_policy.dart';
-import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -92,40 +90,6 @@ void main() {
     expect(find.bySemanticsLabel('Edit photo 1'), findsOneWidget);
     expect(find.byType(CatchGradedImage), findsNWidgets(2));
     expect(find.text('Main'), findsOneWidget);
-  });
-
-  testWidgets("a photo's prompt is said and not cut off on the photo", (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: Scaffold(
-          body: SizedBox(
-            width: 120,
-            height: 160,
-            child: PhotoSlotTile(
-              index: 0,
-              url: 'https://example.com/photo.jpg',
-              isLoading: false,
-              isActive: true,
-              onTap: () {},
-              prompt: const PhotoPromptAnswer(
-                photoIndex: 0,
-                promptId: 'made_up',
-                prompt: 'My favourite spot in the city',
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    expect(
-      find.bySemanticsLabel('Edit photo 1 · My favourite spot in the city'),
-      findsOneWidget,
-    );
-    expect(find.textContaining('favourite'), findsNothing);
   });
 
   testWidgets('main label can be hidden for embedded photo grids', (

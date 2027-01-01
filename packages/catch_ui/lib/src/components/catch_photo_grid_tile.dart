@@ -14,14 +14,14 @@ import 'package:material_ui/material_ui.dart';
 
 /// One photo, or the place for one, in a profile's photo grid.
 ///
-/// With a [photoUrl] it shows the graded photo, an edit mark in its corner and
-/// an optional [badge] such as "Main". A tile is too narrow for a sentence, so
-/// what belongs to the photo, such as its prompt, goes in [label]. Without one it is an empty slot with a dashed edge and a
+/// With a [photoUrl] it shows the graded photo, an edit mark in its corner, an
+/// optional [badge] such as "Main" and an optional [caption] such as the
+/// photo's prompt. Without one it is an empty slot with a dashed edge and a
 /// plus, dimmed when [onPress] is null. While [loading] a filled slot dims
 /// under a spinner, and an empty one shows stripes and [placeholderLabel]
 /// ("Photo 01"). A photo has no outline; only the empty slot and a drag target
 /// have an edge. [onDelete] adds a close button in the top corner, named by
-/// [deleteLabel], as large and as round as the edit mark. [reorderTarget] draws the selection edge while another photo
+/// [deleteLabel]. [reorderTarget] draws the selection edge while another photo
 /// is dragged over it. [label] names the whole slot to a screen reader and in
 /// its tooltip; the slot is a button only while it can be pressed.
 class CatchPhotoGridTile extends StatelessWidget {
@@ -33,6 +33,7 @@ class CatchPhotoGridTile extends StatelessWidget {
     this.onPress,
     this.placeholderLabel,
     this.badge,
+    this.caption,
     this.onDelete,
     this.deleteLabel,
     this.deleteKey,
@@ -47,6 +48,7 @@ class CatchPhotoGridTile extends StatelessWidget {
   /// The stripes' label while an empty slot uploads.
   final String? placeholderLabel;
   final String? badge;
+  final String? caption;
   final VoidCallback? onDelete;
   final String? deleteLabel;
 
@@ -62,10 +64,10 @@ class CatchPhotoGridTile extends StatelessWidget {
     final hasPhoto = photoUrl != null;
     final pending = loading && !hasPhoto;
     final badge = this.badge?.trim();
+    final caption = this.caption?.trim();
     final onDelete = this.onDelete;
     final placeholderLabel = this.placeholderLabel;
     final press = loading ? null : onPress;
-    final markColor = t.surface.withValues(alpha: CatchOpacity.photoSlotMark);
 
     final Widget content = hasPhoto
         ? CatchGradedImage(
@@ -151,24 +153,30 @@ class CatchPhotoGridTile extends StatelessWidget {
                   ),
                 if (hasPhoto && !loading)
                   Positioned(
-                    bottom: 0,
-                    right: 0,
-                    // As far from the corner as the close button's circle,
-                    // which sits in a full tap target.
-                    child: SizedBox.square(
-                      dimension: CatchIconAction.targetExtentFor(
-                        CatchLayout.photoSlotMarkExtent,
+                    bottom: CatchSpacing.micro6,
+                    right: CatchSpacing.micro6,
+                    child: CatchIconTile(
+                      icon: CatchIcons.edit,
+                      iconColor: t.ink,
+                      backgroundColor: t.surface.withValues(
+                        alpha: CatchOpacity.photoSlotEditChrome,
                       ),
-                      child: Center(
-                        child: CatchIconTile(
-                          icon: CatchIcons.edit,
-                          iconColor: t.ink,
-                          backgroundColor: markColor,
-                          size: CatchLayout.photoSlotMarkExtent,
-                          iconSize: CatchIconSize.sm,
-                          radius: CatchRadius.pill,
-                        ),
-                      ),
+                      size: CatchIconSize.row,
+                      iconSize: CatchIconSize.sm,
+                      radius: CatchRadius.pill,
+                    ),
+                  ),
+                if (hasPhoto &&
+                    !loading &&
+                    caption != null &&
+                    caption.isNotEmpty)
+                  Positioned(
+                    left: CatchSpacing.micro6,
+                    right: CatchLayout.photoSlotDeleteControlInset,
+                    bottom: CatchSpacing.micro6,
+                    child: CatchBadge(
+                      label: caption,
+                      emphasis: CatchBadgeEmphasis.solid,
                     ),
                   ),
                 CatchSurface(
@@ -179,16 +187,17 @@ class CatchPhotoGridTile extends StatelessWidget {
                 ),
                 if (!loading && onDelete != null)
                   Positioned(
-                    top: 0,
-                    right: 0,
+                    top: CatchSpacing.s1,
+                    right: CatchSpacing.s1,
                     child: Tooltip(
                       message: deleteLabel ?? '',
                       child: CatchIconAction(
                         key: deleteKey,
                         variant: CatchIconActionVariant.plain,
-                        size: CatchLayout.photoSlotMarkExtent,
-                        borderRadius: CatchRadius.pill,
-                        backgroundColor: markColor,
+                        size: CatchLayout.photoSlotDeleteExtent,
+                        backgroundColor: t.surface.withValues(
+                          alpha: CatchOpacity.photoSlotDeleteChrome,
+                        ),
                         onPressed: onDelete,
                         child: Icon(
                           CatchIcons.close,

@@ -1,6 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -75,7 +74,7 @@ void main() {
     expect(pressed, 0);
   });
 
-  testWidgets('a photo tile shows its badge and two round marks of one size', (
+  testWidgets('a photo tile shows its badge, caption, edit mark and delete', (
     tester,
   ) async {
     var deleted = 0;
@@ -87,6 +86,7 @@ void main() {
         photoUrl: _photo,
         onPress: () {},
         badge: ' MAIN ',
+        caption: 'My Sunday long run',
         onDelete: () => deleted++,
         deleteLabel: 'Delete photo 1',
         deleteKey: deleteKey,
@@ -96,28 +96,8 @@ void main() {
     expect(_dashed(tester), isFalse);
     expect(_edges(tester), isEmpty, reason: 'a photo has no outline');
     expect(find.text('MAIN'), findsOneWidget);
-
-    final tile = tester.getRect(find.byType(CatchPhotoGridTile));
-    final edit = tester.getRect(
-      find.descendant(
-        of: find.byType(CatchIconTile),
-        matching: find.byType(DecoratedBox),
-      ),
-    );
-    final delete = tester.getRect(
-      find.descendant(
-        of: find.byKey(deleteKey),
-        matching: find.byType(CatchPaintSurface),
-      ),
-    );
-    expect(edit.size, const Size.square(CatchLayout.photoSlotMarkExtent));
-    expect(delete.size, edit.size);
-    expect(delete.center.dx, edit.center.dx);
-    expect(delete.top - tile.top, tile.bottom - edit.bottom);
-    expect(
-      tester.widget<CatchIconAction>(find.byKey(deleteKey)).borderRadius,
-      tester.widget<CatchIconTile>(find.byType(CatchIconTile)).radius,
-    );
+    expect(find.text('My Sunday long run'), findsOneWidget);
+    expect(find.byType(CatchIconTile), findsOneWidget);
     await tester.tap(find.byKey(deleteKey));
     expect(deleted, 1);
   });

@@ -78,10 +78,8 @@ abstract final class CatchLayout {
       CatchIconSize.sm + CatchSpacing.micro2;
   static const double personPolaroidRadius = CatchSpacing.micro6;
   static const double personPolaroidMediaRadius = CatchSpacing.micro3;
-
-  /// The round edit and delete marks on a profile photo.
-  static const double photoSlotMarkExtent = CatchSpacing.s7;
-
+  static const double photoSlotDeleteExtent = CatchSpacing.s7;
+  static const double photoSlotDeleteControlInset = 34.0;
   // Shared roster board (design-system components/hosting/RosterBoard).
 
   static const int actionMenuMaxItems = 5;
