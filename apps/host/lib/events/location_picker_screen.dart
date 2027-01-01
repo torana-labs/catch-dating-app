@@ -225,7 +225,10 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
       _suggestions = const [];
       _pendingSuggestion = null;
       _searchError = null;
+      _searching = false;
+      _nothingFound = false;
     });
+    _searchDebounce?.cancel();
     if (_selectedLabel == null) {
       _query = '';
     }

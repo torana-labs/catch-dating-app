@@ -213,6 +213,9 @@ class HostEventShareBody extends StatelessWidget {
                   key: const ValueKey<String>('host-event-invite-create'),
                   label: l10n.hostEventsShareCreate,
                   variant: CatchButtonVariant.secondary,
+                  status: creating
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
                   leading: CatchIcon(CatchIcons.add),
                   fullWidth: true,
                   onPressed: newLabel.trim().isEmpty || onCreate == null

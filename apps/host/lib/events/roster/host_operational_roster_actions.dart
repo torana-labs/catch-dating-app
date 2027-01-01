@@ -427,6 +427,8 @@ extension _HostOperationalRosterActions on _HostOperationalRosterSectionState {
               ref.read(clipboardControllerProvider).copyText(value),
         ),
       );
+      // What was forwarded meanwhile can be checked from here.
+      if (mounted) unawaited(_loadRosterIntakeDraft());
     } catch (error) {
       _fail(HostGuestIntakeAction.forwarding, error);
     } finally {

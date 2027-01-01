@@ -4,11 +4,13 @@ import 'package:catch_bookings/domain/event_check_in_qr_payload.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/access/door_poster_sheet.dart';
+import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -75,33 +77,47 @@ class _HostEventCheckInQrSectionState
   @override
   Widget build(BuildContext context) {
     final runtimeLink = widget.event.runtimeJoinUri();
-    final venueSessionAsync = ref.watch(
-      eventVenueSessionProvider(widget.event.id),
+    final opens = widget.event.startTime.subtract(
+      const Duration(
+        minutes: BusinessRules.eventSelfCheckInWindowBeforeMinutes,
+      ),
     );
+    // There is no code to show before that; the link works already.
+    final venueSessionAsync = DateTime.now().isBefore(opens)
+        ? null
+        : ref.watch(eventVenueSessionProvider(widget.event.id));
     return CatchStack(
       align: CatchStackAlign.start,
       children: [
-        venueSessionAsync.when(
-          data: (session) => CatchQrImage(
-            key: ValueKey('host_event_live_qr_${session.expiresAtMillis}'),
-            value: hostEventVenueQrData(
-              event: widget.event,
-              venueSessionToken: session.venueSessionToken,
+        if (venueSessionAsync == null)
+          CatchText(
+            context.l10n.hostEventsCheckInQrOpens(
+              when: AppTimeFormatters.dateTime(opens.toLocal()),
             ),
-            semanticLabel:
-                context.l10n.hostsHostEventAttendancePanelTitleCheckInQr,
+            tone: CatchTextTone.secondary,
+          )
+        else
+          venueSessionAsync.when(
+            data: (session) => CatchQrImage(
+              key: ValueKey('host_event_live_qr_${session.expiresAtMillis}'),
+              value: hostEventVenueQrData(
+                event: widget.event,
+                venueSessionToken: session.venueSessionToken,
+              ),
+              semanticLabel:
+                  context.l10n.hostsHostEventAttendancePanelTitleCheckInQr,
+            ),
+            loading: () => SizedBox.square(
+              dimension: CatchQrImageSize.lg.extent,
+              child: const CatchLoadingIndicator(),
+            ),
+            error: (error, _) => CatchLocalizedErrorState(
+              error,
+              onRetry: () =>
+                  ref.invalidate(eventVenueSessionProvider(widget.event.id)),
+              mode: CatchErrorStateMode.inline,
+            ),
           ),
-          loading: () => SizedBox.square(
-            dimension: CatchQrImageSize.lg.extent,
-            child: const CatchLoadingIndicator(),
-          ),
-          error: (error, _) => CatchLocalizedErrorState(
-            error,
-            onRetry: () =>
-                ref.invalidate(eventVenueSessionProvider(widget.event.id)),
-            mode: CatchErrorStateMode.inline,
-          ),
-        ),
         if (runtimeLink != null) ...[
           if (_shareError case final error?) CatchLocalizedErrorBanner(error),
           CatchButton(

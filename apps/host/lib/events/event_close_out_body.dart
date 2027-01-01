@@ -21,7 +21,7 @@ class HostEventCloseOutBody extends StatelessWidget {
     required this.onRetry,
     this.options = const <HostEventCloseOutOption, bool>{},
     this.onOption,
-    this.problem,
+    this.problems = const {},
   });
 
   final HostEventCloseOutState state;
@@ -39,7 +39,7 @@ class HostEventCloseOutBody extends StatelessWidget {
   final void Function(HostEventCloseOutOption option, bool on)? onOption;
 
   /// Why the last mark was not kept; it stands over the guests.
-  final Widget? problem;
+  final Map<String, Widget> problems;
 
   @override
   Widget build(BuildContext context) {
@@ -107,8 +107,8 @@ class HostEventCloseOutBody extends StatelessWidget {
             title: l10n.hostEventsCloseOutNotCheckedIn,
             empty: l10n.hostEventsCloseOutEmpty,
             children: [
-              ?problem,
-              for (final attendee in rows)
+              for (final attendee in rows) ...[
+                ?problems[attendee.id],
                 HostEventCloseOutRow(
                   key: ValueKey<String>('host-event-close-out-${attendee.id}'),
                   attendee: attendee,
@@ -118,6 +118,7 @@ class HostEventCloseOutBody extends StatelessWidget {
                             (state.recordedNoShow(attendee) ? false : null),
                   onMark: (came) => onMark(attendee, came),
                 ),
+              ],
             ],
           ),
           if (state.reportError case final error?)

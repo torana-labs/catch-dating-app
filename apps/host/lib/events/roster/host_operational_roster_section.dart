@@ -51,6 +51,10 @@ enum HostGuestIntakeAction {
   syncing,
   disconnecting;
 
+  /// Whether it changes the guest list, so another account or event ends it.
+  bool get onList =>
+      this == importing || this == resuming || this == addingGuest;
+
   /// Whether it belongs to the connected booking site, not to the list.
   bool get onBookingSite =>
       this == connecting || this == syncing || this == disconnecting;
@@ -218,7 +222,8 @@ class _HostOperationalRosterSectionState
     _rosterIntakeScopeRevision.value += 1;
     if (!mounted) return;
     _setLocalState(() {
-      _busy = null;
+      // The others end by themselves: only the list's own are cut off here.
+      if (_busy case final busy? when busy.onList) _busy = null;
       _failure = null;
       _savedRosterIntakeSessionId = null;
     });

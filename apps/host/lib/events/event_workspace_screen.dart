@@ -187,7 +187,8 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
                 : HostEventWorkspaceBody(
                     state: state,
                     now: clock,
-                    cancelling: cancelling || deleting,
+                    cancelling: cancelling,
+                    deleting: deleting,
                     unpublished: edits.value?[eventId]?.changed.length ?? 0,
                     onAction: actions.act,
                     onRetry: () => ref

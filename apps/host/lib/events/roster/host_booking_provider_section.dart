@@ -1,9 +1,10 @@
 import 'package:catch_audience/data/host_provider_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_section.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_review_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -40,131 +41,137 @@ class HostBookingProviderSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final state = catchAsyncStateFromAsyncValue(value);
-    final setup = state.value;
-    final entry = setup?.catalogFor(provider);
-    final mapping = setup?.mapping;
-    final connection = setup?.mappedConnection;
-    final connected =
-        provider == ExternalBookingProvider.luma &&
-            connection != null &&
-            mapping?.status == 'active'
-        ? connection
-        : null;
-    final reconnect =
-        connected?.status == 'credentialRevoked' ||
-        connected?.status == 'disconnected';
-    CatchButton button(
-      String label,
-      HostGuestIntakeAction action,
-      VoidCallback onPressed, [
-      CatchButtonVariant variant = CatchButtonVariant.primary,
-    ]) => CatchButton(
-      label: label,
-      variant: variant,
-      fullWidth: true,
-      status: busy == action
-          ? CatchButtonStatus.loading
-          : CatchButtonStatus.idle,
-      onPressed: onPressed,
-    );
-    final buttons = [
-      if (connected != null) ...[
-        if (reconnect)
-          button(
-            l10n.hostsOperationalRosterProviderReconnect,
-            HostGuestIntakeAction.connecting,
-            onConnect,
-          )
-        else
-          button(
-            l10n.hostsOperationalRosterProviderSyncNow,
-            HostGuestIntakeAction.syncing,
-            onSync,
-          ),
-        button(
-          l10n.hostsOperationalRosterProviderDisconnect,
-          HostGuestIntakeAction.disconnecting,
-          onDisconnect,
-          CatchButtonVariant.quiet,
-        ),
-      ] else if (provider == ExternalBookingProvider.luma &&
-          entry?.availability == HostProviderAvailability.available)
-        button(
-          l10n.hostsOperationalRosterProviderConnect,
-          HostGuestIntakeAction.connecting,
-          onConnect,
-        ),
-    ];
-    return CatchSection(
-      title: l10n.hostsOperationalRosterProviderTitle,
-      note: l10n.hostsOperationalRosterProviderBody(
-        provider: hostBookingProviderText(l10n, provider),
-      ),
-      footer: buttons.isEmpty && error == null
-          ? null
-          : CatchStack(
-              children: [
-                if (error case final error?)
-                  CatchLocalizedErrorBanner(
-                    error,
-                    context: AppErrorContext.event,
-                  ),
-                ...buttons,
-              ],
-            ),
-      children: [
-        if (setup == null)
-          if (state.error case final error?)
-            CatchLocalizedErrorBanner(
-              error,
-              context: AppErrorContext.event,
-              onRetry: onRetry,
-            )
-          else
-            const CatchLoadingIndicator()
-        else if (entry == null)
-          CatchNotice.inline(
-            tone: CatchNoticeTone.danger,
-            body: l10n.hostsOperationalRosterProviderUnavailable,
-          )
-        else if (connected == null) ...[
-          CatchFactRow(
-            label: _providerAvailability(context, entry.availability),
-            value: entry.requirement,
-          ),
-          if (entry.importSupport == HostProviderImportSupport.sampleRequired)
-            CatchNotice.inline(
-              tone: CatchNoticeTone.warning,
-              body: l10n.hostsOperationalRosterAdapterSampleRequired,
-            ),
-        ] else ...[
-          if (connected.status != 'active')
-            CatchNotice.inline(
-              tone: CatchNoticeTone.warning,
-              body: _providerConnectionStatus(context, connected.status),
-            ),
-          CatchFactRow(
-            label: l10n.hostsOperationalRosterProviderAccount,
-            value: connected.externalAccountName,
-          ),
-          CatchFactRow(
-            label: l10n.hostsOperationalRosterProviderLastSync,
-            value: switch (mapping?.lastSuccessfulSyncAt) {
-              null => l10n.hostsOperationalRosterProviderNeverSynced,
-              final at => AppTimeFormatters.dateTime(at.toLocal()),
-            },
-          ),
-          CatchFactRow(
-            label: l10n.hostsOperationalRosterProviderCoverage,
-            value: _providerCoverage(context, connected.capabilities),
-          ),
-          CatchFactRow(
-            label: l10n.hostsOperationalRosterProviderLimits,
-            value: l10n.hostsOperationalRosterProviderLumaLimits,
+    final title = l10n.hostsOperationalRosterProviderTitle;
+    return CatchAsyncBoundary<HostProviderSetup>(
+      value: value,
+      errorContext: AppErrorContext.event,
+      onRetry: onRetry,
+      loadingBuilder: (_) => EventAssistanceLoadingSection(title: title),
+      errorBuilder: (_, error, _, retry) => CatchSection(
+        title: title,
+        children: [
+          CatchLocalizedErrorBanner(
+            error,
+            context: AppErrorContext.event,
+            onRetry: retry,
           ),
         ],
-      ],
+      ),
+      builder: (context, setup) {
+        final entry = setup.catalogFor(provider);
+        final mapping = setup.mapping;
+        final connection = setup.mappedConnection;
+        final connected =
+            provider == ExternalBookingProvider.luma &&
+                connection != null &&
+                mapping?.status == 'active'
+            ? connection
+            : null;
+        final reconnect =
+            connected?.status == 'credentialRevoked' ||
+            connected?.status == 'disconnected';
+        final actions =
+            <({String label, HostGuestIntakeAction action, VoidCallback run})>[
+              if (connected != null) ...[
+                if (reconnect)
+                  (
+                    label: l10n.hostsOperationalRosterProviderReconnect,
+                    action: HostGuestIntakeAction.connecting,
+                    run: onConnect,
+                  )
+                else
+                  (
+                    label: l10n.hostsOperationalRosterProviderSyncNow,
+                    action: HostGuestIntakeAction.syncing,
+                    run: onSync,
+                  ),
+                (
+                  label: l10n.hostsOperationalRosterProviderDisconnect,
+                  action: HostGuestIntakeAction.disconnecting,
+                  run: onDisconnect,
+                ),
+              ] else if (provider == ExternalBookingProvider.luma &&
+                  entry?.availability == HostProviderAvailability.available)
+                (
+                  label: l10n.hostsOperationalRosterProviderConnect,
+                  action: HostGuestIntakeAction.connecting,
+                  run: onConnect,
+                ),
+            ];
+        return CatchSection(
+          title: l10n.hostsOperationalRosterProviderTitle,
+          note: l10n.hostsOperationalRosterProviderBody(
+            provider: hostBookingProviderText(l10n, provider),
+          ),
+          footer: actions.isEmpty && error == null
+              ? null
+              : CatchStack(
+                  children: [
+                    if (error case final error?)
+                      CatchLocalizedErrorBanner(
+                        error,
+                        context: AppErrorContext.event,
+                      ),
+                    for (final (:label, :action, :run) in actions)
+                      CatchButton(
+                        label: label,
+                        variant: action == HostGuestIntakeAction.disconnecting
+                            ? CatchButtonVariant.quiet
+                            : CatchButtonVariant.primary,
+                        fullWidth: true,
+                        status: busy == action
+                            ? CatchButtonStatus.loading
+                            : CatchButtonStatus.idle,
+                        onPressed: run,
+                      ),
+                  ],
+                ),
+          children: [
+            if (entry == null)
+              CatchNotice.inline(
+                tone: CatchNoticeTone.danger,
+                body: l10n.hostsOperationalRosterProviderUnavailable,
+              )
+            else if (connected == null) ...[
+              CatchFactRow(
+                label: _providerAvailability(context, entry.availability),
+                value: entry.requirement,
+              ),
+              if (entry.importSupport ==
+                  HostProviderImportSupport.sampleRequired)
+                CatchNotice.inline(
+                  tone: CatchNoticeTone.warning,
+                  body: l10n.hostsOperationalRosterAdapterSampleRequired,
+                ),
+            ] else ...[
+              if (connected.status != 'active')
+                CatchNotice.inline(
+                  tone: CatchNoticeTone.warning,
+                  body: _providerConnectionStatus(context, connected.status),
+                ),
+              CatchFactRow(
+                label: l10n.hostsOperationalRosterProviderAccount,
+                value: connected.externalAccountName,
+              ),
+              CatchFactRow(
+                label: l10n.hostsOperationalRosterProviderLastSync,
+                value: switch (mapping?.lastSuccessfulSyncAt) {
+                  null => l10n.hostsOperationalRosterProviderNeverSynced,
+                  final at => AppTimeFormatters.dateTime(at.toLocal()),
+                },
+              ),
+              CatchFactRow(
+                label: l10n.hostsOperationalRosterProviderCoverage,
+                value: _providerCoverage(context, connected.capabilities),
+              ),
+              CatchFactRow(
+                label: l10n.hostsOperationalRosterProviderLimits,
+                value: l10n.hostsOperationalRosterProviderLumaLimits,
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }

@@ -28,7 +28,7 @@ class _HostManualAttendeeSheetState extends State<HostManualAttendeeSheet> {
           (dialCode: defaultCountryMarket.dialCode, number: typed),
   };
   late var _places = widget.typed?.partySize ?? 1;
-  var _nameMissing = false;
+  var _checked = false;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +51,7 @@ class _HostManualAttendeeSheetState extends State<HostManualAttendeeSheet> {
                 label: l10n.hostsOperationalRosterFieldName,
                 mode: CatchTextFieldMode.name,
                 value: _name,
-                error: _nameMissing && _name.trim().isEmpty
+                error: _checked && _name.trim().isEmpty
                     ? l10n.hostsOperationalRosterManualNameRequired
                     : null,
                 onChanged: (value) => setState(() => _name = value),
@@ -61,6 +61,9 @@ class _HostManualAttendeeSheetState extends State<HostManualAttendeeSheet> {
                 label: l10n.hostsOperationalRosterFieldPhone,
                 optional: true,
                 value: _phone,
+                error: _checked && !programPhoneReady(_wholePhone)
+                    ? l10n.hostsOperationalRosterManualPhoneProblem
+                    : null,
                 onChanged: (value) => setState(() => _phone = value),
               ),
               CatchTextField(
@@ -107,19 +110,20 @@ class _HostManualAttendeeSheetState extends State<HostManualAttendeeSheet> {
     );
   }
 
+  String get _wholePhone =>
+      programPhoneNumber(dialCode: _phone.dialCode, typed: _phone.number);
+
   void _submit() {
     final name = _name.trim();
-    if (name.isEmpty) {
-      setState(() => _nameMissing = true);
+    if (name.isEmpty || !programPhoneReady(_wholePhone)) {
+      setState(() => _checked = true);
       return;
     }
     Navigator.of(context).pop(
       EventAttendeeImportRow(
         rowId: 'manual',
         displayName: name,
-        phone: _nullableText(
-          programPhoneNumber(dialCode: _phone.dialCode, typed: _phone.number),
-        ),
+        phone: _nullableText(_wholePhone),
         email: _nullableText(_email),
         partySize: _places,
         status: EventAttendeeStatus.registered,

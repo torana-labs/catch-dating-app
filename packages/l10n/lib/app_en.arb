@@ -11067,20 +11067,6 @@
     "x-owner": "product",
     "x-surface": "events.presentation.event_detail_screen"
   },
-  "eventsLocationPickerScreenVisiblecopySelecting": "Selecting...",
-  "@eventsLocationPickerScreenVisiblecopySelecting": {
-    "description": "Product copy used by apps/host/lib/events/location_picker_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.location_picker_screen"
-  },
-  "eventsLocationPickerScreenVisiblecopySearching": "Searching...",
-  "@eventsLocationPickerScreenVisiblecopySearching": {
-    "description": "Product copy used by apps/host/lib/events/location_picker_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.location_picker_screen"
-  },
   "eventsEventPinsMapVisiblecopyCatchEventMap": "catch event map",
   "@eventsEventPinsMapVisiblecopyCatchEventMap": {
     "description": "Product copy used by packages/catch_pages/lib/event_map/widgets/event_pins_map.dart (visibleCopy).",
@@ -12839,6 +12825,15 @@
   "@exploreRecommendationsTitleForYou": {"description": "Explore: heading over the rail of events picked for the viewer.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "eventsLocationPickerSelectedPlace": "this place",
   "@eventsLocationPickerSelectedPlace": {"description": "Fallback label for a selected autocomplete result.", "x-audience": "shared", "x-owner": "product", "x-surface": "events.presentation.location_picker_screen"},
+  "hostEventsCheckInQrOpens": "The code shows here from {when}, 10 minutes before the start.",
+  "@hostEventsCheckInQrOpens": {
+    "description": "In the place of the check-in QR, until check-in opens.",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
   "eventsLocationPickerNothingFound": "We didn’t find a place by that name. Try another one, or tap the map.",
   "@eventsLocationPickerNothingFound": {
     "description": "Under the place search, when it found nothing."

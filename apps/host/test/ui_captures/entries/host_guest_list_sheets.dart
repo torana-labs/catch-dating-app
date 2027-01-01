@@ -1,12 +1,10 @@
-// The ways guests come in from outside: the booking site, a spreadsheet read
-// and checked, one guest by hand and a forwarded file; then a step of the plan
+// The sheets guests come in with from outside: one guest by hand, a
+// spreadsheet read and checked, and a forwarded file; then a step of the plan
 // and the place picker. Everybody here is made up.
 
-import 'package:catch_audience/data/host_provider_repository.dart';
 import 'package:catch_audience/data/host_roster_intake_repository.dart';
 import 'package:catch_audience/domain/guest_list_import_preview.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
-import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/location_picker_screen.dart';
 import 'package:catch_host_app/events/roster/host_guest_list_columns_sheet.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_section.dart';
@@ -16,65 +14,7 @@ import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/support/capture_device.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-const _capabilities = HostProviderCapabilities(
-  fileImport: true,
-  eventList: true,
-  rosterIdentity: true,
-  registrationStatus: true,
-  providerCheckIn: false,
-  orderAmount: false,
-  refundStatus: false,
-  referralCode: false,
-  webhooks: false,
-  writeBookings: false,
-);
-
-HostProviderSetup _setup({required bool connected}) => HostProviderSetup(
-  organizerId: 'preview-organizer',
-  eventId: 'preview-event',
-  providers: const [
-    HostProviderCatalogEntry(
-      provider: ExternalBookingProvider.luma,
-      displayName: 'Luma',
-      adapterClass: 'luma',
-      availability: HostProviderAvailability.available,
-      importSupport: HostProviderImportSupport.verified,
-      connectionMethod: 'apiKey',
-      capabilities: _capabilities,
-      requirement: 'Connect your calendar to sync its guest list.',
-    ),
-  ],
-  connections: [
-    if (connected)
-      const HostProviderConnection(
-        connectionId: 'preview-connection',
-        status: 'active',
-        externalAccountId: 'preview-calendar',
-        externalAccountName: 'Preview calendar',
-        capabilities: _capabilities,
-        revision: 1,
-        lastHealthSyncAt: null,
-        lastSuccessfulSyncAt: null,
-      ),
-  ],
-  mapping: connected
-      ? const HostProviderEventMapping(
-          mappingId: 'preview-mapping',
-          connectionId: 'preview-connection',
-          externalEventId: 'preview-external-event',
-          status: 'active',
-          revision: 1,
-          lastSyncAt: null,
-          lastSuccessfulSyncAt: null,
-          lastSyncStatus: 'pending',
-          lastSyncRunId: null,
-        )
-      : null,
-);
 
 const _intakeReview = HostRosterIntakeReview(
   sessionId: 'hri_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
@@ -178,53 +118,7 @@ const _intakeReview = HostRosterIntakeReview(
   excludedRowIds: ['5'],
 );
 
-Widget _sources({required bool connected, HostGuestIntakeFailure? failure}) =>
-    CatchRoot(
-      child: CatchScreen(
-        topBar: const CatchTopBar(
-          variant: CatchTopBarVariant.tool,
-          title: 'Guest sources',
-        ),
-        body: CatchPageBody.sections([
-          HostGuestIntakeSection(
-            busy: null,
-            failure: failure,
-            providerSetup: AsyncData(_setup(connected: connected)),
-            bookingProvider: ExternalBookingProvider.luma,
-            onImport: () {},
-            onResume: connected ? null : () {},
-            onAddGuest: () {},
-            onForward: () {},
-            onRetryProvider: () {},
-            onConnect: () {},
-            onSync: () {},
-            onDisconnect: () {},
-          ),
-        ]),
-      ),
-    );
-
 final hostGuestListSheetCaptures = <ScreenCaptureEntry>[
-  ScreenCaptureEntry(
-    id: 'host_guest_intake_to_connect',
-    routeIds: const <String>['hostEventGuestSourcesScreen'],
-    device: CaptureDevice.claudePhone390,
-    disableAnimations: true,
-    builder: (_) => _sources(connected: false),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_guest_intake_update_failed',
-    routeIds: const <String>['hostEventGuestSourcesScreen'],
-    device: CaptureDevice.claudePhone390,
-    disableAnimations: true,
-    builder: (_) => _sources(
-      connected: true,
-      failure: (
-        action: HostGuestIntakeAction.syncing,
-        error: StateError('No answer'),
-      ),
-    ),
-  ),
   ScreenCaptureEntry(
     id: 'host_guest_add_failed',
     routeIds: const <String>['hostEventGuestSourcesScreen'],

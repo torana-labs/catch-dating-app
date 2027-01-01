@@ -162,8 +162,7 @@
     "importEventAttendeesCallablePayload": [
       "rows.items.displayName",
       "rows.items.email",
-      "rows.items.partySize",
-      "rows.items.phone"
+      "rows.items.partySize"
     ],
     "inviteProgramStaffCallablePayload": [
       "displayName"

@@ -42,6 +42,7 @@ class HostEventWorkspaceBody extends StatelessWidget {
     required this.onAction,
     required this.onRetry,
     this.cancelling = false,
+    this.deleting = false,
     this.unpublished = 0,
   });
 
@@ -54,6 +55,9 @@ class HostEventWorkspaceBody extends StatelessWidget {
 
   /// The cancel command is on its way.
   final bool cancelling;
+
+  /// The event is being deleted, so it can't be cancelled.
+  final bool deleting;
 
   /// Changes waiting on this phone that guests do not see yet.
   final int unpublished;
@@ -293,7 +297,9 @@ class HostEventWorkspaceBody extends StatelessWidget {
           status: cancelling
               ? CatchButtonStatus.loading
               : CatchButtonStatus.idle,
-          onPressed: () => onAction(HostEventWorkspaceAction.cancel),
+          onPressed: () {
+            if (!deleting) onAction(HostEventWorkspaceAction.cancel);
+          },
         ),
     ]);
   }

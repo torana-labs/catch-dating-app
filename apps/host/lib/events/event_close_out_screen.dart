@@ -19,7 +19,6 @@ import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -50,14 +49,8 @@ class _HostEventCloseOutScreenState
   /// One request id per close-out, so a retry cannot apply it twice.
   String? _requestId;
 
-  static final List<Mutation<dynamic>> _markMutations = [
-    HostEventCommands.attendanceMutation,
-    HostEventCloseOutCommands.noShowMutation,
-  ];
-
-  /// Why the last guest could not be marked as not coming, which is an answer
-  /// and not a failure.
-  String? _refused;
+  /// Why a guest could not be marked, over that guest.
+  final Map<String, Widget> _problems = {};
 
   /// One operation id per guest's no-show until it lands, so a retry
   /// replays rather than records twice.
@@ -69,11 +62,6 @@ class _HostEventCloseOutScreenState
     final request = widget.request;
     final state = ref.watch(hostEventCloseOutControllerProvider(request));
     final closeOut = ref.watch(HostEventCloseOutCommands.closeOutMutation);
-    keepNewestMutationFailure(ref, _markMutations);
-    final markFailure = [
-      for (final mutation in _markMutations)
-        failedMutationError(ref.watch(mutation)),
-    ].nonNulls.firstOrNull;
     final options = {...state.options, ..._changed};
     final ready = state.status == HostEventCloseOutStatus.ready;
     return CatchRoot(
@@ -89,19 +77,7 @@ class _HostEventCloseOutScreenState
           state: state,
           marks: _marks,
           onMark: _mark,
-          problem: switch ((markFailure, _refused)) {
-            (final error?, _) => CatchLocalizedErrorBanner(
-              error,
-              key: const ValueKey<String>('host-event-close-out-mark-failed'),
-              context: AppErrorContext.event,
-            ),
-            (null, final refused?) => CatchNotice.inline(
-              key: const ValueKey<String>('host-event-close-out-mark-refused'),
-              tone: CatchNoticeTone.warning,
-              body: refused,
-            ),
-            (null, null) => null,
-          },
+          problems: _problems,
           onRetry: () {
             ref.invalidate(watchEventProvider(request.eventId));
             ref.invalidate(watchEventAttendeesProvider(request.eventId));
@@ -179,12 +155,9 @@ class _HostEventCloseOutScreenState
   }
 
   void _mark(EventAttendee attendee, bool came) {
-    for (final mutation in _markMutations) {
-      mutation.reset(ref);
-    }
     setState(() {
       _marks[attendee.id] = came;
-      _refused = null;
+      _problems.remove(attendee.id);
     });
     if (!came && attendee.status != EventAttendeeStatus.checkedIn) {
       unawaited(_recordNoShow(attendee));
@@ -198,8 +171,31 @@ class _HostEventCloseOutScreenState
                 .get(hostEventCommandsProvider.notifier)
                 .setAttendance(attendee: attendee, came: came),
           )
-          .then<void>((_) {}, onError: (Object _) {}),
+          .then<void>(
+            (_) {},
+            onError: (Object error) => _failed(attendee, came, error),
+          ),
     );
+  }
+
+  /// A "Came" stays when its save fails, so pressing it again tries again. A
+  /// "Didn't come" does not. Neither touches a guest marked again meanwhile.
+  void _failed(EventAttendee attendee, bool came, Object error) => _explain(
+    attendee,
+    came,
+    CatchLocalizedErrorBanner(
+      error,
+      key: const ValueKey<String>('host-event-close-out-mark-failed'),
+      context: AppErrorContext.event,
+    ),
+  );
+
+  void _explain(EventAttendee attendee, bool came, Widget problem) {
+    if (!mounted || _marks[attendee.id] != came) return;
+    setState(() {
+      if (!came) _marks.remove(attendee.id);
+      _problems[attendee.id] = problem;
+    });
   }
 
   Future<void> _recordNoShow(EventAttendee attendee) async {
@@ -219,9 +215,8 @@ class _HostEventCloseOutScreenState
               operationId: operationId,
             ),
       );
-    } on Object {
-      // The mutation's error stands over the guests; the mark is not kept.
-      if (mounted) setState(() => _marks.remove(attendee.id));
+    } on Object catch (error) {
+      _failed(attendee, false, error);
       return;
     }
     _noShowOperations.remove(attendee.id);
@@ -233,9 +228,14 @@ class _HostEventCloseOutScreenState
         l10n.hostEventsCloseOutNoShowUnavailable,
     };
     if (notice == null) return;
-    setState(() {
-      _marks.remove(attendee.id);
-      _refused = notice;
-    });
+    _explain(
+      attendee,
+      false,
+      CatchNotice.inline(
+        key: const ValueKey<String>('host-event-close-out-mark-refused'),
+        tone: CatchNoticeTone.warning,
+        body: notice,
+      ),
+    );
   }
 }

@@ -41,7 +41,9 @@ class HostRosterMappingField extends StatelessWidget {
       onSelected: (option, _) => onChanged(option == -1 ? null : option),
       builder: (context, controller, _) => CatchLinkRow(
         title: hostRosterFieldCopy(context, field),
-        support: selected == null ? null : columnHints[selected],
+        support: selected == null
+            ? null
+            : columnHints.elementAtOrNull(selected),
         value: selected == null
             ? context.l10n.hostsOperationalRosterDoNotImport
             : headers[selected],

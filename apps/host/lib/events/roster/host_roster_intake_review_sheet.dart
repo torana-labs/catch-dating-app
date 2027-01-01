@@ -146,31 +146,46 @@ class _HostRosterIntakeReviewSheetState
     final unresolved = _review.unresolvedRowIds.length;
     return CatchSheet.sections(
       [
-        Semantics(
-          liveRegion: true,
-          child: CatchText(
-            [
-              for (final (kind, count) in [
-                for (final kind in const [
-                  'add',
-                  'update',
-                  'unchanged',
-                  'excluded',
-                ])
-                  (kind, _review.counts[kind] ?? 0),
-                (
-                  'needsReview',
-                  (_review.counts['needsReview'] ?? 0) +
-                      (_review.counts['identityConflict'] ?? 0),
+        CatchStack(
+          gap: CatchStackGap.g8,
+          align: CatchStackAlign.start,
+          children: [
+            Semantics(
+              liveRegion: true,
+              child: CatchText(
+                [
+                  for (final (kind, count) in [
+                    for (final kind in const [
+                      'add',
+                      'update',
+                      'unchanged',
+                      'excluded',
+                    ])
+                      (kind, _review.counts[kind] ?? 0),
+                    (
+                      'needsReview',
+                      (_review.counts['needsReview'] ?? 0) +
+                          (_review.counts['identityConflict'] ?? 0),
+                    ),
+                  ])
+                    if (count > 0)
+                      context.l10n.hostsOperationalRosterIntakeCount(
+                        kind: _kindLabel(context, kind),
+                        count: count,
+                      ),
+                ].join(' · '),
+              ),
+            ),
+            if (_review.excludedRowIds.isNotEmpty)
+              CatchButton(
+                key: const ValueKey('host-roster-intake-restore'),
+                label: context.l10n.hostsOperationalRosterIntakeRestore(
+                  count: _review.excludedRowIds.length,
                 ),
-              ])
-                if (count > 0)
-                  context.l10n.hostsOperationalRosterIntakeCount(
-                    kind: _kindLabel(context, kind),
-                    count: count,
-                  ),
-            ].join(' · '),
-          ),
+                onPressed: _restoreExcluded,
+                variant: CatchButtonVariant.quiet,
+              ),
+          ],
         ),
         if (unresolved > 0)
           CatchNotice.inline(
@@ -194,16 +209,6 @@ class _HostRosterIntakeReviewSheetState
             ],
           ),
         CatchSection(
-          footer: _review.excludedRowIds.isEmpty
-              ? null
-              : CatchButton(
-                  key: const ValueKey('host-roster-intake-restore'),
-                  label: context.l10n.hostsOperationalRosterIntakeRestore(
-                    count: _review.excludedRowIds.length,
-                  ),
-                  onPressed: _restoreExcluded,
-                  variant: CatchButtonVariant.quiet,
-                ),
           children: [
             for (final row in _review.rows)
               CatchFactRow(
