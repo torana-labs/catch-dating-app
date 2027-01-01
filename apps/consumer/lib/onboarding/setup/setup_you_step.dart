@@ -173,9 +173,10 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
                   opensOn: DateTime(2000),
                   first: DateTime(1920),
                   last: state.latestDateOfBirth,
-                  onChanged: state.isSaving
-                      ? null
-                      : (day) => setState(() => _selectedDate = day),
+                  // A day picked while the profile saves is dropped.
+                  onChanged: (day) {
+                    if (!_state().isSaving) setState(() => _selectedDate = day);
+                  },
                 ),
               ],
             ),

@@ -199,33 +199,26 @@ class PhoneImportReviewScreen extends StatelessWidget {
                               ? null
                               : (entry) => _open(context, entry),
                         ),
-                      CatchStack(
-                        gap: CatchStackGap.g8,
-                        children: [
-                          CatchButton(
-                            key: const ValueKey<String>(
-                              'phone-import-add-member',
-                            ),
-                            label: l10n.phoneImportAddMember,
-                            variant: CatchButtonVariant.secondary,
-                            onPressed: locked
-                                ? null
-                                : () => _addMember(context),
-                            fullWidth: true,
-                          ),
-                          if (controller.entries.isNotEmpty)
-                            CatchButton.text(
+                      CatchButton(
+                        key: const ValueKey<String>('phone-import-add-member'),
+                        label: l10n.phoneImportAddMember,
+                        variant: CatchButtonVariant.secondary,
+                        onPressed: locked ? null : () => _addMember(context),
+                        fullWidth: true,
+                      ),
+                      if (controller.entries.isNotEmpty)
+                        CatchSection(
+                          children: [
+                            CatchLinkRow(
                               key: const ValueKey<String>(
                                 'phone-import-discard',
                               ),
-                              label: l10n.phoneImportDiscard,
-                              tone: CatchButtonTone.danger,
-                              onPressed: locked
-                                  ? null
-                                  : () => _discard(context),
+                              title: l10n.phoneImportDiscard,
+                              destructive: true,
+                              onTap: locked ? null : () => _discard(context),
                             ),
-                        ],
-                      ),
+                          ],
+                        ),
                     ],
                   ],
                 ),

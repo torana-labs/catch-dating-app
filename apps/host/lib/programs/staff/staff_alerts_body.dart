@@ -82,8 +82,13 @@ class StaffAlertsBody extends StatelessWidget {
           [for (final alert in alerts) alert.alertId],
           [for (final alert in now) alert.alertId],
         );
+        String nameOf(StaffAlertsFilter filter) => switch (filter) {
+          StaffAlertsFilter.open => l10n.hostStaffAlertsFilterOpen,
+          StaffAlertsFilter.mine => l10n.hostStaffAlertsFilterMine,
+          StaffAlertsFilter.done => l10n.hostStaffAlertsFilterDone,
+        };
         return [
-          CatchPageTabBar<StaffAlertsFilter>.segmented(
+          CatchMetricPicker<StaffAlertsFilter>(
             selected: filter,
             label: l10n.hostStaffAlertsTitle,
             onChanged: onFilter,
@@ -91,22 +96,17 @@ class StaffAlertsBody extends StatelessWidget {
               for (final value in StaffAlertsFilter.values)
                 CatchOption(
                   value: value,
-                  label: switch (value) {
-                    StaffAlertsFilter.open => l10n.hostStaffAlertsOpen(
-                      count: board.open.length,
-                    ),
-                    StaffAlertsFilter.mine => l10n.hostStaffAlertsMine(
-                      count: board.mine.length,
-                    ),
-                    StaffAlertsFilter.done => l10n.hostStaffAlertsDone(
-                      count: board.done.length,
-                    ),
-                  },
+                  label: nameOf(value),
+                  count: switch (value) {
+                    StaffAlertsFilter.open => board.open,
+                    StaffAlertsFilter.mine => board.mine,
+                    StaffAlertsFilter.done => board.done,
+                  }.length,
                 ),
             ],
           ),
           CatchSection(
-            title: l10n.hostStaffAlertsTitle,
+            title: nameOf(filter),
             action: CatchSectionAction(
               label: l10n.hostStaffListUpdate,
               onPressed: moved || acted.isNotEmpty ? onUpdate : null,

@@ -17,6 +17,7 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/l10n/distance_formatter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -51,9 +52,13 @@ class ExploreBody extends StatefulWidget {
     this.onPersonSeen,
     this.onOpenRecommendation,
     this.failures = const ExploreFailures(),
+    required this.onRetry,
   });
 
   final ExploreState state;
+
+  /// Reads the events again after they failed to load.
+  final VoidCallback onRetry;
 
   /// The clock "Tonight" and day names read from.
   final DateTime now;
@@ -276,7 +281,14 @@ class _ExploreBodyState extends State<ExploreBody> {
           ),
         if (body.failures.refresh case final error?)
           CatchLocalizedErrorBanner(error, context: AppErrorContext.explore),
-        // The screen draws errors in place of the body.
+        // What failed is the list: the search and the chips over it stay.
+        if (state.status == ExploreStatus.error)
+          CatchLocalizedErrorState(
+            state.error!,
+            context: AppErrorContext.explore,
+            mode: CatchErrorStateMode.inline,
+            onRetry: body.onRetry,
+          ),
         if (state.status == ExploreStatus.loading)
           for (final _ in const ['first', 'second'])
             CatchSkeleton.content(
@@ -347,18 +359,25 @@ class _ExploreBodyState extends State<ExploreBody> {
                   variant: CatchButtonVariant.secondary,
                   onPressed: () => body.onQueryChanged(''),
                 )
-              else if (state.format != null)
-                CatchButton(
-                  label: l10n.exploreShowEveryFormat,
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: () => body.onFormatSelected(null),
-                ),
-              if (!state.searching && state.sheetFilterCount > 0)
+              // One way out: clearing the filters also shows every format.
+              else if (state.sheetFilterCount > 0)
                 CatchButton(
                   key: const ValueKey<String>('explore-clear-filters'),
                   label: l10n.exploreExploreScreenLabelClearFilters,
                   variant: CatchButtonVariant.secondary,
                   onPressed: filterActions.onClearFilters,
+                )
+              else if (state.format != null)
+                CatchButton(
+                  label: l10n.exploreShowEveryFormat,
+                  variant: CatchButtonVariant.secondary,
+                  onPressed: () => body.onFormatSelected(null),
+                )
+              else if (body.onChangeCity != null)
+                CatchButton(
+                  label: l10n.exploreChangeCity,
+                  variant: CatchButtonVariant.secondary,
+                  onPressed: body.onChangeCity,
                 ),
             ],
           ),
@@ -457,75 +476,60 @@ class _ExploreBodyState extends State<ExploreBody> {
           // Organisers near the viewer: a short list with a link under it
           // that shows the rest in place.
           if (organizers.isNotEmpty)
-            CatchStack(
-              gap: CatchStackGap.g8,
-              align: CatchStackAlign.start,
+            CatchSection(
+              key: const ValueKey<String>('explore-organizers'),
+              title: state.searching
+                  ? l10n.exploreExploreFilterRailTextOrganizers
+                  : l10n.exploreOrganizersTitle,
+              columns: 2,
+              more: organizers.length <= exploreOrganizerPreviewCount
+                  ? null
+                  : CatchSectionMore(
+                      label: _allOrganizers
+                          ? l10n.exploreOrganizersShowFewer
+                          : l10n.exploreOrganizersShowAll(
+                              count: organizers.length,
+                            ),
+                      onPressed: () =>
+                          setState(() => _allOrganizers = !_allOrganizers),
+                    ),
               children: [
-                CatchSection(
-                  key: const ValueKey<String>('explore-organizers'),
-                  title: state.searching
-                      ? l10n.exploreExploreFilterRailTextOrganizers
-                      : l10n.exploreOrganizersTitle,
-                  columns: 2,
-                  children: [
-                    for (final entry in shownOrganizers)
-                      // One child with its row, so both stay in one column.
-                      CatchStack(
-                        children: [
-                          if (body.failures.follow case (
-                            :final organizerId,
-                            :final error,
-                          ) when organizerId == entry.organizer.id)
-                            CatchLocalizedErrorBanner(
-                              error,
-                              context: AppErrorContext.organizer,
+                for (final entry in shownOrganizers)
+                  // One child with its row, so both stay in one column.
+                  CatchStack(
+                    children: [
+                      if (body.failures.follow case (
+                        :final organizerId,
+                        :final error,
+                      ) when organizerId == entry.organizer.id)
+                        CatchLocalizedErrorBanner(
+                          error,
+                          context: AppErrorContext.organizer,
+                        ),
+                      CatchPersonRow(
+                        key: ValueKey<String>(
+                          'explore-organizer-${entry.organizer.id}',
+                        ),
+                        name: entry.organizer.name,
+                        support: _organizerLine(entry.organizer),
+                        imageUrl: entry.organizer.logoPhotoUrl,
+                        onTap: () => body.onOpenOrganizer(entry),
+                        action: switch (entry.follow) {
+                          ExploreOrganizerMembershipActionState.hidden => null,
+                          ExploreOrganizerMembershipActionState.signInGate ||
+                          ExploreOrganizerMembershipActionState.follow =>
+                            CatchRowEndAction(
+                              label: l10n.exploreFollow,
+                              onPressed: () => body.onFollow(entry),
                             ),
-                          CatchIndexRow(
-                            key: ValueKey<String>(
-                              'explore-organizer-${entry.organizer.id}',
+                          ExploreOrganizerMembershipActionState.following =>
+                            CatchRowEndAction(
+                              label: l10n.exploreFollowing,
+                              onPressed: () => body.onFollow(entry),
                             ),
-                            title: entry.organizer.name,
-                            subtitle: _joined([
-                              ..._organizerTags(entry.organizer),
-                              entry.organizer.area,
-                            ]),
-                            leading: CatchAvatar.system(
-                              size: CatchAvatarSize.md,
-                              name: entry.organizer.name,
-                              imageUrl: entry.organizer.logoPhotoUrl,
-                            ),
-                            onTap: () => body.onOpenOrganizer(entry),
-                            end: switch (entry.follow) {
-                              ExploreOrganizerMembershipActionState.hidden =>
-                                const CatchRowEnd.opens(),
-                              ExploreOrganizerMembershipActionState
-                                  .signInGate ||
-                              ExploreOrganizerMembershipActionState.follow =>
-                                CatchRowEnd.action(
-                                  label: l10n.exploreFollow,
-                                  onPressed: () => body.onFollow(entry),
-                                ),
-                              ExploreOrganizerMembershipActionState.following =>
-                                CatchRowEnd.action(
-                                  label: l10n.exploreFollowing,
-                                  onPressed: () => body.onFollow(entry),
-                                ),
-                            },
-                          ),
-                        ],
+                        },
                       ),
-                  ],
-                ),
-                // The see-all link sits under the rows it extends.
-                if (organizers.length > exploreOrganizerPreviewCount)
-                  CatchButton.text(
-                    label: _allOrganizers
-                        ? l10n.exploreOrganizersShowFewer
-                        : l10n.exploreOrganizersShowAll(
-                            count: organizers.length,
-                          ),
-                    onPressed: () =>
-                        setState(() => _allOrganizers = !_allOrganizers),
+                    ],
                   ),
               ],
             ),
@@ -754,17 +758,20 @@ String _joined(Iterable<String?> parts) => parts
     .where((part) => part.isNotEmpty)
     .join(' · ');
 
-/// Up to two of the organiser's own tags, leaving out place names the row
-/// already shows.
-List<String> _organizerTags(Organizer organizer) {
+/// Up to two of the organiser's own tags and its area, leaving out tags that
+/// only name the place. The host wrote the tags, so they stay as written.
+String _organizerLine(Organizer organizer) {
+  final area = organizer.area.trim();
   final places = {
     organizer.location.trim().toLowerCase(),
     cityLabel(organizer.location.trim()).toLowerCase(),
-    organizer.area.trim().toLowerCase(),
+    area.toLowerCase(),
   };
-  return organizer.tags
-      .map((tag) => tag.trim())
-      .where((tag) => tag.isNotEmpty && !places.contains(tag.toLowerCase()))
-      .take(2)
-      .toList(growable: false);
+  return _joined([
+    ...organizer.tags
+        .map((tag) => tag.trim())
+        .where((tag) => tag.isNotEmpty && !places.contains(tag.toLowerCase()))
+        .take(2),
+    area,
+  ]);
 }

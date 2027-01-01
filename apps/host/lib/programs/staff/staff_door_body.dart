@@ -64,6 +64,11 @@ class StaffDoorBody extends StatelessWidget {
         final counts = state.view!.counts;
         final function = state.view!.function;
         final toCome = counts.expectedHeads - state.headsIn;
+        String nameOf(StaffDoorFilter filter) => switch (filter) {
+          StaffDoorFilter.expected => l10n.hostStaffDoorExpected,
+          StaffDoorFilter.checkedIn => l10n.hostStaffDoorIn,
+          StaffDoorFilter.walkIns => l10n.hostStaffDoorWalkInsTab,
+        };
         return [
           CatchStack(
             children: [
@@ -114,7 +119,7 @@ class StaffDoorBody extends StatelessWidget {
                     'persisted.',
                 onChanged: onSearch,
               ),
-              CatchPageTabBar<StaffDoorFilter>.segmented(
+              CatchMetricPicker<StaffDoorFilter>(
                 selected: state.filter,
                 onChanged: onFilter,
                 label: l10n.hostStaffDoorShow,
@@ -122,11 +127,7 @@ class StaffDoorBody extends StatelessWidget {
                   for (final filter in StaffDoorFilter.values)
                     CatchOption(
                       value: filter,
-                      label: switch (filter) {
-                        StaffDoorFilter.expected => l10n.hostStaffDoorExpected,
-                        StaffDoorFilter.checkedIn => l10n.hostStaffDoorIn,
-                        StaffDoorFilter.walkIns => l10n.hostStaffDoorWalkInsTab,
-                      },
+                      label: nameOf(filter),
                       count: state.countOf(filter),
                     ),
                 ],
@@ -134,7 +135,7 @@ class StaffDoorBody extends StatelessWidget {
             ],
           ),
           CatchSection(
-            title: l10n.hostStaffJobsLinkGuests,
+            title: nameOf(state.filter),
             action: CatchSectionAction(
               label: l10n.hostStaffListUpdate,
               onPressed: state.moved ? onUpdate : null,

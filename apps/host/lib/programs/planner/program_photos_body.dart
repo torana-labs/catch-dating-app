@@ -63,13 +63,14 @@ class HostProgramPhotosBody extends StatelessWidget {
                     if (album.functionId case final id?)
                       (id, album.name ?? '', album.photoCount),
                 ])
-                  CatchChip.choice(
+                  CatchChip.selectable(
                     key: ValueKey<String>('host-photo-album-${id ?? 'all'}'),
                     label: name,
                     count: count,
                     selected: id == functionId,
-                    mode: CatchChipMode.single,
-                    onPressed: () => onAlbum(id),
+                    contractExemption:
+                        'A filter of these photos; nothing is stored.',
+                    onChanged: (_) => onAlbum(id),
                   ),
               ],
             ),

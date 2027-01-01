@@ -63,10 +63,14 @@ void main() {
     expect(find.textContaining('XXXX XXXX 4821'), findsOneWidget);
     expect(find.text('Passport and visa'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('host-programme-ids-missing')));
+    await tester.tap(find.bySemanticsLabel('Missing 38'));
     expect(filtered, HostProgramIdFilter.missing);
     await tester.tap(find.byKey(const ValueKey('host-programme-id-accept')));
     expect(decided, ProgramGuestIdDecision.accept);
+    expect(
+      find.byKey(const ValueKey('host-programme-id-failed')),
+      findsNothing,
+    );
     await tester.tap(find.byKey(const ValueKey('host-programme-ids-send')));
     expect(sent, isTrue);
 
@@ -105,6 +109,44 @@ void main() {
     expect(find.text('Not saved'), findsOneWidget);
     expect(find.text('Pick one hotel above first.'), findsOneWidget);
   });
+
+  testWidgets(
+    'on a phone an open ID goes back to the list, and a decision that '
+    'failed says so above its buttons',
+    (tester) async {
+      final opened = <ProgramIdTrackerRow?>[];
+      await pumpPlannerBody(
+        tester,
+        HostProgramIdTrackerBody(
+          status: HostProgramStatus.ready,
+          tracker: plannerIdTracker,
+          filter: HostProgramIdFilter.all,
+          selectedGuestId: 'kamla',
+          notDecided: const [
+            (guestId: 'kamla', name: 'Kamla Mehra', message: 'Not saved'),
+          ],
+          onBack: () {},
+          onHotel: (_) {},
+          onFilter: (_) {},
+          onSelect: opened.add,
+          onDecide: (_, _) {},
+          onSendToHotels: null,
+          onRemind: () {},
+          onRetry: () {},
+        ),
+      );
+      expect(
+        tester.getRect(find.text('Not saved')).bottom,
+        lessThan(
+          tester
+              .getRect(find.byKey(const ValueKey('host-programme-id-accept')))
+              .top,
+        ),
+      );
+      await tester.tap(find.byType(CatchTopBarBackAction));
+      expect(opened, [null]);
+    },
+  );
 
   test('pasted bill lines parse the reference and the rupee amount', () {
     final lines = ProgramBillLineInput.parse(

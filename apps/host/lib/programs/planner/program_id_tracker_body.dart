@@ -28,8 +28,8 @@ typedef HostProgramIdNotDecided = ({
   String message,
 });
 
-/// IDs for the hotels as a list beside its detail. The list: four numbers,
-/// Send to the hotel and Remind, the hotel, the filters and one row per staying
+/// IDs for the hotels as a list beside its detail. The list: four numbers that
+/// filter it, Send to the hotel and Remind, the hotels and one row per staying
 /// guest. The detail: the guest's photos with Accept and Ask for a clearer
 /// photo, the masked number, what happened, who has seen it and the privacy
 /// note.
@@ -94,6 +94,12 @@ class HostProgramIdTrackerBody extends StatelessWidget {
         onRetry: onRetry,
       );
     }
+    String nameOf(HostProgramIdFilter filter) => switch (filter) {
+      HostProgramIdFilter.all => l10n.hostProgramIdsStaying,
+      HostProgramIdFilter.toCheck => l10n.hostProgramIdsToCheck,
+      HostProgramIdFilter.missing => l10n.hostProgramIdsMissing,
+      HostProgramIdFilter.passports => l10n.hostProgramIdsPassports,
+    };
     final selected = tracker.rows
         .where((row) => row.guestId == selectedGuestId)
         .firstOrNull;
@@ -114,44 +120,25 @@ class HostProgramIdTrackerBody extends StatelessWidget {
           onPressed: onBack,
         ),
       ),
-      CatchMetricSection(
-        children: [
-          CatchMetricTile.stat(
-            label: l10n.hostProgramIdsStaying,
-            value: '${tracker.staying}',
-          ),
-          CatchMetricTile.stat(
-            label: l10n.hostProgramIdsIn,
-            value: '${tracker.idsIn}',
-          ),
-          CatchMetricTile.stat(
-            label: l10n.hostProgramIdsToCheck,
-            value: '${tracker.toCheck}',
-          ),
-          CatchMetricTile.stat(
-            label: l10n.hostProgramIdsMissing,
-            value: '${tracker.missing}',
-          ),
+      CatchMetricPicker<HostProgramIdFilter>(
+        key: const ValueKey<String>('host-programme-ids-filter'),
+        selected: filter,
+        label: l10n.hostProgramIdsTitle,
+        onChanged: onFilter,
+        options: [
+          for (final value in HostProgramIdFilter.values)
+            CatchOption(
+              value: value,
+              label: nameOf(value),
+              count: switch (value) {
+                HostProgramIdFilter.all => tracker.staying,
+                HostProgramIdFilter.toCheck => tracker.toCheck,
+                HostProgramIdFilter.missing => tracker.missing,
+                HostProgramIdFilter.passports => tracker.passports,
+              },
+            ),
         ],
       ),
-      if (tracker.hotels.length > 1)
-        CatchChoiceField<String>(
-          key: const ValueKey<String>('host-programme-ids-hotel'),
-          label: l10n.hostProgramSetupHotel,
-          value: tracker.hotelId ?? '',
-          options: [
-            CatchSelectionMenuItem(value: '', label: l10n.hostProgramGuestsAll),
-            for (final hotel in tracker.hotels)
-              CatchSelectionMenuItem(
-                value: hotel.hotelId,
-                label: l10n.hostProgramIdsHotelCount(
-                  name: hotel.name,
-                  count: hotel.staying,
-                ),
-              ),
-          ],
-          onChanged: (id) => onHotel(id!.isEmpty ? null : id),
-        ),
       CatchSection(
         children: [
           if (linkFailure case final message?)
@@ -174,43 +161,41 @@ class HostProgramIdTrackerBody extends StatelessWidget {
       ),
       CatchStack(
         children: [
-          CatchRail(
-            label: l10n.hostProgramIdsTitle,
-            children: [
-              for (final (value, label, count) in [
-                (HostProgramIdFilter.all, l10n.hostProgramGuestsAll, null),
-                (
-                  HostProgramIdFilter.toCheck,
-                  l10n.hostProgramIdsToCheck,
-                  tracker.toCheck,
+          if (tracker.hotels.length > 1)
+            CatchRail(
+              label: l10n.hostProgramRoomsHotels,
+              children: [
+                CatchChip.selectable(
+                  label: l10n.hostProgramGuestsAll,
+                  selected: tracker.hotelId == null,
+                  contractExemption:
+                      'A filter of this list; nothing is stored.',
+                  onChanged: (_) => onHotel(null),
                 ),
-                (
-                  HostProgramIdFilter.missing,
-                  l10n.hostProgramIdsMissing,
-                  tracker.missing,
-                ),
-                (
-                  HostProgramIdFilter.passports,
-                  l10n.hostProgramIdsPassports,
-                  tracker.passports,
-                ),
-              ])
-                CatchChip.choice(
-                  key: ValueKey<String>('host-programme-ids-${value.name}'),
-                  label: label,
-                  count: count,
-                  selected: filter == value,
-                  mode: CatchChipMode.single,
-                  onPressed: () => onFilter(value),
-                ),
-            ],
-          ),
+                for (final hotel in tracker.hotels)
+                  CatchChip.selectable(
+                    label: hotel.name,
+                    count: hotel.staying,
+                    selected: hotel.hotelId == tracker.hotelId,
+                    contractExemption:
+                        'A filter of this list; nothing is stored.',
+                    onChanged: (_) => onHotel(hotel.hotelId),
+                  ),
+              ],
+            ),
           CatchSection(
+            title: nameOf(filter),
+            note: filter == HostProgramIdFilter.all
+                ? l10n.hostProgramIdsInCount(count: tracker.idsIn)
+                : null,
             empty: l10n.hostProgramIdsEmpty,
             children: [
               for (final left in notDecided)
                 if (left.guestId != selected?.guestId)
                   CatchNotice.inline(
+                    key: ValueKey<String>(
+                      'host-programme-id-failed-${left.guestId}',
+                    ),
                     tone: CatchNoticeTone.danger,
                     title: left.name,
                     body: left.message,
@@ -306,7 +291,11 @@ class _HostProgramIdDetail extends StatelessWidget {
       CatchStack(
         children: [
           if (failure case final message?)
-            CatchNotice.inline(tone: CatchNoticeTone.danger, body: message),
+            CatchNotice.inline(
+              key: const ValueKey<String>('host-programme-id-failed'),
+              tone: CatchNoticeTone.danger,
+              body: message,
+            ),
           if (row.status == ProgramGuestIdStatus.submitted)
             for (final (decision, key, label) in [
               (

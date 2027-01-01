@@ -3,7 +3,7 @@ import 'package:catch_host_app/people/duplicates/duplicates_body.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_screen.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_state.dart';
-import 'package:catch_host_app/people/duplicates/widgets/duplicate_pair_card.dart';
+import 'package:catch_host_app/people/duplicates/widgets/duplicate_pair_section.dart';
 import 'package:catch_host_app/people/duplicates/widgets/merge_confirm_sheet.dart';
 import 'package:catch_host_app/people/parts/people_duplicates_row.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -102,9 +102,7 @@ Widget _body(HostDuplicatesState state) => _phone(
       body: HostPeopleDuplicatesBody(
         state: state,
         onView: (_) {},
-        onMerge: (_) {},
-        onDifferent: (_) {},
-        onReopen: (_) {},
+        onDecide: (_, _) {},
         onLoadMore: () {},
         onRetry: () {},
       ),
@@ -154,26 +152,30 @@ Widget duplicatesScreen(BuildContext context) => ProviderScope(
 
 @widgetbook.UseCase(
   name: 'Pair to review',
-  type: HostDuplicatePairCard,
+  type: HostDuplicatePairSection,
   path: _path,
 )
 Widget duplicatePairToReview(BuildContext context) => SizedBox(
   width: WidgetbookPreviewLayout.wideContractWidth,
-  child: HostDuplicatePairCard(
+  child: HostDuplicatePairSection(
     pair: _open.first,
-    onMerge: () {},
-    onDifferent: () {},
+    marked: false,
+    onDecide: (_) {},
   ),
 );
 
 @widgetbook.UseCase(
   name: 'Marked different, someone else decided',
-  type: HostDuplicatePairCard,
+  type: HostDuplicatePairSection,
   path: _path,
 )
 Widget duplicatePairMarked(BuildContext context) => SizedBox(
   width: WidgetbookPreviewLayout.wideContractWidth,
-  child: HostDuplicatePairCard(pair: _marked.last, onReopen: () {}),
+  child: HostDuplicatePairSection(
+    pair: _marked.last,
+    marked: true,
+    onDecide: (_) {},
+  ),
 );
 
 @widgetbook.UseCase(

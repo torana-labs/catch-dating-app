@@ -714,11 +714,11 @@ void main() {
         ),
       );
       expect(find.text('AI 471 was diverted'), findsOneWidget);
-      expect(find.text('Open 2'), findsOneWidget);
+      expect(find.bySemanticsLabel('Open 2'), findsOneWidget);
       await tester.tap(find.text('I’ll take it'));
-      await tester.tap(find.text('Done'));
+      await tester.tap(find.widgetWithText(CatchButton, 'Done'));
       expect(actions, ['flight_leg-1:claim', 'r1_functionLead:done']);
-      await tester.tap(find.text('Done 1'));
+      await tester.tap(find.bySemanticsLabel('Done 1'));
       await tester.pump();
       expect(
         find.text('A car has waited 20 minutes at the airport'),

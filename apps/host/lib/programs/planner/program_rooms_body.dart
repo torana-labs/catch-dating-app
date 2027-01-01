@@ -142,18 +142,18 @@ class HostProgramRoomsBody extends StatelessWidget {
           ],
         ),
         if (state.hotels.length > 1)
-          CatchChoiceField<String>(
-            key: const ValueKey<String>('host-programme-rooms-hotel'),
-            label: l10n.hostProgramSetupHotel,
-            value: hotel.hotelId,
-            options: [
+          CatchRail(
+            label: l10n.hostProgramRoomsHotels,
+            children: [
               for (final option in state.hotels)
-                CatchSelectionMenuItem(
-                  value: option.hotelId,
+                CatchChip.selectable(
                   label: option.name,
+                  selected: option.hotelId == hotel.hotelId,
+                  contractExemption:
+                      'Which hotel the page shows; nothing is stored.',
+                  onChanged: (_) => onHotel(option.hotelId),
                 ),
             ],
-            onChanged: (id) => onHotel(id!),
           ),
         CatchSection(
           title: l10n.hostProgramRoomsWaitingTitle,

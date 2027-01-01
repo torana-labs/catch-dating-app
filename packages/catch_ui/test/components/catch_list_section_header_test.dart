@@ -28,6 +28,28 @@ Future<void> _pump(
 }
 
 void main() {
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('a note stands under a title that has an action, at $scale', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        CatchSection(
+          title: 'New tables',
+          note: 'Only you can see this.',
+          action: CatchSectionAction(label: 'Shuffle', onPressed: () {}),
+          children: const [SizedBox(height: 20)],
+        ),
+        scale: scale,
+      );
+      final title = tester.getRect(find.text('New tables'));
+      final note = tester.getRect(find.text('Only you can see this.'));
+      expect(find.text('Shuffle'), findsOneWidget);
+      expect(note.top, greaterThanOrEqualTo(title.bottom));
+      expect(note.left, title.left);
+    });
+  }
+
   testWidgets(
     'a section action hangs on the title line and keeps its whole target',
     (tester) async {
@@ -77,7 +99,7 @@ void main() {
       expect(button.right, label.right);
       expect(
         button.width,
-        greaterThanOrEqualTo(label.width + CatchButtonTokens.smallPaddingX * 2),
+        greaterThanOrEqualTo(label.width + CatchSpacing.s3 * 2),
       );
     },
   );

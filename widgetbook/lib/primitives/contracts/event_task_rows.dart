@@ -42,6 +42,14 @@ Widget catchEventRowContractStates(BuildContext context) =>
               onTap: widgetbookNoop,
             ),
             CatchEventRow(
+              title: 'Rooftop quiz and a name long enough for two lines',
+              date: CatchIndexRowDate(day: 'Wed', date: '7'),
+              support: '7:30 PM',
+              status: 'Canceled',
+              statusTone: CatchIndexRowTone.danger,
+              onTap: widgetbookNoop,
+            ),
+            CatchEventRow(
               title: 'Court doubles',
               date: CatchIndexRowDate(day: 'Fri', date: '9'),
               support: '7:00 PM',
