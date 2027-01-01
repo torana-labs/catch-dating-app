@@ -11,6 +11,7 @@ import {repoRoot} from "../../lib/repo_paths.mjs";
 import {captureCatalogs, capturePackageDir} from "../lib/capture_catalog_sources.mjs";
 import {diffReports} from "./lib/baseline.mjs";
 import {APPS, appCoverage} from "./lib/coverage.mjs";
+import {DEFAULT_CLOCK, fixedClockEnv, parseClock} from "./lib/fixed_clock.mjs";
 import {renderHtml} from "./lib/html.mjs";
 import {comparePictures} from "./lib/pictures.mjs";
 import {buildReport} from "./lib/report.mjs";
@@ -35,10 +36,17 @@ Options:
   --no-full-page          Render one screen only, as the capture runner does.
   --max-height <points>   Full-page height cap. Default 10000.
   --pixel-ratio <ratio>   PNG pixel ratio. Default 1.
+  --clock <moment>        The moment every picture is drawn at, in UTC. Default
+                          ${DEFAULT_CLOCK}. Needs Linux and libfaketime
+                          (apt install faketime); without it the pictures show
+                          the real time, and the run says so.
   --run-id <id>           Run directory name. Default: a timestamp.
   --out <dir>             Parent of run directories. Default build/ui_audit/<app>.
   --baseline <run-dir>    Compare with an earlier run (a run directory, or
                           "previous" for the newest other run under --out).
+  --same-pictures         With --baseline: exit 1 when a picture differs. Two runs
+                          of one commit with two --clock moments name every
+                          capture that reads the phone's own clock.
   --rescore <run-dir>     Score an existing run again (new rules) without Flutter.
   --rules <file>          Rules file. Default tool/ui_capture/audit/audit_rules.json.
   --strict                Exit 1 when a render fails or any problem is found.
@@ -60,6 +68,8 @@ export function parseCli(argv) {
       "no-full-page": {type: "boolean"},
       "max-height": {type: "string"},
       "pixel-ratio": {type: "string"},
+      clock: {type: "string"},
+      "same-pictures": {type: "boolean"},
       "run-id": {type: "string"},
       out: {type: "string"},
       baseline: {type: "string"},
@@ -83,6 +93,7 @@ export function parseCli(argv) {
   if (!/^\d+x\d+(,\d+x\d+)*$/u.test(phones)) throw new Error("--phones must look like 390x812,320x568.");
   const platform = values.platform ?? "ios";
   if (!["ios", "android"].includes(platform)) throw new Error("--platform must be ios or android.");
+  if (values["same-pictures"] && !values.baseline) throw new Error("--same-pictures needs --baseline.");
   const ids = values.ids ? values.ids.split(",").map(s => s.trim()).filter(Boolean) : null;
   return {
     help: Boolean(values.help),
@@ -100,6 +111,8 @@ export function parseCli(argv) {
     rescore: values.rescore ?? null,
     rules: values.rules ?? defaultRulesPath,
     strict: Boolean(values.strict),
+    clock: parseClock(values.clock ?? DEFAULT_CLOCK),
+    samePictures: Boolean(values["same-pictures"]),
   };
 }
 
@@ -147,11 +160,14 @@ function renderRun(opts, runDir) {
   if (fs.existsSync(path.join(repoRoot, ".dart_tool", "package_config.json"))) args.push("--no-pub");
   console.log(`Rendering ${opts.ids ? opts.ids.length + " capture(s)" : "every capture"} of the ${opts.app} catalog into ${path.relative(repoRoot, runDir)}`);
   const started = Date.now();
+  const clock = fixedClockEnv(opts.clock);
+  if (!clock) console.warn("These pictures show the real time: nothing here can stop the clock. On Linux, run: apt install faketime");
   const result = spawnSync("flutter", args, {
     cwd: packageDir,
     stdio: "inherit",
     env: {
       ...process.env,
+      ...clock,
       UI_AUDIT_OUT: runDir,
       UI_AUDIT_IDS: (opts.ids ?? []).join(","),
       UI_AUDIT_PHONE: opts.phones,
@@ -283,6 +299,13 @@ export async function main(argv = process.argv.slice(2)) {
   fs.writeFileSync(path.join(runDir, "report.json"), `${JSON.stringify(report)}\n`);
   fs.writeFileSync(path.join(runDir, "index.html"), renderHtml(report, {baselineImages: images}));
   printSummary(report, runDir);
+  const changedPictures = report.baseline?.pictures?.changed ?? [];
+  if (opts.samePictures && (!report.baseline || changedPictures.length)) {
+    console.error(report.baseline
+      ? `--same-pictures: ${changedPictures.length} picture(s) differ: ${changedPictures.join(", ")}.`
+      : "--same-pictures: there is no run to compare with.");
+    return 1;
+  }
   if (opts.strict) {
     const problems = report.failures.length + report.screens.reduce((n, s) => n + s.issues.length + s.kit.length, 0);
     if (problems || flutterStatus !== 0) {

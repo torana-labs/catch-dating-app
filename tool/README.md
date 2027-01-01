@@ -1004,6 +1004,14 @@ problem) are the main options; `--help` lists the rest. It is report only and
 never a CI gate; its tests cover the scoring, ranking, baseline diff,
 coverage and page.
 
+Every picture is drawn at one fixed moment, 27 October 2026 at 18:00 UTC, because
+about ninety places in the apps ask the phone for the time. libfaketime does
+that (`apt install faketime`, Linux only); without it the run says that its
+pictures show the real time. `--clock <moment>` names another one. To find the
+captures that read the phone's clock, draw one commit twice with two moments
+and pass `--baseline <first run> --same-pictures` to the second: it fails and
+names them.
+
 `node tool/ui_capture/audit/old_ways.mjs` says, per folder of screens, how much
 still uses a kit piece or option that a new piece replaces, and `--folder
 <path>` says it per file. It reads the source and draws nothing. The list is
