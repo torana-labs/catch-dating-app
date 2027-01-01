@@ -53,6 +53,7 @@ class _PersonReportSheetState extends State<PersonReportSheet> {
       _error = null;
     });
     try {
+      // provider-graph: ownership-widget-async-callback:_PersonReportSheetState._send:await:widget.onSend watch CAT156 -- The opener's controller owns the report; this sheet only holds its busy flag and its failure while it is open, and closes once the report went through.
       await widget.onSend(reason);
     } on Object catch (error) {
       if (mounted) {

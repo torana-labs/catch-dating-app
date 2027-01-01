@@ -426,6 +426,7 @@ class _HostConversationScreenState extends ConsumerState<HostConversationScreen>
     }
     if (action == HostConversationAction.report) {
       // The sheet asks why, sends it and keeps its own failure.
+      // provider-graph: ownership-widget-async:_HostConversationScreenState._act:await:chatControllerProvider.reportUser watch CAT156 -- The shared chat controller owns the report and the sheet its busy state; this method only hands the picked reason over and confirms it was sent.
       final sent = await showPersonReportSheet(
         context,
         name: name,
