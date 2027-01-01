@@ -222,7 +222,7 @@ class EventRehearsalStaffEditSection extends ConsumerWidget {
               children: [
                 if (form.phase == RehearsalStaffPhase.saved)
                   CatchButton(
-                    label: l10n.coreCatchFieldLabelDone,
+                    label: l10n.sharedActionDone,
                     onPressed: controller.close,
                   )
                 else ...[

@@ -264,7 +264,7 @@ String _momentStatusLabel(AppLocalizations l, OrganizerMomentStatus status) =>
       OrganizerMomentStatus.draft => l.hostMomentStatusDraft,
       OrganizerMomentStatus.armed => l.hostMomentStatusArmed,
       OrganizerMomentStatus.paused => l.hostMomentStatusPaused,
-      OrganizerMomentStatus.done => l.hostMomentStatusDone,
+      OrganizerMomentStatus.done => l.sharedStatusDone,
     };
 
 String _momentSenseLabel(AppLocalizations l, OrganizerMomentSense sense) =>

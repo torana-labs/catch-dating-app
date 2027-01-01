@@ -503,7 +503,7 @@ class HostMatchesDoneSection extends StatelessWidget {
     final l10n = context.l10n;
     final done = view.state.done;
     return HostMatchesFoldedSection(
-      title: l10n.eventMatchesDone,
+      title: l10n.sharedStatusDone,
       shown: 2,
       empty: l10n.hostMatchesDoneNone,
       children: [

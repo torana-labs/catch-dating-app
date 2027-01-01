@@ -156,7 +156,7 @@ class _HostMembershipJoinSheetState
       footer: switch (checkout?.state) {
         HostMembershipCheckoutState.authorized => CatchButton.sheet(
           role: CatchButtonEmphasis.commit,
-          label: l10n.membershipsJoinDone,
+          label: l10n.sharedActionDone,
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         HostMembershipCheckoutState.open => CatchButton.sheet(

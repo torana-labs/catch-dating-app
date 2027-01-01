@@ -239,7 +239,7 @@ class _EventRehearsalRuntimeSectionState
         gapH12,
         CatchButton(
           key: const ValueKey('practice.runtime.done'),
-          label: l.eventAssistanceLateJoinDone,
+          label: l.sharedActionDone,
           variant: CatchButtonVariant.secondary,
           onPressed: busy ? null : widget.onDone,
         ),

@@ -203,7 +203,7 @@ class _CreatePlanStepSheetState extends State<CreatePlanStepSheet> {
           : context.l10n.hostCreateEditStep,
       primary: CatchDockAction(
         key: const ValueKey<String>('create-plan-step-done'),
-        label: context.l10n.hostCreateDone,
+        label: context.l10n.sharedActionDone,
         onPressed: ready
             ? () => widget.onDone(_step.copyWith(title: title))
             : null,

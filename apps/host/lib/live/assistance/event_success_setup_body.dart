@@ -102,9 +102,7 @@ class _EventSuccessSetupBodyState extends State<EventSuccessSetupBody> {
         CatchButton.text(
           key: const ValueKey('eventSuccessCustomizeTools'),
           label: _customizingTools
-              ? context
-                    .l10n
-                    .eventSuccessEventSuccessSetupBodyLabelDoneCustomizing
+              ? context.l10n.sharedActionDone
               : context
                     .l10n
                     .eventSuccessEventSuccessSetupBodyLabelCustomizeTools,

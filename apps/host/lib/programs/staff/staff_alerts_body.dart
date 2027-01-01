@@ -154,7 +154,7 @@ class StaffLiveAlertRow extends StatelessWidget {
       end: CatchRowEnd.action(
         label: switch (action) {
           ProgramAlertAction.claim => l10n.hostStaffAlertsTake,
-          ProgramAlertAction.done => l10n.hostStaffAlertsMarkDone,
+          ProgramAlertAction.done => l10n.sharedActionDone,
           ProgramAlertAction.reopen => l10n.hostStaffAlertsReopen,
         },
         onPressed: busy || onAction == null ? null : () => onAction!(action),

@@ -39,7 +39,7 @@ CatchFieldCopy catchFieldCopy(AppLocalizations l10n) => CatchFieldCopy(
   label: catchFieldLabelTextCopy(l10n),
   validation: catchFormValidationCopy(l10n),
   cancelLabel: l10n.coreCatchFieldLabelCancel,
-  doneLabel: l10n.coreCatchFieldLabelDone,
+  doneLabel: l10n.sharedActionDone,
   clearLabel: l10n.exploreExploreScreenLabelClear,
   savingLabel: l10n.coreCatchFieldLabelSaving,
   savingSemanticLabel: l10n.coreCatchFieldSemanticSaving,
@@ -99,14 +99,14 @@ CatchFrameworkErrorCopy catchFrameworkErrorCopy(AppLocalizations l10n) =>
 CatchPickerCopy catchDatePickerCopy(AppLocalizations l10n) => CatchPickerCopy(
   title: l10n.coreCatchAdaptivePickerVisiblecopySelectDate,
   cancelLabel: l10n.coreCatchAdaptivePickerTextCancel,
-  doneLabel: l10n.coreCatchAdaptivePickerTextDone,
+  doneLabel: l10n.sharedActionDone,
 );
 
 /// Resolves the time picker's fixed toolbar and default-title copy.
 CatchPickerCopy catchTimePickerCopy(AppLocalizations l10n) => CatchPickerCopy(
   title: l10n.coreCatchAdaptivePickerVisiblecopySelectTime,
   cancelLabel: l10n.coreCatchAdaptivePickerTextCancel,
-  doneLabel: l10n.coreCatchAdaptivePickerTextDone,
+  doneLabel: l10n.sharedActionDone,
 );
 
 /// Resolves confirmation defaults without importing the app catalog in shared UI.

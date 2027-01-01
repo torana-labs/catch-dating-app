@@ -82,7 +82,7 @@ class _EventRehearsalCustomiseSheetState
       footer: CatchButton.sheet(
         role: CatchButtonEmphasis.commit,
 
-        label: l10n.coreCatchFieldLabelDone,
+        label: l10n.sharedActionDone,
         onPressed: _done,
       ),
       child: Column(

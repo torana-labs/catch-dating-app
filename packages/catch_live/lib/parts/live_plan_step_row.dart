@@ -56,7 +56,7 @@ class LivePlanStepRow extends StatelessWidget {
           ? CatchIndexRowEmphasis.done
           : CatchIndexRowEmphasis.regular,
       end: CatchRowEnd.value(switch (status) {
-        LivePlanStepStatus.done => l10n.hostLiveStepDone,
+        LivePlanStepStatus.done => l10n.sharedStatusDone,
         LivePlanStepStatus.now => l10n.hostLiveStepNow,
         LivePlanStepStatus.next => l10n.hostLiveStepNext,
       }),

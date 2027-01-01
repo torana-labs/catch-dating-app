@@ -88,7 +88,7 @@ class HostSetupFindScreen extends ConsumerWidget {
             ? CatchTopBar(
                 variant: CatchTopBarVariant.moment,
                 back: CatchTopBarBack(
-                  label: l10n.hostOnboardingClaimDone,
+                  label: l10n.sharedActionDone,
                   close: true,
                   onPressed: onClose,
                 ),
@@ -157,7 +157,7 @@ class HostSetupFindScreen extends ConsumerWidget {
           ),
           _Phase.sent => CatchDock(
             primary: CatchDockAction(
-              label: l10n.hostOnboardingClaimDone,
+              label: l10n.sharedActionDone,
               onPressed: onClose,
             ),
           ),

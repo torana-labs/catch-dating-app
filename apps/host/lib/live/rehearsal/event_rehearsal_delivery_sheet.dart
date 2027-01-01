@@ -112,7 +112,7 @@ class EventRehearsalDeliverySheet extends ConsumerWidget {
                           onPressed: reload,
                         ),
                         CatchButton(
-                          label: context.l10n.eventAssistanceDeliveryDone,
+                          label: context.l10n.sharedActionDone,
                           onPressed: () => Navigator.of(context).pop(),
                         ),
                       ],

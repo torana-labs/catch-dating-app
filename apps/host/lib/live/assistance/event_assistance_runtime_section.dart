@@ -263,7 +263,7 @@ class _EventAssistanceRuntimeSectionState
               ),
             CatchButton(
               key: const ValueKey('runtime.done'),
-              label: l.eventAssistanceLateJoinDone,
+              label: l.sharedActionDone,
               variant: CatchButtonVariant.secondary,
               fullWidth: true,
               onPressed: busy ? null : widget.onDone,

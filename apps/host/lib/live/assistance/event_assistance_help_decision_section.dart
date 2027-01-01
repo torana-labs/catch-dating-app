@@ -286,7 +286,7 @@ class _EventAssistanceHelpDecisionSectionState
             onPressed: widget.onReload,
           ),
         CatchButton(
-          label: l10n.eventAssistanceVisitDone,
+          label: l10n.sharedActionDone,
           variant: CatchButtonVariant.quiet,
           fullWidth: true,
           status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,

@@ -182,7 +182,7 @@ class EventAssistanceVisitSection extends StatelessWidget {
           ),
         CatchButton(
           key: const ValueKey('visit.done'),
-          label: l10n.eventAssistanceVisitDone,
+          label: l10n.sharedActionDone,
           variant: CatchButtonVariant.quiet,
           fullWidth: true,
           status: pending ? CatchButtonStatus.loading : CatchButtonStatus.idle,

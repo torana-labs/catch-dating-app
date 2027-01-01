@@ -192,7 +192,7 @@ Widget catchFieldActionBarContractStates(BuildContext context) {
         label: 'ready',
         child: CatchFieldActionRow(
           cancelLabel: context.l10n.coreCatchFieldLabelCancel,
-          doneLabel: context.l10n.coreCatchFieldLabelDone,
+          doneLabel: context.l10n.sharedActionDone,
           savingLabel: context.l10n.coreCatchFieldLabelSaving,
           onCancel: widgetbookNoop,
           onSubmit: widgetbookNoop,
@@ -202,7 +202,7 @@ Widget catchFieldActionBarContractStates(BuildContext context) {
         label: 'saving',
         child: CatchFieldActionRow(
           cancelLabel: context.l10n.coreCatchFieldLabelCancel,
-          doneLabel: context.l10n.coreCatchFieldLabelDone,
+          doneLabel: context.l10n.sharedActionDone,
           savingLabel: context.l10n.coreCatchFieldLabelSaving,
 
           loading: true,
@@ -214,7 +214,7 @@ Widget catchFieldActionBarContractStates(BuildContext context) {
         label: 'leading',
         child: CatchFieldActionRow(
           cancelLabel: context.l10n.coreCatchFieldLabelCancel,
-          doneLabel: context.l10n.coreCatchFieldLabelDone,
+          doneLabel: context.l10n.sharedActionDone,
           savingLabel: context.l10n.coreCatchFieldLabelSaving,
 
           leading: CatchText(
@@ -234,7 +234,7 @@ Widget catchFieldActionBarContractStates(BuildContext context) {
               : WidgetbookPreviewLayout.fieldActionBarWrapWidth,
           child: CatchFieldActionRow(
             cancelLabel: context.l10n.coreCatchFieldLabelCancel,
-            doneLabel: context.l10n.coreCatchFieldLabelDone,
+            doneLabel: context.l10n.sharedActionDone,
             savingLabel: context.l10n.coreCatchFieldLabelSaving,
 
             leading: const Text('19 / 300'),

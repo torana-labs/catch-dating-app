@@ -173,7 +173,7 @@ class HostPeopleFilterSheet extends StatelessWidget {
             ),
       secondary: CatchDockAction(
         key: const ValueKey<String>('host-people-filter-done'),
-        label: l10n.hostMessagesFilterDone,
+        label: l10n.sharedActionDone,
         onPressed: onDone,
       ),
     );

@@ -432,7 +432,7 @@ class _EventAssistanceDepartureSectionState
                 onPressed: widget.onReload,
               ),
             CatchButton(
-              label: l10n.eventAssistanceVisitDone,
+              label: l10n.sharedActionDone,
               variant: CatchButtonVariant.quiet,
               status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
               onPressed: busy ? null : widget.onDone,

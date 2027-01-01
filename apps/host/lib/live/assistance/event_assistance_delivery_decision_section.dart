@@ -231,7 +231,7 @@ class EventAssistanceDeliveryDecisionSection extends StatelessWidget {
             body: l10n.eventAssistanceDeliverySavedBody,
           ),
         CatchButton(
-          label: l10n.eventAssistanceDeliveryDone,
+          label: l10n.sharedActionDone,
           variant: CatchButtonVariant.secondary,
           fullWidth: true,
           onPressed: busy ? null : onDone,

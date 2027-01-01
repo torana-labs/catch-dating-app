@@ -67,7 +67,7 @@ class HostRosterHandoffSheet extends StatelessWidget {
       title: context.l10n.hostsOperationalRosterForwardTitle,
       subtitle: context.l10n.hostsOperationalRosterForwardSubtitle,
       secondary: CatchDockAction(
-        label: context.l10n.hostsOperationalRosterForwardDone,
+        label: context.l10n.sharedActionDone,
         onPressed: () => Navigator.of(context).pop(),
       ),
     );

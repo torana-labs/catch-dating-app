@@ -611,7 +611,7 @@ class _HostOfferFrameState extends ConsumerState<_HostOfferFrame> {
       case HostOfferStage.selected:
         return CatchDock(
           primary: CatchDockAction(
-            label: l10n.hostFormsOfferDone,
+            label: l10n.sharedActionDone,
             onPressed: () => hostWorkspaceBack(context),
           ),
         );

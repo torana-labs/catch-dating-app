@@ -188,7 +188,7 @@ class HostResponsesFilterSheet extends StatelessWidget {
               onPressed: onReset,
             ),
       secondary: CatchDockAction(
-        label: l10n.hostMessagesFilterDone,
+        label: l10n.sharedActionDone,
         onPressed: () => Navigator.of(context).maybePop(),
       ),
     );

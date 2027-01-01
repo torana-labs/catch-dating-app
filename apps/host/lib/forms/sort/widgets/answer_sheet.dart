@@ -234,7 +234,7 @@ class HostAnswerResultSheet extends StatelessWidget {
               ),
               null => CatchDockAction(
                 key: const ValueKey<String>('host-answer-done'),
-                label: l10n.hostAnswerClose,
+                label: l10n.sharedActionDone,
                 onPressed: onDone,
               ),
             },
@@ -242,7 +242,7 @@ class HostAnswerResultSheet extends StatelessWidget {
           ? null
           : CatchDockAction(
               key: const ValueKey<String>('host-answer-done'),
-              label: l10n.hostAnswerClose,
+              label: l10n.sharedActionDone,
               onPressed: onDone,
             ),
     );

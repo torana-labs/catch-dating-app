@@ -549,7 +549,7 @@ class _CompanionStageOrderSectionState
                 turn.startsAt ?? board.startsAt,
               ),
               EventContestStatus.cancelled => l10n.guestMatchesDidNotPlay,
-              _ => l10n.eventMatchesDone,
+              _ => l10n.sharedStatusDone,
             }),
           ),
     ];

@@ -331,7 +331,7 @@ class _EventAssistanceLateJoinSectionState
             ],
           ),
         CatchButton(
-          label: l10n.eventAssistanceLateJoinDone,
+          label: l10n.sharedActionDone,
           variant: CatchButtonVariant.secondary,
           fullWidth: true,
           onPressed: busy ? null : widget.onDone,
