@@ -9044,14 +9044,12 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
-  "userProfileSelfProfileEditTabStateBodyPadleftPadleft2YearAgeon": "{padLeft}/{padLeft2}/{year}  ({ageOn} years)",
-  "@userProfileSelfProfileEditTabStateBodyPadleftPadleft2YearAgeon": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (body).",
+  "profileEditBirthdayAndAge": "{date} · {age} years old",
+  "@profileEditBirthdayAndAge": {
+    "description": "The date of birth on the guest's edit page, with the age beside it, such as 15 Jun 1995 · 31 years old.",
     "placeholders": {
-      "padLeft": {},
-      "padLeft2": {},
-      "year": {},
-      "ageOn": {}
+      "date": {},
+      "age": {}
     },
     "x-audience": "consumer",
     "x-owner": "product",

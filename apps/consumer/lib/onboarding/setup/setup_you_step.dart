@@ -7,6 +7,7 @@ import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,7 +48,7 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
     _selectedDate = data.dateOfBirth;
     _dateController.text = data.dateOfBirth == null
         ? ''
-        : SetupYouState.formatDate(data.dateOfBirth!);
+        : AppTimeFormatters.monthDayYear(data.dateOfBirth!);
   }
 
   @override
@@ -84,7 +85,7 @@ class _SetupYouStepBodyState extends ConsumerState<SetupYouStepBody> {
     if (picked == null || !mounted) return;
     setState(() {
       _selectedDate = picked;
-      _dateController.text = SetupYouState.formatDate(picked);
+      _dateController.text = AppTimeFormatters.monthDayYear(picked);
     });
     if (_submitted) _formKey.currentState?.validate();
   }

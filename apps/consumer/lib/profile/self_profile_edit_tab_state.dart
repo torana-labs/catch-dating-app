@@ -4,6 +4,7 @@ import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_profiles/domain/photo_upload_state.dart';
 import 'package:catch_profiles/domain/profile_photo.dart';
 import 'package:catch_profiles/domain/profile_photo_policy.dart';
@@ -132,13 +133,10 @@ List<CatchFormRowDescriptor<UpdateUserProfilePatch>> _basicRows({
         id: 'dateOfBirth',
         icon: CatchIcons.birthday,
         label: l10n.userProfileSelfProfileEditTabStateLabelDateOfBirth,
-        body: l10n
-            .userProfileSelfProfileEditTabStateBodyPadleftPadleft2YearAgeon(
-              padLeft: birthday.day.toString().padLeft(2, '0'),
-              padLeft2: birthday.month.toString().padLeft(2, '0'),
-              year: birthday.year,
-              ageOn: user.ageOn(today)!,
-            ),
+        body: l10n.profileEditBirthdayAndAge(
+          date: AppTimeFormatters.monthDayYear(birthday),
+          age: user.ageOn(today)!,
+        ),
       ),
     if (user.gender case final gender?)
       CatchFormReadRow<UpdateUserProfilePatch>(
