@@ -27955,6 +27955,8 @@
   "@hostPeopleRemovedLimit": {"description": "Under the Removed people list when more were removed than it holds.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleRestore": "Restore",
   "@hostPeopleRestore": {"description": "Brings a removed person back to People.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
+  "hostPeopleRestoredNoName": "This person is back in People",
+  "@hostPeopleRestoredNoName": {"description": "Notice after a removed person whose record has no name is restored.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleRestored": "{name} is back in People",
   "@hostPeopleRestored": {"description": "Notice after a removed person is restored.", "placeholders": {"name": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostMessagesSentToFollowers": "Sent to your followers",
