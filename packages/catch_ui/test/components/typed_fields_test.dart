@@ -224,6 +224,7 @@ void main() {
                     required: true,
                     maxLength: 5,
                   ).whenGiven,
+                  _Field.note: const CatchFieldLimits(required: true),
                 },
                 child: CatchTextField(
                   field: _Field.name,
