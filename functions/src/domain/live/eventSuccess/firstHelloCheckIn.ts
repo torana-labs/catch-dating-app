@@ -713,7 +713,8 @@ function requireFirstHelloEvent(snap: FirebaseFirestore.DocumentSnapshot):
     "EventDocument"
   );
   if (event.status === "cancelled") {
-    throw new HttpsError("failed-precondition", "This event is cancelled.");
+    throw new HttpsError("failed-precondition",
+      "This event was canceled. Ask the host if you have questions.");
   }
   return event;
 }
