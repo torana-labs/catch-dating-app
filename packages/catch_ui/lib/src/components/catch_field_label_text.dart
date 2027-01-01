@@ -88,7 +88,9 @@ class CatchFieldLabelText extends StatelessWidget {
       // Keep the visible label as its own text node so clients can target the
       // field name without folding the optional qualifier into that name.
       final suffixText = Text(
-        copy.optionalSuffix,
+        // Large text puts the word on a line of its own, which would start with
+        // the dot.
+        largeText ? copy.optionalLabel : copy.optionalSuffix,
         // Regular weight, so the suffix recedes beside the label.
         style: effectiveStyle.copyWith(
           color: hasError ? t.danger : t.ink3,
@@ -102,7 +104,10 @@ class CatchFieldLabelText extends StatelessWidget {
       return Semantics(
         label: copy.optionalSemantics(label),
         excludeSemantics: true,
-        child: Wrap(children: [labelText, suffixText]),
+        child: Wrap(
+          spacing: largeText ? CatchSpacing.s1 : 0,
+          children: [labelText, suffixText],
+        ),
       );
     }
 

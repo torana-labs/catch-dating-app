@@ -107,6 +107,14 @@ void main() {
         reason: 'a choice can still be taken out',
       );
     });
+
+    testWidgets('leaves its dot out at large text, where it has its own line', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_optionalFields(null, scale: 2));
+      expect(find.text('Optional'), findsNWidgets(2));
+      expect(find.textContaining('·'), findsNothing);
+    });
   });
 
   group('CatchTextField', () {
