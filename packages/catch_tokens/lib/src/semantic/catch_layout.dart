@@ -248,7 +248,6 @@ abstract final class CatchLayout {
   static const double eventActivityStampExtent = 42.0;
   static const double eventActivityStampIconSize = 22.0;
   static const double recommendationRailItemMinWidth = 280.0;
-  static const double eventInfoTileExtent = 44.0;
   static const double chatBubbleMaxWidthFraction = 0.78;
   static const double chatBubbleMaxWidth = 520.0;
   static const double chatShareCardWidth = 360.0;
