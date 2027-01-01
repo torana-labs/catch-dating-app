@@ -87,7 +87,8 @@ void main() {
       expect(fakeEventRepository.updatedEventInviteCode, 'VIP123');
     });
 
-    test('updateHostedEvent deduplicates an active request snapshot', () async {
+    test('a second event update waits for the first, and the same one is sent '
+        'once', () async {
       final pendingUpdate = Completer<void>();
       final fakeEventRepository = FakeEventRepository()
         ..updateEventCompleter = pendingUpdate;
@@ -105,18 +106,24 @@ void main() {
         includePolicy: true,
         inviteCode: 'VIP123',
       );
-      final duplicate = controller.updateHostedEvent(
-        event: event.copyWith(description: 'Stale overwrite'),
+      final same = controller.updateHostedEvent(
+        event: event,
+        includePolicy: true,
+        inviteCode: 'VIP123',
       );
+      final corrected = controller.updateHostedEvent(
+        event: event.copyWith(description: 'Corrected'),
+      );
+      await flushTestEventQueue();
 
-      expect(identical(first, duplicate), isTrue);
+      expect(identical(first, same), isTrue);
+      expect(identical(first, corrected), isFalse);
       expect(fakeEventRepository.updateEventCallCount, 1);
-      pendingUpdate.complete();
-      await Future.wait([first, duplicate]);
 
-      fakeEventRepository.updateEventCompleter = null;
-      await controller.updateHostedEvent(event: event);
+      pendingUpdate.complete();
+      await Future.wait([first, same, corrected]);
       expect(fakeEventRepository.updateEventCallCount, 2);
+      expect(fakeEventRepository.updatedEvent?.description, 'Corrected');
     });
 
     test('createWaitlistOffer delegates a single user offer', () async {

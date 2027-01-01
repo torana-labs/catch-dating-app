@@ -17,7 +17,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  test('controller deduplicates an active filter save', () async {
+  test('other filters wait for the save on its way, and are saved', () async {
     final repository = _GatedFiltersUserProfileRepository();
     final container = ProviderContainer(
       overrides: [
@@ -26,28 +26,26 @@ void main() {
     );
     addTearDown(container.dispose);
     final notifier = container.read(filtersControllerProvider.notifier);
-
-    final firstRequest = notifier.saveFilters(
+    Future<void> save(int min, int max, String gender) => notifier.saveFilters(
       uid: 'runner-1',
-      minAgePreference: 20,
-      maxAgePreference: 30,
-      interestedInGenders: const ['woman'],
+      minAgePreference: min,
+      maxAgePreference: max,
+      interestedInGenders: [gender],
     );
+
+    final first = save(20, 30, 'woman');
     await flushTestEventQueue();
-    final duplicateRequest = notifier.saveFilters(
-      uid: 'runner-1',
-      minAgePreference: 40,
-      maxAgePreference: 50,
-      interestedInGenders: const ['man'],
-    );
+    final same = save(20, 30, 'woman');
+    final other = save(40, 50, 'man');
+    await flushTestEventQueue();
 
-    expect(identical(firstRequest, duplicateRequest), isTrue);
+    expect(identical(first, same), isTrue);
     expect(repository.updateCallCount, 1);
 
     repository.gate.complete();
-    await Future.wait([firstRequest, duplicateRequest]);
-    expect(repository.updateCallCount, 1);
-    expect(repository.updatedFields?['minAgePreference'], 20);
+    await Future.wait([first, same, other]);
+    expect(repository.updateCallCount, 2);
+    expect(repository.updatedFields?['minAgePreference'], 40);
   });
 
   testWidgets('skeletonizes the real filter controls while profile loads', (

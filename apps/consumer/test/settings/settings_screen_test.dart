@@ -407,6 +407,40 @@ void main() {
     expect(find.text('Unblocked.'), findsOneWidget);
   });
 
+  testWidgets('two people unblocked one after the other are both unblocked', (
+    tester,
+  ) async {
+    final safety = _FakeSettingsSafetyRepository()
+      ..unblockGate = Completer<void>();
+    final container = _settingsContainer(
+      user: buildUser(),
+      safetyRepository: safety,
+      blockedUsers: [
+        for (final uid in ['blocked-1', 'blocked-2'])
+          BlockedUser(uid: uid, source: 'chat', createdAt: DateTime(2026, 5)),
+      ],
+      publicProfiles: {
+        'blocked-1': buildPublicProfile(uid: 'blocked-1', name: 'Riya'),
+        'blocked-2': buildPublicProfile(uid: 'blocked-2', name: 'Tara'),
+      },
+    );
+    addTearDown(container.dispose);
+    await _pumpSettings(tester, container, screen: const BlockedPeopleScreen());
+
+    for (final uid in ['blocked-1', 'blocked-2']) {
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(SettingsKeys.unblockButton(uid)),
+          matching: find.text('Unblock'),
+        ),
+      );
+      await tester.pump();
+    }
+    safety.unblockGate!.complete();
+    await pumpFeatureUi(tester);
+    expect(safety.unblocked, ['blocked-1', 'blocked-2']);
+  });
+
   testWidgets('a failed unblock says so on the page and stays there', (
     tester,
   ) async {
@@ -641,7 +675,11 @@ class _FakeSettingsUserProfileRepository extends Fake
 class _FakeSettingsSafetyRepository extends Fake implements SafetyRepository {
   int requestDeletionCallCount = 0;
   String? unblockedUserId;
+  final unblocked = <String>[];
   Object? unblockError;
+
+  /// Holds an unblock until the test lets it go.
+  Completer<void>? unblockGate;
 
   @override
   Future<void> requestAccountDeletion() async {
@@ -650,8 +688,10 @@ class _FakeSettingsSafetyRepository extends Fake implements SafetyRepository {
 
   @override
   Future<void> unblockUser({required String targetUserId}) async {
+    await unblockGate?.future;
     if (unblockError case final error?) throw error;
     unblockedUserId = targetUserId;
+    unblocked.add(targetUserId);
   }
 }
 
