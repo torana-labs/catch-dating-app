@@ -1862,39 +1862,17 @@
   },
   "chatsSuvbotControlsFailed": "These controls didn’t load",
   "@chatsSuvbotControlsFailed": {"description": "Message where the test assistant’s controls failed to load.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.widgets.suvbot"},
+  "chatComposerLoading": "Loading chat…",
+  "@chatComposerLoading": {"description": "Where the message box goes, while a chat loads.", "x-audience": "shared", "x-owner": "product", "x-surface": "chats"},
+  "chatComposerUnavailable": "Chat unavailable.",
+  "@chatComposerUnavailable": {"description": "Where the message box goes, when the chat did not load or is gone.", "x-audience": "shared", "x-owner": "product", "x-surface": "chats"},
+  "chatComposerClosed": "This chat is closed.",
+  "@chatComposerClosed": {"description": "Where the message box goes, when nobody can write in the chat.", "x-audience": "shared", "x-owner": "product", "x-surface": "chats"},
   "chatShareCardTitle": "After the event",
   "@chatShareCardTitle": {"description": "Headline of the shared chat card. It never names the event, because the other person was there too.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.widgets.share_card"},
   "chatsSuvbotActionBarTextSuvbotControls": "Suvbot controls",
   "@chatsSuvbotActionBarTextSuvbotControls": {
     "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarTextNoTypingNeeded": "No typing needed",
-  "@chatsSuvbotActionBarTextNoTypingNeeded": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarLabelRefreshAll": "Refresh all",
-  "@chatsSuvbotActionBarLabelRefreshAll": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarTextCreateATestState": "Create a test state",
-  "@chatsSuvbotActionBarTextCreateATestState": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarLabelReset": "Reset...",
-  "@chatsSuvbotActionBarLabelReset": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "chats.presentation.widgets.suvbot_action_bar"
@@ -10404,90 +10382,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "chats.presentation.widgets.message_bubble"
-  },
-  "chatsSuvbotActionBarVisiblecopyWarmsignupstate": "warmSignupState",
-  "@chatsSuvbotActionBarVisiblecopyWarmsignupstate": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarVisiblecopyWarmposteventstate": "warmPostEventState",
-  "@chatsSuvbotActionBarVisiblecopyWarmposteventstate": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarVisiblecopyWarmchatstate": "warmChatState",
-  "@chatsSuvbotActionBarVisiblecopyWarmchatstate": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarVisiblecopyWarmpaymentstate": "warmPaymentState",
-  "@chatsSuvbotActionBarVisiblecopyWarmpaymentstate": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarVisiblecopyResetchats": "resetChats",
-  "@chatsSuvbotActionBarVisiblecopyResetchats": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarVisiblecopyResetbookings": "resetBookings",
-  "@chatsSuvbotActionBarVisiblecopyResetbookings": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarVisiblecopyResetnotifications": "resetNotifications",
-  "@chatsSuvbotActionBarVisiblecopyResetnotifications": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarVisiblecopyCleardemostate": "clearDemoState",
-  "@chatsSuvbotActionBarVisiblecopyCleardemostate": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarVisiblecopyCheckdemostate": "checkDemoState",
-  "@chatsSuvbotActionBarVisiblecopyCheckdemostate": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarVisiblecopyRefreshdemostate": "refreshDemoState",
-  "@chatsSuvbotActionBarVisiblecopyRefreshdemostate": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarVisiblecopyHelp": "help",
-  "@chatsSuvbotActionBarVisiblecopyHelp": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
-  },
-  "chatsSuvbotActionBarVisiblecopyMatchtesterbyphone": "matchTesterByPhone",
-  "@chatsSuvbotActionBarVisiblecopyMatchtesterbyphone": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/suvbot_action_bar.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "chats.presentation.widgets.suvbot_action_bar"
   },
   "coreBlockUserDialogVisiblecopyBlock": "Block",
   "@coreBlockUserDialogVisiblecopyBlock": {
