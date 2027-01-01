@@ -179,6 +179,7 @@ import 'entries/host_application_detail.dart';
 import 'entries/host_application_sort.dart';
 import 'entries/host_application_supper.dart';
 import 'entries/host_automations_phone.dart';
+import 'entries/host_campaign_form.dart';
 import 'entries/host_campaign_phone.dart';
 import 'entries/host_chat_pages.dart';
 import 'entries/host_crawl_sweep.dart';
