@@ -112,8 +112,8 @@ export function CatchSheet(props: CatchSheetProps) {
             <div className={styles.header} data-branded={glyph != null || undefined}>
               {glyph != null ? <span aria-hidden="true" className={styles.glyph}>{glyph}</span> : null}
               <span className={styles.heading}>
-                {title ? <CatchText as="h2" id={titleId} tone="primary" variant="title-top-bar">{title}</CatchText> : null}
-                {subtitle ? <CatchText as="p" tone="secondary" variant={glyph != null ? "body-meta" : "body-small"}>{subtitle}</CatchText> : null}
+                {title ? <CatchText as="h2" id={titleId} tone="primary" variant="title-bar">{title}</CatchText> : null}
+                {subtitle ? <CatchText as="p" tone="secondary" variant="body-small">{subtitle}</CatchText> : null}
               </span>
               {right != null ? <span className={styles.trailing}>{right}</span> : null}
             </div>

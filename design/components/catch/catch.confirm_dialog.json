@@ -143,12 +143,12 @@
     "dartRoles": [
       "CatchDialogAction",
       "CatchSurfaceEmphasis.floating",
-      "CatchTextStyles.titleL",
-      "CatchTextStyles.supporting",
       "CatchSurface",
       "CatchInsets.confirmDialogCard",
       "CatchLayout.confirmDialogInset",
-      "CatchLayout.confirmDialogMaxWidth"
+      "CatchLayout.confirmDialogMaxWidth",
+      "CatchTextVariant.titleBar",
+      "CatchTextVariant.bodySmall"
     ],
     "goldens": [],
     "accessibility": {

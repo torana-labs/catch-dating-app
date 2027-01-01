@@ -151,7 +151,7 @@ function Panel<T>({id, items, label, onDone, onSelected, panelRef, place, style,
           >
             {item.icon != null ? <span aria-hidden="true" className={styles.icon}>{item.icon}</span> : null}
             <span className={styles.copy}>
-              <CatchText maxLines={2} variant="label-action">{item.label}</CatchText>
+              <CatchText maxLines={2} variant="body-input">{item.label}</CatchText>
               {item.sublabel?.trim() ? <>{" "}<CatchText tone="secondary" maxLines={2} variant="body-meta">{item.sublabel}</CatchText></> : null}
             </span>
             {item.selected ? <span className={styles.check}>{checkGlyph}</span> : null}

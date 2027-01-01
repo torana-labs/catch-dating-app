@@ -1227,8 +1227,8 @@ interaction verification remain separate responsibilities; see
 Persistent context uses `CatchBannerStatus`, not queued notices.
 `AppRouterRoot` publishes honest connectivity context through `CatchBannerStatusScope`
 above the navigator for both apps, including pushed routes. A route may add
-local context by wrapping its screen in its own `CatchBannerStatusScope`
-(rehearsal before offline). `CatchScreen` consumes that scope once, shows the
+local context by wrapping its screen in its own `CatchBannerStatusScope`.
+`CatchScreen` consumes that scope once, shows the
 banner under its top bar and clears the scope for nested content. Standard
 body spacing remains 16 pt after the banner. Standalone/step-flow surfaces with owned safe areas place
 context above their body; explicitly edge-owned workspace canvases still

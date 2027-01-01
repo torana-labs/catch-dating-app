@@ -23,11 +23,6 @@ abstract final class CatchOpacity {
   static const double guestTicketSpentCode =
       GeneratedCatchOpacityTokens.guestTicketSpentCode;
 
-  /// Shared notification palette blends, preserving the existing tone mix.
-  static const double noticeFill = 0.08;
-  static const double noticeIconFill = 0.16;
-  static const double noticeBorder = 0.32;
-
   /// Translucent fill for floating icon-button chrome over photos and maps.
   static const double iconButtonFloatFill = 0.90;
 

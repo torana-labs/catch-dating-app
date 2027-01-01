@@ -147,18 +147,18 @@ builds a text style.
 | `display-sm` | 24 / 760 | Section titles, numbers in tiles |
 | `display-xs` | 20 / 760 | The smallest brand-font line |
 | bar title | 20 / 600 | The top bar title; drawn at 28 at the top of a phone page (R3) |
-| `title-bar` | 17 / 700 | Sheet and card titles (not the top bar) |
+| `title-bar` | 17 / 700 | Titles of sheets, cards and questions (not the top bar) |
 | `title-row` | 16 / 600 | The first line of a row |
-| `body-input` | 16 / 400 | Typed and picked values in fields |
+| `body-input` | 16 / 400 | Typed and picked values in fields, what a menu offers |
 | `body` | 15 / 400 | Sentences, values at the end of a row |
-| `body-small` | 14 / 400 | Dense secondary text |
+| `body-small` | 14 / 400 | Dense secondary text, the sentence under the title of a sheet, a question or a message |
 | `body-meta` | 13 / 400 | Second line of a row, hints, captions, field support text |
-| `label-button` | 15 / 600 | Large buttons |
+| `label-button` | 15 / 600 | Large buttons, the title of a message over the page and of the strip |
 | `label-action` | 14 / 600 | Small buttons, chips, field labels, text links |
 | `label-kicker` | 13 / 600 | Kickers, tile labels |
 | `label-top-bar-context` | 13 / 600 | The context line above the bar title |
 | `body-top-bar-status` | 13 / 400 | The status line under the bar title |
-| `label-badge` | 12 / 700 | Badges, tab bar labels |
+| `label-badge` | 12 / 700 | Badges, counts, tab bar labels |
 | `label-code` | 13 / 500, tracked | Codes |
 
 The display roles are the brand font, floor 20. Everything else is the
@@ -208,7 +208,7 @@ together), `bar20`, `styles`; the raw text style lints.
 | Nested | A tile inside a tile or a spotlight: 16 corners. Straight on a floating block a tile keeps its 20 | One level only |
 | Notice | The pale tint of its tone, 16 corners, its icon first | A message about what is around it: help, a warning, a result, why a save failed |
 | Spotlight | A format color or ink, 24 corners | The one thing that matters most; one per screen |
-| Floating | White with a shadow, 24 corners | Sheet, dialog, tab bar, menu, the dock's card on a wide window. A sheet is square where it meets the bottom of the screen |
+| Floating | White with a shadow, 24 corners | Sheet, dialog, tab bar, menu, a message over the page, the dock's card on a wide window. A sheet is square where it meets the bottom of the screen |
 
 - **Both apps box everything.** Every group of rows or numbers sits in a grey box,
   and a row on its own is its own box. `CatchSection` and `CatchIndexRow` draw
@@ -398,6 +398,11 @@ Check: audit fit pass at 390, 320 and `--text-scale 1.3`.
   being offline: the strip under the top bar.
 - A notice (`CatchNotice.inline`) says one thing, stays as long as it is true
   and has two buttons at most, which it draws itself.
+- A message over the page (`CatchNotice`) tells what just happened, such as
+  "Link copied", and leaves by itself after a few seconds. So nothing that
+  someone still has to do is said only there.
+- The notice, the message over the page and the strip take the same colors,
+  icons and buttons from their tone (`CatchNoticeTone`).
 - A detail screen whose title loads late is handed the known name when it
   opens, so loading and error never show the parent list's title.
 

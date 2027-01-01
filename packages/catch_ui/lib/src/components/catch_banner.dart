@@ -1,15 +1,17 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_banner_status.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
-import 'package:catch_ui/src/components/catch_icon_action.dart';
-import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/primitives/catch_text.dart';
+import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The strips under a screen's top bar for what holds for the whole app:
-/// offline, practice. Screen layouts place them once, from what
+/// The strips under a screen's top bar for what holds for the whole app, such
+/// as being offline. Screen layouts place them once, from what
 /// `CatchBannerStatusScope` publishes.
 ///
-/// A message about something on the page is a `CatchNotice.inline`.
+/// A message about something on the page is a `CatchNotice.inline`. A strip
+/// looks like one that runs from edge to edge.
 class CatchBanner extends StatelessWidget {
   /// Full-width, intrinsically measured bands placed by screen layouts.
   const CatchBanner.statuses({super.key, required this.statuses})
@@ -33,131 +35,92 @@ class CatchBanner extends StatelessWidget {
         ],
       );
     }
-    final tokens = CatchTokens.of(context);
-    final foreground = _readableAccent(tokens, status.color);
-    final rowChildren = <Widget>[
-      Icon(status.icon, size: CatchIconSize.md, color: status.color),
-      const SizedBox(width: CatchSpacing.micro10),
-      Expanded(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              status.label,
-              style: CatchTextStyles.kicker(context, color: foreground),
-            ),
-            const SizedBox(height: CatchSpacing.s1),
-            Text(
-              status.message,
-              style: CatchTextStyles.supporting(context, color: foreground),
-            ),
-          ],
+    final t = CatchTokens.of(context);
+    final tone = status.tone.colors(t, on: CatchRootScope.groundOf(context));
+    final copy = Row(
+      spacing: CatchSpacing.s3,
+      children: [
+        Icon(
+          status.icon ?? status.tone.icon,
+          size: CatchIconSize.control,
+          color: tone.icon,
         ),
-      ),
-    ];
-    final actionWidgets = <Widget>[
-      for (final action in status.actions)
-        if (action.icon != null)
-          CatchIconAction.icon(
-            icon: action.icon!,
-            tooltip: action.label,
-            onPressed: action.onPressed,
-            accent: status.color,
-            variant: CatchIconActionVariant.plain,
-          )
-        else
-          CatchButton.text(
-            label: action.label,
-            onPressed: action.onPressed,
-            foregroundColor: foreground,
-            minimumSize: const Size.square(CatchLayout.iconButtonSize),
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: CatchLayout.noticeTitleMessageGap,
+            children: [
+              CatchText(status.label, variant: CatchTextVariant.labelButton),
+              CatchText(status.message, variant: CatchTextVariant.bodySmall),
+            ],
           ),
-    ];
+        ),
+      ],
+    );
+    final actions = status.actions.isEmpty
+        ? null
+        : CatchRootScope(
+            data: CatchRootScope.dataOn(context, tone.ground),
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: CatchSpacing.s2,
+              children: [
+                for (final action in status.actions)
+                  CatchButton.row(
+                    key: action.key,
+                    label: action.label,
+                    onPressed: action.onPressed,
+                    status: action.status,
+                  ),
+              ],
+            ),
+          );
     return Semantics(
       key: ValueKey('status_strip.${status.id}'),
       container: true,
       liveRegion: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: _background(tokens.bg, status.color),
-          border: Border(
-            bottom: BorderSide(
-              color: status.color.withValues(
-                alpha: CatchOpacity.lightOverlayBorder,
-              ),
+      child: ColoredBox(
+        color: tone.fill,
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: t.ink),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: CatchSpacing.screenPx,
+              vertical: CatchSpacing.s2,
             ),
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: CatchSpacing.screenPx,
-            vertical: CatchSpacing.s2,
-          ),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final stacked =
-                  MediaQuery.textScalerOf(context).scale(1) >= 1.4 ||
-                  constraints.maxWidth < CatchLayout.statusStripInlineMinWidth;
-              final statusActions = Wrap(
-                alignment: WrapAlignment.end,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: CatchSpacing.s1,
-                children: actionWidgets,
-              );
-              final row = Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  ...rowChildren,
-                  if (!stacked && actionWidgets.isNotEmpty) ...[
-                    const SizedBox(width: CatchSpacing.s2),
-                    statusActions,
-                  ],
-                ],
-              );
-              return ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: CatchSpacing.s12),
-                child: stacked
-                    ? Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          row,
-                          if (actionWidgets.isNotEmpty) ...[
-                            const SizedBox(height: CatchSpacing.s2),
-                            statusActions,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final stacked =
+                    MediaQuery.textScalerOf(context).scale(1) >= 1.4 ||
+                    constraints.maxWidth <
+                        CatchLayout.statusStripInlineMinWidth;
+                return ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: CatchSpacing.s12,
+                  ),
+                  child: actions == null
+                      ? copy
+                      : stacked
+                      ? Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: CatchSpacing.s2,
+                          children: [copy, actions],
+                        )
+                      : Row(
+                          spacing: CatchSpacing.s2,
+                          children: [
+                            Expanded(child: copy),
+                            actions,
                           ],
-                        ],
-                      )
-                    : row,
-              );
-            },
+                        ),
+                );
+              },
+            ),
           ),
         ),
       ),
     );
-  }
-
-  static Color _background(Color background, Color accent) => Color.alphaBlend(
-    accent.withValues(alpha: CatchOpacity.tabBarPillFill),
-    background,
-  );
-
-  // Header copy/actions retain 4.5:1 contrast against their actual tint.
-  static Color _readableAccent(CatchTokens tokens, Color accent) {
-    final background = _background(tokens.bg, accent);
-    final backgroundLuminance = background.computeLuminance() + 0.05;
-    for (var step = 0; step <= 10; step++) {
-      final candidate = Color.alphaBlend(
-        Color.lerp(accent, tokens.ink, step / 10)!,
-        background,
-      );
-      final luminance = candidate.computeLuminance() + 0.05;
-      final contrast = luminance > backgroundLuminance
-          ? luminance / backgroundLuminance
-          : backgroundLuminance / luminance;
-      if (contrast >= 4.5) return candidate;
-    }
-    return tokens.ink;
   }
 }
