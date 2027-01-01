@@ -129,6 +129,8 @@ class _HostRuntimeClaimSheetState extends State<HostRuntimeClaimSheet> {
                 title: widget.attendeesById[id]?.displayName ?? id,
                 support: widget.attendeesById[id]?.phoneE164,
                 selected: id == picked,
+                contractExemption:
+                    'Who a waiting guest is, sent with the answer.',
                 onTap: () => setState(() => _picked = id),
               ),
           ],

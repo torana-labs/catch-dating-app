@@ -100,8 +100,8 @@ Widget hostRehearsalLateJoinSectionUseCase(BuildContext context) =>
   path: _path,
 )
 Widget hostRehearsalLateJoinFormUseCase(BuildContext context) =>
-    CatchPageBody.screen(
-      child: HostRehearsalLateJoinForm(
+    CatchPageBody.sections(
+      HostRehearsalLateJoinForm(
         view: HostRehearsalLateJoinView(
           status: HostRehearsalLateJoinStatus.automatic,
           remainingOutcomes: 2,
@@ -161,7 +161,7 @@ Widget hostRehearsalLateJoinFormUseCase(BuildContext context) =>
         onPublish: () {},
         onSave: () {},
         onPause: () {},
-      ),
+      ).sections(context),
     );
 
 @widgetbook.UseCase(
@@ -203,17 +203,18 @@ Widget hostRehearsalLateJoinMessageUseCase(BuildContext context) {
   final guest = EventRehearsalBootstrap.fromCallableData(
     practiceBootstrap(actors: [practiceActor(withAssistance: true)]),
   ).actors.single;
-  return CatchPageBody.screen(
-    child: HostRehearsalLateJoinMessageSection(
+  return CatchPageBody.sections([
+    HostRehearsalLateJoinMessageSection(
       canSend: true,
-      attempts: guest.assistanceDelivery!.attempts,
-      conflicting: false,
-      held: false,
       busy: false,
       onSend: (_) {},
+    ),
+    HostRehearsalLateJoinReportsSection(
+      attempts: guest.assistanceDelivery!.attempts,
+      busy: false,
       onReport: (_, _) {},
     ),
-  );
+  ]);
 }
 
 @widgetbook.UseCase(

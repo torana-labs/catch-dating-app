@@ -172,7 +172,7 @@ class _OrganizerMomentsScreenState
     if (commands.isEmpty) return _startEdit(moment);
     final command = await showCatchBottomSheet<_MomentCommand>(
       context: context,
-      builder: (context) => CatchSheet.sections(
+      builder: (sheetContext) => CatchSheet.sections(
         [
           CatchSection(
             children: [
@@ -180,7 +180,7 @@ class _OrganizerMomentsScreenState
                 CatchLinkRow(
                   key: ValueKey('moment-${command.name}'),
                   title: label,
-                  onTap: () => Navigator.of(context).pop(command),
+                  onTap: () => Navigator.of(sheetContext).pop(command),
                 ),
             ],
           ),
@@ -191,7 +191,8 @@ class _OrganizerMomentsScreenState
             ? CatchDockAction(
                 key: const ValueKey('moment-edit'),
                 label: l.hostMomentEdit,
-                onPressed: () => Navigator.of(context).pop(_MomentCommand.edit),
+                onPressed: () =>
+                    Navigator.of(sheetContext).pop(_MomentCommand.edit),
               )
             : null,
       ),

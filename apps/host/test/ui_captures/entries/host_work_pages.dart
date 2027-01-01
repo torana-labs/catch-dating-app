@@ -1012,6 +1012,7 @@ final hostWorkPageCaptures = <ScreenCaptureEntry>[
     routeIds: const <String>['hostProgramMomentsScreen'],
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
+    includeOverlays: true,
     providerOverrides: _momentsFrom(
       () => Stream.value(OrganizerMomentsState(moments: _moments)),
     ),

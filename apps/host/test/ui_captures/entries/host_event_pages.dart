@@ -784,6 +784,7 @@ final hostEventPageCaptures = <ScreenCaptureEntry>[
     routeIds: const <String>['hostEventShareScreen'],
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
+    includeOverlays: true,
     providerOverrides: _share(
       AsyncData<Event?>(_invitedEvent),
       links: _inviteLinks,

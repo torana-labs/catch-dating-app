@@ -347,22 +347,25 @@ class DoorBody extends StatelessWidget {
           key: const ValueKey<String>('door-scan'),
           onPress: onScan,
           semanticLabel: l10n.doorScanTicket,
-          child: CatchStack(
-            align: CatchStackAlign.center,
-            children: [
-              CatchIcon(CatchIcons.scanQr, size: CatchIconSize.lg),
-              CatchText(
-                l10n.doorScannerTileTitle,
-                variant: CatchTextVariant.titleRow,
-                align: TextAlign.center,
-              ),
-              CatchText(
-                l10n.doorScannerTileBody,
-                variant: CatchTextVariant.bodySmall,
-                tone: CatchTextTone.secondary,
-                align: TextAlign.center,
-              ),
-            ],
+          child: SizedBox(
+            width: double.infinity,
+            child: CatchStack(
+              align: CatchStackAlign.center,
+              children: [
+                CatchIcon(CatchIcons.scanQr, size: CatchIconSize.lg),
+                CatchText(
+                  l10n.doorScannerTileTitle,
+                  variant: CatchTextVariant.titleRow,
+                  align: TextAlign.center,
+                ),
+                CatchText(
+                  l10n.doorScannerTileBody,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
+                  align: TextAlign.center,
+                ),
+              ],
+            ),
           ),
         ),
       if (latest != null)

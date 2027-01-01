@@ -11,9 +11,9 @@ import 'package:widgetbook_workspace/hosts/operations/manage_components.dart';
 // Each case renders offline: stateful owners read only their preview overrides.
 void main() {
   final cases = <(WidgetBuilder, Type, int)>[
-    (hostAddGuestsSectionListStates, HostAddGuestsSectionList, 4),
-    (hostOperationalRosterSectionState, HostAddGuestsSectionList, 1),
-    (hostRuntimeClaimListState, HostRuntimeClaimList, 1),
+    (hostAddGuestsBodyStates, HostAddGuestsBody, 4),
+    (hostOperationalRosterBodyState, HostAddGuestsBody, 1),
+    (hostRuntimeClaimSectionState, HostRuntimeClaimSection, 1),
     (hostEventLiveLocationFieldStates, CatchSettingRow, 1),
   ];
   for (final (index, (builder, type, count)) in cases.indexed) {
