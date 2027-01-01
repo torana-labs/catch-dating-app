@@ -1,1 +1,445 @@
-{}
+{
+  "consumer": {
+    "all": {
+      "size": 36,
+      "bar20": 0,
+      "weight": 0,
+      "textPair": 2,
+      "corner": 8,
+      "btnH": 0,
+      "chipH": 0,
+      "badgeH": 0,
+      "outline": 2,
+      "shadow": 9,
+      "primary2": 0,
+      "primaryScreen": 0,
+      "spot2": 27,
+      "nest3": 0,
+      "nestSame": 1,
+      "header": 22,
+      "brandFont": 0,
+      "edge": 29,
+      "gap": 66,
+      "badgeSentence": 71,
+      "looseRow": 0,
+      "repeat": 2,
+      "rowLook": 26,
+      "switchers": 1,
+      "styles": 35,
+      "boxEdge": 16,
+      "controlSize": 5,
+      "cut": 23,
+      "broken": 0,
+      "overflow": 0,
+      "cutLargeText": 7,
+      "brokenLargeText": 0,
+      "overflowLargeText": 0,
+      "samePicture": 0,
+      "failures": 0
+    },
+    "pages": {
+      "authScreen": {
+        "shadow": 1,
+        "header": 15,
+        "gap": 1,
+        "boxEdge": 8
+      },
+      "chatScreen": {
+        "size": 2,
+        "header": 2,
+        "cut": 2,
+        "cutLargeText": 1
+      },
+      "crossPathsInvitationScreen": {
+        "textPair": 1,
+        "corner": 4,
+        "outline": 1,
+        "shadow": 1
+      },
+      "dashboardScreen": {
+        "spot2": 9,
+        "edge": 5,
+        "badgeSentence": 9,
+        "styles": 10,
+        "boxEdge": 5,
+        "controlSize": 1
+      },
+      "eventDetailScreen": {
+        "shadow": 2,
+        "edge": 15,
+        "gap": 8,
+        "styles": 7,
+        "controlSize": 1,
+        "cut": 19,
+        "cutLargeText": 1
+      },
+      "eventRecapScreen": {
+        "gap": 10,
+        "repeat": 1
+      },
+      "eventSuccessCompanionScreen": {
+        "size": 2,
+        "edge": 5,
+        "gap": 1,
+        "repeat": 1,
+        "controlSize": 3
+      },
+      "exploreMapScreen": {
+        "shadow": 2
+      },
+      "exploreScreen": {
+        "size": 1,
+        "textPair": 1,
+        "corner": 4,
+        "outline": 1,
+        "shadow": 2,
+        "spot2": 10,
+        "nestSame": 1,
+        "header": 2,
+        "edge": 2,
+        "gap": 5,
+        "badgeSentence": 48,
+        "switchers": 1,
+        "styles": 9,
+        "cut": 1,
+        "cutLargeText": 1
+      },
+      "filtersScreen": {
+        "cutLargeText": 1
+      },
+      "hostAppEventDetailScreen": {
+        "edge": 1,
+        "cut": 1
+      },
+      "hostChatScreen": {
+        "size": 2,
+        "header": 1,
+        "cutLargeText": 1
+      },
+      "hostOrganizerDetailScreen": {
+        "gap": 7,
+        "rowLook": 6,
+        "styles": 1,
+        "cutLargeText": 1
+      },
+      "matchesListScreen": {
+        "size": 2
+      },
+      "notificationsScreen": {
+        "shadow": 1
+      },
+      "onboardingScreen": {
+        "spot2": 2,
+        "header": 1,
+        "edge": 1
+      },
+      "organizerDetailScreen": {
+        "gap": 17,
+        "rowLook": 14,
+        "styles": 8,
+        "cutLargeText": 1
+      },
+      "profileScreen": {
+        "size": 5,
+        "gap": 16,
+        "rowLook": 6,
+        "boxEdge": 3
+      },
+      "publicProfileScreen": {
+        "size": 22,
+        "header": 1,
+        "gap": 1
+      },
+      "savedEventsScreen": {
+        "spot2": 6,
+        "badgeSentence": 14
+      }
+    }
+  },
+  "host": {
+    "all": {
+      "size": 5,
+      "bar20": 0,
+      "weight": 0,
+      "textPair": 67,
+      "corner": 0,
+      "btnH": 0,
+      "chipH": 0,
+      "badgeH": 0,
+      "outline": 0,
+      "shadow": 16,
+      "primary2": 2,
+      "primaryScreen": 22,
+      "spot2": 0,
+      "nest3": 0,
+      "nestSame": 3,
+      "header": 18,
+      "brandFont": 13,
+      "edge": 14,
+      "gap": 97,
+      "badgeSentence": 45,
+      "looseRow": 0,
+      "repeat": 0,
+      "rowLook": 4,
+      "switchers": 0,
+      "styles": 47,
+      "boxEdge": 2,
+      "controlSize": 2,
+      "cut": 97,
+      "broken": 0,
+      "overflow": 0,
+      "cutLargeText": 1,
+      "brokenLargeText": 0,
+      "overflowLargeText": 0,
+      "samePicture": 0,
+      "failures": 0
+    },
+    "pages": {
+      "authScreen": {
+        "header": 2,
+        "boxEdge": 1
+      },
+      "eventChatScreen": {
+        "cut": 4
+      },
+      "eventParticipantProfileScreen": {
+        "size": 2
+      },
+      "hostAppEditEventScreen": {
+        "primaryScreen": 2,
+        "gap": 7
+      },
+      "hostAppEventManageScreen": {
+        "size": 1,
+        "shadow": 1,
+        "primaryScreen": 1,
+        "nestSame": 1,
+        "header": 2,
+        "gap": 5,
+        "badgeSentence": 36,
+        "rowLook": 1,
+        "styles": 21,
+        "cut": 33
+      },
+      "hostAppEventMomentsScreen": {
+        "cut": 3
+      },
+      "hostApplicationDetailScreen": {
+        "styles": 1,
+        "cut": 1
+      },
+      "hostAudienceAutomationsScreen": {
+        "gap": 1
+      },
+      "hostAudienceScreen": {
+        "textPair": 3,
+        "edge": 1,
+        "gap": 4,
+        "styles": 1
+      },
+      "hostCreateEventScreen": {
+        "size": 2,
+        "shadow": 1,
+        "primaryScreen": 2,
+        "nestSame": 1,
+        "header": 2,
+        "brandFont": 7,
+        "edge": 1,
+        "gap": 3,
+        "badgeSentence": 2,
+        "boxEdge": 1
+      },
+      "hostCreateOrganizerScreen": {
+        "gap": 1
+      },
+      "hostCustomerDetailScreen": {
+        "shadow": 1,
+        "primaryScreen": 1
+      },
+      "hostEventCloseOutScreen": {
+        "cut": 2
+      },
+      "hostEventDoorAccessScreen": {
+        "shadow": 2
+      },
+      "hostEventGuestSourcesScreen": {
+        "shadow": 3,
+        "primaryScreen": 1,
+        "gap": 3,
+        "controlSize": 1,
+        "cut": 6
+      },
+      "hostEventPlanScreen": {
+        "gap": 2,
+        "cut": 3
+      },
+      "hostEventPublicationScreen": {
+        "cut": 6
+      },
+      "hostEventRehearsalPracticeScreen": {
+        "styles": 1,
+        "cut": 1
+      },
+      "hostEventRehearsalPracticeToolsScreen": {
+        "shadow": 1,
+        "header": 1,
+        "edge": 1,
+        "gap": 9
+      },
+      "hostEventRehearsalScreen": {
+        "cut": 1
+      },
+      "hostEventRehearsalStartScreen": {
+        "gap": 1
+      },
+      "hostEventReviewsScreen": {
+        "cut": 4
+      },
+      "hostEventRosterScreen": {
+        "shadow": 1,
+        "primaryScreen": 2,
+        "gap": 1,
+        "styles": 6
+      },
+      "hostEventShareScreen": {
+        "cut": 4
+      },
+      "hostEventsScreen": {
+        "textPair": 18,
+        "edge": 3,
+        "gap": 15
+      },
+      "hostFormBuilderScreen": {
+        "textPair": 4,
+        "gap": 2,
+        "styles": 1,
+        "controlSize": 1,
+        "cut": 8
+      },
+      "hostFormPreviewScreen": {
+        "brandFont": 5
+      },
+      "hostFormResponseDetailScreen": {
+        "styles": 3,
+        "cut": 4
+      },
+      "hostFormTemplatesScreen": {
+        "gap": 4
+      },
+      "hostHomeScreen": {
+        "textPair": 3,
+        "shadow": 2,
+        "badgeSentence": 1,
+        "styles": 1
+      },
+      "hostInboxScreen": {
+        "textPair": 3,
+        "gap": 3,
+        "styles": 1,
+        "cut": 3,
+        "cutLargeText": 1
+      },
+      "hostOrganizerBillScreen": {
+        "gap": 1
+      },
+      "hostOrganizerEventDefaultsScreen": {
+        "gap": 1
+      },
+      "hostOrganizerHostAccessScreen": {
+        "gap": 5
+      },
+      "hostOrganizerSalesScreen": {
+        "gap": 2
+      },
+      "hostOrganizerScreen": {
+        "textPair": 18,
+        "gap": 5,
+        "styles": 2,
+        "cut": 4
+      },
+      "hostOrganizersScreen": {
+        "textPair": 3,
+        "gap": 3,
+        "cut": 3
+      },
+      "hostProgramGuestsScreen": {
+        "edge": 1,
+        "gap": 1
+      },
+      "hostProgramLodgingScreen": {
+        "header": 4,
+        "edge": 1,
+        "gap": 1,
+        "rowLook": 3
+      },
+      "hostProgramWorkspaceScreen": {
+        "shadow": 2,
+        "primaryScreen": 2,
+        "header": 5,
+        "brandFont": 1,
+        "edge": 3,
+        "gap": 4,
+        "badgeSentence": 2,
+        "styles": 2,
+        "cut": 1
+      },
+      "hostProgramsScreen": {
+        "edge": 1
+      },
+      "hostResponseOfferPreferencesScreen": {
+        "gap": 1
+      },
+      "hostResponseOfferReviewScreen": {
+        "styles": 2,
+        "cut": 4
+      },
+      "hostResponseOfferScreen": {
+        "primaryScreen": 4
+      },
+      "hostResponseQueryOfferScreen": {
+        "primaryScreen": 2,
+        "cut": 1
+      },
+      "hostTodayScreen": {
+        "textPair": 15,
+        "primary2": 2,
+        "edge": 2,
+        "gap": 4,
+        "badgeSentence": 4,
+        "styles": 3
+      },
+      "hostWorkArrivalsScreen": {
+        "primaryScreen": 1
+      },
+      "hostWorkDispatchScreen": {
+        "primaryScreen": 1
+      },
+      "hostWorkDoorScreen": {
+        "primaryScreen": 2,
+        "styles": 1
+      },
+      "hostWorkEventScreen": {
+        "styles": 1
+      },
+      "hostWorkHotelRoomsScreen": {
+        "shadow": 1
+      },
+      "hostWorkHotelScreen": {
+        "gap": 5,
+        "cut": 1
+      },
+      "hostWorkNowScreen": {
+        "gap": 1
+      },
+      "hostWorkPhoneImportScreen": {
+        "shadow": 1,
+        "primaryScreen": 1,
+        "nestSame": 1,
+        "gap": 2
+      },
+      "loadingScreen": {
+        "header": 2
+      }
+    }
+  }
+}
