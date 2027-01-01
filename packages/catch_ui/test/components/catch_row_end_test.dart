@@ -314,12 +314,12 @@ void main() {
       );
     }
 
-    final (words, toggle) = await rects('Show reminders', 2);
+    final (words, toggle) = await rects('Show newsletter', 2);
     expect(toggle.top, greaterThanOrEqualTo(words.bottom));
     expect(toggle.left, words.left);
 
     // Shorter words, or ordinary text, leave it beside them.
-    for (final (title, scale) in [('Show it all', 2.0), ('Show reminders', 1.0)]) {
+    for (final (title, scale) in [('Show it all', 2.0), ('Show newsletter', 1.0)]) {
       final (beside, end) = await rects(title, scale);
       expect(end.left, greaterThan(beside.right), reason: title);
     }
