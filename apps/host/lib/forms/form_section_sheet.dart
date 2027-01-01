@@ -138,16 +138,12 @@ class HostFormSectionSheet extends StatelessWidget {
     return CatchSheet.sections(
       [
         CatchFormScope(
-          limits: {
-            'title': CatchContractConstraints
-                .organizerFormDraftDocumentDefinitionSectionsItemsTitle
-                .limits,
-          },
+          limits: _limits,
           child: CatchSection(
             children: [
               CatchTextField(
                 key: ValueKey<String>('host-form-section-title-$sectionId'),
-                field: 'title',
+                field: _SectionField.title,
                 label: l10n.hostFormSectionTitleLabel,
                 value: title,
                 error: hostFormMissing(l10n, title),
@@ -198,3 +194,11 @@ class HostFormSectionSheet extends StatelessWidget {
     );
   }
 }
+
+enum _SectionField { title }
+
+final _limits = <Object, CatchFieldLimits>{
+  _SectionField.title: CatchContractConstraints
+      .organizerFormDraftDocumentDefinitionSectionsItemsTitle
+      .limits,
+};
