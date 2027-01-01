@@ -468,7 +468,7 @@ void main() {
       );
       await pumpFeatureUi(tester);
       expect(find.textContaining('Continue to check'), findsOneWidget);
-      expect(find.text('No participants are available to show.'), findsNothing);
+      expect(find.text('Nobody to show here yet.'), findsNothing);
       await tester.tap(find.text('Show more participants'));
       expect(continued, 1);
     },

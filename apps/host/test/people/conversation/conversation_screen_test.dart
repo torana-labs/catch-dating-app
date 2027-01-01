@@ -303,7 +303,7 @@ void main() {
     expect(top('Doors open at 7:30.'), lessThan(top('WhatsApp history')));
     expect(replyVia(tester), 'WhatsApp');
     expect(
-      find.textContaining('Some conversations are still loading'),
+      find.textContaining('Some conversations haven’t loaded'),
       findsNothing,
     );
     await tester.pumpWidget(const SizedBox.shrink());
@@ -321,7 +321,7 @@ void main() {
     await pumpFeatureUi(tester);
     expect(find.text('Catch history'), findsOneWidget);
     expect(
-      find.textContaining('Some conversations are still loading'),
+      find.textContaining('Some conversations haven’t loaded'),
       findsOneWidget,
     );
     await tester.pumpWidget(const SizedBox.shrink());

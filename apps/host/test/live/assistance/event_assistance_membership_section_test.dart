@@ -81,7 +81,7 @@ void main() {
         find.text(
           unnamed
               ? 'Some hosts have no name on file and can’t be selected.'
-              : 'Receiving hosts are unavailable in this review. Refresh the group details to try again.',
+              : 'There’s no host to hand over to here. Reload to try again.',
         ),
         findsOneWidget,
       );

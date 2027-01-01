@@ -47,7 +47,7 @@ void main() {
     expect(activityField.body, 'Social run');
     expect(
       activityField.helperText,
-      'New events start from this activity. Hosts can still change the activity and override the event-specific setup.',
+      'New events start with this. You can change it on each one.',
     );
     expect(find.byType(EventAgeRangeField), findsOneWidget);
     expect(

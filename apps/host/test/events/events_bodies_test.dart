@@ -336,7 +336,7 @@ void main() {
       expect(find.text('The plan is set'), findsOneWidget);
       expect(find.text('5 steps, from doors at 7:30 PM'), findsOneWidget);
       expect(find.text('Kabir is on the door'), findsOneWidget);
-      expect(find.text('Practise the live screens'), findsOneWidget);
+      expect(find.text('Practice the live screens'), findsOneWidget);
       expect(find.text('Plan for the night'), findsOneWidget);
       expect(find.text('Who can see and book'), findsOneWidget);
       expect(find.text('After the night'), findsOneWidget);
@@ -345,7 +345,7 @@ void main() {
       expect(find.text('Ticket sales'), findsOneWidget);
       expect(find.text('Cancel this event'), findsOneWidget);
 
-      await tester.tap(find.text('Practise'));
+      await tester.tap(find.text('Practice'));
       await tester.tap(find.text('Cancel this event'));
       expect(calls, [
         HostEventWorkspaceAction.practise,
@@ -702,7 +702,7 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.text('Your defaults are being prepared'), findsOneWidget);
+      expect(find.text('We’re getting your defaults ready'), findsOneWidget);
       await _pump(
         tester,
         HostEventDefaultsBody(
@@ -712,7 +712,7 @@ void main() {
           onRetry: () {},
         ),
       );
-      expect(find.text('Your event defaults could not load'), findsOneWidget);
+      expect(find.text('Your event defaults didn’t load'), findsOneWidget);
     });
 
     testWidgets('tickets, refunds and messages save on change', (tester) async {

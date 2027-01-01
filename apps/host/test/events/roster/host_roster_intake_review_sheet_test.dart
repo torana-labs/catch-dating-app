@@ -77,10 +77,7 @@ void main() {
       find.byKey(const ValueKey('host-roster-intake-apply')),
     );
     expect(applyBefore.onPressed, isNull);
-    expect(
-      find.textContaining('Correct or remove the shared phone'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Two tickets share this phone'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('host-roster-intake-exclude')));
     await pumpFeatureUi(tester);
     expect(find.textContaining('invalid-phone'), findsNothing);
@@ -92,10 +89,7 @@ void main() {
     expect(find.textContaining('Not provided → Ravi Rao'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('host-roster-intake-restore')));
     await pumpFeatureUi(tester);
-    expect(
-      find.textContaining('Correct or remove the shared phone'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Two tickets share this phone'), findsOneWidget);
   });
 
   testWidgets('scope change immediately scrubs an open review', (tester) async {
