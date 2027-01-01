@@ -1354,8 +1354,8 @@ shrink-wrapped builder list is permitted for dynamic rows. R2 in
 Choice sheets use `CatchSelectionSheet` / `CatchMenuRow.sheet`; selection commits
 on tap. Immediate filters have Reset all as the `action` beside the title and one
 `secondary`, Done. Editors put what saves in `primary`. `CatchSheet.standard`
-takes one child whose screen still spaces its parts and draws its buttons with
-`CatchButton.sheet`; no new sheet uses it. Native wheel pickers and capturable
+takes one child whose screen still spaces its parts and draws its buttons;
+no new sheet uses it. Native wheel pickers and capturable
 share cards retain their distinct shared interaction contracts.
 
 Root-screen overlays that still coexist with the floating tab bar should use

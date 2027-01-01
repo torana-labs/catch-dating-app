@@ -3,6 +3,7 @@ import 'package:catch_ui/src/components/catch_chip_mode.dart';
 import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -157,9 +158,17 @@ class _CatchChipState extends State<CatchChip> {
   VoidCallback? get _onPressed {
     if (!widget.enabled) return null;
     return switch (widget._variant) {
-      _CatchChipVariant.selectable => () => widget._onChanged!(
-        !widget.selected,
-      ),
+      _CatchChipVariant.selectable => () {
+        catchSelectionHaptic();
+        widget._onChanged!(!widget.selected);
+      },
+      // The one chosen answer of a question changes nothing when tapped again.
+      _CatchChipVariant.choice
+          when !widget.selected || widget.mode == CatchChipMode.multiple =>
+        () {
+          catchSelectionHaptic();
+          widget.onTap!();
+        },
       _CatchChipVariant.choice || _CatchChipVariant.filter => widget.onTap,
       _CatchChipVariant.removable => widget._onRemove,
     };

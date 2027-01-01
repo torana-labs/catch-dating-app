@@ -152,7 +152,7 @@ void main() {
                                 onChanged: (_) => selected = true,
                               ),
                             ),
-                            CatchButton.command(
+                            CatchToolButton(
                               label: 'Sort: Most recently attended',
                               onPressed: () => commanded = true,
                             ),

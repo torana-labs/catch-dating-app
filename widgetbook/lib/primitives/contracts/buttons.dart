@@ -29,7 +29,6 @@ Widget catchButtonContractStates(BuildContext context) {
       'with-icon',
       'large-text',
       'reduced-motion',
-      'command',
       'floating-label',
       'floating-label-with-icon',
       'floating-label-with-value',
@@ -66,10 +65,6 @@ Widget catchButtonContractStates(BuildContext context) {
           foregroundColor: t.primary,
           padding: const EdgeInsets.all(CatchSpacing.s3),
         ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'command',
-        child: CatchButton.command(label: 'Sort: Last seen', onPressed: () {}),
       ),
       WidgetbookContractStateCard(
         label: 'default',

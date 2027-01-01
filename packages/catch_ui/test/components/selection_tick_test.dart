@@ -116,6 +116,59 @@ void main() {
         onChanged: onChanged,
       ),
     ),
+    (
+      'a value of a setting',
+      (value, onChanged) => CatchPageTabBar<String>.segmented(
+        options: const [
+          CatchOption(value: 'Quiz', label: 'Quiz'),
+          CatchOption(value: 'Run', label: 'Run'),
+        ],
+        selected: value,
+        onChanged: onChanged,
+      ),
+    ),
+    (
+      'an answer chip',
+      (value, onChanged) => Column(
+        children: [
+          for (final title in ['Quiz', 'Run'])
+            CatchChip.choice(
+              label: title,
+              selected: value == title,
+              mode: CatchChipMode.single,
+              onPressed: () => onChanged(title),
+            ),
+        ],
+      ),
+    ),
+    (
+      'an answer button',
+      (value, onChanged) => CatchAnswerInput<String>(
+        options: const [
+          CatchOption(value: 'Quiz', label: 'Quiz'),
+          CatchOption(value: 'Run', label: 'Run'),
+        ],
+        value: value,
+        onChanged: onChanged,
+      ),
+    ),
+    (
+      'a row of a menu',
+      (value, onChanged) => Column(
+        children: [
+          for (final title in ['Quiz', 'Run'])
+            CatchMenuRow<String>(
+              item: CatchMenuItem(
+                value: title,
+                label: title,
+                selected: value == title,
+                variant: CatchMenuItemVariant.choice,
+              ),
+              onSelected: (picked, _) => onChanged(picked),
+            ),
+        ],
+      ),
+    ),
   ]) {
     testWidgets('$name ticks when it is picked, not when it already is', (
       tester,
@@ -129,6 +182,34 @@ void main() {
       expect(ticks, [_tick]);
     });
   }
+
+  testWidgets('a filter chip ticks on and off, a command does not', (
+    tester,
+  ) async {
+    final ticks = await _pump(
+      tester,
+      false,
+      (value, onChanged) => Column(
+        children: [
+          CatchChip.selectable(
+            label: 'Tonight',
+            selected: value,
+            contractExemption: 'A test.',
+            onChanged: onChanged,
+          ),
+          CatchChip.filter(label: 'Add a tag', onPressed: () {}),
+        ],
+      ),
+    );
+    await tester.tap(find.text('Add a tag'));
+    await tester.pump();
+    expect(ticks, isEmpty);
+    await tester.tap(find.text('Tonight'));
+    await tester.pump();
+    await tester.tap(find.text('Tonight'));
+    await tester.pump();
+    expect(ticks, [_tick, _tick]);
+  });
 
   testWidgets('a choice that changes by itself is silent', (tester) async {
     final ticks = await _pump(

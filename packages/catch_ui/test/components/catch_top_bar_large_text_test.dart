@@ -57,15 +57,78 @@ RenderParagraph _titleParagraph(WidgetTester tester) => tester
 void main() {
   setUpAll(loadCatchTestFonts);
 
-  testWidgets('a title stays on one line at the default text size', (
+  testWidgets('a title that fits keeps one line at the default text size', (
     tester,
   ) async {
     await _pump(tester, textScale: 1, variant: CatchTopBarVariant.tool);
 
     final paragraph = _titleParagraph(tester);
-    expect(paragraph.maxLines, 1);
+    expect(paragraph.size.height, lessThan(30));
+    expect(paragraph.didExceedMaxLines, isFalse);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'beside a live time and a label the title takes the second line',
+    (tester) async {
+      await _pump(
+        tester,
+        textScale: 1,
+        variant: CatchTopBarVariant.live,
+        bar: const CatchTopBar(
+          variant: CatchTopBarVariant.live,
+          title: 'Pickleball Ladder',
+          back: CatchTopBarBack(),
+          live: 'Live · 7:38 AM',
+          action: CatchTopBarAction(label: 'Set up'),
+        ),
+      );
+      RenderParagraph lines(String text) => tester.renderObject(
+        find.descendant(of: find.text(text), matching: find.byType(RichText)),
+      );
+      expect(lines('Set up').size.height, lessThan(24));
+      expect(lines('Pickleball Ladder').size.height, greaterThan(30));
+      expect(lines('Pickleball Ladder').didExceedMaxLines, isFalse);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  for (final width in [390.0, 1024.0]) {
+    testWidgets('a live bar cuts and overflows nothing at 200%, $width wide', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        textScale: 2,
+        size: Size(width, 844),
+        variant: CatchTopBarVariant.live,
+        bar: CatchTopBar(
+          variant: CatchTopBarVariant.live,
+          title: 'The Lantern Lane wedding weekend',
+          status: '10 players · 4 courts',
+          back: const CatchTopBarBack(),
+          live: 'Live · 11:38 AM',
+          actions: [
+            CatchIconAction.toolbar(
+              icon: CatchIcons.more,
+              tooltip: 'More',
+              onPressed: () {},
+            ),
+          ],
+          action: const CatchTopBarAction(label: 'Set up'),
+          button: const CatchTopBarAction(label: 'Add a guest'),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      final title = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.text('The Lantern Lane wedding weekend'),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(title.didExceedMaxLines, isFalse);
+    });
+  }
 
   for (final variant in [CatchTopBarVariant.tool, CatchTopBarVariant.subject]) {
     testWidgets('a ${variant.name} title wraps at 200% and the bar grows', (
@@ -252,14 +315,5 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text(event), findsNothing);
     expect(find.text('/'), findsNothing);
-  });
-
-  testWidgets('a live title keeps one line beside its badge at 200%', (
-    tester,
-  ) async {
-    await _pump(tester, textScale: 2, variant: CatchTopBarVariant.live);
-
-    expect(_titleParagraph(tester).maxLines, 1);
-    expect(tester.takeException(), isNull);
   });
 }

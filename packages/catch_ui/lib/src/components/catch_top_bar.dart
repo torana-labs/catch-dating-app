@@ -271,17 +271,21 @@ class CatchTopBar extends StatelessWidget {
     );
     final trailingRows = trailing.rows;
 
-    // Under enlarged text a title takes more lines and the bar grows to fit it.
-    // The live console's keeps one, as do the wordmark and the title of a bar
-    // over a title card, which already shows it whole. A title still hidden
-    // over a hero makes no room.
-    final titleWraps =
-        !titleWaits &&
-        !(carded && collapse != null) &&
-        variant != CatchTopBarVariant.live &&
-        subBrand == null &&
+    // A phone's title takes a second line where one is too short, and more
+    // under enlarged text, where the bar grows to fit it. The wordmark keeps
+    // one, as does the title of a bar over a title card, which already shows it
+    // whole. A title still hidden over a hero makes no room.
+    final enlarged =
         MediaQuery.textScalerOf(context).scale(1) >=
-            CatchTopBarTokens.titleWrapTextScale;
+        CatchTopBarTokens.titleWrapTextScale;
+    final titleMayWrap =
+        !titleWaits && !(carded && collapse != null) && subBrand == null;
+    final titleWraps = titleMayWrap && enlarged;
+    final titleLines = titleWraps
+        ? CatchTopBarTokens.largeTextTitleLines
+        : titleMayWrap && !wide
+        ? 2
+        : 1;
     Widget? titleText = title == null
         ? null
         : Semantics(
@@ -292,9 +296,7 @@ class CatchTopBar extends StatelessWidget {
                 ? CatchText(
                     title,
                     variant: titleRole,
-                    maxLines: titleWraps
-                        ? CatchTopBarTokens.largeTextTitleLines
-                        : 1,
+                    maxLines: titleLines,
                     fitWords: titleWraps,
                   )
                 : CatchWordmark(
@@ -587,8 +589,7 @@ class CatchTopBar extends StatelessWidget {
         ),
     ];
     // The first way that leaves the title whole, else the narrowest.
-    final row =
-        title == null || trailingRows.length == 1 && (wide || !titleWraps)
+    final row = title == null || !enlarged && trailingRows.length == 1
         ? rows.first
         : LayoutBuilder(
             builder: (_, constraints) {
@@ -609,14 +610,26 @@ class CatchTopBar extends StatelessWidget {
               final fitting = trailing.fits.indexWhere(
                 (fit) => extentOf(fit, titleWidth) <= constraints.maxWidth,
               );
-              if (fitting >= 0) return rows[fitting];
+              double besideOf(CatchTopBarFit fit) =>
+                  constraints.maxWidth - extentOf(fit, 0);
+              // The title takes a second line before a label does.
+              final folded = titleLines == 1
+                  ? -1
+                  : trailing.fits.indexWhere(
+                      (fit) =>
+                          trailing.linesOf(title, titleRole, besideOf(fit)) <=
+                          2,
+                    );
+              if (fitting >= 0 &&
+                  (folded < 0 || !trailing.fits[fitting].wrap)) {
+                return rows[fitting];
+              }
+              if (folded >= 0) return rows[folded];
               // At large text a title that would take more than two lines
-              // beside the actions has a line of its own under them.
-              final beside =
-                  constraints.maxWidth - extentOf(trailing.fits.last, 0);
-              if (!titleWraps ||
-                  leading == null && trailingRows.last.isEmpty ||
-                  trailing.linesOf(title, titleRole, beside) <= 2) {
+              // beside the actions has a line of its own under them, as does
+              // one they leave no room at all.
+              if (leading == null && trailingRows.last.isEmpty ||
+                  !titleWraps && besideOf(trailing.fits.last) >= 0) {
                 return rows[trailingRows.length - 1];
               }
               return Column(

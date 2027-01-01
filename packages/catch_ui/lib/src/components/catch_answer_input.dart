@@ -4,6 +4,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_option.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:flutter/widgets.dart';
 
@@ -187,6 +188,9 @@ class CatchAnswerInput<T extends Object> extends StatelessWidget {
     if (onChanged == null || !option.enabled) return null;
     return option.value == value
         ? onGivenPressed
-        : () => onChanged(option.value);
+        : () {
+            catchSelectionHaptic();
+            onChanged(option.value);
+          };
   }
 }
