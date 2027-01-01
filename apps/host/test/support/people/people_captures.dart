@@ -175,6 +175,7 @@ Widget hostFilterGroupCapture() => CatchScreen(
     onAtLeast: (_) {},
     onOpenPerson: (_) {},
     onRetry: () {},
+    onMorePeople: () {},
   ),
 );
 

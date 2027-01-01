@@ -382,7 +382,10 @@ void main() {
       );
       expect(find.text('Calls'), findsOneWidget);
       expect(_key('host-person-call-call-1'), findsOneWidget);
-      expect(find.text('Asked about the January list.'), findsOneWidget);
+      expect(
+        find.textContaining('Asked about the January list.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('no calls, no section', (tester) async {
@@ -606,10 +609,7 @@ void main() {
       final contacts = await _openPerson(tester);
       contacts.failure = _refusal('failed-precondition', refused);
       await _pick(tester, 'Change details');
-      await tester.enterText(
-        _input('host-person-details-phone'),
-        '9800000002',
-      );
+      await tester.enterText(_input('host-person-details-phone'), '9800000002');
       await tester.tap(_key('host-person-details-save'));
       await pumpFeatureUi(tester);
 

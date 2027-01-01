@@ -3,18 +3,17 @@ import 'package:catch_audience/domain/crm/host_saved_audience.dart';
 import 'package:catch_host_app/people/people_filter_labels.dart';
 import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_host_app/people/saved_group_state.dart';
-import 'package:catch_host_app/people/widgets/saved_group_matches_section.dart';
-import 'package:catch_host_app/people/widgets/saved_group_members_section.dart';
+import 'package:catch_host_app/people/widgets/saved_group_people_section.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
-import 'package:material_ui/material_ui.dart';
 
-/// A saved group in board order: the rule tile (Went to, the filters and tags,
-/// At least N times, In the last N days), how many people match with the first few, and the
-/// name field while the group is new. A hand-picked group lists everyone
-/// in it instead, a page at a time, with Show more under the list.
+/// A saved group: its name while it is new, its rules (Went to, the filters
+/// and tags, At least N times, In the last N days), and the people it holds,
+/// a page at a time. A hand-picked group has people in place of rules.
 class HostSavedGroupBody extends StatelessWidget {
   const HostSavedGroupBody({
     super.key,
@@ -23,9 +22,9 @@ class HostSavedGroupBody extends StatelessWidget {
     required this.onAtLeast,
     required this.onOpenPerson,
     required this.onRetry,
-    this.onMoreMembers,
+    required this.onMorePeople,
     this.name,
-    this.busy = false,
+    this.onName,
   });
 
   final HostSavedGroupState state;
@@ -36,226 +35,135 @@ class HostSavedGroupBody extends StatelessWidget {
   final ValueChanged<HostSavedAudiencePreviewContact> onOpenPerson;
   final VoidCallback onRetry;
 
-  /// Lists the next page of a hand-picked group's people.
-  final VoidCallback? onMoreMembers;
+  /// Lists the next page of the group's people.
+  final VoidCallback onMorePeople;
 
-  /// The new group's name field; null for a saved group.
-  final TextEditingController? name;
-
-  /// A save or delete is on its way.
-  final bool busy;
+  /// The new group's name; null for a saved group.
+  final String? name;
+  final ValueChanged<String>? onName;
 
   /// The stepper's range.
   static const int fewest = 1;
   static const int most = 20;
 
+  static final _limits = <Object, CatchFieldLimits>{
+    HostSavedGroupBody: CatchContractConstraints
+        .upsertOrganizerSavedAudienceCallablePayloadName
+        .limits,
+  };
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    List<Widget> sections(HostSavedGroupState state, int atLeast) {
-      final numbers = NumberFormat.decimalPattern(
-        Localizations.localeOf(context).toLanguageTag(),
-      );
-      final eventTitle = state.eventTitle;
-      final within = state.withinDays;
-      // A group made without this rule says so, rather than showing one that
-      // is not there.
-      final canBeUnset = state.audience != null && state.atLeast == null;
-      final rules = CatchSurface(
-        child: CatchStack(
-          gap: CatchStackGap.g4,
-          children: [
-            CatchText(
-              l10n.hostPeopleGroupPeopleWho,
-              variant: CatchTextVariant.labelKicker,
-              tone: CatchTextTone.secondary,
-            ),
-            if (state.handPicked)
-              CatchIndexRow(
-                title: l10n.hostPeopleGroupHandPicked,
-                end: CatchRowEnd.value(
-                  state.definition == null
-                      ? null
-                      : numbers.format(
-                          state.definition!.selectedContactIds.length,
-                        ),
-                ),
-                onTap: null,
-              )
-            else ...[
-              if (state.attendedEventId != null)
-                CatchIndexRow(
-                  title: l10n.hostPeopleGroupWentTo,
-                  end: CatchRowEnd.value(
-                    eventTitle ?? l10n.hostPeopleGroupAnEvent,
-                  ),
-                  onTap: null,
-                ),
-              for (final rule in state.filterRules) ...[
-                if (rule.tagIds.isNotEmpty)
-                  CatchIndexRow(
-                    title: l10n.hostPeopleFilterTags,
-                    subtitle: hostPeopleAnyOf(l10n, [
-                      for (final id in rule.tagIds)
-                        if (state.tagLabels case final labels?)
-                          labels[id] ?? l10n.hostPeopleGroupTagGone
-                        else
-                          '…',
-                    ]),
-                    onTap: null,
-                    end: const CatchRowEnd.none(),
-                  ),
-                for (final group in HostAudienceFilterGroup.values)
-                  if (group.segments.where(rule.segments.contains)
-                      case final chosen when chosen.isNotEmpty)
-                    CatchIndexRow(
-                      title: hostPeopleFilterGroupLabel(l10n, group),
-                      subtitle: hostPeopleAnyOf(l10n, [
-                        for (final segment in chosen)
-                          hostPeopleSegmentLabel(l10n, segment),
-                      ]),
-                      onTap: null,
-                      end: const CatchRowEnd.none(),
-                    ),
-              ],
-              CatchIndexRow(
-                key: const ValueKey<String>('host-group-at-least'),
-                title: l10n.hostPeopleGroupAtLeast,
-                end: CatchRowEnd.control(
-                  CatchStepper(
-                    value: atLeast,
-                    min: canBeUnset ? 0 : fewest,
-                    max: most,
-                    enabled: !busy,
-                    decreaseSemanticLabel: l10n.hostPeopleGroupFewer,
-                    increaseSemanticLabel: l10n.hostPeopleGroupMore,
-                    valueLabelBuilder: (value) =>
-                        l10n.hostPeopleGroupTimes(count: value.toInt()),
-                    onChanged: (value) => onAtLeast(value.toInt()),
-                  ),
-                ),
-                onTap: null,
-              ),
-              if (within != null)
-                CatchIndexRow(
-                  title: l10n.hostPeopleGroupInTheLast,
-                  end: CatchRowEnd.value(
-                    l10n.hostPeopleGroupDays(count: within),
-                  ),
-                  onTap: null,
-                ),
-              if (state.otherRules > 0)
-                CatchIndexRow(
-                  title: l10n.hostPeopleGroupOtherRules(
-                    count: state.otherRules,
-                  ),
-                  onTap: null,
-                  end: const CatchRowEnd.none(),
-                ),
-            ],
-          ],
-        ),
-      );
-      final chosenCount = state.definition?.selectedContactIds.length ?? 0;
-      final members = state.members;
-      final more = state.membersFailed ? onRetry : onMoreMembers;
-      final next = more != null && (state.moreMembers || state.membersFailed)
-          ? CatchSectionMore(
-              key: const ValueKey<String>('host-group-members-more'),
-              label: state.membersFailed
-                  ? l10n.hostPeopleRetry
-                  : l10n.hostPeopleShowMore,
-              status: state.loadingMore
-                  ? CatchButtonStatus.loading
-                  : CatchButtonStatus.idle,
-              error: state.membersFailed
-                  ? l10n.hostPeopleGroupMembersMoreError
-                  : null,
-              onPressed: more,
-            )
-          : null;
-      final preview = state.preview;
-      final Widget? match = state.audience == null
-          ? null
-          : state.handPicked
-          ? members != null
-                ? HostSavedGroupMembersSection(
-                    members: members,
-                    chosen: chosenCount,
-                    more: next,
-                    onOpenPerson: onOpenPerson,
-                  )
-                : state.membersFailed
-                ? CatchErrorState(
-                    title: l10n.hostPeopleGroupMembersError,
-                    message: l10n.hostPeopleGroupCountErrorBody,
-                    retryLabel: l10n.hostPeopleRetry,
-                    onRetry: onRetry,
-                    mode: CatchErrorStateMode.inline,
-                  )
-                : CatchSkeleton.content(
-                    child: HostSavedGroupMembersSection(
-                      members: hostSavedGroupMembersSample,
-                      chosen: chosenCount,
-                      onOpenPerson: onOpenPerson,
-                    ),
-                  )
-          : preview != null
-          ? HostSavedGroupMatchesSection(
-              preview: preview,
-              onOpenPerson: onOpenPerson,
-            )
-          : state.previewFailed
-          ? CatchErrorState(
-              title: l10n.hostPeopleGroupCountError,
-              message: l10n.hostPeopleGroupCountErrorBody,
+    final numbers = NumberFormat.decimalPattern(
+      Localizations.localeOf(context).toLanguageTag(),
+    );
+    return CatchFormScope(
+      limits: _limits,
+      child: CatchDataBody<HostSavedGroupState>(
+        data: switch (state.status) {
+          HostSavedGroupStatus.loading => const CatchData.loading(),
+          HostSavedGroupStatus.error => CatchData.failed(
+            CatchErrorState(
+              title: l10n.hostPeopleGroupErrorTitle,
+              message: l10n.hostPeopleGroupErrorBody,
               retryLabel: l10n.hostPeopleRetry,
               onRetry: onRetry,
-              mode: CatchErrorStateMode.inline,
-            )
-          : CatchSkeleton.content(
-              child: HostSavedGroupMatchesSection(
-                preview: hostSavedGroupPreviewSample,
-                onOpenPerson: onOpenPerson,
-              ),
-            );
-      final nameField = name;
-      return [
-        if (nameField != null)
-          CatchFieldLanes.single(
-            child: CatchField.input(
-              key: const ValueKey<String>('host-group-name'),
-              copy: catchFieldCopy(l10n),
-              title: l10n.hostPeopleGroupName,
-              contractExemption: 'Saved group name the host types.',
-              controller: nameField,
-              placeholder: l10n.hostPeopleGroupNamePlaceholder,
-              maxLength: 80,
-              textCapitalization: TextCapitalization.sentences,
             ),
           ),
-        rules,
-        ?match,
-      ];
-    }
-
-    return CatchDataBody<HostSavedGroupState>(
-      data: switch (state.status) {
-        HostSavedGroupStatus.loading => const CatchData.loading(),
-        HostSavedGroupStatus.error => CatchData.failed(
-          CatchErrorState(
-            title: l10n.hostPeopleGroupErrorTitle,
-            message: l10n.hostPeopleGroupErrorBody,
-            retryLabel: l10n.hostPeopleRetry,
-            onRetry: onRetry,
+          HostSavedGroupStatus.ready => CatchData.ready(state),
+        },
+        sample: hostSavedGroupSample,
+        sectionsBuilder: (shown) => [
+          if (name case final name?)
+            CatchTextField(
+              key: const ValueKey<String>('host-group-name'),
+              field: HostSavedGroupBody,
+              label: l10n.hostPeopleGroupName,
+              example: l10n.hostPeopleGroupNamePlaceholder,
+              value: name,
+              onChanged: onName,
+            ),
+          CatchSection(
+            title: l10n.hostPeopleGroupPeopleWho,
+            children: [
+              if (shown.handPicked)
+                CatchFactRow(label: l10n.hostPeopleGroupHandPicked, value: null)
+              else ...[
+                if (shown.attendedEventId != null)
+                  CatchFactRow(
+                    label: l10n.hostPeopleGroupWentTo,
+                    value: shown.eventTitle ?? l10n.hostPeopleGroupAnEvent,
+                  ),
+                for (final rule in shown.filterRules) ...[
+                  if (rule.tagIds.isNotEmpty)
+                    CatchFactRow(
+                      label: l10n.hostPeopleFilterTags,
+                      value: hostPeopleAnyOf(l10n, [
+                        for (final id in rule.tagIds)
+                          if (shown.tagLabels case final labels?)
+                            labels[id] ?? l10n.hostPeopleGroupTagGone
+                          else
+                            '…',
+                      ]),
+                    ),
+                  for (final group in HostAudienceFilterGroup.values)
+                    if (group.segments.where(rule.segments.contains)
+                        case final chosen when chosen.isNotEmpty)
+                      CatchFactRow(
+                        label: hostPeopleFilterGroupLabel(l10n, group),
+                        value: hostPeopleAnyOf(l10n, [
+                          for (final segment in chosen)
+                            hostPeopleSegmentLabel(l10n, segment),
+                        ]),
+                      ),
+                ],
+                // No named row ends in a stepper.
+                CatchIndexRow(
+                  key: const ValueKey<String>('host-group-at-least'),
+                  title: l10n.hostPeopleGroupAtLeast,
+                  end: CatchRowEnd.control(
+                    CatchStepper(
+                      value: identical(shown, state) ? atLeast : shown.atLeast!,
+                      // A group made without this rule says so, rather than
+                      // showing one that is not there.
+                      min: shown.audience != null && shown.atLeast == null
+                          ? 0
+                          : fewest,
+                      max: most,
+                      decreaseSemanticLabel: l10n.hostPeopleGroupFewer,
+                      increaseSemanticLabel: l10n.hostPeopleGroupMore,
+                      valueLabelBuilder: (value) =>
+                          l10n.hostPeopleGroupTimes(count: value.toInt()),
+                      onChanged: (value) => onAtLeast(value.toInt()),
+                    ),
+                  ),
+                  onTap: null,
+                ),
+                if (shown.withinDays case final within?)
+                  CatchFactRow(
+                    label: l10n.hostPeopleGroupInTheLast,
+                    value: l10n.hostPeopleGroupDays(count: within),
+                  ),
+                if (shown.otherRules > 0)
+                  CatchFactRow(
+                    label: l10n.hostPeopleGroupOtherRules(
+                      count: shown.otherRules,
+                    ),
+                    value: null,
+                  ),
+              ],
+            ],
           ),
-        ),
-        HostSavedGroupStatus.ready => CatchData.ready(state),
-      },
-      sample: hostSavedGroupSample,
-      sectionsBuilder: (shown) => sections(
-        shown,
-        state.status == HostSavedGroupStatus.ready ? atLeast : shown.atLeast!,
+          if (shown.audience != null)
+            HostSavedGroupPeopleSection(
+              state: shown,
+              numbers: numbers,
+              onOpenPerson: onOpenPerson,
+              onMore: onMorePeople,
+              onRetry: onRetry,
+            ),
+        ],
       ),
     );
   }

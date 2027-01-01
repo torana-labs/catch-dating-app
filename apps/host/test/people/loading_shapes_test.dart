@@ -39,6 +39,7 @@ void main() {
       onAtLeast: (_) {},
       onOpenPerson: (_) {},
       onRetry: () {},
+      onMorePeople: () {},
     ),
     'automatic messages': HostAutomationsBody(
       state: const HostAutomationsState(status: HostAutomationsStatus.loading),

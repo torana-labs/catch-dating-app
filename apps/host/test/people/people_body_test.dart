@@ -157,7 +157,7 @@ void main() {
     expect(find.text('Events with you'), findsOneWidget);
     expect(find.text('Notes and tags'), findsOneWidget);
     expect(find.text('Only your team sees these'), findsOneWidget);
-    expect(find.text('Trivia regular'), findsOneWidget);
+    expect(find.textContaining('Trivia regular'), findsOneWidget);
     expect(find.text('Add a tag'), findsOneWidget);
 
     await tester.tap(find.text('Filter'));
@@ -194,8 +194,8 @@ void main() {
     expect(find.text('Spent'), findsOneWidget);
     expect(find.text('₹3,494'), findsOneWidget);
     expect(find.text('Missed'), findsWidgets);
-    expect(find.text('Booked'), findsOneWidget);
-    expect(find.text('Came'), findsNWidgets(4));
+    expect(find.textContaining('Booked'), findsOneWidget);
+    expect(find.textContaining('Came · '), findsNWidgets(4));
     expect(find.textContaining('Loves the food round'), findsOneWidget);
 
     await tester.tap(find.text('Message'));

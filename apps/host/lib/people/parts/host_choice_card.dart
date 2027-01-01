@@ -50,16 +50,12 @@ class HostChoiceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CatchSection(
     children: [
-      CatchIndexRow(
+      CatchLinkRow(
         title: title,
-        subtitle: body,
+        support: body,
         icon: icon,
+        busy: loading,
         onTap: loading ? null : onTap,
-        end: loading
-            ? const CatchRowEnd.opens(busy: true)
-            : onTap == null
-            ? const CatchRowEnd.none()
-            : const CatchRowEnd.opens(),
       ),
     ],
   );

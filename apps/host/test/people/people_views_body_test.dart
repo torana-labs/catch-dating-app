@@ -458,6 +458,7 @@ void main() {
         atLeast: 3,
         onAtLeast: values.add,
         onOpenPerson: (_) {},
+        onMorePeople: () {},
         onRetry: () {},
       ),
     );
@@ -474,6 +475,31 @@ void main() {
     expect(values, [4]);
   });
 
+  testWidgets('a group of rules lists the rest of its people on Show more', (
+    tester,
+  ) async {
+    var more = 0;
+    await pumpPeopleBody(
+      tester,
+      HostSavedGroupBody(
+        state: HostSavedGroupState(
+          status: HostSavedGroupStatus.ready,
+          audience: savedGroupState.audience,
+          preview: savedGroupState.preview,
+          moreMembers: true,
+        ),
+        atLeast: 3,
+        onAtLeast: (_) {},
+        onOpenPerson: (_) {},
+        onMorePeople: () => more++,
+        onRetry: () {},
+      ),
+    );
+    await tester.ensureVisible(find.text('Show more'));
+    await tester.tap(find.text('Show more'));
+    expect(more, 1);
+  });
+
   testWidgets('a group with no attendance rule says so, not "once"', (
     tester,
   ) async {
@@ -488,6 +514,7 @@ void main() {
         atLeast: 0,
         onAtLeast: values.add,
         onOpenPerson: (_) {},
+        onMorePeople: () {},
         onRetry: () {},
       ),
     );
@@ -499,16 +526,16 @@ void main() {
   });
 
   testWidgets('a new saved group asks for a name', (tester) async {
-    final name = TextEditingController();
-    addTearDown(name.dispose);
     await pumpPeopleBody(
       tester,
       HostSavedGroupBody(
         state: const HostSavedGroupState.creating(),
         atLeast: 1,
-        name: name,
+        name: '',
+        onName: (_) {},
         onAtLeast: (_) {},
         onOpenPerson: (_) {},
+        onMorePeople: () {},
         onRetry: () {},
       ),
     );
@@ -538,13 +565,13 @@ void main() {
         onAtLeast: (_) {},
         onOpenPerson: (person) => opened.add(person.contactId),
         onRetry: () {},
-        onMoreMembers: () => more++,
+        onMorePeople: () => more++,
       ),
     );
 
     expect(find.text('Picked by hand'), findsOneWidget);
     expect(find.text('40 people'), findsOneWidget);
-    expect(find.text('No longer in your contacts'), findsOneWidget);
+    expect(find.textContaining('No longer in your contacts'), findsOneWidget);
     expect(find.textContaining('people match'), findsNothing);
 
     await tester.tap(find.text('Aanya Sharma'));
