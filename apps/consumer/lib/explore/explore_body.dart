@@ -17,6 +17,7 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/l10n/distance_formatter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -51,9 +52,13 @@ class ExploreBody extends StatefulWidget {
     this.onPersonSeen,
     this.onOpenRecommendation,
     this.failures = const ExploreFailures(),
+    required this.onRetry,
   });
 
   final ExploreState state;
+
+  /// Reads the events again after they failed to load.
+  final VoidCallback onRetry;
 
   /// The clock "Tonight" and day names read from.
   final DateTime now;
@@ -276,7 +281,14 @@ class _ExploreBodyState extends State<ExploreBody> {
           ),
         if (body.failures.refresh case final error?)
           CatchLocalizedErrorBanner(error, context: AppErrorContext.explore),
-        // The screen draws errors in place of the body.
+        // What failed is the list: the search and the chips over it stay.
+        if (state.status == ExploreStatus.error)
+          CatchLocalizedErrorState(
+            state.error!,
+            context: AppErrorContext.explore,
+            mode: CatchErrorStateMode.inline,
+            onRetry: body.onRetry,
+          ),
         if (state.status == ExploreStatus.loading)
           for (final _ in const ['first', 'second'])
             CatchSkeleton.content(
@@ -347,18 +359,25 @@ class _ExploreBodyState extends State<ExploreBody> {
                   variant: CatchButtonVariant.secondary,
                   onPressed: () => body.onQueryChanged(''),
                 )
-              else if (state.format != null)
-                CatchButton(
-                  label: l10n.exploreShowEveryFormat,
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: () => body.onFormatSelected(null),
-                ),
-              if (!state.searching && state.sheetFilterCount > 0)
+              // One way out: clearing the filters also shows every format.
+              else if (state.sheetFilterCount > 0)
                 CatchButton(
                   key: const ValueKey<String>('explore-clear-filters'),
                   label: l10n.exploreExploreScreenLabelClearFilters,
                   variant: CatchButtonVariant.secondary,
                   onPressed: filterActions.onClearFilters,
+                )
+              else if (state.format != null)
+                CatchButton(
+                  label: l10n.exploreShowEveryFormat,
+                  variant: CatchButtonVariant.secondary,
+                  onPressed: () => body.onFormatSelected(null),
+                )
+              else if (body.onChangeCity != null)
+                CatchButton(
+                  label: l10n.exploreChangeCity,
+                  variant: CatchButtonVariant.secondary,
+                  onPressed: body.onChangeCity,
                 ),
             ],
           ),
@@ -485,10 +504,7 @@ class _ExploreBodyState extends State<ExploreBody> {
                               'explore-organizer-${entry.organizer.id}',
                             ),
                             title: entry.organizer.name,
-                            subtitle: _joined([
-                              ..._organizerTags(entry.organizer),
-                              entry.organizer.area,
-                            ]),
+                            subtitle: _organizerLine(l10n, entry.organizer),
                             leading: CatchAvatar.system(
                               size: CatchAvatarSize.md,
                               name: entry.organizer.name,
@@ -754,17 +770,22 @@ String _joined(Iterable<String?> parts) => parts
     .where((part) => part.isNotEmpty)
     .join(' · ');
 
-/// Up to two of the organiser's own tags, leaving out place names the row
-/// already shows.
-List<String> _organizerTags(Organizer organizer) {
+/// What an organiser does and where: "Pub quiz in Khar". The first tag that
+/// is not a place says the first; with no tag the area stands alone.
+String _organizerLine(AppLocalizations l10n, Organizer organizer) {
+  final area = organizer.area.trim();
   final places = {
     organizer.location.trim().toLowerCase(),
     cityLabel(organizer.location.trim()).toLowerCase(),
-    organizer.area.trim().toLowerCase(),
+    area.toLowerCase(),
   };
-  return organizer.tags
+  final tag = organizer.tags
       .map((tag) => tag.trim())
       .where((tag) => tag.isNotEmpty && !places.contains(tag.toLowerCase()))
-      .take(2)
-      .toList(growable: false);
+      .firstOrNull;
+  if (tag == null) return area;
+  final what = '${tag[0].toUpperCase()}${tag.substring(1)}';
+  return area.isEmpty
+      ? what
+      : l10n.exploreOrganizerWhatWhere(what: what, area: area);
 }

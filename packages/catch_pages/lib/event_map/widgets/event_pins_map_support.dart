@@ -5,26 +5,22 @@ class _EventMapPinIconKey {
     required this.activityKindName,
     required this.selected,
     required this.label,
-    required this.maxLabelWidth,
   });
 
   final String activityKindName;
   final bool selected;
   final String? label;
-  final double maxLabelWidth;
 
   @override
   bool operator ==(Object other) {
     return other is _EventMapPinIconKey &&
         other.activityKindName == activityKindName &&
         other.selected == selected &&
-        other.label == label &&
-        other.maxLabelWidth == maxLabelWidth;
+        other.label == label;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(activityKindName, selected, label, maxLabelWidth);
+  int get hashCode => Object.hash(activityKindName, selected, label);
 }
 
 class _MapMarkerGroup {
