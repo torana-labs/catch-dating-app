@@ -7,10 +7,10 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The plan for the night in board order: the format spotlight with its
-/// numbers, the run of show, teams and tables, and the night's options.
-/// Until the night is over each step opens its editor and Add a step adds
-/// one; the screen commits each edit.
+/// The event's plan in board order: the format spotlight with its numbers, the
+/// run of show, teams and tables, and the event's options. Until the event is
+/// over each step opens its editor and Add a step adds one; the screen commits
+/// each edit.
 class HostEventPlanBody extends StatelessWidget {
   const HostEventPlanBody({
     super.key,
@@ -26,7 +26,7 @@ class HostEventPlanBody extends StatelessWidget {
 
   final HostEventPlanState state;
 
-  /// The night's options as the host has them now, saved or not.
+  /// The event's options as the host has them now, saved or not.
   final Map<HostEventPlanOption, bool> options;
   final void Function(HostEventPlanOption option, bool on) onOption;
   final VoidCallback onRetry;
@@ -38,13 +38,13 @@ class HostEventPlanBody extends StatelessWidget {
   /// Opens the editor for a new last step; null while steps are locked.
   final VoidCallback? onAddStep;
 
-  /// Opens the event's editor, where a night without a plan picks its
+  /// Opens the event's editor, where an event without a plan picks its
   /// format; null hides the button.
   final VoidCallback? onEditEvent;
 
-  /// The setup the old event screen kept for before the night (what the
-  /// plan still lacks, how many guests it is set for and the room layout),
-  /// under the night's options.
+  /// The setup the old event screen kept for before the event (what the plan
+  /// still lacks, how many guests it is set for and the room layout), under the
+  /// event's options.
   final List<Widget> setup;
 
   @override
@@ -135,28 +135,26 @@ class HostEventPlanBody extends StatelessWidget {
           CatchSection(
             title: l10n.hostEventsPlanRunOfShow,
             empty: l10n.hostEventsPlanRunOfShowEmpty,
+            footer:
+                state.steps.any(
+                  (step) => step.step.attendeeExperience.trim().isNotEmpty,
+                )
+                ? CatchText(
+                    l10n.hostEventsPlanRunOfShowNote,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  )
+                : null,
             children: [
               for (final (index, step) in state.steps.indexed)
-                if (state.stepsEditable && onEditStep != null)
-                  CatchIndexRow(
-                    key: ValueKey<String>('host-event-plan-step-$index'),
-                    title: step.step.title,
-                    subtitle: step.step.attendeeExperience.trim().isEmpty
-                        ? null
-                        : l10n.hostEventsStepGuestsSee(
-                            what: step.step.attendeeExperience,
-                          ),
-                    time: EventFormatters.time(step.startsAt),
-                    density: CatchIndexRowSize.compact,
-                    end: const CatchRowEnd.opens(),
-                    onTap: () => onEditStep!(index),
-                  )
-                else
-                  HostEventStepRow.plan(
-                    key: ValueKey<String>('host-event-plan-step-$index'),
-                    step: step.step,
-                    startsAt: step.startsAt,
-                  ),
+                HostEventStepRow.plan(
+                  key: ValueKey<String>('host-event-plan-step-$index'),
+                  step: step.step,
+                  startsAt: step.startsAt,
+                  onTap: state.stepsEditable && onEditStep != null
+                      ? () => onEditStep!(index)
+                      : null,
+                ),
               if (state.stepsEditable && onAddStep != null)
                 CatchField.add(
                   key: const ValueKey<String>('host-event-plan-add-step'),
@@ -207,7 +205,7 @@ class HostEventPlanBody extends StatelessWidget {
   }
 }
 
-/// One of the night's options as a row with its switch.
+/// One of the event's options as a row with its switch.
 class _HostEventPlanOptionRow extends StatelessWidget {
   const _HostEventPlanOptionRow({
     super.key,

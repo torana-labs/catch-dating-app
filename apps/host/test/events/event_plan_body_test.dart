@@ -70,6 +70,12 @@ void main() {
       find.byKey(const ValueKey<String>('host-event-plan-add-step')),
     );
     expect(opened, [1, 'add']);
+    // What the line under a step is, is said once for all of them.
+    expect(
+      find.text('The line under each step is what guests see.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Guests see:'), findsNothing);
   });
 
   testWidgets('a locked plan reads its steps without editing', (tester) async {
