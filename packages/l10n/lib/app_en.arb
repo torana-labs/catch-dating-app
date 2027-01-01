@@ -2074,6 +2074,58 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_form_field_label"
   },
+  "coreCatchFieldVisiblecopySelect": "Select",
+  "@coreCatchFieldVisiblecopySelect": {
+    "description": "Product copy used by packages/platform/lib/l10n/catch_ui_copy.dart (visibleCopy).",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
+  "coreCatchFieldChooseOne": "Choose one",
+  "@coreCatchFieldChooseOne": {
+    "description": "Empty box of a field whose value is picked from a list; the label is right above it.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
+  "coreCatchFieldChooseSeveral": "Choose one or more",
+  "@coreCatchFieldChooseSeveral": {
+    "description": "Empty box of a field that takes several values from a list.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
+  "coreCatchFieldKeepOne": "Keep at least one.",
+  "@coreCatchFieldKeepOne": {
+    "description": "Under a field that takes several values, after a tap on the last one, which stays.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
+  "coreCatchFieldBetween": "Enter between {min} and {max}",
+  "@coreCatchFieldBetween": {
+    "description": "Under a number field left with a number outside its limits.",
+    "placeholders": {"min": {"type": "String", "example": "₹1"}, "max": {"type": "String", "example": "₹1,00,000"}},
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
+  "coreCatchFieldAtLeast": "Enter {min} or more",
+  "@coreCatchFieldAtLeast": {
+    "description": "Under a number field left with a number below its lowest.",
+    "placeholders": {"min": {"type": "String", "example": "₹1"}},
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
+  "coreCatchFieldAtMost": "Enter {max} or less",
+  "@coreCatchFieldAtMost": {
+    "description": "Under a number field left with a number above its highest.",
+    "placeholders": {"max": {"type": "String", "example": "50"}},
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.widgets.catch_field"
+  },
   "coreCatchFormValidationRequired": "{field} is required",
   "@coreCatchFormValidationRequired": {
     "description": "Schema-derived validation message for an empty required form field.",
@@ -4585,14 +4637,7 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.edit_hosted_event_screen"
   },
-  "hostsEditHostedEventScreenBodyInvalid": "Invalid",
-  "@hostsEditHostedEventScreenBodyInvalid": {
-    "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (body).",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.presentation.edit_hosted_event_screen"
-  },
-  "hostsEditHostedEventScreenBodyMustBe0": "Must be > 0",
+  "hostsEditHostedEventScreenBodyMustBe0": "Enter a distance above 0",
   "@hostsEditHostedEventScreenBodyMustBe0": {
     "description": "Product copy used by apps/host/lib/presentation/edit_hosted_event_screen.dart (body).",
     "x-audience": "host",
@@ -10653,13 +10698,6 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_adaptive_picker"
   },
-  "coreCatchFieldVisiblecopySelect": "Select",
-  "@coreCatchFieldVisiblecopySelect": {
-    "description": "Product copy used by packages/platform/lib/l10n/catch_ui_copy.dart (visibleCopy).",
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "core.widgets.catch_field"
-  },
   "coreCatchOtpCodeFieldSemanticLabel": "One-time code",
   "@coreCatchOtpCodeFieldSemanticLabel": {
     "description": "Accessibility label for the one-time verification-code input, supplied by app callers.",
@@ -11023,38 +11061,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_companion_screen_state"
   },
-  "eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointPeople": "{toInt} people",
-  "@eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointPeople": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart (visibleCopy).",
-    "placeholders": {
-      "toInt": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_structure_config_editor"
-  },
-  "eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointTolowercase": "{toInt} {toLowerCase}",
-  "@eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointTolowercase": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart (visibleCopy).",
-    "placeholders": {
-      "toInt": {},
-      "toLowerCase": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_structure_config_editor"
-  },
-  "eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointValue2": "{toInt} {value2}",
-  "@eventSuccessEventSuccessStructureConfigEditorVisiblecopyTointValue2": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_structure_config_editor.dart (visibleCopy).",
-    "placeholders": {
-      "toInt": {},
-      "value2": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_structure_config_editor"
-  },
   "eventSuccessEventSuccessHostOverridesVisiblecopyAddAtLeastOne": "Add at least one group.",
   "@eventSuccessEventSuccessHostOverridesVisiblecopyAddAtLeastOne": {
     "description": "Product copy used by apps/host/lib/live/assistance/assignments/event_success_host_rotation_section.dart, apps/host/lib/live/assistance/assignments/event_success_host_pod_section.dart (visibleCopy).",
@@ -11110,16 +11116,6 @@
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_overrides"
-  },
-  "eventSuccessEventSuccessHostSetupVisiblecopyToint": "{toInt}",
-  "@eventSuccessEventSuccessHostSetupVisiblecopyToint": {
-    "description": "Product copy used by apps/host/lib/live/assistance/event_success_target_attendees_field.dart (visibleCopy).",
-    "placeholders": {
-      "toInt": {}
-    },
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.host_parts.event_success_host_setup"
   },
   "eventSuccessEventSuccessHostSetupVisiblecopyDecreaseTargetAttendees": "Fewer guests",
   "@eventSuccessEventSuccessHostSetupVisiblecopyDecreaseTargetAttendees": {
@@ -12464,16 +12460,6 @@
     "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
-  },
-  "coreCatchFieldVisiblecopySelectTolowercase": "Select {toLowerCase}",
-  "@coreCatchFieldVisiblecopySelectTolowercase": {
-    "description": "Product copy used by packages/platform/lib/l10n/catch_ui_copy.dart (visibleCopy).",
-    "placeholders": {
-      "toLowerCase": {}
-    },
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "core.widgets.catch_field"
   },
   "coreCatchFieldVisiblecopyAddFieldLabel": "Add {fieldLabel}",
   "@coreCatchFieldVisiblecopyAddFieldLabel": {
@@ -17888,7 +17874,7 @@
   "@eventAssistanceLateJoinMaximum": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceLateJoinMaximumBody": "The most one late guest can get. At 0 we send none, but the directions are still there.",
   "@eventAssistanceLateJoinMaximumBody": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceLateJoinGap": "Minutes between messages",
+  "eventAssistanceLateJoinGap": "Time between messages",
   "@eventAssistanceLateJoinGap": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceLateJoinGapBody": "We send another only if the place to join changes, and never sooner than this.",
   "@eventAssistanceLateJoinGapBody": {"description": "Host late arrival settings shared by live and rehearsal adapters.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},

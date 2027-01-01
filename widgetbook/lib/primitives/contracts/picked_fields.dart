@@ -2,6 +2,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/contract_preview.dart';
+import 'package:widgetbook_workspace/preview_layout_contracts.dart';
 
 void _ignore(Object? value) {}
 void _open() {}
@@ -166,6 +167,80 @@ Widget catchChoiceFieldContractStates(BuildContext context) {
     ],
   );
 }
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchMultiChoiceField,
+  path: '[Core primitives]/Inputs',
+)
+Widget catchMultiChoiceFieldContractStates(BuildContext context) {
+  const stops = [
+    CatchSelectionMenuItem(value: 'water', label: 'Water'),
+    CatchSelectionMenuItem(value: 'photo', label: 'Photo spot'),
+    CatchSelectionMenuItem(value: 'regroup', label: 'Regroup point'),
+  ];
+  final rooms = [
+    for (var room = 1; room <= 40; room++)
+      CatchSelectionMenuItem(value: 'room-$room', label: 'Room $room'),
+  ];
+  return WidgetbookContractFrame(
+    title: 'CatchMultiChoiceField',
+    contractId: 'catch.field.multi_choice',
+    states: const ['in-view', 'long-list', 'empty', 'error', 'locked'],
+    children: [
+      for (final (state, values, options, error, locked) in [
+        ('in-view', {'water', 'photo'}, stops, null, false),
+        ('long-list', {'room-3', 'room-12'}, rooms, null, false),
+        ('empty', <String>{}, rooms, null, false),
+        ('error', <String>{}, stops, 'Pick at least one stop.', false),
+        ('locked', {'water'}, stops, null, true),
+      ])
+        WidgetbookContractStateCard(
+          label: state,
+          child: CatchMultiChoiceField<String>(
+            label: options == stops ? 'Stops' : 'Rooms',
+            values: values,
+            options: options,
+            error: error,
+            onChanged: locked ? null : (_) {},
+          ),
+        ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchMultiChoiceSheet,
+  path: '[Core primitives]/Sheets',
+)
+Widget catchMultiChoiceSheetContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'CatchMultiChoiceSheet',
+      contractId: 'catch.menu.multi_choice_sheet',
+      states: const ['short-list', 'long-list'],
+      children: [
+        for (final (state, count) in const [
+          ('short-list', 9),
+          ('long-list', 40),
+        ])
+          WidgetbookContractStateCard(
+            label: state,
+            child: SizedBox(
+              height: WidgetbookPreviewLayout.profileSheetPreviewHeight,
+              child: CatchMultiChoiceSheet<int>(
+                title: 'Rooms',
+                values: const {3, 7},
+                options: [
+                  for (var room = 1; room <= count; room++)
+                    CatchSelectionMenuItem(value: room, label: 'Room $room'),
+                ],
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+      ],
+    );
 
 @widgetbook.UseCase(
   name: 'Contract states',

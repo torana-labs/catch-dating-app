@@ -15,6 +15,10 @@ Map<String, String?> _words(CatchCopy copy) {
     :noMatches,
     :duration,
     :noName,
+    :chooseOne,
+    :chooseSeveral,
+    :keepOne,
+    :outsideLimits,
   ) = copy;
   final validation = field.validation;
   return {
@@ -24,6 +28,11 @@ Map<String, String?> _words(CatchCopy copy) {
     'fewer': fewer('Places'),
     'more': more('Places'),
     'no name': noName,
+    'choose one': chooseOne,
+    'choose several': chooseSeveral,
+    'keep one': keepOne,
+    for (final (min, max) in [('1', '9'), ('1', null), (null, '9')])
+      'outside $min $max': outsideLimits(min, max),
     'optional': field.label.optionalLabel,
     'optional suffix': field.label.optionalSuffix,
     'optional spoken': field.label.optionalSemantics('Name'),
@@ -40,9 +49,6 @@ Map<String, String?> _words(CatchCopy copy) {
     'saving spoken': field.savingSemanticLabel,
     'saved spoken': field.savedSemanticLabel,
     'empty': field.emptyValueText(' Home City '),
-    'select': field.selectPlaceholder(' Home City '),
-    'select nameless': field.selectPlaceholder(null),
-    'select blank': field.selectPlaceholder(' '),
     'clear field': field.clearTooltip('Name'),
     'clear nameless field': field.clearTooltip(null),
     'search': search.searchLabel,

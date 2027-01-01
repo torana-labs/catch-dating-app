@@ -26,7 +26,6 @@ const copy = CatchFieldCopy(
   savingSemanticLabel: 'Saving',
   savedSemanticLabel: 'Saved',
   emptyValueText: label,
-  selectPlaceholder: nullableLabel,
   clearTooltip: nullableLabel,
 );
 const constraint = CatchContractFieldConstraints(

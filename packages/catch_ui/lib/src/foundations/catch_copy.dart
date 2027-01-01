@@ -23,6 +23,10 @@ class CatchCopy {
     required this.noMatches,
     required this.duration,
     required this.noName,
+    required this.chooseOne,
+    required this.chooseSeveral,
+    required this.keepOne,
+    required this.outsideLimits,
   });
 
   final CatchFieldCopy field;
@@ -42,6 +46,18 @@ class CatchCopy {
 
   /// Stands in for a person whose name is not known.
   final String noName;
+
+  /// What an empty box says when its page has nothing better: the label is
+  /// right above it.
+  final String chooseOne;
+  final String chooseSeveral;
+
+  /// Why the last of several choices can't be taken out.
+  final String keepOne;
+
+  /// What a number field says about a number outside its limits, given the
+  /// limits as it writes them. At least one of them is set.
+  final String Function(String? min, String? max) outsideLimits;
 
   /// What the pieces say outside every scope, as in a test or a story. It
   /// matches the app's own English word for word.
@@ -65,7 +81,6 @@ class CatchCopy {
       savingSemanticLabel: 'Saving',
       savedSemanticLabel: 'Saved',
       emptyValueText: _emptyValueText,
-      selectPlaceholder: _selectPlaceholder,
       clearTooltip: _clearFieldTooltip,
     ),
     search: CatchSearchFieldCopy(
@@ -90,6 +105,10 @@ class CatchCopy {
     noMatches: 'No matches',
     duration: _duration,
     noName: 'No name',
+    chooseOne: 'Choose one',
+    chooseSeveral: 'Choose one or more',
+    keepOne: 'Keep at least one.',
+    outsideLimits: _outsideLimits,
   );
 }
 
@@ -121,10 +140,11 @@ String _patternMessage(String label) => 'Enter a valid $label';
 String _characters(int count) =>
     count == 1 ? '1 character' : '$count characters';
 String _emptyValueText(String title) => 'Add ${title.trim().toLowerCase()}';
-String _selectPlaceholder(String? title) {
-  final name = title?.trim() ?? '';
-  return name.isEmpty ? 'Select' : 'Select ${name.toLowerCase()}';
-}
+String _outsideLimits(String? min, String? max) => switch ((min, max)) {
+  (final min?, final max?) => 'Enter between $min and $max',
+  (final min?, null) => 'Enter $min or more',
+  (null, final max) => 'Enter $max or less',
+};
 
 String _clearFieldTooltip(String? title) => _clearTooltip(title ?? 'field');
 String _clearTooltip(String label) => 'Clear $label';

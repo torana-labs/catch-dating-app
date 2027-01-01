@@ -40,18 +40,16 @@ class FormProfileValueField extends StatelessWidget {
     final value = draft.profile[key];
     if (key == 'languages' || key == 'interestedInGenders') {
       return CatchFieldLanes.single(
-        child: CatchField<String>.choices(
-          copy: catchFieldCopy(l10n),
+        child: CatchMultiChoiceField<String>(
           key: ValueKey('edit-$key'),
-          title: label,
-          contract: contract,
-          contractValueBuilder: (v) => v,
-          values: values.keys.toList(),
-          itemLabelBuilder: (v) => values[v]!,
-          selected: value is List ? value.cast<String>().toSet() : <String>{},
-          mode: CatchChipMode.multiple,
-          allowEmptySelection: true,
-          onSelectionChanged: (values) => onChanged(values.toList()),
+          label: label,
+          optional: true,
+          values: value is List ? value.cast<String>().toSet() : const {},
+          options: [
+            for (final MapEntry(key: name, value: word) in values.entries)
+              CatchSelectionMenuItem(value: name, label: word),
+          ],
+          onChanged: (values) => onChanged(values.toList()),
         ),
       );
     }

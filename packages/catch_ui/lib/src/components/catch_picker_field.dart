@@ -43,7 +43,7 @@ class CatchPickerField extends StatefulWidget with CatchOutlinedField {
   final String? error;
   final bool optional;
 
-  /// What the empty box says; null says "Select" and the label.
+  /// What the empty box says; null says "Choose one".
   final String? placeholder;
 
   /// What opens; null is the chevron of a list.
@@ -70,7 +70,7 @@ class _CatchPickerFieldState extends State<CatchPickerField> {
     final error = widget.error?.trim() ?? '';
     final text = widget.text;
     final placeholder =
-        widget.placeholder ?? copy.selectPlaceholder(widget.label);
+        widget.placeholder ?? CatchCopyScope.of(context).chooseOne;
     final style = CatchTextStyles.fieldRowValue(
       context,
       color: text == null

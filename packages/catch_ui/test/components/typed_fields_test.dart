@@ -507,6 +507,88 @@ void main() {
     });
   });
 
+  testWidgets('a number says what may go in once its box is left', (
+    tester,
+  ) async {
+    const limits = {
+      'both': CatchFieldLimits(min: 100, max: 10000000),
+      'least': CatchFieldLimits(min: 1),
+      'most': CatchFieldLimits(max: 50),
+    };
+    Widget field(String name, {String? error, bool money = false}) =>
+        MaterialApp(
+          theme: CatchTheme.light,
+          home: Scaffold(
+            body: CatchFormScope(
+              limits: limits,
+              child: Column(
+                children: [
+                  if (money)
+                    _Held<int?>(
+                      null,
+                      <int?>[],
+                      (value, onChanged) => CatchMoneyField(
+                        field: name,
+                        label: 'Price',
+                        currency: _rupee,
+                        amount: value,
+                        error: error,
+                        onChanged: onChanged,
+                      ),
+                    )
+                  else
+                    _Held<num?>(
+                      null,
+                      <num?>[],
+                      (value, onChanged) => CatchNumberField(
+                        field: name,
+                        label: 'Distance',
+                        unit: 'km',
+                        value: value,
+                        error: error,
+                        onChanged: onChanged,
+                      ),
+                    ),
+                  const TextField(key: ValueKey('next')),
+                ],
+              ),
+            ),
+          ),
+        );
+    Future<void> leave(String typed) async {
+      final box = find.descendant(
+        of: find.byWidgetPredicate(
+          (widget) => widget is CatchNumberField || widget is CatchMoneyField,
+        ),
+        matching: find.byType(TextField),
+      );
+      await tester.enterText(box, typed);
+      await pumpUi(tester);
+      expect(find.textContaining('Enter '), findsNothing, reason: 'typing');
+      await tester.tap(find.byKey(const ValueKey('next')));
+      await pumpUi(tester);
+    }
+
+    for (final (name, money, wrong, said, right) in [
+      ('both', true, '2,00,000', 'Enter between ₹1 and ₹1,00,000', '500'),
+      ('least', false, '0', 'Enter 1 km or more', '5'),
+      ('most', false, '70', 'Enter 50 km or less', '40'),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(field(name, money: money));
+      await leave(wrong);
+      expect(find.text(said), findsOneWidget, reason: name);
+      await leave(right);
+      expect(find.textContaining('Enter '), findsNothing, reason: name);
+    }
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(field('most', error: 'Ask the venue first.'));
+    await leave('70');
+    expect(find.text('Ask the venue first.'), findsOneWidget);
+    expect(find.textContaining('Enter '), findsNothing);
+  });
+
   group('CatchMoneyField', () {
     Widget field(
       List<int?> reported, {

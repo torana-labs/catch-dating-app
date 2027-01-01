@@ -1,7 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:catch_ui/src/components/catch_currency.dart';
 import 'package:catch_ui/src/components/catch_field.dart';
 import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
+import 'package:catch_ui/src/components/catch_field_limits.dart';
 import 'package:catch_ui/src/components/catch_form_scope.dart';
+import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,8 +13,9 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// It reports the number, or null while the box is empty. Only digits go in,
 /// and a decimal point where [decimals] allows one. The bounds come from the
-/// form (`CatchFormScope`), where [field] names it; the form says what is wrong
-/// with a number outside them. A small whole number people step through is a
+/// form (`CatchFormScope`), where [field] names it. Once the box is left, the
+/// field says what may go in when its number is outside them, unless [error]
+/// says something else. A small whole number people step through is a
 /// `CatchStepperField`, and money is a `CatchMoneyField`.
 class CatchNumberField extends StatefulWidget with CatchOutlinedField {
   const CatchNumberField({
@@ -84,6 +89,32 @@ class _CatchNumberFieldState extends State<CatchNumberField> {
     super.dispose();
   }
 
+  /// Left at least once, so a number outside the limits is no longer on its way
+  /// to one inside them.
+  bool _left = false;
+
+  /// What to say about a number outside [limits], which count money in its
+  /// smallest coin as contracts do.
+  String? _outside(CatchFieldLimits limits) {
+    final value = widget.value;
+    if (!_left || value == null) return null;
+    final coins = math.pow(10, widget.currency?.decimals ?? 0);
+    // Nothing below zero can be typed, so a limit there is not worth saying.
+    final lowest = limits.min;
+    final min = lowest == null || lowest <= 0 ? null : lowest / coins;
+    final max = limits.max == null ? null : limits.max! / coins;
+    if ((min == null || value >= min) && (max == null || value <= max)) {
+      return null;
+    }
+    String say(num limit) =>
+        '${widget.currency?.symbol ?? ''}${_textOf(limit)}';
+    final unit = widget.unit == null ? '' : ' ${widget.unit}';
+    return CatchCopyScope.of(context).outsideLimits(
+      min == null ? null : '${say(min)}${max == null ? unit : ''}',
+      max == null ? null : '${say(max)}$unit',
+    );
+  }
+
   int get _decimals => widget.currency?.decimals ?? widget.decimals;
 
   String _textOf(num? value) => switch (value) {
@@ -101,11 +132,16 @@ class _CatchNumberFieldState extends State<CatchNumberField> {
   Widget build(BuildContext context) {
     final decimals = _decimals;
     final onChanged = widget.onChanged;
+    final limits = CatchFormScope.limitsOf(context, widget.field);
+    final error = widget.error ?? _outside(limits);
     return CatchField.input(
       title: widget.label,
       titleMaxLines: 3,
       controller: _controller,
-      contract: CatchFormScope.limitsOf(context, widget.field).constraints,
+      contract: limits.constraints,
+      onFocusChanged: (focused) {
+        if (!focused && !_left) setState(() => _left = true);
+      },
       onChanged: onChanged == null
           ? null
           : (text) {
@@ -117,10 +153,10 @@ class _CatchNumberFieldState extends State<CatchNumberField> {
         field: widget.field,
         optional: widget.optional,
         empty: widget.value == null,
-        error: widget.error,
+        error: error,
       ),
       helperText: widget.help,
-      errorText: widget.error,
+      errorText: error,
       prefixText: widget.currency?.symbol,
       suffixText: widget.unit,
       states: {if (onChanged == null) WidgetState.disabled},
