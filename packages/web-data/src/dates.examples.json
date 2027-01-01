@@ -1,5 +1,5 @@
 {
-  "about": "One list of dates and how Outmore writes them. packages/web-data/src/dates.test.ts holds the website to it. Each date is the time on the clock where it is read.",
+  "about": "One list of dates and how the apps and the website write them. packages/web-data/src/dates.test.ts holds the website to it. Each date is the time on the clock where it is read.",
   "examples": [
     {
       "at": "2026-12-12T18:30:00",

@@ -7,7 +7,9 @@ import type {OwnerViewController} from "../../controllers/useOwnerViewController
 const copy = ownerViewCopy.insights;
 
 /** "8 Nov" from a YYYY-MM-DD day. */
-export const ownerDayLabel = (date: string): string => monthDay(date, "UTC");
+export function ownerDayLabel(date: string): string {
+  return monthDay(date, "UTC");
+}
 
 /** Visits in each of the last four whole weeks of the window, oldest first, labelled by their first day. */
 export function ownerWeeks(days: readonly {date: string; visits: number}[]): {label: string; value: number}[] {
