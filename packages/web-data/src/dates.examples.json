@@ -1,0 +1,33 @@
+{
+  "about": "One list of dates and how Outmore writes them. packages/web-data/src/dates.test.ts holds the website to it. Each date is the time on the clock where it is read.",
+  "examples": [
+    {
+      "at": "2026-12-12T18:30:00",
+      "shortMonth": "Dec", "longMonth": "December", "shortWeekday": "Sat", "longWeekday": "Saturday",
+      "weekdayDayMonth": "Sat 12 Dec", "longDate": "Saturday 12 Dec", "monthDay": "12 Dec", "monthDayLong": "12 December",
+      "monthDayTime": "12 Dec, 6:30 PM", "monthDayYear": "12 Dec 2026", "time": "6:30 PM", "clock": "6:30",
+      "dateTime": "12 Dec 2026 · 6:30 PM"
+    },
+    {
+      "at": "2026-09-01T00:05:00",
+      "shortMonth": "Sep", "longMonth": "September", "shortWeekday": "Tue", "longWeekday": "Tuesday",
+      "weekdayDayMonth": "Tue 1 Sep", "longDate": "Tuesday 1 Sep", "monthDay": "1 Sep", "monthDayLong": "1 September",
+      "monthDayTime": "1 Sep, 12:05 AM", "monthDayYear": "1 Sep 2026", "time": "12:05 AM", "clock": "12:05",
+      "dateTime": "1 Sep 2026 · 12:05 AM"
+    },
+    {
+      "at": "2027-05-09T12:00:00",
+      "shortMonth": "May", "longMonth": "May", "shortWeekday": "Sun", "longWeekday": "Sunday",
+      "weekdayDayMonth": "Sun 9 May", "longDate": "Sunday 9 May", "monthDay": "9 May", "monthDayLong": "9 May",
+      "monthDayTime": "9 May, 12:00 PM", "monthDayYear": "9 May 2027", "time": "12:00 PM", "clock": "12:00",
+      "dateTime": "9 May 2027 · 12:00 PM"
+    },
+    {
+      "at": "2028-02-29T09:07:00",
+      "shortMonth": "Feb", "longMonth": "February", "shortWeekday": "Tue", "longWeekday": "Tuesday",
+      "weekdayDayMonth": "Tue 29 Feb", "longDate": "Tuesday 29 Feb", "monthDay": "29 Feb", "monthDayLong": "29 February",
+      "monthDayTime": "29 Feb, 9:07 AM", "monthDayYear": "29 Feb 2028", "time": "9:07 AM", "clock": "9:07",
+      "dateTime": "29 Feb 2028 · 9:07 AM"
+    }
+  ]
+}
