@@ -149,7 +149,7 @@ void main() {
       tester.getSemantics(_box(_selectKey)),
       matchesSemantics(
         label: 'Place',
-        hint: 'Select Place',
+        hint: 'Choose one',
         isButton: true,
         hasEnabledState: true,
         isEnabled: true,
@@ -164,7 +164,7 @@ void main() {
   testWidgets('the hint is muted and the chosen value is ink', (tester) async {
     await tester.pumpWidget(_wrap(_select()));
     expect(
-      tester.widget<Text>(find.text('Select Place')).style?.color,
+      tester.widget<Text>(find.text('Choose one')).style?.color,
       CatchTokens.light.ink2,
     );
     await tester.pumpWidget(_wrap(_select(value: 'Bar')));

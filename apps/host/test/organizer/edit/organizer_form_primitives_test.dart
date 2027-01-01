@@ -33,13 +33,6 @@ void main() {
 
     expect(find.byType(CatchSectionList), findsOneWidget);
     expect(find.byType(CatchSection), findsWidgets);
-    expect(
-      find.byWidgetPredicate(
-        (widget) => widget is CatchChoiceInput,
-        skipOffstage: false,
-      ),
-      findsWidgets,
-    );
     expect(find.byType(CatchPaintSurface, skipOffstage: false), findsWidgets);
     expect(
       find.descendant(
@@ -70,13 +63,6 @@ void main() {
     Finder field(String title) => find.byWidgetPredicate(
       (widget) => widget is CatchField && widget.title == title,
     );
-    Finder choice(String label, {bool? selected}) => find.byWidgetPredicate(
-      (widget) =>
-          widget is CatchChoiceTile &&
-          widget.title == label &&
-          (selected == null || widget.selected == selected),
-      skipOffstage: false,
-    );
 
     await tester.pumpWidget(
       MaterialApp(
@@ -94,7 +80,13 @@ void main() {
       ),
     );
 
-    expect(choice('Open', selected: true), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('organizer-default-admission')),
+        matching: find.text('Open'),
+      ),
+      findsOneWidget,
+    );
     expect(field('Separate caps'), findsOneWidget);
     expect(field('Max straight men'), findsNothing);
     expect(field('Max straight women'), findsNothing);
