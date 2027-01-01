@@ -55,7 +55,9 @@ void main() {
           expect(optional.left, moreOrLessEquals(name.right, epsilon: 1));
         } else {
           expect(optional.top, greaterThanOrEqualTo(name.bottom - 1));
-          expect(optional.left, name.left);
+          // The space before the word stays outside, so the word itself
+          // starts where the name does.
+          expect(optional.left, lessThan(name.left));
         }
       }
     },

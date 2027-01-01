@@ -85,7 +85,7 @@ void main() {
     await tester.tap(find.text('Social runs'));
     await tester.tap(find.byKey(const ValueKey('host-setup-logo')));
     expect(formats, [
-      {HostSetupFormat.run},
+      {HostSetupFormat.games, HostSetupFormat.dinner, HostSetupFormat.run},
     ]);
     expect(logo, 1);
   });

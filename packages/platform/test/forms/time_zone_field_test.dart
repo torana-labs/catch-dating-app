@@ -50,7 +50,7 @@ void main() {
     expect(picked, ['Asia/Kolkata']);
   });
 
-  testWidgets('a zone saved under an old name still shows', (tester) async {
+  testWidgets('a saved zone that no longer exists still shows', (tester) async {
     await pump(tester, 'US/Pacific');
     expect(find.text('Pacific'), findsOneWidget);
   });

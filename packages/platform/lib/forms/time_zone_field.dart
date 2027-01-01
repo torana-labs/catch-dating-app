@@ -1,5 +1,6 @@
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/country_markets.dart';
+import 'package:catch_platform/time/time_zone_calendar.dart';
 import 'package:catch_platform/time/time_zone_catalog.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -69,12 +70,16 @@ class _TimeZoneFieldState extends State<TimeZoneField> {
         market.timeZone: market.label,
     };
     return [
-      // A zone saved under an old name stays in the list.
+      // What was saved stays in the list, even a name no zone has: hosts could
+      // once type anything.
       for (final zone in {...timeZoneIdentifiers(), ?value})
         CatchSelectionMenuItem(
           value: zone,
           label: timeZonePlace(zone),
-          sublabel: [?countries[zone], timeZoneUtcOffset(zone, on)].join(' · '),
+          sublabel: [
+            ?countries[zone],
+            if (isIanaTimeZone(zone)) timeZoneUtcOffset(zone, on),
+          ].join(' · '),
           searchTerms: [zone, ...?cities[zone]],
         ),
     ];

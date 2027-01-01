@@ -259,7 +259,10 @@ void main() {
       expect(typed('area').readOnly, isFalse);
       await tester.tap(find.text('Social runs'));
       await tester.tap(find.byKey(const ValueKey('page-edit-logo')));
-      expect(calls, [CatchFormat.run, 'logo']);
+      expect(calls, [
+        {CatchFormat.games, CatchFormat.dinner, CatchFormat.run},
+        'logo',
+      ]);
     });
 
     testWidgets('a host without the page or event permission changes nothing', (
