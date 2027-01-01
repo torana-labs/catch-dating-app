@@ -279,14 +279,13 @@ class CatchTopBar extends StatelessWidget {
     );
     final trailingRows = trailing.rows;
 
-    // Under enlarged text a pushed title takes more lines and the bar grows to
-    // fit it. A tab's own title and the live console keep one, as does a bar
-    // over a title card, which already shows the title whole.
+    // Under enlarged text a title takes more lines and the bar grows to fit it.
+    // The live console's keeps one, as do the wordmark and the title of a bar
+    // over a title card, which already shows it whole.
     final titleWraps =
         !(carded && collapse != null) &&
-        (variant == CatchTopBarVariant.tool ||
-            variant == CatchTopBarVariant.subject ||
-            variant == CatchTopBarVariant.step) &&
+        variant != CatchTopBarVariant.live &&
+        subBrand == null &&
         MediaQuery.textScalerOf(context).scale(1) >=
             CatchTopBarTokens.titleWrapTextScale;
     Widget? titleText = title == null

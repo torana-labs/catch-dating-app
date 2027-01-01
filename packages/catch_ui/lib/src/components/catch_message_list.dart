@@ -103,7 +103,8 @@ class CatchMessageList<T> extends StatelessWidget {
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       itemCount: count + (header == null ? 0 : 1),
       itemBuilder: (context, index) {
-        if (index == count) return header!;
+        // In the middle, where a conversation has everything nobody wrote.
+        if (index == count) return Center(child: header);
         final at = count - 1 - index;
         return itemBuilder(
           context,
