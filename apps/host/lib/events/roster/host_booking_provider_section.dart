@@ -100,9 +100,11 @@ class HostBookingProviderSection extends StatelessWidget {
             ];
         return CatchSection(
           title: l10n.hostsOperationalRosterProviderTitle,
-          note: l10n.hostsOperationalRosterProviderBody(
-            provider: hostBookingProviderText(l10n, provider),
-          ),
+          note: provider == ExternalBookingProvider.generic
+              ? null
+              : l10n.hostsOperationalRosterProviderBody(
+                  provider: hostBookingProviderText(l10n, provider),
+                ),
           footer: actions.isEmpty && error == null
               ? null
               : CatchStack(
@@ -117,7 +119,7 @@ class HostBookingProviderSection extends StatelessWidget {
                         label: label,
                         variant: action == HostGuestIntakeAction.disconnecting
                             ? CatchButtonVariant.quiet
-                            : CatchButtonVariant.primary,
+                            : CatchButtonVariant.secondary,
                         fullWidth: true,
                         status: busy == action
                             ? CatchButtonStatus.loading

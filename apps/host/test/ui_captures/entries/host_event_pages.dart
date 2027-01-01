@@ -370,6 +370,7 @@ List<Object> _checkInSources() => [
 
 Future<void> _updateGuests(WidgetTester tester) async {
   await tester.ensureVisible(find.text('Update now'));
+  await pumpFeatureUi(tester);
   await tester.tap(find.text('Update now'));
   await pumpFeatureUi(tester);
 }
