@@ -41,7 +41,10 @@ class LaunchAccessApplicationScreen extends ConsumerWidget {
     if (applicationState != null &&
         applicationState.hasData &&
         (application == null || application.status.canEditApplication)) {
-      return LaunchAccessApplicationForm(application: application);
+      return LaunchAccessApplicationForm(
+        key: ValueKey<String>(uid),
+        application: application,
+      );
     }
 
     return CatchRoot(
