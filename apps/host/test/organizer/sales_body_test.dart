@@ -507,6 +507,6 @@ void main() {
     expect(find.text('−₹28.32'), findsOneWidget);
     expect(find.text('₹971.68'), findsOneWidget);
     expect(find.text('pay_test_1'), findsOneWidget);
-    expect(find.text('Copy payment ID'), findsOneWidget);
+    expect(find.byKey(const ValueKey('host-sale-copy-id')), findsOneWidget);
   });
 }
