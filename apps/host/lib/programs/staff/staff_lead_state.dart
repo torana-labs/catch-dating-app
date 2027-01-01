@@ -23,8 +23,8 @@ class StaffLeadState {
   /// A board of the usual shape, drawn grey while the real one loads.
   static final sample = StaffLeadState(
     status: StaffLeadStatus.content,
-    next: _sampleFunction,
-    runOfShow: [_sampleFunction, _sampleFunction, _sampleFunction],
+    next: _sampleFunction(1),
+    runOfShow: [_sampleFunction(1), _sampleFunction(2), _sampleFunction(3)],
   );
 
   const StaffLeadState.error() : this(status: StaffLeadStatus.error);
@@ -94,8 +94,9 @@ class StaffLeadState {
   final List<ProgramFunction> runOfShow;
 }
 
-final _sampleFunction = ProgramFunction(
-  functionId: 'loading',
+// Each row needs its own id: the page builds its keys from them.
+ProgramFunction _sampleFunction(int index) => ProgramFunction(
+  functionId: 'loading-$index',
   name: CatchSkeleton.sampleRecordTitle,
   venueName: CatchSkeleton.sampleLocationText,
   startsAt: DateTime(2026),

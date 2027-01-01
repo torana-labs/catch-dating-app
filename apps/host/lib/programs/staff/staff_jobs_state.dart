@@ -63,10 +63,10 @@ class StaffJobsState {
   const StaffJobsState.loading() : this(status: StaffJobsStatus.loading);
 
   /// Jobs of the usual shape, drawn grey while the real ones load.
-  static const sample = StaffJobsState(
+  static final sample = StaffJobsState(
     status: StaffJobsStatus.content,
-    onNow: _sampleJob,
-    later: [_sampleJob, _sampleJob, _sampleJob],
+    onNow: _sampleJob(0),
+    later: [_sampleJob(1), _sampleJob(2), _sampleJob(3)],
   );
 
   const StaffJobsState.error() : this(status: StaffJobsStatus.error);
@@ -211,8 +211,9 @@ class StaffJobsState {
       onNow == null && next == null && later.isEmpty && links.isEmpty;
 }
 
-const _sampleJob = StaffJob(
+// Each row needs its own id: the page builds its keys from them.
+StaffJob _sampleJob(int index) => StaffJob(
   kind: StaffJobKind.greeter,
   title: CatchSkeleton.sampleRecordTitle,
-  placeId: 'loading',
+  placeId: 'loading-$index',
 );

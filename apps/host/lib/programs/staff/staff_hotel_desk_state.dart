@@ -29,10 +29,10 @@ class StaffHotelDeskState {
     : this(status: StaffHotelDeskStatus.loading);
 
   /// A desk of the usual shape, drawn grey while the real one loads.
-  static const sample = StaffHotelDeskState(
+  static final sample = StaffHotelDeskState(
     status: StaffHotelDeskStatus.content,
-    atDesk: [_sampleStay, _sampleStay],
-    stillToLeave: [_sampleLeg, _sampleLeg],
+    atDesk: [_sampleStay(1), _sampleStay(2)],
+    stillToLeave: [_sampleLeg(1), _sampleLeg(2)],
     checkedIn: 10,
     roomsFree: 10,
     stillToCome: 10,
@@ -119,8 +119,9 @@ class StaffHotelDeskState {
   final int stillToCome;
 }
 
-const _sampleStay = ProgramStay(
-  stayId: 'loading',
+// Each row needs its own id: the page builds its keys from them.
+ProgramStay _sampleStay(int index) => ProgramStay(
+  stayId: 'loading-$index',
   guestId: 'loading',
   guestDisplayName: CatchSkeleton.samplePersonName,
   roomBlockId: null,
@@ -133,8 +134,8 @@ const _sampleStay = ProgramStay(
   revision: 0,
 );
 
-const _sampleLeg = HotelExpectedLeg(
-  legId: 'loading',
+HotelExpectedLeg _sampleLeg(int index) => HotelExpectedLeg(
+  legId: 'loading-$index',
   guestDisplayName: CatchSkeleton.samplePersonName,
   partyLabel: null,
   passengers: 2,
