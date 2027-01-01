@@ -1439,9 +1439,24 @@
     "x-surface": "hosts.event_report",
     "x-max-chars": 32
   },
+  "hostEventReportDownloadAction": "Download",
+  "@hostEventReportDownloadAction": {
+    "description": "Event report export row: the button that downloads the file.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.event_report"
+  },
+  "hostEventReportDownloadActionLabel": "Download {file}",
+  "@hostEventReportDownloadActionLabel": {
+    "description": "Event report export row: what a screen reader says for the download button.",
+    "placeholders": {"file": {"type": "String", "example": "Guest list and check-ins"}},
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.event_report"
+  },
   "hostEventReportDownloadCsv": "CSV",
   "@hostEventReportDownloadCsv": {
-    "description": "Event report export row value: the file type.",
+    "description": "Event report export row, second line: the file type.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.event_report",

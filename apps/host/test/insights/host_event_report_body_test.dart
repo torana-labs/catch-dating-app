@@ -139,8 +139,9 @@ void main() {
     await tester.tap(find.text('All 14'));
     await tester.tap(find.text('Invite all 26'));
     await tester.tap(find.text('Choose'));
-    await tester.tap(find.text('Guest list and check-ins'));
-    await tester.tap(find.text('Bookings and payments'));
+    // The row ends in its button: no arrow, since no page opens.
+    await tester.tap(find.text('Download').first);
+    await tester.tap(find.text('Download').last);
     expect(calls.allReviews, 1);
     expect(calls.inviteAll, 1);
     expect(calls.choose, 1);
