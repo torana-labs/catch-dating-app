@@ -1,9 +1,14 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../goldens/support/catch_test_fonts.dart';
+
 void main() {
+  setUpAll(loadCatchTestFonts);
+
   testWidgets("a pane's header has the back and the actions of a top bar", (
     tester,
   ) async {
@@ -67,13 +72,13 @@ void main() {
     final title = tester.getRect(find.textContaining('People'));
     final order = [
       title.right,
-      tester.getRect(find.byTooltip('Search')).left,
+      tester.getRect(find.byType(CatchIconAction).last).left,
       tester.getRect(find.text('Export')).left,
       tester.getRect(find.text('Message')).left,
     ];
     expect(order, [...order]..sort());
 
-    await tester.tap(find.byTooltip('Search'));
+    await tester.tap(find.byType(CatchIconAction).last);
     await tester.tap(find.text('Export'));
     await tester.tap(find.text('Message'));
     await tester.tap(find.byType(CatchIconAction).first);
@@ -93,5 +98,50 @@ void main() {
     );
     expect(inPane, hasLength(4));
     expect(inPane, pieces(CatchTopBar));
+  });
+
+  testWidgets('in a narrow pane the breadcrumb goes before the title', (
+    tester,
+  ) async {
+    Future<void> show(double width) => tester.pumpWidget(
+      MaterialApp(
+        theme: CatchTheme.light,
+        home: CatchRoot(
+          child: Material(
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: width,
+                child: CatchPaneHeader(
+                  title: 'Rhea',
+                  kicker: 'People',
+                  back: const CatchTopBarBack(),
+                  button: CatchTopBarAction(
+                    label: 'Hand back to us',
+                    onPressed: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    RenderParagraph title() => tester.renderObject<RenderParagraph>(
+      find.descendant(
+        of: find.textContaining('Rhea'),
+        matching: find.byType(RichText),
+      ),
+    );
+
+    await show(700);
+    expect(find.textContaining('People / Rhea'), findsOneWidget);
+    for (final width in [360.0, 300.0]) {
+      await show(width);
+      expect(tester.takeException(), isNull, reason: '$width');
+      expect(find.textContaining('People'), findsNothing, reason: '$width');
+      expect(title().didExceedMaxLines, isFalse, reason: '$width');
+      expect(find.text('Hand back to us'), findsOneWidget);
+    }
   });
 }

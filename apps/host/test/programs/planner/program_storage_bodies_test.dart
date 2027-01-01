@@ -93,7 +93,7 @@ void main() {
           tracker: plannerIdTracker,
           filter: HostProgramIdFilter.all,
           selectedGuestId: 'kamla',
-          decisionFailed: true,
+          failed: const {'kamla': 'Kamla'},
           onBack: () {},
           onHotel: (_) {},
           onFilter: (_) {},

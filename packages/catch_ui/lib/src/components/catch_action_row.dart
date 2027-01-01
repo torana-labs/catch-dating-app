@@ -85,7 +85,14 @@ class CatchActionRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
                   spacing: CatchDockTokens.stackedGap,
-                  children: [secondaryButton, primaryButton],
+                  children: [
+                    // Only its words take the tap, so nothing beside them does.
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: secondaryButton,
+                    ),
+                    primaryButton,
+                  ],
                 );
         },
       );

@@ -119,6 +119,54 @@ void main() {
     expect(await between(CatchButtonVariant.quiet, wrap: true), 16);
   });
 
+  testWidgets('only the words in a row stand further apart', (tester) async {
+    const keys = [Key('sort'), Key('filters'), Key('clear'), Key('chip')];
+    Future<void> show(double width) => tester.pumpWidget(
+      MaterialApp(
+        home: CatchRoot(
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: width,
+              child: CatchToolRow(
+                children: [
+                  CatchToolButton(
+                    key: keys[0],
+                    label: 'Sort',
+                    onPressed: () {},
+                  ),
+                  CatchToolButton(
+                    key: keys[1],
+                    label: 'Show',
+                    onPressed: () {},
+                  ),
+                  CatchButton(
+                    key: keys[2],
+                    label: 'Clear',
+                    variant: CatchButtonVariant.quiet,
+                    onPressed: () {},
+                  ),
+                  SizedBox(key: keys[3], width: 50, height: 36),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await show(700);
+    final wide = [for (final key in keys) tester.getRect(find.byKey(key))];
+    expect(wide[1].left - wide[0].right, 8);
+    expect(wide[2].left - wide[1].right, 16);
+    expect(wide[3].left - wide[2].right, 16);
+
+    // Words that go on to the next line start where the row does.
+    await show(wide[1].right + 20);
+    final clear = tester.getRect(find.byKey(keys[2]));
+    expect(clear.top, greaterThan(wide[0].top));
+    expect(clear.left, wide[0].left);
+  });
+
   testWidgets('a fit rail keeps its own width and centres the row', (
     tester,
   ) async {

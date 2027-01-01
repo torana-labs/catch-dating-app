@@ -21,6 +21,7 @@ class CatchButtonContentRow extends StatelessWidget {
     this.trailing,
     this.gap = CatchSpacing.micro6,
     this.fullWidth = false,
+    this.textAlign = TextAlign.center,
     this.mode = CatchButtonContentRowMode.label,
   });
 
@@ -34,6 +35,9 @@ class CatchButtonContentRow extends StatelessWidget {
   final bool fullWidth;
   final TextStyle textStyle;
 
+  /// Where the shorter line of a label on two lines stands.
+  final TextAlign textAlign;
+
   /// Loading draws the spinner, in the row's colour, centred over the label.
   /// The label stays laid out, unseen, so the button keeps the width it had.
   final CatchButtonContentRowMode mode;
@@ -45,7 +49,7 @@ class CatchButtonContentRow extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     final text = Text(
       label,
-      textAlign: TextAlign.center,
+      textAlign: textAlign,
       // Two lines are as wide as the longer one, so the icon stays beside it.
       textWidthBasis: TextWidthBasis.longestLine,
       style: style,

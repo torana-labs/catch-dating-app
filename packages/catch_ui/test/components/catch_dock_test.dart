@@ -62,6 +62,17 @@ void main() {
       bottomPadding: 34,
     );
     expect(_button(tester, 'Publish').fullWidth, isTrue);
+    expect(
+      tester
+          .getSize(
+            find.descendant(
+              of: find.widgetWithText(CatchButton, 'Publish'),
+              matching: find.byKey(const ValueKey('catch_button.face')),
+            ),
+          )
+          .height,
+      CatchButtonTokens.largeHeight,
+    );
     expect(_button(tester, 'Preview').variant, CatchButtonVariant.quiet);
     expect(
       tester.getRect(find.text('Preview')).right,
@@ -111,6 +122,35 @@ void main() {
     expect((decoration.border! as Border).top.color.a, 1);
     await tester.tap(find.text('Done'));
     expect(done, 1);
+  });
+
+  testWidgets('stacked, only the words of the quiet action take the tap', (
+    tester,
+  ) async {
+    var discarded = 0;
+    await _pump(
+      tester,
+      CatchDock(
+        primary: CatchDockAction(
+          label: 'Save and tell everyone who is coming',
+          onPressed: () {},
+        ),
+        secondary: CatchDockAction(
+          label: 'Discard',
+          destructive: true,
+          onPressed: () => discarded++,
+        ),
+      ),
+    );
+    final words = tester.getRect(find.text('Discard'));
+    final main = tester.getRect(
+      find.text('Save and tell everyone who is coming'),
+    );
+    expect(words.bottom, lessThan(main.top));
+    await tester.tapAt(Offset(350, words.center.dy));
+    expect(discarded, 0);
+    await tester.tap(find.text('Discard'));
+    expect(discarded, 1);
   });
 
   testWidgets('a summary replaces the secondary action', (tester) async {

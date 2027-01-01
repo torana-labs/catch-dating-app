@@ -414,7 +414,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(CatchPaneHeader),
-        matching: find.text(name),
+        matching: find.textContaining(name),
       ),
       findsOneWidget,
     );

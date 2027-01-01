@@ -628,7 +628,11 @@ class _CatchButtonState extends State<CatchButton> {
         ? CatchButtonTokens.hoverFilledAlpha
         : CatchButtonTokens.hoverOutlineAlpha;
 
+    // Words without a box take no room beside them, so their tint and their
+    // focus ring reach past them instead.
+    final bare = widget._bare;
     final contentRow = CatchButtonContentRow(
+      textAlign: bare ? TextAlign.start : TextAlign.center,
       label: widget.label,
       color: palette.foreground,
       leading: widget.leading,
@@ -641,9 +645,6 @@ class _CatchButtonState extends State<CatchButton> {
           : CatchButtonContentRowMode.label,
     );
 
-    // Words without a box take no room beside them, so their tint and their
-    // focus ring reach past them instead.
-    final bare = widget._bare;
     final reach = bare ? CatchSpacing.s2 : 0.0;
     final corners = BorderRadius.circular(radius);
     final buttonContent = Stack(

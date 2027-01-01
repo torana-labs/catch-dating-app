@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_action_menu.dart';
 import 'package:catch_ui/src/components/catch_top_bar_back_action.dart';
@@ -65,6 +67,8 @@ class CatchPaneHeader extends StatelessWidget {
     final count = this.count;
     final note = this.note;
     final back = this.back;
+    // As in a phone's top bar the title gives way last: first the breadcrumb
+    // goes, then the button shows its icon, then a label takes two lines.
     final trailing = CatchTopBarTrailing(
       context: context,
       leadItems: const <Widget>[],
@@ -72,9 +76,19 @@ class CatchPaneHeader extends StatelessWidget {
       actions: actions,
       quiet: action,
       main: button,
-      iconOnly: false,
-      yields: false,
+      iconOnly:
+          button?.compact == CatchTopBarActionMode.icon &&
+          sizeClass == CatchWindowSize.compact,
+      yields: true,
     );
+    const role = CatchTextVariant.titleBar;
+    final named = trailing.textWidth(
+      count == null ? title : '$title $count',
+      role,
+    );
+    final full = kicker == null
+        ? named
+        : trailing.textWidth('$kicker / ', role) + named;
     return CatchWorkspaceHeader(
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -87,57 +101,75 @@ class CatchPaneHeader extends StatelessWidget {
             minHeight: CatchLayout.topBarHeight,
           ),
           child: CatchTopBarScope(
-            child: Row(
-              spacing: CatchTopBarTokens.controlGap,
-              children: [
-                if (back != null) CatchTopBarBackAction(back),
-                Expanded(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    spacing: CatchSpacing.s2,
-                    children: [
-                      Flexible(
-                        flex: 2,
-                        child: Semantics(
-                          header: true,
-                          child: Text.rich(
-                            TextSpan(
-                              children: [
-                                if (kicker != null) ...[
-                                  TextSpan(text: kicker, style: muted),
-                                  TextSpan(
-                                    text: ' / ',
-                                    style: muted.copyWith(color: t.ink3),
-                                  ),
-                                ],
-                                TextSpan(text: title),
-                                if (count != null)
-                                  TextSpan(text: ' $count', style: muted),
-                              ],
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                double extentOf(CatchTopBarFit fit) =>
+                    trailing.rowExtent(fit, title: 0, leading: back != null);
+                final fitting = trailing.fits.indexWhere(
+                  (fit) => extentOf(fit) + named <= constraints.maxWidth,
+                );
+                final at = fitting < 0 ? trailing.fits.length - 1 : fitting;
+                final room = math.max(
+                  0.0,
+                  constraints.maxWidth - extentOf(trailing.fits[at]),
+                );
+                return Row(
+                  spacing: CatchTopBarTokens.controlGap,
+                  children: [
+                    if (back != null) CatchTopBarBackAction(back),
+                    Expanded(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          ConstrainedBox(
+                            constraints: BoxConstraints(maxWidth: room),
+                            child: Semantics(
+                              header: true,
+                              child: Text.rich(
+                                TextSpan(
+                                  children: [
+                                    if (kicker != null && full <= room) ...[
+                                      TextSpan(text: kicker, style: muted),
+                                      TextSpan(
+                                        text: ' / ',
+                                        style: muted.copyWith(color: t.ink3),
+                                      ),
+                                    ],
+                                    TextSpan(text: title),
+                                    if (count != null)
+                                      TextSpan(text: ' $count', style: muted),
+                                  ],
+                                ),
+                                style: titleStyle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
-                            style: titleStyle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                           ),
-                        ),
+                          if (note != null)
+                            Flexible(
+                              child: Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  start: CatchSpacing.s2,
+                                ),
+                                child: Text(
+                                  note,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: CatchTextVariant.bodyMeta
+                                      .style(sizeClass)
+                                      .copyWith(color: t.ink2),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
-                      if (note != null)
-                        Flexible(
-                          child: Text(
-                            note,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: CatchTextVariant.bodyMeta
-                                .style(sizeClass)
-                                .copyWith(color: t.ink2),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                ...trailing.rows.single,
-              ],
+                    ),
+                    ...trailing.rows[at],
+                  ],
+                );
+              },
             ),
           ),
         ),

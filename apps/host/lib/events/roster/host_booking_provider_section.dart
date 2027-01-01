@@ -111,9 +111,10 @@ class HostBookingProviderSection extends StatelessWidget {
               ),
               if (allowChanges) ...[
                 gapH12,
-                Wrap(
-                  spacing: CatchSpacing.s2,
-                  runSpacing: CatchSpacing.s2,
+                CatchStack(
+                  direction: CatchStackDirection.row,
+                  gap: CatchStackGap.g8,
+                  wrap: true,
                   children: [
                     if (reconnectRequired)
                       CatchButton(
