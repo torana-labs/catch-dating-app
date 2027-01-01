@@ -268,7 +268,7 @@ class _HostRehearsalLateJoinSheetState
       child: CatchSheet.sections(
         sections,
         title: actor?.displayName ?? l10n.hostRehearsalLateJoinTitle,
-        subtitle: l10n.hostRehearsalLateJoinTitle,
+        subtitle: actor == null ? null : l10n.hostRehearsalLateJoinTitle,
         action: CatchSectionAction.fact(l10n.hostEventRehearsalBadge),
         secondary: CatchDockAction(
           key: const ValueKey<String>('host-rehearsal-late-join-done'),

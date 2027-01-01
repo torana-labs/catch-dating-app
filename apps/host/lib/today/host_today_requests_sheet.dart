@@ -434,11 +434,17 @@ class HostTodayRequestDetailBody extends StatelessWidget {
             ),
           ],
         ),
+        // What the buttons below do next.
+        if (!liveOffer)
+          CatchText(
+            next == null
+                ? l10n.hostRequestsHears(name: name)
+                : l10n.hostRequestsHearsThen(name: name, next: next),
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
       ],
       title: name,
-      subtitle: next == null
-          ? l10n.hostRequestsHears(name: name)
-          : l10n.hostRequestsHearsThen(name: name, next: next),
       primary: request
           ? CatchDockAction(
               label: l10n.hostRequestsLetIn,

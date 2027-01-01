@@ -283,6 +283,11 @@ class CatchNotice extends StatelessWidget {
                           data: CatchRootScope.dataOn(context, tone.ground),
                           child: Wrap(
                             spacing: CatchSpacing.s2,
+                            // At large text a button fills its tap target.
+                            runSpacing: math.max(
+                              0,
+                              CatchSpacing.s2 - slack * 2,
+                            ),
                             children: [
                               for (final action in actions)
                                 CatchButton.row(
