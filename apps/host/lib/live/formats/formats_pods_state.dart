@@ -53,7 +53,6 @@ class HostFormatsPodsState {
     required this.status,
     this.pods = const <HostFormatsPod>[],
     this.unplaced = const <HostFormatsUnplaced>[],
-    this.runners = 0,
     this.checking = false,
     this.podsError,
     this.error,
@@ -78,9 +77,6 @@ class HostFormatsPodsState {
   final HostFormatsPodsStatus status;
   final List<HostFormatsPod> pods;
   final List<HostFormatsUnplaced> unplaced;
-
-  /// Everyone booked to run.
-  final int runners;
 
   /// Some runners' pods are still being read, so the lists may grow.
   final bool checking;

@@ -58,7 +58,7 @@ class ProgramReplyText extends StatelessWidget {
 }
 
 /// What one household answered, in words: a line for each answer with the
-/// functions it is for. Where only some are coming, the function says how
+/// functions it is for. "Coming" is everyone in it; where only some are, the function says how
 /// many: "Some of them: Haldi 3/4".
 class ProgramHouseholdReplyText extends StatelessWidget {
   const ProgramHouseholdReplyText({
@@ -84,7 +84,7 @@ class ProgramHouseholdReplyText extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     String label(HostProgramCellKind kind) => switch (kind) {
-      HostProgramCellKind.everyone => l10n.hostProgramKeyEveryone,
+      HostProgramCellKind.everyone => l10n.staffGuestsComing,
       HostProgramCellKind.some => l10n.hostProgramKeySome,
       HostProgramCellKind.maybe => l10n.hostProgramKeyMaybe,
       HostProgramCellKind.noReply => l10n.hostProgramKeyNoReply,

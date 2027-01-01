@@ -148,7 +148,6 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
                   // The note above says how many sit out.
                   title: l10n.hostFormatsCourtsFairTime(
                     minutes: courtTime.aboutMinutes,
-                    bench: 0,
                   ),
                   subtitle: l10n.hostFormatsCourtsFairRange(
                     min: courtTime.minMinutes,

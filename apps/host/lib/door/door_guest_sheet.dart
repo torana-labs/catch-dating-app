@@ -1,23 +1,40 @@
 import 'package:catch_audience/parts/host_door_guest_row.dart';
+import 'package:catch_host_app/door/door_controller.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// What the host chose to do with a guest who is in.
 enum DoorGuestChoice { pay, undo }
 
 /// Opens [guest], who is in, and returns what the host chose, if anything.
+/// The sheet follows them: a check-in that has been saved can be undone, and
+/// one that someone else undid can't be again.
 Future<DoorGuestChoice?> showDoorGuestSheet(
   BuildContext context, {
+  required String eventId,
+  required bool manage,
   required HostDoorGuest guest,
   required bool mayPay,
 }) => showCatchBottomSheet<DoorGuestChoice>(
   context: context,
-  builder: (context) => DoorGuestSheet(guest: guest, mayPay: mayPay),
+  builder: (context) => Consumer(
+    builder: (context, ref, _) => DoorGuestSheet(
+      guest:
+          ref
+              .watch(doorControllerProvider(eventId, manage: manage))
+              .guests
+              .where((row) => row.attendeeId == guest.attendeeId)
+              .firstOrNull ??
+          guest,
+      mayPay: mayPay,
+    ),
+  ),
 );
 
-/// One guest who is in: when they came, what they paid and their places, with
+/// One guest who is in: when they came, their places and what they paid, with
 /// Record payment and Undo check-in.
 class DoorGuestSheet extends StatelessWidget {
   const DoorGuestSheet({super.key, required this.guest, required this.mayPay});
@@ -36,28 +53,22 @@ class DoorGuestSheet extends StatelessWidget {
       label: l10n.doorGuestUndoCheckIn,
       destructive: true,
       // A check-in still on its way can't be undone yet.
-      onPressed: guest.canAct
+      onPressed: guest.canAct && guest.status == HostDoorGuestStatus.checkedIn
           ? () => Navigator.of(context).pop(DoorGuestChoice.undo)
           : null,
     );
     return CatchSheet.sections(
       [
-        if (paid > 0 || guest.partySize > 1)
+        if (paid > 0)
           CatchSection(
             children: [
-              if (paid > 0)
-                CatchFactRow(
-                  label: l10n.doorGuestPaidLabel,
-                  value: formatMinorCurrency(
-                    paid,
-                    currencyCode: guest.paidCurrency ?? defaultCurrencyCode,
-                  ),
+              CatchFactRow(
+                label: l10n.doorGuestPaidLabel,
+                value: formatMinorCurrency(
+                  paid,
+                  currencyCode: guest.paidCurrency ?? defaultCurrencyCode,
                 ),
-              if (guest.partySize > 1)
-                CatchFactRow(
-                  label: l10n.doorGuestPlacesLabel,
-                  value: '${guest.partySize}',
-                ),
+              ),
             ],
           ),
       ],

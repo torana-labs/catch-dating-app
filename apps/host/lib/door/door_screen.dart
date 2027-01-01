@@ -85,7 +85,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (widget.initialFilter case final filter?) _session.setFilter(filter);
-      unawaited(_guard(_session.loadOutbox));
+      unawaited(_inBackground(_session.loadOutbox));
       unawaited(_session.heartbeat());
     });
     _heartbeat = Timer.periodic(
@@ -95,7 +95,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     ref.listenManual(appConnectivityProvider, (_, next) {
       final results = next.asData?.value;
       if (results != null && !connectivityResultsAreOffline(results)) {
-        unawaited(_guard(_session.flushOutbox));
+        unawaited(_inBackground(_session.flushOutbox));
       }
     });
   }
@@ -169,7 +169,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
           result: state.scanned,
           onTicket: _session.scanTicket,
           onNext: _session.clearScanned,
-          onUndo: () => unawaited(_guard(_session.undoScanned)),
+          onUndo: () => unawaited(_undoScanned(state.scannedAttendeeId)),
           onClose: () {
             _session.clearScanned();
             setState(() => _scanning = false);
@@ -319,15 +319,16 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     }
     final choice = await showDoorGuestSheet(
       context,
+      eventId: widget.eventId,
+      manage: widget.access.manage,
       guest: guest,
       mayPay: event != null,
     );
     if (!mounted) return;
     switch (choice) {
       case DoorGuestChoice.undo:
-        _session.letGo(guest.attendeeId);
         await _guard(
-          () => _session.toggleAttendance(guest.attendeeId),
+          () => _session.undo(guest.attendeeId),
           guest.attendeeId,
         );
       case DoorGuestChoice.pay when event != null:
@@ -417,9 +418,15 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     }
   }
 
+  /// Undoes the last scanned ticket. The scanner has no list to say a failure
+  /// in, so it then closes.
+  Future<void> _undoScanned(String? attendeeId) async {
+    await _guard(_session.undoScanned, attendeeId);
+    if (mounted && _failure != null) setState(() => _scanning = false);
+  }
+
   /// Runs a door command and keeps its failure on the page, over
-  /// [attendeeId]'s row when it is about one guest. The scanner has no list
-  /// to show it in, so it closes.
+  /// [attendeeId]'s row when it is about one guest.
   Future<void> _guard(
     Future<void> Function() command, [
     String? attendeeId,
@@ -428,12 +435,22 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     try {
       await command();
     } on Object catch (error) {
-      if (mounted) {
-        setState(() {
-          _failure = (error: error, attendeeId: attendeeId);
-          _scanning = false;
-        });
-      }
+      _fail(error, attendeeId);
     }
+  }
+
+  /// Runs what nobody asked for, such as sending again once back online. It
+  /// leaves a failure the host may not have read yet.
+  Future<void> _inBackground(Future<void> Function() command) async {
+    try {
+      await command();
+    } on Object catch (error) {
+      if (_failure == null) _fail(error, null);
+    }
+  }
+
+  void _fail(Object error, String? attendeeId) {
+    if (!mounted) return;
+    setState(() => _failure = (error: error, attendeeId: attendeeId));
   }
 }

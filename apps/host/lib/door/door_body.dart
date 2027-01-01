@@ -1,5 +1,6 @@
 import 'package:catch_audience/parts/host_door_guest_row.dart';
 import 'package:catch_events/domain/event_extensions.dart';
+import 'package:catch_host_app/door/door_failure_banner.dart';
 import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_host_app/events/roster/host_roster_insight_filter.dart';
 import 'package:catch_host_app/events/roster/host_roster_label_rail.dart';
@@ -236,16 +237,22 @@ class DoorBody extends StatelessWidget {
             tone: CatchTextTone.secondary,
           );
     final failure = this.failure;
-    final failed = failure == null
-        ? null
-        : CatchLocalizedErrorBanner(
-            failure.error,
-            key: const ValueKey<String>('door-failure'),
-            context: AppErrorContext.event,
-          );
     final failedInList =
         failure != null &&
         state.shown.any((guest) => guest.attendeeId == failure.attendeeId);
+    final failed = failure == null
+        ? null
+        : DoorFailureBanner(
+            key: const ValueKey<String>('door-failure'),
+            error: failure.error,
+            // Away from their row, the message says who it is about.
+            name: failedInList
+                ? null
+                : state.guests
+                      .where((guest) => guest.attendeeId == failure.attendeeId)
+                      .firstOrNull
+                      ?.name,
+          );
     final requestsShown = state.filtersRequests
         ? requests
         : const CatchAsyncState<void>.data(null);
@@ -253,7 +260,8 @@ class DoorBody extends StatelessWidget {
       title: switch (state.filter) {
         DoorFilter.arriving => l10n.doorListArriving,
         DoorFilter.asked => l10n.doorListAsked,
-        DoorFilter.checkedIn || DoorFilter.waitlist => null,
+        DoorFilter.waitlist => l10n.doorListWaitlist,
+        DoorFilter.checkedIn => null,
       },
       action: state.done == 0 || onHideDone == null
           ? null
@@ -304,12 +312,15 @@ class DoorBody extends StatelessWidget {
         refused == null &&
         failed == null &&
         claims == null) {
-      return CatchEmptyState(
+      final nobody = CatchEmptyState(
         key: const ValueKey<String>('door-nobody'),
         icon: CatchIcons.people,
         title: l10n.doorNobodyBooked,
         message: access.manage ? l10n.doorNobodyBookedBody : null,
       );
+      return team == null && accessLine == null
+          ? nobody
+          : CatchPageBody.sections([?team, ?accessLine, nobody]);
     }
 
     if (!panesFor(context, state.status)) {

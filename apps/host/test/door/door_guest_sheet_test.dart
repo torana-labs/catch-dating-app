@@ -29,7 +29,10 @@ Future<List<DoorGuestChoice?>> _open(
         child: Builder(
           builder: (context) => TextButton(
             onPressed: () async => choices.add(
-              await showDoorGuestSheet(context, guest: guest, mayPay: mayPay),
+              await showCatchBottomSheet<DoorGuestChoice>(
+                context: context,
+                builder: (_) => DoorGuestSheet(guest: guest, mayPay: mayPay),
+              ),
             ),
             child: const Text('Open'),
           ),
@@ -49,7 +52,8 @@ void main() {
     final choices = await _open(tester);
     expect(find.text('Dev Patel'), findsOneWidget);
     expect(find.text('₹998'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
+    // Their places are in the line under the name, once.
+    expect(find.textContaining('2 places'), findsOneWidget);
     await tester.tap(find.text('Undo check-in'));
     await pumpFeatureUi(tester);
     expect(choices, [DoorGuestChoice.undo]);

@@ -153,11 +153,14 @@ class HostDoorGuestRow extends StatelessWidget {
               null => null,
             },
       end: kept
-          ? CatchRowEnd.value(
-              status == HostDoorGuestStatus.checkedIn
-                  ? l10n.doorFilterIn
-                  : l10n.doorFilterArriving,
-            )
+          // Where they are now; who is in says when on their own line.
+          ? CatchRowEnd.value(switch (status) {
+              HostDoorGuestStatus.checkedIn => null,
+              HostDoorGuestStatus.arriving => l10n.doorFilterArriving,
+              // Let in, with their place still to pay for.
+              HostDoorGuestStatus.waitlist => l10n.doorFilterWaitlist,
+              HostDoorGuestStatus.asked => l10n.doorFilterAsked,
+            })
           : onAction == null || status == HostDoorGuestStatus.checkedIn
           ? onTap == null
                 ? const CatchRowEnd.none()

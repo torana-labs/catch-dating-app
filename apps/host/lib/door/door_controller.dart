@@ -44,7 +44,7 @@ class DoorSessionState {
     this.flips = const <String, bool>{},
     this.awaiting = const <String, DoorAwaiting>{},
     this.scannedAttendeeId,
-    this.kept = const <String, HostDoorGuestStatus>{},
+    this.kept = const <String, HostDoorGuest>{},
   });
 
   final DoorFilter filter;
@@ -65,8 +65,8 @@ class DoorSessionState {
   final String? scannedAttendeeId;
 
   /// The guests checked in or let in from the list on screen, by attendee id,
-  /// and the list each keeps its place in until the host leaves it.
-  final Map<String, HostDoorGuestStatus> kept;
+  /// as they were then: each keeps that place until the host leaves the list.
+  final Map<String, HostDoorGuest> kept;
 
   DoorSessionState copyWith({
     DoorFilter? filter,
@@ -77,7 +77,7 @@ class DoorSessionState {
     Map<String, DoorAwaiting>? awaiting,
     String? scannedAttendeeId,
     bool clearScanned = false,
-    Map<String, HostDoorGuestStatus>? kept,
+    Map<String, HostDoorGuest>? kept,
   }) => DoorSessionState(
     filter: filter ?? this.filter,
     query: query ?? this.query,
@@ -132,7 +132,7 @@ class DoorSession extends _$DoorSession {
   Future<void> act(HostDoorGuest guest) async {
     final uid = guest.userId;
     state = state.copyWith(
-      kept: {...state.kept, guest.attendeeId: guest.status},
+      kept: {...state.kept, guest.attendeeId: guest},
     );
     try {
       await switch (guest.status) {
@@ -197,6 +197,18 @@ class DoorSession extends _$DoorSession {
         .read(hostOperationalRosterControllerProvider)
         .clearAttendanceConflicts(eventId);
     if (ref.mounted) state = state.copyWith(outbox: outbox);
+  }
+
+  /// Undoes [attendeeId]'s check-in. Someone else at the door may have undone
+  /// it first; then there is nothing to do.
+  Future<void> undo(String attendeeId) async {
+    letGo(attendeeId);
+    final attendee = ref
+        .read(watchEventAttendeesProvider(eventId))
+        .value
+        ?.where((attendee) => attendee.id == attendeeId)
+        .firstOrNull;
+    if (attendee?.isCheckedIn ?? false) await toggleAttendance(attendeeId);
   }
 
   /// Checks a guest in, or undoes it, through the attendance outbox. The row
@@ -580,14 +592,16 @@ List<HostDoorGuest> doorGuests({
         busy:
             (flip != null && !pending) ||
             (uid != null && session.awaiting.containsKey(uid)),
-        keptUnder: session.kept[attendee.id],
+        keptUnder: session.kept[attendee.id]?.status,
       ),
     );
   }
-  int order(HostDoorGuest a, HostDoorGuest b) {
-    final list = a.listedUnder;
-    if (list != b.listedUnder) return list.index - b.listedUnder.index;
-    return switch (list) {
+  // A row that keeps its place is sorted by what the guest was then.
+  int order(HostDoorGuest first, HostDoorGuest second) {
+    final a = session.kept[first.attendeeId] ?? first;
+    final b = session.kept[second.attendeeId] ?? second;
+    if (a.status != b.status) return a.status.index - b.status.index;
+    return switch (a.status) {
       HostDoorGuestStatus.arriving => a.name.toLowerCase().compareTo(
         b.name.toLowerCase(),
       ),

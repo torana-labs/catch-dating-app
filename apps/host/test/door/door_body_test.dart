@@ -154,6 +154,32 @@ void main() {
     expect(calls.hides, 1);
   });
 
+  testWidgets('someone let in who still has to pay is not called arriving', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      DoorState(
+        status: DoorStatus.content,
+        filter: DoorFilter.asked,
+        guests: const [
+          HostDoorGuest(
+            attendeeId: 'zm',
+            name: 'Zoya Merchant',
+            status: HostDoorGuestStatus.waitlist,
+            keptUnder: HostDoorGuestStatus.asked,
+          ),
+        ],
+      ),
+    );
+    final row = find.byKey(const ValueKey<String>('door-guest-zm'));
+    Finder inRow(String text) =>
+        find.descendant(of: row, matching: find.text(text));
+    expect(inRow('Waitlist'), findsOneWidget);
+    expect(inRow('Arriving'), findsNothing);
+    expect(inRow('Offer'), findsNothing);
+  });
+
   testWidgets('a check-in that failed says so over that guest, and anything '
       'else over the list', (tester) async {
     final error = StateError('offline');
@@ -182,6 +208,17 @@ void main() {
     expect(
       tester.getRect(banner).bottom,
       lessThanOrEqualTo(tester.getRect(before).top),
+    );
+
+    // Away from their row, it says who it is about.
+    await _pump(
+      tester,
+      doorBoardState(filter: DoorFilter.checkedIn),
+      failure: (error: error, attendeeId: 'rk'),
+    );
+    expect(
+      find.descendant(of: banner, matching: find.text('Rhea Kapoor')),
+      findsOneWidget,
     );
   });
 
