@@ -3024,6 +3024,13 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_structure_config_editor"
   },
+  "eventMapFailedTitle": "The map didn’t load",
+  "@eventMapFailedTitle": {
+    "description": "Title where a map of events, or of one event's place, could not be read.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "events.map"
+  },
   "eventsEventLocationMapBodyScreenLabelGetDirections": "Get directions",
   "@eventsEventLocationMapBodyScreenLabelGetDirections": {
     "description": "Product copy used by packages/catch_pages/lib/event_map/event_location_map_body_screen.dart (label).",
@@ -12485,18 +12492,6 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_field"
   },
-  "exploreExploreMapScreenLabelWithinDistance": "Within {distanceKm} km",
-  "@exploreExploreMapScreenLabelWithinDistance": {
-    "description": "Compact visible label attached to the Explore map distance ring.",
-    "placeholders": {
-      "distanceKm": {
-        "type": "int"
-      }
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_map_screen"
-  },
   "exploreExploreMapScreenLabelDistance": "Distance",
   "@exploreExploreMapScreenLabelDistance": {
     "description": "Function label for the persistent Explore map distance control.",
@@ -12557,13 +12552,6 @@
   "exploreExploreMapScreenSemanticsUseMyLocation": "Use my location to set a distance",
   "@exploreExploreMapScreenSemanticsUseMyLocation": {
     "description": "Accessible label for explicit location activation on the map.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "explore.presentation.explore_map_screen"
-  },
-  "exploreExploreMapScreenHintChangeDistance": "Changes the distance filter",
-  "@exploreExploreMapScreenHintChangeDistance": {
-    "description": "Accessible hint for tapping the geographic distance-ring label.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "explore.presentation.explore_map_screen"
@@ -26881,14 +26869,14 @@
   "@exploreMapTitle": {"description": "Explore map: top bar title.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"when": {"type": "String"}, "city": {"type": "String"}}},
   "exploreMapBack": "Back to Explore",
   "@exploreMapBack": {"description": "Explore map: back button.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
+  "exploreMapList": "List",
+  "@exploreMapList": {"description": "The map's button back to Explore's list.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.map"},
   "exploreMapShowList": "Show as a list",
   "@exploreMapShowList": {"description": "Explore map: tooltip of the list button.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "exploreMapSeeEvent": "See the event",
   "@exploreMapSeeEvent": {"description": "Explore map sheet: opens the event page.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
   "exploreMapDirections": "Directions",
   "@exploreMapDirections": {"description": "Explore map sheet: opens directions in the maps app.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation"},
-  "exploreMapPlacesLeft": "{count, plural, =1{1 place left} other{{count} places left}}",
-  "@exploreMapPlacesLeft": {"description": "Explore map sheet: places left for the picked event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"count": {"type": "int"}}},
   "exploreMapOpenSource": "Open on {platform}",
   "@exploreMapOpenSource": {"description": "Explore map sheet: opens an event listed on another site.", "x-audience": "consumer", "x-owner": "product", "x-surface": "explore.presentation", "placeholders": {"platform": {"type": "String"}}},
   "eventsSavedCount": "{count, plural, =1{1 event} other{{count} events}}",

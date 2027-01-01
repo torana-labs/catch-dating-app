@@ -6,11 +6,13 @@ import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_pages/event/tiles/event_tile_data.dart';
 import 'package:catch_pages/event_map/event_location_map_screen.dart';
 import 'package:catch_pages/event_map/event_map_view_model.dart';
+import 'package:catch_pages/event_map/widgets/event_map_card.dart';
 import 'package:catch_pages/event_map/widgets/event_map_loading_body.dart';
 import 'package:catch_pages/event_map/widgets/event_pins_map.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/maps/location_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -210,6 +212,50 @@ Widget eventLocationMapLoadingBodyState(BuildContext context) {
     child: EventLocationMapLoadingBody(),
   );
 }
+
+@widgetbook.UseCase(name: 'Map card', type: EventMapCard, path: '[Events]/Map')
+Widget eventMapCardState(BuildContext context) => EventMapCard(
+  when: 'Tonight · 7:30 PM',
+  title: 'Thursday Evening Pub Quiz',
+  lines: const ['The Harbour Line Quizzers · Lantern Lane Tavern', 'Free'],
+  actions: [
+    CatchButton(label: 'See the event', fullWidth: true, onPressed: () {}),
+    CatchButton(
+      label: 'Directions',
+      variant: CatchButtonVariant.secondary,
+      fullWidth: true,
+      onPressed: () {},
+    ),
+  ],
+);
+
+@widgetbook.UseCase(
+  name: 'Location card',
+  type: EventLocationMapCard,
+  path: '[Events]/Map',
+)
+Widget eventLocationMapCardState(BuildContext context) => EventLocationMapCard(
+  name: 'Lantern Lane Tavern',
+  address: '12 Lantern Lane',
+  notes: 'Ask for the quiz table upstairs.',
+  onGetDirections: () {},
+);
+
+@widgetbook.UseCase(
+  name: 'Map with its card',
+  type: EventLocationMapLayout,
+  path: '[Events]/Map',
+)
+Widget eventLocationMapLayoutState(BuildContext context) => SizedBox(
+  height: WidgetbookPreviewLayout.profileSectionPreviewHeight,
+  child: EventLocationMapLayout(
+    map: const EventMapLoadingBody(),
+    card: EventLocationMapCard(
+      name: 'Lantern Lane Tavern',
+      onGetDirections: () {},
+    ),
+  ),
+);
 
 @widgetbook.UseCase(
   name: 'Map loading',
