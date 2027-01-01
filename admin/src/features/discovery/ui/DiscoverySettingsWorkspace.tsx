@@ -1,3 +1,4 @@
+import {dateTime} from "@catch/web-data/dates";
 import {brand} from "@catch/brand";
 import {
   CatchButton,
@@ -45,9 +46,6 @@ const AUDIENCES: ReadonlyArray<{key: DiscoveryAudience; label: string}> = [
   {key: "notOnCatch", label: `Not on ${brand.name} yet`},
 ];
 
-const changedAt = new Intl.DateTimeFormat("en-IN", {day: "numeric",
-  month: "short", year: "numeric", hour: "numeric", minute: "2-digit",
-  timeZone: "Asia/Kolkata"});
 
 function toForm(rules: DiscoverySettingsUpdate): DiscoveryForm {
   return {
@@ -157,7 +155,7 @@ export function DiscoverySettingsWorkspace({
     stored.updatedByUid === currentUserUid ? "you" : "an owner";
   const lastChanged = stored.updatedAtMillis === null ?
     "Defaults, never changed." :
-    `Last changed ${changedAt.format(stored.updatedAtMillis)}` +
+    `Last changed ${dateTime(stored.updatedAtMillis, "Asia/Kolkata")}` +
       `${actor ? ` by ${actor}` : ""}.`;
   return (
     <>

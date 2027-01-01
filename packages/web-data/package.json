@@ -9,6 +9,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit --pretty false"
   },
   "exports": {
+    "./dates": "./src/dates.ts",
     "./errors": "./src/errors.ts",
     "./money": "./src/money.ts",
     "./phone": "./src/phone.ts",

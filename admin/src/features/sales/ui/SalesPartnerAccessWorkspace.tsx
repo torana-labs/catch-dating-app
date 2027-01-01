@@ -1,3 +1,4 @@
+import {monthDay, readerTimeZone} from "@catch/web-data/dates";
 import {CatchButton, CatchCheckboxInput, CatchChoiceTile, CatchField, CatchStack, CatchIndexRow, CatchSheet, CatchText} from "@catch/web-ui";
 import {useState} from "react";
 import {useAdminOperationPending} from "../../../shared/pendingOperation";
@@ -6,7 +7,7 @@ import {useSalesPartnerAccessController, type PartnerRevokeScope} from "../contr
 import {useSalesPartnerOfferController} from "../controllers/useSalesPartnerOfferController";
 import {SalesPartnerWordingWorkspace} from "./SalesPartnerWordingWorkspace";
 
-const day = (value: string) => new Date(value).toLocaleDateString("en-IN", {day: "numeric", month: "short"});
+const day = (value: string) => monthDay(value, readerTimeZone);
 
 function partnerName(access: PartnerAccess): string {
   const uid = access.assignment?.partnerUid ?? "";
