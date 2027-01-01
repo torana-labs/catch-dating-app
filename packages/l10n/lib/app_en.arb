@@ -13502,7 +13502,7 @@
     "x-owner": "product",
     "x-surface": "pages.organizer"
   },
-  "organizerPageQuietTitle": "No dates coming up right now",
+  "organizerPageQuietTitle": "Nothing on the calendar yet",
   "@organizerPageQuietTitle": {
     "description": "Organizer page heading when no event is coming up.",
     "x-audience": "shared",
