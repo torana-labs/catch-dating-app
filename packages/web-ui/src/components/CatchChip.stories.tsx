@@ -37,7 +37,7 @@ function InteractiveChip() {
   const [selected, setSelected] = useState(false);
   return <CatchChip recipe="selectable" label="Nearby" selected={selected} onChanged={setSelected} />;
 }
-/** The system Chip: each kind, dots, a format fill when chosen, sizes, and its look on a tile and a format color. */
+/** The system Chip: each kind, dots, a format fill when chosen, and its look on a tile and a format color. */
 function SystemChips() {
   const row = (label: string, chips: ReactNode) => (
     <CatchStack gap={8}><CatchText tone="secondary" variant="label-kicker">{label}</CatchText><CatchStack direction="row" gap={8} wrap>{chips}</CatchStack></CatchStack>
@@ -58,8 +58,7 @@ function SystemChips() {
           {row("colour-when-selected", <>{(["run", "dinner", "games", "courts", "nightsOut"] as const).map((format) => <CatchChip colourWhenSelected dot={format} key={format} kind="choice" label={format} onPressed={noop} selected />)}</>)}
           {row("input", <CatchChip kind="input" label="Bandra" onRemove={noop} />)}
           {row("link", <CatchChip href="#" kind="link" label="See all" leadingIcon="explore" />)}
-          {row("tag", <><CatchChip kind="tag" label="Tonight" /><CatchChip dot="run" kind="tag" label="Run club" size="sm" /></>)}
-          {row("sizes", <><CatchChip label="Medium" onPressed={noop} /><CatchChip label="Small" onPressed={noop} size="sm" /></>)}
+          {row("tag", <><CatchChip kind="tag" label="Tonight" /><CatchChip dot="run" kind="tag" label="Run club" /></>)}
           {row("on-tile", <CatchSurface padding="md"><CatchStack direction="row" gap={8} wrap>{set}</CatchStack></CatchSurface>)}
           {row("on-colour", <CatchSurface block="spotlight" color="courts"><CatchStack direction="row" gap={8} wrap>{set}</CatchStack></CatchSurface>)}
         </CatchStack>

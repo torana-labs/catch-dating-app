@@ -19,16 +19,12 @@ interface LabelProps {label: string; leading?: ReactNode; semanticsLabel?: strin
 export const catchChipKinds = ["filter", "choice", "input", "link", "tag"] as const;
 export type CatchChipKind = (typeof catchChipKinds)[number];
 
-/** md 38, sm 32. */
-export type CatchChipSize = "md" | "sm";
-
 /** The system Chip: no recipe, a kind. */
 export interface CatchChipSystemProps {
   recipe?: undefined;
   label: ReactNode;
   kind?: CatchChipKind;
   selected?: boolean;
-  size?: CatchChipSize;
   /** A colored dot before the label: an event format. */
   dot?: CatchFormat;
   leadingIcon?: CatchIconName;
@@ -55,7 +51,6 @@ export type CatchChipProps =
       onPressed: (() => void) | null; accent?: CatchChipAccent})
   | (LabelProps & {recipe: "removable"; onRemove: () => void; enabled?: boolean});
 
-const check = <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></svg>;
 const close = <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18" /></svg>;
 // CAT-242 chip-contrast-deep-fill: every current deep pigment passes white
 // label contrast in both themes; chipParity.test.ts enforces all 16 families.
@@ -83,7 +78,7 @@ export function CatchChip(props: CatchChipProps) {
   return RecipeChip(props);
 }
 
-function SystemChip({label, kind = "filter", selected, size = "md", dot, leadingIcon, leading, count, colourWhenSelected, onPressed, onRemove, removeLabel = "Remove", href, disabled}: CatchChipSystemProps) {
+function SystemChip({label, kind = "filter", selected, dot, leadingIcon, leading, count, colourWhenSelected, onPressed, onRemove, removeLabel = "Remove", href, disabled}: CatchChipSystemProps) {
   const {ground} = useCatch();
   const shared = {
     className: styles.system,
@@ -91,7 +86,6 @@ function SystemChip({label, kind = "filter", selected, size = "md", dot, leading
     "data-kind": kind,
     "data-on": ground,
     "data-selected": selected ? "" : undefined,
-    "data-size": size,
   };
   const body = (
     <>
@@ -149,9 +143,7 @@ function RecipeChip(props: Exclude<CatchChipProps, CatchChipSystemProps>) {
     case "tag": break;
   }
   const checkedChoice = props.recipe === "choice";
-  const leading = props.recipe === "choice"
-    ? props.mode === "multiple" && selected ? check : undefined
-    : "leading" in props ? props.leading : undefined;
+  const leading = "leading" in props ? props.leading : undefined;
   const attributes = {
     className: `${styles.chip}${control ? ` ${styles.control}` : ""}`,
     "data-recipe": props.recipe,
@@ -160,7 +152,7 @@ function RecipeChip(props: Exclude<CatchChipProps, CatchChipSystemProps>) {
     style: pigments(accent),
   };
   const contents = <span className={styles.surface}>
-    {leading ? <span className={styles.icon} data-check={checkedChoice || undefined} aria-hidden="true">{leading}</span> : null}
+    {leading ? <span className={styles.icon} aria-hidden="true">{leading}</span> : null}
     <CatchText variant="label-action">{label}</CatchText>
     {props.recipe === "removable" ? <span className={styles.icon} aria-hidden="true">{close}</span> : null}
   </span>;

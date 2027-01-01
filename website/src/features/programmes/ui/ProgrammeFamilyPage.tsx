@@ -70,7 +70,7 @@ export function ProgrammeFamilyView({screen, refresh, refreshing}: {
                   <CatchText as="h2" variant="title-row">{copy.caterer}</CatchText>
                   <CatchStack direction="row" gap={6} wrap>
                     {family.functions.map((fn) => (
-                      <CatchChip count={fn.expectedHeads} key={fn.functionId} kind="tag" label={copy.heads(fn.name)} size="sm" />
+                      <CatchChip count={fn.expectedHeads} key={fn.functionId} kind="tag" label={copy.heads(fn.name)} />
                     ))}
                   </CatchStack>
                   {family.foodNeeds && family.foodNeeds.length > 0 ? (
@@ -78,7 +78,7 @@ export function ProgrammeFamilyView({screen, refresh, refreshing}: {
                       <CatchText tone="secondary" variant="body-small">{copy.foodNeeds}</CatchText>
                       <CatchStack direction="row" gap={6} wrap>
                         {family.foodNeeds.map(({need, guestCount}) => (
-                          <CatchChip count={guestCount} key={need} kind="tag" label={foodNeedLabels[need]} size="sm" />
+                          <CatchChip count={guestCount} key={need} kind="tag" label={foodNeedLabels[need]} />
                         ))}
                       </CatchStack>
                     </>

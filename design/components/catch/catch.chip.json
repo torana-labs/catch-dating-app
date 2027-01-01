@@ -54,7 +54,6 @@
         "input",
         "link",
         "tag",
-        "sizes",
         "on-tile",
         "on-colour",
         "recipes",
@@ -229,18 +228,6 @@
         "notes": "CatchChip.choice: a selected chip fills with the dot's colour, and a check in the chip's ink takes the dot's place at the same width."
       },
       {
-        "name": "size",
-        "type": "enum",
-        "required": false,
-        "tsType": "\"md\" | \"sm\"",
-        "values": [
-          "md",
-          "sm"
-        ],
-        "default": "md",
-        "notes": "Web only: in Flutter every chip is 36 tall, as the tools beside it."
-      },
-      {
         "name": "count",
         "type": "number",
         "required": false,
@@ -382,11 +369,6 @@
       {
         "name": "selected",
         "tsType": "boolean",
-        "required": false
-      },
-      {
-        "name": "size",
-        "tsType": "\"md\" | \"sm\"",
         "required": false
       },
       {

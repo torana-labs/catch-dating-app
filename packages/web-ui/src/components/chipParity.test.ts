@@ -6,6 +6,8 @@ const read = (path: string) => fs.readFileSync(fileURLToPath(new URL(path, impor
 const dart = read("../../../catch_ui/lib/src/components/catch_chip.dart");
 const css = read("./CatchChip.module.css");
 const ts = read("./CatchChip.tsx");
+const buttonTokens = read("../../../catch_tokens/lib/src/components/catch_button_tokens.dart");
+const layout = read("../../../catch_tokens/lib/src/semantic/catch_layout.dart");
 const icons = read("../../../catch_tokens/lib/src/primitives/catch_icon_size.dart");
 const tokens = read("../../../web-config/generated/catch-tokens.css");
 const opacity = read("../../../catch_tokens/lib/src/semantic/catch_opacity.dart");
@@ -24,13 +26,27 @@ describe("CatchChip Dart parity", () => {
   it("pins icon geometry to its actual native constants", () => {
     const icon = Number(icons.match(/static const double sm = ([\d.]+);/)?.[1]);
     expect(css).toContain(`--catch-chip-icon-size: ${icon}px;`);
-    expect(css).toContain("--catch-chip-check-size: 12px;");
   });
   it("uses the native text roles and token padding instead of surface typography", () => {
     expect(dart).toContain("CatchTextVariant.labelAction");
     expect(ts).toContain('variant="label-action"');
-    expect(css).toContain("padding: var(--catch-space-s2) var(--catch-space-micro14)");
-    expect(css).toContain("padding: var(--catch-space-micro10) var(--catch-space-s4)");
+    expect(dart).toContain("horizontal: CatchButtonTokens.rowPaddingX");
+    expect(dart).toContain("vertical: CatchSpacing.s1");
+    expect(buttonTokens).toContain("rowPaddingX = CatchSpacing.micro14");
+    expect(css).toContain("padding: var(--catch-space-s1) var(--catch-space-micro14)");
+  });
+  it("is as tall as the tools beside it, whichever way it is made", () => {
+    expect(layout).toMatch(/chipContentMinHeight =\s*CatchButtonTokens\.rowHeight - CatchStroke\.hairline \* 2;/);
+    expect(buttonTokens).toContain("rowHeight = CatchSpacing.s9");
+    expect(tokens).toContain("--catch-space-s9: 36px;");
+    expect(css).toContain("min-height: 36px;");
+    expect(css).toMatch(/\.system \{[^}]*\n {2}height: 36px;/);
+    expect(ts).not.toContain("data-size");
+  });
+  it("shows a choice by its fill alone: no tick and no shadow", () => {
+    expect(dart).toContain("// no tick and no shadow.");
+    expect(ts).not.toContain("data-check");
+    expect(css.match(/\.chip\[data-selected\] \.surface \{([^}]*)\}/)?.[1]).not.toContain("box-shadow");
   });
   it("pins press scale, disabled opacity and feedback to the native recipe", () => {
     expect(dart).toContain("_pressedScale = 0.97"); expect(css).toContain("transform: scale(0.97)");
