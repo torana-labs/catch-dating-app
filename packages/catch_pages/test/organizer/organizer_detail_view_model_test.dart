@@ -4,6 +4,7 @@ import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -52,6 +53,31 @@ void main() {
       ),
     );
   });
+
+  test(
+    'a page the rules refuse is gone, not failed, also once it was open',
+    () {
+      final refused = FirebaseException(
+        plugin: 'cloud_firestore',
+        code: 'permission-denied',
+      );
+      final gone = isA<AsyncData<OrganizerDetailViewModel?>>().having(
+        (state) => state.value,
+        'value',
+        isNull,
+      );
+      final read = AsyncError<OrganizerPage?>(refused, StackTrace.empty);
+      expect(_build(page: read), gone);
+      // ignore: invalid_use_of_internal_member
+      expect(_build(page: read.copyWithPrevious(AsyncData(_page))), gone);
+      expect(
+        _build(
+          page: AsyncError(StateError('offline'), StackTrace.empty),
+        ).hasError,
+        isTrue,
+      );
+    },
+  );
 
   test('the page still opens when who runs it cannot be read', () {
     final model = _build(

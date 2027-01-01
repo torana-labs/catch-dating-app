@@ -9,6 +9,7 @@ import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/event/event_detail_route_transition.dart';
 import 'package:catch_pages/event/tiles/event_tile_data.dart';
+import 'package:catch_pages/event_map/widgets/event_map_card.dart';
 import 'package:catch_pages/event_map/widgets/event_pins_map.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/device/device_location.dart';
@@ -345,6 +346,41 @@ void main() {
       expect(find.text('Try again'), findsOneWidget);
       expect(find.byKey(const ValueKey('explore-map-distance')), findsNothing);
       expect(find.byKey(const ValueKey('explore-map-overview')), findsNothing);
+    });
+
+    testWidgets('a map without events says so on its card and widens', (
+      tester,
+    ) async {
+      _usePhone(tester);
+      await _pumpMap(tester, feed: () => const ExploreFeedViewModel(items: []));
+      final card = find.byType(EventMapCard);
+      Finder onCard(String text) =>
+          find.descendant(of: card, matching: find.text(text));
+
+      expect(onCard('Nothing on in Mumbai yet'), findsOneWidget);
+      expect(onCard('New events show up here.'), findsOneWidget);
+      expect(
+        find.descendant(of: card, matching: find.byType(CatchButton)),
+        findsNothing,
+      );
+
+      final filters = ProviderScope.containerOf(
+        tester.element(find.byType(ExploreMapScreen)),
+      ).read(exploreFiltersProvider.notifier);
+      filters.toggleHighRatedOnly();
+      await pumpFeatureUi(tester);
+      expect(onCard('Nothing matches your filters'), findsOneWidget);
+      await tester.tap(onCard('Clear filters'));
+      await pumpFeatureUi(tester);
+      expect(onCard('Nothing on in Mumbai yet'), findsOneWidget);
+
+      filters.setDistanceFilter(ExploreDistanceFilter.oneKm);
+      await pumpFeatureUi(tester);
+      expect(onCard('No events within 1 km'), findsOneWidget);
+      expect(onCard('Look within 3 km'), findsOneWidget);
+      await tester.tap(onCard('Show all'));
+      await pumpFeatureUi(tester);
+      expect(onCard('Nothing on in Mumbai yet'), findsOneWidget);
     });
 
     testWidgets('a pin opens the sheet before the event page', (tester) async {

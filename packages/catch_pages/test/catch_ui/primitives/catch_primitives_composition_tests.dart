@@ -522,10 +522,12 @@ void _registerCatchPrimitivesCompositionTests() {
       _wrap(
         CatchAvatarRow(
           countLabelBuilder: (count) => '+$count',
-          items: const [CatchPersonAvatarItem(name: 'Asha Shah')],
-          totalCount: 4,
+          items: [
+            for (var index = 0; index < 4; index++)
+              const CatchPersonAvatarItem(name: 'Asha Shah'),
+          ],
           size: 42,
-          limit: 3,
+          limit: 1,
         ),
       ),
     );

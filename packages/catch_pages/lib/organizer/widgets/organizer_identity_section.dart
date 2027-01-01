@@ -120,27 +120,22 @@ class OrganizerPageHeader extends StatelessWidget {
             imageUrl: logo,
             variant: CatchAvatarVariant.square,
           ),
-        CatchStack(
-          gap: CatchStackGap.g8,
-          children: [
-            CatchText(
-              organizerPageKicker(page),
-              variant: CatchTextVariant.labelKicker,
-            ),
-            CatchScreenTitleMarker(
-              child: CatchText(
-                page.name,
-                variant: CatchTextVariant.pageTitle,
-                trailing: page.verified
-                    ? CatchIcon(
-                        CatchIcons.verified,
-                        size: CatchIconSize.lg,
-                        label: context.l10n.organizerPageVerified,
-                      )
-                    : null,
-              ),
-            ),
-          ],
+        CatchText(
+          organizerPageKicker(page),
+          variant: CatchTextVariant.labelKicker,
+        ),
+        CatchScreenTitleMarker(
+          child: CatchText(
+            page.name,
+            variant: CatchTextVariant.pageTitle,
+            trailing: page.verified
+                ? CatchIcon(
+                    CatchIcons.verified,
+                    size: CatchIconSize.lg,
+                    label: context.l10n.organizerPageVerified,
+                  )
+                : null,
+          ),
         ),
       ],
     );
@@ -169,13 +164,45 @@ class OrganizerHeroImage extends StatelessWidget {
   Widget build(BuildContext context) {
     if (page.coverUrl != null) return OrganizerPageCover.of(page, bleed: bleed);
     final format = organizerPageFormat(page);
-    final color = CatchSurfaceColor.values.firstWhere(
-      (color) => color.format == format,
+    return OrganizerColorHeader(
+      page: page,
+      color: CatchSurfaceColor.values.firstWhere(
+        (color) => color.format == format,
+      ),
+      bleed: bleed,
+      preview: preview,
     );
+  }
+}
+
+/// The heading of a page without a photo, on [color]: the organizer's, or grey
+/// until it is known.
+class OrganizerColorHeader extends StatelessWidget {
+  const OrganizerColorHeader({
+    super.key,
+    required this.page,
+    required this.color,
+    required this.bleed,
+    this.preview = false,
+  });
+
+  final OrganizerPage page;
+  final CatchSurfaceColor color;
+
+  /// Runs to the edges and up under the bar, as on a phone.
+  final bool bleed;
+
+  /// See [OrganizerPageHeader.preview].
+  final bool preview;
+
+  @override
+  Widget build(BuildContext context) {
     final heading = OrganizerPageHeader(page: page, preview: preview);
     if (!bleed) {
       return CatchSurface(
-        block: CatchSurfaceBlock.spotlight,
+        block: color == CatchSurfaceColor.tile
+            ? CatchSurfaceBlock.tile
+            : CatchSurfaceBlock.spotlight,
         color: color,
         child: heading,
       );
@@ -183,10 +210,8 @@ class OrganizerHeroImage extends StatelessWidget {
     return CatchSurface(
       block: CatchSurfaceBlock.band,
       color: color,
-      padding: CatchSurfacePadding.lg,
       // The color runs up under the status bar and the floating top bar.
       child: CatchStack(
-        gap: CatchStackGap.g16,
         children: [
           SizedBox(
             height:
@@ -238,7 +263,7 @@ class OrganizerIdentitySection extends StatelessWidget {
         if (page.headline case final headline? when headline.isNotEmpty)
           CatchText(headline),
         if (stats.isNotEmpty)
-          CatchText(stats, variant: CatchTextVariant.labelAction),
+          CatchText(stats, variant: CatchTextVariant.bodySmall),
       ],
     );
   }
@@ -271,7 +296,6 @@ class OrganizerFollowSection extends StatelessWidget {
     final follows = state.isAuthenticated && state.isMember;
     final status = busy ? CatchButtonStatus.loading : CatchButtonStatus.idle;
     return CatchStack(
-      gap: CatchStackGap.g8,
       children: [
         if (!state.isAuthenticated)
           CatchButton(

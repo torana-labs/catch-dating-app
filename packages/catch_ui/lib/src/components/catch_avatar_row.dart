@@ -12,7 +12,6 @@ class CatchAvatarRow extends StatelessWidget {
     super.key,
     required this.items,
     required this.countLabelBuilder,
-    this.totalCount,
     this.size = 32,
     this.borderColor,
     this.limit = 4,
@@ -21,7 +20,6 @@ class CatchAvatarRow extends StatelessWidget {
 
   final List<CatchPersonAvatarItem> items;
   final String Function(int) countLabelBuilder;
-  final int? totalCount;
   final double size;
   final Color? borderColor;
   final int limit;
@@ -33,8 +31,7 @@ class CatchAvatarRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shown = items.take(limit).toList();
-    final count = totalCount ?? items.length;
-    final overflow = count - shown.length;
+    final overflow = items.length - shown.length;
     final avatars = <Widget>[
       for (final item in shown)
         CatchAvatar(

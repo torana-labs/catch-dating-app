@@ -23,6 +23,7 @@ import 'package:catch_test_support/organizers_test_helpers.dart'
     hide buildEvent;
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,6 +33,9 @@ class _Discovery extends Fake
     implements EventDiscoveryRepository, ExternalEventRepository {
   List<Event> events = [];
   int reads = 0;
+
+  /// What the next page brings; null when the first is all there is.
+  List<Event>? later;
   Object? failure;
 
   /// Holds the next answers until it completes.
@@ -46,7 +50,25 @@ class _Discovery extends Fake
     await hold?.future;
     final failed = failure;
     if (failed != null) throw failed;
-    return CursorPage(items: events, hasMore: false);
+    return startAfter == null && later != null
+        ? CursorPage(
+            items: events,
+            nextCursor: PageCursor.after(
+              await FakeFirebaseFirestore()
+                  .collection('events')
+                  .withConverter<Event>(
+                    fromFirestore: (_, _) => events.last,
+                    toFirestore: (_, _) => const {},
+                  )
+                  .doc('last')
+                  .get(),
+            ),
+            hasMore: true,
+          )
+        : CursorPage(
+            items: startAfter == null ? events : later!,
+            hasMore: false,
+          );
   }
 
   @override
@@ -174,6 +196,36 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the list ends in a row that brings more, or says why not', (
+    tester,
+  ) async {
+    server.later = [event('later', DateTime(2026, 7, 4, 19))];
+    await pump(tester);
+    final more = find.byKey(const ValueKey('explore-load-more'));
+    Future<void> tapMore() async {
+      await tester.ensureVisible(more);
+      await pumpFeatureUi(tester);
+      await tester.tap(more);
+      await pumpFeatureUi(tester);
+    }
+
+    server.failure = StateError('offline');
+    await tapMore();
+    expect(
+      find.descendant(
+        of: more,
+        matching: find.text('Something went wrong. Try again.'),
+      ),
+      findsOneWidget,
+    );
+    expect(card('friday'), findsOneWidget);
+
+    server.failure = null;
+    await tapMore();
+    expect(card('later'), findsOneWidget);
+    expect(more, findsNothing);
   });
 
   testWidgets('coming back to the tab reads again only when it is stale', (

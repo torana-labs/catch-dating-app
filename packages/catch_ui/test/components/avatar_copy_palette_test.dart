@@ -7,23 +7,24 @@ void main() {
     tester,
   ) async {
     String countLabel(int count) => '+$count';
+    List<CatchPersonAvatarItem> people(int count) => [
+      for (final name in const [
+        'Asha Shah',
+        'Riya Shah',
+        'Maya Patel',
+        'Dev Rao',
+        'Ira Sen',
+        'Kabir Jain',
+        'Nila Bose',
+        'Omar Khan',
+      ].take(count))
+        CatchPersonAvatarItem(name: name),
+    ];
     for (final sample in [
-      (const <CatchPersonAvatarItem>[], 0, 4, true, 0, 0.0, null),
-      (const <CatchPersonAvatarItem>[], 8, 4, true, 1, 32.0, '+8'),
-      (const <CatchPersonAvatarItem>[], 8, 4, false, 0, 0.0, null),
-      (
-        const [
-          CatchPersonAvatarItem(name: 'Asha Shah'),
-          CatchPersonAvatarItem(name: 'Riya Shah'),
-          CatchPersonAvatarItem(name: 'Maya Patel'),
-        ],
-        8,
-        2,
-        true,
-        3,
-        78.0,
-        '+6',
-      ),
+      (people(0), 4, true, 0, 0.0, null),
+      (people(8), 0, true, 1, 32.0, '+8'),
+      (people(8), 0, false, 0, 0.0, null),
+      (people(8), 2, true, 3, 78.0, '+6'),
     ]) {
       await tester.pumpWidget(
         MaterialApp(
@@ -33,21 +34,20 @@ void main() {
               alignment: Alignment.topLeft,
               child: CatchAvatarRow(
                 items: sample.$1,
-                totalCount: sample.$2,
-                limit: sample.$3,
-                showOverflowCount: sample.$4,
+                limit: sample.$2,
+                showOverflowCount: sample.$3,
                 countLabelBuilder: countLabel,
               ),
             ),
           ),
         ),
       );
-      expect(find.byType(CatchAvatar), findsNWidgets(sample.$5));
+      expect(find.byType(CatchAvatar), findsNWidgets(sample.$4));
       expect(
         tester.getSize(find.byType(CatchAvatarRow)),
-        Size(sample.$6, sample.$5 == 0 ? 0 : 32),
+        Size(sample.$5, sample.$4 == 0 ? 0 : 32),
       );
-      if (sample.$7 case final label?) {
+      if (sample.$6 case final label?) {
         expect(find.text(label), findsOneWidget);
       }
       // The limit controls visible identities; the overflow is a separate slot.
@@ -70,10 +70,12 @@ void main() {
         theme: CatchTheme.light,
         home: Scaffold(
           body: CatchAvatarRow(
-            items: const [CatchPersonAvatarItem(name: 'Asha Shah')],
-            totalCount: 5,
+            items: [
+              for (var index = 0; index < 5; index++)
+                const CatchPersonAvatarItem(name: 'Asha Shah'),
+            ],
             size: 96,
-            limit: 2,
+            limit: 1,
             countLabelBuilder: (count) => '$count invités',
           ),
         ),

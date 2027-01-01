@@ -198,6 +198,51 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
           ),
         ],
       );
+    } else if (feed?.isEmpty ?? false) {
+      card = EventMapCard(
+        title: emptyDistanceKm != null
+            ? l10n.exploreExploreMapScreenTitleNoEventsWithinDistance(
+                distanceKm: emptyDistanceKm,
+              )
+            : filters.hasActiveFilters
+            ? l10n.exploreExploreMapScreenTitleNoEventsMatchMap
+            : l10n.exploreEmptyTitle(city: city.label),
+        lines: [
+          if (emptyDistanceKm != null)
+            l10n.exploreExploreMapScreenMessageTryWiderOrShowCity(
+              cityLabel: city.label,
+            )
+          else if (filters.hasActiveFilters)
+            l10n.exploreExploreMapScreenMessageChangeFiltersToBringEventsBack
+          else
+            l10n.exploreEmptyMessage,
+        ],
+        actions: [
+          if (widerFilter != null && widerKm != null)
+            CatchButton(
+              label: l10n.exploreExploreMapScreenActionExpandToDistance(
+                distanceKm: widerKm,
+              ),
+              fullWidth: true,
+              onPressed: () => unawaited(_applyDistanceFilter(widerFilter)),
+            ),
+          if (emptyDistanceKm != null)
+            CatchButton(
+              label: l10n.exploreExploreMapScreenActionShowAll,
+              variant: CatchButtonVariant.secondary,
+              fullWidth: true,
+              onPressed: () =>
+                  unawaited(_applyDistanceFilter(ExploreDistanceFilter.any)),
+            )
+          else if (filters.hasActiveFilters)
+            CatchButton(
+              label: l10n.exploreExploreScreenLabelClearFilters,
+              fullWidth: true,
+              onPressed: () =>
+                  ref.read(exploreFiltersProvider.notifier).clear(),
+            ),
+        ],
+      );
     } else {
       card = null;
     }
@@ -240,51 +285,6 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
         onPressed: changeDistance,
       ),
     );
-    final emptyState = feed?.isEmpty != true
-        ? null
-        : CatchEmptyState(
-            surface: true,
-            variant: CatchEmptyStateVariant.inline,
-            icon: emptyDistanceKm != null ? CatchIcons.nearMe : CatchIcons.map,
-            title: emptyDistanceKm != null
-                ? l10n.exploreExploreMapScreenTitleNoEventsWithinDistance(
-                    distanceKm: emptyDistanceKm,
-                  )
-                : filters.hasActiveFilters
-                ? l10n.exploreExploreMapScreenTitleNoEventsMatchMap
-                : l10n.exploreEmptyTitle(city: city.label),
-            message: emptyDistanceKm != null
-                ? l10n.exploreExploreMapScreenMessageTryWiderOrShowCity(
-                    cityLabel: city.label,
-                  )
-                : filters.hasActiveFilters
-                ? l10n.exploreExploreMapScreenMessageChangeFiltersToBringEventsBack
-                : l10n.exploreEmptyMessage,
-            actions: [
-              if (widerFilter != null && widerKm != null)
-                CatchButton(
-                  label: l10n.exploreExploreMapScreenActionExpandToDistance(
-                    distanceKm: widerKm,
-                  ),
-                  onPressed: () => unawaited(_applyDistanceFilter(widerFilter)),
-                ),
-              if (emptyDistanceKm != null)
-                CatchButton(
-                  label: l10n.exploreExploreMapScreenActionShowAll,
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: () => unawaited(
-                    _applyDistanceFilter(ExploreDistanceFilter.any),
-                  ),
-                )
-              else if (filters.hasActiveFilters)
-                CatchButton(
-                  label: l10n.exploreExploreScreenLabelClearFilters,
-                  onPressed: () =>
-                      ref.read(exploreFiltersProvider.notifier).clear(),
-                ),
-            ],
-          );
-
     final wide =
         CatchWindowSize.fromWidth(MediaQuery.sizeOf(context).width) ==
         CatchWindowSize.expanded;
@@ -313,11 +313,6 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
       CatchSpacing.s2,
       CatchSpacing.s2,
     );
-    final emptyInset = CatchInsets.contentHorizontal.copyWith(
-      top: CatchSpacing.s4,
-      bottom: chromePadding.bottom,
-    );
-
     final mapRead = catchAsyncStateFromAsyncValue(map).value != null;
     final overlay = wide
         ? Stack(
@@ -336,9 +331,7 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
                 Align(
                   alignment: AlignmentDirectional.bottomStart,
                   child: Padding(padding: CatchInsets.content, child: card),
-                )
-              else if (emptyState != null)
-                Align(alignment: Alignment.bottomCenter, child: emptyState),
+                ),
             ],
           )
         : Stack(
@@ -411,15 +404,6 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
                           child: card,
                         ),
                       )
-                    else if (emptyState != null)
-                      Flexible(
-                        child: SingleChildScrollView(
-                          // The map beside it keeps its taps and drags.
-                          hitTestBehavior: HitTestBehavior.deferToChild,
-                          padding: emptyInset,
-                          child: emptyState,
-                        ),
-                      )
                     else
                       SizedBox(height: chromePadding.bottom),
                   ],
@@ -435,7 +419,6 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
       showOverviewControl: wide,
       overviewRequest: _overviewRequest,
       chromePadding: wide ? EdgeInsets.zero : chromePadding,
-      preserveCanvasWhenEmpty: true,
       selectedEventId: _selectedId,
       overlay: overlay,
       onRetry: () => ref.retryFailedReads(

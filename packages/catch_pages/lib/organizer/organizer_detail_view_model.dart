@@ -9,6 +9,7 @@ import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/error_logger.dart';
+import 'package:catch_platform/firebase/permission_fallback.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
@@ -135,6 +136,10 @@ AsyncValue<OrganizerDetailViewModel?> buildOrganizerDetailViewModel({
     );
   }
   if (appRole.isHost && !isHost) return const AsyncData(null);
+  // The rules refuse a page that is gone or taken down, also one that was open.
+  if (pageAsync.error case final error? when isPermissionDenied(error)) {
+    return const AsyncData(null);
+  }
   if (page.hasError) {
     return AsyncError(page.error!, page.stackTrace ?? StackTrace.current);
   }

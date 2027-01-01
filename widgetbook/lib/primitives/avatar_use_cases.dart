@@ -14,6 +14,7 @@ Widget avatarRowStates(BuildContext context) {
     CatchPersonAvatarItem(name: 'Aarav Kapoor'),
     CatchPersonAvatarItem(name: 'Riya Shah'),
   ];
+  final eight = [for (var index = 0; index < 4; index++) ...pair];
   return WidgetbookCatalogFrame(
     title: 'CatchAvatarRow',
     catalogId: 'catch.person_avatar.stack',
@@ -26,8 +27,8 @@ Widget avatarRowStates(BuildContext context) {
         (
           'overflow-count',
           CatchAvatarRow(
-            items: pair,
-            totalCount: 8,
+            items: eight,
+            limit: 2,
             countLabelBuilder: countLabelBuilder,
           ),
         ),
@@ -38,16 +39,16 @@ Widget avatarRowStates(BuildContext context) {
         (
           'count-only',
           CatchAvatarRow(
-            items: const [],
-            totalCount: 8,
+            items: eight,
+            limit: 0,
             countLabelBuilder: countLabelBuilder,
           ),
         ),
         (
           'overflow-hidden',
           CatchAvatarRow(
-            items: pair,
-            totalCount: 8,
+            items: eight,
+            limit: 2,
             showOverflowCount: false,
             countLabelBuilder: countLabelBuilder,
           ),
