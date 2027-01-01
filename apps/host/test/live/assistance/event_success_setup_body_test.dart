@@ -196,25 +196,25 @@ void main() {
 
     expect(_field('How the room is grouped'), findsNothing);
     expect(_field('Group people into'), findsOneWidget);
-    expect(_field('Conversation questions'), findsOneWidget);
+    expect(_field('Questions for you'), findsOneWidget);
     expect(
       find.ancestor(
-        of: _field('Conversation questions'),
+        of: _field('Questions for you'),
         matching: find.byType(CatchSection),
       ),
       findsOneWidget,
     );
     final flowFieldBounds = tester.getRect(_field('Group people into'));
-    final matchClueBounds = tester.getRect(_field('Conversation questions'));
+    final matchClueBounds = tester.getRect(_field('Questions for you'));
     expect(matchClueBounds.left, flowFieldBounds.left);
     expect(matchClueBounds.right, flowFieldBounds.right);
-    await _openField(tester, 'Conversation questions');
-    expect(_choice('Clues only', selected: true), findsOneWidget);
+    await _openField(tester, 'Questions for you');
+    expect(_choice('Doesn’t affect who you meet', selected: true), findsOneWidget);
 
     _invokeChoiceInField(
       tester,
-      'Conversation questions',
-      'Clues + soft pairing',
+      'Questions for you',
+      'Hints and pairing',
     );
     await tester.pump();
     expect(
@@ -224,9 +224,9 @@ void main() {
       isTrue,
     );
     expect(draft.compatibilityAffectsRanking, isTrue);
-    expect(_choice('Clues + soft pairing', selected: true), findsOneWidget);
+    expect(_choice('Hints and pairing', selected: true), findsOneWidget);
 
-    _invokeChoiceInField(tester, 'Conversation questions', 'Off');
+    _invokeChoiceInField(tester, 'Questions for you', 'Off');
     await tester.pump();
     expect(
       draft.isModuleSelected(

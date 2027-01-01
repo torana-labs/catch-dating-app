@@ -129,7 +129,7 @@ class _EventSuccessAttendeeRevealSurfaceState
                   now: referenceNow,
                   kind: widget.kind,
                   clue: isStandings
-                      ? 'Clue: the table unlocks for everyone together.'
+                      ? 'Everyone sees the standings together.'
                       : _attendeeClue(assigned!, activeRound),
                 )
               : !showAssignment
@@ -232,25 +232,27 @@ class _EventSuccessAttendeeRevealSurfaceState
     required int remainingSeconds,
   }) {
     if (widget.kind == EventSuccessRevealAssignmentKind.standings) {
-      if (standings == null) return 'Standings reveal pending';
-      if (isCountingDown) return 'Standings reveal in ${remainingSeconds}s';
-      if (showAssignment) return 'Live standings';
-      return 'Waiting for the host reveal';
+      if (standings == null) return 'The standings aren’t ready yet';
+      if (isCountingDown) return 'Standings in ${remainingSeconds}s';
+      if (showAssignment) return 'Standings';
+      return 'Waiting for the host';
     }
     if (widget.optedOut) {
-      return '${widget.kind.assignmentNounPlural.capitalized} paused for you';
+      return widget.kind == EventSuccessRevealAssignmentKind.rotations
+          ? 'You’re not being paired up'
+          : 'You’re not in a group';
     }
     if (assigned == null) {
-      return '${widget.kind.assignmentNoun.capitalized} reveal pending';
+      return 'Your ${widget.kind.assignmentNoun} is coming';
     }
-    if (isCountingDown) return 'Next reveal in ${remainingSeconds}s';
+    if (isCountingDown) return 'Ready in ${remainingSeconds}s';
     if (showAssignment) {
       if (widget.kind == EventSuccessRevealAssignmentKind.rotations) {
         return assigned.displayTitle;
       }
       return assigned.displayTitle;
     }
-    return 'Waiting for the host reveal';
+    return 'Waiting for the host';
   }
 
   String _attendeeSubtitle({
@@ -261,46 +263,46 @@ class _EventSuccessAttendeeRevealSurfaceState
   }) {
     if (widget.kind == EventSuccessRevealAssignmentKind.standings) {
       if (assigned == null && standings == null) {
-        return 'The host will publish standings when this round is scored.';
+        return 'They show up here once this round is scored.';
       }
       if (isCountingDown) {
-        return 'Everyone sees the same table at the same time.';
+        return 'Everyone sees them at the same moment.';
       }
       if (showAssignment) {
-        return 'The table includes every recorded round through this reveal.';
+        return 'These count every round shown so far.';
       }
-      return 'Scores stay masked until the shared reveal moment.';
+      return 'Scores stay hidden until the host shows them.';
     }
     if (widget.optedOut) {
       return widget.kind == EventSuccessRevealAssignmentKind.rotations
-          ? 'You will not be included when the host generates timed rotations.'
-          : 'You will not be included when the host generates pods.';
+          ? 'The host won’t pair you with anyone. Tap below to change that.'
+          : 'The host won’t put you in a group. Tap below to change that.';
     }
     if (assigned == null) {
-      return 'The host will publish ${widget.kind.assignmentNounPlural} once the roster is ready.';
+      return 'The host shares the ${widget.kind.assignmentNounPlural} once everyone is ready.';
     }
     if (isCountingDown) {
-      return 'Everyone gets this ${widget.kind.assignmentNoun} at the same time.';
+      return 'Everyone sees theirs at the same moment.';
     }
     if (showAssignment) {
       return assigned.displaySubtitle ??
-          'Use this as a nudge, then let the conversation breathe.';
+          'Find them and say hello.';
     }
-    return 'Your details stay hidden until the shared reveal moment starts.';
+    return 'You’ll see it when the host shows everyone.';
   }
 
   String _attendeeClue(EventSuccessAssignment assignment, int activeRound) {
     if (widget.kind == EventSuccessRevealAssignmentKind.microPods) {
       final slot = eventSuccessRevealGroupSlotForRound(assignment, activeRound);
       if (slot != null) {
-        return 'Clue: ${slot.unitLabel} is ready, but the names unlock together.';
+        return 'You’re in ${slot.unitLabel}. The names come next.';
       }
-      return 'Clue: ${assignment.label} is ready, but the names unlock together.';
+      return 'You’re in ${assignment.label}. The names come next.';
     }
     final slot = eventSuccessRevealSlotForRound(assignment, activeRound);
     if (slot == null) {
-      return 'Clue: the next pairing is ready.';
+      return 'Your next partner is ready.';
     }
-    return 'Clue: ${eventSuccessRevealCompatibilityLabel(slot.compatibility).toLowerCase()}.';
+    return eventSuccessRevealCompatibilityExplanation(slot.compatibility);
   }
 }

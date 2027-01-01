@@ -65,26 +65,26 @@ void _registerEventSuccessCompanionProfilesTests() {
 
       // The tool top bar names the event.
       expect(find.text(event.title), findsOneWidget);
-      expect(find.text('Social prompt'), findsNothing);
+      expect(find.text('Something to talk about'), findsNothing);
       expect(find.text('Your recap'), findsOneWidget);
       // Who can see the recap is said once, under its heading.
       expect(find.textContaining('Only you see this recap'), findsOneWidget);
-      expect(find.text('Suggested first-message openers'), findsOneWidget);
+      expect(find.text('First messages you could send'), findsOneWidget);
       final copyOpener = findTooltipIn<StageCueCard>(
         'compare routes',
-        'Copy opener',
+        'Copy message',
       );
       await tester.ensureVisible(copyOpener);
       await tester.pump();
 
       await tester.scrollUntilVisible(
-        find.text('How did it feel?'),
+        find.text('How was it?'),
         400,
         scrollable: scroll,
       );
-      expect(find.text('Submit feedback'), findsOneWidget);
+      expect(find.text('Send feedback'), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.text('Submit feedback'),
+        find.text('Send feedback'),
         400,
         scrollable: scroll,
       );
@@ -97,7 +97,7 @@ void _registerEventSuccessCompanionProfilesTests() {
       await tester.pump();
       await tester.drag(scroll, const Offset(0, -180));
       await tester.pump();
-      await tester.tap(find.text('Submit feedback'));
+      await tester.tap(find.text('Send feedback'));
       await pumpFeatureUi(tester);
 
       final feedback = await firestore
@@ -326,7 +326,7 @@ void _registerEventSuccessCompanionProfilesTests() {
     expect(find.text('1 guided rotation'), findsOneWidget);
     expect(find.text('Round 1'), findsOneWidget);
     expect(find.textContaining('Rhea'), findsOneWidget);
-    expect(find.text('Include me in timed rotations'), findsOneWidget);
+    expect(find.text('Pair me up with people'), findsOneWidget);
   });
 
   testWidgets('companion live reveal hides rotation partner until revealed', (
@@ -385,9 +385,9 @@ void _registerEventSuccessCompanionProfilesTests() {
       ),
     );
 
-    expect(find.text('Rotation reveal'), findsWidgets);
-    expect(find.text('No names shown yet'), findsWidgets);
-    expect(find.textContaining('Next reveal in'), findsOneWidget);
+    expect(find.text('Your partner'), findsWidgets);
+    expect(find.text('No names yet'), findsWidgets);
+    expect(find.textContaining('Ready in'), findsOneWidget);
     expect(find.textContaining('Rhea'), findsNothing);
   });
 
@@ -447,8 +447,8 @@ void _registerEventSuccessCompanionProfilesTests() {
       ),
     );
 
-    expect(find.text('Revealed'), findsOneWidget);
-    expect(find.text('Unlocked together'), findsOneWidget);
+    expect(find.text('Ready'), findsOneWidget);
+    expect(find.text('Now showing'), findsOneWidget);
     expect(find.textContaining('Rhea'), findsOneWidget);
     expect(find.textContaining('stronger interest'), findsOneWidget);
   });
@@ -569,12 +569,12 @@ void _registerEventSuccessCompanionProfilesTests() {
         ),
       );
 
-      expect(find.text('Timed rotations paused for you'), findsOneWidget);
+      expect(find.text('You’re not being paired up'), findsOneWidget);
       expect(
-        find.text("You won't be included when the host runs the generator."),
+        find.text("The host won’t include you. Turn this back on below to join in."),
         findsOneWidget,
       );
-      expect(find.text('Include me in timed rotations'), findsOneWidget);
+      expect(find.text('Pair me up with people'), findsOneWidget);
       expect(find.text('1 guided rotation'), findsNothing);
     },
   );
@@ -623,12 +623,12 @@ void _registerEventSuccessCompanionProfilesTests() {
       ),
     );
 
-    expect(find.text('Starter groups paused for you'), findsOneWidget);
+    expect(find.text('You’re not in a group'), findsOneWidget);
     expect(
-      find.text("You won't be included when the host runs the generator."),
+      find.text("The host won’t include you. Turn this back on below to join in."),
       findsOneWidget,
     );
-    expect(find.text('Include me in starter groups'), findsOneWidget);
+    expect(find.text('Put me in a group'), findsOneWidget);
     expect(find.text('Pod A'), findsNothing);
   });
 
@@ -844,8 +844,8 @@ void _registerEventSuccessCompanionProfilesTests() {
       );
 
       expect(find.text('Ask host for help'), findsNothing);
-      expect(find.text('How did it feel?'), findsOneWidget);
-      expect(find.text('The host is running the room'), findsNothing);
+      expect(find.text('How was it?'), findsOneWidget);
+      expect(find.text('The host is leading this part'), findsNothing);
     },
   );
 
@@ -887,13 +887,13 @@ void _registerEventSuccessCompanionProfilesTests() {
     );
     await pumpFeatureUi(tester);
 
-    expect(find.text('Companion not available'), findsOneWidget);
+    expect(find.text('Nothing here yet'), findsOneWidget);
     expect(
       find.text(
-        'The host has not enabled the live event guide for this event yet.',
+        'The host hasn’t set up a guide for this event.',
       ),
       findsOneWidget,
     );
-    expect(find.text('Social prompt'), findsNothing);
+    expect(find.text('Something to talk about'), findsNothing);
   });
 }
