@@ -90,7 +90,7 @@ function BoundSheet({title, changed, changedText, onUseLatest, saveLabel, onSave
   children: ReactNode;
 }) {
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={title} subtitle="Deal"
+    <CatchSheet open onClose={onClose} title={title} subtitle="Deal"
       footer={changed ? <CatchButton label="Use the latest" variant="secondary" onPressed={onUseLatest} /> :
         <CatchButton label={saveLabel} onPressed={onSave} />}>
       <CatchStack gap={12}>

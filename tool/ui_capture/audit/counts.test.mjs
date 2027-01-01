@@ -35,6 +35,16 @@ function hold(kept, run, mode = "check") {
 }
 const countsOf = run => countReport(run).counts;
 
+test("what large text breaks, and captures with one picture, have numbers of their own", () => {
+  const cut = (id, more) => ({id, variants: [{...variant("390", [], fit({cut: [{}, {}]})), ...more}]});
+  const counts = countsOf({
+    screens: [cut("page", {}), cut("page_text_scale_2", {largeText: true})],
+    failures: [],
+    samePictures: [{variant: "390", ids: ["page", "page_error"]}, {variant: "320", ids: ["page", "page_error"]}],
+  });
+  assert.deepEqual([counts.cut, counts.cutLargeText, counts.samePicture], [2, 2, 1]);
+});
+
 test("findings are counted at 390 and at a wide screen's own size", () => {
   const {counts, screens} = countReport(report(2, {failures: [{id: "three", variant: "390"}, {id: "three", variant: "320"}, {id: "four", variant: null}]}));
   assert.equal(counts.gap, 2, "320 wide is not counted");

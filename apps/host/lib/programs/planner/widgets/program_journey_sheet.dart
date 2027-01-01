@@ -299,7 +299,6 @@ class _HostProgramJourneySheetState extends State<HostProgramJourneySheet> {
       title:
           saved?.name ??
           (leaving ? l10n.hostProgramDepartureNew : l10n.hostProgramJourneyNew),
-      pinFooter: true,
       footer: CatchButton.sheet(
         key: const ValueKey<String>('host-program-journey-save'),
         label: l10n.hostProgramSave,

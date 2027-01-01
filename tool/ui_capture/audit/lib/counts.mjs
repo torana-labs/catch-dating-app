@@ -17,8 +17,15 @@ export const defaultCountsPath = path.resolve(here, "../audit_counts.json");
 export const COUNTED_PHONE = "390x812";
 const COUNTED_LABELS = ["390", "wide"];
 
-/** The counted ids: every check, what doesn't fit, and captures that failed. */
-export const COUNT_IDS = [...CHECK_IDS, "cut", "broken", "overflow", "failures"];
+const FIT_IDS = ["cut", "broken", "overflow"];
+/** A capture that draws large text has its own number for what doesn't fit. */
+const atLargeText = id => `${id}LargeText`;
+
+/**
+ * The counted ids: every check, what doesn't fit, groups of captures with one
+ * picture, and captures that failed.
+ */
+export const COUNT_IDS = [...CHECK_IDS, ...FIT_IDS, ...FIT_IDS.map(atLargeText), "samePicture", "failures"];
 
 /** How many findings of each kind a report has, per id, with their screens. */
 export function countReport(report) {
@@ -32,11 +39,11 @@ export function countReport(report) {
   for (const s of report.screens) {
     for (const v of s.variants.filter(v => COUNTED_LABELS.includes(v.label))) {
       for (const x of v.findings) add(x.check, s.id, 1);
-      add("cut", s.id, v.fit.cut.length);
-      add("broken", s.id, v.fit.broken.length);
-      add("overflow", s.id, v.fit.errors.filter(e => e.kind === "overflow").length);
+      const fit = {cut: v.fit.cut, broken: v.fit.broken, overflow: v.fit.errors.filter(e => e.kind === "overflow")};
+      for (const id of FIT_IDS) add(v.largeText ? atLargeText(id) : id, s.id, fit[id].length);
     }
   }
+  for (const g of report.samePictures ?? []) if (COUNTED_LABELS.includes(g.variant)) add("samePicture", g.ids[0], 1);
   for (const f of report.failures) add("failures", f.id, f.variant === null || COUNTED_LABELS.includes(f.variant) ? 1 : 0);
   return {counts, screens};
 }

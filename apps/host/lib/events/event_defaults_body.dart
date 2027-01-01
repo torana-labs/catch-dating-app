@@ -12,7 +12,6 @@ import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart';
 
 /// What every new event starts with, on one page: tickets, then each event's
 /// length, time zone and place, who can come, refunds and offers.
@@ -125,16 +124,11 @@ class HostEventDefaultsBody extends StatelessWidget {
     final duration = preferences.usualDurationMinutes;
     final validity = preferences.offerValidityMinutes;
     final change = saving || onRetryUpdate != null ? null : onChange;
-    // The starting price in whole units of the defaults' currency, by its
-    // own exponent; the organizer's market currency stands in until one is
-    // set.
+    // The starting price is in the defaults' currency; the organizer's market
+    // currency stands in until one is set.
     final currency = preferences.currency ?? marketCurrency;
     final factor = currencyDefinitionForCode(currency).minorUnitFactor;
-    final symbol = NumberFormat.simpleCurrency(
-      locale: Localizations.localeOf(context).toLanguageTag(),
-      name: currency,
-    ).currencySymbol;
-    final priceWhole = (preferences.startingPriceMinor ?? 0) ~/ factor;
+    int minorOf(num price) => (price * factor).round();
     final refunds = preferences.refundPolicy ?? fallbackRefund;
     final copy = catchFieldCopy(l10n);
     final venueId = preferences.preferredVenueId;
@@ -175,20 +169,21 @@ class HostEventDefaultsBody extends StatelessWidget {
                 end: CatchRowEnd.control(
                   CatchStepper(
                     key: const ValueKey<String>('host-event-defaults-price'),
-                    value: priceWhole,
+                    value: (preferences.startingPriceMinor ?? 0) / factor,
                     min: 0,
                     max: 1000000,
                     step: 50,
-                    valueLabelBuilder: (value) => '$symbol${value.toInt()}',
+                    valueLabelBuilder: (value) => EventFormatters.priceInPaise(
+                      minorOf(value),
+                      currencyCode: currency,
+                    ),
                     decreaseSemanticLabel:
                         context.l10n.hostEventSettingsLowerPrice,
                     increaseSemanticLabel:
                         context.l10n.hostEventSettingsRaisePrice,
                     enabled: canPrice && change != null,
                     onChanged: (value) => change?.call(
-                      preferences.copyWith(
-                        startingPriceMinor: value.toInt() * factor,
-                      ),
+                      preferences.copyWith(startingPriceMinor: minorOf(value)),
                     ),
                   ),
                 ),
