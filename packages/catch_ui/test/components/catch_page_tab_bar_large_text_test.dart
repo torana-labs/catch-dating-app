@@ -1,5 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -54,4 +56,142 @@ void main() {
       expect(label.height, greaterThan(CatchPageTabBarSize.sm.extent));
     });
   }
+
+  const two = ['Not checked in', 'Came'];
+  const three = ['Everyone', 'Not checked in', 'Came'];
+  for (final labels in [two, three]) {
+    for (final scale in [1.0, 1.6, 2.0]) {
+      testWidgets('${labels.length} labels stay one size at $scale', (
+        tester,
+      ) async {
+        await _pumpWords(tester, labels: labels, textScale: scale, width: 358);
+        expect(find.byType(FittedBox), findsNothing);
+        final track = tester.getRect(find.byType(CatchPageTabBar<int>));
+        final sizes = <double?>{};
+        for (final label in labels) {
+          final text = tester.renderObject<RenderParagraph>(find.text(label));
+          sizes.add(text.textScaler.scale(text.text.style!.fontSize!));
+          // Whole words, inside the track.
+          expect(text.size.width, greaterThanOrEqualTo(_longestWord(text)));
+          final place = tester.getRect(find.text(label));
+          expect(track.expandToInclude(place), track);
+        }
+        expect(sizes, hasLength(1));
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  testWidgets('a label that does not fit takes a second line', (tester) async {
+    await _pumpWords(
+      tester,
+      labels: const ['Not checked in', 'Checked in'],
+      textScale: 1.6,
+      width: 560,
+    );
+    final long = tester.getRect(find.text('Not checked in'));
+    final short = tester.getRect(find.text('Checked in'));
+    expect(long.height, closeTo(short.height * 2, 1));
+    expect(long.center.dy, closeTo(short.center.dy, 1), reason: 'one row');
+  });
+
+  testWidgets('where a word would be cut the items stand one under another', (
+    tester,
+  ) async {
+    final changes = <int>[];
+    await _pumpWords(
+      tester,
+      labels: three,
+      textScale: 2,
+      width: 288,
+      onChanged: changes.add,
+    );
+    final track = tester.getRect(find.byType(CatchPageTabBar<int>));
+    final pill = tester.getRect(
+      find.byKey(const ValueKey<String>('catch_segmented.pill')),
+    );
+    expect(pill.width, closeTo(track.width, 8));
+    expect(
+      tester.getRect(find.text('Not checked in')).top,
+      greaterThan(tester.getRect(find.text('Everyone')).bottom),
+    );
+    expect(
+      tester.getRect(find.text('Came')).top,
+      greaterThan(tester.getRect(find.text('Not checked in')).bottom),
+    );
+    await tester.tap(find.text('Came'));
+    expect(changes, [2]);
+  });
+
+  testWidgets('a followed position moves a stacked pill down', (tester) async {
+    final position = ValueNotifier<double>(0);
+    addTearDown(position.dispose);
+    await _pumpWords(
+      tester,
+      labels: three,
+      textScale: 2,
+      width: 288,
+      position: position,
+    );
+    final pill = find.byKey(const ValueKey<String>('catch_segmented.pill'));
+    final first = tester.getRect(pill);
+    position.value = 1;
+    await tester.pump();
+    final second = tester.getRect(pill);
+    position.value = .5;
+    await tester.pump();
+    expect(second.top, greaterThan(first.top));
+    expect(
+      tester.getRect(pill).top,
+      closeTo((first.top + second.top) / 2, .01),
+    );
+    expect(second.left, first.left);
+  });
+}
+
+double _longestWord(RenderParagraph text) {
+  final painter = TextPainter(
+    text: text.text,
+    textDirection: TextDirection.ltr,
+    textScaler: text.textScaler,
+  )..layout();
+  final width = painter.minIntrinsicWidth;
+  painter.dispose();
+  return width;
+}
+
+Future<void> _pumpWords(
+  WidgetTester tester, {
+  required List<String> labels,
+  required double textScale,
+  required double width,
+  ValueChanged<int>? onChanged,
+  ValueListenable<double>? position,
+}) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      home: MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+        child: CatchRoot(
+          theme: CatchThemeMode.day,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: width,
+              child: CatchPageTabBar<int>.segmented(
+                selected: 0,
+                onChanged: onChanged ?? (_) {},
+                position: position,
+                options: [
+                  for (final (i, label) in labels.indexed)
+                    CatchOption(value: i, label: label),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await pumpUi(tester);
 }
