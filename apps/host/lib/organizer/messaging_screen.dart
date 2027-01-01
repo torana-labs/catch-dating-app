@@ -196,8 +196,6 @@ class _OrganizerMessagingScreenState
             final result = await startHostWhatsappEmbeddedSignup(
               setup.embeddedSignup,
             );
-            // The host closed Meta's window.
-            if (result == null) return;
             await commands.completeWhatsappConnection(
               organizerId: organizerId,
               result: result,

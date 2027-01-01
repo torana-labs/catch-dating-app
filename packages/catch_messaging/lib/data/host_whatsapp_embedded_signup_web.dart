@@ -5,7 +5,7 @@ import 'package:catch_audience/audience.dart';
 bool get hostWhatsappEmbeddedSignupSupported => true;
 
 @JS('catchStartWhatsappEmbeddedSignup')
-external JSPromise<_HostWhatsappSignupJsResult?> _startWhatsappEmbeddedSignup(
+external JSPromise<_HostWhatsappSignupJsResult> _startWhatsappEmbeddedSignup(
   _HostWhatsappSignupJsConfig config,
 );
 
@@ -24,8 +24,7 @@ extension type _HostWhatsappSignupJsResult._(JSObject _) implements JSObject {
   external JSString? get businessId;
 }
 
-/// What Meta's window gave, or null when it was closed without an answer.
-Future<HostWhatsappSignupResult?> startHostWhatsappEmbeddedSignup(
+Future<HostWhatsappSignupResult> startHostWhatsappEmbeddedSignup(
   HostWhatsappEmbeddedSignupConfig config,
 ) async {
   final appId = config.appId;
@@ -41,7 +40,6 @@ Future<HostWhatsappSignupResult?> startHostWhatsappEmbeddedSignup(
       graphVersion: graphVersion,
     ),
   ).toDart;
-  if (result == null) return null;
   return HostWhatsappSignupResult(
     authorizationCode: result.authorizationCode,
     wabaId: result.wabaId,
