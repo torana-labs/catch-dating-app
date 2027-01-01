@@ -5,8 +5,10 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/suvbot_action_item.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/forms/contract_limits.dart';
 import 'package:catch_platform/forms/phone_number_field.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
+import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -195,11 +197,15 @@ class _MatchTesterSheetState extends State<MatchTesterSheet> {
     final l10n = context.l10n;
     return CatchSheet.sections(
       [
-        PhoneNumberField(
-          label: l10n.chatsSuvbotActionBarTitlePhoneNumber,
-          value: _phone,
-          autofocus: true,
-          onChanged: (phone) => setState(() => _phone = phone),
+        CatchFormScope(
+          limits: _phoneLimits,
+          child: PhoneNumberField(
+            field: _TesterField.phone,
+            label: l10n.chatsSuvbotActionBarTitlePhoneNumber,
+            value: _phone,
+            autofocus: true,
+            onChanged: (phone) => setState(() => _phone = phone),
+          ),
         ),
       ],
       title: l10n.chatsSuvbotActionBarTextMatchTester,
@@ -220,3 +226,10 @@ class _MatchTesterSheetState extends State<MatchTesterSheet> {
     Navigator.of(context).pop(whole ? '+$number' : '$dialCode$number');
   }
 }
+
+enum _TesterField { phone }
+
+final _phoneLimits = <_TesterField, CatchFieldLimits>{
+  _TesterField.phone:
+      CatchContractConstraints.mobileFormStateSuvbotTesterPhoneNumber.limits,
+};
