@@ -206,7 +206,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                           .exploreSearchCallablePayloadQuery,
                       value: query,
                       placeholder: l10n.exploreSearchPlaceholder,
-                      tooltip: l10n.exploreSearchPlaceholder,
                       onChanged: setQuery,
                     )
                   : null,

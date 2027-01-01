@@ -299,40 +299,6 @@ Widget catchDockWave3States(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Wave 3 board states',
-  type: CatchTabBarIdentity,
-  path: '[Core primitives]/Navigation',
-)
-Widget catchTabBarIdentityWave3States(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'CatchTabBarIdentity',
-    contractId: 'catch.tab_bar.identity',
-    states: const ['leading-avatar'],
-    children: [
-      _state(
-        context,
-        label: 'leading-avatar',
-        description: 'A square organisation avatar in the leading slot.',
-        child: SizedBox(
-          width: WidgetbookShellLayout.sidebarSlot,
-          child: CatchTabBarIdentity(
-            name: 'Torana Weddings',
-            note: 'Switch planner',
-            switcher: true,
-            leading: CatchAvatar.system(
-              size: CatchAvatarSize.sm,
-              name: 'Torana Weddings',
-              color: CatchAvatarColor.nightsOut,
-              variant: CatchAvatarVariant.square,
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Wave 3 board states',
   type: CatchRangeInput,
   path: '[Core primitives]/Inputs',
 )

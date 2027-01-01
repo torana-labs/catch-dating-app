@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_button_content_row.dart';
-import 'package:catch_ui/src/components/catch_count_badge.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
@@ -39,7 +38,6 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
     this.status = CatchButtonStatus.idle,
     this.fullWidth = false,
     this.semanticsLabel,
-    this.accentColor,
     this.backgroundColor,
     this.foregroundColor,
   }) : _text = false,
@@ -61,7 +59,7 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
        _faceHeight = null,
        _floatingIcon = null,
        value = null,
-       count = null;
+       _floating = false;
 
   /// Full-width sheet action whose hierarchy follows its declared purpose.
   const CatchButton.sheet({
@@ -83,14 +81,11 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
          status: status,
        );
 
-  /// Unboxed toolbar command with natural-height text and optional edge media.
+  /// Unboxed toolbar command with natural-height text.
   const CatchButton.command({
     super.key,
     required this.label,
     required this.onPressed,
-    this.leading,
-    this.trailing,
-    this.semanticsLabel,
   }) : _text = false,
        tone = CatchButtonTone.primary,
        disabledForegroundColor = null,
@@ -105,17 +100,19 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
        padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s2),
        alignment = Alignment.center,
        _command = true,
+       leading = null,
+       trailing = null,
+       semanticsLabel = null,
        _row = false,
        _chosen = null,
        _faceHeight = null,
        _floatingIcon = null,
        value = null,
-       count = null,
+       _floating = false,
        variant = CatchButtonVariant.quiet,
        size = CatchButtonSize.lg,
        status = CatchButtonStatus.idle,
        fullWidth = false,
-       accentColor = null,
        backgroundColor = null,
        foregroundColor = null;
 
@@ -201,31 +198,28 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
        padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s2),
        alignment = Alignment.center,
        value = null,
-       count = null,
+       _floating = false,
        variant = CatchButtonVariant.quiet,
        size = CatchButtonSize.sm,
-       accentColor = null,
        backgroundColor = null,
        foregroundColor = null;
 
-  /// Floating action with optional value text and a typed count badge: a
-  /// pill with a soft shadow and no outline, the labelled partner of
-  /// [CatchIconActionVariant.float].
+  /// Floating action with optional value text: a pill with a soft shadow and no
+  /// outline, the labelled partner of [CatchIconActionVariant.float].
   CatchButton.floating({
     super.key,
     IconData? icon,
     required this.label,
     this.value,
-    int count = 0,
+    this.trailing,
     required VoidCallback this.onPressed,
     this.semanticsLabel,
   }) : assert(label.trim().isNotEmpty, 'label must not be empty'),
-       assert(count >= 0, 'count must not be negative'),
        assert(
          semanticsLabel == null || semanticsLabel.trim().isNotEmpty,
          'semanticsLabel must not be empty when provided',
        ),
-       count = count,
+       _floating = true,
        _floatingIcon = icon,
        _text = false,
        tone = CatchButtonTone.primary,
@@ -245,12 +239,10 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
        _chosen = null,
        _faceHeight = null,
        leading = null,
-       trailing = null,
        variant = CatchButtonVariant.secondary,
        size = CatchButtonSize.lg,
        status = CatchButtonStatus.idle,
        fullWidth = false,
-       accentColor = null,
        backgroundColor = null,
        foregroundColor = null;
 
@@ -284,11 +276,10 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
        _faceHeight = null,
        _floatingIcon = null,
        value = null,
-       count = null,
+       _floating = false,
        variant = CatchButtonVariant.quiet,
        size = CatchButtonSize.lg,
-       fullWidth = false,
-       accentColor = null;
+       fullWidth = false;
 
   final bool _text;
   final bool _command;
@@ -298,6 +289,7 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
   /// [CatchButton.answer].
   final bool? _chosen;
   final double? _faceHeight;
+  final bool _floating;
   final IconData? _floatingIcon;
 
   /// The clear part of a row button's tap target above and below its face, at
@@ -340,9 +332,6 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
   /// Floating recipe's secondary text, preserving caller casing and wrapping.
   final String? value;
 
-  /// Floating count; zero hides the badge, while other recipes carry no count.
-  final int? count;
-
   final CatchButtonTone tone;
   final Color? disabledForegroundColor;
   final Color? disabledBackgroundColor;
@@ -361,8 +350,6 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
 
   bool get isLoading => status == CatchButtonStatus.loading;
 
-  /// Activity pigment for a primary button, paired to white unless overridden.
-  final Color? accentColor;
   final Color? backgroundColor;
   final Color? foregroundColor;
 
@@ -439,11 +426,10 @@ class _CatchButtonState extends State<CatchButton> {
               ),
       );
     }
-    if (widget.count != null) {
+    if (widget._floating) {
       final icon = widget._floatingIcon;
       final label = widget.label;
       final value = widget.value;
-      final count = widget.count!;
       final content = LayoutBuilder(
         builder: (context, constraints) {
           final hasValue = value != null && value.isNotEmpty;
@@ -487,6 +473,7 @@ class _CatchButtonState extends State<CatchButton> {
                     ),
                   ),
                 ],
+                if (widget.trailing case final trailing?) ...[gapW8, trailing],
               ],
             ),
           );
@@ -498,12 +485,7 @@ class _CatchButtonState extends State<CatchButton> {
         boxShadow: CatchElevation.iconButtonFloat,
         backgroundColor: t.floatingPillFill,
         borderRole: _focused ? CatchBorderRole.focus : null,
-        padding: EdgeInsets.only(
-          left: CatchSpacing.s4,
-          right: count > 0
-              ? CatchCountBadge.labelWidth(context, count) + CatchSpacing.s1
-              : CatchSpacing.s4,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.s4),
         onTap: widget.onPressed,
         onFocusChange: (focused) {
           if (_focused != focused) setState(() => _focused = focused);
@@ -511,13 +493,7 @@ class _CatchButtonState extends State<CatchButton> {
         child: content,
       );
 
-      final countedPill = CatchCountBadge(
-        count: count,
-        offset: const Offset(CatchSpacing.s1, -CatchSpacing.s1),
-        child: pill,
-      );
-
-      if (widget.semanticsLabel == null) return countedPill;
+      if (widget.semanticsLabel == null) return pill;
       return Semantics(
         container: true,
         button: true,
@@ -525,14 +501,13 @@ class _CatchButtonState extends State<CatchButton> {
         label: widget.semanticsLabel,
         excludeSemantics: true,
         onTap: widget.onPressed,
-        child: countedPill,
+        child: pill,
       );
     }
     if (widget._command) {
       return Semantics(
         button: true,
         enabled: _enabled,
-        label: widget.semanticsLabel,
         child: CatchRowPressSurface(
           onTap: _enabled ? widget.onPressed : null,
           expandToMaxWidth: false,
@@ -551,10 +526,6 @@ class _CatchButtonState extends State<CatchButton> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (widget.leading != null) ...[
-                      widget.leading!,
-                      const SizedBox(width: CatchSpacing.s2),
-                    ],
                     Flexible(
                       child: Text(
                         widget.label,
@@ -567,10 +538,6 @@ class _CatchButtonState extends State<CatchButton> {
                         ).copyWith(inherit: false),
                       ),
                     ),
-                    if (widget.trailing != null) ...[
-                      const SizedBox(width: CatchSpacing.s2),
-                      widget.trailing!,
-                    ],
                   ],
                 ),
               ),
@@ -586,14 +553,6 @@ class _CatchButtonState extends State<CatchButton> {
         : CatchMotion.fast;
     const radius = CatchButtonTokens.radius;
     var palette = _ButtonPalette.from(widget.variant, t);
-    final accent = widget.accentColor;
-    if (accent != null && widget.variant == CatchButtonVariant.primary) {
-      palette = palette.copyWith(
-        background: accent,
-        foreground: CatchTokens.editorialWhite,
-        border: Colors.transparent,
-      );
-    }
     final ground = CatchRootScope.groundOf(context);
     final secondary = widget.variant == CatchButtonVariant.secondary;
     final inRowFill = widget._row || widget._small && secondary;

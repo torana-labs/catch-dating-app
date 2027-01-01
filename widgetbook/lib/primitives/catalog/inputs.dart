@@ -17,12 +17,8 @@ Widget catchSearchFieldCatalogStates(BuildContext context) {
     catalogId: 'core.widgets.catch_search_field',
     children: const [
       WidgetbookCatalogStateCard(
-        label: 'empty / value / disabled',
+        label: 'empty / value',
         child: _SearchFieldDemo(),
-      ),
-      WidgetbookCatalogStateCard(
-        label: 'expanding header mode',
-        child: _SearchFieldExpansionDemo(),
       ),
     ],
   );
@@ -181,44 +177,7 @@ class _SearchFieldDemoState extends State<_SearchFieldDemo> {
           placeholder: 'Search hosts',
           onChanged: (_) {},
         ),
-        gapH12,
-        CatchSearchField(
-          copy: catchSearchFieldCopy(context.l10n),
-          value: 'Disabled',
-          placeholder: 'Search',
-          enabled: false,
-        ),
       ],
-    );
-  }
-}
-
-class _SearchFieldExpansionDemo extends StatefulWidget {
-  const _SearchFieldExpansionDemo();
-
-  @override
-  State<_SearchFieldExpansionDemo> createState() =>
-      _SearchFieldExpansionDemoState();
-}
-
-class _SearchFieldExpansionDemoState extends State<_SearchFieldExpansionDemo> {
-  var _open = false;
-  var _value = '';
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: WidgetbookPreviewLayout.navigationBarHeight,
-      child: CatchSearchField.expanding(
-        copy: catchSearchFieldCopy(context.l10n),
-        progress: _open ? 1 : 0,
-        maxWidth: 420,
-        value: _value,
-        placeholder: 'Search clubs',
-        onChanged: (value) => setState(() => _value = value),
-        onOpenSearch: () => setState(() => _open = true),
-        onCloseSearch: () => setState(() => _open = false),
-      ),
     );
   }
 }

@@ -257,10 +257,7 @@ Widget catchSearchFieldContractStates(BuildContext context) {
       'field-empty',
       'field-filled',
       'focused',
-      'disabled',
       'clearable',
-      'expanding-collapsed',
-      'expanding-expanded',
       'filter',
       'filter-applied',
     ],
@@ -293,20 +290,10 @@ Widget catchSearchFieldContractStates(BuildContext context) {
       ),
       WidgetbookContractStateCard(
         label: 'focused',
+        description:
+            'Use keyboard traversal to inspect the semantic focus ring.',
         child: WidgetbookContractFieldWidth(
-          child: CatchSearchField(
-            copy: catchSearchFieldCopy(context.l10n),
-            autofocus: true,
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'disabled',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSearchField(
-            copy: catchSearchFieldCopy(context.l10n),
-            enabled: false,
-          ),
+          child: CatchSearchField(copy: catchSearchFieldCopy(context.l10n)),
         ),
       ),
       WidgetbookContractStateCard(
@@ -315,28 +302,6 @@ Widget catchSearchFieldContractStates(BuildContext context) {
           child: CatchSearchField(
             copy: catchSearchFieldCopy(context.l10n),
             value: 'dinner',
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'expanding-collapsed',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSearchField.expanding(
-            copy: catchSearchFieldCopy(context.l10n),
-            status: CatchSearchFieldStatus.collapsed,
-            maxWidth: 420,
-            onOpenSearch: widgetbookNoop,
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'expanding-expanded',
-        child: WidgetbookContractFieldWidth(
-          child: CatchSearchField.expanding(
-            copy: catchSearchFieldCopy(context.l10n),
-            value: 'run club',
-            onCloseSearch: widgetbookNoop,
-            onChanged: widgetbookIgnoreString,
           ),
         ),
       ),

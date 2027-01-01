@@ -159,7 +159,6 @@ Widget catchCountBadgeContractStates(BuildContext context) {
       '99-boundary',
       'overflow-count',
       'standalone',
-      'spoken-count',
       'tight-constraints',
       'navigation-plain',
       'navigation-badge',
@@ -187,18 +186,6 @@ Widget catchCountBadgeContractStates(BuildContext context) {
               color: CatchTokens.of(context).ink,
               count: 104,
             ),
-          ],
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'spoken-count / localized unread semantics',
-        child: WidgetbookContractWrap(
-          children: [
-            for (final count in [1, 12, 118])
-              CatchCountBadge.label(
-                count: count,
-                semanticsLabel: '$count unread chats',
-              ),
           ],
         ),
       ),
@@ -308,15 +295,6 @@ Widget catchCountPillContractStates(BuildContext context) {
         ),
       ),
       WidgetbookContractStateCard(
-        label: 'with-count',
-        child: CatchButton.floating(
-          icon: CatchIcons.filters,
-          label: 'Filters',
-          count: 3,
-          onPressed: widgetbookNoop,
-        ),
-      ),
-      WidgetbookContractStateCard(
         label: 'focused',
         description:
             'Use keyboard traversal to inspect the semantic focus ring.',
@@ -342,7 +320,6 @@ Widget catchCountPillContractStates(BuildContext context) {
           child: CatchButton.floating(
             icon: CatchIcons.filters,
             label: 'Very specific active filters',
-            count: 12,
             onPressed: widgetbookNoop,
           ),
         ),

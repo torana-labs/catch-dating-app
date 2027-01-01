@@ -559,31 +559,10 @@ const _tabletViewportHeight = 660.0;
 const _expandedViewportHeight = 700.0;
 
 final _responsiveNavigationItems = <CatchTabBarItem<int>>[
-  CatchTabBarItem(
-    id: 0,
-    icon: CatchIcons.home,
-    activeIcon: CatchIcons.home,
-    label: 'Home',
-  ),
-  CatchTabBarItem(
-    id: 1,
-    icon: CatchIcons.settings,
-    activeIcon: CatchIcons.settings,
-    label: 'Settings',
-  ),
-  CatchTabBarItem(
-    id: 2,
-    icon: CatchIcons.chat,
-    activeIcon: CatchIcons.chat,
-    label: 'Chats',
-    badgeCount: 3,
-  ),
-  CatchTabBarItem(
-    id: 3,
-    icon: CatchIcons.person,
-    activeIcon: CatchIcons.person,
-    label: 'You',
-  ),
+  CatchTabBarItem(id: 0, icon: CatchIcons.home, label: 'Home'),
+  CatchTabBarItem(id: 1, icon: CatchIcons.settings, label: 'Settings'),
+  CatchTabBarItem(id: 2, icon: CatchIcons.chat, label: 'Chats', badgeCount: 3),
+  CatchTabBarItem(id: 3, icon: CatchIcons.person, label: 'You'),
 ];
 
 void _ignoreInt(int _) {}

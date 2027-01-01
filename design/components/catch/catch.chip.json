@@ -66,8 +66,6 @@
             "selectable-resting",
             "selectable-selected",
             "selectable-disabled",
-            "selectable-accented",
-            "selectable-with-leading",
             "removable",
             "truncated",
             "choice-single",
@@ -144,7 +142,7 @@
         "required": false,
         "dartType": "Widget?",
         "tsType": "ReactNode",
-        "notes": "Selectable, removable, filter, and choice when it has no dot."
+        "notes": "Filter only."
       },
       {
         "name": "onChanged",
@@ -254,8 +252,6 @@
       "selectable-selected",
       "selectable-disabled",
       "selectable-focused",
-      "selectable-accented",
-      "selectable-with-leading",
       "removable",
       "truncated",
       "choice-single",

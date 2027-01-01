@@ -13,9 +13,7 @@ import 'package:material_ui/material_ui.dart';
 /// It draws the avatar, the name and an optional note, with the up-down mark
 /// when it opens a switcher. In a slot narrower than the rail, as in the
 /// rail's header row, it draws the avatar alone and keeps the name for screen
-/// readers and the tooltip. A [leading] avatar replaces the one drawn from
-/// [name]: a square `CatchAvatar.system` with
-/// `variant: CatchAvatarVariant.square` for an organisation.
+/// readers and the tooltip.
 ///
 /// [CatchTabBar]: CatchTabBar
 class CatchTabBarIdentity extends StatelessWidget {
@@ -23,23 +21,13 @@ class CatchTabBarIdentity extends StatelessWidget {
     super.key,
     required this.name,
     this.photoUrl,
-    this.initials,
-    this.color,
     this.note,
     this.switcher = false,
     this.onTap,
-    this.leading,
   });
 
   final String name;
   final String? photoUrl;
-
-  /// Overrides the initials taken from [name]: "LL".
-  final String? initials;
-
-  /// The palette fill behind the initials, as the system Avatar draws them;
-  /// null keeps the quiet person initials.
-  final CatchAvatarColor? color;
 
   /// A muted line under the name: "Switch organiser", "Settings".
   final String? note;
@@ -48,30 +36,15 @@ class CatchTabBarIdentity extends StatelessWidget {
   final bool switcher;
   final VoidCallback? onTap;
 
-  /// The avatar, in place of the one drawn from [name], [photoUrl],
-  /// [initials] and [color].
-  final Widget? leading;
-
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final compact = constraints.maxWidth < GeneratedCatchLayoutTokens.rail;
-      final avatar =
-          leading ??
-          (color == null
-              ? CatchAvatar(
-                  size: GeneratedCatchSizeTokens.avatarSm,
-                  name: name,
-                  imageUrl: photoUrl,
-                  initials: initials,
-                )
-              : CatchAvatar.system(
-                  size: CatchAvatarSize.sm,
-                  name: name,
-                  imageUrl: photoUrl,
-                  initials: initials,
-                  color: color,
-                ));
+      final avatar = CatchAvatar(
+        size: GeneratedCatchSizeTokens.avatarSm,
+        name: name,
+        imageUrl: photoUrl,
+      );
       final note = this.note;
       final tile = CatchPressSurface(
         onTap: onTap,

@@ -12,8 +12,6 @@ import '../../preview_layout_contracts.dart';
   path: '[Core primitives]/Selection',
 )
 Widget catchChipContractStates(BuildContext context) {
-  final t = CatchTokens.of(context);
-
   return WidgetbookContractFrame(
     title: 'CatchChip',
     contractId: 'catch.chip',
@@ -22,8 +20,6 @@ Widget catchChipContractStates(BuildContext context) {
       'selectable-selected',
       'selectable-disabled',
       'selectable-focused',
-      'selectable-accented',
-      'selectable-with-leading',
       'removable',
       'truncated',
       'choice-single',
@@ -81,26 +77,6 @@ Widget catchChipContractStates(BuildContext context) {
         ),
       ),
       WidgetbookContractStateCard(
-        label: 'selectable options',
-        description: 'Optional accent and leading icon stay semantic.',
-        child: WidgetbookContractWrap(
-          children: [
-            CatchChip.selectable(
-              label: 'Accent',
-              selected: true,
-              accent: t.like,
-              onChanged: _ignoreBool,
-            ),
-            CatchChip.selectable(
-              label: 'With icon',
-              selected: false,
-              leading: Icon(CatchIcons.like),
-              onChanged: _ignoreBool,
-            ),
-          ],
-        ),
-      ),
-      WidgetbookContractStateCard(
         label: 'selectable-focused',
         description:
             'Use keyboard traversal to inspect the semantic focus ring.',
@@ -115,11 +91,7 @@ Widget catchChipContractStates(BuildContext context) {
         description: 'One full-chip removal action; disabled is visibly inert.',
         child: WidgetbookContractWrap(
           children: [
-            CatchChip.removable(
-              label: 'Rooftop',
-              leading: Icon(CatchIcons.location),
-              onRemove: widgetbookNoop,
-            ),
+            CatchChip.removable(label: 'Rooftop', onRemove: widgetbookNoop),
             CatchChip.removable(
               label: 'Disabled',
               enabled: false,

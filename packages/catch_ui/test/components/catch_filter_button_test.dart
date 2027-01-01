@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 final _copy = CatchSearchFieldCopy(
   searchLabel: 'Search',
-  closeSearchLabel: 'Close search',
   filterLabel: 'Filter',
   filterCountLabel: (count) => 'Filter, $count on',
   clearTooltip: (label) => 'Clear $label',

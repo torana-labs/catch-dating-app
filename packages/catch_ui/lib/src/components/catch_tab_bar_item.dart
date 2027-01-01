@@ -7,7 +7,6 @@ class CatchTabBarItem<T> {
     required this.id,
     required this.icon,
     required this.label,
-    this.activeIcon,
     this.iconWidget,
     this.activeIconWidget,
     this.avatar,
@@ -15,12 +14,10 @@ class CatchTabBarItem<T> {
     this.onLongPress,
     this.semanticValue,
     this.semanticHint,
-    this.section,
   });
 
   final T id;
   final IconData icon;
-  final IconData? activeIcon;
   final Widget? iconWidget;
   final Widget? activeIconWidget;
 
@@ -32,23 +29,16 @@ class CatchTabBarItem<T> {
   final VoidCallback? onLongPress;
   final String? semanticValue;
   final String? semanticHint;
-
-  /// Sidebar: a heading drawn above the first item of each section ("Work",
-  /// "Records"); the rail draws a short rule instead.
-  final String? section;
 }
 
 /// Who a destination stands for, drawn as its avatar: a photo or logo, else
 /// initials taken from [name].
 @immutable
 class CatchTabBarAvatar {
-  const CatchTabBarAvatar({required this.name, this.photoUrl, this.initials});
+  const CatchTabBarAvatar({required this.name, this.photoUrl});
 
   final String name;
   final String? photoUrl;
-
-  /// Overrides the initials taken from [name].
-  final String? initials;
 }
 
 /// Where the navigation sits. `auto` follows the CatchRoot size class: a

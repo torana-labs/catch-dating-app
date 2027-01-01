@@ -10182,13 +10182,6 @@
     "x-owner": "product",
     "x-surface": "core.widgets.catch_code_input"
   },
-  "coreCatchSearchFieldVisiblecopyCloseSearch": "Close search",
-  "@coreCatchSearchFieldVisiblecopyCloseSearch": {
-    "description": "Search-field action copy supplied by the app copy adapter in packages/platform/lib/l10n/catch_ui_copy.dart.",
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "core.widgets.catch_search_field"
-  },
   "coreCatchShareCardSheetVisiblecopyUnableToShareThis": "This card didn’t share. Try again.",
   "@coreCatchShareCardSheetVisiblecopyUnableToShareThis": {
     "description": "Product copy used by lib/core/widgets/catch_share_card_sheet.dart (visibleCopy).",
