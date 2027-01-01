@@ -11,6 +11,9 @@ import {fileURLToPath} from "node:url";
 /** When every picture is drawn: a Tuesday evening, in UTC. */
 export const DEFAULT_CLOCK = "2026-10-27T18:00:00";
 
+/** The C compiler that builds the library. */
+export const COMPILER = "cc";
+
 const source = fileURLToPath(new URL("fixed_clock.c", import.meta.url));
 
 /** `value` as the moment to draw at, or an error that says the form. */
@@ -29,7 +32,7 @@ export function fixedClockEnv(clock, buildDir, {platform = process.platform, env
   if (platform !== "linux") return null;
   fs.mkdirSync(buildDir, {recursive: true});
   const library = path.join(buildDir, "fixed_clock.so");
-  if (run("cc", ["-shared", "-fPIC", "-O2", "-o", library, source], {stdio: "inherit"}).status !== 0) return null;
+  if (run(COMPILER, ["-shared", "-fPIC", "-O2", "-o", library, source], {stdio: "inherit"}).status !== 0) return null;
   return {
     LD_PRELOAD: [library, env.LD_PRELOAD].filter(Boolean).join(":"),
     UI_AUDIT_CLOCK: String(Date.parse(`${clock}Z`) / 1000),

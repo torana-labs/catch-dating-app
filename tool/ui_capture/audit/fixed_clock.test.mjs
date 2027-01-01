@@ -4,10 +4,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import {DEFAULT_CLOCK, fixedClockEnv, parseClock} from "./lib/fixed_clock.mjs";
+import {COMPILER, DEFAULT_CLOCK, fixedClockEnv, parseClock} from "./lib/fixed_clock.mjs";
 import {clockMismatch, parseCli} from "./run.mjs";
 
-const canBuild = process.platform === "linux" && spawnSync("cc", ["--version"]).status === 0;
+const canBuild = process.platform === "linux" && spawnSync(COMPILER, ["--version"]).status === 0;
 
 test("every picture is drawn at one moment unless the run names another", () => {
   assert.equal(parseCli(["--app", "host"]).clock, DEFAULT_CLOCK);
@@ -30,7 +30,7 @@ test("only the process that draws reads the fixed date", {skip: !canBuild}, t =>
   fs.writeFileSync(code, '#include <stdio.h>\n#include <sys/time.h>\nint main(void) { struct timeval t; gettimeofday(&t, 0); printf("%ld", (long)t.tv_sec); return 0; }\n');
   const secondsIn = name => {
     const program = path.join(dir, name);
-    assert.equal(spawnSync("cc", ["-o", program, code]).status, 0);
+    assert.equal(spawnSync(COMPILER, ["-o", program, code]).status, 0);
     return Number(spawnSync(program, {env, encoding: "utf8"}).stdout);
   };
   assert.equal(secondsIn("flutter_tester"), Date.parse(`${DEFAULT_CLOCK}Z`) / 1000);
