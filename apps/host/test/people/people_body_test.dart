@@ -116,8 +116,12 @@ void main() {
     await _pumpPhone(tester, peopleState(status: HostPeopleStatus.loading));
     expect(find.byType(CatchSkeleton), findsOneWidget);
 
-    await _pumpPhone(tester, peopleState(people: const []));
-    expect(find.text('Nobody here yet.'), findsOneWidget);
+    await _pumpPhone(
+      tester,
+      const HostPeopleState(status: HostPeopleStatus.ready),
+    );
+    expect(find.text('Nobody here yet'), findsOneWidget);
+    expect(find.byType(CatchSearchField), findsNothing);
   });
 
   testWidgets('desktop puts the list pane beside the selected person', (

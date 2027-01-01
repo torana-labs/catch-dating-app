@@ -115,12 +115,15 @@ class HostAutomationsBody extends StatelessWidget {
         ),
         CatchSection(
           title: l10n.hostPeopleAutomationsKeepingTitle,
-          // Each message says when it goes; only an empty list needs telling.
-          note: state.keepingPeople.isEmpty
-              ? l10n.hostPeopleAutomationsKeepingKicker
-              : null,
-          empty: l10n.hostPeopleAutomationsEmpty,
           children: [
+            // Each message says when it goes. Only an empty list needs telling,
+            // and the way to fill it is its one row.
+            if (state.keepingPeople.isEmpty)
+              CatchLinkRow(
+                title: l10n.hostPeopleAutomationsAdd,
+                support: l10n.hostPeopleAutomationsKeepingKicker,
+                onTap: onAdd,
+              ),
             for (final rule in state.keepingPeople)
               HostAutomationRuleRow(
                 rule: rule,
@@ -129,13 +132,14 @@ class HostAutomationsBody extends StatelessWidget {
               ),
           ],
         ),
-        CatchButton(
-          label: l10n.hostPeopleAutomationsAdd,
-          variant: CatchButtonVariant.secondary,
-          leading: CatchIcon(CatchIcons.add, size: CatchIconSize.md),
-          fullWidth: true,
-          onPressed: onAdd,
-        ),
+        if (state.keepingPeople.isNotEmpty)
+          CatchButton(
+            label: l10n.hostPeopleAutomationsAdd,
+            variant: CatchButtonVariant.secondary,
+            leading: CatchIcon(CatchIcons.add, size: CatchIconSize.md),
+            fullWidth: true,
+            onPressed: onAdd,
+          ),
         CatchSection(
           children: [
             CatchLinkRow(

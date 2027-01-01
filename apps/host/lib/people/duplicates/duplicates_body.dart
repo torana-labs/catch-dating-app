@@ -60,42 +60,51 @@ class HostPeopleDuplicatesBody extends StatelessWidget {
         HostDuplicatesStatus.ready => CatchData.ready(state),
       },
       sample: hostDuplicatesSample,
-      header: CatchStack(
-        gap: CatchStackGap.g16,
-        children: [
-          CatchText(
-            l10n.hostPeopleDuplicatesIntro,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-          CatchRail(
-            label: l10n.hostPeopleShowLabel,
-            wrap: CatchRailMode.never,
-            children: [
-              for (final view in HostDuplicatesView.values)
-                CatchChip.choice(
-                  key: ValueKey<String>('host-duplicates-view-${view.name}'),
-                  label: switch (view) {
-                    HostDuplicatesView.open =>
-                      l10n.hostPeopleDuplicatesViewOpen,
-                    HostDuplicatesView.markedDifferent =>
-                      l10n.hostPeopleDuplicatesViewDifferent,
-                  },
-                  count: state.status == HostDuplicatesStatus.ready
-                      ? switch (view) {
-                          HostDuplicatesView.open => state.openCount,
-                          HostDuplicatesView.markedDifferent =>
-                            state.markedCount,
-                        }
-                      : null,
-                  selected: view == state.view,
-                  mode: CatchChipMode.single,
-                  onPressed: () => onView(view),
+      // With no pair in either view there is nothing to explain or switch.
+      header:
+          state.status == HostDuplicatesStatus.ready &&
+              empty &&
+              state.openCount == 0 &&
+              state.markedCount == 0
+          ? null
+          : CatchStack(
+              gap: CatchStackGap.g16,
+              children: [
+                CatchText(
+                  l10n.hostPeopleDuplicatesIntro,
+                  variant: CatchTextVariant.bodySmall,
+                  tone: CatchTextTone.secondary,
                 ),
-            ],
-          ),
-        ],
-      ),
+                CatchRail(
+                  label: l10n.hostPeopleShowLabel,
+                  wrap: CatchRailMode.never,
+                  children: [
+                    for (final view in HostDuplicatesView.values)
+                      CatchChip.choice(
+                        key: ValueKey<String>(
+                          'host-duplicates-view-${view.name}',
+                        ),
+                        label: switch (view) {
+                          HostDuplicatesView.open =>
+                            l10n.hostPeopleDuplicatesViewOpen,
+                          HostDuplicatesView.markedDifferent =>
+                            l10n.hostPeopleDuplicatesViewDifferent,
+                        },
+                        count: state.status == HostDuplicatesStatus.ready
+                            ? switch (view) {
+                                HostDuplicatesView.open => state.openCount,
+                                HostDuplicatesView.markedDifferent =>
+                                  state.markedCount,
+                              }
+                            : null,
+                        selected: view == state.view,
+                        mode: CatchChipMode.single,
+                        onPressed: () => onView(view),
+                      ),
+                  ],
+                ),
+              ],
+            ),
       sectionsBuilder: (state) => [
         CatchStack(
           children: [

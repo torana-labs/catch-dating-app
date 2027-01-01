@@ -46,6 +46,27 @@ class HostPeopleBody extends StatelessWidget {
       Localizations.localeOf(context).toLanguageTag(),
     );
     final total = state.total;
+    // With nothing to search there is no search: only why, and what to do.
+    final untouched = state.search.trim().isEmpty && state.filtersOn == 0;
+    if (untouched && state.status == HostPeopleStatus.error) {
+      return CatchErrorState(
+        title: l10n.hostPeopleErrorTitle,
+        message: l10n.hostPeopleErrorBody,
+        retryLabel: l10n.hostPeopleRetry,
+        onRetry: onRetry,
+      );
+    }
+    if (untouched &&
+        state.status == HostPeopleStatus.ready &&
+        state.people.isEmpty &&
+        !state.canLoadMore &&
+        !state.loadingMore) {
+      return CatchEmptyState(
+        icon: CatchIcons.people,
+        title: l10n.hostPeopleEmptyTitle,
+        message: l10n.hostPeopleEmptyBody,
+      );
+    }
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [

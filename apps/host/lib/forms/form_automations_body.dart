@@ -44,6 +44,24 @@ class HostFormAutomationsBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final creating = state?.mutatingRuleIds.contains('new') ?? false;
+    void add(HostFormAutomationActionKind kind) =>
+        onPreset(hostFormAutomationActionText(l10n, kind), kind);
+    // A starter goes once a rule does the same when someone answers.
+    List<HostFormAutomationActionKind> presets(
+      HostFormAutomationsState state,
+    ) => [
+      for (final kind in const [
+        HostFormAutomationActionKind.notifyTeam,
+        HostFormAutomationActionKind.createCrmContact,
+      ])
+        if (!state.rules.any(
+          (rule) =>
+              rule.trigger == HostFormAutomationTrigger.responseSubmitted &&
+              rule.condition == null &&
+              rule.actions.any((action) => action.kind == kind),
+        ))
+          kind,
+    ];
     return CatchDataBody<HostFormAutomationsState>(
       data: switch (state) {
         null => const CatchData.loading(),
@@ -66,7 +84,7 @@ class HostFormAutomationsBody extends StatelessWidget {
           ),
         if (state.rules.isEmpty)
           CatchEmptyState(
-            icon: CatchIcons.magic,
+            icon: CatchIcons.notifications,
             title: l10n.hostFormAutomationsEmptyTitle,
             message: l10n.hostFormAutomationsEmptyBody,
           )
@@ -90,46 +108,26 @@ class HostFormAutomationsBody extends StatelessWidget {
                           l10n.hostAudienceThisForm,
                   ].join(' · '),
                   body: hostFormAutomationRuleSummary(l10n, rule, sources),
-                  icon: CatchIcons.magic,
                   end: const CatchRowEnd.opens(),
                   onTap: () => onEdit(rule),
                 ),
             ],
           ),
-        if (formId != null)
+        if (formId != null && presets(state).isNotEmpty)
           CatchSection(
             title: l10n.hostAudienceAutomationShortcuts,
-            dividers: CatchSectionPlacement.none,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: CatchSpacing.s2,
-                children: [
-                  for (final (kind, icon) in [
-                    (
-                      HostFormAutomationActionKind.notifyTeam,
-                      CatchIcons.notifications,
-                    ),
-                    (
-                      HostFormAutomationActionKind.createCrmContact,
-                      CatchIcons.people,
-                    ),
-                  ])
-                    CatchButton(
-                      key: ValueKey<String>('automation-preset-${kind.name}'),
-                      label: hostFormAutomationActionText(l10n, kind),
-                      leading: CatchIcon(icon),
-                      variant: CatchButtonVariant.secondary,
-                      fullWidth: true,
-                      onPressed: creating
-                          ? null
-                          : () => onPreset(
-                              hostFormAutomationActionText(l10n, kind),
-                              kind,
-                            ),
-                    ),
-                ],
-              ),
+              for (final kind in presets(state))
+                CatchIndexRow(
+                  title: hostFormAutomationActionText(l10n, kind),
+                  end: CatchRowEnd.action(
+                    key: ValueKey<String>('automation-preset-${kind.name}'),
+                    label: l10n.hostPeopleAdd,
+                    semanticLabel: hostFormAutomationActionText(l10n, kind),
+                    onPressed: creating ? null : () => add(kind),
+                  ),
+                  onTap: null,
+                ),
             ],
           ),
         if (state.runs.isNotEmpty)
