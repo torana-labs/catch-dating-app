@@ -138,10 +138,10 @@ abstract final class CatchTopBarTokens {
 
   // Policies.
 
-  /// The text scale from which a pushed bar's title may take two lines.
+  /// The text scale from which a bar's title may take more than one line.
   static const double titleWrapTextScale = 1.3;
 
-  /// How many lines a pushed bar's title may take at such a scale.
+  /// How many lines a title may take at such a scale.
   static const int largeTextTitleLines = 4;
 
   /// The least of a long breadcrumb that is worth showing before the title.
