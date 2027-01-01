@@ -79,8 +79,10 @@ Widget hostOfferPaymentDetailsSectionPreview(BuildContext context) {
               child: HostOfferSettingsDetailsSection(
                 mode: mode,
                 editable: true,
-                amount: TextEditingController(text: '1200'),
-                currency: TextEditingController(text: 'INR'),
+                amount: 1249900,
+                currency: 'INR',
+                onAmount: (_) {},
+                onCurrency: (_) {},
                 customValidity: TextEditingController(),
                 pageUrl: TextEditingController(
                   text: 'https://pay.catch.app/p/saturday-mixer',

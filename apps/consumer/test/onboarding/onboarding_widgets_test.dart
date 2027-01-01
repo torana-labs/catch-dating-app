@@ -245,7 +245,6 @@ void main() {
       );
       var continueCount = 0;
       OnboardingPhotoSlotIntent? slotIntent;
-      int? deletedIndex;
       (int, int)? reorderIntent;
 
       await tester.pumpWidget(
@@ -258,7 +257,6 @@ void main() {
               callbacks: OnboardingPhotosCallbacks(
                 onContinue: () => continueCount += 1,
                 onSlotTapped: (intent) => slotIntent = intent,
-                onDeletePhoto: (index) => deletedIndex = index,
                 onReorderPhoto: (fromIndex, toIndex) {
                   reorderIntent = (fromIndex, toIndex);
                 },
@@ -277,7 +275,6 @@ void main() {
       expect(slotIntent?.index, 0);
       expect(slotIntent?.photo, isNull);
       expect(slotIntent?.canDelete, isFalse);
-      expect(deletedIndex, isNull);
       expect(reorderIntent, isNull);
     });
 

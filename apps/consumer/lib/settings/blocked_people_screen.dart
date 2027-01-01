@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:catch_consumer_app/settings/settings_account_state.dart';
 import 'package:catch_consumer_app/settings/settings_account_view_model.dart';
 import 'package:catch_consumer_app/settings/settings_keys.dart';
@@ -8,6 +6,7 @@ import 'package:catch_pages/account/settings_controller.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
 import 'package:catch_profiles/data/public_profiles_lookup.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_safety/data/safety_repository.dart';
@@ -41,22 +40,19 @@ class BlockedPeopleScreen extends ConsumerWidget {
         showCatchNotice(context, l10n.safetyAccountUnblockedMessage);
       }
     });
-    listenToCatchMutationErrors(
-      context,
-      ref,
-      mutations: [SettingsController.unblockUserMutation],
-    );
+    final unblocking = ref.watch(SettingsController.unblockUserMutation);
 
     void unblock(String uid) {
       if (ref.read(SettingsController.unblockUserMutation).isPending) return;
-      unawaited(
-        SettingsController.unblockUserMutation.run(
-          ref,
-          (tx) async => tx
-              .get(settingsControllerProvider.notifier)
-              .unblockUser(targetUserId: uid),
-        ),
-      );
+      // A failure shows above the list, from the mutation.
+      SettingsController.unblockUserMutation
+          .run(
+            ref,
+            (tx) async => tx
+                .get(settingsControllerProvider.notifier)
+                .unblockUser(targetUserId: uid),
+          )
+          .ignore();
     }
 
     void retry() {
@@ -97,6 +93,11 @@ class BlockedPeopleScreen extends ConsumerWidget {
             SettingsBlockedAccountRow.sample(),
           ],
           sectionsBuilder: (rows) => [
+            if (unblocking.hasError)
+              CatchNotice.inline(
+                tone: CatchNoticeTone.danger,
+                body: mutationErrorMessage(unblocking, l10n: l10n),
+              ),
             CatchSection(
               children: [
                 for (final row in rows)
