@@ -242,8 +242,11 @@ Widget organizerNotificationsRowStates(BuildContext context) {
         ),
       ),
       WidgetbookPageStateCard(
-        label: 'off, pending',
-        child: OrganizerNotificationsRow(enabled: false, onToggle: null),
+        label: 'off',
+        child: OrganizerNotificationsRow(
+          enabled: false,
+          onToggle: widgetbookNoop,
+        ),
       ),
     ],
   );

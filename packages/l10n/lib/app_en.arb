@@ -7332,6 +7332,10 @@
     "x-owner": "product",
     "x-surface": "event_success"
   },
+  "companionQuestionAnswer": "Your answer",
+  "@companionQuestionAnswer": {"description": "Label of the list of answers under a question before an event.", "x-audience": "consumer", "x-owner": "product", "x-surface": "companion"},
+  "companionQuestionChoose": "Choose one",
+  "@companionQuestionChoose": {"description": "Shown in the list of answers while none is chosen.", "x-audience": "consumer", "x-owner": "product", "x-surface": "companion"},
   "companionQuestionNext": "Next",
   "@companionQuestionNext": {
     "description": "Event companion: Goes to the next question.",

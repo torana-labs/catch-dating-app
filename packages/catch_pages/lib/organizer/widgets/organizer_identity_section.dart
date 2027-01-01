@@ -251,11 +251,15 @@ class OrganizerFollowSection extends StatelessWidget {
     super.key,
     required this.state,
     required this.handlers,
+    this.failed = false,
     this.showsNote = true,
   });
 
   final OrganizerDetailFollowState state;
   final OrganizerFollowHandlers handlers;
+
+  /// The last change did not go through; the page says why under this.
+  final bool failed;
 
   /// False when the empty calendar under it already says what Follow does.
   final bool showsNote;
@@ -296,12 +300,9 @@ class OrganizerFollowSection extends StatelessWidget {
         if (follows)
           OrganizerNotificationsRow(
             enabled: state.pushNotificationsEnabled,
-            onToggle: switch (handlers.onToggleNotifications) {
-              final toggle? => () {
-                if (!busy && !state.isPushMutating) toggle();
-              },
-              null => null,
-            },
+            busy: busy || state.isPushMutating,
+            failed: failed,
+            onToggle: handlers.onToggleNotifications,
           )
         else if (showsNote)
           CatchText(
@@ -315,11 +316,13 @@ class OrganizerFollowSection extends StatelessWidget {
 }
 
 /// The follower's switch for a phone notification when a new date opens.
-class OrganizerNotificationsRow extends StatelessWidget {
+class OrganizerNotificationsRow extends StatefulWidget {
   const OrganizerNotificationsRow({
     super.key,
     required this.enabled,
     required this.onToggle,
+    this.busy = false,
+    this.failed = false,
   });
 
   final bool enabled;
@@ -327,14 +330,43 @@ class OrganizerNotificationsRow extends StatelessWidget {
   /// Null locks the switch.
   final VoidCallback? onToggle;
 
+  /// A change is on its way, so a tap now is ignored.
+  final bool busy;
+  final bool failed;
+
+  @override
+  State<OrganizerNotificationsRow> createState() =>
+      _OrganizerNotificationsRowState();
+}
+
+class _OrganizerNotificationsRowState extends State<OrganizerNotificationsRow> {
+  /// What the switch was set to, until the saved choice arrives with it or the
+  /// change fails.
+  bool? _asked;
+
+  @override
+  void didUpdateWidget(OrganizerNotificationsRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.failed ||
+        (!widget.busy && widget.enabled != oldWidget.enabled)) {
+      _asked = null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final toggle = onToggle;
+    final toggle = widget.onToggle;
     return CatchSettingRow(
       title: context.l10n.organizerPageNotifications,
-      value: enabled,
+      value: _asked ?? widget.enabled,
       contractExemption: 'Organizer notifications on or off.',
-      onChanged: toggle == null ? null : (_) => toggle(),
+      onChanged: toggle == null
+          ? null
+          : (value) {
+              if (widget.busy) return;
+              setState(() => _asked = value);
+              toggle();
+            },
     );
   }
 }

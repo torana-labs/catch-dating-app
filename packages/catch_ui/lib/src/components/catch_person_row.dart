@@ -53,6 +53,8 @@ class CatchPersonRow extends StatelessWidget {
 
   /// Their photo; null draws their initials.
   final String? imageUrl;
+
+  /// A line about them. It wraps and is never cut.
   final String? support;
   final CatchIndexRowBadge? badge;
 
@@ -96,7 +98,7 @@ class CatchPersonRow extends StatelessWidget {
             )
           : null,
       icon: pictured ? null : CatchIcons.person,
-      subtitle: support,
+      meta: support,
       badge: badge,
       // The checkbox says it is picked, so the row needs no fill of its own.
       selected: selected && !_picks,

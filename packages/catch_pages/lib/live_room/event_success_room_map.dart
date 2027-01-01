@@ -364,7 +364,6 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
                   profile: profileByUid[assignment.uid],
                   unitLabel: unitById(assignment.layoutUnitId)?.label,
                   selected: _selected?.uid == assignment.uid,
-                  pending: _pending,
                   canDrag: canDrag,
                   onSelect: _selectAssignment,
                 ),

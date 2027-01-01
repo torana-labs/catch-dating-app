@@ -80,6 +80,7 @@ void main() {
       page(plan([5]), (answers) async => saved = answers),
     );
     expect(find.byType(CatchAnswerInput<String>), findsNothing);
+    expect(find.text('Question number 0'), findsOneWidget);
     await tester.tap(find.byType(CatchChoiceField<String>));
     await pumpFeatureUi(tester);
     await tester.tap(find.text('Soup'));

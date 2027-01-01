@@ -287,6 +287,29 @@ void main() {
       expect(saved.single!.card, isNull);
     },
   );
+  testWidgets('only what was pressed shows that it is on its way', (
+    tester,
+  ) async {
+    await pumpProfile(
+      tester,
+      editor(editorState(shared: true), onSave: (_) {}),
+    );
+    final stop = find.widgetWithText(CatchButton, 'Stop sharing extra details');
+    final preview = find.widgetWithText(
+      CatchButton,
+      'See what people in this chat see',
+    );
+    await tester.ensureVisible(stop);
+    await tester.tap(stop);
+    await pumpProfile(
+      tester,
+      editor(editorState(shared: true, busy: true), onSave: (_) {}),
+    );
+    CatchButtonStatus status(Finder button) =>
+        tester.widget<CatchButton>(button).status;
+    expect(status(preview), CatchButtonStatus.idle);
+    expect(status(stop), CatchButtonStatus.loading);
+  });
   testWidgets('new server revision discards stale local choices', (
     tester,
   ) async {

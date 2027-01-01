@@ -159,10 +159,7 @@ class _SuvbotResetActionRowsFrame extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       for (final (index, action) in actions.indexed) ...[
-                        SuvbotResetActionRow(
-                          action: action,
-                          onTap: () {},
-                        ),
+                        SuvbotResetActionRow(action: action, onTap: () {}),
                         if (index != actions.length - 1)
                           const CatchDivider.fieldRow(indent: 0),
                       ],

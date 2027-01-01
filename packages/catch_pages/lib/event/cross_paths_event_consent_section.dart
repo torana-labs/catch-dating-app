@@ -28,13 +28,18 @@ class CrossPathsEventConsentSection extends StatefulWidget {
 
 class _CrossPathsEventConsentSectionState
     extends State<CrossPathsEventConsentSection> {
-  /// What the switch was set to, while that is being saved.
+  /// What the switch was set to, until the saved choice arrives with it or the
+  /// change fails.
   bool? _asked;
 
   @override
   void didUpdateWidget(CrossPathsEventConsentSection oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.state.pending && !widget.state.pending) _asked = null;
+    if (widget.error != null ||
+        (!widget.state.pending &&
+            widget.state.enabled != oldWidget.state.enabled)) {
+      _asked = null;
+    }
   }
 
   @override

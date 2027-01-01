@@ -6,7 +6,6 @@ class EventSuccessAttendeeSpatialRow extends StatelessWidget {
     required this.assignment,
     required this.profile,
     required this.selected,
-    required this.pending,
     required this.canDrag,
     required this.unitLabel,
     required this.onSelect,
@@ -14,7 +13,6 @@ class EventSuccessAttendeeSpatialRow extends StatelessWidget {
   final EventSuccessAssignment assignment;
   final PublicProfile? profile;
   final bool selected;
-  final bool pending;
   final bool canDrag;
 
   /// The name on the map of where they are placed; null when nowhere.
@@ -39,9 +37,7 @@ class EventSuccessAttendeeSpatialRow extends StatelessWidget {
             )
           : null,
       selected: selected,
-      onTap: () {
-        if (!pending) unawaited(onSelect(assignment));
-      },
+      onTap: () => unawaited(onSelect(assignment)),
     );
     return CatchDragSurface<String>(
       data: assignment.uid,
