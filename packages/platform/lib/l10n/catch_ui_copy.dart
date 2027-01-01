@@ -1,4 +1,5 @@
 import 'package:catch_l10n/generated/app_localizations.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 
 /// The kit's standard words in [l10n]'s language. The app's root gives them to
@@ -14,6 +15,11 @@ CatchCopy catchCopy(AppLocalizations l10n) => _copies[l10n] ??= CatchCopy(
   fewer: (label) => l10n.coreCatchStepperFewer(label: label.toLowerCase()),
   more: (label) => l10n.coreCatchStepperMore(label: label.toLowerCase()),
   noMatches: l10n.coreCatchSearchNoMatches,
+  // Made when a date is shown: a root builds before the dates' words load.
+  date: (day, {required weekday}) => [
+    if (weekday) AppTimeFormatters.shortWeekday(day),
+    AppTimeFormatters.monthDayYear(day),
+  ].join(' '),
   duration: (minutes) {
     if (minutes > 0 && minutes % Duration.minutesPerDay == 0) {
       return l10n.coreDurationDays(count: minutes ~/ Duration.minutesPerDay);
@@ -30,6 +36,16 @@ CatchCopy catchCopy(AppLocalizations l10n) => _copies[l10n] ??= CatchCopy(
     return l10n.coreDurationMinutes(count: minutes);
   },
   noName: l10n.sharedPersonNoName,
+  chooseOne: l10n.coreCatchFieldChooseOne,
+  chooseDate: l10n.coreCatchFieldChooseDate,
+  chooseTime: l10n.coreCatchFieldChooseTime,
+  chooseSeveral: l10n.coreCatchFieldChooseSeveral,
+  keepOne: l10n.coreCatchFieldKeepOne,
+  outsideLimits: (min, max) => switch ((min, max)) {
+    (final min?, final max?) => l10n.coreCatchFieldBetween(min: min, max: max),
+    (final min?, null) => l10n.coreCatchFieldAtLeast(min: min),
+    (null, final max) => l10n.coreCatchFieldAtMost(max: max ?? ''),
+  },
 );
 
 final _copies = Expando<CatchCopy>();
@@ -50,15 +66,6 @@ CatchFieldCopy catchFieldCopy(AppLocalizations l10n) => CatchFieldCopy(
         ? label.toLowerCase()
         : label;
     return l10n.coreCatchFieldVisiblecopyAddFieldLabel(fieldLabel: fieldLabel);
-  },
-  selectPlaceholder: (title) {
-    final normalizedTitle = title?.trim();
-    if (normalizedTitle == null || normalizedTitle.isEmpty) {
-      return l10n.coreCatchFieldVisiblecopySelect;
-    }
-    return l10n.coreCatchFieldVisiblecopySelectTolowercase(
-      toLowerCase: normalizedTitle.toLowerCase(),
-    );
   },
   clearTooltip: (title) => l10n.coreCatchFieldTooltipClearValue1(
     value1: title ?? l10n.coreCatchFieldTooltipField,

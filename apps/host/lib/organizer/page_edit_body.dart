@@ -41,7 +41,7 @@ class OrganizerPageEditBody extends StatelessWidget {
     required this.onField,
     required this.onType,
     required this.onCity,
-    required this.onFormat,
+    required this.onFormats,
     required this.onListed,
     required this.onLogo,
     required this.onAddPhotos,
@@ -56,7 +56,7 @@ class OrganizerPageEditBody extends StatelessWidget {
 
   /// The city, as its market id.
   final ValueChanged<String> onCity;
-  final ValueChanged<CatchFormat> onFormat;
+  final ValueChanged<Set<CatchFormat>> onFormats;
   final ValueChanged<bool> onListed;
 
   /// The logo was tapped, to change it or take it off.
@@ -139,7 +139,6 @@ class OrganizerPageEditBody extends StatelessWidget {
                   key: ValueKey<String>('page-edit-drop-${upload.id}'),
                   label: l10n.coreOrderedPhotoPickerActionRemove,
                   variant: CatchButtonVariant.quiet,
-                  size: CatchButtonSize.sm,
                   onPressed: () => whenFree(() => onDropUpload(upload.id)),
                 ),
               ] else
@@ -309,34 +308,27 @@ class OrganizerPageEditBody extends StatelessWidget {
                   }
                 : null,
           ),
-          CatchControlField(
+          CatchMultiChoiceField<CatchFormat>(
+            key: const ValueKey<String>('page-edit-formats'),
             label: l10n.hostOrganizerPageFormats,
-            child: CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g8,
-              wrap: true,
-              children: [
-                for (final (format, _) in pageEditFormats)
-                  CatchChip.choice(
-                    key: ValueKey<String>('page-edit-format-${format.name}'),
-                    label: switch (format) {
-                      CatchFormat.games => l10n.hostOrganizerFormatGames,
-                      CatchFormat.run => l10n.hostOrganizerFormatRun,
-                      CatchFormat.dinner => l10n.hostOrganizerFormatDinner,
-                      CatchFormat.courts => l10n.hostOrganizerFormatCourts,
-                      CatchFormat.nightsOut =>
-                        l10n.hostOrganizerFormatNightsOut,
-                    },
-                    selected: draft.formats.contains(format),
-                    mode: CatchChipMode.multiple,
-                    dot: format,
-                    colourWhenSelected: true,
-                    onPressed: state.canEditFormats
-                        ? () => whenFree(() => onFormat(format))
-                        : null,
-                  ),
-              ],
-            ),
+            values: draft.formats,
+            options: [
+              for (final (format, _) in pageEditFormats)
+                CatchSelectionMenuItem(
+                  value: format,
+                  label: switch (format) {
+                    CatchFormat.games => l10n.hostOrganizerFormatGames,
+                    CatchFormat.run => l10n.hostOrganizerFormatRun,
+                    CatchFormat.dinner => l10n.hostOrganizerFormatDinner,
+                    CatchFormat.courts => l10n.hostOrganizerFormatCourts,
+                    CatchFormat.nightsOut => l10n.hostOrganizerFormatNightsOut,
+                  },
+                  format: format,
+                ),
+            ],
+            onChanged: state.canEditFormats
+                ? (formats) => whenFree(() => onFormats(formats))
+                : null,
           ),
           CatchSection(
             title: l10n.hostOrganizerPageLinks,

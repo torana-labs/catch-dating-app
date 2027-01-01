@@ -12,6 +12,7 @@ import 'package:catch_ui/src/components/catch_field_activity_notification.dart';
 import 'package:catch_ui/src/components/catch_row_end_layout.dart';
 import 'package:catch_ui/src/components/catch_row_text_layout.dart';
 import 'package:catch_ui/src/components/catch_section_content_layout.dart';
+import 'package:catch_ui/src/components/catch_row_time_layout.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
 import 'package:catch_ui/src/components/catch_section_surface_layout.dart';
 import 'package:catch_ui/src/patterns/catch_page_tabs_scope.dart';
@@ -145,6 +146,55 @@ Widget catchRowViewportContract(BuildContext context) =>
 Widget catchRowViewportScopeContract(BuildContext context) =>
     CatchNavigationViewport(
       panes: [CatchWorkspacePane(id: 'people', child: _fieldGroup(context))],
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchRowTimeLayout,
+  path: '[Core primitives]/Rows',
+)
+Widget catchRowTimeLayoutContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'CatchRowTimeLayout',
+      contractId: 'catch.index_row.time_layout',
+      states: const ['on-title', 'ahead', 'above'],
+      children: [
+        for (final (state, description, marker, scale) in const [
+          (
+            'on-title',
+            "The time stands on the title's line, and the line under it has "
+                'the whole width.',
+            null,
+            1.0,
+          ),
+          (
+            'ahead',
+            'With a marker, the time has a column of its own ahead of it.',
+            CatchIndexRowTone.info,
+            1.0,
+          ),
+          ('above', 'Large text puts the time over the title.', null, 2.0),
+        ])
+          WidgetbookContractStateCard(
+            label: state,
+            description: description,
+            child: SizedBox(
+              width: WidgetbookPreviewLayout.standardContractWidth,
+              child: MediaQuery.withClampedTextScaling(
+                minScaleFactor: scale,
+                maxScaleFactor: scale,
+                child: CatchIndexRow(
+                  time: '8:36',
+                  marker: marker,
+                  title: 'Arrive and settle',
+                  subtitle: 'Guests find a seat and a first question card',
+                  onTap: null,
+                  end: const CatchRowEnd.none(),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
 
 @widgetbook.UseCase(
@@ -570,3 +620,51 @@ Widget catchPageTabsScopeContractStates(BuildContext context) =>
         ),
       ],
     );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchSectionColumnsLayout,
+  path: '[Core primitives]/Sections',
+)
+Widget catchSectionColumnsLayoutContractStates(BuildContext context) {
+  Widget columns(List<String> labels) => WidgetbookContractFieldWidth(
+    child: CatchSectionColumnsLayout(
+      labels: labels,
+      builder: (context, fits) => CatchSection(
+        children: [
+          if (fits)
+            CatchStack.gridLine(
+              gap: CatchStackGap.g4,
+              children: [
+                for (final label in labels)
+                  CatchText(label, variant: CatchTextVariant.labelKicker),
+              ],
+            ),
+          CatchIndexRow(
+            title: 'Rhea Kapoor',
+            subtitle: fits ? null : 'Coming: ${labels.join(', ')}',
+            onTap: null,
+            end: const CatchRowEnd.none(),
+          ),
+        ],
+      ),
+    ),
+  );
+  return WidgetbookContractFrame(
+    title: 'CatchSectionColumnsLayout',
+    contractId: 'catch.section.columns_layout',
+    states: const ['fits', 'too-narrow'],
+    children: [
+      WidgetbookContractStateCard(
+        label: 'fits',
+        description: 'Every label stands over its column.',
+        child: columns(const ['Lunch', 'Dinner']),
+      ),
+      WidgetbookContractStateCard(
+        label: 'too-narrow',
+        description: 'One label is cut, so the row says it in words.',
+        child: columns(const ['Lunch by the lake', 'Welcome drinks', 'Dinner']),
+      ),
+    ],
+  );
+}

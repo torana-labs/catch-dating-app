@@ -1,4 +1,5 @@
 import 'package:catch_formats/formats.dart';
+import 'package:catch_host_app/live/live_body.dart';
 import 'package:catch_host_app/live/live_needs_body.dart';
 import 'package:catch_host_app/live/live_room_body.dart';
 import 'package:catch_host_app/live/live_scores_body.dart';
@@ -47,7 +48,9 @@ const _scores = HostLiveScoresState(
 );
 
 void main() {
-  testWidgets('needs group help, late arrivals and messages', (tester) async {
+  testWidgets('needs list help, late arrivals and messages together', (
+    tester,
+  ) async {
     final opened = <HostLiveNeed>[];
     await _pump(
       tester,
@@ -62,9 +65,10 @@ void main() {
       ),
     );
 
-    double top(String text) => tester.getTopLeft(find.text(text)).dy;
-    expect(top('Guests asked'), lessThan(top('Arrived late')));
-    expect(top('Arrived late'), lessThan(top('Messages')));
+    // One list: each row says what happened, with no heading over its kind.
+    expect(find.byType(HostLiveNeedRow), findsNWidgets(3));
+    expect(find.text('Guests asked'), findsNothing);
+    expect(find.text('Arrived late'), findsNothing);
     expect(find.text('Dev did not get a message'), findsOneWidget);
     await tester.tap(find.text('Try again'));
     expect(opened.single, isA<HostLiveDeliveryNeed>());
@@ -97,7 +101,8 @@ void main() {
       ),
     );
 
-    expect(find.text('Round 2'), findsOneWidget);
+    expect(find.text('Enter round 2'), findsOneWidget);
+    expect(find.text('Round 2'), findsNothing);
     expect(find.text('Enter round 2'), findsOneWidget);
     expect(find.text('41 so far'), findsOneWidget);
     expect(find.text('44'), findsOneWidget);

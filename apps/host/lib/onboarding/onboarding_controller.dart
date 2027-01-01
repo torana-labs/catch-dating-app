@@ -40,9 +40,7 @@ class HostSetupController extends _$HostSetupController {
   void setDescription(String value) =>
       _edit(state.draft.copyWith(description: value));
 
-  void toggleFormat(HostSetupFormat format) {
-    final formats = {...state.formats};
-    if (!formats.remove(format)) formats.add(format);
+  void setFormats(Set<HostSetupFormat> formats) {
     _edit(
       state.draft.copyWith(
         hostDefaults: hostSetupDefaultsFor(state.draft.hostDefaults, formats),

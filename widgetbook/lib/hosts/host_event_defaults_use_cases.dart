@@ -10,6 +10,7 @@ import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_host_app/organizer/payment_detail_field.dart';
 import 'package:catch_host_app/organizer/payment_details_section.dart';
 import 'package:catch_platform/forms/currency_field.dart';
+import 'package:catch_platform/forms/time_zone_field.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -121,7 +122,6 @@ Widget hostEventDefaultsPendingNotice(BuildContext context) =>
 )
 Widget hostEventDefaultPriceField(BuildContext context) => CatchPageBody.screen(
   child: HostEventDefaultPriceField(
-    label: 'Starting price',
     amount: 49900,
     currency: 'INR',
     onSave: (_) {},
@@ -150,4 +150,18 @@ Widget hostPaymentDetailField(BuildContext context) => CatchPageBody.screen(
 )
 Widget currencyField(BuildContext context) => CatchPageBody.screen(
   child: CurrencyField(label: 'Currency', value: 'INR', onChanged: (_) {}),
+);
+
+@widgetbook.UseCase(
+  name: 'The time zones by their cities',
+  type: TimeZoneField,
+  path: _path,
+)
+Widget timeZoneField(BuildContext context) => CatchPageBody.screen(
+  child: TimeZoneField(
+    label: 'Time zone',
+    value: 'Asia/Kolkata',
+    on: DateTime(2026, 12, 12),
+    onChanged: (_) {},
+  ),
 );

@@ -99,8 +99,9 @@ class _EventSuccessSetupBodyState extends State<EventSuccessSetupBody> {
         draft.structureConfig.unitKind != EventSuccessUnitKind.wholeGroup;
     final formatActions = <Widget>[
       if (widget.editable)
-        CatchButton.text(
+        CatchButton(
           key: const ValueKey('eventSuccessCustomizeTools'),
+          variant: CatchButtonVariant.quiet,
           label: _customizingTools
               ? context.l10n.sharedActionDone
               : context
@@ -110,10 +111,10 @@ class _EventSuccessSetupBodyState extends State<EventSuccessSetupBody> {
               setState(() => _customizingTools = !_customizingTools),
         ),
       if (widget.showResetToRecommended && widget.onResetToRecommended != null)
-        CatchButton.text(
+        CatchButton(
           label: context.l10n.eventSuccessEventSuccessSetupBodyLabelReset,
+          variant: CatchButtonVariant.quiet,
           onPressed: widget.onResetToRecommended,
-          tone: CatchButtonTone.neutral,
         ),
     ];
 

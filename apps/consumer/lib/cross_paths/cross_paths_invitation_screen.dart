@@ -6,9 +6,11 @@ import 'package:catch_connections/domain/cross_paths_invitation.dart';
 import 'package:catch_connections/domain/cross_paths_pair_hold.dart';
 import 'package:catch_consumer_app/cross_paths/cross_paths_invitation_controller.dart';
 import 'package:catch_consumer_app/cross_paths/cross_paths_invitation_unavailable_state.dart';
+import 'package:catch_consumer_app/cross_paths/widgets/cross_paths_invitation_action_row.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -171,25 +173,27 @@ class _InvitationDetailBody extends ConsumerWidget {
           ),
         ),
         CatchSectionListItem(
-          child: CatchSurface(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CatchText(
-                  event.title,
-                  variant: CatchTextVariant.titleBar,
-                  tone: CatchTextTone.primary,
+          child: CatchSection(
+            children: [
+              CatchEventRow(
+                key: const ValueKey('cross-paths-invitation-event'),
+                title: event.title,
+                date: CatchIndexRowDate(
+                  day: EventFormatters.shortMonth(event.localStartTime),
+                  date: '${event.localStartTime.day}',
+                  format: catchFormatForActivity(event.activityKind),
                 ),
-                gapH4,
-                CatchText(
-                  '${EventFormatters.shortDate(event.startTime)} · '
-                  '${EventFormatters.time(event.startTime)} · '
-                  '${event.meetingPoint}',
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
+                support:
+                    '${EventFormatters.shortWeekday(event.localStartTime)}, '
+                    '${EventFormatters.time(event.localStartTime)} · '
+                    '${event.meetingPoint}',
+                onTap: () => context.pushNamed(
+                  Routes.eventDetailScreen.name,
+                  pathParameters: event.detailRouteParameters,
+                  extra: event,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
         if (pairHold != null)
@@ -208,7 +212,7 @@ class _InvitationDetailBody extends ConsumerWidget {
                   writeFailure(error),
                   context: AppErrorContext.explore,
                 ),
-              _InvitationActions(
+              CrossPathsInvitationActionRow(
                 invitation: invitation,
                 isRecipient: isRecipient,
                 loading: mutation.isLoading,
@@ -220,6 +224,13 @@ class _InvitationDetailBody extends ConsumerWidget {
                 ),
                 onCancel: () =>
                     _cancel(context, invitationController, analytics),
+                onOpenPlan: switch (invitation.conversationId) {
+                  final conversation? => () => context.pushNamed(
+                    Routes.chatScreen.name,
+                    pathParameters: {'matchId': conversation},
+                  ),
+                  null => null,
+                },
               ),
             ],
           ),
@@ -285,86 +296,6 @@ class _InvitationDetailBody extends ConsumerWidget {
   }
 }
 
-class _InvitationActions extends StatelessWidget {
-  const _InvitationActions({
-    required this.invitation,
-    required this.isRecipient,
-    required this.loading,
-    required this.onRespond,
-    required this.onCancel,
-  });
-
-  final CrossPathsInvitation invitation;
-  final bool isRecipient;
-  final bool loading;
-  final ValueChanged<bool> onRespond;
-  final VoidCallback onCancel;
-
-  @override
-  Widget build(BuildContext context) {
-    if (invitation.status == CrossPathsInvitationStatus.pending &&
-        isRecipient) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          CatchButton(
-            label: context.l10n.crossPathsInvitationScreenActionAccept,
-            fullWidth: true,
-            status: (loading)
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: () => onRespond(true),
-          ),
-          gapH10,
-          CatchButton(
-            label: context.l10n.crossPathsInvitationScreenActionDecline,
-            fullWidth: true,
-            variant: CatchButtonVariant.secondary,
-            onPressed: loading ? null : () => onRespond(false),
-          ),
-        ],
-      );
-    }
-    if (invitation.status == CrossPathsInvitationStatus.pending) {
-      return CatchButton(
-        label: context.l10n.crossPathsInvitationActionCancel,
-        fullWidth: true,
-        status: (loading) ? CatchButtonStatus.loading : CatchButtonStatus.idle,
-        variant: CatchButtonVariant.secondary,
-        onPressed: onCancel,
-      );
-    }
-    if (invitation.status == CrossPathsInvitationStatus.accepted) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          CatchButton(
-            label: context.l10n.crossPathsInvitationActionOpenPlan,
-            fullWidth: true,
-            onPressed: invitation.conversationId == null
-                ? null
-                : () => context.pushNamed(
-                    Routes.chatScreen.name,
-                    pathParameters: {'matchId': invitation.conversationId!},
-                  ),
-          ),
-          gapH10,
-          CatchButton(
-            label: context.l10n.crossPathsInvitationScreenActionCancelPlan,
-            fullWidth: true,
-            variant: CatchButtonVariant.secondary,
-            status: (loading)
-                ? CatchButtonStatus.loading
-                : CatchButtonStatus.idle,
-            onPressed: onCancel,
-          ),
-        ],
-      );
-    }
-    return const SizedBox.shrink();
-  }
-}
-
 class _PairHoldPanel extends ConsumerStatefulWidget {
   const _PairHoldPanel({
     required this.hold,
@@ -407,8 +338,7 @@ class _PairHoldPanelState extends ConsumerState<_PairHoldPanel> {
     final isRequester = hold.requesterUid == widget.currentUid;
     final active = hold.status.isActive && remaining > Duration.zero;
     return CatchSurface(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: CatchStack(
         children: [
           CatchText(
             active
@@ -417,7 +347,6 @@ class _PairHoldPanelState extends ConsumerState<_PairHoldPanel> {
             variant: CatchTextVariant.titleBar,
             tone: CatchTextTone.primary,
           ),
-          gapH8,
           CatchText(
             active
                 ? context.l10n.crossPathsPairInventoryHoldCountdown(
@@ -427,7 +356,6 @@ class _PairHoldPanelState extends ConsumerState<_PairHoldPanel> {
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           ),
-          gapH8,
           CatchText(
             context.l10n.crossPathsPairInventoryBookingStates(
               viewerStatus: _bookingStatusLabel(
@@ -447,13 +375,11 @@ class _PairHoldPanelState extends ConsumerState<_PairHoldPanel> {
             tone: CatchTextTone.secondary,
           ),
           if (active && isRequester) ...[
-            gapH12,
             if (_bookingError case final error?) ...[
               CatchLocalizedErrorBanner(
                 error,
                 context: AppErrorContext.explore,
               ),
-              gapH12,
             ],
             CatchButton(
               key: const ValueKey('cross-paths-pair-complete-booking'),
@@ -465,14 +391,12 @@ class _PairHoldPanelState extends ConsumerState<_PairHoldPanel> {
               onPressed: _completeBooking,
             ),
           ] else if (active) ...[
-            gapH8,
             CatchText(
               context.l10n.crossPathsPairInventoryWaitingForRequester,
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
             ),
           ] else ...[
-            gapH12,
             CatchButton(
               label: context.l10n.crossPathsExploreCardActionSeeEvent,
               fullWidth: true,

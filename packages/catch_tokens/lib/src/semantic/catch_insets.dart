@@ -32,11 +32,9 @@ abstract final class CatchInsets {
   /// The number the code went to, with Change at its end; the number starts
   /// where the phone field's digits did.
   static const EdgeInsetsDirectional signInSentToRow =
-      EdgeInsetsDirectional.fromSTEB(
-        CatchSpacing.micro14,
-        CatchSpacing.s1,
-        CatchSpacing.s1,
-        CatchSpacing.s1,
+      EdgeInsetsDirectional.symmetric(
+        horizontal: CatchSpacing.micro14,
+        vertical: CatchSpacing.s1,
       );
 
   // ── Shared root-screen header rhythm ────────────────────────────────────────
@@ -99,11 +97,6 @@ abstract final class CatchInsets {
   static const EdgeInsetsDirectional endTextAction = EdgeInsetsDirectional.only(
     start: CatchSpacing.s3,
   );
-
-  /// A text action on its own line under a row's text: its padding is all at
-  /// the end, so the word starts where the text starts.
-  static const EdgeInsetsDirectional startTextAction =
-      EdgeInsetsDirectional.only(end: CatchSpacing.s3);
 
   /// Compact tile padding for dense detail facts and status rows.
   static const EdgeInsets tileContentCompact = EdgeInsets.all(

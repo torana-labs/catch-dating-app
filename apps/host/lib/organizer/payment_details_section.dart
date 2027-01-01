@@ -14,7 +14,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_payments/domain/transfer_rails.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/forms/currency_field.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/riverpod_ui/mutation_error_util.dart';
@@ -52,19 +51,43 @@ class _OrganizerPaymentDetailsSectionState
   @override
   ManagerEventSetupDefaultsJournal get defaultsJournal => widget.journal;
 
+  /// A save of this page's is on its way: others share the mutation.
+  bool _mine = false;
+
+  /// Why this page's last save failed, until the next one.
+  Object? _failure;
+
+  void _send(bool Function() save) {
+    if (!save()) return;
+    setState(() {
+      _mine = true;
+      _failure = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    final saving = ref.watch(HostEventCommands.defaultsMutation);
-    final failure = failedMutationError(saving);
+    ref.listen(HostEventCommands.defaultsMutation, (previous, next) {
+      if (!_mine || next.isPending) return;
+      setState(() {
+        _mine = false;
+        _failure = failedMutationError(next);
+      });
+    });
+    final retry = retryDefaultsSave;
     return OrganizerPaymentDetailsSectionList(
       state: ref.watch(hostEventDefaultsControllerProvider(widget.organizerId)),
       marketCurrency: widget.marketCurrency,
-      saving: saving.isPending,
-      // One that may have gone through has its own notice, with Retry.
-      failure: failure == null || isUnconfirmedWrite(failure) ? null : failure,
-      onChange: saveDefaults,
-      onCollectionMethods: saveCollectionMethods,
-      onRetryUpdate: retryDefaultsSave,
+      saving: ref.watch(HostEventCommands.defaultsMutation).isPending,
+      failure: _failure,
+      onChange: (next) => _send(() => saveDefaults(next)),
+      onCollectionMethods: (next) => _send(() => saveCollectionMethods(next)),
+      onRetryUpdate: retry == null
+          ? null
+          : () => _send(() {
+              retry();
+              return true;
+            }),
       onRetry: () => ref.invalidate(
         managerEventSetupDefaultsViewProvider(widget.organizerId),
       ),
@@ -134,6 +157,9 @@ class OrganizerPaymentDetailsSectionList extends StatefulWidget {
 
 class _OrganizerPaymentDetailsSectionListState
     extends State<OrganizerPaymentDetailsSectionList> {
+  /// What was last saved is how guests pay, not one of the details under it.
+  bool _ways = true;
+
   /// The host asked for the ways the chosen one doesn't need.
   bool _all = false;
 
@@ -143,9 +169,24 @@ class _OrganizerPaymentDetailsSectionListState
   bool _instructionsFilled = false;
 
   HostEventDefaultsState get state => widget.state;
-  ValueChanged<ManagerEventSetupPreferences>? get onChange => widget.onChange;
+  ValueChanged<ManagerEventSetupPreferences>? get onChange =>
+      switch (widget.onChange) {
+        null => null,
+        final save => (next) {
+          _ways =
+              next.collectionPreference !=
+              state.preferences?.collectionPreference;
+          save(next);
+        },
+      };
   ValueChanged<OrganizerCollectionMethods>? get onCollectionMethods =>
-      widget.onCollectionMethods;
+      switch (widget.onCollectionMethods) {
+        null => null,
+        final save => (next) {
+          _ways = false;
+          save(next);
+        },
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -203,24 +244,28 @@ class _OrganizerPaymentDetailsSectionListState
     final payee = transfer.enabled && transfer.rail == rail?.name
         ? transfer.payee
         : null;
+    // Over the section that was being saved.
+    final notice = switch ((widget.onRetryUpdate, widget.failure)) {
+      (final retry?, final error) => HostEventDefaultsPendingNotice(
+        key: const ValueKey<String>('payment-details-unresolved'),
+        onRetry: widget.saving ? null : retry,
+        error: error,
+      ),
+      (null, final error?) => CatchLocalizedErrorBanner(
+        error,
+        key: const ValueKey<String>('payment-details-failed'),
+        context: AppErrorContext.organizer,
+      ),
+      (null, null) => null,
+    };
     return CatchFormScope(
       limits: _limits,
       child: CatchSectionList(
         emptyStateOmitted: true,
         children: [
-          if (widget.onRetryUpdate case final retry?)
-            HostEventDefaultsPendingNotice(
-              key: const ValueKey<String>('payment-details-unresolved'),
-              onRetry: widget.saving ? null : retry,
-            )
-          else if (widget.failure case final error?)
-            CatchLocalizedErrorBanner(
-              error,
-              context: AppErrorContext.organizer,
-            ),
+          if (_ways) ?notice,
           CatchSection(
             title: l10n.hostEventsDefaultsHowGuestsPay,
-            dividers: CatchSectionPlacement.spaced,
             footer: CatchText(
               l10n.hostEventsDefaultsHowGuestsPayBody,
               variant: CatchTextVariant.bodySmall,
@@ -234,15 +279,14 @@ class _OrganizerPaymentDetailsSectionListState
                 EventCollectionPreference.manualInstructions,
                 null,
               ])
-                CatchChoiceTile(
+                CatchChoiceRow(
                   key: ValueKey<String>(
                     option == null
                         ? 'event-defaults-clear-collection'
                         : 'host-event-defaults-${option.name}',
                   ),
-                  variant: CatchChoiceTileVariant.row,
                   title: _collectionTitle(l10n, option),
-                  subtitle: _collectionBody(l10n, option),
+                  support: _collectionBody(l10n, option),
                   selected: chosen == option,
                   contractExemption:
                       'An organizer default committed by its own command.',
@@ -258,6 +302,7 @@ class _OrganizerPaymentDetailsSectionListState
                 ),
             ],
           ),
+          if (!_ways) ?notice,
           if (rail != null && rail.payeeIsQr)
             CatchSection(
               title: l10n.hostOrganizerPaidDetailsTitle,

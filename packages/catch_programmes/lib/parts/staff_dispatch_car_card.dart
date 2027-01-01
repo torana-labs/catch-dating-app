@@ -141,7 +141,6 @@ class StaffDispatchCarCard extends StatelessWidget {
             variant: ready
                 ? CatchButtonVariant.primary
                 : CatchButtonVariant.secondary,
-            size: CatchButtonSize.md,
             fullWidth: true,
             onPressed: ready ? onDispatch : null,
           ),

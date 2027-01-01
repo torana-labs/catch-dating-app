@@ -1,9 +1,11 @@
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/event_policy_defaults.dart';
 import 'package:catch_host_app/create/widgets/event_age_range_field.dart';
-import 'package:catch_host_app/events/event_defaults_price_field.dart';
+import 'package:catch_host_app/create/create_field_limits.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/forms/contract_limits.dart';
+import 'package:catch_platform/forms/field_currency.dart';
 import 'package:catch_platform/forms/saved_when_left.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -122,43 +124,30 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
                   ],
                   onChanged: (picked) => widget.onActivityChanged!(picked!),
                 ),
-              CatchControlField(
+              CatchChoiceField<EventAdmissionDefaultPreset>(
+                key: const ValueKey<String>('organizer-default-admission'),
                 label: l10n.hostsOrganizerHostDefaultsStepLabelAdmissionFormat,
-                child: CatchStack(
-                  gap: CatchStackGap.g8,
-                  children: [
-                    for (final preset in const [
-                      EventAdmissionDefaultPreset.openCapacity,
-                      EventAdmissionDefaultPreset.inviteOnly,
-                      EventAdmissionDefaultPreset.balancedSingles,
-                    ])
-                      CatchChoiceTile(
-                        key: ValueKey<String>(
-                          'policy-admission-${preset.name}',
-                        ),
-                        variant: CatchChoiceTileVariant.row,
-                        title: preset.label(l10n),
-                        subtitle: preset.description(l10n),
-                        contract: CatchContractConstraints
-                            .createOrganizerCallablePayloadHostDefaultsEventPolicyAdmissionPreset,
-                        contractValue: preset.name,
-                        selected: admission == preset,
-                        onTap: () {
-                          // Open again would lose its separate caps.
-                          if (admission == preset) return;
-                          _emit(
-                            (current) => current.copyWith(
-                              admissionPreset: preset,
-                              dynamicPricingEnabled:
-                                  preset ==
-                                      EventAdmissionDefaultPreset
-                                          .balancedSingles &&
-                                  current.dynamicPricingEnabled,
-                            ),
-                          );
-                        },
-                      ),
-                  ],
+                value: admission,
+                options: [
+                  for (final preset in const [
+                    EventAdmissionDefaultPreset.openCapacity,
+                    EventAdmissionDefaultPreset.inviteOnly,
+                    EventAdmissionDefaultPreset.balancedSingles,
+                  ])
+                    CatchSelectionMenuItem(
+                      value: preset,
+                      label: preset.label(l10n),
+                      sublabel: preset.description(l10n),
+                    ),
+                ],
+                help: admission.description(l10n),
+                onChanged: (preset) => _emit(
+                  (current) => current.copyWith(
+                    admissionPreset: preset,
+                    dynamicPricingEnabled:
+                        preset == EventAdmissionDefaultPreset.balancedSingles &&
+                        current.dynamicPricingEnabled,
+                  ),
                 ),
               ),
             ],
@@ -248,23 +237,21 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
             if (defaults.dynamicPricingEnabled)
               CatchSection(
                 children: [
-                  HostEventDefaultPriceField(
+                  _DemandAmountField(
                     key: const ValueKey<String>('policy-demand-step'),
                     label: l10n.hostsOrganizerHostDefaultsStepTitleStep,
                     amount: defaults.dynamicPricingStepInPaise,
                     currency: widget.currencyCode,
-                    required: true,
                     onSave: (amount) => _emit(
                       (current) =>
                           current.copyWith(dynamicPricingStepInPaise: amount),
                     ),
                   ),
-                  HostEventDefaultPriceField(
+                  _DemandAmountField(
                     key: const ValueKey<String>('policy-demand-max'),
                     label: l10n.hostsOrganizerHostDefaultsStepTitleMax,
                     amount: defaults.dynamicPricingMaxInPaise,
                     currency: widget.currencyCode,
-                    required: true,
                     onSave: (amount) => _emit(
                       (current) =>
                           current.copyWith(dynamicPricingMaxInPaise: amount),
@@ -294,6 +281,51 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
   }
 
   void _emit(EventPolicyDefaultsUpdate update) => widget.onChanged(update);
+}
+
+/// One of the two amounts a price that follows demand needs.
+class _DemandAmountField extends StatelessWidget with CatchOutlinedField {
+  const _DemandAmountField({
+    super.key,
+    required this.label,
+    required this.amount,
+    required this.currency,
+    required this.onSave,
+  });
+
+  final String label;
+  final int? amount;
+  final String currency;
+  final ValueChanged<int?> onSave;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return SavedWhenLeft<int?>(
+      value: amount,
+      onSave: onSave,
+      problem: (amount) => switch (amount) {
+        null => l10n.sharedValidationRequired,
+        0 => l10n.sharedValidationMinimumOne,
+        final amount when amount > createHighestPriceMinor =>
+          l10n.hostCreatePriceTooHigh(
+            price: EventFormatters.priceInPaise(
+              createHighestPriceMinor,
+              currencyCode: currency,
+            ),
+          ),
+        _ => null,
+      },
+      builder: (amount, onChanged, error) => CatchMoneyField(
+        // No contract: the highest price is checked above.
+        label: label,
+        currency: fieldCurrency(currency),
+        amount: amount,
+        onChanged: onChanged,
+        error: error,
+      ),
+    );
+  }
 }
 
 extension on EventAdmissionDefaultPreset {

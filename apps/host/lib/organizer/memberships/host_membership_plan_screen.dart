@@ -265,18 +265,6 @@ class _HostMembershipPlanScreenState
           .firstOrNull
           ?.percentOff,
     );
-    String money(num? minor) =>
-        formatMinorCurrency(minor!.toInt(), currencyCode: widget.currencyCode);
-    String? range(_PlanField field, {String Function(num?)? shown}) {
-      if (!_outOfRange(field)) return null;
-      final limits = _planLimits[field]!;
-      final text = shown ?? (value) => '$value';
-      return l10n.hostFormPaymentAmountRange(
-        min: text(limits.min),
-        max: text(limits.max),
-      );
-    }
-
     final canSave =
         draft.isValid && !_perkTooLong && !_numbers.keys.any(_outOfRange);
     ref.listen(HostMembershipsController.planMutation, (previous, next) {
@@ -343,8 +331,8 @@ class _HostMembershipPlanScreenState
                     field: _PlanField.monthly,
                     label: l10n.hostMembershipsMonthlyPrice,
                     currency: currency,
-                    help: l10n.hostMembershipsPriceHelper,
-                    error: range(_PlanField.monthly, shown: money),
+                    // The limits it names are in rupees.
+                    help: widget.currencyCode == 'INR' ? l10n.hostMembershipsPriceHelper : null,
                     amount: _numbers[_PlanField.monthly],
                     onChanged: (value) => _number(_PlanField.monthly, value),
                   ),
@@ -353,7 +341,6 @@ class _HostMembershipPlanScreenState
                     field: _PlanField.annual,
                     label: l10n.hostMembershipsAnnualPrice,
                     currency: currency,
-                    error: range(_PlanField.annual, shown: money),
                     amount: _numbers[_PlanField.annual],
                     onChanged: (value) => _number(_PlanField.annual, value),
                   ),
@@ -369,7 +356,6 @@ class _HostMembershipPlanScreenState
                     optional: true,
                     unit: '%',
                     help: l10n.hostMembershipsDiscountHelper,
-                    error: range(_PlanField.discount),
                     value: _numbers[_PlanField.discount],
                     onChanged: (value) => _number(_PlanField.discount, value),
                   ),
@@ -413,7 +399,6 @@ class _HostMembershipPlanScreenState
                     field: _PlanField.memberCap,
                     label: l10n.hostMembershipsMemberCap,
                     help: l10n.hostMembershipsMemberCapHelper,
-                    error: range(_PlanField.memberCap),
                     value: _numbers[_PlanField.memberCap],
                     onChanged: (value) => _number(_PlanField.memberCap, value),
                   ),
@@ -421,14 +406,12 @@ class _HostMembershipPlanScreenState
                     field: _PlanField.bookingCap,
                     label: l10n.hostMembershipsBookingCap,
                     help: l10n.hostMembershipsBookingCapHelper,
-                    error: range(_PlanField.bookingCap),
                     value: _numbers[_PlanField.bookingCap],
                     onChanged: (value) => _number(_PlanField.bookingCap, value),
                   ),
                   CatchNumberField(
                     field: _PlanField.trialDays,
                     label: l10n.hostMembershipsTrialDays,
-                    error: range(_PlanField.trialDays),
                     value: _numbers[_PlanField.trialDays],
                     onChanged: (value) => _number(_PlanField.trialDays, value),
                   ),

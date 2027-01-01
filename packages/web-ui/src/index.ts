@@ -151,7 +151,6 @@ export type {
   CatchButtonDefaultProps,
   CatchButtonEmphasis,
   CatchButtonFloatingProps,
-  CatchButtonMode,
   CatchButtonProps,
   CatchButtonSheetProps,
   CatchButtonSize,

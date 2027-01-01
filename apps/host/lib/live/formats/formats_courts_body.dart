@@ -47,7 +47,15 @@ class HostFormatsCourtsBody extends StatelessWidget {
         CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
     switch (state.status) {
       case HostFormatsCourtsStatus.loading:
-        return const CatchPageBody(child: CatchLoadingIndicator());
+        return CatchSkeleton.content(
+          child: HostFormatsCourtsBody(
+            state: HostFormatsCourtsState.sample,
+            now: now,
+            onRotate: onRotate,
+            onSetUp: onSetUp,
+            onRetry: onRetry,
+          ),
+        );
       case HostFormatsCourtsStatus.error:
         return CatchPageBody(
           child: CatchErrorState(
@@ -86,7 +94,7 @@ class HostFormatsCourtsBody extends StatelessWidget {
       state: state,
       rotating: rotating,
       onRotate: onRotate,
-      size: expanded ? CatchButtonSize.sm : CatchButtonSize.md,
+      fullWidth: !expanded,
     );
     final edit = onEditRotations == null || rotating
         ? null
@@ -98,9 +106,7 @@ class HostFormatsCourtsBody extends StatelessWidget {
       title: l10n.hostFormatsSittingOut,
       // Beside the courts on a tablet, Edit rotations sits here.
       action: expanded ? edit : null,
-      note: expanded
-          ? '${state.sitters.length}'
-          : l10n.hostFormatsSittingOutNote(count: state.sitters.length),
+      note: l10n.hostFormatsSittingOutNote(count: state.sitters.length),
       empty: l10n.hostFormatsSittingOutNone,
       children: [
         for (final sitter in state.sitters)
@@ -148,7 +154,6 @@ class HostFormatsCourtsBody extends StatelessWidget {
                   index: court.index,
                   players: court.players,
                   opponents: court.opponents,
-                  status: clock,
                 ),
             ],
           ),
@@ -174,11 +179,11 @@ class HostFormatsCourtsBody extends StatelessWidget {
                             CatchText(
                               clock == null
                                   ? roundLabel
+                                  : left!.isNegative || state.lastRound
+                                  ? '$roundLabel · $clock'
                                   : l10n.hostFormatsRoundRotateIn(
                                       round: roundLabel,
-                                      time: formatsClock(
-                                        left!.isNegative ? Duration.zero : left,
-                                      ),
+                                      time: formatsClock(left),
                                     ),
                               variant: CatchTextVariant.displaySection,
                             ),
@@ -242,7 +247,9 @@ class HostFormatsCourtsBody extends StatelessWidget {
                         maxLines: 1,
                       ),
                     ),
-                    if (clock != null)
+                    // The big line under it has the time, but not on the last
+                    // round.
+                    if (clock != null && state.lastRound)
                       CatchText(
                         clock,
                         variant: CatchTextVariant.labelKicker,
@@ -255,12 +262,10 @@ class HostFormatsCourtsBody extends StatelessWidget {
                       ? l10n.hostFormatsFirstRoundReady
                       : state.lastRound
                       ? l10n.hostFormatsLastRound
+                      : left != null && left.isNegative
+                      ? clock!
                       : l10n.hostFormatsRotateIn(
-                          time: formatsClock(
-                            left == null || left.isNegative
-                                ? Duration.zero
-                                : left,
-                          ),
+                          time: formatsClock(left ?? Duration.zero),
                         ),
                   variant: CatchTextVariant.displayLg,
                 ),
@@ -282,36 +287,26 @@ class HostFormatsCourtsBody extends StatelessWidget {
                   index: court.index,
                   players: court.players,
                   opponents: court.opponents,
-                  status: clock,
                 ),
             ],
           ),
           sitting,
           CatchSection(
             title: l10n.hostFormatsFairSoFar,
-            dividers: CatchSectionPlacement.none,
             children: [
-              CatchStack(
-                direction: CatchStackDirection.row,
-                equal: true,
-                // The longest label takes four lines in a narrower tile.
-                minShare: 104,
-                children: [
-                  CatchMetricTile.stat(
-                    label: l10n.hostFormatsStatNewPartners,
-                    value: '${state.newPartners}',
-                  ),
-                  CatchMetricTile.stat(
-                    label: l10n.hostFormatsStatRepeats,
-                    value: '${state.repeatPartners}',
-                  ),
-                  CatchMetricTile.stat(
-                    label: l10n.hostFormatsStatCourtTimeApart,
-                    value: l10n.hostFormatsMinutesShort(
-                      minutes: state.courtTimeApartMinutes,
-                    ),
-                  ),
-                ],
+              CatchFactRow(
+                label: l10n.hostFormatsStatNewPartners,
+                value: '${state.newPartners}',
+              ),
+              CatchFactRow(
+                label: l10n.hostFormatsStatRepeats,
+                value: '${state.repeatPartners}',
+              ),
+              CatchFactRow(
+                label: l10n.hostFormatsStatCourtTimeApart,
+                value: l10n.hostFormatsMinutesShort(
+                  minutes: state.courtTimeApartMinutes,
+                ),
               ),
             ],
           ),
@@ -346,13 +341,13 @@ class _RotateButton extends StatelessWidget {
     required this.state,
     required this.rotating,
     required this.onRotate,
-    required this.size,
+    required this.fullWidth,
   });
 
   final HostFormatsCourtsState state;
   final bool rotating;
   final VoidCallback onRotate;
-  final CatchButtonSize size;
+  final bool fullWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -363,8 +358,7 @@ class _RotateButton extends StatelessWidget {
       label: state.roundIndex < 0
           ? l10n.hostFormatsStartFirstRound
           : l10n.hostFormatsRotateNow,
-      size: size,
-      fullWidth: size == CatchButtonSize.md,
+      fullWidth: fullWidth,
       status: rotating ? CatchButtonStatus.loading : CatchButtonStatus.idle,
       onPressed: ready && !rotating ? onRotate : null,
     );

@@ -146,46 +146,37 @@ class HostOfferBody extends StatelessWidget {
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
-        CatchStack(
-          gap: CatchStackGap.g8,
-          children: [
-            CatchText(
-              l10n.hostFormsOfferWhichEvent,
-              variant: CatchTextVariant.labelAction,
-            ),
-            if (state.canChangeEvent && event != null && onChangeEvent != null)
-              CatchButton(
-                key: const ValueKey<String>('host-offer-change-event'),
-                label: l10n.hostEventOfferChangeEvent,
-                variant: CatchButtonVariant.quiet,
-                size: CatchButtonSize.sm,
-                onPressed: state.busy ? null : onChangeEvent,
-              ),
-            HostOfferEventPicker(
-              events: state.events,
-              selectedId: event?.id,
-              busy: state.busy,
-              onChoose: onChoose,
-            ),
-            if (state.canLoadMoreEvents)
-              CatchButton(
-                label: l10n.hostFormsOfferMoreEvents,
-                variant: CatchButtonVariant.quiet,
-                size: CatchButtonSize.sm,
-                onPressed: state.busy ? null : onLoadMoreEvents,
-              ),
-            if (create != null && event == null)
-              CatchButton(
-                key: const ValueKey<String>('host-offer-create-event'),
-                label: l10n.hostsHostEventsListLabelNewEvent,
-                variant: CatchButtonVariant.secondary,
-                size: CatchButtonSize.sm,
-                leading: CatchIcon(CatchIcons.add),
-                status: creating,
-                onPressed: state.busy || state.creatingEvent ? null : create,
-              ),
-          ],
+        HostOfferEventPicker(
+          events: state.events,
+          selectedId: event?.id,
+          busy: state.busy,
+          onChoose: onChoose,
+          change: state.canChangeEvent && event != null && onChangeEvent != null
+              ? CatchSectionAction(
+                  label: l10n.hostEventOfferChangeEvent,
+                  onPressed: state.busy ? null : onChangeEvent,
+                )
+              : null,
+          more: state.canLoadMoreEvents
+              ? CatchSectionMore(
+                  label: l10n.hostFormsOfferMoreEvents,
+                  onPressed: onLoadMoreEvents,
+                  status: state.progress == HostOfferProgress.events
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                )
+              : null,
         ),
+        if (create != null && event == null)
+          CatchButton(
+            key: const ValueKey<String>('host-offer-create-event'),
+            label: l10n.hostsHostEventsListLabelNewEvent,
+            variant: CatchButtonVariant.secondary,
+            size: CatchButtonSize.sm,
+            leading: CatchIcon(CatchIcons.add),
+            status: creating,
+            onPressed: state.busy || state.creatingEvent ? null : create,
+          ),
         if (state.stage == HostOfferStage.needsContact)
           CatchSection(
             title: l10n.hostFormsOfferNeedsContactTitle,
@@ -280,7 +271,6 @@ class HostOfferBody extends StatelessWidget {
             key: const ValueKey<String>('host-offer-close-existing'),
             label: l10n.hostEventOfferExisting,
             variant: CatchButtonVariant.quiet,
-            size: CatchButtonSize.sm,
             leading: CatchIcon(CatchIcons.back),
             onPressed: state.busy ? null : onCloseExisting,
           ),
@@ -336,7 +326,7 @@ class HostOfferBody extends StatelessWidget {
   }
 }
 
-/// The events an offer can be for, one of them chosen.
+/// The events an offer can be for: one question, and one box of answers.
 class HostOfferEventPicker extends StatelessWidget {
   const HostOfferEventPicker({
     super.key,
@@ -344,6 +334,8 @@ class HostOfferEventPicker extends StatelessWidget {
     required this.onChoose,
     this.selectedId,
     this.busy = false,
+    this.change,
+    this.more,
   });
 
   final List<HostOfferEvent> events;
@@ -351,20 +343,27 @@ class HostOfferEventPicker extends StatelessWidget {
   final String? selectedId;
   final bool busy;
 
+  /// Lets go of the chosen event; null while there is nothing to change.
+  final CatchSectionAction? change;
+
+  /// Brings more events; null once all are listed.
+  final CatchSectionMore? more;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return CatchStack(
-      gap: CatchStackGap.g8,
+    return CatchSection(
+      title: l10n.hostFormsOfferWhichEvent,
+      action: change,
+      more: more,
       children: [
         for (final option in events)
-          CatchChoiceTile(
+          CatchChoiceRow(
             key: ValueKey<String>('host-offer-event-${option.id}'),
-            variant: CatchChoiceTileVariant.row,
             title: option.name?.trim().isNotEmpty == true
                 ? option.name!.trim()
                 : l10n.hostFormsOfferUntitledEvent,
-            subtitle: hostOfferTime(option.startsAt, timezone: option.timezone),
+            support: hostOfferTime(option.startsAt, timezone: option.timezone),
             contract: CatchContractConstraints
                 .commitEventOffersCallablePayloadEventId,
             selected: option.id == selectedId,
@@ -728,7 +727,6 @@ class _HostOfferAdmission extends StatelessWidget {
                   _ => l10n.hostFormsLetIn,
                 },
                 variant: CatchButtonVariant.secondary,
-                size: CatchButtonSize.md,
                 status: admission.busy
                     ? CatchButtonStatus.loading
                     : CatchButtonStatus.idle,

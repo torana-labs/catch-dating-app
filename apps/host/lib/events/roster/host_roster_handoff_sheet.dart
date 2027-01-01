@@ -36,7 +36,6 @@ class HostRosterHandoffSheet extends StatelessWidget {
                   : CatchButton(
                       label: context.l10n.hostsOperationalRosterForwardCopy,
                       onPressed: () => unawaited(onCopy(emailAlias)),
-                      size: CatchButtonSize.md,
                       variant: CatchButtonVariant.quiet,
                     ),
             ),
@@ -57,7 +56,6 @@ class HostRosterHandoffSheet extends StatelessWidget {
                       onPressed: () => unawaited(
                         onCopy('$whatsappNumber\n$whatsappMessage'),
                       ),
-                      size: CatchButtonSize.md,
                       variant: CatchButtonVariant.quiet,
                     ),
             ),

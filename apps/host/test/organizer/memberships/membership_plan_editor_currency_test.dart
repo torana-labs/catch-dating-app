@@ -38,11 +38,14 @@ void main() {
     await _pump(tester, 'NPR');
     expect(find.text('₹'), findsNothing);
     expect(find.text('Rs'), findsWidgets);
+    // The price limits it would name are in Indian rupees.
+    expect(find.textContaining('₹15,000'), findsNothing);
   });
 
   testWidgets('an Indian organizer still sees rupees', (tester) async {
     await _pump(tester, 'INR');
     expect(find.text('₹'), findsWidgets);
+    expect(find.textContaining('₹15,000'), findsOneWidget);
   });
 
   testWidgets('a plan saves and closes; a refusal says why and keeps it', (

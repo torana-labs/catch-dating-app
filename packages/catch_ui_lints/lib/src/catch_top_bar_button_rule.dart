@@ -11,7 +11,8 @@ import 'package:analyzer/error/error.dart';
 /// `actions` holds icon actions and menus only, so a `CatchButton` built
 /// anywhere inside it, in any branch, is a hand-sized second button. A view of
 /// a `CatchViewScreen` adds to the same bar, so its `actions` follow the same
-/// rule and its button goes in `CatchScreenView.button`.
+/// rule and its button goes in `CatchScreenView.button`. A `CatchPaneHeader` is
+/// the top bar of its pane, with the same slots.
 class CatchTopBarButtonRule extends AnalysisRule {
   CatchTopBarButtonRule()
     : super(
@@ -63,7 +64,8 @@ class _Visitor extends SimpleAstVisitor<void> {
     final constructor = node.constructorName.element?.baseElement;
     if (constructor is! ConstructorElement ||
         !(_isCatchUi(constructor, 'CatchTopBar') ||
-            _isCatchUi(constructor, 'CatchScreenView'))) {
+            _isCatchUi(constructor, 'CatchScreenView') ||
+            _isCatchUi(constructor, 'CatchPaneHeader'))) {
       return;
     }
     for (final argument in node.argumentList.arguments) {

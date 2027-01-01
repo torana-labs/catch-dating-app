@@ -228,39 +228,32 @@ class _HostMembershipJoinSheetState
               title: l10n.membershipsJoinExpiredTitle,
               body: l10n.membershipsJoinExpiredBody,
             ),
-          CatchSection(
-            children: [
-              if (plan.intervals.length > 1)
-                CatchControlField(
-                  label: l10n.membershipsJoinBillingTitle,
-                  child: CatchStack(
-                    gap: CatchStackGap.g8,
-                    children: [
-                      for (final interval in plan.intervals)
-                        CatchChoiceTile(
-                          variant: CatchChoiceTileVariant.row,
-                          title: intervalPrice(
-                            plan.priceFor(interval)!,
-                            interval,
-                          ),
-                          contract: CatchContractConstraints
-                              .manageHostMembershipCheckoutCallablePayloadInterval,
-                          contractValue: interval.name,
-                          selected: _interval == interval,
-                          onTap: checkout == null
-                              ? () => setState(() => _interval = interval)
-                              : null,
-                        ),
-                    ],
+          if (plan.intervals.length > 1)
+            CatchSection(
+              title: l10n.membershipsJoinBillingTitle,
+              children: [
+                for (final interval in plan.intervals)
+                  CatchChoiceRow(
+                    title: intervalPrice(plan.priceFor(interval)!, interval),
+                    contract: CatchContractConstraints
+                        .manageHostMembershipCheckoutCallablePayloadInterval,
+                    contractValue: interval.name,
+                    selected: _interval == interval,
+                    onTap: checkout == null
+                        ? () => setState(() => _interval = interval)
+                        : null,
                   ),
-                )
-              else
+              ],
+            )
+          else
+            CatchSection(
+              children: [
                 CatchFactRow(
                   label: l10n.membershipsJoinBillingTitle,
                   value: intervalPrice(price, _interval),
                 ),
-            ],
-          ),
+              ],
+            ),
           // What the plan gives, apart from what it costs.
           CatchSection(
             children: [

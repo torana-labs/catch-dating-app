@@ -43,7 +43,7 @@ void main() {
               onField: (_, _) {},
               onType: (_) {},
               onCity: (_) {},
-              onFormat: (_) {},
+              onFormats: (_) {},
               onListed: (_) {},
               onLogo: () {},
               onAddPhotos: () {},

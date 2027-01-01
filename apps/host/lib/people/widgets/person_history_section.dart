@@ -2,18 +2,12 @@ import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_audience/domain/crm/host_customer_timeline.dart';
 import 'package:catch_audience/domain/crm/host_whatsapp_thread.dart';
+import 'package:catch_host_app/people/parts/people_call_row.dart';
 import 'package:catch_host_app/people/people_samples.dart';
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
-
-/// The day a thing happened, with its year once it was not this one: a
-/// person's history can go back years.
-String _historyDate(DateTime at) => at.year == DateTime.now().year
-    ? AppTimeFormatters.weekdayDayMonth(at)
-    : AppTimeFormatters.monthDayYear(at);
 
 /// The newest messages between the team and a person, latest first: what
 /// they wrote, what the team wrote, and the updates and group messages that
@@ -88,7 +82,7 @@ class _HostPersonMessagesSectionState extends State<HostPersonMessagesSection> {
   }
 }
 
-/// One message: who wrote it and when, then its words across the whole row.
+/// One message: who wrote it, when, and its words.
 class HostPersonMessageRow extends StatelessWidget {
   HostPersonMessageRow({required this.message})
     : super(key: ValueKey('host-person-message-${message.timelineId}'));
@@ -98,18 +92,12 @@ class HostPersonMessageRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final title = hostPersonMessageTitle(l10n, message);
-    final words = hostPersonMessageBody(l10n, message);
-    final date = _historyDate(message.occurredAt);
-    return CatchIndexRow(
-      title: title,
-      titleMaxLines: 2,
-      // A body stops where the date starts; a footer does not.
-      footer: words == null ? null : CatchText(words),
-      semanticLabel: [title, ?words, date].join(', '),
-      end: CatchRowEnd.value(date),
-      density: CatchIndexRowSize.compact,
-      onTap: null,
+    return CatchFactRow(
+      label: hostPersonMessageTitle(l10n, message),
+      value: [
+        peopleHistoryDate(message.occurredAt),
+        ?hostPersonMessageBody(l10n, message),
+      ].join('\n'),
     );
   }
 }
@@ -190,14 +178,13 @@ class HostPersonOriginsSection extends StatelessWidget {
       empty: l10n.hostPeopleCameFromEmpty,
       children: [
         for (final origin in origins)
-          CatchIndexRow(
+          CatchFactRow(
             key: ValueKey<String>('host-person-origin-${origin.originId}'),
-            title: hostPersonOriginLabel(l10n, origin.sourceKind),
-            titleMaxLines: 2,
-            body: origin.formTitle ?? origin.eventTitle,
-            end: CatchRowEnd.value(_historyDate(origin.observedAt)),
-            density: CatchIndexRowSize.compact,
-            onTap: null,
+            label: hostPersonOriginLabel(l10n, origin.sourceKind),
+            value: [
+              ?(origin.formTitle ?? origin.eventTitle),
+              peopleHistoryDate(origin.observedAt),
+            ].join(' · '),
           ),
       ],
     );
@@ -311,7 +298,7 @@ class HostPersonWhatsappRow extends StatelessWidget {
     final formTitle = this.formTitle;
     final decidedAt = this.decidedAt;
     final l10n = context.l10n;
-    final date = decidedAt == null ? null : _historyDate(decidedAt);
+    final date = decidedAt == null ? null : peopleHistoryDate(decidedAt);
     final proof = !proven
         ? l10n.hostPeopleWhatsappNoProof
         : formTitle != null && date != null
@@ -319,12 +306,10 @@ class HostPersonWhatsappRow extends StatelessWidget {
         : date;
     final otherNumber =
         status == HostAudiencePermissionStatus.optedIn && !usable;
-    return CatchIndexRow(
+    return CatchFactRow(
       key: ValueKey<String>('host-person-whatsapp-$id'),
-      title: title,
-      titleMaxLines: 2,
-      // The answer leads the line, so the proof keeps the row's full width.
-      body: switch (status) {
+      label: title,
+      value: switch (status) {
         HostAudiencePermissionStatus.unknown => l10n.hostPeopleWhatsappUnknown,
         HostAudiencePermissionStatus.optedIn ||
         HostAudiencePermissionStatus.optedOut => [
@@ -335,9 +320,6 @@ class HostPersonWhatsappRow extends StatelessWidget {
           if (otherNumber) l10n.hostPeopleWhatsappOtherNumber,
         ].join(' · '),
       },
-      end: const CatchRowEnd.none(),
-      density: CatchIndexRowSize.compact,
-      onTap: null,
     );
   }
 }

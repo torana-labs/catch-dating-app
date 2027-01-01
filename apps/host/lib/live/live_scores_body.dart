@@ -59,232 +59,266 @@ class HostLiveScoresBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final numbers = NumberFormat.decimalPattern(
-      Localizations.localeOf(context).toLanguageTag(),
-    );
-    switch (state.status) {
-      case HostLiveScoresStatus.loading:
-        return const CatchPageBody(child: CatchLoadingIndicator());
-      case HostLiveScoresStatus.error:
-        return CatchPageBody(
-          child: CatchErrorState(
+    return CatchDataBody<HostLiveScoresState>(
+      data: switch (state.status) {
+        HostLiveScoresStatus.loading => const CatchData.loading(),
+        HostLiveScoresStatus.error => CatchData.failed(
+          CatchErrorState(
             title: l10n.hostLiveErrorTitle,
             message: l10n.hostLiveErrorBody,
             retryLabel: l10n.hostLiveRetry,
             onRetry: onRetry,
           ),
-        );
-      case HostLiveScoresStatus.ready:
-        break;
-    }
-    final round = state.roundIndex + 1;
+        ),
+        HostLiveScoresStatus.ready when state.units.isEmpty => CatchData.empty(
+          CatchEmptyState(
+            icon: CatchIcons.people,
+            title: state.courtSides != null
+                ? l10n.hostFormatsCourtsEmptyTitle
+                : state.outcome == EventSuccessUnitOutcome.score
+                ? l10n.hostLiveScoresTitle
+                : l10n.hostLiveViewResults,
+            message: state.courtSides != null
+                ? l10n.hostFormatsCourtsEmptyBody
+                : state.outcome == EventSuccessUnitOutcome.completion
+                ? l10n.hostLiveResultsNone
+                : l10n.hostLiveScoresNone,
+          ),
+        ),
+        HostLiveScoresStatus.ready => CatchData.ready(state),
+      },
+      sample: HostLiveScoresState.sample,
+      sectionsBuilder: (state) => [
+        CatchText(
+          state.sides.isNotEmpty
+              ? l10n.hostLiveScoresEnter(round: state.roundIndex + 1)
+              : state.outcome == EventSuccessUnitOutcome.score
+              ? l10n.hostLiveScoresAfter(round: state.roundIndex)
+              : l10n.hostLiveResultsAfter(round: state.roundIndex),
+          variant: CatchTextVariant.displayTitle,
+        ),
+        if (state.sides.isNotEmpty)
+          HostLiveScoreEntrySection(
+            state: state,
+            entered: entered,
+            onEnter: saving || revealing ? null : onEnter,
+          )
+        else
+          CatchSection(
+            children: [
+              for (final entry in state.standings)
+                LiveScoreRow(
+                  key: ValueKey<String>('host-live-scores-${entry.unitId}'),
+                  entry: entry,
+                  total: state.outcome != EventSuccessUnitOutcome.rank,
+                ),
+            ],
+          ),
+      ],
+      // Beside the scores on a tablet, under them on a phone.
+      asideBuilder: (state) => [
+        if (state.sides.isNotEmpty &&
+            state.outcome != EventSuccessUnitOutcome.completion)
+          CatchSection(
+            title: state.preview(entered).length > previewPlaces
+                ? l10n.hostLiveScoresPreviewTop(places: previewPlaces)
+                : l10n.hostLiveScoresPreview,
+            footer: CatchText(
+              l10n.hostLiveScoresPrivate,
+              variant: CatchTextVariant.bodyMeta,
+              tone: CatchTextTone.secondary,
+            ),
+            children: [
+              for (final entry in state.preview(entered).take(previewPlaces))
+                LiveScoreRow(
+                  key: ValueKey<String>(
+                    'host-live-scores-preview-${entry.unitId}',
+                  ),
+                  entry: entry,
+                  total: state.outcome != EventSuccessUnitOutcome.rank,
+                ),
+            ],
+          ),
+        HostLiveScoreActionsSection(
+          state: state,
+          saving: saving,
+          revealing: revealing,
+          saveError: saveError,
+          revealError: revealError,
+          onSave: onSave,
+          onReveal: onReveal,
+          onStopCountdown: onStopCountdown,
+        ),
+      ],
+    );
+  }
+}
+
+/// The teams or players and what the host enters for each this round.
+class HostLiveScoreEntrySection extends StatelessWidget {
+  const HostLiveScoreEntrySection({
+    super.key,
+    required this.state,
+    required this.entered,
+    required this.onEnter,
+  });
+
+  final HostLiveScoresState state;
+  final Map<String, int> entered;
+
+  /// Null while the round is being saved or revealed.
+  final void Function(String sideId, int value)? onEnter;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final numbers = NumberFormat.decimalPattern(
+      Localizations.localeOf(context).toLanguageTag(),
+    );
     final sides = state.sides;
-    final entering = sides.isNotEmpty;
+    final places = state.outcome == EventSuccessUnitOutcome.rank;
+    final finishes = state.outcome == EventSuccessUnitOutcome.completion;
+    final onEnter = this.onEnter;
+    return CatchSection(
+      title: places
+          ? l10n.hostLivePlacesTitle
+          : finishes
+          ? l10n.hostLiveFinishersTitle
+          : null,
+      children: [
+        for (final side in sides)
+          CatchIndexRow(
+            key: ValueKey<String>('host-live-scores-${side.id}'),
+            title: side.label,
+            subtitle: switch ((side.courtIndex, side.total)) {
+              (final court?, _) => l10n.hostFormatsCourt(number: court + 1),
+              (_, final total?) when !places && !finishes =>
+                l10n.hostLiveScoresSoFar(total: numbers.format(total)),
+              _ => null,
+            },
+            onTap: null,
+            density: CatchIndexRowSize.compact,
+            end: CatchRowEnd.control(
+              finishes
+                  ? CatchToggleInput(
+                      value: state.valueFor(entered, side.id) == 1,
+                      contractExemption:
+                          'Saved with its round, not as a field.',
+                      semanticLabel: l10n.hostLiveFinishersToggle(
+                        team: side.label,
+                      ),
+                      onChanged: onEnter == null
+                          ? null
+                          : (done) => onEnter(side.id, done ? 1 : 0),
+                    )
+                  : CatchStepper(
+                      value: state.valueFor(entered, side.id),
+                      min: places ? 1 : 0,
+                      max: places ? sides.length : HostLiveScoresBody.maxPoints,
+                      enabled: onEnter != null,
+                      decreaseSemanticLabel: places
+                          ? l10n.hostLivePlacesHigher(team: side.label)
+                          : l10n.hostLiveScoresFewer(team: side.label),
+                      increaseSemanticLabel: places
+                          ? l10n.hostLivePlacesLower(team: side.label)
+                          : l10n.hostLiveScoresMore(team: side.label),
+                      onChanged: (value) =>
+                          onEnter?.call(side.id, value.toInt()),
+                    ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Save first, then Reveal: the one that comes next is filled.
+class HostLiveScoreActionsSection extends StatelessWidget {
+  const HostLiveScoreActionsSection({
+    super.key,
+    required this.state,
+    required this.saving,
+    required this.revealing,
+    required this.onSave,
+    required this.onReveal,
+    this.onStopCountdown,
+    this.saveError,
+    this.revealError,
+  });
+
+  final HostLiveScoresState state;
+  final bool saving;
+  final bool revealing;
+  final VoidCallback onSave;
+  final VoidCallback onReveal;
+  final VoidCallback? onStopCountdown;
+
+  /// What did not go through, over the button that failed.
+  final Object? saveError;
+  final Object? revealError;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final busy = saving || revealing;
+    final entering = state.sides.isNotEmpty;
     final places = state.outcome == EventSuccessUnitOutcome.rank;
     // Who finished stays with the host team, so there is nothing to reveal.
     final finishes = state.outcome == EventSuccessUnitOutcome.completion;
-    if (state.units.isEmpty) {
-      return CatchPageBody(
-        child: CatchStack(
-          gap: CatchStackGap.section,
-          children: [
-            CatchEmptyState(
-              icon: CatchIcons.people,
-              title: state.courtSides != null
-                  ? l10n.hostFormatsCourtsEmptyTitle
-                  : state.outcome == EventSuccessUnitOutcome.score
-                  ? l10n.hostLiveScoresTitle
-                  : l10n.hostLiveViewResults,
-              message: state.courtSides != null
-                  ? l10n.hostFormatsCourtsEmptyBody
-                  : state.outcome == EventSuccessUnitOutcome.completion
-                  ? l10n.hostLiveResultsNone
-                  : l10n.hostLiveScoresNone,
-            ),
-          ],
+    return CatchStack(
+      gap: CatchStackGap.g8,
+      children: [
+        if (saveError case final error? when entering)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
+        if (entering)
+          CatchButton(
+            label: l10n.hostLiveScoresSave(round: state.roundIndex + 1),
+            fullWidth: true,
+            status: saving ? CatchButtonStatus.loading : CatchButtonStatus.idle,
+            onPressed: busy ? null : onSave,
+          ),
+        if (revealError case final error? when !finishes)
+          CatchLocalizedErrorBanner(error, context: AppErrorContext.event),
+        if (!finishes)
+          CatchButton(
+            label: state.countingDown
+                ? l10n.hostLiveScoresCountingDown
+                : l10n.hostLiveScoresReveal,
+            variant: entering
+                ? CatchButtonVariant.secondary
+                : CatchButtonVariant.primary,
+            fullWidth: true,
+            status: revealing
+                ? CatchButtonStatus.loading
+                : CatchButtonStatus.idle,
+            onPressed:
+                busy || state.revealRoundIndex == null || state.countingDown
+                ? null
+                : onReveal,
+          ),
+        if (state.countingDown && onStopCountdown != null)
+          CatchButton(
+            key: const ValueKey<String>('host-live-scores-stop'),
+            label: l10n.hostLiveScoresStopCountdown,
+            variant: CatchButtonVariant.secondary,
+            fullWidth: true,
+            onPressed: busy ? null : onStopCountdown,
+          ),
+        CatchText(
+          finishes
+              ? l10n.hostLiveFinishersPrivate
+              : places
+              ? l10n.hostLivePlacesReveal
+              : state.countdownSeconds > 0
+              ? l10n.hostLiveScoresRevealCountdown(
+                  seconds: state.countdownSeconds,
+                )
+              : l10n.hostLiveScoresRevealAtOnce,
+          variant: CatchTextVariant.bodyMeta,
+          tone: CatchTextTone.secondary,
+          align: TextAlign.center,
         ),
-      );
-    }
-    final busy = saving || revealing;
-    final reveal = state.revealRoundIndex;
-    return CatchPageBody(
-      child: CatchStack(
-        gap: CatchStackGap.section,
-        children: [
-          CatchStack(
-            gap: CatchStackGap.g4,
-            children: [
-              if (entering)
-                CatchText(
-                  l10n.hostLiveScoresKicker(round: round),
-                  variant: CatchTextVariant.labelKicker,
-                  tone: CatchTextTone.secondary,
-                ),
-              CatchText(
-                entering
-                    ? l10n.hostLiveScoresEnter(round: round)
-                    : places || finishes
-                    ? l10n.hostLiveResultsAfter(round: state.roundIndex)
-                    : l10n.hostLiveScoresAfter(round: state.roundIndex),
-                variant: CatchTextVariant.displayTitle,
-              ),
-            ],
-          ),
-          if (entering)
-            CatchSection(
-              title: places
-                  ? l10n.hostLivePlacesTitle
-                  : finishes
-                  ? l10n.hostLiveFinishersTitle
-                  : null,
-              children: [
-                for (final side in sides)
-                  CatchIndexRow(
-                    key: ValueKey<String>('host-live-scores-${side.id}'),
-                    title: side.label,
-                    subtitle: switch ((side.courtIndex, side.total)) {
-                      (final court?, _) => l10n.hostFormatsCourt(
-                        number: court + 1,
-                      ),
-                      (_, final total?) when !places && !finishes =>
-                        l10n.hostLiveScoresSoFar(total: numbers.format(total)),
-                      _ => null,
-                    },
-                    onTap: null,
-                    density: CatchIndexRowSize.compact,
-                    end: CatchRowEnd.control(
-                      finishes
-                          ? CatchToggleInput(
-                              value: state.valueFor(entered, side.id) == 1,
-                              contractExemption:
-                                  'Saved with its round, not as a field.',
-                              semanticLabel: l10n.hostLiveFinishersToggle(
-                                team: side.label,
-                              ),
-                              onChanged: busy
-                                  ? null
-                                  : (done) => onEnter(side.id, done ? 1 : 0),
-                            )
-                          : CatchStepper(
-                              value: state.valueFor(entered, side.id),
-                              min: places ? 1 : 0,
-                              max: places ? sides.length : maxPoints,
-                              enabled: !busy,
-                              decreaseSemanticLabel: places
-                                  ? l10n.hostLivePlacesHigher(team: side.label)
-                                  : l10n.hostLiveScoresFewer(team: side.label),
-                              increaseSemanticLabel: places
-                                  ? l10n.hostLivePlacesLower(team: side.label)
-                                  : l10n.hostLiveScoresMore(team: side.label),
-                              onChanged: (value) =>
-                                  onEnter(side.id, value.toInt()),
-                            ),
-                    ),
-                  ),
-              ],
-            )
-          else
-            CatchSection(
-              children: [
-                for (final entry in state.standings)
-                  LiveScoreRow(
-                    key: ValueKey<String>('host-live-scores-${entry.unitId}'),
-                    entry: entry,
-                    total: !places,
-                  ),
-              ],
-            ),
-          if (entering && !finishes)
-            CatchSurface(
-              child: CatchStack(
-                children: [
-                  CatchText(
-                    l10n.hostLiveScoresPreview,
-                    variant: CatchTextVariant.titleRow,
-                  ),
-                  CatchSection(
-                    children: [
-                      for (final entry
-                          in state.preview(entered).take(previewPlaces))
-                        LiveScoreRow(
-                          key: ValueKey<String>(
-                            'host-live-scores-preview-${entry.unitId}',
-                          ),
-                          entry: entry,
-                          total: !places,
-                        ),
-                    ],
-                  ),
-                  CatchText(
-                    l10n.hostLiveScoresPrivate,
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
-                  ),
-                ],
-              ),
-            ),
-          CatchStack(
-            gap: CatchStackGap.g8,
-            children: [
-              if (saveError case final error? when entering)
-                CatchLocalizedErrorBanner(
-                  error,
-                  context: AppErrorContext.event,
-                ),
-              if (entering)
-                CatchButton(
-                  label: l10n.hostLiveScoresSave(round: round),
-                  variant: CatchButtonVariant.secondary,
-                  fullWidth: true,
-                  status: saving
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: busy ? null : onSave,
-                ),
-              if (revealError case final error? when !finishes)
-                CatchLocalizedErrorBanner(
-                  error,
-                  context: AppErrorContext.event,
-                ),
-              if (!finishes)
-                CatchButton(
-                  label: state.countingDown
-                      ? l10n.hostLiveScoresCountingDown
-                      : l10n.hostLiveScoresReveal,
-                  fullWidth: true,
-                  status: revealing
-                      ? CatchButtonStatus.loading
-                      : CatchButtonStatus.idle,
-                  onPressed: busy || reveal == null || state.countingDown
-                      ? null
-                      : onReveal,
-                ),
-              if (state.countingDown && onStopCountdown != null)
-                CatchButton(
-                  key: const ValueKey<String>('host-live-scores-stop'),
-                  label: l10n.hostLiveScoresStopCountdown,
-                  variant: CatchButtonVariant.secondary,
-                  fullWidth: true,
-                  onPressed: busy ? null : onStopCountdown,
-                ),
-            ],
-          ),
-          CatchText(
-            finishes
-                ? l10n.hostLiveFinishersPrivate
-                : places
-                ? l10n.hostLivePlacesReveal
-                : state.countdownSeconds > 0
-                ? l10n.hostLiveScoresRevealCountdown(
-                    seconds: state.countdownSeconds,
-                  )
-                : l10n.hostLiveScoresRevealAtOnce,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-            align: TextAlign.center,
-          ),
-        ],
-      ),
+      ],
     );
   }
 }

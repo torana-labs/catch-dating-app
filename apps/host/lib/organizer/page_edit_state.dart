@@ -141,13 +141,6 @@ class PageEditDraft {
     );
   }
 
-  /// Picks or drops [format]; the last kind cannot be dropped.
-  PageEditDraft toggle(CatchFormat format) {
-    final next = {...formats};
-    if (!next.remove(format)) next.add(format);
-    return next.isEmpty ? this : copyWith(formats: next);
-  }
-
   /// The name is required, and an email, when given, has to look like one.
   bool get valid => name.trim().isNotEmpty && emailValid;
 

@@ -190,6 +190,10 @@ class OrganizerBillCard extends StatelessWidget {
           CatchText(
             bill == null
                 ? l10n.hostOrganizerBillNoneNote
+                : bill.toolsOnly
+                ? l10n.hostOrganizerBillToolsOnly
+                : bill.salesMinor == 0 && bill.hasMessageCharges
+                ? l10n.hostOrganizerBillNoneNote
                 : bill.status == HostOrganizerBillStatus.sent
                 ? l10n.hostOrganizerBillEmailedBody(
                     sales: money.format(

@@ -409,6 +409,7 @@ Widget catchChoiceTileContractStates(BuildContext context) {
         label: 'default',
         child: _OptionWidth(
           child: CatchChoiceTile(
+            variant: CatchChoiceTileVariant.tile,
             title: 'Casual',
             onTap: widgetbookNoop,
             subtitle: 'Low commitment attendance with flexible arrival.',
@@ -419,6 +420,7 @@ Widget catchChoiceTileContractStates(BuildContext context) {
         label: 'selected',
         child: _OptionWidth(
           child: CatchChoiceTile(
+            variant: CatchChoiceTileVariant.tile,
             title: 'Curated',
             selected: true,
             onTap: widgetbookNoop,
@@ -432,6 +434,7 @@ Widget catchChoiceTileContractStates(BuildContext context) {
             'Use keyboard traversal to inspect the semantic focus ring.',
         child: _OptionWidth(
           child: CatchChoiceTile(
+            variant: CatchChoiceTileVariant.tile,
             title: 'Keyboard focus target',
             onTap: widgetbookNoop,
             subtitle: 'The focus border is thicker without changing layout.',
@@ -442,6 +445,7 @@ Widget catchChoiceTileContractStates(BuildContext context) {
         label: 'disabled-by-null-action',
         child: const _OptionWidth(
           child: CatchChoiceTile(
+            variant: CatchChoiceTileVariant.tile,
             title: 'Application only',
             subtitle: 'Visible but not currently selectable.',
           ),
