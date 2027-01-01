@@ -169,6 +169,7 @@
       "keyboard-focus",
       "tile",
       "link",
+      "link-busy",
       "system-timeline",
       "system-columns",
       "system-kicker"

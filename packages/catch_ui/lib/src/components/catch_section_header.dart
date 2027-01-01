@@ -70,6 +70,9 @@ class CatchSectionHeader extends StatelessWidget {
             : CatchButton.text(
                 label: link.label,
                 onPressed: link.onPressed,
+                status: link.busy
+                    ? CatchButtonStatus.loading
+                    : CatchButtonStatus.idle,
                 trailing: link.opens && CatchDisclosureIcon.shownIn(context)
                     ? const CatchDisclosureIcon()
                     : null,

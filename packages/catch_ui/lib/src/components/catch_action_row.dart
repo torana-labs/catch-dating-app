@@ -18,11 +18,19 @@ import 'package:flutter/widgets.dart';
 /// While one of them is being done the other takes no taps. It keeps its look,
 /// because faded says that it can't be used at all.
 class CatchActionRow extends StatelessWidget {
-  const CatchActionRow({super.key, this.primary, this.secondary})
-    : assert(primary != null || secondary != null);
+  const CatchActionRow({
+    super.key,
+    this.primary,
+    this.secondary,
+    this.stacked = false,
+  }) : assert(primary != null || secondary != null);
 
   final CatchDockAction? primary;
   final CatchDockAction? secondary;
+
+  /// Whether the secondary always has its own line above, as on the card of a
+  /// wide window.
+  final bool stacked;
 
   /// Whether one of the two is being done.
   static bool isBusy(CatchDockAction? primary, CatchDockAction? secondary) =>
@@ -71,6 +79,7 @@ class CatchActionRow extends StatelessWidget {
         builder: (context, constraints) {
           final row = constraints.maxWidth;
           final fits =
+              !stacked &&
               primaryWidth <= row * CatchDockTokens.primaryMaxWidthRatio &&
               secondaryWidth + CatchDockTokens.actionGap + primaryWidth <= row;
           return fits

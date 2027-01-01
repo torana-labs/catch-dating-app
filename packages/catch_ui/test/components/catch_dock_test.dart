@@ -153,6 +153,56 @@ void main() {
     expect(discarded, 1);
   });
 
+  testWidgets('while one of the two is being done the other takes no taps', (
+    tester,
+  ) async {
+    for (final width in [390.0, 1000.0]) {
+      for (final secondRuns in [true, false]) {
+        final pressed = <String>[];
+        CatchDock dock({required bool busy}) => CatchDock(
+          header: TextButton(
+            onPressed: () => pressed.add('header'),
+            child: const Text('What changes?'),
+          ),
+          primary: CatchDockAction(
+            label: 'Publish',
+            loading: busy && !secondRuns,
+            onPressed: () => pressed.add('publish'),
+          ),
+          secondary: CatchDockAction(
+            label: 'Save draft',
+            loading: busy && secondRuns,
+            onPressed: () => pressed.add('save'),
+          ),
+        );
+        await _pump(tester, dock(busy: false), width: width);
+        final first = find.byType(CatchButton).first;
+        final before = [
+          for (final button in find.byType(CatchButton).evaluate()) button.size,
+        ];
+        await _pump(tester, dock(busy: true), width: width);
+        expect(
+          [
+            for (final button in find.byType(CatchButton).evaluate())
+              button.size,
+          ],
+          before,
+          reason: '$width: nothing moves',
+        );
+        expect(
+          tester.widget<CatchButton>(first).status,
+          secondRuns ? CatchButtonStatus.loading : CatchButtonStatus.idle,
+        );
+        for (final button in [first, find.byType(CatchButton).last]) {
+          await tester.tap(button, warnIfMissed: false);
+        }
+        expect(pressed, isEmpty, reason: '$width, second runs: $secondRuns');
+        await tester.tap(find.text('What changes?'));
+        expect(pressed, ['header']);
+      }
+    }
+  });
+
   testWidgets('a summary replaces the secondary action', (tester) async {
     await _pump(
       tester,

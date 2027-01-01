@@ -199,24 +199,19 @@ class _CatchDockState extends State<CatchDock> {
               ?header,
               if (primaryButton == null)
                 ?child
+              else if (summary == null)
+                CatchActionRow(
+                  primary: primary,
+                  secondary: secondary,
+                  stacked: true,
+                )
               else ...[
-                if (summary != null)
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      end: CatchSpacing.s2,
-                    ),
-                    child: summary,
-                  )
-                else if (secondary != null)
-                  CatchButton(
-                    key: secondary.key,
-                    label: secondary.label,
-                    onPressed: secondary.onPressed,
-                    variant: CatchButtonVariant.quiet,
-                    foregroundColor: secondary.destructive
-                        ? tokens.danger
-                        : null,
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    end: CatchSpacing.s2,
                   ),
+                  child: summary,
+                ),
                 primaryButton,
               ],
               ?footer,
