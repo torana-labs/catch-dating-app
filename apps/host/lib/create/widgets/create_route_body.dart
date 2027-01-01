@@ -28,8 +28,8 @@ class CreateRouteBody extends StatelessWidget {
               text: CatchSkeleton.sampleRecordTitle,
               onOpen: null,
             ),
-          // No contract: a grey field while the event loads; nothing is typed.
           CatchTextField.paragraph(
+            // No contract: a grey field while the event loads; nothing is typed.
             label: context.l10n.hostCreateWhatsItLike,
             value: CatchSkeleton.sampleRecordTitle,
             onChanged: null,
