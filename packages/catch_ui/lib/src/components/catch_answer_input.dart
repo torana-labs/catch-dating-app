@@ -58,7 +58,8 @@ class CatchAnswerInput<T extends Object> extends StatelessWidget {
             MediaQuery.textScalerOf(context).scale(CatchSpacing.s4) >
             CatchSpacing.s4 * CatchButtonContentRow.wrapTextScale;
         const gap = CatchSpacing.s2;
-        const edges = CatchSpacing.s2 * 2;
+        // 8 at each side of a label; 4 above and below it.
+        const edges = CatchSpacing.s4;
         double widest(Iterable<String> texts) => texts
             .map((text) => _labelSize(context, text).width)
             .reduce(math.max);
@@ -90,7 +91,7 @@ class CatchAnswerInput<T extends Object> extends StatelessWidget {
                           option.label,
                           maxWidth: width - edges,
                         ).height +
-                        CatchSpacing.s1 * 2,
+                        CatchSpacing.s2,
                   )
                   .fold(CatchButtonTokens.rowHeight, math.max);
         // Lines stand as far apart as the buttons in one: the clear part of the
