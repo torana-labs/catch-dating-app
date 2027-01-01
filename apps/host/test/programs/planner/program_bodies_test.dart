@@ -240,13 +240,9 @@ void main() {
     );
     await tester.tap(dev);
     expect(opened, 'dev');
-    await tester.tap(
-      find.byKey(const ValueKey('host-program-guests-layout')),
-    );
+    await tester.tap(find.byKey(const ValueKey('host-program-guests-layout')));
     await pumpFeatureUi(tester);
-    await tester.tap(
-      find.textContaining(RegExp(r'^Households \d+$')),
-    );
+    await tester.tap(find.textContaining(RegExp(r'^Households \d+$')));
     await pumpFeatureUi(tester);
     expect(layout, HostProgramGuestLayout.households);
   });
