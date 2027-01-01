@@ -83,19 +83,12 @@ class _CatchFormSingleChoiceFieldState<P, T>
     ];
     final picked = await showCatchBottomSheet<_Pick<T>>(
       context: context,
-      builder: (_) => items.length > CatchChoiceField.searchFrom
-          ? CatchSearchSheet<_Pick<T>>(
-              title: descriptor.label,
-              items: items,
-              actions: actions,
-              value: (value: _value),
-            )
-          : CatchSelectionSheet<_Pick<T>>(
-              title: descriptor.label,
-              items: items,
-              actions: actions,
-              value: (value: _value),
-            ),
+      builder: (_) => CatchSelectionSheet<_Pick<T>>(
+        title: descriptor.label,
+        items: items,
+        actions: actions,
+        value: (value: _value),
+      ),
     );
     if (!mounted || picked == null || picked.value == _value) return;
     _value = picked.value;

@@ -350,7 +350,8 @@ void _registerProfileChoiceEditorsTests() {
     final picked = EducationLevel.values.first;
     await _openChoice(tester, 'education');
     await tester.tap(_inList(picked.label));
-    await _pumpProfileSheet(tester);
+    await tester.pump();
+    await pumpFeatureUiFor(tester, const Duration(seconds: 1));
 
     expect(find.byType(CatchSheet), findsNothing);
     expect(repository.updatedFields, {'education': picked.name});
@@ -395,25 +396,6 @@ void _registerProfileChoiceEditorsTests() {
       ),
       findsNothing,
     );
-  });
-
-  testWidgets('a long list keeps Clear in sight, under the chosen answer', (
-    tester,
-  ) async {
-    final repository = FakeProfileEditUserProfileRepository();
-    final user = buildUser(name: 'Asha Rao').copyWith(city: 'mumbai');
-    await _pumpEditableProfileTab(tester, user, repository);
-
-    await _openChoice(tester, 'city');
-    expect(find.byType(CatchSearchField), findsOneWidget);
-    expect(
-      tester.getTopLeft(_inList('Clear')).dy,
-      greaterThan(tester.getTopLeft(_inList('Mumbai')).dy),
-    );
-    await tester.tap(_inList('Clear'));
-    await _pumpProfileSheet(tester);
-    expect(repository.updatedFields, hasLength(1));
-    expect(repository.updatedFields, containsPair('city', isNull));
   });
 
   testWidgets('an answer that fails to save goes back and says why', (

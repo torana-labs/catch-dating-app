@@ -257,20 +257,24 @@ class _ProfilePhotoEditorScreenState
                 ),
               ),
               gapH16,
-              CatchChoiceField<String>(
-                key: const ValueKey('profile-photo-prompt-field'),
-                label: context
-                    .l10n
-                    .imageUploadsProfilePhotoEditorScreenTitlePhotoPrompt,
-                placeholder: context
-                    .l10n
-                    .imageUploadsProfilePhotoEditorScreenLabelNoPrompt,
-                optional: true,
-                value: _promptId,
-                options: promptOptions,
-                onChanged: _saving || _deleting
-                    ? null
-                    : (promptId) => setState(() => _promptId = promptId),
+              // The one thing to fill in, so it needn't say it is optional.
+              CatchFormScope(
+                limits: const {},
+                child: CatchChoiceField<String>(
+                  key: const ValueKey('profile-photo-prompt-field'),
+                  label: context
+                      .l10n
+                      .imageUploadsProfilePhotoEditorScreenTitlePhotoPrompt,
+                  placeholder: context
+                      .l10n
+                      .imageUploadsProfilePhotoEditorScreenLabelNoPrompt,
+                  optional: true,
+                  value: _promptId,
+                  options: promptOptions,
+                  onChanged: _saving || _deleting
+                      ? null
+                      : (promptId) => setState(() => _promptId = promptId),
+                ),
               ),
               gapH20,
               if (uploadMutation.hasError) ...[

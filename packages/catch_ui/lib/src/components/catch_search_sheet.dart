@@ -28,7 +28,6 @@ class CatchSearchSheet<T> extends StatefulWidget {
     required this.items,
     required this.value,
     this.pinned = const [],
-    this.actions = const [],
   });
 
   final String title;
@@ -46,10 +45,6 @@ class CatchSearchSheet<T> extends StatefulWidget {
 
   /// The few most people want, in the order they are shown.
   final List<T> pinned;
-
-  /// What else can be done, such as "Clear", under the chosen one rather than
-  /// at the end of a long list.
-  final List<CatchSelectionMenuItem<T>> actions;
 
   @override
   State<CatchSearchSheet<T>> createState() => _CatchSearchSheetState<T>();
@@ -71,10 +66,7 @@ class _CatchSearchSheetState<T> extends State<CatchSearchSheet<T>> {
     if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
-  List<CatchMenuRow<T>> _rows(
-    Iterable<CatchSelectionMenuItem<T>> items, {
-    CatchMenuItemVariant variant = CatchMenuItemVariant.choice,
-  }) => [
+  List<CatchMenuRow<T>> _rows(Iterable<CatchSelectionMenuItem<T>> items) => [
     for (final item in items)
       CatchMenuRow<T>.sheet(
         key: ValueKey<Object?>(item.value),
@@ -85,7 +77,7 @@ class _CatchSearchSheetState<T> extends State<CatchSearchSheet<T>> {
           icon: item.icon,
           selected: item.value == widget.value,
           enabled: item.enabled,
-          variant: variant,
+          variant: CatchMenuItemVariant.choice,
         ),
         onSelected: (picked, _) {
           if (picked != widget.value) catchSelectionHaptic();
@@ -137,14 +129,6 @@ class _CatchSearchSheetState<T> extends State<CatchSearchSheet<T>> {
                             CatchSection(
                               key: const ValueKey('catch-search-sheet-pinned'),
                               children: _rows(pinned),
-                            ),
-                          if (widget.actions.isNotEmpty)
-                            CatchSection(
-                              key: const ValueKey('catch-search-sheet-actions'),
-                              children: _rows(
-                                widget.actions,
-                                variant: CatchMenuItemVariant.action,
-                              ),
                             ),
                           CatchSection(
                             key: const ValueKey('catch-search-sheet-list'),

@@ -44,7 +44,7 @@ void _registerProfileEditingPromptsTests() {
     expect(find.text('Activity preferences'), findsNothing);
     expect(_profileInfoTile('Pace range'), findsNothing);
     expect(find.text('Lifestyle'), findsOneWidget);
-    expect(_profileInfoTile(_perfectRunPromptTitle), findsOneWidget);
+    expect(find.text(_perfectRunPromptTitle), findsOneWidget);
 
     final photosSection = find.ancestor(
       of: find.byType(PhotoGrid),

@@ -167,7 +167,7 @@ void _registerProfileShellLayoutTests() {
       expect(find.text('+ $label'), findsNothing);
     }
 
-    final workoutTile = _profileInfoTile('Workout');
+    final workoutTile = _choiceRow('workout');
     await _dragProfileTabUntilVisible(tester, workoutTile);
     expect(
       find.descendant(

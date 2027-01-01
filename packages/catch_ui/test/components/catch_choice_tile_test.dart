@@ -28,18 +28,19 @@ void main() {
           home: MediaQuery(
             data: MediaQueryData(textScaler: TextScaler.linear(scale)),
             child: CatchRoot(
-              child: Align(
-                alignment: Alignment.topLeft,
-                child: SizedBox(
-                  width: 48,
-                  child: CatchChoiceTile(
-                    title: 'Wed',
-                    subtitle: '27',
-                    trailing: const CatchMarker(size: CatchMarkerSize.sm),
-                    variant: CatchChoiceTileVariant.day,
-                    onTap: () {},
+              child: Column(
+                children: [
+                  SizedBox(
+                    width: 48,
+                    child: CatchChoiceTile(
+                      title: 'Wed',
+                      subtitle: '27',
+                      trailing: const CatchMarker(size: CatchMarkerSize.sm),
+                      variant: CatchChoiceTileVariant.day,
+                      onTap: () {},
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
           ),
