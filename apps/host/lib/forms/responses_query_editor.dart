@@ -452,6 +452,7 @@ class HostResponsesQueryConditionCard extends StatelessWidget {
                 label: boundLabel(bound),
                 value: boundValue(bound) as num?,
                 decimals: 3,
+                signed: true,
                 onChanged: (value) => setBound(bound, value),
               )
             else if (date)

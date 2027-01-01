@@ -4,6 +4,8 @@ import 'package:catch_forms/domain/forms/host_form_export.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/domain/forms/host_response_query.dart';
 import 'package:catch_host_app/forms/host_form_response_query_controller.dart';
+import 'package:catch_host_app/forms/host_response_export_controller.dart';
+import 'package:catch_host_app/forms/responses_query_body.dart';
 import 'package:catch_host_app/forms/responses_query_editor.dart';
 import 'package:catch_host_app/forms/responses_query_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -54,19 +56,15 @@ Future<_Workspace> _pump(WidgetTester tester) async {
         theme: AppTheme.light,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: CatchRoot(
-          child: CatchScreen(
-            body: HostResponsesQueryWorkspace(
-              organizerId: 'org',
-              formId: 'form',
-              versionId: 'form_v1',
-              accountId: 'manager',
-              now: formsNow,
-              onExit: () => calls.exited++,
-              onOpenResponse: calls.opened.add,
-              onOffer: calls.offered.add,
-            ),
-          ),
+        home: HostResponsesQueryWorkspace(
+          organizerId: 'org',
+          formId: 'form',
+          versionId: 'form_v1',
+          accountId: 'manager',
+          now: formsNow,
+          onExit: () => calls.exited++,
+          onOpenResponse: calls.opened.add,
+          onOffer: calls.offered.add,
         ),
       ),
     ),
@@ -77,9 +75,12 @@ Future<_Workspace> _pump(WidgetTester tester) async {
 
 void main() {
   group('Filter by answers', () {
-    testWidgets('lists the version, its count and rows; opening a row does '
-        'not choose it, Select does', (tester) async {
+    testWidgets('lists the version, its count and rows; a row opens, and '
+        'picks once several are picked', (tester) async {
       final calls = await _pump(tester);
+      const row = ValueKey('query-response-response-0');
+      const offer = ValueKey('response-query-offer');
+      const pick = ValueKey('response-query-pick');
 
       expect(
         find.text('Published version 1 · All review statuses'),
@@ -89,35 +90,43 @@ void main() {
       expect(find.text('Maya Kapoor'), findsOneWidget);
       expect(calls.gateway.requests.single.statuses, {'submitted'});
 
-      await tester.tap(find.text('Maya Kapoor'));
+      await tester.tap(find.byKey(row));
       expect(calls.opened, ['response-0']);
-      expect(
-        find.byKey(const ValueKey('response-query-selected')),
-        findsNothing,
-      );
+      expect(find.byKey(offer), findsNothing);
 
-      await tester.tap(
-        find.descendant(
-          of: find.byKey(const ValueKey('query-response-response-0')),
-          matching: find.widgetWithText(CatchButton, 'Select'),
-        ),
-      );
+      await tester.tap(find.byKey(pick));
       await pumpFeatureUi(tester);
-      expect(
-        find.byKey(const ValueKey('response-query-selected')),
-        findsOneWidget,
-      );
-      await tester.tap(find.byKey(const ValueKey('response-query-offer')));
+      expect(find.text('Pick up to 25 people'), findsOneWidget);
+      await tester.tap(find.byKey(offer));
+      expect(calls.offered, isEmpty);
+
+      await tester.tap(find.byKey(row));
+      await pumpFeatureUi(tester);
+      expect(calls.opened, ['response-0']);
+      expect(find.text('1 picked'), findsOneWidget);
+      await tester.tap(find.byKey(offer));
       expect(calls.offered.single.selectionIntent?.ids, ['response-0']);
 
-      await tester.tap(
-        find.byKey(const ValueKey('response-query-clear-selection')),
-      );
+      // Who is picked stays while an answer is read in between.
+      await tester.tap(find.byKey(pick));
       await pumpFeatureUi(tester);
-      expect(find.byKey(const ValueKey('response-query-offer')), findsNothing);
+      await tester.tap(find.byKey(row));
+      expect(calls.opened, ['response-0', 'response-0']);
+      expect(calls.offered.single.view.selectedIds, {'response-0'});
+      await tester.tap(find.byKey(const ValueKey('response-query-unpick')));
+      await pumpFeatureUi(tester);
+      expect(find.byKey(offer), findsNothing);
+      expect(calls.offered.single.view.selectedIds, isEmpty);
+    });
 
-      await tester.tap(find.byKey(const ValueKey('response-query-exit')));
+    testWidgets('back closes the filter, not the form’s answers', (
+      tester,
+    ) async {
+      final calls = await _pump(tester);
+      await tester.binding.handlePopRoute();
       expect(calls.exited, 1);
+      await tester.tap(find.bySemanticsLabel('Back'));
+      expect(calls.exited, 2);
     });
 
     testWidgets('loads the next page under the rows', (tester) async {
@@ -179,9 +188,13 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.bySemanticsLabel('Filter answers, 1 filter'), findsOneWidget);
+      expect(find.bySemanticsLabel('Filter, 1 filter'), findsOneWidget);
 
-      await tester.tap(find.byKey(const ValueKey('response-query-clear')));
+      await tester.tap(find.byKey(const ValueKey('response-query-filter')));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.byKey(const ValueKey('response-query-reset')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('response-query-apply')));
       await pumpFeatureUi(tester);
       expect(calls.gateway.requests.last.predicate, isNull);
     });
@@ -191,15 +204,196 @@ void main() {
     ) async {
       final calls = await _pump(tester);
 
-      await tester.ensureVisible(
-        find.byKey(const ValueKey('response-export-csv')),
-      );
-      await tester.tap(find.byKey(const ValueKey('response-export-csv')));
+      await tester.tap(find.byKey(const ValueKey('response-query-menu')));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Export CSV'));
       await pumpFeatureUi(tester);
 
       expect(calls.exports.calls.single.format, HostFormExportFormat.csv);
       expect(calls.exports.calls.single.expectedResultHash, 'result-hash');
-      expect(calls.downloads, [Uri.parse('https://catch.example/export.csv')]);
+      final file = Uri.parse('https://catch.example/export.csv');
+      expect(calls.downloads, [file]);
+
+      expect(find.text('Your file is ready.'), findsOneWidget);
+      await tester.tap(find.text('Open file'));
+      await pumpFeatureUi(tester);
+      expect(calls.downloads, [file, file]);
+
+      // That file is done: another order starts over with nothing waiting.
+      await tester.tap(find.byKey(const ValueKey('response-query-sort')));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Oldest first'));
+      await pumpFeatureUi(tester);
+      expect(
+        find.byKey(const ValueKey('response-export-status')),
+        findsNothing,
+      );
+    });
+  });
+
+  group('what the page says', () {
+    Future<void> show(
+      WidgetTester tester, {
+      HostResponseQueryStatus status = HostResponseQueryStatus.ready,
+      Object? error,
+      HostResponseExportView? export,
+      int people = 2,
+      Set<String> picked = const {},
+      bool picking = false,
+      ValueChanged<String>? onToggle,
+      ValueChanged<HostFormExportFormat>? onExport,
+    }) {
+      final ids = [for (var i = 0; i < people; i++) 'response-$i'];
+      final row = _page(0).items.first;
+      return pumpFormsBody(
+        tester,
+        HostResponsesQueryBody(
+          view: HostResponseQueryView(
+            status: status,
+            request: null,
+            rows: [
+              for (final id in ids)
+                HostResponseQueryRow(
+                  responseId: id,
+                  formId: row.formId,
+                  formTitle: row.formTitle,
+                  versionId: row.versionId,
+                  version: row.version,
+                  status: row.status,
+                  identityKind: row.identityKind,
+                  identity: row.identity,
+                  sourceLinkId: null,
+                  submittedAt: row.submittedAt,
+                  withdrawnAt: null,
+                ),
+            ],
+            total: people,
+            nextCursor: 'more',
+            availableIds: ids.toSet(),
+            selectedIds: picked,
+            error: error,
+          ),
+          version: 1,
+          sortLabel: 'Newest first',
+          filterCount: 0,
+          now: formsNow,
+          onSort: () {},
+          onFilter: () {},
+          onRefresh: () {},
+          onOpen: (_) {},
+          onToggle: onToggle ?? (_) {},
+          onLoadMore: () {},
+          picking: picking,
+          onPicking: () {},
+          export: export,
+          onExport: onExport,
+          onRetryExport: () {},
+          onOpenExport: () {},
+        ),
+      );
+    }
+
+    for (final (status, says, button) in [
+      (
+        HostResponseQueryStatus.failure,
+        'These answers didn’t load',
+        'Try again',
+      ),
+      (
+        HostResponseQueryStatus.budgetExceeded,
+        'Wait a minute and try again, or look through the answers in the list.',
+        'Try again',
+      ),
+      (
+        HostResponseQueryStatus.stale,
+        'The answers changed. Refresh, then check who you picked.',
+        'Refresh',
+      ),
+      (HostResponseQueryStatus.empty, 'No answers match', 'Refresh'),
+      (
+        HostResponseQueryStatus.permissionLost,
+        'You can’t see these answers any more.',
+        null,
+      ),
+    ]) {
+      testWidgets('${status.name} says what to do next', (tester) async {
+        await show(tester, status: status);
+        expect(find.text(says), findsOneWidget);
+        expect(find.text('Maya Kapoor'), findsNothing);
+        if (button != null) expect(find.text(button), findsOneWidget);
+      });
+    }
+
+    testWidgets('a next page that fails keeps the list', (tester) async {
+      await show(tester, error: StateError('offline'));
+      expect(find.text('Maya Kapoor'), findsNWidgets(2));
+      expect(find.text('Try again'), findsOneWidget);
+    });
+
+    testWidgets('a 26th person cannot be picked', (tester) async {
+      final toggled = <String>[];
+      await show(
+        tester,
+        people: 26,
+        picking: true,
+        picked: {for (var i = 0; i < 25; i++) 'response-$i'},
+        onToggle: toggled.add,
+      );
+      for (final id in ['response-25', 'response-24']) {
+        final row = find.byKey(ValueKey('query-response-$id'));
+        await tester.ensureVisible(row);
+        await tester.tap(row);
+      }
+      expect(toggled, ['response-24']);
+    });
+
+    testWidgets('an export says how it went', (tester) async {
+      HostResponseExportView export(
+        HostResponseExportStatus status, {
+        HostFormExportStatus? receipt,
+      }) => HostResponseExportView(
+        status,
+        receipt: receipt == null
+            ? null
+            : HostFormExportReceipt(
+                exportId: 'export',
+                status: receipt,
+                format: HostFormExportFormat.xlsx,
+                rowCount: 2,
+                downloadUrl: null,
+                expiresAt: formsNow,
+                errorMessage: null,
+              ),
+      );
+      final again = <HostFormExportFormat>[];
+
+      await show(
+        tester,
+        export: export(
+          HostResponseExportStatus.failure,
+          receipt: HostFormExportStatus.failed,
+        ),
+        onExport: again.add,
+      );
+      expect(find.text('Your file wasn’t made. Try again.'), findsOneWidget);
+      await tester.tap(find.text('Try again'));
+      expect(again, [HostFormExportFormat.xlsx]);
+
+      // Nobody asked for a file: only the look for an earlier one failed.
+      await show(tester, export: export(HostResponseExportStatus.failure));
+      expect(find.text('Your file wasn’t made. Try again.'), findsNothing);
+
+      await show(tester, export: export(HostResponseExportStatus.stale));
+      expect(
+        find.text(
+          'The answers changed, so no file was made. '
+          'Refresh, then export again.',
+        ),
+        findsOneWidget,
+      );
+
+      await show(tester, export: export(HostResponseExportStatus.pending));
+      expect(find.textContaining('still making your file'), findsOneWidget);
     });
   });
 

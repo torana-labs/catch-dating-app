@@ -124,6 +124,7 @@ class HostFormRulesSection extends StatelessWidget {
                 label: l10n.hostFormMinimumNumber,
                 value: rules.minNumber,
                 decimals: 3,
+                signed: true,
                 onChanged: (value) =>
                     onChanged(rules.copyWith(minNumber: value)),
               ),
@@ -133,6 +134,7 @@ class HostFormRulesSection extends StatelessWidget {
                 label: l10n.hostFormMaximumNumber,
                 value: rules.maxNumber,
                 decimals: 3,
+                signed: true,
                 onChanged: (value) =>
                     onChanged(rules.copyWith(maxNumber: value)),
               ),

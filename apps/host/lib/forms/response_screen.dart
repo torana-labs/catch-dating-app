@@ -111,11 +111,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
     final conversion = ref.watch(
       hostFormConversionMutation(_conversionKey(detail)),
     );
-    final membership = ref.watch(
-      hostFormMembershipMutation(_reviewKey(detail)),
-    );
-    final busy =
-        review.isPending || conversion.isPending || membership.isPending;
+    final busy = review.isPending || conversion.isPending;
     final unsaved = review.hasError
         ? review
         : conversion.hasError
@@ -136,14 +132,7 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
     }
     final state = detail == null
         ? const HostResponseState.loading()
-        : _state(
-            l10n,
-            detail,
-            membershipBusy: membership.isPending,
-            membershipError: membership.hasError
-                ? failedMutationError(membership)
-                : null,
-          );
+        : _state(l10n, detail);
     final response = detail?.response?.response;
     final primary = state.primary;
     final queue = widget.queue;
@@ -450,10 +439,8 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
 
   HostResponseState _state(
     AppLocalizations l10n,
-    HostResponseReviewDetail detail, {
-    required bool membershipBusy,
-    required Object? membershipError,
-  }) {
+    HostResponseReviewDetail detail,
+  ) {
     final response = detail.response;
     final application = detail.application;
     final identity = response?.response.identity;
@@ -546,8 +533,6 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
           detail.canReview &&
           application!.reviewStatus != HostApplicationReviewStatus.declined,
       canMessage: email != null || phone != null,
-      membershipBusy: membershipBusy,
-      membershipError: membershipError,
       fileFailure: _fileFailure,
     );
   }
@@ -678,10 +663,17 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
   ) async {
     final application = detail.application;
     final membership = detail.communityMembership;
-    if (application == null || membership == null) return;
+    if (application == null ||
+        membership == null ||
+        // The sheet was swiped away while this saved.
+        ref
+            .read(hostFormMembershipMutation(application.applicationId))
+            .isPending) {
+      return;
+    }
     final l10n = context.l10n;
     final grant = action == HostCommunityMembershipAction.grant;
-    final reason = await showCatchBottomSheet<String>(
+    await showCatchBottomSheet<String>(
       context: context,
       builder: (_) => HostPeopleTextSheet(
         title: grant
@@ -694,35 +686,33 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
             : l10n.hostFormsMembershipRevokeSave,
         maxLength: 2000,
         lines: 3,
+        onSave: (reason) async {
+          await hostFormMembershipMutation(application.applicationId).run(
+            ref,
+            (tx) => tx
+                .get(hostApplicationsControllerProvider)
+                .decideCommunityMembership(
+                  organizerId: widget.organizerId,
+                  application: application,
+                  membership: membership,
+                  action: action,
+                  reason: reason,
+                  requestId:
+                      'membership_${DateTime.now().microsecondsSinceEpoch}',
+                ),
+          );
+          // Said even when the sheet was swiped away meanwhile.
+          if (!mounted) return;
+          _reload();
+          showCatchNotice(
+            context,
+            grant
+                ? l10n.hostFormsMembershipGranted
+                : l10n.hostFormsMembershipRevokedNotice,
+          );
+        },
       ),
     );
-    if (reason == null || !mounted) return;
-    try {
-      await hostFormMembershipMutation(application.applicationId).run(
-        ref,
-        (tx) => tx
-            .get(hostApplicationsControllerProvider)
-            .decideCommunityMembership(
-              organizerId: widget.organizerId,
-              application: application,
-              membership: membership,
-              action: action,
-              reason: reason,
-              requestId: 'membership_${DateTime.now().microsecondsSinceEpoch}',
-            ),
-      );
-      _reload();
-      if (mounted) {
-        showCatchNotice(
-          context,
-          grant
-              ? l10n.hostFormsMembershipGranted
-              : l10n.hostFormsMembershipRevokedNotice,
-        );
-      }
-    } on Object {
-      // The reason stands over the row that was pressed until the next try.
-    }
   }
 
   Future<void> _addToPeople(HostFormResponseDetail response) async {

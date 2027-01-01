@@ -70,8 +70,6 @@ class HostResponseState {
     this.primary,
     this.canDecline = false,
     this.canMessage = false,
-    this.membershipBusy = false,
-    this.membershipError,
     this.fileFailure,
   });
 
@@ -104,10 +102,6 @@ class HostResponseState {
 
   /// The person left a phone or email to message.
   final bool canMessage;
-
-  /// A membership decision is being saved, or why the last one was not.
-  final bool membershipBusy;
-  final Object? membershipError;
 
   /// The file that did not open at the last try.
   final String? fileFailure;

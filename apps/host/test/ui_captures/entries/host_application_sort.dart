@@ -1,9 +1,13 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_forms/data/host_application_repository.dart';
 import 'package:catch_forms/data/host_forms_repository.dart';
+import 'package:catch_forms/data/host_response_query_repository.dart';
 import 'package:catch_forms/data/read_models/host_response_status_counts.dart';
+import 'package:catch_forms/domain/forms/host_form_export.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
+import 'package:catch_forms/domain/forms/host_response_query.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
+import 'package:catch_host_app/forms/responses_query_workspace.dart';
 import 'package:catch_host_app/forms/responses_screen.dart';
 import 'package:catch_host_app/forms/sort/application_answer_state.dart';
 import 'package:catch_host_app/forms/sort/application_balance_state.dart';
@@ -15,6 +19,7 @@ import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:riverpod/misc.dart' show Override;
 
 import '../../support/forms/application_sort_fakes.dart';
 import '../../support/forms/forms_fixtures.dart';
@@ -76,7 +81,112 @@ final hostApplicationSortCaptures = <ScreenCaptureEntry>[
       }
     },
   ),
+  ScreenCaptureEntry(
+    id: 'host_responses_query',
+    routeIds: const <String>['hostFormBuilderScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _queryOverrides(),
+    builder: (_) => _queryPage,
+  ),
+  ScreenCaptureEntry(
+    id: 'host_responses_query_picking',
+    routeIds: const <String>['hostFormBuilderScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _queryOverrides(),
+    builder: (_) => _queryPage,
+    drive: (tester) async {
+      for (final key in const [
+        'response-query-pick',
+        'query-response-piled-0',
+        'query-response-piled-2',
+      ]) {
+        await tester.tap(find.byKey(ValueKey<String>(key)));
+        await pumpFeatureUi(tester);
+      }
+    },
+  ),
 ];
+
+List<Override> _queryOverrides() => [
+  ..._sortOverrides,
+  hostResponseQueryGatewayProvider.overrideWithValue(_Answers()),
+  hostResponseExportGatewayProvider.overrideWithValue(_NoExports()),
+];
+
+/// The answers, narrowed by what people answered.
+final _queryPage = HostResponsesQueryWorkspace(
+  organizerId: 'org',
+  formId: 'join-the-run',
+  formTitle: 'Join the Sunday run',
+  versionId: 'join-the-run_v2',
+  accountId: 'host-1',
+  now: formsNow,
+  onExit: () {},
+  onOpenResponse: (_) {},
+  onOffer: (_) {},
+);
+
+class _Answers extends Fake implements HostResponseQueryGateway {
+  @override
+  Future<HostResponseQueryPage> query(HostResponseQueryRequest request) async {
+    final ids = [for (var i = 0; i < 8; i++) 'piled-$i'];
+    return HostResponseQueryPage(
+      form: const HostResponseQueryForm(
+        formId: 'join-the-run',
+        title: 'Join the Sunday run',
+        versionId: 'join-the-run_v2',
+        version: 2,
+      ),
+      items: [
+        for (final (index, id) in ids.indexed)
+          HostResponseQueryRow(
+            responseId: id,
+            formId: 'join-the-run',
+            formTitle: 'Join the Sunday run',
+            versionId: 'join-the-run_v2',
+            version: 2,
+            status: index == 5
+                ? HostFormResponseStatus.withdrawn
+                : HostFormResponseStatus.submitted,
+            identityKind: HostFormResponseIdentityKind.phoneVerified,
+            identity: HostFormResponseIdentity(
+              displayName: _piled[index].application!.applicantDisplayName,
+              email: null,
+              phoneE164: null,
+              origin: HostFormDataOrigin.respondentGranted,
+            ),
+            sourceLinkId: null,
+            submittedAt: formsNow.subtract(Duration(hours: 5 + index * 9)),
+            withdrawnAt: null,
+          ),
+      ],
+      nextCursor: 'more',
+      total: 23,
+      selectedIds: {...ids, for (var i = 8; i < 23; i++) 'later-$i'},
+      queryHash: 'query',
+      resultHash: 'result',
+      fieldCatalog: const [
+        HostResponseQueryField(
+          questionId: 'pace',
+          label: 'Your easy pace',
+          kind: 'singleChoice',
+          operators: {HostResponseOperator.choiceAny},
+          sortable: false,
+          options: {'steady': 'Steady', 'brisk': 'Brisk'},
+        ),
+      ],
+    );
+  }
+}
+
+class _NoExports extends Fake implements HostResponseExportGateway {
+  @override
+  Future<HostResponseExportCommand?> pending({
+    required String accountId,
+    required String organizerId,
+    required String formId,
+  }) async => null;
+}
 
 const _tally = HostApplicationTally(
   everyone: HostBalanceCount(alreadyIn: 6, letIn: 9, maybe: 7),

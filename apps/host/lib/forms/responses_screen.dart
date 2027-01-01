@@ -6,7 +6,6 @@ import 'package:catch_forms/domain/forms/host_form_analytics.dart';
 import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/domain/host_application_balance.dart';
-import 'package:catch_forms/domain/host_application_summary.dart';
 import 'package:catch_forms/parts/host_form_labels.dart';
 import 'package:catch_forms/parts/host_form_response_row.dart';
 import 'package:catch_host_app/forms/applications_screen.dart';
@@ -311,26 +310,6 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
                   .read(hostFormResponsesControllerProvider(request).notifier)
                   .retry(),
       );
-    } else if (_queryOpen && versionId != null && uid != null) {
-      responses = HostResponsesQueryWorkspace(
-        organizerId: widget.organizerId,
-        formId: formId,
-        versionId: versionId,
-        accountId: uid,
-        now: widget.now,
-        onExit: () => setState(() => _queryOpen = false),
-        onOpenResponse: (responseId) => context.pushNamed(
-          Routes.hostFormResponseDetailScreen.name,
-          pathParameters: {'responseId': responseId},
-          queryParameters: {'organizerId': widget.organizerId},
-        ),
-        onOffer: (query) => context.pushNamed<void>(
-          Routes.hostResponseQueryOfferScreen.name,
-          pathParameters: {'formId': formId},
-          queryParameters: {'organizerId': widget.organizerId},
-          extra: query,
-        ),
-      );
     } else {
       responses = HostResponsesBody(
         state: state,
@@ -365,7 +344,7 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
     final sort = sortRequest == null
         ? null
         : ref.watch(hostApplicationSortControllerProvider(sortRequest));
-    return CatchRoot(
+    final views = CatchRoot(
       child: CatchViewScreen<HostResponsesView>(
         topBar: topBar,
         label: l10n.hostFormsResponsesViews,
@@ -382,10 +361,54 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
           CatchScreenView(
             value: HostResponsesView.results,
             label: l10n.hostFormsResponsesViewResults,
-            body: HostResponsesResultsBody(state: state),
+            body: HostResponsesResultsBody(
+              state: state,
+              onRetry: () => ref.invalidate(
+                versionId == null
+                    ? hostFormEditorControllerProvider(
+                        widget.organizerId,
+                        formId,
+                      )
+                    : _analytics(versionId),
+              ),
+            ),
           ),
         ],
       ),
+    );
+    // The views keep their place and what they read while the query is over
+    // them.
+    final query = _queryOpen && versionId != null && uid != null
+        ? HostResponsesQueryWorkspace(
+            organizerId: widget.organizerId,
+            formId: formId,
+            formTitle: form?.title,
+            versionId: versionId,
+            accountId: uid,
+            now: widget.now,
+            onExit: () => setState(() => _queryOpen = false),
+            onOpenResponse: (responseId) => context.pushNamed(
+              Routes.hostFormResponseDetailScreen.name,
+              pathParameters: {'responseId': responseId},
+              queryParameters: {'organizerId': widget.organizerId},
+            ),
+            onOffer: (query) => context.pushNamed<void>(
+              Routes.hostResponseQueryOfferScreen.name,
+              pathParameters: {'formId': formId},
+              queryParameters: {'organizerId': widget.organizerId},
+              extra: query,
+            ),
+          )
+        : null;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Offstage(
+          offstage: query != null,
+          child: ExcludeFocus(excluding: query != null, child: views),
+        ),
+        ?query,
+      ],
     );
   }
 
@@ -453,7 +476,11 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
                     : (pile) {
                         setState(() => _picked = null);
                         unawaited(
-                          _move(request, {for (final id in picked) id: pile}),
+                          moveHostApplications(
+                            context,
+                            request: request,
+                            piles: {for (final id in picked) id: pile},
+                          ),
                         );
                       },
               ),
@@ -473,9 +500,12 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
           sortTab: _sortTab,
         ),
         onMove: (entry, pile) => unawaited(
-          _move(request, {
-            entry.application!.applicationId: pile,
-          }, name: hostFormEntryName(entry)),
+          moveHostApplications(
+            context,
+            request: request,
+            piles: {entry.application!.applicationId: pile},
+            name: hostFormEntryName(entry),
+          ),
         ),
         picked: picked,
         onPicking: () =>
@@ -560,14 +590,6 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
         ),
       );
 
-  /// Moves people between piles and offers to put them back.
-  Future<void> _move(
-    HostFormResponseListRequest request,
-    Map<String, HostApplicationPile?> piles, {
-    String? name,
-  }) =>
-      moveHostApplications(context, request: request, piles: piles, name: name);
-
   CatchAsyncState<HostFormResponsesState>? _responses(
     HostFormResponseListRequest? request,
   ) => request == null
@@ -576,18 +598,17 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
           ref.watch(hostFormResponsesControllerProvider(request)),
         );
 
-  CatchAsyncState<HostFormAnalytics>? _results(String? versionId) {
-    if (versionId == null) return null;
-    return catchAsyncStateFromAsyncValue(
-      ref.watch(
-        hostFormAnalyticsProvider(
-          organizerId: widget.organizerId,
-          formId: _formId,
-          versionId: versionId,
-        ),
-      ),
-    );
-  }
+  HostFormAnalyticsProvider _analytics(String versionId) =>
+      hostFormAnalyticsProvider(
+        organizerId: widget.organizerId,
+        formId: _formId,
+        versionId: versionId,
+      );
+
+  CatchAsyncState<HostFormAnalytics>? _results(String? versionId) =>
+      versionId == null
+      ? null
+      : catchAsyncStateFromAsyncValue(ref.watch(_analytics(versionId)));
 
   /// The people with an offer are read as one short list, which no version,
   /// answer or name narrows; [hostFormEntryIsNamed] looks for the name here.
@@ -641,18 +662,8 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
     }
   }
 
-  /// A version id's number, as in form_v3 for version 3.
-  static int _versionNumber(String id) =>
-      int.tryParse(id.split('_v').last) ?? 0;
-
-  HostResponsesVersion? get _version {
-    final scope = _scope;
-    if (scope?.activeVersionId == null) return null;
-    return HostResponsesVersion(
-      published: scope!.publishedVersion,
-      selected: _versionId == null ? null : _versionNumber(_versionId!),
-    );
-  }
+  HostResponsesVersion? get _version =>
+      HostResponsesVersion.of(_scope, _versionId);
 
   /// A version other than the live one counts as a filter, as do answers.
   int get _filterCount =>
@@ -665,7 +676,7 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
         _versionId == null
             ? l10n.hostFormsResponsesAllVersions
             : l10n.hostFormsResponsesVersion(
-                version: _versionNumber(_versionId!),
+                version: HostResponsesVersion.numberOf(_versionId!),
               ),
       ...hostResponsesAnswerWords(_options, _answers),
     ];
@@ -763,21 +774,19 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
             index: index,
             sortTab: sortTab,
           );
-    if (entry.application case final application?) {
-      context.pushNamed(
-        Routes.hostApplicationDetailScreen.name,
-        pathParameters: {'applicationId': application.applicationId},
-        queryParameters: {'organizerId': widget.organizerId},
-        extra: queue,
-      );
-    } else if (entry.response case final response?) {
-      context.pushNamed(
-        Routes.hostFormResponseDetailScreen.name,
-        pathParameters: {'responseId': response.responseId},
-        queryParameters: {'organizerId': widget.organizerId},
-        extra: queue,
-      );
-    }
+    final application = entry.application?.applicationId;
+    final id = application ?? entry.response?.responseId;
+    if (id == null) return;
+    context.pushNamed(
+      application == null
+          ? Routes.hostFormResponseDetailScreen.name
+          : Routes.hostApplicationDetailScreen.name,
+      pathParameters: {
+        application == null ? 'responseId' : 'applicationId': id,
+      },
+      queryParameters: {'organizerId': widget.organizerId},
+      extra: queue,
+    );
   }
 }
 

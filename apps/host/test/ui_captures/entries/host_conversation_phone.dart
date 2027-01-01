@@ -91,22 +91,26 @@ HostReplyDrafts _failedReply() {
 
 /// A guest's conversation with the organizer, and the same one after a reply
 /// that did not go out.
-final hostConversationCaptures = [
-  for (final (id, drafts) in [
-    ('host_conversation_phone', HostReplyDrafts.new),
-    ('host_conversation_failed', _failedReply),
-  ])
-    ScreenCaptureEntry(
-      id: id,
-      routeIds: const <String>['hostInboxScreen'],
-      device: CaptureDevice.claudePhone390,
-      providerOverrides: [
-        hostConversationControllerProvider(_request).overrideWithValue(_state),
-      ],
-      builder: (_) => HostConversationScreen(
-        request: _request,
-        drafts: drafts(),
-        onBack: () {},
-      ),
-    ),
+final hostConversationCaptures = <ScreenCaptureEntry>[
+  ScreenCaptureEntry(
+    id: 'host_conversation_phone',
+    routeIds: const <String>['hostInboxScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _overrides,
+    builder: (_) => _conversation(HostReplyDrafts()),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_conversation_failed',
+    routeIds: const <String>['hostInboxScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _overrides,
+    builder: (_) => _conversation(_failedReply()),
+  ),
 ];
+
+final _overrides = [
+  hostConversationControllerProvider(_request).overrideWithValue(_state),
+];
+
+HostConversationScreen _conversation(HostReplyDrafts drafts) =>
+    HostConversationScreen(request: _request, drafts: drafts, onBack: () {});

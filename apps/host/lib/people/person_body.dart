@@ -123,7 +123,7 @@ class HostPersonBody extends StatelessWidget {
               children: [
                 CatchAvatar.system(size: CatchAvatarSize.xl, name: state.name),
                 Expanded(
-                  child: HostPersonName(
+                  child: HostPersonIdentity(
                     state: state,
                     variant: CatchTextVariant.displaySection,
                   ),
@@ -140,7 +140,7 @@ class HostPersonBody extends StatelessWidget {
                     name: state.name,
                   ),
                 ),
-                HostPersonName(state: state),
+                HostPersonIdentity(state: state),
                 CatchButton(
                   label: l10n.hostPeopleMessage,
                   leading: CatchIcon(CatchIcons.chat, size: CatchIconSize.md),
@@ -246,8 +246,8 @@ class _HostPersonRemoveNoticeState extends State<HostPersonRemoveNotice> {
 }
 
 /// A person's name, and since when they come.
-class HostPersonName extends StatelessWidget {
-  const HostPersonName({
+class HostPersonIdentity extends StatelessWidget {
+  const HostPersonIdentity({
     super.key,
     required this.state,
     this.variant = CatchTextVariant.pageTitle,

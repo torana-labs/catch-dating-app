@@ -138,6 +138,21 @@ class HostResponsesState {
 class HostResponsesVersion {
   const HostResponsesVersion({required this.published, this.selected});
 
+  /// The versions of [scope] with [versionId] listed; null for a form with no
+  /// published version.
+  static HostResponsesVersion? of(
+    HostFormResponseVersionScope? scope,
+    String? versionId,
+  ) => scope?.activeVersionId == null
+      ? null
+      : HostResponsesVersion(
+          published: scope!.publishedVersion,
+          selected: versionId == null ? null : numberOf(versionId),
+        );
+
+  /// A version id's number, as in form_v3 for version 3.
+  static int numberOf(String id) => int.tryParse(id.split('_v').last) ?? 0;
+
   /// The form's newest published version number.
   final int published;
 

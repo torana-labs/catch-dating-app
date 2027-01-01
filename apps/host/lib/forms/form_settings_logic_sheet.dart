@@ -211,6 +211,7 @@ class _HostFormLogicRuleSheetState extends State<HostFormLogicRuleSheet> {
                 label: l10n.hostFormRuleValue,
                 value: _expectedNumber,
                 decimals: 3,
+                signed: true,
                 onChanged: (value) => setState(() => _expectedNumber = value),
               )
             else if (needsValue)
