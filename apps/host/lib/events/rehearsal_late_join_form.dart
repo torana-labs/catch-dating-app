@@ -233,7 +233,7 @@ class HostRehearsalLateJoinForm extends StatelessWidget {
             CatchLinkRow(
               key: const ValueKey<String>('host-rehearsal-late-join-rules'),
               title: l10n.eventAssistanceLateJoinTitle,
-              support: _rulesSummary(l10n, view.rules),
+              support: _rulesSummary(context, view.rules),
               onTap: () => _whenEditing(onRules),
             ),
             CatchLinkRow(
@@ -425,15 +425,19 @@ String _modeLabel(AppLocalizations l10n, HostRehearsalLateJoinMode mode) =>
       HostRehearsalLateJoinMode.off => l10n.eventAssistanceLateJoinOff,
     };
 
-String? _rulesSummary(AppLocalizations l10n, AssistanceLateJoinRules? rules) {
+String? _rulesSummary(BuildContext context, AssistanceLateJoinRules? rules) {
+  final l10n = context.l10n;
   if (rules == null) return l10n.eventAssistanceLateJoinMissingRules;
   return [
     l10n.eventAssistanceLateJoinLimitSummary(
       count: rules.maxMessagesPerEpisode,
     ),
-    l10n.eventAssistanceLateJoinGapSummary(
-      minutes: rules.minimumMinutesBetweenMessages,
-    ),
+    switch (rules.minimumMinutesBetweenMessages) {
+      0 => l10n.eventAssistanceLateJoinNoGapSummary,
+      final gap => l10n.eventAssistanceLateJoinGapSummary(
+        time: CatchCopyScope.of(context).duration(gap),
+      ),
+    },
     switch (rules.unanswered) {
       LateJoinUnansweredRule.keepUnknownUntilCutoff =>
         l10n.eventAssistanceLateJoinKeepUnknown,

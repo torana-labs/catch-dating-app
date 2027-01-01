@@ -224,7 +224,9 @@ class _EventAssistanceLateJoinFormState
                 ),
                 CatchFactRow(
                   label: l10n.eventAssistanceLateJoinGap,
-                  value: '${rules.minimumMinutesBetweenMessages}',
+                  value: CatchCopyScope.of(
+                    context,
+                  ).duration(rules.minimumMinutesBetweenMessages),
                 ),
               ],
             )

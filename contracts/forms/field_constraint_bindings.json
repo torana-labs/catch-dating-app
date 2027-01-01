@@ -97,8 +97,7 @@
     "eventAssistanceLateJoinInput": [
       "policy.destination.permittedCheckpointIds",
       "policy.destination.permittedStopIds",
-      "policy.maxMessagesPerEpisode",
-      "policy.minimumMinutesBetweenMessages"
+      "policy.maxMessagesPerEpisode"
     ],
     "eventDocument": [
       "itinerary",

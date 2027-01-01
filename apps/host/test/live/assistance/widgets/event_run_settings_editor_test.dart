@@ -67,7 +67,7 @@ void main() {
 
   testWidgets('each kind shows only the settings it uses', (tester) async {
     await pump(tester);
-    expect(find.byType(CatchStepper), findsNothing);
+    expect(find.byType(CatchStepperField), findsNothing);
 
     await choose(tester, EventRunStyle.poolsThenKnockout);
     expect(draft.progression?.kind, EventProgressionKind.poolsThenKnockout);
@@ -87,7 +87,7 @@ void main() {
       find.descendant(
         of: find.ancestor(
           of: find.text('Judges give marks'),
-          matching: find.byType(CatchIndexRow),
+          matching: find.byType(CatchSettingRow),
         ),
         matching: find.byType(CatchToggleInput),
       ),
@@ -98,7 +98,7 @@ void main() {
     await choose(tester, EventRunStyle.usual);
     expect(draft.hasContests, isFalse);
     expect(draft.result?.kind, EventResultKind.points);
-    expect(find.byType(CatchStepper), findsNothing);
+    expect(find.byType(CatchStepperField), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

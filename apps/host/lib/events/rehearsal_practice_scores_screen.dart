@@ -52,6 +52,8 @@ class _HostRehearsalPracticeScoresSectionState
     );
     final state = practice.scores;
     final submitting = operation.isSubmitting;
+    final reveal = operation.kind == RehearsalRuntimeOperationKind.reveal;
+    final stop = operation.decision == RehearsalRevealAction.cancelPending;
     return HostLiveScoresBody(
       state: state,
       entered: _entered,
@@ -66,14 +68,13 @@ class _HostRehearsalPracticeScoresSectionState
       saving:
           submitting &&
           operation.kind == RehearsalRuntimeOperationKind.outcomes,
-      revealing:
-          submitting && operation.kind == RehearsalRuntimeOperationKind.reveal,
+      revealing: submitting && reveal && !stop,
+      stopping: submitting && stop,
       saveError: operation.kind == RehearsalRuntimeOperationKind.outcomes
           ? operation.error
           : null,
-      revealError: operation.kind == RehearsalRuntimeOperationKind.reveal
-          ? operation.error
-          : null,
+      revealError: reveal && !stop ? operation.error : null,
+      stopError: stop ? operation.error : null,
     );
   }
 
