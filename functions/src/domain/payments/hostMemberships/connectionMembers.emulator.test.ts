@@ -15,7 +15,10 @@ import {HostMembershipProviderError, type ProviderSubscriptionSnapshot} from
   "./billingProvider";
 import {countChargedMembers, endConnectionMemberships} from
   "./connectionMembers";
+import {membershipIsEntitled} from "./entitlement";
 import {hostMembershipId} from "./ids";
+import {applyPrepaidIntent, applySubscriptionSnapshot} from
+  "./membershipStore";
 import {catchProject, connectionId, dayMillis, hostCollectedPayment, now,
   organizerId, plan, planId, readyConnection, seedStore, subscription,
   testDeps} from "./testFixture";
@@ -252,6 +255,65 @@ emulated("ending keeps what a member paid for and tells them once",
     assert.equal(razorpay.calls.length, 4);
     assert.equal(h.pushes.length, 4);
   });
+
+emulated("a member the host paused keeps the days they paid for", async () => {
+  const paused = {status: "paused" as const, statusReason: "hostPaused" as const,
+    pause: {initiator: "host" as const, pausedAtMillis: now}};
+  await join("member-1", {...paused, currentPeriodEndMillis: periodEnd});
+  await join("member-2", {...paused, currentPeriodEndMillis: now - dayMillis});
+  const h = host();
+  assert.equal((await h.call(end)).membershipsNotEnded, undefined);
+
+  const paid = await membershipOf("member-1");
+  assert.equal(paid.status, "canceling");
+  assert.equal(paid.currentPeriodEndMillis, periodEnd);
+  assert.equal(membershipIsEntitled(paid, periodEnd - 1), true);
+  assert.deepEqual(await newsFor("member-1"), ["Your Sunday Runners " +
+    "membership with Driftwood Bay Runners ends on 27 November 2025. " +
+    "You won’t be charged again."]);
+  assert.equal((await membershipOf("member-2")).status, "expired");
+
+  // Razorpay reports the cancellation again, and the host taps twice.
+  await applySubscriptionSnapshot({db,
+    snapshot: razorpay.subscriptions.get("sub_member1")!,
+    observedAtMillis: now + 1000, nowMillis: now + 1000, catchProject});
+  await h.call(end);
+  assert.deepEqual(await membershipOf("member-1"), paid);
+  assert.equal(h.pushes.length, 2);
+
+  // The daily renewal job ends it on its last day, without a grace period.
+  const membershipId = hostMembershipId(organizerId, "member-1");
+  await applyPrepaidIntent({db, membershipId, intent: "periodEnded",
+    nowMillis: periodEnd - 1});
+  assert.equal((await membershipOf("member-1")).status, "canceling");
+  await applyPrepaidIntent({db, membershipId, intent: "periodEnded",
+    nowMillis: periodEnd});
+  const ended = await membershipOf("member-1");
+  assert.equal(ended.status, "expired");
+  assert.equal(membershipIsEntitled(ended, periodEnd), false);
+});
+
+emulated("open payment pages close, and one that can't doesn't hold the " +
+  "host up", async () => {
+  await join("member-1");
+  for (const uid of ["visitor-1", "visitor-2"]) {
+    await join(uid);
+    await db.doc(`hostMemberships/${hostMembershipId(organizerId, uid)}`)
+      .delete();
+    await db.doc(`hostMembershipCheckouts/${checkoutIdOf(uid)}`)
+      .update({state: "open"});
+    razorpay.subscriptions.set(subId(uid),
+      {...razorpay.subscriptions.get(subId(uid))!, status: "created"});
+  }
+  razorpay.refuses.add("sub_visitor2");
+  const answer = await host().call(end);
+  assert.equal(answer.membershipsNotEnded, undefined);
+  assert.equal((await connection()).status, "disconnected");
+  const state = async (uid: string) => (await db.doc(
+    `hostMembershipCheckouts/${checkoutIdOf(uid)}`).get()).data()!.state;
+  assert.equal(await state("visitor-1"), "failed");
+  assert.equal(await state("visitor-2"), "open");
+});
 
 emulated("if some can't be ended, Razorpay stays connected and a second " +
   "try finishes", async () => {

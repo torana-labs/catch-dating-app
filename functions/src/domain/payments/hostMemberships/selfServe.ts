@@ -26,6 +26,7 @@ import {
 } from "./membershipStore";
 import {bindingOf, membershipsUnavailable, providerFor} from "./runtime";
 import {
+  endedByOrganizer,
   prepaidStateOf,
   type MembershipIntent,
   type PrepaidMembershipIntent,
@@ -138,7 +139,8 @@ async function managePrepaidMembership(data: Payload,
       throw new HttpsError("failed-precondition",
         "Renew your membership to resume it.");
     }
-    if (!membership.cancelAtPeriodEnd && atPeriodEnd !== "pause") {
+    if (endedByOrganizer(membership) ||
+        !membership.cancelAtPeriodEnd && atPeriodEnd !== "pause") {
       unchangeable();
     }
     break;

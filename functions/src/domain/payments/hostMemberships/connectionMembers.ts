@@ -59,9 +59,9 @@ const budgetMillis = 80_000;
 /**
  * Ends every membership that renews on a connection, for a host who is about
  * to disconnect it. A member keeps what they have paid for: billing stops at
- * the end of the current period. Without a paid period running (a trial, a
- * failed payment or a pause) it stops now, since Razorpay ends only a running
- * period later.
+ * the end of the current period. Anyone else (a trial, a failed payment or a
+ * pause) stops now, since Razorpay ends only a running period later. Someone
+ * the host paused mid-period still keeps their benefits to its end.
  *
  * Each member is told once. A membership that could not be ended is left as
  * it is, and calling again tries only those.
@@ -94,7 +94,8 @@ export async function endConnectionMemberships(of: ConnectionMembers,
           provider ??= providerFor(runtime, of.organizerId, binding);
           const ended = await endOne({db, runtime, binding, membership,
             membershipId: doc.id, provider: await provider});
-          await tellMember(db, doc.id, ended, sendToDevice);
+          await tellMember(db, doc.id, subscriptionIdOf(membership), ended,
+            sendToDevice);
         } catch (error) {
           logHiddenCause("ending a membership before disconnecting Razorpay",
             error);
@@ -104,7 +105,41 @@ export async function endConnectionMemberships(of: ConnectionMembers,
     if (page.docs.length < pageSize) break;
     cursor = page.docs.at(-1)!.id;
   }
-  return (await all.count().get()).data().count;
+  const left = (await all.count().get()).data().count;
+  if (left === 0) await closePaymentPages(of, runtime, deadline);
+  return left;
+}
+
+/**
+ * Nobody should start paying on an account that is being disconnected, so
+ * open membership payment pages are cancelled too. A page that cannot be
+ * cancelled does not hold the host up.
+ */
+async function closePaymentPages(of: ConnectionMembers,
+  runtime: HostMembershipRuntime, deadline: number): Promise<void> {
+  const db = runtime.db();
+  const pages = await db.collection(collections.checkouts)
+    .where("organizerId", "==", of.organizerId)
+    .where("payment.bindingId", "==", of.connectionId)
+    .where("state", "==", "open").limit(pageSize).get();
+  for (const doc of pages.docs) {
+    const {payment, providerSubscriptionId: id} = doc.data();
+    if (typeof id !== "string") continue;
+    if (runtime.nowMillis() >= deadline) break;
+    try {
+      const provider = await providerFor(runtime, of.organizerId, payment);
+      // Someone who has just paid is a member, not an open page.
+      if ((await provider.fetchSubscription(id)).status !== "created") continue;
+      await provider.cancelImmediately(id);
+      await db.runTransaction(async (tx) => {
+        if ((await tx.get(doc.ref)).data()?.state !== "open") return;
+        tx.update(doc.ref, {state: "failed",
+          updatedAtMillis: runtime.nowMillis()});
+      });
+    } catch (error) {
+      logHiddenCause("closing a membership payment page", error);
+    }
+  }
 }
 
 async function endOne(input: {
@@ -146,8 +181,8 @@ async function endOne(input: {
 
 /** Once per membership and purchase, in Activity and on the phone. */
 async function tellMember(db: FirebaseFirestore.Firestore,
-  membershipId: string, membership: HostMembershipDocument,
-  sendToDevice?: SendToDevice): Promise<void> {
+  membershipId: string, subscriptionId: string,
+  membership: HostMembershipDocument, sendToDevice?: SendToDevice): Promise<void> {
   const {uid, organizerId, planName} = membership;
   const organizer = (await db.collection("organizers").doc(organizerId).get())
     .data() as Partial<OrganizerDocument> | undefined;
@@ -163,7 +198,7 @@ async function tellMember(db: FirebaseFirestore.Firestore,
   try {
     // Shown as news of the organizer, which every app version can open.
     const created = await createActivityForActiveUserIfAbsent(db, {
-      id: `membershipEnding_${membershipId}_${subscriptionIdOf(membership)}`,
+      id: `membershipEnding_${membershipId}_${subscriptionId}`,
       uid, type: "organizerUpdate", ...copy, organizerId,
       createdAt: FieldValue.serverTimestamp()});
     if (created !== "created") return;
