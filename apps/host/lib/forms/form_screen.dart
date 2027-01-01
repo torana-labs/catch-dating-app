@@ -273,6 +273,7 @@ class _HostFormScreenState extends ConsumerState<HostFormScreen> {
       widget.formId,
     );
     setState(() => _publishFailure = null);
+    // provider-graph: ownership-widget-async:_HostFormScreenState._publish:await:hostFormEditorControllerProvider.publish watch CAT156 -- HostFormEditorController owns publishing and its error. The screen keeps the sentence for its own last press, with the revision it was about, so an edit takes it away.
     final published = await ref.read(provider.notifier).publish();
     if (!mounted) return;
     final l10n = context.l10n;
