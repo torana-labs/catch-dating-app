@@ -35,7 +35,6 @@ class EventContestPoolSection extends StatelessWidget {
             CatchTableColumn(
               label: l10n.eventMatchesColumnName,
               variant: CatchTableColumnVariant.title,
-              flex: 3,
             ),
             for (final label in [
               l10n.eventMatchesColumnPlayed,
@@ -44,6 +43,7 @@ class EventContestPoolSection extends StatelessWidget {
             ])
               CatchTableColumn(
                 label: label,
+                width: CatchSpacing.s12,
                 variant: CatchTableColumnVariant.number,
               ),
           ],

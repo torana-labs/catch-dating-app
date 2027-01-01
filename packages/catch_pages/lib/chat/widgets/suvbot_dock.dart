@@ -108,20 +108,22 @@ class _SuvbotDockState extends State<SuvbotDock> {
                       : CatchButtonStatus.idle,
                   onPressed: () => _run(action),
                 ),
-              CatchButton(
-                label: l10n.chatsSuvbotActionBarTextSuvbotControls,
-                variant: CatchButtonVariant.secondary,
-                fullWidth: true,
-                status: widget.pending && _pressed != _check
-                    ? CatchButtonStatus.loading
-                    : CatchButtonStatus.idle,
-                onPressed: () => unawaited(
-                  _open([
-                    for (final action in actions)
-                      if (action.id != _check) action,
-                  ]),
+              if (actions.length > check.length)
+                CatchButton(
+                  label: l10n.chatsSuvbotActionBarTextSuvbotControls,
+                  variant: CatchButtonVariant.secondary,
+                  fullWidth: true,
+                  status:
+                      widget.pending && _pressed != null && _pressed != _check
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  onPressed: () => unawaited(
+                    _open([
+                      for (final action in actions)
+                        if (action.id != _check) action,
+                    ]),
+                  ),
                 ),
-              ),
             ],
           );
         }(),
@@ -148,21 +150,22 @@ class SuvbotActionsSheet extends StatelessWidget {
   Widget build(BuildContext context) => CatchSheet.sections(
     [
       for (final destructive in const [false, true])
-        CatchSection(
-          title: destructive
-              ? context.l10n.chatsSuvbotActionBarTitleResetDemoState
-              : null,
-          children: [
-            for (final action in actions)
-              if (action.destructive == destructive)
-                CatchLinkRow(
-                  title: action.label,
-                  support: action.description,
-                  destructive: destructive,
-                  onTap: () => Navigator.of(context).pop(action),
-                ),
-          ],
-        ),
+        if (actions.any((action) => action.destructive == destructive))
+          CatchSection(
+            title: destructive
+                ? context.l10n.chatsSuvbotActionBarTitleResetDemoState
+                : null,
+            children: [
+              for (final action in actions)
+                if (action.destructive == destructive)
+                  CatchLinkRow(
+                    title: action.label,
+                    support: action.description,
+                    destructive: destructive,
+                    onTap: () => Navigator.of(context).pop(action),
+                  ),
+            ],
+          ),
     ],
     title: context.l10n.chatsSuvbotActionBarTextSuvbotControls,
     subtitle: context.l10n.chatsSuvbotActionBarSubtitleTheseActionsOnlyTouch,

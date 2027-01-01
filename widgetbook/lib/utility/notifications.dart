@@ -65,6 +65,24 @@ Widget activityScreenStates(BuildContext context) {
         ),
       ),
       WidgetbookPageStateCard(
+        label: 'activity loading',
+        child: WidgetbookUtilityDeviceFrame(
+          child: _ActivityScreenScope(
+            notificationsStream: widgetbookUtilityLoadingStream(),
+            child: const ActivityScreen(),
+          ),
+        ),
+      ),
+      WidgetbookPageStateCard(
+        label: 'empty',
+        child: WidgetbookUtilityDeviceFrame(
+          child: _ActivityScreenScope(
+            notificationsStream: Stream.value(const []),
+            child: const ActivityScreen(),
+          ),
+        ),
+      ),
+      WidgetbookPageStateCard(
         label: 'activity error',
         child: WidgetbookUtilityDeviceFrame(
           child: _ActivityScreenScope(

@@ -212,28 +212,26 @@
       "id": "activity_loading",
       "kind": "loading",
       "status": "captured",
-      "source": "ActivitySection renders a compact CatchSurface loading row while watchActivityNotificationsProvider is loading.",
+      "source": "ActivityScreenSkeleton renders grey rows while watchActivityNotificationsProvider is loading.",
       "captureIds": [
         "notifications_activity_loading"
       ],
       "nextAction": "Review loading row capture before strict visual comparison.",
       "previewIds": [
-        "ActivityScreen/Screen states",
-        "ActivitySection/Section states"
+        "ActivityScreen/Screen states"
       ]
     },
     {
       "id": "activity_error",
       "kind": "error",
       "status": "captured",
-      "source": "ActivitySection renders CatchErrorState (inline/compact mode) with retry invalidation when notification loading fails.",
+      "source": "ActivityScreen renders CatchLocalizedErrorState with retry invalidation when notification loading fails.",
       "captureIds": [
         "notifications_activity_error"
       ],
       "nextAction": "Define offline-specific copy if generic Activity unavailable copy is not enough.",
       "previewIds": [
-        "ActivityScreen/Screen states",
-        "ActivitySection/Section states"
+        "ActivityScreen/Screen states"
       ]
     },
     {
@@ -246,7 +244,7 @@
       ],
       "nextAction": "Review empty capture before strict visual comparison.",
       "previewIds": [
-        "ActivitySection/Section states"
+        "ActivityScreen/Screen states"
       ]
     },
     {
@@ -427,7 +425,7 @@
           "empty_activity",
           "notifications_activity"
         ],
-        "migration": "Closed for the route path: ActivitySection receives adapter state, retry callbacks, and route callbacks. The legacy uid constructor remains for existing Widgetbook/lab call sites.",
+        "migration": "Closed for the route path: ActivitySection receives the day groups, the open callback, and the row that failed to open; ActivityScreen's boundaries own loading, error, and empty.",
         "previewIds": [
           "ActivitySection/Section states"
         ]

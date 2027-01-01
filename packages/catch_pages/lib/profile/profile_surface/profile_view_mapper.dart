@@ -54,8 +54,9 @@ ProfileView profileViewFromPublicProfile(
           ),
           null => null,
         },
-    l10n.userProfileSelfProfileEditTabStateLabelJobTitle: profile.occupation,
-    l10n.userProfileSelfProfileEditTabStateLabelCompany: profile.company,
+    // The job stands under the name; a company never shows without one.
+    l10n.userProfileSelfProfileEditTabStateLabelCompany:
+        _trimToNull(profile.occupation) == null ? null : profile.company,
     l10n.userProfileSelfProfileEditTabStateLabelEducation:
         profile.education?.label,
     l10n.userProfileSelfProfileEditTabStateLabelReligion:

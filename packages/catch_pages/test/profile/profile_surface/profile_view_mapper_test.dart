@@ -72,7 +72,6 @@ void main() {
     // The relationship goal is never shown, and the city is under the name.
     expect(details.facts, [
       (label: 'Height', value: '170 cm'),
-      (label: 'Job title', value: 'Designer'),
       (label: 'Company', value: 'Catch'),
       (label: 'Education', value: "Master's"),
       (label: 'Religion', value: 'Hindu'),
@@ -114,12 +113,12 @@ void main() {
     );
   });
 
-  test('blank answers leave nothing behind', () {
+  test('blank answers leave nothing behind, and no company without a job', () {
     final view = profileViewFromPublicProfile(
       buildPublicProfile().copyWith(
         profilePrompts: const [],
         occupation: '   ',
-        company: '   ',
+        company: 'Catch',
       ),
       l10n: _l10n,
     );
