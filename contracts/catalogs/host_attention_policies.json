@@ -1,13 +1,14 @@
 {
   "schemaVersion": 1,
   "kind": "hostAttentionPolicies",
-  "policyVersion": 4,
+  "policyVersion": 5,
   "horizonHours": 168,
   "immediateHours": 24,
   "soonHours": 72,
   "definitions": [
     {
       "kind": "eventLiveOperations",
+      "level": "needsYou",
       "scope": "event",
       "sourceOwner": "events",
       "sourceIdPolicy": "Canonical events document id.",
@@ -29,6 +30,7 @@
     },
     {
       "kind": "eventAssistanceCaseReview",
+      "level": "needsYou",
       "scope": "event",
       "sourceOwner": "eventAssistanceCases",
       "sourceIdPolicy": "Canonical event id grouping open practical event-lead cases.",
@@ -50,6 +52,7 @@
     },
     {
       "kind": "eventAssistanceDeliveryReview",
+      "level": "needsYou",
       "scope": "event",
       "sourceOwner": "operationWorkItems",
       "sourceIdPolicy": "Canonical event id grouping validated live message-delivery work items in the host-review phase.",
@@ -71,11 +74,12 @@
     },
     {
       "kind": "eventWaitlistReview",
+      "level": "needsYou",
       "scope": "event",
       "sourceOwner": "events",
       "sourceIdPolicy": "Canonical events document id.",
       "sourceRevisionPolicy": "SHA-256 fingerprint of waitlistedCount, admission policy, capacity, and event schedule.",
-      "triggerPredicate": "Active event ends in the future, starts inside the Today horizon, has waitlistedCount > 0, and is not a manual-approval admission flow.",
+      "triggerPredicate": "Active event ends in the future, starts inside the Today horizon, has waitlistedCount > 0, and is not a manual-approval admission flow. Past the horizon the Host app adds the same item from its requests listener.",
       "resolutionPredicate": "Waitlisted count reaches zero, event leaves the horizon, event ends, or event is cancelled.",
       "permissionPredicate": "Caller is a canonical manager of the event organizer.",
       "consequence": "risksGuestExperience",
@@ -92,11 +96,12 @@
     },
     {
       "kind": "eventJoinRequestReview",
+      "level": "needsYou",
       "scope": "event",
       "sourceOwner": "eventParticipations",
       "sourceIdPolicy": "Canonical event id grouping pending manual-approval participation edges.",
       "sourceRevisionPolicy": "SHA-256 fingerprint of the sorted pending participation ids, request timestamps, and event schedule.",
-      "triggerPredicate": "An active request-to-join event starts inside the Today horizon and has one or more waitlisted participation edges with hostApprovalStatus pending.",
+      "triggerPredicate": "An active request-to-join event starts inside the Today horizon and has one or more waitlisted participation edges with hostApprovalStatus pending. Past the horizon the Host app adds the same item from its requests listener.",
       "resolutionPredicate": "Every request is approved, declined, cancelled, or otherwise leaves pending; or the event ends or is cancelled.",
       "permissionPredicate": "Caller is a canonical manager of the event organizer.",
       "consequence": "delaysResponse",
@@ -113,6 +118,7 @@
     },
     {
       "kind": "applicationReview",
+      "level": "needsYou",
       "scope": "application",
       "sourceOwner": "organizerApplications",
       "sourceIdPolicy": "Canonical organizer application document id.",
@@ -134,6 +140,7 @@
     },
     {
       "kind": "providerSyncFailure",
+      "level": "needsYou",
       "scope": "event",
       "sourceOwner": "providerSyncRuns",
       "sourceIdPolicy": "Latest terminal provider sync run for an organizer and event.",
@@ -155,6 +162,7 @@
     },
     {
       "kind": "formAutomationFailure",
+      "level": "needsYou",
       "scope": "form",
       "sourceOwner": "organizerFormAutomationRuns",
       "sourceIdPolicy": "Latest terminal automation run for an enabled organizer, form, rule, and current rule revision.",
@@ -176,13 +184,14 @@
     },
     {
       "kind": "payoutSetup",
+      "level": "needsYou",
       "scope": "account",
       "sourceOwner": "hostPaymentAccounts",
       "sourceIdPolicy": "Organizer id plus the currency-selected payout provider. The source is the organizer's onboarded connection in organizerPaymentConnections (Razorpay Route or Stripe Connect); sourceOwner keeps the persisted hostPaymentAccounts label older Host apps parse.",
       "sourceRevisionPolicy": "Fingerprint of organizer owner, paid-event schedule, provider, onboarding status, and payout capability fields.",
       "triggerPredicate": "A paid active event starts inside the Today horizon and the organizer's required onboarded payout connection is missing, restricted, or not charge-and-payout enabled.",
       "resolutionPredicate": "The organizer's required payout connection is fully enabled or all paid events leave the horizon.",
-      "permissionPredicate": "Caller is a canonical organizer manager; any owner or manager can continue payout setup at the destination.",
+      "permissionPredicate": "Caller is a canonical organizer manager. The Host app lists it only for someone who can open the destination: the owner, or a host with the money permission.",
       "consequence": "risksRevenue",
       "dueAtPolicy": "Earliest paid event startTime minus 72 hours. A newly discovered overdue item retains this original deadline.",
       "expiresAtPolicy": "Latest affected paid event endTime.",
@@ -197,6 +206,7 @@
     },
     {
       "kind": "attendanceSync",
+      "level": "needsYou",
       "scope": "event",
       "sourceOwner": "hostAttendanceOutbox",
       "sourceIdPolicy": "Local client operation id.",
@@ -218,6 +228,7 @@
     },
     {
       "kind": "dressRehearsal",
+      "level": "whenYouHaveTime",
       "scope": "event",
       "sourceOwner": "eventRehearsals",
       "sourceIdPolicy": "Source event id when selected, otherwise organizer shortcut identity.",
@@ -239,6 +250,7 @@
     },
     {
       "kind": "eventSuccessPreparation",
+      "level": null,
       "scope": "event",
       "sourceOwner": "eventSuccessPlans",
       "sourceIdPolicy": "Event Success plan document id.",
@@ -260,6 +272,7 @@
     },
     {
       "kind": "roomLayoutSetup",
+      "level": null,
       "scope": "event",
       "sourceOwner": "eventSuccessPlans",
       "sourceIdPolicy": "Event Success plan document id.",
@@ -281,6 +294,7 @@
     },
     {
       "kind": "eventStaffing",
+      "level": null,
       "scope": "event",
       "sourceOwner": "eventStaffGrants",
       "sourceIdPolicy": "Event id plus future staffing requirement revision.",
@@ -302,6 +316,7 @@
     },
     {
       "kind": "formResponseReview",
+      "level": null,
       "scope": "form",
       "sourceOwner": "organizerFormResponses",
       "sourceIdPolicy": "Form response id plus future workflow revision.",
@@ -323,6 +338,7 @@
     },
     {
       "kind": "inboxReply",
+      "level": null,
       "scope": "thread",
       "sourceOwner": "organizerWhatsappThreads",
       "sourceIdPolicy": "Organizer thread id plus future attention revision.",
@@ -344,6 +360,7 @@
     },
     {
       "kind": "postEventReconciliation",
+      "level": null,
       "scope": "event",
       "sourceOwner": "eventAttendees",
       "sourceIdPolicy": "Event id plus future reconciliation revision.",
@@ -365,6 +382,7 @@
     },
     {
       "kind": "momentStaffAttention",
+      "level": "needsYou",
       "scope": "organizer",
       "sourceOwner": "organizerMomentSends",
       "sourceIdPolicy": "organizerMomentSends document id for a fired staffAttention send.",
@@ -386,6 +404,7 @@
     },
     {
       "kind": "eventOfferPaymentFollowUp",
+      "level": "needsYou",
       "scope": "event",
       "sourceOwner": "organizerEventOffers",
       "sourceIdPolicy": "Canonical event id grouping unpaid offered event offers.",
@@ -404,6 +423,336 @@
       "deliveryMode": "serverProjected",
       "readiness": "sourceReady",
       "readinessReason": "Offer status, payment snapshot, manual payment review, and expiry are canonical server-owned offer facts."
+    },
+    {
+      "kind": "refundByHand",
+      "level": "needsYou",
+      "scope": "account",
+      "sourceOwner": "organizerRefunds",
+      "sourceIdPolicy": "Organizer id; every refund still to make is one item.",
+      "sourceRevisionPolicy": "Count and amounts of the refunds still to make.",
+      "triggerPredicate": "A guest is owed a refund the payment provider leaves to the organizer.",
+      "resolutionPredicate": "The owner confirms every refund.",
+      "permissionPredicate": "Caller is the organizer's owner.",
+      "consequence": "risksGuestExperience",
+      "dueAtPolicy": "When the oldest refund came due.",
+      "expiresAtPolicy": "No action expiry while the fact stands.",
+      "destination": {
+        "route": "hostOrganizerSales",
+        "section": null
+      },
+      "dedupePolicy": "kind + organizerId",
+      "deliveryMode": "clientMerged",
+      "readiness": "sourceReady",
+      "readinessReason": "Only the owner may make these refunds, so the callable that lists them, not a row every manager reads, is the source."
+    },
+    {
+      "kind": "agentApproval",
+      "level": "needsYou",
+      "scope": "account",
+      "sourceOwner": "agentApprovals",
+      "sourceIdPolicy": "Signed-in member; every request waiting for them is one item.",
+      "sourceRevisionPolicy": "Ids of the waiting requests.",
+      "triggerPredicate": "An agent the signed-in member connected asked them to approve something.",
+      "resolutionPredicate": "Every request is answered or runs out.",
+      "permissionPredicate": "Caller is the member whose agent asked.",
+      "consequence": "delaysResponse",
+      "dueAtPolicy": "The earliest time a request runs out.",
+      "expiresAtPolicy": "The time the last request runs out.",
+      "destination": {
+        "route": "hostOrganizerAgents",
+        "section": null
+      },
+      "dedupePolicy": "kind + uid",
+      "deliveryMode": "clientMerged",
+      "readiness": "sourceReady",
+      "readinessReason": "A request belongs to one member, so only their own callable returns it."
+    },
+    {
+      "kind": "billPayment",
+      "level": "needsYou",
+      "scope": "account",
+      "sourceOwner": "hostOrganizerBillViews",
+      "sourceIdPolicy": "Platform bill id.",
+      "sourceRevisionPolicy": "Bill status and due date.",
+      "triggerPredicate": "The organizer has a platform bill that was sent and not paid.",
+      "resolutionPredicate": "The bill is paid, written off or replaced by a free one.",
+      "permissionPredicate": "Caller is the organizer's owner.",
+      "consequence": "risksRevenue",
+      "dueAtPolicy": "The bill's due date.",
+      "expiresAtPolicy": "No action expiry while the fact stands.",
+      "destination": {
+        "route": "hostOrganizerBill",
+        "section": null
+      },
+      "dedupePolicy": "kind + billId",
+      "deliveryMode": "clientMerged",
+      "readiness": "sourceReady",
+      "readinessReason": "Only the owner reads bills, through a listener on their own rows."
+    },
+    {
+      "kind": "paymentConnectionBroken",
+      "level": "needsYou",
+      "scope": "account",
+      "sourceOwner": "hostPaymentAccounts",
+      "sourceIdPolicy": "Organizer id and payment provider.",
+      "sourceRevisionPolicy": "Status of the payment provider.",
+      "triggerPredicate": "The organizer's payment provider worked or was connected, and no longer does.",
+      "resolutionPredicate": "It works again, or the organizer removes it.",
+      "permissionPredicate": "Caller is the owner, or a host with the money permission.",
+      "consequence": "risksRevenue",
+      "dueAtPolicy": "Immediate.",
+      "expiresAtPolicy": "No action expiry while the fact stands.",
+      "destination": {
+        "route": "hostOrganizerPayments",
+        "section": null
+      },
+      "dedupePolicy": "kind + organizerId",
+      "deliveryMode": "clientMerged",
+      "readiness": "sourceReady",
+      "readinessReason": "Only people who may see money read the connection. The server's payoutSetup item replaces either of these once a paid event is near."
+    },
+    {
+      "kind": "paymentConnectionUnfinished",
+      "level": "pickUp",
+      "scope": "account",
+      "sourceOwner": "hostPaymentAccounts",
+      "sourceIdPolicy": "Organizer id and payment provider.",
+      "sourceRevisionPolicy": "Status of the payment provider.",
+      "triggerPredicate": "The organizer started connecting a payment provider and the next step is theirs. Waiting on the provider is not a to-do.",
+      "resolutionPredicate": "The next step is done, or the organizer removes it.",
+      "permissionPredicate": "Caller is the owner, or a host with the money permission.",
+      "consequence": "preparationIncomplete",
+      "dueAtPolicy": "No implicit due date.",
+      "expiresAtPolicy": "No action expiry while the fact stands.",
+      "destination": {
+        "route": "hostOrganizerPayments",
+        "section": null
+      },
+      "dedupePolicy": "kind + organizerId",
+      "deliveryMode": "clientMerged",
+      "readiness": "sourceReady",
+      "readinessReason": "Only people who may see money read the connection. The server's payoutSetup item replaces either of these once a paid event is near."
+    },
+    {
+      "kind": "whatsappConnectionBroken",
+      "level": "needsYou",
+      "scope": "account",
+      "sourceOwner": "organizerMessagingSetup",
+      "sourceIdPolicy": "Organizer id and WhatsApp number.",
+      "sourceRevisionPolicy": "Status of the WhatsApp number.",
+      "triggerPredicate": "The organizer's WhatsApp number worked or was connected, and no longer does.",
+      "resolutionPredicate": "It works again, or the organizer removes it.",
+      "permissionPredicate": "Caller is the owner, or a host with the messages permission.",
+      "consequence": "degradesAutomation",
+      "dueAtPolicy": "Immediate.",
+      "expiresAtPolicy": "No action expiry while the fact stands.",
+      "destination": {
+        "route": "hostOrganizerMessaging",
+        "section": null
+      },
+      "dedupePolicy": "kind + organizerId",
+      "deliveryMode": "clientMerged",
+      "readiness": "sourceReady",
+      "readinessReason": "Only people who may send messages read the setup."
+    },
+    {
+      "kind": "whatsappConnectionUnfinished",
+      "level": "pickUp",
+      "scope": "account",
+      "sourceOwner": "organizerMessagingSetup",
+      "sourceIdPolicy": "Organizer id and WhatsApp number.",
+      "sourceRevisionPolicy": "Status of the WhatsApp number.",
+      "triggerPredicate": "The organizer started connecting a WhatsApp number and the next step is theirs. Waiting on the provider is not a to-do.",
+      "resolutionPredicate": "The next step is done, or the organizer removes it.",
+      "permissionPredicate": "Caller is the owner, or a host with the messages permission.",
+      "consequence": "preparationIncomplete",
+      "dueAtPolicy": "No implicit due date.",
+      "expiresAtPolicy": "No action expiry while the fact stands.",
+      "destination": {
+        "route": "hostOrganizerMessaging",
+        "section": null
+      },
+      "dedupePolicy": "kind + organizerId",
+      "deliveryMode": "clientMerged",
+      "readiness": "sourceReady",
+      "readinessReason": "Only people who may send messages read the setup."
+    },
+    {
+      "kind": "webAddressBroken",
+      "level": "needsYou",
+      "scope": "account",
+      "sourceOwner": "organizerWebAddresses",
+      "sourceIdPolicy": "Organizer id and web address.",
+      "sourceRevisionPolicy": "Status of the web address.",
+      "triggerPredicate": "The organizer's web address worked or was connected, and no longer does.",
+      "resolutionPredicate": "It works again, or the organizer removes it.",
+      "permissionPredicate": "Caller is the organizer's owner.",
+      "consequence": "degradesAutomation",
+      "dueAtPolicy": "Immediate.",
+      "expiresAtPolicy": "No action expiry while the fact stands.",
+      "destination": {
+        "route": "hostOrganizerWebAddress",
+        "section": null
+      },
+      "dedupePolicy": "kind + organizerId",
+      "deliveryMode": "clientMerged",
+      "readiness": "sourceReady",
+      "readinessReason": "Only the owner reads the address."
+    },
+    {
+      "kind": "webAddressUnfinished",
+      "level": "pickUp",
+      "scope": "account",
+      "sourceOwner": "organizerWebAddresses",
+      "sourceIdPolicy": "Organizer id and web address.",
+      "sourceRevisionPolicy": "Status of the web address.",
+      "triggerPredicate": "The organizer started connecting a web address and the next step is theirs. Waiting on the provider is not a to-do.",
+      "resolutionPredicate": "The next step is done, or the organizer removes it.",
+      "permissionPredicate": "Caller is the organizer's owner.",
+      "consequence": "preparationIncomplete",
+      "dueAtPolicy": "No implicit due date.",
+      "expiresAtPolicy": "No action expiry while the fact stands.",
+      "destination": {
+        "route": "hostOrganizerWebAddress",
+        "section": null
+      },
+      "dedupePolicy": "kind + organizerId",
+      "deliveryMode": "clientMerged",
+      "readiness": "sourceReady",
+      "readinessReason": "Only the owner reads the address."
+    },
+    {
+      "kind": "eventDraft",
+      "level": "pickUp",
+      "scope": "event",
+      "sourceOwner": "eventDrafts",
+      "sourceIdPolicy": "Draft id on this device, or the saved event's id.",
+      "sourceRevisionPolicy": "Draft save time.",
+      "triggerPredicate": "An event was started and not published.",
+      "resolutionPredicate": "It is published or removed.",
+      "permissionPredicate": "Caller is a canonical manager of the event organizer.",
+      "consequence": "preparationIncomplete",
+      "dueAtPolicy": "The event's day, once it has one.",
+      "expiresAtPolicy": "No action expiry while the fact stands.",
+      "destination": {
+        "route": "hostEvents",
+        "section": null
+      },
+      "dedupePolicy": "kind + draft id",
+      "deliveryMode": "clientMerged",
+      "readiness": "sourceReady",
+      "readinessReason": "The fact is on this device, or in the team's own drafts, and needs no server evaluation."
+    },
+    {
+      "kind": "weeklyDrafts",
+      "level": "pickUp",
+      "scope": "event",
+      "sourceOwner": "eventDrafts",
+      "sourceIdPolicy": "Series id.",
+      "sourceRevisionPolicy": "Ids of the series' unpublished dates.",
+      "triggerPredicate": "A weekly event has dates that are not published.",
+      "resolutionPredicate": "Every date is published or removed.",
+      "permissionPredicate": "Caller is a canonical manager of the event organizer.",
+      "consequence": "preparationIncomplete",
+      "dueAtPolicy": "The first date's day.",
+      "expiresAtPolicy": "No action expiry while the fact stands.",
+      "destination": {
+        "route": "hostEvents",
+        "section": null
+      },
+      "dedupePolicy": "kind + seriesId",
+      "deliveryMode": "clientMerged",
+      "readiness": "sourceReady",
+      "readinessReason": "The fact is on this device, or in the team's own drafts, and needs no server evaluation."
+    },
+    {
+      "kind": "eventChanges",
+      "level": "pickUp",
+      "scope": "event",
+      "sourceOwner": "eventDrafts",
+      "sourceIdPolicy": "Event id.",
+      "sourceRevisionPolicy": "Changed fields.",
+      "triggerPredicate": "This device holds changes to a published event that guests do not see yet.",
+      "resolutionPredicate": "The changes are published or dropped, or the event is over.",
+      "permissionPredicate": "Current signed-in host made the changes on this device.",
+      "consequence": "preparationIncomplete",
+      "dueAtPolicy": "The event's day.",
+      "expiresAtPolicy": "The event's day.",
+      "destination": {
+        "route": "hostEvents",
+        "section": null
+      },
+      "dedupePolicy": "kind + eventId",
+      "deliveryMode": "clientMerged",
+      "readiness": "sourceReady",
+      "readinessReason": "The fact is on this device, or in the team's own drafts, and needs no server evaluation."
+    },
+    {
+      "kind": "weddingContacts",
+      "level": "pickUp",
+      "scope": "organizer",
+      "sourceOwner": "phoneImportPiles",
+      "sourceIdPolicy": "Program id.",
+      "sourceRevisionPolicy": "Contacts still to sort.",
+      "triggerPredicate": "Contacts were picked for a wedding on this device and are not on its guest list yet.",
+      "resolutionPredicate": "Every contact is added or skipped.",
+      "permissionPredicate": "Current signed-in host picked the contacts on this device.",
+      "consequence": "preparationIncomplete",
+      "dueAtPolicy": "No implicit due date.",
+      "expiresAtPolicy": "No action expiry while the fact stands.",
+      "destination": {
+        "route": "hostProgramWork",
+        "section": null
+      },
+      "dedupePolicy": "kind + programId",
+      "deliveryMode": "clientMerged",
+      "readiness": "sourceReady",
+      "readinessReason": "The fact is on this device, or in the team's own drafts, and needs no server evaluation."
+    },
+    {
+      "kind": "firstPerson",
+      "level": "whenYouHaveTime",
+      "scope": "organizer",
+      "sourceOwner": "organizerContacts",
+      "sourceIdPolicy": "Organizer id.",
+      "sourceRevisionPolicy": "Whether the organizer has any contact.",
+      "triggerPredicate": "The organizer has no contact yet, and this account has not hidden the optional steps on this device.",
+      "resolutionPredicate": "A contact is added, or the steps are hidden.",
+      "permissionPredicate": "Caller is a canonical organizer manager.",
+      "consequence": "informational",
+      "dueAtPolicy": "No implicit due date.",
+      "expiresAtPolicy": "No action expiry while the fact stands.",
+      "destination": {
+        "route": "hostAddCustomer",
+        "section": null
+      },
+      "dedupePolicy": "kind + organizerId",
+      "deliveryMode": "clientMerged",
+      "readiness": "sourceReady",
+      "readinessReason": "The contact count is a server summary the People tab already reads."
+    },
+    {
+      "kind": "organizerPage",
+      "level": "whenYouHaveTime",
+      "scope": "organizer",
+      "sourceOwner": "organizers",
+      "sourceIdPolicy": "Organizer id.",
+      "sourceRevisionPolicy": "What the page needs next.",
+      "triggerPredicate": "The public page is not live, the signed-in person can do its next step, and this account has not hidden the optional steps on this device.",
+      "resolutionPredicate": "The page is live, or the steps are hidden.",
+      "permissionPredicate": "Caller is the owner, or a host with the page permission while the next step is not the owner's switch.",
+      "consequence": "informational",
+      "dueAtPolicy": "No implicit due date.",
+      "expiresAtPolicy": "No action expiry while the fact stands.",
+      "destination": {
+        "route": "hostOrganizerPage",
+        "section": null
+      },
+      "dedupePolicy": "kind + organizerId",
+      "deliveryMode": "clientMerged",
+      "readiness": "sourceReady",
+      "readinessReason": "The organizer document says what its page still needs."
     }
   ]
 }

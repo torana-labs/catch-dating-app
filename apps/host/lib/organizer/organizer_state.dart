@@ -1,7 +1,6 @@
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_organizers/domain/organizer_web_address.dart';
-import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:flutter/foundation.dart';
 
@@ -39,9 +38,20 @@ enum OrganizerNumbers {
   none,
 }
 
-/// Where something the organizer connects stands: a payment provider or a
-/// WhatsApp number.
-enum OrganizerConnection { missing, unfinished, ready, broken }
+/// Where something the organizer connects stands: a payment provider, a
+/// WhatsApp number or a web address.
+enum OrganizerConnection {
+  missing,
+
+  /// The next step is the organizer's.
+  unfinished,
+
+  /// The provider is, or we are, checking something, and the organizer has
+  /// nothing to do.
+  waiting,
+  ready,
+  broken,
+}
 
 /// What the page still needs before guests can see it.
 enum OrganizerPageStep {
@@ -93,13 +103,10 @@ class OrganizerState {
     this.stats = const <OrganizerStat>[],
     this.payments,
     this.paymentsProvider,
-    this.refundsToMake = 0,
     this.nothingSold = false,
     this.memberCount,
     this.planCount,
-    this.bill,
     this.trial,
-    this.now,
     this.whatsapp,
     this.agentCount,
     this.webAddress,
@@ -140,17 +147,12 @@ class OrganizerState {
   final OrganizerConnection? payments;
   final String? paymentsProvider;
 
-  /// Refunds only the owner can make, by hand.
-  final int refundsToMake;
   final bool nothingSold;
   final int? memberCount;
   final int? planCount;
 
-  /// The newest platform bill, the trial and the clock that says whether the
-  /// bill is overdue; the owner's only.
-  final HostOrganizerBill? bill;
+  /// The free trial; the owner's only.
   final HostTrialStatus? trial;
-  final DateTime? now;
 
   final OrganizerConnection? whatsapp;
   final int? agentCount;
@@ -169,20 +171,24 @@ class OrganizerState {
       webAddress != null &&
       (webAddress!.canManage || webAddress!.address != null);
 
-  /// Null when there is nothing to say yet, or only a wait on our side.
-  OrganizerConnection? get webAddressConnection {
-    final address = webAddress?.address;
-    return switch (address?.status) {
-      WebAddressStatus.waiting
-          when address?.problem != WebAddressProblem.review =>
-        OrganizerConnection.unfinished,
-      WebAddressStatus.live => OrganizerConnection.ready,
-      WebAddressStatus.stopped ||
-      WebAddressStatus.paused ||
-      WebAddressStatus.failed => OrganizerConnection.broken,
-      _ => null,
-    };
-  }
-
   bool has(OrganizerPermission permission) => can.contains(permission);
+}
+
+/// Where the organizer's own web address stands; null when there is none.
+OrganizerConnection? organizerWebAddressConnection(
+  WebAddressStanding? standing,
+) {
+  final address = standing?.address;
+  return switch (address?.status) {
+    null || WebAddressStatus.ended => null,
+    WebAddressStatus.waiting
+        when address?.problem != WebAddressProblem.review =>
+      OrganizerConnection.unfinished,
+    WebAddressStatus.waiting ||
+    WebAddressStatus.settingUp => OrganizerConnection.waiting,
+    WebAddressStatus.live => OrganizerConnection.ready,
+    WebAddressStatus.stopped ||
+    WebAddressStatus.paused ||
+    WebAddressStatus.failed => OrganizerConnection.broken,
+  };
 }

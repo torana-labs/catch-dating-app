@@ -46,7 +46,7 @@ void main() {
       organizer.id,
     ).overrideWith((ref) => Stream.value(organizer)),
     hostEventsControllerProvider(
-      HostEventsRequest(organizerId: organizer.id, now: eventsNow),
+      HostEventsRequest(organizer: organizer, now: eventsNow),
     ).overrideWithValue(eventsReady()),
     hostEventWorkspaceControllerProvider(
       request,

@@ -6,7 +6,6 @@ import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_host_app/forms/host_form_payment_controller.dart';
 import 'package:catch_host_app/organizer/memberships/host_memberships_controller.dart';
 import 'package:catch_host_app/organizer/messaging_state.dart';
-import 'package:catch_host_app/organizer/organizer_refunds_controller.dart';
 import 'package:catch_host_app/organizer/organizer_state.dart';
 import 'package:catch_host_app/organizer/payments/host_key_connection_controller.dart';
 import 'package:catch_host_app/organizer/payments/host_onboarded_connection_controller.dart';
@@ -24,10 +23,8 @@ import 'package:catch_organizers/domain/organizer_permissions.dart';
 import 'package:catch_payments/data/host_organizer_bills_repository.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
-import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_platform/app_config.dart';
-import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -273,7 +270,7 @@ bool hostCan(Ref ref, String organizerId, OrganizerPermission permission) {
       .has(permission);
 }
 
-// provider-graph: high-fan-out:organizerTabControllerProvider accepted -- One route read model for the Organizer tab: who is signed in and what the owner lets them do, then one figure for each row (payments, refunds, memberships, the bill, WhatsApp, agents, numbers). A row the person may not see is not read, and each figure keeps its own read owner.
+// provider-graph: high-fan-out:organizerTabControllerProvider accepted -- One route read model for the Organizer tab: who is signed in and what the owner lets them do, then one figure for each row (payments, memberships, the trial, WhatsApp, agents, numbers). A row the person may not see is not read, and each figure keeps its own read owner.
 /// The Organizer tab composed from its read owners. Each row reads only what
 /// the signed-in person may see, and a row whose figure is missing still
 /// opens its screen.
@@ -288,7 +285,6 @@ OrganizerState organizerTabController(Ref ref, OrganizerTabRequest request) {
       catchAsyncStateFromAsyncValue(value).value;
 
   final owner = member.isOwner;
-  final bills = owner ? read(ref.watch(hostOrganizerBillsProvider(id))) : null;
   final trial = owner
       ? read(ref.watch(hostOrganizerBillingStatusProvider(id)))
       : null;
@@ -297,15 +293,7 @@ OrganizerState organizerTabController(Ref ref, OrganizerTabRequest request) {
   final numbers = _numbers(ref, organizer, member, currency, noEventYet);
 
   final money = member.has(OrganizerPermission.money);
-  final provider = hostConnectableProviders(
-    currency,
-    organizerType: organizer.organizerType,
-  ).firstOrNull;
-  // Few providers leave a refund to the organizer; the rest have none to ask
-  // about.
-  final refundsByHand = organizerProvidersForCurrency(
-    currency,
-  ).any((provider) => provider.abilities.refund == 'manual');
+  final payments = ref.watch(organizerPaymentsProvider(request));
   final memberships = money
       ? read(ref.watch(hostMembershipsControllerProvider(id)))
       : null;
@@ -318,30 +306,22 @@ OrganizerState organizerTabController(Ref ref, OrganizerTabRequest request) {
     ownerName: member.ownerName,
     pageLive: live,
     hasLink: organizerPageUri(organizer) != null,
-    pageStep: live ? null : _pageStep(organizer),
+    pageStep: organizerPageStep(organizer),
     pageStarted: organizer.description.trim().isNotEmpty,
     numbers: numbers.stage,
     stats: numbers.stats,
-    payments: money && provider != null
-        ? _paymentConnection(ref, organizer, provider)
-        : null,
-    paymentsProvider: provider?.label,
-    refundsToMake: owner && refundsByHand
-        ? read(
-                ref.watch(organizerRefundsControllerProvider(id)),
-              )?.refunds.length ??
-              0
-        : 0,
+    payments: payments?.connection,
+    paymentsProvider: payments?.provider,
     nothingSold: noEventYet && numbers.stage == OrganizerNumbers.none,
     memberCount: memberships?.program.memberCount,
     planCount: memberships?.plans
         .where((plan) => plan.status != HostMembershipPlanStatus.archived)
         .length,
-    bill: bills?.firstOrNull,
     trial: trial?.trial,
-    now: ref.watch(appClockProvider).now(),
     whatsapp: member.has(OrganizerPermission.messages)
-        ? _whatsappConnection(read(ref.watch(hostMessagingSetupProvider(id))))
+        ? organizerWhatsappConnection(
+            read(ref.watch(hostMessagingSetupProvider(id))),
+          )
         : null,
     agentCount: member.can.isEmpty
         ? null
@@ -353,8 +333,10 @@ OrganizerState organizerTabController(Ref ref, OrganizerTabRequest request) {
   );
 }
 
-/// What an unseen page needs next, in the order the editor asks for it.
-OrganizerPageStep _pageStep(Organizer organizer) {
+/// What a page guests can't see yet needs next, in the order the editor asks
+/// for it; null once it is live.
+OrganizerPageStep? organizerPageStep(Organizer organizer) {
+  if (organizer.publicPage?.isPublicWebsiteEnabled ?? false) return null;
   final words = [
     organizer.name,
     organizer.description,
@@ -369,7 +351,28 @@ OrganizerPageStep _pageStep(Organizer organizer) {
       : OrganizerPageStep.show;
 }
 
-/// Where [provider]'s account stands; null while it is read.
+/// The provider the organizer sells tickets through and where its account
+/// stands, for someone who sees money. Null where the app connects none, and
+/// the connection is null while it is read.
+@riverpod
+({String provider, OrganizerConnection? connection})? organizerPayments(
+  Ref ref,
+  OrganizerTabRequest request,
+) {
+  final member = ref.watch(organizerMemberProvider(request));
+  if (!member.has(OrganizerPermission.money)) return null;
+  final organizer = request.organizer;
+  final provider = hostConnectableProviders(
+    currencyCodeForCityName(organizer.location),
+    organizerType: organizer.organizerType,
+  ).firstOrNull;
+  if (provider == null) return null;
+  return (
+    provider: provider.label,
+    connection: _paymentConnection(ref, organizer, provider),
+  );
+}
+
 OrganizerConnection? _paymentConnection(
   Ref ref,
   Organizer organizer,
@@ -422,7 +425,7 @@ OrganizerConnection? _paymentConnection(
 }
 
 /// Where the organizer's WhatsApp number stands; null while it is read.
-OrganizerConnection? _whatsappConnection(HostMessagingSetup? setup) =>
+OrganizerConnection? organizerWhatsappConnection(HostMessagingSetup? setup) =>
     switch (OrganizerMessagingState(setup: setup).stage) {
       null => null,
       OrganizerMessagingStage.connected => OrganizerConnection.ready,
@@ -431,9 +434,10 @@ OrganizerConnection? _whatsappConnection(HostMessagingSetup? setup) =>
       OrganizerMessagingStage.notConnected => OrganizerConnection.missing,
       OrganizerMessagingStage.connecting ||
       OrganizerMessagingStage.cardNeeded ||
+      OrganizerMessagingStage.messageNeeded => OrganizerConnection.unfinished,
+      // Meta is deciding on the message, or a test is on its way.
       OrganizerMessagingStage.approvalWaiting ||
-      OrganizerMessagingStage.messageNeeded ||
-      OrganizerMessagingStage.checking => OrganizerConnection.unfinished,
+      OrganizerMessagingStage.checking => OrganizerConnection.waiting,
     };
 
 /// The cached thirty-day report Today also reads; null until the session is

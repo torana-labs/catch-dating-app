@@ -1,6 +1,5 @@
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_events/domain/event_draft.dart';
-import 'package:catch_events/domain/private_event_setup_inventory.dart';
+import 'package:catch_host_app/today/host_today_unfinished_controller.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:flutter/foundation.dart';
 
@@ -73,8 +72,7 @@ class HostEventsState {
   const HostEventsState({
     required this.status,
     this.upcoming = const <Event>[],
-    this.drafts = const <PrivateEventSetupInventoryItem>[],
-    this.phoneDrafts = const <EventDraft>[],
+    this.drafts = const <HostTodayUnfinished>[],
     this.past = const <Event>[],
     this.programs,
     this.historyLoading = false,
@@ -93,12 +91,9 @@ class HostEventsState {
   /// Published events that have not ended, the soonest ending first.
   final List<Event> upcoming;
 
-  /// Events still being set up and not published yet.
-  final List<PrivateEventSetupInventoryItem> drafts;
-
-  /// Events started on this phone that are not saved for the team yet, the
-  /// last one touched first.
-  final List<EventDraft> phoneDrafts;
+  /// Events not published yet: those only on this phone, the last one touched
+  /// first, then the ones saved for the team.
+  final List<HostTodayUnfinished> drafts;
 
   /// Events that have ended or were cancelled, the latest first.
   final List<Event> past;

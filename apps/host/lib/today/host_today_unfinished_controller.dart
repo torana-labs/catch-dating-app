@@ -16,7 +16,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'host_today_unfinished_controller.g.dart';
 
-/// Work the host started and left, with what opens it again.
+/// Work the host started and left, with what opens it again. Only this phone,
+/// or the team's own drafts, know about it.
 @immutable
 sealed class HostTodayUnfinished {
   const HostTodayUnfinished();
@@ -30,11 +31,18 @@ sealed class HostTodayUnfinished {
 
 /// An event draft that is only on this phone.
 class HostTodayPhoneDraft extends HostTodayUnfinished {
+  /// A draft with counts of its own, which a test sets.
+  @visibleForTesting
   const HostTodayPhoneDraft({
     required this.draft,
     required this.left,
     required this.total,
   });
+
+  /// [draft] with what [organizer] still has to set before publishing it.
+  HostTodayPhoneDraft.of(Organizer organizer, this.draft)
+    : left = _needs(organizer, draft),
+      total = _needsAtFirst(organizer, draft);
 
   final EventDraft draft;
 
@@ -50,6 +58,13 @@ class HostTodayPhoneDraft extends HostTodayUnfinished {
 
   @override
   DateTime? get day => DateTime.tryParse(draft.eventLocalDate ?? '');
+
+  /// When it starts, once it has a day and a time.
+  DateTime? get start => draft.eventLocalStartTime == null
+      ? null
+      : DateTime.tryParse(
+          '${draft.eventLocalDate}T${draft.eventLocalStartTime}',
+        );
 }
 
 /// An event saved for the team and not published yet.
@@ -151,12 +166,7 @@ List<HostTodayUnfinished> hostTodayUnfinished(
         ).value;
   final items = <HostTodayUnfinished>[
     for (final draft in onPhone ?? const <EventDraft>[])
-      if (draft.onlyOnPhone)
-        HostTodayPhoneDraft(
-          draft: draft,
-          left: _needs(organizer, draft),
-          total: _needsAtFirst(organizer, draft),
-        ),
+      if (draft.onlyOnPhone) HostTodayPhoneDraft.of(organizer, draft),
     ..._savedDrafts(saved?.events ?? const <PrivateEventSetupInventoryItem>[]),
     for (final edit in edits?.values ?? const <EventEdit>[])
       // Once the event is over there is nothing left to change.

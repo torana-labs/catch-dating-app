@@ -8,13 +8,13 @@ part of 'host_today_setup_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Whether this account hid the setup steps for this organizer on this
+/// Whether this account hid the optional setup for this organizer on this
 /// device.
 
 @ProviderFor(hostTodaySetupPreference)
 final hostTodaySetupPreferenceProvider = HostTodaySetupPreferenceFamily._();
 
-/// Whether this account hid the setup steps for this organizer on this
+/// Whether this account hid the optional setup for this organizer on this
 /// device.
 
 final class HostTodaySetupPreferenceProvider
@@ -27,7 +27,7 @@ final class HostTodaySetupPreferenceProvider
     with
         $FutureModifier<HostTodayPreference>,
         $FutureProvider<HostTodayPreference> {
-  /// Whether this account hid the setup steps for this organizer on this
+  /// Whether this account hid the optional setup for this organizer on this
   /// device.
   HostTodaySetupPreferenceProvider._({
     required HostTodaySetupPreferenceFamily super.from,
@@ -77,7 +77,7 @@ final class HostTodaySetupPreferenceProvider
 String _$hostTodaySetupPreferenceHash() =>
     r'7c0dde6f4ac55c6eb387d762787460f496e6570d';
 
-/// Whether this account hid the setup steps for this organizer on this
+/// Whether this account hid the optional setup for this organizer on this
 /// device.
 
 final class HostTodaySetupPreferenceFamily extends $Family
@@ -95,7 +95,7 @@ final class HostTodaySetupPreferenceFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Whether this account hid the setup steps for this organizer on this
+  /// Whether this account hid the optional setup for this organizer on this
   /// device.
 
   HostTodaySetupPreferenceProvider call(HostTodayPreferenceScope scope) =>
@@ -184,7 +184,9 @@ final class HostTodayPracticeDoneFamily extends $Family
   String toString() => r'hostTodayPracticeDoneProvider';
 }
 
-/// The setup steps [organizer] still has to do, or none once they are hidden.
+/// The optional setup the organizer still has to do, in the order it is
+/// listed, or none once it is hidden. Today offers it and the Organizer tab
+/// asks for the page, so hiding it hides both.
 ///
 /// A step is offered only when the server says it is not done. While a read
 /// is on its way, or when it failed, its step is left out: not knowing is no
@@ -193,7 +195,9 @@ final class HostTodayPracticeDoneFamily extends $Family
 @ProviderFor(hostTodaySetup)
 final hostTodaySetupProvider = HostTodaySetupFamily._();
 
-/// The setup steps [organizer] still has to do, or none once they are hidden.
+/// The optional setup the organizer still has to do, in the order it is
+/// listed, or none once it is hidden. Today offers it and the Organizer tab
+/// asks for the page, so hiding it hides both.
 ///
 /// A step is offered only when the server says it is not done. While a read
 /// is on its way, or when it failed, its step is left out: not knowing is no
@@ -202,19 +206,21 @@ final hostTodaySetupProvider = HostTodaySetupFamily._();
 final class HostTodaySetupProvider
     extends
         $FunctionalProvider<
-          List<HostTodaySetupStep>,
-          List<HostTodaySetupStep>,
-          List<HostTodaySetupStep>
+          List<HostAttentionItem>,
+          List<HostAttentionItem>,
+          List<HostAttentionItem>
         >
-    with $Provider<List<HostTodaySetupStep>> {
-  /// The setup steps [organizer] still has to do, or none once they are hidden.
+    with $Provider<List<HostAttentionItem>> {
+  /// The optional setup the organizer still has to do, in the order it is
+  /// listed, or none once it is hidden. Today offers it and the Organizer tab
+  /// asks for the page, so hiding it hides both.
   ///
   /// A step is offered only when the server says it is not done. While a read
   /// is on its way, or when it failed, its step is left out: not knowing is no
   /// reason to ask a host for work they may have done.
   HostTodaySetupProvider._({
     required HostTodaySetupFamily super.from,
-    required ({Organizer organizer, String accountId}) super.argument,
+    required OrganizerTabRequest super.argument,
   }) : super(
          retry: null,
          name: r'hostTodaySetupProvider',
@@ -230,30 +236,26 @@ final class HostTodaySetupProvider
   String toString() {
     return r'hostTodaySetupProvider'
         ''
-        '$argument';
+        '($argument)';
   }
 
   @$internal
   @override
-  $ProviderElement<List<HostTodaySetupStep>> $createElement(
+  $ProviderElement<List<HostAttentionItem>> $createElement(
     $ProviderPointer pointer,
   ) => $ProviderElement(pointer);
 
   @override
-  List<HostTodaySetupStep> create(Ref ref) {
-    final argument = this.argument as ({Organizer organizer, String accountId});
-    return hostTodaySetup(
-      ref,
-      organizer: argument.organizer,
-      accountId: argument.accountId,
-    );
+  List<HostAttentionItem> create(Ref ref) {
+    final argument = this.argument as OrganizerTabRequest;
+    return hostTodaySetup(ref, argument);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(List<HostTodaySetupStep> value) {
+  Override overrideWithValue(List<HostAttentionItem> value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<List<HostTodaySetupStep>>(value),
+      providerOverride: $SyncValueProvider<List<HostAttentionItem>>(value),
     );
   }
 
@@ -268,9 +270,11 @@ final class HostTodaySetupProvider
   }
 }
 
-String _$hostTodaySetupHash() => r'd2afb9061be7dff1a4073784a63e489984ed11c8';
+String _$hostTodaySetupHash() => r'097fd41852611cd5db93bd98f26cad44e9f2793b';
 
-/// The setup steps [organizer] still has to do, or none once they are hidden.
+/// The optional setup the organizer still has to do, in the order it is
+/// listed, or none once it is hidden. Today offers it and the Organizer tab
+/// asks for the page, so hiding it hides both.
 ///
 /// A step is offered only when the server says it is not done. While a read
 /// is on its way, or when it failed, its step is left out: not knowing is no
@@ -279,8 +283,8 @@ String _$hostTodaySetupHash() => r'd2afb9061be7dff1a4073784a63e489984ed11c8';
 final class HostTodaySetupFamily extends $Family
     with
         $FunctionalFamilyOverride<
-          List<HostTodaySetupStep>,
-          ({Organizer organizer, String accountId})
+          List<HostAttentionItem>,
+          OrganizerTabRequest
         > {
   HostTodaySetupFamily._()
     : super(
@@ -291,33 +295,30 @@ final class HostTodaySetupFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The setup steps [organizer] still has to do, or none once they are hidden.
+  /// The optional setup the organizer still has to do, in the order it is
+  /// listed, or none once it is hidden. Today offers it and the Organizer tab
+  /// asks for the page, so hiding it hides both.
   ///
   /// A step is offered only when the server says it is not done. While a read
   /// is on its way, or when it failed, its step is left out: not knowing is no
   /// reason to ask a host for work they may have done.
 
-  HostTodaySetupProvider call({
-    required Organizer organizer,
-    required String accountId,
-  }) => HostTodaySetupProvider._(
-    argument: (organizer: organizer, accountId: accountId),
-    from: this,
-  );
+  HostTodaySetupProvider call(OrganizerTabRequest request) =>
+      HostTodaySetupProvider._(argument: request, from: this);
 
   @override
   String toString() => r'hostTodaySetupProvider';
 }
 
-/// Hides the setup steps.
+/// Hides the optional setup.
 
 @ProviderFor(HostTodaySetupController)
 final hostTodaySetupControllerProvider = HostTodaySetupControllerProvider._();
 
-/// Hides the setup steps.
+/// Hides the optional setup.
 final class HostTodaySetupControllerProvider
     extends $NotifierProvider<HostTodaySetupController, void> {
-  /// Hides the setup steps.
+  /// Hides the optional setup.
   HostTodaySetupControllerProvider._()
     : super(
         from: null,
@@ -348,7 +349,7 @@ final class HostTodaySetupControllerProvider
 String _$hostTodaySetupControllerHash() =>
     r'0723f6de4de852b3c668a73b58ebbb5ebdb604e1';
 
-/// Hides the setup steps.
+/// Hides the optional setup.
 
 abstract class _$HostTodaySetupController extends $Notifier<void> {
   void build();

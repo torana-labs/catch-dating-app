@@ -30,6 +30,7 @@ import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_programmes/data/organizer_program_views_repository.dart';
 import 'package:catch_programmes/domain/organizer_program_views.dart';
 import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,7 +40,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../support/events/events_fixtures.dart';
 
 final _eventsRequest = HostEventsRequest(
-  organizerId: eventsOrganizerId,
+  organizer: buildOrganizer(id: eventsOrganizerId),
   now: eventsNow,
 );
 
@@ -181,8 +182,8 @@ void main() {
         container
             .read(hostEventsControllerProvider(_eventsRequest))
             .drafts
-            .map((draft) => draft.eventId),
-        ['draft-1'],
+            .map((draft) => draft.id),
+        ['event-draft-1'],
       );
     });
 
@@ -212,11 +213,11 @@ void main() {
         for (final draft
             in container
                 .read(hostEventsControllerProvider(_eventsRequest))
-                .phoneDrafts)
+                .drafts)
           draft.id,
       ];
       await flushTestEventQueue();
-      expect(ids(), ['here']);
+      expect(ids(), ['phone-here']);
 
       await phone.deleteDraft(
         organizerId: eventsOrganizerId,

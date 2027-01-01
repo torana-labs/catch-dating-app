@@ -1,4 +1,5 @@
 import 'package:catch_insights/domain/host_attention_item.dart';
+import 'package:catch_platform/schema_contracts/generated/host_attention_policies.g.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -27,6 +28,64 @@ void main() {
     expect(
       () => HostAttentionItem.fromFirestore('attention-1', map),
       throwsFormatException,
+    );
+  });
+
+  test('an app knows the kinds it shipped with, and not a newer one', () {
+    expect(HostAttentionItem.knows(_rowMap()), isTrue);
+    expect(
+      HostAttentionItem.knows(_rowMap()..['kind'] = 'guessedTask'),
+      isFalse,
+    );
+  });
+
+  test('an item the phone adds goes where its kind lives', () {
+    final item = HostAttentionItem.onPhone(
+      HostAttentionKind.refundByHand,
+      sourceId: 'organizer-1',
+      dueAt: DateTime(2026, 10, 2),
+      blocking: true,
+      context: const HostAttentionContext(count: 2, days: 4),
+    );
+    expect(item.kind.level, HostAttentionLevel.needsYou);
+    expect(
+      item.destination.route,
+      HostAttentionDestinationRoute.hostOrganizerSales,
+    );
+    expect(item.context.days, 4);
+    expect(
+      HostAttentionItem.onPhone(
+        HostAttentionKind.refundByHand,
+        sourceId: 'organizer-1',
+        dueAt: DateTime(2026, 10, 9),
+      ).id,
+      item.id,
+      reason: 'the same thing to do keeps its place in the list',
+    );
+  });
+
+  test('each kind asks for as much as the catalog says', () {
+    List<HostAttentionKind> at(HostAttentionLevel level) => [
+      for (final kind in HostAttentionKind.values)
+        if (kind.level == level) kind,
+    ];
+    expect(
+      at(HostAttentionLevel.pickUp),
+      containsAll([
+        HostAttentionKind.eventDraft,
+        HostAttentionKind.whatsappConnectionUnfinished,
+      ]),
+    );
+    expect(
+      at(HostAttentionLevel.needsYou),
+      containsAll([
+        HostAttentionKind.eventWaitlistReview,
+        HostAttentionKind.paymentConnectionBroken,
+      ]),
+    );
+    expect(
+      at(HostAttentionLevel.whenYouHaveTime),
+      contains(HostAttentionKind.organizerPage),
     );
   });
 

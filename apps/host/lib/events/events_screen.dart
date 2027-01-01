@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
 import 'package:catch_host_app/events/events_body.dart';
 import 'package:catch_host_app/events/events_controller.dart';
@@ -12,6 +11,8 @@ import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/routing/shell/host_shell_navigation.dart';
+import 'package:catch_host_app/today/host_today_unfinished_controller.dart';
+import 'package:catch_host_app/today/open_unfinished.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
@@ -130,7 +131,7 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
       pending = null;
       request = organizer == null
           ? null
-          : HostEventsRequest(organizerId: organizer.id, now: now);
+          : HostEventsRequest(organizer: organizer, now: now);
     }
     final state = pending != null || request == null
         ? const HostEventsState.loading()
@@ -192,14 +193,7 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
                     },
                     onOpenDraft: (item) {
                       if (organizer != null) {
-                        unawaited(
-                          _create(organizer, savedEventId: item.eventId),
-                        );
-                      }
-                    },
-                    onOpenPhoneDraft: (draft) {
-                      if (organizer != null) {
-                        unawaited(_create(organizer, draft: draft));
+                        unawaited(_openDraft(organizer, item));
                       }
                     },
                     onOpenProgram: (program) => context.pushNamed(
@@ -265,19 +259,16 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
     _refreshHistoryWhenShown();
   }
 
-  Future<void> _create(
-    Organizer organizer, {
-    String? savedEventId,
-    EventDraft? draft,
-  }) async {
+  Future<void> _openDraft(Organizer organizer, HostTodayUnfinished item) async {
+    await openHostUnfinished(context, organizer, item);
+    _refreshHistoryWhenShown();
+  }
+
+  Future<void> _create(Organizer organizer) async {
     await context.pushNamed<void>(
       Routes.hostCreateEventScreen.name,
       pathParameters: {'organizerId': organizer.id},
-      extra: HostCreateEventRouteArguments(
-        initialOrganizer: organizer,
-        initialSavedEventId: savedEventId,
-        initialDraft: draft,
-      ),
+      extra: HostCreateEventRouteArguments(initialOrganizer: organizer),
     );
     _refreshHistoryWhenShown();
   }

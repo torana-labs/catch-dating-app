@@ -20,11 +20,12 @@ Current implementation roots:
 - Own the /host/today route, its authentication and organizer-selection states, and its provider-free body composition.
 - Listen to the organizer's live and coming events, the featured event's roster and roster labels, and read the thirty-day host report through its cache, independently of the Events inventory controller.
 - Listen to the server-evaluated attention rows and their evaluation schedule under manager rules, compute coverage from the generated policy catalog, and merge device-local attendance retry or conflict work.
+- Own the one list of what a person has to do for an organizer outside its events: refunds to make, the bill, agents' requests, payments, WhatsApp, the web address and the optional setup. The Organizer tab marks its pages from the same list.
 - Order work by urgency, consequence, deadline, and stable identity without inferring mandatory tasks from missing optional data.
 - Own typed handoffs to the door, messages, the live console, Events, Event Manage, Audience Responses, Inbox, Payouts, organizer insights and event creation.
 - Keep incomplete attention sources visible so the screen cannot claim a false all-clear.
-- Offer a new host the setup steps the server says are not done (first person, a finished practice event, the public page for its owner), each opening the screen that does it, until they are done or hidden on this device.
-- List the event drafts this host left unfinished, on this phone and saved for the team, each opening where it stopped, except while an event is live.
+- Offer a new host the setup steps the server says are not done (first person, a finished practice event, the public page for its owner) last, under When you have time, each opening the screen that does it, until they are done or hidden on this device.
+- List what this host left unfinished, each opening where it stopped, except while an event is live: the event drafts on this phone and saved for the team, and the connections they started.
 
 ## This feature does not own
 
@@ -49,6 +50,9 @@ Typed handoffs:
 - `hostEventRehearsalStartScreen` — `/host/organizers/:organizerId/rehearsals/new`
 - `hostAddCustomerScreen` — `/host/audience/people/new`
 - `hostOrganizerScreen` — `/host/organizer`
+- `hostOrganizerSalesScreen` — `/host/organizers/sales`
+- `hostOrganizerBillScreen` — `/host/organizers/bill`
+- `hostOrganizerMessagingScreen` — `/host/organizer/:organizerId/messaging`
 
 ## Key code owners
 
@@ -83,6 +87,7 @@ Typed handoffs:
 - `packages/catch_insights/test/domain/host_attention_item_test.dart`
 - `apps/host/test/today/host_today_controller_test.dart`
 - `apps/host/test/today/host_today_body_test.dart`
+- `apps/host/test/today/host_todos_test.dart`
 - `apps/host/test/today/host_today_setup_controller_test.dart`
 - `apps/host/test/today/host_today_setup_screen_test.dart`
 - `packages/catch_insights/test/parts/host_today_parts_test.dart`

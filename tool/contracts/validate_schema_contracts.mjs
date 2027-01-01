@@ -443,6 +443,7 @@ function checkHostAttentionPolicyCatalog(parsed) {
     "shortcutOnly",
     "blockedMissingTruth",
   ]);
+  const levels = new Set(["needsYou", "pickUp", "whenYouHaveTime"]);
   const readinessStates = new Set(["sourceReady", "blocked"]);
   const requiredTextFields = [
     "kind",
@@ -518,6 +519,15 @@ function checkHostAttentionPolicyCatalog(parsed) {
       fail(
         `${label}: only blockedMissingTruth definitions may be blocked, and ` +
         "all blockedMissingTruth definitions must be blocked."
+      );
+    }
+    // A kind nothing can list yet has no level; every other kind says how
+    // much it asks for.
+    if (expectsBlocked ? definition.level !== null :
+      !levels.has(definition.level)) {
+      fail(
+        `${label}: level must be one of ${[...levels].join(", ")}, or null ` +
+        "for a blocked definition."
       );
     }
   }

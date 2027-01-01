@@ -32,9 +32,10 @@ class FirebaseHostAttentionRepository implements HostAttentionRepository {
         () => combineLatest(
           _openItems(organizerId),
           _schedule(organizerId),
-          (items, schedule) => HostAttentionProjection.fromFirestore(
+          (open, schedule) => HostAttentionProjection.fromFirestore(
             organizerId: organizerId,
-            items: items,
+            items: open.items,
+            leftSomeOut: open.leftSomeOut,
             schedule: schedule,
           ),
         ),
@@ -47,28 +48,36 @@ class FirebaseHostAttentionRepository implements HostAttentionRepository {
 
   // The server never keeps more open rows than its 400-row cap.
   // firestore-index: organizerAttentionItems (organizerId:ASCENDING,status:ASCENDING,dueAt:ASCENDING,__name__:ASCENDING)
-  Stream<List<HostAttentionItem>> _openItems(String organizerId) =>
-      withBackendErrorStream(
-        () => _db
-            .collection(_itemsPath)
-            .where('organizerId', isEqualTo: organizerId)
-            .where('status', isEqualTo: 'open')
-            .orderBy('dueAt')
-            .orderBy(FieldPath.documentId)
-            .limit(ReadLimitPolicy.hostAttentionQueue)
-            .snapshots()
-            .map(
-              (snapshot) => [
-                for (final doc in snapshot.docs)
-                  HostAttentionItem.fromFirestore(doc.id, doc.data()),
-              ],
-            ),
-        context: const BackendErrorContext(
-          service: BackendService.firestore,
-          action: 'watch the Host Today attention queue',
-          resource: _itemsPath,
-        ),
-      );
+  Stream<({List<HostAttentionItem> items, bool leftSomeOut})> _openItems(
+    String organizerId,
+  ) => withBackendErrorStream(
+    () => _db
+        .collection(_itemsPath)
+        .where('organizerId', isEqualTo: organizerId)
+        .where('status', isEqualTo: 'open')
+        .orderBy('dueAt')
+        .orderBy(FieldPath.documentId)
+        .limit(ReadLimitPolicy.hostAttentionQueue)
+        .snapshots()
+        .map((snapshot) {
+          final known = [
+            for (final doc in snapshot.docs)
+              if (HostAttentionItem.knows(doc.data())) doc,
+          ];
+          return (
+            items: [
+              for (final doc in known)
+                HostAttentionItem.fromFirestore(doc.id, doc.data()),
+            ],
+            leftSomeOut: known.length < snapshot.docs.length,
+          );
+        }),
+    context: const BackendErrorContext(
+      service: BackendService.firestore,
+      action: 'watch the Host Today attention queue',
+      resource: _itemsPath,
+    ),
+  );
 
   Stream<Map<String, Object?>?> _schedule(String organizerId) =>
       withBackendErrorStream(

@@ -4,9 +4,11 @@ import 'package:catch_host_app/organizer/organizer_body.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_state.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
+import 'package:catch_host_app/today/host_todos.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
@@ -20,8 +22,8 @@ import 'package:material_ui/material_ui.dart';
 /// The Organizer tab: the organizer's name and whether its page is live, then
 /// the last thirty days, money, the team and its tools, and the host's own
 /// settings. It resolves the account and the selected organizer, watches
-/// [organizerTabControllerProvider] and turns the body's actions into
-/// navigation; every read behind it is a listener or a cached read. Another
+/// [organizerTabControllerProvider] and what there is to do ([HostTodos]), and
+/// turns the body's actions into navigation; every read behind it is a listener or a cached read. Another
 /// organizer is a long press on the tab, or a row in Settings, away.
 class OrganizerScreen extends ConsumerWidget {
   const OrganizerScreen({super.key, this.initialOrganizerId});
@@ -140,6 +142,12 @@ class OrganizerScreen extends ConsumerWidget {
     } else {
       body = OrganizerBody(
         state: state,
+        todos: watchHostTodos(
+          ref.watch,
+          OrganizerTabRequest(organizer: organizer, uid: scope!.uid),
+          now: ref.watch(appClockProvider).now(),
+          locale: l10n.localeName,
+        ),
         onAction: (action) => unawaited(act(context, organizer, action)),
       );
     }

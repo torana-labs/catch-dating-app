@@ -169,12 +169,29 @@ void main() {
 
       final row = tester.widget<CatchIndexRow>(find.byType(CatchIndexRow));
       expect(row.marker, CatchIndexRowTone.warning);
-      expect(row.title, 'Review join requests');
+      expect(row.title, '2 people asked to join');
       // Reviewing is what the tap does, so there is no button for it.
       expect(row.end, isA<CatchRowEndOpens>());
       expect(find.byType(CatchButton), findsNothing);
-      await tester.tap(find.text('Review join requests'));
+      await tester.tap(find.text('2 people asked to join'));
       expect(opened, 1);
+    });
+
+    testWidgets('optional work carries no marker', (tester) async {
+      await _pump(
+        tester,
+        HostAttentionRow(
+          item: HostAttentionItem.onPhone(
+            HostAttentionKind.organizerPage,
+            sourceId: 'organizer-1',
+            dueAt: todayNow,
+          ),
+          onOpen: () {},
+        ),
+      );
+      final row = tester.widget<CatchIndexRow>(find.byType(CatchIndexRow));
+      expect(row.marker, isNull);
+      expect(row.end, isA<CatchRowEndOpens>());
     });
 
     test('tones follow urgency', () {

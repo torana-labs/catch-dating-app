@@ -1470,18 +1470,35 @@ const HOST_ATTENTION_DELIVERY_MODES = [
   "blockedMissingTruth",
 ];
 
+// The levels it accepts, in the order Today lists them.
+const HOST_ATTENTION_LEVELS = ["needsYou", "pickUp", "whenYouHaveTime"];
+
 /** The Host Today attention catalog facts the client needs to compute
- * coverage without a callable: versions, horizons and each kind's delivery. */
+ * coverage without a callable: versions, horizons, and each kind's level,
+ * facts, destination and delivery. */
 function renderDartHostAttentionPolicies(catalog) {
   for (const definition of catalog.definitions) {
     if (!HOST_ATTENTION_DELIVERY_MODES.includes(definition.deliveryMode)) {
       throw new Error(`Host attention kind ${definition.kind} has unknown ` +
         `delivery mode ${definition.deliveryMode}.`);
     }
+    if (definition.level !== null &&
+        !HOST_ATTENTION_LEVELS.includes(definition.level)) {
+      throw new Error(`Host attention kind ${definition.kind} has unknown ` +
+        `level ${definition.level}.`);
+    }
   }
   const rows = catalog.definitions.map((definition) =>
     "  HostAttentionPolicyDefinition(\n" +
     `    kind: ${dartString(definition.kind)},\n` +
+    (definition.level === null ? "" :
+      `    level: HostAttentionLevel.${definition.level},\n`) +
+    `    scope: ${dartString(definition.scope)},\n` +
+    `    sourceOwner: ${dartString(definition.sourceOwner)},\n` +
+    `    consequence: ${dartString(definition.consequence)},\n` +
+    `    route: ${dartString(definition.destination.route)},\n` +
+    (definition.destination.section === null ? "" :
+      `    section: ${dartString(definition.destination.section)},\n`) +
     `    deliveryMode: HostAttentionDeliveryMode.${definition.deliveryMode},\n` +
     `    readinessReason: ${dartString(definition.readinessReason)},\n` +
     "  ),"
@@ -1493,14 +1510,43 @@ enum HostAttentionDeliveryMode {
 ${HOST_ATTENTION_DELIVERY_MODES.map((mode) => `  ${mode},`).join("\n")}
 }
 
+/// How much a to-do asks for, in the order Today lists them.
+enum HostAttentionLevel {
+  /// Someone is waiting, or a guest can't do something. It leads Today and
+  /// marks the page it lives on.
+  needsYou,
+
+  /// The host started it. Today and the page it lives on say the same.
+  pickUp,
+
+  /// Optional setup. It marks nothing, and hiding it hides it everywhere.
+  whenYouHaveTime,
+}
+
 class HostAttentionPolicyDefinition {
   const HostAttentionPolicyDefinition({
     required this.kind,
+    this.level,
+    required this.scope,
+    required this.sourceOwner,
+    required this.consequence,
+    required this.route,
+    this.section,
     required this.deliveryMode,
     required this.readinessReason,
   });
 
   final String kind;
+
+  /// Null while nothing says when the kind counts, so it is never listed.
+  final HostAttentionLevel? level;
+  final String scope;
+  final String sourceOwner;
+  final String consequence;
+
+  /// Where it opens, and the part of that page.
+  final String route;
+  final String? section;
   final HostAttentionDeliveryMode deliveryMode;
   final String readinessReason;
 }

@@ -4,8 +4,9 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// One thing left unfinished: its day once it has one, whether it is only on
-/// this phone, and how much is left.
+/// One thing left unfinished: its day and time once it has them, whether it
+/// is only on this phone, and how much is left. Today and the Events tab draw
+/// the same row, so a draft says the same in both.
 class HostTodayUnfinishedRow extends StatelessWidget {
   const HostTodayUnfinishedRow({
     super.key,
@@ -34,10 +35,14 @@ class HostTodayUnfinishedRow extends StatelessWidget {
               date: '${day.day}',
             ),
       meta: switch (item) {
-        HostTodayPhoneDraft() => l10n.hostTodayUnfinishedPhoneDraft,
-        HostTodayEventDraft(:final item) when item.detailsConfigured =>
-          l10n.hostTodayUnfinishedReady,
-        HostTodayEventDraft() => l10n.hostTodayUnfinishedDetails,
+        HostTodayPhoneDraft(:final start?) => l10n.hostEventsDraftOnPhoneAt(
+          time: EventFormatters.time(start),
+        ),
+        HostTodayPhoneDraft() => l10n.hostEventsDraftOnPhone,
+        HostTodayEventDraft(:final day, :final item) =>
+          item.detailsConfigured
+              ? l10n.hostEventsDraftReady(time: EventFormatters.time(day))
+              : l10n.hostEventsDraftDetails(time: EventFormatters.time(day)),
         HostTodayWeeklyDates() => l10n.hostTodayUnfinishedWeekly,
         HostTodayEventEdit() => l10n.hostTodayUnfinishedEdit,
         HostTodayPhoneContacts() => l10n.hostTodayUnfinishedContacts,

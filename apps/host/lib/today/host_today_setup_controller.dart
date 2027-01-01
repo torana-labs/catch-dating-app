@@ -1,30 +1,19 @@
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
+import 'package:catch_host_app/organizer/organizer_controller.dart';
+import 'package:catch_host_app/organizer/organizer_state.dart';
 import 'package:catch_insights/data/host_today_preference_repository.dart';
+import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_insights/domain/host_today_preference.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
-import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_permissions.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'host_today_setup_controller.g.dart';
 
-/// What Today offers a new host to set up, in the order it lists them.
-///
-/// Taking payments is not here: the app may not read whether a provider is
-/// connected, and Needs you already asks for it once a paid event needs it.
-enum HostTodaySetupStep {
-  /// Add the first person to the organizer's People.
-  people,
-
-  /// Finish a practice event.
-  practice,
-
-  /// Put the organizer page on the web; its owner only.
-  page,
-}
-
-/// Whether this account hid the setup steps for this organizer on this
+/// Whether this account hid the optional setup for this organizer on this
 /// device.
 @riverpod
 Future<HostTodayPreference> hostTodaySetupPreference(
@@ -38,24 +27,23 @@ Stream<bool> hostTodayPracticeDone(Ref ref, String organizerId) => ref
     .watch(eventRehearsalRepositoryProvider)
     .watchRehearsalCompletion(organizerId);
 
-/// The setup steps [organizer] still has to do, or none once they are hidden.
+/// The optional setup the organizer still has to do, in the order it is
+/// listed, or none once it is hidden. Today offers it and the Organizer tab
+/// asks for the page, so hiding it hides both.
 ///
 /// A step is offered only when the server says it is not done. While a read
 /// is on its way, or when it failed, its step is left out: not knowing is no
 /// reason to ask a host for work they may have done.
 @riverpod
-List<HostTodaySetupStep> hostTodaySetup(
-  Ref ref, {
-  required Organizer organizer,
-  required String accountId,
-}) {
+List<HostAttentionItem> hostTodaySetup(Ref ref, OrganizerTabRequest request) {
   T? known<T>(AsyncValue<T> read) {
     final state = catchAsyncStateFromAsyncValue(read);
     return state.isSettledData ? state.value : null;
   }
 
+  final organizer = request.organizer;
   final scope = HostTodayPreferenceScope(
-    accountId: accountId,
+    accountId: request.uid,
     organizerId: organizer.id,
   );
   final preference = known(ref.watch(hostTodaySetupPreferenceProvider(scope)));
@@ -66,15 +54,25 @@ List<HostTodaySetupStep> hostTodaySetup(
   final practiced = known(
     ref.watch(hostTodayPracticeDoneProvider(organizer.id)),
   );
-  final pageLive = organizer.publicPage?.isPublicWebsiteEnabled ?? false;
-  return List<HostTodaySetupStep>.unmodifiable([
-    if (people?.contactCount == 0) HostTodaySetupStep.people,
-    if (practiced == false) HostTodaySetupStep.practice,
-    if (!pageLive && organizer.isOwnedBy(accountId)) HostTodaySetupStep.page,
+  final member = ref.watch(organizerMemberProvider(request));
+  final page = organizerPageStep(organizer);
+  HostAttentionItem step(HostAttentionKind kind) => HostAttentionItem.onPhone(
+    kind,
+    sourceId: organizer.id,
+    dueAt: ref.read(appClockProvider).now(),
+  );
+  return List<HostAttentionItem>.unmodifiable([
+    if (people?.contactCount == 0) step(HostAttentionKind.firstPerson),
+    if (practiced == false) step(HostAttentionKind.dressRehearsal),
+    // Only the owner can turn the page on, so nobody else is asked to.
+    if (page != null &&
+        member.has(OrganizerPermission.page) &&
+        (member.isOwner || page != OrganizerPageStep.show))
+      step(HostAttentionKind.organizerPage),
   ]);
 }
 
-/// Hides the setup steps.
+/// Hides the optional setup.
 @riverpod
 class HostTodaySetupController extends _$HostTodaySetupController {
   static final hideMutation = Mutation<void>();

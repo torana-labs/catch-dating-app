@@ -315,7 +315,9 @@ void main() {
       isNot(contains('listPrivateEventSetups')),
     );
     final reopenFrom = backend.functions.calls.length;
-    await tester.tap(find.byKey(ValueKey('host-events-draft-$eventId')));
+    await tester.tap(
+      find.byKey(ValueKey('host-today-unfinished-event-$eventId')),
+    );
     await pumpAppShellFrames(tester, frames: 30);
 
     // It opens on what is left: the test backend stores no format, so that

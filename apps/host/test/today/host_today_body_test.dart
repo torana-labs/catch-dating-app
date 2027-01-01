@@ -4,9 +4,11 @@ import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_host_app/today/host_today_body.dart';
 import 'package:catch_host_app/today/host_today_state.dart';
 import 'package:catch_host_app/today/host_today_unfinished_controller.dart';
+import 'package:catch_host_app/today/host_todos.dart';
 import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_insights/parts/host_applications_row.dart';
 import 'package:catch_insights/parts/host_attention_row.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_programmes/domain/program_staff_invite.dart';
 import 'package:catch_test_support/today/host_today_fixtures.dart';
@@ -30,6 +32,21 @@ final _supper = todayEvent(
   start: DateTime(2026, 10, 29, 20),
   booked: 14,
   capacity: 14,
+);
+
+/// Something to do that isn't about one event, as the phone makes it.
+HostAttentionItem _todo(
+  HostAttentionKind kind, {
+  HostAttentionUrgency urgency = HostAttentionUrgency.immediate,
+  bool blocking = false,
+  HostAttentionContext context = const HostAttentionContext(),
+}) => HostAttentionItem.onPhone(
+  kind,
+  sourceId: 'org-1',
+  dueAt: todayNow,
+  urgency: urgency,
+  blocking: blocking,
+  context: context,
 );
 
 HostTodayState _content({
@@ -76,8 +93,6 @@ class _Calls {
   final attention = <HostAttentionItem>[];
   final requests = <HostTodayRequestFocus>[];
   final actions = <HostTodayAction>[];
-  int refunds = 0;
-  int agentApprovals = 0;
   int applications = 0;
   int viewEvents = 0;
   int insights = 0;
@@ -107,8 +122,6 @@ Future<_Calls> _pump(
             onOpenEvent: calls.events.add,
             onOpenAttention: calls.attention.add,
             onOpenRequests: calls.requests.add,
-            onOpenRefunds: () => calls.refunds++,
-            onOpenAgentApprovals: () => calls.agentApprovals++,
             onOpenApplications: () => calls.applications++,
             onAction: calls.actions.add,
             onViewEvents: () => calls.viewEvents++,
@@ -118,6 +131,7 @@ Future<_Calls> _pump(
             onJoinInvite: calls.joined.add,
             unfinished: unfinished,
             onOpenUnfinished: (_) {},
+            onHideSetup: () {},
           ),
         ),
       ),
@@ -129,7 +143,7 @@ Future<_Calls> _pump(
 
 void main() {
   for (final size in const [Size(390, 1800), Size(1280, 1400)]) {
-    testWidgets('unfinished drafts sit above Needs you, and wait while an '
+    testWidgets('unfinished work follows Needs you, and waits while an '
         'event is live, ${size.width} wide', (tester) async {
       final unfinished = [
         HostTodayPhoneDraft(
@@ -144,18 +158,38 @@ void main() {
         ),
       ];
       final title = find.text('Pick up where you left off');
-      await _pump(tester, _content(), size: size, unfinished: unfinished);
-      expect(
-        tester.getTopLeft(title).dy,
-        lessThan(tester.getTopLeft(find.text('Needs you')).dy),
-      );
-      await _pump(
+      HostTodayState day({required bool live}) =>
+          _content(live: live).withTodos(
+            HostTodos(
+              items: [
+                _todo(HostAttentionKind.whatsappConnectionUnfinished),
+                _todo(HostAttentionKind.dressRehearsal),
+              ],
+            ),
+          );
+      final calls = await _pump(
         tester,
-        _content(live: true),
+        day(live: false),
         size: size,
         unfinished: unfinished,
       );
+      double top(String text) => tester.getTopLeft(find.text(text)).dy;
+      expect(top('Needs you'), lessThan(tester.getTopLeft(title).dy));
+      expect(tester.getTopLeft(title).dy, lessThan(top('When you have time')));
+      // A connection has no day, so it comes after the drafts.
+      expect(
+        top('Rooftop Supper'),
+        lessThan(top('Finish setting up WhatsApp')),
+      );
+      await tester.tap(find.text('Finish setting up WhatsApp'));
+      await tester.tap(find.text('Run a practice event'));
+      expect(calls.attention.map((item) => item.kind), [
+        HostAttentionKind.whatsappConnectionUnfinished,
+        HostAttentionKind.dressRehearsal,
+      ]);
+      await _pump(tester, day(live: true), size: size, unfinished: unfinished);
       expect(title, findsNothing);
+      expect(find.text('When you have time'), findsNothing);
     });
   }
 
@@ -205,72 +239,67 @@ void main() {
     expect(find.byType(HostAttentionRow), findsOneWidget);
   });
 
-  testWidgets('refunds to make lead Needs you with the total and the wait', (
+  testWidgets('what isn’t about an event is sorted in among the work', (
     tester,
   ) async {
-    HostTodayState owed(int count, Map<String, int> amounts, Duration waited) =>
-        HostTodayState(
-          status: HostTodayStatus.empty,
-          needsYou: HostTodayNeedsYou(
-            refunds: HostTodayRefunds(
-              count: count,
-              amounts: amounts,
-              dueSince: todayNow.subtract(waited),
-            ),
-            agentApprovals: const HostTodayAgentApprovals(
-              headline: 'Update to 38 guests of Harbor Night Run',
-              count: 1,
-            ),
-          ),
-        );
     final calls = await _pump(
       tester,
-      owed(2, {'INR': 180000}, const Duration(days: 4, hours: 2)),
-    );
-    expect(
-      tester.getTopLeft(find.text('Make 2 refunds')).dy,
-      lessThan(
-        tester.getTopLeft(find.text('Your agent needs your approval')).dy,
-      ),
-    );
-    await tester.tap(
-      find.text('₹1,800 to send back. The first has waited 4 days.'),
-    );
-    expect(calls.refunds, 1);
-
-    await _pump(tester, owed(1, {'INR': 120000}, Duration.zero));
-    expect(find.text('Make 1 refund'), findsOneWidget);
-    expect(find.text('₹1,200 to send back. Due today.'), findsOneWidget);
-    await _pump(
-      tester,
-      owed(2, {'INR': 120000, 'USD': 4999}, const Duration(days: 1)),
-    );
-    expect(
-      find.text(r'₹1,200 + $49.99 to send back. The first has waited 1 day.'),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('what an agent asks to approve leads Needs you', (tester) async {
-    HostTodayState asking(int count) => HostTodayState(
-      status: HostTodayStatus.empty,
-      needsYou: HostTodayNeedsYou(
-        agentApprovals: HostTodayAgentApprovals(
-          headline: 'Update to 38 guests of Harbor Night Run',
-          count: count,
+      _content().withTodos(
+        HostTodos(
+          items: [
+            _todo(
+              HostAttentionKind.agentApproval,
+              context: const HostAttentionContext(
+                subjectLabel: 'Update to 38 guests of Harbor Night Run',
+                count: 3,
+              ),
+            ),
+            _todo(
+              HostAttentionKind.refundByHand,
+              blocking: true,
+              context: const HostAttentionContext(
+                subjectLabel: '₹1,800',
+                count: 2,
+                days: 4,
+              ),
+            ),
+            _todo(
+              HostAttentionKind.billPayment,
+              urgency: HostAttentionUrgency.upcoming,
+              context: const HostAttentionContext(subjectLabel: 'September'),
+            ),
+          ],
         ),
       ),
     );
-    final calls = await _pump(tester, asking(1));
-    expect(find.text('Your agent needs your approval'), findsOneWidget);
-    await tester.tap(find.text('Update to 38 guests of Harbor Night Run'));
-    expect(calls.agentApprovals, 1);
-
-    await _pump(tester, asking(3));
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    // A guest waiting for their money comes before everything else due now.
     expect(
-      find.text('Update to 38 guests of Harbor Night Run, and 2 more'),
-      findsOneWidget,
+      top('Make 2 refunds'),
+      lessThan(top('Your agent needs your approval')),
     );
+    expect(
+      top('Your agent needs your approval'),
+      lessThan(top('2 people asked to join')),
+    );
+    expect(
+      top('2 people are waiting for a spot'),
+      lessThan(top('Your ${Brand.name} bill is due')),
+    );
+    expect(find.text('Still checking'), findsNothing);
+    // App Store guideline 3.1.3(f): what the organizer owes stays off the app.
+    expect(find.text('September bill, due Oct 27'), findsOneWidget);
+
+    await tester.tap(
+      find.text('₹1,800 to send back · the first waiting 4 days'),
+    );
+    await tester.tap(
+      find.text('Update to 38 guests of Harbor Night Run, and 2 more'),
+    );
+    expect(calls.attention.map((item) => item.destination.route), [
+      HostAttentionDestinationRoute.hostOrganizerSales,
+      HostAttentionDestinationRoute.hostOrganizerAgents,
+    ]);
   });
 
   testWidgets('content shows tonight, its actions, the work, the week and '
@@ -360,57 +389,19 @@ void main() {
     expect(calls.attention.single.id, 'waitlist');
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-  testWidgets('people waiting at an event no item covers join the same '
-      'list and open the queue', (tester) async {
-    final focus = const HostTodayRequestFocus(
-      eventId: 'run',
-      kind: HostRequestKind.waitlist,
-    );
-    final calls = await _pump(
+  testWidgets('past the first hundred people the list says so', (tester) async {
+    await _pump(
       tester,
       _content(
         needsYou: HostTodayNeedsYou(
           items: [todayAttention('join', dueAt: DateTime(2026, 10, 27, 18))],
-          requests: [
-            todayRequest('zoya', HostRequestKind.request),
-            todayRequest('nikhil', HostRequestKind.waitlist, eventId: 'run'),
-          ],
-          requestGroups: [
-            HostTodayRequestGroup(
-              focus: focus,
-              eventName: 'Salt Air Social Run',
-              eventStart: DateTime(2026, 11, 1, 6, 30),
-              count: 3,
-            ),
-          ],
+          requests: [todayRequest('zoya', HostRequestKind.request)],
           requestsComplete: false,
         ),
       ),
     );
-
-    final row = find.byKey(
-      const ValueKey<String>('host-today-requests-run-waitlist'),
-    );
-    expect(
-      find.descendant(
-        of: row,
-        matching: find.text('3 people are waiting for Salt Air Social Run.'),
-      ),
-      findsOneWidget,
-    );
-    double top(Finder finder) => tester.getTopLeft(finder).dy;
-    expect(
-      top(find.byKey(const ValueKey<String>('host-today-attention-join'))),
-      lessThan(top(row)),
-    );
-    expect(top(row), lessThan(top(find.text('This week'))));
     expect(find.textContaining('Showing the first people'), findsOneWidget);
-
-    await tester.tap(
-      find.descendant(of: row, matching: find.byIcon(CatchIcons.disclosure)),
-    );
-    expect(calls.requests, [focus]);
-  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+  });
 
   testWidgets('a live event adds the live console', (tester) async {
     final calls = await _pump(tester, _content(live: true));

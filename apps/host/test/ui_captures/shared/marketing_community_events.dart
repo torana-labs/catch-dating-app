@@ -81,7 +81,7 @@ List<Object> marketingCommunityEventsOverrides() => [
     ownedOrganizers: [_organizer],
   ),
   hostEventsControllerProvider(
-    HostEventsRequest(organizerId: _organizer.id, now: _now),
+    HostEventsRequest(organizer: _organizer, now: _now),
   ).overrideWithValue(_meetups),
 ];
 

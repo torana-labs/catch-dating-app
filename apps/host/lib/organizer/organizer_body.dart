@@ -1,8 +1,10 @@
 import 'package:catch_host_app/organizer/organizer_state.dart';
+import 'package:catch_host_app/today/host_todos.dart';
+import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_insights/parts/host_analytics_metric_tile.dart';
+import 'package:catch_insights/parts/host_attention_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
-import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -12,11 +14,18 @@ import 'package:intl/intl.dart';
 /// The Organizer tab: what the page still needs, the last thirty days, then
 /// the page's notes, money, the team and its tools, and the person's own settings. A row shows
 /// only when the signed-in person can use it, and says in its own words how
-/// things stand.
+/// things stand. A row whose page has something to do says that instead, in
+/// the words and from the list Today uses.
 class OrganizerBody extends StatelessWidget {
-  const OrganizerBody({super.key, required this.state, required this.onAction});
+  const OrganizerBody({
+    super.key,
+    required this.state,
+    this.todos = const HostTodos(),
+    required this.onAction,
+  });
 
   final OrganizerState state;
+  final HostTodos todos;
   final ValueChanged<OrganizerAction> onAction;
 
   @override
@@ -25,7 +34,7 @@ class OrganizerBody extends StatelessWidget {
     final notices = [
       if (!state.isOwner && !state.accessPending && state.can.isEmpty)
         OrganizerNothingOnNotice(state: state)
-      else if (state.pageStep != null && state.has(OrganizerPermission.page))
+      else if (todos.has(HostAttentionKind.organizerPage))
         OrganizerPageNotice(state: state, onAction: onAction),
     ];
     final numbers = state.numbers == OrganizerNumbers.hidden
@@ -37,9 +46,13 @@ class OrganizerBody extends StatelessWidget {
     final money =
         state.has(OrganizerPermission.money) ||
             state.has(OrganizerPermission.sales)
-        ? OrganizerMoneySection(state: state, onAction: onAction)
+        ? OrganizerMoneySection(state: state, todos: todos, onAction: onAction)
         : null;
-    final team = OrganizerTeamSection(state: state, onAction: onAction);
+    final team = OrganizerTeamSection(
+      state: state,
+      todos: todos,
+      onAction: onAction,
+    );
     final you = OrganizerYouSection(state: state, onAction: onAction);
     if (CatchRootScope.sizeClassOf(context) != CatchWindowSize.expanded) {
       return CatchPageBody.screen(
@@ -91,7 +104,8 @@ class OrganizerNothingOnNotice extends StatelessWidget {
   );
 }
 
-/// The page guests can't see yet, and what it needs next.
+/// The page guests can't see yet, and what it needs next. It is the optional
+/// page step Today offers, so hiding that hides this too.
 class OrganizerPageNotice extends StatelessWidget {
   const OrganizerPageNotice({
     super.key,
@@ -105,9 +119,6 @@ class OrganizerPageNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    // A host can finish the page but not turn it on.
-    final waitsForOwner =
-        state.pageStep == OrganizerPageStep.show && !state.isOwner;
     return CatchNotice.inline(
       key: const ValueKey<String>('organizer-page-notice'),
       title: state.pageStarted
@@ -116,20 +127,16 @@ class OrganizerPageNotice extends StatelessWidget {
       body: switch (state.pageStep) {
         OrganizerPageStep.words => l10n.hostOrganizerTabPageNextWords,
         OrganizerPageStep.pictures => l10n.hostOrganizerTabPageNextPictures,
-        _ when waitsForOwner => l10n.hostOrganizerTabPageNextOwner(
-          owner: state.ownerName,
-        ),
         _ => l10n.hostOrganizerTabPageNextShow,
       },
       tone: CatchNoticeTone.neutral,
       actions: [
-        if (!waitsForOwner)
-          CatchNoticeAction(
-            label: state.pageStarted
-                ? l10n.hostOrganizerTabPageFinishAction
-                : l10n.hostOrganizerTabPageStartAction,
-            onPressed: () => onAction(OrganizerAction.editPage),
-          ),
+        CatchNoticeAction(
+          label: state.pageStarted
+              ? l10n.hostOrganizerTabPageFinishAction
+              : l10n.hostOrganizerTabPageStartAction,
+          onPressed: () => onAction(OrganizerAction.editPage),
+        ),
         CatchNoticeAction(
           key: const ValueKey<String>('organizer-journey'),
           label: l10n.hostJourneyTitle,
@@ -240,7 +247,8 @@ class OrganizerStatGrid extends StatelessWidget {
   }
 }
 
-/// One door out of the tab: what it is, how it stands, and a short value.
+/// One door out of the tab: what it is, how it stands, and a short value. With
+/// a [todo] it says what there is to do instead, and ends in its badge.
 class OrganizerDoorRow extends StatelessWidget {
   const OrganizerDoorRow({
     super.key,
@@ -249,48 +257,75 @@ class OrganizerDoorRow extends StatelessWidget {
     required this.note,
     required this.onTap,
     this.end = const CatchRowEnd.opens(),
+    this.todo,
   });
 
   final String id;
   final String title;
   final String note;
   final CatchRowEnd end;
+  final HostAttentionItem? todo;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => CatchIndexRow(
-    key: ValueKey<String>('organizer-row-$id'),
-    title: title,
-    subtitle: note,
-    end: end,
-    onTap: onTap,
-  );
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final todo = this.todo;
+    return CatchIndexRow(
+      key: ValueKey<String>('organizer-row-$id'),
+      title: title,
+      subtitle: todo == null ? note : HostAttentionCopy.of(todo, l10n).body,
+      end: todo == null
+          ? end
+          : CatchRowEnd.valueBadge(organizerTodoBadge(l10n, todo)),
+      onTap: onTap,
+    );
+  }
 }
 
-CatchRowEnd _badge(String label, CatchBadgeTone tone) =>
-    CatchRowEnd.valueBadge(CatchIndexRowBadge(label: label, tone: tone));
+/// The badge of a row whose page has [todo]: something that worked and
+/// stopped is red, everything else is still to do.
+CatchIndexRowBadge organizerTodoBadge(
+  AppLocalizations l10n,
+  HostAttentionItem todo,
+) {
+  final late = todo.urgency == HostAttentionUrgency.immediate;
+  return switch (todo.kind) {
+    HostAttentionKind.paymentConnectionBroken ||
+    HostAttentionKind.whatsappConnectionBroken ||
+    HostAttentionKind.webAddressBroken => CatchIndexRowBadge(
+      label: l10n.hostOrganizerTabFix,
+      tone: CatchBadgeTone.danger,
+    ),
+    HostAttentionKind.billPayment when late => CatchIndexRowBadge(
+      label: l10n.hostOrganizerBillOverdue,
+      tone: CatchBadgeTone.danger,
+    ),
+    _ => CatchIndexRowBadge(
+      label: l10n.hostOrganizerTabToDo,
+      tone: CatchBadgeTone.warning,
+    ),
+  };
+}
 
-/// The end of a row for something connected: whether it works, or that it
-/// needs fixing. While it is being read the row only opens.
+/// The end of a row for something connected. While it is being read, or has
+/// something to do that the to-do says, the row only opens.
 CatchRowEnd _connectionEnd(
   AppLocalizations l10n,
   OrganizerConnection? connection,
 ) => switch (connection) {
-  null => const CatchRowEnd.opens(),
   OrganizerConnection.missing => CatchRowEnd.value(
     l10n.hostOrganizerTabNotSetUp,
   ),
-  OrganizerConnection.unfinished => _badge(
-    l10n.hostOrganizerTabToDo,
-    CatchBadgeTone.warning,
+  OrganizerConnection.waiting => CatchRowEnd.value(
+    l10n.hostOrganizerTabWaiting,
   ),
   OrganizerConnection.ready => CatchRowEnd.value(
     l10n.hostOrganizerTabConnected,
   ),
-  OrganizerConnection.broken => _badge(
-    l10n.hostOrganizerTabFix,
-    CatchBadgeTone.danger,
-  ),
+  OrganizerConnection.unfinished ||
+  OrganizerConnection.broken ||
+  null => const CatchRowEnd.opens(),
 };
 
 /// What the team keeps on the public page between edits: its notes.
@@ -326,15 +361,19 @@ class OrganizerPageSection extends StatelessWidget {
   }
 }
 
-/// Getting paid, sales, memberships and the plan, for those who see money.
+/// Getting paid, sales, memberships and the platform plan, for those who see
+/// money. A bill is never given as an amount, only what it is for and when it
+/// is due.
 class OrganizerMoneySection extends StatelessWidget {
   const OrganizerMoneySection({
     super.key,
     required this.state,
+    required this.todos,
     required this.onAction,
   });
 
   final OrganizerState state;
+  final HostTodos todos;
   final ValueChanged<OrganizerAction> onAction;
 
   @override
@@ -353,35 +392,25 @@ class OrganizerMoneySection extends StatelessWidget {
           OrganizerDoorRow(
             id: 'payments',
             title: l10n.hostOrganizerTabPaidTitle,
-            note: provider == null
-                ? l10n.hostOrganizerTabPaidOther
-                : switch (state.payments) {
-                    null => l10n.hostOrganizerTabPaidOther,
-                    OrganizerConnection.missing =>
-                      l10n.hostOrganizerTabPaidConnect(provider: provider),
-                    OrganizerConnection.unfinished =>
-                      l10n.hostOrganizerTabPaidConnecting(provider: provider),
-                    OrganizerConnection.ready => l10n.hostOrganizerTabPaidReady(
-                      provider: provider,
-                    ),
-                    OrganizerConnection.broken =>
-                      l10n.hostOrganizerTabPaidBroken(provider: provider),
-                  },
+            note: switch (state.payments) {
+              OrganizerConnection.missing when provider != null =>
+                l10n.hostOrganizerTabPaidConnect(provider: provider),
+              OrganizerConnection.ready when provider != null =>
+                l10n.hostOrganizerTabPaidReady(provider: provider),
+              _ => l10n.hostOrganizerTabPaidOther,
+            },
             end: _connectionEnd(l10n, state.payments),
+            todo: todos.on(HostAttentionDestinationRoute.hostOrganizerPayments),
             onTap: () => onAction(OrganizerAction.payments),
           ),
         if (state.has(OrganizerPermission.sales))
           OrganizerDoorRow(
             id: 'sales',
             title: l10n.hostSalesTitle,
-            note: state.refundsToMake > 0
-                ? l10n.hostOrganizerTabSalesRefunds(count: state.refundsToMake)
-                : state.nothingSold
+            note: state.nothingSold
                 ? l10n.hostOrganizerTabSalesNone
                 : l10n.hostOrganizerTabSalesNote,
-            end: state.refundsToMake > 0
-                ? _badge(l10n.hostOrganizerTabToDo, CatchBadgeTone.warning)
-                : const CatchRowEnd.opens(),
+            todo: todos.on(HostAttentionDestinationRoute.hostOrganizerSales),
             onTap: () => onAction(OrganizerAction.sales),
           ),
         if (money)
@@ -400,58 +429,25 @@ class OrganizerMoneySection extends StatelessWidget {
                   ),
             onTap: () => onAction(OrganizerAction.memberships),
           ),
-        if (state.isOwner) OrganizerBillRow(state: state, onAction: onAction),
-      ],
-    );
-  }
-}
-
-/// The platform plan and bill, without an amount: what the bill is for and
-/// when it is due.
-class OrganizerBillRow extends StatelessWidget {
-  const OrganizerBillRow({
-    super.key,
-    required this.state,
-    required this.onAction,
-  });
-
-  final OrganizerState state;
-  final ValueChanged<OrganizerAction> onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final bill = state.bill;
-    final now = state.now;
-    final trialEnds = state.trial?.endsAt;
-    final dueAt = bill?.dueAt;
-    final day = DateFormat.MMMd(l10n.localeName);
-    final open = bill?.status == HostOrganizerBillStatus.sent;
-    final overdue = open && now != null && bill!.isOverdueAt(now);
-    return OrganizerDoorRow(
-      id: 'bill',
-      title: l10n.hostOrganizerTabBillTitle,
-      note: open && dueAt != null
-          ? l10n.hostOrganizerTabBillDue(
-              period: DateFormat.MMMM(l10n.localeName).format(bill!.month),
-              date: day.format(dueAt),
-            )
-          : switch (state.trial?.state) {
-              HostTrialState.notStarted ||
-              HostTrialState.scheduled => l10n.hostOrganizerTabTrialNotStarted,
-              HostTrialState.active when trialEnds != null =>
-                l10n.hostOrganizerBillTrialEnds(date: day.format(trialEnds)),
+        if (state.isOwner)
+          OrganizerDoorRow(
+            id: 'bill',
+            title: l10n.hostOrganizerTabBillTitle,
+            note: switch (state.trial) {
+              HostTrialStatus(
+                state: HostTrialState.notStarted || HostTrialState.scheduled,
+              ) =>
+                l10n.hostOrganizerTabTrialNotStarted,
+              HostTrialStatus(state: HostTrialState.active, :final endsAt?) =>
+                l10n.hostOrganizerBillTrialEnds(
+                  date: DateFormat.MMMd(l10n.localeName).format(endsAt),
+                ),
               _ => l10n.hostOrganizerTabBillNote,
             },
-      end: !open
-          ? const CatchRowEnd.opens()
-          : _badge(
-              overdue
-                  ? l10n.hostOrganizerBillOverdue
-                  : l10n.hostOrganizerBillDue,
-              overdue ? CatchBadgeTone.danger : CatchBadgeTone.warning,
-            ),
-      onTap: () => onAction(OrganizerAction.bill),
+            todo: todos.on(HostAttentionDestinationRoute.hostOrganizerBill),
+            onTap: () => onAction(OrganizerAction.bill),
+          ),
+      ],
     );
   }
 }
@@ -461,10 +457,12 @@ class OrganizerTeamSection extends StatelessWidget {
   const OrganizerTeamSection({
     super.key,
     required this.state,
+    required this.todos,
     required this.onAction,
   });
 
   final OrganizerState state;
+  final HostTodos todos;
   final ValueChanged<OrganizerAction> onAction;
 
   @override
@@ -497,13 +495,13 @@ class OrganizerTeamSection extends StatelessWidget {
             title: l10n.hostWhatsappTitle,
             note: switch (state.whatsapp) {
               OrganizerConnection.ready => l10n.hostOrganizerTabWhatsappReady,
-              OrganizerConnection.unfinished =>
-                l10n.hostOrganizerTabWhatsappStep,
-              OrganizerConnection.broken => l10n.hostOrganizerTabWhatsappBroken,
-              OrganizerConnection.missing ||
-              null => l10n.hostOrganizerTabWhatsappNone,
+              OrganizerConnection.waiting => l10n.hostOrganizerTabWaitingNote,
+              _ => l10n.hostOrganizerTabWhatsappNone,
             },
             end: _connectionEnd(l10n, state.whatsapp),
+            todo: todos.on(
+              HostAttentionDestinationRoute.hostOrganizerMessaging,
+            ),
             onTap: () => onAction(OrganizerAction.whatsapp),
           ),
         if (state.can.isNotEmpty)
@@ -516,6 +514,7 @@ class OrganizerTeamSection extends StatelessWidget {
                 : CatchRowEnd.value(
                     agents == 0 ? l10n.hostOrganizerTabNone : '$agents',
                   ),
+            todo: todos.on(HostAttentionDestinationRoute.hostOrganizerAgents),
             onTap: () => onAction(OrganizerAction.agents),
           ),
         if (state.showsWebAddress)
@@ -525,7 +524,13 @@ class OrganizerTeamSection extends StatelessWidget {
             note:
                 state.webAddress?.address?.hostname ??
                 l10n.hostWebAddressRowNote,
-            end: _connectionEnd(l10n, state.webAddressConnection),
+            end: _connectionEnd(
+              l10n,
+              organizerWebAddressConnection(state.webAddress),
+            ),
+            todo: todos.on(
+              HostAttentionDestinationRoute.hostOrganizerWebAddress,
+            ),
             onTap: () => onAction(OrganizerAction.webAddress),
           ),
       ],

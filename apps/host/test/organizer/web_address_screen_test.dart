@@ -3,6 +3,8 @@ import 'package:catch_account/data/force_update_provider.dart';
 import 'package:catch_host_app/organizer/organizer_body.dart';
 import 'package:catch_host_app/organizer/organizer_state.dart';
 import 'package:catch_host_app/routing/host_router.dart';
+import 'package:catch_host_app/today/host_todos.dart';
+import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/host_profile_repository.dart';
 import 'package:catch_organizers/data/organizer_web_address_repository.dart';
@@ -289,7 +291,10 @@ void main() {
   testWidgets('the Organizer tab shows the row only once it can be used', (
     tester,
   ) async {
-    Future<void> show(WebAddressStanding? standing) async {
+    Future<void> show(
+      WebAddressStanding? standing, {
+      HostAttentionItem? todo,
+    }) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.light,
@@ -303,6 +308,7 @@ void main() {
                 can: OrganizerPermission.values.toSet(),
                 webAddress: standing,
               ),
+              todos: HostTodos(items: [?todo]),
               onAction: (_) {},
             ),
           ),
@@ -316,10 +322,28 @@ void main() {
     expect(find.text('Web address'), findsNothing);
     await show(_standing(null));
     expect(find.text('Show your page at an address you own'), findsOneWidget);
-    await show(_standing(WebAddressStatus.waiting));
-    expect(find.text('www.example-events.com'), findsOneWidget);
+    await show(
+      _standing(WebAddressStatus.waiting),
+      todo: HostAttentionItem.onPhone(
+        HostAttentionKind.webAddressUnfinished,
+        sourceId: 'org-1',
+        dueAt: organizerNow,
+        context: const HostAttentionContext(
+          subjectLabel: 'www.example-events.com',
+        ),
+      ),
+    );
+    expect(
+      find.text('www.example-events.com doesn’t open your page yet'),
+      findsOneWidget,
+    );
     expect(find.text('To do'), findsOneWidget);
-    await show(_standing(WebAddressStatus.stopped));
+    // While we look at it there is nothing for the owner to do.
+    await show(
+      _standing(WebAddressStatus.waiting, problem: WebAddressProblem.review),
+    );
+    expect(find.text('www.example-events.com'), findsOneWidget);
+    expect(find.text('Waiting'), findsOneWidget);
     expect(find.text('To do'), findsNothing);
   });
 }

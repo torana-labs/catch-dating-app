@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:catch_account/data/force_update_provider.dart';
+import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
+import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
 import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
@@ -16,19 +18,24 @@ import 'package:catch_host_app/organizer/payments_screen.dart';
 import 'package:catch_host_app/organizer/settings_screen.dart';
 import 'package:catch_host_app/organizer/team/access_screen.dart';
 import 'package:catch_host_app/organizer/team_screen.dart';
+import 'package:catch_host_app/today/host_today_setup_controller.dart';
+import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_organizers/data/organizer_web_address_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_access.dart';
 import 'package:catch_organizers/domain/organizer_authority.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
 import 'package:catch_organizers/domain/organizer_permissions.dart';
+import 'package:catch_organizers/domain/organizer_web_address.dart';
 import 'package:catch_payments/data/host_organizer_bills_repository.dart';
 import 'package:catch_payments/data/host_sales_repository.dart';
 import 'package:catch_payments/domain/host_organizer_bill.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_payments/domain/organizer_refund.dart';
+import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:flutter/widgets.dart';
@@ -80,6 +87,11 @@ final List<HostOrganizerBill> _bills = [
   ),
 ];
 
+final _ownerRequest = OrganizerTabRequest(
+  organizer: organizerCaptureOrganizer,
+  uid: HostOperationsFixtures.hostUid,
+);
+
 /// The tab once everything is set up, as its owner sees it.
 final OrganizerState organizerCaptureTab = OrganizerState(
   organizer: organizerCaptureOrganizer,
@@ -112,8 +124,6 @@ final OrganizerState organizerCaptureTab = OrganizerState(
   paymentsProvider: 'Razorpay',
   memberCount: 12,
   planCount: 2,
-  bill: _bills.first,
-  now: organizerNow,
   whatsapp: OrganizerConnection.ready,
   agentCount: 2,
   accountName: 'Mira',
@@ -166,6 +176,10 @@ List<Override> organizerCaptureOverrides({
   AsyncValue<HostFormPaymentSetupState>? payment,
   OrganizerState? tab,
   List<OrganizerRefund> refunds = const [],
+  OrganizerConnection payments = OrganizerConnection.ready,
+  HostMessagingSetup? whatsapp,
+  List<HostAttentionItem> setup = const [],
+  DateTime? now,
   OrganizerAccess access = const OrganizerAccess(
     hosts: {
       HostOperationsFixtures.coHostUid: [
@@ -182,11 +196,26 @@ List<Override> organizerCaptureOverrides({
     organizerCaptureOrganizer.id,
   ).overrideWithValue(AsyncData(access)),
   organizerTabControllerProvider(
-    OrganizerTabRequest(
-      organizer: organizerCaptureOrganizer,
-      uid: HostOperationsFixtures.hostUid,
-    ),
+    _ownerRequest,
   ).overrideWithValue(tab ?? organizerCaptureTab),
+  // What there is to do, read beside the tab's own state.
+  organizerPaymentsProvider(
+    _ownerRequest,
+  ).overrideWithValue((provider: 'Razorpay', connection: payments)),
+  if (whatsapp != null)
+    hostMessagingSetupProvider(
+      organizerCaptureOrganizer.id,
+    ).overrideWithValue(AsyncData(whatsapp)),
+  organizerWebAddressStandingProvider(
+    organizerCaptureOrganizer.id,
+  ).overrideWithBuild(
+    (ref, notifier) =>
+        const WebAddressStanding(available: false, canManage: false),
+  ),
+  hostTodaySetupProvider(_ownerRequest).overrideWithValue(setup),
+  appClockProvider.overrideWithValue(
+    AppClock.custom(() => now ?? organizerNow),
+  ),
   hostFormPaymentControllerProvider.overrideWith2(
     (_) => _CapturePaymentSetup(payment ?? organizerCapturePaymentReady),
   ),
