@@ -104,6 +104,7 @@ class HostFormAutomationActionDraft {
     campaignId = null;
     campaignRevision = null;
     messageError = null;
+    loadingMessage = false;
     url = '';
     secret = '';
     originalUrl = null;
@@ -265,7 +266,9 @@ class HostFormAutomationActionSection extends StatelessWidget {
               value: action.campaignId,
               placeholder: messages == null
                   ? l10n.hostAutomationDraftsLoading
-                  : messages.messages.isEmpty && !messages.hasMore
+                  : messages.error == null &&
+                        messages.messages.isEmpty &&
+                        !messages.hasMore
                   ? l10n.hostAutomationDraftsEmpty
                   : null,
               error: missing(action.campaignId),
@@ -290,6 +293,18 @@ class HostFormAutomationActionSection extends StatelessWidget {
               ],
               onChanged: messages == null ? null : (id) => onMessage(id!),
             ),
+            // The field hears only another draft, so the same one is read
+            // again here after it was edited.
+            if (action.campaignId case final id?)
+              CatchButton(
+                key: ValueKey('automation-draft-latest-${action.id}'),
+                label: l10n.hostAutomationDraftLatest,
+                variant: CatchButtonVariant.quiet,
+                status: action.loadingMessage
+                    ? CatchButtonStatus.loading
+                    : CatchButtonStatus.idle,
+                onPressed: () => onMessage(id),
+              ),
             if (messages?.error case final error?)
               CatchLocalizedErrorBanner(
                 error,

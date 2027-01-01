@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catch_forms/data/host_application_repository.dart';
 import 'package:catch_forms/domain/forms/host_form_conversion.dart';
 import 'package:catch_forms/domain/forms/host_form_response.dart';
@@ -263,16 +265,23 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
                   },
                   loading:
                       conversion.isPending || review.isPending && !_declining,
-                  onPressed: () => _primary(primary, detail),
+                  onPressed: () {
+                    if (!busy) unawaited(_primary(primary, detail));
+                  },
                 ),
                 secondary: state.canDecline
                     ? CatchDockAction(
                         label: l10n.hostFormsReviewNotNow,
                         loading: review.isPending && _declining,
-                        onPressed: () => _review(
-                          detail.application!,
-                          HostApplicationReviewStatus.declined,
-                        ),
+                        onPressed: () {
+                          if (busy) return;
+                          unawaited(
+                            _review(
+                              detail.application!,
+                              HostApplicationReviewStatus.declined,
+                            ),
+                          );
+                        },
                       )
                     : null,
               ),

@@ -119,7 +119,7 @@ class HostFormAutomationsBody extends StatelessWidget {
                       key: ValueKey<String>('automation-preset-${kind.name}'),
                       label: l10n.hostPeopleAdd,
                       semanticLabel: hostFormAutomationActionText(l10n, kind),
-                      onPressed: state.adding == kind
+                      onPressed: state.adding != null
                           ? null
                           : () => onPreset(kind),
                     ),
