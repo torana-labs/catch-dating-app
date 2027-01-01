@@ -33,7 +33,7 @@ describe("CatchPageTabBar", () => {
     expect(container.querySelector("[aria-hidden='true']")).not.toBeNull();
   });
 
-  it("answers a question: nothing is on until someone picks, and the arrows move", () => {
+  it("answers a question: nothing is on until someone picks, and the arrows only move", () => {
     const onChanged = vi.fn();
     const options = [{value: "relaxed", label: "Relaxed"}, {value: "brisk", label: "Brisk"}];
     const {rerender} = render(<CatchPageTabBar answer label="Pace" onChanged={onChanged} options={options} selected={null} />);
@@ -44,8 +44,13 @@ describe("CatchPageTabBar", () => {
     rerender(<CatchPageTabBar answer label="Pace" onChanged={onChanged} options={options} selected="relaxed" />);
     expect(screen.getByRole("radio", {checked: true}).textContent).toBe("Relaxed");
     expect(screen.getByRole("radio", {name: "Brisk"}).tabIndex).toBe(-1);
-    fireEvent.keyDown(screen.getByRole("radio", {name: "Relaxed"}), {key: "ArrowRight"});
-    expect(onChanged).toHaveBeenLastCalledWith("brisk");
+    const relaxed = screen.getByRole("radio", {name: "Relaxed"});
+    relaxed.focus();
+    expect(fireEvent.keyDown(relaxed, {key: "ArrowLeft", altKey: true})).toBe(true);
+    expect(document.activeElement).toBe(relaxed);
+    fireEvent.keyDown(relaxed, {key: "ArrowRight"});
+    expect(document.activeElement).toBe(screen.getByRole("radio", {name: "Brisk"}));
+    expect(onChanged).toHaveBeenCalledOnce();
   });
 
   it("wraps on a phone only when asked", () => {
