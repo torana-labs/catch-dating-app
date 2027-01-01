@@ -15,7 +15,6 @@ import 'package:catch_live/domain/event_assistance_group_staff_change.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
-import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -74,54 +73,48 @@ class _HostGroupDutySectionState extends ConsumerState<HostGroupDutySection> {
     final now = ref.watch(appClockProvider).now();
     final window = AssistanceGroupDutyWindow(event.endTime);
     final groups = _groups(l10n, event);
-    Widget row(EventGroupStaffDuty duty) => CatchPersonRow(
-      key: ValueKey('group-duty.${duty.uid}.${duty.groupId}'),
-      name: duty.displayName,
-      support: [
-        _label(l10n, groups, duty.groupId),
-        assistanceGroupDutyLabel(l10n, duty.duty),
-        _ends(l10n, duty, now),
-      ].join(' · '),
-      action: CatchRowEndAction(
-        label: l10n.hostEventRehearsalStaffRemove,
-        onPressed: saving.isPending
-            ? null
-            : () =>
-                  unawaited(_remove(duty, _label(l10n, groups, duty.groupId))),
-      ),
-    );
-    Widget section(List<Widget> rows) => CatchSection(
-      title: l10n.hostGroupDutiesTitle,
-      children: [
-        CatchText(
-          l10n.hostGroupDutiesBody,
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),
-        ...rows,
-      ],
-    );
+    final duties = catchAsyncStateFromAsyncValue(ref.watch(staff));
+    final loading = !duties.hasData && duties.error == null;
     return CatchStack(
       children: [
-        CatchAsyncBoundary<List<EventGroupStaffDuty>>(
-          value: ref.watch(staff),
-          errorContext: AppErrorContext.event,
-          onRetry: () => ref.invalidate(staff),
-          loadingBuilder: (_) =>
-              section([CatchSkeleton.content(child: row(_sample(now)))]),
-          errorBuilder: (_, error, _, onRetry) => CatchStack(
-            children: [
-              section(const []),
-              CatchLocalizedErrorBanner(
-                error,
-                context: AppErrorContext.event,
-                onRetry: onRetry,
+        CatchSection(
+          title: l10n.hostGroupDutiesTitle,
+          children: [
+            CatchText(
+              l10n.hostGroupDutiesBody,
+              variant: CatchTextVariant.bodySmall,
+              tone: CatchTextTone.secondary,
+            ),
+            for (final duty
+                in loading ? [_sample(now)] : duties.value ?? const [])
+              CatchSkeleton.content(
+                key: ValueKey('group-duty.${duty.uid}.${duty.groupId}'),
+                enabled: loading,
+                child: CatchPersonRow(
+                  name: duty.displayName,
+                  support: [
+                    _label(l10n, groups, duty.groupId),
+                    assistanceGroupDutyLabel(l10n, duty.duty),
+                    _ends(l10n, duty, now),
+                  ].join(' · '),
+                  action: CatchRowEndAction(
+                    label: l10n.hostEventRehearsalStaffRemove,
+                    onPressed: saving.isPending
+                        ? null
+                        : () => unawaited(
+                            _remove(duty, _label(l10n, groups, duty.groupId)),
+                          ),
+                  ),
+                ),
               ),
-            ],
-          ),
-          builder: (_, duties) =>
-              section([for (final duty in duties) row(duty)]),
+          ],
         ),
+        if (duties.error case final error? when !duties.hasData)
+          CatchLocalizedErrorBanner(
+            error,
+            context: AppErrorContext.event,
+            onRetry: () => ref.invalidate(staff),
+          ),
         if (saving.hasError)
           CatchLocalizedErrorBanner(
             (saving as MutationError<void>).error,
