@@ -9637,8 +9637,8 @@
   },
   "paymentsPaymentHistoryScreenLabelRefundPending": "Refund pending",
   "@paymentsPaymentHistoryScreenLabelRefundPending": {
-    "description": "Product copy used by apps/consumer/lib/payments/payment_history_screen.dart (label).",
-    "x-audience": "consumer",
+    "description": "A refund is owed and not returned yet: the guest's payment history and the host's Sales.",
+    "x-audience": "shared",
     "x-owner": "product",
     "x-surface": "payments.presentation.payment_history_screen"
   },

@@ -61,6 +61,13 @@ void main() {
       expect(sale.placeCount, 2);
       expect(sale.guestName, 'Asha Verma');
       expect(sale.providerPaymentId, 'pay_test_1');
+      // Servers that don't send it yet owe nothing as far as the app knows.
+      expect(sale.refundPendingMinor, 0);
+      final owed = HostSale.fromView('lantern-lane', 'pp_1', {
+        ..._view(),
+        'refundPendingMinor': 120000,
+      });
+      expect(owed.refundPendingMinor, 120000);
     });
 
     test('refuses another organizer, another id or another version', () {

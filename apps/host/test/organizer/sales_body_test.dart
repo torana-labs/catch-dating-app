@@ -24,7 +24,9 @@ HostSale _sale({
   HostSaleStatus status = HostSaleStatus.paid,
   String currency = 'INR',
   HostSalePurpose purpose = HostSalePurpose.publicEvent,
+  int refundPendingMinor = 0,
 }) => HostSale(
+  refundPendingMinor: refundPendingMinor,
   paymentId: id,
   purpose: purpose,
   capturedAt: DateTime(2026, 12, 3, 18, 30),
@@ -509,6 +511,14 @@ void main() {
     expect(find.text('₹971.68'), findsOneWidget);
     expect(find.text('pay_test_1'), findsOneWidget);
     expect(find.byKey(const ValueKey('host-sale-copy-id')), findsOneWidget);
+  });
+
+  testWidgets('a refund still owed to the guest says so', (tester) async {
+    await pumpOrganizerPage(
+      tester,
+      HostSaleScreen(sale: _sale(refundPendingMinor: 120000)),
+    );
+    expect(find.text('Refund pending'), findsOneWidget);
   });
 
   testWidgets('a form fee is not a ticket', (tester) async {

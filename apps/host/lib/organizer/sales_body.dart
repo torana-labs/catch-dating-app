@@ -306,7 +306,7 @@ class HostSaleRow extends StatelessWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final name = sale.guestName ?? l10n.hostSalesGuest;
     final date = AppTimeFormatters.monthDayTime(sale.capturedAt);
-    final refund = hostSaleBadge(l10n, sale.status);
+    final refund = hostSaleBadge(l10n, sale);
     return CatchIndexRow(
       title: name,
       titleMaxLines: 2,
@@ -322,21 +322,24 @@ class HostSaleRow extends StatelessWidget {
   }
 }
 
-/// The refund badge a sale carries, or null when none of it was refunded.
-CatchIndexRowBadge? hostSaleBadge(
-  AppLocalizations l10n,
-  HostSaleStatus status,
-) => switch (status) {
-  HostSaleStatus.paid => null,
-  HostSaleStatus.partRefunded => CatchIndexRowBadge(
-    label: l10n.hostSalesPartRefunded,
-    tone: CatchBadgeTone.warning,
-  ),
-  HostSaleStatus.refunded => CatchIndexRowBadge(
-    label: l10n.hostSalesRefunded,
-    tone: CatchBadgeTone.danger,
-  ),
-};
+/// The refund badge a sale carries, or null when none of it was refunded or
+/// is still owed back.
+CatchIndexRowBadge? hostSaleBadge(AppLocalizations l10n, HostSale sale) =>
+    switch (sale.status) {
+      _ when sale.refundPendingMinor > 0 => CatchIndexRowBadge(
+        label: l10n.paymentsPaymentHistoryScreenLabelRefundPending,
+        tone: CatchBadgeTone.warning,
+      ),
+      HostSaleStatus.paid => null,
+      HostSaleStatus.partRefunded => CatchIndexRowBadge(
+        label: l10n.hostSalesPartRefunded,
+        tone: CatchBadgeTone.warning,
+      ),
+      HostSaleStatus.refunded => CatchIndexRowBadge(
+        label: l10n.hostSalesRefunded,
+        tone: CatchBadgeTone.danger,
+      ),
+    };
 
 /// What a sale bought and how many tickets; a form fee buys none.
 String hostSaleDetail(AppLocalizations l10n, HostSale sale) =>
