@@ -538,7 +538,7 @@ void main() {
     await tester.tap(find.text('Remove from room'));
     await pumpFeatureUi(tester);
     expect(_ManagedController.managed, isEmpty);
-    await tester.tap(find.text('Remove from room').last);
+    await tester.tap(find.widgetWithText(CatchButton, 'Remove from room'));
     await pumpFeatureUi(tester);
     expect(_ManagedController.managed, ['sara/remove']);
   });
