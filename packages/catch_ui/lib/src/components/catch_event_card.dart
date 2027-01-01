@@ -236,6 +236,20 @@ class CatchEventCard extends StatelessWidget {
         final price = this.price;
         final people = this.people;
 
+        final badges = when == null && flag == null
+            ? null
+            : Row(
+                mainAxisAlignment: when == null
+                    ? MainAxisAlignment.end
+                    : MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: CatchSpacing.s2,
+                children: [
+                  if (when != null) Flexible(child: CatchBadge(label: when)),
+                  if (flag != null)
+                    CatchBadge(label: flag, emphasis: CatchBadgeEmphasis.solid),
+                ],
+              );
         final media = Stack(
           children: [
             if (photo)
@@ -258,6 +272,16 @@ class CatchEventCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: CatchSpacing.s1,
                   children: [
+                    // Room as tall as a badge, so a long title grows the card
+                    // and never reaches under the badges.
+                    if (badges != null)
+                      const Visibility(
+                        visible: false,
+                        maintainState: true,
+                        maintainAnimation: true,
+                        maintainSize: true,
+                        child: CatchBadge(label: '\u200B'),
+                      ),
                     if (formatLabel != null)
                       CatchText(
                         formatLabel,
@@ -277,26 +301,12 @@ class CatchEventCard extends StatelessWidget {
                   ],
                 ),
               ),
-            if (when != null || flag != null)
+            if (badges != null)
               PositionedDirectional(
                 start: CatchSpacing.s3,
                 end: CatchSpacing.s3,
                 top: CatchSpacing.s3,
-                child: Row(
-                  mainAxisAlignment: when == null
-                      ? MainAxisAlignment.end
-                      : MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: CatchSpacing.s2,
-                  children: [
-                    if (when != null) Flexible(child: CatchBadge(label: when)),
-                    if (flag != null)
-                      CatchBadge(
-                        label: flag,
-                        emphasis: CatchBadgeEmphasis.solid,
-                      ),
-                  ],
-                ),
+                child: badges,
               ),
           ],
         );
