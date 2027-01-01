@@ -286,18 +286,19 @@ In Flutter the end is `CatchIndexRow.end`. Text never loses room to the end: a
 title wraps to a second line before it is cut, and an end that would take more
 than half the width drops under the text.
 
-Seven kinds of row use those parts. A row that fits none of them is a design
+Eight kinds of row use those parts. A row that fits none of them is a design
 question, not a new mix.
 
 | Row | Start | Text | End |
 |---|---|---|---|
-| Link | Optional icon | Title, support | Optional value, chevron |
-| Person | Avatar | Name and one badge, support | Chevron, after one short value (a time or an amount) if there is one; or one action; or a checkbox, where several people are picked |
+| Link | Optional icon | Title and at most one badge, support | Optional value, chevron |
+| Person | Avatar | Name and one badge, support; under it a second action about the same person, such as Call | Chevron, after one short value (a time or an amount) if there is one; or one action; or a checkbox, where several people are picked |
 | Event | Date tile | Title, support, an optional meter as wide as the text | Status word, chevron |
-| Setting | None | Title, support | Switch or stepper |
+| Setting | None | Title, support | Switch |
+| Count | None | Title, support | Stepper |
 | Choice | Optional icon | Title, support | A ring, filled on the answer that holds |
 | Task | Optional status dot | Title, support | Chevron or one action |
-| Fact | None | Label | Value; no tap. With one action (copy, export, open file), the value goes under the label |
+| Fact | Optional icon | Label, an optional note | Value; no tap. With one action (copy, export, open file), the value goes under the label |
 
 - The title is `title-row` and the support line `body-meta`; Host has its own
   sizes (R4). The support line wraps to two

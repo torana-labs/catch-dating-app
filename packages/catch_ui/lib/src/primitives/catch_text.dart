@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/foundations/catch_section_part.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_icon.dart';
 import 'package:catch_ui/src/primitives/catch_sheet_scope.dart';
@@ -15,7 +16,7 @@ import 'package:flutter/widgets.dart';
 /// [CatchRootScope] (compact outside a root), and the display roles its
 /// register ([CatchRootScope.registerOf]). The web `CatchText` takes the same
 /// variant, tone, align, maxLines and numeric props.
-class CatchText extends StatelessWidget {
+class CatchText extends StatelessWidget implements CatchSectionPart {
   const CatchText(
     this.data, {
     super.key,
@@ -60,6 +61,9 @@ class CatchText extends StatelessWidget {
   ) => variant == CatchTextVariant.sectionTitle && CatchSheetScope.of(context)
       ? CatchRegister.quiet
       : CatchRootScope.registerOf(context);
+
+  @override
+  CatchSectionPartRole get sectionRole => CatchSectionPartRole.text;
 
   final String data;
   final CatchTextVariant variant;

@@ -4,6 +4,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_option.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/foundations/catch_row_part.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:flutter/widgets.dart';
 
@@ -17,7 +18,8 @@ import 'package:flutter/widgets.dart';
 /// Where the buttons get a fixed width, such as in a `CatchControlField`, they
 /// share it. Labels that don't fit side by side go two to a line, and one to a
 /// line where even that would cut a word.
-class CatchAnswerInput<T extends Object> extends StatelessWidget {
+class CatchAnswerInput<T extends Object> extends StatelessWidget
+    implements CatchRowControl {
   const CatchAnswerInput({
     super.key,
     required this.options,

@@ -1,6 +1,6 @@
 part of 'catch_field.dart';
 
-mixin _CatchFieldProperties implements CatchFieldDividerGeometry {
+mixin _CatchFieldProperties implements CatchSectionPart {
   Widget? get leading;
   Widget? get actions;
   IconData? get icon;
@@ -10,17 +10,9 @@ mixin _CatchFieldProperties implements CatchFieldDividerGeometry {
       leading != null && (_editConfig != null || _selectConfig != null);
   bool get _hasRowLeading => leading != null && !_hasInputLeading;
   @override
-  double get fieldDividerLeadingInset => add
-      ? CatchFieldRow.textLaneInset
-      : _hasRowLeading
-      ? (leadingExtent ?? CatchFieldTokens.leadingIconExtent) +
-            CatchFieldTokens.leadingGap
-      : icon != null || _hasInputLeading
-      ? CatchFieldTokens.textLaneInset
-      : 0;
-
-  @override
-  bool get suppressesFieldDividers => _outlinedTextEntry || _outlinedSelect;
+  CatchSectionPartRole get sectionRole => _outlinedTextEntry || _outlinedSelect
+      ? CatchSectionPartRole.field
+      : CatchSectionPartRole.row;
 
   /// A select drawn as the same box as text entry. The unlabelled floating
   /// one keeps its own chrome, as the unlabelled floating input does.

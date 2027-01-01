@@ -1,6 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/foundations/catch_row_part.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,7 +31,7 @@ enum CatchMarkerTone { ink, muted, success, warning, danger, format }
 /// the meaning, so it excludes itself from semantics. A [live] marker pulses
 /// for the step happening now; it holds still when the platform or the root
 /// asks for reduced motion.
-class CatchMarker extends StatefulWidget {
+class CatchMarker extends StatefulWidget implements CatchRowLead {
   const CatchMarker({
     super.key,
     this.variant = CatchMarkerVariant.dot,
@@ -131,6 +132,9 @@ class _CatchMarkerState extends State<CatchMarker>
     _pulse?.dispose();
     super.dispose();
   }
+
+  @override
+  double? get leadExtent => null;
 
   @override
   Widget build(BuildContext context) {

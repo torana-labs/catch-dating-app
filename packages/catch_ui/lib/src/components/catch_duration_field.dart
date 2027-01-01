@@ -1,7 +1,7 @@
 import 'package:catch_ui/src/components/catch_choice_field.dart';
-import 'package:catch_ui/src/components/catch_field_divider_geometry.dart';
 import 'package:catch_ui/src/components/catch_selection_menu_item.dart';
 import 'package:catch_ui/src/foundations/catch_copy_scope.dart';
+import 'package:catch_ui/src/foundations/catch_section_part.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A length of time people pick from [steps] that make sense for it.

@@ -1,7 +1,8 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/foundations/catch_row_part.dart';
 import 'package:material_ui/material_ui.dart';
 
-class CatchStatusIndicator extends StatelessWidget {
+class CatchStatusIndicator extends StatelessWidget implements CatchRowLead {
   const CatchStatusIndicator({
     super.key,
     this.color,
@@ -10,6 +11,9 @@ class CatchStatusIndicator extends StatelessWidget {
 
   final Color? color;
   final double size;
+
+  @override
+  double? get leadExtent => null;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(

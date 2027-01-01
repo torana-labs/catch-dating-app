@@ -186,4 +186,33 @@ void main() {
       tester.getTopLeft(find.text('Dev Shah')).dx,
     );
   });
+
+  testWidgets('a person has two things to do, each with its own button', (
+    tester,
+  ) async {
+    final done = <String>[];
+    await _pump(tester, [
+      CatchPersonRow(
+        name: 'Kavya Nair',
+        support: 'Left the second bar at 9:40 PM',
+        action: CatchRowEndAction(
+          label: 'Back',
+          onPressed: () => done.add('back'),
+        ),
+        secondAction: CatchRowEndAction(
+          label: 'Call',
+          onPressed: () => done.add('call'),
+        ),
+      ),
+    ]);
+    await tester.tap(find.text('Back'));
+    await tester.tap(find.text('Call'));
+    expect(done, ['back', 'call']);
+    expect(
+      tester.getTopLeft(find.text('Call')).dy,
+      greaterThan(
+        tester.getBottomLeft(find.text('Left the second bar at 9:40 PM')).dy,
+      ),
+    );
+  });
 }

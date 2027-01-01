@@ -14,6 +14,7 @@ import 'package:catch_ui/src/components/catch_step_rows_layout.dart';
 import 'package:catch_ui/src/components/catch_timeline_step_scope.dart';
 import 'package:catch_ui/src/foundations/catch_adaptive_platform.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/foundations/catch_section_part.dart';
 import 'package:catch_ui/src/primitives/catch_box_scope.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
@@ -159,17 +160,22 @@ class CatchListSection extends StatelessWidget {
                   ],
                 );
         }
+        final roles = {
+          for (final child in children) CatchSectionPartRole.of(child),
+        };
         // Text brings no shape, whatever the section says about its rows.
         final own =
             dividers == CatchSectionPlacement.spaced ||
             dividers == CatchSectionPlacement.none &&
                 !timeline &&
-                !children.every((child) => child is CatchText);
+                roles.any((role) => role != CatchSectionPartRole.text);
         // Outlined fields already have their shape, and their labels start on
         // the page's edge, so their heading does too.
         final fields =
-            children.any(CatchStepRowsLayout.isOutlinedField) &&
-            (own || children.every(CatchStepRowsLayout.drawsEdge));
+            roles.contains(CatchSectionPartRole.field) &&
+            (own ||
+                !roles.contains(CatchSectionPartRole.row) &&
+                    !roles.contains(CatchSectionPartRole.notice));
         final inBlock = CatchBoxScope.of(context);
         final grouped = !fields && !inBlock;
         // Tiles, options and maps bring their own boxes, so only their heading
