@@ -7,6 +7,7 @@ import {accountDeletionContextSteps} from
   "../../entries/safety/wiring/accountDeletion";
 import {getEmulatorFirestore} from
   "../../platform/testing/emulatorFirestore";
+import {BRAND} from "../../platform/generated/brand";
 import {prepareCollectionRouting} from "../payments/collectionRouting";
 import {countOrganizerChargedMembers, prepareStopMembershipSales} from
   "../payments/hostMemberships/organizerClosing";
@@ -177,8 +178,8 @@ emulated("an owner with a team hands over or closes before deleting",
   async () => {
     await db.doc(`organizers/${organizerId}`)
       .update({hostUserIds: ["owner", "host"]});
-    const refusal = "You own Driftwood Bay Runners. In Outmore Host, hand it " +
-      "to someone on your team or close it. Then you can delete your account.";
+    const refusal = "You own Driftwood Bay Runners. In " +
+      `${BRAND.stores.hostAppName}, hand it ` + "to someone on your team or close it. Then you can delete your account.";
     await assert.rejects(mayDelete(), {message: refusal});
     assert.deepEqual(await preview(), {refusal, closesOrganizers: []});
     await db.doc(`organizers/${organizerId}`).update({ownerUserId: "host"});
@@ -194,7 +195,8 @@ emulated("an owner alone settles what is open; then deleting closes it",
     await member("one");
     await member("two");
     const refusal = "You own Driftwood Bay Runners, which has 1 upcoming " +
-      "event and 2 members still being charged. In Outmore Host, hand it to " +
+      "event and 2 members still being charged. In " +
+      `${BRAND.stores.hostAppName}, hand it to ` +
       "someone on your team or close it. Then you can delete your account.";
     await assert.rejects(deletion(), {message: refusal});
     assert.deepEqual(await preview(), {refusal, closesOrganizers: []});
