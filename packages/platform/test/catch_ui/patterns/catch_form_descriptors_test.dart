@@ -65,6 +65,38 @@ void main() {
     expect(find.byKey(const ValueKey('catch-field-spinner')), findsNothing);
   });
 
+  testWidgets('a row names what is picked in the order of its choices, and '
+      'leaves out what its record does not take', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        CatchFormList<_Patch>(
+          fieldCopy: catchFieldCopy(AppLocalizationsEn()),
+          rows: [
+            CatchFormMultiChoiceRow<_Patch, String>(
+              itemLabel: (value) => value,
+              id: 'languages',
+              icon: CatchIcons.web,
+              label: 'Languages',
+              values: const ['English', 'Hindi', 'Tamil'],
+              selected: const ['Hindi', 'English'],
+              contract: const CatchContractFieldConstraints(
+                path: 'languages',
+                itemEnumValues: ['English', 'Hindi'],
+              ),
+              contractValue: (value) => value,
+              patchForValues: (values) => _Patch(values.join()),
+            ),
+          ],
+          onSave: (_) async => true,
+          errorTextBuilder: (_, error) => error.toString(),
+        ),
+      ),
+    );
+
+    expect(find.text('English · Hindi'), findsOneWidget);
+    expect(find.text('Tamil'), findsNothing);
+  });
+
   test('descriptor family preserves typed patch factories', () {
     final text = CatchFormTextRow<_Patch>(
       validationCopy: catchFormValidationCopy(AppLocalizationsEn()),
