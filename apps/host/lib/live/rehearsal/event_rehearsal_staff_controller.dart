@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:catch_account/data/authenticated_session.dart';
+import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_assistance_group_staff.dart';
@@ -14,18 +15,11 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_rehearsal_staff_controller.g.dart';
 
-enum RehearsalStaffPhase {
-  ready,
-  submitting,
-  retryRequired,
-  refreshRequired,
-  saved,
-}
-
 sealed class RehearsalStaffEditorState {
   const RehearsalStaffEditorState();
   bool get canDismiss => switch (this) {
-    RehearsalStaffForm(:final phase) => phase != RehearsalStaffPhase.submitting,
+    RehearsalStaffForm(:final phase) =>
+      phase != EventAssistancePhase.submitting,
     RehearsalStaffIdle() || RehearsalStaffUnavailable() => true,
   };
 }
@@ -42,7 +36,7 @@ final class RehearsalStaffUnavailable extends RehearsalStaffEditorState {
 final class RehearsalStaffForm extends RehearsalStaffEditorState {
   const RehearsalStaffForm._(
     this._review, {
-    this.phase = RehearsalStaffPhase.ready,
+    this.phase = EventAssistancePhase.ready,
     this.change,
     this.result,
     this.error,
@@ -50,19 +44,19 @@ final class RehearsalStaffForm extends RehearsalStaffEditorState {
   });
   final RehearsalAssistanceReview _review;
   RehearsalAssistanceReview get review => _review;
-  final RehearsalStaffPhase phase;
+  final EventAssistancePhase phase;
   final RehearsalStaffChange? change;
   final EventRehearsalBootstrap? result;
   final Object? error;
   final String? draftName;
-  bool get canSelect => phase == RehearsalStaffPhase.ready;
+  bool get canSelect => phase == EventAssistancePhase.ready;
   bool get canSubmit => canSelect && change != null && error == null;
-  bool get canRetry => phase == RehearsalStaffPhase.retryRequired;
+  bool get canRetry => phase == EventAssistancePhase.retryRequired;
   bool get canReload =>
-      phase == RehearsalStaffPhase.ready ||
-      phase == RehearsalStaffPhase.refreshRequired;
+      phase == EventAssistancePhase.ready ||
+      phase == EventAssistancePhase.refreshRequired;
   RehearsalStaffForm _after(
-    RehearsalStaffPhase phase, {
+    EventAssistancePhase phase, {
     required RehearsalStaffChange change,
     EventRehearsalBootstrap? result,
     Object? error,
@@ -292,7 +286,7 @@ class EventRehearsalStaffController extends _$EventRehearsalStaffController {
     _inFlight = tracked;
     _pending = change;
     _retainPending(form.review.account);
-    state = form._after(RehearsalStaffPhase.submitting, change: change);
+    state = form._after(EventAssistancePhase.submitting, change: change);
     unawaited(
       _apply(form, change, epoch)
           .then(
@@ -363,7 +357,7 @@ class EventRehearsalStaffController extends _$EventRehearsalStaffController {
       _clearPending();
       _refresh();
       _publish(
-        form._after(RehearsalStaffPhase.saved, change: change, result: result),
+        form._after(EventAssistancePhase.saved, change: change, result: result),
       );
       return result;
     } catch (error) {
@@ -388,8 +382,8 @@ class EventRehearsalStaffController extends _$EventRehearsalStaffController {
         _publish(
           form._after(
             definitive
-                ? RehearsalStaffPhase.refreshRequired
-                : RehearsalStaffPhase.retryRequired,
+                ? EventAssistancePhase.refreshRequired
+                : EventAssistancePhase.retryRequired,
             change: change,
             error: error,
           ),

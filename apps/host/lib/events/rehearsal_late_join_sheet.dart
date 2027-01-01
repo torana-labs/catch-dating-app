@@ -4,7 +4,8 @@ import 'package:catch_host_app/events/rehearsal_late_join_form.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_message_section.dart';
 import 'package:catch_host_app/events/rehearsal_late_join_state.dart';
 import 'package:catch_host_app/live/assistance/event_assistance_phase.dart';
-import 'package:catch_host_app/live/assistance/event_assistance_runtime_limits_section.dart' show chooseRuntimeTime;
+import 'package:catch_host_app/live/assistance/event_assistance_runtime_limits_section.dart'
+    show chooseRuntimeTime;
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_editor.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_movement_view_model.dart';

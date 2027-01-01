@@ -198,8 +198,6 @@ List<Widget> hostRehearsalPracticeTools(
     ),
     EventRehearsalSetupSection(
       session: session,
-      isLoading: busy,
-      error: failures[EventRehearsalController.setupMutation],
       onSave: (setup, scenario, actorCount) =>
           actions.saveSetup(session, setup, scenario, actorCount),
     ),

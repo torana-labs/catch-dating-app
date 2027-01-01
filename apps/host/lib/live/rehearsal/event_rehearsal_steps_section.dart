@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:catch_host_app/live/assistance/event_assistance_people_section.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_runtime_adapter.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_runtime_operation_controller.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_steps_state.dart';
+import 'package:catch_host_app/live/rehearsal/widgets/event_rehearsal_commands_row.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_rehearsal_operation_change.dart';
@@ -73,8 +75,13 @@ class _EventRehearsalStepsSectionState
         eventRehearsalGroupFits(_rehearsal, moving: moving, unitId: _target)
         ? _target
         : null;
-    return CatchStack(
-      gap: CatchStackGap.section,
+    // While one of them is on its way the rest keep their look and wait.
+    void step(RehearsalOperationChange Function(String clientActionId) change) {
+      if (open) unawaited(_apply(change));
+    }
+
+    return CatchSectionList(
+      emptyStateOmitted: true,
       children: [
         if (operation.kind == RehearsalRuntimeOperationKind.step &&
             operation.error != null)
@@ -99,207 +106,170 @@ class _EventRehearsalStepsSectionState
           CatchSection(
             key: const ValueKey<String>('rehearsal-list-check'),
             title: l10n.hostPracticeListTitle,
-            children: [
-              CatchStack(
-                children: [
-                  CatchText(
-                    l10n.hostPracticeListCounts(
-                      added: roster.importedCount,
-                      repeated: roster.duplicateCount,
-                      unclear: roster.ambiguousCount,
-                      failed: roster.failedCount,
-                    ),
-                    tone: CatchTextTone.secondary,
-                  ),
-                  if (roster.status == RehearsalRosterStatus.pending)
-                    CatchButton(
-                      key: const ValueKey<String>('rehearsal-list-confirm'),
-                      label: l10n.hostPracticeListConfirm,
-                      fullWidth: true,
-                      variant: CatchButtonVariant.secondary,
-                      onPressed: open
-                          ? () => _apply(
-                              (id) => RehearsalRosterChange(
-                                snapshot: _rehearsal,
-                                clientActionId: id,
-                              ),
-                            )
-                          : null,
-                    )
-                  else
-                    CatchText(l10n.hostPracticeListDone),
-                ],
+            footer: EventRehearsalSectionFooter(
+              body: l10n.hostPracticeListCounts(
+                added: roster.importedCount,
+                repeated: roster.duplicateCount,
+                unclear: roster.ambiguousCount,
+                failed: roster.failedCount,
               ),
-            ],
+              busy: operation.isSubmitting,
+              commands: [
+                if (roster.status == RehearsalRosterStatus.pending)
+                  (
+                    id: 'rehearsal-list-confirm',
+                    label: l10n.hostPracticeListConfirm,
+                    variant: CatchButtonVariant.secondary,
+                    onPressed: () => step(
+                      (id) => RehearsalRosterChange(
+                        snapshot: _rehearsal,
+                        clientActionId: id,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            note: roster.status == RehearsalRosterStatus.pending
+                ? null
+                : l10n.hostPracticeListDone,
+            children: const [],
           ),
         if (asking.isNotEmpty)
           CatchSection(
             key: const ValueKey<String>('rehearsal-details'),
             title: l10n.hostPracticeDetailsTitle,
+            footer: EventRehearsalSectionFooter(
+              body: l10n.hostPracticeDetailsBody,
+            ),
             children: [
-              CatchStack(
-                children: [
-                  CatchText(
-                    l10n.hostPracticeDetailsBody,
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
-                  ),
-                  for (final actor in asking)
-                    CatchStack(
-                      gap: CatchStackGap.g8,
-                      children: [
-                        CatchText(
-                          l10n.hostPracticeDetailsMissing(
-                            name: actor.displayName,
-                            count: actor.requiredData!.missingFields.length,
-                          ),
+              for (final actor in asking)
+                CatchPersonRow(
+                  name: actor.displayName,
+                  support:
+                      actor.requiredData!.request?.status ==
+                          RehearsalRequiredDataStatus.pending
+                      ? l10n.hostPracticeDetailsAsked
+                      : l10n.hostPracticeDetailsMissing(
+                          count: actor.requiredData!.missingFields.length,
                         ),
-                        if (actor.requiredData!.request?.status ==
-                            RehearsalRequiredDataStatus.pending)
-                          CatchText(
-                            l10n.hostPracticeDetailsAsked,
-                            variant: CatchTextVariant.bodySmall,
-                            tone: CatchTextTone.secondary,
-                          )
-                        else
-                          CatchButton(
-                            key: ValueKey<String>(
-                              'rehearsal-ask-${actor.actorId}',
-                            ),
-                            label: l10n.hostPracticeDetailsAsk(
-                              name: actor.displayName,
-                            ),
-                            variant: CatchButtonVariant.secondary,
-                            fullWidth: true,
-                            onPressed: open && deadline != null
-                                ? () => _apply(
-                                    (id) => RehearsalRequiredDataChange(
-                                      snapshot: _rehearsal,
-                                      actorId: actor.actorId,
-                                      fields: actor.requiredData!.missingFields,
-                                      expiresAt: deadline,
-                                      clientActionId: id,
-                                    ),
-                                  )
-                                : null,
-                          ),
-                      ],
-                    ),
-                ],
-              ),
-            ],
-          ),
-        if (groups.isNotEmpty && unitIds.length > 1)
-          CatchSection(
-            key: const ValueKey<String>('rehearsal-group-change'),
-            title: l10n.hostPracticeGroupsTitle,
-            children: [
-              CatchStack(
-                children: [
-                  CatchText(
-                    l10n.hostPracticeGroupsBody,
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
-                  ),
-                  CatchControlField(
-                    label: l10n.hostPracticeGroupsWho,
-                    child: CatchStack(
-                      direction: CatchStackDirection.row,
-                      gap: CatchStackGap.g8,
-                      wrap: true,
-                      children: [
-                        for (final actor in groups)
-                          CatchChip.choice(
-                            key: ValueKey<String>(
-                              'rehearsal-move-${actor.actorId}',
-                            ),
-                            label: actor.displayName,
-                            selected: moving.contains(actor.actorId),
-                            mode: CatchChipMode.multiple,
-                            size: CatchChipSize.sm,
-                            onPressed: open
-                                ? () => setState(
-                                    () =>
-                                        _moving = moving.contains(actor.actorId)
-                                        ? moving.difference({actor.actorId})
-                                        : {...moving, actor.actorId},
-                                  )
-                                : null,
-                          ),
-                      ],
-                    ),
-                  ),
-                  if (moving.isNotEmpty) ...[
-                    CatchChoiceField<String>(
-                      key: const ValueKey<String>('rehearsal-to'),
-                      label: l10n.hostPracticeGroupsWhere,
-                      value: target,
-                      options: [
-                        for (final unitId in unitIds)
-                          CatchSelectionMenuItem(
-                            value: unitId,
-                            label: labels[unitId] ?? unitId,
-                            enabled: eventRehearsalGroupFits(
-                              _rehearsal,
-                              moving: moving,
-                              unitId: unitId,
-                            ),
-                          ),
-                      ],
-                      onChanged: open
-                          ? (unitId) => setState(() => _target = unitId)
-                          : null,
-                    ),
-                    CatchButton(
-                      key: const ValueKey<String>('rehearsal-suggest-change'),
-                      label: l10n.hostPracticeGroupsSuggest,
-                      fullWidth: true,
-                      variant: CatchButtonVariant.secondary,
-                      onPressed: open && target != null
-                          ? () => unawaited(_suggest(moving, target))
-                          : null,
-                    ),
-                  ],
-                  for (final proposal in proposals)
-                    CatchStack(
-                      gap: CatchStackGap.g8,
-                      children: [
-                        CatchText(
-                          l10n.hostPracticeGroupsSuggested(
-                            names: [
-                              for (final id in proposal.attendeeIds)
-                                names[id] ?? id,
-                            ].join(', '),
-                            group:
-                                labels[proposal.targetUnitId] ??
-                                proposal.targetUnitId,
-                          ),
-                        ),
-                        CatchButton(
+                  action:
+                      actor.requiredData!.request?.status ==
+                          RehearsalRequiredDataStatus.pending
+                      ? null
+                      : CatchRowEndAction(
                           key: ValueKey<String>(
-                            'rehearsal-publish-${proposal.id}',
+                            'rehearsal-ask-${actor.actorId}',
                           ),
-                          label: l10n.hostPracticeGroupsPublish,
-                          fullWidth: true,
-                          onPressed: open
-                              ? () => _apply(
-                                  (id) => RehearsalAllocationChange(
+                          label: l10n.hostPracticeDetailsAskShort,
+                          semanticLabel: l10n.hostPracticeDetailsAsk(
+                            name: actor.displayName,
+                          ),
+                          onPressed: deadline == null
+                              ? null
+                              : () => step(
+                                  (id) => RehearsalRequiredDataChange(
                                     snapshot: _rehearsal,
-                                    decision: RehearsalPublishAllocation(
-                                      proposal.id,
-                                      controller.newDecisionId(),
-                                    ),
+                                    actorId: actor.actorId,
+                                    fields: actor.requiredData!.missingFields,
+                                    expiresAt: deadline,
                                     clientActionId: id,
                                   ),
-                                )
-                              : null,
+                                ),
                         ),
-                      ],
+                ),
+            ],
+          ),
+        if (groups.isNotEmpty && unitIds.length > 1) ...[
+          EventAssistancePeopleSection(
+            key: const ValueKey<String>('rehearsal-group-change'),
+            title: l10n.hostPracticeGroupsTitle,
+            about: l10n.hostPracticeGroupsBody,
+            people: [
+              for (final actor in groups)
+                (
+                  name: actor.displayName,
+                  row: CatchPersonRow.pick(
+                    key: ValueKey<String>('rehearsal-move-${actor.actorId}'),
+                    name: actor.displayName,
+                    support: labels[actor.layoutUnitId],
+                    selected: moving.contains(actor.actorId),
+                    onChanged: (picked) => setState(
+                      () => _moving = picked
+                          ? {...moving, actor.actorId}
+                          : moving.difference({actor.actorId}),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          if (moving.isNotEmpty)
+            CatchSection(
+              footer: EventRehearsalCommandsRow(
+                busy: operation.isSubmitting,
+                commands: [
+                  if (target != null)
+                    (
+                      id: 'rehearsal-suggest-change',
+                      label: l10n.hostPracticeGroupsSuggest,
+                      variant: CatchButtonVariant.secondary,
+                      onPressed: () {
+                        if (open) unawaited(_suggest(moving, target));
+                      },
                     ),
                 ],
               ),
-            ],
-          ),
+              children: [
+                CatchChoiceField<String>(
+                  key: const ValueKey<String>('rehearsal-to'),
+                  label: l10n.hostPracticeGroupsWhere,
+                  value: target,
+                  options: [
+                    for (final unitId in unitIds)
+                      CatchSelectionMenuItem(
+                        value: unitId,
+                        label: labels[unitId] ?? unitId,
+                        enabled: eventRehearsalGroupFits(
+                          _rehearsal,
+                          moving: moving,
+                          unitId: unitId,
+                        ),
+                      ),
+                  ],
+                  onChanged: (unitId) => setState(() => _target = unitId),
+                ),
+              ],
+            ),
+          if (proposals.isNotEmpty)
+            CatchSection(
+              children: [
+                for (final proposal in proposals)
+                  CatchTaskRow.action(
+                    title: l10n.hostPracticeGroupsSuggested(
+                      names: [
+                        for (final id in proposal.attendeeIds) names[id] ?? id,
+                      ].join(', '),
+                      group:
+                          labels[proposal.targetUnitId] ??
+                          proposal.targetUnitId,
+                    ),
+                    action: CatchRowEndAction(
+                      key: ValueKey<String>('rehearsal-publish-${proposal.id}'),
+                      label: l10n.hostPracticeGroupsPublish,
+                      onPressed: () => step(
+                        (id) => RehearsalAllocationChange(
+                          snapshot: _rehearsal,
+                          decision: RehearsalPublishAllocation(
+                            proposal.id,
+                            controller.newDecisionId(),
+                          ),
+                          clientActionId: id,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+        ],
       ],
     );
   }

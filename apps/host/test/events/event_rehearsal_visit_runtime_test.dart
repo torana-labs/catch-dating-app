@@ -217,7 +217,11 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Host').hitTestable());
     await pumpFeatureUi(tester);
-    await tester.tap(find.widgetWithText(CatchMenuRow<Object?>, 'sweep'));
+    await tester.tap(
+      find.byWidgetPredicate(
+        (widget) => widget is CatchMenuRow && widget.item.label == 'sweep',
+      ),
+    );
     await pumpFeatureUi(tester);
     final roleContext = tester.element(
       find.byType(EventRehearsalPracticeRoleSection),
