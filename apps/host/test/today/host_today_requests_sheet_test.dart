@@ -26,6 +26,10 @@ final _nikhil = todayRequest(
   position: 1,
 );
 
+final _numbers = find.byWidgetPredicate(
+  (widget) => widget is CatchMetricPicker,
+);
+
 Future<void> _pump(
   WidgetTester tester,
   List<HostRequest> rows, {
@@ -72,9 +76,12 @@ void main() {
   ) async {
     await _pump(tester, [_zoya, _ishaan, _nikhil]);
 
-    expect(find.text('All 3'), findsOneWidget);
-    expect(find.text('Asked to join 2'), findsOneWidget);
-    expect(find.text('Waitlist 1'), findsOneWidget);
+    final numbers = tester.widget<CatchMetricPicker<Object?>>(_numbers);
+    expect(
+      {for (final option in numbers.options) option.label: option.count},
+      {'All': 3, 'Asked': 2, 'Waitlist': 1},
+    );
+    expect(find.text('Everyone waiting'), findsOneWidget);
     expect(find.text('3 events with you · asked 26 Oct'), findsOneWidget);
     expect(find.text('Number 1 on the waitlist'), findsOneWidget);
   });
@@ -165,10 +172,12 @@ void main() {
   testWidgets('filters narrow the list', (tester) async {
     await _pump(tester, [_zoya, _ishaan, _nikhil]);
     await tester.tap(
-      find.byKey(const ValueKey<String>('host-requests-filter-waitlist')),
+      find.descendant(of: _numbers, matching: find.text('Waitlist')),
     );
     await pumpFeatureUi(tester);
 
+    // Over the number, and as the heading of what it leaves.
+    expect(find.text('Waitlist'), findsNWidgets(2));
     expect(
       find.byKey(ValueKey<String>('host-request-${_nikhil.key}')),
       findsOneWidget,
@@ -203,7 +212,7 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey<String>('host-request-back')));
     await pumpFeatureUi(tester);
-    expect(find.text('Asked to join 2'), findsOneWidget);
+    expect(find.text('Asked to join'), findsOneWidget);
   });
 
   testWidgets('when a decision removes someone, the next person takes over', (

@@ -251,8 +251,7 @@ class _HostTodayRequestsBodyState extends State<HostTodayRequestsBody> {
         onOffer: () => widget.onOffer(selected),
       );
     }
-    final all = widget.requests.rows;
-    if (all.isEmpty) {
+    if (widget.requests.rows.isEmpty) {
       return CatchSheet.sections([
         CatchEmptyState(
           icon: CatchIcons.people,
@@ -261,34 +260,37 @@ class _HostTodayRequestsBodyState extends State<HostTodayRequestsBody> {
         ),
       ], title: l10n.hostRequestsTab);
     }
-    int count(HostRequestKind kind) =>
-        all.where((row) => row.kind == kind).length;
     return CatchSheet.sections([
-      // Chips wrap, so the counted labels fit a phone.
-      CatchChoiceInput<_HostTodayRequestsFilter>(
-        values: _HostTodayRequestsFilter.values,
-        mode: CatchChipMode.single,
-        selected: {_filter},
-        itemKeyBuilder: (filter) =>
-            ValueKey<String>('host-requests-filter-${filter.name}'),
-        itemLabelBuilder: (filter) => switch (filter) {
-          _HostTodayRequestsFilter.all => l10n.hostRequestsFilterAll(
-            count: all.length,
-          ),
-          _HostTodayRequestsFilter.asked => l10n.hostRequestsFilterAsked(
-            count: count(HostRequestKind.request),
-          ),
-          _HostTodayRequestsFilter.waitlist => l10n.hostRequestsFilterWaitlist(
-            count: count(HostRequestKind.waitlist),
-          ),
-        },
-        onChanged: (selected) => setState(() {
-          _filter = selected.single;
+      CatchMetricPicker<_HostTodayRequestsFilter>(
+        label: l10n.hostRequestsFilterLabel,
+        selected: _filter,
+        options: [
+          for (final (filter, label) in [
+            (_HostTodayRequestsFilter.all, l10n.hostRequestsFilterAll),
+            (_HostTodayRequestsFilter.asked, l10n.hostRequestsFilterAsked),
+            (
+              _HostTodayRequestsFilter.waitlist,
+              l10n.hostRequestsFilterWaitlist,
+            ),
+          ])
+            CatchOption(
+              value: filter,
+              label: label,
+              count: _rowsOf(filter).length,
+            ),
+        ],
+        onChanged: (filter) => setState(() {
+          _filter = filter;
           _selectedKey = null;
           _selectedIndex = 0;
         }),
       ),
       CatchSection(
+        title: switch (_filter) {
+          _HostTodayRequestsFilter.all => l10n.hostRequestsFilterAllTitle,
+          _HostTodayRequestsFilter.asked => l10n.hostRequestsFilterAskedTitle,
+          _HostTodayRequestsFilter.waitlist => l10n.hostRequestsFilterWaitlist,
+        },
         empty: l10n.hostRequestsEmptyTitle,
         children: [
           for (final (rowIndex, row) in rows.indexed)
@@ -301,7 +303,6 @@ class _HostTodayRequestsBodyState extends State<HostTodayRequestsBody> {
                 size: CatchAvatarSize.sm,
                 name: hostTodayRequestName(l10n, row),
               ),
-              selected: row.key == selected?.key,
               end: const CatchRowEnd.opens(),
               onTap: () => setState(() {
                 _selectedKey = row.key;
