@@ -282,15 +282,6 @@ abstract final class CatchTextStyles {
         )
       : avatarInitials(context, size: size, color: color);
 
-  /// OTP digit boxes (`.t-code`).
-  static TextStyle otpDigit(BuildContext context, {Color? color}) => _figures(
-    context,
-    size: 26,
-    weight: FontWeight.w600,
-    height: 1,
-    color: color,
-  );
-
   static TextStyle transparentInput() =>
       const TextStyle(color: Colors.transparent);
 
@@ -405,19 +396,6 @@ abstract final class CatchTextStyles {
 
   static TextStyle _tabular(TextStyle style) =>
       style.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
-
-  static TextStyle _figures(
-    BuildContext context, {
-    required double size,
-    required FontWeight weight,
-    required double height,
-    Color? color,
-  }) => CatchFonts.mono(
-    fontSize: size,
-    fontWeight: weight,
-    height: height,
-    color: color ?? CatchTokens.of(context).ink,
-  );
 
   /// A system role on the function family, with figures that align in columns.
   static TextStyle _label(TextStyle role, {required Color color}) =>
