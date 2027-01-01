@@ -34,7 +34,7 @@ class HostApplicationSortRow extends StatelessWidget {
     return CatchIndexRow(
       title: name,
       subtitle: answers.isEmpty ? null : answers,
-      meta: hostFormAgo(entry.submittedAt, now),
+      meta: hostFormAgo(l10n, entry.submittedAt, now),
       leading: CatchAvatar.system(size: CatchAvatarSize.md, name: name),
       density: CatchIndexRowSize.compact,
       onTap: onOpen,

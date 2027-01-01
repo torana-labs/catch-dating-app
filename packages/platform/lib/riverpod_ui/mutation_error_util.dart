@@ -24,3 +24,8 @@ String mutationErrorMessage(
     context: context,
   );
 }
+
+/// Why [mutation] did not go through, for a body that shows it beside what
+/// saves; null while it has not failed.
+Object? failedMutationError(MutationState<dynamic> mutation) =>
+    mutation is MutationError ? writeFailure(mutation.error) : null;

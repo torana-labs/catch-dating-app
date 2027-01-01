@@ -225,7 +225,7 @@ class YourPlansBody extends StatelessWidget {
       for (final events in [booked, saved])
         [
           for (final event in events)
-            CatchIndexRow(
+            CatchEventRow(
               key: ValueKey<String>('your-plans-event-${event.eventId}'),
               date: CatchIndexRowDate(
                 day: EventFormatters.shortWeekday(event.localStartTime),
@@ -233,13 +233,12 @@ class YourPlansBody extends StatelessWidget {
                 format: catchFormatForActivity(event.activityKind),
               ),
               title: event.title,
-              meta: [
+              support: [
                 EventFormatters.time(event.localStartTime),
                 ?organizerNames[event.organizerId],
                 if (event.isCancelled) l10n.dashboardPlansCancelled,
               ].join(' · '),
               onTap: () => onOpenEvent(event),
-              end: const CatchRowEnd.opens(),
             ),
         ],
     ];
@@ -329,12 +328,11 @@ class YourPlansSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final row = CatchIndexRow(
+    final row = CatchEventRow(
       title: l10n.dashboardPlansBookedTitle,
-      meta: l10n.dashboardPlansSavedTitle,
+      support: l10n.dashboardPlansSavedTitle,
       date: const CatchIndexRowDate(day: '', date: ''),
       onTap: null,
-      end: const CatchRowEnd.none(),
     );
     return CatchSkeleton.content(
       child: CatchStack(

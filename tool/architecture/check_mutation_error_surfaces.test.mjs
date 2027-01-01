@@ -436,6 +436,20 @@ test("a hasError mention in a comment does not cover a pending mutation", () => 
   assert.equal(findings[0].text, "return Text(save.isPending ? 'Saving' : 'Ready');");
 });
 
+test("a body that is handed the failed save covers its pending state", () => {
+  const source = (line) => [
+    "class EventEditor extends ConsumerWidget {",
+    "  Widget build(BuildContext context, WidgetRef ref) {",
+    "    final save = ref.watch(EventController.saveMutation);",
+    `    return EventEditorBody(saving: save.isPending, ${line});`,
+    "  }",
+    "}",
+  ].join("\n");
+  const scan = (line) => scanFile({relativePath: "lib/events/event_editor.dart", source: source(line)});
+  assert.deepEqual(scan("saveError: failedMutationError(save)"), []);
+  assert.equal(scan("saveError: failedMutationError(other)").length, 1);
+});
+
 test("a sibling build method's hasError does not cover another build method", () => {
   const findings = scanFile({
     relativePath: "lib/events/presentation/event_editor.dart",

@@ -166,7 +166,7 @@ class OrganizerNumbersSection extends StatelessWidget {
             body: l10n.hostOrganizerTabNumbersFailedBody,
             tone: CatchNoticeTone.warning,
             actions: [
-              CatchNoticeAction(
+              CatchNoticeAction.reload(
                 label: l10n.hostOrganizerRetry,
                 onPressed: () => onAction(OrganizerAction.retryNumbers),
               ),

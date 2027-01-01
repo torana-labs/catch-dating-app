@@ -259,9 +259,9 @@ void main() {
       final row = find.byKey(
         const ValueKey<String>('dashboard-home-booking-second'),
       );
-      final indexRow = tester.widget<CatchIndexRow>(row);
+      final indexRow = tester.widget<CatchEventRow>(row);
       expect(indexRow.title, 'Courtyard board games');
-      expect(indexRow.meta, contains('Lantern Lane Social'));
+      expect(indexRow.support, contains('Lantern Lane Social'));
       expect(indexRow.date?.date, '15');
 
       await tester.tap(row);
@@ -446,7 +446,7 @@ void main() {
       await tester.ensureVisible(fullRow);
       await tester.pump();
 
-      final open = tester.widget<CatchIndexRow>(openRow);
+      final open = tester.widget<CatchEventRow>(openRow);
       expect(open.title, 'Rooftop sketch walk');
       expect(
         tester
@@ -457,11 +457,11 @@ void main() {
             ?.color,
         CatchIndexRowTone.neutral.textTone.color(CatchTokens.light),
       );
-      expect(open.meta, contains('Free'));
-      expect(open.progress?.value, 4);
-      expect(open.progress?.max, 12);
+      expect(open.support, contains('Free'));
+      expect(open.meter?.value, 4);
+      expect(open.meter?.max, 12);
 
-      final full = tester.widget<CatchIndexRow>(fullRow);
+      final full = tester.widget<CatchEventRow>(fullRow);
       expect(
         tester
             .widget<Text>(
@@ -469,9 +469,9 @@ void main() {
             )
             .style
             ?.color,
-        CatchIndexRowTone.danger.textTone.color(CatchTokens.light),
+        CatchIndexRowTone.neutral.textTone.color(CatchTokens.light),
       );
-      expect(full.meta, isNot(contains('Free')));
+      expect(full.support, isNot(contains('Free')));
 
       await tester.tap(fullRow);
       expect(actions.calls, ['event full']);

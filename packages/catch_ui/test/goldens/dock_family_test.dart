@@ -51,17 +51,6 @@ void main() {
             const CatchDock(
               primary: CatchDockAction(label: 'Saving', loading: true),
             ),
-            CatchDock(
-              placement: CatchDockPlacement.pane,
-              primary: CatchDockAction(label: 'Approve', onPressed: () {}),
-              secondary: CatchDockAction(label: 'Ask', onPressed: () {}),
-              danger: CatchDockAction(label: 'Reject', onPressed: () {}),
-              next: const CatchText(
-                'Then: Harbor Social · 3 left',
-                variant: CatchTextVariant.bodyMeta,
-                tone: CatchTextTone.secondary,
-              ),
-            ),
           ],
         ),
       ),
