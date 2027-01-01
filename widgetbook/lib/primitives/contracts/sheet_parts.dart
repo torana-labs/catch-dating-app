@@ -282,7 +282,10 @@ Widget catchOverlayScopeContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'overlay',
         description: 'The sheet dims its page and stands on the bottom edge.',
-        child: SizedBox(height: 320, child: CatchOverlayScope(child: sheet)),
+        child: SizedBox(
+          height: WidgetbookPreviewLayout.stateViewportHeight,
+          child: CatchOverlayScope(child: sheet),
+        ),
       ),
     ],
   );

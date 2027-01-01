@@ -5,6 +5,7 @@ import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../goldens/support/golden_pump.dart' show pumpFeatureUi;
 import '../support/pump_helpers.dart';
 
 void main() {
@@ -144,7 +145,7 @@ void main() {
       ),
     );
     await tester.tap(find.text('Edit'));
-    await tester.pumpAndSettle();
+    await pumpFeatureUi(tester);
     expect(ownScrim, findsNothing);
     expect(tester.getRect(find.byType(CatchSheet)), _sheet(tester));
     expect(
