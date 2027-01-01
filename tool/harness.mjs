@@ -32,6 +32,7 @@ export function parseArgs(args) {
       : pathsValue.split(",").map((value) => value.trim()).filter(Boolean),
     json: args.includes("--json"),
     full: args.includes("--full"),
+    mac: args.includes("--mac"),
     commitWindow: args.includes("--commit-window"),
     githubOutput: valueAfter(args, "--github-output"),
   };
@@ -140,6 +141,7 @@ export function main({
       graph,
       mode: options.mode,
       full: options.full,
+      mac: options.mac,
     }));
 
     if (options.command === "explain") {
@@ -245,7 +247,11 @@ Commands:
   validate
   coverage [--json]
   explain [--paths a,b | --base ref [--head ref] | --full] [--mode mode] [--json]
-  plan [--paths a,b | --base ref [--head ref] [--commit-window] | --full] [--mode mode] [--github-output path] [--json]
+  plan [--paths a,b | --base ref [--head ref] [--commit-window] | --full [--mac]] [--mode mode] [--github-output path] [--json]
+
+--mode pr is the pull request's plan, which leaves every CI lane to the merge
+queue; use --mode merge_group for the lanes the queue runs. --mac adds the
+macOS lanes to a --full plan.
 
 Harness is read-only: it explains affected checks, builds, codegen freshness
 checks, and delivery lanes but never executes them. Use node tool/run.mjs check
