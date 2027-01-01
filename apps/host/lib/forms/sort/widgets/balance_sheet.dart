@@ -59,22 +59,27 @@ class _HostBalanceSheetState extends State<HostBalanceSheet> {
       child: CatchStack(
         gap: CatchStackGap.g24,
         children: [
-          CatchChoiceInput<String?>(
-            values: [
-              for (final question in widget.questions) question.questionId,
-              null,
+          CatchStack(
+            gap: CatchStackGap.g8,
+            align: CatchStackAlign.stretch,
+            children: [
+              for (final (id, label) in [
+                for (final question in widget.questions)
+                  (question.questionId, question.label),
+                (null, l10n.hostBalanceNone),
+              ])
+                CatchChoiceTile(
+                  key: ValueKey<String>(
+                    'host-balance-question-${id ?? 'none'}',
+                  ),
+                  variant: CatchChoiceTileVariant.row,
+                  title: label,
+                  selected: id == _questionId,
+                  contractExemption:
+                      'Saved with the sheet, by its own command.',
+                  onTap: () => setState(() => _questionId = id),
+                ),
             ],
-            itemLabelBuilder: (id) => id == null
-                ? l10n.hostBalanceNone
-                : widget.questions
-                      .singleWhere((question) => question.questionId == id)
-                      .label,
-            itemKeyBuilder: (id) =>
-                ValueKey<String>('host-balance-question-${id ?? 'none'}'),
-            selected: {_questionId},
-            mode: CatchChipMode.single,
-            onChanged: (selected) =>
-                setState(() => _questionId = selected.single),
           ),
           if (question != null && question.options.length <= _mostGoals)
             CatchSection(

@@ -196,30 +196,27 @@ class HostOfferSettingsDetailsSection extends StatelessWidget {
                 : l10n.hostsEventDefaultsInvalidCurrency,
           ),
         ],
-        CatchField<int>.choices(
-          copy: copy,
-          title: l10n.hostOfferPaymentValidity,
-          contract: CatchContractConstraints
-              .configureEventOfferPreferencesCallablePayloadIntentsOfferValidityMinutesValue,
-          helperText: l10n.hostOfferPaymentValidityHint,
-          values: const [...hostOfferValidityChoices, hostOfferCustomValidity],
-          itemLabelBuilder: (minutes) => minutes == hostOfferCustomValidity
-              ? l10n.hostOfferPaymentValidityCustom
-              : l10n.hostOfferPaymentValidityHours(hours: minutes ~/ 60),
-          selected: {
-            if (validityCustom) hostOfferCustomValidity else ?validityMinutes,
-          },
-          allowEmptySelection: true,
-          onSelectionChanged: editable
-              ? (selection) {
-                  final minutes = selection.firstOrNull;
-                  onValidity(
-                    minutes: minutes == hostOfferCustomValidity
-                        ? null
-                        : minutes,
-                    custom: minutes == hostOfferCustomValidity,
-                  );
-                }
+        CatchChoiceField<int>(
+          key: const ValueKey('offer-payment-validity'),
+          label: l10n.hostOfferPaymentValidity,
+          help: l10n.hostOfferPaymentValidityHint,
+          value: validityCustom ? hostOfferCustomValidity : validityMinutes,
+          options: [
+            for (final minutes in hostOfferValidityChoices)
+              CatchSelectionMenuItem(
+                value: minutes,
+                label: l10n.hostOfferPaymentValidityHours(hours: minutes ~/ 60),
+              ),
+            CatchSelectionMenuItem(
+              value: hostOfferCustomValidity,
+              label: l10n.hostOfferPaymentValidityCustom,
+            ),
+          ],
+          onChanged: editable
+              ? (minutes) => onValidity(
+                  minutes: minutes == hostOfferCustomValidity ? null : minutes,
+                  custom: minutes == hostOfferCustomValidity,
+                )
               : null,
         ),
         if (validityCustom)

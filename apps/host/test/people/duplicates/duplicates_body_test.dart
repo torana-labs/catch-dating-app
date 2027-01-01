@@ -14,7 +14,7 @@ import '../people_test_pump.dart';
 import 'duplicates_fixtures.dart';
 
 class _Calls {
-  final views = <HostDuplicatesView>[];
+  final views = <HostDuplicatesFilter>[];
   final merges = <String>[];
   final different = <String>[];
   final reopened = <String>[];
@@ -45,7 +45,7 @@ Future<_Calls> _pump(
 }
 
 HostDuplicatesState _ready({
-  HostDuplicatesView view = HostDuplicatesView.open,
+  HostDuplicatesFilter view = HostDuplicatesFilter.open,
   List<HostContactMergeCandidate>? pairs,
   bool canLoadMore = false,
   Object? loadMoreError,
@@ -83,13 +83,11 @@ void main() {
     await tester.tap(
       find.byKey(const ValueKey('host-duplicate-different-pair-1')),
     );
-    await tester.tap(
-      find.byKey(const ValueKey('host-duplicates-view-markedDifferent')),
-    );
+    await tester.tap(find.text('Marked different'));
 
     expect(calls.merges, ['pair-1']);
     expect(calls.different, ['pair-1']);
-    expect(calls.views, [HostDuplicatesView.markedDifferent]);
+    expect(calls.views, [HostDuplicatesFilter.markedDifferent]);
     expect(find.text('Show again'), findsNothing);
   });
 
@@ -114,7 +112,7 @@ void main() {
     final calls = await _pump(
       tester,
       _ready(
-        view: HostDuplicatesView.markedDifferent,
+        view: HostDuplicatesFilter.markedDifferent,
         pairs: [
           duplicatePair('pair-1', marked: true),
           duplicatePair('pair-2', marked: true, canReopen: false),

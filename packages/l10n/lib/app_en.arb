@@ -516,7 +516,7 @@
   "@hostOnboardingFormatNightsOut": {"description": "Organizer setup format chip: parties and nights out.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostOnboardingSignupSourceTitle": "How did you hear about Outmore?",
   "@hostOnboardingSignupSourceTitle": {"description": "Organizer setup label over the optional how-did-you-hear chips.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
-  "hostOnboardingSignupSourceNote": "Optional. One tap helps us know what works.",
+  "hostOnboardingSignupSourceNote": "It helps us know what works.",
   "@hostOnboardingSignupSourceNote": {"description": "Organizer setup note under the how-did-you-hear label; the question can be skipped.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostOnboardingSignupSourceMetaAd": "Instagram or Facebook ad",
   "@hostOnboardingSignupSourceMetaAd": {"description": "Organizer setup how-did-you-hear chip: a paid ad on Instagram or Facebook.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
