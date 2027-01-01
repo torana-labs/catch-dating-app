@@ -156,6 +156,10 @@
       "rows.items.email",
       "rows.items.partySize"
     ],
+    "importProgramManifestCallablePayload": [
+      "rows.items.displayName",
+      "rows.items.householdLabel"
+    ],
     "inviteProgramStaffCallablePayload": [
       "displayName"
     ],
