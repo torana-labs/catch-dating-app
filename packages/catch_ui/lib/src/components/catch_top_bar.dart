@@ -70,8 +70,8 @@ enum CatchTopBarVariant { tabHome, tool, subject, step, live, moment }
 ///
 /// On a phone the title gives way last. When it and the text actions do not
 /// fit on one line, measured at the reader's text size, the [button] shows
-/// its icon; then any label left takes a second line; only then is the title
-/// shortened.
+/// its icon; then the title takes a second line; then a label does; then the
+/// title moves under the actions.
 class CatchTopBar extends StatelessWidget {
   const CatchTopBar({
     super.key,
@@ -621,6 +621,11 @@ class CatchTopBar extends StatelessWidget {
                       (fit) =>
                           trailing.linesOf(title, titleRole, besideOf(fit)) <=
                           2,
+                      // An icon stands in for its label first.
+                      math.max(
+                        0,
+                        trailing.fits.indexWhere((fit) => fit.glyph != null),
+                      ),
                     );
               if (fitting >= 0 &&
                   (folded < 0 || !trailing.fits[fitting].wrap)) {

@@ -4,6 +4,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_button_content_row.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:catch_ui/src/foundations/catch_transitions.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
 import 'package:catch_ui/src/primitives/catch_icon.dart';
 import 'package:catch_ui/src/primitives/catch_line_width.dart';
@@ -296,7 +297,10 @@ class CatchButton extends StatefulWidget implements CatchLineWidth {
   State<CatchButton> createState() => _CatchButtonState();
 }
 
-class _CatchButtonState extends State<CatchButton> {
+class _CatchButtonState extends State<CatchButton> with CatchSelectionTick {
+  @override
+  bool? chosenIn(CatchButton widget) => widget._chosen;
+
   bool _hovered = false;
   bool _pressed = false;
   bool _focused = false;
@@ -605,7 +609,11 @@ class _CatchButtonState extends State<CatchButton> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: _enabled ? widget.onPressed : null,
+          onTap: !_enabled
+              ? null
+              : widget._chosen == null
+              ? widget.onPressed
+              : ticking(widget.onPressed),
           onHover: (hovered) => setState(() => _hovered = hovered),
           onFocusChange: (focused) => setState(() => _focused = focused),
           onHighlightChanged: (pressed) => setState(() => _pressed = pressed),

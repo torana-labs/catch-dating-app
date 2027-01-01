@@ -13,7 +13,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     var taps = 0;
-    Future<void> pump({required bool saving}) async {
+    Future<void> pump({required bool saving, bool waits = true}) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: CatchTheme.light,
@@ -21,6 +21,7 @@ void main() {
             size: CatchWindowSize.compact,
             child: CatchScreen(
               dock: CatchDock(
+                pageWaits: waits,
                 primary: CatchDockAction(
                   label: 'Save',
                   loading: saving,
@@ -57,10 +58,10 @@ void main() {
       lessThan(button.dy - 100),
     );
 
-    await pump(saving: false);
+    await pump(saving: true, waits: false);
     await tester.dragFrom(const Offset(195, 400), const Offset(0, 400));
-    await pumpUi(tester);
+    await tester.pump(CatchMotion.fast);
     await tester.tap(find.text('Add a guest'));
-    expect(taps, 2);
+    expect(taps, 2, reason: 'work beside the person holds nothing');
   });
 }

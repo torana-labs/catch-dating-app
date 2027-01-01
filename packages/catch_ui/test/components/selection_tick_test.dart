@@ -183,6 +183,57 @@ void main() {
     });
   }
 
+  testWidgets('a chip that keeps its choice when tapped again is silent', (
+    tester,
+  ) async {
+    final ticks = await _pump(
+      tester,
+      'Quiz',
+      (value, onChanged) => Column(
+        children: [
+          for (final title in ['Quiz', 'Run'])
+            CatchChip.selectable(
+              label: title,
+              selected: value == title,
+              contractExemption: 'A test.',
+              onChanged: (_) => onChanged(title),
+            ),
+        ],
+      ),
+    );
+    await tester.tap(find.text('Quiz'));
+    await tester.pump();
+    expect(ticks, isEmpty);
+    await tester.tap(find.text('Run'));
+    await tester.pump();
+    expect(ticks, [_tick]);
+  });
+
+  testWidgets('an answer taken back ticks, one that stands does not', (
+    tester,
+  ) async {
+    for (final clears in [true, false]) {
+      final ticks = await _pump<String?>(
+        tester,
+        'Yes',
+        (value, onChanged) => CatchAnswerInput<String>(
+          key: ValueKey(clears),
+          options: const [
+            CatchOption(value: 'Yes', label: 'Yes'),
+            CatchOption(value: 'No', label: 'No'),
+          ],
+          value: value,
+          onChanged: onChanged,
+          onGivenPressed: clears ? () => onChanged(null) : () {},
+        ),
+      );
+      await tester.tap(find.text('Yes'));
+      await tester.pump();
+      expect(ticks, clears ? [_tick] : isEmpty);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
+
   testWidgets('a filter chip ticks on and off, a command does not', (
     tester,
   ) async {

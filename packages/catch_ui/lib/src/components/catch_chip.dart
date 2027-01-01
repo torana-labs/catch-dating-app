@@ -148,7 +148,10 @@ class CatchChip extends StatefulWidget {
   State<CatchChip> createState() => _CatchChipState();
 }
 
-class _CatchChipState extends State<CatchChip> {
+class _CatchChipState extends State<CatchChip> with CatchSelectionTick {
+  @override
+  bool chosenIn(CatchChip widget) => widget.selected;
+
   static const double _pressedScale = 0.97;
 
   bool _pressed = false;
@@ -158,18 +161,11 @@ class _CatchChipState extends State<CatchChip> {
   VoidCallback? get _onPressed {
     if (!widget.enabled) return null;
     return switch (widget._variant) {
-      _CatchChipVariant.selectable => () {
-        catchSelectionHaptic();
-        widget._onChanged!(!widget.selected);
-      },
-      // The one chosen answer of a question changes nothing when tapped again.
-      _CatchChipVariant.choice
-          when !widget.selected || widget.mode == CatchChipMode.multiple =>
-        () {
-          catchSelectionHaptic();
-          widget.onTap!();
-        },
-      _CatchChipVariant.choice || _CatchChipVariant.filter => widget.onTap,
+      _CatchChipVariant.selectable => ticking(
+        () => widget._onChanged!(!widget.selected),
+      ),
+      _CatchChipVariant.choice => ticking(widget.onTap),
+      _CatchChipVariant.filter => widget.onTap,
       _CatchChipVariant.removable => widget._onRemove,
     };
   }

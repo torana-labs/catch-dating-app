@@ -486,7 +486,7 @@ class _CatchScreenState extends State<CatchScreen>
                 titleCard: widget.titleCard,
                 // While the dock saves, the page takes no taps but scrolls.
                 child: AbsorbPointer(
-                  absorbing: dock?.isBusy ?? false,
+                  absorbing: dock?.holdsPage ?? false,
                   child: widget.body,
                 ),
               );

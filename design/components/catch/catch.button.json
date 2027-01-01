@@ -36,7 +36,7 @@
     "CatchNavigationButton",
     "CatchChoiceButton"
   ],
-  "summary": "Canonical labelled action with CTA, command, counted floating and native text-action recipes.",
+  "summary": "Canonical labelled action with CTA, row, answer, floating and native text-action recipes.",
   "dart": {
     "symbol": "CatchButton",
     "file": "packages/catch_ui/lib/src/components/catch_button.dart",

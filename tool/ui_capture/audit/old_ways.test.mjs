@@ -37,7 +37,7 @@ test("typed and named constructors count", () => {
 
 test("a way with an option counts only the calls that pass it", () => {
   assert.equal(count("final a = CatchButton(label: 'x');", "buttonSize"), 0);
-  assert.equal(count("final a = CatchButton.command(label: 'x', size: s);", "buttonSize"), 1);
+  assert.equal(count("final a = CatchButton.text(label: 'x', size: s);", "buttonSize"), 1);
   assert.equal(count("final a = CatchButtonRow(size: s);", "buttonSize"), 0, "a longer name is another piece");
 });
 
