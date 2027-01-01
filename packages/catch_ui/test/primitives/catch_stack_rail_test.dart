@@ -110,6 +110,10 @@ void main() {
           ),
         ),
       );
+      expect(
+        tester.getRect(find.text('Discard')).center.dy,
+        tester.getRect(find.text('Save')).center.dy,
+      );
       return tester.getRect(find.byKey(_rail)).left -
           tester.getRect(find.byKey(_page)).right;
     }
