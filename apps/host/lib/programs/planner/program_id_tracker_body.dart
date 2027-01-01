@@ -332,7 +332,6 @@ class _HostProgramIdDetail extends StatelessWidget {
           ),
         if (failed || row.status == ProgramGuestIdStatus.submitted)
           CatchStack(
-            gap: CatchStackGap.g12,
             children: [
               if (failed)
                 CatchNotice.inline(
